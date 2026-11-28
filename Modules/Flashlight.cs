@@ -87,6 +87,8 @@ public static class Flashlight
         lightsWere = false;
         nextLightsCheck = 0f;
         activeKnown = false;
+        introHeld.Clear();
+        introHoldPending = false;
     }
 
     /// <summary>試合が終わった時に呼ぶ。点け直しの途中の印を残すと、ロビーでその人の設定が送られなくなる。</summary>
@@ -155,6 +157,7 @@ public static class Flashlight
         // GameManager を差し替えている窓の間は設定を送れない
         if (GameManagerWindow.InWindow) return;
         float now = Time.realtimeSinceStartup;
+        TickIntroHold(now);
 
         bool inTask = InTaskNow();
         if (inTask && !wasInTask)
@@ -231,6 +234,17 @@ public static class Flashlight
         float next = nowShifted ? 0f : Shift;
         var (crewSize, impSize) = Sizes(pc);
 
+        var hns = BuildHns(normal, crew + next, imp + next, crewSize, impSize);
+        holdUntil[id] = Time.realtimeSinceStartup + HoldSeconds;
+        sender.SendRaw(hns.Cast<IGameOptions>());
+        Logger.Info($"{pc.Data?.PlayerName}: 懐中電灯を点ける (視界 {crew:0.00}/{imp:0.00} + {next}・"
+            + $"map {hns.MapId}・imp {hns.NumImpostors}・max {hns.MaxPlayers}・kw {(uint)hns.Keywords}・speed {hns.PlayerSpeedMod:0.###}・kcd {hns.KillCooldown:0.###}・kdist {hns.KillDistance}・"
+            + $"size {crewSize:0.##}/{impSize:0.##})", nameof(Flashlight));
+    }
+
+    /// <summary>normal の値を写した、懐中電灯つきのかくれんぼ型の設定</summary>
+    private static HideNSeekGameOptionsV12 BuildHns(IGameOptions normal, float crewLight, float impLight, float crewSize, float impSize)
+    {
         var hns = new HideNSeekGameOptionsV12(new InnerNet.UnityLogger().Cast<Hazel.ILogger>());
         int count = GameData.Instance ? GameData.Instance.PlayerCount : 4;
         hns.SetRecommendations(Mathf.Max(count, 4), true);
@@ -243,17 +257,98 @@ public static class Flashlight
         hns.PlayerSpeedMod = normal.GetFloat(FloatOptionNames.PlayerSpeedMod);
         hns.KillCooldown = normal.GetFloat(FloatOptionNames.KillCooldown);
         hns.KillDistance = normal.GetInt(Int32OptionNames.KillDistance);
-        hns.CrewLightMod = crew + next;
-        hns.ImpostorLightMod = imp + next;
+        hns.CrewLightMod = crewLight;
+        hns.ImpostorLightMod = impLight;
         hns.useFlashlight = true;
         hns.CrewmateFlashlightSize = crewSize;
         hns.ImpostorFlashlightSize = impSize;
+        return hns;
+    }
 
-        holdUntil[id] = Time.realtimeSinceStartup + HoldSeconds;
-        sender.SendRaw(hns.Cast<IGameOptions>());
-        Logger.Info($"{pc.Data?.PlayerName}: 懐中電灯を点ける (視界 {crew:0.00}/{imp:0.00} + {next}・"
-            + $"map {hns.MapId}・imp {hns.NumImpostors}・max {hns.MaxPlayers}・kw {(uint)hns.Keywords}・speed {hns.PlayerSpeedMod:0.###}・kcd {hns.KillCooldown:0.###}・kdist {hns.KillDistance}・"
-            + $"size {crewSize:0.##}/{impSize:0.##}・人数 {count})", nameof(Flashlight));
+    private static bool IsMobile(InnerNet.ClientData client)
+        => client?.PlatformData?.Platform is Platforms.Android or Platforms.IPhone;
+
+    // --- スマホのジョイスティック操作 ---
+    // 本編の客は懐中電灯の向きを、ジョイスティック操作なら右のジョイスティック (HudManager.joystickR) で決める。
+    // joystickR は HudManager.SetTouchType の中で、手元の設定の UseFlashlight が真の時にしか作られない。
+    // SetTouchType は HUD ができた時と、イントロの終わり (GameManager.StartGame → HudManager.OnGameStart) の 0.3 秒後に呼ばれるので
+    // (v19a・逆アセンブル)、ふだんの点け方では作られず、懐中電灯の向きが変わらない (タップ操作は画面に触れた位置で決めるので動く)。
+    // そこで懐中電灯を持つスマホの客には、イントロの途中からかくれんぼ型の設定を送っておき、イントロの終わりを越えてから通常の設定へ戻す。
+    // 戻すまでの間、その客は歩けない (イントロの後の少しの間だけ)。
+    // 客は役職 (SetRole) を受けた時に、緊急会議の回数や能力のクールを手元の設定から読むので、
+    // かくれんぼ型を送るのはイントロの役職の送り直し (Main.IsSetRoleFinished) が済んでからにする
+    // ホストのイントロが終わってから戻すまでの秒数。客のイントロの終わりはホストと前後し、0.3 秒後の SetTouchType も
+    // 重い端末では 0.7 秒ほど後になるので、その先まで待つ (1 秒では 3 台中 2 台が 10ms 差で間に合わなかった・2026-11-29 エミュ)
+    private const float AfterIntroHold = 2.5f;
+    // ホストのイントロの終わりが来なかった時に戻すまでの秒数
+    private const float IntroHoldCap = 12f;
+    private static readonly List<byte> introHeld = new();
+    private static bool introHoldPending;
+    private static bool hostIntroEnded;
+    private static float setRoleSeenAt;
+
+    private static void OnIntroBegin()
+    {
+        introHeld.Clear();
+        hostIntroEnded = false;
+        setRoleSeenAt = 0f;
+        introHoldPending = AmongUsClient.Instance.AmHost && Active;
+    }
+
+    // Tick から呼ぶ。役職の送り直しが済んだら、イントロの終わりまでのかくれんぼ型を送る
+    private static void TickIntroHold(float now)
+    {
+        if (!introHoldPending || !Main.IsSetRoleFinished) return;
+        // 役職の電文を送った LateTask の次の Tick で送る (電文の順は保たれるので、客は役職を先に処理する)
+        if (setRoleSeenAt <= 0f) { setRoleSeenAt = now; return; }
+        introHoldPending = false;
+        // ホストのイントロが先に終わっていたら、客のイントロの終わりにも間に合わないので送らない
+        if (hostIntroEnded || GameStates.IsMeeting) return;
+        StartIntroHold(now);
+    }
+
+    private static void StartIntroHold(float now)
+    {
+        foreach (var pc in Core.Players.All)
+        {
+            if (pc.AmOwner || !Has(pc) || !IsMobile(pc.GetClient())) continue;
+            Arm(pc);
+            if (!holdUntil.ContainsKey(pc.PlayerId)) continue;
+            holdUntil[pc.PlayerId] = now + IntroHoldCap;
+            lastArmAt[pc.PlayerId] = now;
+            introHeld.Add(pc.PlayerId);
+        }
+        if (introHeld.Count > 0) Logger.Info($"スマホの客 {introHeld.Count} 人へ、イントロの終わりまでかくれんぼ型の設定を送る", nameof(Flashlight));
+    }
+
+    private static void OnHostIntroEnd()
+    {
+        hostIntroEnded = true;
+        if (introHeld.Count == 0) return;
+        float until = Time.realtimeSinceStartup + AfterIntroHold;
+        foreach (var id in introHeld)
+            if (holdUntil.ContainsKey(id)) holdUntil[id] = until;
+        introHeld.Clear();
+    }
+
+    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+    private static class IntroBeginPatch
+    {
+        public static void Postfix()
+        {
+            try { OnIntroBegin(); }
+            catch (System.Exception ex) { Logger.Exception(ex, nameof(Flashlight)); }
+        }
+    }
+
+    [HarmonyPatch(typeof(HudManager), nameof(HudManager.OnGameStart))]
+    private static class HostIntroEndPatch
+    {
+        public static void Postfix()
+        {
+            try { if (AmongUsClient.Instance.AmHost) OnHostIntroEnd(); }
+            catch (System.Exception ex) { Logger.Exception(ex, nameof(Flashlight)); }
+        }
     }
 
     // かくれんぼ型を送った後、同じ半径の通常の設定へ戻す
