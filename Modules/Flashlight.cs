@@ -89,6 +89,7 @@ public static class Flashlight
         activeKnown = false;
         introHeld.Clear();
         introHoldPending = false;
+        afterHold.Clear();
     }
 
     /// <summary>試合が終わった時に呼ぶ。点け直しの途中の印を残すと、ロビーでその人の設定が送られなくなる。</summary>
@@ -96,6 +97,7 @@ public static class Flashlight
     {
         holdUntil.Clear();
         armAt.Clear();
+        afterHold.Clear();
         activeThisGame = false;
         activeKnown = true;
     }
@@ -104,6 +106,18 @@ public static class Flashlight
     public static bool IsHolding(byte playerId) => holdUntil.ContainsKey(playerId);
     /// <summary>誰かの点け直しの最中か</summary>
     public static bool AnyHolding => holdUntil.Count > 0;
+
+    // 点け直しの最中の客へ送らずに待たせている電文。客はかくれんぼ型の設定のままだと、役職 (SetRole) や
+    // 能力のクールの数え直しを受けた時に手元の設定を読めず例外になるので、通常の設定へ戻した後で送る
+    private static readonly Dictionary<byte, List<System.Action>> afterHold = new();
+
+    /// <summary>playerId が点け直しの最中なら、終わって通常の設定を送った後で action を呼ぶ。最中でなければすぐ呼ぶ</summary>
+    public static void RunAfterHold(byte playerId, System.Action action)
+    {
+        if (!IsHolding(playerId)) { action(); return; }
+        if (!afterHold.TryGetValue(playerId, out var list)) afterHold[playerId] = list = new();
+        list.Add(action);
+    }
 
     /// <summary>懐中電灯を持つ全員の点け直しを予約する (GameManager を出し直して視界が配り直された時など)</summary>
     public static void RequestAll()
@@ -189,6 +203,8 @@ public static class Flashlight
         }
 
         if (armAt.Count == 0 || !inTask || now - inTaskSince < AfterPhaseDelay) return;
+        // 暗転対策の戻し (SetRole を直接書いて送る) が済むまでは点け直さない
+        if (AntiBlackout.IsRevertPending) return;
         work.Clear();
         foreach (var (id, at) in armAt) if (now >= at) work.Add(id);
         foreach (var id in work)
@@ -363,6 +379,14 @@ public static class Flashlight
         sender.SetDirty();
         try { sender.SendGameOptions(); }
         catch (System.Exception ex) { Logger.Exception(ex, nameof(Flashlight)); }
+        if (afterHold.Remove(id, out var actions))
+        {
+            foreach (var action in actions)
+            {
+                try { action(); }
+                catch (System.Exception ex) { Logger.Exception(ex, nameof(Flashlight)); }
+            }
+        }
     }
 
     /// <summary>会議を開く直前に呼ぶ。かくれんぼ型のまま会議に入ると客の会議の画面が壊れるので、先に通常へ戻す。</summary>

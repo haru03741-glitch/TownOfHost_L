@@ -186,9 +186,23 @@ static partial class ExtendedPlayerControl
             player.StartCoroutine(player.CoSetRole(role, true));
             return;
         }
+        SendSetRoleTo(player, role, true, clientId);
+    }
+
+    // clientId の客へ SetRole を送る。懐中電灯の点け直しの最中の客には、終わってから送る
+    // (かくれんぼ型の設定のままだと、客の CoSetRole が手元の設定を読めず例外になる)
+    private static void SendSetRoleTo(PlayerControl player, RoleTypes role, bool canOverrideRole, int clientId)
+    {
+        var seer = AmongUsClient.Instance.GetClient(clientId)?.Character;
+        if (seer != null && Flashlight.IsHolding(seer.PlayerId))
+        {
+            Logger.Info($"SetRole を懐中電灯の点け直しの後へ回す: {player?.name}({role}) → {seer.name}", "RpcSetRole");
+            Flashlight.RunAfterHold(seer.PlayerId, () => { if (player != null) SendSetRoleTo(player, role, canOverrideRole, clientId); });
+            return;
+        }
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.SetRole, Hazel.SendOption.Reliable, clientId);
         writer.Write((ushort)role);
-        writer.Write(true); //canOverrideRole
+        writer.Write(canOverrideRole);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
 
         Logger.Info($"RpcSetRoleDesync toClientId:{clientId}) player:{player?.name}({role})", "RpcSetRole");
@@ -212,6 +226,16 @@ static partial class ExtendedPlayerControl
         // Send RPC to all (-1 broadcast). Use public StartRpcImmediately API instead of reflection (reflection was returning null in some lifecycle moments).
         try
         {
+            // 懐中電灯の点け直しの最中の客がいる時は、客ごとに送る (最中の客には終わってから送る)
+            if (Flashlight.AnyHolding)
+            {
+                foreach (var client in AmongUsClient.Instance.allClients)
+                {
+                    if (client == null || client.Id == AmongUsClient.Instance.ClientId || client.Character == null) continue;
+                    SendSetRoleTo(player, role, canOverrideRole, client.Id);
+                }
+                return;
+            }
             var writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.SetRole, Hazel.SendOption.Reliable, -1);
             writer.Write((ushort)role);
             writer.Write(canOverrideRole); // preserve caller intent
@@ -357,6 +381,13 @@ static partial class ExtendedPlayerControl
         {
             //targetがホスト以外だった場合
             if (target.LacksClient("ResetAbilityCooldown")) return;
+            // 懐中電灯の点け直しの最中は、客が手元の設定からクールを読めないので、終わってから送る
+            if (Flashlight.IsHolding(target.PlayerId))
+            {
+                Logger.Info($"{target.name}: クールの数え直しを懐中電灯の点け直しの後へ回す", "RpcResetAbilityCooldown");
+                Flashlight.RunAfterHold(target.PlayerId, () => ResetAbilityCooldownNow(target));
+                return;
+            }
             MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(target.NetId, (byte)RpcCalls.ProtectPlayer, SendOption.Reliable, target.GetClientId());
             writer.WriteNetObject(target);
             writer.Write(0);
