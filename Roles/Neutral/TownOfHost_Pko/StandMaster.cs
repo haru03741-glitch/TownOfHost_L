@@ -822,6 +822,8 @@ public sealed class Stand : RoleBase, ILNKiller
 
 {
     public override bool NeedsSeenNames => OwnerId != byte.MaxValue;
+
+    // 役職の元: TownOfHost_Pko (TownOfHost-hamo 経由)
     public static readonly SimpleRoleInfo RoleInfo =
 
         SimpleRoleInfo.Create(
