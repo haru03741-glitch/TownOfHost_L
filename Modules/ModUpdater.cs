@@ -127,7 +127,7 @@ namespace TownOfHostL
                             downloadUrl = assets[i]["browser_download_url"].ToString();
                             break;
                         }
-                        if (assets[i]["name"].ToString() == $"TownOfHost_L-v{latestVersion}.dll")
+                        if (assets[i]["name"].ToString() is "TownOfHost_L.dll" || assets[i]["name"].ToString() == $"TownOfHost_L-v{latestVersion}.dll")
                             downloadUrl = assets[i]["browser_download_url"].ToString();
                     }
                     hasUpdate = latestVersion.CompareTo(Main.version) > 0;
