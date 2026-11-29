@@ -24,6 +24,7 @@ namespace TownOfHostL.Modules;
 /// <para>
 /// 本編のキルボタンは、GameData の一覧にある人の体しか狙わない。そこで、殺し手が分身に近づいて本物の持ち主が画面に入っていない間だけ、
 /// その殺し手の画面の中で持ち主の体を分身の所へ SnapTo しておく。番号を先へ進めておくので、持ち主の歩きの電文はその画面では古い物として捨てられる。
+/// 本物の持ち主が殺し手の画面の範囲にいる間は、分身を狙えない (ホストのキルも同じ規則)。
 /// 押されたら (持ち主への CheckMurder が届く)、体を本物の位置へ戻してから分身をキルさせる。
 /// </para>
 /// <para>
@@ -53,6 +54,8 @@ public sealed class DecoyClone
     private const float PinCheckInterval = 0.1f;
     // 届いたキルを通す、ホストから見た殺し手と分身の距離
     private const float MaxKillDistance = 4.5f;
+    // 体を戻した後、行き違いで届くキルを待つ時間
+    private const float LateKillWindow = 2f;
     private const float DespawnAfterKill = 0.6f;
     // キルの演出の途中の死体は、客の画面から消さない
     private const float BodySettle = 2.5f;
@@ -90,6 +93,8 @@ public sealed class DecoyClone
     // 殺し手の PlayerId → 重ねている分身
     private static readonly Dictionary<byte, Pin> pins = new();
     private static readonly List<Resync> resyncs = new();
+    // 体を戻した (殺し手, 持ち主) → 戻した時刻
+    private static readonly Dictionary<(byte Killer, byte Owner), float> released = new();
     // 分身の死体 (会議まで)
     private static readonly List<Body> bodies = new();
     private static float nextPinCheckAt;
@@ -116,6 +121,7 @@ public sealed class DecoyClone
         all.Clear();
         pins.Clear();
         resyncs.Clear();
+        released.Clear();
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
         bodies.Clear();
@@ -331,6 +337,7 @@ public sealed class DecoyClone
     private static void Release(byte killerId)
     {
         if (!pins.Remove(killerId, out var pin)) return;
+        released[(killerId, pin.Clone.OwnerId)] = Time.realtimeSinceStartup;
         var killer = Utils.GetPlayerById(killerId);
         var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
         if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected) return;
@@ -386,18 +393,37 @@ public sealed class DecoyClone
         }
         else
         {
-            if (!pins.TryGetValue(killer.PlayerId, out var pin) || pin.Clone.OwnerId != target.PlayerId) return false;
+            if (!pins.TryGetValue(killer.PlayerId, out var pin) || pin.Clone.OwnerId != target.PlayerId)
+            {
+                // 体を戻す前の画面で押されたキルが、戻した後に届いた物。通すと、離れた所にいる本物の持ち主が死ぬ
+                if (!released.TryGetValue((killer.PlayerId, target.PlayerId), out float at)
+                    || Time.realtimeSinceStartup - at > LateKillWindow
+                    || Vector2.Distance(killer.transform.position, target.transform.position) <= MaxKillDistance) return false;
+                Logger.Info($"{killer.PlayerId} の遅れて届いた分身へのキルを捨てます", Tag);
+                Refuse(killer, target);
+                return true;
+            }
             clone = pin.Clone;
         }
         if (clone.IsGone || !clone.cno.IsLive || GameStates.InMeetingUntilRevert || GameDataSerializePatch.DontTouch || !CanKillNow(killer)
             || Vector2.Distance(killer.transform.position, clone.pos) > MaxKillDistance)
         {
             Logger.Info($"{killer.PlayerId} の分身へのキルを捨てます", Tag);
+            Refuse(killer, target);
             return true;
         }
         var owner = Utils.GetPlayerById(clone.OwnerId);
         if (owner != null && CustomRoleManager.AllowsDecoyKill(killer, owner)) clone.Kill(killer);
+        else Refuse(killer, target);
         return true;
+    }
+
+    // 通らなかったキルには、本編が断る時と同じ失敗の返事を返す
+    private static void Refuse(PlayerControl killer, PlayerControl target)
+    {
+        // CNO への返事は客に届けない (CNO を狙えるのはホストだけ)
+        if (killer.AmOwner) killer.isKilling = false;
+        if (!CustomNetObject.Is(target)) killer.RpcMurderPlayer(target, false);
     }
 
     private void Kill(PlayerControl killer)
@@ -417,6 +443,7 @@ public sealed class DecoyClone
             // (寄せないと、ホストの位置の番号が客の手元より遅れ、次の位置の電文が捨てられる)
             if (killer.AmOwner)
             {
+                killer.isKilling = false;
                 killer.NetTransform.SnapTo(pos);
                 killer.SetKillCooldown(delay: false);
             }
@@ -424,6 +451,7 @@ public sealed class DecoyClone
         else
         {
             Finish();
+            if (killer.AmOwner) killer.isKilling = false;
             killer.SetKillCooldown();
         }
         Killed?.Invoke();
@@ -569,6 +597,8 @@ public sealed class DecoyClone
         {
             var body = clone.cno.Body;
             if (clone.IsGone || !clone.cno.IsLive || clone.OwnerId == killer.PlayerId || !body) continue;
+            var owner = Utils.GetPlayerById(clone.OwnerId);
+            if (!CanBeStandIn(owner) || InView(killer, owner.transform.position)) continue;
             var at = body.GetTruePosition();
             float d = Vector2.Distance(from, at);
             if (d > bestDistance || PhysicsHelpers.AnythingBetween(from, at, Constants.ShipAndObjectsMask, false)) continue;
