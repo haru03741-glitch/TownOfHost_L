@@ -76,6 +76,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         remaining = maxCount;
         history.Clear();
         nameAdmin.Clear();
+        hiddenKillers.Clear();
     }
 
     void IUsePetButton.OnPet() => OnPet();
@@ -85,19 +86,22 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         SetMode(!hackMode);
     }
 
-    private void SetMode(bool hack)
+    private void SetMode(bool hack, bool afterMeeting = false)
     {
         hackMode = hack;
         if (!AmongUsClient.Instance.AmHost || Player == null) return;
         var clientId = Player.GetClientId();
         if (Player.IsAlive() && (clientId != -1 || Player == PlayerControl.LocalPlayer))
         {
-            foreach (var pc in Main.AllAlivePlayerControls)
+            if (hack)
             {
-                var r = pc.GetCustomRole();
-                // ハックモードの間はシェイプシフター(インポスター側)になるので、インポスターの仲間表示が出ないよう科学者に見せる
-                if (r.IsImpostor()) SetRoleForClient(pc, hack ? RoleTypes.Scientist : r.GetRoleTypes(), clientId);
-                if (pc == Player) SetRoleForClient(pc, hack ? RoleTypes.Shapeshifter : RoleTypes.Crewmate, clientId);
+                HideKillers(clientId);
+                SetRoleForClient(Player, RoleTypes.Shapeshifter, clientId);
+            }
+            else
+            {
+                SetRoleForClient(Player, RoleTypes.Crewmate, clientId);
+                RestoreKillers(clientId, afterMeeting);
             }
         }
         if (Player == PlayerControl.LocalPlayer && HudManager.InstanceExists)
@@ -111,14 +115,46 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    private void SetRoleForClient(PlayerControl target, RoleTypes rt, int clientId)
+    private void SetRoleForClient(PlayerControl target, RoleTypes rt, int clientId, bool transient = false)
     {
         if (Player == PlayerControl.LocalPlayer)
         {
             if (target == PlayerControl.LocalPlayer) RoleManager.Instance.SetRole(PlayerControl.LocalPlayer, rt);
             return;
         }
-        target.RpcSetRoleDesync(rt, clientId);
+        target.RpcSetRoleDesync(rt, clientId, transient);
+    }
+
+    // ハックモードで科学者に見せた人と、その前に本人の画面にあった役職
+    private readonly Dictionary<byte, RoleTypes> hiddenKillers = new();
+
+    // ハックモードの間は本人の画面で本人がシェイプシフター (インポスター側) になり、キル系の役職に見える人が
+    // シェイプシフトの画面で仲間 (赤い名前) になる。インポスターのほか、キルの後の暗転対策が頭数のために
+    // インポスターに見せたジャッカルなども含めて、生きている人を科学者に見せる
+    private void HideKillers(int clientId)
+    {
+        hiddenKillers.Clear();
+        foreach (var pc in Main.AllAlivePlayerControls)
+        {
+            if (pc == Player) continue;
+            bool known = RoleView.TryGetOnScreen(Player, pc, out var onScreen);
+            if (!(known ? RoleView.IsKillerRole(onScreen) : pc.GetCustomRole().IsImpostor())) continue;
+            hiddenKillers[pc.PlayerId] = known ? onScreen : pc.GetCustomRole().GetRoleTypes();
+            SetRoleForClient(pc, RoleTypes.Scientist, clientId, transient: true);
+        }
+    }
+
+    // 撫でて戻す時はハックの前の役職 (暗転対策の身代わりもそのまま) へ戻す。
+    // 会議の後は暗転対策が身代わりを戻しているので、生きている時の見え方へ戻す
+    private void RestoreKillers(int clientId, bool afterMeeting)
+    {
+        foreach (var (id, before) in hiddenKillers)
+        {
+            var pc = Utils.GetPlayerById(id);
+            if (pc == null || !pc.IsAlive() || pc.Data.Disconnected) continue;
+            SetRoleForClient(pc, afterMeeting ? RoleView.Living(pc, Player) : before, clientId, transient: !afterMeeting);
+        }
+        hiddenKillers.Clear();
     }
 
     public override void ApplyGameOptions(IGameOptions opt)
@@ -217,7 +253,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
             // 暗転対策の身代わりを戻すまでは送らない (先に送ると、客の追放の締めの頭数が崩れて暗転しうる)
             AntiBlackout.RunAfterRevert(() =>
             {
-                if (Player.GetRoleClass() == this && !hackMode) SetMode(false);
+                if (Player.GetRoleClass() == this && !hackMode) SetMode(false, afterMeeting: true);
             });
         }
         else hackMode = false;
