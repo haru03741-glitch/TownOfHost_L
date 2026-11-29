@@ -83,6 +83,7 @@ Thank you for finding and using TOH_L!<br>
 - [TownOfPlus](https://github.com/tugaru1975/TownOfPlus)
   - MODクライアント視点霊界での視界ズーム
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
+  - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
 - [TheOtherRoles](https://github.com/TheOtherRolesAU/TheOtherRoles)
   - サングラス・弁護士・VIP・タイブレーカー・ゲッサー・チェインシフター・ゴッドファーザー＆ジャニター/マフィア・ジャッカルサイドキック
@@ -109,6 +110,7 @@ Thank you for finding and using TOH_L!<br>
   - トトカルチョ
 - [End K not](https://github.com/waffle-ful/Aeterna-End-K-not)
   - イビルバスカー・ジャッカルバスカー
+  - ジェミニ
   - 本人の画面だけファントムの役職で、客が押した消えるボタンをホストの判定へ回す処理
   - 切断された時に部屋を自動で作り直す流れ
   - 配信の視聴者がコメントで試合に干渉する仕組み (ポイント・待ち行列・干渉の種類)
@@ -123,6 +125,8 @@ Thank you for finding and using TOH_L!<br>
   - 設定の検索の一致判定 (More Roles Plus 経由)
   - 波動砲のためとビームを偽の PlayerControl の名前で描く方法
   - 通常モードの試合で、Mod を入れていない参加者にもかくれんぼの鬼の体と懐中電灯を出す仕組み
+- [Project Lotus](https://github.com/Lotus-AU/LotusContinued)
+  - ジェミニ (自分そっくりの偽のプレイヤーを置く Duplicator の案)
 - [Endless Host Roles](https://github.com/Gurge44/EndlessHostRoles)
   - バスカー (一時的に幽霊になって戻る仕組み・戻る時にマップの外かどうかを見る判定)
   - 配布物に入れる Unity Doorstop

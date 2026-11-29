@@ -1,0 +1,594 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using Hazel;
+using InnerNet;
+using TownOfHostL.Attributes;
+using TownOfHostL.Core;
+using TownOfHostL.Core.Modes;
+using TownOfHostL.Modules.Net;
+using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
+using UnityEngine;
+
+namespace TownOfHostL.Modules;
+
+/// <summary>
+/// 生きている人にそっくりで、キルすると本編の演出で倒れて死体が残る分身 (ホストだけが動かす)。
+/// <para>
+/// 体は持ち主の PlayerInfo を借りた CNO (<see cref="CustomNetObject.CreateClone"/>)。キルは客ごとに 1 つの包みで
+/// 「分身の PlayerId を持ち主の物にする → 殺し手が分身をキル → PlayerId を戻す → 持ち主の PlayerInfo」を送る。
+/// 客の手元では演出の頭で借りた PlayerInfo が死亡になるが、同じ包みの PlayerInfo でその場で戻る。死体の色は PlayerId の人の色になる。
+/// </para>
+/// <para>
+/// 本編のキルボタンは、GameData の一覧にある人の体しか狙わない。そこで、殺し手が分身に近づいて本物の持ち主が画面に入っていない間だけ、
+/// その殺し手の画面の中で持ち主の体を分身の所へ SnapTo しておく。番号を先へ進めておくので、持ち主の歩きの電文はその画面では古い物として捨てられる。
+/// 押されたら (持ち主への CheckMurder が届く)、体を本物の位置へ戻してから分身をキルさせる。
+/// </para>
+/// <para>
+/// 分身を消すのは演出が終わってから。終わる前に消すと、客の手元の演出が例外で止まり、殺し手が動けず姿も消える。
+/// </para>
+/// </summary>
+public sealed class DecoyClone
+{
+    private const string Tag = nameof(DecoyClone);
+
+    // 殺し手が分身にこれより近づいたら体を重ね、これより離れたらやめる (本編のキルの距離は最長 2.5)
+    private const float PinRange = 3.2f;
+    private const float UnpinRange = 4.5f;
+    // ほかの分身の方がこれだけ近くなったら、体をそちらへ移す
+    private const float SwitchMargin = 0.7f;
+    // 画面に入っているとみなす範囲 (画面の半分 + 動いている分の余り)
+    private const float ViewHalfWidth = 9.5f;
+    private const float ViewHalfHeight = 5.8f;
+    // 重ね始めるのは、持ち主が画面の外へこれだけ余分に離れてから (境目で重ねたり戻したりを繰り返さない)
+    private const float ViewMargin = 1.5f;
+    // 重ねる時に番号を先へ進める幅と、持ち主の番号がここまで追いついたら足す残り。歩いている人の番号は 1 秒に 30 ほど進む
+    private const ushort PinSidStep = 64;
+    private const short PinSidMargin = 24;
+    // 体を戻した後、持ち主の番号が追いつくまで位置を送り直す間隔と、送り直す距離
+    private const float ResyncInterval = 0.5f;
+    private const float ResyncDistance = 0.5f;
+    private const float PinCheckInterval = 0.1f;
+    // 届いたキルを通す、ホストから見た殺し手と分身の距離
+    private const float MaxKillDistance = 4.5f;
+    private const float DespawnAfterKill = 0.6f;
+    // キルの演出の途中の死体は、客の画面から消さない
+    private const float BodySettle = 2.5f;
+    // 歩きの電文の間隔と 1 通の点の数。歩くのは新しい方から全体で MaxWalking 体まで (残りは立ち止まる)
+    private const float WalkInterval = 0.2f;
+    private const int WalkPoints = 6;
+    private const int MaxWalking = 2;
+    private const float DecoyBodySlack = 1f;
+
+    private sealed class Pin
+    {
+        public DecoyClone Clone;
+        public ushort Sid;
+    }
+
+    // 体を戻した後、その殺し手の画面でまだ番号が追いついていない持ち主
+    private sealed class Resync
+    {
+        public byte Killer;
+        public byte Owner;
+        public ushort Sid;
+        public float NextAt;
+        public Vector2 Sent;
+    }
+
+    private sealed class Body
+    {
+        public byte Owner;
+        public Vector2 Pos;
+        public float At;
+        public GameObject Local;
+    }
+
+    private static readonly List<DecoyClone> all = new();
+    // 殺し手の PlayerId → 重ねている分身
+    private static readonly Dictionary<byte, Pin> pins = new();
+    private static readonly List<Resync> resyncs = new();
+    // 分身の死体 (会議まで)
+    private static readonly List<Body> bodies = new();
+    private static float nextPinCheckAt;
+
+    public byte OwnerId { get; }
+    private readonly CustomNetObject cno;
+    private Vector2 pos;
+    private bool killed;
+    private bool removed;
+    // 歩く道 (持ち主が実際に歩いた点の並び) と、今の行き先の番号・向き
+    private readonly List<Vector2> path;
+    private int pathIndex;
+    private int pathStep = -1;
+    private float lastWalkAt;
+
+    /// <summary>殺された時に呼ぶ</summary>
+    public Action Killed { get; set; }
+
+    public bool IsGone => removed || killed || cno.IsGone;
+
+    [GameModuleInitializer]
+    public static void Init()
+    {
+        all.Clear();
+        pins.Clear();
+        resyncs.Clear();
+        foreach (var body in bodies)
+            if (body.Local) UnityEngine.Object.Destroy(body.Local);
+        bodies.Clear();
+        nextPinCheckAt = 0f;
+    }
+
+    private DecoyClone(PlayerControl owner, Vector2 position, List<Vector2> path, CustomNetObject cno)
+    {
+        OwnerId = owner.PlayerId;
+        pos = position;
+        this.path = path;
+        this.cno = cno;
+        if (path != null) pathIndex = path.Count - 1;
+    }
+
+    /// <summary>
+    /// <paramref name="owner"/> の分身を置く。<paramref name="path"/> (持ち主が歩いた点の並び・最後が今の位置) を渡すと、その道を行き来する。
+    /// 出せない時は null
+    /// </summary>
+    public static DecoyClone Create(PlayerControl owner, Vector2 position, List<Vector2> path = null)
+    {
+        if (!AmongUsClient.Instance.AmHost || GameStates.InMeetingUntilRevert || !owner.IsAlive()) return null;
+        var cno = CustomNetObject.CreateClone(owner, position);
+        if (cno == null) return null;
+        var clone = new DecoyClone(owner, position, path is { Count: > 1 } ? path : null, cno);
+        all.Add(clone);
+        // HashSet なので、2 体目からは増えない (試合の始めに空になる)
+        CustomRoleManager.OnFixedUpdateOthers.Add(OnFixedUpdate);
+        return clone;
+    }
+
+    /// <summary>分身を消す (死体は残さない)</summary>
+    public void Remove()
+    {
+        // 殺された分身は、演出が終わってから Finish が消す
+        if (removed || killed) return;
+        removed = true;
+        ReleaseClone(this);
+        all.Remove(this);
+        cno.Despawn();
+    }
+
+    // ---- 毎フレーム ----
+
+    private static void OnFixedUpdate(PlayerControl player)
+    {
+        if (!player.AmOwner || !AmongUsClient.Instance.AmHost) return;
+        if (!GameStates.IsInTask || GameStates.InMeetingUntilRevert || AmongUsClient.Instance.IsGameOver) return;
+        float now = Time.realtimeSinceStartup;
+        int walking = 0;
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            var clone = all[i];
+            var owner = Utils.GetPlayerById(clone.OwnerId);
+            // 持ち主が死ぬと、借りた PlayerInfo が死亡になり、生きている人の画面から分身が消える
+            if (owner == null || !owner.IsAlive() || owner.Data == null || owner.Data.Disconnected || (!clone.killed && clone.cno.IsGone))
+            {
+                clone.Remove();
+                continue;
+            }
+            if (clone.path != null && !clone.IsGone && clone.cno.IsLive && walking++ < MaxWalking) clone.Walk(now, owner);
+        }
+        if (now < nextPinCheckAt) return;
+        nextPinCheckAt = now + PinCheckInterval;
+        CheckPins();
+        StepResyncs(now);
+    }
+
+    // ---- 歩き ----
+
+    private void Walk(float now, PlayerControl owner)
+    {
+        if (now - lastWalkAt < WalkInterval) return;
+        float dt = Mathf.Min(now - lastWalkAt, WalkInterval * 2f);
+        lastWalkAt = now;
+        // 体を重ねている間は立ち止まる (重ねた体は歩かないので、ずれる)
+        foreach (var pin in pins.Values)
+            if (pin.Clone == this) return;
+        float step = AURoleOptions.PlayerSpeedMod * owner.MyPhysics.Speed * dt / WalkPoints;
+        var points = new Vector2[WalkPoints];
+        for (int i = 0; i < WalkPoints; i++)
+        {
+            float left = step;
+            // 道の点が重なっていても回り続けないよう、回数で切る
+            for (int n = 0; n <= path.Count && left > 0f; n++)
+            {
+                var to = path[pathIndex];
+                float d = Vector2.Distance(pos, to);
+                if (d > left)
+                {
+                    pos = Vector2.MoveTowards(pos, to, left);
+                    break;
+                }
+                pos = to;
+                left -= d;
+                if (pathIndex + pathStep < 0 || pathIndex + pathStep >= path.Count) pathStep = -pathStep;
+                pathIndex += pathStep;
+            }
+            points[i] = pos;
+        }
+        cno.WalkAlong(points);
+    }
+
+    // ---- 体を重ねる ----
+
+    private static bool CanBeStandIn(PlayerControl owner)
+        => owner != null && owner.IsAlive() && owner.Data != null && !owner.Data.Disconnected
+           && !owner.inVent && !owner.walkingToVent && !owner.onLadder && !owner.inMovingPlat
+           && !owner.MyPhysics.Animations.IsPlayingEnterVentAnimation() && !TempGhost.IsGhost(owner);
+
+    private static bool CanKillNow(PlayerControl pc)
+        => pc != null && pc.IsAlive() && pc.Data != null && !pc.Data.Disconnected && pc.CanUseKillButton()
+           && !pc.inVent && !TempGhost.IsGhost(pc);
+
+    private static bool CanReceive(PlayerControl pc)
+        => pc != null && !pc.AmOwner && pc.Data != null && !pc.Data.Disconnected && pc.GetClientId() >= 0;
+
+    private static bool InView(PlayerControl viewer, Vector2 at, float margin = 0f)
+    {
+        var d = at - (Vector2)viewer.transform.position;
+        return Mathf.Abs(d.x) < ViewHalfWidth + margin && Mathf.Abs(d.y) < ViewHalfHeight + margin;
+    }
+
+    private static void CheckPins()
+    {
+        foreach (var killerId in pins.Keys.ToArray())
+        {
+            var killer = Utils.GetPlayerById(killerId);
+            var pin = pins[killerId];
+            var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
+            if (!pin.Clone.IsGone && CanKillNow(killer) && CanBeStandIn(owner) && !InView(killer, owner.transform.position)
+                && Vector2.Distance(killer.transform.position, pin.Clone.pos) <= UnpinRange)
+            {
+                // 同じ持ち主の、もっと近い分身がいれば、そちらへ移す
+                var near = NearestFor(killer);
+                bool moved = near != null && near != pin.Clone && near.OwnerId == pin.Clone.OwnerId
+                    && Vector2.Distance(killer.transform.position, near.pos) + SwitchMargin < Vector2.Distance(killer.transform.position, pin.Clone.pos);
+                if (moved)
+                {
+                    var before = pin.Clone;
+                    pin.Clone = near;
+                    if (!SendPin(killer, owner, pin)) pin.Clone = before;
+                }
+                // 持ち主が歩いて番号が追いついてきたら、先へ進め直す
+                else if ((short)(pin.Sid - owner.NetTransform.lastSequenceId) <= PinSidMargin) SendPin(killer, owner, pin);
+                continue;
+            }
+            Release(killerId);
+        }
+        if (all.Count == 0) return;
+        foreach (var killer in Main.AllAlivePlayerControls)
+        {
+            if (!CanReceive(killer) || pins.ContainsKey(killer.PlayerId) || !CanKillNow(killer)) continue;
+            var best = NearestFor(killer);
+            if (best == null) continue;
+            var standIn = Utils.GetPlayerById(best.OwnerId);
+            // 前に戻した時の番号にまだ追いついていなければ、そこから進める
+            var waiting = resyncs.FirstOrDefault(r => r.Killer == killer.PlayerId && r.Owner == best.OwnerId);
+            var fresh = new Pin { Clone = best, Sid = waiting?.Sid ?? standIn.NetTransform.lastSequenceId };
+            if (!SendPin(killer, standIn, fresh)) continue;
+            if (waiting != null) resyncs.Remove(waiting);
+            pins[killer.PlayerId] = fresh;
+            Logger.Info($"{killer.PlayerId} の画面で {best.OwnerId} の体を分身に重ねます", Tag);
+        }
+    }
+
+    private static DecoyClone NearestFor(PlayerControl killer)
+    {
+        DecoyClone best = null;
+        float bestDistance = PinRange;
+        foreach (var clone in all)
+        {
+            if (clone.IsGone || !clone.cno.IsLive || clone.OwnerId == killer.PlayerId) continue;
+            float d = Vector2.Distance(killer.transform.position, clone.pos);
+            if (d > bestDistance) continue;
+            var owner = Utils.GetPlayerById(clone.OwnerId);
+            if (!CanBeStandIn(owner) || InView(killer, owner.transform.position, ViewMargin)) continue;
+            best = clone;
+            bestDistance = d;
+        }
+        return best;
+    }
+
+    private static bool SendPin(PlayerControl killer, PlayerControl owner, Pin pin)
+    {
+        if (!SnapToBudget.CanSend()) return false;
+        ushort ahead = (ushort)(owner.NetTransform.lastSequenceId + PinSidStep);
+        pin.Sid = (short)(ahead - pin.Sid) > 0 ? ahead : (ushort)(pin.Sid + 1);
+        SendSnap(killer, owner, pin.Clone.pos, pin.Sid);
+        return true;
+    }
+
+    private static void SendSnap(PlayerControl viewer, PlayerControl who, Vector2 at, ushort sid)
+    {
+        var client = AmongUsClient.Instance;
+        var m = MessageWriter.Get(SendOption.Reliable);
+        m.StartMessage(6);
+        m.Write(client.GameId);
+        m.WritePacked(viewer.GetClientId());
+        m.StartMessage(2);
+        m.WritePacked(who.NetTransform.NetId);
+        m.Write((byte)RpcCalls.SnapTo);
+        NetHelpers.WriteVector2(at, m);
+        m.Write(sid);
+        m.EndMessage();
+        m.EndMessage();
+        client.SendOrDisconnect(m);
+        m.Recycle();
+        SnapToBudget.Record();
+    }
+
+    // 殺し手の画面の持ち主の体を、本物の位置へ戻す (戻せないと、その画面で持ち主が分身の所に見え続けるので、財布が空でも送る)
+    private static void Release(byte killerId)
+    {
+        if (!pins.Remove(killerId, out var pin)) return;
+        var killer = Utils.GetPlayerById(killerId);
+        var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
+        if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected) return;
+        ushort sid = (ushort)(pin.Sid + 1);
+        Vector2 at = owner.transform.position;
+        SendSnap(killer, owner, at, sid);
+        resyncs.Add(new Resync { Killer = killerId, Owner = owner.PlayerId, Sid = sid, Sent = at, NextAt = Time.realtimeSinceStartup + ResyncInterval });
+    }
+
+    private static void ReleaseClone(DecoyClone clone)
+    {
+        foreach (var killerId in pins.Where(p => p.Value.Clone == clone).Select(p => p.Key).ToArray()) Release(killerId);
+    }
+
+    // 戻した後、持ち主の番号が追いつくまでは、その画面では歩きの電文が捨てられる。動いていたら位置を送り直す
+    private static void StepResyncs(float now)
+    {
+        for (int i = resyncs.Count - 1; i >= 0; i--)
+        {
+            var r = resyncs[i];
+            var killer = Utils.GetPlayerById(r.Killer);
+            var owner = Utils.GetPlayerById(r.Owner);
+            if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected
+                || (short)(owner.NetTransform.lastSequenceId - r.Sid) > 0)
+            {
+                resyncs.RemoveAt(i);
+                continue;
+            }
+            if (now < r.NextAt || owner.inVent) continue;
+            Vector2 at = owner.transform.position;
+            if (Vector2.Distance(at, r.Sent) < ResyncDistance || !SnapToBudget.CanSend()) continue;
+            r.Sid++;
+            r.Sent = at;
+            r.NextAt = now + ResyncInterval;
+            SendSnap(killer, owner, at, r.Sid);
+        }
+    }
+
+    // ---- キル ----
+
+    /// <summary>
+    /// 届いたキルが分身への物なら、分身に受けさせて true (本物のキルとしては扱わない)。
+    /// 対象が分身の体 (ホストのキル) か、体を重ねている持ち主の時
+    /// </summary>
+    public static bool TryTakeKill(PlayerControl killer, PlayerControl target)
+    {
+        if (all.Count == 0 || killer == null || target == null) return false;
+        DecoyClone clone;
+        if (CustomNetObject.Is(target))
+        {
+            clone = all.FirstOrDefault(c => c.cno.NetId == target.NetId);
+            if (clone == null) return false;
+        }
+        else
+        {
+            if (!pins.TryGetValue(killer.PlayerId, out var pin) || pin.Clone.OwnerId != target.PlayerId) return false;
+            clone = pin.Clone;
+        }
+        if (clone.IsGone || !clone.cno.IsLive || GameStates.InMeetingUntilRevert || GameDataSerializePatch.DontTouch || !CanKillNow(killer)
+            || Vector2.Distance(killer.transform.position, clone.pos) > MaxKillDistance)
+        {
+            Logger.Info($"{killer.PlayerId} の分身へのキルを捨てます", Tag);
+            return true;
+        }
+        var owner = Utils.GetPlayerById(clone.OwnerId);
+        if (owner != null && CustomRoleManager.AllowsDecoyKill(killer, owner)) clone.Kill(killer);
+        return true;
+    }
+
+    private void Kill(PlayerControl killer)
+    {
+        var owner = Utils.GetPlayerById(OwnerId);
+        ReleaseClone(this);
+        killed = true;
+        Logger.Info($"{killer.GetNameWithRole()} が {OwnerId} の分身をキル", Tag);
+        // 押してもキルにならない役職 (印を付ける役職など) では、倒さずに消すだけにする
+        bool isKill = (killer.GetRoleClass() as IKiller)?.IsKiller ?? true;
+        if (isKill && owner != null)
+        {
+            SendKill(killer, owner);
+            bodies.Add(new Body { Owner = OwnerId, Pos = pos, At = Time.realtimeSinceStartup, Local = MakeLocalBody(owner, pos) });
+            new LateTask(Finish, DespawnAfterKill, "DecoyCloneDespawn");
+            // 客の手元では、演出が殺し手を死体の位置へ寄せ、クールも始める。ホストの手元では演出が走らないので、同じことをする
+            // (寄せないと、ホストの位置の番号が客の手元より遅れ、次の位置の電文が捨てられる)
+            if (killer.AmOwner)
+            {
+                killer.NetTransform.SnapTo(pos);
+                killer.SetKillCooldown(delay: false);
+            }
+        }
+        else
+        {
+            Finish();
+            killer.SetKillCooldown();
+        }
+        Killed?.Invoke();
+    }
+
+    private void Finish()
+    {
+        removed = true;
+        all.Remove(this);
+        cno.Despawn();
+    }
+
+    private void SendKill(PlayerControl killer, PlayerControl owner)
+    {
+        var client = AmongUsClient.Instance;
+        var body = cno.Body;
+        if (!body) return;
+        // 持ち主の画面では倒さずに消す (倒すと、自分の死体を自分で通報できてしまう)
+        if (!owner.AmOwner) cno.HideFromClient(owner.OwnerId);
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (!CanReceive(target) || target.PlayerId == OwnerId || cno.IsHiddenFrom(target.OwnerId)) continue;
+            var m = MessageWriter.Get(SendOption.Reliable);
+            m.StartMessage(6);
+            m.Write(client.GameId);
+            m.WritePacked(target.GetClientId());
+            m.StartMessage(1);
+            m.WritePacked(body.NetId);
+            m.Write(OwnerId);
+            m.EndMessage();
+            m.StartMessage(2);
+            m.WritePacked(killer.NetId);
+            m.Write((byte)RpcCalls.MurderPlayer);
+            m.WriteNetObject(body);
+            m.Write((int)MurderResultFlags.Succeeded);
+            m.EndMessage();
+            m.StartMessage(1);
+            m.WritePacked(body.NetId);
+            m.Write(body.PlayerId);
+            m.EndMessage();
+            m.StartMessage(1);
+            m.WritePacked(owner.Data.NetId);
+            // 送信のパッチに、書き出しを止めさせない (止めると死亡のまま戻らない)。
+            // 宛先 1 人への書き出しで未送信の印を消さない (消すと、ほかの客へ配る更新が届かなくなる)
+            uint dirty = owner.Data.DirtyBits;
+            GameDataSerializePatch.SerializeMessageCount++;
+            try { owner.Data.Serialize(m, false); }
+            finally
+            {
+                GameDataSerializePatch.SerializeMessageCount--;
+                owner.Data.DirtyBits = dirty;
+            }
+            m.EndMessage();
+            m.EndMessage();
+            client.SendOrDisconnect(m);
+            m.Recycle();
+        }
+    }
+
+    // ホストの手元の死体の絵。通報や死体を使う能力の対象にならないよう、DeadBody を外しておく
+    private static GameObject MakeLocalBody(PlayerControl owner, Vector2 at)
+    {
+        try
+        {
+            var body = UnityEngine.Object.Instantiate(GameManager.Instance.deadBodyPrefab[0]);
+            foreach (var r in body.bodyRenderers) owner.SetPlayerMaterialColors(r);
+            owner.SetPlayerMaterialColors(body.bloodSplatter);
+            var v = (Vector3)at + owner.KillAnimations[0].BodyOffset;
+            v.z = v.y / 1000f;
+            body.transform.position = v;
+            var go = body.gameObject;
+            go.tag = "Untagged";
+            foreach (var c in go.GetComponentsInChildren<Collider2D>()) c.enabled = false;
+            UnityEngine.Object.DestroyImmediate(body);
+            return go;
+        }
+        catch (Exception ex)
+        {
+            Logger.Exception(ex, Tag);
+            return null;
+        }
+    }
+
+    // ---- 通報・会議 ----
+
+    /// <summary>通報を通してよいか。分身の死体の通報は会議を開かず、その死体を消す</summary>
+    public static bool AllowsReport(PlayerControl reporter, NetworkedPlayerInfo target)
+    {
+        if (bodies.Count == 0 || reporter == null || target == null) return true;
+        var from = reporter.GetTruePosition();
+        float nearest = float.PositiveInfinity;
+        foreach (var b in bodies)
+            if (b.Owner == target.PlayerId) nearest = Mathf.Min(nearest, Vector2.Distance(from, b.Pos));
+        if (float.IsPositiveInfinity(nearest)) return true;
+        if (!Utils.GetPlayerById(target.PlayerId).IsAlive())
+        {
+            // 持ち主が本当に死んだ後は、通報した人に近い方の死体として扱う
+            var real = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b != null && b.gameObject.activeSelf && b.ParentId == target.PlayerId);
+            if (real != null && Vector2.Distance(from, real.TruePosition) <= nearest) return true;
+            if (nearest > reporter.MaxReportDistance + DecoyBodySlack) return true;
+        }
+        Logger.Info($"{reporter.PlayerId} の通報は {target.PlayerId} の分身の死体なので捨てます", Tag);
+        EraseBodies(target.PlayerId);
+        return false;
+    }
+
+    /// <summary>この人の分身の死体を画面から消す。本編の客の画面は、ホストの手元の死体に合わせ直すことで消える</summary>
+    private static void EraseBodies(byte ownerId)
+    {
+        foreach (var body in bodies.Where(b => b.Owner == ownerId).ToArray())
+        {
+            float wait = BodySettle - (Time.realtimeSinceStartup - body.At);
+            if (wait > 0f) new LateTask(() => Erase(body), wait, "DecoyBodyErase");
+            else Erase(body);
+        }
+    }
+
+    private static void Erase(Body body)
+    {
+        // 記録は会議まで残す (画面の死体をまだ消せていない客の通報を捨てるため)
+        if (!bodies.Contains(body) || GameStates.InMeetingUntilRevert) return;
+        if (body.Local) UnityEngine.Object.Destroy(body.Local);
+        ClientBodySync.Request();
+    }
+
+    /// <summary>会議が決まった時。体を戻し、分身を全部消す (死体は会議の始まりに客の手元で消える)</summary>
+    public static void OnReportDeadBody()
+    {
+        foreach (var killerId in pins.Keys.ToArray()) Release(killerId);
+        foreach (var clone in all.ToArray()) clone.Remove();
+        foreach (var body in bodies)
+            if (body.Local) UnityEngine.Object.Destroy(body.Local);
+        bodies.Clear();
+    }
+
+    // ホストがキルする時に狙える分身の体。今の狙いの人より近い時だけ返す
+    private static PlayerControl HostTarget(PlayerControl killer, float killDistance, PlayerControl current)
+    {
+        PlayerControl best = null;
+        var from = killer.GetTruePosition();
+        float bestDistance = current ? Mathf.Min(killDistance, Vector2.Distance(from, current.GetTruePosition())) : killDistance;
+        foreach (var clone in all)
+        {
+            var body = clone.cno.Body;
+            if (clone.IsGone || !clone.cno.IsLive || clone.OwnerId == killer.PlayerId || !body) continue;
+            var at = body.GetTruePosition();
+            float d = Vector2.Distance(from, at);
+            if (d > bestDistance || PhysicsHelpers.AnythingBetween(from, at, Constants.ShipAndObjectsMask, false)) continue;
+            best = body;
+            bestDistance = d;
+        }
+        return best;
+    }
+
+    [PatchBundle(PatchBundles.Core)]
+    [HarmonyPatch(typeof(ImpostorRole), nameof(ImpostorRole.FindClosestTarget))]
+    private static class HostTargetPatch
+    {
+        public static void Postfix(ImpostorRole __instance, ref PlayerControl __result)
+        {
+            if (all.Count == 0 || !AmongUsClient.Instance.AmHost || GameManagerWindow.InWindow) return;
+            var player = __instance.Player;
+            if (!player || !player.AmOwner || !CanKillNow(player)) return;
+            var clone = HostTarget(player, __instance.GetAbilityDistance(), __result);
+            if (clone) __result = clone;
+        }
+    }
+}

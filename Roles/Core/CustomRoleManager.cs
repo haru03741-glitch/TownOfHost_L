@@ -83,13 +83,7 @@ public static partial class CustomRoleManager
         if (SuddenDeath.BlocksKill(attemptKiller, attemptTarget)) return false;
         // 役職によって今キルできない状態 (ゴッドファーザーのロック・ペンギンの拉致など)
         // 例外は「止めない」として扱う (投げ続ける 1 つのせいで誰もキルできなくならないように)
-        foreach (var isBlocked in KillBlockersOthers)
-        {
-            bool blocked;
-            try { blocked = isBlocked(attemptKiller); }
-            catch (Exception ex) { Logger.Exception(ex, "KillBlocker"); blocked = false; }
-            if (blocked) return false;
-        }
+        if (IsKillBlocked(attemptKiller)) return false;
 
         var killerRole = attemptKiller.GetRoleClass();
 
@@ -447,6 +441,28 @@ public static partial class CustomRoleManager
     /// ゴッドファーザーのロック・ペンギンの拉致など、その試合の役職が登録する
     /// </summary>
     public static HashSet<Func<PlayerControl, bool>> KillBlockersOthers = new();
+
+    /// <summary>役職によって今キルできない状態か。例外は「止めない」として扱う</summary>
+    private static bool IsKillBlocked(PlayerControl killer)
+    {
+        foreach (var isBlocked in KillBlockersOthers)
+        {
+            try { if (isBlocked(killer)) return true; }
+            catch (Exception ex) { Logger.Exception(ex, "KillBlocker"); }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 相手の身代わり (分身) へのキルを通してよいか。本物のキルと同じく、キルできない状態・連打・初手のキルを止める
+    /// (相手の守りや役職の反応は、身代わりなので見ない)
+    /// </summary>
+    public static bool AllowsDecoyKill(PlayerControl killer, PlayerControl target)
+    {
+        var info = new MurderInfo(killer, target, killer, target, false, 1, 0, CustomDeathReason.Kill);
+        killer.ResetKillCooldown();
+        return CheckMurderPatch.CheckForInvalidMurdering(info, false) && !IsKillBlocked(killer) && FirstTurnMeeting.AllowKill(info, CustomDeathReason.Kill);
+    }
     /// <summary>
     /// 役職に関わらず、その人のタスクを免除するか (true で免除)。死後のタスク免除の設定など、その試合の役職が登録する
     /// </summary>
@@ -844,7 +860,7 @@ public enum CustomRoles
     EvilBusker, Busker, JackalBusker,
 
     // TownOfHost_L の役職
-    Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant,
+    Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
 
     GM,
     CounselorAndMadDilemma,

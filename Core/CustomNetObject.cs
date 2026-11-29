@@ -122,6 +122,12 @@ public sealed class CustomNetObject
     /// <summary>spawn した直後 (<see cref="NetId"/> が決まった時) に 1 回呼ぶ。MOD の客へ netId を渡す演出に使う。</summary>
     public Action<CustomNetObject> Spawned { get; set; }
 
+    // 生きている人にそっくりの体 (CreateClone)。この人の PlayerInfo を客の手元で借りる
+    private PlayerControl cloneOf;
+
+    /// <summary>ホストの手元の体 (出していなければ null)</summary>
+    public PlayerControl Body => pc ? pc : null;
+
     private CustomNetObject(string sprite, Vector2 position, byte bodyColorId)
     {
         Sprite = ClampSprite(sprite);
@@ -139,6 +145,92 @@ public sealed class CustomNetObject
         var obj = new CustomNetObject(sprite, position, bodyColorId);
         all.Add(obj);
         return obj;
+    }
+
+    /// <summary>
+    /// 生きている <paramref name="who"/> にそっくりの体を作る。絵は持たない (ChangeSprite は使えない)。出す時期の決まりは <see cref="Create"/> と同じ。
+    /// 客の手元の体は who の PlayerInfo を借りるので、who が死ぬと生きている人の画面から消える。
+    /// 借りた人と同じ人への変身は「変身していない」扱いになるので、後で PlayerInfo を送り直しても見た目の情報が欠けない
+    /// (欠けると、キルの演出の終わりが例外で止まり、死体が通報できないまま残る)。
+    /// </summary>
+    public static CustomNetObject CreateClone(PlayerControl who, Vector2 position)
+    {
+        if (!who || who.Data == null) return null;
+        var obj = Create("", position);
+        if (obj != null) obj.cloneOf = who;
+        return obj;
+    }
+
+    private bool CloneReady => cloneOf && cloneOf.Data != null && !cloneOf.Data.IsDead && !cloneOf.Data.Disconnected;
+
+    /// <summary>
+    /// 出し終えた体を points の順に歩かせる (本編の歩きと同じ位置の電文。客の画面では足の動きと向きも付く)。点は本編と同じ細かさ (30 分の 1 秒ごと) で渡す。
+    /// 取りこぼしてよい送り方で送る
+    /// </summary>
+    public void WalkAlong(Vector2[] points)
+    {
+        if (state != State.Live || !pc || points.Length == 0) return;
+        var client = AmongUsClient.Instance;
+        var nt = pc.NetTransform;
+        // 客の側の番号は spawn の分だけ先にいる
+        ushort first = (ushort)(nt.lastSequenceId + 4);
+        var w = MessageWriter.Get(SendOption.None);
+        w.StartMessage(5);
+        w.Write(client.GameId);
+        w.StartMessage(1);
+        w.WritePacked(nt.NetId);
+        w.Write(first);
+        w.WritePacked(points.Length);
+        foreach (var p in points) NetHelpers.WriteVector2(p, w);
+        w.EndMessage();
+        w.EndMessage();
+        client.SendOrDisconnect(w);
+        w.Recycle();
+        Position = points[^1];
+        nt.SnapTo(Position, (ushort)(first + points.Length));
+    }
+
+    // 体を cloneOf に変身させる (最初の位置も同じ包みで送る)
+    private void SendCloneLook(float now)
+    {
+        var client = AmongUsClient.Instance;
+        var nt = pc.NetTransform;
+        var w = MessageWriter.Get(SendOption.Reliable);
+        w.StartMessage(5);
+        w.Write(client.GameId);
+        if (CloneReady)
+        {
+            try
+            {
+                pc.Shapeshift(cloneOf, false);
+                pc.cosmetics.currentBodySprite.BodySprite.color = Color.white;
+                pc.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(Tag, $"手元の変身: {ex.Message}");
+            }
+            w.StartMessage(2);
+            w.WritePacked(pc.NetId);
+            w.Write((byte)RpcCalls.Shapeshift);
+            w.WriteNetObject(cloneOf);
+            w.Write(false);
+            w.EndMessage();
+        }
+        nt.SnapTo(Position);
+        w.StartMessage(2);
+        w.WritePacked(nt.NetId);
+        w.Write((byte)RpcCalls.SnapTo);
+        NetHelpers.WriteVector2(Position, w);
+        w.Write(nt.lastSequenceId);
+        w.EndMessage();
+        w.EndMessage();
+        client.SendOrDisconnect(w);
+        w.Recycle();
+        SnapToBudget.Record();
+        nextSpritePacketAt = now + SpritePacketGap;
+        state = State.Sprited;
+        stepAt = now + ResnapDelay;
     }
 
     /// <summary>この PlayerControl は CNO か。客から来た操作の対象を確かめるのに使う。</summary>
@@ -393,7 +485,8 @@ public sealed class CustomNetObject
                 else if (state == State.Visible)
                 {
                     if (now < nextSpritePacketAt || inMeeting) return;
-                    SendSprite(now, Sprite, bodyColorId, new[] { this }, first: this);
+                    if (cloneOf is not null) SendCloneLook(now);
+                    else SendSprite(now, Sprite, bodyColorId, new[] { this }, first: this);
                 }
                 else
                 {
@@ -540,7 +633,8 @@ public sealed class CustomNetObject
                 stream.WritePacked(target.OwnerId);
                 stream.StartMessage(1);
                 stream.WritePacked(pc.NetId);
-                stream.Write(VisibilityIdFor(target));
+                // 分身の元の人がもういない時も、可視化はする (しないと、客がプレイヤーの情報を待ち続けて切れる)
+                stream.Write(CloneReady ? cloneOf.PlayerId : VisibilityIdFor(target));
                 stream.EndMessage();
                 stream.StartMessage(2);
                 stream.WritePacked(pc.NetId);
@@ -560,7 +654,7 @@ public sealed class CustomNetObject
         }
         Log.Info(Tag, $"可視化 netId={pc.NetId} 客={targets.Count}");
         nextSpawnAt = now + Mathf.Max(MinSpawnGap, targets.Count / VisibilityPerSecond);
-        pc.CachedPlayerData = PlayerControl.LocalPlayer.Data;
+        pc.CachedPlayerData = CloneReady ? cloneOf.Data : PlayerControl.LocalPlayer.Data;
         state = State.Visible;
         stepAt = now + SpriteDelay;
     }

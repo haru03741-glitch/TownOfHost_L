@@ -65,6 +65,8 @@ class CheckMurderPatch
         if (!AmongUsClient.Instance.AmHost || AmongUsClient.Instance.IsGameOver) return false;
         // GameManager を差し替えている窓の間は、客がキルの電文を処理できないのでキルを通さない
         if (GameManagerWindow.InWindow) return false;
+        // 分身へのキル (体を分身に重ねている持ち主へのキルも) は、分身が受ける
+        if (DecoyClone.TryTakeKill(__instance, target)) return false;
         // CNO へのキルは Core の前置で捨てている (前置は全部走るので、ここでも見る)
         if (Core.CustomNetObject.Is(target) || Core.CustomNetObject.Is(__instance)) return false;
 
@@ -632,6 +634,8 @@ partial class ReportDeadBodyPatch
         if (target != null && !SpecialMeeting && Revive.WasRevived(target.PlayerId) && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? true)) return false;
         // 動かした死体を、動かす前の所 (本編の客の画面では覆いの下に残っている) から通報したものは捨てる
         if (AmongUsClient.Instance.AmHost && !ForceReport && !SpecialMeeting && !DeadBodyMover.AllowsReport(__instance, target)) return false;
+        // 分身の死体の通報は捨てて、死体を消す
+        if (AmongUsClient.Instance.AmHost && !ForceReport && !SpecialMeeting && !DecoyClone.AllowsReport(__instance, target)) return false;
         // 本人の画面だけ生きている幽霊の通報 (緊急ボタンも) は、会議を開かずに止め役へ回す
         if (AmongUsClient.Instance.AmHost && !ForceReport && TempGhost.TryInterrupt(__instance)) return false;
         // 一時的に幽霊になっている人は、会議の前に戻す (戻す SetRole が落ち着くまで、下で通報を預かる)
@@ -811,6 +815,7 @@ partial class ReportDeadBodyPatch
         // 会議で死体は全部片付くので、死体の覆いも外す
         Step(DeadBodyEraser.OnReportDeadBody, "DeadBodyEraser.OnReportDeadBody");
         Step(DeadBodyMover.OnReportDeadBody, "DeadBodyMover.OnReportDeadBody");
+        Step(DecoyClone.OnReportDeadBody, "DecoyClone.OnReportDeadBody");
         Step(AbilityCooldownClock.ClearAll, "AbilityCooldownClock.ClearAll");
         Step(() => Utils.NotifyRoles(isForMeeting: true, NoCache: true), "ReportDeadBody.NotifyRoles");
         Step(Utils.SyncAllSettings, "ReportDeadBody.SyncAllSettings");
