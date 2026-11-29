@@ -123,7 +123,6 @@ Thank you for finding and using TOH_L!<br>
   - 設定の検索の一致判定 (More Roles Plus 経由)
   - 波動砲のためとビームを偽の PlayerControl の名前で描く方法
   - 通常モードの試合で、Mod を入れていない参加者にもかくれんぼの鬼の体と懐中電灯を出す仕組み
-  - 追放の画面に陣営・役職・残りのキル役の数を出す仕組みを、公式サーバーで通る形 (追放者の名前の差し替えだけで出す) にしたもの
 - [Endless Host Roles](https://github.com/Gurge44/EndlessHostRoles)
   - バスカー (一時的に幽霊になって戻る仕組み・戻る時にマップの外かどうかを見る判定)
   - 配布物に入れる Unity Doorstop
