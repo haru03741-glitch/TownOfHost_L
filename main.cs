@@ -31,8 +31,6 @@ public partial class Main : BasePlugin
     public static readonly string ModName = "Town Of Host_L";
     // modの色 / Mod Color (Default: #00bfff)
     public static readonly string ModColor = "#ffff00";
-    // 公開ルームを許可する / Allow Public Room (Default: true)
-    public static readonly bool AllowPublicRoom = true;
     // フォークID / ForkId (Default: OriginalTOH)
     public static readonly string ForkId = "TOH_L";
     // Discordボタンを表示するか / Show Discord Button (Default: true)
@@ -58,8 +56,6 @@ public partial class Main : BasePlugin
     public const string PluginVersion = "0.0.2";
     // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
-    // このバージョンのみで公開ルームを無効にする場合
-    public static readonly bool IsPublicAvailableOnThisVersion = true;
     // プレリリースかどうか
     public static bool IsPrerelease { get; } = false;
     public const string PluginSubVersion = "β";

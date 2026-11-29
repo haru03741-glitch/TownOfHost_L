@@ -90,16 +90,6 @@ namespace TownOfHostL
                     // __instance を捕まえると前のロビーの GameStartManager がずっと残るので、押された時の物を引く
                     buttonComponent.OnClick.AddListener((Action)(() => { if (GameStartManager.InstanceExists) GameStartManager.Instance.ResetStartState(); }));
                     cancelButton.gameObject.SetActive(false);
-
-                    if (!AmongUsClient.Instance.AmHost) return;
-
-                    // Make Public Button
-                    if (!Main.AllowPublicRoom || ModUpdater.hasUpdate || !VersionChecker.IsSupported || !Main.IsPublicAvailableOnThisVersion)
-                    {
-                        __instance.HostPrivateButton.inactiveTextColor = Palette.DisabledClear;
-                        __instance.HostPrivateButton.activeTextColor = Palette.DisabledClear;
-                    }
-
                 }
                 catch (Exception ex)
                 {

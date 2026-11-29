@@ -10,35 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL
 {
-    class CannotUsePublicRoom
-    {
-        public static string ShowMessage()
-        {
-            var message = "";
-            if (!Main.AllowPublicRoom) message = GetString("DisabledByProgram");
-            else if (!Main.IsPublicAvailableOnThisVersion) message = GetString("PublicNotAvailableOnThisVersion");
-            else if (ModUpdater.hasUpdate) message = GetString("CanNotJoinPublicRoomNoLatest");
-            else if (!VersionChecker.IsSupported) message = GetString("UnsupportedVersion");
-            return message;
-        }
-    }
-
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.MakePublic))]
-    class MakePublicPatch
-    {
-        public static bool Prefix(GameStartManager __instance)
-        {
-            if (!Main.AllowPublicRoom || ModUpdater.hasUpdate || !VersionChecker.IsSupported || !Main.IsPublicAvailableOnThisVersion)
-            {
-                var message = CannotUsePublicRoom.ShowMessage();
-                Logger.Info(message, "MakePublicPatch");
-                Logger.SendInGame(message);
-                return false;
-            }
-            return true;
-        }
-    }
-
     [HarmonyPatch(typeof(SplashManager), nameof(SplashManager.Update))]
     class SplashLogoAnimatorPatch
     {

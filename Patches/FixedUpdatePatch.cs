@@ -58,9 +58,6 @@ namespace TownOfHostL
                 if (AmongUsClient.Instance.AmHost)
                 {
                     // 実行クライアントがホストの場合のみ実行
-                    if (GameStates.IsLobby && (!Main.AllowPublicRoom || ModUpdater.hasUpdate || !VersionChecker.IsSupported || !Main.IsPublicAvailableOnThisVersion) && AmongUsClient.Instance.IsGamePublic)
-                        AmongUsClient.Instance.ChangeGamePublic(false);
-
                     if (GameStates.IsInTask && !ReportDeadBodyPatch.CannotReportList.Contains(__instance.PlayerId) && ReportDeadBodyPatch.WaitReport[__instance.PlayerId].Count > 0)
                     {
                         var info = ReportDeadBodyPatch.WaitReport[__instance.PlayerId][0];
