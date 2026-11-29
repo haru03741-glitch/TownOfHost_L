@@ -230,6 +230,7 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     public Vector2? standReturnPos;
 
     public bool standSummoned;
+    private readonly TownOfHostL.Modules.RoleView.KillerMask killerMask = new();
 
     public bool standCreated;
 
@@ -310,6 +311,8 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     public override void Add()
 
     {
+
+        killerMask.Clear();
 
         EnableKillAbility = OptionEnableKillAbility.GetBool();
 
@@ -589,9 +592,8 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
         stand.RpcSetRoleDesync(RoleTypes.Phantom, stand.GetClientId());
 
-        foreach (var imp in Main.AllAlivePlayerControls.Where(pc => pc.GetCustomRole().IsImpostor()))
-
-            imp.RpcSetRoleDesync(RoleTypes.Scientist, stand.GetClientId());
+        // 召喚の間は分身の画面で分身が Phantom (インポスター側) になるので、分身の画面でキル系の役職に見える人を科学者に見せる
+        killerMask.Hide(stand, includeHost: true);
 
 
 
@@ -638,9 +640,7 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
         stand.RpcSetRoleDesync(RoleTypes.Crewmate, stand.GetClientId());
 
-        foreach (var imp in Main.AllAlivePlayerControls.Where(pc => pc.GetCustomRole().IsImpostor()))
-
-            imp.RpcSetRoleDesync(RoleTypes.Impostor, stand.GetClientId());
+        killerMask.Restore(stand);
 
 
 
@@ -748,8 +748,7 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
         {
             if (Player.GetRoleClass() != this || stand == null || !stand.IsAlive() || standPlayerId != stand.PlayerId) return;
             stand.RpcSetRoleDesync(RoleTypes.Crewmate, stand.GetClientId());
-            foreach (var imp in Main.AllAlivePlayerControls.Where(pc => pc.GetCustomRole().IsImpostor()))
-                imp.RpcSetRoleDesync(RoleTypes.Impostor, stand.GetClientId());
+            killerMask.Restore(stand);
         });
 
 

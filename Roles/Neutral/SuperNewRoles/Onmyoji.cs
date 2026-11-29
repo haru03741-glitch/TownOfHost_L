@@ -92,6 +92,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
     bool hasCompletedTaskRequirement;
 
     bool nominateMode;
+    private readonly RoleView.KillerMask killerMask = new();
 
 
 
@@ -261,6 +262,8 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
         nominateMode = false;
 
         lastCDDisplay = -1;
+
+        killerMask.Clear();
 
 
     }
@@ -711,25 +714,11 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
-        foreach (var pc in Main.AllAlivePlayerControls)
-
-        {
-
-            var role = pc.GetCustomRole();
-
-            if (role.IsImpostor())
-
-                RoleView.SendIfChanged(pc, Player,
-
-                    toNominateMode ? RoleTypes.Scientist : role.GetRoleTypes());
-
-            if (Is(pc))
-
-                RoleView.SendIfChanged(pc, Player,
-
-                    toNominateMode ? RoleTypes.Impostor : baseRole);
-
-        }
+        // 指名モードの間は本人の画面で本人が Impostor になるので、本人の画面でキル系の役職に見える人を科学者に見せる
+        // (仲間に見えるとキルのボタンで指名できない)
+        if (toNominateMode) killerMask.Hide(Player, includeHost: true);
+        RoleView.SendIfChanged(Player, Player, toNominateMode ? RoleTypes.Impostor : baseRole);
+        if (!toNominateMode) killerMask.Restore(Player);
 
 
 

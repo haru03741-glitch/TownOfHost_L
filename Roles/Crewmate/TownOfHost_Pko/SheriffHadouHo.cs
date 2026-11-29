@@ -73,6 +73,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     HadouHoBeam beam;
     bool BeamFacingLeft;
     bool beamMode;
+    private readonly RoleView.KillerMask killerMask = new();
     float nowcool;
     int LastCooltime;
 
@@ -120,6 +121,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         SelfDestructOnMiss = OptionSelfDestructOnMiss.GetBool();
         spawnCooldownStarted = false;
         beamMode = false;
+        killerMask.Clear();
         nowcool = Cooldown;
         LastCooltime = (int)Cooldown;
         beam = new HadouHoBeam(Player, drawnByClientEffects: false);
@@ -180,16 +182,10 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     void ApplyModeDesync(bool toBeamMode)
     {
         if (!Player.IsAlive()) return;
-        foreach (var pc in Main.AllAlivePlayerControls)
-        {
-            var role = pc.GetCustomRole();
-            if (role.IsImpostor())
-                RoleView.SendIfChanged(pc, Player,
-                    toBeamMode ? RoleTypes.Scientist : role.GetRoleTypes());
-            if (Is(pc))
-                RoleView.SendIfChanged(pc, Player,
-                    toBeamMode ? RoleTypes.Phantom : RoleTypes.Engineer);
-        }
+        // ビームモードの間は本人の画面で本人が Phantom (インポスター側) になるので、本人の画面でキル系の役職に見える人を科学者に見せる
+        if (toBeamMode) killerMask.Hide(Player, includeHost: true);
+        RoleView.SendIfChanged(Player, Player, toBeamMode ? RoleTypes.Phantom : RoleTypes.Engineer);
+        if (!toBeamMode) killerMask.Restore(Player);
         _ = After(() =>
         {
             Player.RpcResetAbilityCooldown(sync: true);

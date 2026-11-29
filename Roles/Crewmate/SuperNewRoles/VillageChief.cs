@@ -107,6 +107,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
     bool appointMode;
+    private readonly RoleView.KillerMask killerMask = new();
 
     bool hasAppointed;
 
@@ -328,6 +329,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
         LastCooltime = -1;
 
+        killerMask.Clear();
 
     }
 
@@ -612,25 +614,11 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
-        foreach (var pc in Main.AllAlivePlayerControls)
-
-        {
-
-            var role = pc.GetCustomRole();
-
-            if (role.IsImpostor())
-
-                RoleView.SendIfChanged(pc, Player,
-
-                    toAppointMode ? RoleTypes.Scientist : role.GetRoleTypes());
-
-            if (Is(pc))
-
-                RoleView.SendIfChanged(pc, Player,
-
-                    toAppointMode ? RoleTypes.Impostor : RoleTypes.Engineer);
-
-        }
+        // 任命モードの間は本人の画面で本人が Impostor になるので、本人の画面でキル系の役職に見える人を科学者に見せる
+        // (仲間に見えるとキルのボタンで任命できない)
+        if (toAppointMode) killerMask.Hide(Player, includeHost: true);
+        RoleView.SendIfChanged(Player, Player, toAppointMode ? RoleTypes.Impostor : RoleTypes.Engineer);
+        if (!toAppointMode) killerMask.Restore(Player);
 
 
 
