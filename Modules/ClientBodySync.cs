@@ -372,6 +372,9 @@ public static class ClientBodySync
             if (pc.roleAssigned) return "role locked";
             // 戻す幽霊の役職はクルーかインポスターの幽霊だけ (守護天使などは作り直すと能力の状態が失われる)
             if (pc.Data.Role == null || pc.Data.Role.Role is not (RoleTypes.CrewmateGhost or RoleTypes.ImpostorGhost)) return "ghost role";
+            // 本人の死体を残す時、作り直しは本人の画面で本人をもう一度殺す。本編は殺された本人にキルの演出を出すので、送らない
+            foreach (var k in keep)
+                if (k.Parent.PlayerId == pc.PlayerId) return "own body";
         }
         else
         {
