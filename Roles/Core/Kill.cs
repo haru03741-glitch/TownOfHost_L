@@ -98,6 +98,7 @@ public static class Kill
             DeadBodyEraser.ExileInsteadOfMurder(appearanceKiller, appearanceTarget);
             return;
         }
+        DecoyClone.ReleaseOwner(appearanceTarget.PlayerId);
         // 溶かす手当ては、キルの電文より前に送る
         if (dissolveBody) DissolveKill.Prepare(appearanceKiller, appearanceTarget);
         appearanceKiller.RpcMurderPlayer(appearanceTarget, true);

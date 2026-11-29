@@ -347,6 +347,16 @@ public sealed class DecoyClone
         resyncs.Add(new Resync { Killer = killerId, Owner = owner.PlayerId, Sid = sid, Sent = at, NextAt = Time.realtimeSinceStartup + ResyncInterval });
     }
 
+    /// <summary>
+    /// この人を本当に殺す電文の前に呼ぶ。分身に重ねている体を全員の画面で本物の位置へ戻す
+    /// (戻さないと、その画面では殺した人と死体が分身の所に出る)
+    /// </summary>
+    public static void ReleaseOwner(byte ownerId)
+    {
+        if (pins.Count == 0) return;
+        foreach (var killerId in pins.Where(p => p.Value.Clone.OwnerId == ownerId).Select(p => p.Key).ToArray()) Release(killerId);
+    }
+
     private static void ReleaseClone(DecoyClone clone)
     {
         foreach (var killerId in pins.Where(p => p.Value.Clone == clone).Select(p => p.Key).ToArray()) Release(killerId);
