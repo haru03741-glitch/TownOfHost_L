@@ -844,7 +844,7 @@ public enum CustomRoles
     EvilBusker, Busker, JackalBusker,
 
     // TownOfHost_L の役職
-    Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker,
+    Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant,
 
     GM,
     CounselorAndMadDilemma,

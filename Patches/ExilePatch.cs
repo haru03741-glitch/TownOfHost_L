@@ -136,6 +136,7 @@ namespace TownOfHostL
             FallFromLadder.Reset();
             Utils.CountAlivePlayers(true);
             Utils.AfterMeetingTasks();
+            Modules.Net.MeetingEscape.AfterExile();
             HamoExperimental.AfterExile();
             FirstTurnMeeting.OnExileFinished();
             // 会議と追放の間に客の画面で名前の色が役職の色 (インポスターの赤) に塗り直されることがある。

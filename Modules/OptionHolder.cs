@@ -1231,6 +1231,7 @@ public static partial class Options
         CrewTOH = 33000,
         CrewY = 40000,
         CrewPorted = 44000,
+        CrewL = 46000,
 
         // Neutral
         NeuJackal = 51000,
