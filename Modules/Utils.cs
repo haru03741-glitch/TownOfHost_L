@@ -1790,7 +1790,6 @@ public static partial class Utils
         // 天秤会議の途中で天秤が役職を失ったり抜けたりしても、次の天秤会議が開けるように戻す
         Balancer.AfterMeetingReset();
 
-        Counselor.AfterMeetingTask();
         ChainShifterAddon.AfterMeetingTasks();
         VentEnterTask.AfterMeetingTasks();
 

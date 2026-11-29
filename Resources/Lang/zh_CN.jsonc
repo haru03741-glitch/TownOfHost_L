@@ -36,7 +36,6 @@
   "EvilNekomata": "双尾妖猫",
   "AntiAdminer": "监管者",
   "CursedWolf": "被诅咒的狼",
-  "Greedier": "贪婪者",
   "Ambitioner": "渴望者",
   "Scavenger": "清道夫",
 
@@ -63,7 +62,6 @@
   "EvilNekomataInfo": "让我们在路上找一些人吧",
   "AntiAdminerInfo": "我希望管理员能离开",
   "CursedWolfInfo": "杀我是愚蠢的",
-  "GreedierInfo": "让我们再多杀一个",
   "AmbitionerInfo": "无法停止，无法停止",
   "ScavengerInfo": "要不 我把它吃了？",
 
@@ -169,10 +167,6 @@
     "(内鬼阵营)",
     "当一个人要被别人杀死时。保护他不被那个人杀死。"
   ],
-  "GreedierInfoLong": [
-    "(内鬼阵营)",
-    "对于奇数次和偶数次的击杀，使用不同的击杀冷却。每次开会都会重新设置贪婪者的击杀冷却，并且总是以奇数击杀冷却开头。"
-  ],
   "AmbitionerInfoLong": [
     "(内鬼阵营)",
     "对于每次击杀，击杀冷却都会缩短一个设置的乘数。每过一局就重置一次。"
@@ -188,8 +182,6 @@
   "MadSnitch": "背叛的告密者",
   "MadSheriff": "背叛的警长",
   "MadDictator": "背叛的独裁者",
-  "MadNatureCalls": "背叛的自然呼声",
-  "MadBrackOuter": "背叛的控灯人",
   "SKMadmate": "叛徒跟班",
 
   "MadmateInfo": "帮助内鬼",
@@ -198,8 +190,6 @@
   "MadSnitchInfo": "完成任务后来帮助内鬼",
   "MadSheriffInfo": "帮助内鬼",
   "MadDictatorInfo": "帮助内鬼",
-  "MadNatureCallsInfo": "帮助内鬼",
-  "MadBrackOuterInfo": "帮助内鬼",
   "MadNimrodInfo": "帮助内鬼",
   "MadScientistInfo": "帮助内鬼",
   "MadJesterInfo": "帮助内鬼",
@@ -228,15 +218,6 @@
   "MadDictatorInfoLong": [
     "(内鬼阵营)",
     "船员但站在内鬼一边。内鬼和对方都认不出来。没有任务。如果你在会议中投了某人的票，你可以迫使会议结束并绞死你投的那个人。他自己在投票的同时也会死去。"
-  ],
-  "MadNatureCallsInfoLong": [
-    "(内鬼阵营)",
-    "船员但站在内鬼一边。内鬼和对方都认不出来。可以用管道，没有。这个效果只在飞艇期间被激活。每次你进入一个通风口，四个休息室的厕所门同时打开。"
-  ],
-  "MadBrackOuterInfoLong": [
-    "(内鬼阵营)",
-    "船员但站在内鬼一边。内鬼和对方都认不出来。可以用管道，没有任务。",
-    "进入通风口时停电（应设置更长的通风口冷却时间）。停电可以叠加在内鬼造成的破坏上（尽管他们在通信破坏期间不能钻管）。"
   ],
   "SKMadmateInfoLong": [
     "(内鬼阵营):",
@@ -862,8 +843,6 @@
   "MafiaCanKillImpostorCount": "剩余的可以被击杀的内鬼的数量",
   "AntiAdminerCanCheckCamera": "可以检查摄像头",
   "CursedWolfGuardSpellTimes": "守护和下咒时间",
-  "GreedierOddKillCooldown": "奇数击杀冷却",
-  "GreedierEvenKillCooldown": "偶数击杀冷却",
   "AmbitionerKillCoolDecreaseRate": "击杀冷却降低率",
   "ChaserChaseCooldown": "追逐冷却时间",
   "ChaserReturnPosition": "返回原位",

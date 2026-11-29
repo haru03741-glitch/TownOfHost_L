@@ -63,7 +63,6 @@
   "EvilNekomata": "イビル猫又",
   "AntiAdminer": "アンチアドミナー",
   "CursedWolf": "呪狼",
-  "Greedier": "グリーディア",
   "Ambitioner": "アンビショナー",
   "Scavenger": "スカベンジャー",
   "EvilDiviner": "イビルディバイナー",
@@ -72,17 +71,14 @@
   "StrayWolf": "はぐれ狼",
   "EvilIgnition": "イビルイグニッション",
   "Escalationer": "エスカレーショナー",
-  "EvilDyer": "イビル真っ赤",
   "BestieWolf": "ベスティーウルフ",
   "EvilGuesser": "イビルゲッサー",
   "SelfBomber": "自爆魔",
-  "GrudgeCharger": "グラージチャージャー",
   "Charger": "チャージャー",
   "Chaser": "チェイサー",
   "CharismaStar": "カリスマスター",
   "EvilHacker": "イビルハッカー",
   "Telekinetic": "テレキネス",
-  "Administer": "アドミニスター",
 
   "CustomImpostorInfo": "あんな能力も使えるようになりました",
   "EvilWatcherInfo": "みんなの投票に目を光らせよう",
@@ -108,7 +104,6 @@
   "EvilNekomataInfo": "誰かを道連れにしよう",
   "AntiAdminerInfo": "アドミンなんて無くなればいい",
   "CursedWolfInfo": "私を斬るなんて愚かだ",
-  "GreedierInfo": "さらにもう一回キルしよう",
   "AmbitionerInfo": "やめられないとまらない",
   "ScavengerInfo": "クルーを食べつくそう",
   "EvilDivinerInfo": "役職を知って騙ろう",
@@ -117,18 +112,15 @@
   "StrayWolfInfo": "仲間、、おるかな、、",
   "EvilIgnitionInfo": "寄り添うものならば、私が発火します",
   "EscalationerInfo": "キルする度に焦っていく",
-  "EvilDyerInfo": "皆を赤色に染めてやるんだ",
   "BestieWolfInfo": "うちはサポートにまわります",
   "AfterBestieWolfInfo": "仲間おらんなった、、なんで、、",
   "EvilGuesserInfo": "推測して撃ち抜こう",
   "SelfBomberInfo": "みんな死んじゃえ",
-  "GrudgeChargerInfo": "恨みが溜まり襲い掛かる",
   "ChargerInfo": "力を一気に解放する、、今だ！",
   "ChaserInfo": "地の果てまで追いかける…",
   "CharismaStarInfo": "オレんとこ来ないか？",
   "EvilHackerInfo": "アドミンを駆使しクルーをキルせよ",
   "TelekineticInfo": "念力で殺せ",
-  "AdministerInfo": "最終位置を監視し優位に付け",
 
   "CustomImpostorInfoLong": [
     "[インポスター陣営]",
@@ -247,10 +239,6 @@
     "誰かにキルされそうになった時、その人からキルをガードして呪殺する。(設定回数まで)",
     "呪殺した時、自身のキルクールは通常の半分にセットされる。"
   ],
-  "GreedierInfoLong": [
-    "[インポスター陣営]",
-    "キル奇数回目と偶数回目でキルクールが異なるインポスター。会議が入る毎にリセットされ、必ず奇数回目キルクールからになる。"
-  ],
   "AmbitionerInfoLong": [
     "[インポスター陣営]",
     "キルする毎にキルクールが設定倍率短くなる。ターン毎にキルクールはリセットされる。"
@@ -295,10 +283,6 @@
     "[インポスター陣営]",
     "自身がキルすると、全員のプレイヤースピードが上昇する。また、自身のみキルする度にキルクールが短くなる。"
   ],
-  "EvilDyerInfoLong": [
-    "[インポスター陣営]",
-    "自身が誰かキルすると全員が一定時間、赤色の姿になる。"
-  ],
   "BestieWolfInfoLong": [
     "[インポスター陣営]",
     "仲間想いなため相方へのサポートをするが、単独な狼になった時には孤独が寂しくなり暴走する。",
@@ -317,12 +301,6 @@
     "透明化することで自身の周囲にいるクルーを全員キルして自分も死にます。",
     "さあ! 私と共に死んでもらうぞ!!",
     "爆破!!!!"
-  ],
-  "GrudgeChargerInfoLong": [
-    "[インポスター陣営]",
-    "キルボタンを使ってキル回数をチャージ、シェイプ選択でキルターゲットを選択し、ターゲットに近づくと自動でキルをする。",
-    "通常キル・変身不可。ターゲットは次のターンになるかキルするまで変更ができない。同ターン2人目以降はクールダウン無しでターゲットを選択できる。",
-    "チャージは１ゲージ溜まり切るとキル可能回数が増加する。"
   ],
   "ChargerInfoLong": [
     "[インポスター陣営]",
@@ -351,10 +329,6 @@
     "[インポスター陣営]",
     "キルモーション無しでキルができる。設定により、テレキネスキルの死因が念殺になる。"
   ],
-  "AdministerInfoLong": [
-    "[インポスター陣営]",
-    "会議中、生存者全員の会議前にいた部屋を知ることができる。"
-  ],
 
   // ==== マッドメイト系役職 ====
   "Madmate": "マッドメイト",
@@ -362,8 +336,6 @@
   "MadSnitch": "マッドスニッチ",
   "MadSheriff": "マッドシェリフ",
   "MadDictator": "マッドディクテーター",
-  "MadNatureCalls": "マッドネイチャコール",
-  "MadBrackOuter": "マッドブラックアウター",
   "MadNimrod": "マッドニムロッド",
   "MadScientist": "マッド科学者",
   "MadJester": "マッドジェスター",
@@ -377,8 +349,6 @@
   "MadSnitchInfo": "タスクを済ませ、インポスターと内通せよ",
   "MadSheriffInfo": "自爆により混乱させろ",
   "MadDictatorInfo": "独裁者となり道連れせよ",
-  "MadNatureCallsInfo": "ベントでトイレのドアが開く",
-  "MadBrackOuterInfo": "ベント開閉で停電を起こせ",
   "MadNimrodInfo": "誰か選んで道連れせよ",
   "MadScientistInfo": "バイタルを見ながら援助しろ",
   "MadJesterInfo": "追放されて勝利せよ",
@@ -412,16 +382,6 @@
     "[インポスター陣営]:",
     "クルーだがインポスターの味方をする。インポスターと互いに認識できない。タスクはない。",
     "会議中に自投票でモードに入り、次に誰かへ投票すると、会議を強制終了させて投票先を吊る事ができる。投票したタイミングで自身も死ぬ。"
-  ],
-  "MadNatureCallsInfoLong": [
-    "[インポスター陣営]:",
-    "クルーだがインポスターの味方をする。インポスターと互いに認識できない。ベントが使え、タスクはない。",
-    "エアシップの時のみ効果を発動する。ベントに入る度ラウンジトイレのドアが4つ同時に開く。"
-  ],
-  "MadBrackOuterInfoLong": [
-    "[インポスター陣営]:",
-    "クルーだがインポスターの味方をする。インポスターと互いに認識できない。ベントが使え、タスクはない。",
-    "ベントに入ることで停電を起こすことが出来る（ベントクールダウンを長めに設定するべし）。自身が起こした停電中にもう一回ベントに入ると停電は解除される。インポスターが起こしたサボには重ねることが可能（コミュサボ中はそもそもベント入れないが）。"
   ],
   "MadNimrodInfoLong": [
     "[インポスター陣営]:",
@@ -484,9 +444,6 @@
   "SillySheriff": "バカシェリフ",
   "Sympathizer": "共鳴者",
   "Blinder": "ブラインダー",
-  "Medic": "メディック",
-  "GrudgeSheriff": "グラージシェリフ",
-  "CandleLighter": "キャンドルライター",
   "FortuneTeller": "占い師",
   "Psychic": "霊媒師",
   "Nimrod": "ニムロッド",
@@ -523,9 +480,6 @@
   "SillySheriffInfo": "ごめん、ちょっと調子悪いみたい",
   "SympathizerInfo": "ふたりで白をとり合おう",
   "BlinderInfo": "私をキルしてもいいんだよ?",
-  "MedicInfo": "あなただけは斬られてほしくないんだ",
-  "GrudgeSheriffInfo": "私には恨まれないようにしてくれ",
-  "CandleLighterInfo": "ろうが無くなるまでには、、",
   "FortuneTellerInfo": "役職を占おう",
   "PsychicInfo": "貴方の能力を使いたかった",
   "NimrodInfo": "あなたと共に霊界へ向かおう",
@@ -662,21 +616,6 @@
     "独立した視野を持つクルー。",
     "キルしてきた人の視野をブラインダー自身の視野と同じにさせる。キルした人は元設定に関わらず停電の影響を受けるようになる。"
   ],
-  "MedicInfoLong": [
-    "[クルー陣営]",
-    "自身以外の誰か1人に1回、キルを防ぐシールドを付与することが出来る。タスクターン中、ベントに出入りすることで付与するプレイヤーを指定できる。",
-    "シールドが張られた側はシールド付与、キルガード共に確認できない。メディック側はシールドを付与するとそのプレイヤーにマークが付き、シールドがキルにより剝がされるとそのマークは消える。"
-  ],
-  "GrudgeSheriffInfoLong": [
-    "[クルー陣営]",
-    "ベントでキルしたいプレイヤーを選択する。その人に近づいた時、クルー陣営でなければキルすることができる。",
-    "その人がクルー等グラージシェリフがキルできない役職であった場合、近づいた時に自殺する。"
-  ],
-  "CandleLighterInfoLong": [
-    "[クルー陣営]",
-    "視界がろうそくのようにだんだんと小さく狭くなっていく。しかし他人と違いろうそくで周りを灯している為、停電の影響は受けない。",
-    "タスクを全て完了させると新たに一本ろうそくが供給され、一番明るい状態に点け直すことができる。"
-  ],
   "FortuneTellerInfoLong": [
     "(クルーメイト陣営):",
     "占うことで、他のプレイヤーの役職をみることができる。",
@@ -745,13 +684,11 @@
   "Lawyer": "弁護士",
   "Pursuer": "追跡者",
   "Totocalcio": "トトカルチョ",
-  "Duelist": "決闘者",
   "God": "神",
   "Ogre": "鬼",
   "Pirate": "海賊",
   "Gang": "一味",
   "ChainShifter": "チェインシフター",
-  "Vendetta": "ヴェンデッタ",
 
   "ArsonistInfo": "燃やせ",
   "JesterInfo": "追放されよう",
@@ -778,13 +715,11 @@
   "LawyerInfo": "依頼人の為に私、動きます",
   "PursuerInfo": "依頼人いなくなっちゃった",
   "TotocalcioInfo": "私の勝利は貴方に任せる",
-  "DuelistInfo": "貴方は因縁の相手、いざ勝負！",
   "GodInfo": "あなたは神だ",
   "OgreInfo": "金棒を持たせたな？",
   "PirateInfo": "海賊団船長とはこの私だ",
   "GangInfo": "一味として船長を勝たせるんだ",
   "ChainShifterInfo": "あなたは負けよっ！",
-  "VendettaInfo": "あいつに怨念があんねん",
 
   "ArsonistInfoLong": [
     "(ニュートラル):",
@@ -884,11 +819,6 @@
     "キルボタンを使用して、誰かに「賭ける」ことが可能。賭けた対象プレイヤーが勝利すると、無条件で自身も追加で勝利できる。",
     "「賭ける」先は設定により途中で変更することも可能。ただし生存人数が減るごとに「賭ける」クールタイムが長くなる。"
   ],
-  "DuelistInfoLong": [
-    "[ニュートラル]",
-    "初手会議に投票した相手を自身の宿敵にする。初手会議の投票時、決闘者の投票先は全視点見えない。初手会議で宿敵を決定しないと自殺する。",
-    "宿敵決定後、宿敵目線でも決闘者が誰か表示され、決闘者・宿敵の勝利条件は「勝利判定時に自身が生存、且つ宿敵(決闘者)が死亡で追加勝利」となる。"
-  ],
   "GodInfoLong": [
     "(ニュートラル):",
     "全員の役職がわかります。",
@@ -927,25 +857,12 @@
     "チェインシフターは他のクルーの近くにしばらくいることで相手に移すことができる。",
     "チェインシフターを移した後に変化した役職で勝利できる。"
   ],
-  "VendettaInfoLong": [
-    "[ニュートラル]",
-    "自身が生存していてかつ自身で選択した対象が死亡した状態でいずれかの陣営が勝利した時、追加勝利できる。",
-    "初ターン以外で任意のプレイヤーをキルできる。ただし、キルはターン中に1回のみ。",
-    "対象は初手会議に相手に投票して指定する。初手会議の投票時、ヴェンデッタの投票先は全視点で見えない。初手会議で対象を決定しないと自殺する。",
-    "設定により、自身が対象をキルしていないと勝利できないようにできる。"
-  ],
 
   // ==== Unit-Role ====
   "UnitRoles": "ユニット役職",
 
   // ==== Name ====
-  "CounselorAndMadDilemma": "<color=#ffc0cb>カウンセラー</color>＆<color=#ff1919>マッドジレンマ</color>",
-  "Counselor": "カウンセラー",
-  "MadDilemma": "マッドジレンマ",
 
-  "GodfatherAndJanitor": "<color=#ff1919>ゴッドファーザー</color>＆<color=#ff1919>ジャニター</color>",
-  "Godfather": "ゴッドファーザー",
-  "Janitor": "ジャニター",
 
   "Head.LimitedTimeRoleH": "期間限定役職",
   "JackOLantern": "ジャック・オー・ランタン",
@@ -954,13 +871,7 @@
   "Lantern": "ランタン",
 
   // ==== Info ====
-  "CounselorAndMadDilemmaInfo": "改心させろ/インポスターを援助しろ",
-  "CounselorInfo": "そろそろ改心しませんか？",
-  "MadDilemmaInfo": "私はインポスターを助けるんだ、、！",
 
-  "GodfatherAndJanitorInfo": "連携して証拠を隠蔽しろ",
-  "GodfatherInfo": "連携して証拠を隠蔽させろ",
-  "JanitorInfo": "連携して証拠を隠蔽しろ",
 
   "JackOLanternInfo": "ハッピー・ハロウィン！",
   "JackInfo": "役職を奪い、復活させるな",
@@ -968,45 +879,7 @@
   "LanternInfo": "死者から役職を受け取れ",
 
   // ==== InfoLong ====
-  "CounselorAndMadDilemmaInfoLong": [
-    "[ユニット]",
-    "",
-    "カウンセラー[クルー陣営]",
-    "カウンセラーが生存している且つ、一定タスク完了した時からカウンセリングを行うことが可能。",
-    "会議時にカウンセラーの投票した先がマッドジレンマの時、マッドジレンマをクルー陣営にさせることができる。",
-    "",
-    "マッドジレンマ[インポスター陣営]",
-    "ユニット役職用のただのマッドメイト。属性のカスタマイズ可能。",
-    "カウンセラーによりカウンセリングを受けるとクルーメイトになる。クルーになっても属性はそのまま使用出来る。"
-  ],
-  "CounselorInfoLong": [
-    "[クルー陣営]",
-    "ユニット役職の片割れ。カウンセラーが生存している且つ、一定タスク完了した時からカウンセリングを行うことが可能。",
-    "会議時に自投票でモードに入り、次に投票した先がマッドジレンマの時、マッドジレンマをクルー陣営にさせることができる。"
-  ],
-  "MadDilemmaInfoLong": [
-    "[インポスター陣営]",
-    "ユニット役職の片割れ。ただのマッドメイト。属性のカスタマイズ可能。",
-    "カウンセラーによりカウンセリングを受けるとクルーメイトになる。クルーになっても属性はそのまま使用出来る。"
-  ],
 
-  "GodfatherAndJanitorInfoLong": [
-    "[インポスター陣営]",
-    "二人で協力することで死体なしでキルが出来るインポスターユニット。ゴッドファーザーの能力は基本通常インポスターと変わらないが、ジャニターは通常キルが出来ない掃除専門役職。",
-    "ゴッドファーザーがジャニターの近くで誰かをキルしようとすると、その対象プレイヤーはジャニターへのターゲットとなり足止めされる。ターゲットに向かってジャニターがキルボタンを押すと、対象者は死体なしで死亡する。なお、ジャニターが死体を消せなかった場合、ターゲットは会議開始の直前で死亡する。",
-    "ゴッドファーザー死亡後、ジャニターのキル能力が解放されるか設定可能。オフの場合、ゴッドファーザー死亡時にジャニターは後追い自殺する。"
-  ],
-  "GodfatherInfoLong": [
-    "[インポスター陣営]",
-    "ジャニターに対象を掃除してもらうことができるインポスター。",
-    "基本は通常インポスターと同様の能力。自身がジャニターの近くで誰かをキルしようとすると、その対象プレイヤーはジャニターへのターゲットとなり足止めされる。さらにその対象をジャニターがキルすることで死体なしでキルすることができる。"
-  ],
-  "JanitorInfoLong": [
-    "[インポスター陣営]",
-    "死体を作らず証拠隠滅できるインポスター。通常キルは出来ない掃除専門役職。",
-    "ゴッドファーザーがジャニターの近くで誰かをキルしようとすると、その対象プレイヤーはジャニターへのターゲットとなり足止めされる。ターゲットに向かってジャニターがキルボタンを押すと、対象者は死体なしで死亡する。",
-    "ゴッドファーザー死亡後、キル能力が解放されるか設定可能。オフの場合、ゴッドファーザー死亡時にジャニターは後追い自殺する。"
-  ],
 
   "JackOLanternInfoLong": [
     "[ユニット]",
@@ -1693,9 +1566,6 @@
   "CursedWolfGuardSpellMotion": "呪いキルする時のモーション",
   "MotionKill": "自身がキルする",
   "MotionSuicide": "相手が自爆する",
-  "GreedierDefaultKillCooldown": "会議明けのキルクール",
-  "GreedierOddKillCooldown": "キル奇数回目のキルクール",
-  "GreedierEvenKillCooldown": "キル偶数回目のキルクール",
   "AmbitionerKillCoolDecreaseRate": "キルクール減少率",
   "ScavengerIgnoreBait": "ベイトキル時の強制レポートを無視する",
   "ScavengerEraseBody": "死体そのものを消す",
@@ -1717,7 +1587,6 @@
   "EscalationerSpeedUpRate": "キル毎の速度上昇(+)",
   "EscalationerKillCoolDecrease": "キル毎のキルクール減少(-)",
   "EscalationerSpeedAndCoolReset": "会議毎にスピードとキルクールをリセットする",
-  "EvilDyerDyeTime": "姿が変わる時間",
   "BestieWolfKillCooldownSeveral": "複数インポスター時のキルクール",
   "BestieWolfKillCooldownSingle": "単独インポスター時のキルクール",
   "BestieWolfGrantMethod": "バフ属性の付与方法",
@@ -1730,11 +1599,6 @@
   "BestieWolfBuffAddonAssignTarget5": "付与するバフ属性⑤",
   "SelfBomberBombRadius": "自爆の爆発半径",
   "SelfBomberBombCooldown": "自爆クールダウン",
-  "GrudgeChargerSelectTargetCooldown": "一人目の対象選択クールダウン",
-  "GrudgeChargerChargeKillCooldown": "チャージ(キルボタン)クールダウン",
-  "GrudgeChargerOneGaugeChargeCount": "一ゲージが溜まるチャージ数",
-  "GrudgeChargerOneGaugeAddKillCount": "一ゲージで増えるキル可能回数",
-  "GrudgeChargerKillCountAtStartGame": "ゲーム開始時のキル可能回数",
   "ChargerFirstKillCooldown": "一人目キルのクールダウン",
   "ChaserChaseCooldown": "チェイスクールダウン",
   "ChaserChaseMaxCount": "チェイスの最大回数",
@@ -1816,11 +1680,6 @@
   "ExpressSpeed": "スピード",
   "TaskmanagerSeeNowtask": "会議時以外でもタスク数が見える",
   "ChairmanIgnoreSkip": "強制スキップを無効化する",
-  "CandleLighterStartVision": "初めの視界(一番広い視界)",
-  "CandleLighterCountStartTime": "視界が変わり始めるまでの時間",
-  "CandleLighterEndVisionTime": "最後の視界になる時間",
-  "CandleLighterEndVision": "最後の視界(一番狭い視界)",
-  "CandleLighterTimeMoveMeeting": "会議中もろうそくが消費される",
   "RainbowDontSeeTaskTurn": "タスクターン中、他視点から役職名が表示されない",
   "BlinderVision": "ブラインダーの視野",
   "SympaCheckedTasks": "相方が確認できるタスク数",
@@ -1853,18 +1712,6 @@
   "ElderTimeMoveMeeting": "会議中も寿命までの時間をカウントする",
 
   "Head.LimitedTimeRole": "期間限定役職 12/19～12/25",
-  "Potentialist": "ポテンシャリスト",
-  "PotentialistName": [
-    "ポテンシャリスト</color>…初めはクルー。",
-    "  設定タスク完了でランダムな能力を持つ。"
-  ],
-  "PotentialistHedderInfo": "初めはクルー。設定タスク完了でランダムな能力を持つ。",
-  "PotentialistInfo": "タスクを行う",
-  "PotentialistInfoLong": [
-    "[クルー陣営]",
-    "初めはクルーとして表示されるためポテンシャリストの自覚はありませんが、設定タスク数完了させると能力が開花して新たなクルー役職を手に入れられます。",
-    "設定により、マッド系役職やニュートラル役職にも変化します。"
-  ],
   "poTask": "能力開花するタスク数",
   "poMad": "マッド系役職に変化する可能性がある",
   "poNeutral": "ニュートラル役職に変化する可能性がある",
@@ -1929,21 +1776,8 @@
   "ChainShifterShiftedRole": "シフト後に変化する役職",
   "ChainShifterShiftWhenKilled": "キルで強制シフトする",
   "Random": "ランダム",
-  "VendettaSelfKillRequired": "自身で対象をキルしないと勝利できない",
 
   // ==== Unit ====
-  "CounselorTaskTrigger": "%counselor%の能力が使用できるタスク数",
-  "CounselorChallengeMaxCount": "%counselor%の能力投票できる回数",
-  "MadDilemmaResetAddonChangeCrew": "マッドジレンマがクルーに改心後、属性をリセットする",
-  "GodfatherKillCooldown": "%godfather%のキルクール",
-  "GodfatherLockDistance": "%godfather%のロックキルが起こる距離",
-  "JanitorCleanCooldown": "%janitor%の掃除のクールダウン",
-  "JanitorSeeSelectedTiming": "%janitor%がターゲット選択通知を受け取れる",
-  "JanitorTrackTarget": "%janitor%はターゲットへの矢印が見える",
-  "JanitorTrackGodfather": "%janitor%はゴッドファーザーへの矢印が見える",
-  "JanitorAfterGotfatherDeadIsAlive": "%janitor%はゴットファーザー死亡後も生存する",
-  "JanitorCanKill": "%janitor%がキル能力を持つ",
-  "JanitorKillCooldown": "%janitor%のキルクール",
   "JackKillCooldown": "%jack%のキルクール",
   "JackRoleRemoveKillCount": "%jack%の役職削除キル回数",
   "jORoleDetectCooldown": "%jo%の役職検知クールダウン",
@@ -2466,7 +2300,6 @@
   ],
   "Message.GuesserDead": "が死亡しました",
   "Message.NextPage": "次ページ",
-  "AdministerMessage": "【生存者の最終位置リスト】",
   "ExileText.Ejected": "{0}は追放された。",
   "ExileText.Was": "{0}は{1}だった。",
   "ExileText.Killers": "残りのインポスター {0} 人・キル役のニュートラル {1} 人",
@@ -2648,10 +2481,8 @@
   "PenguinTimerText": "残り時間",
   "SelfBomberExplosionButtonText": "爆破",
   "GrudgeChargerCharge": "チャージ",
-  "GrudgeChargerSelectTarget": "キル対象選択",
   "ChargerKill": "キル",
   "ChaserChase": "チェイス",
-  "GodfatherLock": "ロック",
   "MadConnecterConnect": "内通",
   "CharismaStarGatherButtonText": "集合",
   "jODetect": "検知",
@@ -2682,8 +2513,6 @@
   "DictatorVote": "自投票→独裁",
   "ChairmanVote": "自投票→強制SKIP",
   "ForecastVote": "自投票→占う",
-  "DuelistVote": "投票で宿敵を決めろ",
-  "VendettaVote": "投票で対象を決めろ",
 
   "VoiceReaderMode": "チャットの読上げ",
   "VoiceReaderHost": "ホスト",
@@ -6318,7 +6147,6 @@
   "PirateCanNeutralBeGang": "ニュートラルを一味にできる",
   "PirateBuffAddonTarget": "海賊に付与する追加属性",
   "LawyerPursuerGuardNum": "追跡者のキルガード回数",
-  "DuelistMeetingLimit": "宿敵決定の猶予ターン数",
   "PokerFaceAdditionalWin": "追加勝利",
   "TheFirstLittlePigTaskPercent": "1番目の仔豚の必要タスク量",
   "TheFirstLittlePigFlashInterval": "警戒フラッシュの間隔",
@@ -8796,14 +8624,6 @@
   "WarlockKoutyoku": "呪いキル後硬直するか",
   "WarlockCantMovetime": "硬直時間",
   "WarlockCanKillNakama": "インポスターを能力キルの対象に含める",
-  "AdministerModeText1": [
-    "スキップで全員の最終位置がチャットに表示されます。",
-    "もう一度自投票で自投票できます。"
-  ],
-  "AdministerModeText2": [
-    "位置を表示しました。通常のスキップが可能です。",
-    "自投票→スキップで再度位置を表示できます。"
-  ],
   "ConjurerBeaconButton": "設置",
   "ConjurerStartButton": "圧縮",
   "ConjurerCanAddLength": "ビーコン設置範囲",

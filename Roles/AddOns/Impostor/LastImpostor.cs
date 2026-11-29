@@ -55,9 +55,7 @@ namespace TownOfHostL.Roles.AddOns.Impostor
             is not CustomRoles.Vampire
                 and not CustomRoles.BountyHunter
                 and not CustomRoles.SerialKiller
-                and not CustomRoles.Greedier
                 and not CustomRoles.Ambitioner
-                and not CustomRoles.GrudgeCharger
                 and not CustomRoles.Charger
                 and not CustomRoles.Escalationer
                 and not CustomRoles.Maestro

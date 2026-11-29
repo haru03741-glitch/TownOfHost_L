@@ -431,12 +431,6 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         GmOptions.Setup(EnableGM);
 
-        // SpecialEvent
-        //if (Main.IsChristmas)
-        //{
-        //    Potentialist.SetupRoleOptions();
-        //    Potentialist.RoleInfo.OptionCreator?.Invoke();
-        //}
         if (Main.IsHalloween)
         {
             JackOLantern.SetupRoleOptions();
