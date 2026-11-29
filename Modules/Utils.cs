@@ -554,7 +554,7 @@ public static partial class Utils
     }
 
     // 陣営の名前を陣営の色で (属性は「属性」)
-    static string RoleTeamText(CustomRoles role)
+    internal static string RoleTeamText(CustomRoles role)
     {
         if (role.IsAddOn() || role.IsOtherAddOn()) return "<#ffd98c>" + GetString("RoleDictionary.AddOn") + "</color>";
         return role.GetCustomRoleTypes() switch

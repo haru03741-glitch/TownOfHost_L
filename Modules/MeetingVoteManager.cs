@@ -275,10 +275,11 @@ public class MeetingVoteManager
         {
             if (exiled != null)
             {
-                // 暗転対策で追放者を伏せて送った時も、本当の追放者で属性の処理を通す
-                try { Revealer.OnExiled(exiled.Object, showOnExileScreen: !AntiBlackout.OverrideExiledPlayer); }
-                catch (Exception ex) { Logger.Exception(ex, "Revealer.OnExiled"); }
                 MeetingHudPatch.CheckForDeathOnExile(CustomDeathReason.Vote, exiled.PlayerId);
+                // 暗転対策で追放者を伏せて送った時も、本当の追放者で属性の処理を通す。
+                // 残りのキル役の数から道連れで死ぬ人を外すので、道連れを決めた後に組む
+                try { ExileScreenText.OnExiled(exiled.Object, showOnExileScreen: !AntiBlackout.OverrideExiledPlayer); }
+                catch (Exception ex) { Logger.Exception(ex, "ExileScreenText.OnExiled"); }
             }
         }
         finally

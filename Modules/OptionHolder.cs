@@ -331,6 +331,8 @@ public static partial class Options
     // TOH_Y機能
     // 会議収集理由表示
     public static OptionItem ShowReportReason;
+    public static OptionItem ExileScreenMode;
+    public static OptionItem ExileScreenShowKillers;
     // 道連れ対象表示
     public static OptionItem ShowRevengeTarget;
     // 初手会議に役職説明表示
@@ -836,6 +838,11 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Players);
         AdditionalEmergencyCooldownTime = FloatOptionItem.Create("AdditionalEmergencyCooldownTime", new(1f, 60f, 1f), 1f, TabGroup.ModMainSettings, false).SetParent(AdditionalEmergencyCooldown)
             .SetValueFormat(OptionFormat.Seconds);
+
+        // 追放の画面の文 (MOD なしのクライアントにも出る)
+        ExileScreenMode = StringOptionItem.Create("ExileScreenText", new string[] { "ColoredOff", "ExileScreenText.Name", "ExileScreenText.Team", "ExileScreenText.Role" }, 0, TabGroup.ModMainSettings, false)
+            .SetColor(Color.cyan);
+        ExileScreenShowKillers = StringOptionItem.Create("ExileScreenShowKillers", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(ExileScreenMode);
         OptionItem.SetTopicFrom(meetingStart, OptionTopic.Meeting);
 
         TextOptionItem.Create("Head.Revenge", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.Standard);

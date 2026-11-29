@@ -146,6 +146,7 @@ Thank you for finding and using TOH_L!<br>
   - 追放の画面の間の書き込みを、試合に戻ってから押し出す処理
   - 会議中の陣営チャット (インポスター・恋人)
   - 反転スケルドをロビーでは MapId 0 で持ち、試合を始める時に切り替える方式のアイデア
+  - 追放の画面に陣営・役職・残りのキル役の数を出す仕組み
 - [More Roles Plus](https://github.com/haru03741-glitch/More-Roles-Plus)
   - ロビーで本編のモード (通常 / かくれんぼ) を、GameManager を出し直して切り替える手順
   - 設定画面の検索欄と検索の結果のタブ、左の列の区分の字の作り
@@ -158,6 +159,9 @@ Thank you for finding and using TOH_L!<br>
   - 「ゲームを探す」画面で Mod GUID を付ける処理と、中身の無い mod の検索条件を外す処理 (SuperNewRoles の Mod GUID の登録を More Roles Plus が広げた物)
 - [Town of Host: Enhanced](https://github.com/EnhancedNetwork/TownofHost-Enhanced)
   - 設定画面の検索欄 (Drakos のコードを Endless Host Roles と More Roles Plus 経由で参照)
+  - 追放の画面に役職を出す表示 (Endless Host Roles 経由)
+- [TownOfHost-TheOtherRoles](https://github.com/music-discussion/TownOfHost-TheOtherRoles)
+  - 追放の画面に陣営・役職を出す仕組み (追放者の名前に文を入れ、本編の文を見えなくする方式・Endless Host Roles 経由)
 - [MoreGamemodes](https://github.com/Rabek009/MoreGamemodes)
   - 退出ペナルティで部屋を立てられなくなるのを防ぐ処理
   - 名前で絵を描く偽の PlayerControl (CustomNetObject)
