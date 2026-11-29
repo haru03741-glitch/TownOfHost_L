@@ -76,7 +76,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         remaining = maxCount;
         history.Clear();
         nameAdmin.Clear();
-        hiddenKillers.Clear();
+        killerMask.Clear();
     }
 
     void IUsePetButton.OnPet() => OnPet();
@@ -86,7 +86,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         SetMode(!hackMode);
     }
 
-    private void SetMode(bool hack, bool afterMeeting = false)
+    private void SetMode(bool hack)
     {
         hackMode = hack;
         if (!AmongUsClient.Instance.AmHost || Player == null) return;
@@ -95,13 +95,13 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         {
             if (hack)
             {
-                HideKillers(clientId);
+                killerMask.Hide(Player, includeHost: false);
                 SetRoleForClient(Player, RoleTypes.Shapeshifter, clientId);
             }
             else
             {
                 SetRoleForClient(Player, RoleTypes.Crewmate, clientId);
-                RestoreKillers(clientId, afterMeeting);
+                killerMask.Restore(Player);
             }
         }
         if (Player == PlayerControl.LocalPlayer && HudManager.InstanceExists)
@@ -115,47 +115,19 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    private void SetRoleForClient(PlayerControl target, RoleTypes rt, int clientId, bool transient = false)
+    private void SetRoleForClient(PlayerControl target, RoleTypes rt, int clientId)
     {
         if (Player == PlayerControl.LocalPlayer)
         {
             if (target == PlayerControl.LocalPlayer) RoleManager.Instance.SetRole(PlayerControl.LocalPlayer, rt);
             return;
         }
-        target.RpcSetRoleDesync(rt, clientId, transient);
+        target.RpcSetRoleDesync(rt, clientId);
     }
 
-    // ハックモードで科学者に見せた人と、その前に本人の画面にあった役職
-    private readonly Dictionary<byte, RoleTypes> hiddenKillers = new();
-
-    // ハックモードの間は本人の画面で本人がシェイプシフター (インポスター側) になり、キル系の役職に見える人が
-    // シェイプシフトの画面で仲間 (赤い名前) になる。インポスターのほか、キルの後の暗転対策が頭数のために
-    // インポスターに見せたジャッカルなども含めて、生きている人を科学者に見せる
-    private void HideKillers(int clientId)
-    {
-        hiddenKillers.Clear();
-        foreach (var pc in Main.AllAlivePlayerControls)
-        {
-            if (pc == Player) continue;
-            bool known = RoleView.TryGetOnScreen(Player, pc, out var onScreen);
-            if (!(known ? RoleView.IsKillerRole(onScreen) : pc.GetCustomRole().IsImpostor())) continue;
-            hiddenKillers[pc.PlayerId] = known ? onScreen : pc.GetCustomRole().GetRoleTypes();
-            SetRoleForClient(pc, RoleTypes.Scientist, clientId, transient: true);
-        }
-    }
-
-    // 撫でて戻す時はハックの前の役職 (暗転対策の身代わりもそのまま) へ戻す。
-    // 会議の後は暗転対策が身代わりを戻しているので、生きている時の見え方へ戻す
-    private void RestoreKillers(int clientId, bool afterMeeting)
-    {
-        foreach (var (id, before) in hiddenKillers)
-        {
-            var pc = Utils.GetPlayerById(id);
-            if (pc == null || !pc.IsAlive() || pc.Data.Disconnected) continue;
-            SetRoleForClient(pc, afterMeeting ? RoleView.Living(pc, Player) : before, clientId, transient: !afterMeeting);
-        }
-        hiddenKillers.Clear();
-    }
+    // ハックモードの間は本人の画面で本人がシェイプシフター (インポスター側) になるので、
+    // 本人の画面でキル系の役職に見える人を科学者に見せる (ホストの手元の他人の役職は替えない)
+    private readonly RoleView.KillerMask killerMask = new();
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
@@ -253,7 +225,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
             // 暗転対策の身代わりを戻すまでは送らない (先に送ると、客の追放の締めの頭数が崩れて暗転しうる)
             AntiBlackout.RunAfterRevert(() =>
             {
-                if (Player.GetRoleClass() == this && !hackMode) SetMode(false, afterMeeting: true);
+                if (Player.GetRoleClass() == this && !hackMode) SetMode(false);
             });
         }
         else hackMode = false;

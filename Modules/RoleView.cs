@@ -196,12 +196,57 @@ public static class RoleView
     // ---- 送る ----
 
     /// <summary>seer の画面の target を role にする (ホストの画面なら手元で)。関所で記録される</summary>
-    public static void Send(PlayerControl target, PlayerControl seer, RoleTypes role)
+    public static void Send(PlayerControl target, PlayerControl seer, RoleTypes role, bool transient = false)
     {
         if (target == null || seer == null || seer.Data == null || seer.Data.Disconnected) return;
         int clientId = seer.GetClientId();
         if (clientId == -1) return;
-        target.RpcSetRoleDesync(role, clientId);
+        target.RpcSetRoleDesync(role, clientId, transient);
+    }
+
+    /// <summary>
+    /// seer の画面で seer を一時インポスター側の役職にする間、seer の画面でキル系の役職に見えている生きた人を Scientist に見せる。
+    /// 仲間に見えたままだと、変身の画面で赤い名前になり、キルのボタンの対象からも外れる。
+    /// インポスターのほか、キルの後の暗転対策が頭数のためにインポスターに見せたジャッカルなど (次の会議の後まで戻らない) も含む。
+    /// 画面の表に無い人は、インポスターの役職かで決める。役職ごとに 1 つ持つ
+    /// </summary>
+    public sealed class KillerMask
+    {
+        private readonly Dictionary<byte, RoleTypes> before = new();
+        private int serial;
+
+        /// <summary>seer の画面のキル系の役職の人を Scientist にする。前の役職を控える (もう控えた人はそのまま)。includeHost: ホストの画面なら手元の役職も替える</summary>
+        public void Hide(PlayerControl seer, bool includeHost)
+        {
+            if (seer == null || (seer.AmOwner && !includeHost)) return;
+            if (before.Count == 0) serial = MeetingStates.Serial;
+            foreach (var pc in Main.AllAlivePlayerControls)
+            {
+                if (pc.PlayerId == seer.PlayerId || before.ContainsKey(pc.PlayerId)) continue;
+                bool known = TryGetOnScreen(seer, pc, out var onScreen);
+                if (!(known ? IsKillerRole(onScreen) : pc.GetCustomRole().IsImpostor())) continue;
+                before[pc.PlayerId] = known ? onScreen : pc.GetCustomRole().GetRoleTypes();
+                Send(pc, seer, RoleTypes.Scientist, transient: true);
+            }
+        }
+
+        /// <summary>
+        /// 隠した人を戻す。会議をまたいでいなければ隠す前の役職 (暗転対策の身代わりもそのまま) へ、
+        /// またいだら (暗転対策が身代わりを戻している) 生きている時の見え方へ
+        /// </summary>
+        public void Restore(PlayerControl seer)
+        {
+            bool sameDay = serial == MeetingStates.Serial;
+            foreach (var (id, role) in before)
+            {
+                var pc = Utils.GetPlayerById(id);
+                if (seer == null || pc == null || !pc.IsAlive() || pc.Data.Disconnected) continue;
+                Send(pc, seer, sameDay ? role : Living(pc, seer), transient: sameDay);
+            }
+            before.Clear();
+        }
+
+        public void Clear() => before.Clear();
     }
 
     /// <summary>
