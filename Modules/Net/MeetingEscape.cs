@@ -4,6 +4,8 @@ using HarmonyLib;
 using Hazel;
 using InnerNet;
 using TownOfHostL.Attributes;
+using AmongUs.GameOptions;
+using TownOfHostL.Roles.Core;
 using UnityEngine;
 
 namespace TownOfHostL.Modules.Net;
@@ -17,11 +19,11 @@ namespace TownOfHostL.Modules.Net;
 ///  - 通報の暗転 (視界 0) を本人だけ解く。演出が終わってから送る
 ///  - 追放された人の死 (本編は各自の手元で追放の演出の終わりに死なせる) を本人へ送る
 ///  - 会議明けの配置は各自の手元で行うので、周りの画面で本人がテーブル脇に置かれる。本人が動いていなければ元の位置へ戻す
-/// 演出の間 (閉じてから約 10 秒) に本人へ SnapTo を送ると、本人の画面が黒いまま戻らなくなる (2026-11-29 実機)。
+/// 本人だけ追放の演出を先に終えるので、演出の終わりの試合終了の判定を本人の画面の頭数で通す (PrepareView)。
 /// </summary>
 public static class MeetingEscape
 {
-    // 閉じてから追放の演出が終わるまで (実機で約 10 秒) より少し長く待つ
+    // 閉じてから追放の演出が終わるまで (実機で約 10 秒)。視界はその後に戻す
     private const float CutsceneSeconds = 11f;
 
     private sealed class Escaper
@@ -29,17 +31,17 @@ public static class MeetingEscape
         public Vector2 LastPos;
         public ushort LastSeq;
         public bool HasPos;
+        // 本人の画面で一時的に役職を変えて見せた人 (会議の後で生きている時の見え方へ戻す)
+        public List<PlayerControl> Dummies = new();
     }
 
     private static readonly Dictionary<byte, Escaper> escapers = new();
-    private static NetworkedPlayerInfo exiledThisMeeting;
     private static int escapeSerial = -1;
 
     [GameModuleInitializer]
     public static void Init()
     {
         escapers.Clear();
-        exiledThisMeeting = null;
         escapeSerial = -1;
     }
 
@@ -56,16 +58,17 @@ public static class MeetingEscape
         if (escapeSerial != MeetingStates.Serial)
         {
             escapers.Clear();
-            exiledThisMeeting = null;
             escapeSerial = MeetingStates.Serial;
         }
         if (!CanEscape(pc)) return false;
+        var escaper = new Escaper();
+        if (!PrepareView(pc, escaper.Dummies)) return false;
         var meeting = MeetingHud.Instance;
         int clientId = pc.GetClientId();
         var client = AmongUsClient.Instance;
         var w = client.StartRpcImmediately(meeting.NetId, (byte)RpcCalls.CloseMeeting, SendOption.Reliable, clientId);
         client.FinishRpcImmediately(w);
-        escapers[pc.PlayerId] = new Escaper();
+        escapers[pc.PlayerId] = escaper;
         Logger.Info($"{pc.GetNameWithRole()} を会議から抜けさせる", nameof(MeetingEscape));
 
         byte id = pc.PlayerId;
@@ -77,6 +80,55 @@ public static class MeetingEscape
             PlayerState.GetByPlayerId(id).IsBlackOut = false;
             p.MarkDirtySettings();
         }, CutsceneSeconds, "MeetingEscape.Vision");
+        return true;
+    }
+
+    /// <summary>
+    /// 本編は追放の演出の終わり (ExileController.WrapUp) で、本人の手元の頭数で死亡による試合終了 (IsGameOverDueToDeath:
+    /// 生きたキル役が 0 人か、生きたクルー以下でない) と判定すると、操作と HUD を戻さずに試合の終わりを待つ (画面が黒いまま)。
+    /// 会議の終わりなら暗転対策が身代わりを配るが、抜ける時は本人だけが先に演出を終えるので、本人の画面の頭数をここでそろえる。
+    /// そろえられない (生きている人が少なすぎる) 時は false
+    /// </summary>
+    private static bool PrepareView(PlayerControl pc, List<PlayerControl> dummies)
+    {
+        var alive = new List<PlayerControl>();
+        foreach (var t in Main.AllAlivePlayerControls)
+            if (t != null && t.Data != null && !t.Data.Disconnected) alive.Add(t);
+        var killers = alive.FindAll(t => RoleView.IsKillerRole(RoleView.Screen(t, pc)));
+        int crew = alive.Count - killers.Count;
+
+        var plan = new List<(PlayerControl target, RoleTypes role)>();
+        if (killers.Count == 0)
+        {
+            // 本当のインポスター陣営の人を優先して身代わりにする (会議の終わりの暗転対策と同じ選び方)
+            var dummy = alive.Find(t => t.PlayerId != pc.PlayerId && t.Is(CustomRoleTypes.Impostor))
+                        ?? alive.Find(t => t.PlayerId != pc.PlayerId);
+            if (dummy == null) return false;
+            plan.Add((dummy, RoleTypes.Impostor));
+            killers.Add(dummy);
+            crew--;
+        }
+        // キル役が生きたクルー以上に見えるなら、本人以外のキル役を 1 人だけ残してクルーに見せる
+        foreach (var k in killers.ToArray())
+        {
+            if (killers.Count < crew) break;
+            if (k.PlayerId == pc.PlayerId || killers.Count <= 1) continue;
+            plan.Add((k, RoleTypes.Crewmate));
+            killers.Remove(k);
+            crew++;
+        }
+        if (killers.Count == 0 || killers.Count >= crew) return false;
+        if (plan.Count == 0) return true;
+
+        var sender = CustomRpcSender.Create("MeetingEscape.View", SendOption.Reliable);
+        sender.StartMessage(pc.GetClientId());
+        foreach (var (target, role) in plan)
+        {
+            sender.WriteSetRole(target, pc, role, transient: true);
+            dummies.Add(target);
+        }
+        sender.EndMessage();
+        sender.SendMessage();
         return true;
     }
 
@@ -99,28 +151,19 @@ public static class MeetingEscape
         }
     }
 
-    [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.VotingComplete))]
-    private static class ExiledPatch
-    {
-        public static void Postfix([HarmonyArgument(1)] NetworkedPlayerInfo exiled)
-        {
-            if (AmongUsClient.Instance.AmHost) exiledThisMeeting = exiled;
-        }
-    }
-
     // 追放の演出の終わりは客ごとに少しずれる。遅い客の会議明けの配置が済んでから位置を戻す
     private const float AfterExileDelay = 1.5f;
 
-    /// <summary>追放の演出の終わり (ホストの会議明けの配置の後) に呼ぶ</summary>
-    public static void AfterExile()
+    /// <summary>追放の演出の終わり (ホストの会議明けの配置の後) に呼ぶ。exiled は暗転対策で伏せる前の本当の追放者</summary>
+    public static void AfterExile(NetworkedPlayerInfo exiled)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        if (escapers.Count == 0) { exiledThisMeeting = null; return; }
+        if (escapers.Count == 0) return;
         var list = new List<(byte id, Escaper e)>();
         foreach (var (id, e) in escapers) list.Add((id, e));
-        var exiled = exiledThisMeeting;
         escapers.Clear();
-        exiledThisMeeting = null;
+        // 暗転対策で追放者を伏せた会議では、追放の締めで追放者の死を全員へ送り直すので、ここでは送らない
+        if (AntiBlackout.OverrideExiledPlayer) exiled = null;
 
         // 追放の死の書き換え (暗転対策の身代わり) を戻した後に送る
         _ = new LateTask(() => AntiBlackout.RunAfterRevert(() =>
@@ -151,6 +194,13 @@ public static class MeetingEscape
 
         // 会議の後に本人が一度も歩いていなければ、周りの画面とホストの手元で本人が会議明けの場所に置かれたまま。
         // 本人の位置 (会議の画面が消える直前の値) へ戻す。歩いていれば、その歩きの電文で周りも合っている
+        // 抜ける時に一時的に変えて見せた役職を、生きている時の見え方へ戻す (死んだ人は幽霊の役職が届いている)
+        foreach (var t in e.Dummies)
+        {
+            if (t == null || t.Data == null || t.Data.Disconnected || !t.IsAlive()) continue;
+            RoleView.SendIfChanged(t, pc, RoleView.Living(t, pc));
+        }
+
         bool snap = e.HasPos && pc.IsAlive() && pc.NetTransform != null && pc.NetTransform.lastSequenceId == e.LastSeq;
         if (snap) ExtendedPlayerControl.SendSnapTo(pc.NetTransform, e.LastPos);
         Logger.Info($"{pc.GetNameWithRole()} の会議明けを合わせる (追放: {exiledPc?.GetNameWithRole() ?? "なし"}・位置の戻し: {snap})", nameof(MeetingEscape));
