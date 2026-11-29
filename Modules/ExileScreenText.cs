@@ -1,4 +1,4 @@
-// 追放の画面の文を書き換える。TownOfHost-TheOtherRoles・Endless Host Roles (TownofHost-Enhanced の追放の画面の部分) の仕様を参考に書き直した
+// 追放の画面の文を書き換える。TownOfHost-TheOtherRoles・Endless Host Roles (TownofHost-Enhanced の追放の画面の部分)・End K not の仕様を参考に書き直した
 using System.Text;
 using HarmonyLib;
 using TownOfHostL.Roles.AddOns.Common;
