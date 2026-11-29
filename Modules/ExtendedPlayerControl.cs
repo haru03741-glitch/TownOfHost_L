@@ -947,7 +947,10 @@ static partial class ExtendedPlayerControl
             });
             return;
         }
-        player.Exiled();
+        // キルの RPC を送らないので、幽霊の役職は遅らせずに Data の死より先に送る (PlayerControlSetRolePatch.SendGhostRoleNow)
+        PlayerControlSetRolePatch.SendGhostRoleNow = true;
+        try { player.Exiled(); }
+        finally { PlayerControlSetRolePatch.SendGhostRoleNow = false; }
         PlayerState.GetByPlayerId(player.PlayerId).SetDead(reason, keepExisting);
         player.Data.IsDead = true;
         GameDataSerializePatch.SerializeMessageCount++;

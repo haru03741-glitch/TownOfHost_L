@@ -1022,6 +1022,19 @@ class PlayerControlSetRolePatch
 {
     private const float GhostRoleSyncDelay = 0.5f;
 
+    /// <summary>
+    /// true の間の幽霊化は遅らせずに送る。遅らせるのはキルの RPC より先に届かせないためで、キルの RPC を送らない死 (RpcExileV3) では要らない。
+    /// 本編の客は、幽霊の役職が届いた時に Data でもう死んでいると Die を呼ばず、当たり判定が生きている人の層のまま残って壁を抜けられない。
+    /// 死を Data で送るより先に幽霊の役職を届ける
+    /// </summary>
+    public static bool SendGhostRoleNow;
+
+    static void RunGhostRoleSync(System.Action action, string name)
+    {
+        if (SendGhostRoleNow) action();
+        else _ = new LateTask(action, GhostRoleSyncDelay, name);
+    }
+
     public static bool Prefix(PlayerControl __instance, ref RoleTypes roleType, bool canOverrideRole)
     {
         if (RpcSetRoleReplacer.DoReplace()) return true;
@@ -1054,10 +1067,10 @@ class PlayerControlSetRolePatch
                     var capTarget = target;
                     var capRole = role;
                     var capSeer = seer;
-                    _ = new LateTask(() =>
+                    RunGhostRoleSync(() =>
                     {
                         capTarget.RpcSetRoleDesync(capRole, capSeer.GetClientId());
-                    }, GhostRoleSyncDelay, "DelayedGhostRoleSyncDesync");
+                    }, "DelayedGhostRoleSyncDesync");
                 }
                 return false;
             }
@@ -1069,10 +1082,10 @@ class PlayerControlSetRolePatch
             var capRoleType = roleType;
             // 本編の死 (AssignRoleOnDeath) は canOverride を false で送る。false の SetRole は本編の客でその人の roleAssigned を立て、
             // 以後その人への幽霊でない SetRole (復活・暗転対策の頭数合わせ・死体の合わせ直し) を全部捨てさせるので、true で送る
-            _ = new LateTask(() =>
+            RunGhostRoleSync(() =>
             {
                 capTarget2.RpcSetRoleNormal(capRoleType, canOverrideRole: true);
-            }, GhostRoleSyncDelay, "DelayedGhostRoleSyncNormal");
+            }, "DelayedGhostRoleSyncNormal");
         }
         else
         {
