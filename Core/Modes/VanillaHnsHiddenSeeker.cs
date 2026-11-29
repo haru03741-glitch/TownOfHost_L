@@ -215,6 +215,8 @@ public static class VanillaHnsHiddenSeeker
             if (__instance.Data?.Role == null || target.Data?.Role == null) return true;
             if (!__instance.Data.Role.IsImpostor || !target.Data.Role.IsImpostor || __instance == target) return true;
             Logger.Info($"{__instance.Data.PlayerName} が鬼の {target.Data.PlayerName} を狙ったキルを断りました", nameof(VanillaHnsHiddenSeeker));
+            // 本編が断る時と同じ返事を返す
+            __instance.RpcMurderPlayer(target, false);
             return false;
         }
     }
