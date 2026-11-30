@@ -320,6 +320,7 @@ public static partial class CustomRoleManager
         ClearOthers();
         CoLog.Reset();
         GmAutoPossessTiming.Reset();
+        GmAutoPossessPatch.ResetLatch();
     }
     /// <summary>役職や属性が登録した *Others と、キルの橋渡しを空にする。開始と終わりの両方で同じ物を消す</summary>
     private static void ClearOthers()
