@@ -21,6 +21,17 @@ namespace TownOfHostL.Modules;
 public static class ChatInput
 {
     public const int Limit = 300;
+    /// <summary>チャットの入力欄に字を打っている</summary>
+    public static bool IsTyping
+    {
+        get
+        {
+            var chat = HudManager.InstanceExists ? HudManager.Instance.Chat : null;
+            if (!chat || !chat.IsOpenOrOpening || !chat.freeChatField) return false;
+            var area = chat.freeChatField.textArea;
+            return area && area.hasFocus;
+        }
+    }
     private static readonly Color GhostColor = new(0.45f, 0.45f, 0.45f, 0.75f);
 
     private static TextMeshPro ghost;     // 入力欄の文字の複製 (入力欄の子なので欄と一緒に消える)

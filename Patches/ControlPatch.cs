@@ -63,7 +63,8 @@ namespace TownOfHostL
         /// </summary>
         public static void OptionViewKeys()
         {
-            if (GameStates.IsLobby)
+            // チャットに数字や Tab を打っている時は、頁をめくらない
+            if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
                 //カスタム設定切り替え
                 if (Input.GetKeyDown(KeyCode.Tab))
@@ -141,13 +142,13 @@ namespace TownOfHostL
                 MeetingHud.Instance.RpcClose();
             }
             //即スタート
-            if (Input.GetKeyDown(KeyCode.LeftShift) && GameStates.IsCountDown)
+            if (Input.GetKeyDown(KeyCode.LeftShift) && GameStates.IsCountDown && !ChatInput.IsTyping)
             {
                 Logger.Info("CountDownTimer set to 0", "KeyCommand");
                 GameStartManager.Instance.countDownTimer = 0;
             }
             //カウントダウンキャンセル
-            if (Input.GetKeyDown(KeyCode.C) && GameStates.IsCountDown)
+            if (Input.GetKeyDown(KeyCode.C) && GameStates.IsCountDown && !ChatInput.IsTyping)
             {
                 Logger.Info("Reset CountDownTimer", "KeyCommand");
                 GameStartManager.Instance.ResetStartState();
