@@ -22,7 +22,7 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
             CustomRoleTypes.Madmate,
             (int)Options.offsetId.Hamo + 20000,
             SetupOptionItem,
-            "mAe",
+            "mAv",
             introSound: () => GetIntroSound(RoleTypes.Impostor)
         );
     public MadAvenger(PlayerControl player)
