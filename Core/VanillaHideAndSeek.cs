@@ -196,7 +196,10 @@ public static class VanillaHideAndSeek
         var room = OptionsOf(gom, gom.currentGameMode);
         gom.SwitchGameMode(mode);
         // 切り替え先の設定は、起動してから初めて読む時に読み込まれる (切り替えた直後はまだ無い)。CurrentGameOptions で読み込ませてから写す
-        SettingsUI.VanillaGame.KeepRoomLanguage(gom.CurrentGameOptions, room);
+        var opts = gom.CurrentGameOptions;
+        SettingsUI.VanillaGame.KeepRoomLanguage(opts, room);
+        // 本編が保存するのは GameHostOptions。切り替えた後は今の設定と別の物なので、向け直さないと設定画面で変えた値が保存されない
+        if (opts != null) gom.GameHostOptions = opts;
     }
 
     private static IGameOptions OptionsOf(GameOptionsManager gom, GameModes mode) => mode == GameModes.HideNSeek
