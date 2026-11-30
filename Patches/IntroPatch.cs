@@ -160,7 +160,7 @@ class BeginCrewmatePatch
 
         // 「この中に N 人インポスターがいる」の数。本編は「インポスター数」の設定から出すが、ランダムで数を決める時はその数と違う。
         // 数が設定で決まっている時だけ出し、くじ引きで決まる時は行ごと出さない (ホストだけ本当の数が分かるので、全員で揃える)
-        int? knownImpostors = TownOfHostL.Roles.RoleAssignManager.KnownImpostorCount(GameData.Instance ? GameData.Instance.PlayerCount : 0);
+        int? knownImpostors = TownOfHostL.Roles.RoleAssignManager.KnownImpostorCount(TownOfHostL.Roles.PlayerCountComposition.CountedPlayers);
         int numImpostors = knownImpostors ?? 0;
 
         if (!Options.ChangeIntro.GetBool())

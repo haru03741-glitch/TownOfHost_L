@@ -81,7 +81,7 @@ namespace TownOfHostL.Roles
         }
         public static bool CheckRoleCount()
         {
-            var playerCount = GameData.Instance.PlayerCount;
+            var playerCount = PlayerCountComposition.CountedPlayers;
             Func<CustomRoleTypes, (int min, int max)> range;
             if (PlayerCountComposition.IsOn) { var counted = PlayerCountComposition.CountedPlayers; range = t => PlayerCountComposition.Get(counted, t); }
             else if (AssignMode == AssignAlgorithm.Fixed)
@@ -208,8 +208,8 @@ namespace TownOfHostL.Roles
         ///</summary>
         private static void SetFixedAssignRole()
         {
-            int numImpostorsLeft = Math.Min(GameData.Instance.PlayerCount, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
-            int numOthersLeft = GameData.Instance.PlayerCount - numImpostorsLeft;
+            int numImpostorsLeft = Math.Min(PlayerCountComposition.CountedPlayers, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
+            int numOthersLeft = PlayerCountComposition.CountedPlayers - numImpostorsLeft;
             var rand = IRandom.Instance;
 
             foreach (var role in GetCandidateRoleList(0).OrderBy(x => Guid.NewGuid()))
@@ -247,7 +247,7 @@ namespace TownOfHostL.Roles
         private static void SetRandomAssignCount(Func<CustomRoleTypes, (int min, int max)> range)
         {
             var rand = IRandom.Instance;
-            var playerCount = GameData.Instance.PlayerCount;
+            var playerCount = PlayerCountComposition.CountedPlayers;
             // インポスターの数: 最少〜最多のくじ引き。本編の「インポスター数」では頭打ちにしない (最低 1 人はクルー側に残す)
             var (impMin, impMax) = range(CustomRoleTypes.Impostor);
             int numImpostors = Math.Clamp(rand.Next(impMin, Math.Max(impMin, impMax) + 1), 0, Math.Max(0, playerCount - 1));
@@ -550,7 +550,7 @@ namespace TownOfHostL.Roles
             }
 
             // 一緒に必ず出る組: A が出ていて B が出ていなければ、B を入れる
-            int players = GameData.Instance.PlayerCount;
+            int players = PlayerCountComposition.CountedPlayers;
             int impCap = (AssignMode == AssignAlgorithm.Random || PlayerCountComposition.IsOn) && AssignCount.TryGetValue(CustomRoleTypes.Impostor, out var ic)
                 ? ic : Math.Min(players, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
             // B が別の組の A の時のため 2 周
@@ -559,7 +559,23 @@ namespace TownOfHostL.Roles
                 foreach (var (a, b) in together)
                 {
                     if (!AssignRoleList.Contains(a) || AssignRoleList.Contains(b)) continue;
-                    if (!IsSingle(b) || Conflicts(b, AssignRoleList.Where(r => r != a), notTogether))
+                    if (b < CustomRoles.StartAddon && !IsSingle(b) && !Conflicts(b, AssignRoleList, notTogether))
+                    {
+                        // 組で配る役職は、組ごと空いた枠に入る時だけ足す
+                        var units = b.GetAssignUnitRolesArray();
+                        var now = AssignRoleList.Where(r => r < CustomRoles.StartAddon).ToList();
+                        int nowImps = now.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
+                        int addImps = units.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
+                        if (units.Length > 0 && nowImps + addImps <= impCap && now.Count - nowImps + units.Length - addImps <= players - impCap)
+                        {
+                            Logger.Info($"一緒に出る組 {a} → {b}: 空いた枠に組ごと足す", "RoleCombo");
+                            AssignRoleList.AddRange(units);
+                            foreach (var u in units)
+                                if (AssignCount.ContainsKey(u.GetAssignRoleType())) AssignCount[u.GetAssignRoleType()]++;
+                            continue;
+                        }
+                    }
+                    if (!IsSingle(b) || Conflicts(b, AssignRoleList, notTogether))
                     {
                         Logger.Info($"一緒に出る組 {a} → {b}: {b} を入れられないので {a} を抜く", "RoleCombo");
                         AssignRoleList.RemoveAll(r => r == a);
