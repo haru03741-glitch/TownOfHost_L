@@ -297,7 +297,7 @@ public abstract class VoteGuesser : RoleBase
     {
         string decoration = $"<color=#ffff00><size=100%>{GetString("Message.GuesserAbilityUse")}</size></color>\n";
 
-        string targetText = $"{Palette.GetColorName(target.Data.DefaultOutfit.ColorId)} {target.name}";
+        string targetText = $"{Palette.GetColorName(target.Data.DefaultOutfit.ColorId)} {target.GetPlainName()}";
         targetText = Utils.ColorString(Palette.PlayerColors[target.Data.DefaultOutfit.ColorId], targetText);
 
         targetText = $"<size=100%>{targetText}\n<color=#ffffff> {GetString("Message.GuesserDead")}</color></size>";

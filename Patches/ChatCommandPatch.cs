@@ -296,7 +296,7 @@ namespace TownOfHostL
                 var lines = Modules.SelectRoles.Reserved
                     .Select(p => (pc: Utils.GetPlayerById(p.Key), role: p.Value))
                     .Where(p => p.pc != null)
-                    .Select(p => $"{p.pc.PlayerId}: {p.pc.Data.PlayerName}: {Utils.ColorString(Utils.GetRoleColor(p.role), Utils.GetRoleName(p.role))}");
+                    .Select(p => $"{p.pc.PlayerId}: {p.pc.GetPlainName()}: {Utils.ColorString(Utils.GetRoleColor(p.role), Utils.GetRoleName(p.role))}");
                 var text = string.Join('\n', lines);
                 Reply(text == "" ? GetString("Message.SelectRolesNone") : text);
                 return;
@@ -347,7 +347,7 @@ namespace TownOfHostL
 
             Modules.SelectRoles.Set(target.PlayerId, role);
             Reply(string.Format(GetString("Message.SelectRolesSet"),
-                target.Data.PlayerName, Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))));
+                target.GetPlainName(), Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))));
         }
         /// <summary>
         /// 名前でプレイヤーを探す。完全に一致する人を先に見て、無ければ名前の一部が 1 人だけに当たる時にその人を返す。

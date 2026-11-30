@@ -109,7 +109,7 @@ public static class HamoCommands
         _ => null,
     };
 
-    static string RawName => PlayerControl.LocalPlayer.Data.PlayerName.RemoveHtmlTags();
+    static string RawName => PlayerControl.LocalPlayer.GetPlainName().RemoveHtmlTags();
 
     static void NameColor(ChatCommandContext c)
     {
@@ -139,7 +139,7 @@ public static class HamoCommands
         // 客の入力をホストの名前で全員へ流すので、色や大きさのタグは外す
         var question = string.Join(" ", c.Args.Skip(1)).RemoveHtmlTags();
         var answer = EightBallAnswers[IRandom.Instance.Next(EightBallAnswers.Length)];
-        Utils.SendMessage($"8ball {c.Player.Data.PlayerName}「{question}」\n→ {answer}");
+        Utils.SendMessage($"8ball {c.Player.GetPlainName()}「{question}」\n→ {answer}");
     }
 
     const int MaxDice = 1000000;
@@ -158,7 +158,7 @@ public static class HamoCommands
         if (max < min) (min, max) = (max, min);
         var result = IRandom.Instance.Next(min, max + 1);
         var colorName = Palette.GetColorName(c.Player.Data.DefaultOutfit.ColorId);
-        Utils.SendMessage(string.Format(GetString("Hamo.DiceResult"), c.Player.Data.PlayerName, colorName, min, max, result));
+        Utils.SendMessage(string.Format(GetString("Hamo.DiceResult"), c.Player.GetPlainName(), colorName, min, max, result));
     }
 
     static void LobbyKillCooldown(ChatCommandContext c)
