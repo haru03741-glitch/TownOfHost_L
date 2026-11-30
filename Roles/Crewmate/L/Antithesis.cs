@@ -84,7 +84,9 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
     {
         if (!Player.IsAlive() || !CanKill)
         {
+            if (!killMode) return;
             killMode = false;
+            Utils.NotifyRoles(SpecifySeer: Player);
             return;
         }
         killMode = !killMode;
