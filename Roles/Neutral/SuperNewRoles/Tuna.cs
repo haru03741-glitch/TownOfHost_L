@@ -84,12 +84,23 @@ public sealed class Tuna : RoleBase
         return false;
     }
 
+    // エアシップで湧く所を選んでいる間 (動けないので数えない)
+    bool choosingSpawn;
+    public override void OnIntroEnd() => choosingSpawn = GameMap.IsAirship;
+    public override void OnStartMeeting() => choosingSpawn = GameMap.IsAirship;
+    public override void OnSpawn(bool initialState = false)
+    {
+        choosingSpawn = false;
+        spawnTimer = 0f;
+    }
+
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
         if (!player.IsAlive()) return;
         if (GameStates.CalledMeeting || GameStates.Intro) return;
 
+        if (choosingSpawn) return;
         spawnTimer += Time.fixedDeltaTime;
         if (spawnTimer < 5f)
         {
