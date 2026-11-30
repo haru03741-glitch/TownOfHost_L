@@ -6,7 +6,7 @@ using static TownOfHostL.Options;
 namespace TownOfHostL.Roles.AddOns.Common;
 
 /// <summary>
-/// サスペクト: こいつ、どこか怪しい...。いつも決めた票数が自分への票に足される (投票結果の画面には出ない)。
+/// サスペクト: こいつ、どこか怪しい...。自分に 1 票以上入ると (設定で 0 票でも)、決めた票数が足される (投票結果の画面には出ない)。
 /// 決まった数の票で追放される役職には効かない (設定で効かせられる)。自覚できない設定なら、本人の属性に出ない
 /// </summary>
 public static class Suspect

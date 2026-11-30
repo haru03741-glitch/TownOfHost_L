@@ -76,6 +76,7 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     public static readonly List<byte> staticKenzokuid = new(14);
     // 会議で自分が眷属だと知らされた人
     readonly HashSet<byte> toldKenzokus = new();
+    readonly List<byte> tellNow = new();
     // 吸われた人ごとの、死ぬ確率の上乗せ (ホストだけ)
     readonly Dictionary<byte, int> targetDieChanceBonus = new(14);
 
@@ -223,13 +224,20 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
         return Kenzokus.Contains(seen.PlayerId) ? Utils.ColorString(RoleInfo.RoleColor, "▲") : "";
     }
 
-    // 眷属になったことは、次の会議で本人にだけ知らせる (吸われた場では知らせない)
-    public override void OnStartMeeting()
+    // 眷属になったことは、次の会議で本人にだけ知らせる (吸われた場では知らせない)。
+    // 印は会議用の名前を送る前に決め、チャットは会議が始まってから送る
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
         foreach (var id in Kenzokus)
+            if (Utils.GetPlayerById(id)?.IsAlive() == true && toldKenzokus.Add(id)) tellNow.Add(id);
+    }
+    public override void OnStartMeeting()
+    {
+        var ids = tellNow.ToArray();
+        tellNow.Clear();
+        foreach (var id in ids)
         {
-            if (Utils.GetPlayerById(id)?.IsAlive() != true || !toldKenzokus.Add(id)) continue;
             _ = After(() => Utils.SendMessage(GetString("DraculaKenzokuNotice"), id, Utils.ColorString(RoleInfo.RoleColor, GetString("Dracula"))), 4f, "Dracula Kenzoku Notice");
         }
     }

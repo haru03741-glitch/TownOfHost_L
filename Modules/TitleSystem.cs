@@ -152,10 +152,10 @@ public static class TitleSystem
         return (list, sel);
     }
 
-    /// <param name="hostFc">ホストが代わりに送る時のホストのフレンドコード (自分の分なら空)</param>
+    /// <param name="hostFc">ホストが代わりに送る時のホストのフレンドコード (自分の分なら null)</param>
     static async Task<(int code, string error)> PostSelect(string fc, string id, string hostFc, string key)
     {
-        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["hostFc"] = hostFc, ["key"] = key });
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["hostFc"] = hostFc ?? "", ["key"] = key });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/titles/select", content).ConfigureAwait(false);
         var error = "";
@@ -289,7 +289,7 @@ public static class TitleSystem
     // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
-        => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), "", msg => RunOnMain(() => HostNote.Post(msg)));
+        => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), null, msg => RunOnMain(() => HostNote.Post(msg)));
 
     /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
@@ -307,7 +307,8 @@ public static class TitleSystem
             if (!GameStates.IsLobby) { reply(GetString("Title.LobbyOnly")); return; }
             if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
             // 鍵の読み書きはメインスレッドで (この後の続きはワーカーのスレッドになる)
-            var key = RelayKey.Of(hostFc.Length > 0 ? hostFc : fc);
+            // 代わりに送る時はホストの鍵だけを使う (ホストがゲストなら鍵なし)。その人のフレンドコードをこの PC に結ばない
+            var key = RelayKey.Of(hostFc ?? fc);
 
             var (owned, selected) = await FetchMine(fc).ConfigureAwait(false);
             if (owned == null) { reply(GetString("Title.ServerError")); return; }

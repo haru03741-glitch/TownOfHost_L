@@ -373,7 +373,6 @@ public static class BugReport
         "no_host_friend_code" => GetString("Report.NoHostFriendCode"),
         "no_friend_code" => GetString("Report.NoFriendCode"),
         "blocked" => GetString("Report.Blocked"),
-        "key_required" => GetString("Report.KeyRequired"),
         _ => string.Format(GetString("Report.DevFailed"), error),
     };
 

@@ -268,8 +268,7 @@ async function handleReport(request, env) {
   // 名乗ったフレンドコードの本人か。ホストが代わりに送った報告 (via: "host") はホストの鍵を見る
   const viaHost = !fromHost && info.via === "host";
   const auth = await checkKey(env, request, viaHost ? hostFc : fc, String(info.key || ""));
-  if (auth === "bad" && (fromHost || viaHost || info.key)) return json(403, { ok: false, error: "key_required" });
-  // 本人と確かめられていない報告で、本人の 1 日の回数を使い切らせない
+  // 鍵が合わなくても (PC を替えた人もいるので) 断らず、印を付けて届ける。本人の 1 日の回数からは引かない
   const verified = !viaHost && auth === "ok";
   const rateKey = verified || (!viaHost && auth === "none") ? fc.toLowerCase() : `${fc.toLowerCase()}@${hostFc.toLowerCase()}`;
   const byFc = await checkRate(env, `fc:${rateKey}`, MIN_INTERVAL, PER_DAY);

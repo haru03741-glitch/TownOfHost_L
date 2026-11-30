@@ -9485,7 +9485,6 @@
   "Report.NoHostFriendCode": "The host has no friend code, so reports can't be sent from this room",
   "Report.TooMany": "You can send up to {0} reports a day. You can send more after the team checks them",
   "Report.Blocked": "You can't send reports",
-  "Report.KeyRequired": "This friend code is bound to another PC, so the report was not sent. If you switched PCs, please contact the developers",
   "Report.DevFailed": "Couldn't send to the developers ({0})",
   "Report.Sending": "Sending…",
   "Report.TabWrite": "✎ Write",
@@ -9744,7 +9743,7 @@
   "DraculaKenzokuChance": "Chance of Becoming a Servant",
   "DraculaDieChance": "Chance of Death When Bitten",
   "DraculaDieChanceBonus": "Increase in Death Chance",
-  "DraculaKenzokuNotice": "You have become a thrall of Dracula. You lose your original win condition and win when Dracula wins. If Dracula dies, you die too.",
+  "DraculaKenzokuNotice": "You have become a Servant of Dracula. You lose your original win condition and win when Dracula wins. If Dracula dies, you die too.",
   "SilentKiller": "Silent Killer",
   "SilentKillerInfo": "I can't hear a thing...",
   "SilentKillerInfoLong": [
@@ -10027,7 +10026,7 @@
   "YandereInfo": "My beloved is mine alone",
   "YandereInfoLong": [
     "(Neutral)",
-    "At the start someone else becomes your beloved. Anyone near your beloved is an intruder; you can kill only while an intruder exists (never your beloved). White arrows point to intruders and a purple one to your beloved. You can vent. Counts as Impostor.",
+    "At the start someone else becomes your beloved. Anyone near your beloved is an intruder; you can kill only while an intruder exists (never your beloved). After your beloved dies, you can kill anyone (setting). White arrows point to intruders and a purple one to your beloved. You can vent. Counts as Impostor.",
     "Win: if you and your beloved survive and everyone else dies, you win with them. If your beloved is dead and you live, you win alone once everyone else dies."
   ],
   "YandereInterloperRange": "Intruder Range",
@@ -10101,7 +10100,7 @@
   "SuspectInfo": "Something about this one is suspicious...",
   "SuspectInfoLong": [
     "(Add-on)",
-    "A set number of votes is always added to the votes on you (not shown on the result screen)."
+    "When you receive at least one vote, a set number of votes is added to the votes on you (not shown on the result screen). A setting can add them even with no votes."
   ],
   "SuspectVotes": "Added Votes",
   "SuspectAffectThresholdRoles": "Also Affect Vote-Threshold Roles",
