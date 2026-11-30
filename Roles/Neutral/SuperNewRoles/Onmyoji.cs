@@ -1165,7 +1165,8 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
             CustomRoles.Sheriff or CustomRoles.SwitchSheriff or
 
-            CustomRoles.WolfBoy or CustomRoles.JackalWolf or CustomRoles.JackalBusker or CustomRoles.Stand or CustomRoles.Ogre;
+            CustomRoles.WolfBoy or CustomRoles.JackalWolf or CustomRoles.JackalBusker or CustomRoles.Stand or CustomRoles.Ogre
+            || target.GetCustomRole().IsNeutralKiller() || target.GetCustomRole().IsCountedNeutralKiller() || target.GetCustomRole().IsCountedCrewKiller();
 
     }
 
