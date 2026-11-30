@@ -9003,7 +9003,7 @@
     "While invisible, use a vent or press the phantom button again to become visible early."
   ],
   "ModeSwitch.Usage": [
-    "/mode hns: switch to vanilla Hide and Seek (TOHL rests until you switch back)",
+    "/mode hns: switch to vanilla Hide and Seek (only the Hide and Seek settings are used)",
     "/mode normal: switch back to Classic"
   ],
   "ModeSwitch.HostOnly": "Only the host can switch the mode.",
@@ -9012,8 +9012,8 @@
   "ModeSwitch.Busy": "The mode is already being switched.",
   "ModeSwitch.Already": "The room is already in that mode.",
   "ModeSwitch.Failed": "Could not switch the mode. The room stays in the previous mode.",
-  "ModeSwitch.DoneHns": "Switched to Hide and Seek. TOHL is resting. Use Game Mode in the settings or type /mode normal to switch back.",
-  "ModeSwitch.DoneNormal": "Switched back to Classic. TOHL is active again.",
+  "ModeSwitch.DoneHns": "Switched to Hide and Seek. Classic roles and settings are not used; the Hide and Seek settings (seeker role, Portal Maker, etc.) are. Use Game Mode in the settings or type /mode normal to switch back.",
+  "ModeSwitch.DoneNormal": "Switched back to Classic. Classic roles and settings are used again.",
   "VanillaHns.SeekersWin": "The seekers win.",
   "VanillaHns.HidersWin": "The hiders win.",
   "VanillaHns.Aborted": "The host ended the game.",

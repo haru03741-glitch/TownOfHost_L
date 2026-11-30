@@ -9478,7 +9478,7 @@
     "透明化中にベントを使うまたはもう一度ファントムボタンを押すと透明化を途中で解除できる。"
   ],
   "ModeSwitch.Usage": [
-    "/mode hns: 本編のかくれんぼに切り替えます (戻すまで TOHL は休みます)",
+    "/mode hns: 本編のかくれんぼに切り替えます (かくれんぼ用の設定だけが使われます)",
     "/mode normal: 通常のモードに戻します"
   ],
   "ModeSwitch.HostOnly": "モードを切り替えられるのはホストだけです。",
@@ -9487,8 +9487,8 @@
   "ModeSwitch.Busy": "モードの切り替え中です。",
   "ModeSwitch.Already": "すでにそのモードです。",
   "ModeSwitch.Failed": "モードを切り替えられませんでした。前のモードのままです。",
-  "ModeSwitch.DoneHns": "かくれんぼに切り替えました。TOHL は休んでいます。設定画面のゲームモードか /mode normal で通常のモードに戻せます。",
-  "ModeSwitch.DoneNormal": "通常のモードに戻しました。TOHL が再び動いています。",
+  "ModeSwitch.DoneHns": "本編のかくれんぼに切り替えました。通常モードの役職と設定は使われず、かくれんぼ用の設定 (鬼の役職・ポータルメーカーなど) が使われます。設定画面のゲームモードか /mode normal で通常のモードに戻せます。",
+  "ModeSwitch.DoneNormal": "通常のモードに戻しました。通常モードの役職と設定が使われます。",
   "VanillaHns.SeekersWin": "鬼の勝利です。",
   "VanillaHns.HidersWin": "隠れる側の勝利です。",
   "VanillaHns.Aborted": "ホストが廃村にしました。",
