@@ -93,6 +93,7 @@ Thank you for finding and using TOH_L!<br>
 - [TownOfPlus](https://github.com/tugaru1975/TownOfPlus)
   - MODクライアント視点霊界での視界ズーム
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
+  - オーバーキラー・自宅警備員・三匹の仔豚
   - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
 - [TheOtherRoles](https://github.com/TheOtherRolesAU/TheOtherRoles)
@@ -118,6 +119,7 @@ Thank you for finding and using TOH_L!<br>
   - 試合中に客から届く不正な通信のチート対策
 - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles)
   - トトカルチョ
+  - ヤンデレのアイデア
 - [End K not](https://github.com/waffle-ful/Aeterna-End-K-not)
   - イビルバスカー・ジャッカルバスカー
   - ジェミニ
@@ -181,18 +183,21 @@ Thank you for finding and using TOH_L!<br>
   - 退出ペナルティで部屋を立てられなくなるのを防ぐ処理
   - 名前で絵を描く偽の PlayerControl (CustomNetObject)
   - チャットを大きな空白で押し出す処理
+- [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko)
+  - ドラキュラ・サイレントキラー・迷者 (英雄・罪人・弔人)
 - [TownOfHost-hamo](https://github.com/rar006/TownOfHost-hamo)
   - hamo から移した役職 (役職の From ごと):
-    - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック
-    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ
+    - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター
+    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー
     - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles): 天秤・ミーティングシェリフ・賢者・村長・イビルギャンブラー・波動砲・ペンギン・突き落とし師・侍・フリーター・波動砲ジャッカル・弾・陰陽師・式神・パブロフの犬・スペランカー・マグロ・ノヴァ (波動砲が元)
-    - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko): ナイスワーカホリック・波動砲シェリフ・ワルキューレ・イビルリンカー・ヘイトキラー・タイムリーパー・スタンドマスター・スタンド・ゾンビ
+    - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko): ナイスワーカホリック・波動砲シェリフ・ワルキューレ・イビルリンカー・ヘイトキラー・タイムリーパー・スタンドマスター・スタンド・ゾンビ・ホオジロザメ・盲信者・プクプク
     - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles): アサシン・マーリン・エボルバー・イーター・マジシャン・スレイヴドライバー
     - [Nebula on the Ship](https://github.com/Dolly1016/Nebula-Public): デストロイヤー・妖狐・子狐・背徳者
     - [Revolutionary Host Roles](https://github.com/sansaaaaai/Revolutionary-host-roles): リローダー
     - [The Other Roles: GM Edition](https://github.com/yukinogatari/TheOtherRoles-GM): ペスト医師
     - [TheOtherRoles](https://github.com/TheOtherRolesAU/TheOtherRoles): ヴァルチャー
   - 役職の共通の仕組み (ダブルトリガー・ワンクリックのファントムボタン・部屋のタスク・自投票・演出の送り方など)
+  - マジックバリアのアイデア
   - 放置の検出の流れ
   - 結果画面からロビーへ戻る時の再試行と、自動スタートで人数と外見が落ち着くのを待つ条件
   - 投票の残り時間の知らせと MVP の発表

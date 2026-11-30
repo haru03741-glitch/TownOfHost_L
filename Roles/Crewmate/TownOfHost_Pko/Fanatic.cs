@@ -16,7 +16,7 @@ namespace TownOfHostL.Roles.Crewmate;
 /// </summary>
 public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
 {
-    // 役職の元: TownOfHost-hamo
+    // 役職の元: TownOfHost-Pko (TownOfHost-hamo 経由)
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(Fanatic),

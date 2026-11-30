@@ -5,7 +5,7 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>マジックバリア: ふしぎなまもり。ゲッサーで死なない。防いだ時、撃った人に知らせる (撃った人が回数を使うかは設定)</summary>
+/// <summary>マジックバリア (TownOfHost-hamo のアイデア): ふしぎなまもり。ゲッサーで死なない。防いだ時、撃った人に知らせる (撃った人が回数を使うかは設定)</summary>
 public static class MagicBarrier
 {
     public static readonly AddOnInfo Info = new(
