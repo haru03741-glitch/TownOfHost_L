@@ -50,7 +50,7 @@ public static class VanillaHideAndSeekRoles
         VanillaHnsPortalMaker.Reset();
         VanillaHnsIntroNotice.Reset();
         var hiders = Players.All
-            .Where(pc => pc.Data != null && pc.Data.Role != null && !pc.Data.Role.IsImpostor)
+            .Where(pc => pc.Data != null && pc.Data.Role != null && !pc.Data.Role.IsImpostor && VanillaHnsSeekerPick.WasDealt(pc.PlayerId))
             .ToList();
         var rand = IRandom.Instance;
         foreach (var (role, _) in Roles)

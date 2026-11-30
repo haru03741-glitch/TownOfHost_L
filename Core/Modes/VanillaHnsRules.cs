@@ -55,6 +55,7 @@ public static class VanillaHnsRules
                     VanillaHnsAbilities.Reset();
                     VanillaHnsHiddenSeeker.Reset();
                     VanillaHnsSeekerPick.Begin();
+                    VanillaHnsSeekerPick.SkipGone();
                 }
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }

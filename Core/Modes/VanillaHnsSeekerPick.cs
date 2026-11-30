@@ -124,6 +124,25 @@ public static class VanillaHnsSeekerPick
         if (live?.GameOptions != null && live.GameOptions.ImpostorPlayerID != -1) live.GameOptions.ImpostorPlayerID = -1;
     }
 
+    /// <summary>
+    /// 役職を配る前に呼ぶ。接続が切れた人の体は、接続の一覧から消えた後も少しの間残る。本編はその体を配役から外すのに、
+    /// ホストのイントロは残っている体の全員に役職が付いた時にしか始まらず、後から見直されない (ホストだけ画面が暗いまま止まる)。
+    /// 残った体はホストの手元でだけ役職の付いた物として扱う。
+    /// </summary>
+    internal static void SkipGone()
+    {
+        var here = Participants().Select(c => c.Character.PlayerId).ToHashSet();
+        foreach (var pc in PlayerControl.AllPlayerControls)
+        {
+            if (!pc || pc.Data == null || pc.Data.Disconnected || pc.roleAssigned || here.Contains(pc.PlayerId)) continue;
+            pc.roleAssigned = true;
+            Logger.Info($"{pc.Data.PlayerName} は接続が切れているので、イントロの開始で待たない", nameof(VanillaHnsSeekerPick));
+        }
+    }
+
+    /// <summary>この配役で役職を配った人か。接続の切れた人の体には配らない。</summary>
+    internal static bool WasDealt(byte playerId) => dealt.Contains(playerId);
+
     /// <summary>配役の終わりに呼ぶ。役職の届いていない人がいると全員のイントロが始まらないので、隠れる側として配る。</summary>
     internal static void End()
     {
