@@ -268,6 +268,7 @@ public sealed class TimeSleeper : RoleBase, IImpostor, IUsePhantomButton
         }
         if (isRewinding)
             return $"{(isForHud ? "" : "<size=60%>")}<color=#a0c4ff>{Translator.GetString("TimeSleeperRewinding")}</color>";
+        if (HidesUsage(isForHud)) return "";
         return $"{(isForHud ? "" : "<size=60%>")}<color=#a0c4ff>{Translator.GetString("TimeSleeperPhantomHint")}</color>";
     }
 

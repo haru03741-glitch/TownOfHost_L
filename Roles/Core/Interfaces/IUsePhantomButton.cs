@@ -61,6 +61,7 @@ public interface IUsePhantomButton
             AdjustKillCooldown = true;
             return;
         }
+        (this as RoleBase)?.MarkAbilityButtonUsed();
         OnClick(ref AdjustKillCooldown, ref ResetCooldown);
     }
     /// <summary>

@@ -497,6 +497,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         }
         if (waiting) return Utils.ColorString(Palette.ImpostorRed, string.Format(TownOfHostL.Translator.GetString("NovaFireIn"), Mathf.Max(0f, fireAt - Time.time).ToString("F1")));
         if (beaming) return Utils.ColorString(Palette.ImpostorRed, TownOfHostL.Translator.GetString("HadouHoBeaming"));
+        if (HidesUsage(isForHud)) return "";
         return Utils.ColorString(RoleInfo.RoleColor, TownOfHostL.Translator.GetString("NovaPhantomHint"));
     }
 

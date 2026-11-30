@@ -52,6 +52,7 @@ public static class PetAbility
 
         if (pc.GetRoleClass() is not IUsePetButton user || !user.UsesPet || !pc.IsAlive()) return;
         Logger.Info($"{data.PlayerName} がペットの能力を使った", "PetAbility");
+        (user as RoleBase)?.MarkAbilityButtonUsed();
         try { user.OnPet(); }
         catch (Exception ex) { Logger.Exception(ex, "PetAbility"); }
     }

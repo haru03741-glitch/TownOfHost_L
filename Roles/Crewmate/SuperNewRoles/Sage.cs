@@ -427,6 +427,7 @@ public sealed class Sage : RoleBase, IUsePetButton
 
 
 
+        if (HidesUsage(isForHud)) return "";
         return $"{size}<color={color}>{Translator.GetString("SageBarrierHint")}</color>";
 
     }

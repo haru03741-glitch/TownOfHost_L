@@ -118,6 +118,7 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         if (!Player.IsAlive()) return "";
         seen ??= seer;
         if (isForMeeting) return "";
+        if (HidesUsage(isForHud)) return "";
         string text = "";
 
         if (MaxBoomDis > NowBoomDis)

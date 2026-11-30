@@ -1078,6 +1078,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
+        if (HidesUsage(isForHud)) return "";
         return $"{size}<color=#9b59b6>{TownOfHostL.Translator.GetString("OnmyojiHint")}</color>";
 
     }

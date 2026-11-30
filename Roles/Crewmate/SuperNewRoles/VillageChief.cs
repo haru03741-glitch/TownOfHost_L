@@ -758,6 +758,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
+        if (HidesUsage(isForHud)) return "";
         return $"{prefix}<color={c}>{GetString("VillageChiefLowerIdle")}</color>";
 
     }

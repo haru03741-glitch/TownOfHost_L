@@ -180,6 +180,7 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         // 必殺技は 1 試合に 1 回。使った後は案内を出さない
         if (!CanUse) return "";
 
+        if (HidesUsage(isForHud)) return "";
         if (isForHud) return GetString("SamuraiLowerText");
         return $"<size=50%>{GetString("SamuraiLowerText")}</size>";
     }

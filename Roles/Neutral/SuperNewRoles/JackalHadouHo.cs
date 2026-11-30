@@ -1565,14 +1565,14 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
         if (CanSideKick && !IsCharging && !IsSuperCharging && !ShowBeamMark)
 
-            return $"{size}<color=#ff0000>{TownOfHostL.Translator.GetString("JackalHadouHoHint")}</color>";
+            return HidesUsage(isForHud) ? "" : $"{size}<color=#ff0000>{TownOfHostL.Translator.GetString("JackalHadouHoHint")}</color>";
 
 
 
         if (IsLoaded) return $"{size}<color=#00b4eb>{TownOfHostL.Translator.GetString("JackalHadouHoLoadedHint")}</color>";
 
         if (beam?.Pending == true) return $"{size}<color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoAiming")}</color>";
-        if (!IsCharging && !IsSuperCharging) return $"{size}<color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoPhantomHint")}</color>";
+        if (!IsCharging && !IsSuperCharging) return HidesUsage(isForHud) ? "" : $"{size}<color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoPhantomHint")}</color>";
 
         if (IsSuperCharging)
 

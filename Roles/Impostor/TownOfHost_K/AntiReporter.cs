@@ -126,6 +126,7 @@ public sealed class AntiReporter : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
         if (seen.PlayerId != seer.PlayerId || isForMeeting || !(Use > 0) || !Player.IsAlive()) return "";
 
+        if (HidesUsage(isForHud)) return "";
         if (isForHud) return GetString("PhantomButtonKilltargetLowertext");
         return $"<size=50%>{GetString("PhantomButtonKilltargetLowertext")}</size>";
     }

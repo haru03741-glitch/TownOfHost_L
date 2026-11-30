@@ -10,6 +10,20 @@ namespace TownOfHostL.Roles.Core;
 public abstract class RoleBase : IDisposable
 {
     public PlayerControl Player { get; private set; }
+    /// <summary>能力のボタン (ファントム・ペット) を押したことがあるか</summary>
+    public bool UsedAbilityButton { get; private set; }
+    /// <summary>能力のボタンを押した。初めてなら、名前の下の「使い方」の案内を消すために本人の名前を送り直す</summary>
+    public void MarkAbilityButtonUsed()
+    {
+        if (UsedAbilityButton) return;
+        UsedAbilityButton = true;
+        if (Player != null && MeetingStates.Day > 1) Utils.NotifyRoles(SpecifySeer: Player);
+    }
+    /// <summary>
+    /// 名前の下の「使い方」の案内を隠すか。最初のターンか、まだ一度も能力のボタンを押していない間だけ見せる。
+    /// 溜めの秒数や今のモードなどの「状態」には使わない。ホストの画面 (HUD) の案内は隠さない
+    /// </summary>
+    protected bool HidesUsage(bool isForHud) => !isForHud && UsedAbilityButton && MeetingStates.Day > 1;
     /// <summary>
     /// プレイヤーの状態
     /// </summary>

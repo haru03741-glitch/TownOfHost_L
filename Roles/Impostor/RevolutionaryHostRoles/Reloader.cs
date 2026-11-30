@@ -81,6 +81,7 @@ public sealed class Reloader : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
         if (seen.PlayerId != seer.PlayerId || isForMeeting || !(Count > 0) || !Player.IsAlive()) return "";
 
+        if (HidesUsage(isForHud)) return "";
         if (isForHud) return GetString("PhantomButtonLowertext");
         return $"<size=50%>{GetString("PhantomButtonLowertext")}</size>";
     }

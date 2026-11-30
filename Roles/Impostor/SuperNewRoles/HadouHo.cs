@@ -347,6 +347,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
         if (seen.PlayerId != seer.PlayerId || isForMeeting || !Player.IsAlive()) return "";
         if (beam?.Pending == true) return $"{(isForHud ? "" : "<size=60%>")}<color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoAiming")}</color>";
+        if (!IsCharging && HidesUsage(isForHud)) return "";
         if (!IsCharging) return $"{(isForHud ? "" : "<size=60%>")}<color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoPhantomHint")}</color>";
         return $"{(isForHud ? "" : "<size=100%>")}<color=#ff0000>{string.Format(TownOfHostL.Translator.GetString("HadouHoCharging"), Mathf.Max(0f, ChargeTime - chargeTimer).ToString("F1"))}</color>";
     }
