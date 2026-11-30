@@ -85,7 +85,7 @@ public sealed class Psychic : RoleBase
             Utils.SendMessage(GetString("PsychicCmd.Usage"), to);
             return;
         }
-        if (target.IsAlive() || target == pc) { Utils.SendMessage(GetString("PsychicCmd.NotDead"), to); return; }
+        if (target.IsAlive() || target == pc || target.Is(CustomRoles.GM)) { Utils.SendMessage(GetString("PsychicCmd.NotDead"), to); return; }
         if (!VentSelect.CheckRolePlayer.TryGetValue(to, out var checkedList)) VentSelect.CheckRolePlayer[to] = checkedList = new();
         if (checkedList.Contains(id)) { Utils.SendMessage(GetString("PsychicCmd.Already"), to); return; }
 
