@@ -73,7 +73,7 @@ public sealed class Tuna : RoleBase
 
     public override bool CanVentMoving(PlayerPhysics physics, int ventId) => OptionCanVent.GetBool();
 
-    static bool IsUsingMovingPlatform(PlayerControl pc)
+    internal static bool IsUsingMovingPlatform(PlayerControl pc)
     {
         if (pc.MyPhysics.Animations.IsPlayingAnyLadderAnimation()) return true;
         if (pc.onLadder) return true;

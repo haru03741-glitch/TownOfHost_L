@@ -45,6 +45,8 @@ public sealed class Melos : RoleBase
     private float stopped;
     private float announceUntil;
     private bool running;
+    // 湧いた後に動き出すまでの猶予
+    private const float SpawnGrace = 3f;
 
     private static void SetupOptionItem()
     {
@@ -55,29 +57,29 @@ public sealed class Melos : RoleBase
 
     public override void OnIntroEnd()
     {
-        running = true;
-        stopped = 0f;
-        lastPos = Player.transform.position;
         announceUntil = Time.time + 10f;
         if (OptionAnnounce.GetBool()) Utils.NotifyRoles();
     }
 
     public override void OnStartMeeting() => running = false;
-    public override void AfterMeetingTasks()
+    // エアシップは湧く所を選んだ後に呼ばれる (選んでいる間は動けないので数えない)
+    public override void OnSpawn(bool initialState = false)
     {
         running = true;
-        stopped = 0f;
+        stopped = -SpawnGrace;
         lastPos = Player.transform.position;
     }
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        if (!AmongUsClient.Instance.AmHost || !running || stopLimit <= 0 || !Player.IsAlive() || !GameStates.IsInTask) return;
+        if (!AmongUsClient.Instance.AmHost || !running || stopLimit <= 0 || !Player.IsAlive() || !GameStates.IsInTask || GameStates.Intro || GameStates.CalledMeeting) return;
         if (announceUntil > 0f && Time.time >= announceUntil)
         {
             announceUntil = 0f;
             if (OptionAnnounce.GetBool()) Utils.NotifyRoles();
         }
+        // 梯子・ぬーん・ジップラインの間は止まったと数えない
+        if (TownOfHostL.Roles.Neutral.Tuna.IsUsingMovingPlatform(Player)) { stopped = Mathf.Min(stopped, 0f); lastPos = Player.transform.position; return; }
         Vector2 pos = Player.transform.position;
         if (Vector2.Distance(pos, lastPos) > 0.01f)
         {
@@ -106,9 +108,9 @@ public sealed class Melos : RoleBase
     {
         if (!Main.AllAlivePlayerControls.Any(pc => pc.GetRoleClass() is Melos)) return false;
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
-        foreach (var pc in Main.AllPlayerControls)
+        foreach (var pc in PlayerControl.AllPlayerControls)
         {
-            if (!pc.Is(CustomRoleTypes.Crewmate)) continue;
+            if (!pc.Is(CustomRoleTypes.Crewmate) || !TownOfHostL.Core.PlayerTraits.WinsWithBaseTeam(pc)) continue;
             CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);
         }
         reason = GameOverReason.CrewmatesByVote;
