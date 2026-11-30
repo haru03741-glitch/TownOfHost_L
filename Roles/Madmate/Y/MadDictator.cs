@@ -73,7 +73,7 @@ public sealed class MadDictator : RoleBase
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        if (!isForMeeting || !Player.IsAlive()) return string.Empty;
+        if (!isForMeeting || !Player.IsAlive() || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
         //seenが省略の場合seer
         seen ??= seer;

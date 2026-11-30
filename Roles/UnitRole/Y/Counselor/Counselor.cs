@@ -121,7 +121,7 @@ public sealed class Counselor : RoleBase
     }
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        if (!CanAbilityVote() || !isForMeeting) return string.Empty;
+        if (!CanAbilityVote() || !isForMeeting || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
         
         //seenが省略の場合seer
         seen ??= seer;

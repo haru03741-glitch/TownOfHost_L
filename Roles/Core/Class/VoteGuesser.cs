@@ -313,7 +313,7 @@ public abstract class VoteGuesser : RoleBase
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        if (!isForMeeting) return "";
+        if (!isForMeeting || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return "";
         if (seer == null || seen != seer) return "";
         if (!seer.IsAlive()) return "";
         if (NumOfGuess <= 0) return "";

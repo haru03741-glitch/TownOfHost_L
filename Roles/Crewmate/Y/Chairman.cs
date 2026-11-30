@@ -108,7 +108,7 @@ public sealed class Chairman : RoleBase
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        if (!isForMeeting || !Player.IsAlive() || IgnoreSkip) return string.Empty;
+        if (!isForMeeting || !Player.IsAlive() || IgnoreSkip || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
         //seenが省略の場合seer
         seen ??= seer;

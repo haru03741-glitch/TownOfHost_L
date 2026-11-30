@@ -180,7 +180,7 @@ public sealed class Repeater : RoleBase, ISelfVoter
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;
-        if (!isForMeeting || !Is(seer) || seer.PlayerId != seen.PlayerId || !Player.IsAlive()) return "";
+        if (!isForMeeting || !Is(seer) || seer.PlayerId != seen.PlayerId || !Player.IsAlive() || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return "";
 
         var prefix = isForHud ? "" : "<size=60%>";
         var c = RoleInfo.RoleColorCode;
