@@ -72,6 +72,8 @@ public static class VentCage
         if (vent == null) return false;
         // 本編の CoEnterVent は、本人の画面でベントまでまっすぐ歩かせる。壁を挟むと歩きが詰まるので、先にベントの上へ置く。
         // 公式サーバーで SnapTo の送りすぎを抑えている時は、閉じ込めをやめる
+        // 分身と体を入れ替えている画面では、体が分身の所からベントへ歩き出して壁に詰まるので、先に戻す
+        DecoyClone.ReleaseOwner(pc.PlayerId);
         if (!pc.RpcSnapTo((Vector2)vent.transform.position + new Vector2(0f, 0.3636f))) return false;
 
         caged[pc.PlayerId] = new Entry { VentId = vent.Id, ReleaseAt = Time.time + seconds, OnReleased = onReleased };

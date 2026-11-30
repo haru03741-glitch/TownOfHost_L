@@ -22,9 +22,9 @@ namespace TownOfHostL.Modules;
 /// 客の手元では演出の頭で借りた PlayerInfo が死亡になるが、同じ包みの PlayerInfo でその場で戻る。死体の色は PlayerId の人の色になる。
 /// </para>
 /// <para>
-/// 本編のキルボタンは、GameData の一覧にある人の体しか狙わない。そこで、殺し手が分身に近づいて本物の持ち主が画面に入っていない間だけ、
-/// その殺し手の画面の中で持ち主の体を分身の所へ SnapTo しておく。番号を先へ進めておくので、持ち主の歩きの電文はその画面では古い物として捨てられる。
-/// 本物の持ち主が殺し手の画面の範囲にいる間は、分身を狙えない (ホストのキルも同じ規則)。
+/// 本編のキルボタンは、GameData の一覧にある人の体しか狙わない。そこで、殺し手が本物より分身に近い間だけ、その殺し手の画面の中で
+/// 持ち主の体と分身の体を入れ替える。持ち主の体は SnapTo で分身の所に置き、番号を先へ進めて持ち主の歩きの電文を古い物として捨てさせる。
+/// 分身の体には持ち主の歩きをなぞらせるので、本物が同じ画面にいても、2 人が元の所にいるように見える。
 /// 押されたら (持ち主への CheckMurder が届く)、体を本物の位置へ戻してから分身をキルさせる。
 /// </para>
 /// <para>
@@ -40,12 +40,26 @@ public sealed class DecoyClone
     private const float UnpinRange = 4.5f;
     // ほかの分身の方がこれだけ近くなったら、体をそちらへ移す
     private const float SwitchMargin = 0.7f;
-    // 画面に入っているとみなす範囲 (画面の半分 + 動いている分の余り)
-    private const float ViewHalfWidth = 9.5f;
-    private const float ViewHalfHeight = 5.8f;
-    // 重ね始めるのは、持ち主が画面の外へこれだけ余分に離れてから (境目で重ねたり戻したりを繰り返さない)
-    private const float ViewMargin = 1.5f;
-    // 重ねる時に番号を先へ進める幅と、持ち主の番号がここまで追いついたら足す残り。歩いている人の番号は 1 秒に 30 ほど進む
+    // 本物より分身がこれだけ近ければ入れ替え、本物がこれだけ近くなったら戻す
+    private const float NearMargin = 0.4f;
+    // 入れ替えた直後と戻した直後は、届いたキルがどちらを狙った物か分からないので断る
+    private const float SwitchLockout = 0.5f;
+    // 持ち主の歩きをなぞる電文の、点の間隔・送る間隔・歩きでなくテレポートと見なす距離
+    private const float TraceSample = 1f / 30f;
+    private const float TraceInterval = 0.1f;
+    private const float TraceJump = 1.5f;
+    // 分身の番号を、ホストの番号より先へ進める幅 (客の側の番号は spawn の分だけ先にいる)
+    private const ushort CloneSidStep = 20;
+    // 入れ替えを始めるのに要る財布の残り (入れ替えの 2 本・戻す 4 本・演出の後に戻し直す 3 本と余り)
+    private const float PinReserve = 10f;
+    // 戻してから次に入れ替えるまでの間 (行き来で SnapTo を使い切らない)
+    private const float SwapCooldown = 1f;
+    // 持ち主がはしご・動く床・ジップラインへこれより近い間は入れ替えない。使い始めの電文が届くと、その画面では
+    // 体が分身の所から歩き出して壁に詰まる。届いてから戻すのでは間に合わない
+    private const float RideRange = 2f;
+    // ベントなどの演出が、客の画面で終わるのを待つ時間 (途中で入れ替えると SnapTo が番号を書かない)
+    private const float BusySettle = 2f;
+    // 入れ替える時に持ち主の体の番号を先へ進める幅と、持ち主の番号がここまで追いついたら足す残り。歩いている人の番号は 1 秒に 30 ほど進む
     private const ushort PinSidStep = WrapStep;
     private const short PinSidMargin = 24;
     // 戻す時に番号を一周させる 1 歩の幅 (新しい番号と見なされるのは半周の 32767 まで。3 歩で一周する)
@@ -70,9 +84,16 @@ public sealed class DecoyClone
     {
         public DecoyClone Clone;
         public ushort Sid;
+        public float At;
+        // 持ち主の歩きをなぞる点 (まだ送っていない物)
+        public readonly List<Vector2> Points = new();
+        public Vector2 Last;
+        public float SampledAt;
+        public float SentAt;
+        public bool Moving;
     }
 
-    // 体を戻した直後の持ち主。演出の途中に届いた SnapTo は番号を書かないので、演出が終わってから戻し直す
+    // 体を戻した直後の持ち主。ベントへ歩く間と入る演出の間に届いた SnapTo は番号を書かないので、終わってから戻し直す
     private sealed class Settle
     {
         public byte Killer;
@@ -98,12 +119,18 @@ public sealed class DecoyClone
     // 分身の死体 (会議まで)
     private static readonly List<Body> bodies = new();
     private static float nextPinCheckAt;
+    // 持ち主の PlayerId → ベント・はしご・動く床を最後に使っていた時刻
+    private static readonly Dictionary<byte, float> busyAt = new();
+    // はしご・動く床・ジップラインの場所 (使う時に集める)
+    private static List<Vector2> rides;
 
     public byte OwnerId { get; }
     private readonly CustomNetObject cno;
     private Vector2 pos;
     private bool killed;
     private bool removed;
+    // この分身の体の番号として、その客へ最後に使った物 (clientId →)
+    private readonly Dictionary<int, ushort> sentSids = new();
     // 歩く道 (持ち主が実際に歩いた点の並び) と、今の行き先の番号・向き
     private readonly List<Vector2> path;
     private int pathIndex;
@@ -126,6 +153,8 @@ public sealed class DecoyClone
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
         bodies.Clear();
         nextPinCheckAt = 0f;
+        rides = null;
+        busyAt.Clear();
     }
 
     private DecoyClone(PlayerControl owner, Vector2 position, List<Vector2> path, CustomNetObject cno)
@@ -182,8 +211,15 @@ public sealed class DecoyClone
                 clone.Remove();
                 continue;
             }
+            if (IsBusy(owner)) busyAt[clone.OwnerId] = now;
             if (clone.path != null && !clone.IsGone && clone.cno.IsLive && walking++ < MaxWalking) clone.Walk(now, owner);
         }
+        // なぞれなくても、下の戻す処理までは必ず進める
+        try
+        {
+            foreach (var (killerId, pin) in pins) Trace(killerId, pin, now);
+        }
+        catch (Exception ex) { Logger.Exception(ex, Tag); }
         if (now < nextPinCheckAt) return;
         nextPinCheckAt = now + PinCheckInterval;
         CheckPins();
@@ -197,7 +233,7 @@ public sealed class DecoyClone
         if (now - lastWalkAt < WalkInterval) return;
         float dt = Mathf.Min(now - lastWalkAt, WalkInterval * 2f);
         lastWalkAt = now;
-        // 体を重ねている間は立ち止まる (重ねた体は歩かないので、ずれる)
+        // 入れ替えている間は立ち止まる (置いた体は歩かないので、ずれる)
         foreach (var pin in pins.Values)
             if (pin.Clone == this) return;
         float step = AURoleOptions.PlayerSpeedMod * owner.MyPhysics.Speed * dt / WalkPoints;
@@ -225,12 +261,30 @@ public sealed class DecoyClone
         cno.WalkAlong(points);
     }
 
-    // ---- 体を重ねる ----
+    // ---- 体の入れ替え ----
 
     private static bool CanBeStandIn(PlayerControl owner)
         => owner != null && owner.IsAlive() && owner.Data != null && !owner.Data.Disconnected
-           && !owner.inVent && !owner.walkingToVent && !owner.onLadder && !owner.inMovingPlat
-           && !owner.MyPhysics.Animations.IsPlayingEnterVentAnimation() && !TempGhost.IsGhost(owner);
+           && !owner.petting && !IsBusy(owner) && !(busyAt.TryGetValue(owner.PlayerId, out float at) && Time.realtimeSinceStartup - at < BusySettle)
+           && !TempGhost.IsGhost(owner) && !NearRide(LatestPosition(owner));
+
+    private static bool IsBusy(PlayerControl pc)
+        => pc.inVent || pc.walkingToVent || pc.onLadder || pc.inMovingPlat || pc.MyPhysics.Animations.IsPlayingEnterVentAnimation();
+
+    private static bool NearRide(Vector2 at)
+    {
+        if (rides == null)
+        {
+            if (!ShipStatus.Instance) return false;
+            rides = new();
+            foreach (var x in UnityEngine.Object.FindObjectsOfType<Ladder>()) rides.Add(x.transform.position);
+            foreach (var x in UnityEngine.Object.FindObjectsOfType<PlatformConsole>()) rides.Add(x.transform.position);
+            foreach (var x in UnityEngine.Object.FindObjectsOfType<ZiplineConsole>()) rides.Add(x.transform.position);
+        }
+        foreach (var ride in rides)
+            if (Vector2.Distance(at, ride) < RideRange) return true;
+        return false;
+    }
 
     private static bool CanKillNow(PlayerControl pc)
         => pc != null && pc.IsAlive() && pc.Data != null && !pc.Data.Disconnected && pc.CanUseKillButton()
@@ -239,11 +293,9 @@ public sealed class DecoyClone
     private static bool CanReceive(PlayerControl pc)
         => pc != null && !pc.AmOwner && pc.Data != null && !pc.Data.Disconnected && pc.GetClientId() >= 0;
 
-    private static bool InView(PlayerControl viewer, Vector2 at, float margin = 0f)
-    {
-        var d = at - (Vector2)viewer.transform.position;
-        return Mathf.Abs(d.x) < ViewHalfWidth + margin && Mathf.Abs(d.y) < ViewHalfHeight + margin;
-    }
+    // 分身が本物よりこれだけ近いか
+    private static bool Nearer(PlayerControl killer, DecoyClone clone, PlayerControl owner, float margin)
+        => Vector2.Distance(killer.transform.position, clone.pos) + margin < Vector2.Distance(killer.transform.position, LatestPosition(owner));
 
     private static void CheckPins()
     {
@@ -252,21 +304,20 @@ public sealed class DecoyClone
             var killer = Utils.GetPlayerById(killerId);
             var pin = pins[killerId];
             var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
-            if (!pin.Clone.IsGone && CanKillNow(killer) && CanBeStandIn(owner) && !InView(killer, owner.transform.position)
+            if (!pin.Clone.IsGone && CanKillNow(killer) && CanBeStandIn(owner) && Nearer(killer, pin.Clone, owner, -NearMargin)
                 && Vector2.Distance(killer.transform.position, pin.Clone.pos) <= UnpinRange)
             {
                 // 同じ持ち主の、もっと近い分身がいれば、そちらへ移す
                 var near = NearestFor(killer);
                 bool moved = near != null && near != pin.Clone && near.OwnerId == pin.Clone.OwnerId
                     && Vector2.Distance(killer.transform.position, near.pos) + SwitchMargin < Vector2.Distance(killer.transform.position, pin.Clone.pos);
-                if (moved)
+                if (moved && SnapToBudget.HasHeadroom(PinReserve * 2f))
                 {
-                    var before = pin.Clone;
-                    pin.Clone = near;
-                    if (!SendPin(killer, owner, pin)) pin.Clone = before;
+                    Release(killerId);
+                    Begin(killer, near);
                 }
                 // 持ち主が歩いて番号が追いついてきたら、先へ進め直す
-                else if ((short)(pin.Sid - owner.NetTransform.lastSequenceId) <= PinSidMargin) SendPin(killer, owner, pin);
+                else if ((short)(pin.Sid - owner.NetTransform.lastSequenceId) <= PinSidMargin) RefreshPin(killer, owner, pin);
                 continue;
             }
             Release(killerId);
@@ -277,12 +328,8 @@ public sealed class DecoyClone
             if (!CanReceive(killer) || pins.ContainsKey(killer.PlayerId) || !CanKillNow(killer)) continue;
             var best = NearestFor(killer);
             if (best == null) continue;
-            var standIn = Utils.GetPlayerById(best.OwnerId);
-            var fresh = new Pin { Clone = best, Sid = standIn.NetTransform.lastSequenceId };
-            if (!SendPin(killer, standIn, fresh)) continue;
-            settles.RemoveAll(t => t.Killer == killer.PlayerId && t.Owner == best.OwnerId);
-            pins[killer.PlayerId] = fresh;
-            Logger.Info($"{killer.PlayerId} の画面で {best.OwnerId} の体を分身に重ねます", Tag);
+            if (released.TryGetValue((killer.PlayerId, best.OwnerId), out float at) && Time.realtimeSinceStartup - at < SwapCooldown) continue;
+            Begin(killer, best);
         }
     }
 
@@ -296,43 +343,126 @@ public sealed class DecoyClone
             float d = Vector2.Distance(killer.transform.position, clone.pos);
             if (d > bestDistance) continue;
             var owner = Utils.GetPlayerById(clone.OwnerId);
-            if (!CanBeStandIn(owner) || InView(killer, owner.transform.position, ViewMargin)) continue;
+            if (!CanBeStandIn(owner) || clone.cno.IsHiddenFrom(killer.OwnerId) || !Nearer(killer, clone, owner, NearMargin)) continue;
             best = clone;
             bestDistance = d;
         }
         return best;
     }
 
-    private static bool SendPin(PlayerControl killer, PlayerControl owner, Pin pin)
+    private static void Begin(PlayerControl killer, DecoyClone clone)
     {
-        if (!SnapToBudget.CanSend()) return false;
+        if (!SnapToBudget.HasHeadroom(PinReserve)) return;
+        var owner = Utils.GetPlayerById(clone.OwnerId);
+        var at = LatestPosition(owner);
+        var pin = new Pin { Clone = clone, Sid = (ushort)(owner.NetTransform.lastSequenceId + PinSidStep), At = Time.realtimeSinceStartup, Last = at };
+        ushort sid = clone.NextSid(killer, CloneSidStep);
+        Send(killer, SendOption.Reliable, m =>
+        {
+            WriteSnap(m, owner.NetTransform, clone.pos, pin.Sid);
+            WriteSnap(m, clone.cno.NetTransform, at, sid);
+        });
+        settles.RemoveAll(t => t.Killer == killer.PlayerId && t.Owner == owner.PlayerId);
+        pins[killer.PlayerId] = pin;
+        Logger.Info($"{killer.PlayerId} の画面で {owner.PlayerId} の体を分身と入れ替えます", Tag);
+    }
+
+    private static void RefreshPin(PlayerControl killer, PlayerControl owner, Pin pin)
+    {
         ushort ahead = (ushort)(owner.NetTransform.lastSequenceId + PinSidStep);
         pin.Sid = (short)(ahead - pin.Sid) > 0 ? ahead : (ushort)(pin.Sid + 1);
         SendSnap(killer, owner, pin.Clone.pos, pin.Sid);
-        return true;
     }
 
-    private static void SendSnap(PlayerControl viewer, PlayerControl who, Vector2 at, params ushort[] sids)
+    // 分身の体の次の番号。ホストの番号と、この客へ最後に使った番号の、新しい方より先
+    private ushort NextSid(PlayerControl viewer, ushort lead, int count = 1)
+    {
+        ushort sid = (ushort)(cno.NetTransform.lastSequenceId + lead);
+        if (sentSids.TryGetValue(viewer.OwnerId, out ushort last) && (short)(last + 1 - sid) > 0) sid = (ushort)(last + 1);
+        sentSids[viewer.OwnerId] = (ushort)(sid + count - 1);
+        return sid;
+    }
+
+    // 入れ替えている間、分身の体に持ち主の歩きをなぞらせる (足の動きと向きも付く)
+    private static void Trace(byte killerId, Pin pin, float now)
+    {
+        var clone = pin.Clone;
+        if (clone.IsGone || !clone.cno.IsLive) return;
+        var killer = Utils.GetPlayerById(killerId);
+        var owner = Utils.GetPlayerById(clone.OwnerId);
+        if (!CanReceive(killer) || owner == null) return;
+        if (now - pin.SampledAt >= TraceSample)
+        {
+            pin.SampledAt = now;
+            Vector2 at = owner.transform.position;
+            float d = Vector2.Distance(at, pin.Last);
+            if (d > TraceJump && SnapToBudget.CanSend())
+            {
+                pin.Points.Clear();
+                pin.Last = at;
+                ushort sid = clone.NextSid(killer, 1);
+                Send(killer, SendOption.Reliable, m => WriteSnap(m, clone.cno.NetTransform, at, sid));
+                return;
+            }
+            if (d > 0.001f || pin.Points.Count > 0)
+            {
+                pin.Points.Add(at);
+                pin.Last = at;
+            }
+        }
+        if (now - pin.SentAt < TraceInterval) return;
+        if (pin.Points.Count == 0)
+        {
+            // 歩きの電文は届かないことがあるので、止まった所だけは確実に届ける
+            if (!pin.Moving) return;
+            pin.Moving = false;
+            pin.Points.Add(pin.Last);
+        }
+        else pin.Moving = true;
+        pin.SentAt = now;
+        int count = pin.Points.Count;
+        ushort first = clone.NextSid(killer, 1, count);
+        Send(killer, pin.Moving ? SendOption.None : SendOption.Reliable, m =>
+        {
+            m.StartMessage(1);
+            m.WritePacked(clone.cno.NetTransform.NetId);
+            m.Write(first);
+            m.WritePacked(count);
+            foreach (var point in pin.Points) NetHelpers.WriteVector2(point, m);
+            m.EndMessage();
+        });
+        pin.Points.Clear();
+    }
+
+    private static void Send(PlayerControl viewer, SendOption option, Action<MessageWriter> write)
     {
         var client = AmongUsClient.Instance;
-        var m = MessageWriter.Get(SendOption.Reliable);
+        var m = MessageWriter.Get(option);
         m.StartMessage(6);
         m.Write(client.GameId);
         m.WritePacked(viewer.GetClientId());
-        foreach (ushort sid in sids)
-        {
-            m.StartMessage(2);
-            m.WritePacked(who.NetTransform.NetId);
-            m.Write((byte)RpcCalls.SnapTo);
-            NetHelpers.WriteVector2(at, m);
-            m.Write(sid);
-            m.EndMessage();
-            SnapToBudget.Record();
-        }
+        write(m);
         m.EndMessage();
         client.SendOrDisconnect(m);
         m.Recycle();
     }
+
+    private static void WriteSnap(MessageWriter m, CustomNetworkTransform nt, Vector2 at, ushort sid)
+    {
+        m.StartMessage(2);
+        m.WritePacked(nt.NetId);
+        m.Write((byte)RpcCalls.SnapTo);
+        NetHelpers.WriteVector2(at, m);
+        m.Write(sid);
+        m.EndMessage();
+        SnapToBudget.Record();
+    }
+
+    private static void SendSnap(PlayerControl viewer, PlayerControl who, Vector2 at, params ushort[] sids)
+        => Send(viewer, SendOption.Reliable, m =>
+        {
+            foreach (ushort sid in sids) WriteSnap(m, who.NetTransform, at, sid);
+        });
 
     /// <summary>番号 (lastSequenceId) まで受け取った、この人の一番新しい位置</summary>
     // 番号と揃った位置。ホストの画面の位置は受け取った点を追いかけている途中なので、それを今の番号で送ると、そこで止まった人がずれたまま残る
@@ -358,6 +488,14 @@ public sealed class DecoyClone
         var killer = Utils.GetPlayerById(killerId);
         var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
         if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected) return;
+        var nt = pin.Clone.cno.NetTransform;
+        if (!pin.Clone.cno.IsGone && nt)
+        {
+            ushort sid = pin.Clone.NextSid(killer, 1);
+            Send(killer, SendOption.Reliable, m => WriteSnap(m, nt, pin.Clone.pos, sid));
+            // 次に全員へ送る分身の歩きが、この客でも古い番号にならないように
+            if ((short)(sid - nt.lastSequenceId) > 0) nt.lastSequenceId = sid;
+        }
         SendHome(killer, owner);
         settles.Add(new Settle { Killer = killerId, Owner = owner.PlayerId, Until = Time.realtimeSinceStartup + SettleWindow });
     }
@@ -395,7 +533,7 @@ public sealed class DecoyClone
                 settles.RemoveAt(i);
                 continue;
             }
-            if (owner.walkingToVent || owner.onLadder || owner.inMovingPlat || owner.MyPhysics.Animations.IsPlayingEnterVentAnimation())
+            if (IsBusy(owner))
             {
                 t.Again = true;
                 t.Until = now + SettleWindow;
@@ -414,7 +552,7 @@ public sealed class DecoyClone
     /// </summary>
     public static bool TryTakeKill(PlayerControl killer, PlayerControl target)
     {
-        if (all.Count == 0 || killer == null || target == null) return false;
+        if ((all.Count == 0 && released.Count == 0) || killer == null || target == null) return false;
         DecoyClone clone;
         if (CustomNetObject.Is(target))
         {
@@ -426,10 +564,18 @@ public sealed class DecoyClone
             if (!pins.TryGetValue(killer.PlayerId, out var pin) || pin.Clone.OwnerId != target.PlayerId)
             {
                 // 体を戻す前の画面で押されたキルが、戻した後に届いた物。通すと、離れた所にいる本物の持ち主が死ぬ
-                if (!released.TryGetValue((killer.PlayerId, target.PlayerId), out float at)
-                    || Time.realtimeSinceStartup - at > LateKillWindow
-                    || Vector2.Distance(killer.transform.position, target.transform.position) <= MaxKillDistance) return false;
+                if (!released.TryGetValue((killer.PlayerId, target.PlayerId), out float at)) return false;
+                float since = Time.realtimeSinceStartup - at;
+                if (since > LateKillWindow) return false;
+                // 戻してすぐは、近くにいる本物と分身のどちらを狙ったのか分からない
+                if (since > SwitchLockout && Vector2.Distance(killer.transform.position, target.transform.position) <= MaxKillDistance) return false;
                 Logger.Info($"{killer.PlayerId} の遅れて届いた分身へのキルを捨てます", Tag);
+                Refuse(killer, target);
+                return true;
+            }
+            if (Time.realtimeSinceStartup - pin.At < SwitchLockout)
+            {
+                Logger.Info($"{killer.PlayerId} の入れ替えた直後のキルを断ります", Tag);
                 Refuse(killer, target);
                 return true;
             }
@@ -466,7 +612,9 @@ public sealed class DecoyClone
         bool isKill = (killer.GetRoleClass() as IKiller)?.IsKiller ?? true;
         if (isKill && owner != null)
         {
-            SendKill(killer, owner);
+            // 送れなくても、分身は片づける
+            try { SendKill(killer, owner); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
             bodies.Add(new Body { Owner = OwnerId, Pos = pos, At = Time.realtimeSinceStartup, Local = MakeLocalBody(owner, pos) });
             new LateTask(Finish, DespawnAfterKill, "DecoyCloneDespawn");
             // 客の手元では、演出が殺し手を死体の位置へ寄せ、クールも始める。ホストの手元では演出が走らないので、同じことをする
@@ -634,7 +782,7 @@ public sealed class DecoyClone
             var body = clone.cno.Body;
             if (clone.IsGone || !clone.cno.IsLive || clone.OwnerId == killer.PlayerId || !body) continue;
             var owner = Utils.GetPlayerById(clone.OwnerId);
-            if (!CanBeStandIn(owner) || InView(killer, owner.transform.position)) continue;
+            if (!CanBeStandIn(owner)) continue;
             var at = body.GetTruePosition();
             float d = Vector2.Distance(from, at);
             if (d > bestDistance || PhysicsHelpers.AnythingBetween(from, at, Constants.ShipAndObjectsMask, false)) continue;
