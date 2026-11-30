@@ -177,6 +177,8 @@ public static class OptionSerializer
         if (RoomOptions.Entered) { Logger.Warn("試合の間は本編の設定を読み込みません", "OptionSerializer"); return; }
         var bytes = Convert.FromBase64String(source);
         var options = GameOptionsManager.Instance.gameOptionsFactory.FromBytes(bytes);
+        // 今のモードと違う設定は読み込まない (試合を回す GameManager と設定の型が食い違う)
+        if (options == null || options.GameMode != GameOptionsManager.Instance.CurrentGameOptions.GameMode) { Logger.Warn("今のモードと違う本編の設定なので読み込みません", "OptionSerializer"); return; }
         // 人が入った時に本編のおすすめの値で上書きされないように
         SettingsUI.VanillaGame.MarkCustom(options);
         SettingsUI.VanillaGame.KeepRoomLanguage(options, GameOptionsManager.Instance.CurrentGameOptions);
