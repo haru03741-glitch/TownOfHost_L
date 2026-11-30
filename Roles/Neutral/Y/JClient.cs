@@ -126,14 +126,14 @@ public sealed class JClient : RoleBase, IAdditionalWinner
         if (AfterJackalDead == AfterJackalDeadMode.None) return;
 
         var jackal = Main.AllPlayerControls.ToArray().Where(pc => pc.Is(CustomRoles.Jackal)).FirstOrDefault();
-        if (jackal != null && !jackal.Data.IsDead  &&
+        if (jackal != null && jackal.IsAlive()  &&
             !Main.AfterMeetingDeathPlayers.ContainsKey(jackal.PlayerId)) return;
 
         Logger.Info($"jackal:dead, mode:{AfterJackalDead}", "JClientDeadMode");
 
         if (AfterJackalDead == AfterJackalDeadMode.Following)
         {
-            if (!Player.Data.IsDead && MyTaskState.IsTaskFinished)
+            if (Player.IsAlive() && MyTaskState.IsTaskFinished)
             {
                 Main.AfterMeetingDeathPlayers.TryAdd(Player.PlayerId, CustomDeathReason.FollowingSuicide);
                 Logger.Info($"followingDead set:{Player.name}", "JClientDeadMode");
