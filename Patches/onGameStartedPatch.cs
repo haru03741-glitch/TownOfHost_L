@@ -527,6 +527,8 @@ class SelectRolesPatch
 
         SuddenDeath.BeforeCreateInstance();
         CustomRoleManager.CreateInstance();
+        // 役職の能力で付けられる人が決まる属性 (ロッカー・機械音痴など) は、役職のクラスを作った後に配る
+        TownOfHostL.Roles.AddOns.Common.LAddOnAssign.AssignAll(allPlayersbySub);
         foreach (var pc in Main.AllPlayerControls)
         {
             HudManager.Instance.SetHudActive(true);

@@ -48,7 +48,9 @@ public static class TeamChat
         => ChatPushOut.Escape(pc.GetPlainName() ?? "?");
 
     private static bool IsImpostorMember(PlayerControl pc)
-        => pc != null && pc.GetCustomRole().IsImpostor() && pc.GetCountTypes() == CountTypes.Impostor;
+        => pc != null && pc.GetCustomRole().IsImpostor() && pc.GetCountTypes() == CountTypes.Impostor
+           && !TownOfHostL.Roles.Impostor.ParentWolf.BlocksTeamChat(pc);
+
 
     private static bool IsCountMember(PlayerControl pc, CountTypes type)
         => pc != null && pc.GetCountTypes() == type;

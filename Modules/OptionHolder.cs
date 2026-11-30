@@ -1233,6 +1233,7 @@ public static partial class Options
         // Madmate
         MadTOH = 28500,
         MadY = 29000,
+        MadL = 29500,
 
         // Crewmate
         CrewSpecial = 30000,
@@ -1248,6 +1249,8 @@ public static partial class Options
         NeuFox = 51800,
         NeuTOH = 52000,
         NeuY = 60000,
+        NeuL = 62000,
+
 
         // TownOfHost-hamo から移した役職。hamo の番号をそのまま足す (陣営ごとの並びは hamo の番号の順)
         Hamo = 3000000,

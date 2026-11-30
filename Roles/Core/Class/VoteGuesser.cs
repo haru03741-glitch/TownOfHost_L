@@ -221,6 +221,19 @@ public abstract class VoteGuesser : RoleBase
         bool hit = GuessCommand.Hits(targetGuess, role) && !AlwaysSuicide;
         if (hit && targetGuess.PlayerId != Player.PlayerId)
         {
+            // マジックバリア: ゲッサーで死なない。撃った人に知らせ、回数を使わせる (設定)
+            if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.Has(targetGuess))
+            {
+                TownOfHostL.Roles.AddOns.Common.MagicBarrier.TellShooter(Player);
+                if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.UsesCount)
+                {
+                    guessed = true;
+                    NumOfGuess--;
+                }
+                Logger.Info($"{targetGuess.GetNameWithRole().RemoveHtmlTags()} はマジックバリアでゲスが効かなかった", "Guesser");
+                return;
+            }
+
             var shield = GuessShield.Of(targetGuess);
             if (shield is GuessShield.Mode.Block)
             {

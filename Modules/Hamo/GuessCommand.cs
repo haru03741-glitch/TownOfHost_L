@@ -179,6 +179,18 @@ public static class GuessCommand
         // 当たっていても、守られている人は撃てない (撃った人に跳ね返す)
         if (!suicide && pc.PlayerId != target.PlayerId)
         {
+            // マジックバリア: ゲッサーで死なない。撃った人に知らせ、回数を使わせる (設定)
+            if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.Has(target))
+            {
+                TownOfHostL.Roles.AddOns.Common.MagicBarrier.TellShooter(pc);
+                if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.UsesCount)
+                {
+                    guessed[pc.PlayerId] = Count(guessed, pc.PlayerId) + 1;
+                    meetingGuessed[pc.PlayerId] = Count(meetingGuessed, pc.PlayerId) + 1;
+                }
+                Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} はマジックバリアでゲスが効かなかった", "Guesser");
+                return;
+            }
             var shield = GuessShield.Of(target);
             if (shield is GuessShield.Mode.Block)
             {

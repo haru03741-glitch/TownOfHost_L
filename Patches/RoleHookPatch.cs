@@ -140,7 +140,8 @@ public static class RoleHooks
 
     /// <summary>ベントの中で隣へ移れる役職か</summary>
     public static bool CanVentMoving(PlayerPhysics physics, int ventId)
-        => physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true;
+        => !TownOfHostL.Roles.AddOns.Common.Locker.Has(physics?.myPlayer)
+           && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true);
 
     /// <summary>ベントに入った時、移れない役職なら入り直させて移動の矢印を消す</summary>
     public static void OnEnterVent(PlayerPhysics physics, int id)

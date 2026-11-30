@@ -68,6 +68,14 @@ public static class AddOnList
                 Clumsy.Info,
                 InfoPoor.Info,
                 NonReport.Info,
+
+                Locker.Info,
+                MechanicalDeafness.Info,
+                Bipolar.Info,
+                Suspect.Info,
+                MagicBarrier.Info,
+                Exposure.Info,
+                Minimum.Info,
             };
             var map = new Dictionary<CustomRoles, AddOnInfo>(list.Length);
             foreach (var info in list)

@@ -33,6 +33,8 @@ public sealed class Trapper : RoleBase
     }
 
     private static float BlockMoveTime;
+    /// <summary>罠の足止めの秒数 (イビルチェイナー・ブッチャーも使う)</summary>
+    public static float TrapTime => OptionBlockMoveTime?.GetFloat() ?? 5f;
 
     private static void SetupOptionItem()
     {

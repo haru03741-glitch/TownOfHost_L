@@ -43,18 +43,23 @@ public static class SabotageSystemTypeUpdateSystemPatch
         {
             return false;
         }
+        if (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(player)) return false;
         var roleClass = player.GetRoleClass();
+        bool allowed;
         if (roleClass is IKiller killer)
         {
             //そもそもサボタージュボタン使用不可ならサボタージュ不可
             if (!killer.CanUseSabotageButton()) return false;
             //その他処理が必要であれば処理
-            return roleClass.OnInvokeSabotage(nextSabotage);
+            allowed = roleClass.OnInvokeSabotage(nextSabotage);
         }
         else
         {
-            return CanSabotage(player);
+            allowed = CanSabotage(player);
         }
+        // 機械音痴: 決めた確率で別のサボタージュに変える (変えた方を送り直し、元のは止める)
+        if (allowed && TownOfHostL.Roles.AddOns.Common.MechanicalDeafness.TryReroll(player, nextSabotage, IsDisabledType)) return false;
+        return allowed;
     }
     /// <summary>設定で無効にした種類のサボタージュか</summary>
     private static bool IsDisabledType(SystemTypes type) => type switch

@@ -598,11 +598,13 @@ static partial class ExtendedPlayerControl
         if (pc.GetCustomRole().IsCCLeaderRoles()) return !CatchCat.Option.LeaderIgnoreVent.GetBool();
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseImpostorVentButton();
+        if (roleCanUse == true && TownOfHostL.Roles.AddOns.Common.Minimum.BlocksVent(pc)) return false;
         return roleCanUse ?? false;
     }
     public static bool CanUseSabotageButton(this PlayerControl pc)
     {
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseSabotageButton();
+        if (roleCanUse == true && TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(pc)) return false;
 
         return roleCanUse ?? false;
     }
@@ -615,7 +617,10 @@ static partial class ExtendedPlayerControl
             LastImpostor.SetKillCooldown(player);
         if (TownOfHostL.Roles.Impostor.EvilCommander.TryGetKillCooldownOverride(player.PlayerId, out var overridden))
             Main.AllPlayerKillCooldown[player.PlayerId] = overridden;
+        TownOfHostL.Roles.Madmate.MadDevote.AdjustKillCooldown(player);
+        TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);
+
     }
     public static bool CanMakeMadmate(this PlayerControl player)
     {

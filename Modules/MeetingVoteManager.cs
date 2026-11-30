@@ -150,6 +150,8 @@ public class MeetingVoteManager
         }
         // 役職が数えないと決めた票 (決闘者の宿敵選びなど) は増やさない
         if (numVotes > 0) numVotes = PlusVote.OnVote(voter, numVotes);
+        // ミニマムは投票できない (0 票)
+        numVotes = Minimum.OnVote(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)
@@ -340,6 +342,8 @@ public class MeetingVoteManager
 
             votes[vote.VotedFor] += vote.NumVotes;
         }
+        // サスペクトへの見えない票 (投票結果の画面には出ない)
+        Suspect.AddHiddenVotes(votes);
 
         return new VoteResult(votes, isAntiComp, overrideExiled, overruleNonce);
     }
