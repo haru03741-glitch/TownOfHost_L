@@ -96,7 +96,7 @@ public sealed class Depraver : RoleBase, IKiller
             _ = After(() => Player.RpcChangeRole(role), 0.5f, "Depraver Fail");
             return;
         }
-        var partners = Lovers.playersList.Where(pc => pc != null && pc.PlayerId != target.PlayerId).ToList();
+        var partners = Lovers.playersList.Where(pc => pc != null && pc.PlayerId != target.PlayerId && !Is(pc)).ToList();
         foreach (var partner in partners)
         {
             Lovers.playersList.Remove(partner);
