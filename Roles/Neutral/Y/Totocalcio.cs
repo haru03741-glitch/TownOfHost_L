@@ -5,7 +5,7 @@ using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Totocalcio : RoleBase, IKiller, IAdditionalWinner
+public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
          SimpleRoleInfo.Create(
@@ -65,7 +65,14 @@ public sealed class Totocalcio : RoleBase, IKiller, IAdditionalWinner
             .SetValueFormat(OptionFormat.Seconds);
     }
 
-    public bool CheckWin(ref CustomRoles winnerRole)
+    // 賭けた相手の追加勝利が出そろってから見る (追加勝利の段で見ると、並びが後ろの相手の勝ちを見落とす)
+    public void CheckLateWin()
+    {
+        if (!BetTargetWon()) return;
+        CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
+        CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Totocalcio);
+    }
+    private bool BetTargetWon()
     {
         if (!Player.IsAlive()) return false;
         var betTarget = Utils.GetPlayerById(betTargetId);
