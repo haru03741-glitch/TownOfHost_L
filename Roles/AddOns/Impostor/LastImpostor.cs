@@ -58,7 +58,12 @@ namespace TownOfHostL.Roles.AddOns.Impostor
                 and not CustomRoles.Greedier
                 and not CustomRoles.Ambitioner
                 and not CustomRoles.GrudgeCharger
-                and not CustomRoles.Charger;
+                and not CustomRoles.Charger
+                and not CustomRoles.Escalationer
+                and not CustomRoles.Maestro
+                and not CustomRoles.HateKiller
+                and not CustomRoles.Evolver
+                and not CustomRoles.Berserker;
 
         public static void SetSubRole()
         {
