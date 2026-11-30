@@ -112,6 +112,17 @@ public static partial class MeetingHudPatch
                 return false;
             }
 
+            // 裁決も投票と同じく、締めた後と能力を使えない会議では受けない。天秤会議では、掛けられた 2 人以外を裁決できない
+            if (__instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
+            byte balanced1 = Roles.Crewmate.Balancer.target1, balanced2 = Roles.Crewmate.Balancer.target2;
+            if (!SelfVoteManager.Canuseability()
+                || (Roles.Crewmate.Balancer.Id != byte.MaxValue && votefor.PlayerId != balanced1 && votefor.PlayerId != balanced2))
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                Logger.Info($"{voter.GetNameWithRole()} の裁決は、裁決を使えない会議なので無効にしました", nameof(SetJudgeOverrulePatch));
+                return false;
+            }
+
             byte exilePlayerId = byte.MaxValue;
             if (voter.GetRoleClass()?.CallJudgeVote(voter, votefor, ref exilePlayerId) != true
                 || exilePlayerId == byte.MaxValue)
