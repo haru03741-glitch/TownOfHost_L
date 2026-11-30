@@ -44,6 +44,7 @@ public sealed class EvilCommander : RoleBase, IImpostor, IUsePhantomButton
     static OptionItem OptionApplyToMadmate;
 
     static float AbilityCooldown;
+    public override void ApplyGameOptions(IGameOptions opt) => AURoleOptions.PhantomCooldown = AbilityCooldown;
     int remainingUses;
 
     /// <summary>上書きしたキルクール (人ごと)。キルのたびに役職の既定へ計算し直す処理 (ResetKillCooldown) で上書きが消えないよう、ここに持つ</summary>
