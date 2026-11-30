@@ -446,8 +446,10 @@ public class ReportWindow : MonoBehaviour
                 var psi = new ProcessStartInfo("powershell.exe", $"-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"{cmd.Replace("\"", "\\\"")}\"")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = System.Text.Encoding.UTF8 };
                 using var p = Process.Start(psi);
-                var output = p?.StandardOutput.ReadToEnd() ?? "";
-                p?.WaitForExit(15000);
+                // 返らない時 (クリップボードを他のアプリが掴んでいるなど) に、貼り付けが使えないままにならないように
+                var reading = p?.StandardOutput.ReadToEndAsync();
+                if (p != null && !p.WaitForExit(15000)) { p.Kill(); clipResults.Enqueue((path, false)); return; }
+                var output = reading?.Result ?? "";
                 if (output.StartsWith("FILES:"))
                 {
                     // エクスプローラーでコピーしたファイル: 画像・動画だけを付ける

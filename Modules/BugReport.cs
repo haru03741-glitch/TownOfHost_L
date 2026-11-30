@@ -76,9 +76,21 @@ public static class BugReport
         // /req は要望 (ログを付けない)。/bug・/report はバグ (ログを自動で付ける)
         bool isBug = !c.Arg(0).Equals("/req", StringComparison.OrdinalIgnoreCase) && !c.Arg(0).Equals("req", StringComparison.OrdinalIgnoreCase);
         var name = Submit(c.Player, text, Array.Empty<string>(), isBug);
+        // 開発者の鯖が断った時は、後から理由を返す
+        NoticeRelayFailure(LastRelay, Reply);
         Reply(GetString("Report.Thanks") + (SendsToDeveloper ? "\n" + GetString("Report.DevNote") : ""));
         // ホストへは、誰から何が届いたかを知らせる
         if (!host) HostNote.Post(string.Format(GetString("Report.ToHost"), name, text));
+    }
+
+    static void NoticeRelayFailure(Task<string> relay, Action<string> reply, int left = 65)
+    {
+        if (relay == null || left <= 0) return;
+        _ = new LateTask(() =>
+        {
+            if (!relay.IsCompleted) { NoticeRelayFailure(relay, reply, left - 1); return; }
+            if (relay.IsCompletedSuccessfully && relay.Result != null) reply(RelayMessage(relay.Result));
+        }, 1f, "");
     }
 
     /// <summary>報告を残して送る。送った人の名前を返す</summary>
@@ -96,12 +108,15 @@ public static class BugReport
         {
             try
             {
-                var dir = Path.Combine(AttachDir, stamp.ToString("yyyyMMdd_HHmmss"));
+                var dir = Path.Combine(AttachDir, stamp.ToString("yyyyMMdd_HHmmss_fff"));
                 Directory.CreateDirectory(dir);
                 foreach (var f in files)
                 {
                     if (!File.Exists(f)) continue;
                     var dest = Path.Combine(dir, Path.GetFileName(f));
+                    // 別のフォルダの同じ名前のファイルや、自動で付ける log.zip と重ならないように
+                    for (int i = 2; File.Exists(dest) || Path.GetFileName(dest).Equals("log.zip", StringComparison.OrdinalIgnoreCase); i++)
+                        dest = Path.Combine(dir, $"{Path.GetFileNameWithoutExtension(f)}_{i}{Path.GetExtension(f)}");
                     File.Copy(f, dest, true);
                     saved.Add(dest);
                 }
@@ -170,6 +185,11 @@ public static class BugReport
             {
                 var user = Environment.UserName;
                 if (!string.IsNullOrEmpty(user)) s = s.Replace(@"\Users\" + user + @"\", @"\Users\<user>\", StringComparison.OrdinalIgnoreCase).Replace("/Users/" + user + "/", "/Users/<user>/", StringComparison.OrdinalIgnoreCase);
+                // プロファイルのフォルダの名前はユーザー名と違うことがある・\ が二重になった形もある
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"([\\/]Users[\\/]+)[^\\/\r\n""]+", "$1<user>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                // 部屋の人のフレンドコードと PUID (32 桁の 16 進) も伏せる
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"\b[A-Za-z]{3,}#\d{4}\b", "<friendcode>");
+                s = System.Text.RegularExpressions.Regex.Replace(s, @"\b[0-9a-f]{32}\b", "<puid>");
                 return s;
             }
             var bepLog = Path.Combine(BepInEx.Paths.BepInExRootPath, "LogOutput.log");
