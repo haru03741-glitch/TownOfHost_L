@@ -997,6 +997,36 @@
     "When after godfather dead, Can kill(Setting).if can't kill setting, suicide."
   ],
 
+  "JackOLanternInfoLong": [
+    "[Unit]",
+    "Roles assigned to three players, available only at Halloween.",
+    "",
+    "Jack [Impostors]",
+    "Single-click and double-click do different things. A single click is an ability kill: it kills the target and, if they are on the Crewmate team, also turns their role into a plain Crewmate (limited uses). A double click is a normal kill.",
+    "When 'O' sends you someone's role, you are notified by a reactor flash.",
+    "",
+    "'O' (madmate) [Impostors]",
+    "A crewmate who sides with the Impostors. 'O' and the Impostors, including Jack, know each other from the start, and Impostors cannot kill 'O'.",
+    "Use the kill button to learn the target's role (does not kill, unlimited). Use the shapeshift button on someone whose role you already know to send that role to Jack (no transformation, limited uses).",
+    "",
+    "Lantern [Crewmates]",
+    "Your vision is reduced less while the lights are out, and 'O' cannot learn your role. When you finish all your tasks, you receive the role of a random dead player on the Crewmate team. You then lose the Lantern ability."
+  ],
+  "JackInfoLong": [
+    "[Impostors]",
+    "Single-click and double-click do different things. A single click is an ability kill: it kills the target and, if they are on the Crewmate team, also turns their role into a plain Crewmate (limited uses). A double click is a normal kill.",
+    "When 'O' sends you someone's role, you are notified by a reactor flash."
+  ],
+  "jOInfoLong": [
+    "[Impostors]",
+    "A crewmate who sides with the Impostors. 'O' and the Impostors, including Jack, know each other from the start, and Impostors cannot kill 'O'.",
+    "Use the kill button to learn the target's role (does not kill, unlimited). Use the shapeshift button on someone whose role you already know to send that role to Jack (no transformation, limited uses)."
+  ],
+  "LanternInfoLong": [
+    "[Crewmates]",
+    "Your vision is reduced less while the lights are out, and 'O' cannot learn your role. When you finish all your tasks, you receive the role of a random dead player on the Crewmate team. You then lose the Lantern ability."
+  ],
+
   // ==== HideAndSeek ====
   "HASFox": "Fox",
   "HASTroll": "Troll",
@@ -1228,38 +1258,58 @@
   // ==== モードオプション ====
   "HideAndSeek": "Hide and Seek",
   "NoGameEnd": "NoGameEnd",
+  "NoGameEndInfoLong": [
+    "A setting for trying things out. The game does not end in the ways turned ON below. If all of them are ON, it ends only when the host presses SHIFT+L+ENTER.",
+    "In vanilla Hide and Seek, it no longer ends when time runs out or everyone is killed (press SHIFT+L+ENTER to abort)."
+  ],
   "NoGameEnd.ByCount": "No end by player count",
   "NoGameEnd.ByTask": "No end by tasks",
   "NoGameEnd.BySabotage": "No end by sabotage",
   "NoGameEnd.ByRole": "No end by role wins",
   "SyncButtonMode": "SyncButtonMode",
+  "SyncButtonModeInfoLong": "All players share one count of emergency meetings.",
   "SyncedButtonCount": "Max Number of Buttons Allowed",
   "AllAliveMeeting": "Meeting When No One is Dead",
+  "AllAliveMeetingInfoLong": "Changes the meeting time while everyone is still alive.",
   "AllAliveMeetingTime": "Meeting Time When No One is Dead",
   "AdditionalEmergencyCooldown": "Additional Emergency Cooldown",
+  "AdditionalEmergencyCooldownInfoLong": "Changes the emergency button cooldown once the number of living players reaches the set number.",
   "AdditionalEmergencyCooldownThreshold": "Applied Living Player Count",
   "AdditionalEmergencyCooldownTime": "Additional Cooldown",
   "LadderDeath": "Fall From Ladders",
+  "LadderDeathInfoLong": "Sets whether players can fall to their death when climbing down a ladder.",
   "LadderDeathChance": "Fall To Death Chance",
   "DisableTasks": "Disable Tasks",
   "DisableShortTasks": "Short Tasks",
   "DisableCommonTasks": "Common Tasks",
   "DisableLongTasks": "Long Tasks",
   "DisableOtherTasks": "Other Tasks",
+  "DisableTasksInfoLong": "Prevents the selected tasks from being assigned.",
 
   "MapOption_Skeld": "The Skeld Map option",
   "MapOption_MiraHQ": "MIRA HQ Map option",
   "MapOption_Polus": "Polus Map option",
   "MapOption_Airship": "The Airship Map option",
   "MapOption_Fungle": "The Fungle Map option",
+  "MapOption_SkeldInfoLong": "Settings that apply to the The Skeld map.",
+  "MapOption_MiraHQInfoLong": "Settings that apply to the MIRA HQ map.",
+  "MapOption_PolusInfoLong": "Settings that apply to the Polus map.",
+  "MapOption_AirshipInfoLong": "Settings that apply to the The Airship map.",
+  "MapOption_FungleInfoLong": "Settings that apply to the The Fungle map.",
 
   "RandomSpawn": "Random Spawn",
+  "RandomSpawnInfoLong": "Everyone spawns at a random location.",
   "AdditionalSpawn": "Additional Spawn",
   "AdditionalSpawn_AirshipTAKADA": "Additional Spawn(Cockpit,Security,Medical)",
   "DisableNearButton": "Exclude Near Button",
   "FirstFixedSpawn": "First Fixed Spawn",
+  "FirstFixedSpawnInfoLong": "Only the first spawn is fixed to the default location.",
 
   "DisableDevices": "Disable Devices",
+  "DisableDevicesInfoLong": [
+    "Makes the selected devices unusable.",
+    "For players other than the host, this works by putting a player under a communications sabotage while they are near the device."
+  ],
   "DisableAdmin": "Disable Admin",
   "DisableAirshipCockpitAdmin": "Disable Cockpit Admin",
   "DisableAirshipRecordsAdmin": "Disable Records Admin",
@@ -1268,6 +1318,7 @@
   "DisableVital": "Disable Vital",
 
   "ResetDoorsEveryTurns": "Reset Doors After Meeting",
+  "ResetDoorsEveryTurnsInfoLong": "After each meeting, resets the doors that can be closed by sabotage to a chosen state.",
   "DoorsResetMode": "Reset Mode",
   "AllOpen": "All Open",
   "AllClosed": "All Closed",
@@ -1275,25 +1326,33 @@
 
   // ==== リアクターの時間制御 ====
   "SabotageTimeControl": "Sabotage Duration Control",
+  "SabotageTimeControlInfoLong": "Changes the sabotage durations to the set number of seconds.",
   "ReactorTimeLimit": "Reactor Duration",
   "O2TimeLimit": "O2 Duration",
   "FungleMushroomMixupDuration": "Mushroom Mixup Duration",
 
   "LightsOutSpecialSettings_Airship": "Restrictions On Where Fix Lights Can Take Place",
+  "LightsOutSpecialSettings_AirshipInfoLong": "Limits where a lights sabotage can be fixed. Switches at the disabled locations do not respond.",
   "DisableAirshipViewingDeckLightsPanel": "Disable Viewing Deck Lights Panel",
   "DisableAirshipGapRoomLightsPanel": "Disable Gap Room Lights Panel",
   "DisableAirshipCargoLightsPanel": "Disable Cargo Lights Panel",
 
   "AirShipVariableElectrical": "Variable Electrical",
+  "AirShipVariableElectricalInfoLong": "The layout of the Electrical room changes every turn.",
   "DisableAirshipMovingPlatform": "Disable Moving Platform",
+  "DisableAirshipMovingPlatformInfoLong": "Makes the moving platform in the Gap Room unusable.",
 
   "FungleCanUseZipline": "Can Use Zipline",
+  "FungleCanUseZiplineInfoLong": "Restricts the use of the zipline.",
   "FungleCanUseZiplineFromTop": "Can't Use From Top",
   "FungleCanUseZiplineFromUnder": "Can't Use From Under",
   "FungleCanSporeTrigger": "Can Spore Trigger",
+  "FungleCanSporeTriggerInfoLong": "Stops the mushrooms along the paths from releasing spore clouds when stepped on.",
   "DisableButtonInMushroomMixup": "Disable Button In MushroomMixup",
+  "DisableButtonInMushroomMixupInfoLong": "The emergency button cannot be pressed during a Mushroom Mixup sabotage.",
 
   "IgnoreConditions": "Disable Device Ignore Conditions",
+  "IgnoreConditionsInfoLong": "Sets who can still use the disabled devices.",
   "IgnoreImpostors": "Ignore Impostors",
   "IgnoreMadmates": "Ignore Madmates",
   "IgnoreNeutrals": "Ignore Neutrals",
@@ -1301,6 +1360,7 @@
   "IgnoreAfterAnyoneDied": "Ignore After Anyone Has Died",
 
   "RandomMapsMode": "RandomMapsMode",
+  "RandomMapsModeInfoLong": "Each game is played on a map picked at random from the selected maps.",
   "AddedTheSkeld": "Include TheSkeld",
   "AddedMIRAHQ": "Include MIRAHQ",
   "AddedPolus": "Include Polus",
@@ -1311,11 +1371,14 @@
 
   // ==== サボタージュのクールダウン変更 ====
   "ModifySabotageCooldown": "Sabotage Cooldown Control",
+  "ModifySabotageCooldownInfoLong": "Changes the sabotage cooldown to the set number of seconds.",
   "SabotageCooldown": "Sabotage Cooldown",
 
   "BlockDisturbancesToSwitches": "Block Disturbances To Switches",
+  "BlockDisturbancesToSwitchesInfoLong": "During a lights sabotage, switches that are up cannot be flipped back down.",
   "CommsCamouflage": "Camouflage During Comms",
   "DisableSabotage": "Disable Sabotages",
+  "DisableSabotageInfoLong": "The selected kinds of sabotage do not happen even if an Impostor triggers them.",
   "DisableSabotage.Reactor": "Reactor / Seismic / Crash Course",
   "DisableSabotage.O2": "O2",
   "DisableSabotage.Lights": "Lights",
@@ -1324,10 +1387,14 @@
   "DisableSabotage.Doors": "Doors",
   "DoorSabotageDuration": "Door Sabotage Duration (The Skeld)",
   "DeadImpostorCannotSabotage": "Dead Impostors Cannot Sabotage",
+  "DeadImpostorCannotSabotageInfoLong": "Sabotages triggered by dead Impostors do not happen.",
   "AutoAbortOnDisconnect": "Auto Abort on Disconnects",
+  "AutoAbortOnDisconnectInfoLong": "Automatically aborts the game once the set number of living players have disconnected during it.",
   "AutoAbortDisconnectCount": "Disconnects",
+  "CommsCamouflageInfoLong": "Everyone looks gray during a communications sabotage.",
 
   "SuffixMode": "Suffix",
+  "SuffixModeInfoLong": "Shows the chosen text under the host's name.",
   "SuffixMode.None": "None",
   "SuffixMode.Version": "Version",
   "SuffixMode.Streaming": "Streaming",
@@ -1335,7 +1402,9 @@
   "SuffixMode.RoomHost": "Room Host",
   "SuffixMode.OriginalName": "OriginalName",
   "ColorNameMode": "Color Name Mode",
+  "ColorNameModeInfoLong": "Everyone's name is shown as the name of their color.",
   "SkinControle": "Skin Controle",
+  "SkinControleInfoLong": "Sets which kinds of cosmetics are prohibited.",
   "NoHat": "Prohibited hat",
   "NoFullFaceHat": "Prohibited full face hat",
   "NoSkin": "Prohibited skin",
@@ -1352,21 +1421,39 @@
   "SkinPartPet": "pet",
   "SkinPartDelimiter": ", ",
   "FixFirstKillCooldown": "Normalize First Kill Cooldown",
+  "FixFirstKillCooldownInfoLong": "Changes the kill cooldown at the first spawn from 10 seconds to the set kill cooldown.",
   "GhostCantSeeOtherRoles": "Ghost Can't See Other Roles",
   "GhostCantSeeOtherVotes": "Ghost Can't See Other Votes",
   "GhostCantSeeOtherTasks": "Ghosts Can't See Other Tasks",
   "GhostCanSeeOtherTeams": "Ghost Can See Other Teams",
+  "GhostCanSeeOtherTeamsInfoLong": [
+    "Ghosts can see which team other players are on.",
+    "Ⓘ: Impostor team (Impostor roles)",
+    "Ⓜ: Impostor team (Madmate roles)",
+    "Ⓒ: Crewmate team",
+    "Ⓝ: Neutral"
+  ],
   "GhostCanSeeDeathReason": "Ghost Can See Cause Of Death",
   "HostGhostIgnoreTasks": "Host Ghosts Exempt From Tasks",
   "GhostIgnoreTasks": "Ghosts Exempt From Tasks",
   "DisableTaskWin": "Disable Task Win",
+  "DisableTaskWinInfoLong": [
+    "Disables winning by completing tasks.",
+    "The game must be decided by kills, ejections, special Neutral wins and so on.",
+    "When it applies only while no crewmates are alive, ghosts can no longer win with their tasks alone after every crewmate has died."
+  ],
   "DisableTaskWin.WhenCrewDead": "When no crew alive",
   "HideGameSettings": "Hide Game Settings",
+  "HideGameSettingsInfoLong": [
+    "Hides the game settings from the other players.",
+    "For example, the current settings are not shown for commands sent by them."
+  ],
   "RoleOptions": "Role Options",
   "ModeOptions": "Mode Options",
   "AutoDisplayLastResult": "Auto Display Last Result",
   "AutoDisplayKillLog": "Auto Display KillLog",
   "VoteMode": "Voting Mode",
+  "VoteModeInfoLong": "Changes where a vote goes depending on how the player voted.",
   "WhenSkipVote": "When Skip Vote",
   "WhenSkipVoteIgnoreFirstMeeting": "Ignore First Meeting",
   "WhenSkipVoteIgnoreNoDeadBody": "Ignore When No DeadBody",
@@ -1382,7 +1469,9 @@
   "TieMode.Random": "Eject Random",
   "EnableDebugMode": "Enable Debug Mode",
   "ChangeNameToRoleInfo": "Show Role Descriptions to Unmodded Client",
+  "ChangeNameToRoleInfoInfoLong": "At the first spawn, shows a short role description in the names of players other than the host.",
   "RoleAssigningAlgorithm": "Random Algorithm",
+  "RoleAssigningAlgorithmInfoLong": "Changes the random algorithm used for assigning roles and other random choices.",
   "RoleAssigningAlgorithm.Default": "Default",
   "RoleAssigningAlgorithm.NetRandom": ".NET System.Random",
   "RoleAssigningAlgorithm.HashRandom": "HashRandom",
@@ -1400,14 +1489,27 @@
   "CheatIllegalRpcNotice": "Illegal network message ({1}) in the name of {0}",
   "CheatIllegalRpcKicked": "Kicked {0} for illegal network messages",
   "ShowReportReason": "Show button or report",
+  "ShowReportReasonInfoLong": [
+    "Shows in the chat and on the meeting screen whether the meeting was called by the emergency button or a body report.",
+    "For a body report, it also shows whose body was reported."
+  ],
   "ShowRevengeTarget": "Show Revenge player at Meeting",
+  "ShowRevengeTargetInfoLong": "Shows in the chat and on the meeting screen who was taken down by a revenge.",
   "ShowRoleInfoAtFirstMeeting": "Show Role description at the first meeting",
   "ExileScreenText": "Ejection screen text",
   "ExileScreenText.Name": "Name only",
   "ExileScreenText.Team": "Team",
   "ExileScreenText.Role": "Role",
   "ExileScreenShowKillers": "Show remaining killers",
+  "ShowRoleInfoAtFirstMeetingInfoLong": "At the first meeting, automatically shows each player a description of their assigned role in the chat.",
   "DisplayTeamMark": "Display Team Mark",
+  "DisplayTeamMarkInfoLong": [
+    "Shows a team mark before the role name.",
+    "Ⓘ: Impostor team (Impostor roles)",
+    "Ⓜ: Impostor team (Madmate roles)",
+    "Ⓒ: Crewmate team",
+    "Ⓝ: Neutral"
+  ],
 
   // ==== モード説明 ====
   "NoGameEndInfo": [
@@ -1484,6 +1586,10 @@
   "JudgeCanJudgeNeutrals": "Can judge Neutrals",
 
   "AssignMode": "Assign Algorithm Mode",
+  "AssignModeInfoLong": [
+    "Changes how roles are assigned.",
+    "With random, roles are drawn by their set chances, following the set number of players for each team."
+  ],
   "AssignAlgorithm.Fixed": "Fixed",
   "AssignAlgorithm.Random": "Random",
   "RoleTypeMin": "Minimum %roleType% Roles",
@@ -1497,8 +1603,17 @@
   "Role": "Role",
 
   "KillFlashDuration": "\"Kill Flash\" Duration",
+  "KillFlashDurationInfoLong": [
+    "Sets the length of the kill flash that announces a kill, and of the notification flashes caused by role abilities.",
+    "",
+    "Flash: the host sees a red flash with the kill sound, and other players see a red flash with the reactor sound."
+  ],
   "DefaultShapeshiftCooldown": "Default Shapeshift Cooldown",
   "ImpostorOperateVisibility": "(MOD)Impostor Can Not Be Clairvoyant After Death",
+  "ImpostorOperateVisibilityInfoLong": [
+    "Players with the mod cannot use Clairvoyance when they are an Impostor.",
+    "Clairvoyance: only for players with the mod. While dead, scroll the mouse wheel to zoom the camera out and in."
+  ],
   "ChangeIntro": "(MOD)Change the Intro the Original TOH Specs.",
   "CanKill": "Can Kill",
   "RevengeNeutral": "Can Revenge Neutrals",
@@ -1841,11 +1956,20 @@
   "AddOnDebuffAssign%role%": "%role% Assign Debuff Add-On",
   "AddOnAssign%role%": "%role%",
   "AddonShowMode": "Add-On Show Style",
+  "AddonShowModeInfoLong": [
+    "Sets how the add-ons of a role are displayed.",
+    "Default: a single add-on is shown before the role name (Lighting Sheriff), and two or more are shortened (＋Mad Snitch).",
+    "",
+    "Show all: all add-ons are shown even if there are two or more (Seeing Revenger Impostor).",
+    "",
+    "Mark: add-ons are shown as short marks (Workaholic RvCl)."
+  ],
   "addonShowModes.Default": "Default",
   "addonShowModes.All": "All",
   "addonShowModes.TOH": "Mark",
 
   "DisplayComingOutEnable": "Display Coming Out Mark",
+  "DisplayComingOutEnableInfoLong": "Shows a mark next to the role name above the player's head for whether that role may claim, as set by the host.",
   "displayComingOut.NG": "NG",
   "displayComingOut.None": "None",
   "displayComingOut.OK": "OK",
@@ -1973,6 +2097,15 @@
     "・Shift + ±: 5 steps at once",
     "・Hover ?: details"
   ],
+  "GameSettingHelpText": [
+    "・Click an option name:",
+    "　Show its description",
+    "・Left Shift + click ±:",
+    "　Change by 5 steps"
+  ],
+  "PresetChangedWarning": "If the display does not update after you change the preset or an option, please reopen the settings screen.",
+
+  "OptionNoExplanation": "This setting has no description.",
 
   // ==== クライアント設定 ====
   "Close": "Close",
@@ -2041,6 +2174,36 @@
   "Message.BanedByBanList": "{0} has been banned because it has been banned in the past.",
   "Message.KickedByNoFriendCode": "{0} was kicked because the friend code does not exist.",
   "Message.AddedPlayerToBanList": "Added {0} to the ban list.",
+  "Message.AnnounceUsingOpenMODAttention": [
+    "<size=150%><color=yellow>【Your consent is required to join】</color></size>",
+    "",
+    "This room uses the mod TownOfHost_L v{0}",
+    "",
+    "<color=red>【Important】</color>",
+    "To use the mod, <color=red>you must get consent from every player</color>",
+    "Please have each player agree to the mod with the /modok command",
+    "Each player is shown a message asking them to enter the command",
+    "",
+    "※Players who have not entered the command are kicked at the start and <color=red>cannot join the game</color>",
+    "※Use the /modmsg command to ask players to enter the command again",
+    "※See the TownOfHost_L GitHub for details"
+  ],
+  "Message.AnnounceUsingOpenMOD": [
+    "<size=150%><color=yellow>【Your consent is required to join】</color></size>",
+    "",
+    "This room uses the mod TownOfHost_L v{0}",
+    "",
+    "<color=red>【Important】</color>",
+    "This room uses a mod that only the host has installed",
+    "If you agree to the use of the mod, enter the command below",
+    "<color=red>　/modok</color>",
+    "",
+    "※Players who have not entered the command are kicked at the start and <color=red>cannot join the game</color>",
+    "",
+    "See the TownOfHost_L GitHub for details about the mod",
+    "If something goes wrong during the game, please report it to the host first",
+    "※<color=red>Do not contact Among Us support</color> about problems in this room"
+  ],
   "Message.AnnounceUsingTOH": [
     "This room uses TownOfHost_L v{0}.",
     "/now can be used to check the current settings.",
@@ -2413,6 +2576,7 @@
   "Rate90": "90%",
   "Rate100": "100%",
   "Preset": "Preset",
+  "PresetInfoLong": "Selects a preset.",
   "Preset_1": "Preset 1",
   "Preset_2": "Preset 2",
   "Preset_3": "Preset 3",
@@ -2486,6 +2650,7 @@
   "ShapeSelectPlayerTagBefore": "You can choose which target at Shape select.",
   "ShapeSelectPlayerTagMiniBefore": "Select target at Shape select.",
   "NameChangeMode": "Name Change Mode",
+  "NameChangeModeInfoLong": "Forcibly changes each player's name.",
   "nameChangeMode.None": "None",
   "nameChangeMode.Crew": "Crewmate",
   "nameChangeMode.Color": "Color",
@@ -2719,6 +2884,11 @@
   "CCColorCatShowSameCamp": "Cat's Name In The Same Camp Are In The Same Color",
 
   "CCMeetingDisplay": "Information Displayed At The Meeting",
+  "CCM_LeaderRemain": "Number of Leaders Remaining",
+  "CCM_NeutralCatRemain": "Number of NeutralCats Remaining",
+  "CCM_RemainCatShowName": "Show NeutralCat Names",
+  "CCM_RemainCatShowNameNum": "NeutralCats Remaining to Show Names",
+  "CCM_ColorCatCount": "Detailed Count of Cats in Each Camp",
 
   "CCTaskCompleteAbility": "Have the Ability By Progress Rate of Tasks",
   "CCT_KnowAllLeader": "Know All Leader",
@@ -8580,6 +8750,10 @@
   "NovaBeamSize": "Beam Size",
   "NovaChargeTime": "Charge Time",
   "NovaFireDelay": "Fire Delay",
+  "PhantomCanSeeNakama": "Visible to Partners",
+  "PhantomCanKillInvis": "Can Kill While Invisible",
+  "PhantomDescNakama": "<u>Even while invisible, you can be seen by fellow Impostors (except Madmates).</u>",
+  "PhantomCantKill": "<u>You cannot kill while invisible.</u>",
   "NovaBeamLength": "Beam Length",
   "NovaPierceWalls": "Beam goes through walls to the edge of the map",
   "Slugger": "Slugger",
@@ -8792,6 +8966,12 @@
     "A timer starts when the game begins. If it reaches zero, your name turns red for everyone.",
     "The timer resets when a new turn starts after a meeting, or whenever you successfully kill."
   ],
+  "EvilButtonerInfoLong": [
+    "Press the kill button to choose a target.",
+    "Then press the phantom button to call an emergency meeting in the target's name.",
+    "You cannot choose a target if you are dead or have no calls left.",
+    "It also has no effect when a meeting cannot be called, for example because of NonReport."
+  ],
   "BloodlustDesc": [
     "If you don't get a kill within {0} seconds of the start of your turn, everyone will put a red star next to your name.",
     " The timer resets each time you start a turn or get a kill.",
@@ -8816,6 +8996,10 @@
   "EvilButtonerAbilityText": "Call",
   "MadProxySettings": "【Mad Proxy Setting】",
   "PhantomInvisText": "Vent → Exit Invisible",
+  "PhantomInfoLong": [
+    "Press the phantom button to become invisible for a set time.",
+    "While invisible, use a vent or press the phantom button again to become visible early."
+  ],
   "ModeSwitch.Usage": [
     "/mode hns: switch to vanilla Hide and Seek (TOHL rests until you switch back)",
     "/mode normal: switch back to Classic"
@@ -8948,6 +9132,7 @@
     "(Example) /cmd ws 3 hello"
   ],
   "Whisper": "Whisper (/ws)",
+  "WhisperInfoLong": "\"/ws player message\" sends a message to that player only. Choose the player by ID or name. It works in the lobby, between living players during meetings, and between dead players.",
   "Whisper.Announce": "Tell everyone who whispered to whom",
   "Whisper.Disabled": "Whispering is turned off in this room.",
   "Whisper.NotNow": "You can't whisper to that player now. (Lobby, alive players in a meeting, or dead players to each other)",
@@ -8965,6 +9150,7 @@
   "TeamChat.StandTitle": "Stand chat: {0}",
   "TeamChat.NotNowAlive": "Team chat can only be used by living players.",
   "ChatGuard": "Kick for Spam Chat",
+  "ChatGuardInfoLong": "Warns players who write a banned word (one word per line in TOHL_DATA/BanWords.txt) or who press for the game to start in the lobby. A player is kicked when their warnings reach the set number.",
   "ChatGuard.BanWords": "Banned words (BanWords.txt)",
   "ChatGuard.StartSpam": "Asking to start",
   "ChatGuard.Times": "Kick at",
