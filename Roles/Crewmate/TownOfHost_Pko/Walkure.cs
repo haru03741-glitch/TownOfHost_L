@@ -278,7 +278,7 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
 
     public override string MeetingAddMessage()
     {
-        if (!OptionNotifyRevealShortage.GetBool()) return "";
+        if (!OptionNeedRevealToWin.GetBool() || !OptionNotifyRevealShortage.GetBool()) return "";
         if (MeetingStates.Day < OptionNotifyRevealShortageDay.GetInt()) return "";
         var required = OptionNeedRevealCount.GetInt();
         if (RevealCount >= required) return "";
