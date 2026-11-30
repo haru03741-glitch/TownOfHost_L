@@ -50,6 +50,11 @@ public static class TieBreaker
     public static void OnStartMeeting() => TieBreakerVote.Clear();
     public static (bool, NetworkedPlayerInfo) BreakingVote(bool IsTie, NetworkedPlayerInfo Exiled, Dictionary<byte, int> votedCounts, int maxVoteNum)
     {
+        // 投票した後に会議の中で死んだ・抜けた人の票では決めない (票そのものも数えない)
+        foreach (var voter in new List<byte>(TieBreakerVote.Keys))
+        {
+            if (!Utils.GetPlayerById(voter).IsAlive()) TieBreakerVote.Remove(voter);
+        }
         if (TieBreakerVote.Count == 0) return (IsTie, Exiled);
 
         if (IsTie)
