@@ -93,6 +93,9 @@ public static class IntroRolePage
     /// <summary>この人の 3 枚目が予定されているか、出ている</summary>
     public static bool IsPlanned(byte playerId) => planned.Contains(playerId);
 
+    /// <summary>まだ終わっていない 3 枚目があるか</summary>
+    public static bool AnyPlanned => planned.Count > 0;
+
     /// <summary>この人の画面の名前を、3 枚目が使っている間か</summary>
     public static bool HoldsNames(byte seerId) => showing.Contains(seerId) && GameStates.IsInGame && !GameStates.IsMeeting;
 

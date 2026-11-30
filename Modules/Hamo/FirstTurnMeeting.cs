@@ -77,6 +77,12 @@ public static class FirstTurnMeeting
     {
         if (!AmongUsClient.Instance.AmHost || GameStates.IsLobby || GameStates.IsMeeting || MeetingStates.MeetingCalled) return;
         if (!GameStates.IsInGame) return;
+        // イントロの後に役職を出している人の終わりは 1 人ずつ送るので、全員分が済むまで待つ (今まとめて送ると 1 フレームに集中する)
+        if (IntroRolePage.AnyPlanned && waited < MaxWait)
+        {
+            _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "");
+            return;
+        }
         // 会議の間は、役職を送っても暗転対策の見え方とぶつかる
         IntroSelfRole.ReleaseAll(false, withPages: true);
         var notSpawned = Main.AllAlivePlayerControls.Count(pc => pc != null && !(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true));
