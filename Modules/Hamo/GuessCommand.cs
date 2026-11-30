@@ -106,6 +106,12 @@ public static class GuessCommand
             Utils.SendMessage(GetString("GuessErrorTuiho"), pc.PlayerId, $"<#ab80c2>{GetString("GuessErrorTuihoTitle")}</color>");
             return;
         }
+        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では撃てない
+        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability())
+        {
+            Error(pc, "MeetingTime.CannotUse");
+            return;
+        }
         if (!TryParse(c.Arg(1), c.Arg(2), out var target, out var role, out var parseError))
         {
             Utils.SendMessage(parseError, pc.PlayerId, "<#e6b422>" + GetString("GuessErrortitle") + "</color>");

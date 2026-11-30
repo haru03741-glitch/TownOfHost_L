@@ -84,6 +84,8 @@ public abstract class VoteGuesser : RoleBase
         if (MeetingHud.Instance == null) return true;
 
         if (NumOfGuess <= 0) return true;
+        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では、ほかの自投票の役職と同じく普通の投票として扱う
+        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability()) return true;
         if (guessed && !MultipleInMeeting) return true;
         // 撃ち方がコマンドだけの時は、自分への投票も普通の投票
         if (!UsesVote) return true;
