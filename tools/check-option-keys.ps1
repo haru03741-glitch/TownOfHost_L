@@ -9,6 +9,8 @@
     重なる設定には SetKeyName で別の名前を付ける。
 
     ここで探すのは、同じ関数の中で、同じ名前の式と同じ親で作っている Create の組。
+    役職のタスクの設定 (OverrideTasksData.Create) も、同じ関数の中に 2 つ以上あれば同じ決まりで探す
+    (1 つだけなら SetKeyName は要らない)。メニューに出す役職の並び順の番号 (offsetId) の重なりも見る。
       XxxOptionItem.Create(RoleInfo, <名前>, ...)  親は役職の出現率 (または .SetParent / 最後の引数)
       XxxOptionItem.Create(<名前>, ...)            親は .SetParent の引数 (無ければ無し)
     同じ文か、作った変数への次の文で SetKeyName を呼んでいれば数えない。
@@ -109,6 +111,23 @@ foreach ($file in $files) {
         if (-not $groups.ContainsKey($key)) { $groups[$key] = [System.Collections.Generic.List[int]]::new() }
         $groups[$key].Add($line)
     }
+    # 役職名つきのタスクの設定は、どの役職の分も同じ名前 doOverride%role% になる
+    foreach ($m in [regex]::Matches($src, '\bOverrideTasksData\s*\.\s*Create\s*\(')) {
+        $before = $src.Substring([Math]::Max(0, $m.Index - 80), [Math]::Min(80, $m.Index))
+        if ($before -match 'static\s+$') { continue }
+        $r = Split-Args $src ($m.Index + $m.Length)
+        $a = $r[0]; $end = $r[1]
+        $semi = $src.IndexOf(';', $end); if ($semi -lt 0) { $semi = $src.Length - 1 }
+        if ($src.Substring($end, $semi - $end).Contains('SetKeyName')) { continue }
+        $named = if (@($a | Where-Object { $_ -match 'CustomRoles\.' -and $_ -notmatch '\[' }).Count -gt 0) { 'doOverride%role%' } else { 'doOverride' }
+        $opts = @($a | Select-Object -Skip 1 | Where-Object { $_ -notmatch 'CustomRoles\.|^tasks\s*:|^\(' -or $_ -match '\[' })
+        $parent = if ($opts.Count -gt 0) { $opts[0] } else { 'role' }
+        $method = ($methodStarts | Where-Object { $_ -lt $m.Index } | Select-Object -Last 1)
+        $line = ([regex]::Matches($src.Substring(0, $m.Index), "`n")).Count + 1
+        $key = "$method|$named|$parent"
+        if (-not $groups.ContainsKey($key)) { $groups[$key] = [System.Collections.Generic.List[int]]::new() }
+        $groups[$key].Add($line)
+    }
     foreach ($k in $groups.Keys) {
         if ($groups[$k].Count -lt 2) { continue }
         $parts = $k.Split('|')
@@ -119,6 +138,33 @@ foreach ($file in $files) {
 }
 
 Write-Host "設定の Create: $calls 件"
+
+# 役職の並び順の番号 (SimpleRoleInfo の configId)。重なると、設定画面の並びが役職の登録された順まかせになる
+$bands = @{}
+foreach ($src in $sources.get_Values()) {
+    $e = [regex]::Match($src, 'enum\s+offsetId\s*\{([^}]*)\}')
+    if ($e.Success) { foreach ($v in [regex]::Matches($e.Groups[1].Value, '(\w+)\s*=\s*(\d+)')) { $bands[$v.Groups[1].Value] = [int]$v.Groups[2].Value } }
+}
+$roleIds = @{}; $roleCount = 0; $sameId = 0
+foreach ($path in $sources.get_Keys()) {
+    $src = $sources[$path]
+    foreach ($m in [regex]::Matches($src, '\bSimpleRoleInfo\s*\.\s*Create\s*\(')) {
+        $r = Split-Args $src ($m.Index + $m.Length)
+        $text = $r[0] -join ','
+        if ($text.Contains('DontShowOption')) { continue }
+        $o = [regex]::Match($text, 'offsetId\s*\.\s*(\w+)\s*(?:\+\s*(\d+))?')
+        if (-not $o.Success -or -not $bands.ContainsKey($o.Groups[1].Value)) { continue }
+        $roleCount++
+        $id = $bands[$o.Groups[1].Value] + $(if ($o.Groups[2].Success) { [int]$o.Groups[2].Value } else { 0 })
+        $rel = [System.IO.Path]::GetRelativePath($root, $path)
+        if ($roleIds.ContainsKey($id)) {
+            Write-Host "$rel と $($roleIds[$id]): 役職の並び順の番号 $id が重なる。offsetId の帯か、足す数を変える" -ForegroundColor Red
+            $sameId++
+        }
+        else { $roleIds[$id] = $rel }
+    }
+}
+Write-Host "並び順の番号を見た役職: $roleCount 件"
 
 # 作ったのにどこからも読まない設定 (メニューには出るが、変えても何も変わらない)。
 # OptionItem の変数で、宣言と代入 (`X = ...`) のほかに名前が 1 度も出てこない物を探す。
@@ -168,9 +214,10 @@ foreach ($path in $sources.get_Keys()) {
     }
 }
 
-if ($found -gt 0 -or $unread -gt 0) {
+if ($found -gt 0 -or $unread -gt 0 -or $sameId -gt 0) {
     if ($found -gt 0) { Write-Host "保存のキーが重なりそうな組が $found 個あります。" -ForegroundColor Red }
     if ($unread -gt 0) { Write-Host "読まれない設定が $unread 個あります。使うか、消してください。" -ForegroundColor Red }
+    if ($sameId -gt 0) { Write-Host "役職の並び順の番号の重なりが $sameId 個あります。" -ForegroundColor Red }
     exit 1
 }
-Write-Host "保存のキーが重なりそうな組と、読まれない設定はありません。"
+Write-Host "保存のキーが重なりそうな組と、並び順の番号の重なりと、読まれない設定はありません。"
