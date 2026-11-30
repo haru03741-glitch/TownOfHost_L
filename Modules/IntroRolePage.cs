@@ -57,6 +57,8 @@ public static class IntroRolePage
     private static OptionItem Enabled;
     private static readonly HashSet<byte> planned = new();
     private static readonly HashSet<byte> showing = new();
+    // 役職の画面が読む前に仕込みが届いてもよいよう、影を消した後も自分の役職のままにする人
+    private static readonly HashSet<byte> keepRole = new();
     private static readonly HashSet<byte> resending = new();
     private static int plannedCount;
     private static float plannedAt;
@@ -68,7 +70,7 @@ public static class IntroRolePage
 
     public static void SetupCustomOption()
     {
-        Enabled = StringOptionItem.Create("IntroRolePage", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+        Enabled = StringOptionItem.Create("IntroRolePage", new string[] { "ColoredOff", "IntroRolePage.Some", "IntroRolePage.Everyone" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
             .SetGameMode(CustomGameMode.Standard);
     }
@@ -78,6 +80,7 @@ public static class IntroRolePage
     {
         planned.Clear();
         showing.Clear();
+        keepRole.Clear();
         resending.Clear();
         plannedCount = 0;
         plannedAt = 0f;
@@ -141,25 +144,31 @@ public static class IntroRolePage
         });
     }
 
-    /// <summary>3 枚目を予定する。出せない人 (MOD の客・エアシップなど) なら何もしない</summary>
-    public static void Plan(PlayerControl pc)
+    /// <summary>全員に出す設定か</summary>
+    public static bool ForEveryone => Enabled != null && Enabled.GetValue() == 2;
+
+    /// <summary>3 枚目を予定する。出せない人 (MOD の客・エアシップなど) なら何もせず false</summary>
+    /// <param name="keepsRole">本人の画面の役職を、クルーメイトにせず自分の役職のままにする</param>
+    public static bool Plan(PlayerControl pc, bool keepsRole)
     {
-        if (Enabled == null || !Enabled.GetBool() || pc.AmOwner || pc.IsModClient()) return;
+        if (Enabled == null || Enabled.GetValue() == 0 || pc.AmOwner || pc.IsModClient()) return false;
         // エアシップはイントロの後に湧く場所を選ぶ画面が出る
-        if (GameMap.IsAirship) return;
+        if (GameMap.IsAirship) return false;
         // 懐中電灯の点け直しの間は役職を送れない
-        if (Flashlight.Has(pc)) return;
+        if (Flashlight.Has(pc)) return false;
 
         int index = plannedCount++;
         if (index == 0) plannedAt = Time.realtimeSinceStartup;
         byte id = pc.PlayerId;
         int gen = generation;
         planned.Add(id);
+        if (keepsRole) keepRole.Add(id);
         float now = Time.realtimeSinceStartup;
         float show = now + ShowAt + index * Stagger;
         Enqueue(show, SendGap, () => Run(id, Show));
         Enqueue(show + NamesAt, SendGap, () => Run(id, SendNames));
         Enqueue(now + EndAt + index * EndStagger, EndGap, () => Finish(id, gen));
+        return true;
     }
 
     private static void Finish(byte id, int gen)
@@ -201,13 +210,14 @@ public static class IntroRolePage
     private static void Show(PlayerControl pc)
     {
         showing.Add(pc.PlayerId);
+        var role = keepRole.Contains(pc.PlayerId) ? RoleView.SelfRole(pc) : RoleTypes.Crewmate;
         Send(pc, w =>
         {
             WriteRole(w, pc, RoleTypes.CrewmateGhost);
             WriteLife(w, pc, dead: false);
-            WriteRole(w, pc, RoleTypes.Crewmate);
+            WriteRole(w, pc, role);
         }, "影を消す");
-        RoleView.Note(pc, pc, RoleTypes.Crewmate, transient: true);
+        RoleView.Note(pc, pc, role, transient: true);
         PlayerGameOptionsSender.SetDirty(pc.PlayerId);
         HoldReports();
     }
@@ -222,6 +232,17 @@ public static class IntroRolePage
             foreach (var other in Main.AllPlayerControls)
                 if (other != null && other.Data != null && other.PlayerId != pc.PlayerId) WriteName(w, other, BlankName);
         }, "役職の画面");
+    }
+
+    /// <summary>
+    /// 試合の始めのタスクを配った。ホストが重いと仕込みより後になることがあり、そのままだとタスクの欄が膜の上に出るので、出している人へ出し直す
+    /// (全員宛てのタスクと本人宛ての出し直しは順番が入れ替わることがあるので、少し後に送る)
+    /// </summary>
+    public static void OnTasksSent()
+    {
+        float due = Time.realtimeSinceStartup + ResendGap;
+        foreach (var id in showing)
+            Enqueue(due, SendGap, () => Run(id, SendNames));
     }
 
     /// <summary>3 枚目を終え、本当の基底を送る。3 枚目を出していない人なら何も送らず false</summary>

@@ -1291,9 +1291,12 @@
   "FixFirstKillCooldownInfoLong": "Changes the kill cooldown at the first spawn from 10 seconds to the set kill cooldown.",
   "IntroRolePage": "Show the real role after the intro",
   "IntroRolePageInfoLong": [
-    "After the Crewmate intro, shows the real role on a black screen to Crewmates and Madmates whose vanilla role is Impostor (such as Sheriff).",
-    "Unmodded clients only. They cannot move for about 2.5 seconds while it is shown. Not shown on The Airship."
+    "After the intro, shows the real role on a black screen.",
+    "\"Sheriff etc.\" covers only Crewmates and Madmates whose vanilla role is Impostor, after a Crewmate intro. \"Everyone\" also covers the others, after their usual intro.",
+    "Unmodded clients only. They cannot move while it is shown (about 2.5 seconds, up to about 6 with many players). Not shown on The Airship."
   ],
+  "IntroRolePage.Some": "Sheriff etc.",
+  "IntroRolePage.Everyone": "Everyone",
   "IntroRolePage.Title": "Your role is",
   "GhostCantSeeOtherRoles": "Ghost Can't See Other Roles",
   "GhostCantSeeOtherVotes": "Ghost Can't See Other Votes",

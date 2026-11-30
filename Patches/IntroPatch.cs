@@ -409,8 +409,8 @@ class IntroCutsceneDestroyPatch
             {
                 Main.AllPlayerControls.Do(pc =>
                 {
-                    // まだイントロの続きの人には、本当の基底を送った後で送る
-                    if (!Modules.IntroSelfRole.IsPending(pc)) pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);
+                    // イントロの続きがある人には、本当の基底を送った後で送る
+                    if (!Modules.IntroSelfRole.HasOwnCooldowns(pc)) pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);
                 });
                 if (Options.FixFirstKillCooldown.GetBool())
                 {
@@ -419,7 +419,7 @@ class IntroCutsceneDestroyPatch
                         Main.AllPlayerControls.Do(pc =>
                         {
                             // まだイントロの続きの人のクールは、本当の基底を送った後で直す
-                            if (!Modules.IntroSelfRole.IsPending(pc)) pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f, channel: ExtendedPlayerControl.IntroCooldownChannel);
+                            if (!Modules.IntroSelfRole.HasOwnCooldowns(pc)) pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f, channel: ExtendedPlayerControl.IntroCooldownChannel);
                         });
                     }, 2f, "FixKillCooldownTask");
                 }

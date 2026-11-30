@@ -348,7 +348,6 @@ static partial class ExtendedPlayerControl
         AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
         AbilityCooldownClock.Restart(killer);
     }
-    /// <param name="sync">true なら設定を送ってから少し後に戻す (クールの長さを変えた直後に使う)</param>
     /// <summary>
     /// イントロ明けに全員へまとめて送る、クールの直しの送り方。
     /// 守護・キル失敗の RPC は本来その人が送る物で、Reliable で短い間に集中すると公式サーバーで切断される恐れがあるので、届かなくても困らない送り方にする
@@ -356,6 +355,7 @@ static partial class ExtendedPlayerControl
     /// </summary>
     public static SendOption IntroCooldownChannel => Modules.Net.OfficialServer.IsActive ? SendOption.None : SendOption.Reliable;
 
+    /// <param name="sync">true なら設定を送ってから少し後に戻す (クールの長さを変えた直後に使う)</param>
     public static void RpcResetAbilityCooldown(this PlayerControl target, bool sync = false, SendOption channel = SendOption.Reliable)
     {
         if (target == null || !AmongUsClient.Instance.AmHost)

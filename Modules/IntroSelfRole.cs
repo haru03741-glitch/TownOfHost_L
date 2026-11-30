@@ -25,12 +25,18 @@ public static class IntroSelfRole
     private const float Cap = 15f;
 
     private static readonly HashSet<byte> pending = new();
+    // pending のうち、本人の画面をクルーメイトにして始めた人
+    private static readonly HashSet<byte> crew = new();
+    // 本当の基底を送った後のクールの直しまで、ここで済ませた人
+    private static readonly HashSet<byte> cooled = new();
     private static float startedAt;
 
     [GameModuleInitializer]
     public static void Init()
     {
         pending.Clear();
+        crew.Clear();
+        cooled.Clear();
         startedAt = 0f;
     }
 
@@ -47,10 +53,24 @@ public static class IntroSelfRole
 
     public static bool IsPending(PlayerControl pc) => pc != null && pending.Contains(pc.PlayerId);
 
+    /// <summary>初回のクールの直しを、イントロの終わりの全員分とは別に掛ける (掛けた) 人か</summary>
+    public static bool HasOwnCooldowns(PlayerControl pc) => pc != null && (pending.Contains(pc.PlayerId) || cooled.Contains(pc.PlayerId));
+
+    /// <summary>まだ本当の基底を送っていない人のうち、イントロをクルーメイトで見せている人か</summary>
+    public static bool ShowsCrew(PlayerControl pc) => IsPending(pc) && crew.Contains(pc.PlayerId);
+
+    /// <summary>イントロは普段どおりに見せ、その後の 3 枚目 (IntroRolePage) の終わりまで本当の基底を待たせる。出せない人なら何もしない</summary>
+    public static void HoldForPage(PlayerControl pc)
+    {
+        if (!IntroRolePage.ForEveryone || !IntroRolePage.Plan(pc, keepsRole: true)) return;
+        // startedAt は、クルーメイトで始めた人 (Begin) の時計なので触らない
+        pending.Add(pc.PlayerId);
+    }
+
     /// <summary>本人の画面をクルーメイトにして、イントロの終わりまで置く</summary>
     public static void Begin(PlayerControl pc)
     {
-        if (pending.Count == 0)
+        if (crew.Count == 0)
         {
             startedAt = Time.realtimeSinceStartup;
             float mark = startedAt;
@@ -61,9 +81,10 @@ public static class IntroSelfRole
             }, Cap, "IntroSelfRole.Cap");
         }
         pending.Add(pc.PlayerId);
+        crew.Add(pc.PlayerId);
         // 一時の見え方。会議明けの配り直しなどが本当の基底として覚えないようにする
         pc.RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId(), transient: true);
-        IntroRolePage.Plan(pc);
+        IntroRolePage.Plan(pc, keepsRole: false);
     }
 
     /// <summary>ホストのイントロが終わった</summary>
@@ -131,6 +152,7 @@ public static class IntroSelfRole
         }
         if (cooldownsFollow) return;
 
+        cooled.Add(playerId);
         // エアシップで湧く前の人のクールは、湧いた時に直る
         if (GameMap.IsAirship && PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned != true) return;
         pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);

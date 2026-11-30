@@ -998,6 +998,7 @@ public static class StandardIntroHelper
                         }
                     }
                     RpcSetTasksPatch.SkipPatch = false;
+                    IntroRolePage.OnTasksSent();
                     foreach (var pc in Main.AllPlayerControls)
                         PlayerState.GetByPlayerId(pc.PlayerId).InitTask(pc);
                     GameData.Instance.RecomputeTaskCounts();
@@ -1035,7 +1036,11 @@ public static class StandardIntroHelper
                 if (roleInfo?.IsDesyncImpostor == true && role.IsCrewmate())
                 {
                     if (IntroSelfRole.AppliesTo(pc)) IntroSelfRole.Begin(pc);
-                    else pc.RpcSetRoleDesync(roleInfo.BaseRoleType.Invoke(), pc.GetClientId());
+                    else
+                    {
+                        pc.RpcSetRoleDesync(roleInfo.BaseRoleType.Invoke(), pc.GetClientId());
+                        IntroSelfRole.HoldForPage(pc);
+                    }
                     foreach (var viewer in Main.AllPlayerControls)
                     {
                         if (viewer.PlayerId == pc.PlayerId) continue;
@@ -1054,7 +1059,11 @@ public static class StandardIntroHelper
                 }
 
                 if (IntroSelfRole.AppliesTo(pc)) IntroSelfRole.Begin(pc);
-                else pc.RpcSetRoleDesync(roleType, pc.GetClientId());
+                else
+                {
+                    pc.RpcSetRoleDesync(roleType, pc.GetClientId());
+                    IntroSelfRole.HoldForPage(pc);
+                }
 
 
                 // インポスターの仲間を、本人の画面でインポスターに見せる (基底がファントムの人にも。見せないとキルボタンが仲間を狙う)
@@ -1105,7 +1114,7 @@ public static class StandardIntroHelper
                     int viewerClientId = viewer.GetClientId();
                     if (viewerClientId == -1) continue;
                     // イントロをクルーで見せている人の本人の画面は、イントロの終わりまで替えない
-                    if (viewer.PlayerId == pc.PlayerId && IntroSelfRole.IsPending(pc)) continue;
+                    if (viewer.PlayerId == pc.PlayerId && IntroSelfRole.ShowsCrew(pc)) continue;
                     pc.RpcSetRoleDesync(PhantomViewAtIntro(pc, viewer), viewerClientId);
                 }
             }
@@ -1147,7 +1156,7 @@ public static class StandardIntroHelper
                 if (roleInfo?.IsDesyncImpostor == true)
                 {
                     // イントロをクルーで見せている人の本当の基底は、イントロの終わりに送る
-                    if (!IntroSelfRole.IsPending(pc))
+                    if (!IntroSelfRole.ShowsCrew(pc))
                         pc.RpcSetRoleDesync(roleInfo.BaseRoleType.Invoke(), pc.GetClientId());
                     foreach (var viewer in Main.AllPlayerControls)
                     {
