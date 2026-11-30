@@ -181,6 +181,8 @@ public static partial class MeetingHudPatch
             {
                 var pc = Utils.GetPlayerById(pva.PlayerId);
                 if (pc == null) continue;
+                // 名札の下の色の名前は、役職の行や装置の残り時間と重なるので、人形の側へ寄せる
+                pva.ColorBlindName.transform.localPosition -= new Vector3(1.35f, 0f, 0f);
                 foreach (var name in new[] { "RoleTextMeeting", "SuffixTextMeeting" })
                 {
                     var old = pva.PlayerIcon.transform.Find(name);
@@ -377,7 +379,7 @@ public static partial class MeetingHudPatch
                 pva.NameText.text += sb.ToString();
 
                 // 装置の残り時間 (数えているのはホストだけなので、ホストの画面だけ)
-                if (AmongUsClient.Instance.AmHost && target == TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget())
+                if (AmongUsClient.Instance.AmHost && target == TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer))
                 {
                     var plate = TownOfHostL.Modules.DeviceTimer.MeetingPlateText(seer);
                     if (plate != "") pva.NameText.text += "\n" + plate;

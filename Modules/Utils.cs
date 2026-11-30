@@ -1666,9 +1666,9 @@ public static partial class Utils
 
             if (!isForMeeting) SelfName.Append("\r\n");
 
-            // 会議では、生きている人のうち最後の人の名前の下に装置の残り時間を出す (hamo と同じ)
+            // 会議では、最後の人の名前の下に装置の残り時間を出す (hamo と同じ)
             string plateText = isForMeeting ? TownOfHostL.Modules.DeviceTimer.MeetingPlateText(seer) : "";
-            var plateTarget = plateText != "" ? TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget() : null;
+            var plateTarget = plateText != "" ? TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer) : null;
             if (plateTarget != null && TownOfHostL.Core.NativeObject.Same(plateTarget, seer)) SelfName.Append("\r\n").Append(plateText);
 
             // ミーティングテキスト

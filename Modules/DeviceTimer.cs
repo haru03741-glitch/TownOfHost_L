@@ -159,14 +159,14 @@ public static class DeviceTimer
         var parts = new List<string>();
         foreach (var k in new[] { Kind.Admin, Kind.Camera, Kind.Vital })
         {
-            if (Limit(k) <= 0f) continue;
+            if (Limit(k) <= 0f || !OnMap(k)) continue;
             parts.Add($"{KindName(k)}:{(GameExhausted(k) ? "×" : $"{Mathf.CeilToInt(Remaining(k))}s")}");
         }
-        return string.Join("　", parts);
+        return string.Join(" ", parts);
     }
 
     /// <summary>
-    /// 会議で、生きている人のうちいちばん最後の人の名前の下に出す装置の残り時間 (hamo と同じ)。
+    /// 会議で、名前の下に出す装置の残り時間 (hamo と同じ)。
     /// 出さない時は空。死んでいる人はいつでも見える。
     /// </summary>
     public static string MeetingPlateText(PlayerControl seer)
@@ -174,24 +174,26 @@ public static class DeviceTimer
         if (!IsActive || showInMeeting == null || !showInMeeting.GetBool() || plateOnName == null || !plateOnName.GetBool()) return "";
         if (seer == null || (seer.IsAlive() && !CanSeeInMeeting(seer))) return "";
         var body = plateSnapshot ?? PlateBody();
-        // 名札は本人の画面だと役職の行と名前も入る。大きいと枠からはみ出すので小さくし、語の途中で折り返さない
-        return body == "" ? "" : $"<size=45%><nobr>{body}</nobr></size>";
+        // 名札は本人の画面だと役職の行と名前も入る。折り返すと枠からはみ出すので、1 行に収まる大きさにする
+        return body == "" ? "" : $"<size={MeetingDisplayText.FitSize(body, 45)}%><nobr>{body}</nobr></size>";
     }
 
-    /// <summary>名前の下に残り時間を出す人 (生きている人のうち PlayerId がいちばん大きい人)</summary>
-    public static PlayerControl MeetingPlateTarget()
+    /// <summary>
+    /// 名前の下に残り時間を出す人 (生きている人のうち PlayerId がいちばん大きい人)。
+    /// 見る人自身の名札は役職などの行があって枠に収まらないので、ほかに生きている人がいれば避ける
+    /// </summary>
+    public static PlayerControl MeetingPlateTarget(PlayerControl seer)
     {
         PlayerControl last = null;
         foreach (var p in Main.AllAlivePlayerControls)
-            if (last == null || p.PlayerId > last.PlayerId) last = p;
-        return last;
+            if (p.PlayerId != seer.PlayerId && (last == null || p.PlayerId > last.PlayerId)) last = p;
+        return last ?? (seer.IsAlive() ? seer : null);
     }
 
     /// <summary>その位置の近くにある装置。無ければ null</summary>
     static Kind? NearKind(Vector2 pos)
     {
-        var map = (int)GameMap.Current;
-        if (map != devicesMap) BuildDevices(map);
+        EnsureDevices();
         var distance = DisableDevice.UsableDistance();
         foreach (var (devicePos, kind) in devices)
             if (Vector2.Distance(pos, devicePos) <= distance) return kind;
@@ -201,6 +203,21 @@ public static class DeviceTimer
     // 今のマップの装置の位置と種類 (マップが変わった時だけ作り直す)
     static readonly List<(Vector2 pos, Kind kind)> devices = new();
     static int devicesMap = -1;
+
+    static void EnsureDevices()
+    {
+        var map = (int)GameMap.Current;
+        if (map != devicesMap) BuildDevices(map);
+    }
+
+    /// <summary>今のマップにその装置があるか</summary>
+    static bool OnMap(Kind kind)
+    {
+        EnsureDevices();
+        foreach (var (_, k) in devices)
+            if (k == kind) return true;
+        return false;
+    }
 
     static void BuildDevices(int map)
     {
@@ -285,7 +302,8 @@ public static class DeviceTimer
     static string KindName(Kind kind) => GetString(kind switch
     {
         Kind.Admin => "DeviceTimeLimit.Admin",
-        Kind.Camera => "DeviceTimeLimit.Camera",
+        // MIRA HQ にはカメラの代わりにドアログがある
+        Kind.Camera => GameMap.Base == MapNames.MiraHQ ? "DeviceTimeLimit.DoorLog" : "DeviceTimeLimit.CameraOnly",
         _ => "DeviceTimeLimit.Vital",
     });
 
@@ -310,7 +328,7 @@ public static class DeviceTimer
                 var lines = new List<string>();
                 foreach (var k in new[] { Kind.Admin, Kind.Camera, Kind.Vital })
                 {
-                    if (Limit(k) <= 0f) continue;
+                    if (Limit(k) <= 0f || !OnMap(k)) continue;
                     lines.Add($"{KindName(k)}: {(GameExhausted(k) ? "×" : $"{Mathf.CeilToInt(Remaining(k))}s")}");
                 }
                 if (lines.Count > 0)

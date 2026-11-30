@@ -26,7 +26,8 @@ public static class MeetingDisplayText
     private const int MaxLines = 4;
     // 名札の名前の欄に入る字数 (全角・100% の大きさ)。越えると折り返して行が重なるので、長い行だけ縮める
     private const float FitChars = 9f;
-    private static int FitSize(string line, int size)
+    /// <summary>名前の欄に 1 行で収まる文字の大きさ (%)。size で収まるなら size のまま</summary>
+    public static int FitSize(string line, int size)
     {
         float width = 0f;
         foreach (var c in line.RemoveHtmlTags()) width += c < 0x2000 ? 0.6f : 1f;
@@ -51,9 +52,10 @@ public static class MeetingDisplayText
             if (!string.IsNullOrEmpty(text)) lines.Add(text);
         }
         Add(EvilIgnition.AddMeetingDisplay().Item1);
-        Add(Nimrod.AddMeetingDisplay().Item1);
-        Add(MadNimrod.AddMeetingDisplay().Item1);
         Add(Revenge());
+        // 行が詰まると、理由の下線が下の行の字に重なる
+        if (lines.Count > 2)
+            for (int i = 0; i < lines.Count; i++) lines[i] = lines[i].Replace("<u>", "").Replace("</u>", "");
         return lines;
     }
 
@@ -63,6 +65,9 @@ public static class MeetingDisplayText
         if (ReportDeadBodyPatch.BannerInfo is { } banner)
             return $"<u>★{GetString(banner.info)}</u>".Color(StringHelper.CodeColor(banner.color));
         var dead = ReportDeadBodyPatch.ReportTarget;
+        var nimrod = Nimrod.AddMeetingDisplay().Item1;
+        if (nimrod == "") nimrod = MadNimrod.AddMeetingDisplay().Item1;
+        if (nimrod != "") return $"<u>★{nimrod.Trim()}</u>".Color(Utils.GetRoleColor(CustomRoles.Nimrod));
         string body;
         if (dead == null) body = GetString("MDisplay.Button");
         else if (ReportDeadBodyPatch.SpecialMeeting) return "";
