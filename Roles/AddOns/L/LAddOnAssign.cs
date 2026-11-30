@@ -18,9 +18,10 @@ public static class LAddOnAssign
         if (players == null || players.Count == 0) return;
         try
         {
+            // ミニマムはベント・サボタージュを使えなくするので、それを使う人に付く属性より先に配る
+            Minimum.Assign(players);
             Locker.Assign(players);
             MechanicalDeafness.Assign(players);
-            Minimum.Assign(players);
             Suspect.Assign(players);
             MagicBarrier.Assign(players);
             Bipolar.Assign(players);

@@ -1100,6 +1100,8 @@ public static partial class Options
         }
         foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsBuffAddOn()))
         {
+            // 2 人 1 組の属性は、1 人だけに付けても働かない
+            if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure) continue;
             if (Addon == CustomRoles.Loyalty && PlayerRole.IsDontSelectLoyaltyRole()) continue;
             if (Addon == CustomRoles.Revenger && PlayerRole is CustomRoles.MadNimrod) continue;
 
