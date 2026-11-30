@@ -194,7 +194,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     }
 
-    bool ISelfVoter.CanUseVoted() => Canuseability() && !used && Id is not 255 && (!CanUseAllAlive || GameStates.AlreadyDied);
+    bool ISelfVoter.CanUseVoted() => Canuseability() && !used && Id is 255 && (!CanUseAllAlive || GameStates.AlreadyDied);
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
 
