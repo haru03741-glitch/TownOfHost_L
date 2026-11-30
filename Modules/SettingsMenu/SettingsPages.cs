@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using AmongUs.GameOptions;
+using System.Linq;
 using HarmonyLib;
 using TownOfHostL.Roles.Core;
 using UnityEngine;
@@ -20,7 +21,7 @@ internal static class SettingsPages
         GameSettingMenuPatch.CatColor(null), GameGroups, GameTop, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
 
     // 今のモードだけの設定の頁。題と色は今のモードで替わる (通常モードでは出す設定が無く、左の列にも出さない)
-    public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups);
+    public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups, SeekerTop, null, () => SeekerKey());
 
     // 配役設定の頁 (役職の割り当ての決まり・同時に出ない役職・一緒に出る役職)
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
@@ -255,15 +256,59 @@ internal static class SettingsPages
     private static IGameOptions GameOpts => GameOptionsManager.Instance?.CurrentGameOptions;
 
     // 上の段の見た目が変わる値 (外で変えた時に組み直すかを決める)
-    private static int TopKey() => (GameOpts != null ? (int)GameMap.Current : -1) * 16 + (InVanillaHns ? 15 : Options.GameMode.GetValue());
+    private static int TopKey() => HashCode.Combine(GameOpts != null ? (int)GameMap.Current : -1, InVanillaHns ? 15 : Options.GameMode.GetValue(), SeekerKey());
 
     private static bool InVanillaHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
 
     private static Widget GameTop(bool edit)
     {
         var modes = ModeTop(edit);
-        var map = MapTop(edit);
-        return map == null ? modes : new Stack(false, modes, map) { Gap = 0.08f, Width = SectionPage.RowW };
+        // Stack は null の子を飛ばす (マップの絵が無い時・かくれんぼでない時)
+        return new Stack(false, modes, MapTop(edit), SeekerTop(edit)) { Gap = 0.08f, Width = SectionPage.RowW };
+    }
+
+    // ---- かくれんぼの鬼の指名 (VanillaHnsSeekerPick): 部屋にいる人のボタンを並べ、押した人が鬼になる ----
+
+    private static int SeekerKey() => InVanillaHns ? TownOfHostL.Core.Modes.VanillaHnsSeekerPick.StateKey() : 0;
+
+    private const int SeekerColumns = 5;
+    private static readonly Color SeekerOn = new(1f, 0.35f, 0.35f, 1f);
+
+    private static Widget SeekerTop(bool edit)
+    {
+        if (!InVanillaHns) return null;
+        const float gap = 0.06f;
+        var all = TownOfHostL.Core.Modes.VanillaHnsSeekerPick.Candidates();
+        int picks = all.Count(TownOfHostL.Core.Modes.VanillaHnsSeekerPick.IsPicked);
+        float w = (SectionPage.RowW - gap * (SeekerColumns - 1)) / SeekerColumns;
+        var title = new Label(string.Format(Translator.GetString(picks > 0 ? "VanillaHnsPick.Some" : "VanillaHnsPick.None"), picks), 1.3f)
+        { Width = SectionPage.RowW, Bold = true, MinFontSize = 0.8f, TextAlign = TMPro.TextAlignmentOptions.Left };
+        var column = new Stack(false, title) { Gap = gap, Width = SectionPage.RowW };
+        Stack line = null;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (i % SeekerColumns == 0) column.Add(line = new Stack(true) { Gap = gap, Align = Align.Start });
+            var client = all[i];
+            bool on = TownOfHostL.Core.Modes.VanillaHnsSeekerPick.IsPicked(client);
+            int colorId = client.Character.Data.DefaultOutfit.ColorId;
+            var color = colorId >= 0 && colorId < Palette.PlayerColors.Length ? (Color)Palette.PlayerColors[colorId] : Color.white;
+            var name = client.Character.Data.PlayerName.RemoveHtmlTags().Replace("\n", " ");
+            var label = new Label($"<color=#{ColorUtility.ToHtmlStringRGB(color)}>■</color> {name}", 1.2f)
+            { Width = w - 0.12f, NoWrap = true, Bold = on, MinFontSize = 0.6f, TextAlign = TMPro.TextAlignmentOptions.Center };
+            line.Add(new Button(label, () =>
+            {
+                if (!CanEdit()) return;
+                TownOfHostL.Core.Modes.VanillaHnsSeekerPick.Toggle(client);
+                RefreshAll();
+            })
+            {
+                Size = new Vector2(w, 0.34f),
+                Padding = new Vector2(0.06f, 0.02f),
+                Color = on ? SeekerOn : OptEditor.Dim,
+                Fill = on ? Color.Lerp(Color.black, SeekerOn, 0.4f) : null,
+            });
+        }
+        return column;
     }
 
     // ゲームモードのボタン。TOHL のモードは設定の値を変え、本編のかくれんぼは部屋のモードごと切り替える
