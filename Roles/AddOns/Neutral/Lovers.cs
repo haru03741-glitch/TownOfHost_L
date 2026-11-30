@@ -59,7 +59,7 @@ public static class Lovers
     public static bool IsEnable => playersList.Count > 0;
 
     /// <summary>追加勝利の設定 (恋人・純愛者のどちらか) が入っていれば、単独勝利せずに追加勝利する</summary>
-    private static bool WinsAdditionally => LoversAddWin.GetBool() || PlatonicLover.AddWin;
+    private static bool WinsAdditionally => LoversAddWin.GetBool() || (CustomRoles.PlatonicLover.IsPresent() && PlatonicLover.AddWin);
     /// <summary>恋人が全員生きていれば、タスク勝利以外の勝ちを横取りする</summary>
     private static bool CheckSoloWin(WinnerResolver.Context ctx, PlayerControl pc)
         => pc.IsAlive() && playersList.Count > 0 && playersList.TrueForAll(p => p.IsAlive())
