@@ -12,7 +12,7 @@ namespace TownOfHostL.Roles.Neutral;
 // シフトアプロウ: 有利な陣営に寝返ろう。視界に人がいるとベントのクールが上がり、いないと下がる。
 // ベントのクールの値で陣営が変わる (名前の横に C / N / M)。ターンの始めにベントのクールを決めた値に戻す。会議の時の陣営で固まる。
 // 勝利: クルーの時はクルーに、インポスターの時はインポスターに追加で勝つ。第三陣営の時は勝てない。第三陣営の時だけキルできる (設定)。
-public sealed class ShiftApprove : RoleBase, IKiller
+public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -25,8 +25,7 @@ public sealed class ShiftApprove : RoleBase, IKiller
             SetupOptionItem,
             "sap",
             "#8fbc8f",
-            isDesyncImpostor: true,
-            winTakeOvers: [new(WinTakeOverStage.AfterSoloWins, 0, (ref GameOverReason reason, CustomWinner team) => AddWin(team))]
+            isDesyncImpostor: true
         );
 
     public ShiftApprove(PlayerControl player)
@@ -101,7 +100,7 @@ public sealed class ShiftApprove : RoleBase, IKiller
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !GameStates.IsInTask) return;
+        if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !GameStates.IsInTask || GameStates.Intro || GameStates.CalledMeeting) return;
         tick += Time.fixedDeltaTime;
         if (tick < 1f) return;
         tick -= 1f;
@@ -116,9 +115,9 @@ public sealed class ShiftApprove : RoleBase, IKiller
         Player.MarkDirtySettings();
 
         var now = SideOf(ventCooldown);
-        if (now == side) return;
+        // 第三陣営の時だけキルのボタンを出す (始まった時から第三陣営のこともあるので、陣営が変わらなくても見る)
+        if (now == side && CanKill == killView) return;
         side = now;
-        // 第三陣営の時だけキルのボタンを出す
         var wantKill = CanKill;
         if (wantKill != killView)
         {
@@ -140,20 +139,10 @@ public sealed class ShiftApprove : RoleBase, IKiller
         Player.MarkDirtySettings();
     }
 
-    private static bool AddWin(CustomWinner team)
-    {
-        foreach (var pc in Main.AllPlayerControls)
-        {
-            if (pc.GetRoleClass() is not ShiftApprove sa) continue;
-            var wins = (sa.fixedSide == Side.Crew && team == CustomWinner.Crewmate)
-                || (sa.fixedSide == Side.Impostor && team == CustomWinner.Impostor);
-            if (!wins || !CustomWinnerHolder.WinnerTeam.Equals(team)) continue;
-            CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);
-            CustomWinnerHolder.CantWinPlayerIds.Remove(pc.PlayerId);
-            CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.ShiftApprove);
-        }
-        return false;
-    }
+    // 妨害での勝ちにも付く
+    public bool CheckWin(ref CustomRoles winnerRole)
+        => (fixedSide == Side.Crew && CustomWinnerHolder.WinnerTeam == CustomWinner.Crewmate)
+            || (fixedSide == Side.Impostor && CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor);
 
     private string SideMark(Side s) => s switch
     {
