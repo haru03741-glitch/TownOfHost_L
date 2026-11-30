@@ -39,6 +39,8 @@ namespace TownOfHostL.Modules
                 return;
             }
             Point(gm, work);
+            // 秒読みの間の同期もこの控えへ戻すので、ここで取り直す (前の試合の値と、前の部屋の言語を送らない)
+            Main.RealOptionsData = new OptionBackupData(work);
             Entered = true;
         }
 
