@@ -202,9 +202,12 @@ public sealed class Destroyer : RoleBase, IImpostor
     }
 
     // 会議が終わるたびに 1 ターン減らし、0 になった痕跡を消す(会議中に消すと暗転の原因になるので、会議の後に消す)
+    private int countedDay = -1;
     public override void AfterMeetingTasks()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        // 会議 1 回につき 2 度呼ばれる
+        if (!MeetingStates.OncePerDay(ref countedDay)) return;
         for (int i = traces.Count - 1; i >= 0; i--)
         {
             var t = traces[i];

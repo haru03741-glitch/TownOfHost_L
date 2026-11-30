@@ -206,6 +206,7 @@ public sealed class Bakery : RoleBase, ISoloWinner
             SendMessageAutoSplit($"{formatTag}{panMessage}", true, BakeryTitle, formatTag: formatTag);
         }
     }
+    private int countedDay = -1;
     public override void AfterMeetingTasks()
     {
         var PlayerId = Player.PlayerId;
@@ -217,6 +218,9 @@ public sealed class Bakery : RoleBase, ISoloWinner
             PoisonPlayer = null;
             return;
         }
+
+        // 会議 1 回につき 2 度呼ばれる (2 度目に、次の相手まで死なせない)
+        if (!MeetingStates.OncePerDay(ref countedDay)) return;
 
         // 毒の相手がこの会議で追放されていた・もう死んでいた時は、毒の死を重ねない
         if (PoisonPlayer != null

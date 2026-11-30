@@ -188,8 +188,11 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         Player.SetKillCooldown(ForceProtect: true);
     }
 
+    private int countedDay = -1;
     public override void AfterMeetingTasks()
     {
+        // 会議 1 回につき 2 度呼ばれる
+        if (!MeetingStates.OncePerDay(ref countedDay)) return;
         NowBoomDis = Mathf.Clamp(NowBoomDis - OptionAfterMeetingRemoveCharge.GetFloat(), MinBoomDis, MaxBoomDis);
         NowBoomDis = Mathf.Round(NowBoomDis * 100) / 100;
         Utils.NotifyRoles(SpecifySeer: Player);
