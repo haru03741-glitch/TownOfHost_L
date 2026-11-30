@@ -75,8 +75,10 @@ public static class VanillaHnsHiddenSeeker
     private static class RpcSetRolePatch
     {
         [HarmonyPriority(Priority.Low)]
-        public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] RoleTypes roleType, [HarmonyArgument(1)] bool canOverrideRole)
+        public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] RoleTypes roleType, [HarmonyArgument(1)] bool canOverrideRole, bool __runOriginal)
         {
+            // 指名で別の人へ配り直した (VanillaHnsSeekerPick) 元の呼び出し
+            if (!__runOriginal) return true;
             try
             {
                 if (!VanillaHnsRules.Assigning || !Enabled || !RoleManager.IsImpostorRole(roleType)) return true;

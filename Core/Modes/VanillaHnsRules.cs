@@ -34,7 +34,11 @@ public static class VanillaHnsRules
         public static void Postfix([HarmonyArgument(1)] int playerCount, ref int __result)
         {
             if (!IsHns || playerCount < 2) return;
-            __result = Math.Clamp(Options.VanillaHnsSeekers.GetInt(), 1, playerCount - 1);
+            int seekers = Options.VanillaHnsSeekers.GetInt();
+            // 指名した人は全員鬼にする (足りない分は本編のくじ)
+            if (assigning) seekers = Math.Max(seekers, VanillaHnsSeekerPick.PendingCount);
+            if (VanillaHnsHiddenSeeker.Enabled) seekers = Math.Min(seekers, VanillaHnsSeekerPick.MaxHiddenSeekers);
+            __result = Math.Clamp(seekers, 1, playerCount - 1);
         }
     }
 
@@ -50,8 +54,17 @@ public static class VanillaHnsRules
                 {
                     VanillaHnsAbilities.Reset();
                     VanillaHnsHiddenSeeker.Reset();
+                    VanillaHnsSeekerPick.Begin();
                 }
             }
+            catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
+        }
+        // 役職を読む後置 (VanillaHideAndSeekRoles) より先に、配り漏れを埋める
+        [HarmonyPriority(Priority.First)]
+        public static void Postfix()
+        {
+            if (!assigning) return;
+            try { VanillaHnsSeekerPick.End(); }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
         }
         public static Exception Finalizer(Exception __exception)
@@ -65,8 +78,10 @@ public static class VanillaHnsRules
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetRole))]
     private static class SetRolePatch
     {
-        public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] ref RoleTypes roleType)
+        public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] ref RoleTypes roleType, bool __runOriginal)
         {
+            // 指名で別の人へ配り直した (VanillaHnsSeekerPick) 元の呼び出し
+            if (!__runOriginal) return;
             if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !IsHns) return;
             var from = roleType;
             // 本編のかくれんぼは鬼を Impostor で配る

@@ -37,6 +37,8 @@ internal sealed class SectionPage
     private readonly Action _onBuild;           // 組む前に呼ぶ (項目の作り直しなど)
     private readonly Func<int> _topKey;         // 上の段の見た目が変わる値 (外で変わったら組み直す)
     private int _builtTopKey;
+    private float _nextTopCheck;
+    private const float TopCheckSeconds = 0.5f;
     public Func<string> HeroSub;                // 頁の見出しの下の字 (null = 無し)
     public bool HasPreview;                     // 右の欄に本編の設定の動く図を置く (ゲームの頁)
 
@@ -488,6 +490,12 @@ internal sealed class SectionPage
     public void Tick()
     {
         Pump(false);
+        // 開いたまま外で変わる上の段 (部屋の顔ぶれなど) に追いつく
+        if (_topKey != null && Visible && Time.unscaledTime >= _nextTopCheck)
+        {
+            _nextTopCheck = Time.unscaledTime + TopCheckSeconds;
+            if (_topKey() != _builtTopKey && OptEditor.Busy == 0 && !TextField.Typing) { Rebuild(); return; }
+        }
         if (_resetArmedAt > 0f && Time.unscaledTime - _resetArmedAt > ResetArmSeconds)
         {
             _resetArmedAt = -100f;
