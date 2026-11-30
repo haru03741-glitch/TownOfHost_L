@@ -1500,7 +1500,7 @@
   "CheatIllegalRpcKick": "キックする",
   "CheatIllegalRpcNotice": "{0} 名義の不正な通信 ({1})",
   "CheatIllegalRpcKicked": "不正な通信のため {0} をキックしました",
-  "ShowReportReason": "ボタンかレポートか表示させる",
+  "ShowReportReason": "会議の理由をチャットにも出す",
   "ShowReportReasonInfoLong": [
     "開かれた会議が緊急ボタンか死体レポートか、チャットと会議画面に表示される機能。",
     "死体レポート時は誰の死体を通報したかも表示される。"
@@ -2165,6 +2165,7 @@
   "CantUse.killlog": "試合中に/killlogを使用することはできません。",
 
   "MDisplay.Button": "緊急ボタンでの会議",
+  "MDisplay.Day": "{0}日目",
   "MDisplay.ReportBody": "通報:{0}の死体",
   "MDisplay.RevengeHeader": "道連れ",
   "MDisplay.RevengeMultiple": "複数発生しています",

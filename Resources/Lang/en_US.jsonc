@@ -1488,7 +1488,7 @@
   "CheatIllegalRpcKick": "Kick",
   "CheatIllegalRpcNotice": "Illegal network message ({1}) in the name of {0}",
   "CheatIllegalRpcKicked": "Kicked {0} for illegal network messages",
-  "ShowReportReason": "Show button or report",
+  "ShowReportReason": "Also show the meeting reason in chat",
   "ShowReportReasonInfoLong": [
     "Shows in the chat and on the meeting screen whether the meeting was called by the emergency button or a body report.",
     "For a body report, it also shows whose body was reported."
@@ -2149,6 +2149,7 @@
   "CantUse.killlog": "Unable to use /killlog during a game.",
 
   "MDisplay.Button": "Emergency Button",
+  "MDisplay.Day": "Day {0}",
   "MDisplay.ReportBody": "<size=90%>Report:{0}Body</size>",
   "MDisplay.RevengeHeader": "Revenge",
   "MDisplay.RevengeMultiple": "Multiple",

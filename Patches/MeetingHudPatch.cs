@@ -319,14 +319,7 @@ public static partial class MeetingHudPatch
             }
 
             // MeetingDisplayText
-            // 左上・真ん中・右上は見た目の並び (本編は生きている人を PlayerId の順に上から並べる)。
-            // playerStates の並びで選ぶと真ん中の人の上に出て、会議の題 (インポスターは誰だ) と重なる
-            var topPlates = __instance.playerStates
-                .Where(p => p != null && !p.AmDead)
-                .Select(p => (byte)p.PlayerId) // 本編の PlayerId は byte への変換だけを持つ構造体で、そのままでは並べ替えられない
-                .OrderBy(id => id)
-                .Take(3)
-                .ToList();
+            var topPlate = MeetingDisplayText.TopPlate();
 
             foreach (var pva in __instance.playerStates)
             {
@@ -390,9 +383,8 @@ public static partial class MeetingHudPatch
                     if (plate != "") pva.NameText.text += "\n" + plate;
                 }
 
-                var area = pva.AmDead ? -1 : topPlates.IndexOf(pva.PlayerId);
-                if (area >= 0)
-                    pva.NameText.text = MeetingDisplayText.AddTextForClient(pva.NameText.text, area);
+                if (AmongUsClient.Instance.AmHost && topPlate != null && target == topPlate)
+                    pva.NameText.text = MeetingDisplayText.AddTo(pva.NameText.text);
             }
             // 道連れ記載情報破棄
             RevengeTargetPlayer.Clear();

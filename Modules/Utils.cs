@@ -1672,7 +1672,9 @@ public static partial class Utils
             if (plateTarget != null && TownOfHostL.Core.NativeObject.Same(plateTarget, seer)) SelfName.Append("\r\n").Append(plateText);
 
             // ミーティングテキスト
-            string name = MeetingDisplayText.AddTextForVanilla(seer, SelfName.ToString(), SelfSuffix.ToString(), SelfRoleName, isForMeeting);
+            var topPlate = isForMeeting ? MeetingDisplayText.TopPlate() : null;
+            string name = SelfName.ToString();
+            if (topPlate != null && TownOfHostL.Core.NativeObject.Same(topPlate, seer)) name = MeetingDisplayText.AddTo(name);
             //適用
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
@@ -1680,14 +1682,15 @@ public static partial class Utils
             // ただしホストの名前だけは全員へ必ず送る。ホストの手元の名前はホストから見た表示 (役職名入り) に書き換わっており、
             // 一度も送らない人には、その名前がチャットの名前の戻しなどから届いて役職が透けることがある
             bool fullLoop = everyoneNeedsSeenNames || TownOfHostL.Core.NameParts.NeedsSeenNames(seer);
-            if (fullLoop || !seer.AmOwner || plateTarget != null)
+            if (fullLoop || !seer.AmOwner || plateTarget != null || topPlate != null)
             {
                 foreach (var target in Main.AllPlayerControls)
                 {
                     //targetがseer自身の場合は何もしない
                     if (TownOfHostL.Core.NativeObject.Same(target, seer)) continue;
                     bool isPlateTarget = plateTarget != null && TownOfHostL.Core.NativeObject.Same(target, plateTarget);
-                    if (!fullLoop && !target.AmOwner && !isPlateTarget) continue;
+                    bool isTopPlate = topPlate != null && TownOfHostL.Core.NativeObject.Same(target, topPlate);
+                    if (!fullLoop && !target.AmOwner && !isPlateTarget && !isTopPlate) continue;
                     // 見られる人 1 人分の例外 (その人の役職の表示や印) で、後ろの人の名前を配り損ねない
                     try
                     {
@@ -1731,8 +1734,7 @@ public static partial class Utils
                         string TargetName = $"{TargetRoleText}{TargetPlayerName}{TargetDeathReason}{TargetMark}{TargetSuffix}";
                         if (isPlateTarget) TargetName += "\r\n" + plateText;
 
-                        // バニラ視点にMOD名/Versionを記載
-                        TargetName = MeetingDisplayText.AddTextForVanilla(target, TargetName, TargetSuffix.ToString(), TargetRoleText, isForMeeting);
+                        if (isTopPlate) TargetName = MeetingDisplayText.AddTo(TargetName);
 
                         //適用
                         target.RpcSetNamePrivate(TargetName, true, seer, force: NoCache);
