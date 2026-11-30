@@ -143,11 +143,13 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         var decrease = Mathf.Min((Time.time - since) * decreasePerSec, decreaseMax);
         var wait = Mathf.Max(0f, meltTime - decrease);
         var id = target.PlayerId;
+        var day = MeetingStates.Day;
         Logger.Info($"{target.GetNameWithRole()} の死体は {wait} 秒で溶ける", nameof(MadCorrode));
         _ = new LateTask(() =>
         {
-            if (!GameStates.IsInTask) return;
-            DeadBodyEraser.Erase(id);
+            // 会議をまたいだ・生き返った時は消さない。すぐ溶ける時は、死体が出るのを待って消す
+            if (!GameStates.IsInTask || MeetingStates.Day != day) return;
+            DeadBodyEraser.EraseAfterKill(id);
         }, wait, "MadCorrode Melt");
     }
 
