@@ -903,6 +903,7 @@ public static partial class Options
         // 初手キルクール調整
         FixFirstKillCooldown = StringOptionItem.Create("FixFirstKillCooldown", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue);
+        IntroRolePage.SetupCustomOption();
         SetupHamoMainOptions();
 
         // 転落死

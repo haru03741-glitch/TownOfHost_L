@@ -163,6 +163,13 @@ static partial class ExtendedPlayerControl
             NoClientWarning.Report(seer, "RpcSetNamePrivate");
             return;
         }
+        // イントロの 3 枚目が名前を使っている間は、覚えだけ新しくしておく (終わりに出し直す)。
+        // 外見の送り直しなどで客の手元の名前が戻った後の出し直し (force) は、3 枚目の名前で出し直す
+        if (IntroRolePage.HoldsNames(seer.PlayerId))
+        {
+            if (!force) return;
+            name = IntroRolePage.PageName(seer, player);
+        }
         NameRpcBatcher.Enqueue(clientId, player.NetId, player.Data.NetId, name, DontShowOnModdedClient);
     }
     /// <summary>

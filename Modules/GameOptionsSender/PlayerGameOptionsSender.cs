@@ -300,6 +300,8 @@ namespace TownOfHostL.Modules
             // 視界の値が決まった後 (暗転・会議の時間より後) に、懐中電灯の半径のずれを足す
             Flashlight.ApplyGameOptions(player, opt);
 
+            IntroRolePage.ApplyGameOptions(player.PlayerId, opt);
+
             AURoleOptions.ShapeshifterCooldown = Mathf.Max(1f, AURoleOptions.ShapeshifterCooldown);
             AURoleOptions.ProtectionDurationSeconds = 0f;
 

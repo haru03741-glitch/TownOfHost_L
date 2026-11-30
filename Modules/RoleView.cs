@@ -90,7 +90,11 @@ public static class RoleView
     }
 
     /// <summary>target が死んだ。客は手元で幽霊にするので、全員の画面の target を分からないにする</summary>
-    internal static void OnDied(PlayerControl target) => Unknown(null, target);
+    internal static void OnDied(PlayerControl target)
+    {
+        Unknown(null, target);
+        if (target != null) IntroRolePage.OnDied(target);
+    }
 
     /// <summary>seer の画面に今ある target の役職 (ホストの画面は手元の役職・客の画面は送った物を覚えている時だけ)</summary>
     public static bool TryGetOnScreen(PlayerControl seer, PlayerControl target, out RoleTypes role)

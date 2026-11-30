@@ -412,7 +412,11 @@ class IntroCutsceneDestroyPatch
                 {
                     _ = new LateTask(() =>
                     {
-                        Main.AllPlayerControls.Do(pc => pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f));
+                        Main.AllPlayerControls.Do(pc =>
+                        {
+                            // まだイントロの続きの人のクールは、本当の基底を送った後で直す
+                            if (!Modules.IntroSelfRole.IsPending(pc)) pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f);
+                        });
                     }, 2f, "FixKillCooldownTask");
                 }
             }

@@ -1,0 +1,359 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using AmongUs.GameOptions;
+using Hazel;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using TownOfHostL.Attributes;
+using TownOfHostL.Roles.Core;
+using UnityEngine;
+
+namespace TownOfHostL.Modules;
+
+/// <summary>
+/// クルーのイントロの後に、MOD なしのクライアントの画面を少しの間だけ黒いままにして、本当の役職を出す (ホストのみ・設定)。
+///
+/// 黒い膜も文字も、本人の画面の本人の名前。名前に画面を覆う大きさの黒い四角と、その上に重なる文を入れる。
+/// 四角と文のフォントが違うと別の部品になり、文が四角の下へ潜るので、同じフォントを指定する。
+/// ほかの人の名前は四角の上に出ることがあるので、その間だけその客の画面で空にする。
+///
+/// 視界の外の影は名前より上に描かれる。影は死ぬと消え生き返ると出るので、役職を幽霊にして、生死だけ先に戻してから
+/// 役職をクルーメイトへ戻す (生き返りの処理を通らないので影が消えたままになる)。終わりは死んだことにしてから役職を送り、
+/// 生き返りの処理を通して影を出す。どちらも 1 つの包みで送るので、客は同じフレームで処理する。
+/// タスクの欄は、その間だけその客のタスクを空にして隠す (対象の役職のタスクは偽物)。
+/// </summary>
+public static class IntroRolePage
+{
+    private const string Tag = nameof(IntroRolePage);
+
+    // 役職を送ってからの秒数。客のイントロは約 8.5 秒で終わるので、人数が多くてもそれまでに仕込み終える
+    private const float ShowAt = 5.6f;
+    private const float NamesAt = 0.3f;
+    // 役職を送ってから、3 枚目を終えて本当の基底を送るまで
+    private const float EndAt = 11f;
+    // 何人もいる時に、送りが同じ時に集まらないようにずらす秒数
+    private const float Stagger = 0.15f;
+    // 終わりを送れない間 (会議など) に、次に見るまでの秒数
+    private const float RetryGap = 0.25f;
+    // 名前が戻された時に、もう 1 回出し直すまでの秒数
+    private const float ResendGap = 0.3f;
+
+    // 四角の大きさ (%)。文を持ち上げる量 (Compose の em) は、この大きさの時に文が画面の真ん中へ来る値
+    private const int CoverSize = 12000;
+    private const string FontName = "NotoSansJP-Regular SDF";
+    // 名前に載せてよい長さ (UTF-8)。公式サーバーで通る 1 つの包みの上限より十分短く置く
+    private const int MaxNameBytes = 600;
+    // 終わりの包みに載せる名前の長さ。包みが分割されると順番が崩れるので短く置く (長い名前は後から出し直す)
+    private const int MaxEndNameBytes = 350;
+    private const string BlankName = "<size=0>.";
+
+    private static OptionItem Enabled;
+    private static readonly HashSet<byte> planned = new();
+    private static readonly HashSet<byte> showing = new();
+    private static readonly HashSet<byte> resending = new();
+    private static int plannedCount;
+    private static bool holding;
+    private static int generation;
+
+    public static void SetupCustomOption()
+    {
+        Enabled = StringOptionItem.Create("IntroRolePage", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+            .SetColor(Palette.CrewmateBlue)
+            .SetGameMode(CustomGameMode.Standard);
+    }
+
+    [GameModuleInitializer]
+    public static void Init()
+    {
+        planned.Clear();
+        showing.Clear();
+        resending.Clear();
+        plannedCount = 0;
+        holding = false;
+        generation++;
+    }
+
+    /// <summary>この人の 3 枚目が予定されているか、出ている</summary>
+    public static bool IsPlanned(byte playerId) => planned.Contains(playerId);
+
+    /// <summary>この人の画面の名前を、3 枚目が使っている間か</summary>
+    public static bool HoldsNames(byte seerId) => showing.Contains(seerId) && GameStates.IsInGame && !GameStates.IsMeeting;
+
+    /// <summary>生死や役職を送ると、別の仕組みの送りとぶつかる間か</summary>
+    private static bool IsBusy(PlayerControl pc)
+        => GameStates.IsMeeting || GameStates.InMeetingWindow || GameDataSerializePatch.DontTouch
+            || AntiBlackout.IsCached || AntiBlackout.IsRevertPending
+            || Flashlight.IsHolding(pc.PlayerId) || GameManagerWindow.InWindow;
+
+    /// <summary>3 枚目を出している人の画面での、target の名前</summary>
+    public static string PageName(PlayerControl seer, PlayerControl target)
+    {
+        ResendSoon(seer.PlayerId);
+        return seer.PlayerId == target.PlayerId ? Compose(seer) : BlankName;
+    }
+
+    // 名前を戻す送り (外見の送り直しなど) は全員宛てで、こちらの出し直しは本人宛て。
+    // 公式サーバーでは順番が入れ替わって届くことがあるので、少し後にもう 1 回出し直す
+    private static void ResendSoon(byte id)
+    {
+        if (!resending.Add(id)) return;
+        At(Time.realtimeSinceStartup + ResendGap, generation, () =>
+        {
+            resending.Remove(id);
+            Run(id, SendNames);
+        });
+    }
+
+    /// <summary>3 枚目を予定する。出せない人 (MOD の客・エアシップなど) なら何もしない</summary>
+    public static void Plan(PlayerControl pc)
+    {
+        if (Enabled == null || !Enabled.GetBool() || pc.AmOwner || pc.IsModClient()) return;
+        // エアシップはイントロの後に湧く場所を選ぶ画面が出る
+        if (GameMap.IsAirship) return;
+        // 懐中電灯の点け直しの間は役職を送れない
+        if (Flashlight.Has(pc)) return;
+
+        float offset = plannedCount++ * Stagger;
+        byte id = pc.PlayerId;
+        int gen = generation;
+        planned.Add(id);
+        float start = Time.realtimeSinceStartup + offset;
+        At(start + ShowAt, gen, () => Run(id, Show));
+        At(start + ShowAt + NamesAt, gen, () => Run(id, SendNames));
+        At(start + EndAt, gen, () => Finish(id, gen));
+    }
+
+    private static void Finish(byte id, int gen)
+    {
+        var pc = Utils.GetPlayerById(id);
+        // 送れない間は待つ。会議が明けてからでも、本当の基底は必ず送る
+        if (pc != null && GameStates.IsInGame && pc.IsAlive() && IsBusy(pc))
+        {
+            At(Time.realtimeSinceStartup + RetryGap, gen, () => Finish(id, gen));
+            return;
+        }
+        IntroSelfRole.ReleaseOne(id);
+    }
+
+    // LateTask はホストが重い間 (試合の始め) は時計が遅れ、客のイントロに間に合わなくなるので、実際の時刻で待つ
+    private static void At(float time, int gen, Action action)
+    {
+        _ = new LateTask(() =>
+        {
+            if (gen != generation) return;
+            if (Time.realtimeSinceStartup < time) At(time, gen, action);
+            else action();
+        }, Mathf.Clamp(time - Time.realtimeSinceStartup, 0f, 0.1f), "");
+    }
+
+    private static void Run(byte id, Action<PlayerControl> action)
+    {
+        var pc = Utils.GetPlayerById(id);
+        if (!planned.Contains(id) || !IntroSelfRole.IsPending(pc) || !Usable(pc)) return;
+        try { action(pc); }
+        catch (Exception ex) { Logger.Exception(ex, Tag); }
+    }
+
+    private static bool Usable(PlayerControl pc)
+        => pc.Data != null && !pc.Data.Disconnected && pc.IsAlive() && pc.GetClientId() >= 0
+            && GameStates.IsInGame && !GameEndChecker.BlocksRoleSend && !IsBusy(pc);
+
+    // 影を消し、歩けなくする
+    private static void Show(PlayerControl pc)
+    {
+        showing.Add(pc.PlayerId);
+        Send(pc, w =>
+        {
+            WriteRole(w, pc, RoleTypes.CrewmateGhost);
+            WriteLife(w, pc, dead: false);
+            WriteRole(w, pc, RoleTypes.Crewmate);
+        }, "影を消す");
+        RoleView.Note(pc, pc, RoleTypes.Crewmate, transient: true);
+        PlayerGameOptionsSender.SetDirty(pc.PlayerId);
+        HoldReports();
+    }
+
+    private static void SendNames(PlayerControl pc)
+    {
+        if (!showing.Contains(pc.PlayerId)) return;
+        Send(pc, w =>
+        {
+            WriteTasks(w, pc, new Il2CppStructArray<byte>((long)0));
+            WriteName(w, pc, Compose(pc));
+            foreach (var other in Main.AllPlayerControls)
+                if (other != null && other.Data != null && other.PlayerId != pc.PlayerId) WriteName(w, other, BlankName);
+        }, "役職の画面");
+    }
+
+    /// <summary>3 枚目を終え、本当の基底を送る。3 枚目を出していない人なら何も送らず false</summary>
+    public static bool End(PlayerControl pc, RoleTypes role)
+    {
+        planned.Remove(pc.PlayerId);
+        if (!showing.Remove(pc.PlayerId)) return false;
+        Send(pc, w =>
+        {
+            // 先に膜を外す (役職を送った後だと、膜の上に HUD だけが出る)。
+            // 膜から空の名前を挟んで本当の名前へ替えると、客の手元で名前が出ないままになるので、直に替える
+            string name = NameNow(pc, pc);
+            WriteName(w, pc, Encoding.UTF8.GetByteCount(name) <= MaxEndNameBytes ? name : pc.Data.PlayerName.RemoveHtmlTags());
+            WriteRealTasks(w, pc);
+            WriteLife(w, pc, dead: true);
+            WriteRole(w, pc, role);
+            WriteLife(w, pc, dead: false);
+            // 2 回目で初回のキルクールが入る (IntroSelfRole.Release と同じ)
+            WriteRole(w, pc, role);
+        }, "終わり");
+        RoleView.Note(pc, pc, role, transient: false);
+        Restore(pc);
+        Revive.BeginSettling();
+        return true;
+    }
+
+    /// <summary>3 枚目の途中で死んだ・抜けた・試合が終わる時に、役職を送らずにやめる</summary>
+    public static void Cancel(byte playerId)
+    {
+        planned.Remove(playerId);
+        if (!showing.Remove(playerId)) return;
+        var pc = Utils.GetPlayerById(playerId);
+        if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetClientId() < 0 || !GameStates.IsInGame) return;
+        try
+        {
+            Send(pc, w => WriteRealTasks(w, pc), "やめる");
+            Restore(pc);
+        }
+        catch (Exception ex) { Logger.Exception(ex, Tag); }
+    }
+
+    /// <summary>死んだ人の 3 枚目は、すぐにやめる</summary>
+    public static void OnDied(PlayerControl pc)
+    {
+        if (showing.Contains(pc.PlayerId) || planned.Contains(pc.PlayerId)) Cancel(pc.PlayerId);
+    }
+
+    private static void Restore(PlayerControl pc)
+    {
+        PlayerGameOptionsSender.SetDirty(pc.PlayerId);
+        // 出している間の名前は送らずに覚えだけ新しくしてあるので、今の物を全部出し直す
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (target == null || target.Data == null) continue;
+            target.RpcSetNamePrivate(NameNow(pc, target), true, pc, force: true);
+        }
+    }
+
+    // seer の画面の target の今の名前 (出している間も、覚えは新しくしてある)
+    private static string NameNow(PlayerControl seer, PlayerControl target)
+        => Main.LastNotifyNames.TryGetValue((target.PlayerId, seer.PlayerId), out var name) && !string.IsNullOrEmpty(name) ? name
+            : Main.AllPlayerNames.TryGetValue(target.PlayerId, out var plain) ? plain
+            : target.Data.PlayerName;
+
+    // 出ている間に会議が開くと、生死と役職の戻しが会議に重なる。通報は預かって、終わって落ち着いてから通す
+    private static void HoldReports()
+    {
+        Revive.BeginSettling();
+        if (holding) return;
+        holding = true;
+        At(Time.realtimeSinceStartup + 1f, generation, () =>
+        {
+            holding = false;
+            if (showing.Count > 0 && GameStates.IsInGame) HoldReports();
+        });
+    }
+
+    /// <summary>3 枚目を出している間の設定 (PlayerGameOptionsSender から呼ぶ)</summary>
+    public static void ApplyGameOptions(byte playerId, IGameOptions opt)
+    {
+        if (!showing.Contains(playerId) || !GameStates.IsInGame || GameStates.IsMeeting) return;
+        opt.SetFloat(FloatOptionNames.PlayerSpeedMod, 0f);
+        opt.SetInt(Int32OptionNames.TaskBarMode, (int)TaskBarMode.Invisible);
+    }
+
+    private static string Compose(PlayerControl pc)
+    {
+        var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
+        string head = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color=#000>█</color></size><br><color=#fff>"
+            + Line(Translator.GetString("IntroRolePage.Title"), 250, 27f, null)
+            + Line(Utils.GetRoleName(role), 450, 13.4f, Utils.GetRoleColorCode(role));
+        string info = Translator.GetString($"{role}Info").RemoveHtmlTags();
+        if (string.IsNullOrWhiteSpace(info) || info.Contains("INVALID")) return head;
+        string text = head + Line(info, 160, 36f, null);
+        return Encoding.UTF8.GetByteCount(text) > MaxNameBytes ? head : text;
+    }
+
+    private static string Line(string text, int size, float raise, string color)
+    {
+        string body = color == null ? text : $"<color={color}>{text}</color>";
+        return FormattableString.Invariant($"<size={size}%><voffset={raise}em>{body}</voffset></size><br>");
+    }
+
+    // ---- 書き出し ----
+
+    private static void Send(PlayerControl pc, Action<MessageWriter> body, string what)
+    {
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        // 生死を書き出す間は、ホストの手元の名前 (役職入り) でなく本当の名前で書き出す
+        GameDataSerializePatch.SerializeMessageCount++;
+        try
+        {
+            writer.StartMessage(6);
+            writer.Write(AmongUsClient.Instance.GameId);
+            writer.WritePacked(pc.GetClientId());
+            body(writer);
+            writer.EndMessage();
+            AmongUsClient.Instance.SendOrDisconnect(writer);
+            Logger.Info($"{pc.PlayerId} へ {what} ({writer.Length} バイト)", Tag);
+        }
+        finally
+        {
+            GameDataSerializePatch.SerializeMessageCount--;
+            writer.Recycle();
+        }
+    }
+
+    private static void StartRpc(MessageWriter w, uint netId, RpcCalls call)
+    {
+        w.StartMessage(2);
+        w.WritePacked(netId);
+        w.Write((byte)call);
+    }
+
+    private static void WriteRole(MessageWriter w, PlayerControl pc, RoleTypes role)
+    {
+        StartRpc(w, pc.NetId, RpcCalls.SetRole); // 画面の表は送った後で覚える (Show・End)
+        w.Write((ushort)role);
+        w.Write(true);
+        w.EndMessage();
+    }
+
+    private static void WriteLife(MessageWriter w, PlayerControl pc, bool dead)
+    {
+        bool now = pc.Data.IsDead;
+        pc.Data.IsDead = dead;
+        try
+        {
+            w.StartMessage(1);
+            w.WritePacked(pc.Data.NetId);
+            pc.Data.Serialize(w, true);
+            w.EndMessage();
+        }
+        finally { pc.Data.IsDead = now; }
+    }
+
+    private static void WriteRealTasks(MessageWriter w, PlayerControl pc)
+        => WriteTasks(w, pc, RpcSetTasksPatch.taskIds.TryGetValue(pc.PlayerId, out var tasks) ? tasks : new Il2CppStructArray<byte>((long)0));
+
+    private static void WriteTasks(MessageWriter w, PlayerControl pc, Il2CppStructArray<byte> tasks)
+    {
+        StartRpc(w, pc.Data.NetId, RpcCalls.SetTasks);
+        w.WriteBytesAndSize(tasks);
+        w.EndMessage();
+    }
+
+    private static void WriteName(MessageWriter w, PlayerControl pc, string name)
+    {
+        StartRpc(w, pc.NetId, RpcCalls.SetName);
+        w.Write(pc.Data.NetId);
+        w.Write(name);
+        w.EndMessage();
+    }
+}

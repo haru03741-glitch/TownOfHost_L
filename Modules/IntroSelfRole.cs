@@ -63,6 +63,7 @@ public static class IntroSelfRole
         pending.Add(pc.PlayerId);
         // 一時の見え方。会議明けの配り直しなどが本当の基底として覚えないようにする
         pc.RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId(), transient: true);
+        IntroRolePage.Plan(pc);
     }
 
     /// <summary>ホストのイントロが終わった</summary>
@@ -84,29 +85,50 @@ public static class IntroSelfRole
     }
 
     /// <summary>まだの人へ本当の基底を送る。cooldownsFollow: 初回のクールの直しがこの後に全員へ掛かる</summary>
-    public static void ReleaseAll(bool cooldownsFollow)
+    /// <param name="withPages">3 枚目 (IntroRolePage) を予定している人にも、待たずに送る</param>
+    public static void ReleaseAll(bool cooldownsFollow, bool withPages = false)
     {
         if (pending.Count == 0) return;
-        var ids = new List<byte>(pending);
-        pending.Clear();
+        var ids = new List<byte>();
+        foreach (var id in pending)
+            if (withPages || !IntroRolePage.IsPlanned(id)) ids.Add(id);
+        foreach (var id in ids) pending.Remove(id);
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame) return;
         foreach (var id in ids)
         {
             // 1 人分の失敗で残りの人への送りを止めない
-            try { Release(Utils.GetPlayerById(id), cooldownsFollow); }
+            try { Release(id, cooldownsFollow); }
             catch (Exception ex) { Logger.Exception(ex, nameof(IntroSelfRole)); }
         }
     }
 
-    private static void Release(PlayerControl pc, bool cooldownsFollow)
+    /// <summary>3 枚目 (IntroRolePage) が終わった人へ本当の基底を送る</summary>
+    public static void ReleaseOne(byte playerId)
     {
+        if (!pending.Remove(playerId)) return;
+        if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame) return;
+        try { Release(playerId, false); }
+        catch (Exception ex) { Logger.Exception(ex, nameof(IntroSelfRole)); }
+    }
+
+    private static void Release(byte playerId, bool cooldownsFollow)
+    {
+        var pc = Utils.GetPlayerById(playerId);
         // 死んだ人は幽霊の役職のままにする。役職が替わった人も今の役職の基底にする
-        if (pc == null || !pc.IsAlive() || pc.GetClientId() < 0) return;
+        // 試合の終わりの勝敗用の役職を送った後は、上書きしない
+        if (pc == null || !pc.IsAlive() || pc.GetClientId() < 0 || GameEndChecker.BlocksRoleSend)
+        {
+            IntroRolePage.Cancel(playerId);
+            return;
+        }
         // 客は役職を作る時 (RoleBehaviour.Initialize) に初回のキルクール (10 秒) を入れるが、PlayerControl.SetKillTimer は
         // 差し替わる前の Data.Role がキルを持たないと何もしない。クルーメイトから 1 回で替えるとクール 0 でキルできるので、2 回送る
         var role = RoleView.SelfRole(pc);
-        pc.RpcSetRoleDesync(role, pc.GetClientId());
-        pc.RpcSetRoleDesync(role, pc.GetClientId());
+        if (!IntroRolePage.End(pc, role))
+        {
+            pc.RpcSetRoleDesync(role, pc.GetClientId());
+            pc.RpcSetRoleDesync(role, pc.GetClientId());
+        }
         if (cooldownsFollow) return;
 
         // エアシップで湧く前の人のクールは、湧いた時に直る

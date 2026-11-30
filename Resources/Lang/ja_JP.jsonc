@@ -1304,6 +1304,12 @@
   "SkinPartDelimiter": "、",
   "FixFirstKillCooldown": "初期スポーン時のクールダウン修正",
   "FixFirstKillCooldownInfoLong": "最初のスポーン時のキルクールを10秒ではなく設定したキルクール秒数に変更する機能。",
+  "IntroRolePage": "イントロの後に本当の役職を出す",
+  "IntroRolePageInfoLong": [
+    "シェリフなど、本編の役職がインポスターになるクルーとマッドメイトに、クルーのイントロの後、黒い画面で本当の役職を出す。",
+    "MODなしのクライアントだけが対象。出ている約2.5秒の間は歩けない。エアシップでは出ない。"
+  ],
+  "IntroRolePage.Title": "あなたの役職は",
   "GhostCantSeeOtherRoles": "幽霊が他人の役職を見ることができない",
   "GhostCantSeeOtherVotes": "幽霊が他人の投票先を見ることができない",
   "GhostCantSeeOtherTasks": "幽霊が他人のタスク進捗を見ることができない",
