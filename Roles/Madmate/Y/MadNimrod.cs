@@ -112,6 +112,12 @@ public sealed class MadNimrod : RoleBase
         ExecutionMeetingPlayerId = byte.MaxValue;
     }
 
+    // ニムロッド会議が捨てられた後に別の人の会議が開く時は印を下ろす (残すと、その会議がニムロッド会議として振る舞う)
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
+    {
+        if (IsExecutionMeeting() && reporter != null && reporter.PlayerId != ExecutionMeetingPlayerId)
+            ExecutionMeetingPlayerId = byte.MaxValue;
+    }
     public override void OnStartMeeting()
     {
         // 案内は会議を開いた本人の分だけ送る (同じ役職が複数いても重ねない)
