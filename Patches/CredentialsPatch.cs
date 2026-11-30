@@ -305,6 +305,8 @@ namespace TownOfHostL
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { NameRpcBatcher.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+                try { Modules.IntroRolePage.Tick(); }
+                catch (System.Exception ex) { Logger.Exception(ex, "IntroRolePage.Tick"); }
                 try { Modules.Net.OutfitSync.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { Modules.DeathBurst.Tick(); }

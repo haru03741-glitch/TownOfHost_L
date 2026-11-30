@@ -31,8 +31,15 @@ public static class IntroRolePage
     private const float NamesAt = 0.3f;
     // 役職を送ってから、3 枚目を終えて本当の基底を送るまで
     private const float EndAt = 11f;
-    // 何人もいる時に、送りが同じ時に集まらないようにずらす秒数
+    // 何人もいる時に、送りが同じ時に集まらないようにずらす秒数。
+    // 仕込みは 14 人でも客のイントロが終わるまで (約 8.5 秒) に収め、後に予定の無い終わりは広めに空ける
     private const float Stagger = 0.15f;
+    private const float EndStagger = 0.25f;
+    // 予定が詰まった時 (ホストが固まった後など) でも、前の送りから空ける秒数
+    private const float SendGap = 0.07f;
+    private const float EndGap = 0.2f;
+    // 着替えを待たせる長さの上限 (最初の人の役職を送ってからの秒数)
+    private const float MaxOutfitHold = 25f;
     // 終わりを送れない間 (会議など) に、次に見るまでの秒数
     private const float RetryGap = 0.25f;
     // 名前が戻された時に、もう 1 回出し直すまでの秒数
@@ -52,6 +59,10 @@ public static class IntroRolePage
     private static readonly HashSet<byte> showing = new();
     private static readonly HashSet<byte> resending = new();
     private static int plannedCount;
+    private static float plannedAt;
+    // 予定の時刻の順 (同じなら入れた順)。1 フレームに 1 つまで、前の送りから間を空けて送る
+    private static readonly List<(float due, float gap, Action run)> jobs = new();
+    private static float nextJobAt;
     private static bool holding;
     private static int generation;
 
@@ -69,6 +80,9 @@ public static class IntroRolePage
         showing.Clear();
         resending.Clear();
         plannedCount = 0;
+        plannedAt = 0f;
+        jobs.Clear();
+        nextJobAt = 0f;
         holding = false;
         generation++;
     }
@@ -78,6 +92,29 @@ public static class IntroRolePage
 
     /// <summary>この人の画面の名前を、3 枚目が使っている間か</summary>
     public static bool HoldsNames(byte seerId) => showing.Contains(seerId) && GameStates.IsInGame && !GameStates.IsMeeting;
+
+    /// <summary>全員宛ての着替えを待たせる間か</summary>
+    public static bool HoldsOutfits
+        => showing.Count > 0 && GameStates.IsInGame && !GameStates.IsMeeting && Time.realtimeSinceStartup < plannedAt + MaxOutfitHold;
+
+    /// <summary>毎フレーム呼ぶ</summary>
+    public static void Tick()
+    {
+        if (jobs.Count == 0) return;
+        float now = Time.realtimeSinceStartup;
+        if (now < nextJobAt || now < jobs[0].due) return;
+        var job = jobs[0];
+        jobs.RemoveAt(0);
+        nextJobAt = now + job.gap;
+        job.run();
+    }
+
+    private static void Enqueue(float due, float gap, Action run)
+    {
+        int i = jobs.Count;
+        while (i > 0 && jobs[i - 1].due > due) i--;
+        jobs.Insert(i, (due, gap, run));
+    }
 
     /// <summary>生死や役職を送ると、別の仕組みの送りとぶつかる間か</summary>
     private static bool IsBusy(PlayerControl pc)
@@ -97,7 +134,7 @@ public static class IntroRolePage
     private static void ResendSoon(byte id)
     {
         if (!resending.Add(id)) return;
-        At(Time.realtimeSinceStartup + ResendGap, generation, () =>
+        Enqueue(Time.realtimeSinceStartup + ResendGap, SendGap, () =>
         {
             resending.Remove(id);
             Run(id, SendNames);
@@ -113,14 +150,16 @@ public static class IntroRolePage
         // 懐中電灯の点け直しの間は役職を送れない
         if (Flashlight.Has(pc)) return;
 
-        float offset = plannedCount++ * Stagger;
+        int index = plannedCount++;
+        if (index == 0) plannedAt = Time.realtimeSinceStartup;
         byte id = pc.PlayerId;
         int gen = generation;
         planned.Add(id);
-        float start = Time.realtimeSinceStartup + offset;
-        At(start + ShowAt, gen, () => Run(id, Show));
-        At(start + ShowAt + NamesAt, gen, () => Run(id, SendNames));
-        At(start + EndAt, gen, () => Finish(id, gen));
+        float now = Time.realtimeSinceStartup;
+        float show = now + ShowAt + index * Stagger;
+        Enqueue(show, SendGap, () => Run(id, Show));
+        Enqueue(show + NamesAt, SendGap, () => Run(id, SendNames));
+        Enqueue(now + EndAt + index * EndStagger, EndGap, () => Finish(id, gen));
     }
 
     private static void Finish(byte id, int gen)
@@ -129,7 +168,7 @@ public static class IntroRolePage
         // 送れない間は待つ。会議が明けてからでも、本当の基底は必ず送る
         if (pc != null && GameStates.IsInGame && pc.IsAlive() && IsBusy(pc))
         {
-            At(Time.realtimeSinceStartup + RetryGap, gen, () => Finish(id, gen));
+            Enqueue(Time.realtimeSinceStartup + RetryGap, 0f, () => Finish(id, gen));
             return;
         }
         IntroSelfRole.ReleaseOne(id);

@@ -1228,6 +1228,8 @@ public static class StandardIntroHelper
 
                 if (roleInfo?.IsDesyncImpostor ?? false) continue;
                 if (SuddenDeath.Active) continue;
+                // まだイントロの続きの人の本当の基底は、その終わりに送る
+                if (IntroSelfRole.IsPending(pc)) continue;
 
                 var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;
                 pc.RpcSetRoleDesync(baseRole, pc.GetClientId());

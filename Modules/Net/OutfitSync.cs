@@ -71,6 +71,8 @@ public static class OutfitSync
     public static void Tick()
     {
         if (queue.Count == 0 || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
+        // 着替えを受けた客は名前を戻すので、イントロの 3 枚目が出ている間は待つ (1 人着替えるたびに全員へ名前を出し直すことになる)
+        if (IntroRolePage.HoldsOutfits) return;
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (now < nextSendAt) return;
         nextSendAt = now + Interval;

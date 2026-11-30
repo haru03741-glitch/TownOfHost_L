@@ -261,7 +261,7 @@ static partial class ExtendedPlayerControl
     /// ForceProtect はキルボタンを使えない時も行う。delay が false なら守護の演出をすぐ送る
     /// </summary>
     private static readonly Dictionary<byte, int> killCooldownSeq = new();
-    public static void SetKillCooldown(this PlayerControl player, float time = -1f, bool ForceProtect = false, PlayerControl target = null, bool delay = true)
+    public static void SetKillCooldown(this PlayerControl player, float time = -1f, bool ForceProtect = false, PlayerControl target = null, bool delay = true, SendOption channel = SendOption.Reliable)
     {
         if (player == null) return;
         if (!ForceProtect && !player.CanUseKillButton()) return;
@@ -290,7 +290,7 @@ static partial class ExtendedPlayerControl
         void Protect()
         {
             if (player == null) return;
-            player.RpcProtectedMurderPlayer(target);
+            player.RpcProtectedMurderPlayer(target, channel);
 
             _ = new LateTask(() =>
             {
@@ -349,7 +349,14 @@ static partial class ExtendedPlayerControl
         AbilityCooldownClock.Restart(killer);
     }
     /// <param name="sync">true なら設定を送ってから少し後に戻す (クールの長さを変えた直後に使う)</param>
-    public static void RpcResetAbilityCooldown(this PlayerControl target, bool sync = false)
+    /// <summary>
+    /// イントロ明けに全員へまとめて送る、クールの直しの送り方。
+    /// 守護・キル失敗の RPC は本来その人が送る物で、Reliable で短い間に集中すると公式サーバーで切断される恐れがあるので、届かなくても困らない送り方にする
+    /// (届かなかった時は、その人の初回のクールが直らないだけ)
+    /// </summary>
+    public static SendOption IntroCooldownChannel => Modules.Net.OfficialServer.IsActive ? SendOption.None : SendOption.Reliable;
+
+    public static void RpcResetAbilityCooldown(this PlayerControl target, bool sync = false, SendOption channel = SendOption.Reliable)
     {
         if (target == null || !AmongUsClient.Instance.AmHost)
         {
@@ -368,13 +375,13 @@ static partial class ExtendedPlayerControl
             _ = new LateTask(() =>
             {
                 if (!inWindow && GameStates.InMeetingWindow) return;
-                ResetAbilityCooldownNow(target);
+                ResetAbilityCooldownNow(target, channel);
             }, 0.2f, "RpcResetAbilityCooldown.Sync");
             return;
         }
-        ResetAbilityCooldownNow(target);
+        ResetAbilityCooldownNow(target, channel);
     }
-    private static void ResetAbilityCooldownNow(PlayerControl target)
+    private static void ResetAbilityCooldownNow(PlayerControl target, SendOption channel)
     {
         // 待つ間にロビーへ戻った・抜けた時は送らない
         if (target == null || !AmongUsClient.Instance.AmHost || !GameStates.IsInGame) return;
@@ -393,10 +400,10 @@ static partial class ExtendedPlayerControl
             if (Flashlight.IsHolding(target.PlayerId))
             {
                 Logger.Info($"{target.name}: クールの数え直しを懐中電灯の点け直しの後へ回す", "RpcResetAbilityCooldown");
-                Flashlight.RunAfterHold(target.PlayerId, () => ResetAbilityCooldownNow(target));
+                Flashlight.RunAfterHold(target.PlayerId, () => ResetAbilityCooldownNow(target, channel));
                 return;
             }
-            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(target.NetId, (byte)RpcCalls.ProtectPlayer, SendOption.Reliable, target.GetClientId());
+            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(target.NetId, (byte)RpcCalls.ProtectPlayer, channel, target.GetClientId());
             writer.WriteNetObject(target);
             writer.Write(0);
             AmongUsClient.Instance.FinishRpcImmediately(writer);
@@ -656,7 +663,7 @@ static partial class ExtendedPlayerControl
         killer.MurderPlayer(target, SucceededFlags);
     }
     public const MurderResultFlags SucceededFlags = MurderResultFlags.Succeeded | MurderResultFlags.DecisionByHost;
-    public static void RpcProtectedMurderPlayer(this PlayerControl killer, PlayerControl target = null)
+    public static void RpcProtectedMurderPlayer(this PlayerControl killer, PlayerControl target = null, SendOption channel = SendOption.Reliable)
     {
         //killerが死んでいる場合は実行しない
         if (!killer.IsAlive()) return;
@@ -671,7 +678,7 @@ static partial class ExtendedPlayerControl
         if (killer.PlayerId != 0)
         {
             if (killer.LacksClient("MurderPlayer(FailedProtected)")) return;
-            var writer = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, killer.GetClientId());
+            var writer = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, channel, killer.GetClientId());
             writer.WriteNetObject(target);
             writer.Write((int)MurderResultFlags.FailedProtected);
             AmongUsClient.Instance.FinishRpcImmediately(writer);

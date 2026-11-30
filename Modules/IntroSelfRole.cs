@@ -133,12 +133,12 @@ public static class IntroSelfRole
 
         // エアシップで湧く前の人のクールは、湧いた時に直る
         if (GameMap.IsAirship && PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned != true) return;
-        pc.RpcResetAbilityCooldown();
+        pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);
         if (!Options.FixFirstKillCooldown.GetBool()) return;
         _ = new LateTask(() =>
         {
             if (pc == null || !GameStates.IsInTask || !pc.IsAlive()) return;
-            pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f);
+            pc.SetKillCooldown(Main.AllPlayerKillCooldown[pc.PlayerId] - 2f, channel: ExtendedPlayerControl.IntroCooldownChannel);
         }, 2f, "IntroSelfRole.KillCooldown");
     }
 }
