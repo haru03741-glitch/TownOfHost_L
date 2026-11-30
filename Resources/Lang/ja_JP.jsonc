@@ -10516,6 +10516,7 @@
   "DepraverFailRole": "失敗した時の役職",
   "DepraverFailed": "{0} はラバーズではなかった… {1} になる。",
   "DepraverStole": "{0} の愛を奪った!",
+  "DepraverPartnerLost": "相手を強奪され、あなたはラバーズではなくなりました。元の勝利条件に戻ります。",
   "DepraverVote": "自投票→相手に投票で強奪",
   "DepraverBlockedSelf": "キルを防いだ! (キル +1)",
   "DepraverBlockedKiller": "キルは執着に防がれた",

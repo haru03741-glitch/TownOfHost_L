@@ -60,7 +60,6 @@ public sealed class Merlin : RoleBase, IRoomTasker
                     NameColorManager.Add(Player.PlayerId, neutral.PlayerId, IsGlayColor ? "#555555" : neutral.GetRoleColorCode());
             }
         }
-        Assassin.MarlinIds.Add(Player.PlayerId);
     }
     int? IRoomTasker.GetMaxTaskCount() => worktask;
     bool IRoomTasker.IsAssignRoomTask() => completeroom != worktask;

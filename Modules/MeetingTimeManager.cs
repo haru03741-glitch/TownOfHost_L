@@ -150,8 +150,7 @@ namespace TownOfHostL.Modules
                 FixedTimeMeeting = true;
                 return;
             }
-            if (Roles.Impostor.Assassin.assassin?.NowState is Roles.Impostor.Assassin.AssassinMeeting.Guessing
-                or Roles.Impostor.Assassin.AssassinMeeting.CallMetting)
+            if (Roles.Impostor.Assassin.InAssassinMeeting)
             {
                 VotingOnly(Roles.Impostor.Assassin.OptionAssassinMeetingTime.GetInt());
                 FixedTimeMeeting = true;

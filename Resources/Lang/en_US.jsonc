@@ -10044,6 +10044,7 @@
   "DepraverFailRole": "Role on Failure",
   "DepraverFailed": "{0} is not a Lover... You become {1}.",
   "DepraverStole": "You stole {0}'s love!",
+  "DepraverPartnerLost": "Your lover was stolen. You are no longer one of the Lovers, and your original win condition applies again.",
   "DepraverVote": "Vote for yourself, then someone, to Steal",
   "DepraverBlockedSelf": "You blocked a kill! (+1 kill)",
   "DepraverBlockedKiller": "Your kill was blocked by obsession",

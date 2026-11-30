@@ -40,15 +40,18 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     )
     {
         NowState = AssassinMeeting.WaitMeeting;
-        MarlinIds = new();
-        isDeadCache = new();
         GuessId = byte.MaxValue;
         cancallmeetingkill = OptionCanCallMeetingKill.GetBool();
         Holdings.Subscribe(CustomRoleManager.GameEndCountAdjustersOthers, CountWaitingAssassins);
         Holdings.Subscribe(CustomRoleManager.GameEndByCountHoldersOthers, IsMerlinCollected);
     }
     /// <summary>マーリンを当てている間は人数で終わらない</summary>
-    private static bool IsMerlinCollected() => assassin?.NowState is AssassinMeeting.Collected;
+    private static bool IsMerlinCollected() => AnyInState(AssassinMeeting.Collected);
+    /// <summary>どれかのアサシンがその段階にいるか (アサシンは何人でも出せる)</summary>
+    private static bool AnyInState(params AssassinMeeting[] states)
+        => CustomRoleManager.AllActiveRoles.Values.Any(r => r is Assassin a && states.Contains(a.NowState));
+    /// <summary>アサシン会議の間か (開くところも含む)</summary>
+    public static bool InAssassinMeeting => AnyInState(AssassinMeeting.Guessing, AssassinMeeting.CallMetting);
     /// <summary>死んだアサシンの会議を待っている間は、インポスターが残っているものとして数える</summary>
     private static void CountWaitingAssassins(GameEndCounts counts)
     {
@@ -63,8 +66,11 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     // アサシン会議の間。全員の自分投票の能力を止めるので、試合の始めに必ず戻す (アサシンがいない試合にも残さない)
     public static bool NowUse;
     [Attributes.GameModuleInitializer]
-    public static void InitStatic() => NowUse = false;
-    public static List<byte> MarlinIds = new();
+    public static void InitStatic()
+    {
+        NowUse = false;
+        isDeadCache = new();
+    }
     public AssassinMeeting NowState;
     static Dictionary<byte, (bool isDead, bool Disconnected)> isDeadCache = new();
 
@@ -81,7 +87,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     public static OptionItem OptionMerlinCantSeeNeutralColor;
     public static OptionItem OptionMerlinCanSeeMadmate;
     RoleBase AddRole;
-    public static Assassin assassin;
     public enum AssassinMeeting
     {
         WaitMeeting,
@@ -154,7 +159,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
             haverole = CustomRoles.NotAssigned;
         }
         AddRole?.Add();
-        assassin = this;
         Player.AddDoubleTrigger();
     }
     public override void OnDestroy()
@@ -165,12 +169,14 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         }
         AddRole = null;
         haverole = CustomRoles.NotAssigned;
-        NowUse = false;
+        // ほかのアサシンの会議の途中なら、その会議の記録は残す
+        if (NowState is AssassinMeeting.Guessing or AssassinMeeting.CallMetting || !InAssassinMeeting)
+        {
+            NowUse = false;
+            isDeadCache = new();
+        }
         NowState = AssassinMeeting.EndMeeting;
-        MarlinIds = new();
-        isDeadCache = new();
         GuessId = byte.MaxValue;
-        assassin = null;
     }
     public override void OnFixedUpdate(PlayerControl player)
     {
