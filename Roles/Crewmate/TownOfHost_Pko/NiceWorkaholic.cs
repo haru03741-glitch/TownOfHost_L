@@ -66,7 +66,7 @@ public sealed class NiceWorkaholic : RoleBase
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
         foreach (var pc in Main.AllPlayerControls)
         {
-            if (pc.Is(CustomRoleTypes.Crewmate))
+            if (pc.PlayerId == Player.PlayerId || (pc.Is(CustomRoleTypes.Crewmate) && TownOfHostL.Core.PlayerTraits.WinsWithBaseTeam(pc)))
                 CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);
         }
 
