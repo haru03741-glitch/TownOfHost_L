@@ -1104,6 +1104,8 @@ public static class StandardIntroHelper
                 {
                     int viewerClientId = viewer.GetClientId();
                     if (viewerClientId == -1) continue;
+                    // イントロをクルーで見せている人の本人の画面は、イントロの終わりまで替えない
+                    if (viewer.PlayerId == pc.PlayerId && IntroSelfRole.IsPending(pc)) continue;
                     pc.RpcSetRoleDesync(PhantomViewAtIntro(pc, viewer), viewerClientId);
                 }
             }
