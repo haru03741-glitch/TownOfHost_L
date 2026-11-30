@@ -173,9 +173,7 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
             return;
         }
 
-        if (!targetDieChanceBonus.ContainsKey(target.PlayerId))
-            targetDieChanceBonus[target.PlayerId] = OptionDieChanceBonus.GetInt();
-        targetDieChanceBonus[target.PlayerId] += OptionDieChanceBonus.GetInt();
+        targetDieChanceBonus[target.PlayerId] = Mathf.Min(100, targetDieChanceBonus.GetValueOrDefault(target.PlayerId, 0) + OptionDieChanceBonus.GetInt());
 
         if (kenzokuchance < OptionKenzokuChance.GetInt() && Kenzokus.Count < OptionKenzokucount.GetInt())
         {
@@ -210,7 +208,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
 
     public override void AfterMeetingTasks()
     {
-        targetDieChanceBonus.Clear();
         if (Player.IsAlive()) SuicideTimer = 0f;
     }
     public override void OnSpawn(bool initialState = false)
