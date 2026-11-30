@@ -570,7 +570,7 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     {
 
         // スタンドを呼ばなかった時 (スタンドがいない・死んだ・呼び出し中) は、クールも使わせない
-        AdjustKillCooldown = false;
+        AdjustKillCooldown = true; // false だと、押した時にキルクールが 10 秒に戻る
         ResetCooldown = false;
         if (!Player.IsAlive() || !standCreated) return;
 

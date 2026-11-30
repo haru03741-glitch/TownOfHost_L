@@ -108,7 +108,7 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     // ファントムのボタンは自殺までの残りを見せるだけ
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = false;
+        AdjustKillCooldown = true; // false だと、押した時にキルクールが 10 秒に戻る
         ResetCooldown = false;
     }
     public bool OverrideKillButtonText(out string text)
