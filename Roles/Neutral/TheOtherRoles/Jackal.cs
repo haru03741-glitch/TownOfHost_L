@@ -65,7 +65,7 @@ namespace TownOfHostL.Roles.Neutral
         public static OptionItem OptionCanVent;
         public static OptionItem OptionCanUseSabotage;
         private static OptionItem OptionHasImpostorVision;
-        private static OptionItem OptionCanSeeNameMushroomMixup;
+        public static OptionItem OptionCanSeeNameMushroomMixup;
         private static OptionItem OptionCanCreateSidekick;
         enum OptionName
         {

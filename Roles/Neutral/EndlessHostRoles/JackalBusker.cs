@@ -11,7 +11,7 @@ namespace TownOfHostL.Roles.Neutral;
 // 役職の元: End K not (Endless Host Roles のアストラル (バスカー) をジャッカルにした物。案は SuperNewRoles のバスカー)
 public sealed class JackalBusker : RoleBase, ILNKiller, IUsePhantomButton, ISchrodingerCatOwner, IUsePetButton
 {
-    public override bool SeesNamesInMushroomMixup => Jackal.CanSeeNameMushroomMixup;
+    public override bool SeesNamesInMushroomMixup => Jackal.OptionCanSeeNameMushroomMixup.GetBool();
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(JackalBusker),
