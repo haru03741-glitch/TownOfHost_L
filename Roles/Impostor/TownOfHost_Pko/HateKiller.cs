@@ -69,6 +69,8 @@ public sealed class HateKiller : RoleBase, IImpostor
         ImpostorVotes = 0;
     }
 
+    // 縮むのは 1 ターンだけなので、次の会議の始めに元へ戻す (票が無かった会議・結果の集計を通らない裁決の会議でも戻るように)
+    public override void OnStartMeeting() => currentKillCooldown = OptionKillCooldown.GetFloat();
     public override bool VotingResults(ref NetworkedPlayerInfo Exiled, ref bool IsTie, Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool ClearAndExile)
     {
         // 同数の時の特殊な決め方は止めない (票を数えるだけの役職)
