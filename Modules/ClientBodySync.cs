@@ -567,6 +567,8 @@ public static class ClientBodySync
             if (!k.IsLive || k.NetId == 0) return 0;
 
         var client = AmongUsClient.Instance;
+        // 先の番号で止めてある体は、会議の席から戻す SnapTo も受け取らない。手元の番号を進める前に、全員の分を戻す
+        DecoyClone.ReleaseAll();
         // 位置を戻す SnapTo と、死体の持ち主に送る通し番号。この回の全員に同じ番号を送り、手元は 1 回だけ進める
         var sids = new Dictionary<uint, ushort>();
         ushort[] parentSids = null;
@@ -704,7 +706,7 @@ public static class ClientBodySync
                 {
                     if (!pc) continue;
                     var nt = pc.NetTransform;
-                    WriteSnapTo(m, nt, pc.transform.position, nt.lastSequenceId);
+                    WriteSnapTo(m, nt, DecoyClone.LatestPosition(pc), nt.lastSequenceId);
                 }
                 m.EndMessage();
                 client.SendOrDisconnect(m);
@@ -817,7 +819,7 @@ public static class ClientBodySync
         {
             if (!pc || CustomNetObject.Is(pc)) continue;
             var nt = pc.NetTransform;
-            Vector2 pos = pc.transform.position;
+            Vector2 pos = DecoyClone.LatestPosition(pc);
             ushort sid;
             if (pc == self)
             {

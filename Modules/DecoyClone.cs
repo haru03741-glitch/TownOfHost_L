@@ -46,11 +46,12 @@ public sealed class DecoyClone
     // 重ね始めるのは、持ち主が画面の外へこれだけ余分に離れてから (境目で重ねたり戻したりを繰り返さない)
     private const float ViewMargin = 1.5f;
     // 重ねる時に番号を先へ進める幅と、持ち主の番号がここまで追いついたら足す残り。歩いている人の番号は 1 秒に 30 ほど進む
-    private const ushort PinSidStep = 64;
+    private const ushort PinSidStep = WrapStep;
     private const short PinSidMargin = 24;
-    // 体を戻した後、持ち主の番号が追いつくまで位置を送り直す間隔と、送り直す距離
-    private const float ResyncInterval = 0.5f;
-    private const float ResyncDistance = 0.5f;
+    // 戻す時に番号を一周させる 1 歩の幅 (新しい番号と見なされるのは半周の 32767 まで。3 歩で一周する)
+    private const ushort WrapStep = 20000;
+    // 体を戻した後、客の画面で SnapTo が後回しになる演出 (ベントに入るなど) が始まっていないかを見る時間
+    private const float SettleWindow = 0.6f;
     private const float PinCheckInterval = 0.1f;
     // 届いたキルを通す、ホストから見た殺し手と分身の距離
     private const float MaxKillDistance = 4.5f;
@@ -71,14 +72,13 @@ public sealed class DecoyClone
         public ushort Sid;
     }
 
-    // 体を戻した後、その殺し手の画面でまだ番号が追いついていない持ち主
-    private sealed class Resync
+    // 体を戻した直後の持ち主。演出の途中に届いた SnapTo は番号を書かないので、演出が終わってから戻し直す
+    private sealed class Settle
     {
         public byte Killer;
         public byte Owner;
-        public ushort Sid;
-        public float NextAt;
-        public Vector2 Sent;
+        public float Until;
+        public bool Again;
     }
 
     private sealed class Body
@@ -92,7 +92,7 @@ public sealed class DecoyClone
     private static readonly List<DecoyClone> all = new();
     // 殺し手の PlayerId → 重ねている分身
     private static readonly Dictionary<byte, Pin> pins = new();
-    private static readonly List<Resync> resyncs = new();
+    private static readonly List<Settle> settles = new();
     // 体を戻した (殺し手, 持ち主) → 戻した時刻
     private static readonly Dictionary<(byte Killer, byte Owner), float> released = new();
     // 分身の死体 (会議まで)
@@ -120,7 +120,7 @@ public sealed class DecoyClone
     {
         all.Clear();
         pins.Clear();
-        resyncs.Clear();
+        settles.Clear();
         released.Clear();
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
@@ -187,7 +187,7 @@ public sealed class DecoyClone
         if (now < nextPinCheckAt) return;
         nextPinCheckAt = now + PinCheckInterval;
         CheckPins();
-        StepResyncs(now);
+        StepSettles(now);
     }
 
     // ---- 歩き ----
@@ -278,11 +278,9 @@ public sealed class DecoyClone
             var best = NearestFor(killer);
             if (best == null) continue;
             var standIn = Utils.GetPlayerById(best.OwnerId);
-            // 前に戻した時の番号にまだ追いついていなければ、そこから進める
-            var waiting = resyncs.FirstOrDefault(r => r.Killer == killer.PlayerId && r.Owner == best.OwnerId);
-            var fresh = new Pin { Clone = best, Sid = waiting?.Sid ?? standIn.NetTransform.lastSequenceId };
+            var fresh = new Pin { Clone = best, Sid = standIn.NetTransform.lastSequenceId };
             if (!SendPin(killer, standIn, fresh)) continue;
-            if (waiting != null) resyncs.Remove(waiting);
+            settles.RemoveAll(t => t.Killer == killer.PlayerId && t.Owner == best.OwnerId);
             pins[killer.PlayerId] = fresh;
             Logger.Info($"{killer.PlayerId} の画面で {best.OwnerId} の体を分身に重ねます", Tag);
         }
@@ -314,23 +312,42 @@ public sealed class DecoyClone
         return true;
     }
 
-    private static void SendSnap(PlayerControl viewer, PlayerControl who, Vector2 at, ushort sid)
+    private static void SendSnap(PlayerControl viewer, PlayerControl who, Vector2 at, params ushort[] sids)
     {
         var client = AmongUsClient.Instance;
         var m = MessageWriter.Get(SendOption.Reliable);
         m.StartMessage(6);
         m.Write(client.GameId);
         m.WritePacked(viewer.GetClientId());
-        m.StartMessage(2);
-        m.WritePacked(who.NetTransform.NetId);
-        m.Write((byte)RpcCalls.SnapTo);
-        NetHelpers.WriteVector2(at, m);
-        m.Write(sid);
-        m.EndMessage();
+        foreach (ushort sid in sids)
+        {
+            m.StartMessage(2);
+            m.WritePacked(who.NetTransform.NetId);
+            m.Write((byte)RpcCalls.SnapTo);
+            NetHelpers.WriteVector2(at, m);
+            m.Write(sid);
+            m.EndMessage();
+            SnapToBudget.Record();
+        }
         m.EndMessage();
         client.SendOrDisconnect(m);
         m.Recycle();
-        SnapToBudget.Record();
+    }
+
+    /// <summary>番号 (lastSequenceId) まで受け取った、この人の一番新しい位置</summary>
+    // 番号と揃った位置。ホストの画面の位置は受け取った点を追いかけている途中なので、それを今の番号で送ると、そこで止まった人がずれたまま残る
+    public static Vector2 LatestPosition(PlayerControl owner)
+    {
+        var queue = owner.AmOwner ? null : owner.NetTransform.incomingPosQueue;
+        return queue is { Count: > 0 } ? queue.ToArray()[^1] : (Vector2)owner.transform.position;
+    }
+
+    // 体を今の位置へ戻す。番号も一周させて本物の番号ちょうどへ戻すので、次の歩きの電文から客がそのまま受け取り、足の動きも向きも付く
+    // (先の番号のままだと、本物の番号が追いつくまで歩きの電文が捨てられ、位置だけが滑って見える)
+    private static void SendHome(PlayerControl viewer, PlayerControl owner)
+    {
+        ushort now = owner.NetTransform.lastSequenceId;
+        SendSnap(viewer, owner, LatestPosition(owner), (ushort)(now + WrapStep), (ushort)(now + WrapStep * 2), now);
     }
 
     // 殺し手の画面の持ち主の体を、本物の位置へ戻す (戻せないと、その画面で持ち主が分身の所に見え続けるので、財布が空でも送る)
@@ -341,10 +358,8 @@ public sealed class DecoyClone
         var killer = Utils.GetPlayerById(killerId);
         var owner = Utils.GetPlayerById(pin.Clone.OwnerId);
         if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected) return;
-        ushort sid = (ushort)(pin.Sid + 1);
-        Vector2 at = owner.transform.position;
-        SendSnap(killer, owner, at, sid);
-        resyncs.Add(new Resync { Killer = killerId, Owner = owner.PlayerId, Sid = sid, Sent = at, NextAt = Time.realtimeSinceStartup + ResyncInterval });
+        SendHome(killer, owner);
+        settles.Add(new Settle { Killer = killerId, Owner = owner.PlayerId, Until = Time.realtimeSinceStartup + SettleWindow });
     }
 
     /// <summary>
@@ -357,32 +372,37 @@ public sealed class DecoyClone
         foreach (var killerId in pins.Where(p => p.Value.Clone.OwnerId == ownerId).Select(p => p.Key).ToArray()) Release(killerId);
     }
 
+    /// <summary>客の画面で体の位置をまとめて動かす前に呼ぶ。分身に重ねている体を、全部本物の位置へ戻す</summary>
+    public static void ReleaseAll()
+    {
+        foreach (var killerId in pins.Keys.ToArray()) Release(killerId);
+    }
+
     private static void ReleaseClone(DecoyClone clone)
     {
         foreach (var killerId in pins.Where(p => p.Value.Clone == clone).Select(p => p.Key).ToArray()) Release(killerId);
     }
 
-    // 戻した後、持ち主の番号が追いつくまでは、その画面では歩きの電文が捨てられる。動いていたら位置を送り直す
-    private static void StepResyncs(float now)
+    private static void StepSettles(float now)
     {
-        for (int i = resyncs.Count - 1; i >= 0; i--)
+        for (int i = settles.Count - 1; i >= 0; i--)
         {
-            var r = resyncs[i];
-            var killer = Utils.GetPlayerById(r.Killer);
-            var owner = Utils.GetPlayerById(r.Owner);
-            if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected
-                || (short)(owner.NetTransform.lastSequenceId - r.Sid) > 0)
+            var t = settles[i];
+            var killer = Utils.GetPlayerById(t.Killer);
+            var owner = Utils.GetPlayerById(t.Owner);
+            if (!CanReceive(killer) || owner == null || owner.Data == null || owner.Data.Disconnected)
             {
-                resyncs.RemoveAt(i);
+                settles.RemoveAt(i);
                 continue;
             }
-            if (now < r.NextAt || owner.inVent) continue;
-            Vector2 at = owner.transform.position;
-            if (Vector2.Distance(at, r.Sent) < ResyncDistance || !SnapToBudget.CanSend()) continue;
-            r.Sid++;
-            r.Sent = at;
-            r.NextAt = now + ResyncInterval;
-            SendSnap(killer, owner, at, r.Sid);
+            if (owner.walkingToVent || owner.onLadder || owner.inMovingPlat || owner.MyPhysics.Animations.IsPlayingEnterVentAnimation())
+            {
+                t.Again = true;
+                t.Until = now + SettleWindow;
+            }
+            if (now < t.Until) continue;
+            settles.RemoveAt(i);
+            if (t.Again) SendHome(killer, owner);
         }
     }
 
@@ -456,6 +476,12 @@ public sealed class DecoyClone
                 killer.isKilling = false;
                 killer.NetTransform.SnapTo(pos);
                 killer.SetKillCooldown(delay: false);
+            }
+            else
+            {
+                // 演出を受けないホストと持ち主の画面でも、殺し手を死体の位置へ動かす (殺し手の客は、次に歩くまで位置を送らない)
+                killer.NetTransform.SnapTo(pos);
+                if (CanReceive(owner)) SendSnap(owner, killer, pos, killer.NetTransform.lastSequenceId);
             }
         }
         else
@@ -590,7 +616,7 @@ public sealed class DecoyClone
     /// <summary>会議が決まった時。体を戻し、分身を全部消す (死体は会議の始まりに客の手元で消える)</summary>
     public static void OnReportDeadBody()
     {
-        foreach (var killerId in pins.Keys.ToArray()) Release(killerId);
+        ReleaseAll();
         foreach (var clone in all.ToArray()) clone.Remove();
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
