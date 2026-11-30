@@ -114,6 +114,9 @@ public sealed class Lantern : RoleBase
             case RoleTypes.Phantom:
                 // ホストの手元では変身・消失のボタンに問題があるので、ホストだけ一旦インポスターにする
                 RoleView.ApplyBasisChange(player, player.PlayerId == PlayerControl.LocalPlayer.PlayerId ? RoleTypes.Impostor : null);
+                // クルーメイトから替わった客には初回のキルクールが入らず、すぐキルできてしまうので入れ直す (IntroSelfRole と同じ)
+                player.ResetKillCooldown();
+                player.SetKillCooldown(ForceProtect: true);
                 break;
         }
 

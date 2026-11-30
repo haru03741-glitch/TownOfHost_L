@@ -113,12 +113,22 @@ public static class PlayerRoleExtensions
     }
 
     /// <summary>会議や追放の演出の間に替えた時は、タスクの時間に戻るまで待ってから配り直す</summary>
-    static void ApplyVanillaRoleWhenInTask(PlayerControl player, CustomRoles role)
+    static void ApplyVanillaRoleWhenInTask(PlayerControl player, CustomRoles role, bool waited = false)
     {
         if (player == null || !GameStates.IsInGame || player.GetCustomRole() != role) return;
         // 暗転対策の身代わりを戻すまでは送らない (客の追放の演出の締めより前に生存キル役の数を変えると暗転しうる)
-        if (GameStates.IsInTask && !GameStates.InMeetingWindow) { ApplyVanillaRole(player, role); return; }
-        _ = new LateTask(() => ApplyVanillaRoleWhenInTask(player, role), 1f, "");
+        if (GameStates.IsInTask && !GameStates.InMeetingWindow) 
+        {
+            ApplyVanillaRole(player, role);
+            // 待った時は、替えた時に入れたキルクールがこの送りより先に届いている。キルを持たない役職から替わった客はすぐキルできてしまうので入れ直す
+            if (waited && player.IsAlive() && Modules.RoleView.IsKillerRole(Modules.RoleView.SelfRole(player)))
+            {
+                player.ResetKillCooldown();
+                player.SetKillCooldown(ForceProtect: true);
+            }
+            return;
+        }
+        _ = new LateTask(() => ApplyVanillaRoleWhenInTask(player, role, true), 1f, "");
     }
 
     /// <summary>役職が変わった人の本編の役職を、見る人ごとに配り直す (規則は Modules.RoleView)</summary>
