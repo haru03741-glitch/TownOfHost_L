@@ -54,12 +54,36 @@ public static class SnapToBudget
         return tokens >= reserve;
     }
 
+    // 見た目を隠し続けるための SnapTo (サイレントキラー) の上限。1 秒にこの本数まで送れ、ふつうの枠からは引かない
+    // (引くと、隠している間ずっと他の TP が取りやめになる)。6 秒で 180 本なので、ふつうの枠 (124 本) と合わせても約 330 本に届かない
+    const float StreamPerSecond = 30f;
+    static float streamTokens = StreamPerSecond;
+    static float streamRefilledAt;
+    static bool streaming;
+
+    /// <summary>隠し続けるための SnapTo を 1 本送る。上限に届いていれば送らずに false</summary>
+    public static bool TryStream(System.Action send)
+    {
+        if (OfficialServer.IsActive)
+        {
+            float now = Time.realtimeSinceStartup;
+            streamTokens = Mathf.Min(6f, streamTokens + (now - streamRefilledAt) * StreamPerSecond);
+            streamRefilledAt = now;
+            if (streamTokens < 1f) return false;
+            streamTokens -= 1f;
+        }
+        streaming = true;
+        try { send(); }
+        finally { streaming = false; }
+        return true;
+    }
+
     // ホストが送った SnapTo を 1 本数える。止められない送信もここで払うので、財布は借りになることがある。
     public static void Record()
     {
         float now = Time.realtimeSinceStartup;
         Refill(now);
-        tokens = Mathf.Max(-MaxDebt, tokens - 1f);
+        if (!streaming) tokens = Mathf.Max(-MaxDebt, tokens - 1f);
 
         sentAt.Enqueue(now);
         while (sentAt.Count > 0 && now - sentAt.Peek() > WarnWindow) sentAt.Dequeue();

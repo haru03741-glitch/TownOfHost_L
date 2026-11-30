@@ -81,6 +81,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
     readonly Dictionary<byte, float> NextReveal = new();
     readonly Dictionary<byte, bool> LocalVisible = new();
     readonly HashSet<byte> DeadedPlayers = new();
+    int hideOffset;
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
@@ -111,8 +112,12 @@ public sealed class SilentKiller : RoleBase, IImpostor
         bool doSync = SyncTimer >= SyncInterval;
         if (doSync) SyncTimer = 0f;
 
-        foreach (var p in Main.AllPlayerControls)
+        // 1 周で送り切れない人数の時に、後ろの人だけ隠れないことがないよう、始める人をずらす
+        var all = System.Linq.Enumerable.ToArray(Main.AllPlayerControls);
+        if (doSync) hideOffset++;
+        for (int k = 0; k < all.Length; k++)
         {
+            var p = all[(k + hideOffset) % all.Length];
             if (p.PlayerId == player.PlayerId) continue;
             byte id = p.PlayerId;
             // 死んだ人は 1 度だけ本当の位置へ戻す
@@ -149,17 +154,15 @@ public sealed class SilentKiller : RoleBase, IImpostor
             if (timer >= StopTime && RealPos.TryGetValue(id, out var real))
             {
                 NextReveal.TryGetValue(id, out var t);
-                if (Time.time >= t)
-                {
+                // 止まっている間も届き直すように送り続けるので、隠す時と同じ枠で送る (ふつうの枠を減らすと、他の TP が取りやめになる)
+                if (Time.time >= t && TownOfHostL.Modules.Net.SnapToBudget.TryStream(() => SnapTo(p, real)))
                     NextReveal[id] = Time.time + 1f;
-                    SnapTo(p, real);
-                }
             }
             else if (timer < 70f)
             {
                 // 動いている → 隠す
                 NextReveal[id] = 0f;
-                SnapTo(p, HidePos);
+                TownOfHostL.Modules.Net.SnapToBudget.TryStream(() => SnapTo(p, HidePos));
             }
         }
     }
