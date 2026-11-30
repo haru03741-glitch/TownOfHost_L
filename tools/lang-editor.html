@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOHL 翻訳エディタ</title>
+<style>
+:root { --bg:#f6f7f9; --panel:#fff; --line:#d5d9e0; --text:#1d2330; --sub:#667085; --accent:#2563eb; --bad:#c62828; --game:#20242e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14171d; --panel:#1c2129; --line:#333b48; --text:#e6e9ef; --sub:#98a2b3; --accent:#6ea8fe; --bad:#ff7b7b; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, "Yu Gothic UI", sans-serif; }
+header { position:sticky; top:0; z-index:1; background:var(--panel); border-bottom:1px solid var(--line); padding:8px 16px; }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0; }
+button, select, input, textarea { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:5px 10px; }
+button { cursor:pointer; }
+button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+#search { flex:1; min-width:180px; }
+#info { color:var(--sub); }
+main { padding:12px 16px 60px; max-width:1500px; margin:auto; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+.key { grid-column:1/-1; color:var(--sub); font:12px ui-monospace, Consolas, monospace; overflow-wrap:anywhere; }
+.src { white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:6px; }
+.src b.l { display:block; font-size:11px; color:var(--sub); font-weight:normal; }
+textarea { width:100%; min-height:38px; resize:vertical; white-space:pre-wrap; }
+.row.changed { border-left:4px solid var(--accent); }
+.warn { color:var(--bad); font-size:12px; }
+.view { background:var(--game); color:#fff; border-radius:6px; padding:6px 8px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }
+.view:empty { display:none; }
+@media (max-width:760px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button id="open" class="main">Resources/Lang を開く / Open folder</button>
+    <button id="online">GitHub の最新から / Load from GitHub</button>
+    <input id="files" type="file" webkitdirectory hidden>
+    <select id="lang" title="訳す言語" disabled></select>
+    <button id="load" disabled>訳のファイルを足す / Import file</button>
+    <input id="part" type="file" accept=".jsonc,.json" hidden>
+    <button id="save" class="main" disabled>保存 / Save</button>
+  </div>
+  <div class="bar">
+    <input id="search" type="search" placeholder="検索 / Search" disabled>
+    <select id="filter" disabled>
+      <option value="all">すべて / All</option><option value="todo">未訳 / Untranslated</option>
+      <option value="warn">注意 / Warnings</option><option value="changed">変えた物 / Changed</option>
+    </select>
+    <span id="info">フォルダを開くか、GitHub の最新から始めてください。 / Open the folder or load from GitHub to start.</span>
+  </div>
+</header>
+<main id="list"></main>
+<script>
+'use strict';
+// Modules/LangFile.cs と同じ読み方・並べ方・書き方をする
+const MASTER = 'ja_JP';
+const RAW = 'https://raw.githubusercontent.com/haru03741-glitch/TownOfHost_L/main/Resources/Lang/';
+const LANGS = { en_US:'English', es_419:'Español (LA)', pt_BR:'Português (BR)', pt_PT:'Português', ko_KR:'한국어', ru_RU:'Русский', nl_NL:'Nederlands', fil_PH:'Filipino',
+  fr_FR:'Français', de_DE:'Deutsch', it_IT:'Italiano', ja_JP:'日本語', es_ES:'Español', zh_CN:'简体中文', zh_TW:'繁體中文', ga_IE:'Gaeilge' };
+const PAGE = 100;
+
+function parse(text) {
+  let p = text.charCodeAt(0) === 0xFEFF ? 1 : 0, line = 1;
+  const err = (m, at) => { throw new Error(`${at || line} 行目: ${m}`); };
+  const space = lead => {
+    let nl = 0;
+    while (p < text.length) {
+      const c = text[p];
+      if (c === '\n') { line++; p++; if (++nl === 2 && lead) lead.push(''); }
+      else if (c === ' ' || c === '\t' || c === '\r') p++;
+      else if (text.startsWith('//', p)) {
+        let e = text.indexOf('\n', p); if (e < 0) e = text.length;
+        if (lead) lead.push(text.slice(p, e).trimEnd()); p = e; nl = 0;
+      } else if (text.startsWith('/*', p)) {
+        const e = text.indexOf('*/', p + 2); if (e < 0) err('/* を閉じる */ がありません');
+        const body = text.slice(p, e + 2); line += body.split('\n').length - 1;
+        if (lead) lead.push(body.replace(/\r/g, '')); p = e + 2; nl = 0;
+      } else break;
+    }
+  };
+  const str = () => {
+    const s = p++;
+    while (p < text.length && text[p] !== '"' && text[p] !== '\n') p += text[p] === '\\' ? 2 : 1;
+    if (text[p] !== '"') err('" が閉じていません');
+    p++;
+    try { return JSON.parse(text.slice(s, p).replace(/\t/g, '\\t').replace(/\r/g, '\\r')); } catch { err('使えない \\ があります'); }
+  };
+  const file = { head: [], entries: [] };
+  space(file.head);
+  if (text[p] !== '{') err('{ がありません'); p++;
+  for (;;) {
+    const e = { lead: [] };
+    space(e.lead);
+    if (text[p] === '}') break;
+    if (text[p] !== '"') err('"キー" がありません');
+    const at = line;
+    e.key = str(); space();
+    if (text[p] !== ':') err(': がありません'); p++; space();
+    if (text[p] === '[') {
+      p++; const a = [];
+      for (;;) { space(); if (text[p] === ']') break; if (text[p] !== '"') err('[ ] の中に " で囲んでいない物があります'); a.push(str()); space(); if (text[p] === ',') p++; else if (text[p] !== ']') err('[ ] の中に , がありません'); }
+      p++; e.value = a.join('\n');
+    } else if (text[p] === '"') e.value = str();
+    else err(`「${e.key}」の訳が " か [ で始まっていません`);
+    file.entries.push(e); space();
+    if (text[p] === ',') p++; else if (text[p] !== '}') err(`「${e.key}」の行の終わりに , がありません`, at);
+  }
+  return file;
+}
+const quote = s => '"' + s.replace(/["\\\x00-\x1f]/g, c => ({ '"': '\\"', '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[c] || '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
+function write(file) {
+  const out = [...file.head, '{'];
+  let first = true;
+  file.entries.forEach((e, i) => {
+    for (const c of e.lead) { if (!c && first) continue; out.push(c ? '  ' + c : ''); first = false; }
+    first = false;
+    const end = i + 1 < file.entries.length ? ',' : '';
+    if (e.value.includes('\n')) { out.push('  ' + quote(e.key) + ': [', e.value.split('\n').map(l => '    ' + quote(l)).join(',\n'), '  ]' + end); }
+    else out.push('  ' + quote(e.key) + ': ' + quote(e.value) + end);
+  });
+  return out.join('\n') + '\n}\n';
+}
+const heading = c => c.startsWith('// ====');
+function arrange(master, file) {
+  const map = new Map(file.entries.map(e => [e.key, e]));
+  const common = new Set(master.entries.flatMap(e => e.lead).filter(c => c));
+  const result = { head: file.head, entries: [] };
+  let pending = [];
+  for (const m of master.entries) {
+    for (const c of m.lead) {
+      if (!c) { if (!pending.length || pending[pending.length - 1]) pending.push(''); }
+      else {
+        if (heading(c)) { pending = []; if (result.entries.length) pending.push(''); }
+        pending.push(c);
+      }
+    }
+    const own = map.get(m.key);
+    if (!own || !own.value) { pending = pending.filter(c => !c || heading(c)); continue; }
+    result.entries.push({ key: m.key, value: own.value, lead: [...pending, ...own.lead.filter(c => c && !heading(c) && !common.has(c))] });
+    pending = [];
+  }
+  return result;
+}
+
+const $ = id => document.getElementById(id);
+let files = {}, dir = null, code = '', edits = new Map(), shown = [], page = 0, dirty = false;
+const value = (c, k) => files[c] && files[c].map.get(k) ? files[c].map.get(k).value : '';
+const current = k => edits.has(k) ? edits.get(k) : value(code, k);
+const index = f => (f.map = new Map(f.entries.map(e => [e.key, e])), f);
+
+function warnings(key) {
+  const src = value(MASTER, key), v = current(key), w = [];
+  if (!src || !v || code === MASTER) return w;
+  const holders = s => new Set([...s.matchAll(/\{(\d+)[^{}]*\}/g)].map(m => m[1]));
+  const a = holders(src), b = holders(v);
+  for (const n of b) if (a.size && !a.has(n)) w.push(`{${n}} は日本語に無いので、ゲームで表示できません (not in the original)`);
+  for (const n of a) if (!b.has(n)) w.push(`{${n}} がありません (missing)`);
+  if (a.size && /\{\d/.test(v.replace(/\{(\d+)[^{}]*\}/g, ''))) w.push('{ が閉じていません (unclosed {)');
+  const tags = s => (s.match(/<\/?(color|size|b|i|u|s|align|mark|cspace)\b/g) || []).length;
+  if (tags(src) !== tags(v)) w.push('<color> などのタグの数が日本語と違います (tag count differs)');
+  return w;
+}
+// ゲームでの見え方のおおよそ。色・太字・斜体・下線・大きさだけ
+function preview(el, text) {
+  el.textContent = '';
+  if (!/<[^>]+>/.test(text)) return;
+  let cur = el; const stack = [];
+  for (const part of text.split(/(<[^<>]+>)/)) {
+    const m = /^<(\/?)(#[0-9a-f]{3,8}|[a-z]+)(?:=([^>]+))?>$/i.exec(part);
+    const name = m && (m[2][0] === '#' ? 'color' : m[2].toLowerCase());
+    if (!m || !['color', 'b', 'i', 'u', 's', 'size'].includes(name)) { cur.append(document.createTextNode(part)); continue; }
+    if (m[1]) { const i = stack.map(s => s[0]).lastIndexOf(name); if (i >= 0) { cur = stack[i][1]; stack.length = i; } continue; }
+    const span = document.createElement('span');
+    if (name === 'color') span.style.color = m[2][0] === '#' ? m[2] : (m[3] || '').replace(/"/g, '');
+    if (name === 'b') span.style.fontWeight = 'bold';
+    if (name === 'i') span.style.fontStyle = 'italic';
+    if (name === 'u') span.style.textDecoration = 'underline';
+    if (name === 's') span.style.textDecoration = 'line-through';
+    if (name === 'size' && /%$/.test(m[3] || '')) span.style.fontSize = m[3];
+    stack.push([name, cur]); cur.append(span); cur = span;
+  }
+}
+function row(key) {
+  const el = document.createElement('div'); el.className = 'row';
+  const k = document.createElement('div'); k.className = 'key'; k.textContent = key;
+  const left = document.createElement('div');
+  for (const [c, label] of [[MASTER, '日本語'], ['en_US', 'English']]) {
+    if (c === code || !value(c, key)) continue;
+    const d = document.createElement('div'); d.className = 'src';
+    const l = document.createElement('b'); l.className = 'l'; l.textContent = label;
+    d.append(l, value(c, key)); left.append(d);
+  }
+  const right = document.createElement('div');
+  const t = document.createElement('textarea'); t.value = current(key); t.spellcheck = false; t.setAttribute('aria-label', key);
+  t.rows = Math.max(1, Math.min(14, (t.value || value(MASTER, key)).split('\n').length));
+  const w = document.createElement('div'); w.className = 'warn';
+  const v = document.createElement('div'); v.className = 'view';
+  const refresh = () => { w.textContent = warnings(key).join(' / '); preview(v, current(key)); el.classList.toggle('changed', edits.has(key)); };
+  t.addEventListener('input', () => {
+    // 欄では \r を持てないので、元の訳に \r\n があれば戻して比べる
+    const old = value(code, key), text = old.includes('\r\n') ? t.value.replace(/\n/g, '\r\n') : t.value;
+    if (text === old) edits.delete(key); else edits.set(key, text);
+    dirty = true; refresh(); info(); keep();
+  });
+  refresh(); right.append(t, w, v); el.append(k, left, right);
+  return el;
+}
+function info() {
+  const all = files[MASTER].entries.filter(e => e.value || code === MASTER), done = all.filter(e => current(e.key)).length;
+  $('info').textContent = `訳した数 ${done} / ${all.length} (${(done / all.length * 100).toFixed(1)}%)・変えた物 ${edits.size}・表示 ${shown.length}`;
+}
+function list() {
+  const q = $('search').value.toLowerCase(), f = $('filter').value;
+  shown = files[MASTER].entries.filter(e => e.value || code === MASTER || value(code, e.key)).map(e => e.key).filter(k =>
+    (f === 'all' || (f === 'todo' && !current(k)) || (f === 'warn' && warnings(k).length) || (f === 'changed' && edits.has(k)))
+    && (!q || [k, value(MASTER, k), value('en_US', k), current(k)].some(s => s.toLowerCase().includes(q))));
+  page = 0; $('list').textContent = ''; more(); info(); scrollTo(0, 0);
+}
+function more() { for (const k of shown.slice(page * PAGE, ++page * PAGE)) $('list').append(row(k)); }
+addEventListener('scroll', () => { if (page * PAGE < shown.length && innerHeight + scrollY > document.body.offsetHeight - 1200) more(); });
+
+// 書きかけはブラウザにも残す (閉じてしまった時のため)
+let keepTimer;
+function keep() { clearTimeout(keepTimer); const c = code; keepTimer = setTimeout(() => { try { localStorage.setItem('tohl-lang-' + c, JSON.stringify([...edits])); } catch { } }, 400); }
+function pick(next) {
+  code = next; edits = new Map(); dirty = false;
+  if (!files[code]) files[code] = index({ head: ['// Translators:'], entries: [] });
+  try {
+    const old = JSON.parse(localStorage.getItem('tohl-lang-' + code) || '[]').filter(([k, v]) => files[MASTER].map.has(k) && v !== value(code, k));
+    if (old.length && confirm(`前に書きかけた訳が ${old.length} 個残っています。続きから始めますか?`)) { edits = new Map(old); dirty = true; }
+  } catch { }
+  list();
+}
+function start(texts) {
+  files = {};
+  for (const [name, text] of Object.entries(texts)) {
+    try { files[name] = index(parse(text)); } catch (e) { alert(`${name}.jsonc の ${e.message}`); return; }
+  }
+  if (!files[MASTER]) { alert('ja_JP.jsonc がありません。Resources/Lang フォルダを選んでください。'); return; }
+  $('lang').textContent = '';
+  for (const [c, name] of Object.entries(LANGS)) $('lang').append(new Option(`${name} (${c})${files[c] ? '' : ' — 新規 / new'}`, c));
+  for (const id of ['lang', 'load', 'save', 'search', 'filter']) $(id).disabled = false;
+  const want = Object.keys(LANGS).find(c => c.startsWith(navigator.language.replace('-', '_').slice(0, 2))) || 'en_US';
+  $('lang').value = navigator.language === 'zh-TW' ? 'zh_TW' : want === 'zh_TW' ? 'zh_CN' : want;
+  pick($('lang').value);
+}
+$('open').onclick = async () => {
+  if (!window.showDirectoryPicker) { $('files').click(); return; }
+  try { dir = await showDirectoryPicker({ mode: 'readwrite' }); } catch { return; }
+  const texts = {};
+  for await (const [name, h] of dir.entries()) if (name.endsWith('.jsonc') && LANGS[name.slice(0, -6)]) texts[name.slice(0, -6)] = await (await h.getFile()).text();
+  start(texts);
+};
+$('files').onchange = async e => {
+  dir = null; const texts = {};
+  for (const f of e.target.files) if (f.name.endsWith('.jsonc') && LANGS[f.name.slice(0, -6)]) texts[f.name.slice(0, -6)] = await f.text();
+  e.target.value = ''; start(texts);
+};
+$('online').onclick = async () => {
+  dir = null; const texts = {};
+  $('info').textContent = '読み込み中…';
+  try {
+    await Promise.all(Object.keys(LANGS).map(async c => { const r = await fetch(RAW + c + '.jsonc', { cache: 'no-cache' }); if (r.ok) texts[c] = await r.text(); else if (r.status !== 404) throw new Error(`HTTP ${r.status}`); }));
+  } catch (e) { $('info').textContent = `読み込めませんでした (${e.message})`; return; }
+  start(texts);
+};
+$('lang').onchange = e => { if (dirty && !confirm('保存していない訳があります (書きかけはブラウザに残ります)。言語を変えますか?')) { e.target.value = code; return; } pick(e.target.value); };
+$('load').onclick = () => $('part').click();
+$('part').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    let n = 0, skip = 0;
+    for (const x of parse(await f.text()).entries) { if (!x.value) continue; if (!files[MASTER].map.has(x.key)) { skip++; continue; } if (x.value !== current(x.key)) { edits.set(x.key, x.value); n++; } }
+    dirty = dirty || n > 0; keep(); list(); alert(`${n} 個を読み込みました${skip ? ` (知らないキー ${skip} 個は飛ばしました)` : ''}`);
+  } catch (x) { alert(`${f.name} の ${x.message}`); }
+};
+$('save').onclick = async () => {
+  const bad = files[MASTER].entries.filter(e => warnings(e.key).some(w => w.includes('表示できません') || w.includes('閉じていません')));
+  if (bad.length && !confirm(`ゲームで表示できない訳が ${bad.length} 個あります (${bad[0].key} など)。このまま保存しますか?`)) return;
+  const f = files[code], map = new Map(f.entries.map(e => [e.key, { ...e }]));
+  for (const [k, v] of edits) map.set(k, { lead: [], ...map.get(k), key: k, value: v });
+  let next = { head: f.head, entries: [...map.values()] };
+  if (code !== MASTER) next = arrange(files[MASTER], next);
+  const text = write(next);
+  if (dir) {
+    try { const h = await dir.getFileHandle(code + '.jsonc', { create: true }); const w = await h.createWritable(); await w.write(text); await w.close(); }
+    catch (e) { alert('保存できませんでした: ' + e.message); return; }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = code + '.jsonc'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  const at = $('lang').value; files[code] = index(next); edits = new Map(); dirty = false; keep();
+  list(); $('lang').value = at;
+  $('info').textContent += dir ? '・保存しました' : '・ダウンロードしました (ゲームの Language フォルダに入れるとすぐ試せます)';
+};
+let timer; $('search').oninput = () => { clearTimeout(timer); timer = setTimeout(list, 200); };
+$('filter').onchange = list;
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+</script>
+</body>
+</html>

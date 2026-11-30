@@ -36,6 +36,16 @@
 - **懐中電灯モード・属性「ライティング」**: 通常モードの試合で、かくれんぼの懐中電灯の視界を出します。こちらも Mod を入れていない参加者の画面で動きます。
 - どちらも、ホストだけが TOH_L を入れていれば動きます。
 
+## ★翻訳 / Translation
+
+訳は [Resources/Lang](Resources/Lang) に、言語ごとのファイル (`ja_JP.jsonc` など) で入っています。直した訳は Discord へファイルを送るか、Pull Request でお寄せください。
+
+1. [tools/lang-editor.html](tools/lang-editor.html) をダウンロードしてブラウザで開き、「GitHub の最新から」を押す。日本語と英語を見ながら訳せます (未訳だけの表示・`{0}` やタグの抜けの確認つき)。
+2. 「保存」でできた `言語.jsonc` を、Among Us のフォルダの `Language` に入れる。ゲームを動かしたままでも、保存するたびに反映されます。書き間違いがあれば行番号が出ます。
+3. ゲームの中では、F5+T で読み直し、F5+X で今の言語の訳 (`export_言語.jsonc`) と未訳の一覧 (`todo_言語.jsonc`) を `Language` に書き出せます。
+
+Translations live in [Resources/Lang](Resources/Lang), one file per language. Download [tools/lang-editor.html](tools/lang-editor.html), open it in your browser, press "Load from GitHub" and translate. Put the saved file into the `Language` folder next to Among Us.exe to try it at once, then send it to us on Discord or open a pull request. New languages need no code changes.
+
 ## ★この Mod について
 
 この Mod は非公式のものであり、この Mod の開発に関して Among Us の開発元である"Innersloth"は一切関与していません。<br>
