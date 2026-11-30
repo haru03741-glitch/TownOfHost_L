@@ -17,6 +17,9 @@
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
 		<DefineConstants>TRACE</DefineConstants>
+		<!-- 手元の Debug ビルドもそのままゲームに入れて遊ぶので、最適化を切らない
+		     (切ると JIT が全部のメソッドを最適化なしで作り、起動も毎フレームの処理も遅くなる) -->
+		<Optimize>true</Optimize>
 	</PropertyGroup>
 
 	<!-- 手元では -p:AmongUs=<Among Us のフォルダ> を付けて、入っている BepInEx の DLL を参照する。

@@ -137,15 +137,20 @@ public static class TitleSystem
     // =====================================================================
     //  ロビーの間 (自分の FixedUpdate から毎フレーム呼ぶ)
     // =====================================================================
+    static float nextRosterCheck;
     static void Tick()
     {
-        DrainMain();
+        if (!mainQueue.IsEmpty) DrainMain();
         if (!GameStates.IsLobby)
         {
             lastKey = "";
             refreshAt = -1f;
             return;
         }
+        // 顔ぶれの確かめは 0.5 秒ごとで足りる (毎フレームだと全員のフレンドコードを並べ直すことになる)
+        bool due = (refreshAt > 0f && Time.time >= refreshAt) || Time.time >= nextPoll;
+        if (!due && Time.time < nextRosterCheck) return;
+        nextRosterCheck = Time.time + 0.5f;
         // 部屋の顔ぶれが変わったら、少し待ってから引き直す (入ってすぐはフレンドコードがまだ無いことがある)
         var fcs = Main.AllPlayerControls.Select(FriendCodeOf).Where(fc => fc.Length > 0).Distinct().OrderBy(fc => fc, StringComparer.Ordinal).ToList();
         var key = string.Join(",", fcs);
@@ -186,21 +191,33 @@ public static class TitleSystem
     // =====================================================================
     const string ObjectName = "TOHL_TitleText";
 
+    /// <summary>二つ名の字を作った名前 (nameText の場所)。作っていない人は探さずに済ませる</summary>
+    static readonly HashSet<IntPtr> tagged = new();
+
     static void UpdateNameTag(PlayerControl pc)
     {
         if (pc == null) return;
         if (pc.AmOwner) Tick();
+        bool want = GameStates.IsLobby && shown.ContainsKey(pc.PlayerId);
+        // 二つ名の無い人・ロビーの外で、字を作っていなければ何もしない (ほとんどの時はここで終わる)
+        if (!want && tagged.Count == 0) return;
+        // 名前の上の字は 1 秒に 10 回直せば足りる。人ごとにずらす
+        int step = (int)Math.Round(Time.fixedTime / Time.fixedDeltaTime);
+        if ((step + pc.PlayerId) % 5 != 0) return;
         var nameText = pc.cosmetics?.nameText;
         if (nameText == null) return;
+        if (!want && !tagged.Contains(nameText.Pointer)) return;
 
         var tr = nameText.transform.Find(ObjectName);
-        string text = null;
-        if (GameStates.IsLobby && shown.TryGetValue(pc.PlayerId, out var t)) text = Colored(t);
+        string text = want && shown.TryGetValue(pc.PlayerId, out var t) ? Colored(t) : null;
         if (text == null)
         {
             if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
+            tagged.Remove(nameText.Pointer);
             return;
         }
+        if (tagged.Count > 64) tagged.Clear();
+        tagged.Add(nameText.Pointer);
         TextMeshPro tmp;
         if (tr == null)
         {
