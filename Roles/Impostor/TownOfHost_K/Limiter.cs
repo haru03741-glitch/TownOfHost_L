@@ -123,7 +123,14 @@ public sealed class Limiter : RoleBase, IImpostor
         {
             if (target.PlayerId == Player.PlayerId) continue;
             if (Vector2.Distance(center, target.GetTruePosition()) > blastrange) continue;
-            Kill.Attempt(Player, target, realKiller: Player, deathReason: CustomDeathReason.Bombed, killPower: 10);
+            // インポスター同士のキルはキルの判定で無効になるので、巻き込む仲間は直に死なせる
+            if (target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
+            {
+                PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Bombed;
+                target.SetRealKiller(Player);
+                Kill.Force(target, target);
+            }
+            else Kill.Attempt(Player, target, realKiller: Player, deathReason: CustomDeathReason.Bombed, killPower: 10);
         }
         MyState.DeathReason = CustomDeathReason.Bombed;
         Player.SetRealKiller(Player);
