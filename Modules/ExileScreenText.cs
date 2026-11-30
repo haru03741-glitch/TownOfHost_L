@@ -63,7 +63,12 @@ public static class ExileScreenText
         string reserved = reservedId == pc.PlayerId ? reservedText : null;
         reservedId = byte.MaxValue;
         reservedText = null;
-        if (!showOnExileScreen) return;
+        if (!showOnExileScreen)
+        {
+            // 追放の画面には「誰も追放されなかった」と出るので、役職が決めた文はチャットで知らせる
+            if (reserved != null) Utils.SendMessage(reserved);
+            return;
+        }
 
         var mode = (Mode)Options.ExileScreenMode.GetValue();
         // リヴェラーは設定に関わらず役職を出す
