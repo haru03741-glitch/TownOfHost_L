@@ -18,19 +18,25 @@ public static class MeetingDisplayText
 {
     // 名前の文字の大きさに対する高さ。名札の上の空き (会議の題の左) に 4 行まで入る
     private const float BottomLine = 2.1f;
-    private const float LineStep = 0.75f;
+    // 2 行までは名前とほぼ同じ大きさ。行が増えたら、会議の枠の上端を越えないように縮める
+    private static (int size, float step) Scale(int lines) => lines <= 2 ? (95, 1.05f) : lines == 3 ? (80, 0.85f) : (65, 0.72f);
     private const int MaxLines = 4;
-    private const string Size = "<size=65%>";
+    // 名札の名前の欄に入る字数 (全角・100% の大きさ)。越えると折り返して行が重なるので、長い行だけ縮める
+    private const float FitChars = 9f;
+    private static int FitSize(string line, int size)
+    {
+        float width = 0f;
+        foreach (var c in line.RemoveHtmlTags()) width += c < 0x2000 ? 0.6f : 1f;
+        return width * size <= FitChars * 100f ? size : (int)(FitChars * 100f / width);
+    }
 
     private static List<string> Lines()
     {
         var lines = new List<string>();
         string reason = Reason();
         string day = string.Format(GetString("MDisplay.Day"), MeetingStates.Day).Color(Palette.Orange);
-        // 名札の幅で折り返すと行が重なるので、長くなりうる会議の名前や知らせは 1 行ずつ分ける
-        if (reason == "") lines.Add(day);
-        else if (ReportDeadBodyPatch.BannerInfo == null) lines.Add($"{day}  {reason}");
-        else { lines.Add(day); lines.Add(reason); }
+        lines.Add(day);
+        if (reason != "") lines.Add(reason);
 
         void Add(string text)
         {
@@ -80,11 +86,12 @@ public static class MeetingDisplayText
 
         var sb = new StringBuilder("<line-height=0>");
         int count = System.Math.Min(lines.Count, MaxLines);
+        var (size, step) = Scale(count);
         for (int i = 0; i < count; i++)
-            sb.Append("<voffset=").Append(Em(lift + LineStep * (count - 1 - i))).Append('>').Append(Size).Append(lines[i]).Append("</size></voffset>\n");
+            sb.Append("<voffset=").Append(Em(lift + step * (count - 1 - i))).Append("><size=").Append(FitSize(lines[i], size)).Append("%>").Append(lines[i]).Append("</size></voffset>\n");
         sb.Append("</line-height>").Append(name);
         // 下にも同じ高さを足して、名前が名札の真ん中から下がらないようにする
-        sb.Append("<line-height=0>\n<voffset=").Append(Em(-(lift + LineStep * (count - 1)))).Append('>').Append(Size).Append("ㅤ</size></voffset></line-height>");
+        sb.Append("<line-height=0>\n<voffset=").Append(Em(-(lift + step * (count - 1)))).Append("><size=").Append(size).Append("%>ㅤ</size></voffset></line-height>");
         return sb.ToString();
     }
     private static string Em(float value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "em";
