@@ -537,7 +537,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-    bool ISelfVoter.CanUseVoted() => CanSideKick && Player.IsAlive();
+    bool ISelfVoter.CanUseVoted() => TownOfHostL.Modules.SelfVoteManager.Canuseability() && CanSideKick && Player.IsAlive();
 
 
 

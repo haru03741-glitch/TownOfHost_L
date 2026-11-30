@@ -78,7 +78,7 @@ public sealed class Psychic : RoleBase
         if (pc == null || pc.GetRoleClass() is not Psychic psychic) return;
         byte to = pc.PlayerId;
         if (!OptionMeetingCommand.GetBool()) { Utils.SendMessage(GetString("PsychicCmd.Disabled"), to); return; }
-        if (!GameStates.IsMeeting || !pc.IsAlive()) { Utils.SendMessage(GetString("PsychicCmd.NotNow"), to); return; }
+        if (!GameStates.IsMeeting || !pc.IsAlive() || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) { Utils.SendMessage(GetString("PsychicCmd.NotNow"), to); return; }
         if (!psychic.CanUseVent()) { Utils.SendMessage(GetString("PsychicCmd.CantUse"), to); return; }
         if (!byte.TryParse(c.Arg(1), out var id) || Utils.GetPlayerById(id) is not PlayerControl target)
         {

@@ -203,7 +203,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
-    bool ISelfVoter.CanUseVoted() => Player.IsAlive() && !hasAppointed;
+    bool ISelfVoter.CanUseVoted() => TownOfHostL.Modules.SelfVoteManager.Canuseability() && Player.IsAlive() && !hasAppointed;
 
 
 
@@ -211,7 +211,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
     {
 
-        if (!Is(voter) || !Player.IsAlive() || hasAppointed) return true;
+        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability() || !Is(voter) || !Player.IsAlive() || hasAppointed) return true;
 
 
 

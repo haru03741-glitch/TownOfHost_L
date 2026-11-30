@@ -247,7 +247,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
     bool ISelfVoter.CanUseVoted()
 
-        => Player.IsAlive()
+        => TownOfHostL.Modules.SelfVoteManager.Canuseability() && Player.IsAlive()
 
         && OptionCanCreateShikigami.GetBool()
 
@@ -345,7 +345,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
     {
 
-        if (!Is(voter)) return true;
+        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability() || !Is(voter)) return true;
 
         if (!Player.IsAlive() || !OptionCanCreateShikigami.GetBool() || ShikigamiIds.Count >= 1) return true;
 
