@@ -75,6 +75,7 @@ public static class Kill
     /// </summary>
     internal static void Send(PlayerControl appearanceKiller, PlayerControl appearanceTarget, bool dissolveBody, bool noBody)
     {
+        if (GameEndChecker.BlocksRoleSend) return;
         // ホストの追放の締めから暗転対策の戻しまで (2 秒) は、本編の客がまだ追放の締めの判定 (生存インポスターと生存クルーの数) をしていないことがある。
         // この間に死を送ると客の手元の頭数が減って暗転しうる (殺されたのが最後のインポスターなら 0 人になる) ので、戻しの後まで待たせる
         if (AntiBlackout.IsRevertPending)

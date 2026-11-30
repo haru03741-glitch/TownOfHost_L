@@ -92,6 +92,10 @@ namespace TownOfHostL
         }
         /// <summary>この試合の終わりの送信 (CoEndGame) を始めたか。始めた後の通報などは受けない</summary>
         public static bool EndingStarted { get; private set; }
+        /// <summary>終わりの送信の後の試合中か。勝ち負けを決める幽霊の役職を上書きしないよう、役職と死の送信を止める</summary>
+        public static bool BlocksRoleSend => EndingStarted && GameStates.IsInGame && AmongUsClient.Instance.AmHost && !SendingOutcome;
+        /// <summary>勝ち負けを決める幽霊の役職を送っている間 (この送信だけは通す)</summary>
+        public static bool SendingOutcome { get; private set; }
         [Attributes.GameModuleInitializer]
         public static void ResetEnding() => EndingStarted = false;
         public static void StartEndGame(GameOverReason reason)
@@ -118,8 +122,10 @@ namespace TownOfHostL
             foreach (var pc in Main.AllPlayerControls)
             {
                 // 1 人分の例外でコルーチンが止まると RpcEndGame が出ず、試合が終わらない
+                SendingOutcome = true;
                 try { SetGhostRoleFor(pc); }
                 catch (System.Exception ex) { Logger.Exception(ex, "CoEndGame.SetGhostRole"); }
+                finally { SendingOutcome = false; }
             }
             void SetGhostRoleFor(PlayerControl pc)
             {
@@ -156,8 +162,27 @@ namespace TownOfHostL
                 }
             }
 
+            // 追放の画面の文などの一時の名前が残っていても、終わりの送信には素の名前を載せる
+            GameDataSerializePatch.SharedNameOverride.Clear();
+
             // 蘇生を確実にゴーストロール設定の後に届けるための遅延
             yield return new WaitForSeconds(EndGameDelay);
+
+            // 死んでいる人の画面には役職の行や印の付いた名前が配られていて、そのまま結果画面に出る。
+            // 蘇生で情報を送らない人の名前を素の名前に戻す
+            // (待ちは足さない。終わりの送信が遅れるほど、待たせていた死の処理などと重なりやすくなる)
+            foreach (var pc in Main.AllPlayerControls)
+            {
+                if (pc == null || pc.Data == null || pc.Data.Disconnected || ReviveRequiredPlayerIds.Contains(pc.PlayerId)) continue;
+                if (!Main.AllPlayerNames.TryGetValue(pc.PlayerId, out var plainName) || string.IsNullOrEmpty(plainName)) continue;
+                // 素の名前と違う名前を見せている相手にだけ、相手ごとに束ねて送る
+                foreach (var seer in Main.AllPlayerControls)
+                {
+                    if (seer == null || seer.AmOwner || seer.Data == null || seer.Data.Disconnected) continue;
+                    pc.RpcSetNamePrivate(plainName, true, seer);
+                }
+            }
+            NameRpcBatcher.Flush();
 
             if (ReviveRequiredPlayerIds.Count > 0)
             {

@@ -172,7 +172,7 @@ static partial class ExtendedPlayerControl
     public static void RpcSetRoleDesync(this PlayerControl player, RoleTypes role, int clientId, bool transient = false)
     {
 
-        if (player == null) return;
+        if (player == null || GameEndChecker.BlocksRoleSend) return;
         // -1 は全員宛てになり、見る人ごとの役職 (デシンク) が全員に効いてしまう
         if (clientId < 0)
         {
@@ -191,13 +191,14 @@ static partial class ExtendedPlayerControl
 
     // clientId の客へ SetRole を送る。懐中電灯の点け直しの最中の客には、終わってから送る
     // (かくれんぼ型の設定のままだと、客の CoSetRole が手元の設定を読めず例外になる)
-    private static void SendSetRoleTo(PlayerControl player, RoleTypes role, bool canOverrideRole, int clientId)
+    private static void SendSetRoleTo(PlayerControl player, RoleTypes role, bool canOverrideRole, int clientId, bool outcome = false)
     {
+        if (!outcome && GameEndChecker.BlocksRoleSend) return;
         var seer = AmongUsClient.Instance.GetClient(clientId)?.Character;
         if (seer != null && Flashlight.IsHolding(seer.PlayerId))
         {
             Logger.Info($"SetRole を懐中電灯の点け直しの後へ回す: {player?.name}({role}) → {seer.name}", "RpcSetRole");
-            Flashlight.RunAfterHold(seer.PlayerId, () => { if (player != null) SendSetRoleTo(player, role, canOverrideRole, clientId); });
+            Flashlight.RunAfterHold(seer.PlayerId, () => { if (player != null) SendSetRoleTo(player, role, canOverrideRole, clientId, outcome); });
             return;
         }
         MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)RpcCalls.SetRole, Hazel.SendOption.Reliable, clientId);
@@ -209,7 +210,7 @@ static partial class ExtendedPlayerControl
     }
     public static void RpcSetRoleNormal(this PlayerControl player, RoleTypes role, bool canOverrideRole = false)
     {
-        if (player == null) return;
+        if (player == null || GameEndChecker.BlocksRoleSend) return;
         RoleView.RecordForAll(player, role);
         // Apply locally first (host & clients) so state updates immediately
         if (AmongUsClient.Instance?.AmClient == true)
@@ -232,7 +233,7 @@ static partial class ExtendedPlayerControl
                 foreach (var client in AmongUsClient.Instance.allClients)
                 {
                     if (client == null || client.Id == AmongUsClient.Instance.ClientId || client.Character == null) continue;
-                    SendSetRoleTo(player, role, canOverrideRole, client.Id);
+                    SendSetRoleTo(player, role, canOverrideRole, client.Id, GameEndChecker.SendingOutcome);
                 }
                 return;
             }
@@ -935,6 +936,12 @@ static partial class ExtendedPlayerControl
     public static void RpcExileV3(this PlayerControl player, CustomDeathReason reason, bool keepExisting = false)
     {
         if (player == null) return;
+        if (GameEndChecker.BlocksRoleSend)
+        {
+            // 結果の記録だけ残す
+            PlayerState.GetByPlayerId(player.PlayerId)?.SetDead(reason, keepExisting);
+            return;
+        }
         // ホストの追放の締めから暗転対策の戻しまでの新しい死は、戻しの後まで待たせる
         // (本編の客がまだ追放の締めの頭数の判定をしていないことがあり、先に死が届くと暗転しうる。キルの送り口と同じ)
         if (AntiBlackout.InRevertWindow && player.Data != null && !player.Data.IsDead)

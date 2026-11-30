@@ -1037,12 +1037,19 @@ class PlayerControlSetRolePatch
     static void RunGhostRoleSync(System.Action action, string name)
     {
         if (SendGhostRoleNow) action();
-        else _ = new LateTask(action, GhostRoleSyncDelay, name);
+        else _ = new LateTask(() =>
+        {
+            // 終わりの送信が始まった後に届くと、勝ち負けを決める幽霊の役職を上書きして、勝者の画面が「敗北」になる
+            if (!GameEndChecker.EndingStarted) action();
+        }, GhostRoleSyncDelay, name);
     }
 
     public static bool Prefix(PlayerControl __instance, ref RoleTypes roleType, bool canOverrideRole)
     {
         if (RpcSetRoleReplacer.DoReplace()) return true;
+
+        // 終わりの送信の後の死 (待たせていた追放など) の幽霊の役職は、勝ち負けを決める幽霊の役職を上書きするので送らない
+        if (GameEndChecker.BlocksRoleSend) return false;
 
         var target = __instance;
         var targetName = __instance.GetNameWithRole();

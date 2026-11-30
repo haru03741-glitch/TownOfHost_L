@@ -179,7 +179,7 @@ public static class MeetingEscape
     private static void Fix(byte id, Escaper e, NetworkedPlayerInfo exiled)
     {
         var pc = Utils.GetPlayerById(id);
-        if (pc == null || pc.Data == null || pc.Data.Disconnected) return;
+        if (pc == null || pc.Data == null || pc.Data.Disconnected || GameEndChecker.BlocksRoleSend) return;
         int clientId = pc.GetClientId();
         if (clientId < 0) return;
         var client = AmongUsClient.Instance;
