@@ -80,7 +80,7 @@ public sealed class MadNimrod : RoleBase
         // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
-        if (ExecutionMeetingPlayerId != Player.PlayerId || voterId != Player.PlayerId)
+        if (!isIntentional || ExecutionMeetingPlayerId != Player.PlayerId || voterId != Player.PlayerId)
         {
             return baseVote;
         }

@@ -63,17 +63,8 @@ public sealed class Nimrod : RoleBase
             // バニラ側の表示更新
             Utils.NotifyRoles(true, ForceLoop: true);
 
-            if (nimrod.AmOwner)
-            {
-                nimrod.CmdReportDeadBody(null);
-                // 会議が捨てられたら、次の会議をニムロッド会議として扱わない
-                if (!MeetingStates.MeetingCalled && !Revive.HasHeldReport) ExecutionMeetingPlayerId = byte.MaxValue;
-            }
-            else
-            {
-                // 一時的な幽霊・鬼の体を戻してから開く経路を通す。開けなかったら、次の会議をニムロッド会議として扱わない
-                if (!nimrod.NoCheckStartMeeting(null)) ExecutionMeetingPlayerId = byte.MaxValue;
-            }
+            // 一時的な幽霊・鬼の体を戻してから開く経路を通す。開けなかったら、次の会議をニムロッド会議として扱わない
+            if (!nimrod.NoCheckStartMeeting(null)) ExecutionMeetingPlayerId = byte.MaxValue;
         }, 14.5f, "NimrodExiled");
 
         // 一旦誰も追放されずに終わる
@@ -84,7 +75,7 @@ public sealed class Nimrod : RoleBase
         // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
-        if (ExecutionMeetingPlayerId != Player.PlayerId || voterId != Player.PlayerId)
+        if (!isIntentional || ExecutionMeetingPlayerId != Player.PlayerId || voterId != Player.PlayerId)
         {
             return baseVote;
         }
