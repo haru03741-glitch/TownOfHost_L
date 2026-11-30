@@ -323,6 +323,9 @@ public static class VanillaHideAndSeek
         Resume();
     }
 
+    // 部屋に入った直後、本編が HostId を書き終えるのを待つ時間
+    private const int JoinWriteWaitMs = 50;
+
     // 客として部屋に入ったら Standard を外し、部屋を出た時に戻す。
     // ホストを引き継いでも戻さない (引き継いだ部屋の上で TOHL の開始の処理を動かすと公式サーバーに Hacking で切られる
     // 2026-11-19 実機)。引き継いだ部屋は本編のホストのまま回し、TOHL で遊ぶなら部屋を立て直す。
@@ -334,6 +337,10 @@ public static class VanillaHideAndSeek
         {
             bool joined = client != null && client.GameState is InnerNetClient.GameStates.Joined or InnerNetClient.GameStates.Started;
             if (!joined || client.AmHost) return false;
+            // 本編は通信のスレッドで GameState・ClientId・HostId の順に書く。書き終わる前に読むと、部屋を立てた本人も客に見えるので、少し待って読み直す
+            // (次のフレームへ回すと、部屋に入った時の TOHL の処理が先に走ってしまう)
+            System.Threading.Thread.Sleep(JoinWriteWaitMs);
+            if (client.AmHost) return false;
             EnterClient();
             return true;
         }
