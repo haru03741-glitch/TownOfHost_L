@@ -161,9 +161,9 @@ public sealed class TheFirstLittlePig : LittlePigBase
         LittlePigs.OptionThirdMaxCounterCount = IntegerOptionItem.Create(RoleInfo, OptionName.TheThirdLittlePigMaxCounterCount, new(1, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Times);
         // 子豚のタスク (3 匹それぞれ)
-        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheFirstLittlePig);
-        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheSecondLittlePig);
-        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheThirdLittlePig);
+        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheFirstLittlePig).doOverride.SetKeyName("doOverride.TheFirstLittlePig");
+        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheSecondLittlePig).doOverride.SetKeyName("doOverride.TheSecondLittlePig");
+        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheThirdLittlePig).doOverride.SetKeyName("doOverride.TheThirdLittlePig");
     }
     protected override OptionItem ClearTaskPercent => LittlePigs.OptionFirstClearTaskPercent;
 
