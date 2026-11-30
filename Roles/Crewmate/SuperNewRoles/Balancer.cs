@@ -194,7 +194,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     }
 
-    bool ISelfVoter.CanUseVoted() => Canuseability() && !used && Id is not 255 && (CanUseAllAlive || GameStates.AlreadyDied);
+    bool ISelfVoter.CanUseVoted() => Canuseability() && !used && Id is not 255 && (!CanUseAllAlive || GameStates.AlreadyDied);
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
 
@@ -856,7 +856,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         seen ??= seer;
 
-        if (isForMeeting && Player.IsAlive() && (!GameStates.AlreadyDied || CanUseAllAlive) && seer.PlayerId == seen.PlayerId && Canuseability() && !used)
+        if (isForMeeting && Player.IsAlive() && (GameStates.AlreadyDied || !CanUseAllAlive) && seer.PlayerId == seen.PlayerId && Canuseability() && !used)
 
         {
 
