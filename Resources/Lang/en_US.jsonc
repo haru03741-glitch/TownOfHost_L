@@ -409,7 +409,7 @@
   "MadDictatorInfoLong": [
     "(Impostors)",
     "Crew but takes the side of the Imposter. Unrecognizable to the Imposter and to each other. No tasks. ",
-    "If you vote for someone during the meeting, you can force the meeting to end and hang the person you voted for. He himself dies at the same time he votes."
+    "If you vote for yourself and then for someone during the meeting, you can force the meeting to end and hang the person you voted for. He himself dies at the same time he votes."
   ],
   "MadNatureCallsInfoLong": [
     "(Impostors)",
@@ -587,9 +587,9 @@
   ],
   "DictatorInfoLong": [
     "(Crewmates):",
-    "When you vote someone, the meeting will end on the spot and the player you voted will be ejected.",
+    "When you vote for yourself and then for someone, the meeting will end on the spot and the player you voted will be ejected.",
     "The moment you vote someone out, you will also die.",
-    "When you vote for someone in a meeting, they forcibly break that meeting and exile the player they vote for.",
+    "When they vote for themselves and then for someone in a meeting, they forcibly break that meeting and exile the player they vote for.",
     "After exercising the force, the Dictators die just after meeting."
   ],
   "SeerInfoLong": [
@@ -638,7 +638,7 @@
   ],
   "ChairmanInfoLong": [
     "(Crewmates)",
-    "When you enter a vent，you can open a meeting. During sabotage，entering a vent does not open a meeting. The vent button is consumed at the same time as the normal button count. (If you use the vent button first when you have one normal button count，you will not be able to use the normal button.) Voting for someone can immediately interrupt the meeting. You cannot vote normally except for skip/self-vote，which triggers the ability."
+    "When you enter a vent，you can open a meeting. During sabotage，entering a vent does not open a meeting. The vent button is consumed at the same time as the normal button count. (If you use the vent button first when you have one normal button count，you will not be able to use the normal button.) Voting for yourself and then for someone immediately interrupts the meeting. Votes without voting for yourself first are normal votes."
   ],
   "SillySheriffInfoLong": [
     "(Crewmates)",
@@ -672,7 +672,7 @@
   ],
   "FortuneTellerInfoLong": [
     "(Crewmates):You can see other player's roles by forecast.",
-    "By voting for the player you want to forecast, you can see the roles at the next meeting."
+    "By voting for yourself and then for the player you want to forecast, you can see the roles at the next meeting."
   ],
   "PsychicInfoLong": [
     "(Crewmates)",
@@ -833,7 +833,7 @@
   ],
   "AntiCompleteInfoLong": [
     "(Neutrals)",
-    "During the meeting, you can vote for your favorite person only once in the entire meeting. If that person has already completed the task,，he or she wins alone. If you select someone who has no task or who has not completed a task，you die and lose. When the AntiComplete selects someone，the meeting is forced to end."
+    "During the meeting, you can choose a person only once in the entire game by voting for yourself and then for that person. If that person has already completed the task,，he or she wins alone. If you select someone who has no task or who has not completed a task，you die and lose. When the AntiComplete selects someone，the meeting is forced to end."
   ],
   "WorkaholicInfoLong": [
     "(Neutrals)",
@@ -968,7 +968,7 @@
   "CounselorInfoLong": [
     "(Crewmates)",
     "Counseling is available when the counselor is alive and has completed certain tasks.",
-    "When Counselor votes for a MadDilemma at the time of the meeting, MadDilemma can be made to be the crewmate's."
+    "When Counselor votes for themselves and then for a MadDilemma at the meeting, MadDilemma can be made to be the crewmate's."
   ],
   "MadDilemmaInfoLong": [
     "(Impostors):",
@@ -5848,7 +5848,7 @@
   "JackalHadouHoSelfDestruct": "A complete miss, a self-destructive strike",
   "JackalHadouHoKillJackal": "Will you hit your fellow jackal?",
   "JackalHadouHoBeamWarning": "Show a warning (⚠) before firing",
-  "JackalHadouHoSidekickCooldown": "cool down",
+  "JackalHadouHoSidekickCooldown": "Sidekick Cooldown",
   "JackalHadouHoBeamColorMode": "Beam color",
   "TamaLoadCooldown": "Load Cooldown",
   "TamaCanLoad": "Loadable",
