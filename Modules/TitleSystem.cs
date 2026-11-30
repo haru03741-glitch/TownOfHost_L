@@ -57,6 +57,7 @@ public static class TitleSystem
     static float refreshAt = -1f;
     static float nextPoll;
     static bool fetching;
+    static bool refetch;
     const float PollSeconds = 60f;
 
     public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
@@ -88,7 +89,9 @@ public static class TitleSystem
     /// <summary>部屋の人の付けている二つ名を引き直す</summary>
     static async void FetchRoom(List<string> fcs)
     {
-        if (fetching || !IsConfigured) return;
+        // 引いている間に顔ぶれが変わった分は、終わってから引き直す
+        if (fetching) { refetch = true; return; }
+        if (!IsConfigured) return;
         fetching = true;
         try
         {
@@ -111,7 +114,11 @@ public static class TitleSystem
             RunOnMain(RebuildShown);
         }
         catch (Exception e) { Logger.Warn($"二つ名を引けない: {e.Message}", Tag); }
-        finally { fetching = false; }
+        finally
+        {
+            fetching = false;
+            if (refetch) { refetch = false; RefreshSoon(); }
+        }
     }
 
     static async Task<(List<Title> owned, string selected)> FetchMine(string fc)
@@ -240,6 +247,7 @@ public static class TitleSystem
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class NameTagPatch
     {
         public static void Postfix(PlayerControl __instance)
