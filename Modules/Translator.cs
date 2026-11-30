@@ -169,14 +169,15 @@ namespace TownOfHostL
             // 名前の組み立てなどで頻繁に呼ばれる。見つかった時は文字列を余計に作らない
             string res = null;
             var t = tables;
-            bool found = t.Keys.Contains(str);
-            if (found)
+            // 訳のある時は 1 回引くだけで済ませる
+            bool found = Lang(t, (int)langId) is { } map && map.TryGetValue(str, out res);
+            if (!found)
             {
+                found = t.Keys.Contains(str);
                 // その言語の訳が無い時は英語を出す
-                if (Lang(t, (int)langId) is not { } map || !map.TryGetValue(str, out res))
-                    res = $"*{(t.Langs[(int)SupportedLangs.English].TryGetValue(str, out var en) ? en : "")}";
+                if (found) res = $"*{(t.Langs[(int)SupportedLangs.English].TryGetValue(str, out var en) ? en : "")}";
+                else if (literals.TryGetValue(str, out res)) return res;
             }
-            else if (literals.TryGetValue(str, out res)) return res;
             if (langId == SupportedLangs.Japanese)
             {
                 if (Main.IsValentine || Main.IsWhiteDay)
