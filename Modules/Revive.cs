@@ -50,6 +50,10 @@ public static class Revive
     private static float heldAt;
     // 預かった通報をこれ以上待たせない秒数 (会議明けの印が下りないまま残っても、通報とボタンが止まり続けないように)
     private const float MaxHoldSeconds = 15f;
+    // エアシップの湧き位置の選択の制限時間 (10 秒) に、届くまでの遅れの分を足した物。
+    // 選んでいる途中の本編の客に会議が届くと、会議の画面にタスクの一覧やスティックが重なって残る
+    private const float SpawnSelectSeconds = 11f;
+    private static float spawnSelectUntil;
 
     [GameModuleInitializer]
     public static void Init()
@@ -59,6 +63,7 @@ public static class Revive
         lastMeetingAt = float.NegativeInfinity;
         nextReviveAt = 0f;
         settlingUntil = 0f;
+        spawnSelectUntil = 0f;
         generation++;
         ClearHeldReport();
     }
@@ -100,7 +105,9 @@ public static class Revive
     public static bool HoldReport(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         bool window = InAfterMeetingWindow;
-        if (!IsSettling && !window) return false;
+        // 役職の能力で開く会議は、湧き位置を選んでいる間に来た物も預かる
+        bool selecting = ReportDeadBodyPatch.ForceReport && Time.realtimeSinceStartup < spawnSelectUntil;
+        if (!IsSettling && !window && !selecting) return false;
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;
         ReportDeadBodyPatch.ForceReport = false;
@@ -166,7 +173,9 @@ public static class Revive
         if (MeetingHud.Instance || ExileController.Instance) lastMeetingAt = now;
         // 預かっている間に別の経路で会議が開いたら、預かった通報は捨てる (追放の演出の間に預かった物は残す)
         if (MeetingHud.Instance && hasHeldReport) ClearHeldReport();
-        if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && GameStates.IsInTask && !GameStates.IsMeeting) FlushHeldReport();
+        if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && GameStates.IsInTask && !GameStates.IsMeeting
+            // 役職の能力で開く会議は、湧き位置を選んでいる人がいなくなるまで待つ (ふつうの通報は本編と同じく待たせない)
+            && !(heldForce && now < spawnSelectUntil)) FlushHeldReport();
         else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
             && !MeetingHud.Instance && !ExileController.Instance)
         {
@@ -253,6 +262,13 @@ public static class Revive
             // (生きている人には他人の名前を回さない時があり、幽霊の間の名前が残る)
             Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
         }, 0.2f, "Revive_Data", true);
+    }
+
+    // 湧き位置の選択は全員の追放の画面の終わりに始まるので、ホストの画面で始まった時から数える
+    [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.Begin))]
+    private static class SpawnSelectPatch
+    {
+        public static void Postfix() => spawnSelectUntil = Time.realtimeSinceStartup + SpawnSelectSeconds;
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
