@@ -104,7 +104,8 @@ public static class Revive
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;
         ReportDeadBodyPatch.ForceReport = false;
-        if (!hasHeldReport)
+        // 役職の能力で開く会議は、先に預かった普通の通報より優先する (捨てると能力が空振りし、普通の会議が代わりに開く)
+        if (!hasHeldReport || (force && !heldForce))
         {
             heldReporter = reporter;
             heldTarget = target;
@@ -130,13 +131,25 @@ public static class Revive
         var target = heldTarget;
         bool force = heldForce;
         ClearHeldReport();
-        if (reporter == null || reporter.Data == null || reporter.Data.IsDead) return;
         // 預かっている間に死体の主が生き返った・抜けた時は通さない
-        // (自分自身を対象にする会議は、生きているので外さない)
-        if (target != null && target.PlayerId != reporter.PlayerId && (target.Disconnected || !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? false))) return;
+        // (自分自身を対象にする会議と、役職の能力で開く会議 (天秤会議など) は、生きている人を対象にするので生死は見ない)
+        bool targetGone = target != null && target.PlayerId != reporter?.PlayerId
+            && (target.Disconnected || (!force && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? false)));
+        if (reporter == null || reporter.Data == null || reporter.Data.IsDead || targetGone)
+        {
+            Logger.Info($"預かった通報を捨てる: {reporter?.GetNameWithRole()} => {target?.PlayerName ?? "ボタン"}", "Revive");
+            if (!MeetingStates.MeetingCalled && !GameStates.IsMeeting) ReportDeadBodyPatch.ClearCalledMeeting();
+            return;
+        }
         Logger.Info($"預かった通報を通す: {reporter.GetNameWithRole()}", "Revive");
         ReportDeadBodyPatch.ForceReport = force;
-        reporter.ReportDeadBody(target);
+        // 前置きが途中で捨てても例外でも、旗を次の通報へ残さない
+        try { reporter.ReportDeadBody(target); }
+        finally { ReportDeadBodyPatch.ForceReport = false; }
+        // 前置きが捨てた時は、役職が立てた旗と見出しも下ろす (残すと次の会議に古い見出しが出る)。
+        // 自分を対象にする会議は前置きの判定を通らずに後で開き、落ち着き待ちで預かり直された物もまだ開くので残す
+        if (!MeetingStates.MeetingCalled && !GameStates.IsMeeting && !hasHeldReport && target?.PlayerId != reporter.PlayerId)
+            ReportDeadBodyPatch.ClearCalledMeeting();
     }
 
     private static bool CanRunNow(float now)

@@ -87,10 +87,16 @@ partial class ReportDeadBodyPatch
         if (!MeetingStates.MeetingCalled && !GameStates.IsMeeting && !TownOfHostL.Modules.Revive.HasHeldReport
             && target?.PlayerId != reporter.PlayerId)
         {
-            GameStates.CalledMeeting = false;
-            meetingInfo = null;
-            BannerInfo = null;
+            ClearCalledMeeting();
         }
+    }
+
+    /// <summary>役職の能力で開く会議が捨てられた時に、立てた旗と会議の見出しを下ろす</summary>
+    public static void ClearCalledMeeting()
+    {
+        GameStates.CalledMeeting = false;
+        meetingInfo = null;
+        BannerInfo = null;
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]

@@ -630,8 +630,8 @@ partial class ReportDeadBodyPatch
         ReportTarget = target;
         SpecialMeeting = reporter?.PlayerId == ReportTarget?.PlayerId;
         Logger.Info($"{__instance.GetNameWithRole()} => {target?.Object?.GetNameWithRole() ?? "null"}", "ReportDeadBody");
-        // 生き返った人の死体 (本編の死体は消せずに残る) は通報できない
-        if (target != null && !SpecialMeeting && Revive.WasRevived(target.PlayerId) && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? true)) return false;
+        // 生き返った人の死体 (本編の死体は消せずに残る) は通報できない (役職の能力で開く会議は、生きている人を対象にするので見ない)
+        if (target != null && !ForceReport && !SpecialMeeting && Revive.WasRevived(target.PlayerId) && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? true)) return false;
         // 動かした死体を、動かす前の所 (本編の客の画面では覆いの下に残っている) から通報したものは捨てる
         if (AmongUsClient.Instance.AmHost && !ForceReport && !SpecialMeeting && !DeadBodyMover.AllowsReport(__instance, target)) return false;
         // 分身の死体の通報は捨てて、死体を消す
