@@ -113,7 +113,7 @@
   "ScavengerInfo": "Let's eat up the crew",
   "EvilDivinerInfo": "Know the role of others and deceive them",
   "TelepathistersInfo": "understand each other without language",
-  "ShapeKillerInfo": "Shape &\tCamouflage Report",
+  "ShapeKillerInfo": "Shape & Camouflage Report",
   "StrayWolfInfo": "Where are my mates?",
   "EvilIgnitionInfo": "Why are you two together?",
   "EscalationerInfo": "Get more impatient",
@@ -223,7 +223,8 @@
   ],
   "PenguinInfoLong": [
     "(Impostors)",
-    "Penguins can restrain target by pressing the kill button, and drag around.\\While dragging, the target dies by pressing the kill button again or after a certain period of time.",
+    "Penguins can restrain target by pressing the kill button, and drag around.",
+    "While dragging, the target dies by pressing the kill button again or after a certain period of time.",
     "Press the kill button twice for a direct kill."
   ],
   "InsiderInfoLong": [
@@ -534,7 +535,10 @@
   "NormalDetectiveInfo": "Gathering information. Solving murders.",
   "NormalJudgeInfo": "Pass judgment in the meeting.",
 
-  "CustomCrewmateInfoLong": "(Crewmates):\\Crewmate with the ability to Add-On to attributes set by the host.",
+  "CustomCrewmateInfoLong": [
+    "(Crewmates):",
+    "Crewmate with the ability to Add-On to attributes set by the host."
+  ],
   "NiceWatcherInfoLong": [
     "(Crewmates):",
     "You can see everyone's votes even if anonymous voting is on."
@@ -6327,7 +6331,7 @@
   "PT.Impostor": "Team Impostor Win",
   "PT.Crewmate": "Team CrewMate Win",
   "PT.Neutral": "Team Neutral Win",
-  "PhantomThiefmegInfo": "is {0]...",
+  "PhantomThiefmegInfo": "is {0}...",
   "PhantomThiefNoticePlayer0": [
     "<align=\"center\">.",
     " At the end of the match when {0} wins.",
