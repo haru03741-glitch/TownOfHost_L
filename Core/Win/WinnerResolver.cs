@@ -50,6 +50,15 @@ public static class WinnerResolver
         // 役職が宣言した単独勝利・乗っ取り (WinTakeOverStage.AfterSoloWins)
         WinTakeOvers.RunAfterSoloWins(ref ctx.Reason, ctx.Original);
 
+        return ResolveAdditional(ctx.Reason);
+    }
+
+    /// <summary>
+    /// 勝者の陣営が決まった後の段 (追加勝利 → 後から決める勝ち方 → 確定敗北 → 役職ごとの処理)。
+    /// 役職がその場で試合を終わらせる勝ち (ワーカホリックなど) は、単独勝利の上書きを受けずにここだけを通す
+    /// </summary>
+    public static GameOverReason ResolveAdditional(GameOverReason reason)
+    {
         // 1 人分の例外で、残りの人の追加勝利や後の NeverWins の除外を飛ばさない
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -81,10 +90,10 @@ public static class WinnerResolver
         // 勝利処理がほぼ終わった後の役職ごとの処理
         foreach (var pc in Main.AllPlayerControls)
         {
-            try { pc.GetRoleClass()?.CheckWinner(ctx.Reason); }
+            try { pc.GetRoleClass()?.CheckWinner(reason); }
             catch (Exception ex) { Logger.Exception(ex, "CheckWinner"); }
         }
-        return ctx.Reason;
+        return reason;
     }
 
     /// <summary>クルー勝利・インポスター勝利の時に、その陣営の人を勝者に入れる。</summary>

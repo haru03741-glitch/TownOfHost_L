@@ -75,7 +75,7 @@ public sealed class NiceWorkaholic : RoleBase
 
         GameManager.Instance.enabled = false;
         // 試合の終わりの流れ (結果の画面に向けた幽霊の役職の配りと蘇生) を通してから終わりを送る
-        GameEndChecker.StartEndGame(GameOverReason.CrewmatesByTask);
+        GameEndChecker.StartEndGame(TownOfHostL.Core.Win.WinnerResolver.ResolveAdditional(GameOverReason.CrewmatesByTask));
 
         return true;
     }
