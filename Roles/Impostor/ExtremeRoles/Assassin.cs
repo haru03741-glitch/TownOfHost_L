@@ -388,33 +388,22 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
 
         if (NowState is AssassinMeeting.Guessing)
         {
-            var name = Camouflage.PlayerSkins.TryGetValue(Player.PlayerId, out var cos) ? cos.PlayerName : "^a^";
             var tage = Camouflage.PlayerSkins.TryGetValue(GuessId, out var tcos) ? tcos.PlayerName : GetString("AssassinGuessFallbackName");
 
-            if (GuessId is not byte.MaxValue)
-            {
-                NowState = AssassinMeeting.DieWait;
-                Player.RpcSetName(string.Format(GetString("AssassinGuessNonCollect"), tage) + "<size=0>");
-                MeetingVoteManager.Voteresult = string.Format(GetString("AssassinGuessNonCollect"), tage);
-                Logger.Info($"{GuessId}マーリンじゃない!", "Assassin");
-            }
             if (PlayerState.GetByPlayerId(GuessId)?.GetNowMainRole() is CustomRoles.Merlin)
             {
                 NowState = AssassinMeeting.Collected;
-                Player.RpcSetName(string.Format(GetString("AssassinGuessCollect"), tage) + "<size=0>");
                 MeetingVoteManager.Voteresult = string.Format(GetString("AssassinGuessCollect"), tage);
                 Logger.Info($"{GuessId}マーリンだ!", "Assassin");
             }
             else
             {
                 NowState = AssassinMeeting.DieWait;
-                Player.RpcSetName(string.Format(GetString("AssassinGuessNonCollect"), tage) + "<size=0>");
                 MeetingVoteManager.Voteresult = string.Format(GetString("AssassinGuessNonCollect"), tage);
+                Logger.Info($"{GuessId}マーリンじゃない!", "Assassin");
             }
             Exiled = Player.Data;
-            // アサシン会議の段取り (名前を戻す) なので役職が外れても走らせる
-            var assassinPc = Player;
-            _ = new LateTask(() => { if (assassinPc) assassinPc.RpcSetName(name); }, 6f, "AssassinSetName");
+            ExileScreenText.Reserve(Player.PlayerId, MeetingVoteManager.Voteresult);
             return true;
         }
         else

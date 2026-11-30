@@ -56,22 +56,59 @@ public static class NameParts
             if (getSuffix != null) sb.Append(getSuffix(seer, seen, isMeeting));
         }
         if (!isMeeting)
+        {
             sb.Append(TargetDeadArrow.GetDeadBodiesArrow(seer, seen ?? seer));
+            if (seen == null || NativeObject.Same(seer, seen)) AppendOwnNotice(sb, seer);
+        }
         return sb;
+    }
+    /// <summary>
+    /// 自分の名前の下に出す知らせ (追放者の陣営・役職の説明)。名前と入れ替えずに、必ず名前を残して下の行に足す。
+    /// 名前を入れ替えると、会議の名札・チャット・結果画面など名前を読む画面すべてに文が出る
+    /// </summary>
+    private static void AppendOwnNotice(StringBuilder sb, PlayerControl seer)
+    {
+        if (PlayerTraits.LearnsExiledTeam(seer)) AppendLine(sb, Sending.ExiledTeamText());
+        // ホストの画面には役職の説明が HUD に出るので、「役職説明を非ホストにも表示する」はホストには足さない
+        if (ModeCatalog.IsCatchCat || (!seer.AmOwner && MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool()))
+            AppendLine(sb, Utils.ColorString(seer.GetRoleColor(), seer.GetRoleInfo()));
+    }
+    /// <summary>
+    /// 1 つの文を 1 行として足す。前後の改行を落とし、閉じていない文字の大きさの指定は閉じる
+    /// (前の文と 1 行につながったり、空の行が挟まったり、大きさが次の行まで続いたりしないように)
+    /// </summary>
+    public static void AppendLine(StringBuilder sb, string text)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        text = text.Trim('\r', '\n');
+        if (text.Length == 0) return;
+        if (sb.Length > 0) sb.Append("\r\n");
+        sb.Append(text);
+        for (int open = Count(text, "<size=") - Count(text, "</size>"); open > 0; open--) sb.Append("</size>");
+    }
+    private static int Count(string text, string part)
+    {
+        int count = 0;
+        for (int at = text.IndexOf(part, System.StringComparison.Ordinal); at >= 0; at = text.IndexOf(part, at + part.Length, System.StringComparison.Ordinal)) count++;
+        return count;
     }
     /// <summary>他人 (またはホストの画面での自分) の名前の下に並べる物。役職に関わらない下段の後にサフィックス</summary>
     public static StringBuilder AppendSeenSuffix(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
-        sb.Append(CustomRoleManager.GetLowerTextOthers(seer, seen, isMeeting));
-        return AppendSuffix(sb, seer, seen, isMeeting);
+        AppendLine(sb, CustomRoleManager.GetLowerTextOthers(seer, seen, isMeeting));
+        int lower = sb.Length;
+        AppendSuffix(sb, seer, seen, isMeeting);
+        // 下段の文と矢印などを 1 行につなげない
+        if (lower > 0 && sb.Length > lower && sb[lower] is not ('\r' or '\n')) sb.Insert(lower, "\r\n");
+        return sb;
     }
     /// <summary>客へ送る自分の名前の最下段 (ホストは HUD に出すので使わない)</summary>
     public static StringBuilder AppendSelfLower(StringBuilder sb, PlayerControl seer, bool isMeeting)
     {
-        sb.Append(VentEnterTask.GetLowerText(seer, isForMeeting: isMeeting));
-        sb.Append(HamoMeeting.LowerText(seer, isMeeting));
-        sb.Append(seer.GetRoleClass()?.GetLowerText(seer, isForMeeting: isMeeting));
-        sb.Append(CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isMeeting));
+        AppendLine(sb, VentEnterTask.GetLowerText(seer, isForMeeting: isMeeting));
+        AppendLine(sb, HamoMeeting.LowerText(seer, isMeeting));
+        AppendLine(sb, seer.GetRoleClass()?.GetLowerText(seer, isForMeeting: isMeeting));
+        AppendLine(sb, CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isMeeting));
         return sb;
     }
 

@@ -411,10 +411,10 @@ public static partial class CustomRoleManager
     public static string GetLowerTextOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         if (LowerOthers.Count == 0) return "";
-        var sb = new StringBuilder(100);
+        var sb = new System.Text.StringBuilder(100);
         foreach (var lower in LowerOthers)
         {
-            sb.Append(lower(seer, seen, isForMeeting, isForHud));
+            TownOfHostL.Core.NameParts.AppendLine(sb, lower(seer, seen, isForMeeting, isForHud));
         }
         return sb.ToString();
     }

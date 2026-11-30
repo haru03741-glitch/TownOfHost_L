@@ -136,6 +136,7 @@ public sealed class LoyalDoggy : RoleBase
     }
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
+        if (isForMeeting && !Player.IsAlive()) return "";
         //seenが省略の場合seer
         seen ??= seer;
         //seerおよびseenが自分である場合以外は関係なし

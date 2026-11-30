@@ -174,7 +174,8 @@ public static class DeviceTimer
         if (!IsActive || showInMeeting == null || !showInMeeting.GetBool() || plateOnName == null || !plateOnName.GetBool()) return "";
         if (seer == null || (seer.IsAlive() && !CanSeeInMeeting(seer))) return "";
         var body = plateSnapshot ?? PlateBody();
-        return body == "" ? "" : $"<size=60%>{body}</size>";
+        // 名札は本人の画面だと役職の行と名前も入る。大きいと枠からはみ出すので小さくし、語の途中で折り返さない
+        return body == "" ? "" : $"<size=45%><nobr>{body}</nobr></size>";
     }
 
     /// <summary>名前の下に残り時間を出す人 (生きている人のうち PlayerId がいちばん大きい人)</summary>

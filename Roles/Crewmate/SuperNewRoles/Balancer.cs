@@ -76,8 +76,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         Id = 255;
 
-        nickname = null;
-
         Holdings.Subscribe(CustomRoleManager.MarkOthers, OtherMark);
 
     }
@@ -98,7 +96,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     public static int meetingtime;
 
-    static string nickname;
 
     static bool CanUseAllAlive; //誰かが死亡するまで、能力を使えない
 
@@ -184,11 +181,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             }
 
-            if (nickname != null)
-
-                Main.nickName = nickname;
-
-            nickname = null;
 
         }
 
@@ -554,30 +546,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             Exiled = null;
 
-            //追放画面が出てくるちょい前に名前を変える
-
-            _ = new LateTask(() =>
-
-            {
-
-                //ホストなら別の処理
-
-                if (exileId is 0)
-
-                {
-
-                    nickname = Main.nickName;
-
-                    Main.nickName = GetString("Balancer.Executad") + "<size=0>";
-
-                }
-
-                else
-
-                    ex.RpcSetName(GetString("Balancer.Executad") + "<size=0>");
-
-            }, 4f, "dotiramotuihou☆");
-
             var toExile = data.Keys.ToArray();
 
             bool Iscrew = false;
@@ -654,7 +622,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             foreach (var pc in Main.AllPlayerControls.Where(pc => pc.PlayerId == Target1 || pc.PlayerId == Target2))
 
-                pc.RpcSetName("<#ff1919>Ω<i><u>" + Utils.ColorString(RoleInfo.RoleColor, Main.AllPlayerNames[pc.PlayerId]) + "</u>");
+                pc.RpcSetName("<#ff1919>Ω<i><u>" + Utils.ColorString(RoleInfo.RoleColor, Main.AllPlayerNames[pc.PlayerId]) + "</u></i></color>");
 
             _ = new LateTask(() =>
 
@@ -743,11 +711,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-            if (nickname != null)
-
-                Main.nickName = nickname;
-
-            nickname = null;
 
 
 

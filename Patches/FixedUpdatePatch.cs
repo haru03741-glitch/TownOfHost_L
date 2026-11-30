@@ -209,30 +209,6 @@ namespace TownOfHostL
                     Mark.Clear();
                     Suffix.Clear();
 
-                    // 名前色等の処理（seer・target の null をチェックしつつ）
-                    try
-                    {
-                        if (target.AmOwner && AmongUsClient.Instance.IsGameStarted)
-                        {
-                            if (TownOfHostL.Core.PlayerTraits.LearnsExiledTeam(target))
-                            {
-                                string str = Sending.RealNameChange();
-                                if (!string.IsNullOrEmpty(str))
-                                {
-                                    RealName = str;
-                                }
-                            }
-                            else if (ModeCatalog.IsCatchCat)
-                            {
-                                RealName = Utils.ColorString(seer.GetRoleColor(), seer.GetRoleInfo());
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.Warn($"名前変更処理で例外: {ex.Message}", "FixedUpdatePatch");
-                    }
-
                     // NameColorManager 準拠の処理（安全第一でラップ）
                     try
                     {

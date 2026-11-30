@@ -123,7 +123,7 @@ static class VentEnterTask
     {
         var id = seer.PlayerId;
         if (!PlayerIdList.Contains(id)) return string.Empty;
-        if (isForMeeting) return "";
+        if (isForMeeting || !seer.IsAlive()) return "";
 
         //seenが省略の場合seer
         seen ??= seer;

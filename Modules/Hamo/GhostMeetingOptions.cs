@@ -180,7 +180,9 @@ public static class HamoMeeting
     {
         if (isTie) return GetString("votetie");
         if (exiled == null) return GetString("voteskip");
-        var playername = Utils.ColorString((Color)(Main.PlayerColors.TryGetValue(exiled.PlayerId, out var c) ? c : Color.white), exiled.PlayerName);
+        var playername = Utils.ColorString((Color)(Main.PlayerColors.TryGetValue(exiled.PlayerId, out var c) ? c : Color.white),
+            // ホストの手元の名前は役職の色などが付いた表示なので、本当の名前を使う
+            Main.AllPlayerNames.TryGetValue(exiled.PlayerId, out var realName) ? realName : exiled.PlayerName);
         var role = PlayerState.GetByPlayerId(exiled.PlayerId)?.GetNowMainRole() ?? CustomRoles.NotAssigned;
         if (On && Options.ShowVoteResult.GetBool() && role is not CustomRoles.NotAssigned)
         {

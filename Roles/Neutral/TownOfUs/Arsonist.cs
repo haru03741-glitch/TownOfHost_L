@@ -193,6 +193,7 @@ public sealed class Arsonist : RoleBase, IKiller
     }
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
+        if (!Player.IsAlive()) return "";
         if (isForMeeting) return "";
         //seenが省略の場合seer
         seen ??= seer;

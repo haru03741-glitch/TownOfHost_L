@@ -50,7 +50,8 @@ public static class Sending
     {
         ExiledPlayer = null;
     }
-    public static string RealNameChange()
+    /// <summary>追放された人がインポスターだったかの文 (名前の下に出す)。追放が無ければ空</summary>
+    public static string ExiledTeamText()
     {
         if (ExiledPlayer == null) return string.Empty;
 

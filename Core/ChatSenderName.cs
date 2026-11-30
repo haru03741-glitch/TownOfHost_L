@@ -68,6 +68,8 @@ public static class ChatSenderName
     public static string RestoreFor(PlayerControl sender, PlayerControl seer = null)
     {
         if (!GameStates.IsInGame) return sender.Data.PlayerName;
+        // 追放の画面の文を見せている間は、その文のまま戻す
+        if (!sender.Data.IsDead && GameDataSerializePatch.SharedNameOverride.TryGetValue(sender.PlayerId, out var shared)) return shared;
         if (GameStates.IsMeeting) return sender.GetRealName(isMeeting: true);
         var name = Main.AllPlayerNames.TryGetValue(sender.PlayerId, out var realName) ? realName : sender.Data.PlayerName;
         if (Main.CheckShapeshift.TryGetValue(sender.PlayerId, out var shifted) && shifted

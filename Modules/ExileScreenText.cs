@@ -19,12 +19,34 @@ public static class ExileScreenText
 
     private static byte shownId = byte.MaxValue;
     private static string shownText;
+    // 名前を差し替えるまでの待ち。追放の画面は投票の結果から 5 秒後に閉じ始めるので、その少し前まで待ち、
+    // 結果を見ている間のチャットなどに差し替えた名前が出る時間を短くする
+    private const float SendDelay = 3f;
+    // 役職が決めた文 (アサシンの答え合わせなど)。設定より優先する
+    private static byte reservedId = byte.MaxValue;
+    private static string reservedText;
 
     [Attributes.GameModuleInitializer]
     public static void Init()
     {
         shownId = byte.MaxValue;
         shownText = null;
+        reservedId = byte.MaxValue;
+        reservedText = null;
+    }
+
+    /// <summary>この後の締めで id が追放される時に、追放の画面に出す文を決めておく</summary>
+    public static void Reserve(byte id, string text)
+    {
+        reservedId = id;
+        reservedText = text;
+    }
+
+    /// <summary>締めで使われなかった文を次の会議へ残さない</summary>
+    public static void ClearReserved()
+    {
+        reservedId = byte.MaxValue;
+        reservedText = null;
     }
 
     private enum Mode { Off, Name, Team, Role }
@@ -38,14 +60,17 @@ public static class ExileScreenText
         if (pc == null) return;
         bool revealer = pc.Is(CustomRoles.Revealer);
         if (revealer) Revealer.OnExiled(pc);
+        string reserved = reservedId == pc.PlayerId ? reservedText : null;
+        reservedId = byte.MaxValue;
+        reservedText = null;
         if (!showOnExileScreen) return;
 
         var mode = (Mode)Options.ExileScreenMode.GetValue();
         // リヴェラーは設定に関わらず役職を出す
         if (revealer) mode = Mode.Role;
-        if (mode == Mode.Off) return;
+        if (reserved == null && mode == Mode.Off) return;
 
-        string text = Build(pc, mode, revealer);
+        string text = reserved != null ? reserved + HideRest : Build(pc, mode, revealer);
         int bytes = Encoding.UTF8.GetByteCount(text);
         if (bytes > MaxBytes)
         {
@@ -55,9 +80,15 @@ public static class ExileScreenText
 
         shownId = pc.PlayerId;
         shownText = text;
-        // 会議の終わりに暗転対策が PlayerInfo を送り直しても戻らないよう、PlayerInfo の名前も揃える
-        GameDataSerializePatch.SharedNameOverride[pc.PlayerId] = text;
-        pc.RpcSetName(text);
+        _ = new LateTask(() =>
+        {
+            // 待つ間に会議を強制的に閉じた・抜けた・試合が終わった時は差し替えない
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || shownId != pc.PlayerId) return;
+            if (!GameStates.IsMeeting || GameEndChecker.EndingStarted) return;
+            // 会議の終わりに暗転対策が PlayerInfo を送り直しても戻らないよう、PlayerInfo の名前も揃える
+            GameDataSerializePatch.SharedNameOverride[pc.PlayerId] = text;
+            pc.RpcSetName(text);
+        }, SendDelay, "ExileScreenText.Send");
         // 戻す時は覚え書きを捨てて NotifyRoles に組み直させる (素の名前を全員へ送ると、見る人ごとの名前が消える)
         byte id = pc.PlayerId;
         _ = new LateTask(() =>

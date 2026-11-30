@@ -1572,6 +1572,9 @@ public static partial class Utils
         //ミーティング中の呼び出しは不正
         if (GameStates.IsMeeting) return;
 
+        // 終わりの送信で素の名前に戻しているので、役職の行などを送り直して結果画面の名前を崩さない
+        if (GameEndChecker.EndingStarted) return;
+
         if (MushroomMixupUpdateSystemPatch.InSabotage) return; //キノコカオス中は無効
 
         var logger = Logger.Handler("NotifyRoles");
@@ -1622,9 +1625,6 @@ public static partial class Utils
             //RealNameを取得 なければ現在の名前をRealNamesに書き込む
             string SeerRealName = seer.GetRealName(isForMeeting);
 
-            if (!isForMeeting && (ModeCatalog.IsCatchCat || (MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool())))
-                SeerRealName = seer.GetRoleInfo();
-
             //seerの役職名とSelfTaskTextとseerのプレイヤー名とSelfMarkを合成
             var (enabled, text) = GetRoleNameAndProgressTextData(isForMeeting, seer);
             string SelfRoleName = enabled ? $"<size={fontSize}>{text}</size>" : "";
@@ -1644,23 +1644,13 @@ public static partial class Utils
             //trueRoleNameでColor上書きあればそれにする
             seer.GetRoleClass()?.ApplyShownMainRole(ref SelfNameColor, ref t);//colorのみ
 
-            bool selfNameOriginal = true;
-            if (TownOfHostL.Core.PlayerTraits.LearnsExiledTeam(seer))
-            {
-                string str = Sending.RealNameChange();
-                if (str != string.Empty)
-                {
-                    SelfName.Append(str);
-                    selfNameOriginal = false;
-                }
-            }
             if (Options.IsSyncColorMode && isForMeeting && seer.IsAlive() &&
                 !seer.Is(CustomRoleTypes.Impostor) &&
                 !keepsOwnNameInSyncColor)
             {
                 SelfName.Append($"{ColorString(Color.white, SeerRealName)}{SelfDeathReason}{SelfMark}");
             }
-            else if (selfNameOriginal)
+            else
             {
                 SelfName.Append($"{ColorString(SelfNameColor, SeerRealName)}{SelfDeathReason}{SelfMark}");
             }
@@ -1828,7 +1818,7 @@ public static partial class Utils
 
     public static void SetKillFlashAfterDead(PlayerControl pc, bool isHost = false)
     {
-        string name = pc.Data.PlayerName;
+        string name = pc.GetPlainName();
         if (!Main.KillFlashAfterDead.Contains(name))
         {
             // 登録
@@ -1849,7 +1839,7 @@ public static partial class Utils
     public static bool CheckKillFlashAfterDead(PlayerControl pc)
     {
         if (pc.IsAlive()) return false;
-        string name = pc.Data.PlayerName;
+        string name = pc.GetPlainName();
         return Main.KillFlashAfterDead.Contains(name);
     }
 

@@ -74,10 +74,13 @@ public static class PlayerRoleExtensions
         return Utils.ColorString(Main.PlayerColors.TryGetValue(player.PlayerId, out var c) ? (Color)c : Color.white, $"{name}");
     }
     public static string ColoredName(this byte playerId) => Utils.GetPlayerById(playerId)?.ColoredName() ?? "";
+    /// <summary>本当の名前。試合中のホストの手元の PlayerName は役職などの付いた表示なので、文にはこれを使う</summary>
+    public static string PlainName(this NetworkedPlayerInfo player)
+        => GameStates.IsInGame && Main.AllPlayerNames != null && Main.AllPlayerNames.TryGetValue(player.PlayerId, out var name) ? name : player.PlayerName;
     public static string ColoredName(this NetworkedPlayerInfo player)
     {
         if (player == null) return "";
-        return Utils.ColorString(Main.PlayerColors.TryGetValue(player.PlayerId, out var c) ? (Color)c : Color.white, player.PlayerName);
+        return Utils.ColorString(Main.PlayerColors.TryGetValue(player.PlayerId, out var c) ? (Color)c : Color.white, player.PlainName());
     }
 
     /// <summary>

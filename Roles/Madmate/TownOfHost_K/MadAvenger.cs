@@ -138,13 +138,14 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
     }
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
+        if (!Player.IsAlive()) return "";
         //seenが省略の場合seer
         seen ??= seer;
         if (GameStates.CalledMeeting) return "";
         //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
-        return Utils.ColorString(IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? Palette.ImpostorRed : Palette.DisabledGrey, IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? "\n" + GetString("MadAvengerchallengeMeeting") : "\n" + GetString("MadAvengerreserve"));
+        return Utils.ColorString(IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? Palette.ImpostorRed : Palette.DisabledGrey, IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? GetString("MadAvengerchallengeMeeting") : GetString("MadAvengerreserve"));
     }
     public override void OnReportDeadBody(PlayerControl ___, NetworkedPlayerInfo __)
     {

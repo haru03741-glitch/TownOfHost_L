@@ -155,6 +155,7 @@ public sealed class FireWorks : RoleBase, IImpostor
             State = FireWorksState.ReadyFire;
             Utils.NotifyRoles();
         }
+        if (isForMeeting || !Player.IsAlive()) return "";
         switch (State)
         {
             case FireWorksState.Initial:

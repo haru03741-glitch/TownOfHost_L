@@ -157,6 +157,7 @@ public static partial class MeetingHudPatch
                 TargetDeadArrow.OnStartMeeting();
 
                 Sending.OnStartMeeting();
+                Modules.ExileScreenText.ClearReserved();
 
                 // 前の会議で追放されたリヴェラーの役職を次の会議(今)から公開
                 Revealer.OnStartMeeting();
@@ -256,7 +257,7 @@ public static partial class MeetingHudPatch
                 foreach (var Exiled_Target in RevengeTargetPlayer)
                 {
                     messageList.Add(string.Format(GetString("Message.RevengeText"),
-                        $"{Exiled_Target.exiled.PlayerName}{Exiled_Target.exiled.ColorName.Color(Exiled_Target.exiled.Color)}", $"{Exiled_Target.revengeTarget.PlayerName}{Exiled_Target.revengeTarget.ColorName.Color(Exiled_Target.revengeTarget.Color)}"));
+                        $"{Exiled_Target.exiled.PlainName()}{Exiled_Target.exiled.ColorName.Color(Exiled_Target.exiled.Color)}", $"{Exiled_Target.revengeTarget.PlainName()}{Exiled_Target.revengeTarget.ColorName.Color(Exiled_Target.revengeTarget.Color)}"));
                 }
             }
 
@@ -434,7 +435,7 @@ public static partial class MeetingHudPatch
                     MeetingVoteManager.OnMeetingKill(player.PlayerId);
 
                     string formatTag = "<size=70%><line-height=1.6pic>";
-                    Utils.SendMessageAutoSplit($"{formatTag}{string.Format(GetString("Message.Executed"), player.Data.PlayerName)}", true);
+                    Utils.SendMessageAutoSplit($"{formatTag}{string.Format(GetString("Message.Executed"), player.GetPlainName())}", true);
                     Logger.Info($"{player.GetNameWithRole()}を処刑しました", "Execution");
                 });
             }

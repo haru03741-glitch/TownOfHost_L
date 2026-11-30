@@ -675,6 +675,9 @@ public static class SpectreDishes
         Logger.Info($"{pc.GetNameWithRole()}: お揚げを食べた (皿 {dish.Id})", "Spectre");
     }
 
+    /// <summary>部屋の名前を 3 つずつ折り返す (名前の下の文は折り返されず、頭上で横に長く伸びるため)</summary>
+    private static string JoinRooms(string[] rooms)
+        => string.Join("\n", rooms.Chunk(3).Select(line => string.Join(" / ", line)));
     /// <summary>下の文字: 食べている途中の表示と、お揚げの載った (または空の) 皿のある部屋</summary>
     public static string LowerText(PlayerControl seer, bool showDishes, bool full)
     {
@@ -683,7 +686,7 @@ public static class SpectreDishes
         if (showDishes)
         {
             var rooms = All.Where(d => d.Ate != full).Select(d => d.Position.GetShipRoomName()).Where(r => r != "").Distinct().ToArray();
-            var dishText = string.Format(GetString(full ? "SpectreFullDishes" : "SpectreEmptyDishes"), rooms.Length == 0 ? "-" : string.Join(" / ", rooms));
+            var dishText = string.Format(GetString(full ? "SpectreFullDishes" : "SpectreEmptyDishes"), rooms.Length == 0 ? "-" : JoinRooms(rooms));
             text = text == "" ? dishText : text + "\n" + dishText;
         }
         return text == "" ? "" : Utils.ColorString(Spectre.RoleInfo.RoleColor, text);
