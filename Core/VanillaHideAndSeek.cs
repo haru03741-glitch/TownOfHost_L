@@ -199,7 +199,7 @@ public static class VanillaHideAndSeek
         var opts = gom.CurrentGameOptions;
         SettingsUI.VanillaGame.KeepRoomLanguage(opts, room);
         // 本編が保存するのは GameHostOptions。切り替えた後は今の設定と別の物なので、向け直さないと設定画面で変えた値が保存されない
-        if (opts != null) gom.GameHostOptions = opts;
+        if (opts != null) gom.GameHostOptions = opts; // ロビーで部屋の設定を置き換える
     }
 
     private static IGameOptions OptionsOf(GameOptionsManager gom, GameModes mode) => mode == GameModes.HideNSeek
