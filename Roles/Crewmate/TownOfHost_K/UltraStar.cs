@@ -195,7 +195,10 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
                 KillCool = Optionkillcool.GetFloat();
 
-                CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2);
+                // キルボタンは持たないので、自動のキルの判定の間だけキルを使える扱いにする
+                autoKilling = true;
+                try { CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2); }
+                finally { autoKilling = false; }
 
                 Utils.MarkEveryoneDirtySettings();
 
@@ -277,6 +280,8 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
     bool IKiller.CanKill => false;
 
     bool IKiller.IsKiller => true;
+    bool autoKilling;
+    bool IKiller.CanUseKillButton() => autoKilling;
 
     public SchrodingerCat.TeamType SchrodingerCatChangeTo => SchrodingerCat.TeamType.Crew;
 
