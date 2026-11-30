@@ -77,6 +77,8 @@ public static class FirstTurnMeeting
     {
         if (!AmongUsClient.Instance.AmHost || GameStates.IsLobby || GameStates.IsMeeting || MeetingStates.MeetingCalled) return;
         if (!GameStates.IsInGame) return;
+        // 会議の間は、役職を送っても暗転対策の見え方とぶつかる
+        IntroSelfRole.ReleaseAll(false);
         var notSpawned = Main.AllAlivePlayerControls.Count(pc => pc != null && !(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true));
         if (notSpawned > 0 && waited < MaxWait)
         {

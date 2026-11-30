@@ -401,6 +401,8 @@ class IntroCutsceneDestroyPatch
         Main.introDestroyed = true;
         Main.IntroEndTime = DateTime.Now;
         if (AmongUsClient.Instance.AmHost) Modules.Net.OutfitSync.FlushPending();
+        // 初回のクールの直しより先に、本当の基底を送る
+        if (AmongUsClient.Instance.AmHost) Modules.IntroSelfRole.OnHostIntroEnd();
         if (AmongUsClient.Instance.AmHost)
         {
             if (!GameMap.IsAirship)
