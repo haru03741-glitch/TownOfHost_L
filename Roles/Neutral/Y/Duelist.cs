@@ -40,7 +40,7 @@ public sealed class Duelist : RoleBase, IAdditionalWinner, IAdditionalWinGranter
     bool ChoosingNow => Archenemy == null && !FirstTurnMeeting.CantAbilityNow;
     // この会議が宿敵を選ぶ会議だった
     bool hadChance;
-    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow;
+    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow && TownOfHostL.Modules.SelfVoteManager.Canuseability();
     public override void AfterMeetingTasks()
     {
         // 選ぶ会議で誰も選ばなかった (投票しなかった) ら自滅する

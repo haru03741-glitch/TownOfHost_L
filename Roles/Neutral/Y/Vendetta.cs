@@ -55,7 +55,7 @@ public sealed class Vendetta : RoleBase, IKiller, IAdditionalWinner
     bool ChoosingNow => !isChooseTarget && !FirstTurnMeeting.CantAbilityNow;
     // この会議が対象を選ぶ会議だった
     bool hadChance;
-    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow;
+    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow && TownOfHostL.Modules.SelfVoteManager.Canuseability();
     private bool killedThisTurn = false;
     private bool selfKill = false;
 
