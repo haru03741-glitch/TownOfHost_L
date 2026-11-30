@@ -188,7 +188,7 @@ public sealed class Psychic : RoleBase
     private bool KnowTargetRoleColor(PlayerControl target)
     {
         if (!VentSelect.IsShowTargetRole(Player, target)) return false;
-        if (!ConfirmCamp.GetBool()) return false;   //役職表示
+        if (ConfirmCamp.GetBool()) return false;   //陣営表示なら役職の色は付けない
         if (KillerOnly.GetBool() &&
         !TownOfHostL.Core.PlayerTraits.IsKillerForDivination(target)) return false;
         return true;
