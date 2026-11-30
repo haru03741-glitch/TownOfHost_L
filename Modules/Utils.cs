@@ -550,7 +550,7 @@ public static partial class Utils
         // 並び: 大きな役職名 → 少し大きなイントロ → 陣営・置き換え役職・判定の表 → From → 説明 (1 文 1 行) → 設定 (別の通)
         var r = role.VanillaRoleConversion();
         SendRoleCard(role, GetString(role.ToString()), Translator.HasString(role + "Info") ? GetString(role + "Info") : null,
-            GetRoleInfoLongText(r), PlayerId, !role.IsDontShowOptionRole());
+            GetRoleInfoLongText(r), PlayerId, !role.IsDontShowOptionRole() && (PlayerId == byte.MaxValue || !Options.HideGameSettings.GetBool()));
     }
 
     // 陣営の名前を陣営の色で (属性は「属性」)
@@ -607,8 +607,16 @@ public static partial class Utils
     static string SplitSentences(string s) => string.IsNullOrEmpty(s) ? "" : SentenceEnd.Replace(s, "。\n");
 
     // Help Now
+    /// <summary>「ゲーム設定を隠す」で、参加者のコマンドには設定を見せない時に、その返事を送って true</summary>
+    private static bool HideSettingsFrom(byte PlayerId)
+    {
+        if (!Options.HideGameSettings.GetBool() || PlayerId == byte.MaxValue) return false;
+        SendMessageAutoSplit(GetString("Message.HideGameSettings"), true, "", PlayerId);
+        return true;
+    }
     public static void ShowActiveSettingsHelp(byte PlayerId = byte.MaxValue)
     {
+        if (HideSettingsFrom(PlayerId)) return;
         string formatTag = "<size=65%><line-height=1.5pic>";
 
         if (ModeCatalog.IsCatchCat)
@@ -1023,6 +1031,7 @@ public static partial class Utils
     public static string SettingLine(string name, string value) => $"{name}：<color=#8fd3ff>{value}</color>";
     public static void ShowVanillaSetting(byte PlayerId = byte.MaxValue)
     {
+        if (HideSettingsFrom(PlayerId)) return;
         string formatTag = $"<size=70%><line-height=1.6pic>";
 
         StringBuilder message = new();
