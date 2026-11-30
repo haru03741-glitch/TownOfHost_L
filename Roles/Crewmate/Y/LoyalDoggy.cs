@@ -105,8 +105,8 @@ public sealed class LoyalDoggy : RoleBase
         if (masterDecision && !Master.IsAlive() && !masterIsDead)
         {
             masterIsDead = true;
-            if (OptionIsInfoPoor.GetBool()) Player.RpcSetCustomRole(CustomRoles.InfoPoor);
-            if (OptionIsClumsy.GetBool()) Player.RpcSetCustomRole(CustomRoles.Clumsy);
+            if (IgnoreTaskAfterDeadMaster && OptionIsInfoPoor.GetBool()) Player.RpcSetCustomRole(CustomRoles.InfoPoor);
+            if (IgnoreTaskAfterDeadMaster && OptionIsClumsy.GetBool()) Player.RpcSetCustomRole(CustomRoles.Clumsy);
         }
     }
     /// <summary>主人が死んだらタスクを免除する設定なら、主人を決めた忠犬のタスクを主人の死後に免除する</summary>
