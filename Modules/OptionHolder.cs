@@ -1232,8 +1232,8 @@ public static partial class Options
         ImpL = 26000,
 
         // Madmate
-        MadTOH = 28500,
-        MadY = 29000,
+        MadTOH = 28000,
+        MadY = 28500,
         MadL = 29500,
 
         // Crewmate
