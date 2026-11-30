@@ -148,7 +148,8 @@ public class MeetingVoteManager
                 doVote = roleDoVote;
             }
         }
-        numVotes = PlusVote.OnVote(voter, numVotes);
+        // 役職が数えないと決めた票 (決闘者の宿敵選びなど) は増やさない
+        if (numVotes > 0) numVotes = PlusVote.OnVote(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)
