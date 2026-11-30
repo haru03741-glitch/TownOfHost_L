@@ -72,6 +72,14 @@ public sealed class DecoyClone
     // 体を戻した後、行き違いで届くキルを待つ時間
     private const float LateKillWindow = 2f;
     private const float DespawnAfterKill = 0.6f;
+    // キルから、借りた PlayerInfo の死亡を取り消すまでの時間。死亡の間は本編が分身を隠す。キルの演出が終わる時に取り消し済みだと
+    // また見えてしまうので、それより後にする (早く届いても、消すまで立って見えるだけ)
+    private const float RestoreDelay = 0.17f;
+    // 殺せる人が分身にこれより近づいたら、代わりに倒れる体を用意する
+    private const float StuntRange = 6f;
+    // 代わりに倒れる体が PlayerInfo を借りる人は、分身からこれより離れている人から選ぶ (キルの時に、その人の姿が一瞬消える)
+    private const float StuntLenderRange = 11f;
+    private static readonly Vector2 StuntSpot = new(50f, 50f);
     // キルの演出の途中の死体は、客の画面から消さない
     private const float BodySettle = 2.5f;
     // 歩きの電文の間隔と 1 通の点の数。歩くのは新しい方から全体で MaxWalking 体まで (残りは立ち止まる)
@@ -102,6 +110,12 @@ public sealed class DecoyClone
         public bool Again;
     }
 
+    private sealed class Restore
+    {
+        public byte Owner;
+        public List<byte> Clients;
+    }
+
     private sealed class Body
     {
         public byte Owner;
@@ -118,6 +132,7 @@ public sealed class DecoyClone
     private static readonly Dictionary<(byte Killer, byte Owner), float> released = new();
     // 分身の死体 (会議まで)
     private static readonly List<Body> bodies = new();
+    private static readonly List<Restore> restores = new();
     private static float nextPinCheckAt;
     // 持ち主の PlayerId → ベント・はしご・動く床を最後に使っていた時刻
     private static readonly Dictionary<byte, float> busyAt = new();
@@ -127,6 +142,11 @@ public sealed class DecoyClone
     public byte OwnerId { get; }
     private readonly CustomNetObject cno;
     private Vector2 pos;
+    // 代わりに倒れる体 (地図の外に置いておく) と、その PlayerInfo を貸す人。
+    // 分身の体が倒れると、貸している持ち主の姿まで一瞬消えるので、遠くの人の PlayerInfo を借りた別の体を分身の所で倒し、分身の体はその場で消す
+    private CustomNetObject stunt;
+    private byte lenderId = byte.MaxValue;
+    private bool stuntHidden;
     private bool killed;
     private bool removed;
     // この分身の体の番号として、その客へ最後に使った物 (clientId →)
@@ -155,6 +175,7 @@ public sealed class DecoyClone
         nextPinCheckAt = 0f;
         rides = null;
         busyAt.Clear();
+        restores.Clear();
     }
 
     private DecoyClone(PlayerControl owner, Vector2 position, List<Vector2> path, CustomNetObject cno)
@@ -191,6 +212,7 @@ public sealed class DecoyClone
         ReleaseClone(this);
         all.Remove(this);
         cno.Despawn();
+        stunt?.Despawn();
     }
 
     // ---- 毎フレーム ----
@@ -222,6 +244,7 @@ public sealed class DecoyClone
         catch (Exception ex) { Logger.Exception(ex, Tag); }
         if (now < nextPinCheckAt) return;
         nextPinCheckAt = now + PinCheckInterval;
+        foreach (var clone in all) clone.CheckStunt();
         CheckPins();
         StepSettles(now);
     }
@@ -646,6 +669,53 @@ public sealed class DecoyClone
         removed = true;
         all.Remove(this);
         cno.Despawn();
+        stunt?.Despawn();
+    }
+
+    // この人の画面で、代わりの体を使ってよいか。貸す人の画面では自分が死んだことになり、貸す人のそばにいる人には姿が消えて見えるので使わない
+    private bool CanSeeStunt(PlayerControl viewer, PlayerControl lender)
+        => viewer.PlayerId != lender.PlayerId && Far(viewer, lender.transform.position);
+
+    private static bool Far(PlayerControl pc, Vector2 at) => Vector2.Distance(pc.transform.position, at) > StuntLenderRange;
+
+    private bool CanLend(PlayerControl pc)
+        => pc != null && pc.PlayerId != OwnerId && pc.IsAlive() && pc.Data != null && !pc.Data.IsDead && !pc.Data.Disconnected
+           && Far(pc, pos);
+
+    // 殺せる人が近づいたら、代わりに倒れる体を用意する。貸す人が近くへ来た・死んだ時は作り直す
+    private void CheckStunt()
+    {
+        if (IsGone || !cno.IsLive) return;
+        if (stunt != null && !stunt.IsGone && CanLend(Utils.GetPlayerById(lenderId)))
+        {
+            if (stunt.IsLive && !stuntHidden) HideStunt(Utils.GetPlayerById(lenderId));
+            return;
+        }
+        bool wanted = false;
+        foreach (var pc in Main.AllAlivePlayerControls)
+            if (pc.PlayerId != OwnerId && CanKillNow(pc) && Vector2.Distance(pc.transform.position, pos) < StuntRange) wanted = true;
+        if (!wanted) return;
+        var lender = Main.AllAlivePlayerControls.Where(CanLend).OrderByDescending(pc => Vector2.Distance(pc.transform.position, pos)).FirstOrDefault();
+        if (lender == null) return;
+        stunt?.Despawn();
+        stunt = CustomNetObject.CreateClone(lender, StuntSpot);
+        lenderId = lender.PlayerId;
+        stuntHidden = false;
+    }
+
+    // 代わりの体を、地図の外にいるうちに見えなくしておく。貸す人を少しの間だけ死亡にすると、本編が体を隠し、取り消しても隠れたまま残る
+    // (隠しておかないと、倒す時に貸した人の姿が 1 コマ映る)
+    private void HideStunt(PlayerControl lender)
+    {
+        stuntHidden = true;
+        var clients = new List<byte>();
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (!CanReceive(target) || target.PlayerId == OwnerId || stunt.IsHiddenFrom(target.OwnerId) || !CanSeeStunt(target, lender)) continue;
+            Send(target, SendOption.Reliable, m => WriteData(m, lender, dead: true));
+            clients.Add(target.PlayerId);
+        }
+        QueueRestore(lenderId, clients);
     }
 
     private void SendKill(PlayerControl killer, PlayerControl owner)
@@ -655,9 +725,20 @@ public sealed class DecoyClone
         if (!body) return;
         // 持ち主の画面では倒さずに消す (倒すと、自分の死体を自分で通報できてしまう)
         if (!owner.AmOwner) cno.HideFromClient(owner.OwnerId);
+        var clients = new List<byte>();
+        var lender = Utils.GetPlayerById(lenderId);
+        var standIn = stunt is { IsLive: true, IsGone: false } && CanLend(lender) ? stunt : null;
+        var doubleClients = new List<byte>();
         foreach (var target in Main.AllPlayerControls)
         {
             if (!CanReceive(target) || target.PlayerId == OwnerId || cno.IsHiddenFrom(target.OwnerId)) continue;
+            if (standIn != null && CanSeeStunt(target, lender) && !standIn.IsHiddenFrom(target.OwnerId))
+            {
+                SendStuntKill(killer, target, standIn, lender);
+                cno.HideFromClient(target.OwnerId);
+                doubleClients.Add(target.PlayerId);
+                continue;
+            }
             var m = MessageWriter.Get(SendOption.Reliable);
             m.StartMessage(6);
             m.Write(client.GameId);
@@ -676,22 +757,78 @@ public sealed class DecoyClone
             m.WritePacked(body.NetId);
             m.Write(body.PlayerId);
             m.EndMessage();
-            m.StartMessage(1);
-            m.WritePacked(owner.Data.NetId);
-            // 送信のパッチに、書き出しを止めさせない (止めると死亡のまま戻らない)。
-            // 宛先 1 人への書き出しで未送信の印を消さない (消すと、ほかの客へ配る更新が届かなくなる)
-            uint dirty = owner.Data.DirtyBits;
-            GameDataSerializePatch.SerializeMessageCount++;
-            try { owner.Data.Serialize(m, false); }
-            finally
-            {
-                GameDataSerializePatch.SerializeMessageCount--;
-                owner.Data.DirtyBits = dirty;
-            }
-            m.EndMessage();
+            // 分身が見えない所にいる人の画面では、その場で取り消して、持ち主の姿が消えないようにする
+            if (Far(target, pos)) WriteData(m, owner);
+            else clients.Add(target.PlayerId);
             m.EndMessage();
             client.SendOrDisconnect(m);
             m.Recycle();
+        }
+        QueueRestore(OwnerId, clients);
+        QueueRestore(lenderId, doubleClients);
+    }
+
+    private static void QueueRestore(byte who, List<byte> clients)
+    {
+        if (clients.Count == 0) return;
+        var restore = new Restore { Owner = who, Clients = clients };
+        restores.Add(restore);
+        new LateTask(() => SendRestore(restore), RestoreDelay, "DecoyCloneRestore");
+    }
+
+    // 代わりの体を分身の所へ置いて倒す。先に貸す人を死亡にしておくと、演出の頭で代わりの体が表示されない
+    private void SendStuntKill(PlayerControl killer, PlayerControl target, CustomNetObject body, PlayerControl lender)
+        => Send(target, SendOption.Reliable, m =>
+        {
+            WriteData(m, lender, dead: true);
+            var nt = body.NetTransform;
+            WriteSnap(m, nt, pos, (ushort)(nt.lastSequenceId + CloneSidStep));
+            m.StartMessage(1);
+            m.WritePacked(body.NetId);
+            m.Write(OwnerId);
+            m.EndMessage();
+            m.StartMessage(2);
+            m.WritePacked(killer.NetId);
+            m.Write((byte)RpcCalls.MurderPlayer);
+            m.WriteNetObject(body.Body);
+            m.Write((int)MurderResultFlags.Succeeded);
+            m.EndMessage();
+            m.StartMessage(1);
+            m.WritePacked(body.NetId);
+            m.Write(body.Body.PlayerId);
+            m.EndMessage();
+        });
+
+    private static void WriteData(MessageWriter m, PlayerControl owner, bool dead = false)
+    {
+        m.StartMessage(1);
+        m.WritePacked(owner.Data.NetId);
+        // 送信のパッチに、書き出しを止めさせない (止めると死亡のまま戻らない)。
+        // 宛先 1 人への書き出しで未送信の印を消さない (消すと、ほかの客へ配る更新が届かなくなる)
+        uint dirty = owner.Data.DirtyBits;
+        bool wasDead = owner.Data.IsDead;
+        GameDataSerializePatch.SerializeMessageCount++;
+        if (dead) owner.Data.IsDead = true;
+        try { owner.Data.Serialize(m, false); }
+        finally
+        {
+            GameDataSerializePatch.SerializeMessageCount--;
+            owner.Data.IsDead = wasDead;
+            owner.Data.DirtyBits = dirty;
+        }
+        m.EndMessage();
+    }
+
+    // 借りた PlayerInfo の死亡の取り消し。会議が決まった時は、待たずに送る
+    private static void SendRestore(Restore restore)
+    {
+        if (!restores.Remove(restore)) return;
+        var owner = Utils.GetPlayerById(restore.Owner);
+        if (owner == null || owner.Data == null) return;
+        foreach (byte id in restore.Clients)
+        {
+            var viewer = Utils.GetPlayerById(id);
+            if (CanReceive(viewer)) Send(viewer, SendOption.Reliable, m => WriteData(m, owner));
         }
     }
 
@@ -765,6 +902,7 @@ public sealed class DecoyClone
     public static void OnReportDeadBody()
     {
         ReleaseAll();
+        foreach (var restore in restores.ToArray()) SendRestore(restore);
         foreach (var clone in all.ToArray()) clone.Remove();
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
