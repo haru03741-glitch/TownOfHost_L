@@ -217,11 +217,24 @@ public abstract class VoteGuesser : RoleBase
     }
     private void UseGuesserAbility(CustomRoles role)
     {
+        // 守られている人は撃てない (撃たれないなら撃っていない扱い・跳ね返すなら撃った人が死ぬ)
+        bool hit = GuessCommand.Hits(targetGuess, role) && !AlwaysSuicide;
+        if (hit && targetGuess.PlayerId != Player.PlayerId)
+        {
+            var shield = GuessShield.Of(targetGuess);
+            if (shield is GuessShield.Mode.Block)
+            {
+                Utils.SendMessage(GetString("GuessShieldBlocked"), Player.PlayerId);
+                Logger.Info($"{targetGuess.GetNameWithRole().RemoveHtmlTags()} は守られていてゲスが効かなかった", "Guesser");
+                return;
+            }
+            if (shield is GuessShield.Mode.Reflect) hit = false;
+        }
         guessed = true;
         NumOfGuess--;
 
         PlayerControl target;
-        if (GuessCommand.Hits(targetGuess, role) && !AlwaysSuicide)
+        if (hit)
         {
             target = targetGuess;
             RpcGuesserMurderPlayer(target, CustomDeathReason.Shot);
