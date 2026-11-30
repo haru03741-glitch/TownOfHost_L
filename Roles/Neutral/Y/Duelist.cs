@@ -36,11 +36,11 @@ public sealed class Duelist : RoleBase, IAdditionalWinner, IAdditionalWinGranter
 
     private static HashSet<Duelist> Duelists = new(15);
     PlayerControl Archenemy;
-    /// <summary>宿敵を選ぶ会議か (まだ選んでいない・能力を使える会議。初手強制会議で能力を使えない時は次の会議)</summary>
-    bool ChoosingNow => Archenemy == null && !FirstTurnMeeting.CantAbilityNow;
+    /// <summary>宿敵を選ぶ会議か (まだ選んでいない・能力を使える会議。初手強制会議・革命会議・アサシン会議で能力を使えない時は次の会議)</summary>
+    bool ChoosingNow => Archenemy == null && TownOfHostL.Modules.SelfVoteManager.Canuseability();
     // この会議が宿敵を選ぶ会議だった
     bool hadChance;
-    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow && TownOfHostL.Modules.SelfVoteManager.Canuseability();
+    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow;
     public override void AfterMeetingTasks()
     {
         // 選ぶ会議で誰も選ばなかった (投票しなかった) ら自滅する

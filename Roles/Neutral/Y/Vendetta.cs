@@ -51,11 +51,11 @@ public sealed class Vendetta : RoleBase, IKiller, IAdditionalWinner
 
     PlayerControl Target = null;
     private bool isChooseTarget = false;
-    /// <summary>対象を選ぶ会議か (まだ選んでいない・能力を使える会議。初手強制会議で能力を使えない時は次の会議)</summary>
-    bool ChoosingNow => !isChooseTarget && !FirstTurnMeeting.CantAbilityNow;
+    /// <summary>対象を選ぶ会議か (まだ選んでいない・能力を使える会議。初手強制会議・革命会議・アサシン会議で能力を使えない時は次の会議)</summary>
+    bool ChoosingNow => !isChooseTarget && TownOfHostL.Modules.SelfVoteManager.Canuseability();
     // この会議が対象を選ぶ会議だった
     bool hadChance;
-    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow && TownOfHostL.Modules.SelfVoteManager.Canuseability();
+    public override void OnStartMeeting() => hadChance = Player.IsAlive() && ChoosingNow;
     private bool killedThisTurn = false;
     private bool selfKill = false;
 
