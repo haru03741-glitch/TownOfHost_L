@@ -153,23 +153,19 @@ public sealed class Lawyer : RoleBase, ILateWinner
     /// <summary>勝者に依頼人がいれば、生きていれば単独勝利・死んでいれば追加勝利</summary>
     public void CheckLateWin()
     {
-        // 勝者に依頼人が含まれている時
-        if (Target != null &&
-            (CustomWinnerHolder.WinnerIds.Contains(Target.PlayerId) ||
-             CustomWinnerHolder.WinnerRoles.Contains(Target.GetCustomRole())))
+        // 勝者をリセットすると後の弁護士が依頼人の勝ちを見られないので、最初に呼ばれた人が全員分を決める
+        if (CustomWinnerHolder.WinnerTeam == CustomWinner.Lawyer) return;
+        var winners = Main.AllPlayerControls.Select(pc => pc.GetRoleClass() as Lawyer).Where(l => l != null && l.ClientWon).ToArray();
+        if (winners.Length == 0) return;
+        // 弁護士が生きている時 リセットして単独勝利
+        if (winners.Any(l => l.Player.IsAlive())) CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lawyer);
+        foreach (var lawyer in winners)
         {
-            // 弁護士が生きている時 リセットして単独勝利
-            if (Player.IsAlive())
-            {
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lawyer);
-                CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
-            }
+            CustomWinnerHolder.WinnerIds.Add(lawyer.Player.PlayerId);
             // 弁護士が死んでいる時 勝者と共に追加勝利
-            else
-            {
-                CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
-                CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Lawyer);
-            }
+            if (!lawyer.Player.IsAlive()) CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Lawyer);
         }
     }
+    private bool ClientWon => Target != null &&
+        (CustomWinnerHolder.WinnerIds.Contains(Target.PlayerId) || CustomWinnerHolder.WinnerRoles.Contains(Target.GetCustomRole()));
 }
