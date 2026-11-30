@@ -91,7 +91,7 @@ public sealed class Limiter : RoleBase, IImpostor
         Limit = true;
         Logger.Info($"{Player.GetNameWithRole()} が限界 ({why})", nameof(Limiter));
         if (!AmongUsClient.Instance.AmHost) return;
-        _ = new LateTask(() =>
+        _ = After(() =>
         {
             if (!Player.IsAlive()) return;
             Player.SetKillCooldown(OptionLastTurnKillcool.GetFloat());

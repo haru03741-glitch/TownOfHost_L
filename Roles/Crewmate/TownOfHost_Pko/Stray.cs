@@ -124,7 +124,7 @@ public sealed class Stray : RoleBase, IKiller
         if (KillCount > 0) return;
         var next = CanChangeHero ? CustomRoles.Hero : CustomRoles.Sinner;
         // キルを済ませてから役職を替える
-        _ = new LateTask(() =>
+        _ = After(() =>
         {
             if (Player != null && Player.Is(CustomRoles.Stray)) Player.RpcChangeRole(next);
         }, 0.2f, "Stray.Change");

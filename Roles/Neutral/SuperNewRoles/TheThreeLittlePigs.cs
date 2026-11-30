@@ -246,6 +246,7 @@ public sealed class TheThirdLittlePig : LittlePigBase
         info.GuardPower = 2;
         var killer = info.AttemptKiller;
         Logger.Info($"{Player.GetNameWithRole()} がキルを防いで {killer.GetNameWithRole()} へカウンター (残り {count})", "LittlePigs");
+        // カウンターのキルは起きたことの結果なので、役職が外れても走らせる
         _ = new LateTask(() =>
         {
             if (killer == null || !killer.IsAlive()) return;

@@ -121,6 +121,7 @@ public sealed class Pukupuku : RoleBase
             case AbilityMode.Reflect:
                 info.DoKill = false;
                 Logger.Info($"{Player.GetNameWithRole()} キルを反射 → {killer.GetNameWithRole()}", "Pukupuku");
+                // 反射のキルは起きたことの結果なので、役職が外れても走らせる
                 _ = new LateTask(() =>
                 {
                     if (killer == null || !killer.IsAlive()) return;
