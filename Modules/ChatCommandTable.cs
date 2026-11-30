@@ -200,6 +200,10 @@ public static class ChatCommandTable
             Remote = c => Utils.ShowLastResult(c.Player.PlayerId),
         },
         // バグ・要望の報告 (誰でも)。ホストの PC に書き足し、Webhook があれば送る
+        // 二つ名 (Modules/TitleSystem): 一覧・番号で付ける・off で外す。TOHL を入れていない人はホストが代わりに鯖へ送る
+        new("/title", "/二つ名") { Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
+        // ウェルカムメッセージの文 (見る・set・reset・on・off)
+        new("/welcome", "/wm") { Usage = "CommandUsage.Welcome", Host = Modules.WelcomeMessage.Command },
         new("/bug", "/report", "/req") { Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         new("/co") { Restrictable = true, Usage = "CommandUsage.Co", Host = CoLog.Co, Remote = CoLog.Co },
         new("/colist", "/cl") { Restrictable = true, Host = CoLog.List, Remote = CoLog.List },
@@ -251,6 +255,13 @@ public static class ChatCommandTable
         new("/devtag") { DeveloperOnly = true, Host = Modules.DevTag.Command, Remote = Modules.DevTag.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
+        // ミューターの残りチャット回数
+        new("/mc")
+        {
+            Hidden = true,
+            Host = c => Roles.Neutral.Muter.HandleRemainingChatCommand(PlayerControl.LocalPlayer),
+            Remote = c => Roles.Neutral.Muter.HandleRemainingChatCommand(c.Player),
+        },
         // マッドマジックの変身先を選ぶ (会議で自投票した後)
         new("/mm")
         {
@@ -614,7 +625,7 @@ public static class ChatCommandTable
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         "/h" or "/n" or "/r" or "/m" or "/me" or "/rw" or "/l" or "/kl" or "/co" or "/colist" or "/aco" or "/acl" or "/v" or "/id" or "/win" or "/rule" or "/bug" => 0,
-        "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/mw" or "/vo" or "/nc" or "/ns" or "/hn" or "/mm" => 1,
+        "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/mw" or "/vo" or "/nc" or "/ns" or "/hn" or "/mm" or "/mc" => 1,
         "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/timer" or "/sw" or "/time" or "/brackout" or "/killflash" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 2,
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 3,
         "/poll" or "/pv" or "/pe" => 4,

@@ -1,0 +1,296 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using HarmonyLib;
+using TMPro;
+using UnityEngine;
+using static TownOfHostL.Translator;
+
+namespace TownOfHostL.Modules;
+
+/// <summary>
+/// 二つ名 (ロビーで名前の上に出る称号)。TownOfHost-hamo の二つ名 (Modules/TitleSystem.cs) を元にした。
+/// ・誰が何を持っているかは報告の鯖 (tools/ReportRelay・BugReport.RelayUrl) にフレンドコードで覚えてある。
+///   作る・配る・外すは運営が Discord の /title (bot との DM でも使える) で行う
+/// ・どれを付けるかも鯖に覚える (/title 番号)。付けられるのは持っている物だけで、鯖が確かめる
+/// ・TOHL を入れた人の画面では、部屋の全員の付けている二つ名を鯖から引いて、名前の上に出す (ロビーの間だけ)。
+///   hamo と違い、付けた二つ名を電文で配らないので、TOHL を入れていないホストの部屋でも見える
+/// ・TOHL を入れていない人も、ホストが TOHL なら /title で選べる (ホストが代わりに鯖へ送る)
+/// </summary>
+public static class TitleSystem
+{
+    private const string Tag = "TitleSystem";
+
+    sealed class Title
+    {
+        public string Id = "";
+        public string Name = "";
+        public string Color = "#ffffff";
+    }
+
+    static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
+    static string BaseUrl => BugReport.SendsToDeveloper ? BugReport.RelayUrl : "";
+    static bool IsConfigured => BaseUrl.Length > 0;
+
+    /// <summary>部屋の人の付けている二つ名 (フレンドコード (小文字) → 二つ名)</summary>
+    static readonly ConcurrentDictionary<string, Title> roomTitles = new();
+    /// <summary>名前の上に出す物 (PlayerId → 二つ名)。メインスレッドだけで触る</summary>
+    static readonly Dictionary<byte, Title> shown = new();
+
+    // 通信の後の続きはワーカーのスレッドで動くので、ゲームの物に触る処理はメインスレッドへ戻す
+    static readonly ConcurrentQueue<Action> mainQueue = new();
+    static void RunOnMain(Action a) => mainQueue.Enqueue(a);
+    static void DrainMain()
+    {
+        while (mainQueue.TryDequeue(out var a))
+        {
+            try { a(); } catch (Exception e) { Logger.Exception(e, Tag); }
+        }
+    }
+
+    static string lastKey = "";
+    static float refreshAt = -1f;
+    static float nextPoll;
+    static bool fetching;
+    const float PollSeconds = 60f;
+
+    public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
+    static string FriendCodeOf(PlayerControl pc) => NormalizeFriendCode(BugReport.FriendCodeOf(pc));
+
+    static bool IsValidId(string id)
+        => !string.IsNullOrEmpty(id) && id.Length <= 32
+           && id.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_' or '-');
+
+    static string Colored(Title t)
+    {
+        var color = (t.Color ?? "#ffffff").Trim();
+        if (!color.StartsWith("#")) color = "#" + color;
+        // 色の欄に別のタグを入れられないよう、#RRGGBB の形だけ通す
+        if (color.Length != 7 || !color.Skip(1).All(Uri.IsHexDigit)) color = "#ffffff";
+        return $"<color={color}>{t.Name.RemoveHtmlTags()}</color>";
+    }
+
+    // =====================================================================
+    //  鯖との通信
+    // =====================================================================
+    static Title ReadTitle(JsonElement e) => new()
+    {
+        Id = e.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "",
+        Name = e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
+        Color = e.TryGetProperty("color", out var c) ? c.GetString() ?? "#ffffff" : "#ffffff",
+    };
+
+    /// <summary>部屋の人の付けている二つ名を引き直す</summary>
+    static async void FetchRoom(List<string> fcs)
+    {
+        if (fetching || !IsConfigured) return;
+        fetching = true;
+        try
+        {
+            var fresh = new Dictionary<string, Title>();
+            if (fcs.Count > 0)
+            {
+                var query = string.Join("&", fcs.Select(fc => "fc=" + Uri.EscapeDataString(fc)));
+                using var res = await http.GetAsync($"{BaseUrl}/titles/room?{query}").ConfigureAwait(false);
+                if (!res.IsSuccessStatusCode) { Logger.Warn($"二つ名を引けない: {(int)res.StatusCode}", Tag); return; }
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+                if (doc.RootElement.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Object)
+                    foreach (var p in titles.EnumerateObject())
+                    {
+                        var t = ReadTitle(p.Value);
+                        if (t.Name.Length > 0) fresh[p.Name] = t;
+                    }
+            }
+            roomTitles.Clear();
+            foreach (var kv in fresh) roomTitles[kv.Key] = kv.Value;
+            RunOnMain(RebuildShown);
+        }
+        catch (Exception e) { Logger.Warn($"二つ名を引けない: {e.Message}", Tag); }
+        finally { fetching = false; }
+    }
+
+    static async Task<(List<Title> owned, string selected)> FetchMine(string fc)
+    {
+        using var res = await http.GetAsync($"{BaseUrl}/titles/mine?fc={Uri.EscapeDataString(fc)}").ConfigureAwait(false);
+        if (!res.IsSuccessStatusCode) return (null, "");
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+        var list = new List<Title>();
+        if (doc.RootElement.TryGetProperty("titles", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var e in arr.EnumerateArray()) list.Add(ReadTitle(e));
+        var sel = doc.RootElement.TryGetProperty("selected", out var s) ? s.GetString() ?? "" : "";
+        return (list, sel);
+    }
+
+    static async Task<int> PostSelect(string fc, string id)
+    {
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "" });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var res = await http.PostAsync($"{BaseUrl}/titles/select", content).ConfigureAwait(false);
+        return (int)res.StatusCode;
+    }
+
+    // =====================================================================
+    //  ロビーの間 (自分の FixedUpdate から毎フレーム呼ぶ)
+    // =====================================================================
+    static void Tick()
+    {
+        DrainMain();
+        if (!GameStates.IsLobby)
+        {
+            lastKey = "";
+            refreshAt = -1f;
+            return;
+        }
+        // 部屋の顔ぶれが変わったら、少し待ってから引き直す (入ってすぐはフレンドコードがまだ無いことがある)
+        var fcs = Main.AllPlayerControls.Select(FriendCodeOf).Where(fc => fc.Length > 0).Distinct().OrderBy(fc => fc, StringComparer.Ordinal).ToList();
+        var key = string.Join(",", fcs);
+        if (key != lastKey)
+        {
+            lastKey = key;
+            refreshAt = Time.time + 1.5f;
+            RebuildShown();
+        }
+        if ((refreshAt > 0f && Time.time >= refreshAt) || Time.time >= nextPoll)
+        {
+            refreshAt = -1f;
+            nextPoll = Time.time + PollSeconds;
+            FetchRoom(fcs.Take(15).ToList());
+        }
+    }
+
+    /// <summary>引き直しを急ぐ (/title で付け替えた時)</summary>
+    static void RefreshSoon() => RunOnMain(() => refreshAt = Time.time + 0.2f);
+
+    static void RebuildShown()
+    {
+        shown.Clear();
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null) continue;
+            var fc = FriendCodeOf(pc);
+            if (fc.Length > 0 && roomTitles.TryGetValue(fc, out var t)) shown[pc.PlayerId] = t;
+        }
+    }
+
+    /// <summary>その人の付けている二つ名 (色付き・無ければ null)。ウェルカムメッセージなどで使う</summary>
+    public static string ShownTitleOf(PlayerControl pc)
+        => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? Colored(t) : null;
+
+    // =====================================================================
+    //  名前の上に出す
+    // =====================================================================
+    const string ObjectName = "TOHL_TitleText";
+
+    static void UpdateNameTag(PlayerControl pc)
+    {
+        if (pc == null) return;
+        if (pc.AmOwner) Tick();
+        var nameText = pc.cosmetics?.nameText;
+        if (nameText == null) return;
+
+        var tr = nameText.transform.Find(ObjectName);
+        string text = null;
+        if (GameStates.IsLobby && shown.TryGetValue(pc.PlayerId, out var t)) text = Colored(t);
+        if (text == null)
+        {
+            if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
+            return;
+        }
+        TextMeshPro tmp;
+        if (tr == null)
+        {
+            tmp = UnityEngine.Object.Instantiate(nameText, nameText.transform);
+            // 写した名前の下の物 (役職の字など) は要らない
+            for (int i = tmp.transform.childCount - 1; i >= 0; i--)
+                UnityEngine.Object.Destroy(tmp.transform.GetChild(i).gameObject);
+            tmp.transform.localScale = Vector3.one * 0.8f;
+            tmp.gameObject.name = ObjectName;
+        }
+        else tmp = tr.GetComponent<TextMeshPro>();
+        if (tmp == null) return;
+        // 名前は何行にもなる (公開の部屋の版の行・名前の後ろの字など) ので、名前の字の一番上より少し上に置く
+        float top = nameText.textBounds.size.y > 0f ? nameText.textBounds.max.y : 0.1f;
+        tmp.transform.localPosition = new Vector3(0f, top + 0.12f, 0f);
+        tmp.fontSize = nameText.fontSize;
+        tmp.gameObject.SetActive(true);
+        tmp.enabled = true;
+        if (tmp.text != text) tmp.text = text;
+    }
+
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    static class NameTagPatch
+    {
+        public static void Postfix(PlayerControl __instance)
+        {
+            try { UpdateNameTag(__instance); }
+            catch (Exception e) { Logger.Exception(e, Tag); }
+        }
+    }
+
+    // =====================================================================
+    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off)
+    // =====================================================================
+    /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
+    public static void LocalCommand(ChatCommandContext c)
+        => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), msg => RunOnMain(() => HostNote.Post(msg)));
+
+    /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
+    public static void RemoteCommand(ChatCommandContext c)
+    {
+        var to = c.Player.PlayerId;
+        Run(c, FriendCodeOf(c.Player), msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("Title.Header"), sendTo: to)));
+    }
+
+    static async void Run(ChatCommandContext c, string fc, Action<string> reply)
+    {
+        try
+        {
+            var arg = string.Join(" ", c.Args.Skip(1)).Trim();
+            if (!IsConfigured) { reply(GetString("Title.NoServer")); return; }
+            if (!GameStates.IsLobby) { reply(GetString("Title.LobbyOnly")); return; }
+            if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
+
+            var (owned, selected) = await FetchMine(fc).ConfigureAwait(false);
+            if (owned == null) { reply(GetString("Title.ServerError")); return; }
+
+            if (arg.Length == 0 || arg.Equals("list", StringComparison.OrdinalIgnoreCase))
+            {
+                if (owned.Count == 0) { reply(GetString("Title.NoneOwned")); return; }
+                var sb = new StringBuilder($"<b>{GetString("Title.ListHeader")}</b>\n");
+                for (int i = 0; i < owned.Count; i++)
+                    sb.Append(owned[i].Id == selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append('\n');
+                sb.Append(GetString("Title.ListHint"));
+                reply(sb.ToString());
+                return;
+            }
+            if (arg is "off" or "none" or "なし" or "外す")
+            {
+                var code = await PostSelect(fc, "").ConfigureAwait(false);
+                if (code != 200) { reply(GetString(code == 429 ? "Title.TooFast" : "Title.ServerError")); return; }
+                RefreshSoon();
+                reply(GetString("Title.Removed"));
+                return;
+            }
+            Title chosen = null;
+            if (int.TryParse(arg, out var n) && n >= 1 && n <= owned.Count) chosen = owned[n - 1];
+            chosen ??= owned.FirstOrDefault(t => t.Id.Equals(arg, StringComparison.OrdinalIgnoreCase))
+                    ?? owned.FirstOrDefault(t => t.Name == arg);
+            if (chosen == null || !IsValidId(chosen.Id)) { reply(GetString("Title.NotOwned")); return; }
+
+            var status = await PostSelect(fc, chosen.Id).ConfigureAwait(false);
+            if (status != 200) { reply(GetString(status == 429 ? "Title.TooFast" : status == 403 ? "Title.NotOwned" : "Title.ServerError")); return; }
+            RefreshSoon();
+            reply(string.Format(GetString("Title.Selected"), Colored(chosen)));
+        }
+        catch (Exception e)
+        {
+            Logger.Warn($"/title で失敗: {e.Message}", Tag);
+            reply(GetString("Title.ServerError"));
+        }
+    }
+}

@@ -725,7 +725,6 @@ public enum CustomRoles
     EvilNekomata,
     AntiAdminer,
     CursedWolf,
-    Greedier,
     Ambitioner,
     Scavenger,
     EvilDiviner,
@@ -734,20 +733,14 @@ public enum CustomRoles
     StrayWolf,
     EvilIgnition,
     Escalationer,
-    EvilDyer,
     BestieWolf,
     EvilGuesser,
     SelfBomber,
-    GrudgeCharger,
     Charger,
     Chaser,
     CharismaStar,
     EvilHacker,
     Telekinetic,
-    Administer,
-
-    Godfather,
-    Janitor,
     Jack,
     //Madmate
     Madmate,
@@ -755,16 +748,12 @@ public enum CustomRoles
     MadSnitch,
     MadSheriff,
     MadDictator,
-    MadNatureCalls,
-    MadBrackOuter,
     MadNimrod,
     MadScientist,
     MadJester,
     MadGuesser,
     MadConnecter,
     MadProxy,
-
-    MadDilemma,
     jO,
     SKMadmate,
     //Crewmate(Vanilla)
@@ -799,7 +788,6 @@ public enum CustomRoles
     Bakery,
     TaskManager,
     SillySheriff,
-    GrudgeSheriff,
     Hunter,
     Nekomata,
     Chairman,
@@ -808,8 +796,6 @@ public enum CustomRoles
     Rainbow,
     Sympathizer,
     Blinder,
-    Medic,
-    CandleLighter,
     FortuneTeller,
     Psychic,
     Nimrod,
@@ -819,10 +805,7 @@ public enum CustomRoles
     VentManager,
     NiceGuesser,
     Elder,
-
-    Counselor,
     Lantern,
-    Potentialist,
     //Neutral
     Arsonist,
     Egoist,
@@ -843,33 +826,31 @@ public enum CustomRoles
     Lawyer,
     Pursuer,
     Totocalcio,
-    Duelist,
     God,
     Ogre,
     Pirate,
     Gang,
     ChainShifter,
-    Vendetta,
 
     // TownOfHost-hamo から移植
     Evilgambler, Samurai, HadouHo, Pusher, HateKiller, Framer, Surrogate, Maestro, TimeSleeper, Bomber,
     EvilLinker, Tairou, EvilBlender, Ballooner, AntiReporter, EvilAddoer, SlaveDriver, Assassin, EvilCommander,
-    Magician, Evolver, Destroyer, Nova, Reloader,
-    MadMagic, MadKaiser, MadAvenger, MadWorker,
+    Magician, Evolver, Destroyer, Nova, Reloader, Whiteshark, Limiter,
+    MadMagic, MadKaiser, MadAvenger, MadWorker, MadChanger,
     Sage, MeetingSheriff, Balancer, VillageChief, NiceHacker, Guardian, Walkure, Repeater, NiceWorkaholic,
-    SheriffHadouHo, Analyzer, UltraStar, NiceAddoer, Merlin,
+    SheriffHadouHo, Analyzer, UltraStar, NiceAddoer, Merlin, Fanatic, Pukupuku,
     Spelunker, Tuna, Vulture, PavlovDog, PavlovOwner, PavlovDogImprint, JackalHadouHo, Tama, Onmyoji, Shikigami,
-    Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor,
+    Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor, Muter,
 
     // 他の mod から移した役職
     EvilBusker, Busker, JackalBusker,
+    Dracula, SilentKiller, Stray, Hero, Sinner, Mourner,
+    OverKiller, HomeSecurityGuard, TheFirstLittlePig, TheSecondLittlePig, TheThirdLittlePig,
 
     // TownOfHost_L の役職
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
 
     GM,
-    CounselorAndMadDilemma,
-    GodfatherAndJanitor,
     JackOLantern,
     MaxMain,
     /************/
@@ -947,7 +928,7 @@ public enum CustomRoles
     // 役職から名前だけ参照される、配られない役職
     HamoOnlyStart = 20000,
     Alien, AlienHijack, Amanojaku, Amnesia, Amnesiac, Autocrat, ConnectSaver, CountKiller, DoppelGanger, Elector,
-    EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, King, LastNeutral, Limiter,
+    EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, King, LastNeutral,
     MagicHand, Moon, Opener, Powerful, Remotekiller, Serial, Speeding, Stack, Stamina,
     Strawdoll, SwitchSheriff, Water, WolfBoy,
 }

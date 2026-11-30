@@ -309,6 +309,7 @@ public static partial class Options
     public static OptionItem NoGameEndBySabotage;
     public static OptionItem NoGameEndByRole;
     public static OptionItem AutoDisplayLastResult;
+    public static OptionItem WelcomeMessage;
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
     public static OptionItem HideGameSettings;
@@ -431,12 +432,6 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         GmOptions.Setup(EnableGM);
 
-        // SpecialEvent
-        //if (Main.IsChristmas)
-        //{
-        //    Potentialist.SetupRoleOptions();
-        //    Potentialist.RoleInfo.OptionCreator?.Invoke();
-        //}
         if (Main.IsHalloween)
         {
             JackOLantern.SetupRoleOptions();
@@ -985,6 +980,9 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AutoDisplayKillLog = StringOptionItem.Create("AutoDisplayKillLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
+        // 部屋に新しく入ってきた人へのウェルカムメッセージ (Modules/WelcomeMessage・文は /welcome で変える)
+        WelcomeMessage = StringOptionItem.Create("WelcomeMessage", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         NameChangeMode = StringOptionItem.Create("NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
@@ -1030,6 +1028,7 @@ public static partial class Options
                         or "HideGameSettings"
                         or "AutoDisplayLastResult"
                         or "AutoDisplayKillLog"
+                        or "WelcomeMessage"
                         or "RoleAssigningAlgorithm"
                         or "ShowReportReason"
                         or "ShowRoleInfoAtFirstMeeting"

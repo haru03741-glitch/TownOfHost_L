@@ -96,7 +96,7 @@ Thank you for finding and using TOH_L!<br>
   - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
 - [TheOtherRoles](https://github.com/TheOtherRolesAU/TheOtherRoles)
-  - サングラス・弁護士・VIP・タイブレーカー・ゲッサー・チェインシフター・ゴッドファーザー＆ジャニター/マフィア・ジャッカルサイドキック
+  - サングラス・弁護士・VIP・タイブレーカー・ゲッサー・チェインシフター・マフィア・ジャッカルサイドキック
   - バウンティハンター・ヴァンパイア・魔女・ベイト・メイヤー・シェリフ・スニッチ・ライター・シーア・ジャッカルのアイデア、Mod の作り方
 - [The Other Roles: GM Edition](https://github.com/yukinogatari/TheOtherRoles-GM)
   - オポチュニスト・ウォッチャーのアイデア

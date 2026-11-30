@@ -523,7 +523,6 @@ public static partial class MeetingHudPatch
         {
             // 役職による道連れ
             Lovers.VoteSuicide(playerId);
-            Janitor.VoteSuicide(playerId);
             //道連れチェック
             RevengeOnExile(playerId, deathReason);
         }

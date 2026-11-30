@@ -129,7 +129,7 @@ public static class NameParts
         if (isMeeting) return false;
         if (SuddenDeath.HidesNames) return true;
         if (Utils.IsActive(SystemTypes.Comms) && Options.CommsCamouflage.GetBool() && !Options.IsSyncColorMode) return true;
-        return EvilDyer.IsColorCamouflage;
+        return false;
     }
 
     /// <summary>
@@ -156,7 +156,6 @@ public static class NameParts
             || PlayerTraits.SeesDeathReason(seer)
             || HamoMadmate.SeesImpostors(seer)
             || VentEnterTask.HaveTask(seer)
-            || Duelist.CheckNotify(seer)
             || GuessCommand.NeedsNumbers(seer);
 
     /// <summary>役職の代わりに見せる陣営の名前 (占い・霊媒の「陣営だけ分かる」設定)。マッドはインポスター陣営に数える</summary>

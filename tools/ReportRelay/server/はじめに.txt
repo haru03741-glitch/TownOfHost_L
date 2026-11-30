@@ -31,6 +31,18 @@ TOHL 報告の鯖
        https://srv.nkzk.win/interactions
      を入れて保存 (鯖が動いていないと保存できない)
 
+■ 二つ名 (ロビーで名前の上に出る称号)
+  鯖を動かすと Discord に /title が登録される (窓に「Discord に /title (二つ名) を登録しました」と出る)。
+  サーバーのチャンネルでも、bot との DM でも使える。使えるのは運営だけ
+  (DM で使うなら ADMIN_IDS に自分のユーザー ID を入れておく。DM では管理者かどうか分からないため)
+    /title new id:founder name:創設者 color:#ffcc00   … 作る (同じ ID なら名前と色を書き換える)
+    /title give id:founder friendcodes:aaa#1111 bbb#2222 … 配る (空白かカンマで何人でも)
+    /title take id:founder friendcodes:aaa#1111         … 外す
+    /title delete id:founder                            … 消す (持っている全員から外れる)
+    /title list・/title user・/title holders            … 一覧・その人の二つ名・持っている人
+  ゲームの中では、もらった人が /title で一覧、/title 番号 で付ける、/title off で外す。
+  付けた二つ名は data\kv.json の "titles" に残る (消すと全部消える)
+
 ■ 外から届くようにする (Cloudflare のトンネル)
   ・トンネル「TOH-L server」のルートで https://srv.nkzk.win → http://localhost:8082 にしておく
   ・ブラウザで https://srv.nkzk.win/ を開いて {"ok":true,"service":"tohl-report-relay"} と出れば届いている
