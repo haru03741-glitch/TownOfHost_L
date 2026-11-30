@@ -116,8 +116,12 @@ public sealed class Stray : RoleBase, IKiller
         if (KillCount <= 0)
         {
             info.DoKill = false;
-            return;
         }
+    }
+    // 守りで止められたキルは数えない
+    public void OnMurderPlayerAsKiller(MurderInfo info)
+    {
+        if (info.IsSuicide || KillCount <= 0) return;
         // クルーを 1 人でも斬ったら英雄にはなれない
         if (info.AttemptTarget.Is(CustomRoleTypes.Crewmate)) CanChangeHero = false;
         --KillCount;
