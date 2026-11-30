@@ -67,7 +67,7 @@ public sealed class Yandere : RoleBase, IKiller
 
     public override void Add()
     {
-        var candidates = Main.AllPlayerControls.Where(pc => !Is(pc) && pc.GetRoleClass() is not Yandere && !pc.GetCustomRole().IsSpectator() && !pc.Is(CustomRoles.GM)).ToList();
+        var candidates = Main.AllPlayerControls.Where(pc => !Is(pc) && !pc.Is(CustomRoles.Yandere) && !pc.GetCustomRole().IsSpectator() && !pc.Is(CustomRoles.GM)).ToList();
         if (candidates.Count == 0) return;
         Beloved = candidates[IRandom.Instance.Next(candidates.Count)];
         TargetArrow.Add(Player.PlayerId, Beloved.PlayerId);
@@ -167,7 +167,9 @@ public sealed class Yandere : RoleBase, IKiller
             if (beloved != null && beloved.IsAlive())
                 wins = alive.Count == 2 && alive.Any(p => p.PlayerId == beloved.PlayerId);
             else
-                wins = alive.Count == 1;
+                // 残りがクルー側 1 人だけになると、数の判定 (ヤンデレはインポスターに数える) で試合が終わるので、そこで勝ちにする
+                wins = alive.Count == 1 || (alive.Count == 2 && CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor
+                    && alive.All(p => p.PlayerId == pc.PlayerId || p.GetCountTypes() == CountTypes.Crew));
             if (!wins)
             {
                 CustomWinnerHolder.WinnerIds.Remove(pc.PlayerId);
