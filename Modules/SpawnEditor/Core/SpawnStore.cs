@@ -43,10 +43,24 @@ public static class SpawnStore
                 if (json.Length > 0) _library = JsonSerializer.Deserialize<SpawnLibrary>(json, JsonOptions);
             }
         }
-        catch (Exception e) { _warn?.Invoke($"Spawn points could not be read: {e.Message}"); }
+        catch (Exception e) { _warn?.Invoke($"Spawn points could not be read: {e.Message}"); BackUpBroken(); }
 
         _library ??= new SpawnLibrary();
-        Sanitize(_library);
+        // 読めても中身が欠けたファイルで、スポーンの処理を止めない
+        try { Sanitize(_library); }
+        catch (Exception e)
+        {
+            _warn?.Invoke($"Spawn points could not be repaired: {e.Message}");
+            _library = new SpawnLibrary();
+            Sanitize(_library);
+        }
+    }
+
+    // 読めなかったファイルは、次の保存で消える前に写しを残す
+    private static void BackUpBroken()
+    {
+        try { if (!string.IsNullOrEmpty(_path) && File.Exists(_path)) File.Copy(_path, _path + ".bad", true); }
+        catch { }
     }
 
     public static void Save()
@@ -87,12 +101,15 @@ public static class SpawnStore
     private static void Sanitize(SpawnLibrary lib)
     {
         lib.Presets ??= [];
+        lib.Presets.RemoveAll(p => p == null);
 
         foreach (SpawnPreset preset in lib.Presets)
         {
             preset.Name ??= "";
             preset.Maps ??= [];
 
+            foreach (int key in new List<int>(preset.Maps.Keys))
+                if (preset.Maps[key] == null) preset.Maps.Remove(key);
             foreach (SpawnMapPoints map in preset.Maps.Values)
             {
                 map.Points ??= [];
