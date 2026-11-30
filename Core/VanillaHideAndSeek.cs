@@ -148,7 +148,7 @@ public static class VanillaHideAndSeek
             var client = AmongUsClient.Instance;
             if (client == null || !client.AmHost || !LobbyBehaviour.Instance || GameManager.Instance) return;
             var mode = CurrentMode is GameModes.HideNSeek ? GameModes.HideNSeek : GameModes.Normal;
-            if (GameOptionsManager.Instance.currentGameMode != mode) GameOptionsManager.Instance.SwitchGameMode(mode);
+            if (GameOptionsManager.Instance.currentGameMode != mode) SwitchOptions(mode);
             var gm = GameManagerCreator.CreateGameManager(mode);
             if (!gm) return;
             client.Spawn(gm, -2, SpawnFlags.None);
@@ -188,9 +188,24 @@ public static class VanillaHideAndSeek
         }
     }
 
+    // 設定のモードを切り替える。切り替え先の設定は前に保存した物で、部屋と違う言語が入っていることがある。
+    // 公式鯖は、部屋と違う言語の入った設定を送ったホストを切断するので、今の部屋の言語を写す (2026-11-30 公式アジアで実測)
+    private static void SwitchOptions(GameModes mode)
+    {
+        var gom = GameOptionsManager.Instance;
+        var room = OptionsOf(gom, gom.currentGameMode);
+        gom.SwitchGameMode(mode);
+        // 切り替え先の設定は、起動してから初めて読む時に読み込まれる (切り替えた直後はまだ無い)。CurrentGameOptions で読み込ませてから写す
+        SettingsUI.VanillaGame.KeepRoomLanguage(gom.CurrentGameOptions, room);
+    }
+
+    private static IGameOptions OptionsOf(GameOptionsManager gom, GameModes mode) => mode == GameModes.HideNSeek
+        ? gom.currentHideNSeekGameOptions?.Cast<IGameOptions>()
+        : gom.currentNormalGameOptions?.Cast<IGameOptions>();
+
     private static void RespawnGameManager(GameModes mode)
     {
-        GameOptionsManager.Instance.SwitchGameMode(mode);
+        SwitchOptions(mode);
         var old = GameManager.Instance;
         if (old)
         {
