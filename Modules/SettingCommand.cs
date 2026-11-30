@@ -127,7 +127,7 @@ public static class SettingCommand
     static float? Num(string raw)
     {
         var t = raw.TrimEnd('%').TrimEnd('s', '秒', '人', 'x', '倍', '回', '個');
-        return float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : null;
+        return float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) && float.IsFinite(f) ? f : null;
     }
     static bool? OnOff(string raw) => raw switch
     {
