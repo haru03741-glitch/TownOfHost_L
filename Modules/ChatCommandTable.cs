@@ -251,6 +251,13 @@ public static class ChatCommandTable
         new("/me", "/stats") { Restrictable = true, Host = Modules.PlayerStats.Command, Remote = Modules.PlayerStats.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
+        // ミューターの残りチャット回数
+        new("/mc")
+        {
+            Hidden = true,
+            Host = c => Roles.Neutral.Muter.HandleRemainingChatCommand(PlayerControl.LocalPlayer),
+            Remote = c => Roles.Neutral.Muter.HandleRemainingChatCommand(c.Player),
+        },
         // マッドマジックの変身先を選ぶ (会議で自投票した後)
         new("/mm")
         {
@@ -612,7 +619,7 @@ public static class ChatCommandTable
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         "/h" or "/n" or "/r" or "/m" or "/me" or "/rw" or "/l" or "/kl" or "/co" or "/colist" or "/aco" or "/acl" or "/v" or "/id" or "/win" or "/rule" or "/bug" => 0,
-        "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/mw" or "/vo" or "/nc" or "/ns" or "/hn" or "/mm" => 1,
+        "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/mw" or "/vo" or "/nc" or "/ns" or "/hn" or "/mm" or "/mc" => 1,
         "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/timer" or "/sw" or "/time" or "/brackout" or "/killflash" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 2,
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 3,
         "/poll" or "/pv" or "/pe" => 4,

@@ -218,4 +218,6 @@ public enum CountTypes
     Pavlov,
     Eater,
     StandMaster,
+    // TownOfHost_Pko から移植
+    Dracula,
 }

@@ -40,6 +40,8 @@ public sealed class MadSnitch : RoleBase
     private static OptionItem OptionCanAlsoBeExposedToImpostor;
     /// <summary>能力発動タスク数</summary>
     private static OptionItem OptionTaskTrigger;
+    /// <summary>能力発動タスク数 (盲信者がマッドスニッチと思い込んだ時も使う)</summary>
+    public static int TaskTriggerCount => OptionTaskTrigger?.GetInt() ?? 1;
     private static Options.OverrideTasksData Tasks;
     enum OptionName
     {
