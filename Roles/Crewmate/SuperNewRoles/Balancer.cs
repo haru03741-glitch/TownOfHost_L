@@ -516,7 +516,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             }
 
-            else if (voted.VotedFor is not NoVote) //投票なし(死亡時、会議強制終了時など)の人はスキップ
+            else if (voted.VotedFor is not NoVote && data.ContainsKey(voted.VotedFor)) //投票なし(死亡時、会議強制終了時など)の人はスキップ
 
             {
 
