@@ -158,6 +158,8 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
     {
         seen ??= seer;
         if (!Is(seer) || !Is(seen) || !Player.IsAlive() || OptionDeathTurns.GetInt() <= 0) return "";
-        return Utils.ColorString(raisedThisTurn ? Color.gray : RoleInfo.RoleColor, string.Format(GetString("ParentWolfTurnsLeft"), turnsLeft));
+        var text = Utils.ColorString(raisedThisTurn ? Color.gray : RoleInfo.RoleColor, string.Format(GetString("ParentWolfTurnsLeft"), turnsLeft));
+        // 会議の名札からはみ出さないように
+        return isForMeeting ? $"<size=60%>{text}</size>" : text;
     }
 }
