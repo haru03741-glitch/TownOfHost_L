@@ -18,7 +18,8 @@ namespace TownOfHostL.Modules;
 /// ・誰が何を持っているかは報告の鯖 (tools/ReportRelay・BugReport.RelayUrl) にフレンドコードで覚えてある。
 ///   作る・配る・外すは運営が Discord の /title (bot との DM でも使える) で行う
 /// ・どれを付けるかも鯖に覚える (/title 番号)。付けられるのは持っている物だけで、鯖が確かめる
-/// ・TOHL を入れた人の画面では、部屋の全員の付けている二つ名を鯖から引いて、名前の上に出す (ロビーの間だけ)。
+/// ・TOHL を入れた人の画面では、付けている二つ名の一覧 (フレンドコードのハッシュ → 二つ名) を鯖から引き、
+///   部屋の人と手元で照らし合わせて名前の上に出す (ロビーの間だけ・部屋の人のフレンドコードは送らない)。
 ///   hamo と違い、付けた二つ名を電文で配らないので、TOHL を入れていないホストの部屋でも見える
 /// ・TOHL を入れていない人も、ホストが TOHL なら /title で選べる (ホストが代わりに鯖へ送る)
 /// </summary>
@@ -37,7 +38,7 @@ public static class TitleSystem
     static string BaseUrl => BugReport.SendsToDeveloper ? BugReport.RelayUrl : "";
     static bool IsConfigured => BaseUrl.Length > 0;
 
-    /// <summary>部屋の人の付けている二つ名 (フレンドコード (小文字) → 二つ名)</summary>
+    /// <summary>付けている二つ名 (フレンドコード (小文字) のハッシュ → 二つ名)</summary>
     static readonly ConcurrentDictionary<string, Title> roomTitles = new();
     /// <summary>名前の上に出す物 (PlayerId → 二つ名)。メインスレッドだけで触る</summary>
     static readonly Dictionary<byte, Title> shown = new();
@@ -76,6 +77,14 @@ public static class TitleSystem
         return $"<color={color}>{t.Name.RemoveHtmlTags()}</color>";
     }
 
+    // 部屋に来た人のハッシュ (毎回計算し直さない)
+    static readonly ConcurrentDictionary<string, string> hashes = new();
+    static string HashOf(string fc) => hashes.GetOrAdd(fc, x => HashAuth.CalculateHash("tohl-title:" + x)[..32]);
+
+    // 一覧をまだ配っていない鯖では、一覧ができるまで部屋の人の分だけを引く
+    static DateTime listRetryAt = DateTime.MinValue;
+    static bool listWorked;
+
     // =====================================================================
     //  鯖との通信
     // =====================================================================
@@ -98,15 +107,25 @@ public static class TitleSystem
             var fresh = new Dictionary<string, Title>();
             if (fcs.Count > 0)
             {
-                var query = string.Join("&", fcs.Select(fc => "fc=" + Uri.EscapeDataString(fc)));
-                using var res = await http.GetAsync($"{BaseUrl}/titles/room?{query}").ConfigureAwait(false);
+                bool list = listWorked || DateTime.UtcNow >= listRetryAt;
+                var first = list ? await http.GetAsync($"{BaseUrl}/titles/list").ConfigureAwait(false) : null;
+                if (list && first.IsSuccessStatusCode) listWorked = true;
+                else if (!listWorked && (first == null || first.StatusCode == System.Net.HttpStatusCode.NotFound))
+                {
+                    if (first != null) listRetryAt = DateTime.UtcNow.AddMinutes(30);
+                    first?.Dispose();
+                    list = false;
+                    var query = string.Join("&", fcs.Select(fc => "fc=" + Uri.EscapeDataString(fc)));
+                    first = await http.GetAsync($"{BaseUrl}/titles/room?{query}").ConfigureAwait(false);
+                }
+                using var res = first;
                 if (!res.IsSuccessStatusCode) { Logger.Warn($"二つ名を引けない: {(int)res.StatusCode}", Tag); return; }
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
                 if (doc.RootElement.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Object)
                     foreach (var p in titles.EnumerateObject())
                     {
                         var t = ReadTitle(p.Value);
-                        if (t.Name.Length > 0) fresh[p.Name] = t;
+                        if (t.Name.Length > 0) fresh[list ? p.Name : HashOf(p.Name)] = t;
                     }
             }
             roomTitles.Clear();
@@ -133,12 +152,20 @@ public static class TitleSystem
         return (list, sel);
     }
 
-    static async Task<int> PostSelect(string fc, string id)
+    /// <param name="hostFc">ホストが代わりに送る時のホストのフレンドコード (自分の分なら空)</param>
+    static async Task<(int code, string error)> PostSelect(string fc, string id, string hostFc, string key)
     {
-        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "" });
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["hostFc"] = hostFc, ["key"] = key });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/titles/select", content).ConfigureAwait(false);
-        return (int)res.StatusCode;
+        var error = "";
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            if (doc.RootElement.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
+        }
+        catch { }
+        return ((int)res.StatusCode, error);
     }
 
     // =====================================================================
@@ -185,7 +212,7 @@ public static class TitleSystem
         {
             if (pc == null) continue;
             var fc = FriendCodeOf(pc);
-            if (fc.Length > 0 && roomTitles.TryGetValue(fc, out var t)) shown[pc.PlayerId] = t;
+            if (fc.Length > 0 && roomTitles.TryGetValue(HashOf(fc), out var t)) shown[pc.PlayerId] = t;
         }
     }
 
@@ -262,16 +289,16 @@ public static class TitleSystem
     // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
-        => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), msg => RunOnMain(() => HostNote.Post(msg)));
+        => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), "", msg => RunOnMain(() => HostNote.Post(msg)));
 
     /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
     {
         var to = c.Player.PlayerId;
-        Run(c, FriendCodeOf(c.Player), msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("Title.Header"), sendTo: to)));
+        Run(c, FriendCodeOf(c.Player), NormalizeFriendCode(BugReport.LocalFriendCode()), msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("Title.Header"), sendTo: to)));
     }
 
-    static async void Run(ChatCommandContext c, string fc, Action<string> reply)
+    static async void Run(ChatCommandContext c, string fc, string hostFc, Action<string> reply)
     {
         try
         {
@@ -279,6 +306,8 @@ public static class TitleSystem
             if (!IsConfigured) { reply(GetString("Title.NoServer")); return; }
             if (!GameStates.IsLobby) { reply(GetString("Title.LobbyOnly")); return; }
             if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
+            // 鍵の読み書きはメインスレッドで (この後の続きはワーカーのスレッドになる)
+            var key = RelayKey.Of(hostFc.Length > 0 ? hostFc : fc);
 
             var (owned, selected) = await FetchMine(fc).ConfigureAwait(false);
             if (owned == null) { reply(GetString("Title.ServerError")); return; }
@@ -295,8 +324,8 @@ public static class TitleSystem
             }
             if (arg is "off" or "none" or "なし" or "外す")
             {
-                var code = await PostSelect(fc, "").ConfigureAwait(false);
-                if (code != 200) { reply(GetString(code == 429 ? "Title.TooFast" : "Title.ServerError")); return; }
+                var (code, error) = await PostSelect(fc, "", hostFc, key).ConfigureAwait(false);
+                if (code != 200) { reply(GetString(code == 429 ? "Title.TooFast" : error == "key_required" ? "Title.KeyRequired" : "Title.ServerError")); return; }
                 RefreshSoon();
                 reply(GetString("Title.Removed"));
                 return;
@@ -307,8 +336,8 @@ public static class TitleSystem
                     ?? owned.FirstOrDefault(t => t.Name == arg);
             if (chosen == null || !IsValidId(chosen.Id)) { reply(GetString("Title.NotOwned")); return; }
 
-            var status = await PostSelect(fc, chosen.Id).ConfigureAwait(false);
-            if (status != 200) { reply(GetString(status == 429 ? "Title.TooFast" : status == 403 ? "Title.NotOwned" : "Title.ServerError")); return; }
+            var (status, why) = await PostSelect(fc, chosen.Id, hostFc, key).ConfigureAwait(false);
+            if (status != 200) { reply(GetString(status == 429 ? "Title.TooFast" : why == "key_required" ? "Title.KeyRequired" : status == 403 ? "Title.NotOwned" : "Title.ServerError")); return; }
             RefreshSoon();
             reply(string.Format(GetString("Title.Selected"), Colored(chosen)));
         }

@@ -150,8 +150,36 @@ public static class BugReport
             if (skipped.Count > 0) body += "\n" + string.Format(GetString("Report.TooBig"), string.Join(", ", skipped));
             DiscordWebhook.PostWithFiles(body, upload);
         }
+        // ほかの人の報告には、ホストが断っていなければホストのログを付けて送る
+        bool own = pc == null || pc == PlayerControl.LocalPlayer;
+        if (!own && !SendsHostLog) saved.RemoveAll(f => Path.GetFileName(f).Equals("log.zip", StringComparison.OrdinalIgnoreCase));
         LastRelay = SendToDeveloper(pc, name, fc, text, saved, isBug);
         return name;
+    }
+
+    /// <summary>客の報告に、ホストのログを付けて開発者へ送ってよいか (付くことを知らせた後だけ)</summary>
+    static bool SendsHostLog => Main.GuestReportHostLog.Value && Main.HostLogNoticeShown.Value;
+
+    /// <summary>初めて部屋を立てた時に、客の報告に自分のログが付くこと (断れること) を知らせる</summary>
+    [HarmonyLib.HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    static class HostLogNoticePatch
+    {
+        public static void Postfix() => Show(20);
+
+        // 部屋に入った直後は HUD がまだ無いことがあるので、出せるまで待つ
+        static void Show(int left)
+        {
+            if (Main.HostLogNoticeShown.Value || !SendsToDeveloper || left <= 0) return;
+            _ = new LateTask(() =>
+            {
+                if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !GameStates.IsLobby
+                    || AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame) return;
+                if (!HudManager.InstanceExists || PlayerControl.LocalPlayer == null) { Show(left - 1); return; }
+                HudManager.Instance.ShowPopUp(GetString("Report.HostLogNotice"));
+                Main.HostLogNoticeShown.Value = true;
+            }, 2f, "Report HostLogNotice");
+        }
     }
 
     /// <summary>最後に開発者へ送った結果 (null = 送っていない)。Task の中身は失敗の時の理由 (成功は null)</summary>
@@ -260,6 +288,9 @@ public static class BugReport
             ["commit"] = ThisAssembly.Git.Commit,
             ["gameVersion"] = GameVersion,
             ["platform"] = Platform,
+            // ほかの人の分をホストが代わりに送る時は、ホストの鍵で確かめてもらう
+            ["via"] = fromSelf || pc == null ? "self" : "host",
+            ["key"] = RelayKey.Of(fromSelf || pc == null ? fc : HostFriendCode()),
             ["text"] = text,
         });
         // 画像と動画だけを、中継の上限 (合計 9.5MB・5 個) までにする
@@ -342,6 +373,7 @@ public static class BugReport
         "no_host_friend_code" => GetString("Report.NoHostFriendCode"),
         "no_friend_code" => GetString("Report.NoFriendCode"),
         "blocked" => GetString("Report.Blocked"),
+        "key_required" => GetString("Report.KeyRequired"),
         _ => string.Format(GetString("Report.DevFailed"), error),
     };
 

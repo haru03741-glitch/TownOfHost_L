@@ -9,6 +9,9 @@
 //   ・文の長さ・ファイルの数と大きさ・ファイルの種類 (画像と動画とログだけ)
 //   ・@everyone などで人を呼ばない
 //
+// フレンドコードは自己申告なので、最初に使った PC の鍵 (MOD が作る乱数) をフレンドコードに結び、次からは同じ鍵を求める。
+// 鍵はハッシュだけを覚える。PC を替えた人は Discord の /title unbind で外す
+//
 // bot (DISCORD_BOT_TOKEN) を入れると:
 //   ・報告ごとに、フォーラム (DISCORD_FORUM_ID) に投稿を作る (フォーラムが無ければ DISCORD_CHANNEL_ID のチャンネルに送ってスレッドを作る)
 //   ・投稿に「既読・修正中・修正済み」のボタンを付ける。押せるのは運営 (ADMIN_IDS の人か、サーバーの管理者の権限を持つ人) だけ
@@ -61,7 +64,8 @@ async function checkRate(env, key, minIntervalSec, perDay) {
 
 // 運営がボタンを押した時: その人の今日の回数と間隔を戻す
 async function resetRate(env, fc) {
-  if (!env.REPORT_KV || !FRIEND_CODE.test(fc || "")) return;
+  // 代わりに送られた報告の数え方は「本人@ホスト」の形
+  if (!env.REPORT_KV || !String(fc || "").split("@").every((x) => FRIEND_CODE.test(x))) return;
   const key = `fc:${fc.toLowerCase()}`;
   await env.REPORT_KV.delete(`day:${today()}:${key}`);
   await env.REPORT_KV.delete(`last:${key}`);
@@ -202,6 +206,26 @@ async function setStatus(env, id, rep, status, by, note) {
 
 // ---- 報告を受け取る ----
 
+// ---- 端末の鍵 ----
+const KEY = /^[0-9a-f]{64}$/;
+const BINDS_PER_DAY = 5;            // 同じ回線から 1 日に新しく結べる数
+async function sha256(s) {
+  const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const ipOf = (request) => request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "local";
+const boundKey = async (env, fc) => (env.REPORT_KV && (await env.REPORT_KV.get(`key:${fc.toLowerCase()}`))) || "";
+// "ok" = 結んである鍵と合う (まだなら結ぶ) / "none" = 鍵が無く、結ばれてもいない / "bad" = 結ばれているのに合わない
+async function checkKey(env, request, fc, key) {
+  const bound = await boundKey(env, fc);
+  if (!KEY.test(key || "")) return bound ? "bad" : "none";
+  const hash = await sha256(`tohl-key:${key}`);
+  if (bound) return bound === hash ? "ok" : "bad";
+  if (!env.REPORT_KV || (await checkRate(env, `bind:${ipOf(request)}`, 0, BINDS_PER_DAY))) return "none";
+  await env.REPORT_KV.put(`key:${fc.toLowerCase()}`, hash); // 期限なし
+  return "ok";
+}
+
 async function handleReport(request, env) {
   if (!useBot(env) && !env.DISCORD_WEBHOOK) return json(500, { ok: false, error: "not_configured" });
 
@@ -241,7 +265,14 @@ async function handleReport(request, env) {
 
   // 同じフレンドコードは 60 秒に 1 回・1 日 5 回、同じ回線は 20 秒に 1 回・1 日 30 回
   const ip = request.headers.get("cf-connecting-ip") || "local";
-  const byFc = await checkRate(env, `fc:${fc.toLowerCase()}`, MIN_INTERVAL, PER_DAY);
+  // 名乗ったフレンドコードの本人か。ホストが代わりに送った報告 (via: "host") はホストの鍵を見る
+  const viaHost = !fromHost && info.via === "host";
+  const auth = await checkKey(env, request, viaHost ? hostFc : fc, String(info.key || ""));
+  if (auth === "bad" && (fromHost || viaHost || info.key)) return json(403, { ok: false, error: "key_required" });
+  // 本人と確かめられていない報告で、本人の 1 日の回数を使い切らせない
+  const verified = !viaHost && auth === "ok";
+  const rateKey = verified || (!viaHost && auth === "none") ? fc.toLowerCase() : `${fc.toLowerCase()}@${hostFc.toLowerCase()}`;
+  const byFc = await checkRate(env, `fc:${rateKey}`, MIN_INTERVAL, PER_DAY);
   if (byFc) return json(429, { ok: false, error: byFc, perDay: PER_DAY });
   const byIp = await checkRate(env, `ip:${ip}`, 20, 30);
   if (byIp) return json(429, { ok: false, error: byIp });
@@ -253,7 +284,8 @@ async function handleReport(request, env) {
     `👤 ${clean(info.name, 40)}  \`${clean(fc, 24)}\`  ・ ホスト: ${clean(info.host, 40)}${hostLine}`,
     `📍 ${clean(info.situation, 80)}`,
   ].join("\n");
-  const content = `${head}\n\`\`\`\n${clean(text, MAX_TEXT).replace(/```/g, "ʼʼʼ")}\n\`\`\``.slice(0, 1900);
+  const who = verified ? "🔑 本人の PC から" : viaHost && auth === "ok" ? "👥 ホストが代わりに送った" : "⚠ 本人かは確かめられていない";
+  const content = `${head}\n${who}\n\`\`\`\n${clean(text, MAX_TEXT).replace(/```/g, "ʼʼʼ")}\n\`\`\``.slice(0, 1900);
   // 投稿の題: 文の 1 行目
   const title = `${KIND_TAGS[kind].emoji} ${clean(text.split("\n")[0], 80) || KIND_TAGS[kind].label}`.slice(0, 95);
 
@@ -271,7 +303,7 @@ async function handleReport(request, env) {
   }
 
   message.components = buttons(null);
-  const rep = { fc, name: clean(info.name, 40), kind, status: "open", token: randomToken(), at: Date.now() };
+  const rep = { fc, rateKey, name: clean(info.name, 40), kind, status: "open", token: randomToken(), at: Date.now() };
   let id;
   if (env.DISCORD_FORUM_ID) {
     // フォーラムに投稿を作る (投稿の ID = 最初のメッセージの ID)
@@ -440,6 +472,17 @@ async function handleTitlesRoom(url, env) {
   return json(200, { ok: true, titles });
 }
 
+// 付けている二つ名の一覧: GET /titles/list → {titles: {フレンドコードのハッシュ: 二つ名}}。
+// 部屋の人のフレンドコードを受け取らずに済むよう、ゲームの側がこの一覧と手元で照らし合わせる
+const titleHash = async (fc) => (await sha256(`tohl-title:${fc}`)).slice(0, 32);
+async function handleTitlesList(env) {
+  const d = await loadTitles(env);
+  const titles = {};
+  for (const [fc, id] of Object.entries(d.selected))
+    if (id && ownedOf(d, fc).includes(id)) titles[await titleHash(fc)] = titleView(d, id);
+  return json(200, { ok: true, titles });
+}
+
 // 自分の持っている二つ名: GET /titles/mine?fc=a%231234
 async function handleTitlesMine(url, env) {
   const fc = normFc(url.searchParams.get("fc"));
@@ -450,7 +493,8 @@ async function handleTitlesMine(url, env) {
   return json(200, { ok: true, titles: owned.map((id) => titleView(d, id)), selected: sel });
 }
 
-// 付ける二つ名を選ぶ: POST /titles/select {fc, id} (id が空なら外す)
+// 付ける二つ名を選ぶ: POST /titles/select {fc, id, key} (id が空なら外す)。
+// TOHL を入れていない人の代わりにホストが送る時は {fc, id, hostFc, key} で、key はホストの鍵。鍵と結ばれた人の分は代わりに送れない
 async function handleTitlesSelect(request, env) {
   let body;
   try { body = await request.json(); } catch { return json(400, { ok: false, error: "bad_json" }); }
@@ -458,6 +502,11 @@ async function handleTitlesSelect(request, env) {
   const id = String(body?.id || "");
   if (!fc) return json(400, { ok: false, error: "bad_friend_code" });
   if (id && !TITLE_ID.test(id)) return json(400, { ok: false, error: "bad_id" });
+  const hostFc = normFc(body?.hostFc);
+  const key = String(body?.key || "");
+  if (hostFc && hostFc !== fc) {
+    if ((await boundKey(env, fc)) || (await checkKey(env, request, hostFc, key)) === "bad") return json(403, { ok: false, error: "key_required" });
+  } else if ((await checkKey(env, request, fc, key)) === "bad") return json(403, { ok: false, error: "key_required" });
   const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "";
   const rate = (await checkRate(env, `tsel:${fc}`, 2, 300)) || (ip ? await checkRate(env, `tselip:${ip}`, 1, 2000) : null);
   if (rate) return json(429, { ok: false, error: "too_fast" });
@@ -501,6 +550,10 @@ const TITLE_COMMAND = {
     {
       type: 1, name: "delete", description: "二つ名を消す (持っている全員から外れる)",
       options: [{ type: 3, name: "id", description: "二つ名の ID", required: true, autocomplete: true }],
+    },
+    {
+      type: 1, name: "unbind", description: "フレンドコードに結んだ PC の鍵を外す (PC を替えた人)",
+      options: [{ type: 3, name: "friendcode", description: "例: name#1234", required: true }],
     },
     { type: 1, name: "list", description: "作った二つ名の一覧" },
     {
@@ -652,6 +705,13 @@ async function runTitleCommand(env, it) {
       if (!owned.length) return `${fc} は二つ名を持っていません`;
       return `${fc} の二つ名 (★ は付けている物)\n` + owned.map((id) => `${d.selected[fc] === id ? "★" : "・"} ${fmtTitle(id, d.catalog[id])}`).join("\n");
     }
+    case "unbind": {
+      const fc = normFc(opt("friendcode"));
+      if (!fc) return "フレンドコードの形が違います (例: name#1234)";
+      if (!(await boundKey(env, fc))) return `${fc} には鍵が結ばれていません`;
+      await env.REPORT_KV.delete(`key:${fc}`);
+      return `${fc} の鍵を外しました。次に使った PC と結び直します`;
+    }
     case "holders": {
       const id = opt("id");
       if (!d.catalog[id]) return `二つ名 \`${id}\` はありません`;
@@ -702,7 +762,7 @@ async function handleInteraction(request, env, ctx) {
     const id = it.message?.id || "";
     const rep = await getRep(env, id);
     // 前の形のボタン (custom_id にフレンドコード) にも対応する
-    await resetRate(env, rep?.fc || old);
+    await resetRate(env, rep?.rateKey || rep?.fc || old);
     if (rep) {
       const work = setStatus(env, id, rep, status, who, true);
       if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
@@ -728,6 +788,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/interactions") return handleInteraction(request, env, ctx);
     if (request.method === "GET" && url.pathname === "/welcome") return handleWelcome(env);
     if (request.method === "GET" && url.pathname === "/titles/room") return handleTitlesRoom(url, env);
+    if (request.method === "GET" && url.pathname === "/titles/list") return handleTitlesList(env);
     if (request.method === "GET" && url.pathname === "/titles/mine") return handleTitlesMine(url, env);
     if (request.method === "POST" && url.pathname === "/titles/select") return handleTitlesSelect(request, env);
     return json(404, { ok: false, error: "not_found" });

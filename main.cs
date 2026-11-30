@@ -82,6 +82,8 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
     /// <summary>番犬 (Among Us が落ちた・固まった時に起動し直す外の見張り役) を動かすか</summary>
     public static ConfigEntry<bool> CrashWatchdog { get; private set; }
+    public static ConfigEntry<bool> GuestReportHostLog { get; private set; }
+    public static ConfigEntry<bool> HostLogNoticeShown { get; private set; }
     public static ConfigEntry<float> MessageWait { get; private set; }
     public static ConfigEntry<bool> KillFlashAfterDeadByHost { get; private set; }
 
@@ -168,6 +170,10 @@ public partial class Main : BasePlugin
             "Role cards in the settings menu show up to 3 crew figures and write larger counts as a number, instead of lining up to 15 small figures.");
         CrashWatchdog = Config.Bind("Client Options", "Crash Watchdog", false,
             "Run a watchdog outside Among Us (Windows only) that relaunches the game when it crashes or freezes, and re-hosts the room.");
+        GuestReportHostLog = Config.Bind("Client Options", "Guest Report Host Log", true,
+            "When a guest reports a bug with /bug in a room you host, attach your game log to the report sent to the TOHL developers.");
+        HostLogNoticeShown = Config.Bind("Client Options", "Host Log Notice Shown", false,
+            "Set once the notice about attaching the host's log to guest reports has been shown.");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 
         Logger = BepInEx.Logging.Logger.CreateLogSource("TOH_L");

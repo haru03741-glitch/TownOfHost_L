@@ -17,6 +17,7 @@ namespace TownOfHostL
         private static ClientActionItem IsMuteLobbyBGM;
         private static ClientActionItem OnlyTohlLobbies;
         private static ClientActionItem CrashWatchdog;
+        private static ClientActionItem GuestReportHostLog;
         private static ClientActionItem CompactCrewMeter;
 
         public static void Postfix(OptionsMenuBehaviour __instance)
@@ -61,6 +62,11 @@ namespace TownOfHostL
             if (Modules.Watchdog.IsSupported && (CrashWatchdog == null || CrashWatchdog.ToggleButton == null))
             {
                 CrashWatchdog = ClientOptionItem.Create("CrashWatchdog", Main.CrashWatchdog, __instance);
+            }
+
+            if (GuestReportHostLog == null || GuestReportHostLog.ToggleButton == null)
+            {
+                GuestReportHostLog = ClientOptionItem.Create("GuestReportHostLog", Main.GuestReportHostLog, __instance);
             }
 
             if (ModUnloaderScreen.Popup == null)
