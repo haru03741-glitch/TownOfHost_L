@@ -23,6 +23,7 @@ public static class Suspect
     private static OptionItem OptionVotes;
     private static OptionItem OptionAffectThresholdRoles;
     private static OptionItem OptionUnaware;
+    private static OptionItem OptionNeedsVote;
     private static readonly HashSet<byte> playerIdList = new();
 
     /// <summary>決まった数の票で追放される役職。今のこの MOD には無いので空 (そういう役職を足したらここに入れる)</summary>
@@ -37,6 +38,7 @@ public static class Suspect
             .SetParent(parent).SetValueFormat(OptionFormat.Votes);
         OptionAffectThresholdRoles = BooleanOptionItem.Create("SuspectAffectThresholdRoles", false, TabGroup.Addons, false).SetParent(parent);
         OptionUnaware = BooleanOptionItem.Create("SuspectUnaware", false, TabGroup.Addons, false).SetParent(parent);
+        OptionNeedsVote = BooleanOptionItem.Create("SuspectNeedsVote", true, TabGroup.Addons, false).SetParent(parent);
     }
 
     [GameModuleInitializer]
@@ -60,6 +62,8 @@ public static class Suspect
         {
             var state = PlayerState.GetByPlayerId(id);
             if (state == null || state.IsDead || !votes.ContainsKey(id)) continue;
+            // 誰も入れていない人を、見えない票だけで追放しない (設定)
+            if (OptionNeedsVote.GetBool() && votes[id] <= 0) continue;
             votes[id] += OptionVotes.GetInt();
         }
     }

@@ -20,6 +20,7 @@ public static class Bipolar
         "◐",
         setupOptions: SetupCustomOption,
         onAdd: Add,
+        flags: RoleFlags.Pair,
         chatCommand: "双極性");
 
     private static OptionItem OptionTurns;
@@ -31,7 +32,7 @@ public static class Bipolar
 
     public static void SetupCustomOption()
     {
-        SetupRoleOptions(TabGroup.Addons, CustomRoles.Bipolar);
+        SetupRoleOptions(TabGroup.Addons, CustomRoles.Bipolar, new(1, 1, 1));
         var parent = CustomRoleSpawnChances[CustomRoles.Bipolar];
         OptionTurns = IntegerOptionItem.Create("BipolarTurns", new(1, 99, 1), 3, TabGroup.Addons, false)
             .SetParent(parent).SetValueFormat(OptionFormat.Turns);

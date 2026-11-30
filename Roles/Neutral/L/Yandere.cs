@@ -10,7 +10,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL.Roles.Neutral;
 
 // ヤンデレ (想い人・邪魔者・矢印の作りは ExtremeRoles のヤンデレのアイデア): 始まった時に、自分以外の誰か (ヤンデレ以外・ラバーズも選ぶ) が想い人になる。想い人の近くにいる人が邪魔者。
-// 邪魔者がいる時だけキルできる (想い人はキルできない)。邪魔者へ白い矢印、想い人へ紫の矢印が出る。ベントを使える。数はインポスター。
+// 邪魔者がいる時だけキルできる (想い人はキルできない。想い人が死んだ後は誰でもキルできる・設定)。邪魔者へ白い矢印、想い人へ紫の矢印が出る。ベントを使える。数はインポスター。
 // 勝利: 自分と想い人が生きていて、2 人以外が全員死ぬと想い人と勝つ。想い人が死んで自分が生きていれば、自分以外が全員死ぬと単独で勝つ。
 public sealed class Yandere : RoleBase, IKiller
 {
@@ -42,9 +42,11 @@ public sealed class Yandere : RoleBase, IKiller
     private static OptionItem OptionCanVent;
     private static OptionItem OptionCanSabotage;
     private static OptionItem OptionInterloperRange;
+    private static OptionItem OptionKillAfterBelovedDeath;
     private enum OptionName
     {
         YandereInterloperRange,
+        YandereKillAfterBelovedDeath,
     }
 
     private static float killCooldown;
@@ -62,6 +64,7 @@ public sealed class Yandere : RoleBase, IKiller
         OptionCanSabotage = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseSabotage, false, false);
         OptionInterloperRange = FloatOptionItem.Create(RoleInfo, OptionName.YandereInterloperRange, new(0.5f, 5f, 0.5f), 1.5f, false)
             .SetValueFormat(OptionFormat.Multiplier);
+        OptionKillAfterBelovedDeath = BooleanOptionItem.Create(RoleInfo, OptionName.YandereKillAfterBelovedDeath, true, false);
         SoloWinOption.Create(RoleInfo, defo: 60);
     }
 
@@ -75,7 +78,9 @@ public sealed class Yandere : RoleBase, IKiller
     }
 
     public float CalculateKillCooldown() => killCooldown;
-    public bool CanUseKillButton() => Player.IsAlive() && interlopers.Count > 0;
+    // 想い人が死んだ (抜けた) 後は、邪魔者がいなくてもキルできる
+    private bool FreeToKill => OptionKillAfterBelovedDeath.GetBool() && (Beloved == null || !Beloved.IsAlive());
+    public bool CanUseKillButton() => Player.IsAlive() && (interlopers.Count > 0 || FreeToKill);
     public bool CanUseSabotageButton() => canSabotage;
     public bool CanUseImpostorVentButton() => canVent;
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(true);
@@ -85,6 +90,7 @@ public sealed class Yandere : RoleBase, IKiller
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         var target = info.AttemptTarget;
+        if (FreeToKill) return;
         // 想い人はキルできない。邪魔者がいない時もキルできない
         if (Beloved != null && target.PlayerId == Beloved.PlayerId || interlopers.Count == 0)
         {

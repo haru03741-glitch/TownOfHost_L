@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
 using UnityEngine;
@@ -87,7 +88,32 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
     public static bool BlocksTeamChat(PlayerControl pc)
         => pc != null && pc.GetRoleClass() is ParentWolf && OptionCanUseTeamChat?.GetBool() != true;
 
-    private PlayerControl Child => Main.AllPlayerControls.FirstOrDefault(pc => pc.GetRoleClass() is ChildWolf);
+    // 親狼と子狼の組 (親 → 子)
+    private static readonly Dictionary<byte, byte> pairs = new();
+    [Attributes.GameModuleInitializer]
+    public static void InitPairs() => pairs.Clear();
+
+    /// <summary>組の相手がまだ決まっていない親狼と子狼を 1 対 1 で結ぶ</summary>
+    private static void MakePairs()
+    {
+        foreach (var parent in Main.AllPlayerControls)
+        {
+            if (parent.GetRoleClass() is not ParentWolf || pairs.ContainsKey(parent.PlayerId)) continue;
+            var child = Main.AllPlayerControls.FirstOrDefault(pc => pc.GetRoleClass() is ChildWolf && !pairs.ContainsValue(pc.PlayerId));
+            if (child == null) return;
+            pairs[parent.PlayerId] = child.PlayerId;
+            Logger.Info($"{parent.GetNameWithRole()} の子狼は {child.GetNameWithRole()}", nameof(ParentWolf));
+        }
+    }
+    /// <summary>組の親狼と子狼か</summary>
+    public static bool IsPair(PlayerControl parent, PlayerControl child)
+    {
+        if (parent == null || child == null) return false;
+        MakePairs();
+        return pairs.TryGetValue(parent.PlayerId, out var id) && id == child.PlayerId;
+    }
+
+    private PlayerControl Child => Main.AllPlayerControls.FirstOrDefault(pc => pc.GetRoleClass() is ChildWolf && IsPair(Player, pc));
 
     public float CalculateKillCooldown() => killCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
@@ -97,7 +123,7 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
     }
     public override string GetAbilityButtonText() => GetString("ParentWolfButtonText");
 
-    public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => seen.GetRoleClass() is ChildWolf;
+    public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => seen.GetRoleClass() is ChildWolf && IsPair(Player, seen);
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
@@ -141,11 +167,12 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
         return GetString("ParentWolfRaisedNotice");
     }
 
-    // 子狼が死ぬと後追い
+    // 組の子狼が死ぬと後追い
     private void OnPlayerDeadOthers(byte deadId, CustomDeathReason reason)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
-        if (Utils.GetPlayerById(deadId)?.GetRoleClass() is not ChildWolf) return;
+        var dead = Utils.GetPlayerById(deadId);
+        if (dead?.GetRoleClass() is not ChildWolf || !IsPair(Player, dead)) return;
         MyState.DeathReason = CustomDeathReason.FollowingSuicide;
         Player.SetRealKiller(Player);
         if (GameStates.IsMeeting) Player.RpcExileV3(CustomDeathReason.FollowingSuicide);

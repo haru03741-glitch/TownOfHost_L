@@ -43,6 +43,7 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
         atooi = false;
         Kenzokus.Clear();
         targetDieChanceBonus.Clear();
+        Holdings.Subscribe(CustomRoleManager.MarkOthers, GetKenzokuMark);
     }
     [Attributes.GameModuleInitializer]
     public static void Init()
@@ -73,6 +74,8 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     // 眷属 (印と後追いに使う)
     readonly List<byte> Kenzokus = new(14);
     public static readonly List<byte> staticKenzokuid = new(14);
+    // 会議で自分が眷属だと知らされた人
+    readonly HashSet<byte> toldKenzokus = new();
     // 吸われた人ごとの、死ぬ確率の上乗せ (ホストだけ)
     readonly Dictionary<byte, int> targetDieChanceBonus = new(14);
 
@@ -218,6 +221,23 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     {
         seen ??= seer;
         return Kenzokus.Contains(seen.PlayerId) ? Utils.ColorString(RoleInfo.RoleColor, "▲") : "";
+    }
+
+    // 眷属になったことは、次の会議で本人にだけ知らせる (吸われた場では知らせない)
+    public override void OnStartMeeting()
+    {
+        if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
+        foreach (var id in Kenzokus)
+        {
+            if (Utils.GetPlayerById(id)?.IsAlive() != true || !toldKenzokus.Add(id)) continue;
+            _ = After(() => Utils.SendMessage(GetString("DraculaKenzokuNotice"), id, Utils.ColorString(RoleInfo.RoleColor, GetString("Dracula"))), 4f, "Dracula Kenzoku Notice");
+        }
+    }
+    string GetKenzokuMark(PlayerControl seer, PlayerControl seen, bool isForMeeting)
+    {
+        seen ??= seer;
+        return seer == seen && toldKenzokus.Contains(seer.PlayerId) && Kenzokus.Contains(seer.PlayerId)
+            ? Utils.ColorString(RoleInfo.RoleColor, "▲") : "";
     }
 
 }

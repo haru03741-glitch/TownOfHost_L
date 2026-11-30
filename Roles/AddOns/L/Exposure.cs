@@ -19,6 +19,7 @@ public static class Exposure
         "Ex",
         setupOptions: SetupCustomOption,
         onAdd: Add,
+        flags: RoleFlags.Pair,
         chatCommand: "エクスポージャー");
 
     private static OptionItem OptionSeeEachOther;
@@ -32,7 +33,7 @@ public static class Exposure
 
     public static void SetupCustomOption()
     {
-        SetupRoleOptions(TabGroup.Addons, CustomRoles.Exposure);
+        SetupRoleOptions(TabGroup.Addons, CustomRoles.Exposure, new(1, 1, 1));
         var parent = CustomRoleSpawnChances[CustomRoles.Exposure];
         OptionSeeEachOther = BooleanOptionItem.Create("ExposureSeeEachOther", true, TabGroup.Addons, false).SetParent(parent);
         OptionOnKill = BooleanOptionItem.Create("ExposureOnKill", true, TabGroup.Addons, false).SetParent(parent);

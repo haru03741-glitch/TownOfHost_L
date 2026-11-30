@@ -91,7 +91,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 
-    public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => seen.GetRoleClass() is ParentWolf;
+    public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => seen.GetRoleClass() is ParentWolf && ParentWolf.IsPair(seen, Player);
 
     public bool CanKill => canKill && killsLeft > 0;
     public bool CanUseSabotageButton() => false;
@@ -104,7 +104,8 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     private void OnPlayerDeadOthers(byte deadId, CustomDeathReason reason)
     {
         if (!AmongUsClient.Instance.AmHost || parentDied) return;
-        if (Utils.GetPlayerById(deadId)?.GetRoleClass() is not ParentWolf parent) return;
+        var dead = Utils.GetPlayerById(deadId);
+        if (dead?.GetRoleClass() is not ParentWolf parent || !ParentWolf.IsPair(dead, Player)) return;
         parentDied = true;
         // 子育てが足りないまま親が死んだ
         noAbility = parent.Raised < ParentWolf.RaisesNeeded;
