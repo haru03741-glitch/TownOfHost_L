@@ -2164,9 +2164,9 @@
   "CantUse.lastresult": "試合中に/lastresultを使用することはできません。",
   "CantUse.killlog": "試合中に/killlogを使用することはできません。",
 
-  "MDisplay.Button": "緊急ボタンでの会議",
-  "MDisplay.Day": "{0}日目",
-  "MDisplay.ReportBody": "通報:{0}の死体",
+  "MDisplay.Button": "緊急会議ボタン",
+  "MDisplay.Day": "Day.{0}",
+  "MDisplay.ReportBody": "{0}の死体通報",
   "MDisplay.RevengeHeader": "道連れ",
   "MDisplay.RevengeMultiple": "複数発生しています",
 

@@ -2149,8 +2149,8 @@
   "CantUse.killlog": "Unable to use /killlog during a game.",
 
   "MDisplay.Button": "Emergency Button",
-  "MDisplay.Day": "Day {0}",
-  "MDisplay.ReportBody": "<size=90%>Report:{0}Body</size>",
+  "MDisplay.Day": "Day.{0}",
+  "MDisplay.ReportBody": "{0}'s body reported",
   "MDisplay.RevengeHeader": "Revenge",
   "MDisplay.RevengeMultiple": "Multiple",
 
