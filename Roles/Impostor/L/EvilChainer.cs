@@ -77,6 +77,7 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
     private readonly Dictionary<byte, int> chained = new();
     private float killReadyAt;
     private bool chaining;
+    private int countedDay = -1;
 
     private const float ChainRange = 2.5f;
 
@@ -154,7 +155,7 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     private void OnMurderOthers(MurderInfo info)
     {
-        if (!AmongUsClient.Instance.AmHost || chaining || info.IsSuicide) return;
+        if (!AmongUsClient.Instance.AmHost || chaining || info.IsSuicide || info.IsMeeting || !Player.IsAlive()) return;
         var (killer, target) = info.AttemptTuple;
         if (killer == null || target == null || !chained.ContainsKey(target.PlayerId)) return;
         if (!Is(killer))
@@ -215,10 +216,13 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
     public override void AfterMeetingTasks()
     {
         killReadyAt = Time.time + killCooldown;
+        // 会議 1 回につき 2 度呼ばれるので、ターンは 1 回だけ数える
+        var newDay = MeetingStates.OncePerDay(ref countedDay);
         foreach (var id in chained.Keys.ToArray())
         {
             var pc = Utils.GetPlayerById(id);
             if (pc == null || !pc.IsAlive()) { chained.Remove(id); continue; }
+            if (!newDay) continue;
             chained[id]++;
             if (chainTurns > 0 && chained[id] >= chainTurns) chained.Remove(id);
         }
