@@ -62,6 +62,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     private bool growing;
     private bool canKill;
     private bool noAbility;
+    private bool cooldownOnSpawn;
     private int killsLeft;
 
     /// <summary>親狼の設定の中に、子狼の設定を作る</summary>
@@ -119,6 +120,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
 
         if ((OptionTasks?.GetInt() ?? 6) <= 0)
         {
+            cooldownOnSpawn = true;
             Awaken();
             return;
         }
@@ -136,6 +138,14 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     {
         if (growing && !canKill && !noAbility && MyTaskState.IsTaskFinished) Awaken();
         return true;
+    }
+
+    // 会議明けに (タスク 0 で) キルの能力を得た時のキルクールは、湧いた後に入れる (追放の演出の前に入れても、演出の後に戻る)
+    public override void OnSpawn(bool initialState = false)
+    {
+        if (!cooldownOnSpawn) return;
+        cooldownOnSpawn = false;
+        _ = After(() => { if (CanKill && Player.IsAlive() && GameStates.IsInTask) Player.SetKillCooldown(); }, 2f, "ChildWolf KillCooldown");
     }
 
     private void Awaken()

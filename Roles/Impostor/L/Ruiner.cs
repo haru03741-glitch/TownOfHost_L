@@ -133,11 +133,12 @@ public sealed class Ruiner : RoleBase, IImpostor
         return false;
     }
 
-    public override void AfterMeetingTasks()
+    // 会議明けの処理は追放の演出より前にも呼ばれ、そこで入れたキルクールは演出の後に客の画面で 10 秒に戻る。湧いた後に入れる
+    public override void OnSpawn(bool initialState = false)
     {
         if (!usedThisMeeting) return;
         usedThisMeeting = false;
-        if (Player.IsAlive()) Player.SetKillCooldown(nextKillCooldown);
+        _ = After(() => { if (Player.IsAlive() && GameStates.IsInTask) Player.SetKillCooldown(nextKillCooldown); }, 2f, "Ruiner KillCooldown");
     }
 
     public override string GetProgressText(bool comms = false)
