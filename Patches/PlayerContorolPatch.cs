@@ -200,8 +200,18 @@ class CheckMurderPatch
 class MurderPlayerPatch
 {
     private static readonly LogHandler logger = Logger.Handler(nameof(PlayerControl.MurderPlayer));
+    // 死体を増やすだけの演出 (もう死んでいる人) の間。役職の死の処理は走らせない
+    private static bool visualOnly;
+    /// <summary>もう死んでいる人の死の演出だけを、ホストの画面で起こす</summary>
+    public static void PlayVisualOnly(PlayerControl target, MurderResultFlags flags)
+    {
+        visualOnly = true;
+        try { target.MurderPlayer(target, flags); }
+        finally { visualOnly = false; }
+    }
     public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target, [HarmonyArgument(1)] MurderResultFlags resultFlags, ref bool __state /* 成功したキルかどうか */ )
     {
+        if (visualOnly) { __state = false; return; }
         logger.Info($"{__instance.GetNameWithRole()} => {target.GetNameWithRole()}({resultFlags})");
         var isProtectedByClient = resultFlags.HasFlag(MurderResultFlags.DecisionByHost) && target.IsProtected();
         var isProtectedByHost = resultFlags.HasFlag(MurderResultFlags.FailedProtected);

@@ -3,6 +3,8 @@ using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 using UnityEngine;
+using System.Linq;
+using TownOfHostL.Modules.Net;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 
@@ -72,22 +74,27 @@ public sealed class OverKiller : RoleBase, IImpostor
     {
         if (target == null || target.Data == null || target.Data.Disconnected) return;
         if (!GameStates.IsInTask || MeetingHud.Instance != null || AmongUsClient.Instance.IsGameOver) return;
-        int n = Math.Min(PerBatch, remaining);
-        for (int i = 0; i < n; i++)
+        bool scatter = OptionScatterBodies.GetBool();
+        // 死体 1 つにつき人数分の SnapTo を送るので、公式サーバーの上限に当たらないよう、送信の枠に残りがある分だけ置く
+        // (足りない時は、たまるのを待って続きを置く)
+        int cost = Main.AllPlayerControls.Count();
+        int n = 0;
+        for (; n < Math.Min(PerBatch, remaining); n++)
         {
+            if (scatter && !SnapToBudget.HasHeadroom(cost * 2)) break;
             var pos = origin;
-            if (OptionScatterBodies.GetBool())
+            if (scatter)
             {
                 float r = OptionScatterRange.GetFloat();
                 pos += new Vector2(UnityEngine.Random.Range(-r, r), UnityEngine.Random.Range(-r, r));
             }
-            SendBody(target, pos);
+            SendBody(target, pos, scatter);
         }
         // 最後に元の場所へ戻す (幽霊の位置)
         remaining -= n;
         if (remaining > 0)
             _ = new LateTask(() => SpawnBodies(target, origin, remaining, sent + n), BatchInterval, "OverKiller.Bodies");
-        else
+        else if (scatter)
             SendSnap(target, origin);
     }
 
@@ -122,9 +129,9 @@ public sealed class OverKiller : RoleBase, IImpostor
         catch (Exception ex) { Logger.Exception(ex, nameof(OverKiller)); }
     }
     /// <summary>殺された人以外の画面で、<paramref name="pos"/> にもう 1 つ死体を置く</summary>
-    void SendBody(PlayerControl target, Vector2 pos)
+    void SendBody(PlayerControl target, Vector2 pos, bool scatter)
     {
-        SendSnap(target, pos);
+        if (scatter) SendSnap(target, pos);
         try
         {
             const MurderResultFlags flags = MurderResultFlags.Succeeded | MurderResultFlags.DecisionByHost;
@@ -133,7 +140,7 @@ public sealed class OverKiller : RoleBase, IImpostor
                 if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.PlayerId == target.PlayerId) continue;
                 if (pc.AmOwner)
                 {
-                    target.MurderPlayer(target, flags);
+                    MurderPlayerPatch.PlayVisualOnly(target, flags);
                     continue;
                 }
                 int clientId = pc.GetClientId();
