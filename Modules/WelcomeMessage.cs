@@ -26,7 +26,7 @@ public static class WelcomeMessage
     static string KeyOf(PlayerControl pc)
     {
         var fc = TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(pc));
-        return fc.Length > 0 ? fc : "name:" + (pc.Data?.PlayerName ?? pc.PlayerId.ToString());
+        return fc.Length > 0 ? fc : "name:" + (pc.GetPlainName() ?? pc.PlayerId.ToString());
     }
 
     /// <summary>入ってきた人へ送る (CreatePlayer の少し後に呼ぶ)</summary>
@@ -60,14 +60,14 @@ public static class WelcomeMessage
 
     public static string Build(PlayerControl pc)
     {
-        var name = (pc?.Data?.PlayerName ?? "").RemoveHtmlTags();
+        var name = (pc?.GetPlainName() ?? "").RemoveHtmlTags();
         var title = pc == null ? null : TitleSystem.ShownTitleOf(pc);
         var text = Template();
         bool wroteTitle = text.Contains("{title}", StringComparison.OrdinalIgnoreCase);
         text = Replace(text, "name", name);
         text = Replace(text, "title", title ?? "");
         text = Replace(text, "version", Main.PluginVersion);
-        text = Replace(text, "host", (PlayerControl.LocalPlayer?.Data?.PlayerName ?? "").RemoveHtmlTags());
+        text = Replace(text, "host", (PlayerControl.LocalPlayer?.GetPlainName() ?? "").RemoveHtmlTags());
         // 文に {title} が無くても、二つ名を持っていれば一言足す
         if (!wroteTitle && title != null) text += "\n" + string.Format(GetString("Welcome.TitleLine"), title);
         return text.Trim();
