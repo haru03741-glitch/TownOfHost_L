@@ -129,6 +129,11 @@ public static partial class CustomRoleManager
                 return false;
             }
         }
+        // キルボタンを持たない役職が能力で起こすキル (波動砲シェリフのビーム) も、相手の守りを通す
+        else if (killerMyselfInvoke)
+        {
+            if (!CheckGuards(info, out guardianGuarded) || ResolveGuard(info, guardianGuarded)) return false;
+        }
         // CC
         if (ModeCatalog.IsCatchCat)
         {
