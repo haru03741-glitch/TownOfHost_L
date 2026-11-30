@@ -390,11 +390,248 @@ function isAdmin(env, it) {
   try { return (BigInt(it.member?.permissions || "0") & 8n) === 8n; } catch { return false; }
 }
 
+// ============================================================================
+//  二つ名 (TownOfHost-hamo の二つ名を元にした。ロビーで名前の上に出る称号)
+//  ・何を持っているかは、フレンドコードごとにここ (KV の "titles") に覚える
+//  ・作る・配る・外すは Discord の /title (運営だけ・bot との DM でも使える)
+//  ・ゲームの側は /titles/room で部屋の人の付けている二つ名を引き、/titles/mine と /titles/select で自分の二つ名を選ぶ
+// ============================================================================
+const TITLE_ID = /^[A-Za-z0-9_-]{1,32}$/;
+const TITLE_COLOR = /^#?[0-9a-fA-F]{6}$/;
+const MAX_TITLES_PER_USER = 200;
+const MAX_ROOM = 15;
+
+async function loadTitles(env) {
+  const empty = { catalog: {}, users: {}, selected: {} };
+  if (!env.REPORT_KV) return empty;
+  try {
+    const d = JSON.parse((await env.REPORT_KV.get("titles")) || "{}");
+    return { catalog: d.catalog || {}, users: d.users || {}, selected: d.selected || {} };
+  } catch { return empty; }
+}
+async function saveTitles(env, d) {
+  if (env.REPORT_KV) await env.REPORT_KV.put("titles", JSON.stringify(d)); // 期限なし
+}
+const normFc = (s) => {
+  const fc = String(s || "").trim().toLowerCase();
+  return FRIEND_CODE.test(fc) ? fc : "";
+};
+// 持っていて、まだある二つ名だけ
+const ownedOf = (d, fc) => (d.users[fc] || []).filter((id) => d.catalog[id]);
+const titleView = (d, id) => ({ id, name: d.catalog[id].name, color: d.catalog[id].color });
+
+// 部屋の人が付けている二つ名: GET /titles/room?fc=a%231234&fc=b%235678
+async function handleTitlesRoom(url, env) {
+  const fcs = [...new Set(url.searchParams.getAll("fc").map(normFc).filter(Boolean))].slice(0, MAX_ROOM);
+  const d = await loadTitles(env);
+  const titles = {};
+  for (const fc of fcs) {
+    const id = d.selected[fc];
+    if (id && ownedOf(d, fc).includes(id)) titles[fc] = titleView(d, id);
+  }
+  return json(200, { ok: true, titles });
+}
+
+// 自分の持っている二つ名: GET /titles/mine?fc=a%231234
+async function handleTitlesMine(url, env) {
+  const fc = normFc(url.searchParams.get("fc"));
+  if (!fc) return json(400, { ok: false, error: "bad_friend_code" });
+  const d = await loadTitles(env);
+  const owned = ownedOf(d, fc);
+  const sel = owned.includes(d.selected[fc]) ? d.selected[fc] : "";
+  return json(200, { ok: true, titles: owned.map((id) => titleView(d, id)), selected: sel });
+}
+
+// 付ける二つ名を選ぶ: POST /titles/select {fc, id} (id が空なら外す)
+async function handleTitlesSelect(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json(400, { ok: false, error: "bad_json" }); }
+  const fc = normFc(body?.fc);
+  const id = String(body?.id || "");
+  if (!fc) return json(400, { ok: false, error: "bad_friend_code" });
+  if (id && !TITLE_ID.test(id)) return json(400, { ok: false, error: "bad_id" });
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "";
+  const rate = (await checkRate(env, `tsel:${fc}`, 2, 300)) || (ip ? await checkRate(env, `tselip:${ip}`, 1, 2000) : null);
+  if (rate) return json(429, { ok: false, error: "too_fast" });
+  const d = await loadTitles(env);
+  if (id && !ownedOf(d, fc).includes(id)) return json(403, { ok: false, error: "not_owned" });
+  if (id) d.selected[fc] = id; else delete d.selected[fc];
+  await saveTitles(env, d);
+  return json(200, { ok: true, selected: id, title: id ? titleView(d, id) : null });
+}
+
+// ---- Discord の /title (運営だけ) ----
+const TITLE_COMMAND = {
+  name: "title",
+  description: "二つ名を作る・配る・外す (運営だけ)",
+  type: 1,
+  default_member_permissions: "8", // サーバーでは管理者だけに見せる (DM では ADMIN_IDS で確かめる)
+  contexts: [0, 1], // サーバー・bot との DM
+  integration_types: [0],
+  options: [
+    {
+      type: 1, name: "new", description: "二つ名を新しく作る (同じ ID なら名前と色を変える)",
+      options: [
+        { type: 3, name: "id", description: "ID (英数字・_・-・32 字まで。例: founder)", required: true },
+        { type: 3, name: "name", description: "表示する文字 (40 字まで)", required: true },
+        { type: 3, name: "color", description: "色 #RRGGBB (省くと白)" },
+      ],
+    },
+    {
+      type: 1, name: "give", description: "フレンドコードに二つ名を配る (空白かカンマで区切ると何人にでも)",
+      options: [
+        { type: 3, name: "id", description: "二つ名の ID", required: true, autocomplete: true },
+        { type: 3, name: "friendcodes", description: "例: name#1234 other#5678", required: true },
+      ],
+    },
+    {
+      type: 1, name: "take", description: "フレンドコードから二つ名を外す",
+      options: [
+        { type: 3, name: "id", description: "二つ名の ID", required: true, autocomplete: true },
+        { type: 3, name: "friendcodes", description: "例: name#1234 other#5678", required: true },
+      ],
+    },
+    {
+      type: 1, name: "delete", description: "二つ名を消す (持っている全員から外れる)",
+      options: [{ type: 3, name: "id", description: "二つ名の ID", required: true, autocomplete: true }],
+    },
+    { type: 1, name: "list", description: "作った二つ名の一覧" },
+    {
+      type: 1, name: "user", description: "その人が持っている二つ名",
+      options: [{ type: 3, name: "friendcode", description: "例: name#1234", required: true }],
+    },
+    {
+      type: 1, name: "holders", description: "その二つ名を持っている人",
+      options: [{ type: 3, name: "id", description: "二つ名の ID", required: true, autocomplete: true }],
+    },
+  ],
+};
+
+// /title を Discord に登録する (鯖の起動の時に 1 回。全体のコマンドとして出すので、bot との DM でも使える)
+export async function registerCommands(env) {
+  if (!env.DISCORD_BOT_TOKEN) return "bot のトークンが無い";
+  const app = await discord(env, "GET", "/applications/@me");
+  if (!app.ok || !app.data?.id) return `bot のアプリを引けない (${app.status})`;
+  const r = await discord(env, "POST", `/applications/${app.data.id}/commands`, TITLE_COMMAND);
+  return r.ok ? "ok" : `失敗 (${r.status}) ${JSON.stringify(r.data).slice(0, 200)}`;
+}
+
+const fmtTitle = (id, t) => `\`${id}\` ${t.name} (${t.color})`;
+const splitFcs = (s) => String(s || "").split(/[\s,、，]+/).map((x) => x.trim()).filter(Boolean);
+
+async function runTitleCommand(env, it) {
+  const sub = it.data?.options?.[0];
+  const opt = (name) => String(sub?.options?.find((o) => o.name === name)?.value ?? "").trim();
+  const d = await loadTitles(env);
+  switch (sub?.name) {
+    case "new": {
+      const id = opt("id"), name = opt("name");
+      let color = opt("color") || "#ffffff";
+      if (!TITLE_ID.test(id)) return "ID は英数字・_・- の 1〜32 字にしてください";
+      if (!name || name.length > 40) return "表示する文字は 1〜40 字にしてください";
+      if (!TITLE_COLOR.test(color)) return "色は #RRGGBB の形にしてください (例: #ffcc00)";
+      if (!color.startsWith("#")) color = "#" + color;
+      const existed = Boolean(d.catalog[id]);
+      d.catalog[id] = { name: clean(name, 40), color: color.toLowerCase() };
+      await saveTitles(env, d);
+      return `${existed ? "二つ名を書き換えました" : "二つ名を作りました"}: ${fmtTitle(id, d.catalog[id])}\n配るには \`/title give\` で ID とフレンドコードを入れてください`;
+    }
+    case "give":
+    case "take": {
+      const id = opt("id");
+      if (!d.catalog[id]) return `二つ名 \`${id}\` はありません。\`/title list\` で一覧を見られます`;
+      const done = [], skipped = [], bad = [];
+      for (const raw of splitFcs(opt("friendcodes")).slice(0, 100)) {
+        const fc = normFc(raw);
+        if (!fc) { bad.push(raw); continue; }
+        const list = d.users[fc] || [];
+        const has = list.includes(id);
+        if (sub.name === "give") {
+          if (has) { skipped.push(fc); continue; }
+          if (list.length >= MAX_TITLES_PER_USER) { bad.push(`${fc} (持てる数の上限)`); continue; }
+          d.users[fc] = [...list, id];
+        } else {
+          if (!has) { skipped.push(fc); continue; }
+          const rest = list.filter((x) => x !== id);
+          if (rest.length) d.users[fc] = rest; else delete d.users[fc];
+          if (d.selected[fc] === id) delete d.selected[fc];
+        }
+        done.push(fc);
+      }
+      if (done.length) await saveTitles(env, d);
+      const verb = sub.name === "give" ? "に配りました" : "から外しました";
+      const lines = [`${fmtTitle(id, d.catalog[id])} を ${done.length} 人${verb}${done.length ? ": " + done.join(", ") : ""}`];
+      if (skipped.length) lines.push(`${sub.name === "give" ? "もう持っている" : "持っていない"}: ${skipped.join(", ")}`);
+      if (bad.length) lines.push(`フレンドコードの形が違う: ${bad.join(", ")} (例: name#1234)`);
+      return lines.join("\n");
+    }
+    case "delete": {
+      const id = opt("id");
+      if (!d.catalog[id]) return `二つ名 \`${id}\` はありません`;
+      const t = d.catalog[id];
+      delete d.catalog[id];
+      let n = 0;
+      for (const fc of Object.keys(d.users)) {
+        if (!d.users[fc].includes(id)) continue;
+        n++;
+        const rest = d.users[fc].filter((x) => x !== id);
+        if (rest.length) d.users[fc] = rest; else delete d.users[fc];
+      }
+      for (const fc of Object.keys(d.selected)) if (d.selected[fc] === id) delete d.selected[fc];
+      await saveTitles(env, d);
+      return `二つ名 ${fmtTitle(id, t)} を消しました (${n} 人から外れました)`;
+    }
+    case "list": {
+      const ids = Object.keys(d.catalog).sort();
+      if (!ids.length) return "二つ名はまだありません。`/title new` で作れます";
+      const count = (id) => Object.values(d.users).filter((l) => l.includes(id)).length;
+      return `二つ名 (${ids.length} 個)\n` + ids.map((id) => `${fmtTitle(id, d.catalog[id])} ・ ${count(id)} 人`).join("\n");
+    }
+    case "user": {
+      const fc = normFc(opt("friendcode"));
+      if (!fc) return "フレンドコードの形が違います (例: name#1234)";
+      const owned = ownedOf(d, fc);
+      if (!owned.length) return `${fc} は二つ名を持っていません`;
+      return `${fc} の二つ名 (★ は付けている物)\n` + owned.map((id) => `${d.selected[fc] === id ? "★" : "・"} ${fmtTitle(id, d.catalog[id])}`).join("\n");
+    }
+    case "holders": {
+      const id = opt("id");
+      if (!d.catalog[id]) return `二つ名 \`${id}\` はありません`;
+      const holders = Object.keys(d.users).filter((fc) => d.users[fc].includes(id)).sort();
+      return holders.length ? `${fmtTitle(id, d.catalog[id])} を持っている人 (${holders.length} 人)\n${holders.join("\n")}` : "持っている人はいません";
+    }
+  }
+  return "知らないコマンドです";
+}
+
+// 二つ名の ID の候補 (打ちかけの文字に合う物)
+async function titleAutocomplete(env, it) {
+  const sub = it.data?.options?.[0];
+  const typed = String(sub?.options?.find((o) => o.focused)?.value || "").toLowerCase();
+  const d = await loadTitles(env);
+  const choices = Object.keys(d.catalog).sort()
+    .filter((id) => id.toLowerCase().includes(typed) || d.catalog[id].name.toLowerCase().includes(typed))
+    .slice(0, 25)
+    .map((id) => ({ name: `${d.catalog[id].name} (${id})`.slice(0, 100), value: id }));
+  return json(200, { type: 8, data: { choices } });
+}
+
 async function handleInteraction(request, env, ctx) {
   const raw = await request.text();
   if (!(await verify(request, env, raw))) return new Response("bad signature", { status: 401 });
   const it = JSON.parse(raw);
   if (it.type === 1) return json(200, { type: 1 }); // PING
+
+  if (it.data?.name === "title" && (it.type === 2 || it.type === 4)) {
+    if (!isAdmin(env, it)) {
+      if (it.type === 4) return json(200, { type: 8, data: { choices: [] } });
+      const hint = it.member ? "" : "\n(DM で使うには、鯖の 設定.json の ADMIN_IDS に自分の Discord のユーザー ID を入れてください)";
+      return json(200, { type: 4, data: { content: `このコマンドは運営だけが使えます${hint}`, flags: 64 } });
+    }
+    if (it.type === 4) return titleAutocomplete(env, it);
+    const content = await runTitleCommand(env, it);
+    return json(200, { type: 4, data: { content: content.slice(0, 2000), flags: 64, allowed_mentions: { parse: [] } } });
+  }
 
   if (it.type === 3) {
     const [tag, status, old] = String(it.data?.custom_id || "").split(":");
@@ -432,6 +669,9 @@ export default {
     if (request.method === "GET" && url.pathname === "/list") return json(200, { ok: true, items: await getIndex(env) });
     if (request.method === "POST" && url.pathname === "/chat") return handleChatPost(request, env);
     if (request.method === "POST" && url.pathname === "/interactions") return handleInteraction(request, env, ctx);
+    if (request.method === "GET" && url.pathname === "/titles/room") return handleTitlesRoom(url, env);
+    if (request.method === "GET" && url.pathname === "/titles/mine") return handleTitlesMine(url, env);
+    if (request.method === "POST" && url.pathname === "/titles/select") return handleTitlesSelect(request, env);
     return json(404, { ok: false, error: "not_found" });
   },
 };

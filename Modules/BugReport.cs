@@ -200,7 +200,7 @@ public static class BugReport
     }
 
     /// <summary>フレンドコード (無ければ空)</summary>
-    static string FriendCodeOf(PlayerControl pc)
+    internal static string FriendCodeOf(PlayerControl pc)
     {
         if (pc == null) return "";
         string fc = null;

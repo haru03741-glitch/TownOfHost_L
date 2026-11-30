@@ -10118,5 +10118,38 @@
   "OnmyojiTaskTag": "タスク",
   "ShikigamiSuicideCooldown": "自決クール中: {0}秒",
   "ShikigamiOwnerMissing": "陰陽師が見つかりません。",
-  "ShikigamiPetSuicide": "Pet:自決 ({0}s)"
+  "ShikigamiPetSuicide": "Pet:自決 ({0}s)",
+
+  // ==== 二つ名・ウェルカムメッセージ ====
+  "WelcomeMessage": "新しく入った人へウェルカムメッセージ",
+  "Welcome.Header": "ようこそ",
+  "Welcome.Default": [
+    "ようこそ、{name} さん！",
+    "この部屋は Town Of Host L {version} で遊んでいます。",
+    "/h でコマンド、/rule でルールを見られます。楽しんでいってください！"
+  ],
+  "Welcome.TitleLine": "あなたの二つ名: {0}",
+  "Welcome.SetUsage": "使い方: /welcome set 文 ({name} {title} {version} {host} が使えます)",
+  "Welcome.Saved": "ウェルカムメッセージを保存しました。見え方:",
+  "Welcome.SaveFailed": "ウェルカムメッセージを保存できませんでした:",
+  "Welcome.ResetDone": "ウェルカムメッセージを決まりの文に戻しました。",
+  "Welcome.TurnedOn": "ウェルカムメッセージ: ON",
+  "Welcome.TurnedOff": "ウェルカムメッセージ: OFF",
+  "Welcome.Help": "/welcome set 文 で変える・/welcome reset で元に戻す・/welcome on|off で出す/出さない",
+  "CommandUsage.Welcome": "[set 文|reset|on|off]",
+  "CmdHelp.welcome": "新しく入った人へのウェルカムメッセージを見る・変える",
+  "CommandUsage.Title": "[番号|off]",
+  "CmdHelp.title": "自分の二つ名を見る・名前の上に出す二つ名を選ぶ",
+  "Title.Header": "二つ名",
+  "Title.ListHeader": "あなたの二つ名 (★ が付けている物)",
+  "Title.ListHint": "/title 番号 で付ける・/title off で外す",
+  "Title.NoneOwned": "二つ名はまだ持っていません。",
+  "Title.Selected": "{0} を付けました。ロビーで名前の上に出ます。",
+  "Title.Removed": "二つ名を外しました。",
+  "Title.NotOwned": "その二つ名は持っていません。/title で一覧を見られます。",
+  "Title.TooFast": "続けて変えすぎです。少し待ってからもう一度どうぞ。",
+  "Title.ServerError": "二つ名の鯖につながりませんでした。少し後でもう一度どうぞ。",
+  "Title.NoServer": "この版では二つ名を使えません。",
+  "Title.LobbyOnly": "二つ名はロビーの間だけ変えられます。",
+  "Title.NoFriendCode": "フレンドコードが読めないので、二つ名を使えません。"
 }

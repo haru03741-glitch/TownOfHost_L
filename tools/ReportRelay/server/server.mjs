@@ -64,7 +64,8 @@ env.REPORT_KV = {
 
 // ---- 中継の中身 ----
 const relayFile = fs.existsSync(path.join(here, "relay", "index.js")) ? path.join(here, "relay", "index.js") : path.join(here, "..", "src", "index.js");
-const worker = (await import(pathToFileURL(relayFile).href)).default;
+const relayModule = await import(pathToFileURL(relayFile).href);
+const worker = relayModule.default;
 
 // ---- 確かめ ----
 const useBot = env.DISCORD_BOT_TOKEN && (env.DISCORD_FORUM_ID || env.DISCORD_CHANNEL_ID);
@@ -107,6 +108,12 @@ const server = http.createServer(async (req, res) => {
 server.listen(port, () => {
   log(`報告の中継を http://localhost:${port} で動かしています (止めるならこの窓を閉じる)`);
   log(useBot ? `bot で送ります (${env.DISCORD_FORUM_ID ? "フォーラム" : "チャンネル"})` : "Webhook で送ります (ボタン・やりとりは無し)");
+  // 二つ名の /title を Discord に登録する (bot との DM でも使える)
+  if (env.DISCORD_BOT_TOKEN && relayModule.registerCommands) {
+    relayModule.registerCommands(env)
+      .then((r) => log(r === "ok" ? "Discord に /title (二つ名) を登録しました" : `[!] /title を登録できませんでした: ${r}`))
+      .catch((e) => log(`[!] /title を登録できませんでした: ${e.message}`));
+  }
 });
 server.on("error", (e) => {
   console.error(e.code === "EADDRINUSE" ? `ポート ${port} はもう使われています (前の鯖が動いたまま?)` : e.message);

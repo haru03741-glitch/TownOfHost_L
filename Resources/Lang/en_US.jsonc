@@ -9644,5 +9644,38 @@
   "OnmyojiTaskTag": "Task",
   "ShikigamiSuicideCooldown": "Self-destruct cooldown: {0}s",
   "ShikigamiOwnerMissing": "The Onmyoji cannot be found.",
-  "ShikigamiPetSuicide": "Pet: self-destruct ({0}s)"
+  "ShikigamiPetSuicide": "Pet: self-destruct ({0}s)",
+
+  // ==== 二つ名・ウェルカムメッセージ ====
+  "WelcomeMessage": "Welcome message for new players",
+  "Welcome.Header": "Welcome",
+  "Welcome.Default": [
+    "Welcome, {name}!",
+    "This room runs Town Of Host L {version}.",
+    "Type /h for commands and /rule for the rules. Have fun!"
+  ],
+  "Welcome.TitleLine": "Your title: {0}",
+  "Welcome.SetUsage": "Usage: /welcome set <text> ({name} {title} {version} {host} can be used)",
+  "Welcome.Saved": "Saved the welcome message. Preview:",
+  "Welcome.SaveFailed": "Could not save the welcome message:",
+  "Welcome.ResetDone": "The welcome message is back to the default.",
+  "Welcome.TurnedOn": "Welcome message: ON",
+  "Welcome.TurnedOff": "Welcome message: OFF",
+  "Welcome.Help": "/welcome set <text> to change it, /welcome reset for the default, /welcome on|off",
+  "CommandUsage.Welcome": "[set <text>|reset|on|off]",
+  "CmdHelp.welcome": "Show or change the welcome message for new players",
+  "CommandUsage.Title": "[number|off]",
+  "CmdHelp.title": "Show your titles and choose the one shown above your name",
+  "Title.Header": "Title",
+  "Title.ListHeader": "Your titles (★ = shown)",
+  "Title.ListHint": "/title <number> to wear one, /title off to remove it",
+  "Title.NoneOwned": "You have no titles yet.",
+  "Title.Selected": "Now wearing {0}. It shows above your name in the lobby.",
+  "Title.Removed": "Removed your title.",
+  "Title.NotOwned": "You don't have that title. Type /title to see yours.",
+  "Title.TooFast": "Too fast. Wait a moment and try again.",
+  "Title.ServerError": "Could not reach the title server. Try again later.",
+  "Title.NoServer": "Titles are not available in this build.",
+  "Title.LobbyOnly": "Titles can be changed only in the lobby.",
+  "Title.NoFriendCode": "Your friend code could not be read, so titles are unavailable."
 }

@@ -92,6 +92,24 @@ namespace TownOfHostL
             else for (int i = 0; i < sendList.Count; i++) Utils.SendMessageAutoSplit(ApplyReplaceDictionary(sendList[i]), true, sendTo: playerId);
         }
 
+        /// <summary>その名前の定型文 (置き換え済み・無ければ空)</summary>
+        public static List<string> GetTemplates(string str)
+        {
+            var list = new List<string>();
+            try
+            {
+                if (!File.Exists(TEMPLATE_FILE_PATH)) return list;
+                foreach (var line in File.ReadAllLines(TEMPLATE_FILE_PATH, Encoding.UTF8))
+                {
+                    var tmp = line.Split(":");
+                    if (tmp.Length > 1 && tmp[1] != "" && tmp[0].Equals(str, StringComparison.OrdinalIgnoreCase))
+                        list.Add(ApplyReplaceDictionary(tmp.Skip(1).Join(delimiter: ":").Replace("\\n", "\n")));
+                }
+            }
+            catch (Exception ex) { Logger.Exception(ex, "TemplateManager"); }
+            return list;
+        }
+
         private static string ApplyReplaceDictionary(string text)
         {
             foreach (var kvp in _replaceDictionary)
