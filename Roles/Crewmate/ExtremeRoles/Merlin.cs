@@ -56,7 +56,7 @@ public sealed class Merlin : RoleBase, IRoomTasker
         {
             foreach (var neutral in Main.AllPlayerControls.Where(player => player.Is(CustomRoleTypes.Neutral) || (player.Is(CustomRoleTypes.Madmate) && CanSeeMadmate)))
             {
-                if (!OnlyNeutralKiller || neutral.IsNeutralKiller() || neutral.Is(CustomRoles.GrimReaper))
+                if (!OnlyNeutralKiller || neutral.Is(CustomRoleTypes.Madmate) || neutral.IsNeutralKiller() || neutral.Is(CustomRoles.GrimReaper))
                     NameColorManager.Add(Player.PlayerId, neutral.PlayerId, IsGlayColor ? "#555555" : neutral.GetRoleColorCode());
             }
         }
