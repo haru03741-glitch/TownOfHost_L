@@ -1615,7 +1615,11 @@
   "Role": "役職",
 
   "KillFlashDuration": "フラッシュの長さ",
-  "KillFlashDurationInfoLong": "誰かがキルされたことを知らせるキルフラッシュや、役職の能力によって起こる通知のフラッシュの明暗転の長さを設定できる。/n/nフラッシュ：ホスト視点ではキルSE＋赤色、非ホスト視点ではリアクターSE＋赤色にフラッシュする。",
+  "KillFlashDurationInfoLong": [
+    "誰かがキルされたことを知らせるキルフラッシュや、役職の能力によって起こる通知のフラッシュの明暗転の長さを設定できる。",
+    "",
+    "フラッシュ：ホスト視点ではキルSE＋赤色、非ホスト視点ではリアクターSE＋赤色にフラッシュする。"
+  ],
   "DefaultShapeshiftCooldown": "デフォルトの変身クールダウン",
   "ImpostorOperateVisibility": "(MOD)インポスターが霊界で千里眼できない",
   "ImpostorOperateVisibilityInfoLong": [
