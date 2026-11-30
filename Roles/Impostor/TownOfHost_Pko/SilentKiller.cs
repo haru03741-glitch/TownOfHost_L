@@ -4,6 +4,7 @@ using AmongUs.GameOptions;
 using Hazel;
 using InnerNet;
 using UnityEngine;
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 
@@ -12,7 +13,9 @@ namespace TownOfHostL.Roles.Impostor;
 /// <summary>
 /// サイレントキラー。ほかの人の姿が見えず、キルもできないインポスター。
 /// 決めた秒数止まっている人 (とベントの中の人) だけが見え、キルできる。
-/// 動いている人は本人の画面だけマップの外へ送って隠す (ホストが本人の画面だけへ位置を送る)。
+/// 動いている人は、本人の画面だけで守護天使にして隠す (動き出しと止まった時にだけ役職を送る)。
+/// 位置は本物のままなので、隠れている間のベント・はしご・キル (死体の位置) もそのまま正しく映る。
+/// 会議の前に全員を生きている時の見え方へ戻す。
 /// </summary>
 public sealed class SilentKiller : RoleBase, IImpostor
 {
@@ -33,9 +36,6 @@ public sealed class SilentKiller : RoleBase, IImpostor
     : base(RoleInfo, player)
     {
         StopTime = OptStopTime.GetFloat();
-        // 位置の RPC は ±50 ほどに丸められるので、その内側に隠す
-        HidePos = new Vector2(45f, 45f);
-        SyncTimer = 0f;
     }
 
     static OptionItem KillCoolDown;
@@ -71,17 +71,21 @@ public sealed class SilentKiller : RoleBase, IImpostor
     public bool CanUseSabotageButton() => OptCanSabotage.GetBool();
 
     readonly float StopTime;
-    readonly Vector2 HidePos;
-    const float SyncInterval = 0.15f;
-    float SyncTimer;
-
     readonly Dictionary<byte, Vector2> RealPos = new();
     readonly Dictionary<byte, float> StopTimer = new();
-    readonly Dictionary<byte, ushort> LastSid = new();
-    readonly Dictionary<byte, float> NextReveal = new();
     readonly Dictionary<byte, bool> LocalVisible = new();
-    readonly HashSet<byte> DeadedPlayers = new();
+    // サイレントキラーの画面で隠している人と、隠す前の見え方 (暗転対策の身代わりのこともある)
+    readonly Dictionary<byte, RoleTypes> hidden = new();
+    // その人の PlayerInfo を送った時刻。届くと客の手元で生存に戻って見えるので、隠している人は守護天使を送り直す
+    static readonly Dictionary<byte, float> infoSentAt = new();
+    const float RehideDelay = 0.1f;
     int hideOffset;
+    float hideFrom;
+    // 1 人宛てに続けて送る役職の本数を抑える
+    const float SendsPerSecond = 8f;
+    float tokens = SendsPerSecond;
+    // 会議明けは、役職の配り直しが済んでから隠し始める
+    const float AfterMeetingDelay = 3f;
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
@@ -108,91 +112,72 @@ public sealed class SilentKiller : RoleBase, IImpostor
         }
         if (!GameStates.IsInTask || GameStates.Intro) return;
 
-        SyncTimer += Time.fixedDeltaTime;
-        bool doSync = SyncTimer >= SyncInterval;
-        if (doSync) SyncTimer = 0f;
+        tokens = Mathf.Min(SendsPerSecond, tokens + Time.fixedDeltaTime * SendsPerSecond);
+        bool canHide = Player.AmOwner || (!AntiBlackout.IsRevertPending && !Revive.IsSettling && Time.time >= hideFrom);
 
         // 1 周で送り切れない人数の時に、後ろの人だけ隠れないことがないよう、始める人をずらす
         var all = System.Linq.Enumerable.ToArray(Main.AllPlayerControls);
-        if (doSync) hideOffset++;
+        hideOffset++;
         for (int k = 0; k < all.Length; k++)
         {
             var p = all[(k + hideOffset) % all.Length];
             if (p.PlayerId == player.PlayerId) continue;
             byte id = p.PlayerId;
-            // 死んだ人は 1 度だけ本当の位置へ戻す
-            if (!p.IsAlive())
+            if (!p.IsAlive() || p.Data == null || p.Data.Disconnected || TempGhost.IsGhost(p))
             {
-                if (!DeadedPlayers.Contains(id) && RealPos.ContainsKey(id)) Restore(id);
+                // 死ねば本編の幽霊になるので戻さない
+                hidden.Remove(id);
                 continue;
             }
             if (OptCanSeeNakama.GetBool() && p.GetCustomRole().IsImpostor()) continue;
 
             var cur = (Vector2)p.transform.position;
-            bool atHide = Vector2.Distance(cur, HidePos) < 2f;
-
             StopTimer.TryGetValue(id, out var timer);
-            if (!atHide)
-            {
-                if (RealPos.TryGetValue(id, out var last) && Vector2.Distance(last, cur) < 0.01f)
-                    timer += Time.fixedDeltaTime;
-                else
-                    timer = 0f;
-                RealPos[id] = cur;
-            }
-            else timer += Time.fixedDeltaTime;
+            if (RealPos.TryGetValue(id, out var last) && Vector2.Distance(last, cur) < 0.01f) timer += Time.fixedDeltaTime;
+            else timer = 0f;
+            RealPos[id] = cur;
             StopTimer[id] = timer;
+            bool visible = timer >= StopTime || p.inVent;
 
             // ホストがサイレントキラーの時は、手元で見せ隠しする
             if (Player.AmOwner)
             {
-                SetLocalVisible(p, timer >= StopTime || p.inVent);
+                SetLocalVisible(p, visible);
                 continue;
             }
-            if (!doSync) continue;
-
-            if (timer >= StopTime && RealPos.TryGetValue(id, out var real))
+            // ほかの処理 (暗転対策など) がこの人の役職を送り直していたら、もう見えている
+            if (hidden.ContainsKey(id) && RoleView.TryGetOnScreen(Player, p, out var now) && now != RoleTypes.GuardianAngel) hidden.Remove(id);
+            if (hidden.ContainsKey(id) && !visible && tokens >= 1f && infoSentAt.TryGetValue(id, out float at) && Time.time - at >= RehideDelay)
             {
-                NextReveal.TryGetValue(id, out var t);
-                // 止まっている間も届き直すように送り続けるので、隠す時と同じ枠で送る (ふつうの枠を減らすと、他の TP が取りやめになる)
-                if (Time.time >= t && TownOfHostL.Modules.Net.SnapToBudget.TryStream(() => SnapTo(p, real)))
-                    NextReveal[id] = Time.time + 1f;
+                infoSentAt.Remove(id);
+                tokens -= 1f;
+                RoleView.Send(p, Player, RoleTypes.GuardianAngel, transient: true);
             }
-            else if (timer < 70f)
+            if (!canHide || visible != hidden.ContainsKey(id) || tokens < 1f) continue;
+            tokens -= 1f;
+            if (visible) Reveal(p);
+            else
             {
-                // 動いている → 隠す
-                NextReveal[id] = 0f;
-                TownOfHostL.Modules.Net.SnapToBudget.TryStream(() => SnapTo(p, HidePos));
+                infoSentAt.Remove(id);
+                hidden[id] = RoleView.TryGetOnScreen(Player, p, out var before) ? before : RoleView.Living(p, Player);
+                RoleView.Send(p, Player, RoleTypes.GuardianAngel, transient: true);
             }
         }
     }
 
-    /// <summary>サイレントキラー本人の画面だけで <paramref name="target"/> を動かす</summary>
-    void SnapTo(PlayerControl target, Vector2 position)
+    /// <summary>サイレントキラー本人の画面の <paramref name="target"/> を、隠す前の見え方へ戻す</summary>
+    void Reveal(PlayerControl target)
     {
-        try
-        {
-            int clientId = Player.GetClientId();
-            if (clientId < 0) return;
-            var net = target.NetTransform;
-            ushort num = (ushort)(net.lastSequenceId + 2);
-            if (LastSid.TryGetValue(target.PlayerId, out var last) && !NetHelpers.SidGreaterThan(num, last))
-                num = (ushort)(last + 1);
-            LastSid[target.PlayerId] = num;
-
-            var writer = AmongUsClient.Instance.StartRpcImmediately(net.NetId, (byte)RpcCalls.SnapTo, SendOption.None, clientId);
-            NetHelpers.WriteVector2(position, writer);
-            writer.Write(num);
-            AmongUsClient.Instance.FinishRpcImmediately(writer);
-        }
-        catch (Exception ex) { Logger.Exception(ex, nameof(SilentKiller)); }
+        if (!hidden.Remove(target.PlayerId, out var before)) return;
+        RoleView.Send(target, Player, before, transient: true);
     }
 
     void SetLocalVisible(PlayerControl target, bool visible)
     {
         if (LocalVisible.TryGetValue(target.PlayerId, out var now) && now == visible) return;
         LocalVisible[target.PlayerId] = visible;
-        target.Visible = visible;
+        // ベントの中の姿は本編に任せる
+        if (!target.inVent) target.Visible = visible;
     }
 
     void RestoreAll()
@@ -200,30 +185,37 @@ public sealed class SilentKiller : RoleBase, IImpostor
         if (!AmongUsClient.Instance.AmHost) return;
         foreach (var p in Main.AllPlayerControls)
         {
-            if (p.PlayerId == Player.PlayerId) continue;
-            if (Player.AmOwner)
-            {
-                p.Visible = true;
-                continue;
-            }
-            if (RealPos.TryGetValue(p.PlayerId, out var real)) SnapTo(p, real);
+            if (p.PlayerId == Player.PlayerId || !p.IsAlive()) continue;
+            if (Player.AmOwner) p.Visible = !p.inVent;
+            else if (!RoleView.TryGetOnScreen(Player, p, out var now) || now == RoleTypes.GuardianAngel) Reveal(p);
         }
+        hidden.Clear();
         RealPos.Clear();
         StopTimer.Clear();
-        NextReveal.Clear();
         LocalVisible.Clear();
-        SyncTimer = 0f;
     }
-    void Restore(byte id)
+    [Attributes.GameModuleInitializer]
+    public static void Init()
     {
-        var p = Utils.GetPlayerById(id);
-        if (p == null) return;
-        if (Player.AmOwner) p.Visible = true;
-        if (RealPos.TryGetValue(id, out var real)) SnapTo(p, real);
-        NextReveal.Remove(id);
-        DeadedPlayers.Add(id);
-        StopTimer[id] = 70f;
+        infoSentAt.Clear();
+        active = 0;
     }
+    public override void Add() => active++;
+    // この役職がいない試合では、送り出しごとの記録をしない
+    static int active;
+
+    [HarmonyLib.HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.Serialize))]
+    static class InfoSentPatch
+    {
+        public static void Postfix(NetworkedPlayerInfo __instance, bool __result)
+        {
+            if (active > 0 && __result) infoSentAt[__instance.PlayerId] = Time.time;
+        }
+    }
+
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => RestoreAll();
+    public override void AfterMeetingTasks() => hideFrom = Time.time + AfterMeetingDelay;
+    public override void OnSpawn(bool initialState = false) => hideFrom = Time.time + AfterMeetingDelay;
     public override void OnStartMeeting() => RestoreAll();
     public override void OnDestroy() => RestoreAll();
 }
