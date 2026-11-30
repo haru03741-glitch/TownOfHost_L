@@ -32,9 +32,9 @@ TOHL 報告の鯖
      を入れて保存 (鯖が動いていないと保存できない)
 
 ■ 二つ名 (ロビーで名前の上に出る称号)
-  鯖を動かすと Discord に /title が登録される (窓に「Discord に /title (二つ名) を登録しました」と出る)。
-  サーバーのチャンネルでも、bot との DM でも使える。使えるのは運営だけ
-  (DM で使うなら ADMIN_IDS に自分のユーザー ID を入れておく。DM では管理者かどうか分からないため)
+  鯖を動かすと Discord に /title と /welcome が登録される (窓に「… を登録しました」と出る)。
+  使えるのは bot との DM だけで、設定.json の OWNER_IDS (空なら ADMIN_IDS) に入っている人だけ
+  (サーバーのチャンネルでは、管理者でも使えない)
     /title new id:founder name:創設者 color:#ffcc00   … 作る (同じ ID なら名前と色を書き換える)
     /title give id:founder friendcodes:aaa#1111 bbb#2222 … 配る (空白かカンマで何人でも)
     /title take id:founder friendcodes:aaa#1111         … 外す
@@ -42,6 +42,14 @@ TOHL 報告の鯖
     /title list・/title user・/title holders            … 一覧・その人の二つ名・持っている人
   ゲームの中では、もらった人が /title で一覧、/title 番号 で付ける、/title off で外す。
   付けた二つ名は data\kv.json の "titles" に残る (消すと全部消える)
+
+■ ウェルカムメッセージ (部屋に入ってきた人へ)
+  中身はここで決める。いつ出すか (出さない・起動してから初めての人・部屋に入るたび) と何秒後かは、各ホストの設定
+    /welcome show                 … 今の文を見る
+    /welcome set text:ようこそ {name} さん！\n/h でコマンドを見られます
+                                  … 変える ({name} {title} {version} {host} が使える・\n で改行)
+    /welcome reset                … MOD の決まりの文に戻す
+  TOHL のホストは数分ごとに読み直す
 
 ■ 外から届くようにする (Cloudflare のトンネル)
   ・トンネル「TOH-L server」のルートで https://srv.nkzk.win → http://localhost:8082 にしておく

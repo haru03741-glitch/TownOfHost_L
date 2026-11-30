@@ -22,3 +22,5 @@ DISCORD_CHANNEL_ID = ""
 DISCORD_PUBLIC_KEY = ""
 # ボタンを押せる人の Discord のユーザー ID (カンマ区切り)。空ならサーバーの管理者の権限を持つ人
 ADMIN_IDS = ""
+# 二つ名 (/title)・ウェルカムメッセージ (/welcome) を bot との DM で操作できる人 (空なら ADMIN_IDS)
+OWNER_IDS = ""

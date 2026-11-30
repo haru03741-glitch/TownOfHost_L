@@ -310,6 +310,7 @@ public static partial class Options
     public static OptionItem NoGameEndByRole;
     public static OptionItem AutoDisplayLastResult;
     public static OptionItem WelcomeMessage;
+    public static OptionItem WelcomeMessageDelay;
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
     public static OptionItem HideGameSettings;
@@ -980,8 +981,11 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AutoDisplayKillLog = StringOptionItem.Create("AutoDisplayKillLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
-        // 部屋に新しく入ってきた人へのウェルカムメッセージ (Modules/WelcomeMessage・文は /welcome で変える)
-        WelcomeMessage = StringOptionItem.Create("WelcomeMessage", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+        // 部屋に入ってきた人へのウェルカムメッセージ (Modules/WelcomeMessage)。中身は運営が鯖で決め、いつ出すかはホストが決める
+        WelcomeMessage = StringOptionItem.Create("WelcomeMessage", Modules.WelcomeMessage.Modes, Modules.WelcomeMessage.ModeFirstSinceLaunch, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
+        WelcomeMessageDelay = FloatOptionItem.Create("WelcomeMessageDelay", new(1f, 30f, 1f), 3f, TabGroup.ModMainSettings, true).SetParent(WelcomeMessage)
+            .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);

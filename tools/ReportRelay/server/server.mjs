@@ -111,7 +111,7 @@ server.listen(port, () => {
   // 二つ名の /title を Discord に登録する (bot との DM でも使える)
   if (env.DISCORD_BOT_TOKEN && relayModule.registerCommands) {
     relayModule.registerCommands(env)
-      .then((r) => log(r === "ok" ? "Discord に /title (二つ名) を登録しました" : `[!] /title を登録できませんでした: ${r}`))
+      .then((r) => log(r === "ok" ? "Discord に /title (二つ名) と /welcome (ウェルカムメッセージ) を登録しました" : `[!] /title を登録できませんでした: ${r}`))
       .catch((e) => log(`[!] /title を登録できませんでした: ${e.message}`));
   }
 });

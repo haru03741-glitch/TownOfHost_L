@@ -9648,7 +9648,10 @@
   "ShikigamiPetSuicide": "Pet: self-destruct ({0}s)",
 
   // ==== 二つ名・ウェルカムメッセージ ====
-  "WelcomeMessage": "Welcome message for new players",
+  "WelcomeMode.EveryRoom": "Every room",
+  "WelcomeMode.FirstSinceLaunch": "First time since launch",
+  "WelcomeMessageDelay": "Delay after joining",
+  "WelcomeMessage": "Send welcome message",
   "Welcome.Header": "Welcome",
   "Welcome.Default": [
     "Welcome, {name}!",
@@ -9656,15 +9659,8 @@
     "Type /h for commands and /rule for the rules. Have fun!"
   ],
   "Welcome.TitleLine": "Your title: {0}",
-  "Welcome.SetUsage": "Usage: /welcome set <text> ({name} {title} {version} {host} can be used)",
-  "Welcome.Saved": "Saved the welcome message. Preview:",
-  "Welcome.SaveFailed": "Could not save the welcome message:",
-  "Welcome.ResetDone": "The welcome message is back to the default.",
-  "Welcome.TurnedOn": "Welcome message: ON",
-  "Welcome.TurnedOff": "Welcome message: OFF",
-  "Welcome.Help": "/welcome set <text> to change it, /welcome reset for the default, /welcome on|off",
-  "CommandUsage.Welcome": "[set <text>|reset|on|off]",
-  "CmdHelp.welcome": "Show or change the welcome message for new players",
+  "Welcome.Help": "The text is set by the developers. Change when it is sent with the \"Send welcome message\" setting",
+  "CmdHelp.welcome": "Preview the welcome message for new players",
   "CommandUsage.Title": "[number|off]",
   "CmdHelp.title": "Show your titles and choose the one shown above your name",
   "Title.Header": "Title",

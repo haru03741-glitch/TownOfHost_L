@@ -1,27 +1,43 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using InnerNet;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// 部屋に新しく入ってきた人へのウェルカムメッセージ (ホストだけが送る・本人にだけ見える)。
-/// ・同じ人 (フレンドコード) には、その部屋で 1 回だけ送る (試合の後にロビーへ戻った時は送らない)
-/// ・文は TOHL_DATA/welcome.txt (ホストが /welcome set で書ける)。無ければ定型文の welcome:、それも無ければ決まりの文
+/// 部屋に入ってきた人へのウェルカムメッセージ (ホストだけが送る・本人にだけ見える)。
+/// ・中身は運営が Discord の /welcome (決めた人の DM だけ) で決め、報告の鯖 (GET /welcome) から引く。
+///   鯖に文が無い・つながらない時は決まりの文 (Welcome.Default)
+/// ・いつ出すかはホストの設定 (WelcomeMessage):
+///     起動してから初めての人 … Among Us を起動し直すまで、同じ人 (フレンドコード) には 1 回だけ
+///     部屋に入るたび         … 部屋に入った (作った) 時から数えて、同じ人には 1 回 (試合の後にロビーへ戻った時は出さない)
+///   と、入ってから何秒後に出すか (WelcomeMessageDelay)
 /// ・{name} = 入ってきた人の名前・{title} = その人の二つ名・{version} = TOHL の版・{host} = ホストの名前 に置き換える
 /// </summary>
 public static class WelcomeMessage
 {
     private const string Tag = "WelcomeMessage";
-    private const string FilePath = "./TOHL_DATA/welcome.txt";
 
-    /// <summary>この部屋でもう送った人</summary>
-    static readonly HashSet<string> greeted = new();
+    public const int ModeOff = 0;
+    public const int ModeFirstSinceLaunch = 1;
+    public const int ModeEveryRoom = 2;
+    public static readonly string[] Modes = { "ColoredOff", "WelcomeMode.FirstSinceLaunch", "WelcomeMode.EveryRoom" };
+
+    /// <summary>起動してから送った人 (起動し直すと空になる)</summary>
+    static readonly HashSet<string> greetedSinceLaunch = new();
+    /// <summary>この部屋で送った人</summary>
+    static readonly HashSet<string> greetedThisRoom = new();
 
     /// <summary>部屋に入った (作った) 時に呼ぶ</summary>
-    public static void Reset() => greeted.Clear();
+    public static void OnGameJoined()
+    {
+        greetedThisRoom.Clear();
+        if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost) FetchText(force: false);
+    }
 
     static string KeyOf(PlayerControl pc)
     {
@@ -29,40 +45,69 @@ public static class WelcomeMessage
         return fc.Length > 0 ? fc : "name:" + (pc.GetPlainName() ?? pc.PlayerId.ToString());
     }
 
-    /// <summary>入ってきた人へ送る (CreatePlayer の少し後に呼ぶ)</summary>
-    public static void OnPlayerJoined(PlayerControl pc)
+    // =====================================================================
+    //  鯖の文 (運営が決める)
+    // =====================================================================
+    static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(6) };
+    /// <summary>鯖の文 (null = まだ引けていない・空 = 決まりの文)</summary>
+    static volatile string serverText;
+    static DateTime fetchedAt = DateTime.MinValue;
+    static bool fetching;
+
+    static async void FetchText(bool force)
     {
-        if (pc == null || !AmongUsClient.Instance.AmHost) return;
-        if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
-        if (!GameStates.IsLobby) return;
-        if (!Options.WelcomeMessage.GetBool()) return;
-        if (!greeted.Add(KeyOf(pc))) return;
-        var text = Build(pc);
-        if (string.IsNullOrWhiteSpace(text)) return;
-        Utils.SendMessageAutoSplit(text, true, GetString("Welcome.Header"), sendTo: pc.PlayerId);
-        Logger.Info($"ウェルカムメッセージを送りました: {pc.Data?.PlayerName}", Tag);
+        if (fetching || !BugReport.SendsToDeveloper) return;
+        if (!force && serverText != null && DateTime.UtcNow - fetchedAt < TimeSpan.FromMinutes(5)) return;
+        fetching = true;
+        try
+        {
+            using var res = await http.GetAsync(BugReport.RelayUrl + "/welcome").ConfigureAwait(false);
+            if (!res.IsSuccessStatusCode) return;
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            serverText = doc.RootElement.TryGetProperty("text", out var t) ? (t.GetString() ?? "").Trim() : "";
+            fetchedAt = DateTime.UtcNow;
+        }
+        catch (Exception e) { Logger.Warn($"ウェルカムメッセージの文を引けない: {e.Message}", Tag); }
+        finally { fetching = false; }
     }
 
-    static string ReadCustom()
+    // =====================================================================
+    //  送る
+    // =====================================================================
+    /// <summary>人が入ってきた時 (ホストの CreatePlayer) に呼ぶ。設定の秒数の後に送る</summary>
+    public static void OnPlayerJoined(ClientData client)
     {
-        try { return File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : ""; }
-        catch (Exception e) { Logger.Warn($"welcome.txt を読めない: {e.Message}", Tag); return ""; }
-    }
-
-    static string Template()
-    {
-        var custom = ReadCustom();
-        if (custom.Length > 0) return custom.Replace("\\n", "\n");
-        var tpl = TemplateManager.GetTemplates("welcome");
-        if (tpl.Count > 0) return string.Join("\n", tpl);
-        return GetString("Welcome.Default");
+        if (client == null || !AmongUsClient.Instance.AmHost) return;
+        if (Options.WelcomeMessage.GetValue() == ModeOff) return;
+        FetchText(force: false);
+        float delay = Math.Max(0.5f, Options.WelcomeMessageDelay.GetFloat());
+        _ = new LateTask(() =>
+        {
+            try
+            {
+                var pc = client.Character;
+                if (pc == null || pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
+                var mode = Options.WelcomeMessage.GetValue();
+                if (!GameStates.IsLobby || mode == ModeOff) return;
+                var key = KeyOf(pc);
+                // 部屋ごとの数えも、起動してからの数えも、両方に覚える (設定を途中で変えても二度出ないように)
+                bool newInRoom = greetedThisRoom.Add(key);
+                bool newSinceLaunch = greetedSinceLaunch.Add(key);
+                if (!(mode == ModeEveryRoom ? newInRoom : newSinceLaunch)) return;
+                var text = Build(pc);
+                if (string.IsNullOrWhiteSpace(text)) return;
+                Utils.SendMessageAutoSplit(text, true, GetString("Welcome.Header"), sendTo: pc.PlayerId);
+                Logger.Info($"ウェルカムメッセージを送りました: {pc.GetPlainName()}", Tag);
+            }
+            catch (Exception e) { Logger.Exception(e, Tag); }
+        }, delay, "Welcome Message");
     }
 
     public static string Build(PlayerControl pc)
     {
         var name = (pc?.GetPlainName() ?? "").RemoveHtmlTags();
         var title = pc == null ? null : TitleSystem.ShownTitleOf(pc);
-        var text = Template();
+        var text = string.IsNullOrEmpty(serverText) ? GetString("Welcome.Default") : serverText.Replace("\\n", "\n");
         bool wroteTitle = text.Contains("{title}", StringComparison.OrdinalIgnoreCase);
         text = Replace(text, "name", name);
         text = Replace(text, "title", title ?? "");
@@ -74,42 +119,13 @@ public static class WelcomeMessage
     }
 
     static string Replace(string text, string key, string value)
-        => System.Text.RegularExpressions.Regex.Replace(text, "\\{" + key + "\\}", (value ?? "").Replace("$", "$$"), System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        => Regex.Replace(text, "\\{" + key + "\\}", (value ?? "").Replace("$", "$$"), RegexOptions.IgnoreCase);
 
-    // =====================================================================
-    //  /welcome (ホスト)  … 今の文を見る・set 文・reset・test
-    // =====================================================================
+    /// <summary>/welcome (ホスト): 今の文を自分の名前で見る (鯖から引き直す)</summary>
     public static void Command(ChatCommandContext c)
     {
-        var sub = c.Arg(1).ToLowerInvariant();
-        switch (sub)
-        {
-            case "set":
-                {
-                    var text = string.Join(" ", c.Args.Skip(2)).Trim();
-                    if (text.Length == 0) { HostNote.Post(GetString("Welcome.SetUsage")); return; }
-                    try
-                    {
-                        Directory.CreateDirectory("./TOHL_DATA");
-                        File.WriteAllText(FilePath, text);
-                        HostNote.Post(GetString("Welcome.Saved") + "\n" + Build(PlayerControl.LocalPlayer));
-                    }
-                    catch (Exception e) { HostNote.Post(GetString("Welcome.SaveFailed") + " " + e.Message); }
-                    return;
-                }
-            case "reset":
-                try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch (Exception e) { Logger.Warn(e.Message, Tag); }
-                HostNote.Post(GetString("Welcome.ResetDone"));
-                return;
-            case "on":
-            case "off":
-                Options.WelcomeMessage.SetValue(sub == "on" ? 1 : 0);
-                HostNote.Post(GetString(sub == "on" ? "Welcome.TurnedOn" : "Welcome.TurnedOff"));
-                return;
-            default:
-                // 今の文を自分の名前で見せる
-                HostNote.Post($"<b>{GetString("Welcome.Header")}</b> ({GetString(Options.WelcomeMessage.GetBool() ? "ColoredOn" : "ColoredOff")})\n{Build(PlayerControl.LocalPlayer)}\n\n{GetString("Welcome.Help")}");
-                return;
-        }
+        FetchText(force: true);
+        var mode = GetString(Modes[Math.Clamp(Options.WelcomeMessage.GetValue(), 0, Modes.Length - 1)]);
+        HostNote.Post($"<b>{GetString("Welcome.Header")}</b> ({mode})\n{Build(PlayerControl.LocalPlayer)}\n\n{GetString("Welcome.Help")}");
     }
 }

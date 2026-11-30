@@ -10122,7 +10122,10 @@
   "ShikigamiPetSuicide": "Pet:自決 ({0}s)",
 
   // ==== 二つ名・ウェルカムメッセージ ====
-  "WelcomeMessage": "新しく入った人へウェルカムメッセージ",
+  "WelcomeMode.EveryRoom": "部屋に入るたび",
+  "WelcomeMode.FirstSinceLaunch": "起動してから初めての人",
+  "WelcomeMessageDelay": "入ってから出すまで",
+  "WelcomeMessage": "ウェルカムメッセージを出す時",
   "Welcome.Header": "ようこそ",
   "Welcome.Default": [
     "ようこそ、{name} さん！",
@@ -10130,15 +10133,8 @@
     "/h でコマンド、/rule でルールを見られます。楽しんでいってください！"
   ],
   "Welcome.TitleLine": "あなたの二つ名: {0}",
-  "Welcome.SetUsage": "使い方: /welcome set 文 ({name} {title} {version} {host} が使えます)",
-  "Welcome.Saved": "ウェルカムメッセージを保存しました。見え方:",
-  "Welcome.SaveFailed": "ウェルカムメッセージを保存できませんでした:",
-  "Welcome.ResetDone": "ウェルカムメッセージを決まりの文に戻しました。",
-  "Welcome.TurnedOn": "ウェルカムメッセージ: ON",
-  "Welcome.TurnedOff": "ウェルカムメッセージ: OFF",
-  "Welcome.Help": "/welcome set 文 で変える・/welcome reset で元に戻す・/welcome on|off で出す/出さない",
-  "CommandUsage.Welcome": "[set 文|reset|on|off]",
-  "CmdHelp.welcome": "新しく入った人へのウェルカムメッセージを見る・変える",
+  "Welcome.Help": "文は運営が決めています。いつ出すかは設定の「ウェルカムメッセージを出す時」で変えられます",
+  "CmdHelp.welcome": "新しく入った人へのウェルカムメッセージの見え方を見る",
   "CommandUsage.Title": "[番号|off]",
   "CmdHelp.title": "自分の二つ名を見る・名前の上に出す二つ名を選ぶ",
   "Title.Header": "二つ名",

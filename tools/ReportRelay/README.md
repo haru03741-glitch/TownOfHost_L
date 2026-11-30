@@ -94,9 +94,8 @@ bot を入れると Webhook (`DISCORD_WEBHOOK`) は使わなくなります。
 
 ロビーで名前の上に出る称号です。誰が何を持っているかを中継が KV の `titles` にフレンドコードで覚えます (期限なし)。
 
-- **作る・配る** は Discord の `/title` (運営だけ。サーバーでも bot との DM でも使える)。鯖 (`server/server.mjs`) は起動の時に勝手に登録する。Workers で動かす時は 1 回だけ登録の処理 (`registerCommands`) を呼ぶ
+- **作る・配る** は Discord の `/title`。**bot との DM でだけ**、`OWNER_IDS` (空なら `ADMIN_IDS`) の人だけが使える (サーバーのチャンネルでは管理者でも使えない)。鯖 (`server/server.mjs`) は起動の時に勝手に登録する。Workers で動かす時は 1 回だけ登録の処理 (`registerCommands`) を呼ぶ
   - `new` 作る / 書き換える (ID・表示する文字・色)、`give` 配る・`take` 外す (フレンドコードは空白かカンマで何人でも)、`delete` 消す、`list`・`user`・`holders` 見る
-  - DM では管理者かどうか分からないので、**`ADMIN_IDS` に入っている人だけ** が使える
 - **ゲームの側**: `/title` で自分の二つ名の一覧、`/title 番号` で付ける、`/title off` で外す。TOHL を入れていない人も、ホストが TOHL なら同じく使える (ホストが代わりに送る)
 - TOHL を入れた人の画面では、ロビーの間、部屋の全員の付けている二つ名を引いて名前の上に出す (60 秒ごとと、人が入った時に引き直す)
 
@@ -105,6 +104,13 @@ bot を入れると Webhook (`DISCORD_WEBHOOK`) は使わなくなります。
 | `GET /titles/room?fc=a%231111&fc=b%232222` | 部屋の人の付けている二つ名 (15 人まで) |
 | `GET /titles/mine?fc=a%231111` | その人の持っている二つ名と、付けている物 |
 | `POST /titles/select {fc, id}` | 付ける (id が空なら外す)。持っていない物は 403、続けすぎは 429 |
+
+## ウェルカムメッセージ
+
+部屋に入ってきた人へ TOHL のホストが送る文。**中身は Discord の `/welcome` (二つ名と同じく決めた人の DM だけ) で決め**、KV の `welcome` に覚える。いつ出すか (出さない・起動してから初めての人・部屋に入るたび) と何秒後かは、各ホストの設定。
+
+- `/welcome show` 見る・`/welcome set text:…` 変える (`{name}` `{title}` `{version}` `{host}`、`\n` で改行)・`/welcome reset` MOD の決まりの文に戻す
+- `GET /welcome` → `{ok, text}` (text が空なら MOD の決まりの文)。ホストは 5 分ごとに引き直す
 
 ## 荒らされた時
 

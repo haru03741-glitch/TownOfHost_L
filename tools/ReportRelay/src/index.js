@@ -390,10 +390,18 @@ function isAdmin(env, it) {
   try { return (BigInt(it.member?.permissions || "0") & 8n) === 8n; } catch { return false; }
 }
 
+// 二つ名・ウェルカムメッセージを操作できる人: bot との DM で、OWNER_IDS (空なら ADMIN_IDS) に入っている人だけ。
+// サーバーのチャンネルでは誰も使えない (管理者の権限があっても)
+function isOwnerDm(env, it) {
+  if (it.member || it.guild_id) return false;
+  const ids = listOf(env.OWNER_IDS).length ? listOf(env.OWNER_IDS) : listOf(env.ADMIN_IDS);
+  return ids.length > 0 && ids.includes(it.user?.id || "");
+}
+
 // ============================================================================
 //  二つ名 (TownOfHost-hamo の二つ名を元にした。ロビーで名前の上に出る称号)
 //  ・何を持っているかは、フレンドコードごとにここ (KV の "titles") に覚える
-//  ・作る・配る・外すは Discord の /title (運営だけ・bot との DM でも使える)
+//  ・作る・配る・外すは Discord の /title (決めた人の bot との DM だけ)
 //  ・ゲームの側は /titles/room で部屋の人の付けている二つ名を引き、/titles/mine と /titles/select で自分の二つ名を選ぶ
 // ============================================================================
 const TITLE_ID = /^[A-Za-z0-9_-]{1,32}$/;
@@ -463,10 +471,9 @@ async function handleTitlesSelect(request, env) {
 // ---- Discord の /title (運営だけ) ----
 const TITLE_COMMAND = {
   name: "title",
-  description: "二つ名を作る・配る・外す (運営だけ)",
+  description: "二つ名を作る・配る・外す (決めた人の DM だけ)",
   type: 1,
-  default_member_permissions: "8", // サーバーでは管理者だけに見せる (DM では ADMIN_IDS で確かめる)
-  contexts: [0, 1], // サーバー・bot との DM
+  contexts: [1], // bot との DM だけ
   integration_types: [0],
   options: [
     {
@@ -507,13 +514,64 @@ const TITLE_COMMAND = {
   ],
 };
 
+// ---- ウェルカムメッセージ (部屋に新しく入った人へ。文はここで決め、TOHL のホストが GET /welcome で引いて送る) ----
+const WELCOME_MAX = 1500;
+async function loadWelcome(env) {
+  try {
+    const d = JSON.parse((env.REPORT_KV && (await env.REPORT_KV.get("welcome"))) || "{}");
+    return { text: String(d.text || "") };
+  } catch { return { text: "" }; }
+}
+async function saveWelcome(env, d) {
+  if (env.REPORT_KV) await env.REPORT_KV.put("welcome", JSON.stringify(d)); // 期限なし
+}
+// GET /welcome → {ok, text} (text が空なら MOD の決まりの文。いつ出すかは各ホストの設定)
+async function handleWelcome(env) {
+  const w = await loadWelcome(env);
+  return json(200, { ok: true, ...w });
+}
+const WELCOME_COMMAND = {
+  name: "welcome",
+  description: "部屋に新しく入った人へのウェルカムメッセージ (決めた人の DM だけ)",
+  type: 1,
+  contexts: [1],
+  integration_types: [0],
+  options: [
+    { type: 1, name: "show", description: "今の文を見る" },
+    {
+      type: 1, name: "set", description: "文を変える ({name} {title} {version} {host} が使える・\\n で改行)",
+      options: [{ type: 3, name: "text", description: "例: ようこそ {name} さん！\\n/h でコマンドを見られます", required: true, max_length: WELCOME_MAX }],
+    },
+    { type: 1, name: "reset", description: "MOD の決まりの文に戻す" },
+  ],
+};
+async function runWelcomeCommand(env, it) {
+  const sub = it.data?.options?.[0];
+  const w = await loadWelcome(env);
+  const show = (x) => `ウェルカムメッセージ (いつ出すかは各ホストの設定)\n${x.text ? "```\n" + x.text.replace(/\\n/g, "\n").replace(/```/g, "'''") + "\n```" : "(MOD の決まりの文)"}`;
+  switch (sub?.name) {
+    case "set": {
+      const text = String(sub.options?.find((o) => o.name === "text")?.value || "").trim().slice(0, WELCOME_MAX);
+      if (!text) return "文が空です";
+      w.text = text;
+      await saveWelcome(env, w);
+      return "変えました (TOHL のホストは数分のうちに読み直します)\n" + show(w);
+    }
+    case "reset": w.text = ""; await saveWelcome(env, w); return "決まりの文に戻しました\n" + show(w);
+    default: return show(w);
+  }
+}
+
 // /title を Discord に登録する (鯖の起動の時に 1 回。全体のコマンドとして出すので、bot との DM でも使える)
 export async function registerCommands(env) {
   if (!env.DISCORD_BOT_TOKEN) return "bot のトークンが無い";
   const app = await discord(env, "GET", "/applications/@me");
   if (!app.ok || !app.data?.id) return `bot のアプリを引けない (${app.status})`;
-  const r = await discord(env, "POST", `/applications/${app.data.id}/commands`, TITLE_COMMAND);
-  return r.ok ? "ok" : `失敗 (${r.status}) ${JSON.stringify(r.data).slice(0, 200)}`;
+  for (const cmd of [TITLE_COMMAND, WELCOME_COMMAND]) {
+    const r = await discord(env, "POST", `/applications/${app.data.id}/commands`, cmd);
+    if (!r.ok) return `/${cmd.name} の登録に失敗 (${r.status}) ${JSON.stringify(r.data).slice(0, 200)}`;
+  }
+  return "ok";
 }
 
 const fmtTitle = (id, t) => `\`${id}\` ${t.name} (${t.color})`;
@@ -622,14 +680,13 @@ async function handleInteraction(request, env, ctx) {
   const it = JSON.parse(raw);
   if (it.type === 1) return json(200, { type: 1 }); // PING
 
-  if (it.data?.name === "title" && (it.type === 2 || it.type === 4)) {
-    if (!isAdmin(env, it)) {
+  if ((it.data?.name === "title" || it.data?.name === "welcome") && (it.type === 2 || it.type === 4)) {
+    if (!isOwnerDm(env, it)) {
       if (it.type === 4) return json(200, { type: 8, data: { choices: [] } });
-      const hint = it.member ? "" : "\n(DM で使うには、鯖の 設定.json の ADMIN_IDS に自分の Discord のユーザー ID を入れてください)";
-      return json(200, { type: 4, data: { content: `このコマンドは運営だけが使えます${hint}`, flags: 64 } });
+      return json(200, { type: 4, data: { content: "このコマンドは決められた人が bot との DM でだけ使えます", flags: 64 } });
     }
     if (it.type === 4) return titleAutocomplete(env, it);
-    const content = await runTitleCommand(env, it);
+    const content = it.data.name === "welcome" ? await runWelcomeCommand(env, it) : await runTitleCommand(env, it);
     return json(200, { type: 4, data: { content: content.slice(0, 2000), flags: 64, allowed_mentions: { parse: [] } } });
   }
 
@@ -669,6 +726,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/list") return json(200, { ok: true, items: await getIndex(env) });
     if (request.method === "POST" && url.pathname === "/chat") return handleChatPost(request, env);
     if (request.method === "POST" && url.pathname === "/interactions") return handleInteraction(request, env, ctx);
+    if (request.method === "GET" && url.pathname === "/welcome") return handleWelcome(env);
     if (request.method === "GET" && url.pathname === "/titles/room") return handleTitlesRoom(url, env);
     if (request.method === "GET" && url.pathname === "/titles/mine") return handleTitlesMine(url, env);
     if (request.method === "POST" && url.pathname === "/titles/select") return handleTitlesSelect(request, env);

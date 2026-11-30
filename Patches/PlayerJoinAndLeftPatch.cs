@@ -31,7 +31,7 @@ namespace TownOfHostL
                 // (試合の終わりを通らないので、ロビーの設定を全員へ送る送り手が無いままになる)
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
-                Modules.WelcomeMessage.Reset();
+                Modules.WelcomeMessage.OnGameJoined();
                 try { AutoRehost.OnGameJoined(); } catch (Exception ex) { Logger.Warn($"AutoRehost.OnGameJoined failed: {ex.Message}", "OnGameJoined"); }
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
@@ -274,6 +274,7 @@ namespace TownOfHostL
             {
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (client == null) return;
+                Modules.WelcomeMessage.OnPlayerJoined(client);
                 _ = new LateTask(() =>
                 {
                     try
@@ -281,7 +282,6 @@ namespace TownOfHostL
                         if (client.Character == null) return;
                         if (client.Character.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
                         if (AmongUsClient.Instance.IsGamePublic) Utils.SendMessageAutoSplit(string.Format(GetString("Message.AnnounceUsingTOH"), Main.PluginVersion), true, sendTo: client.Character.PlayerId);
-                        Modules.WelcomeMessage.OnPlayerJoined(client.Character);
                     }
                     catch { }
                 }, 3f, "Welcome Message");
