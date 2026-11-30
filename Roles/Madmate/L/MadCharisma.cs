@@ -95,13 +95,15 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = false;
+        // 押しても、キルボタンのクールは変えない
+        AdjustKillCooldown = true;
         ResetCooldown = true;
         if (!Player.IsAlive() || ShipStatus.Instance == null) return;
         var vent = ShipStatus.Instance.AllVents.OrderBy(v => Vector2.Distance(Player.transform.position, v.transform.position)).FirstOrDefault();
         if (vent == null) return;
 
-        var empty = marked.Keys.All(id => !(Utils.GetPlayerById(id)?.IsAlive() ?? false));
+        // マークした人が死んだだけでは空集合にしない
+        var empty = marked.Count == 0;
         var targets = empty
             ? Main.AllAlivePlayerControls.ToList()
             : marked.Keys.Select(Utils.GetPlayerById).Where(pc => pc != null && pc.IsAlive()).Append(Player).ToList();

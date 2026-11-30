@@ -131,7 +131,8 @@ public sealed class Ghoul : RoleBase, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = false;
+        // 押しても、キルボタンのクールは変えない
+        AdjustKillCooldown = true;
         ResetCooldown = true;
         showHungerUntil = Time.time + 3f;
         Utils.NotifyRoles(SpecifySeer: Player);

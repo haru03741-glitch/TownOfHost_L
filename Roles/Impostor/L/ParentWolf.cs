@@ -101,7 +101,8 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = false;
+        // 押しても、キルボタンのクールは変えない
+        AdjustKillCooldown = true;
         var child = Child;
         if (raisedThisTurn || child == null || !child.IsAlive()
             || Vector2.Distance(Player.transform.position, child.transform.position) > RaiseRange)

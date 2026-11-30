@@ -75,7 +75,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     // 繋いだ人と、繋いだ会議の数 (外れるターンを数える)
     private readonly Dictionary<byte, int> chained = new();
-    private float killReadyAt;
     private bool chaining;
     private int countedDay = -1;
 
@@ -100,8 +99,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
             .SetParent(OptionTriggerByOthers);
     }
 
-    public override void Add() => killReadyAt = Time.time + 10f;
-
     public float CalculateKillCooldown() => killCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
@@ -110,14 +107,15 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
     }
     public override string GetAbilityButtonText() => GetString("EvilChainerButtonText");
 
-    private bool KillButtonLit => Time.time >= killReadyAt;
+    private bool KillButtonLit => IUsePhantomButton.GetRemainingKillCooldown(Player) <= 0.01f;
 
     private static bool CanChain(PlayerControl pc)
         => pc != null && pc.IsAlive() && !pc.Is(CustomRoleTypes.Impostor);
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = false;
+        // 使うとキルクールを戻す設定でなければ、キルボタンのクールは変えない
+        AdjustKillCooldown = true;
         if (!KillButtonLit || chained.Count >= maxChain)
         {
             ResetCooldown = false;
@@ -141,16 +139,10 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
         ResetCooldown = chained.Count < maxChain;
         if (useResetsKillCooldown)
         {
+            AdjustKillCooldown = false;
             Player.SetKillCooldown();
-            killReadyAt = Time.time + killCooldown;
         }
         Utils.NotifyRoles();
-    }
-
-    public void OnMurderPlayerAsKiller(MurderInfo info)
-    {
-        if (info.IsSuicide) return;
-        killReadyAt = Time.time + killCooldown;
     }
 
     private void OnMurderOthers(MurderInfo info)
@@ -215,7 +207,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     public override void AfterMeetingTasks()
     {
-        killReadyAt = Time.time + killCooldown;
         // 会議 1 回につき 2 度呼ばれるので、ターンは 1 回だけ数える
         var newDay = MeetingStates.OncePerDay(ref countedDay);
         foreach (var id in chained.Keys.ToArray())
