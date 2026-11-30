@@ -1,1 +1,2 @@
 tools/Il2CppInterop/*.patch -text
+Resources/Lang/*.jsonc text eol=lf

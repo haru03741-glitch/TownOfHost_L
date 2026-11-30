@@ -60,6 +60,7 @@ namespace TownOfHostL
             var h = new System.HashCode();
             h.Add(hudText);
             h.Add(TranslationController.Instance.currentLanguage.languageID);
+            h.Add(Translator.Revision);
             h.Add(Main.ForceJapanese.Value);
             h.Add(Main.JapaneseRoleName.Value);
             h.Add(AmongUsClient.Instance.AmHost);

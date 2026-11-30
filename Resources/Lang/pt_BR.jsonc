@@ -1,0 +1,1107 @@
+{
+  // ==== バニラ役職 ====
+  "Crewmate": "Tripulante",
+  "Engineer": "Engenheiro",
+  "Scientist": "Cientista",
+  "GuardianAngel": "Anjo da Guarda",
+  "Impostor": "Impostor",
+  "Shapeshifter": "Metamorfo",
+  "Detective": "Detetive",
+  "NormalShapeshifter": "Metamorfo",
+  "NormalEngineer": "Engenheiro",
+  "NormalScientist": "Cientista",
+  "NormalDetective": "Detetive",
+
+  // ==== 特殊インポスター役職 ====
+  "EvilWatcher": "Observador do Mal",
+  "BountyHunter": "Caçador de Recompensas",
+  "Mare": "Mare",
+  "FireWorks": "Fogos de Artifício",
+  "SerialKiller": "Serial Killer",
+  "ShapeMaster": "Metamorfo Mestre",
+  "Vampire": "Vampiro",
+  "Warlock": "Mago",
+  "Witch": "Bruxo",
+  "Mafia": "Mafioso",
+  "Puppeteer": "Marionetista",
+  "TimeThief": "Ladrão de Tempo",
+  "Sniper": "Sniper",
+  "EvilTracker": "Rastreador do Mal",
+  "Stealth": "Furtivo",
+  "NekoKabocha": "Neko-Kabocha",
+  "Penguin": "Pinguim",
+  "Insider": "Informante",
+
+  "EvilWatcherInfo": "Veja todos os votos",
+  "BountyHunterInfo": "Elimine o seu alvo",
+  "MareInfo": "O escuro está do seu lado. Mate",
+  "FireWorksInfo": "Termine com uma EXPLOSÃO",
+  "SerialKillerInfo": "Liberte sua sede por sangue",
+  "ShapeMasterInfo": "Troque de corpos e confunda outros",
+  "VampireInfo": "Morda e aniquile",
+  "WarlockInfo": "Lance sua maldição",
+  "WitchInfo": "Lance o seu feitiço",
+  "MafiaInfo": "Ajude os impostores e mate",
+  "BeforeMafiaInfo": "Você ainda não pode matar",
+  "AfterMafiaInfo": "Está na hora de matar",
+  "PuppeteerInfo": "Force os tripulantes a matar",
+  "TimeThiefInfo": "Mate para roubar tempo de reunião",
+  "SniperInfo": "Hora de atirar",
+  "EvilTrackerInfo": "Localize os outros",
+  "StealthInfo": "Tabalhe sem ser visto no mundo escuro...",
+  "NekoKabochaInfo": "Leve seu assassino para o túmulo",
+  "PenguinInfo": "Vamos arrastar e matar!",
+  "InsiderInfo": "Conhecimento é poder",
+
+  "EvilWatcherInfoLong": [
+    "(Impostores):",
+    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
+  ],
+  "BountyHunterInfoLong": [
+    "(Impostores):",
+    "Se você matar o seu alvo, o tempo de recarga (abate) será mais rápido.",
+    "Matar um jogador que não seja seu alvo, resulta em um tempo de recarga (abate) maior.",
+    "Os alvos são alterados em intervalos regulares."
+  ],
+  "FireWorksInfoLong": [
+    " (Impostores):",
+    "Ao mudar de corpo, você coloca um fogo de artifício.",
+    "Depois de colocar todos, você pode acender tudo de uma vez ao trocar de corpo sendo o último Impostor.",
+    "Quando começar a colocar fogos de artifício, você não poderá matar até eles explodirem."
+  ],
+  "SerialKillerInfoLong": [
+    "(Impostores):",
+    "O seu tempo de recarga (abate) é menor, porém, se você não matar no prazo morrerá no fim do seu tempo de mutação."
+  ],
+  "ShapeMasterInfoLong": [
+    "(Impostores):",
+    "Você não tem tempo de recarga (mutação).",
+    "Por outro lado, o tempo padrão de mutação é menor (padrão: 10s)."
+  ],
+  "MareInfoLong": [
+    "(Impostores):",
+    "Você só pode matar durante apagões.",
+    "O tempo de recarga (abate) durante apagões é definido por uma configuração própria.",
+    "Durante apagões, você se move mais rápido, mas o seu nome aparecerá em vermelho para todos."
+  ],
+  "VampireInfoLong": [
+    "(Impostores):",
+    "Você pode matar ao morder outros.",
+    "Jogadores mordidos vão morrer depois de um tempo, ou caso uma reunião seja chamada antes.",
+    "Se você morder uma [Isca], não terá delay e você será obrigado a reportar o corpo imediatamente."
+  ],
+  "WarlockInfoLong": [
+    "(Impostores):",
+    "Você pode amaldiçoar outros jogadores ao mutar.",
+    "Quando você se transformar novamente depois de amaldiçoar alguém, a pessoa mais próxima do jogador amaldiçoado será morta, não importa o quão longe esteja.",
+    "Enquanto alguém etiver amaldiçoado você pode matar normalmente.",
+    "Além disso, apenas uma pessoa pode ser amaldiçoada por rodada."
+  ],
+  "WitchInfoLong": [
+    "(Impostores):",
+    "Você pode alternar entre \"Matar\" e \"Feitiço\".",
+    "Quando você usa seu \"Feitiço\", você enfeitiça o jogador.",
+    "Quem for enfeitiçado tem uma marca de † ao lado do nome.",
+    "É necessário exilar a bruxa antes da reunião acabar, se não o enfeitiçado morrerá ao fim da reunião."
+  ],
+  "MafiaInfoLong": [
+    "(Impostores):",
+    "No começo do jogo, você não pode matar.",
+    "Depois que seus companheiros Impostores forem mortos, você será capaz de matar."
+  ],
+  "PuppeteerInfoLong": [
+    "(Impostores):",
+    "Invés de matar alguém, \"matar\" força um jogador a matar o próximo (não impostor).",
+    "Se o jogador que a sua marionete matou tem uma habilidade que ativa durante a morte, o efeito irá para a marionete ao invés de você.",
+    "Você não pode matar normalmente."
+  ],
+  "TimeThiefInfoLong": [
+    "(Impostores):",
+    "Cada morte reduz tempo de votação e discussão.",
+    "Se você for exilado ou morto, o tempo perdido retorna para as reuniões."
+  ],
+  "SniperInfoLong": [
+    "(Impostor):",
+    "Você pode atirar em jogadores de longe.",
+    "Sua linha de fogo continua numa linha reta, do ponto que você se metamorfa ao ponto que você volta ao normal.",
+    "Você não pode fazer mortes normais até usar toda a sua munição."
+  ],
+  "EvilTrackerInfoLong": [
+    "(Impostores):",
+    "Você consegue ver a posição de outros.",
+    "É possível ver setas apontando para outros Impostores e qualquer um em que você se transforme.",
+    "Você também verá uma piscada de tela quando um aliado Impostor matar alguém."
+  ],
+  "StealthInfoLong": "Quando o Furtivo mata, os jogadores na mesma sala ficam cegos por um curto período.",
+  "NekoKabochaInfoLong": "O Neko-Kabocha mata de volta o seu assassino.",
+  "PenguinInfoLong": [
+    "Os Pinguins podem prender o alvo pressionando o botão de matar e arrastá-lo.",
+    "Enquanto estiver arrastando, o alvo morre ao pressionar o botão de matar novamente ou após um determinado período de tempo.",
+    "Pressione o botão de matar duas vezes para matar imediatamente."
+  ],
+  "InsiderInfoLong": [
+    "Você pode ver as classes de quem matou.",
+    "Você também pode ver as classes e as habilidades de todos os Impostores.",
+    "Ao matar em horários específicos, você verá o Tripulante Louco."
+  ],
+
+  // ==== マッドメイト系役職 ====
+  "Madmate": "Tripulante Louco",
+  "MadGuardian": "Guardião Louco",
+  "MadSnitch": "Dedo-Duro Louco",
+  "SKMadmate": "Tripulante Louco Ajudante",
+
+  "MadmateInfo": "Ajude os Impostores",
+  "BeforeMadmateInfo": "Termine as suas tarefas",
+  "MadGuardianInfo": "Termine as suas tarefas e ajude os Impostores",
+  "MadSnitchInfo": "Termine as suas tarefas e ajude os Impostores",
+  "SKMadmateInfo": "Você agora está no Time Impostor",
+
+  "MadmateInfoLong": [
+    "(Impostores):",
+    "Você é um tripulante que se aliou ao impostor.",
+    "Os Impostores não sabem quem você é e vice-versa.",
+    "Pode usar a ventilação, e não tem tarefas."
+  ],
+  "MadGuardianInfoLong": [
+    "(Impostores):",
+    "Você é um tripulante que se aliou ao impostor.",
+    "Os Impostores não sabem quem você é e vice-versa.",
+    "Quando terminar as suas tarefas, o Impostor não poderá te matar."
+  ],
+  "MadSnitchInfoLong": [
+    "(Impostores):",
+    "Você é um tripulante que se aliou ao impostor.",
+    "Os Impostores não sabem quem você é e vice-versa.",
+    "Quando terminar as suas tarefas, você poderá ver quem é o Impostor."
+  ],
+  "SKMadmateInfoLong": [
+    "(Impostores):",
+    "O jogador mais próximo de um Metamorfo quando eles se transformam virará um Tripulante Louco Ajudante. Você não tem tarefas."
+  ],
+
+  // ==== 特殊クルー役職 ====
+  "NiceWatcher": "Observador do Bem",
+  "Bait": "Isca",
+  "Lighter": "Lanterneiro",
+  "Mayor": "Prefeito",
+  "SabotageMaster": "Concertador",
+  "Sheriff": "Xerife",
+  "Arsonist": "Incendiário",
+  "Snitch": "Dedo-Duro",
+  "SpeedBooster": "Corredor",
+  "Doctor": "Médico",
+  "Trapper": "Armadilheiro",
+  "Dictator": "Ditador",
+  "Seer": "Vidente",
+
+  "NiceWatcherInfo": "Veja todos os votos",
+  "BaitInfo": "Engane os seus inimigos",
+  "LighterInfo": "Luz para todo lado",
+  "MayorInfo": "O seu voto tem mais influência",
+  "SabotageMasterInfo": "Conserte as sabotagens mais rápido",
+  "SheriffInfo": "Atire nos Impostores",
+  "SnitchInfo": "Termine as suas tarefas para dedurar os Impostores",
+  "SpeedBoosterInfo": "Impulsione a velocidade dos jogadores",
+  "DoctorInfo": "Veja os sinais vitais e causa da morte",
+  "TrapperInfo": "Prenda os seus inimigos",
+  "DictatorInfo": "Escolha quem será exilado",
+  "SeerInfo": "Veja o momento em que alguém morre",
+
+  "NiceWatcherInfoLong": [
+    "(Tripulantes):",
+    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
+  ],
+  "BaitInfoLong": [
+    "(Tripulantes):",
+    "Quando morrer, você força o seu assassino a reportar o seu corpo imediatamente."
+  ],
+  "LighterInfoLong": [
+    "(Tripulantes):",
+    "Quando você terminar todas as suas tarefas, sua visão irá aumentar."
+  ],
+  "MayorInfoLong": [
+    "(Tripulantes):",
+    "Você tem votos adicionais, todo eles vão para a pessoa em que você votar ou pular."
+  ],
+  "SabotageMasterInfoLong": [
+    "(Tripulantes):",
+    "Você pode consertar Reatores, O2, Comunicações sozinho.",
+    "As luzes podem ser reparadas apertando apenas um botão.",
+    "Abrir uma porta, abre todas as outras daquela mesma sala."
+  ],
+  "SheriffInfoLong": [
+    "(Tripulantes):",
+    "Você pode matar qualquer um, no Time Impostor.",
+    "A habilidade de matar neutros é configurável.",
+    "Se você tentar matar um Tripulante, irá morrer no lugar dele. Você não tem tarefas."
+  ],
+  "SnitchInfoLong": [
+    "(Tripulantes): ",
+    "Assim que você terminar suas tarefas, os nomes dos Impostores serão revelados em vermelho para você. ",
+    "Quando estiver com apenas uma tarefa faltando, um símbolo (★) será mostrado no seu nome e você estará exposto aos Impostores."
+  ],
+  "SpeedBoosterInfoLong": [
+    "(Tripulantes): ",
+    "Assim que você finalizar suas tarefas, um jogador vivo aleatório irá receber um aumento de velocidade."
+  ],
+  "DoctorInfoLong": [
+    "(Tripulantes): ",
+    "Você pode ver a causa da morte de todos os jogadores. ",
+    "Adicionalmente, você tem acesso aos sinais vitais de todos enquanto tiver bateria."
+  ],
+  "TrapperInfoLong": [
+    "(Tripulantes): ",
+    "Ao ser morto, imobilize o seu assassino por um certo período. (configurável)"
+  ],
+  "DictatorInfoLong": [
+    "(Tripulantes): ",
+    "Quando votar em alguém, durante uma reunião, a reunião será encerrada e a pessoa em que você votou, será exilada. ",
+    "Ao exilar alguém, você morre-rá."
+  ],
+  "SeerInfoLong": [
+    "(Tripulantes): ",
+    "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente)."
+  ],
+
+  // ==== ニュートラル役職 ====
+  "Jester": "Bobo",
+  "Terrorist": "Terrorista",
+  "Executioner": "Executor",
+  "SchrodingerCat": "Gato de Schrodinger",
+  "CSchrodingerCat": "(Trip)Gato de S",
+  "MSchrodingerCat": "(Impo)Gato de S",
+  "EgoSchrodingerCat": "(Ego)Gato de S",
+  "JSchrodingerCat": "(Chac)Gato de S",
+  "OSchrodingerCat": "(Opor)Gato de S",
+  "DSchrodingerCat": "(Dark)Gato de S",
+  "SchrodingerCatKiller": "Gato de Schrodinger",
+  "Opportunist": "Oportunista",
+  "Egoist": "Egoísta",
+  "Jackal": "Chacal",
+
+  "ArsonistInfo": "Queime tudo em pedacinhos",
+  "JesterInfo": "Seja exilado",
+  "OpportunistInfo": "Sobreviva a qualquer custo",
+  "SchrodingerCatInfo": "Ao morrer entre para o time que lhe matou",
+  "CSchrodingerCatInfo": "Você agora é do Time Tripulante",
+  "MSchrodingerCatInfo": "Você agora é do Time Impostor",
+  "EgoSchrodingerCatInfo": "Você agora é do Time Egoísta",
+  "JSchrodingerCatInfo": "Você agora é do Time Chacal",
+  "SchrodingerCatKillerInfo": "Ao morrer entre para o time que lhe matou",
+  "TerroristInfo": "Termine suas tarefas, DEPOIS morra",
+  "ExecutionerInfo": "Faça o seu alvo ser exilado",
+  "EgoistInfo": "Ganhe no lugar do Impostor",
+  "JackalInfo": "Mate todos",
+
+  "ArsonistInfoLong": [
+    "(Neutros):",
+    "Ao apertar o botão de matar, você encharca o seu inimigo em óleo.",
+    "Após ter encharcado todos os jogadores vivos, você coloca tudo em chamas e ganha entrando na ventilação."
+  ],
+  "JesterInfoLong": [
+    "(Neutros): ",
+    "Você ganha sozinho ao ser exilado durante uma reunião. ",
+    "Se o jogo terminar com você não sendo votado, ou você for morto, você perde."
+  ],
+  "TerroristInfoLong": [
+    "(Neutros): ",
+    "Você ganha sozinho se for morto ou exilado DEPOIS de finalizar suas tarefas."
+  ],
+  "ExecutionerInfoLong": [
+    "(Neutros): ",
+    "Você recebe um alvo com um símbolo de diamante próximo ao seu nome, que só você pode ver. ",
+    " Você ganha sozinho se o seu alvo for exilado. Caso o alvo seja morto, a sua classe muda para algo diferente. ",
+    "Se o seu alvo é um Bobo, você ganha com ele."
+  ],
+  "SchrodingerCatInfoLong": [
+    "(Neutros): ",
+    "Quando morto, você bloqueia a morte e se junta ao time do seu assassino."
+  ],
+  "SchrodingerCatKillerInfoLong": [
+    "(Neutros): ",
+    "Quando morto, você bloqueia a morte e se junta ao time do seu assassino."
+  ],
+  "OpportunistInfoLong": [
+    "(Neutros): ",
+    "Contanto que você esteja vivo no final do jogo, você dividirá a vitória ao lado do vencedor."
+  ],
+  "EgoistInfoLong": [
+    "(Neutros): ",
+    "Quando todos os Impostores morrerem, você ganha sozinho assumindo o papel de Impostor. ",
+    "Você e os Impostores sabem quem são uns aos outros."
+  ],
+  "JackalInfoLong": [
+    "(Neutros): ",
+    "Você pode matar todos os jogadores. ",
+    "Ganhe quando não existirem mais Impostores, e o número de Chacais for maior que o de Tripulantes."
+  ],
+
+  // ==== HideAndSeek ====
+  "HASFox": "Raposa",
+  "HASTroll": "Troll",
+
+  "HASFoxInfo": "Sobreviva a qualquer custo",
+  "HASTrollInfo": "Seja morto",
+
+  "HASFoxInfoLong": [
+    "(Esconde-Esconde): ",
+    "Eles ganham adicionalmente com qualquer classe (exceto Troll), se estiverem vivos no final."
+  ],
+  "HASTrollInfoLong": [
+    "(Esconde-Esconde): ",
+    "Você ganha sozinho se for morto. Neste caso, mesmo que a Rapoza esteja viva, ela perderá."
+  ],
+
+  // ==== 属性 ====
+  "Lovers": "Amantes",
+  "LastImpostor": "Último Impostor",
+
+  "LoversInfo": "Vivam felizes para sempre, juntos",
+  "LastImpostorInfo": "Você é o último Impostor",
+  "AddWatchInfo": "Veja todos os votos",
+  "AddLightInfo": "Luz para todo lado",
+  "AddSeerInfo": "Veja o momento em que alguém morre",
+  "AutopsyInfo": "Veja os sinais vitais e causa da morte",
+
+  "LoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "AddWatchInfoLong": [
+    "(Atributos):",
+    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
+  ],
+  "AddSeerInfoLong": [
+    "(Atributos): ",
+    "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente)."
+  ],
+
+  // ==== GM ====
+  "EnableGM": "GM(Fantasma)",
+  "EnableGMInfoLong": [
+    "O GM (Mestre do Jogo) é uma classe de observação. ",
+    "A sua presença não afeta o jogo, e todos os jogadores sabem quem é o GM. A classe de GM será dada ao anfitrião, que será um fantasma desde o começo do jogo."
+  ],
+  "GM": "GM(Fantasma)",
+  "GMInfo": "Você é o Mestre do Jogo (GM)",
+  "GMInfoLong": [
+    "(Nenhum): ",
+    "O GM (Mestre do Jogo) é uma classe de observação. ",
+    "A sua presença não afeta o jogo, e todos os jogadores sabem quem é o GM. A classe de GM será dada ao anfitrião, que será um fantasma desde o começo do jogo."
+  ],
+
+  // ==== その他 ====
+  "CustomRoleTypes.Crewmate": "Tripulante",
+  "TeamImpostor": "Time Impostor",
+  "TeamEgoist": "Time Egoísta",
+  "TeamJackal": "Time Chacal",
+
+  "Neutral": "Neutro",
+  "NeutralInfo": "Forças independentes que não pertencem a nenhuma outra equipe",
+
+  // ==== モードオプション ====
+  "HideAndSeek": "Esconde-Esconde",
+  "NoGameEnd": "Jogo Sem Fim",
+  "NoGameEnd.ByCount": "Não terminar por número de jogadores",
+  "NoGameEnd.ByTask": "Não terminar por tarefas",
+  "NoGameEnd.BySabotage": "Não terminar por sabotagem",
+  "NoGameEnd.ByRole": "Não terminar por vitória de papéis",
+  "SyncButtonMode": "Modo de Botão Sincronizado",
+  "SyncedButtonCount": "Número Máximo de Usos do Botão",
+  "AllAliveMeeting": "Reunião Com Todos Vivos",
+  "AllAliveMeetingTime": "Tempo de Reunião Com Todos Vivos",
+  "AdditionalEmergencyCooldown": "Tempo de Emergência Adicional",
+  "AdditionalEmergencyCooldownThreshold": "Número de Vivos Para Aplicar",
+  "AdditionalEmergencyCooldownTime": "Tempo Adicional",
+  "LadderDeath": "Queda de Escadas",
+  "LadderDeathChance": "Chance de Queda",
+  "DisableTasks": "Desativar Tarefas",
+  "DisableShortTasks": "Tarefas Curtas",
+  "DisableCommonTasks": "Tarefas Comuns",
+  "DisableLongTasks": "Tarefas Longas",
+  "DisableOtherTasks": "Outras Tarefas",
+
+  "RandomSpawn": "Spawn Aleatório",
+
+  "DisableAdmin": "Desativar Admin",
+  "DisableAirshipCockpitAdmin": "Desativar Admin da Cabine",
+  "DisableAirshipRecordsAdmin": "Desativar Admin da Sala de Arquivos",
+  "DisableMiraHQDoorLog": "Desativar Portaria",
+
+  // ==== リアクターの時間制御 ====
+  "SabotageTimeControl": "Controle da Duração de Sabotagem",
+  "O2TimeLimit": "Duração do O2",
+
+  "LightsOutSpecialSettings_Airship": "Configuração Especial de Consertar Luzes",
+  "DisableAirshipViewingDeckLightsPanel": "Desativar Painel de Luzes do Deck Panorâmico",
+  "DisableAirshipGapRoomLightsPanel": "Desativar Painel de Luzes da Sala Suspensa",
+  "DisableAirshipCargoLightsPanel": "Desativar Painel de Luzes das Cargas",
+
+  "IgnoreImpostors": "Ignorar Impostores",
+  "IgnoreMadmates": "Ignorar Tripulantes Loucos",
+  "IgnoreNeutrals": "Ignorar Neutros",
+  "IgnoreCrewmates": "Ignorar Tripulantes",
+  "IgnoreAfterAnyoneDied": "Ignorar Depois de Alguém Morrer",
+
+  "RandomMapsMode": "Modo de Mapas Aleatórios",
+  "AddedTheSkeld": "Incluir TheSkeld",
+  "AddedMIRAHQ": "Incluir MIRAHQ",
+  "AddedPolus": "Incluir Polus",
+  "AddedDleks": "Incluir dlekS ehT",
+  "MapNameDleks": "dlekS ehT",
+  "AddedTheAirship": "Incluir TheAirShip",
+
+  // ==== サボタージュのクールダウン変更 ====
+
+  "CommsCamouflage": "Camuflagem Durante Comunicação",
+  "DisableSabotage": "Desativar Sabotagens",
+  "DisableSabotage.Reactor": "Reator",
+  "DisableSabotage.O2": "O2",
+  "DisableSabotage.Lights": "Luzes",
+  "DisableSabotage.Comms": "Comunicações",
+  "DisableSabotage.Mushroom": "Confusão de Cogumelos",
+  "DisableSabotage.Doors": "Portas",
+  "DeadImpostorCannotSabotage": "Impostores Mortos Não Podem Sabotar",
+  "AutoAbortOnDisconnect": "Encerrar ao Haver Desconexões",
+  "AutoAbortDisconnectCount": "Desconexões",
+
+  "SuffixMode": "Sufixo",
+  "SuffixMode.None": "Nenhum",
+  "SuffixMode.Version": "Versão",
+  "SuffixMode.Streaming": "Ao Vivo",
+  "SuffixMode.Recording": "Gravando",
+  "SuffixMode.RoomHost": "Anfitrião",
+  "SuffixMode.OriginalName": "Nome Original",
+  "ColorNameMode": "Modo Nomes de Cores",
+  "FixFirstKillCooldown": "Normalizar Tempo de Recarga do Primeiro Abate",
+  "GhostCanSeeDeathReason": "Fantasmas Podem Ver Causa da Morte",
+  "GhostIgnoreTasks": "Fantasmas Isentos de Tarefas",
+  "DisableTaskWin": "Desativar Vitória por Tarefas",
+  "DisableTaskWin.WhenCrewDead": "Quando não houver tripulantes vivos",
+  "HideGameSettings": "Esconder Configurações",
+  "RoleOptions": "Opções de Papéis",
+  "ModeOptions": "Opções de Modos",
+  "AutoDisplayLastResult": "Mostrar Ultimo Resultado",
+  "VoteMode": "Modo de Votação",
+  "WhenSkipVote": "Quando Pular Voto",
+  "WhenSkipVoteIgnoreFirstMeeting": "Ignorar Primeira Reunião",
+  "WhenSkipVoteIgnoreNoDeadBody": "Ignorar Se Não Tiver Corpo",
+  "WhenSkipVoteIgnoreEmergency": "Ignorar Se Tiver Botão de Emergência",
+  "WhenNonVote": "Quando Sem Votos",
+  "Default": "Padrão",
+  "Suicide": "Suicídio",
+  "SelfVote": "Votar Em Si",
+  "Skip": "Pular",
+  "WhenTie": "Quando Empatar Votos",
+  "TieMode.Default": "Padrão",
+  "TieMode.All": "Exilar Todos",
+  "TieMode.Random": "Exilar Aleatório",
+  "EnableDebugMode": "Ativar Modo de Depuração",
+  "ChangeNameToRoleInfo": "Mostrar Descrição de Classe para Clientes Não Modificados",
+
+  // ==== モード説明 ====
+  "NoGameEndInfo": [
+    "Jogo Sem Fim:",
+    "Um modo para testes, sem vitória. A única forma de finalizar o jogo é o anfitrião usar SHIFT+L+ENTER."
+  ],
+  "SyncButtonModeInfo": [
+    "Modo de Botão Sincronizado:",
+    "Um modo em que os jogadores dividem o número total de botões disponíveis. (configurável)"
+  ],
+  "SabotageTimeControlInfo": [
+    "Controle de Duração da Sabotagem:",
+    "Pode alterar a duração de algumas sabotagens. (configurável)"
+  ],
+  "RandomMapsModeInfo": [
+    "Modo de Mapas Aleatórios:",
+    "Um modo em que o mapa muda aleatoriamente a cada partida. (configurável)"
+  ],
+  "DisableDevicesInfo": [
+    "Desativar Dispositivos:",
+    "Diversos dispositivos podem ser desativados."
+  ],
+
+  // ==== 詳細設定 ====
+  "Cooldown": "Tempo de Recarga",
+  "KillCooldown": "Tempo de Recarga (abate)",
+  "CanVent": "Pode Usar Dutos",
+  "ImpostorVision": "Visão (Impostor)",
+  "CanUseSabotage": "Pode Sabotar",
+
+  "KillFlashDuration": "Duração do \"Clarão de Abate\"",
+  "DefaultShapeshiftCooldown": "Tempo de Recarga Padrão (Mutar)",
+
+  // ==== インポスター ====
+  "BountyTargetChangeTime": "Tempo Para Troca de Alvos",
+  "BountySuccessKillCooldown": "Tempo de Recarga ao Matar Alvo",
+  "BountyFailureKillCooldown": "Tempo de Recarga ao Matar Outros",
+  "VampireKillDelay": "Atraso do Abate (S)",
+  "MareAddSpeedInLightsOut": "Velocidade Adicional do Mare em Apagão",
+  "MareKillCooldownInLightsOut": "Tempo de Recarga (abate) Durante Apagão",
+  "SerialKillerLimit": "Tempo Para Suicídio",
+  "ShapeMasterShapeshiftDuration": "Duração da Mutação",
+  "FireWorksMaxCount": "Número de Fogos de Artifício",
+  "FireWorksRadius": "Alcance da Explosão",
+  "SniperBulletCount": "Balas",
+  "SniperPrecisionShooting": "Tiro Com Precisão",
+  "TimeThiefDecreaseMeetingTime": "Tempo Roubado de Reunião",
+  "TimeThiefLowerLimitVotingTime": "Tempo Mínimo de Votação",
+  "TimeThiefReturnStolenTimeUponDeath": "Devolver Tempo Roubado ao Morrer",
+  "EvilTrackerCanSeeKillFlash": "Pode Ver \"Clarão\" Quando Impostor Matar",
+  "StealthExcludeImpostors": "Excluir Impostores da Cegueira",
+  "StealthDarkenDuration": "Duração da Cegueira",
+  "StealthDarkened": "Escurecidos: {0}",
+  "NekoKabochaImpostorsGetRevenged": "Impostores São Vingados",
+  "NekoKabochaMadmatesGetRevenged": "Tripulantes Loucos São Vingados",
+  "NekoKabochaRevengeOnExile": "Vinagança Quando Exilado",
+  "PenguinAbductTimerLimit": "Tempo Para Arrastar",
+  "PenguinMeetingKill": "Matar Se Reunião Começar Enquanto Arrasta",
+
+  "InsiderCanSeeImpostorAbilities": "Pode Ver Habilidades de Impostor",
+  "InsiderCanSeeAllGhostsRoles": "Pode Ver Todas As Classes dos Fantasmas",
+  "InsiderCanSeeMadmates": "Pode Ver Tripulantes Loucos",
+  "InsiderKillCountToSeeMadmates": "Quantas Kills Para Ver Tripulante Louco",
+
+  "ChaserChaseCooldown": "Tempo de espera da perseguição",
+  "ChaserReturnPosition": "Retornar à posição original",
+  "ChaserPositionTime": "Depois de quantos segundos ele retornará à sua posição original",
+
+  // ==== マッドメイト ====
+  "CanMakeMadmateCount": "Máximo de Tripulantes Loucos Ajudantes",
+  "MadSnitchTasks": "Tarefas do Dedo-Duro Louco",
+  "MadSnitchCanAlsoBeExposedToImpostor": "Visível Para Impostor",
+  "MadGuardianCanSeeWhoTriedToKill": "Pode Ver Quem Tentou Matar",
+
+  "MadmateCanFixLightsOut": "Loucos Podem Consertar Luzes",
+  "MadmateCanFixComms": "Loucos Podem Consertar Comunicações",
+  "MadmateHasImpostorVision": "Loucos Têm Visão de Impostor",
+  "MadmateCanSeeKillFlash": "Loucos Podem Ver \"Clarão de Abate\"",
+  "MadmateCanSeeOtherVotes": "Loucos Podem Ver Votos",
+  "MadmateCanSeeDeathReason": "Loucos Podem Ver Causa da Morte",
+  "MadmateVentCooldown": "Tempo de Recarga de Dutos dos Loucos",
+  "MadmateVentMaxTime": "Tempo Máximo de Loucos nos Dutos",
+
+  // ==== クルー ====
+  "SabotageMasterSkillLimit": "Máximo de Usos da Habilidade (Menos Portas)",
+  "LighterTaskCompletedVision": "Aumento de Visão",
+  "LighterMaxVision": "Aumento de Visão",
+  "LighterTaskCompletedDisableLightOut": "Ignorar Efeitos do Apagão",
+  "SabotageMasterFixesDoors": "Pode Abrir Múltiplas Portas",
+  "SabotageMasterFixesReactors": "Pode Consertar Reatores",
+  "SabotageMasterFixesOxygens": "Pode Consertar Ambos O2",
+  "SabotageMasterFixesCommunications": "Pode Concertar Ambas Comunicações (Mira HQ)",
+  "SabotageMasterFixesElectrical": "Pode Consertar Luzes Com um Botão",
+  "SheriffCanKill%role%": "Pode Matar %role%",
+  "SheriffCanKillNeutrals": "Pode Matar Neutros",
+  "SheriffCanKillAll": "<color=#00cccc>Todos Ligados</color>",
+  "SheriffCanKillSeparately": "Configuração Individual",
+  "In%team%": "(Time %team%)",
+  "SheriffMisfireKillsTarget": "Pode Matar Alvo Incorreto",
+  "SheriffShotLimit": "Balas",
+  "SheriffCanKillAllAlive": "Pode Matar Com Todos Vivos",
+  "DoctorTaskCompletedBatteryCharge": "Duração da Bateria",
+  "SnitchEnableTargetArrow": "Pode Ver Seta Para o Alvo",
+  "SnitchCanGetArrowColor": "Pode Ver Seta Colorida Para Time Alvo",
+  "SnitchCanFindNeutralKiller": "Pode Achar Assassinos Neutros",
+  "SpeedBoosterUpSpeed": "Impulso de Velocidade",
+  "SpeedBoosterTaskTrigger": "Tarefas Para Ativar Impulso",
+  "MayorAdditionalVote": "Votos Adicionais",
+  "MayorHasPortableButton": "Botão Móvel de Emergência",
+  "MayorNumOfUseButton": "Número de Botões de Emergência",
+
+  // ==== ニュートラル ====
+  "CanBeforeSchrodingerCatWinTheCrewmate": "Pode Ganhar Com Tripulantes",
+  "SchrodingerCatExiledTeamChanges": "Time Muda Quando Exilado",
+  "SchrodingerCatRevengeOnExile": "Vinagança Quando Exilado",
+  "ExecutionerCanTargetImpostor": "Alvo Pode Ser Impostor",
+  "ExecutionerCanTargetNeutralKiller": "Pode Ter Alvo Neutro",
+  "ExecutionerChangeRolesAfterTargetKilled": "Mudar Classe Caso Alvo Morra",
+  "ArsonistDouseTime": "Tempo Para Completar Encharque",
+  "CanTerroristSuicideWin": "Pode Ganhar Por Suicídio",
+
+  // ==== かくれんぼ設定 ====
+  "TrapperBlockMoveTime": "Tempo Preso",
+  "HideAndSeekRoles": "Classes do Esconde-Esconde",
+
+  // ==== 死因 ====
+  "DeathReason.Kill": "Abatido",
+  "DeathReason.Vote": "Exilado",
+  "DeathReason.Suicide": "Suicídio",
+  "DeathReason.Spell": "Feitiço",
+  "DeathReason.Bite": "Mordido",
+  "DeathReason.FollowingSuicide": "Suicídio por Amor",
+  "DeathReason.Bombed": "Explosão",
+  "DeathReason.Misfire": "Alvo Incorreto",
+  "DeathReason.Torched": "Queimado",
+  "DeathReason.Sniped": "Baleado",
+  "DeathReason.Execution": "Executado",
+  "DeathReason.Disconnected": "Desconectado",
+  "DeathReason.Fall": "Queda",
+  "DeathReason.etc": "Outros",
+  "DeathReason.Senility": "senilidade",
+  "DeathReason.CounterAttack": "contra ataque",
+
+  "Alive": "Vivo",
+  "Win": "Vitória",
+
+  // ==== 設定メニュー説明 ====
+  "MenuDescriptionText.ModMainSettings": "Edite o que aparece nos nomes e após a partida, quem pode entrar e outras configurações gerais da sala.",
+  "MenuCat.Game": "Jogo",
+  "MenuCat.ModMainSettings": "Geral",
+  "MenuCat.ImpostorRoles": "Impostores",
+  "MenuCat.MadmateRoles": "Madmates",
+  "MenuCat.CrewmateRoles": "Tripulantes",
+  "MenuCat.NeutralRoles": "Neutros",
+  "MenuCat.UnitRoles": "Unidades",
+  "MenuCat.Addons": "Atributos",
+  "MenuSearch.Hint": "Buscar configurações e funções",
+  "MenuSearch.Result": "Configurações para “{0}”: {1}",
+  "MenuSearch.NoHit": "Nenhuma configuração para “{0}”",
+  "SettingsUI.Count": "{0} itens",
+  "SettingsUI.Reset": "Padrão",
+  "SettingsUI.ResetAll": "Restaurar tudo",
+  "SettingsUI.Undo": "Desfazer",
+  "RoleBrowser.Chance": "Chance",
+  "RoleBrowser.EnabledOnly": "Só ativadas",
+  "RoleBrowser.Sort0": "Ordem: padrão",
+  "RoleBrowser.Sort1": "Ordem: por chance",
+  "RoleBrowser.Sort2": "Ordem: por nome",
+  "RoleBrowser.NoMatch": "Nada para mostrar",
+  "RoleBrowser.Hint": "Passe o rato num cartão para ver o resumo; clique para editar. Botão direito alterna 0% / máximo.",
+  "RoleBrowser.EnabledBig": "{0} / {1} ativas",
+  "RoleBrowser.BulkTeam": "Alterar todas: {0}",
+  "RoleBrowser.ChanceTo": "Chance {0}%",
+  "RoleBrowser.CountTo": "Máximo {0}",
+  "MenuCat.Presets": "Predefinições",
+  "MenuDescriptionText.Presets": "Salve as configurações atuais com um nome, carregue depois ou compartilhe por arquivo ou código.",
+  "MenuCat.Mode": "Modo",
+  "MenuDescriptionText.Mode": "Edite as regras e as classes usadas apenas no modo de jogo atual.",
+  "PresetPage.NameHint": "Nome da nova predefinição",
+  "PresetPage.NoSaved": "Nenhuma predefinição salva ainda",
+  "PresetPage.SaveCurrent": "Salvar as atuais",
+  "PresetPage.SavedAt": "Salvo em {0}",
+  "PresetPage.Current": "Igual às atuais",
+  "PresetPage.Load": "Carregar",
+  "PresetPage.Export": "Exportar",
+  "PresetPage.Delete": "Excluir",
+  "PresetPage.Really": "Confirmar",
+  "PresetPage.PressAgain": "Pressione de novo para excluir “{0}”",
+  "PresetPage.Import": "Importar",
+  "PresetPage.OpenFolder": "Abrir pasta",
+  "PresetPage.CopyCode": "Copiar código",
+  "PresetPage.PasteCode": "Carregar código",
+  "PresetPage.SaveCode": "Salvar código",
+  "PresetPage.Code": "Código",
+  "PresetPage.OnlyHost": "Só o anfitrião no lobby pode carregar configurações",
+  "PresetPage.ShareFolder": "Pasta de compartilhamento: {0}",
+  "PresetStore.BadName": "Use apenas letras, números, _ e - (até 30)",
+  "PresetStore.Saved": "Configurações atuais salvas como “{0}”",
+  "PresetStore.CouldntSave": "Não foi possível salvar: {0}",
+  "PresetStore.NoPreset": "Não existe a predefinição “{0}”",
+  "PresetStore.CouldntRead": "Não foi possível ler “{0}”",
+  "PresetStore.Loaded": "“{0}” carregada ({1} configurações alteradas)",
+  "PresetStore.Deleted": "“{0}” excluída",
+  "PresetStore.CouldntDelete": "Não foi possível excluir: {0}",
+  "PresetStore.Exported": "“{0}” exportada para {1}",
+  "PresetStore.CouldntExport": "Não foi possível exportar: {0}",
+  "PresetStore.Imported": "{0} importadas ({1} ignoradas) de {2}",
+  "PresetStore.CouldntImport": "Não foi possível importar: {0}",
+  "PresetStore.AlreadyExists": "Já existe uma predefinição “{0}”",
+  "SettingCode.Copied": "Código das configurações copiado ({0} caracteres)",
+  "SettingCode.CouldntMake": "Não foi possível gerar o código: {0}",
+  "SettingCode.NotACode": "O texto copiado não é um código de configurações",
+  "SettingCode.Loaded": "Código carregado ({0} configurações alteradas)",
+  "SettingCode.CopiedPreset": "Código de “{0}” copiado ({1} caracteres)",
+  "SettingCode.Saved": "Código salvo como “{0}” (configurações atuais mantidas)",
+
+  // ==== クライアント設定 ====
+  "ForceJapanese": "Forçar Japonês",
+  "CompactCrewMeter": "Mostrar quantidade em número",
+
+  // ==== ヘルプテキスト ====
+  "CommandList": "Lista de Comandos:",
+  "Command.winner": "Mostrar Ganhadores",
+  "Command.lastresult": "Mostrar Resultado da Partida",
+  "Command.rename": "Mudar Nome do Anfitrião",
+  "Command.now": "Mostrar Configurações Ativas",
+  "Command.h_now": "Mostrar Descrição das Configurações Ativas",
+  "Command.h_roles": "<NomedaClasse> — Mostrar Descrição da Classe",
+  "Command.h_addons": "<NomedoAtributo> — Mostrar Descrição do Atributo",
+  "Command.h_modes": "<NomedoModo> - Mostrar Nome do Modo",
+  "Command.dump": "Enviar Registro (log) Para Área de Trabalho",
+  "Command.h_args": "Argumentos Disponíveis (Atalho)",
+  "Command.killflashall": "Mostrar Flash de Morte para Todos",
+
+  "CantUse.lastresult": "Impossível usar /lastresult durante um jogo.",
+  "CantUse.killlog": "Impossível usar /killlog durante um jogo.",
+
+  // ==== メッセージ ====
+  "Message.SetToSeconds": "Definido para {0} segundos.",
+  "Message.MessageWaitHelp": "Especifique o primeiro argumento em segundos.",
+
+  "Message.TemplateNotFoundHost": [
+    "Nenhuma mensagem correspondente a \"{0}\" foi encontrada.",
+    "Por favor, adicione ao \"template.txt\" da seguinte forma:",
+    "{0}:conteúdo ",
+    "",
+    "Tags Definidas:",
+    "{1}"
+  ],
+  "Message.TemplateNotFoundClient": "Nenhuma mensagem correspondente a \"{0}\" foi encontrada.",
+  "Message.SyncButtonLeft": "Existem {0} botões de emergência sobrando",
+  "Message.Executed": "{0} foi executado",
+  "Message.HideGameSettings": "As configurações do jogo foram escondidas pelo anfitrião.",
+  "Message.NoDescription": "Sem descrição.",
+  "Message.AnnounceUsingTOH": [
+    "Esta sala está usando TownOfHost_L versão {0} .",
+    "O comando /now pode ser usado para ver as configurações atuais.",
+    "Por favor, verifique o GitHub para descrições detalhadas das classes."
+  ],
+
+  // ==== 警告 ====
+  "Warning.GameModeChangedNotice": "Para abrir as configurações do modo de jogo alterado, por favor, reabra o menu de configurações do jogo.",
+
+  // ==== エラー ====
+  "Error.MeetingException": [
+    "Erro: {0}\r",
+    "Por favor use SHIFT+M+ENTER para encerrar a reunião"
+  ],
+  "Error.InvalidRoleAssignment": "Erro: Classe inválida encontrada para um jogador no momento de dar as classes ({0})",
+  "Error.SpeedBoosterNullException": [
+    "Erro: O destino do Impulso de Velocidade é nulo.",
+    "Por favor, salve o log e crie um ticket de erro (bug report)."
+  ],
+
+  // ==== ErrorText関連 ====
+  "ErrorLevel3": "Esta versão não deveria ter sido lançada.",
+  "TerminateCommand": "Abortar Comando",
+
+  // ==== 000 Test ====
+  "ERR-000-000-0": "Nenhum Erro",
+  "ERR-000-900-0": "Erro de Teste Nvl.0",
+  "ERR-000-910-1": "Erro de Teste Nvl.1",
+  "ERR-000-920-2": "Erro de Teste Nvl.2",
+  "ERR-000-930-3": "Erro de Teste Nvl.3",
+
+  // ==== 001 Main ====
+  "ERR-001-000-3": "Dicionário principal tem chaves duplicadas.",
+
+  // ==== 002 Support ====
+  "ERR-002-000-1": "Versão não suportada do Among Us. Por favor, atualize.",
+
+  // ==== その他 ====
+  "DefaultSystemMessageTitle": "【===== Mensagem do Sistema =====】",
+  "TabGroup.MainSettings": "Configurações Principais",
+  "TabGroup.CrewmateRoles": "Classes de Tripulante",
+  "TabGroup.NeutralRoles": "Classes Neutras",
+  "TabGroup.ImpostorRoles": "Classes de Impostor",
+  "TabGroup.Addons": "Atributos",
+  "ActiveRolesList": "Lista de Classes Ativas",
+  "ForExample": "Exemplo de Uso",
+  "ForceEnd": "Abortado",
+  "EveryoneDied": "Não Sobrou Ninguém",
+  "ForceEndText": "Anfitrião abortou o jogo",
+  "HideGameCodes": "Esconder Código do Jogo",
+  "updateButton": "Atualizar",
+  "updatePleaseWait": "Por favor aguarde...",
+  "updateManually": [
+    "Atualização falhou. ",
+    "Por favor, atualize manualmente."
+  ],
+  "updateInProgress": "Atualizando...",
+  "announcementUpdate": [
+    "<size=3f>Atualização v{0}</size>",
+    "{1}"
+  ],
+  "announcementChangelog": [
+    "<size=3f>Alteração de Registros v{0}</size>",
+    "{1}"
+  ],
+  "updateRestart": [
+    "Atualização terminou!",
+    "Por favor reinicie o jogo."
+  ],
+  "updateFailed": "Atualização falhou.",
+  "ModBrokenMessage": [
+    "Os arquivos do MOD estão danificados.",
+    "Por favor reinstale."
+  ],
+  "EnterVentToWin": "Entre no Duto Para Ganhar!!!",
+  "FireworksPutPhase": "Restam {0} Fogos de Artifício",
+  "FireworksWaitPhase": "Espere o momento certo...",
+  "FireworksReadyFirePhase": "Lançar!",
+  "InvalidArgs": "Argumento Inválido",
+  "On": "Ativado",
+  "Off": "Desativado",
+  "ColoredOn": "<color=#00cccc>Ativado</color>",
+  "ColoredOff": "<color=#ff4c6f>Desativado</color>",
+  "CurrentActiveSettingsHelp": "Ajuda com Configurações Ativas",
+  "WitchCurrentMode": "Modo Atual:",
+  "WitchModeKill": "Matar",
+  "WitchModeSpell": "Feitiço",
+  "BountyCurrentTarget": "Alvo Atual",
+  "Roles": "Classes",
+  "Settings": "Configurações",
+  "Addons": "Atributos",
+  "SummaryKillCount": "Abates: {0}",
+  "LastResult": "Resultados da Partida",
+  "Maximum": "Máximo",
+  "Rate0": "0%",
+  "Rate5": "5%",
+  "Rate10": "10%",
+  "Rate20": "20%",
+  "Rate30": "30%",
+  "Rate40": "40%",
+  "Rate50": "50%",
+  "Rate60": "60%",
+  "Rate70": "70%",
+  "Rate80": "80%",
+  "Rate90": "90%",
+  "Rate100": "100%",
+  "Preset": "Predefinição",
+  "Preset_1": "Predefinição 1",
+  "Preset_2": "Predefinição 2",
+  "Preset_3": "Predefinição 3",
+  "Preset_4": "Predefinição 4",
+  "Preset_5": "Predefinição 5",
+  "Standard": "Padrão",
+  "GameMode": "Modo de Jogo",
+  "PressTabToNextPage": "Aperte Tab ou Números para Passar a Página...",
+  "RoleSummaryText": "Lista de Classes dos Jogadores ao Final do Jogo:",
+  "doOverride": "Ignorar Tarefas (Mínimo1)",
+  "assignCommonTasks": "Dar Tarefas Comuns",
+  "roleLongTasksNum": "Dar Tarefas Longas",
+  "roleShortTasksNum": "Dar Tarefas Curtas",
+  "Format.Players": "{0}",
+  "Format.Seconds": "{0}seg",
+  "Format.Percent": "{0}%",
+  "Format.Times": "{0}",
+  "Format.Multiplier": "{0}x",
+  "Format.Votes": "{0}",
+  "Format.Pieces": "{0}",
+  "KillButtonText": "Matar",
+  "SniperSnipeButtonText": "Atirar",
+  "FireWorksExplosionButtonText": "Explodir",
+  "FireWorksInstallAtionButtonText": "Colocar",
+  "SerialKillerSuicideButtonText": "Suicídio Em",
+  "WarlockCurseButtonText": "Amaldiçoar",
+  "WitchSpellButtonText": "Feitiço",
+  "VampireBiteButtonText": "Morder",
+  "ArsonistDouseButtonText": "Encharcar",
+  "PuppeteerOperateButtonText": "Manipular",
+  "BountyHunterChangeButtonText": "Trocar",
+  "DefaultShapeshiftText": "Mutar",
+  "DisabledBySettings": "Desativado Pelas Configurações",
+  "Disabled": "Desativado",
+  "PenguinKillButtonText": "Arrastar",
+  "PenguinTimerText": "Tempo para Arrastar",
+  "SelfBomberExplosionButtonText": "Explodir",
+
+  "nameChangeMode.Crew": "Tripulante",
+
+  // ==== hamo の役職から ====
+  "IceOni": "Oni de Gelo",
+  "TeleportKiller": "Teleporte Killer",
+  "Bomber": "Demônio da Bomba",
+  "AntiReporter": "Anti-Repórter",
+  "Tairou": "Rei Lobo",
+  "Evilgambler": "Apostador do Mal",
+  "Notifier": "Produtor de Ruído",
+  "Magician": "Mágico Убийца",
+  "Limiter": "Limitador",
+  "Decrescendo": "Decrescendo",
+  "Alien": "Estrangeiro",
+  "Mole": "Verruga",
+  "ProgressKiller": "Progresso Killer",
+  "Minimalist": "Minimalista",
+  "MadTeller": "Cartomante Louco",
+  "MadBait": "Isca Louco",
+  "MadReduced": "Redutor Louco",
+  "MadAvenger": "Vingador Louco",
+  "Infected": "Infectado",
+  "VentMaster": "VentMastre",
+  "ToiletFan": "Mania de Banheiro",
+  "TaskStar": "Estrela de Tarefa",
+  "PonkotuTeller": "Cartomante Inútil",
+  "Medium": "Médium",
+  "RedLovers": "Amantes",
+  "YellowLovers": "Amantes",
+  "BlueLovers": "Amantes",
+  "GreenLovers": "Amantes",
+  "WhiteLovers": "Amantes",
+  "PurpleLovers": "Amantes",
+  "PlagueDoctor": "Médico da Peste",
+  "Remotekiller": "Tueur à distance",
+  "JackalMafia": "Máfia do Chacal",
+  "Chef": "Cozinheiro",
+  "CountKiller": "Conde assassino",
+  "Cupid": "Cupido",
+  "CupidLovers": "CupidoAmantes",
+  "TaskBattle": "TâcheBataille",
+  "Watching": "Observador",
+  "IceOniInfo": "Congele-os, não mate!",
+  "TeleportKillerInfo": "Teletransporte para você!",
+  "BomberInfo": "A arte é uma explosão",
+  "AntiReporterInfo": "Eu não vou deixar você denunciar um cadáver!",
+  "MadBaitInfo": "Prenda os seus inimigos",
+  "VentMasterInfo": "Ouça os respiradouros abrindo e fechando",
+  "RedLoversInfo": "Vivam felizes para sempre, juntos",
+  "YellowLoversInfo": "Vivam felizes para sempre, juntos",
+  "BlueLoversInfo": "Vivam felizes para sempre, juntos",
+  "GreenLoversInfo": "Vivam felizes para sempre, juntos",
+  "WhiteLoversInfo": "Vivam felizes para sempre, juntos",
+  "PurpleLoversInfo": "Vivam felizes para sempre, juntos",
+  "PlagueDoctorInfo": "Espalhe doenças para acabar com a tripulação",
+  "RemotekillerInfo": "Mate tudo remotamente",
+  "JackalMafiaInfo": "Resgate o Chacal",
+  "ChefInfo": "Dê a todos a comida!",
+  "CountKillerInfo": "Quantos mais vai matar?",
+  "TaskPlayerBInfo": "Realize as suas tarefas antes de qualquer outra pessoa",
+  "WatchingInfo": "Veja todos os votos",
+  "IceOniInfoLong": [
+    "O botão de matar congela o alvo em vez de matá-lo.",
+    "Jogadores congelados não podem se mover."
+  ],
+  "PlagueDoctorInfoLong": [
+    "(Neutros):",
+    "O objetivo do Médico da Peste é infectar todos os jogadores vivos.",
+    "Eles começam escolhendo um jogador para infectar e, depois disso, qualquer pessoa que passar um período de tempo definido próxima do jogador infectado será infectada também.",
+    "O progresso da infecção é cumulativo e não é reiniciado com a distância ou após reuniões."
+  ],
+  "EvilTrackerDesc": [
+    "(Impostores):",
+    "Você consegue ver a posição de outros.",
+    "É possível ver setas apontando para outros Impostores e qualquer um em que você se transforme.",
+    "Você também verá uma piscada de tela quando um aliado Impostor matar alguém."
+  ],
+  "ChainInfoLong": [
+    "(Atributos):",
+    "Você está ligado a outro jogador"
+  ],
+  "WatchingInfoLong": [
+    "(Atributos):",
+    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
+  ],
+  "RedLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "YellowLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "BlueLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "GreenLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "WhiteLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "PurpleLoversInfoLong": [
+    "(Neutros): ",
+    "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
+    "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
+    "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
+  ],
+  "AddedTheAirShip": "Incluir TheAirShip",
+  "EnableTOHPDebugMode": "Ativar Modo de Depuração",
+  "MapModification": "Modificações do Mapa",
+  "LightsOutSpecialSettings": "Configuração Especial de Consertar Luzes",
+  "SabotageActivetimerControl": "Controle da Duração de Sabotagem",
+  "PolusReactorTimeLimit": "Duração do Reator em Polus",
+  "AirshipReactorTimeLimit": "Duração do Reator em Airship",
+  "ShowRoleAtFirstMeeting": "Mostrar função na primeira reunião",
+  "LowerLimitVotingTime": "Tempo Mínimo de Votação",
+  "LimitMeetingTime": "Aumentar Limite",
+  "GhostCanSeeOtherRoles": "Fantasmas Podem Ver Outros Papéis",
+  "GhostCanSeeOtherTasks": "Fantasmas Podem Ver Tarefas de Outros",
+  "GhostCanSeeOtherVotes": "Fantasmas Podem Ver Outros Votos",
+  "DisableSkeldDevices": "Desativar Dispositivos de Skeld",
+  "DisableMiraHQDevices": "Desativar Dispositivos de MiraHQ",
+  "DisablePolusDevices": "Desativar Dispositivos de Polus",
+  "DisableAirshipDevices": "Desativar Dispositivos de Airship",
+  "DisableSkeldAdmin": "Desativar Admin",
+  "DisableMiraHQAdmin": "Desativar Admin",
+  "DisablePolusAdmin": "Desativar Admin",
+  "DisableSkeldCamera": "Desativar Câmeras",
+  "DisablePolusCamera": "Desativar Câmeras",
+  "DisableAirshipCamera": "Desativar Câmeras",
+  "DisablePolusVital": "Desativar Vitais",
+  "DisableAirshipVital": "Desativar Vitais",
+  "SabotageActivetimerControlInfo": [
+    "Controle de Duração da Sabotagem:",
+    "Pode alterar a duração de algumas sabotagens. (configurável)"
+  ],
+  "CanCreateSideKick": "Pode Criar Tripulante Louco Ajudante",
+  "roleCommonTasksNum": "Dar Tarefas Comuns a %role%",
+  "IceOniKillCooldown": "Recarga de Congelamento",
+  "IceTagThawDuration": "Tempo de Descongelamento",
+  "IceTagThawRange": "Alcance de Descongelamento",
+  "IceTagVentCount": "Quantidade de Usos do Duto",
+  "IceTagVentTime": "Limite de Tempo no Duto",
+  "IceTagTimeLimit": "Limite de Tempo",
+  "MadmateHasLighting": "Loucos Têm Visão de Impostor",
+  "MadmateHasMoon": "Ignorar Efeitos do Apagão",
+  "SheriffStartInTaskMode": "Requer tarefas",
+  "PlagueDoctorInfectLimit": "Limite de Infectados",
+  "PlagueDoctorInfectWhenKilled": "Infectar Ao Ser Morto",
+  "PlagueDoctorInfectTime": "Tempo de Infecção",
+  "PlagueDoctorInfectDistance": "Distância de Infecção",
+  "PlagueDoctorInfectInactiveTime": "Tempo Inativo da Infecção",
+  "PlagueDoctorCanInfectSelf": "Pode Infectar A Si Mesmo",
+  "PlagueDoctorCanInfectVent": "Pode Infectar no Duto",
+  "NumberOfLovers": "Quantidade de Amantes (Pares)",
+  "DeathReason.Infected": "Infectado",
+  "FireWorksBomberExplosionButtonText": "Explodir",
+  "CrashWatchdog": "Vigia (reinicia ao travar)",
+  "Watchdog.Restarting": "Reiniciando o jogo para criar a sala de novo...",
+  "Watchdog.Off": "Desligado",
+  "Watchdog.Running": "Ativo",
+  "Watchdog.Starting": "Iniciando...",
+  "HostPanel.Watchdog": "Vigia",
+  "HostPanel.RestartGame": "Reiniciar o jogo",
+  "ShowResults": "Mostrar Resultados",
+  "HideResults": "Esconder Resultados",
+  "Preset_6": "Predefinição 6",
+  "Preset_7": "Predefinição 7",
+  "Preset_8": "Predefinição 8",
+  "Preset_9": "Predefinição 9",
+  "Preset_10": "Predefinição 10",
+  "Preset_11": "Predefinição 11",
+  "Preset_12": "Predefinição 12",
+  "Preset_13": "Predefinição 13",
+  "Preset_14": "Predefinição 14",
+  "Preset_15": "Predefinição 15",
+  "Preset_16": "Predefinição 16",
+  "Format.Games": "{0}",
+  "AddonInfoTitle": "【Seu papel】",
+  "DummyHunter": "ChasseurDeMannequins",
+  "DummyHunterPlayer": "ChasseurDeMannequins",
+  "Locksmith": "Serralheiro",
+  "LocksmithAbility": "Selar Vent",
+  "Bloodlust": "Sanguinário",
+  "BloodlustInfo": "Mate antes do prazo",
+  "BloodlustTimeUntilRed": "Tempo até o nome ficar vermelho",
+
+  // ==== 一時的に幽霊になる役職 ====
+  "Busker": "Astral",
+  "BuskerInfo": "Torne-se um Fantasma Temporariamente"
+}

@@ -81,13 +81,7 @@ namespace TownOfHostL
         private static void RegisterVoiceNames()
         {
             foreach (var voiceName in VoiceName.Values.Append(PlaceholderName))
-            {
-                if (Translator.translateMaps.ContainsKey(voiceName)) continue;
-                Dictionary<int, string> dic = new();
-                foreach (int langId in Enum.GetValues(typeof(SupportedLangs)))
-                    dic[langId] = voiceName;
-                Translator.translateMaps[voiceName] = dic;
-            }
+                Translator.AddLiteral(voiceName);
         }
         private static void SetVoices(List<(int id, string label)> voices)
         {

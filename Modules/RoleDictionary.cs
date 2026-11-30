@@ -190,7 +190,10 @@ public class RoleDictionary : MonoBehaviour
     static GUIContent detailContent = GUIContent.none;
     static float detailHeight;
     static float listScroll, detailScroll;
-    static string builtLang;
+    static (SupportedLangs, int) builtLang;
+    // 表を作った時の言語と、翻訳ファイルの読み直しの回数
+    static (SupportedLangs, int) CurrentLang()
+        => (TranslationController.InstanceExists && TranslationController.Instance.currentLanguage != null ? TranslationController.Instance.currentLanguage.languageID : (SupportedLangs)(-1), Translator.Revision);
 
     static Entry MakeEntry(CustomRoles role)
     {
@@ -278,7 +281,7 @@ public class RoleDictionary : MonoBehaviour
         cmds = null;
         try { teamCounts[Tab.Command] = (cmds = ChatCommandTable.ForDictionary()).Count; }
         catch (Exception ex) { Logger.Warn($"役職辞典にコマンドを入れられませんでした: {ex.Message}", nameof(RoleDictionary)); cmds = new(); }
-        builtLang = TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage?.languageID.ToString() : "";
+        builtLang = CurrentLang();
     }
 
     static Tab TeamOf(CustomRoles role)
@@ -648,7 +651,7 @@ public class RoleDictionary : MonoBehaviour
             }
         }
 
-        if (all == null || builtLang != (TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage?.languageID.ToString() : "")) { all = null; listDirty = true; detailDirty = true; }
+        if (all == null || builtLang != CurrentLang()) { all = null; listDirty = true; detailDirty = true; }
         if (listDirty) BuildList();
 
         var top = ty + th + Pad;

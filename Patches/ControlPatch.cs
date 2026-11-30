@@ -15,6 +15,7 @@ namespace TownOfHostL
         static int resolutionIndex = 0;
         public static void Postfix()
         {
+            LangWatcher.Poll();
             if (!Input.anyKeyDown) return;
             if (SettingsSearchBox.IsTyping || SettingsUI.TextField.Typing || RoleDictionary.Typing || ReportWindow.Typing || ModHotkeys.Recording != null) return;
             RoleDictionary.CheckHotkey();
@@ -31,8 +32,7 @@ namespace TownOfHostL
             if (ControllerManagerUpdatePatch.GetKeysDown(KeyCode.F5, KeyCode.T))
             {
                 Logger.Info("Reload Custom Translation File", "KeyCommand");
-                Translator.LoadLangs();
-                Logger.SendInGame("Reloaded Custom Translation File");
+                LangWatcher.Reload();
             }
             if (ControllerManagerUpdatePatch.GetKeysDown(KeyCode.F5, KeyCode.X))
             {

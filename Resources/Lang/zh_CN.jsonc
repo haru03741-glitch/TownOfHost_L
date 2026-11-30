@@ -1,0 +1,1735 @@
+// Translators: fivefirex, ZeMingOH233, 2T, MC-AS-Huier, xiaojin, xyjx001 (Edit: Tanakanira)
+{
+  // ==== バニラ役職 ====
+  "Crewmate": "船员",
+  "Engineer": "工程师",
+  "Scientist": "科学家",
+  "GuardianAngel": "守护天使",
+  "Impostor": "内鬼",
+  "Shapeshifter": "变形者",
+  "Detective": "侦探",
+  "NormalImpostor": "普通内鬼",
+  "NormalShapeshifter": "变形者",
+  "NormalEngineer": "工程师",
+  "NormalScientist": "科学家",
+  "NormalDetective": "侦探",
+
+  // ==== 特殊インポスター役職 ====
+  "EvilWatcher": "邪恶的窥视者",
+  "BountyHunter": "赏金猎人",
+  "Mare": "梦魇",
+  "FireWorks": "烟花商人",
+  "SerialKiller": "嗜血杀手",
+  "ShapeMaster": "千面鬼",
+  "Vampire": "吸血鬼",
+  "Warlock": "术士",
+  "Witch": "女巫",
+  "Mafia": "黑手党",
+  "Puppeteer": "傀儡师",
+  "TimeThief": "蚀时者",
+  "Sniper": "狙击手",
+  "EvilTracker": "邪恶的追踪者",
+  "Stealth": "暗杀者",
+  "NekoKabocha": "猫又",
+  "Penguin": "企鹅",
+  "Insider": "内幕人",
+  "EvilNekomata": "双尾妖猫",
+  "AntiAdminer": "监管者",
+  "CursedWolf": "被诅咒的狼",
+  "Greedier": "贪婪者",
+  "Ambitioner": "渴望者",
+  "Scavenger": "清道夫",
+
+  "EvilWatcherInfo": "你可以看见所有人的投票，注意他们的选择",
+  "BountyHunterInfo": "猎杀你的赏金目标",
+  "MareInfo": "在黑暗中作案",
+  "FireWorksInfo": "一起来看最后的烟花吧",
+  "SerialKillerInfo": "你渴望鲜血，抑制不住你的冲动",
+  "ShapeMasterInfo": "变成他人，迷惑对手",
+  "VampireInfo": "吸干他们的血",
+  "WarlockInfo": "给你的敌人下咒",
+  "WitchInfo": "诅咒你的敌人",
+  "MafiaInfo": "帮助其他内鬼杀掉所有人",
+  "BeforeMafiaInfo": "潜伏以等候时机",
+  "AfterMafiaInfo": "杀光所有人",
+  "PuppeteerInfo": "操纵敌人，杀光船员",
+  "TimeThiefInfo": "不仅夺走他们的性命，还有他们的时间",
+  "SniperInfo": "瞄准敌人，射击！",
+  "EvilTrackerInfo": "让我看看，我的小目标在哪",
+  "StealthInfo": "降下黑暗！",
+  "NekoKabochaInfo": "带走杀死你的人",
+  "PenguinInfo": "扑哧扑哧！",
+  "InsiderInfo": "知识就是力量",
+  "EvilNekomataInfo": "让我们在路上找一些人吧",
+  "AntiAdminerInfo": "我希望管理员能离开",
+  "CursedWolfInfo": "杀我是愚蠢的",
+  "GreedierInfo": "让我们再多杀一个",
+  "AmbitionerInfo": "无法停止，无法停止",
+  "ScavengerInfo": "要不 我把它吃了？",
+
+  "EvilWatcherInfoLong": [
+    "(内鬼阵营):",
+    "会议时窥视者可以看到所有人的投票。"
+  ],
+  "BountyHunterInfoLong": [
+    "(内鬼阵营):",
+    "如果赏金猎人击杀了赏金目标，击杀冷却缩短。",
+    "反之，则冷却增加。"
+  ],
+  "FireWorksInfoLong": [
+    "(内鬼阵营):",
+    "烟花商人可以安放烟花炸弹，造成范围性杀伤。",
+    "烟花商人在变形状态下可以安放至多三个烟花炸弹。",
+    "当存活的内鬼阵营玩家仅剩烟花商人且烟花炸弹安置完毕时，烟花商人可以在变形状态下引爆炸弹。",
+    "烟花商人不可以进行常规击杀，除非安放并引爆所有烟花炸弹。",
+    "烟花炸弹可以同样炸死烟花商人自己。",
+    "如果烟花炸弹炸死所有存活玩家，内鬼阵营将获胜。"
+  ],
+  "SerialKillerInfoLong": [
+    "(内鬼阵营):",
+    "嗜血杀手的冷却因为他的杀戮欲望而更快。",
+    "嗜血杀手若不能在一定时间内进行击杀，",
+    "就会因承受不了自己的杀戮欲望而自杀。"
+  ],
+  "ShapeMasterInfoLong": [
+    "(内鬼阵营):",
+    "千面鬼没有变形冷却与次数限制。",
+    "在默认设置下，千面鬼变形的持续时间更短(10秒)。"
+  ],
+  "MareInfoLong": [
+    "(内鬼阵营):",
+    "夜魇只能在停电时下进行击杀。",
+    "停电时的击杀冷却由单独的设置决定。",
+    "此外，停电持续的时间内夜魇的移动速度也会增加，",
+    "并且，这段时间内所有玩家都能看到夜魇的名字以红色表示。"
+  ],
+  "VampireInfoLong": [
+    "(内鬼阵营):",
+    "在吸血鬼的吸血的对象不会立刻死亡，而是延迟一段时间发生。",
+    "若在这段时间内进入会议阶段，该目标将立即死亡。",
+    "当被击杀目标为诱饵时，吸血鬼的击杀被视为普通击杀。"
+  ],
+  "WarlockInfoLong": [
+    "(内鬼阵营):",
+    "术士在不变形状态下击杀时，目标会被下咒。",
+    "当术士变形时，最靠近被下咒玩家的船员将会被击杀。"
+  ],
+  "WitchInfoLong": [
+    "(内鬼阵营):",
+    "女巫会在击杀模式与诅咒模式间来回切换，在诅咒模式下可以对目标进行诅咒。",
+    "会议时，被诅咒的目标会带有对全员可见的诅咒标记「†」。如果女巫未在会议时被投票放逐，被诅咒的目标将会在会议结束后死亡。"
+  ],
+  "MafiaInfoLong": [
+    "(内鬼阵营):",
+    "黑手党在游戏中有其他内鬼存活时不可以进行击杀。"
+  ],
+  "PuppeteerInfoLong": [
+    "(内鬼阵营):",
+    "傀儡师的操控对象会击杀其遇到的下一个船员。",
+    "若后者在接触的同时死亡，则前者死亡。",
+    "傀儡师不可以执行正常击杀。"
+  ],
+  "TimeThiefInfoLong": [
+    "(内鬼阵营):",
+    "蚀时者每击杀一个人，会议时间就将减少一定时间。",
+    "如果蚀时者死亡，被偷取的时间的会议时间将返还。"
+  ],
+  "SniperInfoLong": [
+    "(内鬼阵营):",
+    "狙击手拥有远距离射杀的能力。",
+    "方法为：变形的位置及解除变形位置的连线及其延长线上的一名玩家将被射杀。",
+    "在狙击手的子弹耗尽前，狙击手无法进行常规击杀。"
+  ],
+  "EvilTrackerInfoLong": [
+    "(内鬼阵营):",
+    "邪恶追踪者可以追踪其他内鬼以及其所变形的玩家。",
+    "玩家名称下面的箭头代表着目标的方向。",
+    "当内鬼队友杀人时，邪恶追踪者将会看到击杀闪烁提示。"
+  ],
+  "StealthInfoLong": "当暗杀者完成击杀后，与暗杀者处于同一房间内的玩家会短暂失明。",
+  "NekoKabochaInfoLong": "当猫又被击杀时，猫又也会击杀凶手。",
+  "PenguinInfoLong": [
+    "企鹅使用击杀键可以拖拽目标。",
+    "等到倒计时结束或再次按下击杀键则可以正常击杀目标。"
+  ],
+  "InsiderInfoLong": [
+    "内幕人可以看到自己击杀的人的职业。",
+    "还可以看到队友的位置和能力。",
+    "此外，如果内幕人完成了指定的击杀数，则可以看到谁是叛徒。"
+  ],
+  "EvilNekomataInfoLong": [
+    "(内鬼阵营)",
+    "当他被绞死时，除了内鬼，他会随机带走一个人。(当他被绞死后的下一次会议开始时，他将被标记为“X”，但没有尸体的方向。)"
+  ],
+  "AntiAdminerInfoLong": [
+    "(内鬼阵营)",
+    "我可以告诉如果有人在管理地图，门日志，或重要设备的前面时。但它不知道这个人是否真的在使用设备。"
+  ],
+  "CursedWolfInfoLong": [
+    "(内鬼阵营)",
+    "当一个人要被别人杀死时。保护他不被那个人杀死。"
+  ],
+  "GreedierInfoLong": [
+    "(内鬼阵营)",
+    "对于奇数次和偶数次的击杀，使用不同的击杀冷却。每次开会都会重新设置贪婪者的击杀冷却，并且总是以奇数击杀冷却开头。"
+  ],
+  "AmbitionerInfoLong": [
+    "(内鬼阵营)",
+    "对于每次击杀，击杀冷却都会缩短一个设置的乘数。每过一局就重置一次。"
+  ],
+  "ScavengerInfoLong": [
+    "(内鬼阵营)",
+    "被清道夫击杀的尸体将无法被报告.(当点击报告时无响应)"
+  ],
+
+  // ==== マッドメイト系役職 ====
+  "Madmate": "叛徒",
+  "MadGuardian": "背叛的守卫",
+  "MadSnitch": "背叛的告密者",
+  "MadSheriff": "背叛的警长",
+  "MadDictator": "背叛的独裁者",
+  "MadNatureCalls": "背叛的自然呼声",
+  "MadBrackOuter": "背叛的控灯人",
+  "SKMadmate": "叛徒跟班",
+
+  "MadmateInfo": "帮助内鬼",
+  "BeforeMadmateInfo": "完成你的任务",
+  "MadGuardianInfo": "完成任务后来帮助内鬼",
+  "MadSnitchInfo": "完成任务后来帮助内鬼",
+  "MadSheriffInfo": "帮助内鬼",
+  "MadDictatorInfo": "帮助内鬼",
+  "MadNatureCallsInfo": "帮助内鬼",
+  "MadBrackOuterInfo": "帮助内鬼",
+  "MadNimrodInfo": "帮助内鬼",
+  "MadScientistInfo": "帮助内鬼",
+  "MadJesterInfo": "帮助内鬼",
+  "SKMadmateInfo": "你是内鬼的好帮手",
+
+  "MadmateInfoLong": [
+    "(内鬼阵营):",
+    "叛徒伪装成船员来帮助内鬼阵营，但是他们并不知道谁是内鬼。",
+    "叛徒不可以进行击杀或者破坏，可以跳管道且没有任务。"
+  ],
+  "MadGuardianInfoLong": [
+    "(内鬼阵营):",
+    "背叛的守卫不可以击杀、破坏或使用管道。",
+    "背叛的守卫完成任务之后，可以免疫所有击杀。"
+  ],
+  "MadSnitchInfoLong": [
+    "(内鬼阵营):",
+    "背叛的告密者与内鬼不互认，不可以击杀、破坏或者使用管道。",
+    "背叛的告密者完成所有任务之后，其与内鬼互认。"
+  ],
+  "MadSheriffInfoLong": [
+    "(内鬼阵营)",
+    "船员但站在内鬼一边。内鬼和对方都认不出来。没有任务。",
+    "无论对方是哪个阵营，他们总是会自杀，无论他们试图杀死谁。"
+  ],
+  "MadDictatorInfoLong": [
+    "(内鬼阵营)",
+    "船员但站在内鬼一边。内鬼和对方都认不出来。没有任务。如果你在会议中投了某人的票，你可以迫使会议结束并绞死你投的那个人。他自己在投票的同时也会死去。"
+  ],
+  "MadNatureCallsInfoLong": [
+    "(内鬼阵营)",
+    "船员但站在内鬼一边。内鬼和对方都认不出来。可以用管道，没有。这个效果只在飞艇期间被激活。每次你进入一个通风口，四个休息室的厕所门同时打开。"
+  ],
+  "MadBrackOuterInfoLong": [
+    "(内鬼阵营)",
+    "船员但站在内鬼一边。内鬼和对方都认不出来。可以用管道，没有任务。",
+    "进入通风口时停电（应设置更长的通风口冷却时间）。停电可以叠加在内鬼造成的破坏上（尽管他们在通信破坏期间不能钻管）。"
+  ],
+  "SKMadmateInfoLong": [
+    "(内鬼阵营):",
+    "一些内鬼职业变形时，其附近的与其距离最近的玩家的职业有概率转化为该职业。",
+    "叛徒跟班与内鬼不互认。"
+  ],
+
+  // ==== 特殊クルー役職 ====
+  "NiceWatcher": "正义的窥视者",
+  "Bait": "诱饵",
+  "Lighter": "执灯人",
+  "Mayor": "市长",
+  "SabotageMaster": "修理大师",
+  "Sheriff": "警长",
+  "Arsonist": "纵火犯",
+  "Snitch": "告密者",
+  "SpeedBooster": "增速者",
+  "Doctor": "医生",
+  "Trapper": "陷阱师",
+  "Dictator": "独裁者",
+  "Seer": "灵媒",
+  "TimeManager": "时间管理者",
+  "Bakery": "面包师",
+  "NBakery": "(中立)觉醒面包师",
+  "Nekomata": "双尾怪猫",
+  "Express": "邮递员",
+  "SeeingOff": "送行者",
+  "Hunter": "猎人",
+  "Chairman": "总裁",
+  "TaskManager": "任务管理员",
+  "Rainbow": "<color=#ffff00>★</color><color=#ff0000>彩<color=#0000ff></color><color=#800080>虹</color><color=#ffff00>★</color>",
+  "RainbowResize": "<size=8><color=#ffff00>★</color></size><color=#ff0000>彩<color=#0000ff></color><color=#800080>虹</color><size=8><color=#ffff00>★</color></size>",
+  "SillySheriff": "憨批警长",
+  "Sympathizer": "同情者",
+  "Blinder": "盲人",
+
+  "NiceWatcherInfo": "你可以看见所有人的投票，注意他们的选择",
+  "BaitInfo": "诱骗敌人，让敌人落入你的陷阱",
+  "LighterInfo": "驱散黑暗，照亮前路",
+  "MayorInfo": "你的投票更有分量",
+  "SabotageMasterInfo": "你是一个修理匠，修理本领强",
+  "SheriffInfo": "把内鬼统统执法掉",
+  "SnitchInfo": "完成任务 揪出内鬼",
+  "SpeedBoosterInfo": "让其他人跑起来吧",
+  "DoctorInfo": "调查他人死因",
+  "TrapperInfo": "引诱敌人落入你的陷阱当中",
+  "DictatorInfo": "让我统治世界，拥有无上的权利",
+  "SeerInfo": "你能感知死亡",
+  "TimeManagerInfo": "完成任务并延长会议持续时间",
+  "BakeryInfo": "让我们给所有人面包吧",
+  "HunterInfo": "让我们杀死可疑的人",
+  "TaskManagerInfo": "让我们来关注一下任务的数量",
+  "RainbowInfo": "你是彩虹",
+  "NekomataInfo": "我将和别人一起被放逐",
+  "ExpressInfo": "让我们舒服的奔跑吧",
+  "SeeingOffInfo": "被驱逐者是内鬼吗？",
+  "ChairmanInfo": "操纵会议的开场和结束",
+  "SillySheriffInfo": "你能正确地判断内鬼吗?",
+  "SympathizerInfo": "我们都不是内鬼",
+
+  "NiceWatcherInfoLong": [
+    "(船员阵营:",
+    "会议时窥视者可以看到所有人的投票。"
+  ],
+  "BaitInfoLong": [
+    "(船员阵营):",
+    "诱饵被击杀时，击杀诱饵的凶手将被迫报告。"
+  ],
+  "LighterInfoLong": [
+    "(船员阵营):",
+    "执灯人完成任务后，视野会扩大，且不受照明破坏影响。"
+  ],
+  "MayorInfoLong": [
+    "(船员阵营):",
+    "市长在投票时可投下多票 (票数多寡根据设置)，市长还拥有以跳通风管来召开紧急会议的能力。"
+  ],
+  "SabotageMasterInfoLong": [
+    "(船员阵营):",
+    "氧气泄露、核反应堆熔毁以及米拉总部的通讯破坏维修大师只需要修复一边则另一边即可同时被修复。",
+    "维修大师只需要按一个开关便可以修复照明破坏。",
+    "维修大师打开波鲁斯与飞艇地图的门时维修大师所在房间的所有门同时打开。"
+  ],
+  "SheriffInfoLong": [
+    "(船员阵营):",
+    "警长可以击杀内鬼（根据房间设置，警长也可以击杀独立阵营玩家）。",
+    "警长若尝试击杀船员阵营的玩家，警长将会走火自杀。",
+    "警长没有任务。"
+  ],
+  "SnitchInfoLong": [
+    "(船员阵营):",
+    "告密者完成所有任务后，将可以看到以红色昵称表示的所有内鬼。",
+    "当告密者仅剩一个任务的时候，内鬼将会看到自己以及告密者的昵称旁边有「★」作为提示。",
+    "（注:告密者同时作为恋人时，其技能将失效）"
+  ],
+  "SpeedBoosterInfoLong": [
+    "(船员阵营):",
+    "增速者完成所有任务后，场上任意一名存活玩家的速度将被加快。"
+  ],
+  "DoctorInfoLong": [
+    "(船员阵营):",
+    "医生可以查看生命监测装置并确认死亡玩家的死因。",
+    "查看的时间长短与设备的充能数挂钩。"
+  ],
+  "TrapperInfoLong": [
+    "(船员阵营):",
+    "陷阱师被击杀时，凶手一段时间内将不能移动。"
+  ],
+  "DictatorInfoLong": [
+    "(船员阵营):",
+    "当独裁者在会议阶段投票给玩家后，会议会被强制结束并放逐其投票对象。",
+    "该技能发动后独裁者将会死亡。"
+  ],
+  "SeerInfoLong": [
+    "(船员阵营):",
+    "每当玩家死亡时，灵媒将会看到击杀闪烁。"
+  ],
+  "TimeManagerInfoLong": [
+    "(船员阵营):",
+    "你做的任务越多，会议时间就会越长。在你死后，会议时间会复原。"
+  ],
+  "BakeryInfoLong": [
+    "(船员阵营)",
+    "当面包师还活着时，关于面包师的评论会在会议开始时播放。"
+  ],
+  "HunterInfoLong": [
+    "(船员阵营)",
+    "可以被任何人杀死。括号()中的击杀数量是可能的。这只是一个船员，所以考虑一下时机。没有任务。"
+  ],
+  "TaskManagerInfoLong": [
+    "(船员阵营)",
+    "所有成员完成的任务总数显示在(在工作名称的()中)。"
+  ],
+  "RainbowInfoLong": [
+    "(船员阵营)",
+    "一个人的职位名称是丰富多彩的。而且，我身体的颜色每秒钟都在变化。你可以从你们所有人身上看出你是一道彩虹。"
+  ],
+  "NekomataInfoLong": "(船员阵营)当他被绞死的时候，他会随机带走一个人。",
+  "ExpressInfoLong": [
+    "(船员阵营)",
+    "它只是很快。"
+  ],
+  "SeeingOffInfoLong": [
+    "(船员阵营)",
+    "你会知道你驱逐的人是否是内鬼。"
+  ],
+  "ChairmanInfoLong": [
+    "(船员阵营)",
+    "当你进入一个通风口时，你可以发起一个会议。在破坏过程中，进入通风口并不会开启会议。管道按钮与正常按钮计数同时消耗。(如果你在有一个正常按钮的情况下先使用管道按钮，你将不能使用正常按钮。)为某人投票会立即打断会议。你不能正常投票，除了跳过/自我投票，这会触发能力。"
+  ],
+  "SillySheriffInfoLong": [
+    "(船员阵营)",
+    "它与普通的警长几乎一样，但有时它不能正确识别阵营。"
+  ],
+  "SympathizerInfoLong": [
+    "(船员阵营)",
+    "任何时候只能设置两个同情者。",
+    "当需要完成的任务数量达到时，“◎”会被放在另一个同情者身上，只有同情者才能看到，当两个同情者都超过了为对方设定的任务数量时，另一个同情者也会被标记为“◎”。"
+  ],
+  "BlinderInfoLong": [
+    "(船员阵营)",
+    "此船员具有独立的视野。让杀你的人的视野和盲人的视野一样。被杀的人会受到停电的影响，不管最初的设定是什么。"
+  ],
+
+  // ==== ニュートラル役職 ====
+  "Jester": "小丑",
+  "Terrorist": "恐怖分子",
+  "Executioner": "处刑人",
+  "SchrodingerCat": "薛定谔的猫",
+  "CSchrodingerCat": "(船员)薛定谔的猫",
+  "MSchrodingerCat": "(内鬼)薛定谔的猫",
+  "EgoSchrodingerCat": "(野心)薛定谔的猫",
+  "JSchrodingerCat": "(豺狼)薛定谔的猫",
+  "OSchrodingerCat": "(投机)薛定谔的猫",
+  "DSchrodingerCat": "(潜藏)薛定谔的猫",
+  "SchrodingerCatKiller": "薛定谔的猫",
+  "Opportunist": "投机者",
+  "Egoist": "野心家",
+  "Jackal": "豺狼",
+  "JClient": "客户",
+  "AntiComplete": "防成者",
+  "Workaholic": "工作狂",
+  "DarkHide": "潜藏者",
+  "LoveCutter": "切爱者",
+  "PlatonicLover": "真爱者",
+  "Lawyer": "律师",
+  "Pursuer": "起诉人",
+
+  "ArsonistInfo": "火焰给我燃烧起来吧！",
+  "JesterInfo": "让他们把你这个假货投出去",
+  "OpportunistInfo": "苟着吧，苟也是个不错的选择",
+  "SchrodingerCatInfo": "加入击杀者的阵营",
+  "CSchrodingerCatInfo": "你加入了船员阵营，帮助船员找出内鬼",
+  "MSchrodingerCatInfo": "你加入了内鬼阵营，掩护自己的内鬼同伴，并且一起胜利",
+  "EgoSchrodingerCatInfo": "你成为了野心家的伙伴",
+  "JSchrodingerCatInfo": "你是豺狼的跟班，传宗接代是个好选择",
+  "OSchrodingerCatInfo": "你是投机者的跟班，传宗接代是个好选择",
+  "DSchrodingerCatInfo": "你是潜藏者的跟班，传宗接代是个好选择",
+  "SchrodingerCatKillerInfo": "加入击杀者的阵营",
+  "TerroristInfo": "都别想活着，和我一起同归于尽！",
+  "ExecutionerInfo": "不惜一切代价把你的目标票出去！",
+  "EgoistInfo": "夺走内鬼的胜利",
+  "JackalInfo": "快去杀光所有人，一只苍蝇都不要剩下！",
+  "AntiCompleteInfo": "我讨厌可以工作的人",
+  "WorkaholicInfo": "我不能离开我的工作",
+  "DarkHideInfo": "可以对中立杀手的计数",
+  "LoveCutterInfo": "我需要有人来杀了我",
+  "PlatonicLoverInfo": "我会和我遇到的爱人一起胜利",
+  "LawyerInfo": "我为我的客户工作",
+  "PursuerInfo": "我丢失了一个客户",
+
+  "ArsonistInfoLong": [
+    "(独立阵营):",
+    "纵火犯可以通过对玩家点击击杀按钮并在跟随其数秒来完成涂油行为。",
+    "当所有存活玩家都被纵火犯涂油后，纵火犯可以通过跳通风管来点火，并单独获得胜利。"
+  ],
+  "JesterInfoLong": [
+    "(独立阵营):",
+    "小丑被放逐则小丑单独游戏胜利。",
+    "游戏结束时若小丑仍存活则小丑输掉游戏。"
+  ],
+  "TerroristInfoLong": [
+    "(独立阵营):",
+    "恐怖分子完成所有任务后死亡，则恐怖分子单独获得胜利。"
+  ],
+  "ExecutionerInfoLong": [
+    "(独立阵营):",
+    "游戏开始时处刑人会被分配到一个处刑目标，并在其昵称旁用菱形「♦」表示。",
+    "若处刑目标被击杀，则处刑的职业会根据设置变为船员，小丑或投机者。",
+    "如果处刑目标在会议中被放逐则处行者独自获得胜利。",
+    "若小丑作为处刑目标被放逐时，小丑与处刑人共同获得胜利。"
+  ],
+  "SchrodingerCatInfoLong": [
+    "(独立阵营):游戏开始时薛定谔的猫没有胜利条件。",
+    "薛定谔的猫被击杀后，其会复活且加入凶手阵营，获得与凶手所在阵营相同的胜利条件。",
+    " 注:1.被放逐的薛定谔的猫死亡并不再变更胜利条件。",
+    "2.被术士击杀的薛定谔的猫死亡并不再变更胜利条件。",
+    "3.除吸血鬼的击杀外，一切显示为玩家自杀的情况内薛定谔的猫死亡并不再变更胜利条件。"
+  ],
+  "SchrodingerCatKillerInfoLong": [
+    "(独立阵营):游戏开始时薛定谔的猫没有胜利条件。",
+    "薛定谔的猫被击杀后，其会复活且加入凶手阵营，获得与凶手所在阵营相同的胜利条件。",
+    " 注:1.被放逐的薛定谔的猫死亡并不再变更胜利条件。",
+    "2.被术士击杀的薛定谔的猫死亡并不再变更胜利条件。",
+    "3.除吸血鬼的击杀外，一切显示为玩家自杀的情况内薛定谔的猫死亡并不再变更胜利条件。"
+  ],
+  "OpportunistInfoLong": [
+    "(独立阵营):",
+    "若投机者在游戏结束时存活，则投机者跟随获胜玩家一同获得胜利。"
+  ],
+  "EgoistInfoLong": [
+    "(独立阵营):",
+    "原则上野心家属于内鬼阵营。野心家与内鬼阵营玩家互认但不可以击杀对方。",
+    "当其他内鬼阵营玩家全部死亡后，若野心家存活且内鬼阵营达成胜利条件，则野心家单独获得胜利。"
+  ],
+  "JackalInfoLong": [
+    "(独立阵营):",
+    "豺狼需要击杀所有人。",
+    "存活的玩家只剩豺狼和一名其他船员时，豺狼获得胜利。"
+  ],
+  "AntiCompleteInfoLong": [
+    "(中立阵营)",
+    "在整个会议中，您只能投票给您喜欢的人一次。如果这个人已经完成了任务，它独自获胜。如果你选择了一个没有任务或者没有完成任务的人，你就会失败。当防成者选择某人时，会议将被迫结束。"
+  ],
+  "WorkaholicInfoLong": [
+    "(中立阵营)",
+    "当你完成一项任务时，你独自获胜。任务的数量非常大。即使你死了，当你完成任务时你就赢了。钻管是可能的。"
+  ],
+  "DarkHideInfoLong": [
+    "(中立阵营)",
+    "可以杀死任何人。无法钻管。每杀一次人，就会发生一次停电。(如果已经停电，则保持原状)",
+    "当内鬼团队在你活着的时候获胜，或者当船员团队在你活着的时候通过杀死一个或多个内鬼（设置：+中立杀手）而获胜（不包括任务获胜）。胜利会被覆盖，成为单人的胜利。"
+  ],
+  "LoveCutterInfoLong": [
+    "(中立阵营)",
+    "当一个切爱者被杀死时，会保护它他并开始数数量。如果切爱者被某人杀死一定次数，它就会获胜。"
+  ],
+  "PlatonicLoverInfoLong": [
+    "(中立阵营):",
+    "按下某人的击杀按钮，你就可以和那个人成为恋人。(设置时不能和恋人同时存在)"
+  ],
+  "LawyerInfoLong": [
+    "(中立阵营):",
+    "律师为内鬼/中立杀手负责辩护",
+    "如果客户死了 它就会变成起诉人(如果他活了下来并防止了一定数量的击杀，则会赢得额外的胜利).律师和追击者都没有任务",
+    "",
+    "律师获胜有两个条件",
+    "当客户活着时获胜,",
+    "1) 如果律师死了，他将与获胜团队一起获胜.",
+    "2) 如果律师活到了最后，获胜团队的胜利将被取消（律师抢夺了胜利）"
+  ],
+  "PursuerInfoLong": [
+    "(中立阵营):",
+    "当客户死了 律师将会变成起诉人",
+    "如果起诉人在游戏结束时还活着，它将单独获得胜利. 也可以在设定的次数内阻止死亡"
+  ],
+
+  // ==== HideAndSeek ====
+  "HASFox": "狐狸",
+  "HASTroll": "诱捕者",
+
+  "HASFoxInfo": "活下去吧！活到最后你就成为了赢家！",
+  "HASTrollInfo": "轰！你为了同伴牺牲了！",
+
+  "HASFoxInfoLong": [
+    "（躲猫猫）:",
+    "狐狸活到最后便与获胜阵营一同获胜。"
+  ],
+  "HASTrollInfoLong": [
+    "（躲猫猫）:",
+    "若猎人被抓，则猎人单独获胜。",
+    "在这种情况下，即使狐狸未被抓，狐狸也会输掉游戏。"
+  ],
+
+  // ==== 属性 ====
+  "Lovers": "恋人",
+  "LastImpostor": "绝境者",
+  "Workhorse": "实干家",
+
+  "LoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "LastImpostorInfo": "你是狼村最后的希望…",
+  "WorkhorseInfo": "这活还得继续肝",
+  "AddWatchInfo": "你可以看见所有人的投票，注意他们的选择",
+  "AddLightInfo": "驱散黑暗，照亮前路",
+  "SunglassesInfo": "我不喜欢这种眩光",
+  "AddSeerInfo": "你能感知死亡",
+  "AutopsyInfo": "调查他人死因",
+  "VIPInfo": "保护我不死",
+  "ClumsyInfo": "对不起，我笨手笨脚的",
+  "RevengerInfo": "我无法想象当他们驱逐我的时候的样子",
+  "ManagementInfo": "让我们来关注一下任务的数量",
+  "AddBaitInfo": "诱骗敌人，让敌人落入你的陷阱",
+
+  "LastImpostorInfoLong": [
+    "（效果）:",
+    "这个效果在内鬼仅剩一人时赋予该内鬼。",
+    "使其击杀冷却缩短或者给一组效果"
+  ],
+  "LoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "WorkhorseInfoLong": [
+    "(附加效果):",
+    "该附加效果赋予给第一个完成所有任务并存活的船员。",
+    "你需要完成额外的任务来达成任务胜利。",
+    "此效果不会赋予那些没有任务或者通过完成任务才能使用能力的诸多职业。"
+  ],
+  "AddWatchInfoLong": [
+    "(效果):",
+    "会议时窥视者可以看到所有人的投票。"
+  ],
+  "AddLightInfoLong": [
+    "(效果):",
+    "这个人会有一个单独的设置来获得更大的视野。该设置可以禁用在断电时缩小视野"
+  ],
+  "SunglassesInfoLong": [
+    "(效果):",
+    "此人的视野将按设置的放大倍数缩小。"
+  ],
+  "AddSeerInfoLong": [
+    "(效果):",
+    "每当玩家死亡时，灵媒将会看到击杀闪烁。"
+  ],
+  "AutopsyInfoLong": [
+    "(效果):",
+    "在开会时，检尸员可以确认已死亡玩家的死因。"
+  ],
+  "VIPInfoLong": [
+    "(效果):",
+    "当VIP被杀时，每个人面前都会出现一次闪光"
+  ],
+  "ClumsyInfoLong": [
+    "(效果):",
+    "无法修复破坏（灯光和通信）."
+  ],
+  "RevengerInfoLong": [
+    "(效果):",
+    "当他被绞死的时候，他会随机带走一个人。"
+  ],
+  "ManagementInfoLong": [
+    "(效果):",
+    "所有船员完成的任务总数显示在工作名称的括号中。"
+  ],
+  "PlusVoteInfoLong": [
+    "(效果):",
+    "当他被投出时，再次召开会议，对猎人进行投票。在这里，只有猎人被流放后才被允许讨论这件事，他可以选择一个人在途中投票并处决。"
+  ],
+  "AddBaitInfoLong": [
+    "(效果):",
+    "诱饵被击杀时，击杀诱饵的凶手将被迫报告。"
+  ],
+
+  // ==== GM ====
+  "EnableGM": "GM(管理员)",
+  "EnableGMInfoLong": [
+    "GM(管理员)是房主专属的观察者职业。从游戏开始时便以幽灵状态在旁边观战。 ",
+    "该职业本身对游戏没有影响，且会议中对所有玩家可见。 "
+  ],
+  "GM": "GM(管理员)",
+  "GMInfo": "你是管理员，在旁边看戏吧",
+  "GMInfoLong": [
+    "（无阵营）：",
+    "GM(管理员)是房主专属的观察者职业。从游戏开始时便以幽灵状态在旁边观战。 ",
+    "该职业本身对游戏没有影响，且会议中对所有玩家可见。 "
+  ],
+
+  // ==== その他 ====
+  "CustomRoleTypes.Crewmate": "船员",
+  "TeamImpostor": "内鬼阵营",
+  "TeamEgoist": "野心家阵营",
+  "TeamJackal": "豺狼阵营",
+
+  "Neutral": "独立阵营",
+  "NeutralInfo": "不属于其他阵营的独立阵营",
+
+  // ==== モードオプション ====
+  "HideAndSeek": "躲猫猫",
+  "NoGameEnd": "测试模式",
+  "NoGameEnd.ByCount": "不因人数结束",
+  "NoGameEnd.ByTask": "不因任务结束",
+  "NoGameEnd.BySabotage": "不因破坏结束",
+  "NoGameEnd.ByRole": "不因职业胜利结束",
+  "SyncButtonMode": "所有船员共享会议次数",
+  "SyncedButtonCount": "紧急会议可用次数",
+  "AllAliveMeeting": "全员存活时的会议设定",
+  "AllAliveMeetingTime": "全员存活时的会议时间",
+  "AdditionalEmergencyCooldown": "附加紧急会议冷却时间",
+  "AdditionalEmergencyCooldownThreshold": "适用存活人数",
+  "AdditionalEmergencyCooldownTime": "附加冷却时间",
+  "LadderDeath": "从梯子上下滑时有可能摔死",
+  "LadderDeathChance": "从梯子上摔死的概率",
+  "DisableTasks": "禁用某些任务",
+  "DisableShortTasks": "短任务",
+  "DisableCommonTasks": "普通任务",
+  "DisableLongTasks": "长任务",
+  "DisableOtherTasks": "其他任务",
+
+  "RandomSpawn": "随机出生点",
+
+  "DisableAdmin": "禁用管理室地图",
+  "DisableAirshipCockpitAdmin": "禁用飞艇(驾驶舱)管理室地图",
+  "DisableAirshipRecordsAdmin": "禁用飞艇(档案室)管理室地图",
+  "DisableMiraHQDoorLog": "禁用米拉总部门禁记录",
+
+  // ==== リアクターの時間制御 ====
+  "SabotageTimeControl": "更改修理时限",
+  "O2TimeLimit": "氧气时限",
+
+  "LightsOutSpecialSettings_Airship": "停电特殊设定",
+  "DisableAirshipViewingDeckLightsPanel": "禁用瞭望台配电箱",
+  "DisableAirshipGapRoomLightsPanel": "禁用升降机配电箱",
+  "DisableAirshipCargoLightsPanel": "禁用货舱配电箱",
+
+  "AirShipVariableElectrical": "改变配电室构造",
+  "DisableAirshipMovingPlatform": "禁用升降机",
+
+  "IgnoreImpostors": "忽略内鬼",
+  "IgnoreMadmates": "忽略叛徒",
+  "IgnoreNeutrals": "忽略独立阵营",
+  "IgnoreCrewmates": "忽略船员",
+  "IgnoreAfterAnyoneDied": "忽略幽灵",
+
+  "RandomMapsMode": "随机地图模式",
+  "AddedTheSkeld": "添加骷髅舰地图",
+  "AddedMIRAHQ": "添加米拉总部地图",
+  "AddedPolus": "添加波鲁斯地图",
+  "AddedDleks": "添加反转骷髅舰地图",
+  "MapNameDleks": "反转骷髅舰",
+  "AddedTheAirship": "添加飞艇地图",
+
+  // ==== サボタージュのクールダウン変更 ====
+
+  "CommsCamouflage": "通信破坏时伪装",
+  "DisableSabotage": "禁用破坏",
+  "DisableSabotage.Reactor": "反应堆",
+  "DisableSabotage.O2": "氧气",
+  "DisableSabotage.Lights": "灯光",
+  "DisableSabotage.Comms": "通讯",
+  "DisableSabotage.Mushroom": "蘑菇混乱",
+  "DisableSabotage.Doors": "门",
+  "DeadImpostorCannotSabotage": "死亡的内鬼无法破坏",
+  "AutoAbortOnDisconnect": "断线过多时自动废村",
+  "AutoAbortDisconnectCount": "断线人数",
+
+  "SuffixMode": "附加标签",
+  "SuffixMode.None": "无",
+  "SuffixMode.Version": "版本",
+  "SuffixMode.Streaming": "直播中",
+  "SuffixMode.Recording": "录制中",
+  "SuffixMode.RoomHost": "房主",
+  "SuffixMode.OriginalName": "玩家名称",
+  "ColorNameMode": "显示颜色名称",
+  "FixFirstKillCooldown": "修正首刀冷却时间",
+  "GhostCantSeeOtherRoles": "幽灵不可见他人职业",
+  "GhostCantSeeOtherVotes": "幽灵不可见投票情况",
+  "GhostCanSeeDeathReason": "幽灵可以看见死因",
+  "GhostIgnoreTasks": "幽灵无视任务",
+  "DisableTaskWin": "禁用任务胜利",
+  "DisableTaskWin.WhenCrewDead": "无存活船员时",
+  "HideGameSettings": "隐藏游戏设置",
+  "RoleOptions": "职业设置",
+  "ModeOptions": "模组设置",
+  "AutoDisplayLastResult": "自动显示最终结果",
+  "AutoDisplayKillLog": "自动显示击杀日志",
+  "VoteMode": "投票相关设定",
+  "WhenSkipVote": "跳过投票相当于投给自己",
+  "WhenSkipVoteIgnoreFirstMeeting": "忽略首次会议",
+  "WhenSkipVoteIgnoreNoDeadBody": "无尸体时忽略",
+  "WhenSkipVoteIgnoreEmergency": "忽略紧急会议按钮",
+  "WhenNonVote": "不投票相当于投给自己",
+  "Default": "默认",
+  "Suicide": "自杀",
+  "SelfVote": "自票",
+  "Skip": "跳过",
+  "WhenTie": "平票时",
+  "TieMode.Default": "默认",
+  "TieMode.All": "全体放逐",
+  "TieMode.Random": "随机放逐",
+  "EnableDebugMode": "开启调试模式",
+  "ChangeNameToRoleInfo": "对未安装本mod的玩家显示职业说明",
+  "RoleAssigningAlgorithm": "职业分配算法",
+  "RoleAssigningAlgorithm.Default": "默认随机算法",
+  "RoleAssigningAlgorithm.NetRandom": ".NET 系统随机算法",
+  "RoleAssigningAlgorithm.HashRandom": "哈希随机算法",
+  "RoleAssigningAlgorithm.Xorshift": "Xorshift随机算法",
+  "RoleAssigningAlgorithm.MersenneTwister": "Mersenne Twister随机算法",
+  "ApplyDenyNameList": "启用违禁昵称名单",
+  "KickPlayerFriendCodeNotExist": "踢出好友编号无效的玩家",
+  "ApplyBanList": "启用封禁名单",
+  "ShowReportReason": "显示按钮或报告",
+  "ShowRevengeTarget": "在会议上显示复仇玩家",
+  "ShowRoleInfoAtFirstMeeting": "在第一次会议上显示角色介绍",
+
+  // ==== モード説明 ====
+  "NoGameEndInfo": [
+    "测试模式:",
+    "本模式用于进行测试。本模式没有游戏结束判定，房主按下shift+L+enter可以结束游戏。"
+  ],
+  "SyncButtonModeInfo": [
+    "所有船员共享会议次数:",
+    "游戏中存在全员共有的最大紧急会议次数。(可以进行设置)"
+  ],
+  "SabotageTimeControlInfo": [
+    "破坏调整:",
+    "可以调整一部分破坏的限制时间。(可以进行设置)"
+  ],
+  "RandomMapsModeInfo": [
+    "随机地图:",
+    "随机选择地图游玩的模式。(可以进行设置)"
+  ],
+  "DisableDevicesInfo": [
+    "禁用设备:",
+    "可以禁用各种设备。"
+  ],
+
+  // ==== 詳細設定 ====
+  "Cooldown": "冷却时间",
+  "KillCooldown": "击杀冷却时间",
+  "CanVent": "可以使用通风管道",
+  "ImpostorVision": "拥有内鬼视野",
+  "CanUseSabotage": "可以破坏",
+  "CanCreateMadmate": "可以指名叛徒",
+  "VentCooldown": "钻管冷却",
+
+  "AssignMode": "分配算法",
+  "AssignAlgorithm.Fixed": "固定",
+  "AssignAlgorithm.Random": "随机",
+  "RoleTypeMin": "%roleType%职业的最小人数",
+  "RoleTypeMax": "%roleType%职业的最大人数",
+  "%roleTypes%Maximum": "%roleTypes%最大玩家数",
+  "FixedRole": "固定职业",
+  "Role": "职业",
+
+  "KillFlashDuration": "击杀闪烁持续时间",
+  "DefaultShapeshiftCooldown": "默认变形冷却时间",
+  "ImpostorOperateVisibility": "内鬼死后不可以有千里眼",
+  "ChangeIntro": "(MOD)将介绍更改为原始TOH规格。",
+  "CanKill": "可以击杀",
+  "RevengeNeutral": "可以接受同伴为中立",
+
+  // ==== インポスター ====
+  "BountyTargetChangeTime": "赏金目标切换时间",
+  "BountySuccessKillCooldown": "赏金猎人击杀赏金目标的奖励冷却时间",
+  "BountyFailureKillCooldown": "赏金猎人击杀赏金目标以外玩家的惩罚冷却时间",
+  "BountyShowTargetArrow": "赏金猎人的目标以箭头显示位置",
+  "VampireKillDelay": "吸血目标延迟死亡时间",
+  "MareAddSpeedInLightsOut": "梦魇熄灯时的额外速度",
+  "MareKillCooldownInLightsOut": "梦魇熄灯时的击杀冷却",
+  "SerialKillerLimit": "嗜血杀手自杀倒计时",
+  "ShapeMasterShapeshiftDuration": "千面鬼变形持续时间",
+  "FireWorksMaxCount": "烟花商人可放置烟花的最大数量",
+  "FireWorksRadius": "烟花商人烟花爆炸半径",
+  "SniperBulletCount": "最大子弹数量",
+  "SniperPrecisionShooting": "精准射击模式",
+  "SniperAimAssist": "瞄准辅助",
+  "SniperAimAssistOneshot": "一枪爆头辅助",
+  "TimeThiefDecreaseMeetingTime": "蚀时者每次击杀缩短的会议时间",
+  "TimeThiefLowerLimitVotingTime": "蚀时者存活时会议时间最低下限",
+  "TimeThiefReturnStolenTimeUponDeath": "蚀时者死亡后会议时间重置",
+  "EvilTrackerCanSeeKillFlash": "内鬼进行击杀时邪恶的追踪者可见击杀闪光",
+  "EvilTrackerCanSeeLastRoomInMeeting": "可以在会议时知晓追踪目标的最后停留房间",
+  "StealthExcludeImpostors": "内鬼不会失明",
+  "StealthDarkenDuration": "失明持续时间",
+  "NekoKabochaImpostorsGetRevenged": "内鬼可以被反杀",
+  "NekoKabochaMadmatesGetRevenged": "叛徒可以被反杀",
+  "NekoKabochaRevengeOnExile": "被驱逐时复仇",
+  "PenguinAbductTimerLimit": "最长拖拽时间",
+  "PenguinMeetingKill": "拖拽时开会将立刻击杀目标",
+
+  "InsiderCanSeeImpostorAbilities": "可以看到内鬼技能状态",
+  "InsiderCanSeeAllGhostsRoles": "可以看到所有幽灵的职业",
+  "InsiderCanSeeMadmates": "可以看到叛徒",
+  "InsiderKillCountToSeeMadmates": "看到叛徒所需击杀数",
+  "WitchModeSwitchAction": "切换击杀模式",
+  "TriggerKill": "击杀",
+  "TriggerVent": "通风管",
+  "TriggerDouble": "双击",
+
+  "MafiaCanKillImpostorCount": "剩余的可以被击杀的内鬼的数量",
+  "AntiAdminerCanCheckCamera": "可以检查摄像头",
+  "CursedWolfGuardSpellTimes": "守护和下咒时间",
+  "GreedierOddKillCooldown": "奇数击杀冷却",
+  "GreedierEvenKillCooldown": "偶数击杀冷却",
+  "AmbitionerKillCoolDecreaseRate": "击杀冷却降低率",
+  "ChaserChaseCooldown": "追逐冷却时间",
+  "ChaserReturnPosition": "返回原位",
+  "ChaserPositionTime": "几秒钟后返回原来位置",
+
+  // ==== マッドメイト ====
+  "CanMakeMadmateCount": "变形者可以招募叛徒的数量",
+  "MadSnitchTasks": "背叛的告密者任务数",
+  "MadSnitchCanAlsoBeExposedToImpostor": "对内鬼同样可见",
+  "MadGuardianCanSeeWhoTriedToKill": "背叛的守卫可以得知尝试对其击杀的玩家",
+
+  "MadmateCanFixLightsOut": "叛徒系职业可以修理照明破坏",
+  "MadmateCanFixComms": "叛徒系职业可以修理通讯",
+  "MadmateHasImpostorVision": "叛徒系职业拥有内鬼视野",
+  "MadmateCanSeeKillFlash": "叛徒系职业可以看到击杀闪光",
+  "MadmateCanSeeOtherVotes": "叛徒系职业可以看到其他人所投的票",
+  "MadmateCanSeeDeathReason": "叛徒系职业可以看见死因",
+  "MadmateExileCrewmate": "叛徒系职业在被放逐时复仇, 带走一名船员垫背",
+  "MadmateVentCooldown": "叛徒系职业跳管道冷却时间",
+  "MadmateVentMaxTime": "叛徒系职业在管道中停留的最大时间",
+
+  // ==== クルー ====
+  "SabotageMasterSkillLimit": "修理大师修理破坏的最大次数",
+  "LighterTaskCompletedVision": "完成任务后的视野",
+  "LighterMaxVision": "完成任务后的视野",
+  "LighterTaskCompletedDisableLightOut": "完成任务的执灯人不受熄灯影响",
+  "SabotageMasterFixesDoors": "修理大师打开多扇关闭的门",
+  "SabotageMasterFixesReactors": "修理大师可以一人修理核反应堆",
+  "SabotageMasterFixesOxygens": "修理大师修理氧气破坏时另一边的氧气设备将会被同时修理",
+  "SabotageMasterFixesCommunications": "修理大师在米拉总部地图修理通信破坏时另一边的通信破坏同时被修理",
+  "SabotageMasterFixesElectrical": "修理大师按一个按钮就可以修复照明破坏",
+  "SheriffCanKill%role%": "警长可以执法%role%",
+  "SheriffCanKillNeutrals": "警长可以执法独立阵营",
+  "SheriffCanKillAll": "<color=#00cccc>全开</color>",
+  "SheriffCanKillSeparately": "个别设定",
+  "In%team%": "(%team%阵营)",
+  "SheriffMisfireKillsTarget": "警长误杀好人会同时击杀目标",
+  "SheriffShotLimit": "最大执法次数",
+  "SheriffCanKillAllAlive": "全员存活时可以执法",
+  "DoctorHasVital": "医生拥有生命监测仪",
+  "DoctorTaskCompletedBatteryCharge": "医生每次完成任务增加的设备充能数",
+  "SnitchEnableTargetArrow": "告密者完成任务后可以通过箭头确认所有被发现目标",
+  "SnitchCanGetArrowColor": "对不同阵营的目标以不同颜色的箭头表示",
+  "SnitchCanFindNeutralKiller": "告密者也可以和拥有击杀能力的独立阵营玩家互相发现",
+  "SnitchCannotConfirmKillRoles": "无法在会议期间确认杀手职业",
+  "SnitchRemainingTaskFound": "剩余任务数对敌对阵营可见",
+  "SpeedBoosterUpSpeed": "增速者加速时的移动速度",
+  "SpeedBoosterTaskTrigger": "效果发动所需任务数",
+  "MayorAdditionalVote": "附加票数",
+  "MayorHasPortableButton": "市长跳通风管触发紧急会议",
+  "MayorNumOfUseButton": "市长紧急会议最大次数",
+  "TimeManagerIncreaseMeetingTime": "延长投票的时间",
+  "TimeManagerLimitMeetingTime": "增加限制",
+  "BaitWaitTime": "从杀死诱饵后到报告的时间长度",
+  "SillySheriffProbability": "不能正确识别和击杀的概率",
+  "HunterKnowTargetIsImpostor": "可以显示杀死的目标是不是船员",
+  "BakeryChangeChances": "面包师变为中立的可能性",
+  "ExpressSpeed": "速度",
+  "TaskmanagerSeeNowtask": "现在观看所有的任务计数",
+  "ChairmanIgnoreSkip": "禁用强制跳过",
+  "RainbowDontSeeTaskTurn": "在任务转换期间，其他职业不显示职业名称",
+  "BlinderVision": "盲人视野",
+  "SympaCheckedTasks": "合作伙伴可以检查的任务数量",
+
+  // ==== ニュートラル ====
+  "CanBeforeSchrodingerCatWinTheCrewmate": "薛定谔的猫未加入其他阵营前可以跟随船员阵营获胜",
+  "SchrodingerCatExiledTeamChanges": "薛定谔的猫被放逐时会加入其他阵营",
+  "SchrodingerCatCanSeeKillableTeammate": "变更阵营后可见带刀职业",
+  "SchrodingerCatRevengeOnExile": "被驱逐时复仇",
+  "ExecutionerCanTargetImpostor": "内鬼阵营玩家可以成为处刑人的目标",
+  "ExecutionerCanTargetNeutralKiller": "独立阵营玩家可以成为处刑人的目标",
+  "ExecutionerChangeRolesAfterTargetKilled": "处刑人目标死亡后将变为的职业",
+  "ArsonistDouseTime": "涂油所需时间",
+  "CanTerroristSuicideWin": "恐怖分子可以通过自杀获胜",
+  "AntiCompGuardCount": "自保次数",
+  "AntiCompKnowOption": "任务完成选项",
+  "AntiCompKnowNotask": "知道谁没有任务",
+  "AntiCompKnowCompTask": "知道谁完成了任务循环中的任务",
+  "AntiCompAddGuardCount": "添加自保数量(+)",
+  "WorkaholicSeen": "可以从每个人身上看到谁是工作狂",
+  "WorkaholicTaskSeen": "\"可以从每个人身上看工作狂的任务数\".",
+  "WorkaholicCannotWinAtDeath": "死亡时失去胜利",
+  "DarkHideCanCountNeutralKiller": "可以对中立杀手的计数",
+  "LoveCutterVictoryCutCount": "胜利需要被杀次数",
+  "LoveCutterKnowKiller": "任务已完成显示杀手角色",
+  "LawyerTargetKnows": "律师的客户知道自己有律师",
+  "LawyerKnowTargetRole": "律师知道客户职业",
+  "PursuerGuardNum": "起诉人自保次数",
+  "Random": "随机",
+
+  // ==== アドオン ====
+  "LoversAddWin": "以胜利为追加胜利",
+  "AssignOnlyTo%role%": "只赋予%role%",
+  "WorkhorseNumLongTasks": "额外长任务数",
+  "WorkhorseNumShortTasks": "额外短任务数",
+  "LastImpostorChangeKillCooldown": "更改击杀冷却时间（不包括某些职业）",
+  "AddLightAddCrewmateVision": " - 船员视野增加率(+)",
+  "AddLightAddImpostorVision": " - 内鬼视野增加率(+)",
+  "AddLighterDisableLightOut": " - 不受熄灯影响",
+  "SunglassesSubCrewmateVision": " - 船员视野减小率(-)",
+  "SunglassesSubImpostorVision": " - 内鬼视野减小率(-)",
+  "ManagementSeeNowtask": " - 现在观看所有的任务计数",
+
+  "AddOnBuffAssign": "分配加强效果",
+  "AddOnBuffAssign%role%": "%role% 分配加强效果",
+  "AddOnDebuffAssign": "分配弱化效果",
+  "AddOnDebuffAssign%role%": "%role% 分配弱化效果",
+  "AddOnAssign%role%": "%role%",
+
+  "displayComingOut%type%": "%type%",
+  "displayComingOut%role%": "%role%",
+
+  // ==== かくれんぼ設定 ====
+  "TrapperBlockMoveTime": "陷阱师技能封锁凶手移动时长",
+  "HideAndSeekRoles": "躲猫猫职业",
+
+  // ==== 死因 ====
+  "DeathReason.Kill": "被杀",
+  "DeathReason.Vote": "放逐",
+  "DeathReason.Suicide": "自杀",
+  "DeathReason.Spell": "咒杀",
+  "DeathReason.Bite": "吸血",
+  "DeathReason.FollowingSuicide": "为爱而死",
+  "DeathReason.Bombed": "炸死",
+  "DeathReason.Misfire": "走火",
+  "DeathReason.Torched": "烧死",
+  "DeathReason.Sniped": "狙杀",
+  "DeathReason.Execution": "处决",
+  "DeathReason.Disconnected": "断连",
+  "DeathReason.Fall": "摔死",
+  "DeathReason.Revenge": "复仇",
+  "DeathReason.Poisoning": "毒死",
+  "DeathReason.Win": "猜着",
+  "DeathReason.etc": "其他",
+  "DeathReason.Senility": "惛耄",
+  "DeathReason.CounterAttack": "反击",
+
+  "Alive": "存活",
+  "Win": "胜利",
+  "Last-": "仅存",
+
+  // ==== 設定メニュー説明 ====
+  "MenuDescriptionText.ModMainSettings": "编辑名字与对局后的显示、加入限制等房间整体的设置。",
+  "MenuCat.Game": "游戏",
+  "MenuCat.ModMainSettings": "通用",
+  "MenuCat.ImpostorRoles": "内鬼",
+  "MenuCat.MadmateRoles": "叛徒",
+  "MenuCat.CrewmateRoles": "船员",
+  "MenuCat.NeutralRoles": "中立",
+  "MenuCat.UnitRoles": "组合",
+  "MenuCat.Addons": "附加",
+  "MenuSearch.Hint": "搜索设置和职业",
+  "MenuSearch.Result": "匹配“{0}”的设置：{1} 项",
+  "MenuSearch.NoHit": "没有匹配“{0}”的设置",
+  "SettingsUI.Count": "{0} 项",
+  "SettingsUI.Reset": "重置",
+  "SettingsUI.ResetAll": "全部重置",
+  "SettingsUI.Undo": "撤销",
+  "RoleBrowser.Chance": "出现率",
+  "RoleBrowser.EnabledOnly": "仅显示启用",
+  "RoleBrowser.Sort0": "排序：默认",
+  "RoleBrowser.Sort1": "排序：出现率",
+  "RoleBrowser.Sort2": "排序：名称",
+  "RoleBrowser.NoMatch": "没有可显示的内容",
+  "RoleBrowser.Hint": "指向卡片可查看概要，点击后在此编辑。右键可在 0% 和最大值之间切换。",
+  "RoleBrowser.EnabledBig": "{0} / {1} 已启用",
+  "RoleBrowser.BulkTeam": "批量修改{0}",
+  "RoleBrowser.ChanceTo": "出现率设为 {0}%",
+  "RoleBrowser.CountTo": "最多人数设为 {0}",
+  "MenuCat.Presets": "预设",
+  "MenuDescriptionText.Presets": "为当前设置命名并保存，之后可读取，也可通过文件或代码分享。",
+  "MenuCat.Mode": "模式",
+  "MenuDescriptionText.Mode": "编辑仅当前游戏模式使用的规则与职业设置。",
+  "PresetPage.NameHint": "新预设的名称",
+  "PresetPage.NoSaved": "还没有保存的预设",
+  "PresetPage.SaveCurrent": "保存当前设置",
+  "PresetPage.SavedAt": "保存于 {0}",
+  "PresetPage.Current": "与当前设置相同",
+  "PresetPage.Load": "读取",
+  "PresetPage.Export": "导出",
+  "PresetPage.Delete": "删除",
+  "PresetPage.Really": "确定删除",
+  "PresetPage.PressAgain": "再按一次将删除“{0}”",
+  "PresetPage.Import": "导入",
+  "PresetPage.OpenFolder": "打开文件夹",
+  "PresetPage.CopyCode": "复制代码",
+  "PresetPage.PasteCode": "读取代码",
+  "PresetPage.SaveCode": "将代码保存为预设",
+  "PresetPage.Code": "代码",
+  "PresetPage.OnlyHost": "只有大厅中的房主可以读取设置",
+  "PresetPage.ShareFolder": "分享用文件夹：{0}",
+  "PresetStore.BadName": "名称只能使用文字、数字、_ 和 -（最多 30 个）",
+  "PresetStore.Saved": "已将当前设置保存为“{0}”",
+  "PresetStore.CouldntSave": "无法保存：{0}",
+  "PresetStore.NoPreset": "没有名为“{0}”的预设",
+  "PresetStore.CouldntRead": "无法读取“{0}”",
+  "PresetStore.Loaded": "已读取“{0}”（{1} 项设置已更改）",
+  "PresetStore.Deleted": "已删除“{0}”",
+  "PresetStore.CouldntDelete": "无法删除：{0}",
+  "PresetStore.Exported": "已将“{0}”导出到 {1}",
+  "PresetStore.CouldntExport": "无法导出：{0}",
+  "PresetStore.Imported": "已从 {2} 导入 {0} 个（跳过 {1} 个）",
+  "PresetStore.CouldntImport": "无法导入：{0}",
+  "PresetStore.AlreadyExists": "已存在名为“{0}”的预设",
+  "SettingCode.Copied": "已复制设置代码（{0} 个字符）",
+  "SettingCode.CouldntMake": "无法生成代码：{0}",
+  "SettingCode.NotACode": "复制的文字不是设置代码",
+  "SettingCode.Loaded": "已读取设置代码（{0} 项设置已更改）",
+  "SettingCode.CopiedPreset": "已复制“{0}”的代码（{1} 个字符）",
+  "SettingCode.Saved": "已将复制的代码保存为“{0}”（当前设置未改变）",
+
+  // ==== クライアント設定 ====
+  "ForceJapanese": "强制使用日语",
+  "JapaneseRoleName": "用日语显示职业名",
+  "CompactCrewMeter": "以数字显示职业人数",
+  "UnloadMod": "切换为原版",
+  "UnloadWarning": [
+    "<color=#ffff00><size=200%>警告：</size></color>",
+    "",
+    "切换后需要重启游戏来恢复模组，确定要切换原版吗？"
+  ],
+  "CannotUnloadDuringGame": "游戏中不能切换原版",
+  "Cancel": "取消",
+  "Unload": "确认",
+  "DumpLog": "输出日志",
+
+  // ==== ヘルプテキスト ====
+  "CommandList": "指令列表:",
+  "Command.winner": "显示获胜玩家",
+  "Command.lastresult": "显示上局游戏结果",
+  "Command.rename": "更改房主昵称",
+  "Command.now": "显示当前设置",
+  "Command.h_now": "显示当前设置帮助",
+  "Command.h_roles": "<职业名> - 显示职业介绍",
+  "Command.h_addons": "<附加效果名> - 显示附加效果说明",
+  "Command.h_modes": "<模式名> - 显示模式介绍",
+  "Command.dump": "将游戏运行日志输出到桌面",
+  "Command.h_args": "可用参数（简写）",
+  "Command.killflashall": "向所有人显示击杀闪光",
+
+  "CantUse.lastresult": "不可以在游戏中使用/lastresult命令",
+  "CantUse.killlog": "不可以在游戏中使用/killlog命令",
+
+  // ==== メッセージ ====
+  "Message.SetToSeconds": "信息发送冷却时间为{0}秒",
+  "Message.MessageWaitHelp": "指定一个数设定秒数",
+
+  "Message.TemplateNotFoundHost": [
+    "未找到与“{0}”对应的消息。 ",
+    "{0}: 内容",
+    " 请添加到 template.txt。 ",
+    "",
+    "标签定义：",
+    "{1}"
+  ],
+  "Message.TemplateNotFoundClient": "未找到与“{0}”相关的消息。",
+  "Message.SyncButtonLeft": "剩余紧急会议次数: {0}",
+  "Message.Executed": "{0}被房主处决了",
+  "Message.HideGameSettings": "游戏设置被房主隐藏。",
+  "Message.NoDescription": "无描述",
+  "Message.KickedByDenyName": "{0} 被踢出，因其昵称违规 \"{1}\".",
+  "Message.BanedByBanList": "{0} 已被封禁，因其之前就被封禁过",
+  "Message.KickedByNoFriendCode": "{0}被踢出，因其好友编号无效。",
+  "Message.AddedPlayerToBanList": "{0}已被添加到封禁名单",
+  "Message.AnnounceUsingTOH": [
+    "本房间使用TownOfHost_L mod v{0}。",
+    "可以使用/now来查询当前设置。",
+    "请前往本mod的Github页面来获取详细的职业信息。"
+  ],
+  "Message.isReport": [
+    "会议以发现一具尸体开始。",
+    "报告的尸体：{0}"
+  ],
+  "Message.isButton": "会议以使用紧急按钮开始.",
+  "Message.RevengeText": [
+    "{0} 被投出，另一人因复仇而死. ",
+    "凶杀：{1}"
+  ],
+
+  "BakeryChange": [
+    "",
+    "面包师醒来并做出了有毒的面包.",
+    "下一局后，如果被唤醒的面包师没有被驱逐，被喂食的人的人将中毒并死亡",
+    "ㅤ"
+  ],
+  "BakeryChangeNow": [
+    "",
+    "面包店醒来后送来了一个中毒的面包。",
+    "如果醒了的面包店没有被驱逐，被处理的人就会中毒而死。",
+    "ㅤ"
+  ],
+  "BakeryChangeNONE": [
+    "",
+    "尽管面包师醒了过来，但这一次他还是没能做出中毒的面包.",
+    "ㅤ"
+  ],
+  "PanAliveMessageTitle": "【面包师仍然存活】",
+  "ONPanAliveMessageTitle": "【面包师仍然存活】",
+  "PanAlive": [
+    "",
+    "面包店提供了面包。",
+    "ㅤ"
+  ],
+  "PanAlive1": [
+    "",
+    "面包店今天也很受欢迎",
+    ""
+  ],
+  "PanAlive2": [
+    "",
+    "面包师正在揉面团",
+    ""
+  ],
+  "PanAlive3": [
+    "",
+    "面包师好像很喜欢牛角面包",
+    ""
+  ],
+  "PanAlive4": [
+    "",
+    "面包店开始在Instagram上发布广告",
+    ""
+  ],
+  "PanAlive5": [
+    "",
+    "面包店把面包烤炉代替壁炉来休息",
+    ""
+  ],
+  "PanAlive6": [
+    "",
+    "面包店盛况空前。排了半个小时队",
+    ""
+  ],
+  "PanAlive7": [
+    "",
+    "面包店盛况空前。队伍一直排到隔壁的商店",
+    ""
+  ],
+  "PanAlive8": [
+    "",
+    "面包店开了二号店。销售情况良好",
+    ""
+  ],
+  "PanAlive9": [
+    "",
+    "面包店开始建连锁店。全国10家店铺达成",
+    ""
+  ],
+  "PanAlive10": [
+    "",
+    "面包店终于进军海外",
+    ""
+  ],
+  "PanAlive11": [
+    "",
+    "面包师埋头做咖喱面包",
+    ""
+  ],
+  "PanAlive12": [
+    "",
+    "面包店热衷于开发新商品",
+    ""
+  ],
+  "PanAlive13": [
+    "",
+    "面包店的手工炒饭人气急剧上升",
+    ""
+  ],
+  "PanAlive14": [
+    "",
+    "面包店招待米店。",
+    "刚煮好的饭被招待了",
+    ""
+  ],
+  "PanAlive15": [
+    "",
+    "面包师热衷于揉面团。",
+    "ㅤ"
+  ],
+  "PanAlive16": [
+    "",
+    "面包店把面包烤炉代替壁炉来休息",
+    ""
+  ],
+  "PanAlive17": [
+    "",
+    "面包师把面粉撒了。是白色的",
+    ""
+  ],
+  "PanAlive18": [
+    "",
+    "面包师把面包烤焦了，好臭。",
+    ""
+  ],
+  "PanAlive19": [
+    "",
+    "面包师傅忘了开计时器，面包烧焦了",
+    ""
+  ],
+  "PanAlive20": [
+    "",
+    "面包店的人气下降。面包师为了打发时间开始锻炼肌肉",
+    ""
+  ],
+  "PanAlive21": [
+    "",
+    "宝贝儿宝贝儿宝贝儿（以下省略500字）！！！",
+    ""
+  ],
+  "PanAlive22": [
+    "",
+    "宝贝儿宝贝儿宝贝儿（以下省略500字）！！！",
+    ""
+  ],
+  "PanAlive23": [
+    "",
+    "面包店提供了面包。",
+    ""
+  ],
+  "PanAlive24": [
+    "",
+    "面包店以YouTube为开始，以提高知名度为目标",
+    ""
+  ],
+  "PanAlive25": [
+    "",
+    "面包店的手工炒饭人气急剧上升",
+    ""
+  ],
+  "ExileText.Ejected": "{0}被驱逐了。",
+  "ExileText.Was": "{0}是{1}。",
+  "ExileText.Killers": "剩余内鬼 {0} 人 / 中立杀手 {1} 人",
+
+  // ==== 警告 ====
+  "Warning.NoModHost": "该房主并未安装mod",
+  "Warning.AutoExitAtMismatchedVersion": [
+    "{0} 的版本与主机不符。",
+    " 将在 {1} 秒后被踢出。"
+  ],
+  "Warning.NotMatchImpostorCount": "内鬼数量过小或过大",
+  "Warning.NotMatchRoleCount": "职业数量设置大于玩家数量",
+  "Warning.GameModeChangedNotice": "更改游戏模式后请重新打开游戏设置菜单以打开更改后的游戏模式的设置。",
+
+  // ==== エラー ====
+  "Error.MeetingException": [
+    "错误: {0}\r",
+    "使用 SHIFT+M+ENTER 来中止会议"
+  ],
+  "Error.InvalidRoleAssignment": "错误：在分配职业时发现职业无效的玩家 ({0})",
+  "Error.SpeedBoosterNullException": [
+    "错误：增速者的增速目标为空。 ",
+    "请保存日志并创建错误报告票。"
+  ],
+  "Error.InvalidColor": "错误: 仅默认颜色可用",
+
+  // ==== ErrorText関連 ====
+  "ErrorLevel3": "未发布版本",
+  "TerminateCommand": "强制结束游戏命令",
+
+  // ==== 000 Test ====
+  "ERR-000-000-0": "无错误",
+  "ERR-000-900-0": "测试错误Lv0",
+  "ERR-000-910-1": "测试错误Lv1",
+  "ERR-000-920-2": "测试错误Lv2",
+  "ERR-000-930-3": "测试错误Lv3",
+  "ERR-000-804-1": "TOH不支持原版躲猫猫, mod因此失效",
+
+  // ==== 001 Main ====
+  "ERR-001-000-3": "在主目录出现重复密钥",
+
+  // ==== 002 Support ====
+  "ERR-002-000-1": "不支持的 AmongUs 版本，请更新",
+
+  // ==== その他 ====
+  "DefaultSystemMessageTitle": "【===== 系统信息 =====】",
+  "MessageFromTheHost": "【房主消息】",
+  "RoleInfoTitle": "【你的职业介绍】",
+  "TabGroup.MainSettings": "主要设置",
+  "TabGroup.CrewmateRoles": "船员阵营职业",
+  "TabGroup.NeutralRoles": "独立阵营职业",
+  "TabGroup.ImpostorRoles": "内鬼阵营职业",
+  "TabGroup.Addons": "附加效果",
+  "ActiveRolesList": "有效职业一览",
+  "ForExample": "使用例子",
+  "ForceEnd": "强制结束游戏",
+  "EveryoneDied": "没有人存活",
+  "ForceEndText": "房主强制结束了游戏",
+  "HideGameCodes": "直播模式",
+  "updateButton": "更新",
+  "updatePleaseWait": "请稍候……",
+  "updateManually": [
+    "更新失败。",
+    "请尝试手动更新。"
+  ],
+  "updateInProgress": "更新中……",
+  "announcementUpdate": [
+    "<size=3f>更新到v{0}</size>",
+    "{1}"
+  ],
+  "announcementChangelog": [
+    "<size=3f>更新日志 v{0}</size>",
+    "{1}"
+  ],
+  "updateRestart": [
+    "更新完毕。",
+    "请重新启动游戏。"
+  ],
+  "updateFailed": "更新失败。",
+  "ModBrokenMessage": [
+    "模组文件损坏。",
+    "请重新安装本模组。"
+  ],
+  "EnterVentToWin": "跳管道来获得胜利！",
+  "FireworksPutPhase": "还要安放{0}枚烟花",
+  "FireworksWaitPhase": "耐心等待....",
+  "FireworksReadyFirePhase": "烟花来咯，大型烟花秀开始！",
+  "InvalidArgs": "无效参数",
+  "On": "开启",
+  "Off": "关闭",
+  "ColoredOn": "<color=#00cccc>开启</color>",
+  "ColoredOff": "<color=#ff4c6f>关闭</color>",
+  "CurrentActiveSettingsHelp": "当前启用设置及帮助",
+  "WitchCurrentMode": "当前模式:",
+  "WitchModeKill": "击杀",
+  "WitchModeSpell": "诅咒",
+  "WitchModeDouble": "双重有效",
+  "BountyCurrentTarget": "当前目标",
+  "Roles": "职业",
+  "Settings": "设定",
+  "Addons": "附加效果",
+  "SummaryKillCount": "击杀: {0}",
+  "LastResult": "游戏结果",
+  "KillLog": "击杀日志",
+  "Maximum": "最多人数",
+  "Rate0": "0%",
+  "Rate5": "5%",
+  "Rate10": "10%",
+  "Rate20": "20%",
+  "Rate30": "30%",
+  "Rate40": "40%",
+  "Rate50": "50%",
+  "Rate60": "60%",
+  "Rate70": "70%",
+  "Rate80": "80%",
+  "Rate90": "90%",
+  "Rate100": "100%",
+  "Preset": "预设",
+  "Preset_1": "预设1",
+  "Preset_2": "预设2",
+  "Preset_3": "预设3",
+  "Preset_4": "预设4",
+  "Preset_5": "预设5",
+  "Standard": "标准",
+  "GameMode": "游戏模式",
+  "PressTabToNextPage": "按下tab键查看更多...",
+  "RoleSummaryText": "游戏结束时玩家的职业:",
+  "doOverride": "特别设置任务数",
+  "doOverride%role%": "%role% 特别设置任务数",
+  "assignCommonTasks": "普通任务",
+  "roleLongTasksNum": "长任务数",
+  "roleShortTasksNum": "短任务数",
+  "Format.Players": "{0}人",
+  "Format.Seconds": "{0}秒",
+  "Format.Percent": "{0}%",
+  "Format.Times": "{0}次",
+  "Format.Multiplier": "{0}x",
+  "Format.Votes": "{0}票",
+  "Format.Pieces": "{0}个",
+  "KillButtonText": "击杀",
+  "SniperSnipeButtonText": "狙击",
+  "FireWorksExplosionButtonText": "引爆",
+  "FireWorksInstallAtionButtonText": "设置",
+  "SerialKillerSuicideButtonText": "自杀倒计时",
+  "WarlockCurseButtonText": "下咒",
+  "WitchSpellButtonText": "诅咒",
+  "VampireBiteButtonText": "吸血",
+  "ArsonistDouseButtonText": "涂油",
+  "PuppeteerOperateButtonText": "操控",
+  "PlatonicLoverButtonText": "一见钟情",
+  "BountyHunterChangeButtonText": "变更",
+  "EvilTrackerChangeButtonText": "追踪",
+  "DefaultShapeshiftText": "变形",
+  "DisabledBySettings": "已在设置被中禁用",
+  "Disabled": "禁用",
+  "FailToTrack": "追踪失败",
+  "PenguinKillButtonText": "拖拽",
+  "PenguinTimerText": "剩余时间",
+  "SelfBomberExplosionButtonText": "引爆",
+
+  "killer": "杀手",
+  "AntiAdminerAD": "管理室地图注意",
+  "AntiAdminerVI": "生命检测仪注意",
+  "AntiAdminerDL": "日志注意",
+  "AntiAdminerCA": "摄像头注意",
+  "isImpostor": "{0} 是 内鬼.",
+  "isNotImpostor": "{0} 不是 内鬼.",
+  "RainbowColor": "彩虹色",
+  "nameChangeMode.Crew": "船员",
+
+  // ==== 猫取合戦 ====
+  "CatchCat": "抓猫大赛",
+  "CCInfoStart": "抓猫大赛规则",
+
+  "CCMidwayResultsTitle": "【中途结果】",
+
+  "CCLeaderIntro": "<size=10>你被任命为首领</size>",
+  "CCLeaderIntro2": "找到孤独的猫，来增加更多的盟友。",
+  "CCNoCatIntro": "<size=10>我成了一只孤独的猫</size>",
+  "CCNoCatIntro2": "找到一个首领并加入一个阵营 ",
+
+  "CCLeaderKilled": "首领被击杀",
+
+  "Leader": "首领",
+  "CCRedLeaderFixed": "●红色阵营首领●（固定）",
+  "CCBlueLeaderFixed": "▲蓝色阵营首领▲（固定）",
+  "CCRedLeader": "●红色阵营首领●",
+  "CCBlueLeader": "▲蓝色阵营首领▲",
+  "CCYellowLeader": "★黄色阵营首领★",
+  "CCRedLeaderInfo": "让我们获得更多的盟友吧",
+  "CCBlueLeaderInfo": "让我们获得更多的盟友吧",
+  "CCYellowLeaderInfo": "让我们获得更多的盟友吧",
+
+  "CCNoCat": "猫（无阵营）",
+  "CCRedCat": "●猫（红色阵营）",
+  "CCBlueCat": "▲猫（蓝色阵营）",
+  "CCYellowCat": "★猫（黄色阵营）",
+  "CCNoCatInfo": "你被首领击杀",
+  "CCRedCatInfo": "你成为了红色阵营的猫",
+  "CCBlueCatInfo": "你成为了蓝色阵营的猫",
+  "CCYellowCatInfo": "你成为了黄色阵营的猫",
+
+  // ==== hamo の役職から ====
+  "IceOni": "冰鬼",
+  "TeleportKiller": "传送杀手",
+  "Bomber": "炸弹人",
+  "AntiReporter": "监管者",
+  "Tairou": "狼王",
+  "Evilgambler": "邪恶赌徒",
+  "Notifier": "噪音制造者",
+  "Magician": "魔术师",
+  "Limiter": "限制者",
+  "Decrescendo": "渐弱者",
+  "Alien": "外星人",
+  "Mole": "鼹鼠",
+  "ProgressKiller": "进度杀手",
+  "Minimalist": "极简主义者",
+  "MadTeller": "背叛的调查员",
+  "MadBait": "背叛的诱饵",
+  "MadReduced": "背叛的精简者",
+  "MadAvenger": "背叛的复仇者",
+  "VentMaster": "通风管大师",
+  "ToiletFan": "厕所师",
+  "TaskStar": "任务之星",
+  "PonkotuTeller": "无用占卜师",
+  "UltraStar": "大明星",
+  "MeetingSheriff": "会议警长",
+  "GuardMaster": "护卫长",
+  "Balancer": "平衡者",
+  "ShrineMaiden": "神社少女",
+  "Comebacker": "后卫",
+  "Medium": "灵媒师",
+  "RedLovers": "恋人",
+  "YellowLovers": "恋人",
+  "BlueLovers": "恋人",
+  "GreenLovers": "恋人",
+  "WhiteLovers": "恋人",
+  "PurpleLovers": "恋人",
+  "PlagueDoctor": "瘟疫医生",
+  "Remotekiller": "远程杀手",
+  "JackalMafia": "豺狼黑手党",
+  "Chef": "厨师",
+  "CountKiller": "伯爵杀手",
+  "Madonna": "丘比特",
+  "MadonnaLovers": "丘比特恋人",
+  "Cupid": "丘比特",
+  "CupidLovers": "丘比特恋人",
+  "Shyboy": "羞涩男孩",
+  "TaskBattle": "任务战",
+  "TaskBattleCanVent": "可以使用通风管",
+  "TaskBattleVentCooldown": "通风管冷却时间",
+  "TaskBattelCanSeeOtherPlayer": "可以查看其他玩家的任务数量",
+  "TaskBattelShowAllTask": "可以查看任务总数",
+  "TaskBattleShowFastestPlayer": "可查看最快玩家的任务数量",
+  "TaskBattleTeamMode": "启用团队模式",
+  "TaskBattleTeamCount": "团队数量",
+  "TaskBattleTeamGameTaskComp": "将游戏结束条件设置为团队完成任务的总数",
+  "TaskBattleTeamWinTaskc": "任务总数",
+  "TaskBattleInfo": [
+    "任务战：",
+    "每个人都被分配到一个团队，不能开启会议。",
+    "只有先完成所有任务的玩家才能获胜（可设置）"
+  ],
+  "LastNeutral": "最后的中立",
+  "Watching": "窥视者",
+  "Speeding": "闪电侠",
+  "Moon": "月亮",
+  "Guesser": "赌怪",
+  "Lighting": "太阳",
+  "Connecting": "连接",
+  "Serial": "串行",
+  "Opener": "开场白",
+  "Seeing": "灵媒",
+  "Notvoter": "非投票者",
+  "Elector": "选举人",
+  "Water": "水",
+  "Slacker": "懒鬼",
+  "Stamina": "耐力",
+  "Transparent": "透明",
+  "TeleportKillerInfo": "传送到你身边！",
+  "BomberInfo": "艺术是一种爆炸",
+  "AntiReporterInfo": "我不会让你举报尸体的！",
+  "MadBaitInfo": "引诱敌人落入你的陷阱当中",
+  "VentMasterInfo": "聆听通风口的打开和关闭",
+  "RedLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "YellowLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "BlueLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "GreenLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "WhiteLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "PurpleLoversInfo": "你们坠入了爱河，成为了一对恋人，一起活到最后吧！",
+  "RemotekillerInfo": "远程杀死一切",
+  "JackalMafiaInfo": "拯救豺狼",
+  "ChefInfo": "给大家食物！",
+  "CountKillerInfo": "你还要杀多少人？",
+  "TaskPlayerBInfo": "抢在其他人之前完成任务",
+  "WatchingInfo": "你可以看见所有人的投票，注意他们的选择",
+  "AntiTeleporterInfo": "我不想传送",
+  "EvilTrackerDesc": [
+    "(内鬼阵营):",
+    "邪恶追踪者可以追踪其他内鬼以及其所变形的玩家。",
+    "玩家名称下面的箭头代表着目标的方向。",
+    "当内鬼队友杀人时，邪恶追踪者将会看到击杀闪烁提示。"
+  ],
+  "ChainInfoLong": [
+    "(效果):",
+    "你与另一名玩家相连"
+  ],
+  "WatchingInfoLong": [
+    "(效果):",
+    "会议时窥视者可以看到所有人的投票。"
+  ],
+  "AntiTeleporterInfoLong": [
+    "(附加效果):",
+    "如果有尸体被报告或紧急会议被召集，通讯兵效果可以防止玩家被远程传送到会议桌。",
+    "玩家将在上一回合结束时的位置继续（紧急会议/尸体报告）."
+  ],
+  "RedLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "YellowLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "BlueLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "GreenLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "WhiteLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "PurpleLoversInfoLong": [
+    "恋人为两名玩家的组合。",
+    "恋人存活到游戏结束则恋人独自获胜。",
+    "船员阵营的恋人玩家没有任务。",
+    "从恋人阵营玩家可以看到两名恋人玩家昵称旁有心形标志。",
+    "恋人一同赴死。",
+    "恋人中的一方在会议中被放逐时，另一方将死亡并变为不可以被报告的尸体。"
+  ],
+  "AddedTheAirShip": "添加飞艇地图",
+  "EnableTOHPDebugMode": "开启调试模式",
+  "MapModification": "地图修改",
+  "LightsOutSpecialSettings": "停电特殊设定",
+  "SabotageActivetimerControl": "更改修理时限",
+  "PolusReactorTimeLimit": "波鲁斯抗震稳定器修理时限",
+  "AirshipReactorTimeLimit": "飞艇坠毁路线修理时限",
+  "FungleReactorTimeLimit": "反应堆时间限制（蘑菇岛地图）",
+  "ShowRoleAtFirstMeeting": "在第一次会议上展示角色",
+  "LowerLimitVotingTime": "蚀时者存活时会议时间最低下限",
+  "LimitMeetingTime": "增加限制",
+  "GhostCanSeeOtherRoles": "幽灵可见他人职业",
+  "GhostCanSeeOtherTasks": "幽灵可见他人任务进度",
+  "GhostCanSeeOtherVotes": "幽灵可见投票情况",
+  "DisableSkeldDevices": "禁用骷髅舰设备",
+  "DisableMiraHQDevices": "禁用米拉总部设备",
+  "DisablePolusDevices": "禁用波鲁斯设备",
+  "DisableAirshipDevices": "禁用飞艇设备",
+  "DisableSkeldAdmin": "禁用管理室地图",
+  "DisableMiraHQAdmin": "禁用管理室地图",
+  "DisablePolusAdmin": "禁用管理室地图",
+  "DisableSkeldCamera": "禁用骷髅舰监控",
+  "DisablePolusCamera": "禁用波鲁斯监控设备",
+  "DisableAirshipCamera": "禁用飞艇监控",
+  "DisablePolusVital": "禁用波鲁斯生命监测装置",
+  "DisableAirshipVital": "禁用飞艇生命监测装置",
+  "SabotageActivetimerControlInfo": [
+    "破坏调整:",
+    "可以调整一部分破坏的限制时间。(可以进行设置)"
+  ],
+  "CanCreateSideKick": "可以指名叛徒",
+  "roleCommonTasksNum": "%role%的普通任务数",
+  "MadmateHasLighting": "叛徒系职业拥有内鬼视野",
+  "MadmateHasMoon": "不受熄灯影响",
+  "SheriffStartInTaskMode": "需要任务",
+  "LawyerPursuerGuardNum": "起诉人自保次数",
+  "NumberOfLovers": "恋人对数",
+  "DeathReason.Guess": "赌博",
+  "FireWorksBomberExplosionButtonText": "引爆",
+  "CrashWatchdog": "看门狗 (崩溃后重启)",
+  "Watchdog.Restarting": "正在重启游戏以重新创建房间…",
+  "Watchdog.Off": "关闭",
+  "Watchdog.Running": "运行中",
+  "Watchdog.Starting": "启动中…",
+  "HostPanel.Watchdog": "看门狗",
+  "HostPanel.RestartGame": "重启游戏",
+  "Preset_6": "预设6",
+  "Preset_7": "预设7",
+  "Preset_8": "预设8",
+  "Preset_9": "预设9",
+  "Preset_10": "预设10",
+  "Preset_11": "预设11",
+  "Preset_12": "预设12",
+  "Preset_13": "预设13",
+  "Preset_14": "预设14",
+  "Preset_15": "预设15",
+  "Preset_16": "预设16",
+  "Format.Games": "{0}场",
+  "AddonInfoTitle": "【你的角色】",
+  "DummyHunter": "傀儡猎人",
+  "DummyHunterPlayer": "傀儡猎人",
+  "Locksmith": "鎖匠",
+  "LocksmithAbility": "封锁通风管",
+  "Bloodlust": "嗜血",
+  "BloodlustInfo": "在时限内动手，别暴露自己",
+  "BloodlustInfoLong": [
+    "(内鬼阵营):",
+    "从游戏开始计时；超时未击杀则全员可见你的红名。",
+    "会议后的行动回合开始或每次成功击杀会重置计时。"
+  ],
+  "BloodlustTimeUntilRed": "名字变红时限",
+
+  // ==== 一時的に幽霊になる役職 ====
+  "Busker": "灵化使",
+  "BuskerInfo": "暂时成为幽灵"
+}
