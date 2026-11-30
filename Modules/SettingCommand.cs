@@ -79,7 +79,7 @@ public static class SettingCommand
                 return;
             }
             SyncVanilla();
-            var whoV = by == null || by.AmOwner ? "" : $" ({by.Data?.PlayerName})";
+            var whoV = by == null || by.AmOwner ? "" : $" ({by.GetPlainName()})";
             Utils.SendMessageAutoSplit(string.Format(GetString("ChangeSetting.Done"), v.Ja, v.Get()) + whoV, true);
             Logger.Info($"Vanilla {v.En} = {v.Get()}{whoV}", "ChangeSetting");
             return;
@@ -109,7 +109,7 @@ public static class SettingCommand
             return;
         }
         option.SetValue(index);
-        var who = by == null || by.AmOwner ? "" : $" ({by.Data?.PlayerName})";
+        var who = by == null || by.AmOwner ? "" : $" ({by.GetPlainName()})";
         // 変えたことは全員に知らせる
         Utils.SendMessageAutoSplit(string.Format(GetString("ChangeSetting.Done"), Path(option), Plain(option.GetString())) + who, true);
         Logger.Info($"{option.Key} = {option.GetString()}{who}", "ChangeSetting");

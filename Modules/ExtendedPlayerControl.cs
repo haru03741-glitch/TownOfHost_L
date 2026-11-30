@@ -561,7 +561,7 @@ static partial class ExtendedPlayerControl
         if (GameStates.IsInGame)
             return Main.AllPlayerNames != null && Main.AllPlayerNames.TryGetValue(player.PlayerId, out var n) ? n : player.Data?.PlayerName;
         if (player.AmOwner) return Main.nickName != "" ? Main.nickName : DataManager.player.Customization.Name;
-        return player.Data?.PlayerName;
+        return Modules.DevTag.Strip(player.Data?.PlayerName);
     }
     public static string GetRealName(this PlayerControl player, bool isMeeting = false)
     {

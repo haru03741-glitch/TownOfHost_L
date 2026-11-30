@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using TownOfHostL.Modules.Net;
+using UnityEngine;
+using static TownOfHostL.Translator;
+
+namespace TownOfHostL.Modules;
+
+/// <summary>
+/// 開発者の名前の上に、ロビーの間だけ付ける目印。見た目だけで、権限は何も付かない。
+/// 開発者は PUID の SHA-256 で見分ける。PUID を確かめられるのは公式サーバーだけなので、ほかのサーバーでは出さない
+/// </summary>
+public static class DevTag
+{
+    // PUID の SHA-256 → 呼び名。値は入室のログの HashedPUID と同じ物。アカウントが違えば値も違うので、1 人で何行でも書ける
+    private static readonly Dictionary<string, string> Developers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["f7182769fe9be10a7f0db7972bcf72b5627fd3136c04b7f1c5dae01368e717bf"] = "waffle",
+    };
+
+    // フォントと縁取りは本編に入っている物なので、MOD なしのクライアントでも出る。VCR SDF は英数字と記号だけ
+    private const string Label =
+        "<font=\"VCR SDF\" material=\"VCR Black Outline\"><#58e07a>></color><#ffff00>dev</color><#58e07a>_</color></font>";
+    // ホスト: 名前の上の 1 行 (上にバージョンの行が付くことがある)
+    private const string HostTag = Label + "\r\n";
+    // 客: 行の高さを 0 にし、見えない字の行で名前の位置を決めてから、目印だけを上へ浮かせる。
+    // 普通に 2 行にすると、客の書き込みの吹き出しで名前が下がり、本文に重なる
+    private const string GuestTag =
+        "<line-height=0><alpha=#00>I<alpha=#FF>\n<voffset=0.95em>" + Label + "</voffset>\n</line-height>";
+
+    // 入室した直後の名前のやり取りが済むのを待つ
+    private const float JoinDelay = 2f;
+
+    private static readonly Dictionary<string, bool> known = new();
+    // 自分で隠した人 (PUID)。部屋が変わるまで覚える
+    private static readonly HashSet<string> hidden = new();
+    // 接続 ID → その人に付けてよくなる時刻
+    private static readonly Dictionary<int, float> readyAt = new();
+
+    public static void OnGameJoined()
+    {
+        hidden.Clear();
+        readyAt.Clear();
+    }
+
+    private static string PuidOf(PlayerControl pc)
+    {
+        var puid = pc.GetClient()?.ProductUserId;
+        return string.IsNullOrEmpty(puid) ? pc.Data?.Puid ?? "" : puid;
+    }
+
+    private static bool IsDeveloper(string puid)
+    {
+        if (string.IsNullOrEmpty(puid)) return false;
+        if (!known.TryGetValue(puid, out var dev))
+            known[puid] = dev = Developers.ContainsKey(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(puid))));
+        return dev;
+    }
+
+    public static bool IsDeveloper(PlayerControl pc) => pc != null && OfficialServer.IsActive && IsDeveloper(PuidOf(pc));
+
+    /// <summary>名前から目印を取り除く。ロビーの名前を人の名前として使う所は、これを通す</summary>
+    public static string Strip(string name)
+        => name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name;
+
+    /// <summary>吹き出しで名前が占める行の数を数える時の名前。客の目印は行を増やさない</summary>
+    public static string StripGuest(string name) => name?.Replace(GuestTag, "");
+
+    /// <summary>名前に目印を付ける (付けない人ならそのまま)</summary>
+    public static string Decorate(PlayerControl pc, string name)
+        => IsDeveloper(pc) && !hidden.Contains(PuidOf(pc)) ? (pc.AmOwner ? HostTag : GuestTag) + name : name;
+
+    /// <summary>ホストがロビーの間、客の名前を合わせる。違っている時だけ送る</summary>
+    public static void UpdateGuests()
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        if (AmongUsClient.Instance.IsGameStarted || !GameStates.IsLobby)
+        {
+            readyAt.Clear();
+            return;
+        }
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.AmOwner || pc.Data == null || pc.Data.Disconnected) continue;
+            if (pc.CurrentOutfitType != PlayerOutfitType.Default) continue;
+            var now = pc.Data.PlayerName;
+            // 名前が届く前 (入室の直後) は空か "???"
+            if (string.IsNullOrEmpty(now) || now == "???") continue;
+            var want = Decorate(pc, Strip(now));
+            if (want == now) continue;
+            if (!readyAt.TryGetValue(pc.OwnerId, out var time))
+                readyAt[pc.OwnerId] = time = Time.realtimeSinceStartup + JoinDelay;
+            if (Time.realtimeSinceStartup < time) continue;
+            pc.RpcSetName(want);
+        }
+    }
+
+    /// <summary>全員の名前から目印を外す。試合の始まりの、本当の名前を覚える前と、本編のかくれんぼへ替える時に呼ぶ</summary>
+    public static void RemoveAll()
+    {
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.Data == null) continue;
+            var now = pc.Data.PlayerName;
+            var plain = Strip(now);
+            if (plain != now) pc.RpcSetName(plain);
+        }
+    }
+
+    /// <summary>/devtag: 開発者本人が、自分の目印を隠す・出す。開発者でない人が送っても何も起きない</summary>
+    public static void Command(ChatCommandContext c)
+    {
+        if (!GameStates.IsLobby || !IsDeveloper(c.Player)) return;
+        var puid = PuidOf(c.Player);
+        var hide = hidden.Add(puid);
+        if (!hide) hidden.Remove(puid);
+        Utils.SendMessage(GetString(hide ? "DevTag.Hidden" : "DevTag.Shown"), c.Player.PlayerId);
+    }
+}

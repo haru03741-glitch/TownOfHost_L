@@ -103,7 +103,7 @@ public static class ChatGuard
         int clientId = sender.OwnerId;
         int n = strikes.TryGetValue(clientId, out int c) ? c + 1 : 1;
         strikes[clientId] = n;
-        string name = ChatPushOut.Escape(sender.Data != null ? sender.Data.PlayerName : $"#{sender.PlayerId}");
+        string name = ChatPushOut.Escape(sender.Data != null ? Modules.DevTag.Strip(sender.Data.PlayerName) : $"#{sender.PlayerId}");
         int limit = Times.GetInt();
         Logger.Info($"{sender.PlayerId} の書き込みを数えます ({why} {n}/{limit})", "ChatGuard");
         if (n >= limit)

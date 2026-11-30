@@ -831,7 +831,7 @@ namespace TownOfHostL
             int return_count = 0;
             if (!string.IsNullOrEmpty(localName))
             {
-                return_count = localName.Count(x => x == '\n');
+                return_count = Modules.DevTag.StripGuest(localName).Count(x => x == '\n');
             }
             if (!chatText.StartsWith("/cmd"))
             {

@@ -72,7 +72,7 @@ public static class CoLog
         return true;
     }
 
-    private static string NameOf(PlayerControl player) => player.Data?.PlayerName ?? player.name;
+    private static string NameOf(PlayerControl player) => Modules.DevTag.Strip(player.Data?.PlayerName ?? player.name);
 
     public static void Co(ChatCommandContext c)
     {

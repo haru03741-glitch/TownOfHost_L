@@ -161,6 +161,9 @@ class ChangeRoleSettings
             Main.DefaultCrewmateVision = Main.RealOptionsData.GetFloat(FloatOptionNames.CrewLightMod);
             Main.DefaultImpostorVision = Main.RealOptionsData.GetFloat(FloatOptionNames.ImpostorLightMod);
 
+            // 下で覚える本当の名前に、ロビーの目印を混ぜない
+            Modules.DevTag.RemoveAll();
+
             Main.LastNotifyNames = new();
             Main.PlayerColors = new();
             Main.AllPlayerNames = new();

@@ -1479,6 +1479,7 @@ public static partial class Utils
         // 送った名前の覚え書きとも食い違うので、以後の NotifyRoles が送り直さなくなる。色モードの名前は試合開始時に全員分を送っている
         if (AmongUsClient.Instance.IsGameStarted) return;
 
+        name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
         if (ModeCatalog.IsCatchCat)
             name = $"<color={Main.ModColor}>{GetString("CatchCat")}</color>\r\n" + name;
         //else if (Options.IsONMode)

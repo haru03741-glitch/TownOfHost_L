@@ -50,6 +50,8 @@ public sealed class ChatCommand
     public bool ForModerator;
     /// <summary>ホストの設定で、他の人 (Remote) に使わせないようにできる</summary>
     public bool Restrictable;
+    /// <summary>開発者の目印が付く人だけのコマンド。個別に止める設定は作らず、一覧にもその人にだけ見せる</summary>
+    public bool DeveloperOnly;
     /// <summary>Restrictable の時の「使わせない」設定</summary>
     public OptionItem RestrictOption;
     public ChatCommand(params string[] names) => Names = names;
@@ -92,7 +94,7 @@ public static class ChatCommandTable
             .SetGameMode(CustomGameMode.All);
         foreach (var cmd in All)
         {
-            if (cmd.Remote == null) continue;
+            if (cmd.Remote == null || cmd.DeveloperOnly) continue;
             var label = string.Join(" ", cmd.Names);
             cmd.RestrictOption = StringOptionItem.Create("RestrictCommand." + cmd.Names[0].TrimStart('/'), new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
                 .SetParent(head)
@@ -245,6 +247,8 @@ public static class ChatCommandTable
         },
         // 自分の戦績 (ホストの手元に記録した分)
         new("/me", "/stats") { Restrictable = true, Host = Modules.PlayerStats.Command, Remote = Modules.PlayerStats.Command },
+        // 開発者の目印を、本人が隠す・出す
+        new("/devtag") { DeveloperOnly = true, Host = Modules.DevTag.Command, Remote = Modules.DevTag.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
         // マッドマジックの変身先を選ぶ (会議で自投票した後)
@@ -382,7 +386,7 @@ public static class ChatCommandTable
     {
         string versionText = "";
         foreach (var kvp in Main.playerVersion.OrderBy(pair => pair.Key))
-            versionText += $"{kvp.Key}:{Utils.GetPlayerById(kvp.Key)?.Data?.PlayerName}:{kvp.Value.forkId}/{kvp.Value.version}({kvp.Value.tag})\n";
+            versionText += $"{kvp.Key}:{Utils.GetPlayerById(kvp.Key)?.GetPlainName()}:{kvp.Value.forkId}/{kvp.Value.version}({kvp.Value.tag})\n";
         if (versionText != "") Modules.HostNote.Post(versionText);
     }
 
@@ -518,6 +522,7 @@ public static class ChatCommandTable
         {
             // 開発者だけのコマンドは、開発者にだけ見せる
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
+            if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(to)) continue;
             int who;
             if (asHost)
             {
@@ -583,6 +588,7 @@ public static class ChatCommandTable
         {
             order++;
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
+            if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(PlayerControl.LocalPlayer)) continue;
             if (cmd.Host == null && cmd.Local == null && cmd.Remote == null) continue;
             int who = cmd.ForModerator && cmd.Host != null && cmd.Remote == null ? 1 : cmd.Remote != null ? 0 : 2;
             int cat = CategoryOf(cmd.Names[0]);
@@ -614,7 +620,7 @@ public static class ChatCommandTable
         "/poll" or "/pv" or "/pe" => 4,
         "/webhook" or "/yt" or "/audience" => 5,
         "/8ball" or "/dice" => 6,
-        "/dump" or "/log" or "/dev" => 8,
+        "/dump" or "/log" or "/dev" or "/devtag" => 8,
         _ => 7,
     };
 

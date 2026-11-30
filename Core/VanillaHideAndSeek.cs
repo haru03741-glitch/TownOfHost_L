@@ -230,6 +230,7 @@ public static class VanillaHideAndSeek
                 var name = Main.nickName != "" ? Main.nickName : DataManager.player.Customization.Name;
                 if (PlayerControl.LocalPlayer.Data && PlayerControl.LocalPlayer.Data.PlayerName != name) PlayerControl.LocalPlayer.RpcSetName(name);
             }
+            Modules.DevTag.RemoveAll();
         }
         catch (Exception ex) { Logger.Warn($"名前を戻せませんでした: {ex.Message}", "VanillaHideAndSeek"); }
         // 休んでいる間に抜けて入れ替わった人を戻りで見分けるため、番号ごとの客の ID を控える

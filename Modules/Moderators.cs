@@ -95,7 +95,7 @@ public static class Moderators
             Toggle(target);
             return;
         }
-        var now = Main.AllPlayerControls.Where(Is).Select(pc => pc.Data?.PlayerName).ToArray();
+        var now = Main.AllPlayerControls.Where(Is).Select(pc => pc.GetPlainName()).ToArray();
         HostNote.Post(
             GetString("Moderator.Usage") + "\n" + (now.Length > 0 ? string.Join(", ", now) : GetString("Moderator.None")));
     }

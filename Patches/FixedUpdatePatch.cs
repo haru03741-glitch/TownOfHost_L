@@ -80,7 +80,7 @@ namespace TownOfHostL
                     if (__instance.AmOwner)
                     {
                         SuffixTimer -= Time.fixedDeltaTime;
-                        if (SuffixTimer <= 0f) { SuffixTimer = 0.5f; Utils.ApplySuffix(); }
+                        if (SuffixTimer <= 0f) { SuffixTimer = 0.5f; Utils.ApplySuffix(); Modules.DevTag.UpdateGuests(); }
                         PeriodicSendDirtyGameOptions();
                     }
                 }
