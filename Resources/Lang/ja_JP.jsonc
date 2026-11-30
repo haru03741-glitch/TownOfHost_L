@@ -9487,7 +9487,7 @@
   "ModeSwitch.Busy": "モードの切り替え中です。",
   "ModeSwitch.Already": "すでにそのモードです。",
   "ModeSwitch.Failed": "モードを切り替えられませんでした。前のモードのままです。",
-  "ModeSwitch.DoneHns": "かくれんぼに切り替えました。TOHL は休んでいます。/mode normal で通常のモードに戻せます。",
+  "ModeSwitch.DoneHns": "かくれんぼに切り替えました。TOHL は休んでいます。設定画面のゲームモードか /mode normal で通常のモードに戻せます。",
   "ModeSwitch.DoneNormal": "通常のモードに戻しました。TOHL が再び動いています。",
   "VanillaHns.SeekersWin": "鬼の勝利です。",
   "VanillaHns.HidersWin": "隠れる側の勝利です。",

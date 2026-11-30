@@ -17,7 +17,7 @@ internal static class SettingsPages
         GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings), GeneralGroups);
 
     public static readonly SectionPage Game = new("gamepage", () => Translator.GetString("MenuCat.Game"),
-        GameSettingMenuPatch.CatColor(null), GameGroups, MapTop, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
+        GameSettingMenuPatch.CatColor(null), GameGroups, GameTop, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
 
     // 今のモードだけの設定の頁。題と色は今のモードで替わる (通常モードでは出す設定が無く、左の列にも出さない)
     public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups);
@@ -229,7 +229,12 @@ internal static class SettingsPages
         foreach (var (g, head) in tohl)
         {
             if (IsGeneral(head) || IsModeOnly(head) || IsAssign(head)) continue;
-            if (head == Options.GameMode) list.Add(g);
+            if (head == Options.GameMode)
+            {
+                // ゲームモードは上の段のボタンで選ぶ (本編のかくれんぼも並べるため)
+                g.Opts.RemoveAll(o => o.Item == Options.GameMode);
+                if (g.Opts.Count > 0) list.Add(g);
+            }
             else rest.Add(g);
         }
         foreach (var sec in VanillaGame.All)
@@ -250,7 +255,52 @@ internal static class SettingsPages
     private static IGameOptions GameOpts => GameOptionsManager.Instance?.CurrentGameOptions;
 
     // 上の段の見た目が変わる値 (外で変えた時に組み直すかを決める)
-    private static int TopKey() => GameOpts != null ? (int)GameMap.Current : -1;
+    private static int TopKey() => (GameOpts != null ? (int)GameMap.Current : -1) * 16 + (InVanillaHns ? 15 : Options.GameMode.GetValue());
+
+    private static bool InVanillaHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
+
+    private static Widget GameTop(bool edit)
+    {
+        var modes = ModeTop(edit);
+        var map = MapTop(edit);
+        return map == null ? modes : new Stack(false, modes, map) { Gap = 0.08f, Width = SectionPage.RowW };
+    }
+
+    // ゲームモードのボタン。TOHL のモードは設定の値を変え、本編のかくれんぼは部屋のモードごと切り替える
+    private static Widget ModeTop(bool edit)
+    {
+        const float gap = 0.06f;
+        var line = new Stack(true) { Gap = gap };
+        int count = Options.gameModes.Length + 1;
+        float w = (SectionPage.RowW - gap * (count - 1)) / count;
+        bool hns = InVanillaHns;
+        void Add(string key, bool on, Action pick)
+        {
+            var label = new Label(Translator.GetString(key).RemoveHtmlTags(), 1.2f) { Width = w - 0.12f, NoWrap = true, Bold = true, MinFontSize = 0.6f, TextAlign = TMPro.TextAlignmentOptions.Center };
+            line.Add(new Button(label, () => { if (!on && CanEdit()) pick(); })
+            {
+                Size = new Vector2(w, 0.36f),
+                Padding = new Vector2(0.06f, 0.02f),
+                Color = on ? Accent : OptEditor.Dim,
+                Fill = on ? Color.Lerp(Color.black, Accent, 0.35f) : null,
+            });
+        }
+        for (int i = 0; i < Options.gameModes.Length; i++)
+        {
+            int index = i;
+            Add(Options.gameModes[i], !hns && Options.GameMode.GetValue() == i, () => SelectMode(index));
+        }
+        Add("VanillaHideAndSeekLabel", hns, () => TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.HideNSeek));
+        return line;
+    }
+
+    private static void SelectMode(int index)
+    {
+        // かくれんぼから戻す時は、部屋のモードが戻る前に値だけ決めておく
+        if (InVanillaHns && !TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.Normal)) return;
+        if (Options.GameMode.GetValue() != index) Options.GameMode.SetValue(index);
+        RefreshAll();
+    }
 
     private static Widget MapTop(bool edit)
     {

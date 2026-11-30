@@ -9012,7 +9012,7 @@
   "ModeSwitch.Busy": "The mode is already being switched.",
   "ModeSwitch.Already": "The room is already in that mode.",
   "ModeSwitch.Failed": "Could not switch the mode. The room stays in the previous mode.",
-  "ModeSwitch.DoneHns": "Switched to Hide and Seek. TOHL is resting. Type /mode normal to switch back.",
+  "ModeSwitch.DoneHns": "Switched to Hide and Seek. TOHL is resting. Use Game Mode in the settings or type /mode normal to switch back.",
   "ModeSwitch.DoneNormal": "Switched back to Classic. TOHL is active again.",
   "VanillaHns.SeekersWin": "The seekers win.",
   "VanillaHns.HidersWin": "The hiders win.",

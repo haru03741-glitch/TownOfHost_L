@@ -78,10 +78,17 @@ public static class VanillaHideAndSeek
             _ => GameModes.None,
         };
         if (target == GameModes.None) { Say(GetString("ModeSwitch.Usage")); return; }
+        Request(target);
+    }
+
+    /// <summary>本編のモードの切り替えを予約する (できない時は理由を知らせて false)。設定画面のゲームモードと /mode から呼ぶ</summary>
+    public static bool Request(GameModes target)
+    {
         var error = CanSwitch(target);
-        if (error != null) { Say(GetString(error)); return; }
+        if (error != null) { Say(GetString(error)); return false; }
         // 外す・当て直すのは、TOHL のパッチの中 (今のチャットの処理) を抜けてから、次のフレームで行う
         requested = target;
+        return true;
     }
 
     private static string CanSwitch(GameModes target)
