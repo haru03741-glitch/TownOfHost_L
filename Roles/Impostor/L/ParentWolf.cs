@@ -96,6 +96,10 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
     /// <summary>組の相手がまだ決まっていない親狼と子狼を 1 対 1 で結ぶ</summary>
     private static void MakePairs()
     {
+        // 途中で別の役職になった人の組は解く (抜けた人・死んだ人の組は残す)
+        foreach (var (parentId, childId) in pairs.ToArray())
+            if (Utils.GetPlayerById(parentId)?.GetRoleClass() is not (null or ParentWolf)
+                || Utils.GetPlayerById(childId)?.GetRoleClass() is not (null or ChildWolf)) pairs.Remove(parentId);
         foreach (var parent in Main.AllPlayerControls)
         {
             if (parent.GetRoleClass() is not ParentWolf || pairs.ContainsKey(parent.PlayerId)) continue;
