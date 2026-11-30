@@ -183,12 +183,24 @@ public sealed class SilentKiller : RoleBase, IImpostor
     void RestoreAll()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        var back = new List<PlayerControl>();
         foreach (var p in Main.AllPlayerControls)
         {
             if (p.PlayerId == Player.PlayerId || !p.IsAlive()) continue;
             if (Player.AmOwner) p.Visible = !p.inVent;
-            else if (!RoleView.TryGetOnScreen(Player, p, out var now) || now == RoleTypes.GuardianAngel) Reveal(p);
+            else if (hidden.ContainsKey(p.PlayerId) && (!RoleView.TryGetOnScreen(Player, p, out var now) || now == RoleTypes.GuardianAngel)) back.Add(p);
         }
+        int clientId = Player.GetClientId();
+        // 大勢を一度に戻すので、1 つのパケットに束ねる (懐中電灯の点け直しの最中は、後回しにする送り方へ任せる)
+        if (back.Count > 1 && clientId >= 0 && !GameEndChecker.BlocksRoleSend && !Flashlight.IsHolding(Player.PlayerId))
+        {
+            var sender = CustomRpcSender.Create("SilentKiller.RestoreAll", Hazel.SendOption.Reliable);
+            sender.StartMessage(clientId);
+            foreach (var p in back) sender.WriteSetRole(p, Player, hidden[p.PlayerId], transient: true);
+            sender.EndMessage();
+            sender.SendMessage();
+        }
+        else foreach (var p in back) Reveal(p);
         hidden.Clear();
         RealPos.Clear();
         StopTimer.Clear();
