@@ -38,13 +38,8 @@ public static class Refusing
         if (!IgnoreExiled.Contains(playerId))
             IgnoreExiled.Add(playerId);
     }
-    public static NetworkedPlayerInfo VoteChange(NetworkedPlayerInfo Exiled)
-    {
-        if (Exiled == null || !IgnoreExiled.Contains(Exiled.PlayerId)) return Exiled;
-
-        IgnoreExiled.Remove(Exiled.PlayerId);
-        return null;
-    }
+    public static bool EscapesExile(NetworkedPlayerInfo exiled) => exiled != null && IgnoreExiled.Contains(exiled.PlayerId);
+    public static void OnEscapedExile(NetworkedPlayerInfo exiled) => IgnoreExiled.Remove(exiled.PlayerId);
 
     public static bool IsEnable => playerIdList.Count > 0;
     public static bool IsThisRole(byte playerId) => playerIdList.Contains(playerId);

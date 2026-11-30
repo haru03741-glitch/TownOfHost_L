@@ -518,16 +518,27 @@ public class MeetingVoteManager
                 return;
             }
 
+            NetworkedPlayerInfo escaped = null;
             if (!isAntiComp)
             {
                 (IsTie, Exiled) = TieBreaker.BreakingVote(IsTie, Exiled, votedCounts, maxVoteNum);
-                Exiled = Refusing.VoteChange(Exiled);
-                Exiled = Nimrod.VoteChange(Exiled);
-                Exiled = MadNimrod.VoteChange(Exiled);
+                if (Refusing.EscapesExile(Exiled) || Nimrod.EscapesExile(Exiled) || MadNimrod.EscapesExile(Exiled))
+                {
+                    escaped = Exiled;
+                    Exiled = null;
+                }
             }
 
             // 役職による投票結果の書き換え (どれかが true なら同数時の特殊モードを使わない)
             var skipVoteMode = RoleHooks.VotingResults(ref Exiled, ref IsTie, votedCounts, mostVotedPlayers);
+
+            // 追放を免れる力は、役職が追放の結果を決め直さなかった時だけ使う (守りの消費・ニムロッド会議の予約)
+            if (escaped != null && Exiled == null && !skipVoteMode)
+            {
+                if (Refusing.EscapesExile(escaped)) Refusing.OnEscapedExile(escaped);
+                else if (Nimrod.EscapesExile(escaped)) Nimrod.OnEscapedExile(escaped);
+                else MadNimrod.OnEscapedExile(escaped);
+            }
 
             // 同数投票時の特殊モード (誰にも票が入っていない時は、全員が 0 票で並ぶだけなので当てない)
             if (IsTie && Options.VoteMode.GetBool() && !skipVoteMode && maxVoteNum > 0)

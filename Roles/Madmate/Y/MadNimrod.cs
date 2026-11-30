@@ -54,16 +54,15 @@ public sealed class MadNimrod : RoleBase
     public static bool IsExecutionMeeting()
         => ExecutionMeetingPlayerId != byte.MaxValue;
 
-    public static NetworkedPlayerInfo VoteChange(NetworkedPlayerInfo Exiled)
+    public static bool EscapesExile(NetworkedPlayerInfo exiled) => exiled != null && playerIdList.Contains(exiled.PlayerId);
+    public static void OnEscapedExile(NetworkedPlayerInfo Exiled)
     {
-        if (Exiled == null || !playerIdList.Contains(Exiled.PlayerId)) return Exiled;
-
         // 会議終了後にニムロッド会議を開く
         _ = new LateTask(() =>
         {
             // 待つ間に抜けた・別の会議が始まった・試合が終わった時は開かない (開くと、始まっている会議がニムロッド会議として振る舞う)
             var nimrod = Utils.GetPlayerById(Exiled.PlayerId);
-            if (nimrod == null || Exiled.IsDead || Exiled.Disconnected || !GameStates.IsInTask || MeetingStates.MeetingCalled) return;
+            if (nimrod == null || !nimrod.IsAlive() || Exiled.IsDead || Exiled.Disconnected || !GameStates.IsInTask || MeetingStates.MeetingCalled) return;
             // ニムロッド会議
             ExecutionMeetingPlayerId = Exiled.PlayerId;
             Logger.Info($"{nimrod.GetNameWithRole()} : ニムロッド会議", "Nimrod");
@@ -71,9 +70,6 @@ public sealed class MadNimrod : RoleBase
             Utils.NotifyRoles(true, ForceLoop: true);
             nimrod.ReportDeadBody(Exiled);
         }, 14.5f, "NimrodExiled");
-
-        // 一旦誰も追放されずに終わる
-        return null;
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
