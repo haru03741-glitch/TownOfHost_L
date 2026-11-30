@@ -81,9 +81,8 @@ public static class TitleSystem
     static readonly ConcurrentDictionary<string, string> hashes = new();
     static string HashOf(string fc) => hashes.GetOrAdd(fc, x => HashAuth.CalculateHash("tohl-title:" + x)[..32]);
 
-    // 一覧をまだ配っていない鯖では、一覧ができるまで部屋の人の分だけを引く
+    // 一覧をまだ配っていない鯖には、しばらく聞かない
     static DateTime listRetryAt = DateTime.MinValue;
-    static bool listWorked;
 
     // =====================================================================
     //  鯖との通信
@@ -107,25 +106,16 @@ public static class TitleSystem
             var fresh = new Dictionary<string, Title>();
             if (fcs.Count > 0)
             {
-                bool list = listWorked || DateTime.UtcNow >= listRetryAt;
-                var first = list ? await http.GetAsync($"{BaseUrl}/titles/list").ConfigureAwait(false) : null;
-                if (list && first.IsSuccessStatusCode) listWorked = true;
-                else if (!listWorked && (first == null || first.StatusCode == System.Net.HttpStatusCode.NotFound))
-                {
-                    if (first != null) listRetryAt = DateTime.UtcNow.AddMinutes(30);
-                    first?.Dispose();
-                    list = false;
-                    var query = string.Join("&", fcs.Select(fc => "fc=" + Uri.EscapeDataString(fc)));
-                    first = await http.GetAsync($"{BaseUrl}/titles/room?{query}").ConfigureAwait(false);
-                }
-                using var res = first;
+                if (DateTime.UtcNow < listRetryAt) return;
+                using var res = await http.GetAsync($"{BaseUrl}/titles/list").ConfigureAwait(false);
+                if (res.StatusCode == System.Net.HttpStatusCode.NotFound) listRetryAt = DateTime.UtcNow.AddMinutes(30);
                 if (!res.IsSuccessStatusCode) { Logger.Warn($"二つ名を引けない: {(int)res.StatusCode}", Tag); return; }
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
                 if (doc.RootElement.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Object)
                     foreach (var p in titles.EnumerateObject())
                     {
                         var t = ReadTitle(p.Value);
-                        if (t.Name.Length > 0) fresh[list ? p.Name : HashOf(p.Name)] = t;
+                        if (t.Name.Length > 0) fresh[p.Name] = t;
                     }
             }
             roomTitles.Clear();
