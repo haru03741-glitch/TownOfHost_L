@@ -385,9 +385,9 @@ namespace TownOfHostL
 
 #if DEBUG
         // Debug ビルドは、ビルドした場所の翻訳ファイルをそのまま使う (訳を直すのにビルドが要らない)
-        public static readonly string SourceDir = FindSource();
-        static string FindSource([System.Runtime.CompilerServices.CallerFilePath] string path = "")
-            => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path) ?? ".", "..", "Resources", "Lang"));
+        public static readonly string SourceDir = System.Reflection.Assembly.GetExecutingAssembly()
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false).Cast<System.Reflection.AssemblyMetadataAttribute>()
+            .FirstOrDefault(a => a.Key == "LangSourceDir")?.Value ?? "";
 #endif
 
         public static void Start()

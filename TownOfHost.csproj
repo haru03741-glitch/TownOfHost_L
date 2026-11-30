@@ -35,6 +35,7 @@
 		<!-- tools/ の補助プログラムを本体 DLL に混ぜない -->
 		<Compile Remove="tools/**" />
 		<EmbeddedResource Include=".\Resources\*.png" />
+		<AssemblyMetadata Include="LangSourceDir" Value="$(MSBuildProjectDirectory)\Resources\Lang" Condition="'$(Configuration)' == 'Debug'" />
 		<EmbeddedResource Include=".\Resources\Lang\*.jsonc" LogicalName="TownOfHost_L.Resources.Lang.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\Footage\*.jpg;.\Resources\Footage\*.txt" LogicalName="TownOfHost_L.Resources.Footage.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\TOHLWatchdog.ps1" LogicalName="TownOfHostL.Resources.TOHLWatchdog.ps1" />
