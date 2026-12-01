@@ -64,6 +64,19 @@ public class RoomTaskAssign
 
 
 
+    /// <summary>タスクターンの毎 fixed update で、プレイヤーごとに呼ぶ</summary>
+    public static void OnFixedUpdate(PlayerControl player)
+    {
+        if (AllRoomTasker.Count == 0 || !AllRoomTasker.TryGetValue(player.PlayerId, out var tasker)) return;
+        try { tasker.fixupdate(); }
+        catch (System.Exception ex) { Logger.Exception(ex, nameof(RoomTaskAssign)); }
+    }
+
+    public static void OnStartMeetingAll()
+    {
+        foreach (var tasker in AllRoomTasker.Values) tasker.OnStartMeeting();
+    }
+
     public void fixupdate()
 
     {

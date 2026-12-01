@@ -231,6 +231,7 @@ public static partial class MeetingHudPatch
             }
             catch (System.Exception ex) { Logger.Exception(ex, "MeetingHud.Start.Postfix.Names"); }
             RoleHooks.ForEachRole(role => role.OnStartMeeting(), "OnStartMeeting");
+            RoomTaskAssign.OnStartMeetingAll();
             // 役職が OnStartMeeting で積んだ知らせを送るので、その後に呼ぶ
             RoleHooks.OnMeetingStart();
 

@@ -272,6 +272,7 @@ public static partial class CustomRoleManager
         if (GameStates.IsInTask)
         {
             player.GetRoleClass()?.OnFixedUpdate(player);
+            RoomTaskAssign.OnFixedUpdate(player);
             //その他視点処理があれば実行
             // 1 つの例外で、残りと FixedUpdate の後ろ (通報の待ち・設定の定期送信など) を止めない
             // 回している途中の役職替えで新しい役職が登録を足すことがあるので、写しで回す (毎フレーム通るので写しの入れ物は使い回す)
