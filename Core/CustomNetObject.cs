@@ -148,7 +148,10 @@ public sealed class CustomNetObject
     /// <summary>
     /// 体の位置 (電文で送る座標)。地図の外に置いた物 (<see cref="MaxCoordinate"/> を超える) は端に留める
     /// </summary>
-    public Vector2 BodyPosition => bodyAtSprite || cloneOf is not null ? Position : new(Position.x, Mathf.Min(Position.y + Lift, MaxCoordinate));
+    public Vector2 BodyPosition => WaitsOutside ? Hidden : bodyAtSprite || cloneOf is not null ? Position : new(Position.x, Mathf.Min(Position.y + Lift, MaxCoordinate));
+
+    // 見る人を絞る物は、ほかの客から消し終えるまで地図の外で待つ (先に置くと、消すまでの間ほかの人に見える)
+    private bool WaitsOutside => !bodyAtSprite && state != State.Live && (onlyVisibleTo != null || hiddenFrom != null);
 
     private CustomNetObject(string sprite, Vector2 position, byte bodyColorId, bool bodyAtSprite)
     {
@@ -789,8 +792,6 @@ public sealed class CustomNetObject
 
     private void Resnap(float now)
     {
-        SendSnap(now, SendOption.Reliable);
-        moved = false;
         state = State.Live;
         if (onlyVisibleTo is byte viewer)
         {
@@ -809,6 +810,9 @@ public sealed class CustomNetObject
                 if (!IsHiddenFrom(clientId) && client.GetClient(clientId) != null) SendDespawnTo(clientId);
             hideRequests = null;
         }
+        // 見る人を絞った後に、絵の所へ置く
+        SendSnap(now, SendOption.Reliable);
+        moved = false;
     }
 
     // この客にだけ、CNO を消す電文を送る
