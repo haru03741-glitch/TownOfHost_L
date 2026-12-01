@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using UnityEngine;
+using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
@@ -194,6 +195,51 @@ static class DevBridge
                 foreach (var t in UnityEngine.Object.FindObjectsOfType<Transform>().Where(t => t.name.Contains(a[1])))
                     sb.AppendLine($"{PathOf(t)} active={t.gameObject.activeInHierarchy} pos={t.position}");
                 break;
+            // ---- フリープレイで役職を試す ----
+            case "role":
+                FreePlayRole.Become(Enum.Parse<CustomRoles>(a[1], true));
+                sb.AppendLine($"ROLE {PlayerControl.LocalPlayer.GetCustomRole()}");
+                break;
+            case "players":
+                foreach (var pc in Main.AllPlayerControls)
+                    sb.AppendLine($"{pc.PlayerId} {pc.Data?.PlayerName} role={pc.GetCustomRole()} alive={pc.IsAlive()} pos=({pc.transform.position.x:F2},{pc.transform.position.y:F2}) kcd={(Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var k) ? k : -1f)}");
+                break;
+            case "near":
+                {
+                    var t = Utils.GetPlayerById(byte.Parse(a[1]));
+                    PlayerControl.LocalPlayer.NetTransform.SnapTo((Vector2)t.transform.position + new Vector2(0.3f, 0f));
+                    sb.AppendLine("NEAR " + t.Data.PlayerName);
+                    break;
+                }
+            case "kill":
+                {
+                    var t = Utils.GetPlayerById(byte.Parse(a[1]));
+                    PlayerControl.LocalPlayer.CmdCheckMurder(t);
+                    sb.AppendLine($"KILL {t.Data.PlayerName} alive={t.IsAlive()}");
+                    break;
+                }
+            case "meeting":
+                PlayerControl.LocalPlayer.CmdReportDeadBody(null);
+                sb.AppendLine("MEETING");
+                break;
+            case "vote":
+                {
+                    // vote 投票する人 投票先 (253 = スキップ)
+                    var p = a[1].Split(' ');
+                    MeetingHud.Instance.CmdCastVote(byte.Parse(p[0]), byte.Parse(p[1]));
+                    sb.AppendLine($"VOTE {p[0]} -> {p[1]}");
+                    break;
+                }
+            case "ability":
+                HudManager.Instance.AbilityButton.DoClick();
+                sb.AppendLine("ABILITY");
+                break;
+            case "text":
+                {
+                    sb.AppendLine("NAME " + PlayerControl.LocalPlayer.cosmetics.nameText.text.Replace("\n", "\\n"));
+                    if (a.Length > 1) sb.AppendLine("SEEN " + Utils.GetPlayerById(byte.Parse(a[1])).cosmetics.nameText.text.Replace("\n", "\\n"));
+                    break;
+                }
             default:
                 sb.AppendLine("UNKNOWN");
                 break;

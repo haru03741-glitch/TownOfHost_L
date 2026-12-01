@@ -6,12 +6,20 @@
 #   Il2CppInterop.Runtime.dll は tools/InteropWbPatch で write barrier を通すように書き換える
 #   doorstop_config.ini は tools/package/doorstop_config.ini (GC_DISABLE_INCREMENTAL を置かない)
 #   BepInEx/config/BepInEx.cfg は tools/package/BepInEx.cfg (interop の先読みを切る)
+#   その後に tools/InteropPtrCachePatch で Il2CppObjectBase.Pointer を覚えるようにする (毎回 GC ハンドルから引かない)
 #   BepInEx/patchers/TownOfHost_L.BootAccel.dll は tools/BootAccel を、展開した BepInEx/core に対してビルドする
 #
-# 使い方: pwsh -NoProfile -File tools/package.ps1 -Dll build/TownOfHost_L.dll -Out build/TownOfHost_L.zip
+# 初回の起動を速くする (-InteropFrom):
+#   BepInEx は初回の起動でゲームの中身から interop の DLL を作る (Unity の基本ライブラリのダウンロード・Cpp2IL・生成で数十秒〜数分)。
+#   -InteropFrom に、同じ BepInEx (be.735) で一度起動したゲームのフォルダを渡すと、その BepInEx/interop と BepInEx/unity-libs を
+#   zip に入れる。ゲームの GameAssembly.dll が同じなら BepInEx は作り直さずにそのまま使う (違えば今までどおり作り直す)。
+#   Steam 版と Epic 版は GameAssembly.dll が違うので、それぞれのフォルダから別の zip を作る。
+#
+# 使い方: pwsh -NoProfile -File tools/package.ps1 -Dll build/TownOfHost_L.dll -Out build/TownOfHost_L.zip [-InteropFrom <Among Us のフォルダ>]
 param(
     [Parameter(Mandatory)] [string] $Dll,
-    [Parameter(Mandatory)] [string] $Out
+    [Parameter(Mandatory)] [string] $Out,
+    [string] $InteropFrom = ''
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -78,7 +86,10 @@ try {
     $patched = Join-Path $work 'Il2CppInterop.Runtime.dll'
     dotnet run --project (Join-Path $PSScriptRoot 'InteropWbPatch') -c Release -v:q -- $runtime $patched
     if ($LASTEXITCODE -ne 0) { throw "InteropWbPatch failed ($LASTEXITCODE)" }
-    Copy-Item $patched $runtime -Force
+    $cached = Join-Path $work 'Il2CppInterop.Runtime.ptrcache.dll'
+    dotnet run --project (Join-Path $PSScriptRoot 'InteropPtrCachePatch') -c Release -v:q -- $patched $cached
+    if ($LASTEXITCODE -ne 0) { throw "InteropPtrCachePatch failed ($LASTEXITCODE)" }
+    Copy-Item $cached $runtime -Force
 
     if (Select-String -LiteralPath (Join-Path $stage 'doorstop_config.ini') -Pattern '^\s*GC_DISABLE_INCREMENTAL\s*=' -Quiet) {
         throw 'doorstop_config.ini must not set GC_DISABLE_INCREMENTAL'
@@ -91,6 +102,19 @@ try {
     Copy-Item (Join-Path $accelOut 'TownOfHost_L.BootAccel.dll') (Join-Path $stage 'BepInEx/patchers/TownOfHost_L.BootAccel.dll') -Force
 
     Copy-Item $Dll (Join-Path $stage 'BepInEx/plugins/TownOfHost_L.dll') -Force
+
+    if ($InteropFrom) {
+        $srcInterop = Join-Path $InteropFrom 'BepInEx/interop'
+        $srcLibs = Join-Path $InteropFrom 'BepInEx/unity-libs'
+        if (-not (Test-Path (Join-Path $srcInterop 'assembly-hash.txt'))) { throw "no generated interop in $InteropFrom (start the game once with BepInEx be.735)" }
+        if (-not (Test-Path $srcLibs)) { throw "no BepInEx/unity-libs in $InteropFrom" }
+        # 作った BepInEx の版が同じでないと、使われずに作り直しになる
+        $srcLog = Join-Path $InteropFrom 'BepInEx/LogOutput.log'
+        if ((Test-Path $srcLog) -and -not (Select-String -LiteralPath $srcLog -Pattern '6\.0\.0-be\.735' -Quiet)) { throw "$InteropFrom does not run BepInEx 6.0.0-be.735" }
+        Copy-Item $srcInterop (Join-Path $stage 'BepInEx/interop') -Recurse -Force
+        Copy-Item $srcLibs (Join-Path $stage 'BepInEx/unity-libs') -Recurse -Force
+        Write-Host "prebuilt interop: $InteropFrom (hash $(Get-Content (Join-Path $srcInterop 'assembly-hash.txt')))"
+    }
 
     if (Test-Path $Out) { Remove-Item $Out -Force }
     New-Item -ItemType Directory -Force (Split-Path ([IO.Path]::GetFullPath($Out)) -Parent) | Out-Null
