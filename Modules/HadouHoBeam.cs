@@ -224,7 +224,8 @@ public sealed class HadouHoBeam
         if (!firing || line == null || line.IsGone || owner == null) return;
         float t = Time.time + shakeOffset;
         float wave = Mathf.Sin(t * 47f) * 0.7f + Mathf.Sin(t * 113f + 1.3f) * 0.3f;
-        line.MoveTo(LinePosition() + Vector2.up * (wave * shakeAmp));
+        // 絵の前後は高さで決まる (低い方が手前)。★をまたいで揺れると前後が入れ替わってちらつくので、★より上だけで揺らす
+        line.MoveTo(LinePosition() + Vector2.up * ((wave + 1f) * shakeAmp + 0.02f));
     }
 
     public void End()
