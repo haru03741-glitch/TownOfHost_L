@@ -108,12 +108,7 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
             ? Main.AllAlivePlayerControls.ToList()
             : marked.Keys.Select(Utils.GetPlayerById).Where(pc => pc != null && pc.IsAlive()).Append(Player).ToList();
         marked.Clear();
-        foreach (var pc in targets.Distinct())
-        {
-            // 梯子・昇降機の途中は飛ばせない
-            if (pc.MyPhysics.Animations.IsPlayingAnyLadderAnimation()) continue;
-            pc.MyPhysics.RpcExitVent(vent.Id);
-        }
+        foreach (var pc in targets.Distinct()) Gather(pc, vent.Id, Time.time + WaitForLanding);
         Logger.Info($"{Player.GetNameWithRole()} が {(empty ? "空集合" : "集合")} を使った ({targets.Count} 人)", nameof(MadCharisma));
         if (empty)
         {
@@ -122,6 +117,25 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
             _ = After(() => { if (Player.IsAlive()) Kill.Suicide(Player); }, 0.3f, "MadCharisma EmptySet");
         }
         Utils.NotifyRoles(SpecifySeer: Player);
+    }
+
+    // 梯子・ジップライン・昇降機から降りるのを待つ長さ
+    private const float WaitForLanding = 12f;
+
+    // 梯子・ジップライン・昇降機の途中は飛ばせないので、降りてから飛ばす
+    private static void Gather(PlayerControl pc, int ventId, float until)
+    {
+        if (pc == null || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive()) return;
+        if (pc.onLadder || pc.inMovingPlat || pc.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
+        {
+            if (Time.time < until)
+                _ = new LateTask(() =>
+                {
+                    if (GameStates.IsInTask && !GameStates.InMeetingUntilRevert && !GameEndChecker.EndingStarted) Gather(pc, ventId, until);
+                }, 0.2f, "MadCharisma.Gather");
+            return;
+        }
+        pc.MyPhysics.RpcExitVent(ventId);
     }
 
     public override void OnStartMeeting()
