@@ -23,6 +23,8 @@
 		<Reference Include="$(BepInExCore)\BepInEx.Unity.IL2CPP.dll" Private="false" />
 		<Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
 		<Reference Include="$(BepInExCore)\Il2CppInterop.Runtime.dll" Private="false" />
+		<Reference Include="$(BepInExCore)\MonoMod.RuntimeDetour.dll" Private="false" />
+		<Reference Include="$(BepInExCore)\MonoMod.Utils.dll" Private="false" />
 	</ItemGroup>
 
 	<Import Project="..\Deploy.targets" />

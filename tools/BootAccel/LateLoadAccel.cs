@@ -1,182 +1,253 @@
+// Based on https://github.com/waffle-ful/Aeterna-End-K-not (EndKnot.BootAccel/LateLoadAccel.cs, GPL-3.0)
 using System;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
+using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
+using BepInEx.Unity.IL2CPP.Hook;
 using BepInEx.Unity.IL2CPP.Logging;
 using HarmonyLib;
 
-namespace TownOfHostL.BootAccel;
-
-// Based on https://github.com/waffle-ful/Aeterna-End-K-not (EndKnot.BootAccel/LateLoadAccel.cs, GPL-3.0)
-// BepInEx は最初の Internal_ActiveSceneChanged の場で plugin の読み込み (Chainloader.Execute) を同期に回すので、
-// Unity は 1 フレームも描かないまま 1 秒ほど待たされる。その後に始まる EOS のログインもその分だけ遅れる。
-// シーン変更の場では元と同じ下準備 (Unity のログの取り込み・interop の先読み) だけ済ませ、
-// Execute は Time.frameCount がシーン変更から 2 進んだ最初の呼び出しで回す。
-// フレーム数が読めない・進まない時は 3 秒後の呼び出しで回す。
-// 実測 (2026-11-08・Steam 版 x64・Class::Init の保存と合わせて各 3 起動の中央値): メインメニューの到着 6.9s → 6.1s。
-// plugin は最初のシーンの Unity 側の受け手より後・最初のフレームの後に読まれる。
-// TOHL のパッチは最初のシーンの開始時に走る物を当てにしていない。
-internal static class LateLoadAccel
+namespace TownOfHostL.BootAccel
 {
-    private const int FallbackMs = 3000;
-
-    private static FieldInfo originalInvoke;
-    private static PropertyInfo detour;
-    private static FieldInfo unityLogging;
-    private static MethodInfo preloadInterop;
-
-    private static int state; // 0 = シーン変更待ち, 1 = 2 フレーム待ち, 2 = 済み
-    private static int mainThread;
-    private static Stopwatch sinceScene;
-    private static int frameAtScene;
-
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    private delegate int FrameCountFn();
-    private static FrameCountFn frameCount;
-
-    internal static void Install(Harmony harmony)
+    // Moves the chainloader's plugin loading (BaseChainloader.Execute: plugin discovery and every
+    // plugin's Load) off the path to the first rendered frame.
+    //
+    // Stock BepInEx runs Execute synchronously inside its il2cpp_runtime_invoke detour, at the
+    // very first Internal_ActiveSceneChanged, i.e. before Unity has presented a single frame.
+    // Displacing the trigger point later than frame 2 does not move menu arrival any further
+    // (measured: waiting a further three seconds before running Execute leaves menu arrival
+    // unchanged), so there is no reason to arm past that. Execute's own duration once it runs
+    // still matters, though: it overlaps the EOS login chain that starts ticking only after the
+    // first frame, and runs serially with it at a fraction of Execute's length, so time spent
+    // inside Execute is only partly hidden by that overlap and is worth trimming on its own.
+    //
+    // This patch replicates the detour callback's scene-change handling (Unity log source +
+    // interop preload) but skips Execute there, keeps the detour alive, and runs Execute once
+    // Time.frameCount has advanced two frames past the scene change. A time fallback runs Execute
+    // at the next invoke after LateLoadFallbackMs in case the frame count never moves.
+    //
+    // Compatibility note: plugins now load after Unity's own scene-change listeners for the first
+    // scene, and after the first frame. Anything that patched those listeners for scene #1 would
+    // miss it; TownOfHost_L does not, and other plugins are not supported by this loader anyway.
+    // Kill switch: a file named tohl-lateload.disabled in BepInEx/cache.
+    internal static class LateLoadAccel
     {
-        try
-        {
-            Type cl = typeof(IL2CPPChainloader);
-            const BindingFlags all = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
-            MethodInfo target = cl.GetMethod("OnInvokeMethod", all, null,
-                new[] { typeof(IntPtr), typeof(IntPtr), typeof(IntPtr), typeof(IntPtr) }, null);
-            originalInvoke = cl.GetField("originalInvoke", all);
-            detour = cl.GetProperty("RuntimeInvokeDetour", all);
-            unityLogging = cl.GetField("ConfigUnityLogging", all);
-            preloadInterop = cl.Assembly.GetType("BepInEx.Unity.IL2CPP.Il2CppInteropManager")?.GetMethod("PreloadInteropAssemblies", all);
+        internal const string DisableFileName = "tohl-lateload.disabled";
+        private const int LateLoadFallbackMs = 3000;
 
-            if (target == null || originalInvoke == null || detour == null || preloadInterop == null)
+        internal static MethodBase Target;
+
+        private static FieldInfo _originalInvokeField;
+        private static PropertyInfo _detourProperty;
+        private static FieldInfo _configUnityLoggingField;
+        private static MethodInfo _preloadInteropMethod;
+
+        private static int _state; // 0 = waiting for scene change, 1 = armed (waiting for frame 2), 2 = done
+        private static int _mainThreadId;
+        private static Stopwatch _sinceScene;
+
+        // UnityEngine.Time.frameCount through its il2cpp internal call: no interop assembly is
+        // needed at patcher level, and one native call per runtime_invoke is cheap enough for the
+        // one or two frames this stays armed.
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        private delegate int FrameCountFn();
+        private static FrameCountFn _frameCount;
+        private static int _frameAtScene;
+
+        internal static bool Resolve()
+        {
+            try
             {
-                BootAccelPatcher.Warn("lateload: chainloader not recognised; plugins load at the stock point");
-                return;
+                Type chainloader = typeof(IL2CPPChainloader);
+                const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+
+                Target = chainloader.GetMethod("OnInvokeMethod", flags, null,
+                    new[] { typeof(IntPtr), typeof(IntPtr), typeof(IntPtr), typeof(IntPtr) }, null);
+                _originalInvokeField = chainloader.GetField("originalInvoke", flags);
+                _detourProperty = chainloader.GetProperty("RuntimeInvokeDetour", flags);
+                _configUnityLoggingField = chainloader.GetField("ConfigUnityLogging", flags);
+
+                Type interopManager = chainloader.Assembly.GetType("BepInEx.Unity.IL2CPP.Il2CppInteropManager");
+                _preloadInteropMethod = interopManager?.GetMethod("PreloadInteropAssemblies", flags);
+
+                if (Target == null || _originalInvokeField == null || _detourProperty == null || _preloadInteropMethod == null)
+                {
+                    BootAccelPatcher.Warn("lateload: chainloader shape not recognised; plugins load at the stock point");
+                    return false;
+                }
+
+                return true;
             }
-            harmony.Patch(target, new HarmonyMethod(AccessTools.Method(typeof(LateLoadAccel), nameof(Prefix))));
-        }
-        catch (Exception ex)
-        {
-            BootAccelPatcher.Warn("lateload install failed: " + ex.GetType().Name + ": " + ex.Message);
-        }
-    }
-
-    // IL2CPPChainloader.OnInvokeMethod の Prefix。true を返すと元の処理が走る
-    // (シーン変更をこちらで受けた後は、元の処理は何もせず il2cpp_runtime_invoke へ渡すだけ)。
-    public static bool Prefix(IntPtr method, IntPtr obj, IntPtr parameters, IntPtr exc, ref IntPtr __result)
-    {
-        if (state == 2) return true;
-        bool forwarded = false; // il2cpp_runtime_invoke をこちらで呼んだ (ここから先の例外で元の処理をもう一度走らせない)
-        try
-        {
-            // 起動中は数千回通るので、名前は先頭が 'I' の時だけ文字列にする
-            IntPtr namePtr = Il2CppInterop.Runtime.IL2CPP.il2cpp_method_get_name(method);
-            string name = namePtr != IntPtr.Zero && Marshal.ReadByte(namePtr) == (byte)'I' ? Marshal.PtrToStringAnsi(namePtr) : null;
-
-            if (state == 0)
+            catch (Exception ex)
             {
-                if (name != "Internal_ActiveSceneChanged") return true;
-                mainThread = Environment.CurrentManagedThreadId;
-                sinceScene = Stopwatch.StartNew();
-                frameCount = ResolveFrameCount();
-                frameAtScene = frameCount?.Invoke() ?? 0;
-                state = 1;
-                OnSceneChanged();
-                forwarded = true;
-                __result = CallOriginal(method, obj, parameters, exc);
+                BootAccelPatcher.Warn("lateload: resolve failed: " + ex.GetType().Name + ": " + ex.Message);
                 return false;
             }
+        }
 
-            if (Environment.CurrentManagedThreadId != mainThread) return true;
+        // Harmony prefix on IL2CPPChainloader.OnInvokeMethod. Returning true lets the stock
+        // callback run (its own name check finds nothing to do once the scene change has been
+        // consumed here, so it just forwards to the original il2cpp_runtime_invoke).
+        public static bool OnInvokeMethod_Prefix(IntPtr method, IntPtr obj, IntPtr parameters, IntPtr exc, ref IntPtr __result)
+        {
+            if (_state == 2) return true;
 
-            bool framesPassed = frameCount != null && frameCount() >= frameAtScene + 2;
-            // Unity は最初のフレームの前にシーン変更を 2 回出す。元の処理に渡すとそこで Execute が回るので、こちらで流す
-            if (name == "Internal_ActiveSceneChanged" && !framesPassed)
+            try
             {
-                forwarded = true;
+                // Thousands of invokes pass here during engine init and the armed frames; only the
+                // name Internal_ActiveSceneChanged matters, so the string is materialised only when
+                // the first byte can match.
+                IntPtr namePtr = Il2CppInterop.Runtime.IL2CPP.il2cpp_method_get_name(method);
+                bool mayBeSceneChange = namePtr != IntPtr.Zero && Marshal.ReadByte(namePtr) == (byte)'I';
+                string name = mayBeSceneChange ? Marshal.PtrToStringAnsi(namePtr) : null;
+
+                if (_state == 0)
+                {
+                    if (name != "Internal_ActiveSceneChanged") return true;
+
+                    _mainThreadId = Environment.CurrentManagedThreadId;
+                    _sinceScene = Stopwatch.StartNew();
+                    _frameCount = ResolveFrameCount();
+                    _frameAtScene = _frameCount != null ? _frameCount() : 0;
+                    _state = 1;
+                    OnSceneChanged();
+                    __result = CallOriginal(method, obj, parameters, exc);
+                    return false;
+                }
+
+                // armed: wait for the second frame on the thread that raised the scene change
+                if (Environment.CurrentManagedThreadId != _mainThreadId) return true;
+
+                // Unity raises Internal_ActiveSceneChanged more than once before the first frame;
+                // the stock callback would run Execute on any of them, so forward those here.
+                if (name == "Internal_ActiveSceneChanged" && (_frameCount == null || _frameCount() < _frameAtScene + 2))
+                {
+                    __result = CallOriginal(method, obj, parameters, exc);
+                    return false;
+                }
+
+                bool trigger = false;
+
+                // Two frames past the scene change: the frame the scene was activated in has been
+                // presented, which is the whole condition worth waiting for.
+                if (_frameCount != null && _frameCount() >= _frameAtScene + 2) trigger = true;
+
+                if (!trigger && _sinceScene.ElapsedMilliseconds > LateLoadFallbackMs) trigger = true;
+                if (!trigger) return true;
+
+                _state = 2;
+                long waited = _sinceScene.ElapsedMilliseconds;
+                RunExecute(waited);
                 __result = CallOriginal(method, obj, parameters, exc);
+                DisposeDetour();
                 return false;
             }
-            if (!framesPassed && sinceScene.ElapsedMilliseconds <= FallbackMs) return true;
-
-            state = 2;
-            RunExecute(framesPassed);
-            forwarded = true;
-            try { __result = CallOriginal(method, obj, parameters, exc); }
-            finally { DisposeDetour(); }
-            return false;
-        }
-        catch (Exception ex)
-        {
-            // plugin を読まないまま進むことだけは避ける
-            ex = ex.InnerException ?? ex;
-            BootAccelPatcher.Warn("lateload: prefix failed, falling back to the stock path: " + ex.GetType().Name + ": " + ex.Message);
-            if (state != 1) return !forwarded;
-            state = 2;
-            try { RunExecute(false); } catch { }
-            // ここで plugin を読んだので、元の処理 (シーン変更なら Execute をもう一度回す) には渡さず、こちらで流す
-            if (!forwarded)
+            catch (Exception ex)
             {
-                try { __result = CallOriginal(method, obj, parameters, exc); }
-                catch (Exception e) { BootAccelPatcher.Warn("lateload: runtime invoke failed: " + (e.InnerException ?? e).Message); }
+                // Never leave the boot without plugins: run the stock path from here on.
+                BootAccelPatcher.Warn("lateload: prefix failed, falling back to stock behaviour: " + ex.GetType().Name + ": " + ex.Message);
+                if (_state == 1)
+                {
+                    _state = 2;
+                    try { RunExecute(-1); } catch { }
+                    DisposeDetour();
+                }
+                return true;
             }
-            DisposeDetour();
-            return false;
         }
-    }
 
-    private static FrameCountFn ResolveFrameCount()
-    {
-        try
+        private static FrameCountFn ResolveFrameCount()
         {
-            IntPtr p = Il2CppInterop.Runtime.IL2CPP.il2cpp_resolve_icall("UnityEngine.Time::get_frameCount()");
-            if (p != IntPtr.Zero) return Marshal.GetDelegateForFunctionPointer<FrameCountFn>(p);
-            BootAccelPatcher.Warn("lateload: Time.frameCount not found; waiting by time instead");
+            try
+            {
+                IntPtr p = Il2CppInterop.Runtime.IL2CPP.il2cpp_resolve_icall("UnityEngine.Time::get_frameCount()");
+                if (p == IntPtr.Zero) { BootAccelPatcher.Warn("lateload: Time.frameCount icall not found; using the time fallback"); return null; }
+                return Marshal.GetDelegateForFunctionPointer<FrameCountFn>(p);
+            }
+            catch (Exception ex)
+            {
+                BootAccelPatcher.Warn("lateload: frameCount resolve failed: " + ex.GetType().Name + ": " + ex.Message);
+                return null;
+            }
         }
-        catch (Exception ex)
-        {
-            BootAccelPatcher.Warn("lateload: frameCount resolve failed: " + ex.GetType().Name + ": " + ex.Message);
-        }
-        return null;
-    }
 
-    // 元の OnInvokeMethod がシーン変更の場で Execute の前にする事
-    private static void OnSceneChanged()
-    {
-        try
+        private static void OnSceneChanged()
         {
-            if (unityLogging?.GetValue(null) is not BepInEx.Configuration.ConfigEntry<bool> entry || entry.Value)
-                BepInEx.Logging.Logger.Sources.Add(new IL2CPPUnityLogSource());
-            preloadInterop.Invoke(null, null);
-        }
-        catch (Exception ex)
-        {
-            BootAccelPatcher.Warn("lateload: scene-change setup failed: " + ex.GetType().Name + ": " + ex.Message);
-        }
-    }
+            try
+            {
+                bool unityLogging = true;
+                if (_configUnityLoggingField != null)
+                {
+                    object entry = _configUnityLoggingField.GetValue(null);
+                    if (entry is BepInEx.Configuration.ConfigEntry<bool> typed) unityLogging = typed.Value;
+                }
 
-    private static void RunExecute(bool byFrames)
-    {
-        var sw = Stopwatch.StartNew();
-        long waited = sinceScene?.ElapsedMilliseconds ?? -1;
-        try
-        {
-            IL2CPPChainloader.Instance.Execute();
-        }
-        catch (Exception ex)
-        {
-            BootAccelPatcher.AccelLog.LogFatal("Unable to execute IL2CPP chainloader (late load)");
-            BootAccelPatcher.AccelLog.LogError(ex);
-        }
-        BootAccelPatcher.AccelLog.LogInfo($"lateload: plugins loaded {waited}ms after the first scene change ({(byFrames ? "frame +2" : "time fallback")}), took {sw.ElapsedMilliseconds}ms");
-    }
+                if (unityLogging)
+                    Logger.Sources.Add(new IL2CPPUnityLogSource());
 
-    private static IntPtr CallOriginal(IntPtr method, IntPtr obj, IntPtr parameters, IntPtr exc)
-        => (IntPtr)((Delegate)originalInvoke.GetValue(null)).DynamicInvoke(method, obj, parameters, exc);
+                _preloadInteropMethod.Invoke(null, null);
+            }
+            catch (Exception ex)
+            {
+                BootAccelPatcher.Warn("lateload: scene-change setup failed: " + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
 
-    private static void DisposeDetour()
-    {
-        try { (detour.GetValue(null) as IDisposable)?.Dispose(); }
-        catch (Exception ex) { BootAccelPatcher.Warn("lateload: detour dispose failed: " + ex.GetType().Name + ": " + ex.Message); }
+        private static void LogStep(string step)
+        {
+            long ms = -1;
+            try { ms = (long)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; } catch { }
+            BootAccelPatcher.AccelLog.LogInfo("lateload: " + step + " at " + ms + " ms since process start");
+        }
+
+        private static void RunExecute(long waitedMs)
+        {
+            var sw = Stopwatch.StartNew();
+            long sinceProcessStartMs = -1;
+            try { sinceProcessStartMs = (long)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; } catch { }
+            // Execute 内訳の計器: plugin ごとの開始 / Load 完了 / Finished 開始をプロセス開始基準 ms で残す。
+            try
+            {
+                IL2CPPChainloader cl = IL2CPPChainloader.Instance;
+                cl.PluginLoad += (info, asm, plugin) => LogStep("plugin.load.begin " + info.Metadata.Name);
+                cl.PluginLoaded += info => LogStep("plugin.loaded " + info.Metadata.Name);
+                cl.Finished += () => LogStep("finished.begin");
+            }
+            catch (Exception ex) { BootAccelPatcher.AccelLog.LogWarning("execute instrumentation failed: " + ex.Message); }
+            try
+            {
+                IL2CPPChainloader.Instance.Execute();
+            }
+            catch (Exception ex)
+            {
+                BootAccelPatcher.AccelLog.LogFatal("Unable to execute IL2CPP chainloader (late load)");
+                BootAccelPatcher.AccelLog.LogError(ex);
+            }
+
+            BootAccelPatcher.AccelLog.LogInfo("lateload: chainloader Execute ran " + (waitedMs < 0 ? "via fallback" : waitedMs + " ms after the first scene change")
+                + " (frame " + _frameAtScene + " -> " + (_frameCount != null ? _frameCount() : -1) + "), took " + sw.ElapsedMilliseconds + " ms, execute.begin=" + sinceProcessStartMs + " ms since process start");
+        }
+
+        private static IntPtr CallOriginal(IntPtr method, IntPtr obj, IntPtr parameters, IntPtr exc)
+        {
+            var original = (Delegate)_originalInvokeField.GetValue(null);
+            return (IntPtr)original.DynamicInvoke(method, obj, parameters, exc);
+        }
+
+        private static void DisposeDetour()
+        {
+            try
+            {
+                var detour = _detourProperty.GetValue(null) as INativeDetour;
+                detour?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                BootAccelPatcher.Warn("lateload: detour dispose failed: " + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
     }
 }
