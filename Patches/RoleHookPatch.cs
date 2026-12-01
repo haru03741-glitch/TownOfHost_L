@@ -143,28 +143,6 @@ public static class RoleHooks
         => !TownOfHostL.Roles.AddOns.Common.Locker.Has(physics?.myPlayer)
            && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true);
 
-    /// <summary>ベントに入った時、移れない役職なら入り直させて移動の矢印を消す</summary>
-    public static void OnEnterVent(PlayerPhysics physics, int id)
-    {
-        var user = physics?.myPlayer;
-        if (user == null || CanVentMoving(physics, id)) return;
-        if (user.PlayerId == PlayerControl.LocalPlayer.PlayerId) return; // ホストは TryMoveToVent で止める
-        if (user.LacksClient("BootFromVent")) return;
-        int clientId = user.GetClientId();
-        _ = new LateTask(() =>
-        {
-            var w = AmongUsClient.Instance.StartRpcImmediately(physics.NetId, (byte)RpcCalls.BootFromVent, SendOption.None, clientId);
-            w.Write(id);
-            AmongUsClient.Instance.FinishRpcImmediately(w);
-        }, 0.1f, "Vent- BootFromVent");
-        _ = new LateTask(() =>
-        {
-            var w = AmongUsClient.Instance.StartRpcImmediately(physics.NetId, (byte)RpcCalls.EnterVent, SendOption.None, clientId);
-            w.Write(id);
-            AmongUsClient.Instance.FinishRpcImmediately(w);
-        }, 0.25f, "Vent- EnterVent");
-    }
-
     /// <summary>
     /// 全員の役職の CheckAnyVote を呼ぶ。どれかが false なら投票を取り消す。
     /// 天秤の会議中は、天秤の対象以外への投票を天秤だけが見る

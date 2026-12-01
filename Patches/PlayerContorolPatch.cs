@@ -925,7 +925,6 @@ class CoEnterVentPatch
         bool roleAllowsVent = false, ventTaskAllows = false;
         try
         {
-            RoleHooks.OnEnterVent(physics, id);
             roleAllowsVent = user.GetRoleClass()?.OnEnterVent(physics, id) ?? false;
         }
         catch (System.Exception ex) { Logger.Exception(ex, "OnEnterVent"); }

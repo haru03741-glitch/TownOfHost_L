@@ -42,7 +42,23 @@ public static class VentLock
     // 偽の状態を持つ客への念のための送り直しの間隔 (全員向けの送りから外している間は上書きされないので長めでよい)
     const float RefreshInterval = 2f;
 
-    public static bool IsActive() =>
+    // マップの区切りか、ベントの中で隣へ移れない人 (ロッカー・設定で移れない役職) がいる間だけ動かす
+    public static bool IsActive() => HasPairs() || LastSent.Count > 0 || AnyImmobileInVent();
+
+    static bool IsImmobile(PlayerControl pc, int ventId)
+        => Options.CurrentGameMode == CustomGameMode.Standard && !RoleHooks.CanVentMoving(pc.MyPhysics, ventId);
+
+    static bool AnyImmobileInVent()
+    {
+        var vs = GetSystem();
+        if (vs == null || vs.PlayersInsideVents.Count == 0) return false;
+        foreach (var kv in vs.PlayersInsideVents)
+            if (Utils.GetPlayerById(kv.Key) is { } pc && IsClient(pc) && IsImmobile(pc, kv.Value)) return true;
+        return false;
+    }
+
+    // マップの区切り (設定)
+    static bool HasPairs() =>
         enabled != null && enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard
         && GameOptionsManager.Instance != null && GameOptionsManager.Instance.CurrentGameOptions.MapId == 1;
 
@@ -79,10 +95,13 @@ public static class VentLock
     {
         List<byte> fake = new();
         if (vs.PlayersInsideVents.TryGetValue(pc.PlayerId, out byte inVent))
+        {
+            bool pairs = HasPairs(), immobile = IsImmobile(pc, inVent);
             foreach (var v in ShipStatus.Instance.AllVents)
                 if (v.Id == inVent)
                     foreach (var next in v.NearbyVents)
-                        if (next != null && IsBlocked(inVent, next.Id)) fake.Add((byte)next.Id);
+                        if (next != null && (immobile || (pairs && IsBlocked(inVent, next.Id)))) fake.Add((byte)next.Id);
+        }
         return fake;
     }
 
@@ -112,7 +131,8 @@ public static class VentLock
             }
 
             Send(vs, pc, fake);
-            LastSent[pc.PlayerId] = now;
+            if (fake.Count > 0) LastSent[pc.PlayerId] = now;
+            else LastSent.Remove(pc.PlayerId);
             Pending.Remove(pc.PlayerId);
         }
 
@@ -130,7 +150,8 @@ public static class VentLock
         nextPendingAt = Time.time + PendingInterval;
         var f = FakeFor(vs, target);
         Send(vs, target, f);
-        LastSent[target.PlayerId] = string.Join(",", f);
+        if (f.Count > 0) LastSent[target.PlayerId] = string.Join(",", f);
+        else LastSent.Remove(target.PlayerId);
     }
 
     // 全員向けの送りから換気の系統を外し、送り直す客の列に積む (もう並んでいる客は、送る時の状態で 1 本にまとまる)
@@ -241,11 +262,12 @@ public static class VentLock
     {
         public static void Postfix(Vent __instance)
         {
-            if (!IsActive()) return;
+            bool immobile = AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer != null && IsImmobile(PlayerControl.LocalPlayer, __instance.Id);
+            if (!immobile && !HasPairs()) return;
             var nearby = __instance.NearbyVents;
             var marks = __instance.CleaningIndicators;
             for (var i = 0; i < nearby.Length && i < marks.Length; i++)
-                if (nearby[i] != null && marks[i] != null && IsBlocked(__instance.Id, nearby[i].Id))
+                if (nearby[i] != null && marks[i] != null && (immobile || IsBlocked(__instance.Id, nearby[i].Id)))
                     marks[i].SetActive(true);
         }
     }
@@ -255,7 +277,7 @@ public static class VentLock
     {
         public static bool Prefix(Vent __instance, Vent otherVent, ref bool __result)
         {
-            if (!IsActive() || otherVent == null || !IsBlocked(__instance.Id, otherVent.Id)) return true;
+            if (!HasPairs() || otherVent == null || !IsBlocked(__instance.Id, otherVent.Id)) return true;
             __result = false;
             return false;
         }
