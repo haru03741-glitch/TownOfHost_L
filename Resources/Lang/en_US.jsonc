@@ -898,10 +898,12 @@
   "HASFox": "Fox",
   "HASTroll": "Troll",
   "HASPortalMaker": "Portal Maker",
+  "HASMimic": "Mimic",
 
   "HASFoxInfo": "Just stay alive",
   "HASTrollInfo": "Get killed",
   "HASPortalMakerInfo": "Pet your pet to place portals",
+  "HASMimicInfo": "Pet your pet to pose as a seeker",
 
   "HASFoxInfoLong": [
     "(HideAndSeek):",
@@ -914,6 +916,10 @@
   "HASPortalMakerInfoLong": [
     "(Vanilla Hide and Seek only):",
     "Pet your pet to place a portal where you stand. After you place two, anyone (seekers too) who steps on one is sent to the other. After a jump, you must step off the portal and wait 5 seconds before using it again. The second portal must be at least a few steps away from the first."
+  ],
+  "HASMimicInfoLong": [
+    "(Vanilla Hide and Seek only):",
+    "Pet your pet to look like a seeker to everyone else for a short time. Seekers also see you as one of them, so they cannot attack you. Get away before it wears off. Your own screen does not change. With Hidden Seeker on, only seekers see you as one of them."
   ],
 
   // ==== 属性 ====
@@ -8878,6 +8884,36 @@
   "VanillaHnsGuardCooldownInfoLong": "Seconds after shielding before the Guardian Angel can shield again.",
   "VanillaHnsHiddenSeeker": "Hide the Seeker",
   "VanillaHnsHiddenSeekerInfoLong": "Hiders see the seeker as an ordinary crewmate, without the mask and with a white name, so they cannot tell who the seeker is. A shapeshifted seeker looks exactly like the player it copied. The hiders' result screen also lists the seeker among the winners, so the result message names the seeker. There can be at most 5 seekers.",
+  "VanillaHnsCatch": "When a Hider Is Caught",
+  "VanillaHnsCatchInfoLong": "What happens when a seeker catches a hider. Infection: the caught hider becomes a seeker, and seekers win when the last hider is killed. Tag: the two swap roles. Nobody dies, and whoever is a seeker when time runs out loses. The danger meter does not react to players who became seekers mid-game.",
+  "VanillaHnsCatch.Kill": "Kill",
+  "VanillaHnsCatch.Spread": "Infection",
+  "VanillaHnsCatch.Tag": "Tag",
+  "VanillaHnsCatchGrace": "Grace Period After Changing Sides",
+  "VanillaHnsCatchGraceInfoLong": "How long a player who became a seeker mid-game must wait before catching anyone. In Tag, a player who stops being a seeker cannot be caught during this time.",
+  "VanillaHnsRise": "Night Parade",
+  "VanillaHnsRiseInfoLong": "When the final phase starts, killed players rise as seekers where they died. Trolls do not rise.",
+  "VanillaHnsRiseCount": "Players Who Rise",
+  "VanillaHnsRiseCountInfoLong": "The most players who can rise. If more players are dead, they are picked at random.",
+  "VanillaHnsFury": "Seeker Fury",
+  "VanillaHnsFuryInfoLong": "Once per game, a seeker can pet their pet to unleash their fury. For a while, only that seeker sees hider pings and the map and moves at final phase speed, but the remaining time shrinks. Their screen stays red afterwards. It cannot be used in the final phase. A host seeker only gets the map. Shapeshifters and Phantoms do not see pings.",
+  "VanillaHnsFuryDuration": "Fury Duration",
+  "VanillaHnsFuryDurationInfoLong": "How long the fury lasts.",
+  "VanillaHnsFuryCost": "Time Lost by Fury",
+  "VanillaHnsFuryCostInfoLong": "How much time is lost when the fury is used. It cannot be used when less time than this remains.",
+  "VanillaHnsMimicDuration": "Disguise Duration",
+  "VanillaHnsMimicDurationInfoLong": "How long the disguise lasts.",
+  "VanillaHnsMimicCooldown": "Disguise Cooldown",
+  "VanillaHnsMimicCooldownInfoLong": "How long to wait before disguising again.",
+  "VanillaHnsMimicUses": "Disguise Uses",
+  "VanillaHnsMimicUsesInfoLong": "How many times the disguise can be used in one game.",
+  "VanillaHns.YouBecameSeeker": "You are now a <color=#ff1919>seeker</color>!",
+  "VanillaHns.YouBecameHider": "Run! You are now a <color=#8cffff>hider</color>",
+  "VanillaHns.FuryOn": "<color=#ff1919>Fury unleashed!</color>",
+  "VanillaHns.FuryOff": "Your fury faded",
+  "VanillaHns.FuryTooLate": "Not enough time left",
+  "VanillaHns.MimicOn": "<color=#ff8a3d>Posing as a seeker</color> ({0} left)",
+  "VanillaHns.LastSeeker": "The last seeker was {0}.",
   "VanillaHns.SeekerWas": "The seeker was: {0}",
   "FlashlightMode": "Flashlight Mode",
   "FlashlightModeInfoLong": "Everyone sees with the flashlight from vanilla Hide and Seek: a cone in the direction you face and a small circle around you. It is turned back on after meetings and after the lights change; while it turns on, that player stops for a moment. On phones, if the flashlight does not turn with the joystick, switch the controls to Touch in Settings.",

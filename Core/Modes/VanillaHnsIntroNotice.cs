@@ -57,8 +57,14 @@ public static class VanillaHnsIntroNotice
         // 役職を配ったフレームの終わりに、本編が鬼の PlayerInfo を (本当の名前で) 全員へ送る。それより後に届くよう少し待つ。
         // 客のイントロが鬼の名前を読むのは役職を受け取ってから 2 秒ほど後
         var lines = assigned.ToDictionary(p => p.Key, p => Line(p.Value));
-        _ = new LateTask(() =>
+        void SendNames()
         {
+            // 配役を分けて送った試合では、PlayerInfo を戻し終えるまで待つ (先に送ると戻しで消える)
+            if (VanillaHnsRoleSwap.IntroDataDelay is > 0f and var wait)
+            {
+                _ = new LateTask(SendNames, wait, "VanillaHnsIntroNotice.Wait");
+                return;
+            }
             foreach (var (seeker, clientId) in sent)
             {
                 try
@@ -69,7 +75,8 @@ public static class VanillaHnsIntroNotice
                 }
                 catch (System.Exception ex) { Logger.Exception(ex, "VanillaHnsIntroNotice"); }
             }
-        }, SendDelay, "VanillaHnsIntroNotice.Send");
+        }
+        _ = new LateTask(SendNames, SendDelay, "VanillaHnsIntroNotice.Send");
         // 試合がすぐ閉じても、書き換えた名前を残さないよう戻す
         _ = new LateTask(Restore, RestoreDelay, "VanillaHnsIntroNotice.Restore", outlivesSession: true);
     }
@@ -97,6 +104,27 @@ public static class VanillaHnsIntroNotice
                 if (!pc || pc.Data == null || pc.Data.Disconnected) return;
                 SendOwnName(pc, pc.Data.PlayerName);
             }, HiddenShowDelay + HiddenShowSeconds, "VanillaHnsIntroNotice.HiddenRestore", outlivesSession: true);
+        }
+    }
+
+    private static readonly Dictionary<byte, int> ownNotice = new();
+
+    /// <summary>試合中の知らせを、本人の頭上の名前に本人にだけ見せる。</summary>
+    internal static void ShowOwn(PlayerControl pc, string text, float seconds)
+    {
+        if (!pc || pc.Data == null || pc.Data.Disconnected) return;
+        // 後から出した知らせを、前の知らせの戻しで消さない
+        int token = ownNotice[pc.PlayerId] = ownNotice.GetValueOrDefault(pc.PlayerId) + 1;
+        Put(pc, text + "\n" + pc.Data.PlayerName);
+        _ = new LateTask(() =>
+        {
+            if (pc && pc.Data != null && !pc.Data.Disconnected && ownNotice.GetValueOrDefault(pc.PlayerId) == token) Put(pc, pc.Data.PlayerName);
+        }, seconds, "VanillaHnsIntroNotice.Own", outlivesSession: true);
+
+        static void Put(PlayerControl pc, string name)
+        {
+            if (pc.AmOwner) pc.cosmetics.nameText.text = name;
+            else SendOwnName(pc, name);
         }
     }
 

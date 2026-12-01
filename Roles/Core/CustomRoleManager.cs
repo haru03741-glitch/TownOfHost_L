@@ -888,6 +888,7 @@ public enum CustomRoles
     HASFox,
     HASTroll,
     HASPortalMaker,
+    HASMimic,
 
     MaxHAS,
     /************/

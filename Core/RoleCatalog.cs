@@ -56,6 +56,7 @@ public static class RoleCatalog
         (CustomRoles.HASFox, CustomRoleTypes.Neutral, "#e478ff", RoleFlags.NoTasks | RoleFlags.NotCounted),
         (CustomRoles.HASTroll, CustomRoleTypes.Neutral, "#00ff00", RoleFlags.NoTasks | RoleFlags.NotCounted),
         (CustomRoles.HASPortalMaker, CustomRoleTypes.Crewmate, "#9b5cff", RoleFlags.NoTasks | RoleFlags.NotCounted),
+        (CustomRoles.HASMimic, CustomRoleTypes.Crewmate, "#ff8a3d", RoleFlags.NoTasks | RoleFlags.NotCounted),
 
         // タスクバトル (TownOfHost-K が元・TownOfHost-hamo 経由)
         (CustomRoles.TaskPlayerB, Crew, "#87cffa", RoleFlags.None),

@@ -113,6 +113,16 @@ public static partial class Options
     public static OptionItem VanillaHnsGuardDuration;
     public static OptionItem VanillaHnsGuardCooldown;
     public static OptionItem VanillaHnsHiddenSeeker;
+    public static OptionItem VanillaHnsCatch;
+    public static OptionItem VanillaHnsCatchGrace;
+    public static OptionItem VanillaHnsRise;
+    public static OptionItem VanillaHnsRiseCount;
+    public static OptionItem VanillaHnsFury;
+    public static OptionItem VanillaHnsFuryDuration;
+    public static OptionItem VanillaHnsFuryCost;
+    public static OptionItem VanillaHnsMimicDuration;
+    public static OptionItem VanillaHnsMimicCooldown;
+    public static OptionItem VanillaHnsMimicUses;
     public static OptionItem FlashlightMode;
     public static OptionItem FlashlightCrewSize;
     public static OptionItem FlashlightImpostorSize;
@@ -538,10 +548,39 @@ public static partial class Options
         // 鬼の正体を隠れる側から隠す (Core/Modes/VanillaHnsHiddenSeeker)
         VanillaHnsHiddenSeeker = BooleanOptionItem.Create("VanillaHnsHiddenSeeker", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        // 捕まえた時の決まり・死者のよみがえり・鬼の本気 (Core/Modes の VanillaHnsCatch・VanillaHnsRise・VanillaHnsFury)
+        VanillaHnsCatch = StringOptionItem.Create("VanillaHnsCatch", new string[] { "VanillaHnsCatch.Kill", "VanillaHnsCatch.Spread", "VanillaHnsCatch.Tag" }, 0, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsCatchGrace = IntegerOptionItem.Create("VanillaHnsCatchGrace", new(2, 15, 1), 5, TabGroup.ModMainSettings, false)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsRise = BooleanOptionItem.Create("VanillaHnsRise", false, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsRiseCount = IntegerOptionItem.Create("VanillaHnsRiseCount", new(1, 15, 1), 2, TabGroup.ModMainSettings, false).SetParent(VanillaHnsRise)
+            .SetValueFormat(OptionFormat.Players)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsFury = BooleanOptionItem.Create("VanillaHnsFury", false, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsFuryDuration = IntegerOptionItem.Create("VanillaHnsFuryDuration", new(5, 60, 5), 15, TabGroup.ModMainSettings, false).SetParent(VanillaHnsFury)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsFuryCost = IntegerOptionItem.Create("VanillaHnsFuryCost", new(0, 60, 5), 20, TabGroup.ModMainSettings, false).SetParent(VanillaHnsFury)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         // 本編のかくれんぼで隠れる側に載せる役職 (Core/Modes/VanillaHideAndSeekRoles)
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASFox, customGameMode: CustomGameMode.VanillaHideAndSeek);
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASTroll, customGameMode: CustomGameMode.VanillaHideAndSeek);
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASPortalMaker, customGameMode: CustomGameMode.VanillaHideAndSeek);
+        SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASMimic, customGameMode: CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsMimicDuration = IntegerOptionItem.Create("VanillaHnsMimicDuration", new(3, 20, 1), 8, TabGroup.ModMainSettings, false).SetParent(CustomRoleSpawnChances[CustomRoles.HASMimic])
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsMimicCooldown = IntegerOptionItem.Create("VanillaHnsMimicCooldown", new(5, 60, 5), 20, TabGroup.ModMainSettings, false).SetParent(CustomRoleSpawnChances[CustomRoles.HASMimic])
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsMimicUses = IntegerOptionItem.Create("VanillaHnsMimicUses", new(1, 10, 1), 2, TabGroup.ModMainSettings, false).SetParent(CustomRoleSpawnChances[CustomRoles.HASMimic])
+            .SetValueFormat(OptionFormat.Times)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
 
         // CC: 今の試合開始の流れ (StandardIntroHelper) に載っておらず、客にイントロが届かず暗転するので選べないままにする
         //CatchCat.Option.SetupCustomOption();

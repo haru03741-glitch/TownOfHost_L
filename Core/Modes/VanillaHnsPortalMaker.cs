@@ -43,7 +43,7 @@ public static class VanillaHnsPortalMaker
     internal static void OnPet(PlayerControl pc)
     {
         if (!pc || pc.Data == null || pc.Data.IsDead || CustomNetObject.Is(pc)) return;
-        if (VanillaHideAndSeekRoles.RoleOf(pc.PlayerId) != CustomRoles.HASPortalMaker) return;
+        if (VanillaHideAndSeekRoles.RoleOf(pc.PlayerId) != CustomRoles.HASPortalMaker || VanillaHnsRoleSwap.IsSeeker(pc)) return;
         if (portals.Count >= 2) return;
         Vector2 pos = pc.GetTruePosition();
         if (portals.Count == 1 && Vector2.Distance(portals[0].Position, pos) < MinPortalDistance) return;

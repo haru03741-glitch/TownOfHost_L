@@ -912,10 +912,12 @@
   "HASFox": "狐",
   "HASTroll": "トロール",
   "HASPortalMaker": "ポータルメーカー",
+  "HASMimic": "鬼まね",
 
   "HASFoxInfo": "とにかく生き残りましょう",
   "HASTrollInfo": "自爆しよう",
   "HASPortalMakerInfo": "ペットをかわいがってポータルを置こう",
+  "HASMimicInfo": "ペットをかわいがって鬼に化けよう",
 
   "HASFoxInfoLong": [
     "(かくれんぼ):",
@@ -928,6 +930,10 @@
   "HASPortalMakerInfoLong": [
     "(本編のかくれんぼ専用):",
     "ペットをかわいがると、立っている場所にポータルを置く。2 つ置くとつながり、片方に乗った人 (鬼も) はもう片方へ飛ぶ。飛んだ人は、一度ポータルから降りて 5 秒たつまで次は飛ばない。2 つ目は 1 つ目から少し離れた所にしか置けない。"
+  ],
+  "HASMimicInfoLong": [
+    "(本編のかくれんぼ専用):",
+    "ペットをかわいがると、少しの間だけ他の人から鬼の姿に見える。鬼からも仲間に見えるので、その間は襲われない。元に戻った時に鬼のそばにいると危ないので、その前に離れよう。自分の画面の姿は変わらない。「鬼を隠す」がオンのときは、鬼からだけ仲間に見える。"
   ],
 
   // ==== 属性 ====
@@ -9352,6 +9358,36 @@
   "VanillaHnsGuardCooldownInfoLong": "護衛してから、次に護衛できるまでの秒数です。",
   "VanillaHnsHiddenSeeker": "鬼を隠す",
   "VanillaHnsHiddenSeekerInfoLong": "隠れる側には鬼がマスクの無い普通のクルーに見え、名前も白いので、誰が鬼か分かりません。変身した鬼は、変身先の人と見分けがつきません。隠れる側の結果画面では鬼も勝者に並ぶので、結果の知らせで鬼の名前を伝えます。鬼は 5 人までになります。",
+  "VanillaHnsCatch": "捕まえたとき",
+  "VanillaHnsCatchInfoLong": "鬼が隠れる側を捕まえたときの決まりです。「増え鬼」は捕まった人も鬼になり、最後の 1 人がキルされると鬼の勝ちです。「鬼ごっこ」は捕まった人と鬼が入れ替わります。誰も死なず、時間切れのときに鬼だった人が負けです。途中で鬼になった人には危険メーターが反応しません。",
+  "VanillaHnsCatch.Kill": "キルする",
+  "VanillaHnsCatch.Spread": "増え鬼",
+  "VanillaHnsCatch.Tag": "鬼ごっこ",
+  "VanillaHnsCatchGrace": "入れ替わった直後の猶予",
+  "VanillaHnsCatchGraceInfoLong": "途中で鬼になった人がキルできるようになるまでの秒数です。鬼ごっこで鬼をやめた人は、この秒数のあいだ捕まりません。",
+  "VanillaHnsRise": "百鬼夜行",
+  "VanillaHnsRiseInfoLong": "後半戦に入ると、キルされた人が死んだ場所で鬼としてよみがえります。トロールはよみがえりません。",
+  "VanillaHnsRiseCount": "よみがえる人数",
+  "VanillaHnsRiseCountInfoLong": "よみがえる人数の上限です。死んだ人の方が多いときは、くじで選びます。",
+  "VanillaHnsFury": "鬼の本気",
+  "VanillaHnsFuryInfoLong": "鬼がペットをかわいがると、1 試合に 1 回だけ本気を出します。しばらくの間、その鬼にだけ隠れる側の位置の印とマップが出て、足も後半戦の速さになります。代わりに残り時間が減ります。切れた後も、その鬼の画面は赤いままです。後半戦では使えません。ホストが鬼のときは、マップだけが使えます。シェイプシフターとファントムには位置の印が出ません。",
+  "VanillaHnsFuryDuration": "本気の長さ",
+  "VanillaHnsFuryDurationInfoLong": "本気が続く秒数です。",
+  "VanillaHnsFuryCost": "本気で減る残り時間",
+  "VanillaHnsFuryCostInfoLong": "本気を出したときに減る残り時間です。残り時間がこれより少ないと、本気は出せません。",
+  "VanillaHnsMimicDuration": "化けている長さ",
+  "VanillaHnsMimicDurationInfoLong": "鬼の姿でいられる秒数です。",
+  "VanillaHnsMimicCooldown": "化けるまでの待ち時間",
+  "VanillaHnsMimicCooldownInfoLong": "元の姿に戻ってから、次に化けられるまでの秒数です。",
+  "VanillaHnsMimicUses": "化けられる回数",
+  "VanillaHnsMimicUsesInfoLong": "1 試合に化けられる回数です。",
+  "VanillaHns.YouBecameSeeker": "あなたは<color=#ff1919>鬼</color>になった！",
+  "VanillaHns.YouBecameHider": "逃げろ！ あなたは<color=#8cffff>隠れる側</color>",
+  "VanillaHns.FuryOn": "<color=#ff1919>本気を出した！</color>",
+  "VanillaHns.FuryOff": "本気が切れた",
+  "VanillaHns.FuryTooLate": "残り時間が足りない",
+  "VanillaHns.MimicOn": "<color=#ff8a3d>鬼に化けている</color> (残り{0}回)",
+  "VanillaHns.LastSeeker": "最後の鬼は {0} でした。",
   "VanillaHns.SeekerWas": "鬼は {0} でした。",
   "FlashlightMode": "懐中電灯モード",
   "FlashlightModeInfoLong": "全員の視界が、本編のかくれんぼの懐中電灯になります。向いている方向に広がる円錐と、体の周りの小さな円だけが見えます。会議の後と停電の前後に点け直します。点け直すあいだ、その人は一瞬止まります。スマホでジョイスティックを動かしても向きが変わらないときは、設定で操作方法をタップにしてください。",

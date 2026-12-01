@@ -56,6 +56,21 @@ public static class VanillaHnsAbilities
         readyAt[id] = Now + Cooldown;
     }
 
+    /// <summary>変身・透明化の最中か。</summary>
+    internal static bool InUse(byte id) => usedAt.ContainsKey(id);
+
+    /// <summary>変身の最中なら、すぐ元の姿に戻す。</summary>
+    internal static void End(PlayerControl pc)
+    {
+        byte id = pc.PlayerId;
+        if (pc.Data?.Role?.Role != RoleTypes.Shapeshifter || !usedAt.ContainsKey(id)) return;
+        pendingRevert.Remove(id);
+        Finished(id);
+        hostCall = true;
+        try { pc.CheckShapeshift(pc, false); }
+        finally { hostCall = false; }
+    }
+
     private static bool CanUse(byte id) => !usedAt.ContainsKey(id) && !(readyAt.TryGetValue(id, out var r) && Now < r);
 
     // 戻す要求を待たせるか。待たせたら、長さが過ぎた時に Tick で通す

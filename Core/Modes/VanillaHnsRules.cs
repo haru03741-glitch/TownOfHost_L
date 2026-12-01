@@ -53,6 +53,11 @@ public static class VanillaHnsRules
                 if (assigning)
                 {
                     VanillaHnsAbilities.Reset();
+                    VanillaHnsRoleSwap.Begin();
+                    VanillaHnsCatch.Reset();
+                    VanillaHnsRise.Reset();
+                    VanillaHnsFury.Reset();
+                    VanillaHnsMimic.Reset();
                     VanillaHnsHiddenSeeker.Reset();
                     VanillaHnsSeekerPick.Begin();
                     VanillaHnsSeekerPick.SkipGone();
@@ -70,7 +75,11 @@ public static class VanillaHnsRules
         }
         public static Exception Finalizer(Exception __exception)
         {
-            if (assigning) VanillaHnsHiddenSeeker.Flush();
+            if (assigning)
+            {
+                VanillaHnsHiddenSeeker.Flush();
+                VanillaHnsRoleSwap.SendStart();
+            }
             assigning = false;
             return __exception;
         }
@@ -99,27 +108,54 @@ public static class VanillaHnsRules
     {
         public static void Postfix(HideAndSeekManager __instance, [HarmonyArgument(0)] PlayerControl player)
         {
+            if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor) return;
+            try { VanillaHnsRise.OnDeath(player); }
+            catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
+            ApplyTimeOnKill(player);
+        }
+    }
+
+    // 変装・本気・よみがえりの時間を数える
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    private static class TickPatch
+    {
+        public static void Postfix(PlayerControl __instance)
+        {
+            // 1 フレームに 1 回だけ回す
+            if (__instance != PlayerControl.LocalPlayer || !(VanillaHnsRoleSwap.Active || VanillaHnsFury.Enabled) || !IsHns || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted) return;
+            if (!GameManager.Instance || !GameManager.Instance.GameHasStarted || GameManager.Instance.LogicFlow?.TryCast<LogicGameFlowHnS>() is not { } flow) return;
             try
             {
-                if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor) return;
-                float sec = Options.VanillaHnsTimeOnKill.GetInt();
-                var flow = __instance.LogicFlowHnS;
-                if (sec == 0f || flow == null) return;
-                // バーが満杯を超えず 0 を下回らないよう、増やす分は満杯まで・減らす分は残りまでにする
-                if (flow.IsFinalCountdown)
-                {
-                    float d = sec > 0f ? Math.Min(sec, Math.Max(0f, flow.totalFinalHideTime - flow.currentFinalHideTime)) : -Math.Min(-sec, Math.Max(0f, flow.currentFinalHideTime));
-                    if (d != 0f) flow.AdjustFinalEscapeTimer(d);
-                }
-                else
-                {
-                    // AdjustEscapeTimer は正の値で残りを減らす (タスクで縮む向き)
-                    float d = sec > 0f ? Math.Min(sec, Math.Max(0f, flow.totalHideTime - flow.currentHideTime)) : -Math.Min(-sec, Math.Max(0f, flow.currentHideTime));
-                    if (d != 0f) flow.AdjustEscapeTimer(-d, false);
-                }
-                Logger.Info($"{player.Data.PlayerName} が死んだので残り時間を {sec:+0;-0} 秒", nameof(VanillaHnsRules));
+                VanillaHnsMimic.Tick();
+                VanillaHnsFury.Tick(flow);
+                VanillaHnsRise.Tick(flow);
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
         }
+    }
+
+    /// <summary>隠れる側が死んだ時と、増え鬼で捕まった時に、残り時間を変える。</summary>
+    internal static void ApplyTimeOnKill(PlayerControl player)
+    {
+        try
+        {
+            float sec = Options.VanillaHnsTimeOnKill.GetInt();
+            var flow = GameManager.Instance ? GameManager.Instance.TryCast<HideAndSeekManager>()?.LogicFlowHnS : null;
+            if (sec == 0f || flow == null) return;
+            // バーが満杯を超えず 0 を下回らないよう、増やす分は満杯まで・減らす分は残りまでにする
+            if (flow.IsFinalCountdown)
+            {
+                float d = sec > 0f ? Math.Min(sec, Math.Max(0f, flow.totalFinalHideTime - flow.currentFinalHideTime)) : -Math.Min(-sec, Math.Max(0f, flow.currentFinalHideTime));
+                if (d != 0f) flow.AdjustFinalEscapeTimer(d);
+            }
+            else
+            {
+                // AdjustEscapeTimer は正の値で残りを減らす (タスクで縮む向き)
+                float d = sec > 0f ? Math.Min(sec, Math.Max(0f, flow.totalHideTime - flow.currentHideTime)) : -Math.Min(-sec, Math.Max(0f, flow.currentHideTime));
+                if (d != 0f) flow.AdjustEscapeTimer(-d, false);
+            }
+            Logger.Info($"{player.Data.PlayerName} が死んだので残り時間を {sec:+0;-0} 秒", nameof(VanillaHnsRules));
+        }
+        catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
     }
 }

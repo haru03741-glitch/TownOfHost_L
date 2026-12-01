@@ -47,7 +47,12 @@ public static class PetAbility
         lastPressAt[pc.PlayerId] = now;
 
         if (FirstTurnMeeting.BeforeFirstMeeting) return;
-        try { VanillaHnsPortalMaker.OnPet(pc); }
+        try
+        {
+            VanillaHnsPortalMaker.OnPet(pc);
+            VanillaHnsMimic.OnPet(pc);
+            VanillaHnsFury.OnPet(pc);
+        }
         catch (Exception ex) { Logger.Exception(ex, "PetAbility"); }
 
         if (pc.GetRoleClass() is not IUsePetButton user || !user.UsesPet || !pc.IsAlive()) return;

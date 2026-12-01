@@ -28,6 +28,14 @@ public static class VanillaHnsHiddenSeeker
     public static IEnumerable<string> SeekerNames
         => seekers.Select(id => Players.ById(id)?.Data?.PlayerName).Where(n => n != null);
 
+    /// <summary>試合中に鬼になった人・鬼をやめた人を覚え直す。</summary>
+    internal static void OnTurned(PlayerControl pc)
+    {
+        if (!Enabled) return;
+        if (!pc.Data.Role.IsImpostor) seekers.Remove(pc.PlayerId);
+        else if (!seekers.Contains(pc.PlayerId)) seekers.Add(pc.PlayerId);
+    }
+
     /// <summary>役職を配る前に呼ぶ。</summary>
     public static void Reset()
     {
@@ -83,6 +91,12 @@ public static class VanillaHnsHiddenSeeker
             {
                 if (!VanillaHnsRules.Assigning || !Enabled || !RoleManager.IsImpostorRole(roleType)) return true;
                 var seeker = __instance;
+                // 役職を入れ替えられる試合では、見る人ごとの送り分けを VanillaHnsRoleSwap が受け持つ
+                if (VanillaHnsRoleSwap.Active)
+                {
+                    if (!seekers.Contains(seeker.PlayerId)) seekers.Add(seeker.PlayerId);
+                    return true;
+                }
                 // ホストの手元は本編の RpcSetRole と同じく、配役の canOverrideRole のまま CoSetRole で付ける。
                 // 上書き可 (true) で付けると、ホストのかくれんぼの時計 (LogicGameFlowHnS) が始まらず時間切れで終わらなくなる (2026-11-24 実機)
                 seeker.StartCoroutine(seeker.CoSetRole(roleType, canOverrideRole));

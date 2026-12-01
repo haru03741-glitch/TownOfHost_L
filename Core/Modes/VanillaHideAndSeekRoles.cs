@@ -24,8 +24,10 @@ public static class VanillaHideAndSeekRoles
         (CustomRoles.HASFox, "hat_claws_foxOrange"),
         (CustomRoles.HASTroll, "hat_clown_purple"),
         (CustomRoles.HASPortalMaker, "hat_pk05_Wizardhat"),
+        // 帽子で印を付けると、化けた時に見破られるので付けない
+        (CustomRoles.HASMimic, null),
     ];
-    // ポータルメーカーはペットのボタンで印を置くので、ペットを持っていなければ持たせる
+    // ポータルメーカー・鬼まね・本気を出す鬼はペットのボタンを使うので、ペットを持っていなければ持たせる
     private const string PortalMakerPet = "pet_UFO";
 
     // イントロが明けてから印を付ける
@@ -64,6 +66,13 @@ public static class VanillaHideAndSeekRoles
                 assigned[pc.PlayerId] = role;
             }
         }
+        if (VanillaHnsFury.Enabled)
+            _ = new LateTask(() =>
+            {
+                if (!AmongUsClient.Instance.IsGameStarted) return;
+                foreach (var pc in Players.All)
+                    if (VanillaHnsRoleSwap.IsSeeker(pc)) EnsurePet(pc);
+            }, MarkDelay, "VanillaHideAndSeekRoles.SeekerPet");
         if (assigned.Count == 0) return;
         Logger.Info("割り当て: " + string.Join(", ", assigned.Select(p => $"{Players.ById(p.Key)?.Data?.PlayerName}={p.Value}")), "VanillaHideAndSeekRoles");
         VanillaHnsIntroNotice.Send(assigned);
@@ -76,15 +85,23 @@ public static class VanillaHideAndSeekRoles
         {
             var pc = Players.ById(id);
             if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
-            originalHats[id] = pc.Data.DefaultOutfit.HatId;
-            SetHat(pc, Roles.First(r => r.Role == role).HatId);
-            var petId = pc.Data.DefaultOutfit.PetId;
-            if (role == CustomRoles.HASPortalMaker && (string.IsNullOrEmpty(petId) || petId == "pet_EmptyPet"))
+            if (Roles.First(r => r.Role == role).HatId is { } hat)
             {
-                originalPets[id] = petId;
-                SetPet(pc, PortalMakerPet);
+                originalHats[id] = pc.Data.DefaultOutfit.HatId;
+                SetHat(pc, hat);
             }
+            if (role is CustomRoles.HASPortalMaker or CustomRoles.HASMimic) EnsurePet(pc);
         }
+    }
+
+    /// <summary>ペットで能力を使う人が、ペットを持っていなければ持たせる。ロビーに戻ったら外す。</summary>
+    internal static void EnsurePet(PlayerControl pc)
+    {
+        if (!pc || pc.Data == null || pc.Data.Disconnected) return;
+        var petId = pc.Data.DefaultOutfit.PetId;
+        if (!string.IsNullOrEmpty(petId) && petId != "pet_EmptyPet") return;
+        originalPets.TryAdd(pc.PlayerId, petId);
+        SetPet(pc, PortalMakerPet);
     }
 
     // 帽子とペットの電文には通し番号が付き、受け手は手元の番号より新しい物しか受け付けない。
@@ -127,7 +144,10 @@ public static class VanillaHideAndSeekRoles
     {
         var hiddenSeekers = VanillaHnsHiddenSeeker.SeekerNames.ToList();
         // 鬼を隠した試合は、役職を配っていなくても結果を知らせる (隠れる側の結果画面では鬼も勝者に並ぶ)
-        if (assigned.Count == 0 && hiddenSeekers.Count == 0) return;
+        // 鬼ごっこは、最後に鬼だった人を知らせる
+        var lastSeekers = VanillaHnsRoleSwap.Active && VanillaHnsCatch.Tag
+            ? Players.All.Where(VanillaHnsRoleSwap.IsSeeker).Select(pc => pc.Data.PlayerName).ToList() : new List<string>();
+        if (assigned.Count == 0 && hiddenSeekers.Count == 0 && lastSeekers.Count == 0) return;
         bool seekersWon = GameManager.Instance
             ? GameManager.Instance.DidImpostorsWin(reason)
             : reason is GameOverReason.HideAndSeek_ImpostorsByKills or GameOverReason.CrewmateDisconnect;
@@ -147,11 +167,12 @@ public static class VanillaHideAndSeekRoles
         else
         {
             sb.Append(GetString(seekersWon ? "VanillaHns.SeekersWin" : "VanillaHns.HidersWin"));
-            var foxes = assigned.Where(p => p.Value == CustomRoles.HASFox && Players.ById(p.Key)?.Data is { IsDead: false, Disconnected: false })
+            var foxes = assigned.Where(p => p.Value == CustomRoles.HASFox && Players.ById(p.Key) is { } pc && VanillaHnsRoleSwap.IsLivingHider(pc))
                 .Select(p => Players.ById(p.Key).Data.PlayerName).ToList();
             if (foxes.Count > 0) sb.Append('\n').Append(string.Format(GetString("VanillaHns.FoxAlsoWin"), string.Join(", ", foxes)));
         }
-        if (hiddenSeekers.Count > 0) sb.Append('\n').Append(string.Format(GetString("VanillaHns.SeekerWas"), string.Join(", ", hiddenSeekers)));
+        if (lastSeekers.Count > 0) sb.Append('\n').Append(string.Format(GetString("VanillaHns.LastSeeker"), string.Join(", ", lastSeekers)));
+        else if (hiddenSeekers.Count > 0) sb.Append('\n').Append(string.Format(GetString("VanillaHns.SeekerWas"), string.Join(", ", hiddenSeekers)));
         pendingResult = Truncate(sb.ToString(), MaxResultBytes);
         resultUntil = UnityEngine.Time.realtimeSinceStartup + ResultKeepSeconds;
         Logger.Info($"結果 ({reason}): {pendingResult.Replace("\n", " / ")}", "VanillaHideAndSeekRoles");
