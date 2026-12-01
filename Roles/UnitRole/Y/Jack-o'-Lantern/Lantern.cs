@@ -66,6 +66,8 @@ public sealed class Lantern : RoleBase
                 if (!pc.Is(CustomRoleTypes.Crewmate)) continue;
 
                 var role = pc.GetCustomRole();
+                // 観戦者 (GM) は役職を持たない
+                if (role.IsSpectator()) continue;
                 // 通常クルーを除くなら除く
                 if (roleReceivedExcludeNormalCrewmate && role == CustomRoles.Crewmate) continue;
 

@@ -232,7 +232,7 @@ public sealed class Psychic : RoleBase
         public static IEnumerable<PlayerControl> SelectList(byte playerId)
         {
             if (!CheckRolePlayer.ContainsKey(playerId)) CheckRolePlayer.Add(playerId, new());
-            return Main.AllDeadPlayerControls.Where(x => !CheckRolePlayer[playerId].Contains(x.PlayerId));
+            return Main.AllDeadPlayerControls.Where(x => !x.GetCustomRole().IsSpectator() && !CheckRolePlayer[playerId].Contains(x.PlayerId));
         }
         public static void PlayerSelect(PlayerControl player)
         {
