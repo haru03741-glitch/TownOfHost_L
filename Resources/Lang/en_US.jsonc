@@ -2384,6 +2384,10 @@
     "Update Finished!",
     "Please restart the game."
   ],
+  "packageSyncRestart": [
+    "Files the MOD needs have been updated.",
+    "Please restart the game."
+  ],
   "updateFailed": "Update failed.",
   "ModBrokenMessage": [
     "The MOD file is damaged.",

@@ -133,6 +133,9 @@ Thank you for finding and using TOH_L!<br>
   - Il2CppInterop.Runtime を write barrier 経由に書き換える手順と、それに合わせた incremental GC の切り替え
   - 偽の PlayerControl (CNO) の PlayerId を 200〜253 で回して使う形
   - 起動の待ちを減らす BepInEx のパッチャー
+  - DLL だけを入れた環境の BepInEx 一式を、配布物と同じ物に揃える仕組み
+  - Il2CppObjectBase.Pointer を覚える Il2CppInterop の書き換え
+  - Unity のアロケータの設定と、Doorstop からそれを読ませる形
   - 起動直後のメニューでアカウント表示を止め、ログインを待たずにメニューを使えるようにする方法 (More Roles Plus 経由)
   - 設定の検索の一致判定 (More Roles Plus 経由)
   - 波動砲のためとビームを偽の PlayerControl の名前で描く方法

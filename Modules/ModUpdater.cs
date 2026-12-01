@@ -27,6 +27,7 @@ namespace TownOfHostL
         public static void StartPostfix()
         {
             DeleteOldDLL();
+            Modules.PackageSync.OnMenuStart();
             InfoPopup = UnityEngine.Object.Instantiate(Twitch.TwitchManager.Instance.TwitchPopup);
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
@@ -54,10 +55,14 @@ namespace TownOfHostL
         [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.LateUpdate)), HarmonyPostfix]
         public static void LateUpdatePostfix()
         {
+            Modules.PackageSync.OnMenuUpdate();
             if (downloadTask is { IsCompleted: true })
             {
                 bool ok = downloadTask.Status == TaskStatus.RanToCompletion && downloadTask.Result;
                 downloadTask = null;
+                if (packageError != null) Logger.Warn($"BepInEx 一式を更新できませんでした。\n{packageError}", "DownloadDLL");
+                try { Modules.PackageSync.Finish(packageResult); }
+                catch (Exception ex) { Logger.Error(ex.ToString(), "PackageSync"); }
                 if (!ok) Logger.Error($"ダウンロードに失敗しました。\n{downloadError}", "DownloadDLL", false);
                 ShowPopup(GetString(ok ? "updateRestart" : "updateManually"), true);
             }
@@ -151,28 +156,27 @@ namespace TownOfHostL
         public static void StartUpdate(string url)
         {
             ShowPopup(GetString("updatePleaseWait"));
-            if (!BackupDLL())
-            {
-                ShowPopup(GetString("updateManually"), true);
-                return;
-            }
             // ダウンロードは裏のスレッドで、終わりの知らせはメニューの LateUpdate で出す
-            string path = $"BepInEx/plugins/TownOfHost_L-v{latestVersion}.dll";
-            downloadTask ??= Task.Run(() => DownloadDLL(url, path));
-        }
-        public static bool BackupDLL()
-        {
-            try
+            string current = Assembly.GetExecutingAssembly().Location;
+            string version = latestVersion?.ToString();
+            // BepInEx 一式も新しいバージョンの物に揃える。揃えられなくても、次の起動でやり直す
+            bool sync = checkBetaUrl == "" && version != null && Modules.PackageSync.Supported(out _);
+#if DEBUG
+            sync = false;
+#endif
+            downloadTask ??= Task.Run(async () =>
             {
-                File.Move(Assembly.GetExecutingAssembly().Location, Assembly.GetExecutingAssembly().Location + ".bak");
-            }
-            catch
-            {
-                Logger.Error("バックアップに失敗しました", "BackupDLL");
-                return false;
-            }
-            return true;
+                if (!await DownloadDLL(url, current).ConfigureAwait(false)) return false;
+                if (sync)
+                {
+                    try { packageResult = await Modules.PackageSync.SyncAsync(version, null).ConfigureAwait(false); }
+                    catch (Exception ex) { packageError = ex.ToString(); }
+                }
+                return true;
+            });
         }
+        private static Modules.PackageSync.Result packageResult;
+        private static string packageError;
         public static void DeleteOldDLL()
         {
             try
@@ -190,8 +194,10 @@ namespace TownOfHostL
             return;
         }
         // スレッドプールで動く。管理コードだけを使う
-        private static async Task<bool> DownloadDLL(string url, string path)
+        private static async Task<bool> DownloadDLL(string url, string current)
         {
+            string path = Path.Combine(Path.GetDirectoryName(current), "TownOfHost_L.dll");
+            string tempPath = path + ".download", backup = current + ".bak";
             try
             {
                 using HttpClient client = new();
@@ -199,14 +205,20 @@ namespace TownOfHostL
                 if (response.IsSuccessStatusCode)
                 {
                     // 途中で切れた時に壊れた DLL が plugins に残らないよう、別名に書き終えてから置き換える
-                    string tempPath = path + ".download";
                     using (var content = response.Content)
                     using (var stream = content.ReadAsStream())
                     using (var file = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
                     {
                         stream.CopyTo(file);
                     }
-                    File.Move(tempPath, path, true);
+                    // 動いている DLL は、新しい物を取り終えてから退避する (取れなかった時に MOD の無い状態で残さない)
+                    File.Move(current, backup, true);
+                    try { File.Move(tempPath, path, true); }
+                    catch
+                    {
+                        File.Move(backup, current);
+                        throw;
+                    }
                     return true;
                 }
                 downloadError = $"ステータスコード: {response.StatusCode}";
@@ -214,7 +226,7 @@ namespace TownOfHostL
             catch (Exception ex)
             {
                 downloadError = ex.ToString();
-                try { File.Delete(path + ".download"); } catch { }
+                try { File.Delete(tempPath); } catch { }
             }
             return false;
         }
@@ -222,6 +234,9 @@ namespace TownOfHostL
         {
             ShowPopup($"{GetString("updateInProgress")}\n{e.BytesReceived}/{e.TotalBytesToReceive}({e.ProgressPercentage}%)");
         }
+        // 更新の知らせの最中は重ねない
+        public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
+        public static void ShowNotice(string message) => ShowPopup(message);
         private static void ShowPopup(string message, bool showButton = false)
         {
             if (InfoPopup != null)
