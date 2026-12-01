@@ -30,7 +30,7 @@ public static class DeathBurst
         public float FrameGap, Life, Shake;
     }
 
-    // 体の色は Palette.PlayerColors の番号。体は絵の下に描かれるので、絵の色に寄せる
+    // 体の色は Palette.PlayerColors の番号 (体は画面の外にある。出す途中の一瞬に見えても目立たないよう、絵の色に寄せる)
     private const byte Red = 0, Green = 2, Orange = 4, White = 7, Purple = 8, Maroon = 12;
 
     private static readonly Fx Explosion = new()

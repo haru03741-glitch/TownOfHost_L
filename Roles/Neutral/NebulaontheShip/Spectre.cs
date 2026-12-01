@@ -565,7 +565,7 @@ public static class SpectreDishes
     static float lastUpdate = -1f;
     static readonly float[] InitialRespawnCoeff = [1.0f, 0.6f, 0.2f, 0.5f, 0.8f, 0.3f, 0.7f, 0.4f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f];
 
-    // 4×6 マスの絵。体を覆う大きさ (ポータルの絵に合わせる)
+    // 4×6 マスの絵。大きさはポータルの絵に合わせる
     const string Prefix = "<size=70%><line-height=97%><cspace=0.16em>";
     static string Row(string hex) => $"<alpha=#FF><mark=#{hex}FF><alpha=#00>WWWW</mark>";
     static readonly string FullSprite = Prefix + string.Join("\n", Row("7a4a1e"), Row("e3a33c"), Row("e3a33c"), Row("c9822a"), Row("f0f0f0"), Row("bdbdbd"));

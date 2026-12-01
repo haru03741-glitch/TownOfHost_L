@@ -606,7 +606,7 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
 
-// イビルリンカーのポータル。CNO の名前の絵で、組の色の扉を描く (体は同じ色で扉の下に隠れる)。
+// イビルリンカーのポータル。CNO の名前の絵で、組の色の扉を描く。
 // 組がそろうまでは置いた本人の画面にだけ出す。
 // 扉の形は Endless Host Roles (Gurge44, GPL-3.0) の CustomNetObject.Portal から (Gurge44/EndlessHostRoles@97aa6333)
 public sealed class EvilLinkerDummy

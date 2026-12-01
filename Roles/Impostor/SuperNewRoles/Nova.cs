@@ -518,7 +518,7 @@ public sealed class NovaBeamTile
     private const string TilePrefix = "<line-height=1em><mspace=1em><alpha=#00>";
     // 塗りの濃さは、mark を始めた時の文字の濃さまでしか出ないので、mark の前だけ文字を不透明に戻す
     private const string MarkOpen = "<alpha=#FF><mark=" + BeamColor + "><alpha=#00>";
-    // 体の色 (ビームの水色に近いシアン)。客の画面では絵の下に体が見える
+    // 体の色 (ビームの水色に近いシアン)。体は画面の外にある
     private const byte BodyColor = 10;
 
     private static readonly Vector2 ParkPos = new(50f, 50f);

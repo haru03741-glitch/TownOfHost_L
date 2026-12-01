@@ -19,7 +19,7 @@ namespace TownOfHostL.Modules;
 /// 見た目は End K not の波動砲に揃えた: ゲートは撃ち手の前 1.5・上 0.3 の大きな★、線は 20 文字の ━ (予告は ⚠) で、
 /// 名前の文字は中央寄せなので、透明な列と見える列を同じ長さで並べ、境目 (= 線の CNO の位置) から伸びるようにする。
 /// 大きさは % ではなく絶対値で書く (% は 600% 辺りで頭打ちになり、700% を超えると本編の描画が崩れる)。
-/// CNO は客の画面で体も描かれる (体だけを消す手段が無い) ので、体はゲートと同じ色にして★の下に置く。
+/// CNO の体は画面の外にある (Core.CustomNetObject)。
 /// </summary>
 public sealed class HadouHoBeam
 {
@@ -279,6 +279,6 @@ public sealed class HadouHoBeam
     private Vector2 GatePosition()
         => (Vector2)owner.transform.position + new Vector2(Direction.x * GateForward, GateUp);
 
-    // 線はゲートの中心から伸ばす (End K not はゲートの前端からだが、それだと線の CNO の体が★からはみ出して見える)
+    // 線はゲートの中心から伸ばす (End K not はゲートの前端から)
     private Vector2 LinePosition() => GatePosition();
 }

@@ -121,7 +121,7 @@ public static class DeadBodyMover
         if (!SnapToBudget.HasHeadroom(VanillaTargetCount(parentId) + CnoSnapCost)) return false;
 
         var oldCenter = DeadBodyEraser.CenterOf(body);
-        var killer = CustomNetObject.Create(DeadBodyEraser.CoverSpriteAt(standPos), KillerPark);
+        var killer = CustomNetObject.Create(DeadBodyEraser.CoverSpriteAt(standPos), KillerPark, bodyAtSprite: true);
         if (killer == null) return false;
 
         // ホストの手元

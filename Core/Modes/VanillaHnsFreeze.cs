@@ -30,7 +30,7 @@ public static class VanillaHnsFreeze
     private const string Why = "freeze";
     private const string WhyRescue = "rescue";
 
-    // 氷の塊 (4×6 マス)。透き間の無い形で、客の画面に出る CNO の体を覆う
+    // 氷の塊 (4×6 マス)
     private const byte ColorCyan = 10;
     private const string IceSprite = "<size=85%><line-height=97%><cspace=0.16em><mark=#e8fbff>WWWW</mark>\n<mark=#e8fbff>W</mark><mark=#ffffff>W</mark><mark=#9fe4fa>W</mark><mark=#6fc6ea>W</mark>\n<mark=#e8fbff>W</mark><mark=#9fe4fa>WW</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>W</mark><mark=#ffffff>W</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>WW</mark><mark=#4aa6d2>W</mark>\n<mark=#6fc6ea>WWW</mark><mark=#4aa6d2>W</mark>\n<alpha=#00>W\nW";
 

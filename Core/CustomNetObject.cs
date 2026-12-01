@@ -30,7 +30,9 @@ namespace TownOfHostL.Core;
 /// - 客の操作が CNO を指すことがある (客の手元の一覧には残る)。キルや変身の対象が CNO なら受け付けない。
 ///
 /// 客の画面では体も描かれる。本編 (2026 年版) では体だけを消す手段が無い (死んだ扱いにすると、生きている人からは
-/// 名前ごと隠れる)。体は Create で渡す色で描かれるので、絵の色に合わせ、絵を体の大きさまで描いて覆う。
+/// 名前ごと隠れる)。そこで体は絵より北 (<see cref="Lift"/>) の画面の外へ置き、名前の文字だけを voffset で絵の場所へ戻す。
+/// 前後は体の y で決まる (z = y / 1000、名前の文字は体より 0.5 手前) ので、絵は体の手前・全員の名前の奥になる。
+/// 体そのものを使う物 (死体の作り直しの殺し手・分身) は、体を絵の所に置く。
 ///
 /// 謝辞: 名前で絵を描く CNO は MoreGamemodes (Rabek009, GPL-3.0) の AllObjects が元で、
 /// 公式鯖で通る形 (空の spawn・開始と会議明けの待ち) は Endless Host Roles (Gurge44, GPL-3.0) の CustomNetObject に倣った。
@@ -47,6 +49,18 @@ public sealed class CustomNetObject
     private const byte MaxPlayerId = 253;
     /// <summary>本編の色の番号 (Palette.PlayerColors)。</summary>
     public const byte ColorBlack = 6, ColorPurple = 8;
+    /// <summary>
+    /// 体を絵からどれだけ北へ離すか。どのマップでも、絵の見える所から体が映らない長さにする。
+    /// </summary>
+    private const float Lift = 33f;
+    // 名前の文字を Lift だけ下げる指定。文字は縦の中央揃えなので、下げた分の半分だけ動く
+    // (100em で 8.05。絵の大きさ・行の数を変えても同じ。2026-12-01 実測)
+    private const string LowerTag = "<voffset=-410em>";
+    // 行の間隔を決めていない複数行の絵は、自動の行間に下げた分が足されて行がばらばらになるので、間隔を決める
+    private static string Lowered(string sprite)
+        => LowerTag + (sprite.Contains('\n') && !sprite.Contains("<line-height") ? "<line-height=100%>" : "") + sprite;
+    // 電文で送れる座標の端 (本編の NetHelpers)
+    private const float MaxCoordinate = 50f;
     // spawn 前の置き場 (誰にも見えない所)
     private static readonly Vector2 Hidden = new(50f, 50f);
 
@@ -128,8 +142,17 @@ public sealed class CustomNetObject
     /// <summary>ホストの手元の体 (出していなければ null)</summary>
     public PlayerControl Body => pc ? pc : null;
 
-    private CustomNetObject(string sprite, Vector2 position, byte bodyColorId)
+    // 体を絵の所に置く (体そのものを使う物)
+    private readonly bool bodyAtSprite;
+
+    /// <summary>
+    /// 体の位置 (電文で送る座標)。地図の外に置いた物 (<see cref="MaxCoordinate"/> を超える) は端に留める
+    /// </summary>
+    public Vector2 BodyPosition => bodyAtSprite || cloneOf is not null ? Position : new(Position.x, Mathf.Min(Position.y + Lift, MaxCoordinate));
+
+    private CustomNetObject(string sprite, Vector2 position, byte bodyColorId, bool bodyAtSprite)
     {
+        this.bodyAtSprite = bodyAtSprite;
         Sprite = ClampSprite(sprite);
         Position = position;
         this.bodyColorId = bodyColorId;
@@ -137,12 +160,13 @@ public sealed class CustomNetObject
 
     /// <summary>
     /// CNO を作る。出すのは決まりを満たした時 (イントロ明け 13 秒など) なので、すぐには映らない。
-    /// ホストで試合中でなければ null。客の画面では絵の下に体が <paramref name="bodyColorId"/> の色で見える。
+    /// ホストで試合中でなければ null。体は画面の外にあるが、<paramref name="bodyAtSprite"/> なら絵の所にあり、
+    /// 客の画面では絵の下に <paramref name="bodyColorId"/> の色で見える。
     /// </summary>
-    public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId = ColorBlack)
+    public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId = ColorBlack, bool bodyAtSprite = false)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return null;
-        var obj = new CustomNetObject(sprite, position, bodyColorId);
+        var obj = new CustomNetObject(sprite, position, bodyColorId, bodyAtSprite);
         all.Add(obj);
         return obj;
     }
@@ -156,7 +180,7 @@ public sealed class CustomNetObject
     public static CustomNetObject CreateClone(PlayerControl who, Vector2 position)
     {
         if (!who || who.Data == null) return null;
-        var obj = Create("", position);
+        var obj = Create("", position, bodyAtSprite: true);
         if (obj != null) obj.cloneOf = who;
         return obj;
     }
@@ -338,7 +362,7 @@ public sealed class CustomNetObject
     /// <summary>
     /// いくつかの CNO を同じ絵に変える。出し終えた物は、ホストの外見を 1 回書き換えて全部を変身させる 1 つの包みで送る
     /// (1 体ずつ送ると、包みの間隔のぶん全部が変わるまで時間がかかる)。まだ出していない物は、出す時の絵が変わる。
-    /// 体の色は先頭の物の色で送るので、体の色が同じ物だけを渡す。
+    /// 体の色と体の置き方は先頭の物で送るので、どちらも同じ物だけを渡す。
     /// </summary>
     public static void ChangeSpriteAll(IEnumerable<CustomNetObject> objs, string sprite)
     {
@@ -682,7 +706,7 @@ public sealed class CustomNetObject
         {
             w.StartMessage(5);
             w.Write(client.GameId);
-            outfit.PlayerName = SpriteNamePrefix + sprite;
+            outfit.PlayerName = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite));
             outfit.ColorId = bodyColor;
             outfit.HatId = outfit.SkinId = outfit.PetId = outfit.VisorId = "";
             w.StartMessage(1);
@@ -731,11 +755,11 @@ public sealed class CustomNetObject
         if (first != null)
         {
             var nt = first.pc.NetTransform;
-            nt.SnapTo(first.Position);
+            nt.SnapTo(first.BodyPosition);
             w.StartMessage(2);
             w.WritePacked(nt.NetId);
             w.Write((byte)RpcCalls.SnapTo);
-            NetHelpers.WriteVector2(first.Position, w);
+            NetHelpers.WriteVector2(first.BodyPosition, w);
             w.Write(nt.lastSequenceId);
             w.EndMessage();
         }
@@ -848,14 +872,14 @@ public sealed class CustomNetObject
     {
         var client = AmongUsClient.Instance;
         var nt = pc.NetTransform;
-        nt.SnapTo(Position, (ushort)(nt.lastSequenceId + 1U));
+        nt.SnapTo(BodyPosition, (ushort)(nt.lastSequenceId + 1U));
         var w = MessageWriter.Get(option);
         w.StartMessage(5);
         w.Write(client.GameId);
         w.StartMessage(2);
         w.WritePacked(nt.NetId);
         w.Write((byte)RpcCalls.SnapTo);
-        NetHelpers.WriteVector2(Position, w);
+        NetHelpers.WriteVector2(BodyPosition, w);
         w.Write((ushort)(nt.lastSequenceId + 2U));
         w.EndMessage();
         w.EndMessage();

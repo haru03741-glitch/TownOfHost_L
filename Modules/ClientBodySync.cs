@@ -471,7 +471,7 @@ public static class ClientBodySync
         for (int i = 0; i < keep.Count; i++)
         {
             // 殺し手は演出の終わりに死体の位置へ寄せられるので、絵はその死体の所の床の色にしておく
-            var killer = CustomNetObject.Create(DeadBodyEraser.CoverSpriteAt(keep[i].Stand), KillerPark + new Vector2(i, 0f));
+            var killer = CustomNetObject.Create(DeadBodyEraser.CoverSpriteAt(keep[i].Stand), KillerPark + new Vector2(i, 0f), bodyAtSprite: true);
             if (killer == null)
             {
                 foreach (var k in r.Killers) k.Despawn();
@@ -506,7 +506,7 @@ public static class ClientBodySync
             }
             // 会議が決まった後に、プレイヤーの情報を持たない体を客へ出さない
             if (GlobalBlock(now) != null) return;
-            var reporter = CustomNetObject.Create(BlankSprite, ReporterPark);
+            var reporter = CustomNetObject.Create(BlankSprite, ReporterPark, bodyAtSprite: true);
             if (reporter == null) { EndRound(now, RoundGap); return; }
             reporter.DelayVisibility(ReporterVisibilityHold);
             reporter.Spawned = c =>
