@@ -278,6 +278,8 @@ public static class DeadBodyEraser
         if (targets.Count == 0) return;
         var cover = Core.CustomNetObject.Create(CoverSpriteAt(state.Pos), CoverPark);
         if (cover == null) return;
+        // 置き場から死体の上へ移した時にすぐ出るよう、死体の高さに合わせた見た目で出しておく
+        cover.PrepareAt(state.Pos);
         cover.HideFrom(p => p.AmOwner || !targets.Contains(p.OwnerId) || (erasedOn != null && erasedOn.Contains(p.OwnerId)));
         // 覆いは会議まで残る。絵が入らずに人の姿で残ると目に付くので、見た目を送り直す
         cover.ResendSprite();

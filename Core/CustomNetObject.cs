@@ -19,7 +19,7 @@ namespace TownOfHostL.Core;
 /// 出し方 (公式鯖の本編のかくれんぼで客の画面に映る手順):
 /// 1. PlayerPrefab を作って spawn (持ち主 -2)。公式鯖では子の 3 つの netId を空の spawn で埋める。
 /// 2. 0.1 秒後、客ごとに「CNO の PlayerId をその客の ID に差し替え → MurderPlayer(FailedError) → 戻す」を送る (4 人/包み)。
-/// 3. 0.15 秒後、ホストの外見を一瞬だけ「絵の名前・体の色・装飾なし」にして Data を送り、CNO をホストに変身させ、外見を戻す。
+/// 3. 0.4 秒後、ホストの外見を一瞬だけ「絵の名前・体の色・装飾なし」にして Data を送り、CNO をホストに変身させ、外見を戻す。
 /// 4. 0.3 秒後に SnapTo をもう一度送る (ResendSprite を呼んだ物は、見た目も)。客の側は spawn で通し番号が 1 つ進んでいるので、これが無いと映らない。
 ///
 /// 公式鯖のキックを避ける決まり:
@@ -74,7 +74,9 @@ public sealed class CustomNetObject
     private const float VisibilityPerSecond = 12f;
     private const int VisibilityTargetsPerEnvelope = 4;
     private const float VisibilityDelay = 0.1f;
-    private const float SpriteDelay = 0.15f;
+    // spawn から見た目までが短いと、重い客の手元では見た目が届いた時に CNO がまだ無く、絵が出ないまま残る
+    // (2026-12-02 実測: 録画で重くした Android 3 台で、0.15 秒だと 18 体中 1〜8 体が出ない・0.4 秒だと全部出る)
+    private const float SpriteDelay = 0.4f;
     private const float ResnapDelay = 0.3f;
     // 見た目の包みの間隔 (全 CNO で)
     private const float SpritePacketGap = 0.2f;
