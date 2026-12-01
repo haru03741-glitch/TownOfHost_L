@@ -226,7 +226,22 @@ public static class HamoCommands
     {
         if (!GameStates.IsInGame) return;
         var target = c.Player;
-        if (byte.TryParse(c.Arg(1), out var id)) target = Utils.GetPlayerById(id) ?? target;
+        // 番号が読めない・いない時に、打った本人を生き返らせない (番号を書かなければ本人)
+        if (c.Arg(1) != "")
+        {
+            target = byte.TryParse(c.Arg(1), out var id) ? Utils.GetPlayerById(id) : null;
+            if (target == null)
+            {
+                Utils.SendMessage(GetString("CommandUsage.Revive"), c.Player.PlayerId);
+                return;
+            }
+        }
+        // 観戦者 (GM) は生き返らせない
+        if (target != null && target.GetCustomRole().IsSpectator())
+        {
+            Utils.SendMessage(GetString("Hamo.CannotNow"), c.Player.PlayerId);
+            return;
+        }
         if (target == null || target.IsAlive()) return;
         Modules.Revive.Request(target.PlayerId);
     }

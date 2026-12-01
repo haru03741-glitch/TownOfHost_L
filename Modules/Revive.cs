@@ -72,6 +72,12 @@ public static class Revive
     public static void Request(byte playerId)
     {
         if (!AmongUsClient.Instance.AmHost || pending.Contains(playerId)) return;
+        // 観戦者 (GM) は試合に加わっていない幽霊なので、生き返らせない
+        if (PlayerState.GetByPlayerId(playerId)?.GetNowMainRole().IsSpectator() == true)
+        {
+            Logger.Info($"観戦者なので復活させない: {playerId}", "Revive");
+            return;
+        }
         pending.Add(playerId);
         Logger.Info($"復活を予約: {Utils.GetPlayerById(playerId)?.GetNameWithRole()}", "Revive");
     }
