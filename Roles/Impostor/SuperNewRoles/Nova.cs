@@ -343,7 +343,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         nextAlarmAt = 0f;
         SetSpeed(Main.MinSpeed);
         ShowGuide(NovaBeamTile.Style.Locked);
-        if (NovaBeamTile.Smooth && tiles.Count > 1) NovaBeamTile.ShowBeamAll(tiles.Skip(1), NovaBeamTile.BarName(angle), true);
+        if (NovaBeamTile.Smooth && tiles.Count > 1)
+        {
+            // 向きはもう変わらないので、棒を出す場所に合わせた見た目を待つ間に送っておく
+            var points = SmoothBeamPoints(BeamReach());
+            for (var i = 0; i < points.Count; i++) tiles[i + 1].PrepareBar(points[i]);
+            NovaBeamTile.ShowBeamAll(tiles.Skip(1), NovaBeamTile.BarName(angle), true);
+        }
         Utils.NotifyRoles(SpecifySeer: Player);
         if (fireDelay <= 0f) Fire();
     }
@@ -360,6 +366,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         Utils.NotifyRoles(ForceLoop: true);
     }
 
+    private float BeamReach() => pierceWalls ? ClientEffects.MapReach(anchor, Dir, FullMapLength) : WallDistance(anchor, Dir);
+
     private void Fire()
     {
         charging = false;
@@ -368,7 +376,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         beamUntil = Time.time + BeamTime;
         SetSpeed(Main.MinSpeed);
         Utils.AllPlayerKillFlash();
-        reach = pierceWalls ? ClientEffects.MapReach(anchor, Dir, FullMapLength) : WallDistance(anchor, Dir);
+        reach = BeamReach();
         if (tiles.Count > 0) tiles[0].Park();
         ClientEffects.ChargeStop(Player);
         ClientEffects.NovaClear(Player);
@@ -428,6 +436,15 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     // なめらかなビーム: ふちの無いフォントの「-」をビームの向きに回し、少しずつ重ねて並べる
     private void DrawSmoothBeam()
     {
+        var points = SmoothBeamPoints(reach);
+        var count = points.Count;
+        NovaBeamTile.ShowBeamAll(tiles.Skip(1).Take(count), NovaBeamTile.BarName(angle), true);
+        for (var i = 0; i < count; i++) tiles[i + 1].MoveTo(points[i]);
+        for (var i = count + 1; i < tiles.Count; i++) tiles[i].Park();
+    }
+
+    private List<Vector2> SmoothBeamPoints(float reach)
+    {
         var dir = Dir;
         var bar = NovaBeamTile.BarLength;
         var span = reach - BeamStart;
@@ -435,13 +452,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         count = Mathf.Min(count, tiles.Count - 1);
         var first = BeamStart + bar * 0.5f;
         var last = Mathf.Max(first, reach - bar * 0.5f);
-        NovaBeamTile.ShowBeamAll(tiles.Skip(1).Take(count), NovaBeamTile.BarName(angle), true);
+        var points = new List<Vector2>();
         for (var i = 0; i < count; i++)
         {
             var t = count == 1 ? first : Mathf.Lerp(first, last, i / (float)(count - 1));
-            tiles[i + 1].MoveTo(anchor + dir * t);
+            points.Add(anchor + dir * t);
         }
-        for (var i = count + 1; i < tiles.Count; i++) tiles[i].Park();
+        return points;
     }
 
     // ビームの線の上にいる人をキルする(仲間は巻き込まない)。
@@ -713,6 +730,9 @@ public sealed class NovaBeamTile
         if (Vector2.Distance(cno.Position, wanted) < 0.01f) return;
         cno.MoveTo(wanted);
     }
+
+    // 次に棒の真ん中を point へ出す用意をする
+    public void PrepareBar(Vector2 point) => cno?.PrepareAt(point - tileOffset - barShift);
 
     // マップの外へ置く (絵はそのまま。次に使う時に変える)
     public void Park()

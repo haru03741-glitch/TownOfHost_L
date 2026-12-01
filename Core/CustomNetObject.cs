@@ -159,12 +159,14 @@ public sealed class CustomNetObject
     private int liftLevel = 2;
 
     // 距離を選び直す。変わったら true。地図の外へ置く物はそのまま
-    private bool ChooseLift()
+    private bool ChooseLift() => ChooseLift(Position.y);
+
+    private bool ChooseLift(float spriteY)
     {
-        if (bodyAtSprite || Position.y >= BandBottom) return false;
-        float y = Position.y + liftLevel * Lift;
+        if (bodyAtSprite || spriteY >= BandBottom) return false;
+        float y = spriteY + liftLevel * Lift;
         if (y >= BandSlack && y <= MaxCoordinate) return false;
-        liftLevel = Mathf.CeilToInt((BandBottom - Position.y) / Lift);
+        liftLevel = Mathf.CeilToInt((BandBottom - spriteY) / Lift);
         return true;
     }
 
@@ -378,6 +380,16 @@ public sealed class CustomNetObject
         if (ChooseLift() && state is (State.Sprited or State.Live)) pendingSprite = Sprite;
     }
 
+    /// <summary>
+    /// 地図の外に置いてある物を、次に <paramref name="position"/> へ出す用意をする。体を離す距離が変わるなら見た目を先に送り、
+    /// <see cref="MoveTo"/> した時にすぐその場所へ出るようにする。
+    /// </summary>
+    public void PrepareAt(Vector2 position)
+    {
+        if (state == State.Gone || Position.y < BandBottom) return;
+        if (ChooseLift(position.y) && state is (State.Sprited or State.Live)) pendingSprite = Sprite;
+    }
+
     public void ChangeSprite(string sprite)
     {
         if (state == State.Gone) return;
@@ -586,10 +598,26 @@ public sealed class CustomNetObject
                 return;
             case State.Live:
                 if (!pc) { Despawn(); return; }
-                if (pendingSprite != null && now >= nextSpritePacketAt && !inMeeting) { pendingSprite = null; SendSprite(now, Sprite, bodyColorId, new[] { this }, first: null); }
+                if (pendingSprite != null && now >= nextSpritePacketAt && !inMeeting) SendSprite(now, Sprite, bodyColorId, SamePending(), first: null);
                 UpdatePosition(now);
                 return;
         }
+    }
+
+    // 同じ見た目を送り直す物は 1 つの包みにまとめる (体を離す距離が一度に変わった物など)
+    private List<CustomNetObject> SamePending()
+    {
+        // 1 体あたりの変身の分は約 10 バイト
+        int room = Mathf.Clamp((MaxPacketBytes - 450 - Encoding.UTF8.GetByteCount(Sprite)) / 12, 1, 30);
+        var group = new List<CustomNetObject> { this };
+        foreach (var o in all)
+        {
+            if (group.Count >= room) break;
+            if (o == this || o.state != State.Live || o.pendingSprite == null || !o.pc) continue;
+            if (o.Sprite != Sprite || o.liftLevel != liftLevel || o.bodyColorId != bodyColorId || o.bodyAtSprite != bodyAtSprite) continue;
+            group.Add(o);
+        }
+        return group;
     }
 
     private static bool CanStartSpawn(float now)
@@ -774,6 +802,7 @@ public sealed class CustomNetObject
             w.EndMessage();
             foreach (var obj in targets)
             {
+                obj.pendingSprite = null;
                 try
                 {
                     obj.pc.Shapeshift(lp, false);
