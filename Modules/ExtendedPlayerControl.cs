@@ -170,6 +170,12 @@ static partial class ExtendedPlayerControl
             if (!force) return;
             name = IntroRolePage.PageName(seer, player);
         }
+        else if (IntroTeamLabel.Holds(player, seer))
+        {
+            // 陣営の画面の文を出している間も、覚えだけ新しくしておく (終わりに出し直す)
+            if (!force) return;
+            name = IntroTeamLabel.LabelOf(seer.PlayerId);
+        }
         NameRpcBatcher.Enqueue(clientId, player.NetId, player.Data.NetId, name, DontShowOnModdedClient);
     }
     /// <summary>

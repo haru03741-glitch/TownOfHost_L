@@ -1319,6 +1319,8 @@
   "IntroRolePage.Some": "シェリフなど",
   "IntroRolePage.Everyone": "全員",
   "IntroRolePage.Title": "あなたのロールは",
+  "IntroTeamLabel.Not": "ではなく",
+  "IntroTeamLabel.Neutral": "第三陣営",
   "GhostCantSeeOtherRoles": "幽霊が他人の役職を見ることができない",
   "GhostCantSeeOtherVotes": "幽霊が他人の投票先を見ることができない",
   "GhostCantSeeOtherTasks": "幽霊が他人のタスク進捗を見ることができない",

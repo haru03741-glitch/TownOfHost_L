@@ -982,6 +982,7 @@ public static class StandardIntroHelper
                 {
                     sender.Recycle();
                 }
+                if (hasData) IntroTeamLabel.OnLateDataSent();
 
 
                 _ = new LateTask(() =>
@@ -1063,6 +1064,7 @@ public static class StandardIntroHelper
                 {
                     pc.RpcSetRoleDesync(roleType, pc.GetClientId());
                     IntroSelfRole.HoldForPage(pc);
+                    IntroTeamLabel.Begin(pc, roleType);
                 }
 
 

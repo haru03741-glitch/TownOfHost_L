@@ -1304,6 +1304,8 @@
   "IntroRolePage.Some": "Sheriff etc.",
   "IntroRolePage.Everyone": "Everyone",
   "IntroRolePage.Title": "Your role is",
+  "IntroTeamLabel.Not": "...not!",
+  "IntroTeamLabel.Neutral": "Neutral",
   "GhostCantSeeOtherRoles": "Ghost Can't See Other Roles",
   "GhostCantSeeOtherVotes": "Ghost Can't See Other Votes",
   "GhostCantSeeOtherTasks": "Ghosts Can't See Other Tasks",
