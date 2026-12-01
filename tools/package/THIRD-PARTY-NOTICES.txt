@@ -31,7 +31,7 @@ Unity Doorstop 4.5.1 (winhttp.dll, doorstop_config.ini)
 Il2CppInterop 1.5.3 (BepInEx/core/Il2CppInterop.Common.dll, BepInEx/core/Il2CppInterop.Runtime.dll)
   BepInEx team, knah et al., Pietrodjaowjao - LGPL-3.0 (licenses/LGPL-3.0.txt, licenses/GPL-3.0.txt)
   https://github.com/BepInEx/Il2CppInterop
-  This is a modified build (modified by TownOfHost_L, 2026-11-14). It is built from
+  This is a modified build (modified by TownOfHost_L, 2026-11-14 and 2026-12-01). It is built from
   https://github.com/Pietrodjaowjao/Il2CppInterop/commit/f1627d60efc218e4861bacc1239267f96f32ee2c
   (a fork of BepInEx/Il2CppInterop that adds the GC write barrier for field stores) with
   tools/Il2CppInterop/il2cppinterop.patch in the TownOfHost_L source repository applied: MemoryUtils calls
@@ -41,6 +41,7 @@ Il2CppInterop 1.5.3 (BepInEx/core/Il2CppInterop.Common.dll, BepInEx/core/Il2CppI
   game's GC write barrier (il2cpp_gc_wbarrier_set_field): IL2CPP.FieldWriteWbarrierStub,
   Il2CppReferenceArray<T>.StoreValue and the Il2CppStringArray indexer setter. It also adds
   IL2CPP.WbStore(IntPtr, IntPtr). This step is done by tools/InteropWbPatch in the TownOfHost_L source
-  repository. tools/package.ps1 shows the whole build. The built files report the version
+  repository. tools/InteropPtrCachePatch then adds the field Il2CppObjectBase.cachedPointer, which
+  CreateGCHandle fills and the Pointer getter returns instead of asking the GC handle every time. tools/package.ps1 shows the whole build. The built files report the version
   1.5.3+f1627d60.tohl.
   You may replace these files with any other compatible build of Il2CppInterop.

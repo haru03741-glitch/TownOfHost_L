@@ -196,27 +196,11 @@ namespace TownOfHostL.BootAccel
             }
         }
 
-        private static void LogStep(string step)
-        {
-            long ms = -1;
-            try { ms = (long)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; } catch { }
-            BootAccelPatcher.AccelLog.LogInfo("lateload: " + step + " at " + ms + " ms since process start");
-        }
-
         private static void RunExecute(long waitedMs)
         {
             var sw = Stopwatch.StartNew();
             long sinceProcessStartMs = -1;
             try { sinceProcessStartMs = (long)(DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; } catch { }
-            // Execute 内訳の計器: plugin ごとの開始 / Load 完了 / Finished 開始をプロセス開始基準 ms で残す。
-            try
-            {
-                IL2CPPChainloader cl = IL2CPPChainloader.Instance;
-                cl.PluginLoad += (info, asm, plugin) => LogStep("plugin.load.begin " + info.Metadata.Name);
-                cl.PluginLoaded += info => LogStep("plugin.loaded " + info.Metadata.Name);
-                cl.Finished += () => LogStep("finished.begin");
-            }
-            catch (Exception ex) { BootAccelPatcher.AccelLog.LogWarning("execute instrumentation failed: " + ex.Message); }
             try
             {
                 IL2CPPChainloader.Instance.Execute();

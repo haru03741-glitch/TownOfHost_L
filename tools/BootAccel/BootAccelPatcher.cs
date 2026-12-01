@@ -92,8 +92,6 @@ namespace TownOfHostL.BootAccel
                         + " gameAssembly=" + AccelCache.GameAssemblySize + "/" + AccelCache.GameAssemblyMtimeTicks);
                 }
 
-                RetireMiniRegionInstall();
-
                 if (!InstallAll(new Harmony(PatcherGuid)))
                 {
                     // Nothing got patched, so no accelerated call will ever arrive to hook the
@@ -104,29 +102,6 @@ namespace TownOfHostL.BootAccel
             catch (Exception ex)
             {
                 Warn("initialize failed, boot proceeds unaccelerated: " + ex);
-            }
-        }
-
-        // Region installation moved in-house (Modules/RegionInstaller.cs); the old plugin's region
-        // add/remove logic would otherwise still run once from the file before the retired name
-        // takes effect on the next boot. Renaming (not deleting) keeps the DLL recoverable and
-        // keeps BepInEx's own plugin cache from re-discovering it by GUID.
-        private static void RetireMiniRegionInstall()
-        {
-            try
-            {
-                string pluginPath = BepInEx.Paths.PluginPath;
-                if (pluginPath == null) return;
-
-                string path = Path.Combine(pluginPath, "Mini.RegionInstall.dll");
-                if (!File.Exists(path)) return;
-
-                File.Move(path, path + ".retired");
-                AccelLog.LogInfo("retired Mini.RegionInstall.dll (superseded by in-house region install)");
-            }
-            catch (Exception ex)
-            {
-                Warn("Mini.RegionInstall retire failed: " + ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -168,6 +143,15 @@ namespace TownOfHostL.BootAccel
         {
             try
             {
+                // Another mod's loader patcher may already sit on this method. Two late loaders on
+                // OnInvokeMethod run Execute inside each other, so the one installed first keeps it.
+                Patches existing = Harmony.GetPatchInfo(target);
+                if (existing != null && existing.Owners.Count > 0)
+                {
+                    AccelLog.LogInfo(target.Name + " is already patched by " + string.Join(", ", existing.Owners) + "; left alone");
+                    return false;
+                }
+
                 harmony.Patch(target,
                     prefix == null ? null : new HarmonyMethod(AccessTools.Method(owner, prefix)),
                     postfix == null ? null : new HarmonyMethod(AccessTools.Method(owner, postfix)));
