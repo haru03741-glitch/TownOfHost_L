@@ -70,7 +70,7 @@ public static class IntroRolePage
 
     public static void SetupCustomOption()
     {
-        Enabled = StringOptionItem.Create("IntroRolePage", new string[] { "ColoredOff", "IntroRolePage.Some", "IntroRolePage.Everyone" }, 0, TabGroup.ModMainSettings, false)
+        Enabled = StringOptionItem.Create("IntroRolePage", new string[] { "ColoredOff", "IntroRolePage.Some", "IntroRolePage.Everyone" }, 2, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
             .SetGameMode(CustomGameMode.Standard);
     }
