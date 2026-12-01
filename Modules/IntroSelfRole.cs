@@ -152,6 +152,8 @@ public static class IntroSelfRole
         }
         if (cooldownsFollow) return;
 
+        TaskTurnChat.Reopen(pc);
+
         cooled.Add(playerId);
         // エアシップで湧く前の人のクールは、湧いた時に直る
         if (GameMap.IsAirship && PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned != true) return;

@@ -63,9 +63,22 @@ public static class TaskTurnChat
         if (!IsOn || !AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return;
         foreach (var pc in Main.AllAlivePlayerControls)
         {
+            // この後に本当の役職を送る人のチャット欄は、その時に閉じる。送った後に開く (Reopen)
+            if (IntroSelfRole.IsPending(pc)) continue;
             try { Open(pc); }
             catch (Exception ex) { Logger.Exception(ex, "TaskTurnChat"); }
         }
+    }
+
+    /// <summary>イントロの後に本当の役職を送った人のチャット欄を開く (役職を受けた客は、手元でチャット欄を閉じる)</summary>
+    public static void Reopen(PlayerControl pc)
+    {
+        if (!IsOn || !AmongUsClient.Instance.AmHost) return;
+        _ = new LateTask(() =>
+        {
+            if (!GameStates.IsInTask || pc == null || !pc.IsAlive()) return;
+            Open(pc);
+        }, Delay, "TaskTurnChat.Reopen");
     }
 
     private static void Open(PlayerControl pc)
