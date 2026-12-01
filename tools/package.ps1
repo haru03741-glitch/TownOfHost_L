@@ -8,6 +8,8 @@
 #   BepInEx/config/BepInEx.cfg は tools/package/BepInEx.cfg (interop の先読みを切る)
 #   その後に tools/InteropPtrCachePatch で Il2CppObjectBase.Pointer を覚えるようにする (毎回 GC ハンドルから引かない)
 #   BepInEx/patchers/TownOfHost_L.BootAccel.dll は tools/BootAccel を、展開した BepInEx/core に対してビルドする
+#   BepInEx/TownOfHost_L.package.txt は目録。DLL だけを入れた環境は、これと中身を照らして BepInEx 一式を揃える (Modules/PackageSync.cs)。
+#     リリースには、main.cs の PluginVersion と同じバージョンのタグ (v0.0.0) に、名前が TownOfHost_L で始まる zip として載せる
 #
 # 初回の起動を速くする (-InteropFrom):
 #   BepInEx は初回の起動でゲームの中身から interop の DLL を作る (Unity の基本ライブラリのダウンロード・Cpp2IL・生成で数十秒〜数分)。
@@ -103,6 +105,23 @@ try {
 
     Copy-Item $Dll (Join-Path $stage 'BepInEx/plugins/TownOfHost_L.dll') -Force
 
+    # 目録: バージョン・BepInEx.cfg の値・各ファイルの sha256。plugins と config は入れない (DLL は自分で更新し、設定は値だけを合わせる)
+    if ((Get-Content (Join-Path $repo 'main.cs') -Raw) -notmatch 'const string PluginVersion = "([^"]+)"') { throw 'PluginVersion not found in main.cs' }
+    $lines = [Collections.Generic.List[string]]::new()
+    $lines.Add("version=$($Matches[1])")
+    $section = ''
+    foreach ($line in Get-Content (Join-Path $PSScriptRoot 'package/BepInEx.cfg')) {
+        if ($line -match '^\s*\[(.+)\]\s*$') { $section = $Matches[1] }
+        elseif ($line -match '^\s*([^#=\s][^=]*?)\s*=\s*(.*?)\s*$') { $lines.Add("config $section|$($Matches[1])=$($Matches[2])") }
+    }
+    foreach ($file in Get-ChildItem $stage -Recurse -File -Force | Sort-Object FullName) {
+        $rel = [IO.Path]::GetRelativePath($stage, $file.FullName).Replace([char]92, [char]47)
+        if ($rel -like 'BepInEx/plugins/*' -or $rel -like 'BepInEx/config/*') { continue }
+        $lines.Add("$((Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant()) $rel")
+    }
+    [IO.File]::WriteAllText((Join-Path $stage 'BepInEx/TownOfHost_L.package.txt'), ($lines -join "`n") + "`n")
+
+    # interop と unity-libs はゲームごとに違うので、目録を作った後に入れる
     if ($InteropFrom) {
         $srcInterop = Join-Path $InteropFrom 'BepInEx/interop'
         $srcLibs = Join-Path $InteropFrom 'BepInEx/unity-libs'
