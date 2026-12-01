@@ -55,6 +55,8 @@ public static class FreePlayRole
         }
 
         MeetingStates.FirstMeeting = true;
+        // フリープレイでは初手会議が来ないので、初手会議の前のキル・能力の止めを掛けない
+        Options.firstturnmeeting = false;
         GameStates.AlreadyDied = false;
         Main.introDestroyed = true;
         Main.IsSetRoleFinished = true;
@@ -75,6 +77,8 @@ public static class FreePlayRole
             PlayerState.GetByPlayerId(pc.PlayerId).SetMainRole(role);
             RoleManager.Instance.SetRole(pc, role.GetRoleTypes());
             CustomRoleManager.CreateInstance(role, pc);
+            // 試合の始まりと同じく、湧いた時の処理を通す (メロスなど湧いてから数え始める役職のため)
+            pc.GetRoleClass()?.OnSpawn(true);
             pc.ResetKillCooldown();
             pc.SetKillCooldown(1f);
             Utils.SyncAllSettings();
