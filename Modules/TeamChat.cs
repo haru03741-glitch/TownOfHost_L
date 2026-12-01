@@ -14,6 +14,8 @@ public static class TeamChat
 {
     public static OptionItem Enabled;
     public static OptionItem AllowInTask;
+    // 秘匿の統一 (TownOfHost-hamo の /sc のように): どのコマンドで送っても自分のいる陣営へ届け、見出しも同じ形にする
+    public static OptionItem Unify;
     private static readonly Dictionary<Team, OptionItem> TeamEnabled = new();
 
     public enum Team { Impostor, Lovers, Jackal, Pavlov, Stand }
@@ -42,7 +44,12 @@ public static class TeamChat
         AllowInTask = StringOptionItem.Create("GameDisplayHideChat", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetParent(Enabled)
             .SetGameMode(CustomGameMode.Standard);
+        Unify = StringOptionItem.Create("TeamChatUnify", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+            .SetParent(Enabled)
+            .SetGameMode(CustomGameMode.Standard);
     }
+
+    private static bool TeamOn(Team team) => TeamEnabled.TryGetValue(team, out var on) && on.GetBool();
 
     private static string NameOf(PlayerControl pc)
         => ChatPushOut.Escape(pc.GetPlainName() ?? "?");
@@ -95,7 +102,14 @@ public static class TeamChat
         var from = c.Player;
         if (from == null) return;
         string system = $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>";
-        if (Enabled == null || !Enabled.GetBool() || !TeamEnabled.TryGetValue(team, out var teamOn) || !teamOn.GetBool())
+        bool unify = Unify != null && Unify.GetBool();
+        if (unify && Enabled != null && Enabled.GetBool())
+        {
+            // 統一: 使えて相手のいる陣営のうち、並びの先のものへ送る (どれにもいなければ、打ったコマンドの陣営で知らせる)
+            foreach (var (t, _, _, _) in Teams)
+                if (TeamOn(t) && Members(from, t).Count >= 2) { team = t; break; }
+        }
+        if (Enabled == null || !Enabled.GetBool() || !TeamOn(team))
         {
             Tell(from, system, GetString("TeamChat.Disabled"));
             return;
@@ -120,7 +134,7 @@ public static class TeamChat
         var info = Teams.First(t => t.team == team);
         var text = ChatPushOut.Escape(string.Join(" ", c.Args.Skip(1)));
         var color = info.color ?? Utils.GetRoleColorCode(CustomRoles.Lovers);
-        var title = $"<color={color}>{string.Format(GetString(info.title), NameOf(from))}</color>";
+        var title = $"<color={color}>{string.Format(GetString(unify ? "TeamChat.UnifiedTitle" : info.title), NameOf(from))}</color>";
         Logger.Info($"陣営チャット ({team}): {from.PlayerId} → {members.Count - 1} 人", "TeamChat");
         foreach (var to in members) Tell(to, title, text);
     }
