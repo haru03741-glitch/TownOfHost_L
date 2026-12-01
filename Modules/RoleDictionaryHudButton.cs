@@ -30,7 +30,20 @@ public static class RoleDictionaryHudButton
         }
         if (b.name != Name) Replace(b);
         UpdateLobbyButton(__instance, b);
+        KeepClearOfChat(__instance);
         UpdateReportButtons(b);
+    }
+
+    private static Vector3? plainDistance;
+
+    // 本編のボタンは毎フレーム、決まった 2 つの位置のどちらかへ自分を置く (離す方は会議と幽霊の時)。
+    // 生きている間にチャットのボタンが出ている時も、離した位置を使わせる
+    private static void KeepClearOfChat(HudManager hud)
+    {
+        plainDistance ??= MatchInfoHudButton.defaultDistanceFromEdge;
+        bool chat = GameStates.IsInTask && hud.Chat && hud.Chat.chatButton && hud.Chat.chatButton.gameObject.activeInHierarchy;
+        var want = chat ? MatchInfoHudButton.adjustedDistanceFromEdge : plainDistance.Value;
+        if (MatchInfoHudButton.defaultDistanceFromEdge != want) MatchInfoHudButton.defaultDistanceFromEdge = want;
     }
 
     // ---- バグ・要望の報告のボタン (辞典のボタンの左隣。ロビーでも試合中でも) ----
