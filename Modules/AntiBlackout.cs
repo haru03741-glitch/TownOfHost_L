@@ -412,13 +412,22 @@ public static partial class AntiBlackout
     {
         revertPending = false;
         hiddenExiledId = -1;
-        RevertDesyncDummies();
+        // 身代わりの戻しの例外で、下の生死の戻しを飛ばさない (飛ばすと、生きたクルーに見せた死者がホストの手元でも生きたまま残る)
+        try { RevertDesyncDummies(); }
+        catch (Exception ex)
+        {
+            logger.Exception(ex);
+            desyncDummies.Clear();
+        }
         if (deferredDead.Count > 0)
         {
             foreach (var info in GameData.Instance.AllPlayers)
             {
                 if (info == null || !deferredDead.TryGetValue(info.PlayerId, out var val)) continue;
-                info.IsDead = val.isDead;
+                // 控えが生きている人でも、死を確定した人は死亡へ戻す (GM など。戻さないと、次の会議がその値を控えて生きたまま続く)
+                bool died = PlayerState.GetByPlayerId(info.PlayerId)?.IsDead == true;
+                if (died && !val.isDead) logger.Warn($"{info.PlayerName}: 控えは生きているが、死を確定しているので死亡へ戻す");
+                info.IsDead = val.isDead || died;
                 // 控えを取った後 (待たせている間) に切断した人を、つながっているように戻さない
                 info.Disconnected = val.Disconnected || info.Disconnected;
             }
