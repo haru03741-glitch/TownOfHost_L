@@ -132,11 +132,17 @@ public static class PersonalDoors
             }
             else
             {
-                w.Write((byte)doors.timers.Count);
-                foreach (var kv in doors.timers)
+                // ドアのボタンを押させない人には、どの部屋も待ち時間中と送る
+                Dictionary<SystemTypes, float> timers = new();
+                foreach (var kv in doors.timers) timers[kv.Key] = kv.Value;
+                if (DoorButtonLock.Locks(target))
+                    foreach (var door in ship.AllDoors)
+                        if (door != null) timers[door.Room] = 30f;
+                w.Write((byte)timers.Count);
+                foreach (var (room, seconds) in timers)
                 {
-                    w.Write((byte)kv.Key);
-                    w.Write(kv.Value);
+                    w.Write((byte)room);
+                    w.Write(seconds);
                 }
                 for (var i = 0; i < ship.AllDoors.Count; i++) w.Write(OpenOf(i));
             }
@@ -149,6 +155,12 @@ public static class PersonalDoors
         {
             w.Recycle();
         }
+    }
+
+    /// <summary>ドアの状態を target へ送る (スケルド以外)</summary>
+    public static void SendState(PlayerControl target)
+    {
+        if (CanSend(target)) Send(target, System.Array.Empty<int>());
     }
 
     static void ResendAll()

@@ -54,6 +54,9 @@ public static class Minimum
     public static bool BlocksVent(PlayerControl pc) => OptionNoVent?.GetBool() == true && Has(pc);
     public static bool BlocksSabotage(PlayerControl pc) => OptionNoSabotage?.GetBool() == true && Has(pc);
 
+    /// <summary>サボタージュを使えないミニマムがいる試合か</summary>
+    public static bool BlocksAnySabotage => playerIdList.Count > 0 && OptionNoSabotage?.GetBool() == true;
+
     /// <summary>投票できない (0 票)</summary>
     public static int OnVote(byte voter, int numVotes)
         => OptionNoVote?.GetBool() == true && Has(voter) ? 0 : numVotes;
