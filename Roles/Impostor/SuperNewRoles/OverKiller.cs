@@ -54,9 +54,10 @@ public sealed class OverKiller : RoleBase, IImpostor
     }
     public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
 
-    // 1 回に送る死体の上限と間隔 (送りすぎで切断されないよう少しずつ)
-    const int PerBatch = 5;
-    const float BatchInterval = 0.25f;
+    // 死体を置く間隔。客は死体を置く場所を次のフレーム以降に決めるので、続けて送ると最後に動かした所へ重なる
+    const float BodyInterval = 0.2f;
+    // ほかの TP のために残しておく SnapTo の本数
+    const float SnapReserve = 30f;
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
@@ -67,71 +68,92 @@ public sealed class OverKiller : RoleBase, IImpostor
         if (extra == 0) return;
         Vector2 origin = target.GetTruePosition();
         // 倒れる演出が始まってから増やす
-        _ = new LateTask(() => SpawnBodies(target, origin, extra, 0), 0.6f, "OverKiller.Bodies");
+        _ = new LateTask(() => SpawnBodies(target, origin, extra, null, default), 0.6f, "OverKiller.Bodies");
     }
 
-    void SpawnBodies(PlayerControl target, Vector2 origin, int remaining, int sent)
+    // ghost: 殺された人の本当の位置 (まだ動かしていなければ null)。sentTo: 最後に動かした先
+    void SpawnBodies(PlayerControl target, Vector2 origin, int remaining, Vector2? ghost, Vector2 sentTo)
     {
         if (target == null || target.Data == null || target.Data.Disconnected) return;
         if (!GameStates.IsInTask || MeetingHud.Instance != null || AmongUsClient.Instance.IsGameOver) return;
         bool scatter = OptionScatterBodies.GetBool();
-        // 死体 1 つにつき人数分の SnapTo を送るので、公式サーバーの上限に当たらないよう、送信の枠に残りがある分だけ置く
-        // (足りない時は、たまるのを待って続きを置く)
-        int cost = Main.AllPlayerControls.Count();
-        int n = 0;
-        for (; n < Math.Min(PerBatch, remaining); n++)
+        // 動かした先と違う所にいれば、本人が動いた
+        Vector2 now = target.transform.position;
+        if (ghost == null || Vector2.Distance(now, sentTo) > 0.1f) ghost = now;
+        if (remaining <= 0)
         {
-            if (scatter && !SnapToBudget.HasHeadroom(cost * 2)) break;
+            // 最後に、幽霊を本当の位置へ戻す
+            if (scatter && (target.AmOwner || ghost.Value != now)) Move(target, ghost.Value, ghost.Value, toOwner: true);
+            return;
+        }
+        // 公式サーバーの上限に当たらないよう、送信の枠に残りがある分だけ置く (足りない時は、たまるのを待って続きを置く)
+        int others = Main.AllPlayerControls.Count(pc => pc.PlayerId != target.PlayerId && !pc.AmOwner);
+        if (!scatter || SnapToBudget.HasHeadroom(SnapReserve + 2f))
+        {
             var pos = origin;
             if (scatter)
             {
                 float r = OptionScatterRange.GetFloat();
                 pos += new Vector2(UnityEngine.Random.Range(-r, r), UnityEngine.Random.Range(-r, r));
+                Move(target, pos, ghost.Value, toOwner: !SnapToBudget.HasHeadroom(SnapReserve + others));
+                sentTo = pos;
             }
-            SendBody(target, pos, scatter);
+            SendBody(target);
+            remaining--;
         }
-        // 最後に元の場所へ戻す (幽霊の位置)
-        remaining -= n;
-        if (remaining > 0)
-            _ = new LateTask(() => SpawnBodies(target, origin, remaining, sent + n), BatchInterval, "OverKiller.Bodies");
-        else if (scatter)
-            SendSnap(target, origin);
+        _ = new LateTask(() => SpawnBodies(target, origin, remaining, ghost, sentTo), BodyInterval, "OverKiller.Bodies");
     }
 
     ushort lastSid;
     bool hasSid;
-    /// <summary>殺された人以外の画面で、殺された人の位置を動かす</summary>
-    void SendSnap(PlayerControl target, Vector2 pos)
+    ushort NextSid(PlayerControl target)
+    {
+        ushort sid = (ushort)(target.NetTransform.lastSequenceId + 5);
+        if (hasSid && !NetHelpers.SidGreaterThan(sid, lastSid)) sid = (ushort)(lastSid + 1);
+        lastSid = sid;
+        hasSid = true;
+        return sid;
+    }
+
+    static void WriteSnap(PlayerControl target, Vector2 pos, ushort sid, int clientId = -1)
+    {
+        var writer = AmongUsClient.Instance.StartRpcImmediately(target.NetTransform.NetId, (byte)RpcCalls.SnapTo, SendOption.Reliable, clientId);
+        NetHelpers.WriteVector2(pos, writer);
+        writer.Write(sid);
+        AmongUsClient.Instance.FinishRpcImmediately(writer);
+    }
+
+    /// <summary>
+    /// 殺された人を <paramref name="pos"/> へ動かす (死体は殺された人の位置に出る)。
+    /// 送信の枠に余裕がある時は、殺された人以外へ 1 人ずつ送る。余裕が無い時 (<paramref name="toOwner"/>) は全員へ 1 本で送り、
+    /// 殺された人の画面は続けて元の位置 <paramref name="ghost"/> へ戻す
+    /// </summary>
+    void Move(PlayerControl target, Vector2 pos, Vector2 ghost, bool toOwner)
     {
         try
         {
-            var net = target.NetTransform;
-            ushort sid = (ushort)(net.lastSequenceId + 5);
-            if (hasSid && !NetHelpers.SidGreaterThan(sid, lastSid)) sid = (ushort)(lastSid + 1);
-            lastSid = sid;
-            hasSid = true;
+            ushort sid = NextSid(target);
+            if (!target.AmOwner) target.NetTransform.SnapTo(pos, sid);
+            if (toOwner)
+            {
+                WriteSnap(target, pos, sid);
+                int own = target.GetClientId();
+                if (!target.AmOwner && own >= 0 && pos != ghost) WriteSnap(target, ghost, NextSid(target), own);
+                return;
+            }
             foreach (var pc in Main.AllPlayerControls)
             {
-                if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.PlayerId == target.PlayerId) continue;
-                if (pc.AmOwner)
-                {
-                    net.SnapTo(pos, sid);
-                    continue;
-                }
+                if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.AmOwner || pc.PlayerId == target.PlayerId) continue;
                 int clientId = pc.GetClientId();
-                if (clientId < 0) continue;
-                var writer = AmongUsClient.Instance.StartRpcImmediately(net.NetId, (byte)RpcCalls.SnapTo, SendOption.Reliable, clientId);
-                NetHelpers.WriteVector2(pos, writer);
-                writer.Write(sid);
-                AmongUsClient.Instance.FinishRpcImmediately(writer);
+                if (clientId >= 0) WriteSnap(target, pos, sid, clientId);
             }
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(OverKiller)); }
     }
-    /// <summary>殺された人以外の画面で、<paramref name="pos"/> にもう 1 つ死体を置く</summary>
-    void SendBody(PlayerControl target, Vector2 pos, bool scatter)
+
+    /// <summary>殺された人以外の画面で、殺された人の今の位置にもう 1 つ死体を置く</summary>
+    void SendBody(PlayerControl target)
     {
-        if (scatter) SendSnap(target, pos);
         try
         {
             const MurderResultFlags flags = MurderResultFlags.Succeeded | MurderResultFlags.DecisionByHost;
