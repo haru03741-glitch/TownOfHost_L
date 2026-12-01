@@ -81,6 +81,11 @@ public sealed class CustomNetObject
     private const int MaxSpriteBytes = 600;
     private const int MaxPacketBytes = 1000;
 
+    // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
+    // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
+    private const float SeatDelay = 4f;
+    private const ushort SeatSidStep = 4;
+
     private enum State { Waiting, Spawned, Visible, Sprited, Live, Gone }
 
     private static readonly List<CustomNetObject> all = new();
@@ -92,6 +97,7 @@ public sealed class CustomNetObject
     private static float nextSpritePacketAt;
     // 会議中 (追放の演出を含む) は見た目の包みを送らない。名前を戻す側の PlayerInfo が会議中は送られず、絵の名前がホストに残るため
     private static bool inMeeting;
+    private static float seatFixAt = float.PositiveInfinity;
     // まとめて同じ絵に変える CNO (ChangeSpriteAll)。1 つの包みで送る
     private static List<CustomNetObject> pendingGroup;
 
@@ -101,6 +107,7 @@ public sealed class CustomNetObject
     private float stepAt;
     private string pendingSprite;
     private bool moved;
+    private bool seated;
     private float lastSnapAt = float.NegativeInfinity;
     private float settleAt = float.PositiveInfinity;
     // この人の画面にだけ出す (ほかの客へは出し終えてから消す)。null なら全員
@@ -447,6 +454,7 @@ public sealed class CustomNetObject
         introEndedAt = null;
         lastMeetingAt = float.NegativeInfinity;
         nextSpawnAt = nextSpritePacketAt = 0f;
+        seatFixAt = float.PositiveInfinity;
     }
 
     // ---- 毎フレーム ----
@@ -455,11 +463,25 @@ public sealed class CustomNetObject
     {
         float now = Time.realtimeSinceStartup;
         // CNO が 1 体も無い会議でも数えておく (会議の後に作った CNO を、明けて 10 秒の間に出さないため)
+        bool wasInMeeting = inMeeting;
         inMeeting = MeetingHud.Instance || ExileController.Instance;
+        if (inMeeting != wasInMeeting) seatFixAt = inMeeting ? now + SeatDelay : now;
         if (GameSession.Current != null && inMeeting) lastMeetingAt = now;
         if (all.Count == 0) return;
         var client = AmongUsClient.Instance;
         if (!client || !client.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return;
+
+        if (now >= seatFixAt)
+        {
+            seatFixAt = float.PositiveInfinity;
+            // 分身は DecoyClone が位置を受け持つ
+            foreach (var obj in all)
+            {
+                if (obj.state == State.Waiting || !obj.pc || obj.cloneOf is not null) continue;
+                obj.pc.NetTransform.lastSequenceId += SeatSidStep;
+                obj.seated = true;
+            }
+        }
 
         if (pendingGroup != null && now >= nextSpritePacketAt && !inMeeting)
         {
@@ -854,6 +876,14 @@ public sealed class CustomNetObject
 
     private void UpdatePosition(float now)
     {
+        if (seated)
+        {
+            if (!SnapToBudget.CanSend()) return;
+            SendSnap(now, SendOption.Reliable);
+            seated = moved = false;
+            settleAt = float.PositiveInfinity;
+            return;
+        }
         if (moved)
         {
             if (now - lastSnapAt < MoveSendGap || !SnapToBudget.CanSend()) return;
