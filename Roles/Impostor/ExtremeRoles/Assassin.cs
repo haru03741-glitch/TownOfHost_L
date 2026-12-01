@@ -70,6 +70,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     {
         NowUse = false;
         isDeadCache = new();
+        hostShownTo.Clear();
     }
     public AssassinMeeting NowState;
     static Dictionary<byte, (bool isDead, bool Disconnected)> isDeadCache = new();
@@ -318,19 +319,47 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                     _ = new LateTask(() =>
                     {
                         Main.AllPlayerControls.DoIf(pc => !pc.AmOwner && pc.PlayerId != selfId && pc.GetClientId() >= 0,
-                        pc => Utils.GetPlayerById(0).RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId()));
+                        ShowHostAsCrew);
                     }, 2.5f, "");
                     // アサシン会議の段取りなので役職が外れても走らせる
                     _ = new LateTask(() =>
                     {//ホストだけSetRoleして復活させる。
                         if (AbortIfLeft()) return;
                         Main.AllPlayerControls.DoIf(pc => !pc.AmOwner && pc.PlayerId != Player.PlayerId && pc.GetClientId() >= 0,
-                        pc => Utils.GetPlayerById(0).RpcSetRoleDesync(RoleTypes.Crewmate, pc.GetClientId()));
+                        ShowHostAsCrew);
                         ReportDeadBodyPatch.ExReportDeadBody(Player, null, false, "AssassinMeeting", "#ff1919");
                     }, 3, "");
                 }
             }//, 0.5f, "AssassinShori");
         }
+    }
+    // アサシン会議の間、ホストを生きたクルーとして送った見る人。会議明けに戻す
+    static readonly HashSet<byte> hostShownTo = new();
+    static void ShowHostAsCrew(PlayerControl seer)
+    {
+        // 会議の間だけの見え方なので、生きている時の見え方の表には書かない
+        RoleView.Send(PlayerControl.LocalPlayer, seer, RoleTypes.Crewmate, transient: true);
+        hostShownTo.Add(seer.PlayerId);
+    }
+    /// <summary>
+    /// アサシン会議でクルーに見せたホストを、元の見え方 (死者・GM は幽霊) へ戻す。
+    /// 暗転対策の会議明けの幽霊の送りは、自分がキル役の人には送らないので、ここで戻さないと生き返って見えたまま残る
+    /// </summary>
+    public static void RestoreHostView()
+    {
+        if (hostShownTo.Count == 0) return;
+        var host = PlayerControl.LocalPlayer;
+        bool sent = false;
+        foreach (var id in hostShownTo)
+        {
+            var seer = Utils.GetPlayerById(id);
+            if (seer == null || seer.Data == null || seer.Data.Disconnected) continue;
+            // もう別の役職を送ってある画面は触らない
+            if (!RoleView.TryGetOnScreen(seer, host, out var now) || now != RoleTypes.Crewmate) continue;
+            sent |= RoleView.SendIfChanged(host, seer, host.IsAlive() ? RoleView.Living(host, seer) : RoleView.Ghost(host, seer));
+        }
+        hostShownTo.Clear();
+        if (sent) Revive.BeginSettling();
     }
     bool HasLeft() => Player == null || Player.Data == null || Player.Data.Disconnected;
     /// <summary>
@@ -354,6 +383,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         GameDataSerializePatch.SerializeMessageCount++;
         AntiBlackout.SendGameData();
         GameDataSerializePatch.SerializeMessageCount--;
+        RestoreHostView();
         // 役職名の見え方は NowState で変わるので出し直す
         Utils.NotifyRoles();
         return true;

@@ -90,6 +90,9 @@ public static class RoleHooks
     static void ApplyAfterMeetingRoles()
     {
         if (!AmongUsClient.Instance.AmHost || GameStates.IsMeeting || !GameStates.IsInGame) return;
+        // アサシン会議のために、ホストを生きたクルーとして送った画面を戻す
+        try { TownOfHostL.Roles.Impostor.Assassin.RestoreHostView(); }
+        catch (System.Exception ex) { Logger.Exception(ex, "Assassin.RestoreHostView"); }
         foreach (var pc in Main.AllPlayerControls)
         {
             if (!pc.IsAlive()) continue;
