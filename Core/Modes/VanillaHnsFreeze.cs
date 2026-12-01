@@ -32,7 +32,16 @@ public static class VanillaHnsFreeze
 
     // 氷の塊 (4×6 マス)
     private const byte ColorCyan = 10;
-    private const string IceSprite = "<size=85%><line-height=97%><cspace=0.16em><mark=#e8fbff>WWWW</mark>\n<mark=#e8fbff>W</mark><mark=#ffffff>W</mark><mark=#9fe4fa>W</mark><mark=#6fc6ea>W</mark>\n<mark=#e8fbff>W</mark><mark=#9fe4fa>WW</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>W</mark><mark=#ffffff>W</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>WW</mark><mark=#4aa6d2>W</mark>\n<mark=#6fc6ea>WWW</mark><mark=#4aa6d2>W</mark>\n<alpha=#00>W\nW";
+    private const string IceTags = "<size=85%><line-height=97%><cspace=0.16em>";
+    private const string IceSprite = "<mark=#e8fbff>WWWW</mark>\n<mark=#e8fbff>W</mark><mark=#ffffff>W</mark><mark=#9fe4fa>W</mark><mark=#6fc6ea>W</mark>\n<mark=#e8fbff>W</mark><mark=#9fe4fa>WW</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>W</mark><mark=#ffffff>W</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>WW</mark><mark=#4aa6d2>W</mark>\n<mark=#6fc6ea>WWW</mark><mark=#4aa6d2>W</mark>\n<alpha=#00>W\nW";
+
+    // 氷の上に溶け具合の目盛りを 4 マス載せる。絵は縦の中央揃えなので、下にも透明な行を足して氷の位置を変えない
+    private static string Sprite(int bars)
+    {
+        string on = bars > 0 ? $"<mark=#ff9a1f>{new string('W', bars)}</mark>" : "";
+        string off = bars < 4 ? $"<mark=#1f3a4d>{new string('W', 4 - bars)}</mark>" : "";
+        return $"{IceTags}{on}{off}\n{IceSprite}\nW";
+    }
 
     // 出し終えた後にも見た目を送り直す (画面が 0.5 秒ほど止まった客では、出す時の送り直しも間に合わない)
     private static readonly float[] RefreshDelays = [1.5f, 4f];
@@ -84,7 +93,7 @@ public static class VanillaHnsFreeze
         VanillaHnsSpeed.Clear(id, WhyRescue);
         VanillaHnsSpeed.Set(id, Why, 0f);
         // 氷を頭上の名前の下に重ねる
-        ice.Object = CustomNetObject.Create(IceSprite, target.GetTruePosition(), ColorCyan);
+        ice.Object = CustomNetObject.Create(Sprite(0), target.GetTruePosition(), ColorCyan);
         // 長く残る物なので、客の画面が止まった時に借りた人の姿のまま残らないよう送り直す
         ice.Object.ResendSprite();
         foreach (var delay in RefreshDelays)
@@ -171,7 +180,9 @@ public static class VanillaHnsFreeze
                 continue;
             }
             int bars = Math.Min(4, (int)(ice.Progress * 4f) + (near.Count > 0 ? 1 : 0));
-            var gauge = new string('■', bars) + new string('□', 4 - bars);
+            // 目盛りは氷の絵に出す。氷が出せていない間だけ文に付ける
+            ice.Object?.ChangeSprite(Sprite(bars));
+            var gauge = ice.Object?.IsLive == true ? "" : new string('■', bars) + new string('□', 4 - bars);
             var text = bars > 0 ? string.Format(GetString("VanillaHns.Thawing"), gauge)
                 : !Breaks ? GetString("VanillaHns.FrozenForever")
                 : guarded ? GetString("VanillaHns.FrozenGuarded")
