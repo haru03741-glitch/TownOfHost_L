@@ -15,6 +15,7 @@ namespace TownOfHostL.Roles.Impostor;
 /// 決めた秒数止まっている人 (とベントの中の人) だけが見え、キルできる。
 /// 動いている人は、本人の画面だけで守護天使にして隠す (動き出しと止まった時にだけ役職を送る)。
 /// 位置は本物のままなので、隠れている間のベント・はしご・キル (死体の位置) もそのまま正しく映る。
+/// 本編は幽霊のペットを毎フレーム見せるので、隠す人のペットは本人の画面から外し、見せる時に付け直す。
 /// 会議の前に全員を生きている時の見え方へ戻す。
 /// </summary>
 public sealed class SilentKiller : RoleBase, IImpostor
@@ -76,8 +77,17 @@ public sealed class SilentKiller : RoleBase, IImpostor
     readonly Dictionary<byte, bool> LocalVisible = new();
     // サイレントキラーの画面で隠している人と、隠す前の見え方 (暗転対策の身代わりのこともある)
     readonly Dictionary<byte, RoleTypes> hidden = new();
-    // その人の PlayerInfo を送った時刻。届くと客の手元で生存に戻って見えるので、隠している人は守護天使を送り直す
-    static readonly Dictionary<byte, float> infoSentAt = new();
+    // サイレントキラーの画面でペットを外したままの人
+    readonly HashSet<byte> petless = new();
+    // ペットを書き換えた人の、最後に送った通し番号 (受け手は手元より新しい番号しか受け付けない)
+    readonly Dictionary<byte, byte> petSequence = new();
+    // その人の見え方を送り直す時刻。PlayerInfo が届くと客の手元で生存に戻って見え、変身するとペットも着せ直されるので、
+    // 隠している人は守護天使とペットなしを送り直す
+    static readonly Dictionary<byte, float> redressAt = new();
+    // 送り直しを済ませた時刻
+    readonly Dictionary<byte, float> redressed = new();
+    // 変身の演出が終わって着せ直されるまで
+    const float ShiftDelay = 1.5f;
     const float RehideDelay = 0.1f;
     int hideOffset;
     float hideFrom;
@@ -110,7 +120,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
             if (RealPos.Count > 0) RestoreAll();
             return;
         }
-        if (!GameStates.IsInTask || GameStates.Intro) return;
+        if (!GameStates.IsInTask || GameStates.Intro || GameEndChecker.EndingStarted) return;
 
         tokens = Mathf.Min(SendsPerSecond, tokens + Time.fixedDeltaTime * SendsPerSecond);
         bool canHide = Player.AmOwner || (!AntiBlackout.IsRevertPending && !Revive.IsSettling && Time.time >= hideFrom);
@@ -127,6 +137,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
             {
                 // 死ねば本編の幽霊になるので戻さない
                 hidden.Remove(id);
+                petless.Remove(id);
                 continue;
             }
             if (OptCanSeeNakama.GetBool() && p.GetCustomRole().IsImpostor()) continue;
@@ -147,29 +158,79 @@ public sealed class SilentKiller : RoleBase, IImpostor
             }
             // ほかの処理 (暗転対策など) がこの人の役職を送り直していたら、もう見えている
             if (hidden.ContainsKey(id) && RoleView.TryGetOnScreen(Player, p, out var now) && now != RoleTypes.GuardianAngel) hidden.Remove(id);
-            if (hidden.ContainsKey(id) && !visible && tokens >= 1f && infoSentAt.TryGetValue(id, out float at) && Time.time - at >= RehideDelay)
+            bool isHidden = hidden.ContainsKey(id);
+            if (tokens >= 1f && (!isHidden || !visible) && redressAt.TryGetValue(id, out float at) && Time.time >= at
+                && (!redressed.TryGetValue(id, out float done) || done < at))
             {
-                infoSentAt.Remove(id);
-                tokens -= 1f;
-                RoleView.Send(p, Player, RoleTypes.GuardianAngel, transient: true);
+                redressed[id] = at;
+                // 見えている人は、ペットを書き換えたことがある時だけ今のペットにそろえる
+                if (isHidden) SendLook(new() { (p, RoleTypes.GuardianAngel, "") });
+                else if (petSequence.ContainsKey(id)) SendLook(new() { (p, null, PetOf(p)) });
             }
-            if (!canHide || visible != hidden.ContainsKey(id) || tokens < 1f) continue;
-            tokens -= 1f;
-            if (visible) Reveal(p);
+            // ほかの処理が見せた人に、外したペットを付け直す
+            if (visible && !isHidden && tokens >= 1f && petless.Contains(id)) SendLook(new() { (p, null, PetOf(p)) });
+            if (!canHide || visible != isHidden || tokens < 1f) continue;
+            if (visible)
+            {
+                hidden.Remove(id, out var before);
+                SendLook(new() { (p, before, PetOf(p)) });
+            }
             else
             {
-                infoSentAt.Remove(id);
                 hidden[id] = RoleView.TryGetOnScreen(Player, p, out var before) ? before : RoleView.Living(p, Player);
-                RoleView.Send(p, Player, RoleTypes.GuardianAngel, transient: true);
+                SendLook(new() { (p, RoleTypes.GuardianAngel, "") });
             }
         }
     }
 
-    /// <summary>サイレントキラー本人の画面の <paramref name="target"/> を、隠す前の見え方へ戻す</summary>
-    void Reveal(PlayerControl target)
+    // 変身中は、変身した見た目のペット
+    static string PetOf(PlayerControl target)
+        => (target.CurrentOutfitType == PlayerOutfitType.Shapeshifted ? target.CurrentOutfit : target.Data.DefaultOutfit)?.PetId ?? "";
+
+    /// <summary>サイレントキラー本人の画面の役職とペットを、1 つのパケットで送る (役職が null の人はペットだけ)</summary>
+    void SendLook(List<(PlayerControl target, RoleTypes? role, string pet)> looks)
     {
-        if (!hidden.Remove(target.PlayerId, out var before)) return;
-        RoleView.Send(target, Player, before, transient: true);
+        int clientId = Player.GetClientId();
+        if (clientId < 0) return;
+        bool petOnly = GameEndChecker.BlocksRoleSend;
+        // 懐中電灯の点け直しの最中は、終わってから送る
+        if (!petOnly && Flashlight.IsHolding(Player.PlayerId))
+        {
+            Flashlight.RunAfterHold(Player.PlayerId, () => { if (Player != null) SendLook(looks); });
+            return;
+        }
+        tokens -= looks.Count;
+        var sender = CustomRpcSender.Create("SilentKiller", SendOption.Reliable);
+        sender.StartMessage(clientId);
+        foreach (var (target, role, pet) in looks)
+        {
+            if (target == null || target.Data == null || target.Data.Disconnected) continue;
+            if (role.HasValue && !petOnly) sender.WriteSetRole(target, Player, role.Value, transient: true);
+            WritePet(sender, target, pet);
+        }
+        sender.EndMessage();
+        sender.SendMessage();
+    }
+
+    void WritePet(CustomRpcSender sender, PlayerControl target, string pet)
+    {
+        byte id = target.PlayerId;
+        if (pet == "") petless.Add(id); else petless.Remove(id);
+        byte real = target.Data.DefaultOutfit.PetSequenceId;
+        if (!petSequence.TryGetValue(id, out byte last)) last = real;
+        // PlayerInfo が届くと受け手の番号は本物に戻るので、本物と最後に送った番号のどちらから見ても新しい番号を使う
+        // (差が 127 までなら新しいと見なされる)。離れすぎたら 3 回に分けて一周させ、本物の近くへ戻す
+        byte end = (byte)(last + 1);
+        if ((byte)(last - real) >= 100)
+        {
+            end = (byte)(real + 10);
+            Write((byte)(end + 56));
+            Write((byte)(end + 156));
+        }
+        Write(end);
+        petSequence[id] = end;
+
+        void Write(byte sequence) => sender.StartRpc(target.NetId, (byte)RpcCalls.SetPetStr).Write(pet).Write(sequence).EndRpc();
     }
 
     void SetLocalVisible(PlayerControl target, bool visible)
@@ -183,24 +244,22 @@ public sealed class SilentKiller : RoleBase, IImpostor
     void RestoreAll()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        var back = new List<PlayerControl>();
+        var back = new List<(PlayerControl, RoleTypes?, string)>();
         foreach (var p in Main.AllPlayerControls)
         {
-            if (p.PlayerId == Player.PlayerId || !p.IsAlive()) continue;
-            if (Player.AmOwner) p.Visible = !p.inVent;
-            else if (hidden.ContainsKey(p.PlayerId) && (!RoleView.TryGetOnScreen(Player, p, out var now) || now == RoleTypes.GuardianAngel)) back.Add(p);
+            byte id = p.PlayerId;
+            if (id == Player.PlayerId || !p.IsAlive() || p.Data == null) continue;
+            if (Player.AmOwner)
+            {
+                p.Visible = !p.inVent;
+                continue;
+            }
+            RoleTypes? role = hidden.TryGetValue(id, out var before) && (!RoleView.TryGetOnScreen(Player, p, out var now) || now == RoleTypes.GuardianAngel) ? before : null;
+            if (role.HasValue || petless.Contains(id)) back.Add((p, role, PetOf(p)));
         }
-        int clientId = Player.GetClientId();
-        // 大勢を一度に戻すので、1 つのパケットに束ねる (懐中電灯の点け直しの最中は、後回しにする送り方へ任せる)
-        if (back.Count > 1 && clientId >= 0 && !GameEndChecker.BlocksRoleSend && !Flashlight.IsHolding(Player.PlayerId))
-        {
-            var sender = CustomRpcSender.Create("SilentKiller.RestoreAll", Hazel.SendOption.Reliable);
-            sender.StartMessage(clientId);
-            foreach (var p in back) sender.WriteSetRole(p, Player, hidden[p.PlayerId], transient: true);
-            sender.EndMessage();
-            sender.SendMessage();
-        }
-        else foreach (var p in back) Reveal(p);
+        // 大勢を一度に戻すので、1 つのパケットに束ねる
+        if (back.Count > 0 && GameStates.IsInGame) SendLook(back);
+        petless.Clear();
         hidden.Clear();
         RealPos.Clear();
         StopTimer.Clear();
@@ -209,7 +268,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
     [Attributes.GameModuleInitializer]
     public static void Init()
     {
-        infoSentAt.Clear();
+        redressAt.Clear();
         active = 0;
     }
     public override void Add() => active++;
@@ -221,8 +280,25 @@ public sealed class SilentKiller : RoleBase, IImpostor
     {
         public static void Postfix(NetworkedPlayerInfo __instance, bool __result)
         {
-            if (active > 0 && __result) infoSentAt[__instance.PlayerId] = Time.time;
+            if (active > 0 && __result) redressAt[__instance.PlayerId] = Time.time + RehideDelay;
         }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Shapeshift))]
+    static class ShiftedPatch
+    {
+        public static void Postfix(PlayerControl __instance, bool animate)
+        {
+            if (active > 0) redressAt[__instance.PlayerId] = Time.time + (animate ? ShiftDelay : RehideDelay);
+        }
+    }
+
+    /// <summary>試合の終わりの送信の前に、隠している人を戻す (結果の画面にペットが出るように)</summary>
+    public static void RestoreForGameEnd()
+    {
+        if (active == 0) return;
+        foreach (var pc in Main.AllPlayerControls)
+            if (pc.GetRoleClass() is SilentKiller role) role.RestoreAll();
     }
 
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => RestoreAll();

@@ -81,6 +81,8 @@ namespace TownOfHostL
                 SkinChangeMode.RpcSetSkin(pc, pc);
             });
             Modules.Net.OutfitSync.SendAllNow();
+            try { Roles.Impostor.SilentKiller.RestoreForGameEnd(); }
+            catch (System.Exception ex) { Logger.Exception(ex, "SilentKiller.RestoreForGameEnd"); }
 
             reason = WinnerResolver.Resolve(reason);
             HamoSabotage.AfterResolve(reason);
