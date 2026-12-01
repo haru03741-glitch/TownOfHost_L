@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 using AmongUs.GameOptions;
+using TownOfHostL.Core;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
@@ -49,11 +51,17 @@ public sealed class FireWorks : RoleBase, IImpostor
         FireWorksRadius,
     }
 
+    // ●の半径 (ふちを含む) が 1 になる文字の大きさ
+    const float MarkSizePerRadius = 27.6f;
+    const int StarSize = 7;
+
     int FireWorksCount;
     float FireWorksRadius;
     int NowFireWorksCount;
     List<Vector3> FireWorksPosition = new();
     FireWorksState State = FireWorksState.Initial;
+    // 置いた花火の印と爆発する範囲の膜 (本人の画面にだけ出す)
+    readonly List<CustomNetObject> marks = new();
 
     public static void SetupCustomOption()
     {
@@ -91,6 +99,7 @@ public sealed class FireWorks : RoleBase, IImpostor
             case FireWorksState.SettingFireWorks:
                 Logger.Info("花火を一個設置", "FireWorks");
                 FireWorksPosition.Add(Player.transform.position);
+                AddMark(Player.transform.position);
                 NowFireWorksCount--;
                 if (NowFireWorksCount == 0)
                     State = Main.AliveImpostorCount <= 1 ? FireWorksState.ReadyFire : FireWorksState.WaitTime;
@@ -138,12 +147,42 @@ public sealed class FireWorks : RoleBase, IImpostor
                     Player.MarkDirtySettings();
                 }
                 State = FireWorksState.FireEnd;
+                ClearMarks();
                 break;
             default:
                 break;
         }
         Utils.NotifyRoles();
     }
+
+    // 爆発する範囲の半透明の膜と、真ん中の★。文字の真ん中が花火の位置に来るように置く
+    void AddMark(Vector2 position)
+    {
+        var size = FireWorksRadius * MarkSizePerRadius;
+        Add(FormattableString.Invariant($"<size={size:0.#}><color=#ff8a1a50>●</color></size>"), 0.15f - 0.00393f * size);
+        Add($"<size={StarSize}><color=#ffd54a>★</color></size>", 0.13f);
+
+        void Add(string sprite, float center)
+        {
+            var mark = CustomNetObject.Create(sprite, position + Vector2.down * center);
+            if (mark == null) return;
+            mark.ShowOnlyTo(Player.PlayerId);
+            // 長く残る物なので、相手の画面が止まった時に借りた人の姿のまま残らないよう送り直す
+            mark.ResendSprite();
+            marks.Add(mark);
+        }
+    }
+    void ClearMarks()
+    {
+        foreach (var mark in marks) mark.Despawn();
+        marks.Clear();
+    }
+    // 起爆できるのは生きている本人だけなので、死んだら消す
+    public override void OnFixedUpdate(PlayerControl player)
+    {
+        if (marks.Count > 0 && !Player.IsAlive()) ClearMarks();
+    }
+    public override void OnDestroy() => ClearMarks();
 
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {

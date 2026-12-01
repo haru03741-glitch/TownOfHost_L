@@ -140,7 +140,8 @@
     "(Impostors):",
     "Whenever you shapeshift, you can place a firework.",
     " After placing all fireworks, you can set them all off at once when you shapeshift once you become the last impostor.",
-    "Once you start placing fireworks, you cannot kill until the fireworks go off."
+    "Once you start placing fireworks, you cannot kill until the fireworks go off.",
+    "The spots and blast areas are shown only on your screen."
   ],
   "SerialKillerInfoLong": [
     "(Impostors):",
