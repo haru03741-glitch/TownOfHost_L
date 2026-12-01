@@ -39,6 +39,7 @@ public class RoomTaskAssign
     public PlainShipRoom TaskPSR;
 
     public Vector2 RoomArrow;
+    private readonly Core.OwnerMark mark = Core.OwnerMark.Letter("◆", "#ffd54a");
 
 
 
@@ -68,8 +69,20 @@ public class RoomTaskAssign
     public static void OnFixedUpdate(PlayerControl player)
     {
         if (AllRoomTasker.Count == 0 || !AllRoomTasker.TryGetValue(player.PlayerId, out var tasker)) return;
-        try { tasker.fixupdate(); }
+        try
+        {
+            tasker.fixupdate();
+            tasker.UpdateMark(player);
+        }
         catch (System.Exception ex) { Logger.Exception(ex, nameof(RoomTaskAssign)); }
+    }
+
+    // 行き先の印。矢印と同じ所に、本人の画面にだけ出す
+    private void UpdateMark(PlayerControl player)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        bool show = TaskRoom.HasValue && player.IsAlive() && (player.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() == true;
+        mark.Set(player, show ? RoomArrow : null);
     }
 
     public static void OnStartMeetingAll()

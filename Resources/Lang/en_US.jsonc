@@ -3873,7 +3873,7 @@
   "AnalyzerInfoLong": [
     "After completing a certain number of tasks, entering the vent designated for each faction allows you to check the number of surviving players in that faction at the start of the meeting.",
     "Madmates are counted as Crewmates, and roles that are excluded from the alive count are not counted.",
-    "The designated vents for each faction are indicated by colored arrows. (<#ff1919>Ⓘ</color>: Impostor <#8cffff>Ⓒ</color>: Crewmate <#cccccc>Ⓝ</color>: Neutral)"
+    "The designated vents for each faction are shown only to you by colored arrows and by marks on the vents. (<#ff1919>Ⓘ</color>: Impostor <#8cffff>Ⓒ</color>: Crewmate <#cccccc>Ⓝ</color>: Neutral)"
   ],
   "MediumInfoLong": "Crewmate: use /cmd sp (ID) in meetings to identify the role of dead players only. The result is sent only to you. You cannot target living players.",
   "HitchhikerInfoLong": "Slow-footed pets can be petted to cling to nearby players like penguins. Petting the pet again will cancel the effect. The cooldown is displayed in the vent.",

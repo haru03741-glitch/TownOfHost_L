@@ -61,7 +61,7 @@ public sealed class FireWorks : RoleBase, IImpostor
     List<Vector3> FireWorksPosition = new();
     FireWorksState State = FireWorksState.Initial;
     // 置いた花火の印と爆発する範囲の膜 (本人の画面にだけ出す)
-    readonly List<CustomNetObject> marks = new();
+    readonly List<OwnerMark> marks = new();
 
     public static void SetupCustomOption()
     {
@@ -164,17 +164,14 @@ public sealed class FireWorks : RoleBase, IImpostor
 
         void Add(string sprite, float center)
         {
-            var mark = CustomNetObject.Create(sprite, position + Vector2.down * center);
-            if (mark == null) return;
-            mark.ShowOnlyTo(Player.PlayerId);
-            // 長く残る物なので、相手の画面が止まった時に借りた人の姿のまま残らないよう送り直す
-            mark.ResendSprite();
+            var mark = new OwnerMark(sprite, center);
+            mark.Set(Player, position);
             marks.Add(mark);
         }
     }
     void ClearMarks()
     {
-        foreach (var mark in marks) mark.Despawn();
+        foreach (var mark in marks) mark.Set(null, null);
         marks.Clear();
     }
     // 起爆できるのは生きている本人だけなので、死んだら消す

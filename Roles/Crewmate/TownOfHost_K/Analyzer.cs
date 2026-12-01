@@ -2,6 +2,7 @@
 using System.Linq;
 using AmongUs.GameOptions;
 using HarmonyLib;
+using TownOfHostL.Core;
 using TownOfHostL.Roles.Core;
 using UnityEngine;
 using static TownOfHostL.Translator;
@@ -62,6 +63,10 @@ public sealed class Analyzer : RoleBase
 
     (int id, Vector3 pos)? ImpVentId; (int id, Vector3 pos)? CrewmateVentId; (int id, Vector3 pos)? NeutralVentId;
     ICollection<CustomRoleTypes> sendtype;
+    // ベントの上の印 (本人の画面にだけ出す)
+    readonly OwnerMark impMark = OwnerMark.Letter("Ⓘ", "#ff1919");
+    readonly OwnerMark crewMark = OwnerMark.Letter("Ⓒ", "#8cffff");
+    readonly OwnerMark neutralMark = OwnerMark.Letter("Ⓝ", "#cccccc");
     enum OptionName
     {
         AnalyzerUseto,
@@ -148,6 +153,20 @@ public sealed class Analyzer : RoleBase
             Player.RpcResetAbilityCooldown(sync: true);
         }
         return false;
+    }
+    public override void OnFixedUpdate(PlayerControl player)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        bool show = Player.IsAlive() && Usecount < Maximum && turnusecount < turnmax && MyTaskState.HasCompletedEnoughCountOfTasks(cantaskcount);
+        impMark.Set(Player, show ? ImpVentId?.pos : null);
+        crewMark.Set(Player, show ? CrewmateVentId?.pos : null);
+        neutralMark.Set(Player, show ? NeutralVentId?.pos : null);
+    }
+    public override void OnDestroy()
+    {
+        impMark.Set(null, null);
+        crewMark.Set(null, null);
+        neutralMark.Set(null, null);
     }
     public override int? UsesRemaining => Maximum - Usecount;
     public override string GetProgressText(bool comms = false)
