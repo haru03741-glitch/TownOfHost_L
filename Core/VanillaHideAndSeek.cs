@@ -352,6 +352,24 @@ public static class VanillaHideAndSeek
     // 部屋に入った直後、本編が HostId を書き終えるのを待つ時間
     private const int JoinWriteWaitMs = 50;
 
+    // 今の部屋の OnGameJoined が済んだか。本編は HostId まで書き終えてから OnGameJoined を予約するので、済んでいれば AmHost を信じてよい
+    private static bool joinSettled;
+
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameJoined))]
+    [Modes.PatchBundle(Modes.PatchBundles.Core)]
+    private static class JoinSettledPatch
+    {
+        [HarmonyPriority(Priority.First)]
+        public static void Prefix() => joinSettled = true;
+    }
+
+    [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.DisconnectInternal))]
+    [Modes.PatchBundle(Modes.PatchBundles.Core)]
+    private static class JoinUnsettledPatch
+    {
+        public static void Prefix() => joinSettled = false;
+    }
+
     // 客として部屋に入ったら Standard を外し、部屋を出た時に戻す。
     // ホストを引き継いでも戻さない (引き継いだ部屋の上で TOHL の開始の処理を動かすと公式サーバーに Hacking で切られる
     // 2026-11-19 実機)。引き継いだ部屋は本編のホストのまま回し、TOHL で遊ぶなら部屋を立て直す。
@@ -362,17 +380,26 @@ public static class VanillaHideAndSeek
         if (state != State.Client)
         {
             bool joined = client != null && client.GameState is InnerNetClient.GameStates.Joined or InnerNetClient.GameStates.Started;
-            if (!joined || client.AmHost) return false;
-            // 本編は通信のスレッドで GameState・ClientId・HostId の順に書く。書き終わる前に読むと、部屋を立てた本人も客に見えるので、少し待って読み直す
-            // (次のフレームへ回すと、部屋に入った時の TOHL の処理が先に走ってしまう)
-            System.Threading.Thread.Sleep(JoinWriteWaitMs);
+            if (!joined) { joinSettled = false; return false; }
             if (client.AmHost) return false;
+            if (!joinSettled)
+            {
+                // 本編は通信のスレッドで GameState・ClientId・HostId の順に書く。書き終わる前に読むと、部屋を立てた本人も客に見える。
+                // 書き終わるまでの時間に上限は無いので、部屋を立てた人 (mode は接続の前に決まる) は OnGameJoined が済むまで客にしない
+                if (client.mode == MatchMakerModes.HostAndClient) return false;
+                // 参加で入った部屋は、次のフレームへ回すと、部屋に入った時の TOHL の処理 (OnGameJoined) が先に走ってしまうので、待って読み直す
+                System.Threading.Thread.Sleep(JoinWriteWaitMs);
+                if (client.AmHost) return false;
+            }
             EnterClient();
             return true;
         }
         bool inRoom = client != null && (client.GameState != InnerNetClient.GameStates.NotJoined || client.connection != null);
-        if (!inRoom)
+        // 部屋の外を見ないまま、自分の部屋を立てる接続が始まった時も客をやめる
+        bool hosting = inRoom && client.GameState == InnerNetClient.GameStates.NotJoined && client.mode == MatchMakerModes.HostAndClient;
+        if (!inRoom || hosting)
         {
+            joinSettled = false;
             LeaveClient();
             return false;
         }
