@@ -78,6 +78,10 @@ public sealed class HadouHoBeam
     // 撃ち手の足元にスキャンの輪を出しているか (出す・止めるの電文を重ねて送らない)
     private bool scanning;
 
+    /// <summary>ゲートと線が客の画面に出ている (ため・発射の知らせの文が要らない)。</summary>
+    public bool Shown => gate != null && line != null && gate.IsLive && line.IsLive;
+    private bool wasShown;
+
     /// <summary>向きを決める段の途中 (ボタンは押されたが、まだためていない)。</summary>
     public bool Pending => pendingStart != null;
     private bool tracking;
@@ -247,6 +251,12 @@ public sealed class HadouHoBeam
             start();
         }
         Shake();
+        // 知らせの文は CNO が出ている間は出さないので、出た時と消えた時に名前を組み直す
+        if (Shown != wasShown)
+        {
+            wasShown = !wasShown;
+            Utils.NotifyRoles(ForceLoop: true);
+        }
         if (!drawnByClientEffects || !ClientEffects.BeamOn) return;
         Hide(gate, ref hiddenGate);
         Hide(line, ref hiddenLine);

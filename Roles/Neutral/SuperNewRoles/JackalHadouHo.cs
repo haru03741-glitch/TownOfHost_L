@@ -1598,7 +1598,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
         seen ??= seer;
 
-        if (seen != seer || isForMeeting || !Player.IsAlive()) return "";
+        if (seen != seer || isForMeeting || !Player.IsAlive() || beam?.Shown == true) return "";
 
         if (IsSuperCharging && seer.PlayerId != Player.PlayerId)
 

@@ -474,7 +474,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;
-        if (seen != seer || isForMeeting || !Player.IsAlive()) return "";
+        if (seen != seer || isForMeeting || !Player.IsAlive() || beam?.Shown == true) return "";
         if (IsCharging && seer.PlayerId != Player.PlayerId)
             return $"\n<color=#ff0000>{string.Format(Translator.GetString("SheriffHadouHoChargingOthers"), (int)Mathf.Max(0f, ChargeTime - chargeTimer))}</color>";
         if (ShowBeamMark && seer.PlayerId != Player.PlayerId)

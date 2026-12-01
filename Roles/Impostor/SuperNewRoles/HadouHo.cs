@@ -355,7 +355,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
     public string GetLowerTextOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;
-        if (seen != seer || isForMeeting || !Player.IsAlive()) return "";
+        if (seen != seer || isForMeeting || !Player.IsAlive() || beam?.Shown == true) return "";
         if (IsCharging && seer.PlayerId != Player.PlayerId) return $"\n<size=100%><color=#ff0000>{string.Format(TownOfHostL.Translator.GetString("HadouHoCharging"), (int)Mathf.Max(0f, ChargeTime - chargeTimer))}</color></size>";
         if (ShowBeamMark && seer.PlayerId != Player.PlayerId) return $"\n<size=100%><color=#ff0000>{TownOfHostL.Translator.GetString("HadouHoBeaming")}</color></size>";
         return "";
