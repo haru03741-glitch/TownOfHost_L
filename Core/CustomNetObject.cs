@@ -50,15 +50,19 @@ public sealed class CustomNetObject
     /// <summary>本編の色の番号 (Palette.PlayerColors)。</summary>
     public const byte ColorBlack = 6, ColorPurple = 8;
     /// <summary>
-    /// 体を絵からどれだけ北へ離すか。どのマップでも、絵の見える所から体が映らない長さにする。
+    /// 体を絵から北へ離す距離の刻み。体がいつも y = <see cref="BandBottom"/>〜<see cref="MaxCoordinate"/> (どのマップからも映らない高さ) に
+    /// 来るよう、絵の高さに応じて何倍かにする。
     /// </summary>
-    private const float Lift = 33f;
-    // 名前の文字を Lift だけ下げる指定。文字は縦の中央揃えなので、下げた分の半分だけ動く
-    // (100em で 8.05。絵の大きさ・行の数を変えても同じ。2026-12-01 実測)
-    private const string LowerTag = "<voffset=-410em>";
+    private const float Lift = 18f;
+    private const float BandBottom = 32f;
+    // 動いている物は、体がここより下がるまで距離を変えない (境目で揺れる物が見た目を送り直し続けないように)
+    private const float BandSlack = 31f;
+    // 名前の文字は縦の中央揃えなので、voffset で下げた分の半分だけ動く (絵の大きさ・行の数を変えても同じ。2026-12-01 実測)
+    private const float ShiftPerEm = 0.0805f;
     // 行の間隔を決めていない複数行の絵は、自動の行間に下げた分が足されて行がばらばらになるので、間隔を決める
-    private static string Lowered(string sprite)
-        => LowerTag + (sprite.Contains('\n') && !sprite.Contains("<line-height") ? "<line-height=100%>" : "") + sprite;
+    private static string Lowered(string sprite, int level)
+        => FormattableString.Invariant($"<voffset={-level * Lift / ShiftPerEm:0.#}em>")
+            + (sprite.Contains('\n') && !sprite.Contains("<line-height") ? "<line-height=100%>" : "") + sprite;
     // 電文で送れる座標の端 (本編の NetHelpers)
     private const float MaxCoordinate = 50f;
     // spawn 前の置き場 (誰にも見えない所)
@@ -151,11 +155,23 @@ public sealed class CustomNetObject
 
     // 体を絵の所に置く (体そのものを使う物)
     private readonly bool bodyAtSprite;
+    // 体を Lift の何倍離しているか
+    private int liftLevel = 2;
+
+    // 距離を選び直す。変わったら true。地図の外へ置く物はそのまま
+    private bool ChooseLift()
+    {
+        if (bodyAtSprite || Position.y >= BandBottom) return false;
+        float y = Position.y + liftLevel * Lift;
+        if (y >= BandSlack && y <= MaxCoordinate) return false;
+        liftLevel = Mathf.CeilToInt((BandBottom - Position.y) / Lift);
+        return true;
+    }
 
     /// <summary>
     /// 体の位置 (電文で送る座標)。地図の外に置いた物 (<see cref="MaxCoordinate"/> を超える) は端に留める
     /// </summary>
-    public Vector2 BodyPosition => WaitsOutside ? Hidden : bodyAtSprite || cloneOf is not null ? Position : new(Position.x, Mathf.Min(Position.y + Lift, MaxCoordinate));
+    public Vector2 BodyPosition => WaitsOutside ? Hidden : bodyAtSprite || cloneOf is not null ? Position : new(Position.x, Mathf.Min(Position.y + liftLevel * Lift, MaxCoordinate));
 
     // 見る人を絞る物は、ほかの客から消し終えるまで地図の外で待つ (先に置くと、消すまでの間ほかの人に見える)
     private bool WaitsOutside => !bodyAtSprite && state != State.Live && (onlyVisibleTo != null || hiddenFrom != null);
@@ -166,6 +182,7 @@ public sealed class CustomNetObject
         Sprite = ClampSprite(sprite);
         Position = position;
         this.bodyColorId = bodyColorId;
+        ChooseLift();
     }
 
     /// <summary>
@@ -357,6 +374,8 @@ public sealed class CustomNetObject
         if (state == State.Gone) return;
         Position = position;
         moved = true;
+        // 出し終えてからもう一度見た目を送る (出す前なら、出す時の見た目が変わるだけ)
+        if (ChooseLift() && state is (State.Sprited or State.Live)) pendingSprite = Sprite;
     }
 
     public void ChangeSprite(string sprite)
@@ -488,6 +507,13 @@ public sealed class CustomNetObject
             var group = pendingGroup;
             pendingGroup = null;
             group.RemoveAll(o => o.state != State.Live || !o.pc);
+            // 体を離す距離が違う物は、見た目の文字が違うので次の包みに分ける
+            var rest = group.FindAll(o => o.liftLevel != group[0].liftLevel);
+            if (rest.Count > 0)
+            {
+                group.RemoveAll(rest.Contains);
+                pendingGroup = rest;
+            }
             if (group.Count > 0)
             {
                 try { SendSprite(now, group[0].Sprite, group[0].bodyColorId, group, first: null); }
@@ -731,7 +757,7 @@ public sealed class CustomNetObject
         {
             w.StartMessage(5);
             w.Write(client.GameId);
-            outfit.PlayerName = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite));
+            outfit.PlayerName = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite, targets[0].liftLevel));
             outfit.ColorId = bodyColor;
             outfit.HatId = outfit.SkinId = outfit.PetId = outfit.VisorId = "";
             w.StartMessage(1);
