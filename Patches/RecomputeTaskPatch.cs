@@ -1,4 +1,5 @@
 using HarmonyLib;
+using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL
 {
@@ -24,6 +25,13 @@ namespace TownOfHostL
                     {
                         __instance.TotalTasks++;
                         if (task.Complete) __instance.CompletedTasks++;
+                    }
+                    // 部屋タスクを持つ役職 (マーリンなど) は、部屋タスクもタスク勝利に数える
+                    if (p.Object is { } owner && owner && owner.GetRoleClass() is Roles.Core.Interfaces.IRoomTasker roomTasker
+                        && roomTasker.GetMaxTaskCount() is int roomTasks)
+                    {
+                        __instance.TotalTasks += roomTasks;
+                        __instance.CompletedTasks += System.Math.Min(roomTasks, roomTasker.GetMyRoomData(p.PlayerId)?.completeroom ?? 0);
                     }
                 }
             }

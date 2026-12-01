@@ -151,6 +151,7 @@ public class RoomTaskAssign
 
 
                     (player?.GetRoleClass() as IRoomTasker)?.OnComplete(completeroom);
+                    GameData.Instance.RecomputeTaskCounts();
 
 
 
