@@ -71,6 +71,9 @@ public static class VanillaHnsAbilities
         finally { hostCall = false; }
     }
 
+    /// <summary>守護天使に守られているか。</summary>
+    internal static bool IsGuarded(byte id) => protectedUntil.TryGetValue(id, out var t) && Now < t;
+
     private static bool CanUse(byte id) => !usedAt.ContainsKey(id) && !(readyAt.TryGetValue(id, out var r) && Now < r);
 
     // 戻す要求を待たせるか。待たせたら、長さが過ぎた時に Tick で通す

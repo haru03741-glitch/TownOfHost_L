@@ -63,7 +63,7 @@ public static class VanillaHnsPortalMaker
         foreach (var pc in Players.All)
         {
             if (!pc || pc.Data == null || pc.Data.IsDead || pc.Data.Disconnected || CustomNetObject.Is(pc)) continue;
-            if (pc.inVent || pc.onLadder || pc.inMovingPlat) continue;
+            if (pc.inVent || pc.onLadder || pc.inMovingPlat || VanillaHnsFreeze.IsFrozen(pc.PlayerId)) continue;
 
             Vector2 pos = pc.GetTruePosition();
             int near = Vector2.Distance(portals[0].Position, pos) <= EnterRange ? 0

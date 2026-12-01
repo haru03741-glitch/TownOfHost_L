@@ -115,6 +115,18 @@ public static partial class Options
     public static OptionItem VanillaHnsHiddenSeeker;
     public static OptionItem VanillaHnsCatch;
     public static OptionItem VanillaHnsCatchGrace;
+    public static OptionItem VanillaHnsCatchCooldown;
+    public static OptionItem VanillaHnsThawTime;
+    public static OptionItem VanillaHnsIceLife;
+    public static OptionItem VanillaHnsRescueSpeed;
+    public static OptionItem VanillaHnsRescueTime;
+    public static OptionItem VanillaHnsDash;
+    public static OptionItem VanillaHnsDashSpeed;
+    public static OptionItem VanillaHnsDashDuration;
+    public static OptionItem VanillaHnsDashTiredSpeed;
+    public static OptionItem VanillaHnsDashTired;
+    public static OptionItem VanillaHnsDashCooldown;
+    public static OptionItem VanillaHnsLastSpeed;
     public static OptionItem VanillaHnsRise;
     public static OptionItem VanillaHnsRiseCount;
     public static OptionItem VanillaHnsFury;
@@ -549,7 +561,23 @@ public static partial class Options
         VanillaHnsHiddenSeeker = BooleanOptionItem.Create("VanillaHnsHiddenSeeker", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         // 捕まえた時の決まり・死者のよみがえり・鬼の本気 (Core/Modes の VanillaHnsCatch・VanillaHnsRise・VanillaHnsFury)
-        VanillaHnsCatch = StringOptionItem.Create("VanillaHnsCatch", new string[] { "VanillaHnsCatch.Kill", "VanillaHnsCatch.Spread", "VanillaHnsCatch.Tag" }, 0, TabGroup.ModMainSettings, false)
+        VanillaHnsCatch = StringOptionItem.Create("VanillaHnsCatch", new string[] { "VanillaHnsCatch.Kill", "VanillaHnsCatch.Spread", "VanillaHnsCatch.Tag", "VanillaHnsCatch.Freeze" }, 0, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsCatchCooldown = IntegerOptionItem.Create("VanillaHnsCatchCooldown", new(0, 15, 1), 3, TabGroup.ModMainSettings, false).SetParent(VanillaHnsCatch)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        // 氷鬼 (VanillaHnsFreeze)
+        VanillaHnsThawTime = IntegerOptionItem.Create("VanillaHnsThawTime", new(1, 10, 1), 3, TabGroup.ModMainSettings, false).SetParent(VanillaHnsCatch)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsIceLife = IntegerOptionItem.Create("VanillaHnsIceLife", new(0, 90, 5), 30, TabGroup.ModMainSettings, false).SetParent(VanillaHnsCatch)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsRescueSpeed = IntegerOptionItem.Create("VanillaHnsRescueSpeed", new(100, 200, 10), 130, TabGroup.ModMainSettings, false).SetParent(VanillaHnsCatch)
+            .SetValueFormat(OptionFormat.Percent)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsRescueTime = IntegerOptionItem.Create("VanillaHnsRescueTime", new(1, 15, 1), 4, TabGroup.ModMainSettings, false).SetParent(VanillaHnsCatch)
+            .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         VanillaHnsCatchGrace = IntegerOptionItem.Create("VanillaHnsCatchGrace", new(2, 15, 1), 5, TabGroup.ModMainSettings, false)
             .SetValueFormat(OptionFormat.Seconds)
@@ -566,6 +594,27 @@ public static partial class Options
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         VanillaHnsFuryCost = IntegerOptionItem.Create("VanillaHnsFuryCost", new(0, 60, 5), 20, TabGroup.ModMainSettings, false).SetParent(VanillaHnsFury)
             .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        // 足の速さ (VanillaHnsDash)
+        VanillaHnsDash = BooleanOptionItem.Create("VanillaHnsDash", false, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsDashSpeed = IntegerOptionItem.Create("VanillaHnsDashSpeed", new(110, 200, 10), 150, TabGroup.ModMainSettings, false).SetParent(VanillaHnsDash)
+            .SetValueFormat(OptionFormat.Percent)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsDashDuration = IntegerOptionItem.Create("VanillaHnsDashDuration", new(1, 10, 1), 3, TabGroup.ModMainSettings, false).SetParent(VanillaHnsDash)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsDashTiredSpeed = IntegerOptionItem.Create("VanillaHnsDashTiredSpeed", new(40, 100, 10), 70, TabGroup.ModMainSettings, false).SetParent(VanillaHnsDash)
+            .SetValueFormat(OptionFormat.Percent)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsDashTired = IntegerOptionItem.Create("VanillaHnsDashTired", new(0, 10, 1), 3, TabGroup.ModMainSettings, false).SetParent(VanillaHnsDash)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsDashCooldown = IntegerOptionItem.Create("VanillaHnsDashCooldown", new(5, 60, 5), 20, TabGroup.ModMainSettings, false).SetParent(VanillaHnsDash)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsLastSpeed = IntegerOptionItem.Create("VanillaHnsLastSpeed", new(100, 200, 10), 100, TabGroup.ModMainSettings, false)
+            .SetValueFormat(OptionFormat.Percent)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         // 本編のかくれんぼで隠れる側に載せる役職 (Core/Modes/VanillaHideAndSeekRoles)
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASFox, customGameMode: CustomGameMode.VanillaHideAndSeek);

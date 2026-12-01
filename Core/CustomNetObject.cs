@@ -299,6 +299,12 @@ public sealed class CustomNetObject
         resendSprite = true;
     }
 
+    /// <summary>出し終えた物の見た目を、もう一度送る。客の画面が長く止まって、絵が入らずに残った時の直し。</summary>
+    public void RefreshSprite()
+    {
+        if (state == State.Live) pendingSprite = Sprite;
+    }
+
     /// <summary>位置の電文の宛先 (spawn する前と消した後は null)</summary>
     public CustomNetworkTransform NetTransform => pc ? pc.NetTransform : null;
 

@@ -28,6 +28,7 @@ public static class VanillaHideAndSeekRoles
         (CustomRoles.HASMimic, null),
     ];
     // ポータルメーカー・鬼まね・本気を出す鬼はペットのボタンを使うので、ペットを持っていなければ持たせる
+    private const float PetInterval = 0.2f;
     private const string PortalMakerPet = "pet_UFO";
 
     // イントロが明けてから印を付ける
@@ -66,12 +67,18 @@ public static class VanillaHideAndSeekRoles
                 assigned[pc.PlayerId] = role;
             }
         }
-        if (VanillaHnsFury.Enabled)
+        if (VanillaHnsFury.Enabled || VanillaHnsDash.Enabled)
             _ = new LateTask(() =>
             {
                 if (!AmongUsClient.Instance.IsGameStarted) return;
+                int n = 0;
                 foreach (var pc in Players.All)
-                    if (VanillaHnsRoleSwap.IsSeeker(pc)) EnsurePet(pc);
+                {
+                    if (!((VanillaHnsFury.Enabled && VanillaHnsRoleSwap.IsSeeker(pc)) || VanillaHnsDash.CanDash(pc))) continue;
+                    // 同じ RPC を一度に送らない
+                    var target = pc;
+                    _ = new LateTask(() => EnsurePet(target), PetInterval * n++, "VanillaHideAndSeekRoles.EnsurePet");
+                }
             }, MarkDelay, "VanillaHideAndSeekRoles.SeekerPet");
         if (assigned.Count == 0) return;
         Logger.Info("割り当て: " + string.Join(", ", assigned.Select(p => $"{Players.ById(p.Key)?.Data?.PlayerName}={p.Value}")), "VanillaHideAndSeekRoles");
@@ -167,7 +174,7 @@ public static class VanillaHideAndSeekRoles
         else
         {
             sb.Append(GetString(seekersWon ? "VanillaHns.SeekersWin" : "VanillaHns.HidersWin"));
-            var foxes = assigned.Where(p => p.Value == CustomRoles.HASFox && Players.ById(p.Key) is { } pc && VanillaHnsRoleSwap.IsLivingHider(pc))
+            var foxes = assigned.Where(p => p.Value == CustomRoles.HASFox && Players.ById(p.Key) is { } pc && VanillaHnsFreeze.IsFreeHider(pc))
                 .Select(p => Players.ById(p.Key).Data.PlayerName).ToList();
             if (foxes.Count > 0) sb.Append('\n').Append(string.Format(GetString("VanillaHns.FoxAlsoWin"), string.Join(", ", foxes)));
         }
@@ -207,10 +214,15 @@ public static class VanillaHideAndSeekRoles
             if (pc != null && pc.Data != null && !pc.Data.Disconnected) SetHat(pc, hat);
         }
         originalHats.Clear();
+        int restored = 0;
         foreach (var (id, pet) in originalPets)
         {
             var pc = Players.ById(id);
-            if (pc != null && pc.Data != null && !pc.Data.Disconnected) SetPet(pc, pet ?? "");
+            if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
+            _ = new LateTask(() =>
+            {
+                if (pc && pc.Data != null && !pc.Data.Disconnected) SetPet(pc, pet ?? "");
+            }, PetInterval * restored++, "VanillaHideAndSeekRoles.RestorePet", outlivesSession: true);
         }
         originalPets.Clear();
         assigned.Clear();
