@@ -331,22 +331,44 @@ public static class IntroRolePage
         opt.SetInt(Int32OptionNames.TaskBarMode, (int)TaskBarMode.Invisible);
     }
 
+    // 直前に出ている本編の役職の画面と同じ位置・大きさ・色で出し、役職名がその場で書き換わったように見せる。
+    // 説明だけは、画面の下に部屋の名前と PING が出ているので本編より上へ置く。
+    // 縦の値は画面の高さを 180 とした時の、上からの文の下端
     private static string Compose(PlayerControl pc)
     {
         var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
-        string head = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color=#000>█</color></size><br><color=#fff>"
-            + Line(Translator.GetString("IntroRolePage.Title"), 250, 27f, null)
-            + Line(Utils.GetRoleName(role), 450, 13.4f, Utils.GetRoleColorCode(role));
+        string head = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color=#000>█</color></size><br><color={Readable(Utils.GetRoleColor(role))}>"
+            + Line(Translator.GetString("IntroRolePage.Title"), 357, 40.3f)
+            + Line(Utils.GetRoleName(role), 640, 70.5f);
         string info = Translator.GetString($"{role}Info").RemoveHtmlTags();
         if (string.IsNullOrWhiteSpace(info) || info.Contains("INVALID")) return head;
-        string text = head + Line(info, 160, 36f, null);
+        string text = head + Line(info, 218, 146f);
         return Encoding.UTF8.GetByteCount(text) > MaxNameBytes ? head : text;
     }
 
-    private static string Line(string text, int size, float raise, string color)
+    // 黒地で読めない暗い色は、読める明るさまで白へ寄せる
+    private static string Readable(Color color)
     {
-        string body = color == null ? text : $"<color={color}>{text}</color>";
-        return FormattableString.Invariant($"<size={size}%><voffset={raise}em>{body}</voffset></size><br>");
+        const float min = 0.5f;
+        float light = color.r * 0.3f + color.g * 0.59f + color.b * 0.11f;
+        if (light < min && color.maxColorComponent < 0.9f) color = Color.Lerp(color, Color.white, (min - light) / (1f - light));
+        return "#" + ColorUtility.ToHtmlStringRGB(color);
+    }
+
+    // 文字の大きさ 100% の 1 字の幅 (画面の高さを 180 とした時)
+    private const float EmAt100 = 5.04f;
+    // 持ち上げない文の下端
+    private const float BaseLine = 416f;
+    // 1 行の幅の上限 (4:3 の画面でも収まる幅)
+    private const float MaxLineWidth = 230f;
+
+    private static string Line(string text, int size, float bottom)
+    {
+        float width = 0f;
+        foreach (char c in text.RemoveHtmlTags()) width += c < 0x250 ? 0.6f : 1f;
+        if (width * size * EmAt100 / 100f > MaxLineWidth) size = (int)(MaxLineWidth * 100f / (width * EmAt100));
+        float raise = (BaseLine - bottom) * 100f / (size * EmAt100);
+        return FormattableString.Invariant($"<size={size}%><voffset={raise:0.##}em>{text}</voffset></size><br>");
     }
 
     // ---- 書き出し ----
