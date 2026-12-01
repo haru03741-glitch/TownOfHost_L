@@ -108,6 +108,7 @@ public static class VanillaHnsIntroNotice
     }
 
     private static readonly Dictionary<byte, int> ownNotice = new();
+    private static readonly HashSet<byte> showing = new();
 
     /// <summary>試合中の知らせを、本人の頭上の名前に本人にだけ見せる。</summary>
     internal static void ShowOwn(PlayerControl pc, string text, float seconds)
@@ -115,17 +116,39 @@ public static class VanillaHnsIntroNotice
         if (!pc || pc.Data == null || pc.Data.Disconnected) return;
         // 後から出した知らせを、前の知らせの戻しで消さない
         int token = ownNotice[pc.PlayerId] = ownNotice.GetValueOrDefault(pc.PlayerId) + 1;
-        Put(pc, text + "\n" + pc.Data.PlayerName);
+        showing.Add(pc.PlayerId);
+        PutOwn(pc, text + "\n" + pc.Data.PlayerName);
         _ = new LateTask(() =>
         {
-            if (pc && pc.Data != null && !pc.Data.Disconnected && ownNotice.GetValueOrDefault(pc.PlayerId) == token) Put(pc, pc.Data.PlayerName);
+            if (pc && pc.Data != null && !pc.Data.Disconnected && ownNotice.GetValueOrDefault(pc.PlayerId) == token) ClearOwn(pc);
         }, seconds, "VanillaHnsIntroNotice.Own", outlivesSession: true);
+    }
 
-        static void Put(PlayerControl pc, string name)
+    // 結果画面は頭上の名前をそのまま出すので、終わる前に知らせを消す
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.RpcEndGame))]
+    private static class GameEndPatch
+    {
+        public static void Prefix()
         {
-            if (pc.AmOwner) pc.cosmetics.nameText.text = name;
-            else SendOwnName(pc, name);
+            if (!AmongUsClient.Instance.AmHost) return;
+            foreach (var id in showing.ToArray()) ClearOwn(Players.ById(id));
+            showing.Clear();
         }
+    }
+
+    /// <summary>出している知らせを消す。</summary>
+    internal static void ClearOwn(PlayerControl pc)
+    {
+        if (!pc || pc.Data == null || pc.Data.Disconnected) return;
+        ownNotice[pc.PlayerId] = ownNotice.GetValueOrDefault(pc.PlayerId) + 1;
+        showing.Remove(pc.PlayerId);
+        PutOwn(pc, pc.Data.PlayerName);
+    }
+
+    private static void PutOwn(PlayerControl pc, string name)
+    {
+        if (pc.AmOwner) pc.cosmetics.nameText.text = name;
+        else SendOwnName(pc, name);
     }
 
     // 本人の頭上の名前を、本人にだけ書き換える (TOHL が休んでいる間は名前の送り口 RpcSetNamePrivate が使えない)

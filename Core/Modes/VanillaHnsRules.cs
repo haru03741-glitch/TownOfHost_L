@@ -54,6 +54,9 @@ public static class VanillaHnsRules
                 {
                     VanillaHnsAbilities.Reset();
                     VanillaHnsRoleSwap.Begin();
+                    VanillaHnsSpeed.Reset();
+                    VanillaHnsFreeze.Reset();
+                    VanillaHnsDash.Reset();
                     VanillaHnsCatch.Reset();
                     VanillaHnsRise.Reset();
                     VanillaHnsFury.Reset();
@@ -122,13 +125,17 @@ public static class VanillaHnsRules
         public static void Postfix(PlayerControl __instance)
         {
             // 1 フレームに 1 回だけ回す
-            if (__instance != PlayerControl.LocalPlayer || !(VanillaHnsRoleSwap.Active || VanillaHnsFury.Enabled) || !IsHns || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted) return;
+            if (__instance != PlayerControl.LocalPlayer || !(VanillaHnsRoleSwap.Active || VanillaHnsFury.Enabled || VanillaHnsFreeze.Enabled || VanillaHnsDash.NeedsTick) || !IsHns || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted) return;
             if (!GameManager.Instance || !GameManager.Instance.GameHasStarted || GameManager.Instance.LogicFlow?.TryCast<LogicGameFlowHnS>() is not { } flow) return;
             try
             {
                 VanillaHnsMimic.Tick();
                 VanillaHnsFury.Tick(flow);
                 VanillaHnsRise.Tick(flow);
+                VanillaHnsCatch.Tick();
+                VanillaHnsFreeze.Tick();
+                VanillaHnsDash.Tick();
+                VanillaHnsSpeed.Tick();
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
         }

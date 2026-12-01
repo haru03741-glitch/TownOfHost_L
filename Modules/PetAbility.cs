@@ -49,9 +49,12 @@ public static class PetAbility
         if (FirstTurnMeeting.BeforeFirstMeeting) return;
         try
         {
+            // 氷鬼で凍っている間は使えない
+            if (VanillaHnsFreeze.IsFrozen(pc.PlayerId)) return;
             VanillaHnsPortalMaker.OnPet(pc);
             VanillaHnsMimic.OnPet(pc);
             VanillaHnsFury.OnPet(pc);
+            VanillaHnsDash.OnPet(pc);
         }
         catch (Exception ex) { Logger.Exception(ex, "PetAbility"); }
 
