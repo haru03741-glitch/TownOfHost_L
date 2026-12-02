@@ -338,6 +338,9 @@ public static partial class Options
     public static OptionItem ReadyAreaSide;
     public static OptionItem ReadyAreaSize;
     public static OptionItem ReadyByCommand;
+    public static OptionItem ReadyAutoStart;
+    public static OptionItem ReadyAutoStartMinPlayers;
+    public static OptionItem ReadyAutoStartDelay;
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
     public static OptionItem HideGameSettings;
@@ -1092,6 +1095,15 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Percent)
             .SetGameMode(CustomGameMode.All);
         ReadyByCommand = StringOptionItem.Create("ReadyByCommand", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
+            .SetGameMode(CustomGameMode.All);
+        // 全員が準備OK になったら秒読みを始める (誰かが外れたら止める)
+        ReadyAutoStart = StringOptionItem.Create("ReadyAutoStart", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
+            .SetGameMode(CustomGameMode.All);
+        ReadyAutoStartMinPlayers = IntegerOptionItem.Create("ReadyAutoStartMinPlayers", new(2, 15, 1), 4, TabGroup.ModMainSettings, true).SetParent(ReadyAutoStart)
+            .SetValueFormat(OptionFormat.Players)
+            .SetGameMode(CustomGameMode.All);
+        ReadyAutoStartDelay = IntegerOptionItem.Create("ReadyAutoStartDelay", new(3, 30, 1), 5, TabGroup.ModMainSettings, true).SetParent(ReadyAutoStart)
+            .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);

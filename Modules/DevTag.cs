@@ -109,7 +109,8 @@ public static class DevTag
         {
             if (pc == null || pc.Data == null) continue;
             var now = pc.Data.PlayerName;
-            var plain = Strip(now);
+            // ホストの名前の上のモード・GM の行 (Utils.ApplySuffix) もロビーだけの物なので外す (行は印より外側にある)
+            var plain = Strip(pc.AmOwner ? Utils.StripLobbyHeader(now) : now);
             if (plain != now) pc.RpcSetName(plain);
         }
     }

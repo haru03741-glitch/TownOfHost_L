@@ -280,6 +280,15 @@ static class DevBridge
                     if (a.Length > 1) sb.AppendLine("SEEN " + Utils.GetPlayerById(byte.Parse(a[1])).cosmetics.nameText.text.Replace("\n", "\\n"));
                     break;
                 }
+            case "readyauto":
+                {
+                    // readyauto 1 4 = 4 人全員が準備OK のふり / readyauto 0 4 = 外れたふり / readyauto off = やめる
+                    var v = string.Join(" ", a.Skip(1)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (v[0] == "off") ReadyCheck.DebugEveryone = null;
+                    else { ReadyCheck.DebugEveryone = v[0] == "1"; ReadyCheck.DebugCount = int.Parse(v[1]); }
+                    sb.AppendLine($"READYAUTO {ReadyCheck.DebugEveryone} {(GameStartManager.InstanceExists ? GameStartManager.Instance.startState : "-")}");
+                    break;
+                }
             case "vset":
                 // 本編の設定 (FloatOptionNames) を変える: vset KillCooldown 25
                 {

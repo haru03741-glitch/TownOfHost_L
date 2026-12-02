@@ -59,6 +59,8 @@ public static class ReadyCheck
         byCommand.Clear();
         inArea.Clear();
         announcedAll = false;
+        readyCountdown = false;
+        waitForChange = false;
     }
 
     // =====================================================================
@@ -166,10 +168,71 @@ public static class ReadyCheck
         ready.RemoveWhere(id => Utils.GetPlayerById(id) == null);
 
         // 全員が準備OK になったら、ホストにだけ知らせる (誰かが外れたら、また知らせられるようにする)
-        var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected).ToList();
+        // GM のホストは遊ばないので、準備OK の数にも人数にも入れない
+        bool gm = Options.EnableGM != null && Options.EnableGM.GetBool();
+        var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected && !(gm && p.AmOwner)).ToList();
         bool everyone = all.Count >= 2 && all.All(p => ready.Contains(p.PlayerId));
         if (everyone && !announcedAll) HostNote.Post(string.Format(GetString("Ready.AllReady"), all.Count));
         announcedAll = everyone;
+#if DEBUG
+        // 1 人で試すための差し替え (DevBridge の readyauto)
+        if (DebugEveryone.HasValue) { UpdateAutoStart(DebugEveryone.Value, DebugCount); return; }
+#endif
+        UpdateAutoStart(everyone, all.Count);
+    }
+#if DEBUG
+    public static bool? DebugEveryone;
+    public static int DebugCount;
+#endif
+
+    // =====================================================================
+    //  全員が準備OK で開始 (ReadyAutoStart)
+    // =====================================================================
+    /// <summary>準備OK で始めた秒読みの最中か</summary>
+    private static bool readyCountdown;
+    /// <summary>ホストが秒読みを取り消した。誰かが準備OK を外すまで、また始めない</summary>
+    private static bool waitForChange;
+
+    private static void UpdateAutoStart(bool everyone, int count)
+    {
+        if (!everyone) waitForChange = false;
+        if (Options.ReadyAutoStart == null || !Options.ReadyAutoStart.GetBool() || !GameStartManager.InstanceExists)
+        {
+            readyCountdown = false;
+            return;
+        }
+        var gsm = GameStartManager.Instance;
+        bool counting = gsm.startState == GameStartManager.StartingStates.Countdown;
+
+        if (readyCountdown)
+        {
+            if (!counting)
+            {
+                // 秒読みが本編か ホストの取り消しで止まった。全員そろったままなら、外れる人が出るまで待つ
+                readyCountdown = false;
+                if (everyone) waitForChange = true;
+                return;
+            }
+            if (!everyone)
+            {
+                readyCountdown = false;
+                gsm.ResetStartState();
+                Utils.SendMessage(GetString("Ready.AutoStartCanceled"), byte.MaxValue, Utils.ColorString(new Color32(88, 224, 122, 255), GetString("ReadyCheck")));
+            }
+            return;
+        }
+
+        if (!everyone || waitForChange || counting || count < Options.ReadyAutoStartMinPlayers.GetInt()) return;
+        if (gsm.startState != GameStartManager.StartingStates.NotStarting) return;
+
+        int delay = Options.ReadyAutoStartDelay.GetInt();
+        Logger.Info($"全員 ({count} 人) が準備OK なので {delay} 秒後に始める", Tag);
+        // 自動スタートと同じく BeginGame を通らないので、配信のマップ投票はここで決めて送る
+        if (Streaming.MapVote.ApplyAtGameStart()) Streaming.MapVote.SyncSettings();
+        gsm.countDownTimer = delay;
+        gsm.startState = GameStartManager.StartingStates.Countdown;
+        readyCountdown = true;
+        Utils.SendMessage(string.Format(GetString("Ready.AutoStart"), count, delay), byte.MaxValue, Utils.ColorString(new Color32(88, 224, 122, 255), GetString("ReadyCheck")));
     }
 
     // =====================================================================

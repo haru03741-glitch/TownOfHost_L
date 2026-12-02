@@ -1491,7 +1491,8 @@ public static partial class Utils
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
         // 名前の上の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
         // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
-        name = LobbyHeader() + "\r\n" + name;
+        lastLobbyHeader = LobbyHeader() + "\r\n";
+        name = lastLobbyHeader + name;
         //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;
         switch (Options.GetSuffixMode())
@@ -1516,6 +1517,10 @@ public static partial class Utils
         }
         if (name != PlayerControl.LocalPlayer.name && PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default) PlayerControl.LocalPlayer.RpcSetName(name);
     }
+    static string lastLobbyHeader;
+    /// <summary>ホストの名前からロビーの上の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
+    public static string StripLobbyHeader(string name)
+        => !string.IsNullOrEmpty(lastLobbyHeader) && name != null && name.StartsWith(lastLobbyHeader, StringComparison.Ordinal) ? name[lastLobbyHeader.Length..] : name;
     /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
     static string LobbyHeader()
     {
