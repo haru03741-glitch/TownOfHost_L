@@ -115,6 +115,58 @@ server.listen(port, () => {
       .catch((e) => log(`[!] /title を登録できませんでした: ${e.message}`));
   }
 });
+// ---- bot をオンラインに見せる ----
+// ボタンやコマンドは Interactions Endpoint URL で受けるので、これが無くても動く。ここは Discord の一覧で「オンライン」と出すためだけ
+function connectGateway() {
+  if (!env.DISCORD_BOT_TOKEN) return;
+  if (typeof WebSocket !== "function") {
+    log("[!] この Node.js では bot をオンラインに見せられません (Node.js 22 以上にすると出ます。動きは変わりません)");
+    return;
+  }
+  let ws, beat, seq = null, acked = true;
+  const again = () => { clearInterval(beat); setTimeout(connectGateway, gatewayRetry); gatewayRetry = Math.min(gatewayRetry * 2, 300000); };
+  try { ws = new WebSocket("wss://gateway.discord.gg/?v=10&encoding=json"); }
+  catch (e) { log(`[!] Discord につなげません: ${e.message}`); return again(); }
+  ws.onmessage = (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.s != null) seq = m.s;
+    switch (m.op) {
+      case 10: // Hello
+        clearInterval(beat);
+        beat = setInterval(() => {
+          if (!acked) { try { ws.close(4000); } catch { } return; } // 返事が無い時はつなぎ直す
+          acked = false;
+          ws.send(JSON.stringify({ op: 1, d: seq }));
+        }, m.d.heartbeat_interval);
+        ws.send(JSON.stringify({
+          op: 2,
+          d: {
+            token: env.DISCORD_BOT_TOKEN,
+            intents: 0,
+            properties: { os: "windows", browser: "tohl-relay", device: "tohl-relay" },
+            presence: { status: "online", afk: false, since: null, activities: [{ name: "TOHL", type: 4, state: "TOHL の報告を受付中" }] },
+          },
+        }));
+        break;
+      case 11: acked = true; break; // Heartbeat ACK
+      case 1: ws.send(JSON.stringify({ op: 1, d: seq })); break;
+      case 7: case 9: try { ws.close(4000); } catch { } break; // つなぎ直しの指示
+      case 0:
+        if (m.t === "READY") { gatewayRetry = 5000; log("bot をオンラインにしました"); }
+        break;
+    }
+  };
+  ws.onclose = (ev) => {
+    // 4004 はトークンが違う。つなぎ直しても同じなのでやめる
+    if (ev.code === 4004) { clearInterval(beat); log("[!] bot のトークンが違うので、オンラインにできません"); return; }
+    again();
+  };
+  ws.onerror = () => { };
+}
+let gatewayRetry = 5000;
+connectGateway();
+
 server.on("error", (e) => {
   console.error(e.code === "EADDRINUSE" ? `ポート ${port} はもう使われています (前の鯖が動いたまま?)` : e.message);
   process.exit(3);

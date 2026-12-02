@@ -35,6 +35,9 @@ TOHL 報告の鯖
   鯖を動かすと Discord に /title と /welcome が登録される (窓に「… を登録しました」と出る)。
   使えるのは bot との DM だけで、設定.json の OWNER_IDS (空なら ADMIN_IDS) に入っている人だけ
   (サーバーのチャンネルでは、管理者でも使えない)
+  bot から DM を送ってくることは無い。自分から bot との DM を開いて打つ:
+    サーバーのメンバー一覧で bot を押す → 「メッセージを送る」→ DM の入力欄で / を打つと /title と /welcome が出る
+  OWNER_IDS の書き方: Discord で自分のアイコンを右クリック → ユーザー ID をコピー → "OWNER_IDS": "123456789012345678"
     /title new id:founder name:創設者 color:#ffcc00   … 作る (同じ ID なら名前と色を書き換える)
     /title give id:founder friendcodes:aaa#1111 bbb#2222 … 配る (空白かカンマで何人でも)
     /title take id:founder friendcodes:aaa#1111         … 外す
