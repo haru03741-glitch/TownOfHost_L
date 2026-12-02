@@ -76,12 +76,15 @@ public static class PlayerStats
         var winners = CustomWinnerHolder.WinnerIds;
         var now = DateTime.Now;
         var changed = false;
+        // 役職ごとの勝ち負け (報告の鯖へ送る。人の情報は付けない)
+        var upload = new List<RoleStatsUpload.Entry>();
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc == null) continue;
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             var role = state?.GetNowMainRole() ?? CustomRoles.NotAssigned;
             if (role is CustomRoles.NotAssigned or CustomRoles.GM) continue;
+            upload.Add(new() { Role = role, Win = winners.Contains(pc.PlayerId) });
             // 試合の終わりには接続の情報 (ClientData.Character) が外れているので、試合の始めに控えた鍵を使う
             if (!keysAtStart.TryGetValue(pc.PlayerId, out var key)) continue;
             if (!Data.TryGetValue(key, out var r)) Data[key] = r = new Record();
@@ -99,6 +102,7 @@ public static class PlayerStats
         }
         if (changed) Save();
         keysAtStart.Clear();
+        RoleStatsUpload.Send(upload);
     }
 
     // 試合の始めの、PlayerId → 見分ける鍵

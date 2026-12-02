@@ -9603,6 +9603,7 @@
   "WelcomeMode.EveryRoom": "Every room",
   "WelcomeMode.FirstSinceLaunch": "First time since launch",
   "WelcomeMessageDelay": "Delay after joining",
+  "ShareRoleStats": "Send role win/loss to the Discord ranking",
   "ReadyCheck": "Ready check",
   "ReadyByArea": "Ready by standing in an area",
   "ReadyAreaSide": "Ready area",

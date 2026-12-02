@@ -10035,6 +10035,7 @@
   "WelcomeMode.EveryRoom": "部屋に入るたび",
   "WelcomeMode.FirstSinceLaunch": "起動してから初めての人",
   "WelcomeMessageDelay": "入ってから出すまで",
+  "ShareRoleStats": "役職の勝ち負けを Discord のランキングへ送る",
   "ReadyCheck": "準備OK",
   "ReadyByArea": "ロビーの場所で準備OK",
   "ReadyAreaSide": "準備OKの場所",
