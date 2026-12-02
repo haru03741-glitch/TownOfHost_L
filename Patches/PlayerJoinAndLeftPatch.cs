@@ -46,6 +46,7 @@ namespace TownOfHostL
                 Modules.ChatPushOut.Reset();
                 Modules.DevTag.OnGameJoined();
                 Modules.ReadyCheck.OnGameJoined();
+                Modules.Blacklist.OnGameJoined();
                 try { ErrorText.Instance.Clear(); } catch { }
                 if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
                 {

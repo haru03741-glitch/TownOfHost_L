@@ -9,25 +9,12 @@ namespace TownOfHostL
     public static class BanManager
     {
         private static readonly string DENY_NAME_LIST_PATH = @"./TOHL_DATA/DenyName.txt";
-        private static readonly string BAN_LIST_PATH = @"./TOHL_DATA/BanList.txt";
 
         [PluginModuleInitializer]
         public static void Init()
         {
             Directory.CreateDirectory("TOHL_DATA");
             if (!File.Exists(DENY_NAME_LIST_PATH)) File.Create(DENY_NAME_LIST_PATH).Close();
-            if (!File.Exists(BAN_LIST_PATH)) File.Create(BAN_LIST_PATH).Close();
-        }
-        public static void AddBanPlayer(InnerNet.ClientData player, bool cheat = false)
-        {
-            if (!AmongUsClient.Instance.AmHost || player == null) return;
-            if (!CheckBanList(player))
-            {
-                var addName = cheat ? " (Cheat)" : "";
-                if (player.FriendCode != "") File.AppendAllText(BAN_LIST_PATH, $"{player.FriendCode},{player.PlayerName}{addName}\n");
-                if (cheat && player.ProductUserId != "") File.AppendAllText(BAN_LIST_PATH, $"{player.ProductUserId},{player.PlayerName}{addName}\n");
-                Logger.SendInGame(string.Format(GetString("Message.AddedPlayerToBanList"), player.PlayerName));
-            }
         }
         public static void CheckDenyNamePlayer(InnerNet.ClientData player)
         {
@@ -78,39 +65,13 @@ namespace TownOfHostL
                 Logger.Exception(ex, "CheckDenyNamePlayer");
             }
         }
+        /// <summary>入ってきた人がブラックリスト (運営が Discord で決める・Modules/Blacklist) に入っていれば BAN する。設定では止められない</summary>
         public static void CheckBanPlayer(InnerNet.ClientData player)
         {
-            if (!AmongUsClient.Instance.AmHost || !Options.ApplyBanList.GetBool()) return;
-            if (CheckBanList(player))
-            {
-                AmongUsClient.Instance.KickPlayer(player.Id, true);
-                Logger.SendInGame(string.Format(GetString("Message.BanedByBanList"), player.PlayerName));
-                Logger.Info($"{player.PlayerName}は過去にBAN済みのためBANされました。", "BAN");
-                return;
-            }
+            if (!AmongUsClient.Instance.AmHost || player == null) return;
+            if (Modules.Blacklist.Contains(player)) Modules.Blacklist.Ban(player);
         }
-        public static bool CheckBanList(InnerNet.ClientData player)
-        {
-            if (player == null) return false;
-            try
-            {
-                Directory.CreateDirectory("TOHL_DATA");
-                if (!File.Exists(BAN_LIST_PATH)) File.Create(BAN_LIST_PATH).Close();
-                using StreamReader sr = new(BAN_LIST_PATH);
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                {
-                    if (line == "") continue;
-                    if (player.FriendCode == line.Split(",")[0]) return true;
-                    if (player.ProductUserId == line.Split(",")[0]) return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Exception(ex, "CheckBanList");
-            }
-            return false;
-        }
+        public static bool CheckBanList(InnerNet.ClientData player) => Modules.Blacklist.Contains(player);
     }
     [HarmonyPatch(typeof(BanMenu), nameof(BanMenu.Select))]
     class BanMenuSelectPatch
