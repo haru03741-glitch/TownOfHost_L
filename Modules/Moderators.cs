@@ -78,7 +78,7 @@ public static class Moderators
         else
         {
             // フレンドコードがあればそれで、無ければ PUID で持つ
-            List[keys[0]] = client.PlayerName ?? "";
+            List[keys[0]] = Modules.DevTag.Strip(client.PlayerName) ?? "";
             added = true;
         }
         Save();

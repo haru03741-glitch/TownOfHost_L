@@ -154,7 +154,7 @@ public static class AfkDetector
             return;
         }
         Logger.Info($"{pc.Data.PlayerName} が {limit} 秒動かないのでロビーからキック", nameof(AfkDetector));
-        Utils.SendMessage(string.Format(GetString("AfkKicked"), pc.Data.PlayerName, limit), PlayerControl.LocalPlayer.PlayerId);
+        Utils.SendMessage(string.Format(GetString("AfkKicked"), pc.ColoredName(), limit), PlayerControl.LocalPlayer.PlayerId);
         var clientId = pc.GetClientId();
         if (clientId != -1) AmongUsClient.Instance.KickPlayer(clientId, false);
         tracks.Remove(pc.PlayerId);
@@ -166,7 +166,7 @@ public static class AfkDetector
         switch (result)
         {
             case Result.Kick:
-                Utils.SendMessage(string.Format(GetString("AfkKicked"), pc.Data.PlayerName, limit), PlayerControl.LocalPlayer.PlayerId);
+                Utils.SendMessage(string.Format(GetString("AfkKicked"), pc.ColoredName(), limit), PlayerControl.LocalPlayer.PlayerId);
                 var clientId = pc.GetClientId();
                 if (clientId != -1) AmongUsClient.Instance.KickPlayer(clientId, false);
                 break;
