@@ -49,6 +49,7 @@ public static class ObsOutput
     static readonly Dictionary<string, string> written = new();
     static float next;
     static float gameStartedAt = -1f;
+    static bool warned;
 
     // =====================================================================
     //  項目
@@ -80,13 +81,15 @@ public static class ObsOutput
 
     static string Ready()
     {
-        if (!InLobby || Options.ReadyCheck == null || !Options.ReadyCheck.GetBool()) return "";
+        if (!InLobby || !ReadyCheck.Active) return "";
         var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected).ToList();
         return $"{all.Count(p => ReadyCheck.IsReady(p.PlayerId))}/{all.Count}";
     }
 
     static string State()
     {
+        // 結果の画面の間は GameState が Ended になる (部屋にはまだいる)
+        if (AmongUsClient.Instance && AmongUsClient.Instance.AmConnected && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Ended) return "結果";
         if (!InRoom) return "メニュー";
         if (InLobby) return "ロビー";
         if (MeetingHud.Instance) return "会議中";
@@ -120,7 +123,13 @@ public static class ObsOutput
     static string Host()
     {
         if (!InRoom) return "";
-        try { return DevTag.Strip(AmongUsClient.Instance.GetHost()?.Character?.Data?.PlayerName ?? AmongUsClient.Instance.GetHost()?.PlayerName ?? "").RemoveHtmlTags(); }
+        // 試合中の Data.PlayerName は役職名などを足した表示になっているので、素の名前 (GetPlainName) を使う
+        try
+        {
+            var host = AmongUsClient.Instance.GetHost();
+            var name = host?.Character != null ? host.Character.GetPlainName() : null;
+            return DevTag.Strip(name ?? host?.PlayerName ?? "").RemoveHtmlTags();
+        }
         catch { return ""; }
     }
 
@@ -164,9 +173,10 @@ public static class ObsOutput
         }
         catch (Exception e)
         {
-            // 書けない時は 1 回だけ記録して止める
-            Logger.Warn($"OBS の字を書けない: {e.Message}", Tag);
-            enabled = false;
+            // OBS が読んでいる途中などで書けない時は、次の回に書き直す (記録は 1 回だけ)
+            written.Remove(file);
+            if (!warned) Logger.Warn($"OBS の字を書けない: {e.Message}", Tag);
+            warned = true;
         }
     }
 
