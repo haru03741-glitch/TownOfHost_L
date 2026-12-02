@@ -160,24 +160,33 @@ public static class BugReport
     /// <summary>客の報告に、ホストのログを付けて開発者へ送ってよいか (付くことを知らせた後だけ)</summary>
     static bool SendsHostLog => Main.GuestReportHostLog.Value && Main.HostLogNoticeShown.Value;
 
-    /// <summary>初めて部屋を立てた時に、客の報告に自分のログが付くこと (断れること) を知らせる</summary>
+    /// <summary>
+    /// 初めて部屋を立てた時に、TOHL の開発者へ送られる物 (客の報告に付く自分のログ・役職の勝ち負け) と、その止め方を知らせる。
+    /// どちらも知らせた後でなければ送らない
+    /// </summary>
     [HarmonyLib.HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class HostLogNoticePatch
     {
         public static void Postfix() => Show(20);
 
+        static bool Pending => !Main.HostLogNoticeShown.Value || !Main.RoleStatsNoticeShown.Value;
+
         // 部屋に入った直後は HUD がまだ無いことがあるので、出せるまで待つ
         static void Show(int left)
         {
-            if (Main.HostLogNoticeShown.Value || !SendsToDeveloper || left <= 0) return;
+            if (!Pending || !SendsToDeveloper || left <= 0) return;
             _ = new LateTask(() =>
             {
                 if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !GameStates.IsLobby
                     || AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame) return;
                 if (!HudManager.InstanceExists || PlayerControl.LocalPlayer == null) { Show(left - 1); return; }
-                HudManager.Instance.ShowPopUp(GetString("Report.HostLogNotice"));
+                var parts = new List<string>();
+                if (!Main.HostLogNoticeShown.Value) parts.Add(GetString("Report.HostLogNotice"));
+                if (!Main.RoleStatsNoticeShown.Value) parts.Add(GetString("RoleStats.Notice"));
+                HudManager.Instance.ShowPopUp(string.Join("\n\n", parts));
                 Main.HostLogNoticeShown.Value = true;
+                Main.RoleStatsNoticeShown.Value = true;
             }, 2f, "Report HostLogNotice");
         }
     }

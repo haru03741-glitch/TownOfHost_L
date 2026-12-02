@@ -9312,6 +9312,12 @@
     "",
     "To opt out, turn off \"Attach my log to guest reports\" in \"TOH_L Options\" of the settings menu."
   ],
+  "RoleStats.Notice": [
+    "At the end of each game, only the roles and who won are sent to the TOHL developers for the role ranking on Discord (/rolestats).",
+    "(Player names, chat and other players' friend codes are not sent. Your friend code is used only to verify the sender.)",
+    "",
+    "To stop this, turn off \"Send role win/loss to the Discord ranking\" in the General tab of the room settings."
+  ],
   "Report.KindBug": "Bug",
   "Report.KindRequest": "Request",
   "Report.FormRequest": "Request / idea",
