@@ -1,2 +1,4 @@
 tools/Il2CppInterop/*.patch -text
 Resources/Lang/*.jsonc text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
