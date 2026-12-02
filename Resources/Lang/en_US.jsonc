@@ -1096,7 +1096,7 @@
   "KickPlayerFriendCodeNotExist": "Kick Players Whose Friend Code Does Not Exist",
   "ApplyBanList": "Apply BanList",
   "AntiCheat": "Anti Cheat",
-  "CheaterAutoBan": "Ban cheaters from this room",
+  "CheaterAutoBan": "Add cheaters to the ban list",
   "CheatLobbyKill": "Lobby Kill Cheat",
   "CheatIllegalRpc": "Illegal Network Messages in Game",
   "CheatIllegalRpcNotify": "Notify Host",
@@ -1755,6 +1755,7 @@
   "Message.NoDescription": "No description.",
   "Message.KickedByDenyName": "{0} was kicked because its name matched \"{1}\".",
   "Message.BanedByBanList": "{0} was banned because they are on the TOHL blacklist.",
+  "Message.BanedByLocalBanList": "{0} was banned because you banned them before.",
   "Message.KickedByNoFriendCode": "{0} was kicked because the friend code does not exist.",
   "Message.AddedPlayerToBanList": "Added {0} to the ban list.",
   "Message.AnnounceUsingOpenMODAttention": [

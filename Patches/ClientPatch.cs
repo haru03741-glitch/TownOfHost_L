@@ -66,7 +66,7 @@ namespace TownOfHostL
         public static void Prefix(InnerNet.InnerNetClient __instance, int clientId, bool ban)
         {
             if (!AmongUsClient.Instance.AmHost) return;
-            // BAN の一覧は運営が Discord で決める (Modules/Blacklist)。ここでは手元に書かない
+            if (ban) BanManager.AddBanPlayer(AmongUsClient.Instance.GetRecentClient(clientId));
         }
     
 

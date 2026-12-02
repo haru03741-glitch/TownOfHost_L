@@ -123,8 +123,8 @@ namespace TownOfHostL
                         //ロビーキルチート
                         var client = __instance.GetClient();
                         if (client == null) return false;
-                        // 自動 BAN はこの部屋だけ (ずっと入れなくするのは運営の Discord の /blacklist)
-                        AmongUsClient.Instance.KickPlayer(client.Id, Options.CheaterAutoBan.GetBool());
+                        if (Options.CheaterAutoBan.GetBool()) BanManager.AddBanPlayer(client, true);
+                        AmongUsClient.Instance.KickPlayer(client.Id, false);
                         Logger.Info($"LobbyKillCancel {client.PlayerName}, FriendCode={client.FriendCode}, ProductUserId={client.ProductUserId}", "RPCHandlerPatch");
                         return false;
                     }

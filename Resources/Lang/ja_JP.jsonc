@@ -1124,7 +1124,7 @@
   "KickPlayerFriendCodeNotExist": "フレンドコードが存在しないプレイヤーをキックする",
   "ApplyBanList": "BANリストを適用する",
   "AntiCheat": "チート対策",
-  "CheaterAutoBan": "チーターをこの部屋から BAN する",
+  "CheaterAutoBan": "チーターを BAN リストに入れる",
   "CheatLobbyKill": "ロビーキルチート",
   "CheatIllegalRpc": "試合中の不正な通信",
   "CheatIllegalRpcNotify": "ホストに知らせる",
@@ -1783,6 +1783,7 @@
   "Message.NoDescription": "説明はありません。",
   "Message.KickedByDenyName": "{0}は名前が「{1}」に一致したためキックされました。",
   "Message.BanedByBanList": "{0} は TOHL のブラックリストに入っているため BAN しました。",
+  "Message.BanedByLocalBanList": "{0} は過去に BAN した人なので BAN しました。",
   "Message.KickedByNoFriendCode": "{0}はフレンドコードが存在しないためキックされました。",
   "Message.AddedPlayerToBanList": "{0}をBANリストに追記しました。",
   "Message.AnnounceUsingOpenMODAttention": [

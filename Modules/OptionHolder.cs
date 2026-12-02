@@ -348,6 +348,7 @@ public static partial class Options
 
     public static OptionItem ApplyDenyNameList;
     public static OptionItem KickPlayerFriendCodeNotExist;
+    public static OptionItem ApplyBanList;
     public static OptionItem AntiCheat;
     public static OptionItem CheaterAutoBan;
     public static OptionItem CheatLobbyKill;
@@ -1110,6 +1111,8 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         KickPlayerFriendCodeNotExist = StringOptionItem.Create("KickPlayerFriendCodeNotExist", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
+        ApplyBanList = StringOptionItem.Create("ApplyBanList", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
         AntiCheat = StringOptionItem.Create("AntiCheat", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         CheaterAutoBan = StringOptionItem.Create("CheaterAutoBan", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
@@ -1148,6 +1151,7 @@ public static partial class Options
                         or "ChangeNameToRoleInfo"
                         or "ApplyDenyNameList"
                         or "KickPlayerFriendCodeNotExist"
+                        or "ApplyBanList"
                         or "AntiCheat"
                         or "CheaterAutoBan"
                         or "CheatLobbyKill"
