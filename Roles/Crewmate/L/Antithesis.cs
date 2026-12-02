@@ -126,7 +126,13 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
             addonGiven = true;
             if (!Player.Is(CustomRoles.Guarding)) Player.RpcSetCustomRole(CustomRoles.Guarding);
         }
-        if (!killUnlocked && totalVotes >= OptionVotesForKill.GetInt()) killUnlocked = true;
+        if (!killUnlocked && totalVotes >= OptionVotesForKill.GetInt())
+        {
+            killUnlocked = true;
+            // キルモードへの切り替えはペットでしかできないので、ペットを自動で付与しない時は解放と同時にキルモードにする
+            // (本人の画面の役職は、会議明けの配り直しが AfterMeetingRole で送る)
+            if (!PetAbility.AutoGrant) killMode = true;
+        }
         return false;
     }
 
