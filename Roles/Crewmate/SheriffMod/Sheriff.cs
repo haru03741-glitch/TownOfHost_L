@@ -171,10 +171,15 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     }
 
     // ---- ペットでモードを切り替える ----
+    const float PetSwitchInterval = 1f;
+    float lastPetSwitchAt = float.NegativeInfinity;
     bool IUsePetButton.UsesPet => EffectiveRequiresTasks;
     void IUsePetButton.OnPet()
     {
         if (!EffectiveRequiresTasks || !Player.IsAlive() || ShotLimit <= 0) return;
+        // 切り替えごとに本人宛ての SetRole がキル役に見える人の数だけ飛ぶので、連打で同じ相手への送りが続かないよう間を空ける
+        if (Time.unscaledTime - lastPetSwitchAt < PetSwitchInterval) return;
+        lastPetSwitchAt = Time.unscaledTime;
         SwitchMode(!taskMode);
         Logger.Info($"{Player.GetNameWithRole()} : {(taskMode ? "タスクモード" : "キルモード")}へ切り替え", "Sheriff");
     }
@@ -204,8 +209,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     {
         if (!AmongUsClient.Instance.AmHost || !EffectiveRequiresTasks) return;
         if (!Player.IsAlive() || !GameStates.IsInTask || GameStates.IsMeeting || GameStates.Intro) return;
-        nowcool = Mathf.Max(0f, nowcool - Time.fixedDeltaTime);
-        int now = Mathf.CeilToInt(nowcool);
+        nowcool = System.Math.Max(0f, nowcool - Time.fixedDeltaTime);
+        int now = (int)System.Math.Ceiling(nowcool);
         if (now == lastCooltime) return;
         lastCooltime = now;
         if (!Player.AmOwner) Utils.NotifyRoles(SpecifySeer: Player);
@@ -236,7 +241,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         lastCooltime = (int)nowcool;
         taskMode = true;
         // キルの処理を終えてから役職を送り直す
-        _ = After(() => { if (taskMode) SwitchMode(true); }, 0.3f, "Sheriff.BackToTaskMode", LateTaskUntil.Death);
+        _ = After(() => { if (taskMode) SwitchMode(true); }, 0.3f, "Sheriff.BackToTaskMode", LateTaskUntil.Death | LateTaskUntil.Meeting);
     }
     // 弾切れの押しと、相手を殺さない誤射はキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
