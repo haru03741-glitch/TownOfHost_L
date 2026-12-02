@@ -171,15 +171,11 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     }
 
     // ---- ペットでモードを切り替える ----
-    const float PetSwitchInterval = 1f;
-    float lastPetSwitchAt = float.NegativeInfinity;
     bool IUsePetButton.UsesPet => EffectiveRequiresTasks;
     void IUsePetButton.OnPet()
     {
         if (!EffectiveRequiresTasks || !Player.IsAlive() || ShotLimit <= 0) return;
-        // 切り替えごとに本人宛ての SetRole がキル役に見える人の数だけ飛ぶので、連打で同じ相手への送りが続かないよう間を空ける
-        if (Time.unscaledTime - lastPetSwitchAt < PetSwitchInterval) return;
-        lastPetSwitchAt = Time.unscaledTime;
+        if (!killerMask.TryToggle()) return;
         SwitchMode(!taskMode);
         Logger.Info($"{Player.GetNameWithRole()} : {(taskMode ? "タスクモード" : "キルモード")}へ切り替え", "Sheriff");
     }

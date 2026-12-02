@@ -342,6 +342,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
     {
 
         if (!Player.IsAlive() || hasAppointed) return;
+        if (!killerMask.TryToggle()) return;
 
         appointMode = !appointMode;
 

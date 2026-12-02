@@ -173,6 +173,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         if (ShotLimit <= 0) return;
         if (IsFiring || IsCharging || ShowBeamMark) return;
         if (!beamMode && !IsBeamUnlocked) return;
+        if (!killerMask.TryToggle()) return;
 
         beamMode = !beamMode;
         ApplyModeDesync(beamMode);

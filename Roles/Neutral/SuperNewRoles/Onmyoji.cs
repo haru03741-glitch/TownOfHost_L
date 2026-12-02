@@ -295,7 +295,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
         if (ShikigamiIds.Count >= 1) return;
 
-
+        if (!killerMask.TryToggle()) return;
 
         nominateMode = !nominateMode;
 

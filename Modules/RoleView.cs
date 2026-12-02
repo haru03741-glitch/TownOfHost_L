@@ -221,6 +221,20 @@ public static class RoleView
     {
         private readonly Dictionary<byte, RoleTypes> before = new();
         private int serial;
+        private float lastToggleAt = float.NegativeInfinity;
+        private const float ToggleInterval = 1f;
+
+        /// <summary>
+        /// ペットなどで形態を切り替える押しを通すか。切り替えのたびに本人宛ての SetRole がキル系に見える人の数だけ飛ぶので、
+        /// 連打で同じ相手への送りが続かないよう 1 秒に 1 回までにする。通す時は時刻を控える
+        /// </summary>
+        public bool TryToggle()
+        {
+            float now = UnityEngine.Time.unscaledTime;
+            if (now - lastToggleAt < ToggleInterval) return false;
+            lastToggleAt = now;
+            return true;
+        }
 
         /// <summary>seer の画面のキル系の役職の人を Scientist にする。前の役職を控える (もう控えた人はそのまま)。includeHost: ホストの画面なら手元の役職も替える</summary>
         public void Hide(PlayerControl seer, bool includeHost)

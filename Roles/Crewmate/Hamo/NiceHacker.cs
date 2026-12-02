@@ -83,6 +83,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
     private void OnPet()
     {
         if (!AmongUsClient.Instance.AmHost || Player == null || !Player.IsAlive() || GameStates.IsMeeting) return;
+        if (!killerMask.TryToggle()) return;
         SetMode(!hackMode);
     }
 
