@@ -9465,7 +9465,11 @@
   "WelcomeMode.FirstSinceLaunch": "First time since launch",
   "WelcomeMessageDelay": "Delay after joining",
   "ShareRoleStats": "Send role win/loss to the Discord ranking",
-  "Blacklist.SelfNotice": "<b>You are on the TOHL blacklist</b>\nYou cannot host rooms with TOHL, and you will be banned from TOHL rooms.\nIf you think this is a mistake, contact the staff on Discord",
+  "Blacklist.SelfNotice": [
+    "<b>You are on the TOHL blacklist</b>",
+    "You cannot host rooms with TOHL, and you will be banned from TOHL rooms.",
+    "If you think this is a mistake, contact the staff on Discord"
+  ],
   "CommandUsage.Obs": "[on|off]",
   "CmdHelp.obs": "Write room code, players, timers etc. to separate files for OBS",
   "ReadyCheck": "Ready check",
