@@ -11,7 +11,7 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// 自分が開発者へ送った報告と、その報告の中での運営とのやりとり。
-/// 報告は中継 (tools/ReportRelay) が Discord のフォーラムに投稿を作り、投稿の ID と、送った人だけが持つ合言葉を返す。
+/// 報告は中継が Discord のフォーラムに投稿を作り、投稿の ID と、送った人だけが持つ合言葉を返す。
 /// それを TOHL_DATA/MyReports.json に残し、報告の窓の「やりとり」で、投稿の中の運営の返事を読み・返事を書く。
 /// 通信は裏で行い、結果はゲームの動いている側 (Pump) で反映する
 /// </summary>

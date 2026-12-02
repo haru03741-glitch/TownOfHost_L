@@ -261,7 +261,7 @@ public static class BugReport
     // ---- 開発者の Discord へも送る ----
 
     /// <summary>
-    /// 開発者の Discord へ報告を届ける中継 (tools/ReportRelay・Cloudflare Workers) の受け口。空なら送らない。
+    /// 開発者の Discord へ報告を届ける中継 (Cloudflare Workers) の受け口。空なら送らない。
     /// Discord の Webhook の URL は中継の側に隠してあり、ここには書かない (ソースを公開しても Webhook を荒らされない)。
     /// 送る間隔・回数・大きさの制限と、止めたフレンドコードの確かめも中継の側で行う
     /// </summary>
