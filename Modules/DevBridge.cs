@@ -156,6 +156,10 @@ static class DevBridge
             case "net":
                 sb.AppendLine($"NET mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState} connected={AmongUsClient.Instance.AmConnected} host={AmongUsClient.Instance.AmHost} public={AmongUsClient.Instance.IsGamePublic} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} disc={AmongUsClient.Instance.LastDisconnectReason}");
                 break;
+            // TOHL が使う RPC を 1 つ送る (Modules/DevRpcTest)
+            case "rpc":
+                DevRpcTest.Run(string.Join(" ", a.Skip(1)), sb);
+                break;
             // 版の番号に mod の印 (+25) を付けない: rawversion 1 / 0
             case "rawversion":
                 Patches.ConstantsPatch.DebugRawVersion = string.Join(" ", a.Skip(1)).Trim() != "0";

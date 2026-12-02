@@ -18,7 +18,6 @@ namespace TownOfHostL
         private static ClientActionItem OnlyTohlLobbies;
         private static ClientActionItem CrashWatchdog;
         private static ClientActionItem GuestReportHostLog;
-        private static ClientActionItem ShareRoleStats;
         private static ClientActionItem CompactCrewMeter;
 
         public static void Postfix(OptionsMenuBehaviour __instance)
@@ -68,10 +67,6 @@ namespace TownOfHostL
             if (GuestReportHostLog == null || GuestReportHostLog.ToggleButton == null)
             {
                 GuestReportHostLog = ClientOptionItem.Create("GuestReportHostLog", Main.GuestReportHostLog, __instance);
-            }
-            if (ShareRoleStats == null || ShareRoleStats.ToggleButton == null)
-            {
-                ShareRoleStats = ClientOptionItem.Create("ShareRoleStats", Main.ShareRoleStats, __instance);
             }
 
             if (ModUnloaderScreen.Popup == null)

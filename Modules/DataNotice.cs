@@ -9,9 +9,9 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// TOHL の開発者へ自動で送られる物 (客の報告に付く自分のログ・役職の勝ち負け) を、起動してメニューに着いた時に 1 つずつ知らせる。
-/// どちらも既定で ON。小窓の「送らない」で、その場で OFF にできる。後からは TOH_L の設定で切り替えられる。
-/// 知らせる前は送らない (BugReport.SendsHostLog・RoleStatsUpload が見ている)
+/// TOHL の開発者へ自動で送られる物 (客の報告に付く自分のログ) を、起動してメニューに着いた時に 1 つずつ知らせる。
+/// 既定で ON。小窓の「送らない」で、その場で OFF にできる。後からは TOH_L の設定で切り替えられる。役職の勝ち負けはいつも送るので知らせない (Modules/RoleStatsUpload)。
+/// 知らせる前は送らない (BugReport.SendsHostLog が見ている)
 /// </summary>
 public static class DataNotice
 {
@@ -32,7 +32,6 @@ public static class DataNotice
     {
         if (Items.Count > 0) return;
         Items.Add(new() { Shown = Main.HostLogNoticeShown, Enabled = Main.GuestReportHostLog, TextKey = "Report.HostLogNotice" });
-        Items.Add(new() { Shown = Main.RoleStatsNoticeShown, Enabled = Main.ShareRoleStats, TextKey = "RoleStats.Notice" });
     }
 
     private static Item Next()

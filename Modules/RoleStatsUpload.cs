@@ -11,7 +11,7 @@ namespace TownOfHostL.Modules;
 /// 役職ごとの勝ち負けを報告の鯖 (POST /stats) へ送る。Discord の /rolestats で役職の勝率のランキングを見られる。
 /// ・ホストが試合の終わりに 1 回だけ送る (PlayerStats.OnGameEnd から呼ぶ)。廃村 (Draw)・全滅 (None) は送らない
 /// ・送るのは役職と勝ち負けだけ (人の名前やフレンドコードは送らない。ホストのフレンドコードは本人の確かめにだけ使う)
-/// ・TOH_L の設定 (Main.ShareRoleStats) で止められる。起動した時のメニューで、送ることと止め方を知らせてから送る (Modules/DataNotice)
+/// ・役職の勝率を知るための物なので、いつも送る (止める設定と、送る前の知らせは無い)
 /// </summary>
 public static class RoleStatsUpload
 {
@@ -29,8 +29,6 @@ public static class RoleStatsUpload
         try
         {
             if (entries == null || entries.Count == 0 || !BugReport.SendsToDeveloper) return;
-            // 送ることと止め方を知らせる前 (Modules/DataNotice) と、本人が止めた時は送らない
-            if (!Main.ShareRoleStats.Value || !Main.RoleStatsNoticeShown.Value) return;
             var fc = BugReport.LocalFriendCode();
             if (string.IsNullOrWhiteSpace(fc)) return;
             var players = new List<Dictionary<string, object>>();
