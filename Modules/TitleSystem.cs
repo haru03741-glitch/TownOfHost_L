@@ -15,7 +15,7 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// 二つ名 (ロビーで名前の上に出る称号)。TownOfHost-hamo の二つ名 (Modules/TitleSystem.cs) を元にした。
-/// ・誰が何を持っているかは報告の鯖 (BugReport.DevRelayUrl) にフレンドコードで覚えてある。
+/// ・誰が何を持っているかは報告の鯖 (BugReport.RelayUrl) にフレンドコードで覚えてある。
 ///   作る・配る・外すは運営が Discord の /title (bot との DM でも使える) で行う
 /// ・どれを付けるかも鯖に覚える (/title 番号)。付けられるのは持っている物だけで、鯖が確かめる
 /// ・TOHL を入れた人の画面では、付けている二つ名の一覧 (フレンドコードのハッシュ → 二つ名) を鯖から引き、
