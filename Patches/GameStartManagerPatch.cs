@@ -34,6 +34,7 @@ namespace TownOfHostL
             if (instance && instance.StartButton != null && instance.StartButton.buttonText != null)
                 instance.StartButton.buttonText.text = GetString("Start");
             if (warningText != null) warningText.gameObject.SetActive(false);
+            StartRoleLabel.Hide();
         }
 
         public static void EnsureLobbyUi(GameStartManager instance)

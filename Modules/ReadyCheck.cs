@@ -15,6 +15,7 @@ namespace TownOfHostL.Modules;
 ///   ・コマンド (ReadyByCommand) … /ready で準備OK と取り消しを切り替える (/ready off で取り消し)。試合が始まるか部屋を出るまで続く
 /// 全員 (2 人以上) が準備OK になったら、ホストのチャット欄にだけ知らせる。
 /// </summary>
+/// <remarks>準備OK のアイデアは TownOfHost-Zero から借りた。</remarks>
 public static class ReadyCheck
 {
     private const string Tag = "ReadyCheck";

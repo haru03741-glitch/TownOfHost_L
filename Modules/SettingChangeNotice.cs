@@ -8,6 +8,10 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
+/// <summary>
+/// ロビーでホストが設定を変えたら、変えた所を少し待ってからまとめてチャットで知らせる (設定「設定の変更をチャットで知らせる」で ON・OFF)。
+/// TOHL の設定に加えて、本編の設定 (キルクール・タスクの数など) の変わりも知らせる。
+/// </summary>
 /// <remarks>TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/SettingChangeNotice.cs) を元にした。</remarks>
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
 public static class SettingChangeNotice
@@ -16,16 +20,26 @@ public static class SettingChangeNotice
 
     const float QuietSeconds = 5f;
     const int MaxLines = 8;
+    /// <summary>本編の設定を見比べる間 (秒)</summary>
+    const float VanillaCheckSeconds = 1f;
+    /// <summary>本編の設定の一覧は人数で「(制限: n)」が変わるので、人数を決めて作る (人の出入りを設定の変わりと見ない)</summary>
+    const int FixedPlayerCount = 15;
 
     sealed class Change
     {
-        public OptionItem Option;
+        public string Name;
         public string Before;
         public string After;
     }
-    static readonly Dictionary<OptionItem, Change> pending = new();
+    // 変えた順に並べたいので、名前の鍵と並びの両方を持つ
+    static readonly Dictionary<string, Change> pending = new();
+    static readonly List<string> order = new();
     static float lastChangeAt = -1f;
     static Dictionary<OptionItem, CustomRoles> roleOf;
+
+    // 本編の設定の前回の値 (名前 → 値)。ロビーのホストでない間は捨てる
+    static Dictionary<string, string> vanillaBefore;
+    static float nextVanillaCheck;
 
     public static void SetupCustomOption()
     {
@@ -33,38 +47,82 @@ public static class SettingChangeNotice
             .SetGameMode(CustomGameMode.All);
     }
 
+    static bool Active => Enabled != null && Enabled.GetBool() && GameStates.IsLobby
+        && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
+
     public static bool Wants(OptionItem option)
-        => Enabled != null && option != Enabled && Enabled.GetBool() && GameStates.IsLobby
-           && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost
-           && option is not (PresetOptionItem or ObjectOptionitem or TextOptionItem);
+        => option != Enabled && Active && option is not (PresetOptionItem or ObjectOptionitem or TextOptionItem);
 
     public static void OnChanged(OptionItem option, string before, string after)
     {
-        try
-        {
-            if (!pending.TryGetValue(option, out var c))
-                pending[option] = c = new Change { Option = option, Before = before };
-            c.After = after;
-            lastChangeAt = Time.time;
-        }
+        try { Add("o:" + option.Index, DisplayName(option), before, after); }
         catch { }
+    }
+
+    static void Add(string key, string name, string before, string after)
+    {
+        if (!pending.TryGetValue(key, out var c))
+        {
+            pending[key] = c = new Change { Name = name, Before = before };
+            order.Add(key);
+        }
+        c.After = after;
+        lastChangeAt = Time.time;
+    }
+
+    // ---- 本編の設定 ----
+    static Dictionary<string, string> ReadVanilla()
+    {
+        var map = new Dictionary<string, string>();
+        var opts = GameOptionsManager.Instance?.CurrentGameOptions;
+        if (opts == null) return map;
+        var lines = opts.ToHudString(FixedPlayerCount).Replace("\r", "").Split('\n');
+        foreach (var raw in lines)
+        {
+            var line = raw.RemoveHtmlTags().Trim();
+            int colon = line.IndexOf(':');
+            if (colon <= 0) continue;
+            var name = line[..colon].Trim();
+            var value = line[(colon + 1)..].Trim();
+            if (name == "" || map.ContainsKey(name)) continue;
+            map[name] = value;
+        }
+        return map;
+    }
+
+    static void CheckVanilla()
+    {
+        if (!Active) { vanillaBefore = null; return; }
+        if (Time.time < nextVanillaCheck) return;
+        nextVanillaCheck = Time.time + VanillaCheckSeconds;
+        var now = ReadVanilla();
+        if (vanillaBefore != null)
+        {
+            foreach (var (name, value) in now)
+                if (vanillaBefore.TryGetValue(name, out var old) && old != value)
+                    Add("v:" + name, name, old, value);
+        }
+        vanillaBefore = now;
     }
 
     public static void Postfix()
     {
+        try { CheckVanilla(); }
+        catch (System.Exception e) { Logger.Warn($"本編の設定の見比べに失敗: {e.Message}", nameof(SettingChangeNotice)); vanillaBefore = null; }
+
         if (pending.Count == 0 || lastChangeAt < 0f || Time.time - lastChangeAt < QuietSeconds) return;
         try
         {
-            if (Enabled != null && Enabled.GetBool() && GameStates.IsLobby && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
+            if (Active)
             {
-                var changes = pending.Values.Where(c => c.Before != c.After).ToList();
+                var changes = order.Select(k => pending[k]).Where(c => Clean(c.Before) != Clean(c.After)).ToList();
                 if (changes.Count > 0)
                 {
                     var sb = new StringBuilder();
                     foreach (var c in changes.Take(MaxLines))
                     {
                         if (sb.Length > 0) sb.Append('\n');
-                        sb.Append("・").Append(DisplayName(c.Option)).Append(": ")
+                        sb.Append("・").Append(c.Name).Append(": ")
                           .Append(Clean(c.Before)).Append(" → ").Append(Clean(c.After));
                     }
                     if (changes.Count > MaxLines) sb.Append('\n').Append(string.Format(GetString("SettingChangeNotice.More"), changes.Count - MaxLines));
@@ -78,6 +136,7 @@ public static class SettingChangeNotice
             Logger.Warn($"設定の変わりのお知らせに失敗: {e.Message}", nameof(SettingChangeNotice));
         }
         pending.Clear();
+        order.Clear();
         lastChangeAt = -1f;
     }
 

@@ -6725,6 +6725,8 @@
   "CommandUsage.RoleWin": "[role name]",
   "CmdHelp.rw": "Show role win rates",
   "RoleDictionary.WinRate": "Win rate",
+  "StartRoleLabel.Own": "You: {0}",
+  "StartRoleLabel.Others": "{0} other player(s) have a set role",
   "SettingChangeNotice": "Announce setting changes in chat",
   "SettingChangeNotice.Title": "[Settings changed]",
   "SettingChangeNotice.More": "and {0} more",

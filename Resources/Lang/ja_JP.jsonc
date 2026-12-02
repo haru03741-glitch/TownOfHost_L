@@ -7066,6 +7066,8 @@
   "CommandUsage.RoleWin": "[役職名]",
   "CmdHelp.rw": "役職の勝率を出す",
   "RoleDictionary.WinRate": "勝率",
+  "StartRoleLabel.Own": "あなた: {0}",
+  "StartRoleLabel.Others": "ほかに {0} 人の役職を指定中",
   "SettingChangeNotice": "設定の変更をチャットで知らせる",
   "SettingChangeNotice.Title": "【設定の変更】",
   "SettingChangeNotice.More": "ほか {0} 件",

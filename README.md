@@ -243,6 +243,8 @@ Thank you for finding and using TOH_L!<br>
   - マッドメイトの設定 (光源・月・インポスターが見える)・化け狐の復讐の設定
   - エアシップの足場とアップロードのタスク・共通タスクの再配布・キルクールの一括設定
   - 投票結果を見る設定・結果画面の勝因・機器の制限の追加の設定
+- TownOfHost-Zero
+  - 準備OK (ロビーで準備ができた人の名前に印を付ける) のアイデア
 - [Town Of Host For E](https://github.com/AsumuAkaguma/TownOfHost_ForE)
   - YouTube ライブのコメントの読み取り (TownOfHost-K が参考にした元)
 - [Unity Doorstop (Pietrodjaowjao 版)](https://github.com/Pietrodjaowjao/UnityDoorstop) (LGPL-2.1・元は [NeighTools/UnityDoorstop](https://github.com/NeighTools/UnityDoorstop))

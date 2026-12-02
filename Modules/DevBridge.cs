@@ -280,6 +280,14 @@ static class DevBridge
                     if (a.Length > 1) sb.AppendLine("SEEN " + Utils.GetPlayerById(byte.Parse(a[1])).cosmetics.nameText.text.Replace("\n", "\\n"));
                     break;
                 }
+            case "vset":
+                // 本編の設定 (FloatOptionNames) を変える: vset KillCooldown 25
+                {
+                    var v = string.Join(" ", a.Skip(1)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    GameOptionsManager.Instance.CurrentGameOptions.SetFloat(Enum.Parse<AmongUs.GameOptions.FloatOptionNames>(v[0], true), float.Parse(v[1]));
+                    sb.AppendLine("VSET " + v[0] + " " + v[1]);
+                    break;
+                }
             default:
                 sb.AppendLine("UNKNOWN");
                 break;
