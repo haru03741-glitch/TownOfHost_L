@@ -627,7 +627,8 @@ public sealed class CustomNetObject
     private List<CustomNetObject> SamePending()
     {
         // 1 体あたりの変身の分は約 10 バイト
-        int room = Mathf.Clamp((MaxPacketBytes - 450 - Encoding.UTF8.GetByteCount(Sprite)) / 12, 1, 30);
+        // 体の数は、まとめて変える時と同じ上限まで (残りは pendingSprite のまま次の送りへ回る)
+        int room = Mathf.Clamp((MaxPacketBytes - 450 - Encoding.UTF8.GetByteCount(Sprite)) / 12, 1, MaxShapeshiftsPerPacket);
         var group = new List<CustomNetObject> { this };
         foreach (var o in all)
         {
