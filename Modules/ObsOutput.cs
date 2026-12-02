@@ -128,7 +128,9 @@ public static class ObsOutput
         {
             var host = AmongUsClient.Instance.GetHost();
             var name = host?.Character != null ? host.Character.GetPlainName() : null;
-            return DevTag.Strip(name ?? host?.PlayerName ?? "").RemoveHtmlTags();
+            // 客から見た TOHL のホストの名前は、1 行目がモードなどの行・2 行目が名前 (本編のホストは 1 行)
+            var lines = DevTag.Strip(name ?? host?.PlayerName ?? "").Replace("\r", "").Split('\n');
+            return (lines.Length >= 2 ? lines[1] : lines[0]).RemoveHtmlTags().Trim();
         }
         catch { return ""; }
     }

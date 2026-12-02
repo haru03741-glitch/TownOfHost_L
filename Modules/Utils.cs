@@ -1489,12 +1489,11 @@ public static partial class Utils
         if (AmongUsClient.Instance.IsGameStarted) return;
 
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
-        if (ModeCatalog.IsCatchCat)
-            name = $"<color={Main.ModColor}>{GetString("CatchCat")}</color>\r\n" + name;
-        //else if (Options.IsONMode)
+        // 名前の上の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
+        // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
+        name = LobbyHeader() + "\r\n" + name;
+        //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;
-        else if (AmongUsClient.Instance.IsGamePublic)
-            name = $"<color={Main.ModColor}>TownOfHost_L v{Main.PluginVersion}</color>\r\n" + name;
         switch (Options.GetSuffixMode())
         {
             case SuffixModes.None:
@@ -1516,6 +1515,20 @@ public static partial class Utils
                 break;
         }
         if (name != PlayerControl.LocalPlayer.name && PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default) PlayerControl.LocalPlayer.RpcSetName(name);
+    }
+    /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
+    static string LobbyHeader()
+    {
+        var mode = ModeCatalog.Current.Id switch
+        {
+            CustomGameMode.VanillaHideAndSeek => GetString("HideAndSeek"),
+            var id => GetString(id.ToString()),
+        };
+        var line = AmongUsClient.Instance.IsGamePublic ? $"TownOfHost_L v{Main.PluginVersion} " : "";
+        line = $"<color={Main.ModColor}>{line}{mode}</color>";
+        if (Options.EnableGM != null && Options.EnableGM.GetBool())
+            line += " " + ColorString(GetRoleColor(CustomRoles.GM), "GM");
+        return line;
     }
     public static PlayerControl GetPlayerById(int playerId) => GetPlayerById((byte)playerId);
     public static PlayerControl GetPlayerById(byte playerId)
