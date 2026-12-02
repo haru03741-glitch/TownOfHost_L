@@ -60,7 +60,6 @@
     "Os alvos são alterados em intervalos regulares."
   ],
   "FireWorksInfoLong": [
-    " (Impostores):",
     "Ao mudar de corpo, você coloca um fogo de artifício.",
     "Depois de colocar todos, você pode acender tudo de uma vez ao trocar de corpo sendo o último Impostor.",
     "Quando começar a colocar fogos de artifício, você não poderá matar até eles explodirem."
@@ -200,32 +199,20 @@
     "Se você tentar matar um Tripulante, irá morrer no lugar dele. Você não tem tarefas."
   ],
   "SnitchInfoLong": [
-    "(Tripulantes): ",
     "Assim que você terminar suas tarefas, os nomes dos Impostores serão revelados em vermelho para você. ",
     "Quando estiver com apenas uma tarefa faltando, um símbolo (★) será mostrado no seu nome e você estará exposto aos Impostores."
   ],
-  "SpeedBoosterInfoLong": [
-    "(Tripulantes): ",
-    "Assim que você finalizar suas tarefas, um jogador vivo aleatório irá receber um aumento de velocidade."
-  ],
+  "SpeedBoosterInfoLong": "Assim que você finalizar suas tarefas, um jogador vivo aleatório irá receber um aumento de velocidade.",
   "DoctorInfoLong": [
-    "(Tripulantes): ",
     "Você pode ver a causa da morte de todos os jogadores. ",
     "Adicionalmente, você tem acesso aos sinais vitais de todos enquanto tiver bateria."
   ],
-  "TrapperInfoLong": [
-    "(Tripulantes): ",
-    "Ao ser morto, imobilize o seu assassino por um certo período. (configurável)"
-  ],
+  "TrapperInfoLong": "Ao ser morto, imobilize o seu assassino por um certo período. (configurável)",
   "DictatorInfoLong": [
-    "(Tripulantes): ",
     "Quando votar em alguém, durante uma reunião, a reunião será encerrada e a pessoa em que você votou, será exilada. ",
     "Ao exilar alguém, você morre-rá."
   ],
-  "SeerInfoLong": [
-    "(Tripulantes): ",
-    "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente)."
-  ],
+  "SeerInfoLong": "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente).",
 
   // ==== ニュートラル役職 ====
   "Jester": "Bobo",
@@ -262,39 +249,23 @@
     "Após ter encharcado todos os jogadores vivos, você coloca tudo em chamas e ganha entrando na ventilação."
   ],
   "JesterInfoLong": [
-    "(Neutros): ",
     "Você ganha sozinho ao ser exilado durante uma reunião. ",
     "Se o jogo terminar com você não sendo votado, ou você for morto, você perde."
   ],
-  "TerroristInfoLong": [
-    "(Neutros): ",
-    "Você ganha sozinho se for morto ou exilado DEPOIS de finalizar suas tarefas."
-  ],
+  "TerroristInfoLong": "Você ganha sozinho se for morto ou exilado DEPOIS de finalizar suas tarefas.",
   "ExecutionerInfoLong": [
-    "(Neutros): ",
     "Você recebe um alvo com um símbolo de diamante próximo ao seu nome, que só você pode ver. ",
     " Você ganha sozinho se o seu alvo for exilado. Caso o alvo seja morto, a sua classe muda para algo diferente. ",
     "Se o seu alvo é um Bobo, você ganha com ele."
   ],
-  "SchrodingerCatInfoLong": [
-    "(Neutros): ",
-    "Quando morto, você bloqueia a morte e se junta ao time do seu assassino."
-  ],
-  "SchrodingerCatKillerInfoLong": [
-    "(Neutros): ",
-    "Quando morto, você bloqueia a morte e se junta ao time do seu assassino."
-  ],
-  "OpportunistInfoLong": [
-    "(Neutros): ",
-    "Contanto que você esteja vivo no final do jogo, você dividirá a vitória ao lado do vencedor."
-  ],
+  "SchrodingerCatInfoLong": "Quando morto, você bloqueia a morte e se junta ao time do seu assassino.",
+  "SchrodingerCatKillerInfoLong": "Quando morto, você bloqueia a morte e se junta ao time do seu assassino.",
+  "OpportunistInfoLong": "Contanto que você esteja vivo no final do jogo, você dividirá a vitória ao lado do vencedor.",
   "EgoistInfoLong": [
-    "(Neutros): ",
     "Quando todos os Impostores morrerem, você ganha sozinho assumindo o papel de Impostor. ",
     "Você e os Impostores sabem quem são uns aos outros."
   ],
   "JackalInfoLong": [
-    "(Neutros): ",
     "Você pode matar todos os jogadores. ",
     "Ganhe quando não existirem mais Impostores, e o número de Chacais for maior que o de Tripulantes."
   ],
@@ -327,16 +298,12 @@
   "AutopsyInfo": "Veja os sinais vitais e causa da morte",
 
   "LoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "AddWatchInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
-  "AddSeerInfoLong": [
-    "(Atributos): ",
-    "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente)."
-  ],
+  "AddSeerInfoLong": "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente).",
 
   // ==== GM ====
   "EnableGM": "GM(Fantasma)",
@@ -347,7 +314,6 @@
   "GM": "GM(Fantasma)",
   "GMInfo": "Você é o Mestre do Jogo (GM)",
   "GMInfoLong": [
-    "(Nenhum): ",
     "O GM (Mestre do Jogo) é uma classe de observação. ",
     "A sua presença não afeta o jogo, e todos os jogadores sabem quem é o GM. A classe de GM será dada ao anfitrião, que será um fantasma desde o começo do jogo."
   ],
@@ -938,37 +904,31 @@
   "ChainInfoLong": "Você está ligado a outro jogador",
   "WatchingInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
   "RedLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "YellowLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "BlueLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "GreenLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "WhiteLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "PurpleLoversInfoLong": [
-    "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."

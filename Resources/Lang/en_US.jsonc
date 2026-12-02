@@ -477,7 +477,7 @@
     "Make the view of the person who kills you the same as the blinder's own view.Killed people become affected by the blackout regardless of the original setting."
   ],
   "FortuneTellerInfoLong": [
-    "(Crewmates):You can see other player's roles by forecast.",
+    "You can see other player's roles by forecast.",
     "By voting for yourself and then for the player you want to forecast, you can see the roles at the next meeting."
   ],
   "PsychicInfoLong": "The deceased can be selected by venting to see their Role.",
@@ -794,7 +794,6 @@
     "Kill cooldown is reduced according to this setting or given a set Add-On."
   ],
   "LoversInfoLong": [
-    "(Neutrals),",
     "Lovers is an additional Neutrals role assigned to 2 random players on top of their defined roles.",
     "If you and your lover both survive til the end, you both will win.",
     "If one of you dies, the other will also die. If crewmates get a task victory, you both will lose."
@@ -3322,7 +3321,7 @@
     "At each meeting you learn where the Surmount last was."
   ],
   "ArchVillainInfoLong": [
-    "[Impostor team] Recognized as the Villain by all Impostors (except those who cannot see teammates, like the Lone Wolf).",
+    "Recognized as the Villain by all Impostors (except those who cannot see teammates, like the Lone Wolf).",
     "You do not die except by misfire, revenge or following suicide (kills and exile are nullified). If all your fellow Impostors die, you die with them.",
     "After nullifying a death, you cannot kill during the next turn.",
     "Optionally, the killer learns your role when you block their kill.",
@@ -3976,7 +3975,7 @@
     "Get the set number of hits to hijack the game and win alone."
   ],
   "MoiraInfoLong": [
-    "[Neutral] Crewmate replacement",
+    "Crewmate replacement",
     "",
     "Moira can alter the fates of others by swapping two players' roles.",
     "",
