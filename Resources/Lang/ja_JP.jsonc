@@ -9748,8 +9748,11 @@
     "試合が終わるたびに、役職と勝ち負けだけを TOHL の開発者へ送り、Discord の役職ランキング (/rolestats) に使います。",
     "(プレイヤーの名前・チャットと、ほかの人のフレンドコードは送りません。あなたのフレンドコードは送り主の確かめにだけ使います)",
     "",
-    "送りたくない時は、部屋の設定の「全般」にある「役職の勝ち負けを Discord のランキングへ送る」を OFF にしてください。"
+    "後から変える時は、設定画面の「TOH_Lの設定」にある「役職の勝ち負けをランキングへ送る」を切り替えてください。"
   ],
+  "DataNotice.Hint": "送るかどうかを、下のボタンで選んでください。",
+  "DataNotice.Off": "送らない",
+  "DataNotice.Keep": "送る",
   "Report.KindBug": "バグ",
   "Report.KindRequest": "要望",
   "Report.FormRequest": "要望・アイデア",
@@ -9903,7 +9906,7 @@
   "WelcomeMode.EveryRoom": "部屋に入るたび",
   "WelcomeMode.FirstSinceLaunch": "起動してから初めての人",
   "WelcomeMessageDelay": "入ってから出すまで",
-  "ShareRoleStats": "役職の勝ち負けを Discord のランキングへ送る",
+  "ShareRoleStats": "役職の勝ち負けをランキングへ送る",
   "Blacklist.SelfNotice": [
     "<b>あなたは TOHL のブラックリストに入っています</b>",
     "TOHL で部屋を作ることはできません。TOHL の部屋に入ると BAN されます。",

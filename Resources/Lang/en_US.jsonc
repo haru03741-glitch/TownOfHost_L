@@ -9316,8 +9316,11 @@
     "At the end of each game, only the roles and who won are sent to the TOHL developers for the role ranking on Discord (/rolestats).",
     "(Player names, chat and other players' friend codes are not sent. Your friend code is used only to verify the sender.)",
     "",
-    "To stop this, turn off \"Send role win/loss to the Discord ranking\" in the General tab of the room settings."
+    "To change this later, toggle \"Send role results to the ranking\" in \"TOH_L Options\" of the settings menu."
   ],
+  "DataNotice.Hint": "Choose below whether to send it.",
+  "DataNotice.Off": "Don't send",
+  "DataNotice.Keep": "Send",
   "Report.KindBug": "Bug",
   "Report.KindRequest": "Request",
   "Report.FormRequest": "Request / idea",
@@ -9471,7 +9474,7 @@
   "WelcomeMode.EveryRoom": "Every room",
   "WelcomeMode.FirstSinceLaunch": "First time since launch",
   "WelcomeMessageDelay": "Delay after joining",
-  "ShareRoleStats": "Send role win/loss to the Discord ranking",
+  "ShareRoleStats": "Send role results to the ranking",
   "Blacklist.SelfNotice": [
     "<b>You are on the TOHL blacklist</b>",
     "You cannot host rooms with TOHL, and you will be banned from TOHL rooms.",

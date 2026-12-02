@@ -334,7 +334,6 @@ public static partial class Options
     public static OptionItem WelcomeMessage;
     public static OptionItem WelcomeMessageDelay;
     public static OptionItem ReadyCheck;
-    public static OptionItem ShareRoleStats;
     public static OptionItem ReadyByArea;
     public static OptionItem ReadyAreaSide;
     public static OptionItem ReadyAreaSize;
@@ -1081,9 +1080,6 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         WelcomeMessageDelay = FloatOptionItem.Create("WelcomeMessageDelay", new(1f, 30f, 1f), 3f, TabGroup.ModMainSettings, true).SetParent(WelcomeMessage)
             .SetValueFormat(OptionFormat.Seconds)
-            .SetGameMode(CustomGameMode.All);
-        // 役職の勝ち負けを報告の鯖へ送る (Modules/RoleStatsUpload。Discord の /rolestats のランキング)
-        ShareRoleStats = StringOptionItem.Create("ShareRoleStats", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
         ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
