@@ -5,3 +5,6 @@ FodyWeavers.xsd
 /.vs/
 # dotnet build -o build/ の出力
 /build/
+
+# Discord の bot (報告の鯖) は公開しない。手元にだけ置く
+/tools/ReportRelay/
