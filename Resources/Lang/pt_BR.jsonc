@@ -54,11 +54,9 @@
   "InsiderInfo": "Conhecimento é poder",
 
   "EvilWatcherInfoLong": [
-    "(Impostores):",
     "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
   ],
   "BountyHunterInfoLong": [
-    "(Impostores):",
     "Se você matar o seu alvo, o tempo de recarga (abate) será mais rápido.",
     "Matar um jogador que não seja seu alvo, resulta em um tempo de recarga (abate) maior.",
     "Os alvos são alterados em intervalos regulares."
@@ -70,64 +68,53 @@
     "Quando começar a colocar fogos de artifício, você não poderá matar até eles explodirem."
   ],
   "SerialKillerInfoLong": [
-    "(Impostores):",
     "O seu tempo de recarga (abate) é menor, porém, se você não matar no prazo morrerá no fim do seu tempo de mutação."
   ],
   "ShapeMasterInfoLong": [
-    "(Impostores):",
     "Você não tem tempo de recarga (mutação).",
     "Por outro lado, o tempo padrão de mutação é menor (padrão: 10s)."
   ],
   "MareInfoLong": [
-    "(Impostores):",
     "Você só pode matar durante apagões.",
     "O tempo de recarga (abate) durante apagões é definido por uma configuração própria.",
     "Durante apagões, você se move mais rápido, mas o seu nome aparecerá em vermelho para todos."
   ],
   "VampireInfoLong": [
-    "(Impostores):",
     "Você pode matar ao morder outros.",
     "Jogadores mordidos vão morrer depois de um tempo, ou caso uma reunião seja chamada antes.",
     "Se você morder uma [Isca], não terá delay e você será obrigado a reportar o corpo imediatamente."
   ],
   "WarlockInfoLong": [
-    "(Impostores):",
     "Você pode amaldiçoar outros jogadores ao mutar.",
     "Quando você se transformar novamente depois de amaldiçoar alguém, a pessoa mais próxima do jogador amaldiçoado será morta, não importa o quão longe esteja.",
     "Enquanto alguém etiver amaldiçoado você pode matar normalmente.",
     "Além disso, apenas uma pessoa pode ser amaldiçoada por rodada."
   ],
   "WitchInfoLong": [
-    "(Impostores):",
     "Você pode alternar entre \"Matar\" e \"Feitiço\".",
     "Quando você usa seu \"Feitiço\", você enfeitiça o jogador.",
     "Quem for enfeitiçado tem uma marca de † ao lado do nome.",
     "É necessário exilar a bruxa antes da reunião acabar, se não o enfeitiçado morrerá ao fim da reunião."
   ],
   "MafiaInfoLong": [
-    "(Impostores):",
     "No começo do jogo, você não pode matar.",
     "Depois que seus companheiros Impostores forem mortos, você será capaz de matar."
   ],
   "PuppeteerInfoLong": [
-    "(Impostores):",
     "Invés de matar alguém, \"matar\" força um jogador a matar o próximo (não impostor).",
     "Se o jogador que a sua marionete matou tem uma habilidade que ativa durante a morte, o efeito irá para a marionete ao invés de você.",
     "Você não pode matar normalmente."
   ],
   "TimeThiefInfoLong": [
-    "(Impostores):",
     "Cada morte reduz tempo de votação e discussão.",
     "Se você for exilado ou morto, o tempo perdido retorna para as reuniões."
   ],
   "SniperInfoLong": [
-    "(Impostor):",
     "Você pode atirar em jogadores de longe.",
     "Sua linha de fogo continua numa linha reta, do ponto que você se metamorfa ao ponto que você volta ao normal.",
     "Você não pode fazer mortes normais até usar toda a sua munição."
   ],
   "EvilTrackerInfoLong": [
-    "(Impostores):",
     "Você consegue ver a posição de outros.",
     "É possível ver setas apontando para outros Impostores e qualquer um em que você se transforme.",
     "Você também verá uma piscada de tela quando um aliado Impostor matar alguém."
@@ -158,25 +145,21 @@
   "SKMadmateInfo": "Você agora está no Time Impostor",
 
   "MadmateInfoLong": [
-    "(Impostores):",
     "Você é um tripulante que se aliou ao impostor.",
     "Os Impostores não sabem quem você é e vice-versa.",
     "Pode usar a ventilação, e não tem tarefas."
   ],
   "MadGuardianInfoLong": [
-    "(Impostores):",
     "Você é um tripulante que se aliou ao impostor.",
     "Os Impostores não sabem quem você é e vice-versa.",
     "Quando terminar as suas tarefas, o Impostor não poderá te matar."
   ],
   "MadSnitchInfoLong": [
-    "(Impostores):",
     "Você é um tripulante que se aliou ao impostor.",
     "Os Impostores não sabem quem você é e vice-versa.",
     "Quando terminar as suas tarefas, você poderá ver quem é o Impostor."
   ],
   "SKMadmateInfoLong": [
-    "(Impostores):",
     "O jogador mais próximo de um Metamorfo quando eles se transformam virará um Tripulante Louco Ajudante. Você não tem tarefas."
   ],
 
@@ -209,29 +192,23 @@
   "SeerInfo": "Veja o momento em que alguém morre",
 
   "NiceWatcherInfoLong": [
-    "(Tripulantes):",
     "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
   ],
   "BaitInfoLong": [
-    "(Tripulantes):",
     "Quando morrer, você força o seu assassino a reportar o seu corpo imediatamente."
   ],
   "LighterInfoLong": [
-    "(Tripulantes):",
     "Quando você terminar todas as suas tarefas, sua visão irá aumentar."
   ],
   "MayorInfoLong": [
-    "(Tripulantes):",
     "Você tem votos adicionais, todo eles vão para a pessoa em que você votar ou pular."
   ],
   "SabotageMasterInfoLong": [
-    "(Tripulantes):",
     "Você pode consertar Reatores, O2, Comunicações sozinho.",
     "As luzes podem ser reparadas apertando apenas um botão.",
     "Abrir uma porta, abre todas as outras daquela mesma sala."
   ],
   "SheriffInfoLong": [
-    "(Tripulantes):",
     "Você pode matar qualquer um, no Time Impostor.",
     "A habilidade de matar neutros é configurável.",
     "Se você tentar matar um Tripulante, irá morrer no lugar dele. Você não tem tarefas."
@@ -295,7 +272,6 @@
   "JackalInfo": "Mate todos",
 
   "ArsonistInfoLong": [
-    "(Neutros):",
     "Ao apertar o botão de matar, você encharca o seu inimigo em óleo.",
     "Após ter encharcado todos os jogadores vivos, você coloca tudo em chamas e ganha entrando na ventilação."
   ],
@@ -371,7 +347,6 @@
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
   "AddWatchInfoLong": [
-    "(Atributos):",
     "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
   ],
   "AddSeerInfoLong": [
@@ -966,7 +941,6 @@
     "Jogadores congelados não podem se mover."
   ],
   "PlagueDoctorInfoLong": [
-    "(Neutros):",
     "O objetivo do Médico da Peste é infectar todos os jogadores vivos.",
     "Eles começam escolhendo um jogador para infectar e, depois disso, qualquer pessoa que passar um período de tempo definido próxima do jogador infectado será infectada também.",
     "O progresso da infecção é cumulativo e não é reiniciado com a distância ou após reuniões."
@@ -978,11 +952,9 @@
     "Você também verá uma piscada de tela quando um aliado Impostor matar alguém."
   ],
   "ChainInfoLong": [
-    "(Atributos):",
     "Você está ligado a outro jogador"
   ],
   "WatchingInfoLong": [
-    "(Atributos):",
     "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
   ],
   "RedLoversInfoLong": [
