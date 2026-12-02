@@ -23,9 +23,17 @@ public static class ConstantsPatch
     private static void GetBroadcastVersionPostfix(ref int __result)
     {
         var client = AmongUsClient.Instance;
+#if DEBUG
+        LastBroadcastVersion = __result;
+        if (DebugRawVersion) return;
+#endif
         if (client == null || client.NetworkMode != NetworkModes.OnlineGame) return;
         if (__result % 50 < 25) __result += 25;
     }
+#if DEBUG
+    public static bool DebugRawVersion;
+    public static int LastBroadcastVersion;
+#endif
 
     private static bool IsVersionModdedPrefix(ref bool __result)
     {

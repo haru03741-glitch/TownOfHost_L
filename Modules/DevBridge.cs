@@ -135,6 +135,42 @@ static class DevBridge
                     sb.AppendLine("HOSTLOCAL");
                     break;
                 }
+            // 今の地域の公式サーバーに部屋を作る (「ゲームを作る」の画面の開始と同じ。HostLocalGameButton はいつもローカルになる)
+            case "hostonline":
+                {
+                    var cgo = UnityEngine.Object.FindObjectOfType<CreateGameOptions>(true);
+                    if (!cgo) { sb.AppendLine("NOTFOUND"); break; }
+                    for (var t = cgo.transform; t; t = t.parent) t.gameObject.SetActive(true);
+                    cgo.CoStartGame();
+                    sb.AppendLine("HOSTONLINE " + ServerManager.Instance?.CurrentRegion?.Name);
+                    break;
+                }
+            // 部屋を公開・非公開にする: public 1 / public 0
+            case "public":
+                {
+                    var on = string.Join(" ", a.Skip(1)).Trim() != "0";
+                    AmongUsClient.Instance.ChangeGamePublic(on);
+                    sb.AppendLine($"PUBLIC {on} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState}");
+                    break;
+                }
+            case "net":
+                sb.AppendLine($"NET mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState} connected={AmongUsClient.Instance.AmConnected} host={AmongUsClient.Instance.AmHost} public={AmongUsClient.Instance.IsGamePublic} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} disc={AmongUsClient.Instance.LastDisconnectReason}");
+                break;
+            // 版の番号に mod の印 (+25) を付けない: rawversion 1 / 0
+            case "rawversion":
+                Patches.ConstantsPatch.DebugRawVersion = string.Join(" ", a.Skip(1)).Trim() != "0";
+                sb.AppendLine($"RAWVERSION {Patches.ConstantsPatch.DebugRawVersion} last={Patches.ConstantsPatch.LastBroadcastVersion} now={Constants.GetBroadcastVersion()}");
+                break;
+            // 地域を名前の一部で選ぶ: region North
+            case "region":
+                {
+                    var want = string.Join(" ", a.Skip(1)).Trim();
+                    var r = ServerManager.Instance.AvailableRegions.FirstOrDefault(x => x.Name.Contains(want, StringComparison.OrdinalIgnoreCase));
+                    if (r == null) { sb.AppendLine("NOREGION"); break; }
+                    ServerManager.Instance.SetRegion(r);
+                    sb.AppendLine("REGION " + r.Name);
+                    break;
+                }
             // フリープレイの中にロビーの部屋を出す (ロビーの物の位置を試す)
             case "spawnlobby":
                 {
