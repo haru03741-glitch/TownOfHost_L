@@ -89,8 +89,10 @@ public sealed class CustomNetObject
     // 1 つの包みで変身させる CNO の数。ノヴァのビーム (24 体) を 1 つで送った直後に、MOD なしの客が全員落ちたことがあるので、
     // 数体ずつに分けて SpritePacketGap おきに送る
     private const int MaxShapeshiftsPerPacket = 6;
-    // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、増えすぎると MOD なしの客が重くなって落ちる
-    private const int MaxObjects = 36;
+    // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、数に比例して MOD なしの客の fps が落ちる
+    // (2026-12-03 実機: 0 体 55〜60 → 36 体 41〜48 → 54 体 38〜53・切断なし・画面の外でも同じ)。
+    // ID の幅 (MinPlayerId〜MaxPlayerId の 54) より少し下にし、ノヴァのビーム 2 人分 (50 体) が入るようにする
+    private const int MaxObjects = 50;
 
     // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
     // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
