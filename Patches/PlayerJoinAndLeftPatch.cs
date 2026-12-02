@@ -45,6 +45,7 @@ namespace TownOfHostL
                 Modules.ChatMute.Reset();
                 Modules.ChatPushOut.Reset();
                 Modules.DevTag.OnGameJoined();
+                Modules.ReadyCheck.OnGameJoined();
                 try { ErrorText.Instance.Clear(); } catch { }
                 if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
                 {
@@ -247,6 +248,7 @@ namespace TownOfHostL
                     Main.playerVersion.Remove(playerId);
                     AfkDetector.OnPlayerLeft(playerId);
                     LobbyPoll.OnPlayerLeft(playerId);
+                    Modules.ReadyCheck.OnPlayerLeft(playerId);
                     if (!GameStates.IsInGame) SelectRoles.OnPlayerLeft(playerId);
                     Logger.Info($"{data.PlayerName}(ClientID:{data.Id})が切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
                 }

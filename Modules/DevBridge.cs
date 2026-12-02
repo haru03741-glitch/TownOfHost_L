@@ -124,6 +124,31 @@ static class DevBridge
                     sb.AppendLine($"{r.RoomId} c=({b.center.x:F2},{b.center.y:F2}) min=({b.min.x:F2},{b.min.y:F2}) max=({b.max.x:F2},{b.max.y:F2})");
                 }
                 break;
+            // メニューから LAN の部屋を立てる (ロビーの物を試す)
+            case "hostlocal":
+                {
+                    var btn = UnityEngine.Object.FindObjectOfType<HostLocalGameButton>(true);
+                    if (!btn) { sb.AppendLine("NOTFOUND"); break; }
+                    for (var t = btn.transform; t; t = t.parent) t.gameObject.SetActive(true);
+                    btn.NetworkMode = NetworkModes.LocalGame;
+                    btn.OnClick();
+                    sb.AppendLine("HOSTLOCAL");
+                    break;
+                }
+            // フリープレイの中にロビーの部屋を出す (ロビーの物の位置を試す)
+            case "spawnlobby":
+                {
+                    var prefab = Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<LobbyBehaviour>()).Select(o => o.TryCast<LobbyBehaviour>()).FirstOrDefault(o => o != null);
+                    if (!prefab) { sb.AppendLine("NOPREFAB"); break; }
+                    var lb = UnityEngine.Object.Instantiate(prefab);
+                    LobbyBehaviour.Instance = lb;
+                    lb.transform.position = new Vector3(40f, 0f, 0f);
+                    sb.AppendLine($"SPAWNLOBBY at {lb.transform.position}");
+                    break;
+                }
+            case "ready":
+                sb.AppendLine($"AREA {ReadyCheck.AreaRect()} READY {string.Join(",", Main.AllPlayerControls.Where(p => ReadyCheck.IsReady(p.PlayerId)).Select(p => p.PlayerId))}");
+                break;
             case "tp":
                 {
                     var p = a[1].Split(' ');

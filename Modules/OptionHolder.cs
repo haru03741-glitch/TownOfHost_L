@@ -333,6 +333,11 @@ public static partial class Options
     public static OptionItem AutoDisplayLastResult;
     public static OptionItem WelcomeMessage;
     public static OptionItem WelcomeMessageDelay;
+    public static OptionItem ReadyCheck;
+    public static OptionItem ReadyByArea;
+    public static OptionItem ReadyAreaSide;
+    public static OptionItem ReadyAreaSize;
+    public static OptionItem ReadyByCommand;
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
     public static OptionItem HideGameSettings;
@@ -1075,6 +1080,18 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         WelcomeMessageDelay = FloatOptionItem.Create("WelcomeMessageDelay", new(1f, 30f, 1f), 3f, TabGroup.ModMainSettings, true).SetParent(WelcomeMessage)
             .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.All);
+        // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
+        ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
+        ReadyByArea = StringOptionItem.Create("ReadyByArea", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
+            .SetGameMode(CustomGameMode.All);
+        ReadyAreaSide = StringOptionItem.Create("ReadyAreaSide", Modules.ReadyCheck.Sides, Modules.ReadyCheck.SideBottom, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
+            .SetGameMode(CustomGameMode.All);
+        ReadyAreaSize = FloatOptionItem.Create("ReadyAreaSize", new(10f, 60f, 5f), 30f, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
+            .SetValueFormat(OptionFormat.Percent)
+            .SetGameMode(CustomGameMode.All);
+        ReadyByCommand = StringOptionItem.Create("ReadyByCommand", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
