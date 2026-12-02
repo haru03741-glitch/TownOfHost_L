@@ -34,7 +34,12 @@ public static class ReadyCheck
     private static readonly HashSet<byte> inArea = new();
     private static bool announcedAll;
 
-    private static bool Enabled => Options.ReadyCheck != null && Options.ReadyCheck.GetBool();
+    // ホストが TOHL で、通常モードの仕組み (名前を合わせる FixedUpdatePatch) が当たっている間だけ。
+    // MOD の無いホストの部屋や、本編のかくれんぼのロビーでは印を付けられないので、場所も出さない
+    private static bool Enabled => Options.ReadyCheck != null && Options.ReadyCheck.GetBool()
+        && GameStates.IsModHost && TownOfHostL.Core.Modes.PatchBundleSet.Live.HasFlag(TownOfHostL.Core.Modes.PatchBundles.Standard);
+    /// <summary>今の部屋で準備OK が働いているか</summary>
+    public static bool Active => Enabled;
     private static bool AreaOn => Enabled && Options.ReadyByArea.GetBool();
     private static bool CommandOn => Enabled && Options.ReadyByCommand.GetBool();
 
