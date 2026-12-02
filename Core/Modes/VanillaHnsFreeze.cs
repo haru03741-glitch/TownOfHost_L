@@ -95,9 +95,9 @@ public static class VanillaHnsFreeze
         // 氷を頭上の名前の下に重ねる
         ice.Object = CustomNetObject.Create(Sprite(0), target.GetTruePosition(), ColorCyan);
         // 長く残る物なので、客の画面が止まった時に借りた人の姿のまま残らないよう送り直す
-        ice.Object.ResendSprite();
+        ice.Object?.ResendSprite();
         foreach (var delay in RefreshDelays)
-            _ = new LateTask(() => ice.Object.RefreshSprite(), delay, "VanillaHnsFreeze.Refresh");
+            _ = new LateTask(() => ice.Object?.RefreshSprite(), delay, "VanillaHnsFreeze.Refresh");
 
         var free = Players.All.Where(IsFreeHider).ToList();
         var text = string.Format(GetString("VanillaHns.SomeoneFrozen"), target.Data.PlayerName, RoomName(ice.Position), free.Count);

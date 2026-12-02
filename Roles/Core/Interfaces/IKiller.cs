@@ -38,6 +38,8 @@ public interface IKiller
     /// </summary>
     /// <returns>trueを返した場合，ベントボタンを使える</returns>
     public bool CanUseImpostorVentButton() => true;
+    /// <summary>死んだ後も本人の画面でクルーの幽霊にして、タスクを続けさせるか</summary>
+    public bool GhostDoesTasks => false;
 
     /// <summary>
     /// キラーとしてのCheckMurder処理<br/>

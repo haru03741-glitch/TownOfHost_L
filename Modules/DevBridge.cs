@@ -234,6 +234,21 @@ static class DevBridge
                 HudManager.Instance.AbilityButton.DoClick();
                 sb.AppendLine("ABILITY");
                 break;
+            case "enable":
+                {
+                    // enable 役職 [確率] : 役職の設定を入れる (子の設定は親が切れていると切れた扱いになる)
+                    var p = a[1].Split(' ');
+                    var opt = Options.CustomRoleSpawnChances[Enum.Parse<CustomRoles>(p[0], true)];
+                    opt.SetValue(p.Length > 1 ? int.Parse(p[1]) : 1, false);
+                    sb.AppendLine($"ENABLE {p[0]} = {opt.GetInt()}");
+                    break;
+                }
+            case "pet":
+                // フリープレイは本編の状態がロビー (Joined) のままで入口が通らないので、役職へ直接渡す
+                if (GameStates.IsFreePlay) (PlayerControl.LocalPlayer.GetRoleClass() as TownOfHostL.Roles.Core.Interfaces.IUsePetButton)?.OnPet();
+                else PetAbility.Pressed(PlayerControl.LocalPlayer);
+                sb.AppendLine($"PET self={PlayerControl.LocalPlayer.Data?.Role?.Role} kill={HudManager.Instance.KillButton.isActiveAndEnabled} prog={PlayerControl.LocalPlayer.GetRoleClass()?.GetProgressText()}");
+                break;
             case "text":
                 {
                     sb.AppendLine("NAME " + PlayerControl.LocalPlayer.cosmetics.nameText.text.Replace("\n", "\\n"));

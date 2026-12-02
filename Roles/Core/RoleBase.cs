@@ -549,6 +549,11 @@ public abstract class RoleBase : IDisposable
     /// 会議明けの配り直しで、本人の画面の本人の役職をこれにする。null なら見え方の表 (Modules.RoleView) のまま
     /// </summary>
     public virtual RoleTypes? AfterMeetingRole => null;
+    /// <summary>
+    /// 本人の画面の本人の役職を、基底の役職の代わりにこれにする (null なら基底)。
+    /// 形態で本人の役職が変わる役職 (シェリフのタスクモード・キルモードなど) が、配り直しで今の形態を保つのに使う
+    /// </summary>
+    public virtual RoleTypes? CurrentSelfRole => null;
 
     // ===== 見え方 =====
     /// <summary>占い (役職を調べる能力) で見せる役職。NotAssigned なら本当の役職</summary>

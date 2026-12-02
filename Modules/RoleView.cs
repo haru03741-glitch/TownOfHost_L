@@ -142,6 +142,7 @@ public static class RoleView
     /// <summary>本人の画面の本人の役職 (基底)</summary>
     public static RoleTypes SelfRole(PlayerControl pc)
     {
+        if (pc.GetRoleClass()?.CurrentSelfRole is RoleTypes current) return current;
         var role = pc.GetCustomRole();
         return role.GetRoleInfo()?.BaseRoleType?.Invoke() ?? role.GetRoleTypes();
     }
@@ -175,7 +176,9 @@ public static class RoleView
     /// </summary>
     public static RoleTypes Ghost(PlayerControl target, PlayerControl seer)
     {
-        bool targetIsKiller = target.GetRoleClass() is IKiller;
+        // 死んだ後にタスクをする役職 (タスクモードのあるシェリフ) は、本人の幽霊をクルーにする
+        bool targetIsKiller = target.GetRoleClass() is IKiller targetKiller
+            && (seer.PlayerId != target.PlayerId || !targetKiller.GhostDoesTasks);
         bool seerIsKiller = seer.GetRoleClass() is IKiller;
         if (seer.PlayerId == target.PlayerId ? targetIsKiller : !seerIsKiller && target.Is(CustomRoleTypes.Impostor))
             return RoleTypes.ImpostorGhost;

@@ -520,7 +520,10 @@
     "(Crewmates):",
     "You can kill anyone on Team Impostors.",
     "The ability to kill Neutrals is a configurable setting.",
-    "If you try to kill a crew, you will kill yourself instead. You have no tasks."
+    "If you try to kill a crew, you will kill yourself instead.",
+    "With \"Requires Tasks\" on, you start in task mode. Pet your pet to switch between task mode and kill mode.",
+    "You can do tasks in task mode and kill in kill mode. The kill cooldown keeps running in task mode.",
+    "After a shot and after a meeting you go back to task mode. With the setting off you have no tasks and can always kill."
   ],
   "SnitchInfoLong": [
     "(Crewmates):",
@@ -1654,6 +1657,8 @@
   "SheriffMisfireKillsTarget": "Misfire Kills Target",
   "SheriffShotLimit": "Ammo",
   "SheriffCanKillAllAlive": "Can Kill With All Alive",
+  "SheriffTaskModeMark": "[Task]",
+  "SheriffKillModeMark": "[Sheriff]",
   "DoctorHasVital": "Has Vital",
   "DoctorTaskCompletedBatteryCharge": "Battery Duration",
   "SnitchEnableTargetArrow": "Can See Arrow To Target",

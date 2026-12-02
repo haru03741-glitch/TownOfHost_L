@@ -86,6 +86,11 @@ public sealed class CustomNetObject
     // 包みの残りはホストの名前と装飾の ID で約 330 バイト。分割の境 (1000) に届かないよう、絵はここまでにする
     private const int MaxSpriteBytes = 600;
     private const int MaxPacketBytes = 1000;
+    // 1 つの包みで変身させる CNO の数。ノヴァのビーム (24 体) を 1 つで送った直後に、MOD なしの客が全員落ちたことがあるので、
+    // 数体ずつに分けて SpritePacketGap おきに送る
+    private const int MaxShapeshiftsPerPacket = 6;
+    // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、増えすぎると MOD なしの客が重くなって落ちる
+    private const int MaxObjects = 36;
 
     // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
     // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
@@ -197,6 +202,11 @@ public sealed class CustomNetObject
     public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId = ColorBlack, bool bodyAtSprite = false)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return null;
+        if (all.Count >= MaxObjects)
+        {
+            Log.Warn(Tag, $"CNO が多すぎるので作りません ({all.Count} 体)");
+            return null;
+        }
         var obj = new CustomNetObject(sprite, position, bodyColorId, bodyAtSprite);
         all.Add(obj);
         return obj;
@@ -523,9 +533,16 @@ public sealed class CustomNetObject
             group.RemoveAll(o => o.state != State.Live || !o.pc);
             // 体を離す距離が違う物は、見た目の文字が違うので次の包みに分ける
             var rest = group.FindAll(o => o.liftLevel != group[0].liftLevel);
+            group.RemoveAll(rest.Contains);
+            if (group.Count > MaxShapeshiftsPerPacket)
+            {
+                // 数が多い時も、残りは次の包みで送る
+                rest.InsertRange(0, group.GetRange(MaxShapeshiftsPerPacket, group.Count - MaxShapeshiftsPerPacket));
+                group = group.GetRange(0, MaxShapeshiftsPerPacket);
+            }
             if (rest.Count > 0)
             {
-                group.RemoveAll(rest.Contains);
+                // 送る前に新しいまとめが来たら、ChangeSpriteAll が残りを 1 体ずつの送りへ回す
                 pendingGroup = rest;
             }
             if (group.Count > 0)
