@@ -44,9 +44,10 @@ public sealed class CustomNetObject
     private const string Tag = "CNO";
     /// <summary>絵の前に付ける改行。名前の位置を測る時は、絵の前にこれを付けて測る。</summary>
     public const string SpriteNamePrefix = "<size=14><br></size>";
-    // 本物のプレイヤーは 0〜14。CNO は 200〜253 を回して使う (本編は同じ ID を消してすぐ出すと 2 回目を無視する)
-    public const byte MinPlayerId = 200;
-    private const byte MaxPlayerId = 253;
+    // 本物のプレイヤーは 0〜14。CNO は 100〜251 を回して使う (本編は同じ ID を消してすぐ出すと 2 回目を無視する)。
+    // 252〜255 は本編の投票の印 (死者・スキップ・未投票など) と同じ値なので使わない
+    public const byte MinPlayerId = 100;
+    private const byte MaxPlayerId = 251;
     /// <summary>本編の色の番号 (Palette.PlayerColors)。</summary>
     public const byte ColorBlack = 6, ColorPurple = 8;
     /// <summary>
@@ -90,9 +91,9 @@ public sealed class CustomNetObject
     // 数体ずつに分けて SpritePacketGap おきに送る
     private const int MaxShapeshiftsPerPacket = 6;
     // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、数に比例して MOD なしの客の fps が落ちる
-    // (2026-12-03 実機: 0 体 55〜60 → 36 体 41〜48 → 54 体 38〜53・切断なし・画面の外でも同じ)。
-    // ID の幅 (MinPlayerId〜MaxPlayerId の 54) より少し下にし、ノヴァのビーム 2 人分 (50 体) が入るようにする
-    private const int MaxObjects = 50;
+    // (2026-12-03 実機: 0 体 55〜60 → 54 体 38〜53 → 100 体 26〜39 → 150 体 20〜30・どれも切断なし・画面の外でも同じ)。
+    // 会議の後は全部が位置を送り直し、SnapToBudget (100 本) から払うので、それに収まる 80 体にする (ノヴァのビーム 3 人分 75 体が入る)
+    private const int MaxObjects = 80;
 
     // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
     // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
@@ -720,7 +721,7 @@ public sealed class CustomNetObject
             nextId = nextId <= MinPlayerId ? MaxPlayerId : (byte)(nextId - 1);
             if (usedIds.Add(candidate)) return candidate;
         }
-        // 54 体が同時に出ていることは無いはずだが、出ていたら重ねて使う (見た目が混ざるだけ)
+        // MaxObjects で止めるので ID が尽きることは無いはずだが、尽きたら重ねて使う (見た目が混ざるだけ)
         Log.Error(Tag, "CNO の ID が足りません");
         return nextId;
     }
