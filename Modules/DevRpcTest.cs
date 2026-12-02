@@ -80,7 +80,7 @@ static class DevRpcTest
                 }
             case "chat": me.RpcSendChat(string.Join(" ", parts.Skip(1))); break;
             case "notify": Utils.NotifyRoles(); break;
-            case "suicide": me.RpcMurderPlayer(me, true); break;
+            case "suicide": me.RpcMurderPlayer(me, true); break; // 試験用に本編の送りをそのまま確かめるので、キルの入口を通さない
             case "exile": me.RpcExile(); break;
             default: sb.AppendLine("UNKNOWN RPC"); return;
         }
