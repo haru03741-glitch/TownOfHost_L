@@ -90,8 +90,10 @@ public static class ServerNotice
         }
         else
         {
-            // 部屋の中: 自分のチャット欄にだけ足す (欄が隠れている間は HostNote が溜めておく)
-            if (PlayerControl.LocalPlayer == null) return;
+            // 部屋の中: 自分のチャット欄にだけ足す。欄が隠れている間 (試合中など) は出せるまで待つ
+            // (HostNote に溜めると、出す前に部屋を出た時に捨てられ、見た印だけが残る)
+            if (PlayerControl.LocalPlayer == null || !HudManager.InstanceExists || HudManager.Instance.Chat == null
+                || !HudManager.Instance.Chat.gameObject.activeInHierarchy) return;
             HostNote.Post(body);
         }
         Logger.Info($"運営からのお知らせを出しました: {id}", Tag);
