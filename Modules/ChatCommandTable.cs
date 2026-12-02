@@ -205,6 +205,8 @@ public static class ChatCommandTable
         // ウェルカムメッセージの見え方を見る (中身は運営が鯖で決める)
         new("/welcome", "/wm") { Host = Modules.WelcomeMessage.Command },
         // ロビーの準備OK (Modules/ReadyCheck)。ホストの設定で「コマンドで準備OK」が ON の時だけ効く
+        // 配信 (OBS) に出す字をファイルへ書く (Modules/ObsOutput)。打った本人の PC だけ
+        new("/obs") { Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
         new("/ready", "/rd", "/準備") { Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
         new("/bug", "/report", "/req") { Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         new("/co") { Restrictable = true, Usage = "CommandUsage.Co", Host = CoLog.Co, Remote = CoLog.Co },

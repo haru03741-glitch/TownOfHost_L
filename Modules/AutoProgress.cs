@@ -129,6 +129,19 @@ public static class AutoProgress
 
     /// <summary>ロビーにいる時間 (秒)。表示用</summary>
     public static float LobbySeconds => lobbyTimer;
+    static float lastLimit = -1f;
+
+    /// <summary>自動スタートまでの残りの秒 (秒読みの間は秒読みの残り)。自動スタートが OFF なら null (ホストだけ)</summary>
+    public static float? AutoStartRemaining
+    {
+        get
+        {
+            if (GameStartManager.InstanceExists && GameStartManager.Instance.startState == GameStartManager.StartingStates.Countdown)
+                return GameStartManager.Instance.countDownTimer;
+            if (AutoStart == null || !AutoStart.GetBool() || lastLimit < 0f) return null;
+            return Mathf.Max(0f, lastLimit - lobbyTimer);
+        }
+    }
 
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Update))]
     static class LobbyUpdatePatch
@@ -160,6 +173,7 @@ public static class AutoProgress
 
             var full = Main.NormalOptions != null && count >= Main.NormalOptions.MaxPlayers;
             var limit = full ? Mathf.Min(AutoStartFullWait.GetInt(), AutoStartWait.GetInt()) : AutoStartWait.GetInt();
+            lastLimit = limit;
             if (lobbyTimer < limit || !IsReadyToStart(count)) return;
 
             lobbyTimer = 0f;

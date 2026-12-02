@@ -10037,6 +10037,8 @@
   "WelcomeMessageDelay": "入ってから出すまで",
   "ShareRoleStats": "役職の勝ち負けを Discord のランキングへ送る",
   "Blacklist.SelfNotice": "<b>あなたは TOHL のブラックリストに入っています</b>\nTOHL で部屋を作ることはできません。TOHL の部屋に入ると BAN されます。\n心当たりが無い時は、運営の Discord に問い合わせてください",
+  "CommandUsage.Obs": "[on|off]",
+  "CmdHelp.obs": "配信 (OBS) に部屋コード・人数・タイマーなどを項目ごとのファイルで出す",
   "ReadyCheck": "準備OK",
   "ReadyByArea": "ロビーの場所で準備OK",
   "ReadyAreaSide": "準備OKの場所",
