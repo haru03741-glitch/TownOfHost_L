@@ -53,9 +53,7 @@
   "PenguinInfo": "Vamos arrastar e matar!",
   "InsiderInfo": "Conhecimento é poder",
 
-  "EvilWatcherInfoLong": [
-    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
-  ],
+  "EvilWatcherInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
   "BountyHunterInfoLong": [
     "Se você matar o seu alvo, o tempo de recarga (abate) será mais rápido.",
     "Matar um jogador que não seja seu alvo, resulta em um tempo de recarga (abate) maior.",
@@ -67,9 +65,7 @@
     "Depois de colocar todos, você pode acender tudo de uma vez ao trocar de corpo sendo o último Impostor.",
     "Quando começar a colocar fogos de artifício, você não poderá matar até eles explodirem."
   ],
-  "SerialKillerInfoLong": [
-    "O seu tempo de recarga (abate) é menor, porém, se você não matar no prazo morrerá no fim do seu tempo de mutação."
-  ],
+  "SerialKillerInfoLong": "O seu tempo de recarga (abate) é menor, porém, se você não matar no prazo morrerá no fim do seu tempo de mutação.",
   "ShapeMasterInfoLong": [
     "Você não tem tempo de recarga (mutação).",
     "Por outro lado, o tempo padrão de mutação é menor (padrão: 10s)."
@@ -159,9 +155,7 @@
     "Os Impostores não sabem quem você é e vice-versa.",
     "Quando terminar as suas tarefas, você poderá ver quem é o Impostor."
   ],
-  "SKMadmateInfoLong": [
-    "O jogador mais próximo de um Metamorfo quando eles se transformam virará um Tripulante Louco Ajudante. Você não tem tarefas."
-  ],
+  "SKMadmateInfoLong": "O jogador mais próximo de um Metamorfo quando eles se transformam virará um Tripulante Louco Ajudante. Você não tem tarefas.",
 
   // ==== 特殊クルー役職 ====
   "NiceWatcher": "Observador do Bem",
@@ -191,18 +185,10 @@
   "DictatorInfo": "Escolha quem será exilado",
   "SeerInfo": "Veja o momento em que alguém morre",
 
-  "NiceWatcherInfoLong": [
-    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
-  ],
-  "BaitInfoLong": [
-    "Quando morrer, você força o seu assassino a reportar o seu corpo imediatamente."
-  ],
-  "LighterInfoLong": [
-    "Quando você terminar todas as suas tarefas, sua visão irá aumentar."
-  ],
-  "MayorInfoLong": [
-    "Você tem votos adicionais, todo eles vão para a pessoa em que você votar ou pular."
-  ],
+  "NiceWatcherInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
+  "BaitInfoLong": "Quando morrer, você força o seu assassino a reportar o seu corpo imediatamente.",
+  "LighterInfoLong": "Quando você terminar todas as suas tarefas, sua visão irá aumentar.",
+  "MayorInfoLong": "Você tem votos adicionais, todo eles vão para a pessoa em que você votar ou pular.",
   "SabotageMasterInfoLong": [
     "Você pode consertar Reatores, O2, Comunicações sozinho.",
     "As luzes podem ser reparadas apertando apenas um botão.",
@@ -346,9 +332,7 @@
     "Se você e seu amante sobreviverem até o final, vocês ganharão. ",
     "Caso um dos dois morra, o outro também morre. Se os Tripulantes ganharem por tarefas, os dois perdem."
   ],
-  "AddWatchInfoLong": [
-    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
-  ],
+  "AddWatchInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
   "AddSeerInfoLong": [
     "(Atributos): ",
     "Quando alguém morre, você vê um \"clarão de abate\" (a sua tela piscará brevemente)."
@@ -951,12 +935,8 @@
     "É possível ver setas apontando para outros Impostores e qualquer um em que você se transforme.",
     "Você também verá uma piscada de tela quando um aliado Impostor matar alguém."
   ],
-  "ChainInfoLong": [
-    "Você está ligado a outro jogador"
-  ],
-  "WatchingInfoLong": [
-    "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados."
-  ],
+  "ChainInfoLong": "Você está ligado a outro jogador",
+  "WatchingInfoLong": "Você consegue ver os votos de todos, mesmo que os votos anônimos estejam ligados.",
   "RedLoversInfoLong": [
     "(Neutros): ",
     "Os Amantes, é um papel dado a 2 jogadores aleatórios, somado a sua classe já definida. ",

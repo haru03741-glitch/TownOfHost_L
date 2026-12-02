@@ -119,12 +119,8 @@
   "EvilHackerInfo": "Hack Systmes and kill the crewmate",
   "TelekineticInfo": "Kill them with TK",
 
-  "CustomImpostorInfoLong": [
-    "Impostor with the ability to Add-On to attributes set by the host."
-  ],
-  "EvilWatcherInfoLong": [
-    "You can see everyone's votes even if anonymous voting is on."
-  ],
+  "CustomImpostorInfoLong": "Impostor with the ability to Add-On to attributes set by the host.",
+  "EvilWatcherInfoLong": "You can see everyone's votes even if anonymous voting is on.",
   "BountyHunterInfoLong": [
     "If you kill your indicated target, your next kill cooldown will be greatly reduced.",
     "If you kill anyone other than your target, your next kill cooldown will increase.",
@@ -136,9 +132,7 @@
     "Once you start placing fireworks, you cannot kill until the fireworks go off.",
     "The spots and blast areas are shown only on your screen."
   ],
-  "SerialKillerInfoLong": [
-    "You have a shorter kill cooldown than other impostors', but you will die if you don't kill before the end of your shapeshift cooldown."
-  ],
+  "SerialKillerInfoLong": "You have a shorter kill cooldown than other impostors', but you will die if you don't kill before the end of your shapeshift cooldown.",
   "ShapeMasterInfoLong": [
     "ShapeMaster has no Shapeshift cooldown.",
     "On the other hand, their default Shapeshift duration is shorter (default: 10s)."
@@ -188,12 +182,8 @@
     "You will see arrows pointing to the other impostors and anyone you shapeshift into.",
     "You will see a \"kill flash\" when your fellow impostors kill."
   ],
-  "StealthInfoLong": [
-    "When the Stealth kills, players in the same room are blinded for a short while."
-  ],
-  "NekoKabochaInfoLong": [
-    "The Neko-Kabocha kills back their killer."
-  ],
+  "StealthInfoLong": "When the Stealth kills, players in the same room are blinded for a short while.",
+  "NekoKabochaInfoLong": "The Neko-Kabocha kills back their killer.",
   "PenguinInfoLong": [
     "Penguins can restrain target by pressing the kill button, and drag around.",
     "While dragging, the target dies by pressing the kill button again or after a certain period of time.",
@@ -204,22 +194,14 @@
     "You can also see roles and abilities of all Impostors.",
     "KIlling specified times tells you Madmate as well."
   ],
-  "EvilNekomataInfoLong": [
-    "When he is hanged，he takes one random person other than the imposter with him. (When the next discussion starts after he is hanged, he will be marked with an \"X\" without a corpse direction.)"
-  ],
-  "AntiAdminerInfoLong": [
-    "I can tell if someone is in front of the Admin，Door Log，or Vital equipment. It does not know if the person is actually using the equipment."
-  ],
+  "EvilNekomataInfoLong": "When he is hanged，he takes one random person other than the imposter with him. (When the next discussion starts after he is hanged, he will be marked with an \"X\" without a corpse direction.)",
+  "AntiAdminerInfoLong": "I can tell if someone is in front of the Admin，Door Log，or Vital equipment. It does not know if the person is actually using the equipment.",
   "CursedWolfInfoLong": [
     "When someone is about to be killed by someone else, Guard the kill from that person and Spell them to death.",
     "When the spell, its own killcool is set to half its usual level."
   ],
-  "AmbitionerInfoLong": [
-    "For each kill, the killcool is shortened by a set multiplier. The killcool is reset every turn."
-  ],
-  "ScavengerInfoLong": [
-    "Bodies killed by Scavenger will not be able to be reported.(It does not respond when we press report)"
-  ],
+  "AmbitionerInfoLong": "For each kill, the killcool is shortened by a set multiplier. The killcool is reset every turn.",
+  "ScavengerInfoLong": "Bodies killed by Scavenger will not be able to be reported.(It does not respond when we press report)",
   "EvilDivinerInfoLong": [
     "By pressing the kill button once, the target's Role can be divined after one second. In that case, no kill occurs and the killcool is reset.",
     "When the kill button is double-clicked, it becomes a kill. When the number of divinations reaches 0, a kill is made by simply pressing the button once."
@@ -241,9 +223,7 @@
     "When the kill button is clicked once, the kill target is ignited.If there is anyone around the player (within an approximate range of x0.5 visibility), the nearest player is killed by the bomb.",
     "When the kill button is double clicked, it becomes a normal kill. When the number of fires reaches zero, a single click will result in a normal kill."
   ],
-  "EscalationerInfoLong": [
-    "When Escalationer kills, everyone's player speed increases.In addition, the killcool is shortened for each kill only for himself."
-  ],
+  "EscalationerInfoLong": "When Escalationer kills, everyone's player speed increases.In addition, the killcool is shortened for each kill only for himself.",
   "BestieWolfInfoLong": [
     "He is supportive of his partner because of his love for his companions, but when he becomes a lone Impostor, he becomes lonely and goes berserk.",
     "",
@@ -254,9 +234,7 @@
     "Impostor guessing the player's role.",
     "You can shoot a player during a meeting by guessing their role."
   ],
-  "SelfBomberInfoLong": [
-    "Can perform self-destruct range kills.Vanishing kills all crew members around you and you die."
-  ],
+  "SelfBomberInfoLong": "Can perform self-destruct range kills.Vanishing kills all crew members around you and you die.",
   "ChargerInfoLong": [
     "Use the kill button to charge the number of kills,Use the Vanish button to kill.",
     "Normal kills and Vanish are not possible. The second and subsequent targets on the same turn can be selected with no cooldown.",
@@ -284,9 +262,7 @@
     "You can't move while watching.",
     ""
   ],
-  "TelekineticInfoLong": [
-    "A kill can be made without causing a kill motion. Also, setting makes death reason of a Telekinetic kill a Telekinesis."
-  ],
+  "TelekineticInfoLong": "A kill can be made without causing a kill motion. Also, setting makes death reason of a Telekinetic kill a Telekinesis.",
 
   // ==== マッドメイト系役職 ====
   "Madmate": "Madmate",
@@ -357,9 +333,7 @@
     "You and the impostors cannot recognize each other, but once you finish all tasks, you can see who the impostors are. After recognition, by pushing the kill button toward Impostor, Impostor can recognize the Mad Connector and their mutual location will be indicated by an arrow.",
     "the task is a dedicated task and can be completed by entering the indicated vent. (However, the opening and closing of the vent can be seen from other viewpoints as well.)"
   ],
-  "SKMadmateInfoLong": [
-    "The player closest to a Shapeshifter when they shapeshift will become a Sidekick Madmate. You have no tasks."
-  ],
+  "SKMadmateInfoLong": "The player closest to a Shapeshifter when they shapeshift will become a Sidekick Madmate. You have no tasks.",
 
   // ==== 特殊クルー役職 ====
   "CustomCrewmate": "CustomCrewmate",
@@ -438,21 +412,11 @@
   "NormalDetectiveInfo": "Gathering information. Solving murders.",
   "NormalJudgeInfo": "Pass judgment in the meeting.",
 
-  "CustomCrewmateInfoLong": [
-    "Crewmate with the ability to Add-On to attributes set by the host."
-  ],
-  "NiceWatcherInfoLong": [
-    "You can see everyone's votes even if anonymous voting is on."
-  ],
-  "BaitInfoLong": [
-    "When you are killed, you force your killer to immediately self-report."
-  ],
-  "LighterInfoLong": [
-    "Your vision will increase."
-  ],
-  "MayorInfoLong": [
-    "You have multiple votes, which will all go towards the one person you vote or skip."
-  ],
+  "CustomCrewmateInfoLong": "Crewmate with the ability to Add-On to attributes set by the host.",
+  "NiceWatcherInfoLong": "You can see everyone's votes even if anonymous voting is on.",
+  "BaitInfoLong": "When you are killed, you force your killer to immediately self-report.",
+  "LighterInfoLong": "Your vision will increase.",
+  "MayorInfoLong": "You have multiple votes, which will all go towards the one person you vote or skip.",
   "SabotageMasterInfoLong": [
     "You can Fix Reactors, O2, Communications by yourself.",
     "Lights can be fixed with the flick of one switch.",
@@ -470,25 +434,19 @@
     "Once you finish all your tasks, the Impostors' names will be displayed in red to you.",
     "When you have only one task left, a ★ mark will be displayed next to your name and you will be exposed to the Impostors."
   ],
-  "SpeedBoosterInfoLong": [
-    "Once you finish your tasks, a random living player will get a speed boost."
-  ],
+  "SpeedBoosterInfoLong": "Once you finish your tasks, a random living player will get a speed boost.",
   "DoctorInfoLong": [
     "You can see the cause of death for all players.",
     "In addition, you can access vitals wherever you are while you still have battery."
   ],
-  "TrapperInfoLong": [
-    "When you are killed, you immobilize your killer for a configurable amount of time."
-  ],
+  "TrapperInfoLong": "When you are killed, you immobilize your killer for a configurable amount of time.",
   "DictatorInfoLong": [
     "When you vote for yourself and then for someone, the meeting will end on the spot and the player you voted will be ejected.",
     "The moment you vote someone out, you will also die.",
     "When they vote for themselves and then for someone in a meeting, they forcibly break that meeting and exile the player they vote for.",
     "After exercising the force, the Dictators die just after meeting."
   ],
-  "SeerInfoLong": [
-    "Whenever someone dies, you will see a \"kill flash\"."
-  ],
+  "SeerInfoLong": "Whenever someone dies, you will see a \"kill flash\".",
   "TimeManagerInfoLong": [
     "The more tasks you do, the longer your meeting will last. When you die, the meeting time will be restored.",
     "During a meeting, vote for yourself or type /time to extend the meeting. Your vote is cancelled, so you can vote again."
@@ -502,30 +460,14 @@
     "Awakened to kill people, he developed a bread that causes death when eaten. While the awakened baker is alive, he offers the poisoned bread to a random player every meeting. That player dies at the end of the meeting unless the baker is exiled that turn.",
     "The awakened baker reduces the number of players by distributing bread, and when the victory condition based on the number of Imposter or Cremate is met, he wins alone if he is still alive."
   ],
-  "HunterInfoLong": [
-    "Can be killed against anyone. The number of kills in parentheses () are possible. It is only a crewmates，so think about the timing. No task."
-  ],
-  "TaskManagerInfoLong": [
-    "The total number of tasks completed by all members is shown (in () next to the role)."
-  ],
-  "RainbowInfoLong": [
-    "The name of one's position is colorful. Also，the color of my body changes every second. You can tell that you are a Rainbow from all of you."
-  ],
-  "NekomataInfoLong": [
-    "When he is Exiled，he takes one random player with him."
-  ],
-  "ExpressInfoLong": [
-    "It is just fast. "
-  ],
-  "SeeingOffInfoLong": [
-    "You will know if the person you have banished is an imposter or not."
-  ],
-  "ChairmanInfoLong": [
-    "When you enter a vent，you can open a meeting. During sabotage，entering a vent does not open a meeting. The vent button is consumed at the same time as the normal button count. (If you use the vent button first when you have one normal button count，you will not be able to use the normal button.) Voting for yourself and then for someone immediately interrupts the meeting. Votes without voting for yourself first are normal votes."
-  ],
-  "SillySheriffInfoLong": [
-    "It is almost the same as a normal sheriff, but sometimes it does not recognize the camp correctly."
-  ],
+  "HunterInfoLong": "Can be killed against anyone. The number of kills in parentheses () are possible. It is only a crewmates，so think about the timing. No task.",
+  "TaskManagerInfoLong": "The total number of tasks completed by all members is shown (in () next to the role).",
+  "RainbowInfoLong": "The name of one's position is colorful. Also，the color of my body changes every second. You can tell that you are a Rainbow from all of you.",
+  "NekomataInfoLong": "When he is Exiled，he takes one random player with him.",
+  "ExpressInfoLong": "It is just fast. ",
+  "SeeingOffInfoLong": "You will know if the person you have banished is an imposter or not.",
+  "ChairmanInfoLong": "When you enter a vent，you can open a meeting. During sabotage，entering a vent does not open a meeting. The vent button is consumed at the same time as the normal button count. (If you use the vent button first when you have one normal button count，you will not be able to use the normal button.) Voting for yourself and then for someone immediately interrupts the meeting. Votes without voting for yourself first are normal votes.",
+  "SillySheriffInfoLong": "It is almost the same as a normal sheriff, but sometimes it does not recognize the camp correctly.",
   "SympathizerInfoLong": [
     "Only two Sympathizer can be set up at any given time.",
     "When the number of tasks completed is reached, ◎ is placed on the other Sympathizer, which is visible only to the Sympathizer, and when both Sympathizers have exceeded the number of tasks set for each other, the other Sympathizer is also marked with ◎."
@@ -538,15 +480,9 @@
     "(Crewmates):You can see other player's roles by forecast.",
     "By voting for yourself and then for the player you want to forecast, you can see the roles at the next meeting."
   ],
-  "PsychicInfoLong": [
-    "The deceased can be selected by venting to see their Role."
-  ],
-  "NimrodInfoLong": [
-    "When Nimrod is exiled, a meeting is held again for a vote on Nimrod. Here, only Nimrod is allowed to discuss the matter once exiled, and he may choose one person to be voted in and executed along the way."
-  ],
-  "DetectorInfoLong": [
-    "Upon completion of a set amount of tasks, When a corpse is born, a kill flash will be visible and an arrow to the location of the corpse will appear."
-  ],
+  "PsychicInfoLong": "The deceased can be selected by venting to see their Role.",
+  "NimrodInfoLong": "When Nimrod is exiled, a meeting is held again for a vote on Nimrod. Here, only Nimrod is allowed to discuss the matter once exiled, and he may choose one person to be voted in and executed along the way.",
+  "DetectorInfoLong": "Upon completion of a set amount of tasks, When a corpse is born, a kill flash will be visible and an arrow to the location of the corpse will appear.",
   "LoyalDoggyInfoLong": [
     "Vote for one person of your choice at the very first meeting and nominate them as Master. (Votes are not shown).",
     "The position of the master can be detected by the sense of smell. When the master is killed, the arrow will no longer be displayed. By setting, the task disappears after the Master's death."
@@ -555,9 +491,7 @@
     "When a set number of tasks are completed, an arrow will indicate for 5 seconds in which direction a random 1 Impostor is at that time for each task completed.",
     "Even after all tasks have been completed, uncounted tasks will appear and the ability will be available for each completed task."
   ],
-  "VentManagerInfoLong": [
-    "Clean Vent."
-  ],
+  "VentManagerInfoLong": "Clean Vent.",
   "NiceGuesserInfoLong": [
     "Crewmate guessing the player's role.",
     "You can shoot a player during a meeting by guessing their role."
@@ -638,23 +572,15 @@
     "You solo victory by getting voted out during a meeting.",
     "If the game ends without you getting voted out, or if you are killed, you lose."
   ],
-  "TerroristInfoLong": [
-    "You solo victory by getting killed or voted out AFTER you finish your tasks."
-  ],
+  "TerroristInfoLong": "You solo victory by getting killed or voted out AFTER you finish your tasks.",
   "ExecutionerInfoLong": [
     "You are assigned a target who has a diamond mark only you can see next to their name.",
     "You solo victory by having that target voted out. If your target is killed, your own role changes into something else.",
     "If your target is Jester, you will win alongside Jester."
   ],
-  "SchrodingerCatInfoLong": [
-    "When you are killed, you block the kill and join the attacker's team."
-  ],
-  "SchrodingerCatKillerInfoLong": [
-    "When you are killed, you block the kill and join the attacker's team."
-  ],
-  "OpportunistInfoLong": [
-    "So long as you are alive at the end of the game, you will win alongside whoever the victor is."
-  ],
+  "SchrodingerCatInfoLong": "When you are killed, you block the kill and join the attacker's team.",
+  "SchrodingerCatKillerInfoLong": "When you are killed, you block the kill and join the attacker's team.",
+  "OpportunistInfoLong": "So long as you are alive at the end of the game, you will win alongside whoever the victor is.",
   "EgoistInfoLong": [
     "When all impostors are dead, you solo victory by fulfilling impostor victory conditions.",
     "You and the impostors know who each other are."
@@ -672,22 +598,14 @@
     "They belong to team Jackal.",
     "When the Jackal dies, it becomes the Jackal."
   ],
-  "AntiCompleteInfoLong": [
-    "During the meeting, you can choose a person only once in the entire game by voting for yourself and then for that person. If that person has already completed the task,，he or she wins alone. If you select someone who has no task or who has not completed a task，you die and lose. When the AntiComplete selects someone，the meeting is forced to end."
-  ],
-  "WorkaholicInfoLong": [
-    "When you complete a task，you win alone. The amount of tasks is very large. Even if you die，you win when you finish the task. Vent is possible."
-  ],
+  "AntiCompleteInfoLong": "During the meeting, you can choose a person only once in the entire game by voting for yourself and then for that person. If that person has already completed the task,，he or she wins alone. If you select someone who has no task or who has not completed a task，you die and lose. When the AntiComplete selects someone，the meeting is forced to end.",
+  "WorkaholicInfoLong": "When you complete a task，you win alone. The amount of tasks is very large. Even if you die，you win when you finish the task. Vent is possible.",
   "DarkHideInfoLong": [
     "Can kill anyone. Unable to vent. Every time a kill is made, a power outage occurs. (If the power is already out, it remains as it is).",
     "When the Imposter team wins while you are alive, or when the Crewmate team wins (excluding task wins) by killing one or more Imposters (setting: + NeutralKiller) while you are alive. The victory is overwritten and becomes a single victory. "
   ],
-  "LoveCutterInfoLong": [
-    "When a LoveCutter is killed, guard the kill and count it. If the LoveCutter is killed by someone a set number of times, it wins."
-  ],
-  "PlatonicLoverInfoLong": [
-    "By pressing the kill button toward someone, you can become Lovers with that person.(When set up, it cannot be put in at the same time as Lovers.)"
-  ],
+  "LoveCutterInfoLong": "When a LoveCutter is killed, guard the kill and count it. If the LoveCutter is killed by someone a set number of times, it wins.",
+  "PlatonicLoverInfoLong": "By pressing the kill button toward someone, you can become Lovers with that person.(When set up, it cannot be put in at the same time as Lovers.)",
   "LawyerInfoLong": [
     "Lawyer defends the impostor or NeutralKiller.",
     "If the client dies, the Lawyer changes his role to Pursuer(additional win if he survives & prevents a set number of kills).Both Lawyer and Pursuer do not have the task.",
@@ -701,9 +619,7 @@
     "The client died, so the lawyer became a pursuer.",
     "If you yourself are still alive at the end of the game, you win an additional victory. It is also possible to prevent kills for a set number of times."
   ],
-  "TotocalcioInfoLong": [
-    "The kill button can be used to 'BET' on someone.If the BET player on the game wins, he can win an additional unconditional victory."
-  ],
+  "TotocalcioInfoLong": "The kill button can be used to 'BET' on someone.If the BET player on the game wins, he can win an additional unconditional victory.",
   "GodInfoLong": [
     "Everyone's position is known.",
     "If you survive to the end you take away the win.",
@@ -780,9 +696,7 @@
     "A crewmate who sides with the Impostors. 'O' and the Impostors, including Jack, know each other from the start, and Impostors cannot kill 'O'.",
     "Use the kill button to learn the target's role (does not kill, unlimited). Use the shapeshift button on someone whose role you already know to send that role to Jack (no transformation, limited uses)."
   ],
-  "LanternInfoLong": [
-    "Your vision is reduced less while the lights are out, and 'O' cannot learn your role. When you finish all your tasks, you receive the role of a random dead player on the Crewmate team. You then lose the Lantern ability."
-  ],
+  "LanternInfoLong": "Your vision is reduced less while the lights are out, and 'O' cannot learn your role. When you finish all your tasks, you receive the role of a random dead player on the Crewmate team. You then lose the Lantern ability.",
 
   // ==== HideAndSeek ====
   "HASFox": "Fox",
@@ -795,12 +709,8 @@
   "HASPortalMakerInfo": "Pet your pet to place portals",
   "HASMimicInfo": "Pet your pet to pose as a seeker",
 
-  "HASFoxInfoLong": [
-    "They win the game with other Roles (except Troll) only if they are alive at the game end."
-  ],
-  "HASTrollInfoLong": [
-    "You solo victory when you are killed. In this case, even if the Fox is alive, they will lose."
-  ],
+  "HASFoxInfoLong": "They win the game with other Roles (except Troll) only if they are alive at the game end.",
+  "HASTrollInfoLong": "You solo victory when you are killed. In this case, even if the Fox is alive, they will lose.",
   "HASPortalMakerInfoLong": [
     "(Vanilla Hide and Seek only):",
     "Pet your pet to place a portal where you stand. After you place two, anyone (seekers too) who steps on one is sent to the other. After a jump, you must step off the portal and wait 5 seconds before using it again. The second portal must be at least a few steps away from the first."
@@ -889,78 +799,36 @@
     "If you and your lover both survive til the end, you both will win.",
     "If one of you dies, the other will also die. If crewmates get a task victory, you both will lose."
   ],
-  "CompleteCrewInfoLong": [
-    "It will be granted to those who have completed all the tasks, up to a set number of people in order of earliest to latest. They will have the set number of Add-On."
-  ],
+  "CompleteCrewInfoLong": "It will be granted to those who have completed all the tasks, up to a set number of people in order of earliest to latest. They will have the set number of Add-On.",
   "WorkhorseInfoLong": [
     "An Add-on granted to the first living Crewmate finishing all the tasks.",
     "You are assigned additional tasks necessary for the tasks win.",
     "Not granted to roles with no tasks or with abilities triggered by finishing tasks."
   ],
-  "AddWatchInfoLong": [
-    "You can see everyone's votes even if anonymous voting is on."
-  ],
-  "AddLightInfoLong": [
-    "This person will have a wider view by a set magnification. The setting can disable the narrowing of the field of view in a power outage."
-  ],
-  "SunglassesInfoLong": [
-    "This person's field of view is reduced by the set magnification."
-  ],
-  "AddSeerInfoLong": [
-    "Whenever someone dies, you will see a \"kill flash\"."
-  ],
-  "AutopsyInfoLong": [
-    "At the time of the meeting, Autopsy can confirm the cause of death of the deceased player."
-  ],
-  "VIPInfoLong": [
-    "When VIP are killed, a kill flash occurs for everyone."
-  ],
-  "ClumsyInfoLong": [
-    "It is not possible to fix sabotage (power outages and communication interference)."
-  ],
-  "RevengerInfoLong": [
-    "When he is exiled，he takes one random person with him. "
-  ],
-  "ManagementInfoLong": [
-    "The total number of tasks completed by all members is shown (in () next to the role)."
-  ],
-  "SendingInfoLong": [
-    "You can know if exiled person is an Impostor or not."
-  ],
-  "InfoPoorInfoLong": [
-    "Unable to Use Admin,Camera,Door-log,and Vital."
-  ],
-  "TieBreakerInfoLong": [
-    "If there is a tie vote, the tie breaker will break the tie vote in favor of whichever one of them is placed by the tiebreaker."
-  ],
-  "NonReportInfoLong": [
-    "NonReport cannot report Dead bodies."
-  ],
-  "LoyaltyInfoLong": [
-    "Loyalty know the parent of the same camp.(madmate→impostor)"
-  ],
-  "PlusVoteInfoLong": [
-    "When voting at the meeting, PlusVote can vote for one more vote."
-  ],
-  "GuardingInfoLong": [
-    "It can prevent one unconditional kill. The protected barrier to itself is invisible."
-  ],
-  "AddBaitInfoLong": [
-    "When you are killed, you force your killer to immediately self-report."
-  ],
-  "RefusingInfoLong": [
-    "Once he is about to be exiled, refuses to be exiled and stays on the ship."
-  ],
-  "RevealerInfoLong": [
-    "Reveals your role when you are expelled."
-  ],
+  "AddWatchInfoLong": "You can see everyone's votes even if anonymous voting is on.",
+  "AddLightInfoLong": "This person will have a wider view by a set magnification. The setting can disable the narrowing of the field of view in a power outage.",
+  "SunglassesInfoLong": "This person's field of view is reduced by the set magnification.",
+  "AddSeerInfoLong": "Whenever someone dies, you will see a \"kill flash\".",
+  "AutopsyInfoLong": "At the time of the meeting, Autopsy can confirm the cause of death of the deceased player.",
+  "VIPInfoLong": "When VIP are killed, a kill flash occurs for everyone.",
+  "ClumsyInfoLong": "It is not possible to fix sabotage (power outages and communication interference).",
+  "RevengerInfoLong": "When he is exiled，he takes one random person with him. ",
+  "ManagementInfoLong": "The total number of tasks completed by all members is shown (in () next to the role).",
+  "SendingInfoLong": "You can know if exiled person is an Impostor or not.",
+  "InfoPoorInfoLong": "Unable to Use Admin,Camera,Door-log,and Vital.",
+  "TieBreakerInfoLong": "If there is a tie vote, the tie breaker will break the tie vote in favor of whichever one of them is placed by the tiebreaker.",
+  "NonReportInfoLong": "NonReport cannot report Dead bodies.",
+  "LoyaltyInfoLong": "Loyalty know the parent of the same camp.(madmate→impostor)",
+  "PlusVoteInfoLong": "When voting at the meeting, PlusVote can vote for one more vote.",
+  "GuardingInfoLong": "It can prevent one unconditional kill. The protected barrier to itself is invisible.",
+  "AddBaitInfoLong": "When you are killed, you force your killer to immediately self-report.",
+  "RefusingInfoLong": "Once he is about to be exiled, refuses to be exiled and stays on the ship.",
+  "RevealerInfoLong": "Reveals your role when you are expelled.",
 
   // ==== 役職ペア属性 ====
   "Archenemy": "Archenemy",
   "ArchenemyInfo": "Oh, you are challenging me to a fight?",
-  "ArchenemyInfoLong": [
-    "A duelist challenged him to a fight.The name of the duelist is displayed, and the Archenemy's condition for victory is 'If you are alive at the time of the victory decision and the duelist dies, you win an additional victory.'"
-  ],
+  "ArchenemyInfoLong": "A duelist challenged him to a fight.The name of the duelist is displayed, and the Archenemy's condition for victory is 'If you are alive at the time of the victory decision and the duelist dies, you win an additional victory.'",
   "ChainShifterAddon": "ChainShifter",
   "ChainShifterAddonInfo": "ㅤ",
   "ChainShifterAddonInfoLong": "ㅤ",
@@ -4495,15 +4363,9 @@
     "An Add-on granted to the last Neutral remaining.",
     "If you Cankill , Kill cooldown is reduced according to this setting."
   ],
-  "TwinsInfoLong": [
-    "It is an attribute granted to the basic Crewmate, Madmate depending on the setting, Nonkiller Neutrals. It's a pair attribute. You can tell who is assigned to whom."
-  ],
-  "TripletsInfoLong": [
-    "Basically assigned to Crewmates. Depending on settings, it can be assigned to Madmates and non-killing Neutrals. It is a three-player attribute. Each member can recognize the other Triplets. It cannot be assigned together with Twins."
-  ],
-  "ChainInfoLong": [
-    "You are linked to another player"
-  ],
+  "TwinsInfoLong": "It is an attribute granted to the basic Crewmate, Madmate depending on the setting, Nonkiller Neutrals. It's a pair attribute. You can tell who is assigned to whom.",
+  "TripletsInfoLong": "Basically assigned to Crewmates. Depending on settings, it can be assigned to Madmates and non-killing Neutrals. It is a three-player attribute. Each member can recognize the other Triplets. It cannot be assigned together with Twins.",
+  "ChainInfoLong": "You are linked to another player",
   "FactionInfoLong": [
     "An attribute that is always assigned to the designated role.",
     "Depending on the settings, Factions will display a “δ” mark.",
@@ -9861,9 +9723,7 @@
   "EvilChainerButtonText": "Chain",
   "Ruiner": "Ruiner",
   "RuinerInfo": "Make the discussion pointless",
-  "RuinerInfoLong": [
-    "After the set number of kills, vote for yourself in a meeting to Ruin it: the meeting ends at once. Your next kill cooldown becomes longer. One use per set number of kills (kills are not counted while a use is held)."
-  ],
+  "RuinerInfoLong": "After the set number of kills, vote for yourself in a meeting to Ruin it: the meeting ends at once. Your next kill cooldown becomes longer. One use per set number of kills (kills are not counted while a use is held).",
   "RuinerKillsNeeded": "Kills Needed",
   "RuinerWaitTime": "Usable After (s into meeting)",
   "RuinerCountTeammateKills": "Count Teammates' Kills",
@@ -9875,9 +9735,7 @@
   "RuinerAnnounceAnon": "The meeting was ruined!",
   "Butcher": "Butcher",
   "ButcherInfo": "Revel in the slaughter",
-  "ButcherInfoLong": [
-    "Your kill cooldown is short, but after each kill you cannot move for a while. If you kill a Trapper, the longer of the two holds."
-  ],
+  "ButcherInfoLong": "Your kill cooldown is short, but after each kill you cannot move for a while. If you kill a Trapper, the longer of the two holds.",
   "ButcherBindTime": "Bind Time",
   "ParentWolf": "Parent Wolf",
   "ParentWolfInfo": "Raise your cub",
@@ -9895,9 +9753,7 @@
   "ParentWolfTurnsLeft": "Turns until starving: {0}",
   "ChildWolf": "Child Wolf",
   "ChildWolfInfo": "Grow up and take your parent's place",
-  "ChildWolfInfoLong": [
-    "Appears only paired with a Parent Wolf; you can see each other. After the meeting of the turn your parent dies you receive tasks, and finishing them all gives you a kill ability (you can kill anyone, Impostors included). If the parent died without raising you enough, you never get it."
-  ],
+  "ChildWolfInfoLong": "Appears only paired with a Parent Wolf; you can see each other. After the meeting of the turn your parent dies you receive tasks, and finishing them all gives you a kill ability (you can kill anyone, Impostors included). If the parent died without raising you enough, you never get it.",
   "ChildWolfTasks": "Child Wolf: Tasks",
   "ChildWolfKillCooldown": "Child Wolf: Kill Cooldown",
   "ChildWolfKillCount": "Child Wolf: Kills",
@@ -9930,16 +9786,12 @@
   "MadCharismaGatherButtonText": "Assemble",
   "MadMayor": "Mad Mayor",
   "MadMayorInfo": "Power is mine!",
-  "MadMayorInfoLong": [
-    "Dictatorship: after finishing the set number of tasks, your vote counts for more."
-  ],
+  "MadMayorInfoLong": "Dictatorship: after finishing the set number of tasks, your vote counts for more.",
   "MadMayorTaskTrigger": "Tasks Needed",
   "MadMayorAdditionalVotes": "Additional Votes",
   "MadDevote": "Mad Devote",
   "MadDevoteInfo": "My life is all an offering to my master",
-  "MadDevoteInfoLong": [
-    "You cannot see the Impostors. Press the kill button on an Impostor: you die (cause: Suicide) and their kill cooldown is permanently reduced. They are told at the next meeting. Press it on anyone else and your own kill cooldown permanently rises."
-  ],
+  "MadDevoteInfoLong": "You cannot see the Impostors. Press the kill button on an Impostor: you die (cause: Suicide) and their kill cooldown is permanently reduced. They are told at the next meeting. Press it on anyone else and your own kill cooldown permanently rises.",
   "MadDevoteFailIncrease": "Cooldown Added on Failure",
   "MadDevoteDecrease": "Kill Cooldown Reduction Given",
   "MadDevoteCanSeeImpostor": "Can See Impostors",
@@ -10020,27 +9872,19 @@
   "Vote.KillMe": "Vote for someone → wish to be killed by them",
   "Locker": "Locker",
   "LockerInfo": "These vents aren't connected!?",
-  "LockerInfoLong": [
-    "Only given to roles that can vent. You cannot move between vents."
-  ],
+  "LockerInfoLong": "Only given to roles that can vent. You cannot move between vents.",
   "MechanicalDeafness": "Mechanical Deafness",
   "MechanicalDeafnessInfo": "Oops... I messed up",
-  "MechanicalDeafnessInfoLong": [
-    "Only given to roles that can sabotage. With a set chance your sabotage (not doors) turns into a different one."
-  ],
+  "MechanicalDeafnessInfoLong": "Only given to roles that can sabotage. With a set chance your sabotage (not doors) turns into a different one.",
   "MechanicalDeafnessChance": "Chance",
   "Bipolar": "Bipolar",
   "BipolarInfo": "A pair of opposites",
-  "BipolarInfoLong": [
-    "Given to two people on different sides (Crew / Impostor+Madmate / Neutral). After the set number of turns each learns the other (a mark on their name), even if they are dead."
-  ],
+  "BipolarInfoLong": "Given to two people on different sides (Crew / Impostor+Madmate / Neutral). After the set number of turns each learns the other (a mark on their name), even if they are dead.",
   "BipolarTurns": "Learn After (turns)",
   "BipolarUnawareUntilKnow": "Unaware Until Learning",
   "Suspect": "Suspect",
   "SuspectInfo": "Something about this one is suspicious...",
-  "SuspectInfoLong": [
-    "When you receive at least one vote, a set number of votes is added to the votes on you (not shown on the result screen). A setting can add them even with no votes."
-  ],
+  "SuspectInfoLong": "When you receive at least one vote, a set number of votes is added to the votes on you (not shown on the result screen). A setting can add them even with no votes.",
   "SuspectVotes": "Added Votes",
   "SuspectAffectThresholdRoles": "Also Affect Vote-Threshold Roles",
   "SuspectUnaware": "Holder Is Unaware",
@@ -10049,9 +9893,7 @@
   "MagicBarrierBlocked": "Guess failed. The target seems to have had a Magic Barrier...",
   "Exposure": "Exposure",
   "ExposureInfo": "I hold your secrets...",
-  "ExposureInfoLong": [
-    "Given to two people. When one dies, the survivor learns the dead one's role (shown under their name)."
-  ],
+  "ExposureInfoLong": "Given to two people. When one dies, the survivor learns the dead one's role (shown under their name).",
   "ExposureSeeEachOther": "See Each Other",
   "ExposureOnKill": "Triggers on Kill",
   "ExposureOnExile": "Triggers on Exile",
@@ -10059,9 +9901,7 @@
   "ExposureLearned": "{0} was {1}",
   "Minimum": "Minimum",
   "MinimumInfo": "Cut the waste and travel light",
-  "MinimumInfoLong": [
-    "Only given to killing teams. You cannot vent, sabotage or vote (0 votes), but your kill cooldown becomes the set value."
-  ],
+  "MinimumInfoLong": "Only given to killing teams. You cannot vent, sabotage or vote (0 votes), but your kill cooldown becomes the set value.",
   "MinimumNoVent": "No Venting",
   "MinimumNoSabotage": "No Sabotage",
   "MinimumNoVote": "No Voting",
