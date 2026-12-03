@@ -398,6 +398,24 @@ public class RoleDictionary : MonoBehaviour
         try { return role.IsEnable(); } catch { return false; }
     }
 
+    // タブの幅は等分なので、長い陣営名 (インポスター陣営など) は中央寄せのまま両端が切れて数も隠れる。
+    // 入らない時だけ、そのタブの字を幅に合うまで小さくする。測るのは字・数・幅が変わった時だけ
+    static readonly Dictionary<Tab, (string key, float width, string label)> tabLabels = new();
+    static string TabLabel(Tab t, int num, float width, GUIStyle style)
+    {
+        var name = $"{(t == Tab.Mine ? "★ " : "")}{TeamName(t)}";
+        var key = $"{name}|{num}|{Font}";
+        if (tabLabels.TryGetValue(t, out var c) && c.key == key && Mathf.Abs(c.width - width) < 0.5f) return c.label;
+        var color = ColorUtility.ToHtmlStringRGB(TeamColor(t));
+        string Make(float f) => $"<size={Mathf.Max(8, Mathf.RoundToInt(Font * f))}><color=#{color}>{name}</color></size> <size={Mathf.Max(7, Mathf.RoundToInt(Font * 0.75f * f))}><color=#8f9ab3>{num}</color></size>";
+        var label = Make(1f);
+        var room = width - style.padding.horizontal - 4f;
+        var need = style.CalcSize(new GUIContent(label)).x - style.padding.horizontal;
+        if (room > 0f && need > room) label = Make(room / need);
+        tabLabels[t] = (key, width, label);
+        return label;
+    }
+
     static string TeamName(Tab t) => t switch
     {
         Tab.Mine => GetString("RoleDictionary.Mine"),
@@ -635,8 +653,8 @@ public class RoleDictionary : MonoBehaviour
         {
             var t = tabs[i];
             var num = t == Tab.Mine ? mine.Count : teamCounts.TryGetValue(t, out var tc) ? tc : 0;
-            var label = $"<color=#{ColorUtility.ToHtmlStringRGB(TeamColor(t))}>{(t == Tab.Mine ? "★ " : "")}{TeamName(t)}</color> <size={Mathf.RoundToInt(Font * 0.75f)}><color=#8f9ab3>{num}</color></size>";
             var tr = new Rect(wx + Pad + tw * i + 2f, ty, tw - 4f, th);
+            var label = TabLabel(t, num, tr.width, t == tab ? sTabOn : sTab);
             if (GUI.Button(tr, label, t == tab ? sTabOn : sTab)) { tab = t; listDirty = true; detailDirty = true; listScroll = 0; }
             // タブの下に陣営の色の帯 (選んでいるタブは太く濃く)
             if (type == EventType.Repaint)
