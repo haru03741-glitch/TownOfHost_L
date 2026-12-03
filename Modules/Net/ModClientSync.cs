@@ -14,7 +14,7 @@ namespace TownOfHostL.Modules.Net;
 /// </para>
 /// <para>
 /// 送る物: 設定の値 (初期値と違う物だけ・変わった時はその分)、全員の役職 (配役の後と、変わった時)、
-/// 客本人のボタンの見え方 (<see cref="RoleHudState"/>・変わった時だけ)、試合の結果、ホストが消した死体。
+/// 客本人のボタンの見え方 (<see cref="RoleHudState"/>・変わった時だけ)、試合の結果、ホストが消した死体、専用の演出 (<see cref="ClientEffects"/>)。
 /// どれも送り先の客だけに宛てる (本編の客には届かない)。1 本は 800B 前後までに分け、同じ客へは間を空けて送る。
 /// </para>
 /// </summary>
@@ -28,7 +28,7 @@ public static class ModClientSync
 
     /// <summary>ホストが送り先の客へ宛てる電文の番号か (客はこの番号を本編へ渡さない)</summary>
     public static bool IsSyncCall(byte callId)
-        => callId is >= (byte)CustomRPC.ModClientOptions and <= (byte)CustomRPC.ModClientBodyMove;
+        => callId is >= (byte)CustomRPC.ModClientOptions and <= (byte)CustomRPC.ModClientEffect;
 
     // ───────────── ホスト ─────────────
 
@@ -40,7 +40,24 @@ public static class ModClientSync
         public RoleHudState Hud = RoleHudState.None;
         public bool HudKnown;
         public bool HudQueued;
+        // 演出: 待ちの行列より先に、溜まった分を 1 本にまとめて送る。Key が同じ物は新しい方だけを残す
+        public readonly List<PendingEffect> Effects = new();
+        // 演出と待ちの行列を交互に送り、演出が続いても設定や役職の送りを止めない
+        public bool LastWasEffects;
     }
+
+    private readonly struct PendingEffect
+    {
+        public readonly float At;
+        public readonly int Key;
+        public readonly Action<MessageWriter> Write;
+        public PendingEffect(float at, int key, Action<MessageWriter> write) { At = at; Key = key; Write = write; }
+    }
+
+    // 演出は遅れて届いても意味が無いので、これより古くなった物は送らずに捨てる
+    private const float EffectMaxAge = 1.5f;
+    // 1 本に詰める演出の量。これを超えたら残りは次の 1 本へ回す
+    private const int EffectBytesPerMessage = 700;
 
     // 送り先の客 (clientId ごと)
     private static readonly Dictionary<int, Peer> peers = new();
@@ -164,16 +181,23 @@ public static class ModClientSync
         bool more = false;
         foreach (var (clientId, peer) in peers)
         {
-            if (peer.Queue.Count == 0) continue;
-            if (now >= peer.NextAt)
+            if (peer.Queue.Count == 0 && peer.Effects.Count == 0) continue;
+            if (now >= peer.NextAt && peer.Effects.Count > 0 && (!peer.LastWasEffects || peer.Queue.Count == 0))
             {
+                SendEffects(clientId, peer, now);
+                peer.NextAt = now + PeerInterval;
+                peer.LastWasEffects = true;
+            }
+            else if (now >= peer.NextAt && peer.Queue.Count > 0)
+            {
+                peer.LastWasEffects = false;
                 var (call, write) = peer.Queue.Dequeue();
                 // 送りが失敗しても次の見え方を待ちに入れられるよう、取り出した時に下ろす
                 if (call == CustomRPC.ModClientHud) peer.HudQueued = false;
                 Send(clientId, call, write);
                 peer.NextAt = now + PeerInterval;
             }
-            if (peer.Queue.Count > 0) more = true;
+            if (peer.Queue.Count > 0 || peer.Effects.Count > 0) more = true;
         }
         if (more && !Pending(drainScheduledAt))
         {
@@ -201,6 +225,52 @@ public static class ModClientSync
         {
             Logger.Exception(ex, "ModClientSync.Send");
         }
+    }
+
+    // ── 演出 ──
+
+    /// <summary>
+    /// 送り先の客の手元に演出を出す。<paramref name="write"/> は演出 1 つ分を書く (1 本に複数まとめて送るので、
+    /// 受ける側は 1 つずつ区切って読む)。<paramref name="key"/> が 0 でなければ、まだ送っていない同じ key の物を置き換える
+    /// (向きが毎フレーム変わる照準など)。<paramref name="onlyClientId"/> を与えるとその客だけ (送り先でなければ送らない)。
+    /// 送った時 true。
+    /// </summary>
+    public static bool SendEffect(Action<MessageWriter> write, int key = 0, int onlyClientId = -1)
+    {
+        if (peers.Count == 0 || !AmHost) return false;
+        Prune();
+        float now = Time.realtimeSinceStartup;
+        bool any = false;
+        foreach (var (clientId, peer) in peers)
+        {
+            if (onlyClientId >= 0 && clientId != onlyClientId) continue;
+            if (key != 0) peer.Effects.RemoveAll(e => e.Key == key);
+            peer.Effects.Add(new PendingEffect(now, key, write));
+            any = true;
+        }
+        if (any && !Pending(drainScheduledAt)) Drain();
+        return any;
+    }
+
+    private static void SendEffects(int clientId, Peer peer, float now)
+    {
+        peer.Effects.RemoveAll(e => now - e.At > EffectMaxAge);
+        if (peer.Effects.Count == 0) return;
+        int taken = 0;
+        Send(clientId, CustomRPC.ModClientEffect, w =>
+        {
+            int start = w.Length;
+            foreach (var e in peer.Effects)
+            {
+                if (taken > 0 && w.Length - start >= EffectBytesPerMessage) break;
+                w.StartMessage(0);
+                e.Write(w);
+                w.EndMessage();
+                taken++;
+            }
+        });
+        // 書いている途中で例外になった時も、同じ物を送り直し続けないよう取り出した扱いにする
+        peer.Effects.RemoveRange(0, Math.Max(1, Math.Min(taken, peer.Effects.Count)));
     }
 
     // ── 設定 ──
@@ -571,6 +641,13 @@ public static class ModClientSync
                 case CustomRPC.ModClientHud: ReadHud(reader); return true;
                 case CustomRPC.ModClientBodyErase: DeadBodyEraser.EraseOnClient(reader.ReadByte()); return true;
                 case CustomRPC.ModClientBodyMove: DeadBodyMover.MoveOnClient(reader.ReadByte(), new Vector2(reader.ReadSingle(), reader.ReadSingle())); return true;
+                case CustomRPC.ModClientEffect:
+                    while (reader.BytesRemaining > 0)
+                    {
+                        var one = reader.ReadMessage();
+                        ClientEffects.Receive(one);
+                    }
+                    return true;
             }
         }
         catch (Exception ex)

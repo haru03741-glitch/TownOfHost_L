@@ -6,10 +6,13 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// ホストの画面だけに出す専用の演出。客にはダミーやサボタージュで見せ、ホストの画面ではダミーを隠して直接描く・専用の音を鳴らす。
-// 通信は送らない
+// TOHL の画面に出す専用の演出。本編の客にはダミーやサボタージュで見せ、ホストと同じ版の TOHL を入れた客
+// (<see cref="Net.ModClientSync"/> の送り先) の画面ではダミーを隠して直接描く・専用の音を鳴らす。
+// 決めるのはホストだけ。客へは描くのに要る物だけを送り、客は受けた物を描くだけ (本編の客には何も届かない)
 public static class ClientEffects
 {
+    // 送る演出の種類。番号は送る中身の形と結び付くので、並べ替えずに後ろへ足す
+    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain }
     // 番号は音の乱数の種に使うので、詰めずに残す (0 と 1 は使っていない)
     public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
@@ -46,11 +49,43 @@ public static class ClientEffects
 
     static bool CanSend => AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer != null;
 
+    // 試合中か・イントロ中か。客の間は GameStates の印を立てる処理 (ホストの処理の束) が外れているので、本編の状態から見る
+    static bool InGame => GameStates.InMatch;
+    static bool InIntro => GameStates.InIntroScreen;
+
+    // ===== 送る =====
+
+    // 同じ照準・同じためを置き換えるための key (0 は置き換えない)
+    static int KeyOf(Kind kind, byte id) => ((int)kind + 1) << 8 | id;
+
+    static void Send(Kind kind, Action<MessageWriter> write, int key = 0, PlayerControl only = null)
+    {
+        int onlyClientId = -1;
+        if (only != null)
+        {
+            onlyClientId = only.GetClientId();
+            if (onlyClientId < 0 || !Net.ModClientSync.IsPeer(onlyClientId)) return;
+        }
+        Net.ModClientSync.SendEffect(w => { w.Write((byte)kind); write(w); }, key, onlyClientId);
+    }
+
+    const int MaxSentTitle = 200;
+
+    static void WriteColor(MessageWriter w, Color c)
+    {
+        w.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(c.r) * 255f));
+        w.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(c.g) * 255f));
+        w.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(c.b) * 255f));
+    }
+
+    static Color ReadColor(MessageReader r) => new(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f);
+
 
     /// <summary>ホストの画面から、その netId のダミーを隠す。ホストでない時は false。</summary>
     public static bool HideDummy(uint netId)
     {
         if (!CanSend) return false;
+        Send(Kind.HideDummy, w => w.WritePacked(netId));
         hiddenDummies.Add(netId);
         dummyAddedAt[netId] = Time.time;
         nextHideAt = 0f;
@@ -61,26 +96,54 @@ public static class ClientEffects
     {
         if (!CanSend || !BeamOn || owner == null) return;
         var color = owner.Data.DefaultOutfit.ColorId;
-        ShowGuide(owner.PlayerId, body, angle, locked, color);
+        var id = owner.PlayerId;
+        Send(Kind.NovaGuide, w =>
+        {
+            w.Write(id);
+            NetHelpers.WriteVector2(body, w);
+            w.Write(angle);
+            w.Write(locked);
+            w.Write((byte)color);
+        }, KeyOf(Kind.NovaGuide, id));
+        ShowGuide(id, body, angle, locked, color);
     }
 
     public static void Beam(PlayerControl owner, Vector2 from, float angle, float length, float width, float time)
     {
         if (!CanSend || !BeamOn || owner == null) return;
-        ShowBeam(owner.PlayerId, from, angle, length, width, time);
+        var id = owner.PlayerId;
+        Send(Kind.Beam, w =>
+        {
+            w.Write(id);
+            NetHelpers.WriteVector2(from, w);
+            w.Write(angle);
+            w.Write(length);
+            w.Write(width);
+            w.Write(time);
+        });
+        ShowBeam(id, from, angle, length, width, time);
         Shake(0.6f, 0.5f);
     }
 
     public static void NovaClear(PlayerControl owner)
     {
         if (!CanSend || !BeamOn || owner == null) return;
-        Clear(owner.PlayerId);
+        var id = owner.PlayerId;
+        Send(Kind.NovaClear, w => w.Write(id), KeyOf(Kind.NovaGuide, id));
+        Clear(id);
     }
 
     public static void Sound(SoundKind sound, Vector2? at = null)
     {
         if (!CanSend || !SoundOn) return;
         var volume = (byte)Mathf.RoundToInt(Volume * 100f);
+        Send(Kind.Sound, w =>
+        {
+            w.Write((byte)sound);
+            w.Write(at.HasValue);
+            if (at.HasValue) NetHelpers.WriteVector2(at.Value, w);
+            w.Write(volume);
+        });
         Play(sound, at, volume / 100f);
     }
 
@@ -89,6 +152,12 @@ public static class ClientEffects
         if (!CanSend) return;
         if (SluggerOn)
         {
+            Send(Kind.SluggerHit, w =>
+            {
+                NetHelpers.WriteVector2(pos, w);
+                NetHelpers.WriteVector2(dir, w);
+                w.Write(dist);
+            });
             ShowSluggerHit(pos, dir, dist);
         }
         Sound(SoundKind.SluggerHit, pos);
@@ -100,6 +169,17 @@ public static class ClientEffects
         if (!CanSend || !MeetingOn || string.IsNullOrEmpty(title)) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         highlight ??= Array.Empty<byte>();
+        // 1 本の大きさの上限に収めるため、送る題は長すぎる分を切る (ホストの画面はそのまま)
+        var sentTitle = title.Length > MaxSentTitle ? title[..MaxSentTitle] : title;
+        Send(Kind.MeetingCutIn, w =>
+        {
+            w.Write(sentTitle);
+            w.Write(colorCode ?? "#ffffff");
+            w.Write(volume);
+            w.Write(style);
+            w.Write((byte)highlight.Length);
+            foreach (var hid in highlight) w.Write(hid);
+        });
         QueueCutIn(title, colorCode, volume / 100f, style, highlight);
     }
 
@@ -110,13 +190,23 @@ public static class ClientEffects
     {
         if (!CanSend || !On || owner == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
-        ShowCharge(owner.PlayerId, duration, color, volume / 100f);
+        var id = owner.PlayerId;
+        Send(Kind.Charge, w =>
+        {
+            w.Write(id);
+            w.Write(duration);
+            WriteColor(w, color);
+            w.Write(volume);
+        }, KeyOf(Kind.Charge, id));
+        ShowCharge(id, duration, color, volume / 100f);
     }
 
     public static void ChargeStop(PlayerControl owner)
     {
         if (!CanSend || !On || owner == null) return;
-        StopCharge(owner.PlayerId);
+        var id = owner.PlayerId;
+        Send(Kind.ChargeStop, w => w.Write(id), KeyOf(Kind.Charge, id));
+        StopCharge(id);
     }
 
     // 会議中のキル(ゲッサー・ミーティングシェリフなど): 投票の札に赤い斬り跡が走り、キルの音が鳴る
@@ -124,7 +214,14 @@ public static class ClientEffects
     static void MeetingKill(PlayerControl target, byte style)
     {
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
-        ShowMeetingKill(target.PlayerId, volume / 100f, style);
+        var id = target.PlayerId;
+        Send(Kind.MeetingKill, w =>
+        {
+            w.Write(id);
+            w.Write(volume);
+            w.Write(style);
+        });
+        ShowMeetingKill(id, volume / 100f, style);
     }
 
     // トラッパー: 動けなくなったキラーの体に、鎖の輪が 2 本巻きついて回り、解けるまで残る
@@ -132,7 +229,14 @@ public static class ClientEffects
     {
         if (!CanSend || !DeathOn || target == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
-        ShowBind(target.PlayerId, duration, volume / 100f);
+        var id = target.PlayerId;
+        Send(Kind.Bind, w =>
+        {
+            w.Write(id);
+            w.Write(duration);
+            w.Write(volume);
+        });
+        ShowBind(id, duration, volume / 100f);
     }
 
     static void ShowBind(byte id, float duration, float volume)
@@ -198,6 +302,11 @@ public static class ClientEffects
     public static bool BloodStain(uint netId, Vector2 pos)
     {
         if (!CanSend || !DeathOn) return false;
+        Send(Kind.BloodStain, w =>
+        {
+            w.WritePacked(netId);
+            NetHelpers.WriteVector2(pos, w);
+        });
         ShowBloodStain(netId, pos);
         HideDummy(netId);
         return true;
@@ -237,7 +346,7 @@ public static class ClientEffects
     static void UpdateStains()
     {
         stainsGone.Clear();
-        var meeting = MeetingHud.Instance != null || !GameStates.IsInGame;
+        var meeting = MeetingHud.Instance != null || !InGame;
         foreach (var (netId, s) in stains)
         {
             var exists = !GameStates.IsLobby && AmongUsClient.Instance != null && AmongUsClient.Instance.FindObjectByNetId<PlayerControl>(netId) != null;
@@ -271,9 +380,16 @@ public static class ClientEffects
         if (!CanSend || !DeathOn || seer == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         if (seer.AmOwner) { ShowSoul(pos, colorId, volume / 100f); return; }
+        // シーアの本人にだけ送る (ほかの人には死んだ場所を教えない)
+        Send(Kind.SeerSoul, w =>
+        {
+            NetHelpers.WriteVector2(pos, w);
+            w.Write((byte)colorId);
+            w.Write(volume);
+        }, only: seer);
     }
 
-    // ジャンボの足音: 試合の始めに一度だけ誰がジャンボかを調べ、あとはホストの画面で歩いた距離から鳴らす
+    // ジャンボの足音: 試合の始めに一度だけ誰がジャンボかを調べて送り、あとはそれぞれの画面で歩いた距離から鳴らす
     static void SetupJumbos()
     {
         jumboSent = true;
@@ -284,6 +400,14 @@ public static class ClientEffects
             if (pc != null && pc.Is(TownOfHostL.Roles.Core.CustomRoles.Jumbo)) jumbos.Add(pc.PlayerId);
         if (jumbos.Count == 0) return;
         jumboVolume = Volume;
+        var ids = jumbos.ToArray();
+        var volume = (byte)Mathf.RoundToInt(Volume * 100f);
+        Send(Kind.Jumbo, w =>
+        {
+            w.Write((byte)ids.Length);
+            foreach (var jid in ids) w.Write(jid);
+            w.Write(volume);
+        });
     }
 
     public static DeathFx FxOf(CustomDeathReason reason) => reason switch
@@ -323,10 +447,146 @@ public static class ClientEffects
         var pos = target.GetTruePosition();
         var from = killer != null && killer != target ? killer.GetTruePosition() : pos + Vector2.left;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
+        Send(Kind.Death, w =>
+        {
+            w.Write((byte)fx);
+            NetHelpers.WriteVector2(pos, w);
+            NetHelpers.WriteVector2(from, w);
+            w.Write(volume);
+        });
         ShowDeath(fx, pos, from, volume / 100f);
     }
 
     // ===== 受け取る =====
+
+    /// <summary>ホストから届いた演出 1 つを描く (<see cref="Net.ModClientSync"/> が 1 つずつ区切って渡す)</summary>
+    public static void Receive(MessageReader reader)
+    {
+        if (AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return;
+        try
+        {
+            switch ((Kind)reader.ReadByte())
+            {
+                case Kind.HideDummy:
+                    {
+                        uint hideId = reader.ReadPackedUInt32();
+                        hiddenDummies.Add(hideId);
+                        dummyAddedAt[hideId] = Time.time;
+                        nextHideAt = 0f;
+                        break;
+                    }
+                case Kind.NovaGuide:
+                    {
+                        var id = reader.ReadByte();
+                        var body = NetHelpers.ReadVector2(reader);
+                        var angle = reader.ReadSingle();
+                        var locked = reader.ReadBoolean();
+                        ShowGuide(id, body, angle, locked, reader.ReadByte());
+                        break;
+                    }
+                case Kind.Beam:
+                    {
+                        var id = reader.ReadByte();
+                        var from = NetHelpers.ReadVector2(reader);
+                        ShowBeam(id, from, reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                        Shake(0.6f, 0.5f);
+                        break;
+                    }
+                case Kind.NovaClear:
+                    Clear(reader.ReadByte());
+                    break;
+                case Kind.Sound:
+                    {
+                        var sound = (SoundKind)reader.ReadByte();
+                        Vector2? at = reader.ReadBoolean() ? NetHelpers.ReadVector2(reader) : null;
+                        Play(sound, at, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.SluggerHit:
+                    {
+                        var pos = NetHelpers.ReadVector2(reader);
+                        var dir = NetHelpers.ReadVector2(reader);
+                        ShowSluggerHit(pos, dir, reader.ReadSingle());
+                        break;
+                    }
+                case Kind.MeetingCutIn:
+                    {
+                        var title = reader.ReadString();
+                        var color = reader.ReadString();
+                        var volume = reader.ReadByte() / 100f;
+                        var style = reader.ReadByte();
+                        var ids = new byte[reader.ReadByte()];
+                        for (var i = 0; i < ids.Length; i++) ids[i] = reader.ReadByte();
+                        QueueCutIn(title, color, volume, style, ids);
+                        break;
+                    }
+                case Kind.Death:
+                    {
+                        var fx = (DeathFx)reader.ReadByte();
+                        var pos = NetHelpers.ReadVector2(reader);
+                        var from = NetHelpers.ReadVector2(reader);
+                        ShowDeath(fx, pos, from, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.Charge:
+                    {
+                        var id = reader.ReadByte();
+                        var duration = reader.ReadSingle();
+                        var color = ReadColor(reader);
+                        ShowCharge(id, duration, color, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.ChargeStop:
+                    StopCharge(reader.ReadByte());
+                    break;
+                case Kind.MeetingKill:
+                    {
+                        var id = reader.ReadByte();
+                        var volume = reader.ReadByte() / 100f;
+                        ShowMeetingKill(id, volume, reader.ReadByte());
+                        break;
+                    }
+                case Kind.SeerSoul:
+                    {
+                        var pos = NetHelpers.ReadVector2(reader);
+                        var color = reader.ReadByte();
+                        ShowSoul(pos, color, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.Jumbo:
+                    {
+                        jumbos.Clear();
+                        jumboSteps.Clear();
+                        var count = reader.ReadByte();
+                        for (var i = 0; i < count; i++) jumbos.Add(reader.ReadByte());
+                        jumboVolume = reader.ReadByte() / 100f;
+                        jumboSent = true;
+                        break;
+                    }
+                case Kind.Teleport:
+                    {
+                        var from = NetHelpers.ReadVector2(reader);
+                        var to = NetHelpers.ReadVector2(reader);
+                        ShowTeleport(from, to, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.Bind:
+                    {
+                        var id = reader.ReadByte();
+                        var duration = reader.ReadSingle();
+                        ShowBind(id, duration, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.BloodStain:
+                    {
+                        var netId = reader.ReadPackedUInt32();
+                        ShowBloodStain(netId, NetHelpers.ReadVector2(reader));
+                        break;
+                    }
+            }
+        }
+        catch (Exception e) { Logger.Warn($"演出を受け取れませんでした: {e.Message}", "ClientEffects"); }
+    }
 
 
     // ===== 毎フレーム =====
@@ -389,12 +649,12 @@ public static class ClientEffects
                 }
             }
         }
-        if (!GameStates.IsInGame)
+        if (!InGame)
         {
             if (running.Count > 0 || runningHud.Count > 0 || guides.Count > 0 || beams.Count > 0) ClearWorld(true);
             return;
         }
-        if (MeetingHud.Instance != null || GameStates.Intro) quietUntil = Time.time + 4f;
+        if (MeetingHud.Instance != null || InIntro) quietUntil = Time.time + 4f;
         if (MeetingHud.Instance != null)
         {
             if (running.Count > 0 || guides.Count > 0 || beams.Count > 0) ClearWorld(false);
@@ -1601,6 +1861,12 @@ public static class ClientEffects
         if (!GameStates.IsInTask || GameStates.Intro || GameStates.CalledMeeting || Time.time < quietUntil) return;
         if (Vector2.Distance(from, to) < 3f) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn && Time.time >= soundlessUntil ? Volume : 0f) * 100f);
+        Send(Kind.Teleport, w =>
+        {
+            NetHelpers.WriteVector2(from, w);
+            NetHelpers.WriteVector2(to, w);
+            w.Write(volume);
+        });
         ShowTeleport(from, to, volume / 100f);
     }
 
@@ -1987,7 +2253,9 @@ public static class ClientEffects
     }
 }
 
+// 受けた演出を TOHL 入りの客の画面でも動かすので、客の間も当てる
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 static class ClientEffectsUpdatePatch
 {
     static void Postfix()

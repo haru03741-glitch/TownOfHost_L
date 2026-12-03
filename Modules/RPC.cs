@@ -26,6 +26,7 @@ namespace TownOfHostL
         ModClientHud = 93,
         ModClientBodyErase = 94,
         ModClientBodyMove = 95,
+        ModClientEffect = 96,
     }
     public enum Sounds
     {
