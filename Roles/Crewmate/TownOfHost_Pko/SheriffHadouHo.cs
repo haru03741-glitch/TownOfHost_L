@@ -316,6 +316,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
 
         BeamFacingLeft = beam?.FacingLeft ?? Player.cosmetics.FlipX;
         beam?.Fire(BeamColor, HadouHoBeam.NormalSize);
+        TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.HadouHoFire);
         Utils.AllPlayerKillFlash();
 
         IsCharging = false;

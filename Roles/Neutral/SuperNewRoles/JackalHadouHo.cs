@@ -1124,6 +1124,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
         if (IsDead || !Player.IsAlive()) return;
         BeamFacingLeft = beam?.FacingLeft ?? Player.cosmetics.FlipX;
         beam?.Fire("#00b4eb", HadouHoBeam.NormalSize);
+        TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.HadouHoFire);
 
         Utils.AllPlayerKillFlash();
 
