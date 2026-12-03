@@ -129,9 +129,6 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
         if (!killUnlocked && totalVotes >= OptionVotesForKill.GetInt())
         {
             killUnlocked = true;
-            // キルモードへの切り替えはペットでしかできないので、ペットを自動で付与しない時は解放と同時にキルモードにする
-            // (本人の画面の役職は、会議明けの配り直しが AfterMeetingRole で送る)
-            if (!PetAbility.AutoGrant) killMode = true;
         }
         return false;
     }

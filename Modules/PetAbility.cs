@@ -15,8 +15,8 @@ namespace TownOfHostL.Modules;
 /// 本編のかくれんぼのポータルメーカーへ渡す。
 /// かわいがりはホストから止めない。本人がボタンを離すか歩くと本編が自分で止める。押している間にホストが止めると、
 /// 離した時の本編の解除 (PlayerPhysics.CheckCancelPetting) が走らず、ペットのボタンが押せないまま残る (2026-11-08 実機で確認)。
-/// ペット: 押す口が無いと能力が使えないので、生きている人にペットが無ければ既定のペットを持たせる (設定 AutoGrantPet)。
-/// ペットを持っているかで役職が分からないよう、ペットの能力が無い人にも配る。外見の変更は <see cref="OutfitSync"/> で送る。
+/// ペット: 押す口が無いと能力が使えず、人形使いもペットの無い人を歩かせられないので、生きている人にペットが無ければ
+/// いつも既定のペットを持たせる。ペットを持っているかで役職が分からないよう、ペットの能力が無い人にも配る。外見の変更は <see cref="OutfitSync"/> で送る。
 /// </summary>
 public static class PetAbility
 {
@@ -25,8 +25,6 @@ public static class PetAbility
     private const float PressInterval = 0.5f;
 
     private static readonly Dictionary<byte, float> lastPressAt = new();
-
-    public static bool AutoGrant => Options.AutoGrantPet?.GetBool() ?? true;
 
     [Attributes.GameModuleInitializer]
     public static void Init() => lastPressAt.Clear();
@@ -80,11 +78,11 @@ public static class PetAbility
 
     /// <summary>
     /// 外見を着せ替える時のペット (<see cref="OutfitSync.Apply"/> が使う)。
-    /// 付与が有効な試合中は、生きている人のペットを空にしない (カモフラの外見などにはペットが無い)。
+    /// 試合中は、生きている人のペットを空にしない (カモフラの外見などにはペットが無い)。
     /// </summary>
     public static string KeepPet(PlayerControl target, string petId)
     {
-        if (IsPet(petId) || !AutoGrant || !GameStates.IsInGame || GameStates.IsLobby) return petId ?? "";
+        if (IsPet(petId) || !GameStates.IsInGame || GameStates.IsLobby) return petId ?? "";
         var data = target?.Data;
         if (data == null || data.IsDead || data.Disconnected) return petId ?? "";
         return DefaultPetId;
@@ -96,7 +94,7 @@ public static class PetAbility
     /// </summary>
     public static void EnsurePet(PlayerControl pc)
     {
-        if (!AmongUsClient.Instance.AmHost || !AutoGrant) return;
+        if (!AmongUsClient.Instance.AmHost) return;
         if (!GameStates.IsInGame || GameStates.IsLobby) return;
         if (pc == null || !pc.IsAlive()) return;
         if (IsPet(pc.Data?.DefaultOutfit?.PetId)) return;

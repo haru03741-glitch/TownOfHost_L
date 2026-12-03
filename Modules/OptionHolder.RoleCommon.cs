@@ -6,7 +6,6 @@ public static partial class Options
 {
     // ===== 役職に共通の設定 =====
     public static OptionItem DoubleTriggerThreshold;
-    public static OptionItem AutoGrantPet;
     public static OptionItem ErasedBodyRemovePet;
     public static OptionItem ErasedBodyCover;
     public static OptionItem ErasedBodySyncVanilla;
@@ -44,10 +43,8 @@ public static partial class Options
         MadmateTell = StringOptionItem.Create("MadmateTellOption", Tellopt, 0, TabGroup.MadmateRoles, false)
             .SetHeader(true);
 
-        AutoGrantPet = BooleanOptionItem.Create("AutoGrantPet", true, TabGroup.ModMainSettings, false)
-            .SetHeader(true)
-            .SetColorcode("#f0d36a");
         ErasedBodyRemovePet = BooleanOptionItem.Create("ErasedBodyRemovePet", true, TabGroup.ModMainSettings, false)
+            .SetHeader(true)
             .SetColorcode("#f0d36a");
         ErasedBodyCover = BooleanOptionItem.Create("ErasedBodyCover", true, TabGroup.ModMainSettings, false)
             .SetColorcode("#f0d36a");

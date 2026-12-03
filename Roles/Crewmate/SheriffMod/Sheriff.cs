@@ -52,8 +52,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public static OptionItem CanKillNeutrals;
     // TownOfHost-hamo のシェリフと同じ: タスクを必要とする時は、ペットを撫でてタスクモードとキルモードを切り替える
     private static OptionItem StartInTaskMode;
-    // 切り替えはペットでしかできないので、ペットを自動で付与しない時は使わない (ペットの無い人がキルモードへ入れず、撃てないままになる)
-    public static bool RequiresTasks => (StartInTaskMode?.GetBool() ?? false) && PetAbility.AutoGrant;
+    public static bool RequiresTasks => StartInTaskMode?.GetBool() ?? false;
     enum OptionName
     {
         SheriffStartInTaskMode,
