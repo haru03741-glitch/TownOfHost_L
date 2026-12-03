@@ -1492,8 +1492,8 @@ public static partial class Utils
         // 名前の上の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
         // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
         // フリープレイは試合が始まっても IsGameStarted が立たないので、部屋の見出しを付けない (名前の上に重なって出ていた)
-        lastLobbyHeader = GameStates.IsFreePlay ? "" : LobbyHeader() + "\r\n";
-        name = lastLobbyHeader + name;
+        var header = GameStates.IsFreePlay ? "" : LobbyHeader() + "\r\n";
+        name = header + name;
         //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;
         switch (Options.GetSuffixMode())
@@ -1516,8 +1516,14 @@ public static partial class Utils
                 name += $"\r\n<color={Main.ModColor}>{DataManager.player.Customization.Name}</color>";
                 break;
         }
-        if (name != PlayerControl.LocalPlayer.name && PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default) PlayerControl.LocalPlayer.RpcSetName(name);
+        if (name == PlayerControl.LocalPlayer.name) lastLobbyHeader = header;
+        else if (PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default)
+        {
+            PlayerControl.LocalPlayer.RpcSetName(name);
+            lastLobbyHeader = header;
+        }
     }
+    /// <summary>今のホストの名前に実際に付いている上の行 (送らなかった周の行で覚えを書き換えない)</summary>
     static string lastLobbyHeader;
     /// <summary>ホストの名前からロビーの上の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
     public static string StripLobbyHeader(string name)
