@@ -14,7 +14,7 @@ public static class ClientEffects
     // 送る演出の種類。番号は送る中身の形と結び付くので、並べ替えずに後ろへ足す
     public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain }
     // 番号は音の乱数の種に使うので、詰めずに残す (0 と 1 は使っていない)
-    public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank }
+    public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank, HadouHoFire }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
     static bool On => Options.ClientEffects?.GetBool() == true;
     public static bool BeamOn => On && Options.ClientEffectsBeam.GetBool();
@@ -2031,7 +2031,7 @@ public static class ClientEffects
                 var from = PlayerControl.LocalPlayer.GetTruePosition();
                 var d = Vector2.Distance(from, at.Value);
                 volume *= Mathf.Clamp01(1.2f - d / (sound == SoundKind.SniperShot ? 35f : 10f));
-                if (d > 0.3f && sound is not (SoundKind.BeamFire or SoundKind.ChargeLoop)
+                if (d > 0.3f && sound is not (SoundKind.BeamFire or SoundKind.ChargeLoop or SoundKind.HadouHoFire)
                     && PhysicsHelpers.AnyNonTriggersBetween(from, (at.Value - from) / d, d, Constants.ShipOnlyMask))
                     volume *= 0.3f;
             }
@@ -2045,8 +2045,36 @@ public static class ClientEffects
 
     static float Sin(float phase) => Mathf.Sin(phase * Mathf.PI * 2f);
 
+    // 録音を組んだ音 (Resources/Sounds/*.wav)。素材はどれも Freesound の CC0 の録音
+    // hadouho_fire.wav: Freesound 580040・870746・528258・403253・853286・841831 と合成の音を重ねた物
+    static string Recorded(SoundKind sound) => sound switch
+    {
+        SoundKind.HadouHoFire => "hadouho_fire.wav",
+        _ => null,
+    };
+
     static AudioClip Build(SoundKind sound)
     {
+        var file = Recorded(sound);
+        if (file != null)
+        {
+            try
+            {
+                using var stream = typeof(ClientEffects).Assembly.GetManifestResourceStream("TownOfHost_L.Resources.Sounds." + file);
+                if (stream != null)
+                {
+                    var pcm = Music.WavDecoder.Decode(stream);
+                    var recorded = AudioClip.Create("ClientFx_" + sound, pcm.Frames, pcm.Channels, pcm.Rate, false);
+                    recorded.SetData(pcm.Samples, 0);
+                    recorded.hideFlags |= HideFlags.HideAndDontSave;
+                    return recorded;
+                }
+                Logger.Warn($"音 {file} が入っていません", "ClientEffects");
+            }
+            catch (Exception e) { Logger.Warn($"音 {file} を読めませんでした: {e.Message}", "ClientEffects"); }
+            // 読めない時は合成のビームの音で代える
+            sound = SoundKind.BeamFire;
+        }
         var length = sound switch
         {
             SoundKind.BeamFire => 1.5f,

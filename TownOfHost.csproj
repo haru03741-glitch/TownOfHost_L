@@ -44,6 +44,8 @@
 		<EmbeddedResource Include=".\Resources\TOHLWatchdog.ps1" LogicalName="TownOfHostL.Resources.TOHLWatchdog.ps1" />
 		<!-- TOHL のために作った曲 (Modules/Music/MusicLibrary.cs が読む)。曲の一覧は music.json -->
 		<EmbeddedResource Include=".\Resources\Music\*.json;.\Resources\Music\*.wav" LogicalName="TownOfHost_L.Resources.Music.%(Filename)%(Extension)" />
+		<!-- 録音を組んだ効果音 (Modules/ClientEffects.cs が読む) -->
+		<EmbeddedResource Include=".\Resources\Sounds\*.wav" LogicalName="TownOfHost_L.Resources.Sounds.%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
