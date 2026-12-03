@@ -226,9 +226,10 @@ public static class ReadyCheck
         if (gsm.startState != GameStartManager.StartingStates.NotStarting) return;
 
         int delay = Options.ReadyAutoStartDelay.GetInt();
+        // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す。
+        // 止める検査に当たったら、誰かが準備OK を外すまで試し直さない (知らせを 0.5 秒ごとに繰り返さない)
+        if (!GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) { waitForChange = true; return; }
         Logger.Info($"全員 ({count} 人) が準備OK なので {delay} 秒後に始める", Tag);
-        // 自動スタートと同じく BeginGame を通らないので、配信のマップ投票はここで決めて送る
-        if (Streaming.MapVote.ApplyAtGameStart()) Streaming.MapVote.SyncSettings();
         gsm.countDownTimer = delay;
         gsm.startState = GameStartManager.StartingStates.Countdown;
         readyCountdown = true;

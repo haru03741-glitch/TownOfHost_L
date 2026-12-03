@@ -206,52 +206,7 @@ namespace TownOfHostL
             {
                 try
                 {
-                    // 配信の視聴者のマップ投票で決めた時 (自動スタートの秒読みの頭で決める) は、ランダムマップで上書きしない
-                    if (!TownOfHostL.Modules.Streaming.MapVote.Decided) SelectRandomMap();
-
-                    var invalidColor = Main.AllPlayerControls.Where(p => p.Data.DefaultOutfit.ColorId < 0 || Palette.PlayerColors.Length <= p.Data.DefaultOutfit.ColorId);
-                    if (invalidColor.Any())
-                    {
-                        var msg = GetString("Error.InvalidColor");
-                        Logger.SendInGame(msg);
-                        msg += "\n" + string.Join(",", invalidColor.Select(p => $"{p.name}({p.Data.DefaultOutfit.ColorId})"));
-                        Utils.SendMessageAutoSplit(msg, true);
-                        return false;
-                    }
-
-
-                    if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown <= 10f)
-                    {
-                        var killCooldownMsg = Utils.ColorString(Color.red, $"キルクールタイムは10秒より大きく設定してください。(現在: {Main.NormalOptions.KillCooldown:0.0}秒)");
-                        Logger.SendInGame(killCooldownMsg);
-                        Utils.SendMessageAutoSplit(killCooldownMsg, true);
-                        return false;
-                    }
-
-                    // 人数の検査は警告を出すだけ。役職の判定が例外を出しても、ここから先の開始の準備 (設定の写しなど) を飛ばさない
-                    try { RoleAssignManager.CheckRoleCount(); }
-                    catch (Exception ex) { Logger.Exception(ex, "CheckRoleCount"); }
-
-                    // 配信の視聴者のマップ投票はランダムマップより優先する。止める検査を通った後で決める (止まった時に票だけ消えないように)。設定は下でまとめて送る
-                    TownOfHostL.Modules.Streaming.MapVote.ApplyAtGameStart();
-                    TownOfHostL.Modules.Streaming.MapVote.EndStart();
-
-                    // ここから先の書き換え (変身のクール 0 など) は試合の間だけの写しへ入れ、部屋の設定の器には書かない
-                    RoomOptions.Enter();
-                    if (Main.NormalOptions != null)
-                    {
-                        Options.DefaultKillCooldown = Main.NormalOptions.KillCooldown;
-                        Main.LastKillCooldown.Value = Main.NormalOptions.KillCooldown;                        
-                        var opt = Main.NormalOptions.Cast<IGameOptions>();
-                        AURoleOptions.SetOpt(opt);
-                        Main.LastShapeshifterCooldown.Value = AURoleOptions.ShapeshifterCooldown;
-                        AURoleOptions.ShapeshifterCooldown = 0f;
-
-                        if (PlayerControl.LocalPlayer != null && GameOptionsManager.Instance != null)
-                            PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
-                    }
-
-                    __instance.ReallyBegin(false);
+                    if (PrepareStart()) __instance.ReallyBegin(false);
                     return false;
                 }
                 catch (Exception ex)
@@ -260,6 +215,59 @@ namespace TownOfHostL
                     Logger.Exception(ex, "GameStartManagerBeginGamePatch");
                     return true;
                 }
+            }
+
+            /// <summary>
+            /// 秒読みを始める前の準備 (止める検査・ランダムマップ・試合の間だけの設定の写し)。開始ボタンのほか、
+            /// 秒読みへ直接入る自動スタート (AutoProgress・ReadyCheck) もここを通す。止める検査に当たったら false
+            /// </summary>
+            public static bool PrepareStart()
+            {
+                // 配信の視聴者のマップ投票で決めた時 (自動スタートの秒読みの頭で決める) は、ランダムマップで上書きしない
+                if (!TownOfHostL.Modules.Streaming.MapVote.Decided) SelectRandomMap();
+
+                var invalidColor = Main.AllPlayerControls.Where(p => p.Data.DefaultOutfit.ColorId < 0 || Palette.PlayerColors.Length <= p.Data.DefaultOutfit.ColorId);
+                if (invalidColor.Any())
+                {
+                    var msg = GetString("Error.InvalidColor");
+                    Logger.SendInGame(msg);
+                    msg += "\n" + string.Join(",", invalidColor.Select(p => $"{p.name}({p.Data.DefaultOutfit.ColorId})"));
+                    Utils.SendMessageAutoSplit(msg, true);
+                    return false;
+                }
+
+                if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown <= 10f)
+                {
+                    var killCooldownMsg = Utils.ColorString(Color.red, $"キルクールタイムは10秒より大きく設定してください。(現在: {Main.NormalOptions.KillCooldown:0.0}秒)");
+                    Logger.SendInGame(killCooldownMsg);
+                    Utils.SendMessageAutoSplit(killCooldownMsg, true);
+                    return false;
+                }
+
+                // 人数の検査は警告を出すだけ。役職の判定が例外を出しても、ここから先の開始の準備 (設定の写しなど) を飛ばさない
+                try { RoleAssignManager.CheckRoleCount(); }
+                catch (Exception ex) { Logger.Exception(ex, "CheckRoleCount"); }
+
+                // 配信の視聴者のマップ投票はランダムマップより優先する。止める検査を通った後で決める (止まった時に票だけ消えないように)。設定は下でまとめて送る
+                TownOfHostL.Modules.Streaming.MapVote.ApplyAtGameStart();
+                TownOfHostL.Modules.Streaming.MapVote.EndStart();
+
+                // ここから先の書き換え (変身のクール 0 など) は試合の間だけの写しへ入れ、部屋の設定の器には書かない
+                RoomOptions.Enter();
+                if (Main.NormalOptions != null)
+                {
+                    Options.DefaultKillCooldown = Main.NormalOptions.KillCooldown;
+                    Main.LastKillCooldown.Value = Main.NormalOptions.KillCooldown;                        
+                    var opt = Main.NormalOptions.Cast<IGameOptions>();
+                    AURoleOptions.SetOpt(opt);
+                    Main.LastShapeshifterCooldown.Value = AURoleOptions.ShapeshifterCooldown;
+                    AURoleOptions.ShapeshifterCooldown = 0f;
+
+                    if (PlayerControl.LocalPlayer != null && GameOptionsManager.Instance != null)
+                        PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
+                }
+
+                return true;
             }
             private static void SelectRandomMap()
             {

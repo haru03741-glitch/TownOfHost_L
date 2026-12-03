@@ -180,8 +180,8 @@ public static class AutoProgress
             Logger.Info($"ロビーで {limit} 秒経ち {count} 人が揃ったので始める", "AutoStart");
             if (!GameStartManager.InstanceExists) return;
             var gsm = GameStartManager.Instance;
-            // 自動スタートは BeginGame を通らないので、配信のマップ投票はここで決めて送る
-            if (Streaming.MapVote.ApplyAtGameStart()) Streaming.MapVote.SyncSettings();
+            // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す
+            if (!GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
             gsm.countDownTimer = 5f;
             gsm.startState = GameStartManager.StartingStates.Countdown;
             autoCountdown = true;
