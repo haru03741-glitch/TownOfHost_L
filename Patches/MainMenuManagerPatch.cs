@@ -57,24 +57,58 @@ namespace TownOfHostL
                     new(1.85f, 0.5f));
             }
 
-            //Updateボタンを生成
+            // 更新のボタン: ロゴの上の空いた所に、角の丸い緑の帯で出す (ロゴ・その下のイベントの文・ボタンを隠さない)
             if (SimpleButton.IsNullOrDestroyed(UpdateButton))
             {
                 UpdateButton = CreateButton(
                     "UpdateButton",
-                    new(0f, -0.6f, -10f),
-                    new(255, 255, 60, byte.MaxValue),
-                    new(255, 255, 224, byte.MaxValue),
+                    new(0f, 0.9f, -10f),
+                    new(38, 186, 96, byte.MaxValue),
+                    new(72, 222, 132, byte.MaxValue),
                     () =>
                     {
                         UpdateButton.Button.gameObject.SetActive(false);
                         ModUpdater.StartUpdate(ModUpdater.downloadUrl);
                     },
-                    "ModUpdaterで上書き",
-                    new(5f, 3f),
+                    "",
                     isActive: false);
+                // 元のボタンの絵は中が透けた枠なので、中まで塗った角の丸い絵に替える
+                var fill = RoundedSprite();
+                UpdateButton.NormalSprite.sprite = fill;
+                UpdateButton.HoverSprite.sprite = fill;
+                UpdateButton.NormalSprite.drawMode = UpdateButton.HoverSprite.drawMode = SpriteDrawMode.Sliced;
+                UpdateButton.Scale = new(4.2f, 0.7f);
+                UpdateButton.Label.enableWordWrapping = false;
+                UpdateButton.Label.lineSpacing = -18f;
+                UpdateButton.FontSize = 2.7f;
+                UpdateButton.Label.color = Color.white;
+                UpdateButton.Label.outlineWidth = 0.18f;
+                UpdateButton.Label.outlineColor = new Color32(12, 70, 36, byte.MaxValue);
             }
 
+        }
+
+        private static Sprite roundedSprite;
+        /// <summary>中まで白く塗った角の丸い四角 (9 分割で伸ばせる)。色はボタンの色で付く</summary>
+        private static Sprite RoundedSprite()
+        {
+            if (roundedSprite != null) return roundedSprite;
+            const int size = 64, r = 18;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    // 角からの距離で縁をなめらかにする
+                    float cx = Mathf.Clamp(x + 0.5f, r, size - r), cy = Mathf.Clamp(y + 0.5f, r, size - r);
+                    float d = Vector2.Distance(new(x + 0.5f, y + 0.5f), new(cx, cy));
+                    float a = Mathf.Clamp01(r - d + 0.5f);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            tex.hideFlags |= HideFlags.HideAndDontSave;
+            roundedSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
+            roundedSprite.hideFlags |= HideFlags.HideAndDontSave;
+            return roundedSprite;
         }
 
         /// <summary>TOHロゴの子としてボタンを生成</summary>

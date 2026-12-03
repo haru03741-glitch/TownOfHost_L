@@ -56,6 +56,7 @@ namespace TownOfHostL
         public static void LateUpdatePostfix()
         {
             Modules.PackageSync.OnMenuUpdate();
+            PulseUpdateButton();
             if (downloadTask is { IsCompleted: true })
             {
                 bool ok = downloadTask.Status == TaskStatus.RanToCompletion && downloadTask.Result;
@@ -77,7 +78,24 @@ namespace TownOfHostL
             var button = MainMenuManagerPatch.UpdateButton;
             if (Templates.SimpleButton.IsNullOrDestroyed(button)) return;
             button.Button.gameObject.SetActive(hasUpdate);
-            button.Button.transform.Find("FontPlacer/Text_TMP").GetComponent<TMPro.TMP_Text>().SetText($"<size=7><color=#00bfff>TownOfHost</color>_<color=#ffff00>L\n★ UPDATE ★</color>\n[ <color=#73e673>{latestTitle}</color> ]</size>");
+            button.Label.SetText($"<b>{string.Format(GetString("ModUpdate.Button"), $"<color=#fff27a>{latestTitle}</color>")}</b>\n<size=58%><color=#e8fff0>{GetString("ModUpdate.Sub")}</color></size>");
+        }
+#if DEBUG
+        /// <summary>試験用: 更新があることにしてボタンを出す (DevBridge の showupdate)</summary>
+        public static void DebugShowUpdate(string title)
+        {
+            hasUpdate = true;
+            latestTitle = title;
+            ShowUpdateButton();
+        }
+#endif
+        /// <summary>更新のボタンを少しだけ大きくしたり戻したりして、目に入るようにする</summary>
+        private static void PulseUpdateButton()
+        {
+            var button = MainMenuManagerPatch.UpdateButton;
+            if (Templates.SimpleButton.IsNullOrDestroyed(button) || !button.Button.gameObject.activeSelf) return;
+            float s = 1f + 0.035f * Mathf.Sin(Time.time * 3.2f);
+            button.Button.transform.localScale = new Vector3(s, s, 1f);
         }
         // スレッドプールで動く。管理コードだけを使う (il2cpp・Unity・ログ・翻訳は触らない)
         private static async Task<(string Body, string Error)> FetchRelease(string url)

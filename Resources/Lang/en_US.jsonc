@@ -2109,6 +2109,8 @@
   "ForceEndText": "Host has aborted the game",
   "HideGameCodes": "Hide Game Code",
   "updateButton": "Update",
+  "ModUpdate.Button": "★ Update to {0}",
+  "ModUpdate.Sub": "Click to install the new version (restart after)",
   "updatePleaseWait": "Please Wait...",
   "updateManually": [
     "Update failed.",

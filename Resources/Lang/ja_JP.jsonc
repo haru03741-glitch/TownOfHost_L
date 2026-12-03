@@ -2141,6 +2141,8 @@
   "ForceEndText": "ホストから強制終了コマンドが入力されました",
   "HideGameCodes": "ゲームコードを隠す",
   "updateButton": "アップデート",
+  "ModUpdate.Button": "★ {0} にアップデート",
+  "ModUpdate.Sub": "押すと新しい版を入れます (入れた後に再起動)",
   "updatePleaseWait": "しばらくお待ちください...",
   "updateManually": [
     "アップデートに失敗しました。",

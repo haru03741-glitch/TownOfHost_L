@@ -160,6 +160,11 @@ static class DevBridge
             case "rpc":
                 DevRpcTest.Run(string.Join(" ", a.Skip(1)), sb);
                 break;
+            // 更新があることにして、メニューの更新のボタンを出す: showupdate v9.9.9
+            case "showupdate":
+                ModUpdater.DebugShowUpdate(a.Length > 1 ? a[1] : "v9.9.9");
+                sb.AppendLine("UPDATE SHOWN");
+                break;
             // 版の番号に mod の印 (+25) を付けない: rawversion 1 / 0
             case "rawversion":
                 Patches.ConstantsPatch.DebugRawVersion = string.Join(" ", a.Skip(1)).Trim() != "0";
