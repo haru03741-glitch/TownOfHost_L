@@ -22,7 +22,8 @@ public class LobbyBehaviourPatch
                 break;
             }
         }
-        if (Main.IsMuteLobbyBGM.Value)
+        // TOHL の曲をロビーで流している間も、本編のロビーの曲は止めておく
+        if (Main.IsMuteLobbyBGM.Value || Modules.Music.MusicPlayer.OwnsLobby)
         {
             if (MapThemeSound == null) return;
             SoundManager.Instance.StopNamedSound("MapTheme");

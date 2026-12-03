@@ -15,6 +15,7 @@ namespace TownOfHostL
         private static ClientActionItem DumpLog;
         private static ClientActionItem OpenLogFolder;
         private static ClientActionItem IsMuteLobbyBGM;
+        private static ClientActionItem ModMusic;
         private static ClientActionItem OnlyTohlLobbies;
         private static ClientActionItem CrashWatchdog;
         private static ClientActionItem GuestReportHostLog;
@@ -50,6 +51,10 @@ namespace TownOfHostL
             if (IsMuteLobbyBGM == null || IsMuteLobbyBGM.ToggleButton == null)
             {
                 IsMuteLobbyBGM = ClientOptionItem.Create("IsMuteLobbyBGM", Main.IsMuteLobbyBGM, __instance);
+            }
+            if (ModMusic == null || ModMusic.ToggleButton == null)
+            {
+                ModMusic = ClientOptionItem.Create("ModMusic", Main.ModMusic, __instance);
             }
             if (OnlyTohlLobbies == null || OnlyTohlLobbies.ToggleButton == null)
             {

@@ -42,6 +42,8 @@
 		<EmbeddedResource Include=".\Resources\Lang\*.jsonc" LogicalName="TownOfHost_L.Resources.Lang.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\Footage\*.jpg;.\Resources\Footage\*.txt" LogicalName="TownOfHost_L.Resources.Footage.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\TOHLWatchdog.ps1" LogicalName="TownOfHostL.Resources.TOHLWatchdog.ps1" />
+		<!-- TOHL のために作った曲 (Modules/Music/MusicLibrary.cs が読む)。曲の一覧は music.json -->
+		<EmbeddedResource Include=".\Resources\Music\*.json;.\Resources\Music\*.wav" LogicalName="TownOfHost_L.Resources.Music.%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
