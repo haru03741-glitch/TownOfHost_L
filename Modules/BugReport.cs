@@ -96,7 +96,7 @@ public static class BugReport
     /// <summary>報告を残して送る。送った人の名前を返す</summary>
     static string Submit(PlayerControl pc, string text, IReadOnlyList<string> files, bool isBug, string fcOverride = null)
     {
-        var name = Modules.DevTag.Strip(pc?.Data?.PlayerName) ?? "?";
+        var name = pc?.GetPlainName() ?? "?";
         var fc = string.IsNullOrEmpty(fcOverride) ? FriendCodeOf(pc) : fcOverride;
         var stamp = DateTime.Now;
         var kindLabel = GetString(isBug ? "Report.KindBug" : "Report.KindRequest");
@@ -370,7 +370,7 @@ public static class BugReport
 
     static string HostName()
     {
-        try { return Modules.DevTag.Strip(AmongUsClient.Instance?.GetHost()?.Character?.Data?.PlayerName ?? PlayerControl.LocalPlayer?.Data?.PlayerName) ?? "?"; }
+        try { return (AmongUsClient.Instance?.GetHost()?.Character ?? PlayerControl.LocalPlayer)?.GetPlainName() ?? "?"; }
         catch { return "?"; }
     }
 

@@ -1528,6 +1528,16 @@ public static partial class Utils
     /// <summary>ホストの名前からロビーの上の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
     public static string StripLobbyHeader(string name)
         => !string.IsNullOrEmpty(lastLobbyHeader) && name != null && name.StartsWith(lastLobbyHeader, StringComparison.Ordinal) ? name[lastLobbyHeader.Length..] : name;
+    /// <summary>
+    /// ロビーの TOHL のホストの名前から、上の行 (モード・GM) を外す。客の画面でも使えるよう、行の形 (1 行目が TOHL の色で始まる) で見分ける
+    /// </summary>
+    public static string StripHostHeader(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return name;
+        int nl = name.IndexOf('\n');
+        if (nl < 0 || !name.StartsWith($"<color={Main.ModColor}>", StringComparison.Ordinal)) return name;
+        return name[(nl + 1)..];
+    }
     /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
     static string LobbyHeader()
     {

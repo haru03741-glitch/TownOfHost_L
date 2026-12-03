@@ -127,7 +127,7 @@ public static class PlayerStats
         var key = KeyOf(pc?.GetClient());
         if (key == null || !Data.TryGetValue(key, out var r) || r.Games == 0) return null;
         var sb = new StringBuilder();
-        var name = DevTag.Strip(pc.Data?.PlayerName) ?? r.Name;
+        var name = pc.GetPlainName() ?? r.Name;
         sb.Append(string.Format(GetString("PlayerStats.Line"), name, r.Games, r.Wins, r.Wins * 100 / r.Games, r.Kills, r.Deaths));
         if (detail)
         {
