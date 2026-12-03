@@ -81,7 +81,7 @@ public static class RoleDictionaryHudButton
     {
         var go = UnityEngine.Object.Instantiate(source.gameObject, source.transform.parent);
         go.name = name;
-        foreach (var a in go.GetComponentsInChildren<AspectPosition>(true)) UnityEngine.Object.Destroy(a);
+        StripPlacement(go);
         var pb = go.GetComponent<PassiveButton>();
         pb.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
         pb.OnClick.AddListener((Action)ReportWindow.Toggle);
@@ -202,7 +202,7 @@ public static class RoleDictionaryHudButton
         {
             lobbyButton = UnityEngine.Object.Instantiate(source.gameObject, source.transform.parent);
             lobbyButton.name = LobbyName;
-            foreach (var a in lobbyButton.GetComponentsInChildren<AspectPosition>(true)) UnityEngine.Object.Destroy(a);
+            StripPlacement(lobbyButton);
             var pb = lobbyButton.GetComponent<PassiveButton>();
             pb.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
             pb.OnClick.AddListener((Action)RoleDictionary.Toggle);
@@ -211,6 +211,14 @@ public static class RoleDictionaryHudButton
         var c = chatButton.position;
         var g = gear.position;
         lobbyButton.transform.position = new Vector3(c.x - (g.x - c.x) * 1.6f, g.y, source.transform.position.z);
+    }
+
+    // 写したボタンは位置をこちらで毎フレーム決めるので、本編の位置決め (AspectPosition と、それを動かす MatchInfoHudButton) を外す。
+    // MatchInfoHudButton を残すと、部屋に入った直後の LocalPlayer がまだ無いフレームでその Update が NullReferenceException を出す
+    private static void StripPlacement(GameObject go)
+    {
+        foreach (var m in go.GetComponentsInChildren<MatchInfoHudButton>(true)) UnityEngine.Object.Destroy(m);
+        foreach (var a in go.GetComponentsInChildren<AspectPosition>(true)) UnityEngine.Object.Destroy(a);
     }
 
     private static void Replace(PassiveButton b)
