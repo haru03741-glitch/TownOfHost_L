@@ -15,7 +15,7 @@ namespace TownOfHostL
         private static bool ResetButtons = false;
         public static void Postfix()
         {
-            if (GameStates.IsShip && !GameStates.IsMeeting && GameStates.IsCanMove)
+            if (GameStates.IsShip && !MeetingHud.Instance && GameStates.IsCanMove)
             {
                 if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Impostor) && Options.ImpostorOperateVisibility.GetBool()) return;
 
@@ -66,7 +66,7 @@ namespace TownOfHostL
                 Camera.main.orthographicSize = 3.0f;
                 HudManager.Instance.UICamera.orthographicSize = 3.0f;
                 HudManager.Instance.Chat.transform.localScale = Vector3.one;
-                if (GameStates.IsMeeting) MeetingHud.Instance.transform.localScale = Vector3.one;
+                if (MeetingHud.Instance) MeetingHud.Instance.transform.localScale = Vector3.one;
             }
             else
             {

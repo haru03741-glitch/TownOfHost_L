@@ -44,7 +44,7 @@ public static class RoleDictionaryHudButton
     private static void KeepClearOfChat(HudManager hud)
     {
         plainDistance ??= MatchInfoHudButton.defaultDistanceFromEdge;
-        bool chat = GameStates.IsInTask && hud.Chat && hud.Chat.chatButton && hud.Chat.chatButton.gameObject.activeInHierarchy;
+        bool chat = GameStates.InMatch && !MeetingHud.Instance && hud.Chat && hud.Chat.chatButton && hud.Chat.chatButton.gameObject.activeInHierarchy;
         var want = chat ? MatchInfoHudButton.adjustedDistanceFromEdge : plainDistance.Value;
         if (MatchInfoHudButton.defaultDistanceFromEdge != want) MatchInfoHudButton.defaultDistanceFromEdge = want;
     }

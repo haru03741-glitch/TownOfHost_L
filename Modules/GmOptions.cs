@@ -165,7 +165,7 @@ public static class GmAutoPossessPatch
     {
         if (__instance != PlayerControl.LocalPlayer) return;
         if (!GmOptions.Get(GmOptions.AutoPossess, false)) return;
-        if (!GameStates.IsInGame || GameStates.IsLobby) return;
+        if (!GameStates.InMatch || GameStates.IsLobby) return;
         if (__instance.IsAlive() || MeetingHud.Instance != null) return;
         if (!GmOptions.IsGM(__instance)) return;
         if (!GmAutoPossessTiming.CanStart())
@@ -233,7 +233,7 @@ public static class GmHideTaskPanelPatch
 {
     public static void Postfix(HudManager __instance)
     {
-        if (!GameStates.IsInGame || GameStates.IsLobby) return;
+        if (!GameStates.InMatch || GameStates.IsLobby) return;
         // GM にはタスクを配らないので、タスクの一覧もいつも隠す
         if (!GmOptions.IsGM(PlayerControl.LocalPlayer)) return;
         var panel = __instance.TaskPanel;

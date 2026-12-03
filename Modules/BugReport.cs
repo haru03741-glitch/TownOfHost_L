@@ -168,10 +168,10 @@ public static class BugReport
     {
         try
         {
-            if (!GameStates.IsInGame) return "Lobby";
+            if (!GameStates.InMatch) return "Lobby";
             var map = ((MapNames)Main.NormalOptions.MapId).ToString();
             if (pc == null) return map;
-            return $"{map} {pc.GetCustomRole()}{(pc.IsAlive() ? "" : " dead")}{(GameStates.IsMeeting ? " meeting" : "")}";
+            return $"{map} {pc.GetCustomRole()}{(pc.IsAlive() ? "" : " dead")}{(MeetingHud.Instance ? " meeting" : "")}";
         }
         catch { return "?"; }
     }

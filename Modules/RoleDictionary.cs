@@ -230,7 +230,7 @@ public class RoleDictionary : MonoBehaviour
         try
         {
             var pc = PlayerControl.LocalPlayer;
-            if (pc == null || GameStates.IsLobby || !GameStates.IsInGame) return mine;
+            if (pc == null || GameStates.IsLobby || !GameStates.InMatch) return mine;
             var main = pc.GetCustomRole();
             if (main != CustomRoles.NotAssigned) mine.Add(main);
             var subs = pc.GetCustomSubRoles();

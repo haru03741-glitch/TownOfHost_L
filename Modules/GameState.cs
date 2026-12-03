@@ -280,6 +280,15 @@ public static partial class GameStates
     public static bool IsModHost => TownOfHostL.Core.Players.ById(0) is { } host && host.IsModClient();
     public static bool IsLobby => AmongUsClient.Instance.GameState == AmongUsClient.GameStates.Joined;
     public static bool IsInGame => InGame;
+    /// <summary>
+    /// 試合中か (会議中も含む)。TOHL 入りの客の間は <see cref="InGame"/> を立てる処理 (ホストの処理の束) が外れているので、
+    /// 客では本編の状態から見る。客の画面でも動く処理はこちらを使う
+    /// </summary>
+    public static bool InMatch => InGame
+        || (AmongUsClient.Instance && !AmongUsClient.Instance.AmHost && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance);
+    /// <summary>試合の始めのイントロを出している間。<see cref="InMatch"/> と同じく、客の間は本編の状態から見る</summary>
+    public static bool InIntroScreen => Intro || IntroCutscene.Instance
+        || (HudManager.InstanceExists && HudManager.Instance.IsIntroDisplayed);
     public static bool IsEnded => AmongUsClient.Instance.GameState == AmongUsClient.GameStates.Ended;
     public static bool IsNotJoined => AmongUsClient.Instance.GameState == AmongUsClient.GameStates.NotJoined;
     public static bool IsOnlineGame => AmongUsClient.Instance.NetworkMode == NetworkModes.OnlineGame;
