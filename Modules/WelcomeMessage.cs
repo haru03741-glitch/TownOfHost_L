@@ -51,6 +51,8 @@ public static class WelcomeMessage
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(6) };
     /// <summary>鯖の文 (null = まだ引けていない・空 = 決まりの文)</summary>
     static volatile string serverText;
+    /// <summary>英語の文 (運営が決めた時だけ)。入ってきた人の言語はホストに分からないので、日本語の文の後に続けて送る</summary>
+    static volatile string serverTextEn;
     static DateTime fetchedAt = DateTime.MinValue;
     static bool fetching;
 
@@ -64,6 +66,7 @@ public static class WelcomeMessage
             using var res = await http.GetAsync(BugReport.RelayUrl + "/welcome").ConfigureAwait(false);
             if (!res.IsSuccessStatusCode) return;
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            serverTextEn = doc.RootElement.TryGetProperty("textEn", out var te) ? (te.GetString() ?? "").Trim() : "";
             serverText = doc.RootElement.TryGetProperty("text", out var t) ? (t.GetString() ?? "").Trim() : "";
             fetchedAt = DateTime.UtcNow;
         }
@@ -108,6 +111,8 @@ public static class WelcomeMessage
         var name = (pc?.GetPlainName() ?? "").RemoveHtmlTags();
         var title = pc == null ? null : TitleSystem.ShownTitleOf(pc);
         var text = string.IsNullOrEmpty(serverText) ? GetString("Welcome.Default") : serverText.Replace("\\n", "\n");
+        var en = serverTextEn;
+        if (!string.IsNullOrEmpty(serverText) && !string.IsNullOrEmpty(en)) text += "\n\n" + en.Replace("\\n", "\n");
         bool wroteTitle = text.Contains("{title}", StringComparison.OrdinalIgnoreCase);
         text = Replace(text, "name", name);
         text = Replace(text, "title", title ?? "");

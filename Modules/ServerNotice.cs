@@ -62,6 +62,9 @@ public static class ServerNotice
             var root = doc.RootElement;
             string id = root.TryGetProperty("id", out var i) ? i.GetString() ?? "" : "";
             string text = root.TryGetProperty("text", out var t) ? t.GetString() ?? "" : "";
+            // 日本語以外の人には、英語の文があればそちらを出す
+            string textEn = root.TryGetProperty("textEn", out var te) ? te.GetString() ?? "" : "";
+            if (textEn.Trim().Length > 0 && !Translator.IsJapanese()) text = textEn;
             if (id.Length == 0 || text.Trim().Length == 0) return;
             pendingText = text.Replace("\\n", "\n").Trim();
             pendingId = id;

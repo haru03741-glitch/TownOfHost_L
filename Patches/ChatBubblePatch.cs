@@ -15,6 +15,13 @@ namespace TownOfHostL.Patches
     {
         public static void Postfix(ChatBubble __instance)
         {
+            // ロビーの TOHL のホストの名前は、上にモードの行が付いて 2 行になり、チャットの文に重なる。チャットでは上の行を外す
+            if (!GameStates.IsInGame && __instance.NameText != null)
+            {
+                var text = __instance.NameText.text;
+                var stripped = Utils.StripHostHeader(text);
+                if (stripped != text) __instance.NameText.text = stripped;
+            }
             if (GameStates.IsInGame && __instance.playerInfo.PlayerId == PlayerControl.LocalPlayer.PlayerId)
                 __instance.NameText.color = PlayerControl.LocalPlayer.GetRoleColor(true);
         }

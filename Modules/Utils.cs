@@ -1535,9 +1535,11 @@ public static partial class Utils
     {
         if (string.IsNullOrEmpty(name)) return name;
         int nl = name.IndexOf('\n');
-        if (nl < 0 || !name.StartsWith($"<color={Main.ModColor}>", StringComparison.Ordinal)) return name;
+        if (nl < 0 || !(name.StartsWith(HeaderSize + $"<color={Main.ModColor}>", StringComparison.Ordinal) || name.StartsWith($"<color={Main.ModColor}>", StringComparison.Ordinal))) return name;
         return name[(nl + 1)..];
     }
+    /// <summary>名前の上の行の字の大きさ。名前より小さくして、チャットや二つ名に重なりにくくする</summary>
+    const string HeaderSize = "<size=75%>";
     /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
     static string LobbyHeader()
     {
@@ -1550,7 +1552,7 @@ public static partial class Utils
         line = $"<color={Main.ModColor}>{line}{mode}</color>";
         if (Options.EnableGM != null && Options.EnableGM.GetBool())
             line += " " + ColorString(GetRoleColor(CustomRoles.GM), "GM");
-        return line;
+        return HeaderSize + line + "</size>";
     }
     public static PlayerControl GetPlayerById(int playerId) => GetPlayerById((byte)playerId);
     public static PlayerControl GetPlayerById(byte playerId)

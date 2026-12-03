@@ -247,6 +247,26 @@ public static class BugReport
     static readonly System.Net.Http.HttpClient relayHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
     static readonly HashSet<string> relayExt = new(StringComparer.OrdinalIgnoreCase) { ".zip", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".mp4", ".mov", ".webm", ".mkv", ".avi" };
 
+    /// <summary>今のゲームの言語 (ja・en・zh など)</summary>
+    static string LangCode()
+    {
+        try
+        {
+            if (!TranslationController.InstanceExists) return "";
+            return TranslationController.Instance.currentLanguage.languageID switch
+            {
+                SupportedLangs.Japanese => "ja",
+                SupportedLangs.English => "en",
+                SupportedLangs.SChinese or SupportedLangs.TChinese => "zh",
+                SupportedLangs.Russian => "ru",
+                SupportedLangs.Brazilian or SupportedLangs.Portuguese => "pt",
+                SupportedLangs.Korean => "ko",
+                var l => l.ToString(),
+            };
+        }
+        catch { return ""; }
+    }
+
     static Task<string> SendToDeveloper(PlayerControl pc, string name, string fc, string text, IReadOnlyList<string> saved, bool isBug)
     {
         if (string.IsNullOrEmpty(DevRelayUrl) || fc.Length == 0) return null;
@@ -266,6 +286,8 @@ public static class BugReport
             ["commit"] = ThisAssembly.Git.Commit,
             ["gameVersion"] = GameVersion,
             ["platform"] = Platform,
+            // ゲームの言語 (英語なら Discord の投稿に en のタグが付く)。ホストが代わりに送る時はホストの言語
+            ["lang"] = LangCode(),
             // ほかの人の分をホストが代わりに送る時は、ホストの鍵で確かめてもらう
             ["via"] = fromSelf || pc == null ? "self" : "host",
             ["key"] = RelayKey.Of(fromSelf || pc == null ? fc : HostFriendCode()),
@@ -377,7 +399,27 @@ public static class BugReport
     /// <summary>開発者へも届く設定になっているか (入力画面の案内に使う)</summary>
     public static bool SendsToDeveloper => !string.IsNullOrEmpty(DevRelayUrl);
     /// <summary>中継の URL (最後の / 無し)。空なら開発者へは送らない</summary>
+#if DEBUG
+    /// <summary>試験用: TOHL_DATA/devrelay.txt に書いた URL (手元で動かした鯖など) を使う。Debug ビルドだけ</summary>
+    public static string RelayUrl => debugRelay ??= ReadDebugRelay();
+    static string debugRelay;
+    static string ReadDebugRelay()
+    {
+        try
+        {
+            var f = System.IO.Path.Combine(Environment.CurrentDirectory, "TOHL_DATA", "devrelay.txt");
+            if (System.IO.File.Exists(f))
+            {
+                var u = System.IO.File.ReadAllText(f).Trim().TrimEnd('/');
+                if (u.StartsWith("http")) { Logger.Info($"試験用の中継を使う: {u}", "BugReport"); return u; }
+            }
+        }
+        catch { }
+        return DevRelayUrl.TrimEnd('/');
+    }
+#else
     public static string RelayUrl => DevRelayUrl.TrimEnd('/');
+#endif
 
     public static void OpenFolder()
     {

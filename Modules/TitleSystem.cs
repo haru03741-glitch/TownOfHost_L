@@ -158,6 +158,37 @@ public static class TitleSystem
         return ((int)res.StatusCode, error);
     }
 
+    /// <summary>二つ名を引く (運営が Discord の /title gacha_add で入れた物から 1 つもらう)</summary>
+    static async Task<(int code, string error, Title title, long next)> PostDraw(string fc, string hostFc, string key)
+    {
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var res = await http.PostAsync($"{BaseUrl}/titles/draw", content).ConfigureAwait(false);
+        string error = "";
+        Title title = null;
+        long next = 0;
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            var r = doc.RootElement;
+            if (r.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
+            if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object) title = ReadTitle(t);
+            if (r.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.Number) next = n.GetInt64();
+        }
+        catch { }
+        return ((int)res.StatusCode, error, title, next);
+    }
+
+    /// <summary>次に引けるまでの残り (例: 3 時間 20 分)</summary>
+    static string Remaining(long nextMs)
+    {
+        var left = DateTimeOffset.FromUnixTimeMilliseconds(nextMs) - DateTimeOffset.UtcNow;
+        if (left < TimeSpan.FromMinutes(1)) left = TimeSpan.FromMinutes(1);
+        return left.TotalHours >= 1
+            ? string.Format(GetString("Title.HoursMinutes"), (int)left.TotalHours, left.Minutes)
+            : string.Format(GetString("Title.Minutes"), (int)Math.Ceiling(left.TotalMinutes));
+    }
+
     // =====================================================================
     //  ロビーの間 (自分の FixedUpdate から毎フレーム呼ぶ)
     // =====================================================================
@@ -275,7 +306,7 @@ public static class TitleSystem
     }
 
     // =====================================================================
-    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off)
+    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off・/title draw で引く)
     // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
@@ -305,12 +336,33 @@ public static class TitleSystem
 
             if (arg.Length == 0 || arg.Equals("list", StringComparison.OrdinalIgnoreCase))
             {
-                if (owned.Count == 0) { reply(GetString("Title.NoneOwned")); return; }
+                if (owned.Count == 0) { reply(GetString("Title.NoneOwned") + "\n" + GetString("Title.DrawHint")); return; }
                 var sb = new StringBuilder($"<b>{GetString("Title.ListHeader")}</b>\n");
                 for (int i = 0; i < owned.Count; i++)
                     sb.Append(owned[i].Id == selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append('\n');
-                sb.Append(GetString("Title.ListHint"));
+                sb.Append(GetString("Title.ListHint")).Append('\n').Append(GetString("Title.DrawHint"));
                 reply(sb.ToString());
+                return;
+            }
+            if (arg.ToLowerInvariant() is "draw" or "gacha" or "引く" or "ガチャ")
+            {
+                var (dc, derr, got, next) = await PostDraw(fc, hostFc, key).ConfigureAwait(false);
+                if (dc == 200 && got != null)
+                {
+                    RefreshSoon();
+                    var line = string.Format(GetString("Title.Drew"), Colored(got), owned.Count + 1);
+                    if (next > 0) line += "\n" + string.Format(GetString("Title.DrawNext"), Remaining(next));
+                    reply(line);
+                    return;
+                }
+                reply(derr switch
+                {
+                    "no_gacha" => GetString("Title.NoGacha"),
+                    "all_owned" => GetString("Title.AllOwned"),
+                    "wait" => string.Format(GetString("Title.DrawWait"), Remaining(next)),
+                    "key_required" => GetString("Title.KeyRequired"),
+                    _ => GetString(dc == 429 ? "Title.TooFast" : "Title.ServerError"),
+                });
                 return;
             }
             if (arg is "off" or "none" or "なし" or "外す")

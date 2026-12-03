@@ -11,6 +11,13 @@ namespace TownOfHostL
 {
     public static class Translator
     {
+        /// <summary>ゲームの言語が日本語か (鯖から来る文の日本語・英語を選ぶ時など)</summary>
+        public static bool IsJapanese()
+        {
+            try { return TranslationController.InstanceExists && TranslationController.Instance.currentLanguage.languageID == SupportedLangs.Japanese; }
+            catch { return true; }
+        }
+
         public const string LANGUAGE_FOLDER_NAME = "Language";
 
         // 言語ごとの訳。英語と日本語 (キーの一覧を兼ねる) は最初に、ほかの言語は初めて引いた時に読む
