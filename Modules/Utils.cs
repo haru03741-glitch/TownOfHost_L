@@ -1491,7 +1491,8 @@ public static partial class Utils
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
         // 名前の上の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
         // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
-        lastLobbyHeader = LobbyHeader() + "\r\n";
+        // フリープレイは試合が始まっても IsGameStarted が立たないので、部屋の見出しを付けない (名前の上に重なって出ていた)
+        lastLobbyHeader = GameStates.IsFreePlay ? "" : LobbyHeader() + "\r\n";
         name = lastLobbyHeader + name;
         //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;

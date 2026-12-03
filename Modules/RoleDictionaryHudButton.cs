@@ -34,6 +34,9 @@ public static class RoleDictionaryHudButton
         UpdateReportButtons(b);
     }
 
+    // フリープレイは試合が始まっても GameState が Joined のままなので、ロビーとして扱うと試合中の本のボタンとロビー用の写しが両方出る
+    private static bool InLobby => GameStates.IsLobby && !GameStates.IsFreePlay;
+
     private static Vector3? plainDistance;
 
     // 本編のボタンは毎フレーム、決まった 2 つの位置のどちらかへ自分を置く (離す方は会議と幽霊の時)。
@@ -108,7 +111,7 @@ public static class RoleDictionaryHudButton
     private static void UpdateReportButtons(PassiveButton dict)
     {
         // 試合中: 本のボタンの左隣
-        var inGame = !GameStates.IsLobby && dict.gameObject.activeInHierarchy;
+        var inGame = !InLobby && dict.gameObject.activeInHierarchy;
         if (inGame)
         {
             if (!reportButton) reportButton = MakeReportButton(dict, ReportName);
@@ -125,7 +128,7 @@ public static class RoleDictionaryHudButton
         else if (reportButton && reportButton.activeSelf) reportButton.SetActive(false);
 
         // ロビー: ロビーの辞典のボタンの左隣
-        if (GameStates.IsLobby && lobbyButton && lobbyButton.activeSelf)
+        if (InLobby && lobbyButton && lobbyButton.activeSelf)
         {
             if (!lobbyReportButton) lobbyReportButton = MakeReportButton(lobbyButton.GetComponent<PassiveButton>(), LobbyReportName);
             if (!lobbyReportButton.activeSelf) lobbyReportButton.SetActive(true);
@@ -190,7 +193,7 @@ public static class RoleDictionaryHudButton
 
     private static void UpdateLobbyButton(HudManager hud, PassiveButton source)
     {
-        if (!GameStates.IsLobby)
+        if (!InLobby)
         {
             if (lobbyButton && lobbyButton.activeSelf) lobbyButton.SetActive(false);
             return;
