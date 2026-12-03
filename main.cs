@@ -84,8 +84,6 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> CrashWatchdog { get; private set; }
     public static ConfigEntry<bool> GuestReportHostLog { get; private set; }
     public static ConfigEntry<bool> HostLogNoticeShown { get; private set; }
-    public static ConfigEntry<bool> RoleStatsNoticeShown { get; private set; }
-    public static ConfigEntry<bool> ShareRoleStats { get; private set; }
     public static ConfigEntry<float> MessageWait { get; private set; }
     public static ConfigEntry<bool> KillFlashAfterDeadByHost { get; private set; }
 
@@ -176,10 +174,6 @@ public partial class Main : BasePlugin
             "When a guest reports a bug with /bug in a room you host, attach your game log to the report sent to the TOHL developers.");
         HostLogNoticeShown = Config.Bind("Client Options", "Host Log Notice Shown", false,
             "Set once the notice about attaching the host's log to guest reports has been shown.");
-        ShareRoleStats = Config.Bind("Client Options", "Share Role Stats", true,
-            "When you host, send each game's roles and who won (no names, chat or other players' friend codes) to the TOHL role ranking on Discord.");
-        RoleStatsNoticeShown = Config.Bind("Client Options", "Role Stats Notice Shown", false,
-            "Set once the notice about sending role win/loss results to the TOHL ranking has been shown.");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 
         Logger = BepInEx.Logging.Logger.CreateLogSource("TOH_L");

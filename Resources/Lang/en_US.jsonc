@@ -9324,12 +9324,6 @@
     "",
     "To opt out, turn off \"Attach my log to guest reports\" in \"TOH_L Options\" of the settings menu."
   ],
-  "RoleStats.Notice": [
-    "At the end of each game, only the roles and who won are sent to the TOHL developers for the role ranking on Discord (/rolestats).",
-    "(Player names, chat and other players' friend codes are not sent. Your friend code is used only to verify the sender.)",
-    "",
-    "To change this later, toggle \"Send role results to the ranking\" in \"TOH_L Options\" of the settings menu."
-  ],
   "DataNotice.Hint": "Choose below whether to send it.",
   "DataNotice.Off": "Don't send",
   "DataNotice.Keep": "Send",
@@ -9486,7 +9480,6 @@
   "WelcomeMode.EveryRoom": "Every room",
   "WelcomeMode.FirstSinceLaunch": "First time since launch",
   "WelcomeMessageDelay": "Delay after joining",
-  "ShareRoleStats": "Send role results to the ranking",
   "Blacklist.SelfNotice": [
     "<b>You are on the TOHL blacklist</b>",
     "You cannot host rooms with TOHL, and you will be banned from TOHL rooms.",
