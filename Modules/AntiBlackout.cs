@@ -411,6 +411,10 @@ public static partial class AntiBlackout
     private static void RevertFilledCrewCore()
     {
         revertPending = false;
+        // 伏せた追放者の死は、この後の RpcExileV3 (追放の締めの Restore IsDead Task) が幽霊の役職と一緒に送る。
+        // ここで Data の死を先に送ると、本人の画面に幽霊の役職が死の後に届いて本編が Die を呼ばず、
+        // 幽霊なのに当たり判定が残って壁や梯子に引っかかる
+        int pendingExileId = hiddenExiledId;
         hiddenExiledId = -1;
         // 身代わりの戻しの例外で、下の生死の戻しを飛ばさない (飛ばすと、生きたクルーに見せた死者がホストの手元でも生きたまま残る)
         try { RevertDesyncDummies(); }
@@ -426,6 +430,7 @@ public static partial class AntiBlackout
                 if (info == null || !deferredDead.TryGetValue(info.PlayerId, out var val)) continue;
                 // 控えが生きている人でも、死を確定した人は死亡へ戻す (GM など。戻さないと、次の会議がその値を控えて生きたまま続く)
                 bool died = PlayerState.GetByPlayerId(info.PlayerId)?.IsDead == true;
+                if (info.PlayerId == pendingExileId && !info.IsDead && !info.Disconnected && !val.Disconnected) continue;
                 if (died && !val.isDead) logger.Warn($"{info.PlayerName}: 控えは生きているが、死を確定しているので死亡へ戻す");
                 info.IsDead = val.isDead || died;
                 // 控えを取った後 (待たせている間) に切断した人を、つながっているように戻さない
