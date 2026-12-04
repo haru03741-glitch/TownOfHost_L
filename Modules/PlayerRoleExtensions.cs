@@ -234,7 +234,8 @@ public static class PlayerRoleExtensions
         {
             if (playerInfo.Disconnected || playerInfo.PlayerId == pc.PlayerId || playerInfo.IsDead) continue;
             var tage = playerInfo.Object;
-            if (tage == null || tage.inVent || !tage.IsAlive()) continue;
+            // キルの判定が止める状態 (ベント・はしご・動く足場の途中、一時的な幽霊) の人は選ばない (少し遠い殺せる人を選ぶ)
+            if (tage == null || tage.inVent || tage.walkingToVent || tage.onLadder || tage.inMovingPlat || TownOfHostL.Modules.TempGhost.IsGhost(tage) || !tage.IsAlive()) continue;
             if (IsOneclick && tage.GetCustomRole().GetCustomRoleTypes() == roletype && roletype is CustomRoleTypes.Impostor) continue;
             var vector = tage.GetTruePosition() - psi;
             float dis = vector.magnitude;
