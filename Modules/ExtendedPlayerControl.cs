@@ -963,8 +963,10 @@ static partial class ExtendedPlayerControl
         if (player == null) return;
         if (GameEndChecker.BlocksRoleSend)
         {
-            // 結果の記録だけ残す
+            // 結果の記録だけ残す。手元の Data も死なせる (暗転対策で伏せた追放者は戻しで生きたまま残してあり、
+            // ここで死なせないと結果へ送る生死が生きたままになる)。送るのは結果の送信に任せる
             PlayerState.GetByPlayerId(player.PlayerId)?.SetDead(reason, keepExisting);
+            if (player.Data != null) player.Data.IsDead = true;
             return;
         }
         // ホストの追放の締めから暗転対策の戻しまでの新しい死は、戻しの後まで待たせる
