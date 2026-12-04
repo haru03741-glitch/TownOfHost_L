@@ -38,7 +38,7 @@ namespace TownOfHostL
             // TryGetUIntが実装されていないため、別で取得する
             AllValues.Add(new UIntOptionBackupValue(UInt32OptionNames.Keywords, (uint)option.Keywords));
 
-            foreach (RoleTypes role in new RoleTypes[] { RoleTypes.Scientist, RoleTypes.Engineer, RoleTypes.Tracker, RoleTypes.Noisemaker, RoleTypes.GuardianAngel, RoleTypes.Shapeshifter, RoleTypes.Phantom,RoleTypes.Viper,RoleTypes.Detective,RoleTypes.Judge })
+            foreach (RoleTypes role in new RoleTypes[] { RoleTypes.Scientist, RoleTypes.Engineer, RoleTypes.Tracker, RoleTypes.Noisemaker, RoleTypes.GuardianAngel, RoleTypes.Shapeshifter, RoleTypes.Phantom, RoleTypes.Viper, RoleTypes.Detective, RoleTypes.Judge, RoleTypes.SpiritGuide })
             {
                 AllValues.Add(new RoleRateBackupValue(role, option.RoleOptions.GetNumPerGame(role), option.RoleOptions.GetChancePerGame(role)));
             }

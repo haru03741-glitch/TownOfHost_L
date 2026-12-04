@@ -56,6 +56,8 @@ class ChangeRoleSettings
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Viper, 0, 0);
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Detective, 0, 0);
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Judge, 0, 0);
+            // インフルエンサーは死んだ時に本編が配る幽霊役職。率が残っていると幽霊化の送り分けを通らず、canOverride=false で届く
+            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.SpiritGuide, 0, 0);
 
             if (ModeCatalog.IsCatchCat) Main.NormalOptions.NumImpostors = 1;
             // 人数ごとのタスク数 (この試合の間だけ。部屋の設定は書き換えない)
