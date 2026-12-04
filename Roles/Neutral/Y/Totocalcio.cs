@@ -105,10 +105,16 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
         (var killer, var target) = info.AttemptTuple;
         // ガード持ちに関わらず能力発動する直接キル役職
 
+        var previous = betTargetId;
         betTargetId = target.PlayerId;
         betTargetCount--;
         killer.RpcProtectedMurderPlayer(target);
-        Logger.Info($"{killer.GetNameWithRole()} : {target.GetRealName(Options.GetNameChangeModes() == NameChange.Crew)}に賭けた", "Totocalcio");
+        Logger.Info($"{killer.GetNameWithRole()} : {target.GetRealName(Options.GetNameChangeModes() == NameChange.Crew)}に賭けた (前の賭け: {(previous == byte.MaxValue ? "なし" : previous)}, 残り {betTargetCount})", "Totocalcio");
+        // 賭けを変えると前の賭けは取り消しになる。押したのが誰で、あと何回変えられるかを本人へ知らせる
+        string name = target.GetRealName(Options.GetNameChangeModes() == NameChange.Crew);
+        Utils.SendMessage(betTargetCount > 0
+            ? string.Format(Translator.GetString("TotocalcioBetNotice"), name, betTargetCount)
+            : string.Format(Translator.GetString("TotocalcioBetFinalNotice"), name), killer.PlayerId);
 
         Utils.NotifyRoles(SpecifySeer : killer);
         return false;

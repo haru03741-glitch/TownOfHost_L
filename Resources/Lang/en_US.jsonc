@@ -2213,6 +2213,8 @@
   "PuppeteerOperateButtonText": "Manipulate",
   "PlatonicLoverButtonText": "Make",
   "TotocalcioButtonText": "BET",
+  "TotocalcioBetNotice": "You bet on {0}. You can change it {1} more time(s) (changing cancels the previous bet)",
+  "TotocalcioBetFinalNotice": "You bet on {0}. You can no longer change it",
   "BountyHunterChangeButtonText": "Swap",
   "EvilTrackerChangeButtonText": "Track",
   "ChangeButtonText": "SetTarget",

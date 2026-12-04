@@ -2245,6 +2245,8 @@
   "PuppeteerOperateButtonText": "操る",
   "PlatonicLoverButtonText": "一目惚れ",
   "TotocalcioButtonText": "賭ける",
+  "TotocalcioBetNotice": "{0} に賭けた。あと {1} 回変えられる (変えると前の賭けは取り消し)",
+  "TotocalcioBetFinalNotice": "{0} に賭けた。もう変えられない",
   "BountyHunterChangeButtonText": "変更",
   "EvilTrackerChangeButtonText": "追跡",
   "ChangeButtonText": "ターゲット設定",
