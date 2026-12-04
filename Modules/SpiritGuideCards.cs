@@ -8,6 +8,7 @@ namespace TownOfHostL.Modules;
 /// 送り主のプレイヤーを持たない ShipStatus からの宛先つき RPC で、中身は全員が持っている絵札の番号だけなので、
 /// MOD なしのクライアントにも出る。宛先以外の画面には出ない。通信妨害中は受け手が捨てるので送らない。
 /// </summary>
+/// <remarks>ホストから絵札を送る方法は End K not (waffle-ful/Aeterna-End-K-not Modules/SpiritGuideCards.cs) を元にした。</remarks>
 public static class SpiritGuideCards
 {
     // 番号は ShipStatus.GetSocialMediumSpriteList の並び (2026.9.29〜2026.12.1)

@@ -138,6 +138,7 @@ Thank you for finding and using TOH_L!<br>
   - Unity のアロケータの設定と、Doorstop からそれを読ませる形
   - 起動直後のメニューでアカウント表示を止め、ログインを待たずにメニューを使えるようにする方法 (More Roles Plus 経由)
   - 設定の検索の一致判定 (More Roles Plus 経由)
+  - ホストからインフルエンサーの絵札を 1 人の画面に出す方法
   - 波動砲のためとビームを偽の PlayerControl の名前で描く方法
   - 通常モードの試合で、Mod を入れていない参加者にもかくれんぼの鬼の体と懐中電灯を出す仕組み
 - [Project Lotus](https://github.com/Lotus-AU/LotusContinued)
