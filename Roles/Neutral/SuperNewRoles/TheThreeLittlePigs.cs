@@ -247,13 +247,14 @@ public sealed class TheThirdLittlePig : LittlePigBase
         var killer = info.AttemptKiller;
         Logger.Info($"{Player.GetNameWithRole()} がキルを防いで {killer.GetNameWithRole()} へカウンター (残り {count})", "LittlePigs");
         // カウンターのキルは起きたことの結果なので、役職が外れても走らせる
+        var self = Player; // 役職が外れると Player は空になるので控える
         _ = new LateTask(() =>
         {
             if (killer == null || !killer.IsAlive()) return;
             PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Counter;
-            killer.SetRealKiller(Player);
+            killer.SetRealKiller(self);
             Kill.Suicide(killer);
-            Utils.AddGameLog("LittlePigs", string.Format(GetString("TheThirdLittlePigCounterLog"), Player.ColoredName(), killer.ColoredName()));
+            Utils.AddGameLog("LittlePigs", string.Format(GetString("TheThirdLittlePigCounterLog"), self.ColoredName(), killer.ColoredName()));
         }, 0.2f, "LittlePigs.Counter");
         return true;
     }

@@ -122,13 +122,14 @@ public sealed class Pukupuku : RoleBase
                 info.DoKill = false;
                 Logger.Info($"{Player.GetNameWithRole()} キルを反射 → {killer.GetNameWithRole()}", "Pukupuku");
                 // 反射のキルは起きたことの結果なので、役職が外れても走らせる
+                var self = Player; // 役職が外れると Player は空になるので控える
                 _ = new LateTask(() =>
                 {
                     if (killer == null || !killer.IsAlive()) return;
                     PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Revenge;
-                    killer.SetRealKiller(Player);
-                    if (Kill.Force(Player, killer))
-                        Utils.AddGameLog("Pukupuku", string.Format(GetString("PukupukuReflectLog"), Player.ColoredName(), killer.ColoredName()));
+                    killer.SetRealKiller(self);
+                    if (Kill.Force(self, killer))
+                        Utils.AddGameLog("Pukupuku", string.Format(GetString("PukupukuReflectLog"), self.ColoredName(), killer.ColoredName()));
                 }, 0.1f, "Pukupuku.Reflect");
                 return false;
 
