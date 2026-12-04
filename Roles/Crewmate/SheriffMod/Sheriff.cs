@@ -17,8 +17,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
             typeof(Sheriff),
             player => new Sheriff(player),
             CustomRoles.Sheriff,
-            // タスクを必要とする設定の時は、タスクモード (クルー) で始まる
-            () => RequiresTasks ? RoleTypes.Crewmate : RoleTypes.Impostor,
+            // タスクを必要とする設定の時はタスクモード (クルー) で始まり、ペットで撃つ設定の時はずっとクルー
+            () => RequiresTasks || ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 0,
             SetupOptionItem,
@@ -52,10 +52,14 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public static OptionItem CanKillNeutrals;
     // TownOfHost-hamo のシェリフと同じ: タスクを必要とする時は、ペットを撫でてタスクモードとキルモードを切り替える
     private static OptionItem StartInTaskMode;
-    public static bool RequiresTasks => StartInTaskMode?.GetBool() ?? false;
+    public static bool RequiresTasks => (StartInTaskMode?.GetBool() ?? false) && !ShootsWithPet;
+    // キルボタンの代わりにペットで、キルの距離の中の一番近い人を撃つ。本人の画面でもクルーのまま (インポスターの役職を送らない)
+    private static OptionItem ShootWithPet;
+    public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     enum OptionName
     {
         SheriffStartInTaskMode,
+        SheriffShootWithPet,
         SheriffShotLimit,
         SheriffIsInfoPoor,
         SheriffIsClumsy,
@@ -89,6 +93,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         OptionIsInfoPoor = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsInfoPoor, false, false);
         OptionIsClumsy = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsClumsy, false, false);
         CanKillAllAlive = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffCanKillAllAlive, true, false);
+        ShootWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffShootWithPet, false, false);
         StartInTaskMode = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffStartInTaskMode, true, false);
         Options.OverrideTasksData.Create(RoleInfo, StartInTaskMode);
         SetUpKillTargetOption(CustomRoles.Madmate);
@@ -150,7 +155,9 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     bool EffectiveRequiresTasks => RequiresTasks && !IsAppointed;
     bool InTaskMode => EffectiveRequiresTasks && taskMode;
 
-    public override RoleTypes? CurrentSelfRole => RequiresTasks ? (InTaskMode ? RoleTypes.Crewmate : RoleTypes.Impostor) : null;
+    public override RoleTypes? CurrentSelfRole => RequiresTasks ? (InTaskMode ? RoleTypes.Crewmate : RoleTypes.Impostor) : ShootsWithPet ? RoleTypes.Crewmate : null;
+    // キルのクールをホストで数える (本人の画面にキルボタンが無い間)
+    bool CountsCooldown => EffectiveRequiresTasks || ShootsWithPet;
     // 会議の始めにタスクモードへ戻している
     public override RoleTypes? AfterMeetingRole => CurrentSelfRole;
     bool IKiller.GhostDoesTasks => EffectiveRequiresTasks;
@@ -170,11 +177,16 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         opt.SetVision(false);
     }
 
-    // ---- ペットでモードを切り替える ----
-    bool IUsePetButton.UsesPet => EffectiveRequiresTasks;
+    // ---- ペットでモードを切り替える・撃つ ----
+    bool IUsePetButton.UsesPet => EffectiveRequiresTasks || ShootsWithPet;
     void IUsePetButton.OnPet()
     {
-        if (!EffectiveRequiresTasks || !Player.IsAlive() || ShotLimit <= 0) return;
+        if (!EffectiveRequiresTasks)
+        {
+            if (ShootsWithPet) ShootByPet();
+            return;
+        }
+        if (!Player.IsAlive() || ShotLimit <= 0) return;
         if (!killerMask.TryToggle()) return;
         SwitchMode(!taskMode);
         Logger.Info($"{Player.GetNameWithRole()} : {(taskMode ? "タスクモード" : "キルモード")}へ切り替え", "Sheriff");
@@ -201,9 +213,19 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
+    // キルボタンと同じ判定へ回す。弾・クール・相手の守り・誤射は、キルボタンで撃った時と同じに扱う
+    void ShootByPet()
+    {
+        if (!Player.IsAlive() || !CanShoot() || nowcool > 0f) return;
+        var target = Player.TryGetKilltarget();
+        if (target == null) return;
+        Logger.Info($"{Player.GetNameWithRole()} : ペットで {target.GetNameWithRole()} を撃つ", "Sheriff");
+        CustomRoleManager.OnCheckMurder(Player, target);
+    }
+
     public override void OnFixedUpdate(PlayerControl player)
     {
-        if (!AmongUsClient.Instance.AmHost || !EffectiveRequiresTasks) return;
+        if (!AmongUsClient.Instance.AmHost || !CountsCooldown) return;
         if (!Player.IsAlive() || !GameStates.IsInTask || GameStates.IsMeeting || GameStates.Intro) return;
         nowcool = System.Math.Max(0f, nowcool - Time.fixedDeltaTime);
         int now = (int)System.Math.Ceiling(nowcool);
@@ -219,9 +241,10 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
 
     public override void AfterMeetingTasks()
     {
-        if (!AmongUsClient.Instance.AmHost || !EffectiveRequiresTasks || !Player.IsAlive()) return;
+        if (!AmongUsClient.Instance.AmHost || !CountsCooldown || !Player.IsAlive()) return;
         nowcool = CurrentKillCooldown;
         lastCooltime = (int)nowcool;
+        if (!EffectiveRequiresTasks) return;
         // 暗転対策の身代わりを戻すまでは送らない (先に送ると、客の追放の締めの頭数が崩れて暗転しうる)
         AntiBlackout.RunAfterRevert(() =>
         {
@@ -232,9 +255,10 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     // キルを撃った後 (当てても外しても) はタスクモードへ戻り、クールを始め直す
     void AfterShot()
     {
-        if (!EffectiveRequiresTasks) return;
+        if (!CountsCooldown) return;
         nowcool = CurrentKillCooldown;
         lastCooltime = (int)nowcool;
+        if (!EffectiveRequiresTasks) return;
         taskMode = true;
         // キルの処理を終えてから役職を送り直す
         _ = After(() => { if (taskMode) SwitchMode(true); }, 0.3f, "Sheriff.BackToTaskMode", LateTaskUntil.Death | LateTaskUntil.Meeting);
@@ -247,7 +271,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
 
         if (ShotLimit <= 0) return false;
         // タスクモードの間と、クールが残っている間は撃てない (キルモードへ切り替えた直後に客のボタンが早く押せた時)
-        if (InTaskMode || (EffectiveRequiresTasks && nowcool > 0f)) return false;
+        if (InTaskMode || (CountsCooldown && nowcool > 0f)) return false;
         // 相手も殺す誤射はキルなので、守りを通す (本人の死は OnCheckMurderAsKiller で起こす)
         if (CanBeKilledBy(target) || MisfireKillsTarget()) return true;
 
@@ -282,7 +306,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public override string GetProgressText(bool comms = false)
     {
         var text = Utils.ColorString(CanShoot() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉");
-        if (!EffectiveRequiresTasks || !Player.IsAlive() || GameStates.IsMeeting) return text;
+        if (!CountsCooldown || !Player.IsAlive() || GameStates.IsMeeting) return text;
+        if (!EffectiveRequiresTasks) return CanShoot() ? text + $"<color=#ffffff>({lastCooltime})</color>" : text;
         string mode = GetString(taskMode ? "SheriffTaskModeMark" : "SheriffKillModeMark");
         return text + Utils.ColorString(Color.yellow, $" {mode}") + $"<color=#ffffff>({lastCooltime})</color>";
     }
