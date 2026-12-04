@@ -1538,6 +1538,17 @@ public static partial class Utils
         if (nl < 0 || !(name.StartsWith(HeaderSize + $"<color={Main.ModColor}>", StringComparison.Ordinal) || name.StartsWith($"<color={Main.ModColor}>", StringComparison.Ordinal))) return name;
         return name[(nl + 1)..];
     }
+    /// <summary>
+    /// ロビーのチャットの吹き出しに出す 1 行の名前。上の行 (モード・GM・開発者の印) と下の行 (TOH_L の版など) を外す。
+    /// 本編の吹き出しは名前を 1 行分の高さで置くので、2 行以上あると下の行が本文に重なる
+    /// </summary>
+    public static string LobbyChatName(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return name;
+        var s = Modules.DevTag.StripHostTag(StripHostHeader(name));
+        int nl = s.IndexOfAny(new[] { '\r', '\n' });
+        return nl >= 0 ? s[..nl] : s;
+    }
     /// <summary>名前の上の行の字の大きさ。名前より小さくして、チャットや二つ名に重なりにくくする</summary>
     const string HeaderSize = "<size=75%>";
     /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>

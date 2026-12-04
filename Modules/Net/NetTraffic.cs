@@ -14,7 +14,7 @@ public static class NetTraffic
 {
     // 1 秒にこれより多く送ったら、すぐに内訳を残す (公式サーバーで客の Ping が上がり始める目安)
     const int SpikeBytes = 24 * 1024;
-    // 試合中はこの間隔で、平均と最大と内訳を残す
+    // 試合中 (とロビーに 2 人以上いる間) はこの間隔で、平均と最大と内訳を残す
     const float SummaryInterval = 30f;
 
     static int secondStamp = -1;
@@ -70,7 +70,8 @@ public static class NetTraffic
 
         if (summaryStart < 0f) summaryStart = now;
         if (now - summaryStart < SummaryInterval) return;
-        if (GameStates.IsInGame && seconds > 0)
+        // ロビーの Ping の荒れも追えるよう、ロビーでも 2 人以上いれば残す
+        if ((GameStates.IsInGame || (GameStates.IsLobby && Main.AllPlayerControls.Count() > 1)) && seconds > 0)
             Logger.Info($"送信 平均 {Kb(sumBytes / seconds)}/秒・最大 {Kb(peakBytes)}/秒・{sumPackets / seconds} パケット/秒 (ping={AmongUsClient.Instance.Ping}ms, {Main.AllPlayerControls.Count()} 人, {Phase()}) 内訳: {Top(sumKinds.Select(kv => (kv.Key, kv.Value)), sumBytes)}", "NetTraffic");
         summaryStart = now;
         sumBytes = sumPackets = peakBytes = seconds = 0;

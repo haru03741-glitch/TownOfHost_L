@@ -63,7 +63,13 @@ public static class DevTag
 
     /// <summary>名前から目印を取り除く。ロビーの名前を人の名前として使う所は、これを通す</summary>
     public static string Strip(string name)
-        => ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name);
+        => ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name)?.Replace(ModeratorMark, "");
+
+    /// <summary>ホストの名前の上の開発者の印の行を外す (チャットの吹き出しで 1 行にする時)</summary>
+    public static string StripHostTag(string name) => name?.Replace(HostTag, "");
+
+    /// <summary>モデレーターの印。ホストが名前ごと送るので、Mod を入れていない人にも見える</summary>
+    private const string ModeratorMark = "<color=#ffd84d>★</color>";
 
     /// <summary>吹き出しで名前が占める行の数を数える時の名前。客の目印は行を増やさない</summary>
     public static string StripGuest(string name) => name?.Replace(GuestTag, "");
@@ -71,6 +77,8 @@ public static class DevTag
     /// <summary>名前に目印を付ける (付けない人ならそのまま)</summary>
     public static string Decorate(PlayerControl pc, string name)
     {
+        // モデレーターは名前のすぐ前に★ (ロビーだけ。試合の名前は Strip で外してから覚える)
+        if (name != null && GameStates.IsLobby && Moderators.Is(pc)) name = ModeratorMark + name;
         // 準備OK の印 (Modules/ReadyCheck) も、名前を合わせるこの流れで付ける
         name = ReadyCheck.Decorate(pc, name);
         return IsDeveloper(pc) && !hidden.Contains(PuidOf(pc)) ? (pc.AmOwner ? HostTag : GuestTag) + name : name;

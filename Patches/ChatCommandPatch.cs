@@ -817,6 +817,40 @@ namespace TownOfHostL
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
     class RpcSendChatPatch
     {
+        static bool TrySendLobbyHostChat(PlayerControl player, string chatText)
+        {
+            if (player == null || !player.AmOwner || player.Data == null || chatText.StartsWith("/cmd")) return false;
+            if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !GameStates.IsLobby || AmongUsClient.Instance.IsGameStarted) return false;
+            var full = player.Data.PlayerName;
+            var single = Utils.LobbyChatName(full);
+            if (string.IsNullOrEmpty(single) || single == full) return false;
+            try
+            {
+                var crs = CustomRpcSender.Create("LobbyHostChat", SendOption.Reliable);
+                crs.AutoStartRpc(player.NetId, (byte)RpcCalls.SetName, -1)
+                    .Write(player.Data.NetId)
+                    .Write(single)
+                    .EndRpc()
+                    .AutoStartRpc(player.NetId, (byte)RpcCalls.SendChat, -1)
+                    .Write(chatText)
+                    .EndRpc()
+                    .AutoStartRpc(player.NetId, (byte)RpcCalls.SetName, -1)
+                    .Write(player.Data.NetId)
+                    .Write(full)
+                    .EndRpc()
+                    .SendMessage();
+            }
+            catch (System.Exception ex)
+            {
+                Logger.Warn($"ロビーのホストの書き込みを 1 行の名前で送れなかった: {ex.Message}", nameof(RpcSendChatPatch));
+                return false;
+            }
+            // 手元の吹き出しは ChatBubbleSetNamePatch が 1 行にする
+            if (DestroyableSingleton<HudManager>.InstanceExists)
+                DestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, chatText);
+            return true;
+        }
+
         public static bool Prefix(PlayerControl __instance, string chatText, ref bool __result)
         {
             // Validate input
@@ -826,6 +860,13 @@ namespace TownOfHostL
                 return false;
             }
 
+            // ロビーのホスト: 名前 (上のモードの行・下の版の行つき) を 1 行にしてから話し、戻す。
+            // 本文の前に改行を足して名前の下へずらす形は、Mod の無い人の吹き出しでは名前の行が本文に重なって読みにくかった
+            if (TrySendLobbyHostChat(__instance, chatText))
+            {
+                __result = true;
+                return false;
+            }
             // Adjust for local name line feeds (guard for nulls)
             var localName = PlayerControl.LocalPlayer != null ? PlayerControl.LocalPlayer.name : string.Empty;
             int return_count = 0;
