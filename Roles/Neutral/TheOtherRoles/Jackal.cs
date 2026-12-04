@@ -137,6 +137,8 @@ namespace TownOfHostL.Roles.Neutral
         {
             //サイドキックターゲットの解除 (跳ね返された時も外す)
             sidekickTarget.Remove(sidekick.PlayerId);
+            // 待ちの間にジャッカルが別の役職へ替えられた時は、外れた役職のままサイドキックを作らない
+            if (IsGone || Player == null || !jackal.Is(CustomRoles.Jackal)) return;
             // 待ちの間にどちらかが死んだ・抜けた時はサイドキックにしない (死体の役職を替えて回数を使わない)
             if (!jackal.IsAlive() || !sidekick.IsAlive()) return;
             // ワルキューレはサイドキックにされるのを跳ね返す
@@ -177,6 +179,14 @@ namespace TownOfHostL.Roles.Neutral
 
             return true;
         }
+        /// <summary>生きたまま別の役職へ替えられた時も、死んだ時と同じく少し後にサイドキックの昇格を見る</summary>
+        public override void OnDestroy()
+        {
+            if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || GameEndChecker.EndingStarted) return;
+            if (Player == null || !Player.IsAlive()) return;
+            Logger.Info($"checkPromoted byRoleChange Jackal:{Player.PlayerId}", "Jackal");
+            new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedByRoleChange");
+        }
         // 待ちの間に会議が始まると 1 回押しの処理は走らないので、覚えた相手をここで外す
         public override void OnStartMeeting() => sidekickTarget.Clear();
         public override void AfterMeetingTasks()
@@ -196,20 +206,19 @@ namespace TownOfHostL.Roles.Neutral
                 Logger.Info($"NotPromote jackal alive", "Jackal");
                 return;
             }
-            if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.JSidekick) &&
-            ((JSidekick)pc.GetRoleClass()).Promoted))
+            if (Main.AllAlivePlayerControls.Any(pc => pc.GetRoleClass() is JSidekick { Promoted: true }))
             {
                 Logger.Info($"NotPromote exists promoted", "Jackal");
                 return;
             }
 
-            var list = Main.AllAlivePlayerControls.Where(pc => pc.Is(CustomRoles.JSidekick)).ToArray();
+            var list = Main.AllAlivePlayerControls.Where(pc => pc.GetRoleClass() is JSidekick).ToArray();
 
             Logger.Info($"CheckPromote sidekick count: {list.Count()}", "Jackal");
             if (list.Count() < 1) return;
 
             var sidekick = list[IRandom.Instance.Next(list.Count())];
-            ((JSidekick)sidekick.GetRoleClass()).BePromoted();
+            (sidekick.GetRoleClass() as JSidekick)?.BePromoted();
         }
     }
 }
