@@ -153,6 +153,10 @@ static class DevBridge
                     sb.AppendLine($"PUBLIC {on} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState}");
                     break;
                 }
+            // 直近 1 秒に送った量 (Modules/Net/NetTraffic)
+            case "traffic":
+                sb.AppendLine($"TRAFFIC {TownOfHostL.Modules.Net.NetTraffic.LastSecondBytes}B {TownOfHostL.Modules.Net.NetTraffic.LastSecondPackets}pk ping={AmongUsClient.Instance.Ping}");
+                break;
             case "net":
                 sb.AppendLine($"NET mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState} connected={AmongUsClient.Instance.AmConnected} host={AmongUsClient.Instance.AmHost} public={AmongUsClient.Instance.IsGamePublic} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} disc={AmongUsClient.Instance.LastDisconnectReason}");
                 break;
@@ -311,6 +315,15 @@ static class DevBridge
                     var opt = Options.CustomRoleSpawnChances[Enum.Parse<CustomRoles>(p[0], true)];
                     opt.SetValue(p.Length > 1 ? int.Parse(p[1]) : 1, false);
                     sb.AppendLine($"ENABLE {p[0]} = {opt.GetInt()}");
+                    break;
+                }
+            // opt 設定の名前 値 : 同じ名前の設定を全部その値にする (例: opt GuesserGuessMethod 1)
+            case "opt":
+                {
+                    var p = a[1].Split(' ');
+                    int n = 0;
+                    foreach (var o in OptionItem.AllOptions.Where(o => o.Name == p[0])) { o.SetValue(int.Parse(p[1]), false); n++; }
+                    sb.AppendLine($"OPT {p[0]} = {p[1]} ({n})");
                     break;
                 }
             case "pet":

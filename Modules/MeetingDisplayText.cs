@@ -1,4 +1,5 @@
-// 会議の画面の左上に日数と会議の理由を出す見せ方は、TownOfHost-K と End K not を参考にした
+// 会議の画面の左上に日数と会議の理由を出す。並べ方は TownOfHost-K と End K not を参考にしたが、
+// 見た目 (オレンジの Day.N・★ と下線) は似ないよう TOH_L の形 (水色の「◇ N日目」・■ の印) にしている
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -38,7 +39,7 @@ public static class MeetingDisplayText
     {
         var lines = new List<string>();
         string reason = Reason();
-        string day = string.Format(GetString("MDisplay.Day"), MeetingStates.Day).Color(Palette.Orange);
+        string day = $"<color={DayColor}>{string.Format(GetString("MDisplay.Day"), MeetingStates.Day)}</color>";
         // パン屋の生存は、名前の欄が狭いので日数の横に印で添える
         int bakeries = Main.AllAlivePlayerControls.Count(p => p.Is(CustomRoles.Bakery));
         if (bakeries > 0)
@@ -53,21 +54,22 @@ public static class MeetingDisplayText
         }
         Add(EvilIgnition.AddMeetingDisplay().Item1);
         Add(Revenge());
-        // 行が詰まると、理由の下線が下の行の字に重なる
-        if (lines.Count > 2)
-            for (int i = 0; i < lines.Count; i++) lines[i] = lines[i].Replace("<u>", "").Replace("</u>", "");
         return lines;
     }
+    // 日数の色 (水色)
+    private const string DayColor = "#8fdcff";
+    /// <summary>会議の理由の頭の印。色は会議を開いた人などの色</summary>
+    private static string Mark(UnityEngine.Color color) => Utils.ColorString(color, "■") + " ";
 
     private static string Reason()
     {
         // 会議の名前 (初手強制会議など)
         if (ReportDeadBodyPatch.BannerInfo is { } banner)
-            return $"<u>★{GetString(banner.info)}</u>".Color(StringHelper.CodeColor(banner.color));
+            return $"{Mark(StringHelper.CodeColor(banner.color))}{GetString(banner.info).Color(StringHelper.CodeColor(banner.color))}";
         var dead = ReportDeadBodyPatch.ReportTarget;
         var nimrod = Nimrod.AddMeetingDisplay().Item1;
         if (nimrod == "") nimrod = MadNimrod.AddMeetingDisplay().Item1;
-        if (nimrod != "") return $"<u>★{nimrod.Trim()}</u>".Color(Utils.GetRoleColor(CustomRoles.Nimrod));
+        if (nimrod != "") return $"{Mark(Utils.GetRoleColor(CustomRoles.Nimrod))}{nimrod.Trim().Color(Utils.GetRoleColor(CustomRoles.Nimrod))}";
         string body;
         if (dead == null) body = GetString("MDisplay.Button");
         else if (ReportDeadBodyPatch.SpecialMeeting) return "";
@@ -78,10 +80,10 @@ public static class MeetingDisplayText
             UnityEngine.Color color = Main.PlayerColors.TryGetValue(dead.PlayerId, out var c) ? c : UnityEngine.Color.white;
             body = string.Format(GetString("MDisplay.ReportBody"), Utils.ColorString(color, name));
         }
-        // ★ は会議を開いた人の色
+        // 印は会議を開いた人の色
         var reporter = ReportDeadBodyPatch.reporter;
         UnityEngine.Color star = reporter != null && Main.PlayerColors.TryGetValue(reporter.PlayerId, out var rc) ? rc : UnityEngine.Color.white;
-        return $"<color=#ffffff><u>{Utils.ColorString(star, "★")}{body}</u></color>";
+        return $"{Mark(star)}<color=#ffffff>{body}</color>";
     }
     // これより長い死んだ人の名前は丸める (行ごと小さくなって読めなくなるため)
     private const int MaxNameLength = 10;

@@ -32,6 +32,15 @@ public static class TitleSystem
         public string Id = "";
         public string Name = "";
         public string Color = "#ffffff";
+        /// <summary>種類: 二つ名 (title) か属性 (attr)。属性は二つ名とは別に持ち、名前の上で二つ名の前に付く</summary>
+        public string Kind = "title";
+        /// <summary>持っている個数 (かぶると増える)</summary>
+        public int Count = 1;
+        /// <summary>引いた時に出る割合 (%・全部の一覧の時だけ)</summary>
+        public double Chance;
+        /// <summary>一緒に付けている属性 (付けている物の一覧の時だけ)</summary>
+        public Title Attr;
+        public bool IsAttr => Kind == "attr";
     }
 
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
@@ -68,6 +77,23 @@ public static class TitleSystem
         => !string.IsNullOrEmpty(id) && id.Length <= 32
            && id.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_' or '-');
 
+    /// <summary>付けている物 (属性があれば「属性 二つ名」)</summary>
+    static string ColoredWorn(Title t) => t.Attr != null ? Colored(t.Attr) + " " + Colored(t) : Colored(t);
+
+    /// <summary>個数を短く (1000 以上は 1k・1.2k、100 万以上は 1M)</summary>
+    public static string ShortCount(long n)
+    {
+        static string Cut(long v, long unit, string suffix)
+        {
+            long tenths = v * 10 / unit;
+            return (tenths % 10 == 0 ? (tenths / 10).ToString() : (tenths / 10) + "." + (tenths % 10)) + suffix;
+        }
+        if (n >= 1_000_000) return Cut(n, 1_000_000, "M");
+        if (n >= 1000) return Cut(n, 1000, "k");
+        return n.ToString();
+    }
+    static string CountMark(Title t) => t.Count > 1 ? $" <color=#ffd84d>×{ShortCount(t.Count)}</color>" : "";
+
     static string Colored(Title t)
     {
         var color = (t.Color ?? "#ffffff").Trim();
@@ -92,6 +118,10 @@ public static class TitleSystem
         Id = e.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "",
         Name = e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "",
         Color = e.TryGetProperty("color", out var c) ? c.GetString() ?? "#ffffff" : "#ffffff",
+        Kind = e.TryGetProperty("kind", out var k) && k.GetString() == "attr" ? "attr" : "title",
+        Count = e.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci) ? Math.Max(1, ci) : 1,
+        Chance = e.TryGetProperty("chance", out var ch) && ch.ValueKind == JsonValueKind.Number ? ch.GetDouble() : 0,
+        Attr = e.TryGetProperty("attr", out var a) && a.ValueKind == JsonValueKind.Object ? ReadTitle(a) : null,
     };
 
     /// <summary>部屋の人の付けている二つ名を引き直す</summary>
@@ -130,22 +160,51 @@ public static class TitleSystem
         }
     }
 
-    static async Task<(List<Title> owned, string selected)> FetchMine(string fc)
+    sealed class Mine
+    {
+        public List<Title> Titles = new();
+        public List<Title> Attrs = new();
+        public string Selected = "";
+        public string SelectedAttr = "";
+    }
+    static List<Title> ReadList(JsonElement root, string name)
+    {
+        var list = new List<Title>();
+        if (root.TryGetProperty(name, out var arr) && arr.ValueKind == JsonValueKind.Array)
+            foreach (var e in arr.EnumerateArray()) list.Add(ReadTitle(e));
+        return list;
+    }
+    static string ReadString(JsonElement root, string name) => root.TryGetProperty(name, out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() ?? "" : "";
+
+    static async Task<Mine> FetchMine(string fc)
     {
         using var res = await http.GetAsync($"{BaseUrl}/titles/mine?fc={Uri.EscapeDataString(fc)}").ConfigureAwait(false);
-        if (!res.IsSuccessStatusCode) return (null, "");
+        if (!res.IsSuccessStatusCode) return null;
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
-        var list = new List<Title>();
-        if (doc.RootElement.TryGetProperty("titles", out var arr) && arr.ValueKind == JsonValueKind.Array)
-            foreach (var e in arr.EnumerateArray()) list.Add(ReadTitle(e));
-        var sel = doc.RootElement.TryGetProperty("selected", out var s) ? s.GetString() ?? "" : "";
-        return (list, sel);
+        var r = doc.RootElement;
+        var mine = new Mine { Titles = ReadList(r, "titles"), Attrs = ReadList(r, "attrs"), Selected = ReadString(r, "selected"), SelectedAttr = ReadString(r, "selectedAttr") };
+        // 前の鯖は属性を知らないので、二つ名の中に混ざった属性を分けておく
+        mine.Attrs.AddRange(mine.Titles.Where(t => t.IsAttr));
+        mine.Titles.RemoveAll(t => t.IsAttr);
+        return mine;
+    }
+
+    /// <summary>全部の一覧 (二つ名と属性・引いた時に出る割合) と、引ける間隔 (秒)</summary>
+    static async Task<(List<Title> items, long seconds)> FetchCatalog()
+    {
+        using var res = await http.GetAsync($"{BaseUrl}/titles/catalog").ConfigureAwait(false);
+        if (!res.IsSuccessStatusCode) return (null, 0);
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+        var r = doc.RootElement;
+        long seconds = r.TryGetProperty("seconds", out var s) && s.ValueKind == JsonValueKind.Number ? (long)s.GetDouble() : 0;
+        return (ReadList(r, "items"), seconds);
     }
 
     /// <param name="hostFc">ホストが代わりに送る時のホストのフレンドコード (自分の分なら null)</param>
-    static async Task<(int code, string error)> PostSelect(string fc, string id, string hostFc, string key)
+    /// <param name="kind">id が空 (外す) の時に、外す種類 (title・attr)</param>
+    static async Task<(int code, string error)> PostSelect(string fc, string id, string hostFc, string key, string kind = "title")
     {
-        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["hostFc"] = hostFc ?? "", ["key"] = key });
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["kind"] = kind, ["hostFc"] = hostFc ?? "", ["key"] = key });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/titles/select", content).ConfigureAwait(false);
         var error = "";
@@ -173,20 +232,21 @@ public static class TitleSystem
             var r = doc.RootElement;
             if (r.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
             if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object) title = ReadTitle(t);
+            if (title != null && r.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci)) title.Count = Math.Max(1, ci);
             if (r.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.Number) next = n.GetInt64();
         }
         catch { }
         return ((int)res.StatusCode, error, title, next);
     }
 
-    /// <summary>次に引けるまでの残り (例: 3 時間 20 分)</summary>
-    static string Remaining(long nextMs)
+    /// <summary>次に引けるまでの残り (例: 3 時間 20 分・45 秒)</summary>
+    static string Remaining(long nextMs) => Duration(DateTimeOffset.FromUnixTimeMilliseconds(nextMs) - DateTimeOffset.UtcNow);
+    static string Duration(TimeSpan left)
     {
-        var left = DateTimeOffset.FromUnixTimeMilliseconds(nextMs) - DateTimeOffset.UtcNow;
-        if (left < TimeSpan.FromMinutes(1)) left = TimeSpan.FromMinutes(1);
-        return left.TotalHours >= 1
-            ? string.Format(GetString("Title.HoursMinutes"), (int)left.TotalHours, left.Minutes)
-            : string.Format(GetString("Title.Minutes"), (int)Math.Ceiling(left.TotalMinutes));
+        if (left < TimeSpan.FromSeconds(1)) left = TimeSpan.FromSeconds(1);
+        if (left.TotalHours >= 1) return string.Format(GetString("Title.HoursMinutes"), (int)left.TotalHours, left.Minutes);
+        if (left.TotalMinutes >= 1) return string.Format(GetString("Title.MinutesSeconds"), (int)left.TotalMinutes, left.Seconds);
+        return string.Format(GetString("Title.Seconds"), (int)Math.Ceiling(left.TotalSeconds));
     }
 
     // =====================================================================
@@ -239,7 +299,7 @@ public static class TitleSystem
 
     /// <summary>その人の付けている二つ名 (色付き・無ければ null)。ウェルカムメッセージなどで使う</summary>
     public static string ShownTitleOf(PlayerControl pc)
-        => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? Colored(t) : null;
+        => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
 
     // =====================================================================
     //  名前の上に出す
@@ -264,7 +324,7 @@ public static class TitleSystem
         if (!want && !tagged.Contains(nameText.Pointer)) return;
 
         var tr = nameText.transform.Find(ObjectName);
-        string text = want && shown.TryGetValue(pc.PlayerId, out var t) ? Colored(t) : null;
+        string text = want && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
         if (text == null)
         {
             if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
@@ -306,7 +366,8 @@ public static class TitleSystem
     }
 
     // =====================================================================
-    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off・/title draw で引く)
+    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off・/title draw で引く・
+    //           /title attr [番号|off] で属性・/title all で全部の一覧)
     // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
@@ -331,26 +392,65 @@ public static class TitleSystem
             // 代わりに送る時はホストの鍵だけを使う (ホストがゲストなら鍵なし)。その人のフレンドコードをこの PC に結ばない
             var key = RelayKey.Of(hostFc ?? fc);
 
-            var (owned, selected) = await FetchMine(fc).ConfigureAwait(false);
-            if (owned == null) { reply(GetString("Title.ServerError")); return; }
+            var mine = await FetchMine(fc).ConfigureAwait(false);
+            if (mine == null) { reply(GetString("Title.ServerError")); return; }
+            var owned = mine.Titles;
+            var lower = arg.ToLowerInvariant();
 
-            if (arg.Length == 0 || arg.Equals("list", StringComparison.OrdinalIgnoreCase))
+            if (arg.Length == 0 || lower is "list" or "mine" or "持ち物")
             {
-                if (owned.Count == 0) { reply(GetString("Title.NoneOwned") + "\n" + GetString("Title.DrawHint")); return; }
+                if (owned.Count == 0 && mine.Attrs.Count == 0) { reply(GetString("Title.NoneOwned") + "\n" + GetString("Title.DrawHint")); return; }
                 var sb = new StringBuilder($"<b>{GetString("Title.ListHeader")}</b>\n");
+                if (owned.Count == 0) sb.Append(GetString("Title.NoneOwned")).Append('\n');
                 for (int i = 0; i < owned.Count; i++)
-                    sb.Append(owned[i].Id == selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append('\n');
+                    sb.Append(owned[i].Id == mine.Selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append('\n');
+                if (mine.Attrs.Count > 0)
+                {
+                    sb.Append($"<b>{GetString("Title.AttrHeader")}</b>\n");
+                    AppendAttrs(sb, mine);
+                }
                 sb.Append(GetString("Title.ListHint")).Append('\n').Append(GetString("Title.DrawHint"));
                 reply(sb.ToString());
                 return;
             }
-            if (arg.ToLowerInvariant() is "draw" or "gacha" or "引く" or "ガチャ")
+            // 全部の一覧 (作られている二つ名・属性と、持っている物・出る割合)
+            if (lower is "all" or "全部" or "一覧" or "catalog")
+            {
+                var (items, seconds) = await FetchCatalog().ConfigureAwait(false);
+                if (items == null) { reply(GetString("Title.ServerError")); return; }
+                if (items.Count == 0) { reply(GetString("Title.AllNone")); return; }
+                var counts = owned.Concat(mine.Attrs).GroupBy(t => t.Id).ToDictionary(g => g.Key, g => g.First().Count);
+                var sb = new StringBuilder($"<b>{string.Format(GetString("Title.AllHeader"), items.Count)}</b>\n");
+                foreach (var (kind, header) in new[] { ("title", "Title.AllTitles"), ("attr", "Title.AllAttrs") })
+                {
+                    var group = items.Where(t => (t.IsAttr ? "attr" : "title") == kind).ToList();
+                    if (group.Count == 0) continue;
+                    sb.Append(GetString(header)).Append('\n');
+                    foreach (var t in group)
+                    {
+                        bool worn = t.Id == (t.IsAttr ? mine.SelectedAttr : mine.Selected);
+                        bool has = counts.TryGetValue(t.Id, out var cnt);
+                        sb.Append(worn ? "★ " : has ? "○ " : "・ ").Append(Colored(t));
+                        if (has && cnt > 1) sb.Append($" <color=#ffd84d>×{ShortCount(cnt)}</color>");
+                        if (t.Chance > 0) sb.Append($" <size=80%><color=#aaaaaa>{t.Chance:0.#}%</color></size>");
+                        sb.Append('\n');
+                    }
+                }
+                sb.Append(GetString("Title.AllLegend")).Append('\n');
+                sb.Append(seconds > 0 ? string.Format(GetString("Title.AllCooldown"), Duration(TimeSpan.FromSeconds(seconds))) : GetString("Title.AllNoCooldown"));
+                reply(sb.ToString());
+                return;
+            }
+            if (lower is "draw" or "gacha" or "引く" or "ガチャ")
             {
                 var (dc, derr, got, next) = await PostDraw(fc, hostFc, key).ConfigureAwait(false);
                 if (dc == 200 && got != null)
                 {
                     RefreshSoon();
-                    var line = string.Format(GetString("Title.Drew"), Colored(got), owned.Count + 1);
+                    string line;
+                    if (got.Count > 1) line = string.Format(GetString("Title.DrewDup"), Colored(got), ShortCount(got.Count));
+                    else if (got.IsAttr) line = string.Format(GetString("Title.DrewAttr"), Colored(got), mine.Attrs.Count + 1);
+                    else line = string.Format(GetString("Title.Drew"), Colored(got), owned.Count + 1);
                     if (next > 0) line += "\n" + string.Format(GetString("Title.DrawNext"), Remaining(next));
                     reply(line);
                     return;
@@ -365,7 +465,37 @@ public static class TitleSystem
                 });
                 return;
             }
-            if (arg is "off" or "none" or "なし" or "外す")
+            // 属性: /title attr (一覧)・/title attr 番号 (付ける)・/title attr off (外す)
+            var words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length > 0 && words[0].ToLowerInvariant() is "attr" or "attribute" or "属性")
+            {
+                var rest = words.Length > 1 ? words[1].Trim() : "";
+                if (rest.Length == 0)
+                {
+                    if (mine.Attrs.Count == 0) { reply(GetString("Title.AttrNone") + "\n" + GetString("Title.DrawHint")); return; }
+                    var sb = new StringBuilder($"<b>{GetString("Title.AttrHeader")}</b>\n");
+                    AppendAttrs(sb, mine);
+                    sb.Append(GetString("Title.AttrHint"));
+                    reply(sb.ToString());
+                    return;
+                }
+                if (rest.ToLowerInvariant() is "off" or "none" or "なし" or "外す")
+                {
+                    var (ac, aerr) = await PostSelect(fc, "", hostFc, key, "attr").ConfigureAwait(false);
+                    if (ac != 200) { reply(GetString(ac == 429 ? "Title.TooFast" : aerr == "key_required" ? "Title.KeyRequired" : "Title.ServerError")); return; }
+                    RefreshSoon();
+                    reply(GetString("Title.AttrRemoved"));
+                    return;
+                }
+                var attr = Pick(mine.Attrs, rest);
+                if (attr == null) { reply(GetString("Title.AttrNotOwned")); return; }
+                var (st, wy) = await PostSelect(fc, attr.Id, hostFc, key).ConfigureAwait(false);
+                if (st != 200) { reply(GetString(st == 429 ? "Title.TooFast" : wy == "key_required" ? "Title.KeyRequired" : st == 403 ? "Title.AttrNotOwned" : "Title.ServerError")); return; }
+                RefreshSoon();
+                reply(string.Format(GetString("Title.AttrSelected"), Colored(attr)));
+                return;
+            }
+            if (lower is "off" or "none" or "なし" or "外す")
             {
                 var (code, error) = await PostSelect(fc, "", hostFc, key).ConfigureAwait(false);
                 if (code != 200) { reply(GetString(code == 429 ? "Title.TooFast" : error == "key_required" ? "Title.KeyRequired" : "Title.ServerError")); return; }
@@ -373,21 +503,36 @@ public static class TitleSystem
                 reply(GetString("Title.Removed"));
                 return;
             }
-            Title chosen = null;
-            if (int.TryParse(arg, out var n) && n >= 1 && n <= owned.Count) chosen = owned[n - 1];
-            chosen ??= owned.FirstOrDefault(t => t.Id.Equals(arg, StringComparison.OrdinalIgnoreCase))
-                    ?? owned.FirstOrDefault(t => t.Name == arg);
-            if (chosen == null || !IsValidId(chosen.Id)) { reply(GetString("Title.NotOwned")); return; }
+            // 番号は二つ名の番号。ID や名前なら属性でもよい
+            Title chosen = Pick(owned, arg);
+            if (chosen == null && !int.TryParse(arg, out _)) chosen = Pick(mine.Attrs, arg);
+            if (chosen == null) { reply(GetString("Title.NotOwned")); return; }
 
             var (status, why) = await PostSelect(fc, chosen.Id, hostFc, key).ConfigureAwait(false);
             if (status != 200) { reply(GetString(status == 429 ? "Title.TooFast" : why == "key_required" ? "Title.KeyRequired" : status == 403 ? "Title.NotOwned" : "Title.ServerError")); return; }
             RefreshSoon();
-            reply(string.Format(GetString("Title.Selected"), Colored(chosen)));
+            reply(string.Format(GetString(chosen.IsAttr ? "Title.AttrSelected" : "Title.Selected"), Colored(chosen)));
         }
         catch (Exception e)
         {
             Logger.Warn($"/title で失敗: {e.Message}", Tag);
             reply(GetString("Title.ServerError"));
         }
+    }
+
+    /// <summary>番号 (1 から)・ID・名前で選ぶ</summary>
+    static Title Pick(List<Title> list, string arg)
+    {
+        Title chosen = null;
+        if (int.TryParse(arg, out var n) && n >= 1 && n <= list.Count) chosen = list[n - 1];
+        chosen ??= list.FirstOrDefault(t => t.Id.Equals(arg, StringComparison.OrdinalIgnoreCase))
+                ?? list.FirstOrDefault(t => t.Name == arg);
+        return chosen != null && IsValidId(chosen.Id) ? chosen : null;
+    }
+
+    static void AppendAttrs(StringBuilder sb, Mine mine)
+    {
+        for (int i = 0; i < mine.Attrs.Count; i++)
+            sb.Append(mine.Attrs[i].Id == mine.SelectedAttr ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(mine.Attrs[i])).Append(CountMark(mine.Attrs[i])).Append('\n');
     }
 }

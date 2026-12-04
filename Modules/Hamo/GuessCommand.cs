@@ -61,16 +61,24 @@ public static class GuessCommand
         => pc != null && pc.IsAlive() && pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole())
             && Count(guessed, pc.PlayerId) < Guesser.CanGuessTime.GetInt();
 
-    /// <summary>番号を名前の前に付けて見せる必要がある人か (役職のゲッサーは役職の表示の所で出すので除く)</summary>
+    /// <summary>番号を名前の横に付けて見せる必要がある人か。属性のゲッサーと、コマンドで撃つ役職のゲッサー
+    /// (投票だけで撃つ役職のゲッサーは、役職の表示の所で出す)</summary>
     public static bool NeedsNumbers(PlayerControl seer)
-        => seer != null && seer.GetRoleClass() is not VoteGuesser && AddonCanStillGuess(seer);
+    {
+        if (seer == null) return false;
+        if (seer.GetRoleClass() is VoteGuesser vg)
+            return vg.UsesCommand && (vg.ShowsCommandNumbers || AddonCanStillGuess(seer));
+        return AddonCanStillGuess(seer);
+    }
+    // /bt の番号の色 (チーズの色)
+    const string NumberColor = "#ffcc33";
 
     /// <summary>会議の名前の前に付ける番号</summary>
     public static string NumberPrefix(PlayerControl seer, PlayerControl target, bool isForMeeting)
     {
         if (!isForMeeting || target == null || !target.IsAlive() || !NeedsNumbers(seer)) return "";
         if (!Numbers.TryGetValue(target.PlayerId, out var n)) return "";
-        return $"<color=#ffff00><size=110%>{n}</size></color> ";
+        return $"<color={NumberColor}><size=110%><b>{n}</b></size></color> ";
     }
 
     static int Count(Dictionary<byte, int> d, byte id) => d.TryGetValue(id, out var v) ? v : 0;

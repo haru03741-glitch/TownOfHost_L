@@ -49,6 +49,8 @@ public abstract class VoteGuesser : RoleBase
     public bool UsesCommand => GuessMethod != 0;
     /// <summary>今 /bt で撃てるか</summary>
     public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && (!guessed || MultipleInMeeting);
+    /// <summary>/bt で撃つ人で、まだ弾が残っているか (会議の名前の横に /bt の番号を出す)</summary>
+    public bool ShowsCommandNumbers => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0;
 
     private GuesserInfo guesserInfo;
 
@@ -65,6 +67,8 @@ public abstract class VoteGuesser : RoleBase
         if (Player == null || !Player.IsAlive()) return;
         if (seen == null || !seen.IsAlive() || seen.Data.Disconnected) return;
         if (NumOfGuess <= 0) return;
+        // コマンドで撃つ時は、番号を役職の欄ではなく名前の横に出す (GuessCommand.NumberPrefix)
+        if (UsesCommand) return;
 
         if (guesserInfo == null) guesserInfo = new();
 

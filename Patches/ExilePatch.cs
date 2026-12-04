@@ -56,6 +56,12 @@ namespace TownOfHostL
                 }
             }
         }
+        /// <summary>暗転対策の身代わりを戻すまでの待ち (秒)。3 秒に、ホストの Ping (往復) の分を最大 2 秒まで足す</summary>
+        static float RevertDelay()
+        {
+            float ping = AmongUsClient.Instance != null ? AmongUsClient.Instance.Ping / 1000f : 0f;
+            return 3f + UnityEngine.Mathf.Clamp(ping, 0f, 2f);
+        }
         static void WrapUpPostfix(NetworkedPlayerInfo exiled)
         {
             if (AntiBlackout.OverrideExiledPlayer)
@@ -67,8 +73,10 @@ namespace TownOfHostL
             if (AmongUsClient.Instance.AmHost)
             {
                 AntiBlackout.RestoreIsDead(doSend: false);
-                // 各クライアントの追放の演出の締め (試合が終わるはずかの判定) を待ってから戻す
-                _ = new LateTask(AntiBlackout.RevertFilledCrew, 2f, "AntiBlackout.RevertFilledCrew");
+                // 各クライアントの追放の演出の締め (試合が終わるはずかの判定) を待ってから戻す。
+                // Ping の高い客 (報告のログで 1.5〜5 秒) は会議の終わりを遅れて受け取り、演出の締めもその分遅れる。
+                // 締めより先に戻すとその客の画面で試合が終わったとみなされて暗転するので、ホストの Ping の分も足して待つ
+                _ = new LateTask(AntiBlackout.RevertFilledCrew, RevertDelay(), "AntiBlackout.RevertFilledCrew");
                 if (exiled != null)
                 {
                     var role = exiled.GetCustomRole();
@@ -159,7 +167,8 @@ namespace TownOfHostL
                         // 暗転対策で生きたクルーに見せている追放者は、客の締めの判定の後 (RevertFilledCrew) まで死なせない
                         var obj = exiled.Object;
                         if (AntiBlackout.IsDeathDeferred(exiled.PlayerId))
-                            _ = new LateTask(() => { if (obj != null) obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true); }, 2f, "Restore IsDead Task (deferred)");
+                            // 戻し (RevertDelay) の少し後に死なせる
+                            AntiBlackout.RunAfterRevert(() => _ = new LateTask(() => { if (obj != null) obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true); }, 0.5f, "Restore IsDead Task (deferred)"));
                         else
                             obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true);
                     }
