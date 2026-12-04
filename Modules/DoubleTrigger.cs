@@ -34,6 +34,12 @@ namespace TownOfHostL
             pending.Clear();
         }
         public static void AddDoubleTrigger(this PlayerControl killer) => players.Add(killer.PlayerId);
+        /// <summary>役職が外れた人の登録と 1 回押しの待ちを捨てる (外れた役職の 1 回押しを、別の役職になった後で走らせない)</summary>
+        public static void Forget(byte playerId)
+        {
+            players.Remove(playerId);
+            pending.Remove(playerId);
+        }
         public static bool CanDoubleTrigger(this PlayerControl killer) => players.Contains(killer.PlayerId);
 
         /// <summary>killer の 1 回押しが、target を相手に待ちに入っているか</summary>

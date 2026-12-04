@@ -82,6 +82,7 @@ public abstract class RoleBase : IDisposable
         try { OnDestroy(); }
         catch (Exception ex) { Logger.Exception(ex, $"{GetType().Name}.OnDestroy {playerId}"); }
         Holdings.Release($"{GetType().Name} {playerId}");
+        DoubleTrigger.Forget(playerId);
         CustomRoleManager.AllActiveRoles.Remove(playerId);
         Player = null;
     }
