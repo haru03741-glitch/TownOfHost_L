@@ -63,16 +63,16 @@ public static class ExileScreenText
         string reserved = reservedId == pc.PlayerId ? reservedText : null;
         reservedId = byte.MaxValue;
         reservedText = null;
-        if (!showOnExileScreen)
-        {
-            // 追放の画面には「誰も追放されなかった」と出るので、役職が決めた文はチャットで知らせる
-            if (reserved != null) Utils.SendMessage(reserved);
-            return;
-        }
-
         var mode = (Mode)Options.ExileScreenMode.GetValue();
         // リヴェラーは設定に関わらず役職を出す
         if (revealer) mode = Mode.Role;
+        if (!showOnExileScreen)
+        {
+            // 追放の画面には「誰も追放されなかった」と出るので、誰が追放されたか (役職が決めた文があればそれ) をチャットで知らせる
+            Utils.SendMessage(reserved ?? Build(pc, mode == Mode.Off ? Mode.Name : mode, revealer).Replace(HideRest, ""));
+            return;
+        }
+
         if (reserved == null && mode == Mode.Off) return;
 
         string text = reserved != null ? reserved + HideRest : Build(pc, mode, revealer);

@@ -266,7 +266,7 @@ public class MeetingVoteManager
             ExileControllerWrapUpPatch.AntiBlackout_LastExiled = exiled;
             AntiBlackout.SetIsDead();
 
-            meetingHud.RpcVotingComplete(states.ToArray(), null, true, false, 0);
+            meetingHud.RpcVotingComplete(states.ToArray(), null, result.IsTie, false, 0);
             if (isOverruled) MeetingHudPatch.SetJudgeOverrulePatch.ShowOverruleLocally(result.OverruleNonce);
         }
         else
