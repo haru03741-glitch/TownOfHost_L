@@ -39,6 +39,7 @@ namespace TownOfHostL
                         if (!GameMap.IsAirship) return; //マップがエアシップじゃなかったらreturn
                         RoleHooks.OnAirshipSpawn(player);
                         Modules.Revive.OnSpawnChosen();
+                        Modules.TaskTurnChat.OnSpawned(player);
                         player.RpcResetAbilityCooldown();
                         if (Options.FixFirstKillCooldown.GetBool() && MeetingStates.FirstMeeting)
                             player.SetKillCooldown(Main.AllPlayerKillCooldown[player.PlayerId]);

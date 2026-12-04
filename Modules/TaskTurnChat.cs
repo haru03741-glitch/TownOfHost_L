@@ -65,9 +65,28 @@ public static class TaskTurnChat
         {
             // この後に本当の役職を送る人のチャット欄は、その時に閉じる。送った後に開く (Reopen)
             if (IntroSelfRole.IsPending(pc)) continue;
+            // エアシップで湧き位置を選んでいる客に見えない会議が届くと、画面が暗いまま残ることがあるので、湧いてから開く (OnSpawned)
+            if (Revive.IsChoosingSpawn(pc)) { waitingSpawn.Add(pc.PlayerId); continue; }
             try { Open(pc); }
             catch (Exception ex) { Logger.Exception(ex, "TaskTurnChat"); }
         }
+    }
+
+    private static readonly System.Collections.Generic.HashSet<byte> waitingSpawn = new();
+
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void Init() => waitingSpawn.Clear();
+
+    /// <summary>エアシップで湧き位置を選び終えた時に呼ぶ。湧くのを待っていた人のチャット欄を開く</summary>
+    public static void OnSpawned(PlayerControl pc)
+    {
+        if (pc == null || !waitingSpawn.Remove(pc.PlayerId)) return;
+        if (!IsOn || !AmongUsClient.Instance.AmHost) return;
+        _ = new LateTask(() =>
+        {
+            if (!GameStates.IsInTask || pc == null || !pc.IsAlive()) return;
+            Open(pc);
+        }, Delay + 0.5f, "TaskTurnChat.Spawned");
     }
 
     /// <summary>イントロの後に本当の役職を送った人のチャット欄を開く (役職を受けた客は、手元でチャット欄を閉じる)</summary>

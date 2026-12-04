@@ -307,16 +307,19 @@ public static class Revive
 
     static bool AnyAliveChoosingSpawn()
     {
+        foreach (var pc in Main.AllAlivePlayerControls)
+            if (IsChoosingSpawn(pc)) return true;
+        return false;
+    }
+
+    /// <summary>エアシップで、この人がまだ湧き位置を選んでいる (イントロか追放の画面の後で、選んだ場所への最初の SnapTo が届いていない) か</summary>
+    public static bool IsChoosingSpawn(PlayerControl pc)
+    {
         if (!GameMap.IsAirship) return false;
+        if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.Data.IsDead || pc.GetCustomRole().IsSpectator()) return false;
         float now = Time.realtimeSinceStartup;
         if (now - gameStartedAt >= ChooseAfterStartSeconds && now - lastMeetingAt >= ChooseAfterMeetingSeconds) return false;
-        var firstTP = RandomSpawn.CustomNetworkTransformPatch.FirstTP;
-        foreach (var pc in Main.AllAlivePlayerControls)
-        {
-            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator()) continue;
-            if (firstTP.TryGetValue(pc.PlayerId, out var waiting) && waiting) return true;
-        }
-        return false;
+        return RandomSpawn.CustomNetworkTransformPatch.FirstTP.TryGetValue(pc.PlayerId, out var waiting) && waiting;
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]

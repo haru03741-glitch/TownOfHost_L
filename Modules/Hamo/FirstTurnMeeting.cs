@@ -85,7 +85,9 @@ public static class FirstTurnMeeting
         }
         // 会議の間は、役職を送っても暗転対策の見え方とぶつかる
         IntroSelfRole.ReleaseAll(false, withPages: true);
-        var notSpawned = Main.AllAlivePlayerControls.Count(pc => pc != null && !(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true));
+        // HasSpawned はホストのイントロの終わりに全員分立つので、エアシップでは湧き位置を選び終えたかも見る
+        var notSpawned = Main.AllAlivePlayerControls.Count(pc => pc != null
+            && (!(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true) || Revive.IsChoosingSpawn(pc)));
         if (notSpawned > 0 && waited < MaxWait)
         {
             _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "FirstTurnMeeting.Wait");
