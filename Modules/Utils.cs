@@ -184,6 +184,8 @@ public static partial class Utils
             if (KillFlashCheck(info, seer))
             {
                 seer.KillFlash();
+                // 光と一緒に死体の絵札も出す (リアクターの発動中など、光が分かりにくい時の目印にもなる)
+                TownOfHostL.Modules.SpiritGuideCards.Send(seer, TownOfHostL.Modules.SpiritGuideCards.DeadBody);
             }
         }
     }
