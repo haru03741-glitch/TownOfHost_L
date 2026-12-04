@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Hazel;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 namespace TownOfHostL.Modules.Net;
@@ -85,19 +86,21 @@ public static class NetTraffic
 
     // パケットの中身の見出しだけを読む: [長さ u16][タグ u8][中身]…。GameData(5)/GameDataTo(6) の中は
     // [ゲーム ID i32][(6 なら) 宛先 packed] の後に [長さ u16][タグ u8][中身]… が並び、RPC(2) は [netId packed][番号 u8]
+    // 全パケットで通るので、写しを作らずに送る前のバッファを直に読む (Hazel の見出しは Reliable 3 バイト・None 1 バイト)
     static void Count(MessageWriter msg)
     {
-        var buf = msg.ToByteArray(false);
-        int pos = 0;
-        while (pos + 3 <= buf.Length)
+        Il2CppStructArray<byte> buf = msg.Buffer;
+        int total = Math.Min(msg.Length, buf.Length);
+        int pos = msg.SendOption == SendOption.Reliable ? 3 : 1;
+        while (pos + 3 <= total)
         {
             int len = buf[pos] | (buf[pos + 1] << 8);
             byte tag = buf[pos + 2];
-            int body = pos + 3, end = Math.Min(body + len, buf.Length);
+            int body = pos + 3, end = Math.Min(body + len, total);
             if (tag is 5 or 6)
             {
                 int p = body + 4;
-                if (tag == 6) p = SkipPacked(buf, p);
+                if (tag == 6) p = SkipPacked(buf, p, end);
                 while (p + 3 <= end)
                 {
                     int clen = buf[p] | (buf[p + 1] << 8);
@@ -109,30 +112,39 @@ public static class NetTraffic
                         2 => RpcName(buf, cbody, cbody + clen),
                         4 => "Spawn",
                         5 => "Despawn",
-                        _ => $"GD{ctag}",
+                        _ => ctag < GameDataNames.Length ? GameDataNames[ctag] : $"GD{ctag}",
                     };
                     Add(key, clen + 3);
                     p = cbody + clen;
                 }
             }
-            else Add($"Tag{tag}", len + 3);
+            else Add(tag < TagNames.Length ? TagNames[tag] : $"Tag{tag}", len + 3);
             pos = end;
         }
     }
 
-    static string RpcName(byte[] buf, int p, int end)
+    static readonly string[] TagNames = Enumerable.Range(0, 32).Select(i => $"Tag{i}").ToArray();
+    static readonly string[] GameDataNames = Enumerable.Range(0, 32).Select(i => $"GD{i}").ToArray();
+    // RPC の番号ごとの名前 (毎回 Enum を引かないよう、初めに 256 個作っておく)
+    static readonly string[] RpcNames = Enumerable.Range(0, 256).Select(i =>
     {
-        p = SkipPacked(buf, p);
+        if (Defined(typeof(RpcCalls), i)) return Enum.ToObject(typeof(RpcCalls), i).ToString();
+        if (Defined(typeof(CustomRPC), i)) return Enum.ToObject(typeof(CustomRPC), i).ToString();
+        return $"RPC{i}";
+    }).ToArray();
+
+    static bool Defined(Type type, int value) => Enum.IsDefined(type, Convert.ChangeType(value, Enum.GetUnderlyingType(type)));
+
+    static string RpcName(Il2CppStructArray<byte> buf, int p, int end)
+    {
+        p = SkipPacked(buf, p, end);
         if (p >= end) return "RPC?";
-        byte call = buf[p];
-        if (Enum.IsDefined(typeof(RpcCalls), call)) return ((RpcCalls)call).ToString();
-        if (Enum.IsDefined(typeof(CustomRPC), (int)call)) return ((CustomRPC)call).ToString();
-        return $"RPC{call}";
+        return RpcNames[buf[p]];
     }
 
-    static int SkipPacked(byte[] buf, int p)
+    static int SkipPacked(Il2CppStructArray<byte> buf, int p, int end)
     {
-        while (p < buf.Length && (buf[p] & 0x80) != 0) p++;
+        while (p < end && (buf[p] & 0x80) != 0) p++;
         return p + 1;
     }
 }
