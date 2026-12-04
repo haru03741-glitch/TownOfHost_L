@@ -1780,7 +1780,8 @@ public sealed class Tama : RoleBase, IKiller
 
         var owner = Utils.GetPlayerById(OwnerId);
 
-        return owner != null && owner.IsAlive();
+        // 親が生きたまま別の役職へ替えられた時は、装填しても渡す相手がいない
+        return owner != null && owner.IsAlive() && owner.GetRoleClass() is JackalHadouHo;
 
     }
 
