@@ -56,6 +56,10 @@ public static class Revive
     // 全員が湧き位置を選び終えた後に待つ秒数。選んだ客は SnapTo を送ってから選ぶ画面を閉じるので、閉じ終わるまでの分
     private const float SpawnChosenMargin = 1f;
     private static float spawnSelectUntil;
+    // 湧き位置の SnapTo を待つのは、試合の始まりと会議の後のこの秒数の間だけ (選ばずに生き返った人などで、預かりが続かないように)
+    private const float ChooseAfterStartSeconds = 60f;
+    private const float ChooseAfterMeetingSeconds = 30f;
+    private static float gameStartedAt = float.NegativeInfinity;
 
     [GameModuleInitializer]
     public static void Init()
@@ -66,6 +70,7 @@ public static class Revive
         nextReviveAt = 0f;
         settlingUntil = 0f;
         spawnSelectUntil = 0f;
+        gameStartedAt = Time.realtimeSinceStartup;
         generation++;
         ClearHeldReport();
     }
@@ -114,7 +119,7 @@ public static class Revive
     {
         bool window = InAfterMeetingWindow;
         // 役職の能力で開く会議は、湧き位置を選んでいる間に来た物も預かる
-        bool selecting = ReportDeadBodyPatch.ForceReport && Time.realtimeSinceStartup < spawnSelectUntil;
+        bool selecting = ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
         if (!IsSettling && !window && !selecting) return false;
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;
@@ -183,7 +188,7 @@ public static class Revive
         if (MeetingHud.Instance && hasHeldReport) ClearHeldReport();
         if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && GameStates.IsInTask && !GameStates.IsMeeting
             // 役職の能力で開く会議は、湧き位置を選んでいる人がいなくなるまで待つ (ふつうの通報は本編と同じく待たせない)
-            && !(heldForce && now < spawnSelectUntil)) FlushHeldReport();
+            && !(heldForce && SpawnSelecting(now))) FlushHeldReport();
         else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
             && !MeetingHud.Instance && !ExileController.Instance)
         {
@@ -286,15 +291,32 @@ public static class Revive
     public static void OnSpawnChosen()
     {
         float now = Time.realtimeSinceStartup;
-        if (now >= spawnSelectUntil) return;
+        if (AnyAliveChoosingSpawn()) return;
+        // ホストが湧かない時 (GM など) は窓が始まっていないので、選んだ客が画面を閉じ終える分だけ窓を作る
+        spawnSelectUntil = now < spawnSelectUntil ? Mathf.Min(spawnSelectUntil, now + SpawnChosenMargin) : now + SpawnChosenMargin;
+        Logger.Info("全員が湧き位置を選んだ", "Revive");
+    }
+
+    /// <summary>
+    /// 湧き位置を選んでいる人がいるか。ホストの画面で選ぶ画面が始まってからの窓に加えて、エアシップで生きている人の誰かの
+    /// 選んだ場所への最初の SnapTo がまだ届いていない間も、選んでいるとみなす。
+    /// ホストが湧かない時 (GM など) はホストの画面に選ぶ画面が出ず、窓が始まらない。GM のホストはイントロも客より先に終わるので、
+    /// 窓だけを見ると、イントロや選ぶ画面の途中の客に会議が届いて画面が暗いまま残る
+    /// </summary>
+    static bool SpawnSelecting(float now) => now < spawnSelectUntil || AnyAliveChoosingSpawn();
+
+    static bool AnyAliveChoosingSpawn()
+    {
+        if (!GameMap.IsAirship) return false;
+        float now = Time.realtimeSinceStartup;
+        if (now - gameStartedAt >= ChooseAfterStartSeconds && now - lastMeetingAt >= ChooseAfterMeetingSeconds) return false;
         var firstTP = RandomSpawn.CustomNetworkTransformPatch.FirstTP;
         foreach (var pc in Main.AllAlivePlayerControls)
         {
             if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator()) continue;
-            if (firstTP.TryGetValue(pc.PlayerId, out var waiting) && waiting) return;
+            if (firstTP.TryGetValue(pc.PlayerId, out var waiting) && waiting) return true;
         }
-        spawnSelectUntil = Mathf.Min(spawnSelectUntil, now + SpawnChosenMargin);
-        Logger.Info("全員が湧き位置を選んだ", "Revive");
+        return false;
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
