@@ -9,14 +9,15 @@ using static TownOfHostL.Utils;
 using TownOfHostL.Roles.Neutral;
 
 namespace TownOfHostL.Roles.Crewmate;
-public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
+public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
          SimpleRoleInfo.Create(
             typeof(Hunter),
             player => new Hunter(player),
             CustomRoles.Hunter,
-            () => RoleTypes.Impostor,
+            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
+            () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 100,
             SetupOptionItem,
@@ -33,6 +34,7 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
         () => HasTask.False
     )
     {
+        petKill = new(this);
         ShotLimit = ShotLimitOpt.GetInt();
         CurrentKillCooldown = KillCooldown.GetFloat();
         KnowTargetMadIsImpostor = OpKnowTargetMadIsImpostor.GetBool();
@@ -52,6 +54,7 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
 
     enum OptionName
     {
+        SheriffShootWithPet,
         SheriffShotLimit,
         SheriffCanKillAllAlive,
         SheriffIsInfoPoor,
@@ -74,6 +77,7 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
     {
         KillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 2.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        ShootWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffShootWithPet, false, false);
         ShotLimitOpt = IntegerOptionItem.Create(RoleInfo, OptionName.SheriffShotLimit, new(1, 15, 1), 15, false)
             .SetValueFormat(OptionFormat.Times);
         CanKillAllAlive = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffCanKillAllAlive, true, false);
@@ -88,8 +92,28 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
         CurrentKillCooldown = KillCooldown.GetFloat();
         isImpostor = 0;
         ShotLimit = ShotLimitOpt.GetInt();
+        petKill.Restart(CurrentKillCooldown);
         Logger.Info($"{GetPlayerById(playerId)?.GetNameWithRole()} : 残り{ShotLimit}発", "Hunter");
     }
+    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
+    private static OptionItem ShootWithPet;
+    public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
+    readonly PetKill petKill;
+    public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
+    bool IUsePetButton.UsesPet => ShootsWithPet;
+    void IUsePetButton.OnPet()
+    {
+        if (ShootsWithPet && CanUseKillButton()) petKill.TryShoot(CurrentKillCooldown);
+    }
+    public override void AfterMeetingTasks()
+    {
+        if (ShootsWithPet) petKill.Restart(CurrentKillCooldown);
+    }
+    public override void OnFixedUpdate(PlayerControl player)
+    {
+        if (ShootsWithPet) petKill.Tick();
+    }
+
     public float CalculateKillCooldown() => CanUseKillButton() ? CurrentKillCooldown : 0f;
     public bool CanUseKillButton()
         => Player.IsAlive()
@@ -126,7 +150,7 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner
         }
     }
     public override int? UsesRemaining => ShotLimit;
-    public override string GetProgressText(bool comms = false) => ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉");
+    public override string GetProgressText(bool comms = false) => ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {

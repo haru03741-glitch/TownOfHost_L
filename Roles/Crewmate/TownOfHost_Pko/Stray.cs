@@ -13,7 +13,7 @@ namespace TownOfHostL.Roles.Crewmate;
 /// キルを使い切った時、クルーを 1 人もキルしていなければ英雄に、1 人でもキルしていれば罪人になる。
 /// 使い切る前にクルーが決めた人数死ぬと弔人になる。迷者のまま試合が終わると勝てない。
 /// </summary>
-public sealed class Stray : RoleBase, IKiller
+public sealed class Stray : RoleBase, IKiller, IUsePetButton
 {
     // 役職の元: TownOfHost_Pko
     public static readonly SimpleRoleInfo RoleInfo =
@@ -21,7 +21,8 @@ public sealed class Stray : RoleBase, IKiller
             typeof(Stray),
             player => new Stray(player),
             CustomRoles.Stray,
-            () => RoleTypes.Impostor,
+            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
+            () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 39200,
             SetupOptionItem,
@@ -33,6 +34,8 @@ public sealed class Stray : RoleBase, IKiller
     public Stray(PlayerControl player)
     : base(RoleInfo, player, () => HasTask.ForRecompute)
     {
+        petKill = new(this);
+        petKill.Restart(OptionKillCool.GetFloat());
         KillCount = OptionKillCount.GetInt();
         CanChangeHero = true;
     }
@@ -53,6 +56,7 @@ public sealed class Stray : RoleBase, IKiller
     readonly HashSet<byte> DeadCrewid = new();
     enum OptionName
     {
+        SheriffShootWithPet,
         StrayKillLimit,
         HeroNeedTaskCount,
         HeroKillFlash,
@@ -71,6 +75,7 @@ public sealed class Stray : RoleBase, IKiller
     {
         OptionKillCool = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        ShootWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffShootWithPet, false, false);
         OptionKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.StrayKillLimit, new(1, 14, 1), 2, false)
             .SetValueFormat(OptionFormat.Times);
         Options.OverrideTasksData.Create(RoleInfo);
@@ -90,6 +95,21 @@ public sealed class Stray : RoleBase, IKiller
         OptionCanSeeRoleCount = IntegerOptionItem.Create(RoleInfo, OptionName.MournerSeeRoleCount, new(1, 14, 1), 2, false)
             .SetValueFormat(OptionFormat.Players);
     }
+    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
+    private static OptionItem ShootWithPet;
+    public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
+    readonly PetKill petKill;
+    public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
+    bool IUsePetButton.UsesPet => ShootsWithPet;
+    void IUsePetButton.OnPet()
+    {
+        if (ShootsWithPet && CanUseKillButton()) petKill.TryShoot(OptionKillCool.GetFloat());
+    }
+    public override void AfterMeetingTasks()
+    {
+        if (ShootsWithPet) petKill.Restart(OptionKillCool.GetFloat());
+    }
+
     public float CalculateKillCooldown() => OptionKillCool.GetFloat();
     public bool CanUseKillButton() => Player.IsAlive() && KillCount > 0;
     public bool CanUseSabotageButton() => false;
@@ -98,6 +118,7 @@ public sealed class Stray : RoleBase, IKiller
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame) return;
+        if (ShootsWithPet) petKill.Tick();
         foreach (var p in Main.AllPlayerControls)
             if (p.Is(CustomRoleTypes.Crewmate) && !p.IsAlive()) DeadCrewid.Add(p.PlayerId);
         if (DeadCrewid.Count >= OptionMournerDeadCount.GetInt() && Player.IsAlive())
@@ -109,7 +130,7 @@ public sealed class Stray : RoleBase, IKiller
         CustomWinnerHolder.CantWinPlayerIds.Add(Player.PlayerId);
         CustomWinnerHolder.WinnerIds.Remove(Player.PlayerId);
     }
-    public override string GetProgressText(bool comms = false) => Utils.ColorString(Color.yellow, $"({KillCount})");
+    public override string GetProgressText(bool comms = false) => Utils.ColorString(Color.yellow, $"({KillCount})") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {

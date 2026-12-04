@@ -9,14 +9,15 @@ using TownOfHostL.Roles.Neutral;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
-public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
+public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
          SimpleRoleInfo.Create(
             typeof(SillySheriff),
             player => new SillySheriff(player),
             CustomRoles.SillySheriff,
-            () => RoleTypes.Impostor,
+            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
+            () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 200,
             SetupOptionItem,
@@ -33,6 +34,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
         () => HasTask.False
     )
     {
+        petKill = new(this);
         ShotLimit = ShotLimitOpt.GetInt();
         CurrentKillCooldown = KillCooldown.GetFloat();
         probability = Probability.GetInt();
@@ -54,6 +56,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
     public static OptionItem CanKillNeutrals;
     enum OptionName
     {
+        SheriffShootWithPet,
         SheriffMisfireKillsTarget,
         SheriffShotLimit,
         SheriffIsInfoPoor,
@@ -92,6 +95,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
     {
         KillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 2.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        ShootWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffShootWithPet, false, false);
         ShotLimitOpt = IntegerOptionItem.Create(RoleInfo, OptionName.SheriffShotLimit, new(1, 15, 1), 15, false)
             .SetValueFormat(OptionFormat.Times);
         OptionIsInfoPoor = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsInfoPoor, false, false);
@@ -146,8 +150,28 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
         var playerId = Player.PlayerId;
         CurrentKillCooldown = KillCooldown.GetFloat();
         ShotLimit = ShotLimitOpt.GetInt();
+        petKill.Restart(CurrentKillCooldown);
         Logger.Info($"{Utils.GetPlayerById(playerId)?.GetNameWithRole()} : 残り{ShotLimit}発", "SillySheriff");
     }
+    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
+    private static OptionItem ShootWithPet;
+    public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
+    readonly PetKill petKill;
+    public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
+    bool IUsePetButton.UsesPet => ShootsWithPet;
+    void IUsePetButton.OnPet()
+    {
+        if (ShootsWithPet && CanUseKillButton()) petKill.TryShoot(CurrentKillCooldown);
+    }
+    public override void AfterMeetingTasks()
+    {
+        if (ShootsWithPet) petKill.Restart(CurrentKillCooldown);
+    }
+    public override void OnFixedUpdate(PlayerControl player)
+    {
+        if (ShootsWithPet) petKill.Tick();
+    }
+
     public float CalculateKillCooldown() => CanUseKillButton() ? CurrentKillCooldown : 0f;
     public bool CanUseKillButton()
         => Player.IsAlive()
@@ -226,7 +250,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner
         // ここまで到達は通常キル
     }
     public override int? UsesRemaining => ShotLimit;
-    public override string GetProgressText(bool comms = false) => Utils.ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉");
+    public override string GetProgressText(bool comms = false) => Utils.ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
     public static bool CanBeKilledBy(PlayerControl player)
     {
         var cRole = player.GetCustomRole();
