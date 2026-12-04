@@ -14,8 +14,23 @@ namespace TownOfHostL
         /// <summary>ゲームの言語が日本語か (鯖から来る文の日本語・英語を選ぶ時など)</summary>
         public static bool IsJapanese()
         {
-            try { return TranslationController.InstanceExists && TranslationController.Instance.currentLanguage.languageID == SupportedLangs.Japanese; }
+            try { return CurrentLangId() == SupportedLangs.Japanese; }
             catch { return true; }
+        }
+
+        // 主スレッドで最後に見たゲームの言語
+        static volatile int lastLangId = (int)SupportedLangs.English;
+        /// <summary>
+        /// ゲームの言語。通信の続き (await の後) などの裏のスレッドでは il2cpp の物に触ると GC で落ちることがあるので、
+        /// 主スレッドで最後に見た言語を返す
+        /// </summary>
+        static SupportedLangs CurrentLangId()
+        {
+            if (Logger.MainThreadId >= 0 && Environment.CurrentManagedThreadId != Logger.MainThreadId)
+                return (SupportedLangs)lastLangId;
+            var id = TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English;
+            lastLangId = (int)id;
+            return id;
         }
 
         public const string LANGUAGE_FOLDER_NAME = "Language";
@@ -158,7 +173,7 @@ namespace TownOfHostL
 
         public static string GetString(string s, Dictionary<string, string> replacementDic = null)
         {
-            var langId = TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English;
+            var langId = CurrentLangId();
             if (Main.ForceJapanese.Value) langId = SupportedLangs.Japanese;
             string str = GetString(s, langId);
             if (replacementDic != null)
