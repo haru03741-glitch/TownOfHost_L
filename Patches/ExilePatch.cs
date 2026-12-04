@@ -153,6 +153,20 @@ namespace TownOfHostL
             Utils.SyncAllSettings();
         }
 
+        /// <summary>
+        /// 暗転対策で伏せた追放者は、本人の画面の追放の演出に名前が出ないので、本編の追放の死 (Exiled) が本人の手元で走らない。
+        /// 死なせる前に本人へ Exiled を送り、本編の追放と同じ流れで幽霊にする。
+        /// 幽霊の役職だけを先に送ると、本人の画面で当たり判定が残ったり、動けなくなったりする
+        /// </summary>
+        static void ExileOwnScreen(PlayerControl pc)
+        {
+            if (pc.AmOwner || pc.Data == null || pc.Data.Disconnected || pc.Data.IsDead || GameEndChecker.BlocksRoleSend) return;
+            int clientId = pc.GetClientId();
+            if (clientId < 0) return;
+            var w = AmongUsClient.Instance.StartRpcImmediately(pc.NetId, (byte)RpcCalls.Exiled, Hazel.SendOption.Reliable, clientId);
+            AmongUsClient.Instance.FinishRpcImmediately(w);
+        }
+
         static void WrapUpFinalizer(NetworkedPlayerInfo exiled)
         {
             if (AmongUsClient.Instance.AmHost)
@@ -168,7 +182,12 @@ namespace TownOfHostL
                         var obj = exiled.Object;
                         if (AntiBlackout.IsDeathDeferred(exiled.PlayerId))
                             // 戻し (RevertDelay) の少し後に死なせる
-                            AntiBlackout.RunAfterRevert(() => _ = new LateTask(() => { if (obj != null) obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true); }, 0.5f, "Restore IsDead Task (deferred)"));
+                            AntiBlackout.RunAfterRevert(() => _ = new LateTask(() =>
+                            {
+                                if (obj == null) return;
+                                ExileOwnScreen(obj);
+                                obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true);
+                            }, 0.5f, "Restore IsDead Task (deferred)"));
                         else
                             obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true);
                     }
