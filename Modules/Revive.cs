@@ -53,6 +53,8 @@ public static class Revive
     // エアシップの湧き位置の選択の制限時間 (10 秒) に、届くまでの遅れの分を足した物。
     // 選んでいる途中の本編の客に会議が届くと、会議の画面にタスクの一覧やスティックが重なって残る
     private const float SpawnSelectSeconds = 11f;
+    // 全員が湧き位置を選び終えた後に待つ秒数。選んだ客は SnapTo を送ってから選ぶ画面を閉じるので、閉じ終わるまでの分
+    private const float SpawnChosenMargin = 1f;
     private static float spawnSelectUntil;
 
     [GameModuleInitializer]
@@ -275,6 +277,24 @@ public static class Revive
     private static class SpawnSelectPatch
     {
         public static void Postfix() => spawnSelectUntil = Time.realtimeSinceStartup + SpawnSelectSeconds;
+    }
+
+    /// <summary>
+    /// エアシップで誰かが湧き位置を選んだ (選んだ場所への最初の SnapTo が届いた) 時に呼ぶ。
+    /// 生きている全員が選び終えたら、制限時間まで待たずに預かった能力の会議を通せるようにする
+    /// </summary>
+    public static void OnSpawnChosen()
+    {
+        float now = Time.realtimeSinceStartup;
+        if (now >= spawnSelectUntil) return;
+        var firstTP = RandomSpawn.CustomNetworkTransformPatch.FirstTP;
+        foreach (var pc in Main.AllAlivePlayerControls)
+        {
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator()) continue;
+            if (firstTP.TryGetValue(pc.PlayerId, out var waiting) && waiting) return;
+        }
+        spawnSelectUntil = Mathf.Min(spawnSelectUntil, now + SpawnChosenMargin);
+        Logger.Info("全員が湧き位置を選んだ", "Revive");
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
