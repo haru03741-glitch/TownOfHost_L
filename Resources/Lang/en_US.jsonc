@@ -9513,6 +9513,7 @@
   "CommandUsage.Ready": "[off]",
   "CmdHelp.ready": "Toggle ready (◯ before your name)",
   "Notice.Header": "Notice from the staff",
+  "Notice.Close": "Close",
   "WelcomeMessage": "Send welcome message",
   "Welcome.Header": "Welcome",
   "Welcome.Default": [

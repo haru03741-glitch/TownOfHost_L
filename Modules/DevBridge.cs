@@ -169,6 +169,34 @@ static class DevBridge
                 ModUpdater.DebugShowUpdate(a.Length > 1 ? a[1] : "v9.9.9");
                 sb.AppendLine("UPDATE SHOWN");
                 break;
+            // 運営からのお知らせの小窓を出す: notice 本文 / noticeclose で「閉じる」を押す / popup で出ているか
+            case "notice":
+                ModUpdater.ShowNotice(string.Join(" ", a.Skip(1)));
+                sb.AppendLine("NOTICE SHOWN");
+                break;
+            case "noticeclose":
+                {
+                    var b = ModUpdater.InfoPopup ? ModUpdater.InfoPopup.transform.FindChild("ExitGame") : null;
+                    if (b != null) b.GetComponent<PassiveButton>().OnClick.Invoke();
+                    sb.AppendLine($"NOTICECLOSE button={(b != null ? b.gameObject.activeSelf.ToString() : "none")}");
+                    break;
+                }
+            case "popup":
+                {
+                    var b = ModUpdater.InfoPopup ? ModUpdater.InfoPopup.transform.FindChild("ExitGame") : null;
+                    sb.AppendLine($"POPUP active={(ModUpdater.InfoPopup ? ModUpdater.InfoPopup.gameObject.activeSelf : false)} button={(b != null && b.gameObject.activeSelf)} label={(b != null ? b.GetComponentInChildren<TMPro.TMP_Text>()?.text : "")}");
+                    break;
+                }
+            // コードで部屋に入る (メニューの「コードを入力」と同じ道): joincode ABCDEF
+            case "joincode":
+                AmongUsClient.Instance.StartCoroutine(AmongUsClient.Instance.CoJoinOnlineGameFromCode(InnerNet.GameCode.GameNameToInt(a.Length > 1 ? a[1] : "AAAAAA")));
+                sb.AppendLine("JOINCODE started");
+                break;
+            // 地域の一覧と接続先: regions
+            case "regions":
+                foreach (var r in ServerManager.Instance.AvailableRegions)
+                    sb.AppendLine($"REGION {r.Name} ping={r.PingServer} servers={string.Join(",", r.Servers.Select(x => x.Ip + ":" + x.Port))}{(r.Name == ServerManager.Instance.CurrentRegion?.Name ? " *" : "")}");
+                break;
             // 版の番号に mod の印 (+25) を付けない: rawversion 1 / 0
             case "rawversion":
                 Patches.ConstantsPatch.DebugRawVersion = string.Join(" ", a.Skip(1)).Trim() != "0";

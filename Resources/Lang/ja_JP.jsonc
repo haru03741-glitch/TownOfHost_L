@@ -9945,6 +9945,7 @@
   "CommandUsage.Ready": "[off]",
   "CmdHelp.ready": "準備OK にする・取り消す (名前の前に ◯)",
   "Notice.Header": "運営からのお知らせ",
+  "Notice.Close": "閉じる",
   "WelcomeMessage": "ウェルカムメッセージを出す時",
   "Welcome.Header": "ようこそ",
   "Welcome.Default": [

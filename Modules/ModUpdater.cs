@@ -254,7 +254,24 @@ namespace TownOfHostL
         }
         // 更新の知らせの最中は重ねない
         public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
-        public static void ShowNotice(string message) => ShowPopup(message);
+        // 運営からのお知らせ: 下のボタンを「閉じる」にして、押したら小窓を消す
+        public static void ShowNotice(string message)
+        {
+            ShowPopup(message);
+            var button = InfoPopup != null ? InfoPopup.transform.FindChild("ExitGame") : null;
+            if (button == null) return;
+            button.gameObject.SetActive(true);
+            var tr = button.GetComponentInChildren<TextTranslatorTMP>();
+            if (tr != null)
+            {
+                tr.enabled = false;
+                var tmp = tr.GetComponent<TMPro.TMP_Text>();
+                if (tmp != null) tmp.text = GetString("Notice.Close");
+            }
+            var pb = button.GetComponent<PassiveButton>();
+            pb.OnClick = new();
+            pb.OnClick.AddListener((Action)(() => { if (InfoPopup != null) InfoPopup.Close(); }));
+        }
         private static void ShowPopup(string message, bool showButton = false)
         {
             if (InfoPopup != null)
@@ -264,7 +281,10 @@ namespace TownOfHostL
                 if (button != null)
                 {
                     button.gameObject.SetActive(showButton);
-                    button.GetComponentInChildren<TextTranslatorTMP>().TargetText = StringNames.QuitLabel;
+                    var translator = button.GetComponentInChildren<TextTranslatorTMP>();
+                    translator.enabled = true;
+                    translator.TargetText = StringNames.QuitLabel;
+                    translator.ResetText();
                     button.GetComponent<PassiveButton>().OnClick = new();
                     button.GetComponent<PassiveButton>().OnClick.AddListener((Action)(() =>
                     {

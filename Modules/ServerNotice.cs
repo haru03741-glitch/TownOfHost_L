@@ -88,7 +88,7 @@ public static class ServerNotice
         if (inMenu)
         {
             // 更新の知らせなどが出ている間は待つ
-            if (!ModUpdater.CanShowNotice) return;
+            if (!ModUpdater.CanShowNotice || DataNotice.IsShowing) return;
             ModUpdater.ShowNotice(body);
         }
         else

@@ -27,6 +27,8 @@ public static class DataNotice
     private static readonly List<Item> Items = new();
     private static GenericPopup popup;
     private static Item showing;
+    /// <summary>送るかの確認の小窓が出ているか (運営からのお知らせを重ねない)</summary>
+    public static bool IsShowing => popup != null && popup.gameObject.activeSelf;
 
     private static void Build()
     {
