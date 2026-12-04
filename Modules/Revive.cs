@@ -155,7 +155,10 @@ public static class Revive
         // (自分自身を対象にする会議と、役職の能力で開く会議 (天秤会議など) は、生きている人を対象にするので生死は見ない)
         bool targetGone = target != null && target.PlayerId != reporter?.PlayerId
             && (target.Disconnected || (!force && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? false)));
-        if (reporter == null || reporter.Data == null || reporter.Data.IsDead || targetGone)
+        // 役職の能力で開く会議と自分を対象にする会議は、通報者の生死を見ない (GM のホストの初手会議は死んだホストが開く)
+        bool selfMeeting = target != null && target.PlayerId == reporter?.PlayerId;
+        bool reporterGone = reporter == null || reporter.Data == null || (reporter.Data.IsDead && !force && !selfMeeting);
+        if (reporterGone || targetGone)
         {
             Logger.Info($"預かった通報を捨てる: {reporter?.GetNameWithRole()} => {target?.PlayerName ?? "ボタン"}", "Revive");
             if (!MeetingStates.MeetingCalled && !GameStates.IsMeeting) ReportDeadBodyPatch.ClearCalledMeeting();
