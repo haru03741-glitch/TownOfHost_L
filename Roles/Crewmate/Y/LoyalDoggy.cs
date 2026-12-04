@@ -84,7 +84,7 @@ public sealed class LoyalDoggy : RoleBase
             if (sourceVotedForId != Player.PlayerId && sourceVotedForId < 253)
             {
                 Master = Utils.GetPlayerById(sourceVotedForId);
-                Logger.Info($"マスターの選択({Player.GetNameWithRole()}) master:{Master.GetNameWithRole()}", "LoyalDoggy");
+                Logger.Info($"マスターの選択({Player.GetNameWithRole()}) master:{Master?.GetNameWithRole()}", "LoyalDoggy");
             }
             else
             {
@@ -95,7 +95,7 @@ public sealed class LoyalDoggy : RoleBase
             }
             numVotes = 0;//投票を見えなくする
             masterDecision = true;
-            TargetArrow.Add(Player.PlayerId, Master.PlayerId);
+            if (Master != null) TargetArrow.Add(Player.PlayerId, Master.PlayerId);
         }
         return (votedForId, numVotes, doVote);
     }

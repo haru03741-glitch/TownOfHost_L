@@ -39,8 +39,9 @@ public static partial class MeetingHudPatch
             if (voter == null) return false;
             // 締めた後 (結果の表示の間) に遅れて届いた票で、役職の能力 (ゲッサーの撃ちなど) を走らせない
             if (AmongUsClient.Instance.AmHost && __instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
-            // 初手会議で能力を使えない時は、誰に入れても飛ばしとして数える
-            if (AmongUsClient.Instance.AmHost && FirstTurnMeeting.CantAbilityNow)
+            // 初手会議で能力を使えない時は、誰に入れても飛ばしとして数える。
+            // ロイヤルドギーの初手会議の票は能力ではなく主人の指名で、票としては数えないので通す
+            if (AmongUsClient.Instance.AmHost && FirstTurnMeeting.CantAbilityNow && voter.GetRoleClass() is not TownOfHostL.Roles.Crewmate.LoyalDoggy)
             {
                 MeetingVoteManager.Instance?.SetVote(srcPlayerId, MeetingVoteManager.Skip);
                 return true;
