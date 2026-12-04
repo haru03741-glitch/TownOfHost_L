@@ -124,8 +124,10 @@ namespace TownOfHostL
                         //ロビーキルチート
                         var client = __instance.GetClient();
                         if (client == null) return false;
-                        if (Options.CheaterAutoBan.GetBool()) BanManager.AddBanPlayer(client, true);
-                        AmongUsClient.Instance.KickPlayer(client.Id, false);
+                        // 自動 BAN はこの部屋の BAN と、次の部屋でも効く手元の BAN リストの両方
+                        bool autoBan = Options.CheaterAutoBan.GetBool();
+                        if (autoBan) BanManager.AddBanPlayer(client, true);
+                        AmongUsClient.Instance.KickPlayer(client.Id, autoBan);
                         Logger.Info($"LobbyKillCancel {client.PlayerName}, FriendCode={client.FriendCode}, ProductUserId={client.ProductUserId}", "RPCHandlerPatch");
                         return false;
                     }
