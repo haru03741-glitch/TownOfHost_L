@@ -217,7 +217,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     void ShootByPet()
     {
         if (!Player.IsAlive() || !CanShoot() || nowcool > 0f) return;
-        var target = Player.TryGetKilltarget();
+        var target = PetKill.FindTarget(Player);
         if (target == null) return;
         Logger.Info($"{Player.GetNameWithRole()} : ペットで {target.GetNameWithRole()} を撃つ", "Sheriff");
         CustomRoleManager.OnCheckMurder(Player, target);

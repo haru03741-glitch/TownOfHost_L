@@ -241,7 +241,9 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         {
             case KillMotionOption.MotionNone://キルモーション起こさない＝相手が自爆
                 Kill.Suicide(target);
-                killer.SetKillCooldown();//自身は全くキルしないことになるのでキルクールセットする
+                // 自身は全くキルしないことになるのでキルクールセットする (ペットで撃つ時はクールをホストで数え直している。
+                // キルボタンの無い本人の画面へ守られた演出を送らない)
+                if (!ShootsWithPet) killer.SetKillCooldown();
 
                 info.CanKill = false;
                 return;//通常のキルは起こさない

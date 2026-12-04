@@ -23,11 +23,15 @@ public static class SpiritGuideCards
     private const float MinInterval = 2f;
     private static readonly Dictionary<byte, float> lastSent = new();
 
+    [Attributes.GameModuleInitializer]
+    public static void Init() => lastSent.Clear();
+
     /// <summary>送れたら true。会議中・通信妨害中・間隔の内側・切断済みは送らない</summary>
     public static bool Send(PlayerControl target, params byte[] cards)
     {
         if (!AmongUsClient.Instance.AmHost || target == null || cards == null || cards.Length == 0) return false;
-        if (!GameStates.IsInTask || ExileController.Instance) return false;
+        // イントロが終わるまでは送らない (開始直後の送りを増やさない)
+        if (!GameStates.IsInTask || !Main.introDestroyed || ExileController.Instance) return false;
         if (target.Data == null || target.Data.Disconnected) return false;
         var ship = ShipStatus.Instance;
         if (ship == null || Utils.IsActive(SystemTypes.Comms)) return false;
