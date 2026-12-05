@@ -10,7 +10,7 @@ namespace TownOfHostL.Modules;
 ///
 /// - ホスト: 本編のキルフラッシュと同じ物 (視界 0 + 色の板 + 警報音) を手元で青く出す。
 /// - TOHL を入れた客: 演出の RPC で、その客の手元で同じ物を出させる (視界 0 は設定の送信で)。
-/// - MOD なしの客: 本人の画面の本人の名前に、画面を覆う大きさの半透明の青い四角を足し、光る長さの後に名前を戻す。音は守りの割れる音
+/// - MOD なしの客: 本人の画面の本人の名前に、画面を覆う大きさの半透明の青い四角を足し、光る長さの後に暗いだけの四角へ替え (本編の色が消えた後の暗さ)、少し後に名前を戻す。音は守りの割れる音
 ///   (<see cref="IntroRolePage"/> と同じ型)。視界の外の影は名前より手前に描かれるので、青くなるのは見えている範囲だけ。
 ///   暗転 (視界 0) と一緒に使うと全部影に隠れるので、この時は暗転もリアクターの点滅もしない。
 ///   名前を使えない時 (会議中・イントロの名前を使っている間) は、その 1 回だけ今までの赤い光にする。
@@ -26,14 +26,23 @@ public static class SeerFlash
     // 本編のキルフラッシュ (視界 0 で暗くなった上に、リアクターの赤 (α 0.37) が重なる) と同じ見え方を 1 枚で出す色。
     // 暗くなった明るさを元の約 0.5 倍として、α = 1 - 0.63 × 0.5 ≈ 0.69、色 = 0.37 × 青 / 0.69 ≈ 0.54 × 青
     private const string CoverColor = "#176584B0";
-    private static readonly string Cover = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color={CoverColor}>█</color></size><br>";
+    // 本編のキルフラッシュは、色が消えた後も視界 0 の暗さだけがしばらく残る。その暗さ (画面の平均で元の約 0.56 倍) を出す色。
+    // 影の中は四角より手前で暗くならないので、見えている所を強めに暗くする
+    private const string DarkColor = "#00000099";
+    private static readonly string Cover = MakeCover(CoverColor);
+    private static readonly string DarkCover = MakeCover(DarkColor);
+    private static string MakeCover(string color) => $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color={color}>█</color></size><br>";
 
-    // 暗転と違って見えにくくならないので、暗転の長さより少し長く出す (0.3 秒の設定では客の画面で 0.17 秒ほどしか映らなかった・2026-12-05 実測)
-    private const float ExtraDuration = 0.2f;
+    // 本編のキルフラッシュの客の画面での見え方 (2026-12-05 素の Android で 3 回実測・0.3 秒の設定・どの段もいきなり切り替わる):
+    // 色 0.22〜0.27 秒 → 暗さだけ 0.03〜0.22 秒 (多くは 0.2 秒) → 元へ。
+    // 色の段はキルフラッシュの長さだけ送る (客の画面で 0.3 秒の設定なら色 0.2〜0.27 秒ほど)
+    private const float DarkDuration = 0.2f;
 
     private static OptionItem Mode;
     // 名前に四角を足している人と、その回の番号 (後から来た回の戻しだけを効かせる)
     private static readonly Dictionary<byte, int> showing = new();
+    // 色が消えて暗さだけを出している人
+    private static readonly HashSet<byte> darkening = new();
     private static int generation;
     // 通報から会議の画面が出るまでの間は出さない (四角を足した名前が会議の名前の後に届くと、会議の札に残る)
     private const float BlockAfterReport = 5f;
@@ -50,6 +59,7 @@ public static class SeerFlash
     public static void Init()
     {
         showing.Clear();
+        darkening.Clear();
         generation++;
         blockedUntil = 0f;
     }
@@ -65,7 +75,7 @@ public static class SeerFlash
         => player != null && seer != null && player.PlayerId == seer.PlayerId && showing.ContainsKey(seer.PlayerId)
             && GameStates.IsInGame && !GameStates.IsMeeting;
 
-    public static string Wrap(string name) => Cover + name;
+    public static string Wrap(PlayerControl seer, string name) => (darkening.Contains(seer.PlayerId) ? DarkCover : Cover) + name;
 
     /// <summary>
     /// 青い光を出す。出せない時は false (呼んだ側が今までの赤い光を出す)。
@@ -99,10 +109,11 @@ public static class SeerFlash
 
         int gen = ++generation;
         showing[seer.PlayerId] = gen;
+        darkening.Remove(seer.PlayerId);
         // 覚えている名前は四角なしのまま (戻す時・ほかの送りの比べに使う)。四角を足した名前は直に送る
         HudManagerPatch.LastSetNameDesyncCount++;
-        NameRpcBatcher.Enqueue(clientId, seer.NetId, seer.Data.NetId, Wrap(name), true);
-        _ = new LateTask(() => End(seer, gen), Options.KillFlashDuration.GetFloat() + ExtraDuration, "SeerFlash.End");
+        NameRpcBatcher.Enqueue(clientId, seer.NetId, seer.Data.NetId, Wrap(seer, name), true);
+        _ = new LateTask(() => Darken(seer, gen), Options.KillFlashDuration.GetFloat(), "SeerFlash.Darken");
         PlayChime(seer);
         return true;
     }
@@ -130,10 +141,24 @@ public static class SeerFlash
         => seer.CanUseKillButton()
             || seer.GetCustomRole().GetRoleTypes() is AmongUs.GameOptions.RoleTypes.Impostor or AmongUs.GameOptions.RoleTypes.Shapeshifter or AmongUs.GameOptions.RoleTypes.Phantom;
 
+    /// <summary>色を消し、暗さだけを少し残す (本編のキルフラッシュの終わりと同じ見え方)</summary>
+    private static void Darken(PlayerControl seer, int gen)
+    {
+        if (seer == null || !showing.TryGetValue(seer.PlayerId, out var g) || g != gen) return;
+        if (!GameStates.IsInGame || GameStates.IsMeeting || !CanSend(seer)) { End(seer, gen); return; }
+        var name = NameNow(seer);
+        if (string.IsNullOrEmpty(name)) { End(seer, gen); return; }
+        darkening.Add(seer.PlayerId);
+        HudManagerPatch.LastSetNameDesyncCount++;
+        NameRpcBatcher.Enqueue(seer.GetClientId(), seer.NetId, seer.Data.NetId, Wrap(seer, name), true);
+        _ = new LateTask(() => End(seer, gen), DarkDuration, "SeerFlash.End");
+    }
+
     private static void End(PlayerControl seer, int gen)
     {
         if (seer == null || !showing.TryGetValue(seer.PlayerId, out var g) || g != gen) return;
         showing.Remove(seer.PlayerId);
+        darkening.Remove(seer.PlayerId);
         if (!GameStates.IsInGame || GameStates.IsMeeting || !CanSend(seer)) return;
         var name = NameNow(seer);
         if (!string.IsNullOrEmpty(name)) seer.RpcSetNamePrivate(name, true, seer, force: true);
@@ -146,6 +171,7 @@ public static class SeerFlash
         if (showing.Count == 0) return;
         var ids = new List<byte>(showing.Keys);
         showing.Clear();
+        darkening.Clear();
         generation++;
         foreach (var id in ids)
         {
