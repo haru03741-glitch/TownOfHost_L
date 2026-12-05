@@ -2146,7 +2146,11 @@
   "updateButton": "アップデート",
   "ModUpdate.Button": "★ {0} にアップデート",
   "ModUpdate.Sub": "押すと新しい版を入れます (入れた後に再起動)",
-  "ModUpdate.ChatNotice": "<color=#fff27a><b>【アップデートが来ました】</b></color>\nTOH_L の新しい版 {0} が出ました (今は {1})。\nメインメニューの「★ {0} にアップデート」から入れられます。",
+  "ModUpdate.ChatNotice": [
+    "<color=#fff27a><b>【アップデートが来ました】</b></color>",
+    "TOH_L の新しい版 {0} が出ました (今は {1})。",
+    "メインメニューの「★ {0} にアップデート」から入れられます。"
+  ],
   "updatePleaseWait": "しばらくお待ちください...",
   "updateManually": [
     "アップデートに失敗しました。",
