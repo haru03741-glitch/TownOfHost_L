@@ -4,11 +4,11 @@
 		<GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
 		<GenerateAssemblyInformationalVersionAttribute>false</GenerateAssemblyInformationalVersionAttribute>
 		<Description>Town Of Host_L</Description>
-		<Authors>tukasa0001(EmptyBottle), integral0131, yumenopai</Authors>
+		<Authors>tukasa0001(EmptyBottle), integral0131, yumenopai, haru, waffle</Authors>
 		<langVersion>preview</langVersion>
 		<NoWarn>MSB3246</NoWarn>
 		<PackageId>TownOfHost_L</PackageId>
-		<Company>tukasa0001(EmptyBottle), integral0131, yumenopai</Company>
+		<Company>tukasa0001(EmptyBottle), integral0131, yumenopai, haru, waffle</Company>
 		<Product>TownOfHost_L</Product>
 		<AssemblyName>TownOfHost_L</AssemblyName>
 		<RootNamespace>TownOfHost_L</RootNamespace>
