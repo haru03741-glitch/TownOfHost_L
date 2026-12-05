@@ -51,6 +51,8 @@ public static class ChatShield
     static Phase Wanted()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !PlayerControl.LocalPlayer || !GameData.Instance) return Phase.None;
+        // 試験的設定の中の項目なので、試験的設定が OFF なら何もしない
+        if (Options.ExperimentalMode?.GetBool() != true) return Phase.None;
         if (Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
             && GameStates.IsLobby && !starting && !GameStates.IsFreePlay) return Phase.Lobby;
