@@ -204,7 +204,7 @@ public sealed class CustomNetObject
     /// </summary>
     public static CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId = ColorBlack, bool bodyAtSprite = false)
     {
-        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return null;
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || (GameSession.Current == null && !InLobby) || !PlayerControl.LocalPlayer) return null;
         if (all.Count >= MaxObjects)
         {
             Log.Warn(Tag, $"CNO が多すぎるので作りません ({all.Count} 体)");
@@ -448,6 +448,37 @@ public sealed class CustomNetObject
 
     public void Despawn() => Despawn(sendToServer: true);
 
+    /// <summary>
+    /// ロビーで CNO を使える間か (ホストで、試合が始まる前)。ロビーの CNO は試合の開始の前に必ず消す
+    /// (残ったまま始めると、客の手元の役職の割り当てと開始の待ちが CNO で止まる)
+    /// </summary>
+    public static bool InLobby
+        => GameSession.Current == null && AmongUsClient.Instance && AmongUsClient.Instance.AmHost
+           && !AmongUsClient.Instance.IsGameStarted && GameStates.IsLobby && LobbyBehaviour.Instance;
+
+    /// <summary>ロビーの CNO を全部消す (試合の開始・秒読みの前・人が入った時)</summary>
+    public static void DespawnLobby()
+    {
+        if (GameSession.Current != null || all.Count == 0) return;
+        DespawnAll(sendToServer: true);
+    }
+
+    /// <summary>部屋を出入りした時に、手元の覚えだけを捨てる (物は場面と一緒に消えている)</summary>
+    public static void ForgetAll() => DespawnAll(sendToServer: false);
+
+    // 部屋の全員の手元にプレイヤーができてから出す。入りかけの人 (プレイヤーがまだ無い人) には可視化を送れず、
+    // その人の手元で CNO がプレイヤーの情報を待ち続けて切れる
+    private static bool LobbyClientsReady()
+    {
+        var client = AmongUsClient.Instance;
+        foreach (var c in client.allClients)
+        {
+            if (c == null) continue;
+            if (c.Character == null || c.Character.Data == null || c.Character.Data.Disconnected) return false;
+        }
+        return true;
+    }
+
     private void Despawn(bool sendToServer)
     {
         if (state == State.Gone) return;
@@ -515,7 +546,7 @@ public sealed class CustomNetObject
         if (GameSession.Current != null && inMeeting) lastMeetingAt = now;
         if (all.Count == 0) return;
         var client = AmongUsClient.Instance;
-        if (!client || !client.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return;
+        if (!client || !client.AmHost || (GameSession.Current == null && !InLobby) || !PlayerControl.LocalPlayer) return;
 
         if (now >= seatFixAt)
         {
@@ -645,6 +676,8 @@ public sealed class CustomNetObject
 
     private static bool CanStartSpawn(float now)
     {
+        if (GameSession.Current == null)
+            return InLobby && LobbyClientsReady() && now >= nextSpawnAt;
         if (introEndedAt is not { } intro || now - intro < AfterIntro) return false;
         if (now - lastMeetingAt < AfterMeeting) return false;
         // ヴァイパーの死体が客の画面で溶け切る頃は出し始めない。溶け切る瞬間に Data の無い体 (可視化の前の CNO) がいると、
@@ -797,6 +830,7 @@ public sealed class CustomNetObject
     // first は初めて見た目を送る CNO (その位置も同じ包みで送る)
     private static void SendSprite(float now, string sprite, byte bodyColor, IReadOnlyList<CustomNetObject> targets, CustomNetObject first)
     {
+        if (GameSession.Current == null) { SendLobbySprite(now, sprite, targets, first); return; }
         var client = AmongUsClient.Instance;
         var lp = PlayerControl.LocalPlayer;
         var outfit = lp.Data.Outfits[PlayerOutfitType.Default];
@@ -878,6 +912,53 @@ public sealed class CustomNetObject
             return;
         }
         Log.Info(Tag, $"見た目 {targets.Count} 体 netId={targets[0].pc.NetId} {w.Length} バイト");
+        client.SendOrDisconnect(w);
+        w.Recycle();
+        if (first != null)
+        {
+            SnapToBudget.Record();
+            first.state = State.Sprited;
+            first.stepAt = now + ResnapDelay;
+        }
+    }
+
+    // ロビーの見た目: 名前を変える電文 (SetName) だけで、CNO の名前の字に絵を書く (TownOfHost-Pko のロビーの字と同じ)。
+    // ロビーでは役職が無いので、変身 (Shapeshift) を送ると公式鯖が不正と見てホストを切る (2026-12-05 に Hacking で切られた)
+    private static void SendLobbySprite(float now, string sprite, IReadOnlyList<CustomNetObject> targets, CustomNetObject first)
+    {
+        var client = AmongUsClient.Instance;
+        var lp = PlayerControl.LocalPlayer;
+        // 体は試合中と同じく北の地図の外に置き、絵だけを下げて場所に合わせる (体が場所に立たないように)
+        string name = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite, targets[0].liftLevel));
+        var w = MessageWriter.Get(SendOption.Reliable);
+        w.StartMessage(5);
+        w.Write(client.GameId);
+        foreach (var obj in targets)
+        {
+            obj.pendingSprite = null;
+            try { obj.pc.cosmetics.nameText.text = name; } catch { }
+            w.StartMessage(2);
+            w.WritePacked(obj.pc.NetId);
+            w.Write((byte)RpcCalls.SetName);
+            w.Write(lp.Data.NetId);
+            w.Write(name);
+            w.Write(false);
+            w.EndMessage();
+        }
+        if (first != null)
+        {
+            var nt = first.pc.NetTransform;
+            nt.SnapTo(first.BodyPosition);
+            w.StartMessage(2);
+            w.WritePacked(nt.NetId);
+            w.Write((byte)RpcCalls.SnapTo);
+            NetHelpers.WriteVector2(first.BodyPosition, w);
+            w.Write(nt.lastSequenceId);
+            w.EndMessage();
+        }
+        w.EndMessage();
+        nextSpritePacketAt = now + SpritePacketGap;
+        Log.Info(Tag, $"ロビーの見た目 {targets.Count} 体 netId={targets[0].pc.NetId} {w.Length} バイト");
         client.SendOrDisconnect(w);
         w.Recycle();
         if (first != null)

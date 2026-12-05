@@ -9499,6 +9499,7 @@
   "ReadyArea.Left": "Left side of the room",
   "ReadyArea.Right": "Right side of the room",
   "ReadyAreaSize": "Ready area size",
+  "ReadyAreaForVanilla": "Show the ready area to players without the mod",
   "ReadyByCommand": "Ready by command (/ready)",
   "Ready.Header": "Ready",
   "ReadyAutoStart": "Start when everyone is ready",

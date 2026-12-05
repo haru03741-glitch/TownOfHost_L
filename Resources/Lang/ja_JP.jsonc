@@ -9931,6 +9931,7 @@
   "ReadyArea.Left": "部屋の左側",
   "ReadyArea.Right": "部屋の右側",
   "ReadyAreaSize": "準備OKの場所の広さ",
+  "ReadyAreaForVanilla": "準備OKの場所をMODの無い人にも見せる",
   "ReadyByCommand": "コマンド (/ready) で準備OK",
   "Ready.Header": "準備OK",
   "ReadyAutoStart": "全員が準備OK で開始する",

@@ -337,6 +337,7 @@ public static partial class Options
     public static OptionItem ReadyByArea;
     public static OptionItem ReadyAreaSide;
     public static OptionItem ReadyAreaSize;
+    public static OptionItem ReadyAreaForVanilla;
     public static OptionItem ReadyByCommand;
     public static OptionItem ReadyAutoStart;
     public static OptionItem ReadyAutoStartMinPlayers;
@@ -1093,6 +1094,9 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         ReadyAreaSize = FloatOptionItem.Create("ReadyAreaSize", new(10f, 60f, 5f), 30f, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
             .SetValueFormat(OptionFormat.Percent)
+            .SetGameMode(CustomGameMode.All);
+        // 準備OK の場所を、Mod の無い人の画面にも名前の字の絵 (CNO) で出す
+        ReadyAreaForVanilla = StringOptionItem.Create("ReadyAreaForVanilla", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
             .SetGameMode(CustomGameMode.All);
         ReadyByCommand = StringOptionItem.Create("ReadyByCommand", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
             .SetGameMode(CustomGameMode.All);

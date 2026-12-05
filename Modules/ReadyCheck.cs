@@ -42,6 +42,8 @@ public static class ReadyCheck
     /// <summary>今の部屋で準備OK が働いているか</summary>
     public static bool Active => Enabled;
     private static bool AreaOn => Enabled && Options.ReadyByArea.GetBool();
+    /// <summary>準備OK の場所が働いているか (Mod の無い人へ場所の絵を出すかを ReadyAreaSprite が見る)</summary>
+    public static bool AreaActive => AreaOn;
     private static bool CommandOn => Enabled && Options.ReadyByCommand.GetBool();
 
     public static bool IsReady(byte playerId) => ready.Contains(playerId);
