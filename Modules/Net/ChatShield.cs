@@ -43,7 +43,8 @@ public static class ChatShield
     // 会議: 始まった時刻 (投票欄ができるのを待つ)・投票が終わったか
     static float meetingStartedAt = -1f;
     static bool votingDone;
-    const float MeetingDelay = 5f;
+    /// <summary>会議の始まり (ホストの MeetingHud.Start) から、本編の客へ生死の嘘を送ってよくなるまでの秒数 (投票欄ができるのを待つ)</summary>
+    public const float MeetingDelay = 5f;
     // 本編に無い役職の番号 (客の画面の役職の物を消す)
     const ushort NoRole = 200;
 

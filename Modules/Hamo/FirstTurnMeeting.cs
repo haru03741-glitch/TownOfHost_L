@@ -136,6 +136,17 @@ public static class FirstMeetingChatBlock
     public static bool ShouldBlock(string text)
         => IsBlocking && !string.IsNullOrWhiteSpace(text) && !text.TrimStart().StartsWith("/");
 
+    /// <summary>
+    /// 本編の客の画面で他の全員を死亡扱いにする前 (投票欄ができるのを待つ間) に、止めたい書き込みを受けたら押し出す。
+    /// 押し出したら true (送り直しの控えに入れない)
+    /// </summary>
+    public static bool PushOutBeforeHiding(PlayerControl sender, string text)
+    {
+        if (hiding || sender == null || sender.AmOwner || !ShouldBlock(text)) return false;
+        ChatPushOut.PushOutBlocked(sender);
+        return true;
+    }
+
     static string Notice => Seconds >= UntilEnd
         ? Translator.GetString("FirstMeetingChatBlockedUntilEnd")
         : string.Format(Translator.GetString("FirstMeetingChatBlockedSeconds"), Seconds);
@@ -219,7 +230,9 @@ public static class FirstMeetingChatBlock
             startedAt = Time.time;
             hiding = false;
             if (!active || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-            _ = new LateTask(() => { if (IsBlocking) HideOthersForVanilla(); }, 0.6f, "FirstMeetingChatBlock.Hide");
+            // 本編の客の投票欄は、欄ができる前に死亡扱いが届くと死亡のまま作られ、投票がスキップしかできなくなる。欄ができるのを待ってから送る
+            // (それまでに打たれた止めたい書き込みは、ホストが受けた時に空白で押し出す: PushOutBeforeHiding)
+            _ = new LateTask(() => { if (IsBlocking) HideOthersForVanilla(); }, Modules.Net.ChatShield.MeetingDelay, "FirstMeetingChatBlock.Hide");
             _ = new LateTask(() => { if (GameStates.IsMeeting) Utils.SendMessage(Notice); }, 1.5f, "FirstMeetingChatBlock.Notice");
             if (Seconds < UntilEnd)
                 _ = new LateTask(RestoreForVanilla, Seconds, "FirstMeetingChatBlock.Restore");

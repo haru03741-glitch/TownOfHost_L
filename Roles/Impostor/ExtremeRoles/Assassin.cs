@@ -414,7 +414,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                 AntiBlackout.SendGameData();
                 GameDataSerializePatch.SerializeMessageCount--;
 
-            }, 3, "Assassin-SetDie");
+            }, Modules.Net.ChatShield.MeetingDelay, "Assassin-SetDie"); // 本編の客の投票欄ができてから戻す (欄より先に届くと、死んだ人の欄が死亡のまま作られる)
         }
         else AddRole?.OnStartMeeting();
     }

@@ -112,6 +112,16 @@ public static class ChatPushOut
         else foreach (var id in only) PushOut(sendTo: id);
     }
 
+    /// <summary>止めている書き込み (初手会議のチャット無効化) を押し出す。控えの会話は送り直さない (送り直すと止めた書き込みが見える)。間隔は見せたくないコマンドと同じ</summary>
+    public static void PushOutBlocked(PlayerControl sender)
+    {
+        if (!(GameStates.IsMeeting && sender != null && sender.IsAlive())) return;
+        float now = UnityEngine.Time.realtimeSinceStartup;
+        if (now - hiddenPushedAt < HiddenCommandInterval) return;
+        hiddenPushedAt = now;
+        PushOut(resend: false);
+    }
+
     /// <summary>チャット欄を大きな空白で押し出し、resend なら控えの会話を送り直す (sendTo を省くと全員)</summary>
     public static void PushOut(bool resend = true, byte sendTo = byte.MaxValue)
     {

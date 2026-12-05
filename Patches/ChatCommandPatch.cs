@@ -545,8 +545,10 @@ namespace TownOfHostL
             string[] args = text.Trim().Split(' ');
             bool viaCmd = StripCmd(ref args);
             var command = ChatCommandTable.Find(args[0]);
+            // 初手会議のチャット無効化で、本編の客の画面の死亡扱いがまだ効いていない間の書き込みは押し出す (控えに入れない)
+            bool pushedBlocked = command == null && FirstMeetingChatBlock.PushOutBeforeHiding(player, text);
             // 注意を受けた書き込み (禁止語など) は送り直さない
-            if (command == null && guard == ChatGuard.Result.None) ChatPushOut.Record(player, text);
+            if (command == null && guard == ChatGuard.Result.None && !pushedBlocked) ChatPushOut.Record(player, text);
             // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか見えない。コマンドでない物だけ送り直す
             bool shielded = Modules.Net.ChatShield.Active;
             if (shielded && guard == ChatGuard.Result.None && !viaCmd && Modules.Net.ChatShield.ShouldRelay(text))
