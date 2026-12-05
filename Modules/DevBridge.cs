@@ -192,6 +192,25 @@ static class DevBridge
                 AmongUsClient.Instance.StartCoroutine(AmongUsClient.Instance.CoJoinOnlineGameFromCode(InnerNet.GameCode.GameNameToInt(a.Length > 1 ? a[1] : "AAAAAA")));
                 sb.AppendLine("JOINCODE started");
                 break;
+            // チャットを閉じている時に上に出る知らせを、自分の発言として出す: chatnotify 本文 / 枠の掛かり方も返す
+            case "chatnotify":
+                {
+                    var n = HudManager.Instance.Chat.chatNotification;
+                    if (a.Length > 1)
+                    {
+                        n.gameObject.SetActive(true);
+                        n.SetUp(PlayerControl.LocalPlayer, a[1]);
+                    }
+                    sb.AppendLine($"NOTIFY active={n.gameObject.activeInHierarchy} maskLayer={ChatNotification.maskLayer} name=[{n.playerNameText.text}] color=[{n.playerColorText.text}]");
+                    foreach (var r in n.GetComponentsInChildren<SpriteRenderer>(true))
+                        sb.AppendLine($"  {PathOf(r.transform)} mask={r.maskInteraction} layer={r.sortingLayerName}/{r.sortingOrder} on={r.enabled && r.gameObject.activeInHierarchy} spr={(r.sprite ? r.sprite.name : "-")}");
+                    break;
+                }
+            // 自分の名前の上に仮の二つ名を出す (見た目を試す): titletest 文字 / titletest (消す)
+            case "titletest":
+                TitleSystem.DebugTitle = a.Length > 1 ? string.Join(" ", a.Skip(1)) : null;
+                sb.AppendLine($"TITLETEST {TitleSystem.DebugTitle}");
+                break;
             // 地域の一覧と接続先: regions
             case "regions":
                 foreach (var r in ServerManager.Instance.AvailableRegions)

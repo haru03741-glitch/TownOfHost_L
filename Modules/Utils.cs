@@ -1489,11 +1489,11 @@ public static partial class Utils
         if (AmongUsClient.Instance.IsGameStarted) return;
 
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
-        // 名前の上の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
+        // 部屋の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
         // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
+        // 名前の下 (一番下) に置く (TOH-hamo と同じ)。上に置くと、Mod の人の画面で名前の上に出る二つ名と重なって、名前が埋もれた
         // フリープレイは試合が始まっても IsGameStarted が立たないので、部屋の見出しを付けない (名前の上に重なって出ていた)
-        var header = GameStates.IsFreePlay ? "" : LobbyHeader() + "\r\n";
-        name = header + name;
+        var header = GameStates.IsFreePlay ? "" : "\r\n" + LobbyHeader();
         //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;
         switch (Options.GetSuffixMode())
@@ -1516,6 +1516,7 @@ public static partial class Utils
                 name += $"\r\n<color={Main.ModColor}>{DataManager.player.Customization.Name}</color>";
                 break;
         }
+        name += header;
         if (name == PlayerControl.LocalPlayer.name) lastLobbyHeader = header;
         else if (PlayerControl.LocalPlayer.CurrentOutfitType == PlayerOutfitType.Default)
         {
@@ -1523,23 +1524,25 @@ public static partial class Utils
             lastLobbyHeader = header;
         }
     }
-    /// <summary>今のホストの名前に実際に付いている上の行 (送らなかった周の行で覚えを書き換えない)</summary>
+    /// <summary>今のホストの名前に実際に付いている部屋の行 (送らなかった周の行で覚えを書き換えない)</summary>
     static string lastLobbyHeader;
-    /// <summary>ホストの名前からロビーの上の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
+    /// <summary>ホストの名前からロビーの部屋の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
     public static string StripLobbyHeader(string name)
-        => !string.IsNullOrEmpty(lastLobbyHeader) && name != null && name.StartsWith(lastLobbyHeader, StringComparison.Ordinal) ? name[lastLobbyHeader.Length..] : name;
+        => !string.IsNullOrEmpty(lastLobbyHeader) && name != null && name.EndsWith(lastLobbyHeader, StringComparison.Ordinal)
+            ? name[..^lastLobbyHeader.Length] : StripHostHeader(name);
     /// <summary>
-    /// ロビーの TOHL のホストの名前から、上の行 (モード・GM) を外す。客の画面でも使えるよう、行の形 (1 行目が TOHL の色で始まる) で見分ける
+    /// ロビーの TOHL のホストの名前から、部屋の行 (モード・GM) を外す。客の画面でも使えるよう、行の形 (最後の行が小さい字の TOHL の色で始まる) で見分ける
     /// </summary>
     public static string StripHostHeader(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
-        int nl = name.IndexOf('\n');
-        if (nl < 0 || !(name.StartsWith(HeaderSize + $"<color={Main.ModColor}>", StringComparison.Ordinal) || name.StartsWith($"<color={Main.ModColor}>", StringComparison.Ordinal))) return name;
-        return name[(nl + 1)..];
+        int nl = name.LastIndexOf('\n');
+        if (nl < 0 || !name[(nl + 1)..].StartsWith(HeaderSize + $"<color={Main.ModColor}>", StringComparison.Ordinal)) return name;
+        int end = nl > 0 && name[nl - 1] == '\r' ? nl - 1 : nl;
+        return name[..end];
     }
     /// <summary>
-    /// ロビーのチャットの吹き出しに出す 1 行の名前。上の行 (モード・GM・開発者の印) と下の行 (TOH_L の版など) を外す。
+    /// ロビーのチャットの吹き出しに出す 1 行の名前。部屋の行 (モード・GM)・開発者の印の行・下の行 (TOH_L の版など) を外す。
     /// 本編の吹き出しは名前を 1 行分の高さで置くので、2 行以上あると下の行が本文に重なる
     /// </summary>
     public static string LobbyChatName(string name)
@@ -1549,9 +1552,9 @@ public static partial class Utils
         int nl = s.IndexOfAny(new[] { '\r', '\n' });
         return nl >= 0 ? s[..nl] : s;
     }
-    /// <summary>名前の上の行の字の大きさ。名前より小さくして、チャットや二つ名に重なりにくくする</summary>
+    /// <summary>部屋の行の字の大きさ。名前より小さくして、チャットに重なりにくくする (この字の大きさで始まる行を部屋の行と見分ける)</summary>
     const string HeaderSize = "<size=75%>";
-    /// <summary>ロビーのホストの名前の上に出す行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
+    /// <summary>ロビーのホストの名前の下に出す部屋の行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
     static string LobbyHeader()
     {
         var mode = ModeCatalog.Current.Id switch

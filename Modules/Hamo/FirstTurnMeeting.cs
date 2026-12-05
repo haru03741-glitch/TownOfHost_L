@@ -120,6 +120,12 @@ public static class FirstMeetingChatBlock
     /// <summary>会議の途中で試合が終わった時に、止めている印を次の試合へ持ち越さない</summary>
     public static void Reset() { active = false; hiding = false; }
 
+    /// <summary>
+    /// ホストが本編の客の画面で他の全員を死亡扱いにしている間。この間に借りた人の名前で送る知らせは、
+    /// 客の画面では死者の発言になって見えないので、宛先の本人の名前で送る (ChatCommandPatch.Send)
+    /// </summary>
+    public static bool HidingForVanilla => hiding;
+
     public static bool IsBlocking
         => active && GameStates.IsMeeting && (Seconds >= UntilEnd || Time.time - startedAt < Seconds);
 
@@ -175,11 +181,19 @@ public static class FirstMeetingChatBlock
         hiding = false;
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsMeeting) return;
         if (AntiBlackout.IsCached || AntiBlackout.IsRevertPending) return;
-        foreach (var pc in Main.AllAlivePlayerControls)
+        // 会議中の PlayerInfo は GameDataSerializePatch が中身を書かずに捨てるので、送る間だけ数を立てる。
+        // 立てないと空の情報が届き、客の画面で他の全員が死亡扱いのまま会議が終わるまで残っていた
+        // (お互いの発言が見えず、投票もスキップしかできない。2026-12-05 の報告)
+        GameDataSerializePatch.SerializeMessageCount++;
+        try
         {
-            if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId || pc.IsModClient()) continue;
-            ExtendedPlayerControl.RpcSyncAllNetworkedPlayer(pc.GetClientId());
+            foreach (var pc in Main.AllAlivePlayerControls)
+            {
+                if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId || pc.IsModClient()) continue;
+                ExtendedPlayerControl.RpcSyncAllNetworkedPlayer(pc.GetClientId());
+            }
         }
+        finally { GameDataSerializePatch.SerializeMessageCount--; }
         ResendMeetingNames(0.3f);
         Utils.SendMessage(Translator.GetString("FirstMeetingChatUnblocked"));
         Logger.Info("初手会議のチャット無効化: 時間が来たので元に戻した", "FirstMeetingChatBlock");

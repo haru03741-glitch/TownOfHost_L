@@ -4,8 +4,8 @@ using HarmonyLib;
 namespace TownOfHostL.Patches;
 
 /// <summary>
-/// ロビーの開始ボタンの上の「ホスト: 名前」の欄。TOHL のホストは名前の上にモードなどの行を足しているので、
-/// そのままだと 1 行目 (モード) だけが出て名前が隠れる。この欄では 2 行目からの名前だけを出す (Mod を入れた人の画面だけ)。
+/// ロビーの開始ボタンの上の「ホスト: 名前」の欄。TOHL のホストは名前の下にモードなどの行を足している
+/// (開発者は上に印の行もある) ので、そのままだとモードだけが出て名前が隠れる。この欄では名前の行だけを出す (Mod を入れた人の画面だけ)。
 /// </summary>
 [HarmonyPatch(typeof(HostInfoPanel), nameof(HostInfoPanel.Update))]
 static class HostInfoPanelPatch
@@ -18,9 +18,8 @@ static class HostInfoPanelPatch
             if (text == null) return;
             var s = text.text;
             if (string.IsNullOrEmpty(s) || !s.Contains('\n')) return;
-            var lines = s.Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
-            if (lines.Length < 2) return;
-            text.text = string.Join(" ", lines[1..]);
+            var name = Utils.LobbyChatName(s);
+            if (!string.IsNullOrEmpty(name) && name != s) text.text = name;
         }
         catch (Exception e) { Logger.Exception(e, nameof(HostInfoPanelPatch)); }
     }

@@ -688,6 +688,24 @@ namespace TownOfHostL
                 NoClientWarning.Report(Utils.GetPlayerById(sendTo), "ChatSend");
                 return;
             }
+            // 初手会議のチャットを止めている間は、本編の客の画面で本人以外が死亡扱い。借りた人の名前の知らせは見えないので、
+            // 全員宛ては 1 人ずつに分け、生きている本編の客へは本人の名前で送る (コマンドの返事が出なかった)
+            if (FirstMeetingChatBlock.HidingForVanilla && GameStates.IsMeeting)
+            {
+                if (sendTo == byte.MaxValue)
+                {
+                    foreach (var pc in Main.AllPlayerControls)
+                    {
+                        if (pc == null || pc.AmOwner || pc.Data == null || pc.Data.Disconnected) continue;
+                        int cid = pc.GetClientId();
+                        if (cid < 0) continue;
+                        Send(sender, title, msg, pc.PlayerId, cid);
+                    }
+                    return;
+                }
+                var to = Utils.GetPlayerById(sendTo);
+                if (to != null && to.Data != null && !to.Data.IsDead && !to.IsModClient()) sender = to;
+            }
             if (sendTo == byte.MaxValue && TownOfHostL.Core.ChatSenderName.SplitsBroadcast())
             {
                 foreach (var pc in Main.AllPlayerControls)

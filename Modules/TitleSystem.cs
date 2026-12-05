@@ -305,6 +305,12 @@ public static class TitleSystem
     //  名前の上に出す
     // =====================================================================
     const string ObjectName = "TOHL_TitleText";
+#if DEBUG
+    /// <summary>DevBridge の titletest: 自分の名前の上に仮の二つ名を出す (見た目を試す)</summary>
+    public static string DebugTitle;
+#else
+    const string DebugTitle = null;
+#endif
 
     /// <summary>二つ名の字を作った名前 (nameText の場所)。作っていない人は探さずに済ませる</summary>
     static readonly HashSet<IntPtr> tagged = new();
@@ -313,7 +319,13 @@ public static class TitleSystem
     {
         if (pc == null) return;
         if (pc.AmOwner) Tick();
+#if DEBUG
+        bool debugTitle = DebugTitle != null && pc.AmOwner;
+        bool want = GameStates.IsLobby && (debugTitle || shown.ContainsKey(pc.PlayerId));
+#else
+        const bool debugTitle = false;
         bool want = GameStates.IsLobby && shown.ContainsKey(pc.PlayerId);
+#endif
         // 二つ名の無い人・ロビーの外で、字を作っていなければ何もしない (ほとんどの時はここで終わる)
         if (!want && tagged.Count == 0) return;
         // 名前の上の字は 1 秒に 10 回直せば足りる。人ごとにずらす
@@ -324,7 +336,7 @@ public static class TitleSystem
         if (!want && !tagged.Contains(nameText.Pointer)) return;
 
         var tr = nameText.transform.Find(ObjectName);
-        string text = want && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
+        string text = want && debugTitle ? DebugTitle : want && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
         if (text == null)
         {
             if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
