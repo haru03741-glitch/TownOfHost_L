@@ -260,7 +260,7 @@ public static class ChatShield
     {
         writer.StartMessage(2);
         writer.WritePacked(pc.NetId);
-        writer.Write((byte)RpcCalls.SetRole);
+        writer.Write((byte)RpcCalls.SetRole); // 画面の表は使わない: ロビーの間だけ役職を空にして見せ、試合の始めに本物の役職を送り直すので、表に残す役職が無い
         writer.Write(role);
         writer.Write(true);
         writer.EndMessage();
