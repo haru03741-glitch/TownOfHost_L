@@ -547,10 +547,14 @@ namespace TownOfHostL
             var command = ChatCommandTable.Find(args[0]);
             // 注意を受けた書き込み (禁止語など) は送り直さない
             if (command == null && guard == ChatGuard.Result.None) ChatPushOut.Record(player, text);
+            // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか見えない。コマンドでない物だけ送り直す
+            bool shielded = Modules.Net.ChatShield.Active;
+            if (shielded && guard == ChatGuard.Result.None && !viaCmd && Modules.Net.ChatShield.ShouldRelay(text))
+                Modules.Net.ChatShield.Relay(player, (byte)RpcCalls.SendChat, w => w.Write(text));
 
             // 見せたくないコマンドを /cmd 無しで送られた時は、本編がもう全員に配っているので、返事より先に空白で押し出す
             // (後に押し出すと、返事まで画面の上へ消える)。返事の間隔で止めた時も押し出す
-            bool pushedOut = command?.Remote != null && command.Hidden && !viaCmd;
+            bool pushedOut = command?.Remote != null && command.Hidden && !viaCmd && !shielded;
             if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player);
 
             bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
@@ -817,10 +821,22 @@ namespace TownOfHostL
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
     class AddChatPatch
     {
-        public static bool Prefix(string chatText)
+        public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, string chatText)
         {
             if (chatText != null && chatText.TrimStart('\n', '\r', ' ').StartsWith("/cmd")) return false;
+            // 客の画面では、他の客が /cmd 無しで打ったコマンドを出さない (ホストに届けば動く。他の人に見せない)
+            if (IsOthersCommand(sourcePlayer, chatText)) return false;
             return true;
+        }
+
+        static bool IsOthersCommand(PlayerControl source, string text)
+        {
+            if (string.IsNullOrEmpty(text) || source == null || AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return false;
+            if (source.AmOwner || source.OwnerId == AmongUsClient.Instance.HostId) return false;
+            var t = text.TrimStart('\n', '\r', ' ');
+            if (!t.StartsWith('/')) return false;
+            var space = t.IndexOf(' ');
+            return ChatCommandTable.Find(space < 0 ? t : t[..space]) != null;
         }
         public static void Postfix(string chatText)
         {

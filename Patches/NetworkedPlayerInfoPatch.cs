@@ -14,8 +14,15 @@ class GameDataSerializePatch
     
     public static bool DontTouch;
 
-    public static bool Prefix(NetworkedPlayerInfo __instance, ref bool __result)
+    public static bool Prefix(NetworkedPlayerInfo __instance, ref bool __result, [HarmonyArgument(1)] bool initialState)
     {
+        // ロビーのコマンド隠しの間は、全員への配りを本人と他の客で送り分ける (生成の時の書き出しは止めない)
+        if (SerializeMessageCount == 0 && !initialState && Modules.Net.ChatShield.TrySplitBroadcast(__instance))
+        {
+            __instance.ClearDirtyBits();
+            __result = false;
+            return false;
+        }
         if (AmongUsClient.Instance == null || !GameStates.IsInGame)
         {
             __result = true;

@@ -27,13 +27,18 @@ public static class ObsServer
     static Thread thread;
     static volatile string stateJson = "{}";
     static long lastRequestMs = -100000;
-    static float nextRetry, nextBuild;
+    static volatile string infoJson = "{}";
+    static long lastInfoMs = -100000;
+    static float nextRetry, nextBuild, nextInfo;
+    /// <summary>部屋コードなど (/obs の項目) を出すページ。?item=部屋コード で 1 つだけ</summary>
+    public static string RoomUrl => $"http://localhost:{Port}/room";
     static int builtVersion = -1, builtVoteVersion = -1;
 
     /// <summary>毎フレーム (メインスレッド)。設定に合わせて始め・止め、読まれている間だけ中身を作り直す</summary>
     public static void Tick()
     {
-        if (!StreamHub.ObsOn.Value)
+        // 配信の板 (操作盤の OBS) か、部屋の情報 (/obs) のどちらかが ON の間だけ開く
+        if (!StreamHub.ObsOn.Value && !ObsOutput.Enabled)
         {
             Stop();
             Error = null;
@@ -46,9 +51,16 @@ public static class ObsServer
             Start();
             if (listener == null) return;
         }
+        var now = Time.unscaledTime;
+        // 部屋の情報: 読まれている間だけ 0.5 秒ごとに作る
+        if (Environment.TickCount64 - Interlocked.Read(ref lastInfoMs) <= 5000 && now >= nextInfo)
+        {
+            nextInfo = now + 0.5f;
+            try { infoJson = ObsOutput.Enabled ? ObsOutput.InfoJson() : "{\"off\":true}"; }
+            catch (Exception ex) { Logger.Exception(ex, nameof(ObsServer)); }
+        }
         // 5 秒読まれていなければ作らない
         if (Environment.TickCount64 - Interlocked.Read(ref lastRequestMs) > 5000) return;
-        var now = Time.unscaledTime;
         if (builtVersion == StreamHub.Version && builtVoteVersion == MapVote.Version && now < nextBuild) return;
         builtVersion = StreamHub.Version;
         builtVoteVersion = MapVote.Version;
@@ -198,6 +210,12 @@ public static class ObsServer
             case "/":
                 Interlocked.Exchange(ref lastRequestMs, Environment.TickCount64);
                 return ("200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(Page));
+            case "/info":
+                Interlocked.Exchange(ref lastInfoMs, Environment.TickCount64);
+                return ("200 OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(infoJson));
+            case "/room":
+                Interlocked.Exchange(ref lastInfoMs, Environment.TickCount64);
+                return ("200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(RoomPage));
             default:
                 return ("404 Not Found", "text/plain", Encoding.ASCII.GetBytes("not found"));
         }
@@ -272,6 +290,54 @@ function render(s){
   vl.replaceChildren(...s.vote.maps.map(m=>{const r=el('div','vrow'+(m.c>0&&m.c===top?' lead':''));r.append(el('span','',m.n));
    const tr=el('div','track');const b=el('div','bar');b.style.width=(top?100*m.c/top:0)+'%';tr.append(b);r.append(tr);r.append(el('span','count',String(m.c)));return r}))}}
 async function poll(){try{const r=await fetch('/state',{cache:'no-store'});if(r.ok)render(await r.json())}catch(e){}setTimeout(poll,1000)}
+poll();
+</script></body></html>
+""";
+
+    // ===== 部屋の情報のページ (/obs の項目) =====
+    // ?item=部屋コード (名前かファイル名・, で複数)・?label=0 で名前を隠す・?size=字の大きさ(px)・?color=字の色 (#は%23 か省く)
+    // ?bg=0 で板を消して字だけ・?row=1 で横並び・?align=left|center|right・?empty=1 で空の項目も出す
+
+    const string RoomPage = """
+<!doctype html>
+<html><head><meta charset="utf-8"><title>TOHL Room</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:#eef2ff;font-family:"BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden}
+#wrap{display:inline-flex;flex-direction:column;gap:4px;padding:10px 16px;margin:8px;border-radius:14px;background:rgba(15,18,38,.88);border:1.5px solid rgba(92,122,199,.55);font-size:28px;font-weight:700;line-height:1.3;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+#wrap.row{flex-direction:row;gap:22px}
+#wrap.plain{background:none;border:none;padding:0}
+.it{white-space:nowrap}
+.k{color:#9eadcc;margin-right:.45em;font-size:.72em}
+.v{font-variant-numeric:tabular-nums}
+.hide{display:none}
+</style></head><body>
+<div id="wrap" class="hide"></div>
+<script>
+const qs=new URLSearchParams(location.search);
+const want=(qs.get('item')||qs.get('items')||'').split(',').map(s=>s.trim().replace(/\.txt$/,'')).filter(s=>s);
+const showLabel=qs.get('label')!=='0'&&!(want.length===1&&qs.get('label')==null);
+const showEmpty=qs.get('empty')==='1';
+const wrap=document.getElementById('wrap');
+if(qs.get('row')==='1')wrap.classList.add('row');
+if(qs.get('bg')==='0')wrap.classList.add('plain');
+const size=+qs.get('size');if(size>0)wrap.style.fontSize=size+'px';
+let color=qs.get('color');if(color){if(/^[0-9a-fA-F]{3,8}$/.test(color))color='#'+color;wrap.style.color=color}
+const align=qs.get('align');if(align){document.body.style.textAlign=align;wrap.style.alignItems=align==='center'?'center':align==='right'?'flex-end':'flex-start'}
+const sc=+qs.get('scale');if(sc>0){wrap.style.transform=`scale(${sc})`;wrap.style.transformOrigin='left top'}
+const rows=new Map();
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function render(s){
+ if(!s.items){wrap.classList.add('hide');return}
+ const items=want.length?want.map(w=>s.items.find(i=>i.k===w||i.f===w)).filter(i=>i):s.items;
+ let any=false;
+ for(const it of items){
+  let r=rows.get(it.k);
+  if(!r){r=el('div','it');if(showLabel)r.append(el('span','k',it.k));r.append(el('span','v'));wrap.append(r);rows.set(it.k,r)}
+  const shown=it.v!==''||showEmpty;r.classList.toggle('hide',!shown);if(shown)any=true;
+  r.querySelector('.v').textContent=it.v}
+ wrap.classList.toggle('hide',!any)}
+async function poll(){try{const r=await fetch('/info',{cache:'no-store'});if(r.ok)render(await r.json())}catch(e){}setTimeout(poll,500)}
 poll();
 </script></body></html>
 """;

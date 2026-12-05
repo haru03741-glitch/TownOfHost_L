@@ -386,6 +386,27 @@ static class DevBridge
                 else PetAbility.Pressed(PlayerControl.LocalPlayer);
                 sb.AppendLine($"PET self={PlayerControl.LocalPlayer.Data?.Role?.Role} kill={HudManager.Instance.KillButton.isActiveAndEnabled} prog={PlayerControl.LocalPlayer.GetRoleClass()?.GetProgressText()}");
                 break;
+            case "shieldtest":
+                sb.AppendLine(TownOfHostL.Modules.Net.ChatShield.DebugSelfTest(a.Length > 1 && a[1].Trim() == "hold"));
+                break;
+            // 体の見え方: vis 0
+            case "vis":
+                {
+                    var va = a[1].Trim().Split(' ');
+                    var t = Utils.GetPlayerById(byte.Parse(va[0]));
+                    if (va.Length > 1) t.Visible = va[1] == "1";
+                    sb.AppendLine($"VIS layer={LayerMask.LayerToName(t.gameObject.layer)} visible={t.Visible} dead={t.Data?.IsDead} active={t.gameObject.activeSelf}");
+                    break;
+                }
+            // 手元のチャット欄の書き込み (名前: 本文)
+            case "chatlog":
+                foreach (var b in HudManager.Instance.Chat.chatBubblePool.activeChildren)
+                {
+                    var cb = b.TryCast<ChatBubble>();
+                    if (cb) sb.AppendLine("CHAT " + cb.NameText.text.Replace("\n", " ") + ": " + cb.TextArea.text.Replace("\n", " "));
+                }
+                sb.AppendLine("DEAD " + string.Join(",", GameData.Instance.AllPlayers.ToArray().Select(d => $"{d.PlayerId}:{d.IsDead}")));
+                break;
             case "text":
                 {
                     sb.AppendLine("NAME " + PlayerControl.LocalPlayer.cosmetics.nameText.text.Replace("\n", "\\n"));

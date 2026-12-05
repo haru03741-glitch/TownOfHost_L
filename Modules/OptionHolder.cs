@@ -349,6 +349,7 @@ public static partial class Options
     public static OptionItem RoleAssigningAlgorithm;
 
     public static OptionItem ApplyDenyNameList;
+    public static OptionItem HideLobbyCommands;
     public static OptionItem KickPlayerFriendCodeNotExist;
     public static OptionItem ApplyBanList;
     public static OptionItem AntiCheat;
@@ -1113,6 +1114,9 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
+        // ロビーで /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)
+        HideLobbyCommands = BooleanOptionItem.Create("HideLobbyCommands", false, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.All);
 
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);
         ApplyDenyNameList = StringOptionItem.Create("ApplyDenyNameList", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)

@@ -38,7 +38,8 @@ public static class ObsOutput
     };
 
     static bool? enabled;
-    static bool Enabled
+    /// <summary>/obs が ON (ファイルを書く・ブラウザ用のページ http://localhost:52540/room も開く)</summary>
+    public static bool Enabled
     {
         get
         {
@@ -164,6 +165,19 @@ public static class ObsOutput
         Write("まとめ.txt", all.ToString().TrimEnd());
     }
 
+    /// <summary>ブラウザ用のページ (/room) に渡す中身。項目の名前と字の組を並びのまま (メインスレッドで呼ぶ)</summary>
+    public static string InfoJson()
+    {
+        var items = new System.Text.Json.Nodes.JsonArray();
+        foreach (var (file, label, value) in Items)
+        {
+            string text;
+            try { text = value() ?? ""; } catch { text = ""; }
+            items.Add(new System.Text.Json.Nodes.JsonObject { ["k"] = label, ["f"] = Path.GetFileNameWithoutExtension(file), ["v"] = text });
+        }
+        return new System.Text.Json.Nodes.JsonObject { ["items"] = items }.ToJsonString();
+    }
+
     static void Write(string file, string text)
     {
         if (written.TryGetValue(file, out var old) && old == text) return;
@@ -194,7 +208,9 @@ public static class ObsOutput
             enabled = true;
             next = 0f;
             HostNote.Post($"<b>OBS</b>: ON\n{Dir}\n" + string.Join(" / ", Items.Select(i => i.file)) + " / まとめ.txt\n" +
-                "OBS の「テキスト (GDI+)」→「ファイルから読み取り」で、出したいファイルを選んでください。/obs でもう一度押すと OFF");
+                "OBS の「テキスト (GDI+)」→「ファイルから読み取り」で、出したいファイルを選んでください。\n" +
+                $"ブラウザでも出せます: OBS の「ブラウザ」に {Streaming.ObsServer.RoomUrl} (全部) か {Streaming.ObsServer.RoomUrl}?item=部屋コード (1 つだけ)\n" +
+                "/obs でもう一度押すと OFF");
         }
         else
         {

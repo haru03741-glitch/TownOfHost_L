@@ -42,6 +42,18 @@ namespace TownOfHostL
             var rpcType = (RpcCalls)callId;
             // 本編の客なら送らない電文の受け口 (ホストのみ)
             if (RpcGuard.ShouldDrop(__instance, rpcType, reader)) return false;
+            // ロビーのコマンド隠しの間は、客の定型文もホストにしか見えないので送り直す
+            if (rpcType == RpcCalls.SendQuickChat && Modules.Net.ChatShield.Active)
+            {
+                var copy = MessageReader.Get(reader);
+                try
+                {
+                    var bytes = copy.ReadBytes(copy.BytesRemaining);
+                    Modules.Net.ChatShield.Relay(__instance, callId, w => w.Write(bytes));
+                }
+                catch (Exception ex) { Logger.Exception(ex, "ChatShield"); }
+                finally { copy.Recycle(); }
+            }
             if (Logger.IsTagEnabled("ReceiveRPC")) Log.Info("ReceiveRPC", $"{__instance?.Data?.PlayerId}({__instance?.Data?.PlayerName}):{callId}({RPC.GetRpcName(callId)})");
             switch (rpcType)
             {
