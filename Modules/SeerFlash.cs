@@ -23,7 +23,10 @@ public static class SeerFlash
     // 四角の大きさ (%)。IntroRolePage で画面を覆うと確かめた大きさ
     private const int CoverSize = 12000;
     private const string FontName = "NotoSansJP-Regular SDF";
-    private static readonly string Cover = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color=#2ABBF580>█</color></size><br>";
+    // 本編のキルフラッシュ (視界 0 で暗くなった上に、リアクターの赤 (α 0.37) が重なる) と同じ見え方を 1 枚で出す色。
+    // 暗くなった明るさを元の約 0.5 倍として、α = 1 - 0.63 × 0.5 ≈ 0.69、色 = 0.37 × 青 / 0.69 ≈ 0.54 × 青
+    private const string CoverColor = "#176584B0";
+    private static readonly string Cover = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color={CoverColor}>█</color></size><br>";
 
     // 暗転と違って見えにくくならないので、暗転の長さより少し長く出す (0.3 秒の設定では客の画面で 0.17 秒ほどしか映らなかった・2026-12-05 実測)
     private const float ExtraDuration = 0.2f;
@@ -95,8 +98,32 @@ public static class SeerFlash
         HudManagerPatch.LastSetNameDesyncCount++;
         NameRpcBatcher.Enqueue(clientId, seer.NetId, seer.Data.NetId, Wrap(name), true);
         _ = new LateTask(() => End(seer, gen), Options.KillFlashDuration.GetFloat() + ExtraDuration, "SeerFlash.End");
+        PlayChime(seer);
         return true;
     }
+
+    /// <summary>
+    /// 暗転とリアクターの音の代わりに、守りの失敗の音 (本人の画面のどこにいても同じ大きさ) を本人にだけ鳴らす。
+    /// 受け手を殺し手にした守られたキルの失敗を、本人宛てに送る。受け手の画面ではキルクールが最初から数え直しになるので、
+    /// 本人の画面でキルボタンを持つ人には鳴らさない。守りの割れる絵は対象の所に出るので、本人から一番遠い人を対象にする。
+    /// </summary>
+    private static void PlayChime(PlayerControl seer)
+    {
+        if (HasKillButtonOnOwnScreen(seer)) return;
+        PlayerControl far = null;
+        float best = -1f;
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc == seer || pc.Data == null || pc.Data.Disconnected) continue;
+            float d = ((Vector2)(pc.transform.position - seer.transform.position)).sqrMagnitude;
+            if (d > best) { best = d; far = pc; }
+        }
+        seer.RpcProtectedMurderPlayer(far ?? seer);
+    }
+
+    private static bool HasKillButtonOnOwnScreen(PlayerControl seer)
+        => seer.CanUseKillButton()
+            || seer.GetCustomRole().GetRoleTypes() is AmongUs.GameOptions.RoleTypes.Impostor or AmongUs.GameOptions.RoleTypes.Shapeshifter or AmongUs.GameOptions.RoleTypes.Phantom;
 
     private static void End(PlayerControl seer, int gen)
     {
