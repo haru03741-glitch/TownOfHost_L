@@ -5,6 +5,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
+// TownOfHost-Shell (sijimi2222/TownOfHost-Shell@5fed59da・GPL-3.0) のブッチャーを元に書き直した。
 // ブッチャー: キルクールが短いが、キルのたびに決めた時間だけ動けない。トラッパーを殺した時は、罠と拘束の長い方だけ動けない。
 public sealed class Butcher : RoleBase, IImpostor
 {

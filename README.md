@@ -189,6 +189,8 @@ Thank you for finding and using TOH_L!<br>
   - チャットを大きな空白で押し出す処理
 - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko)
   - ドラキュラ・サイレントキラー・迷者 (英雄・罪人・弔人)
+- [TownOfHost-Shell](https://github.com/sijimi2222/TownOfHost-Shell)
+  - ブッチャー
 - [TownOfHost-hamo](https://github.com/rar006/TownOfHost-hamo)
   - hamo から移した役職 (役職の From ごと):
     - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター

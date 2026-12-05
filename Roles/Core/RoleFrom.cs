@@ -31,6 +31,7 @@ public enum From
     TownOfHost_hamo,
     TownOfHost_Temp,
     EndlessHostRoles,
+    TownOfHost_Shell,
 }
 
 public static class RoleFrom
@@ -58,6 +59,7 @@ public static class RoleFrom
         [CustomRoles.Blinder] = From.TownOfHost_Y,
         [CustomRoles.Bomber] = From.TownOfHost_K,
         [CustomRoles.BountyHunter] = From.TheOtherRoles,
+        [CustomRoles.Butcher] = From.TownOfHost_Shell,
         [CustomRoles.Busker] = From.EndlessHostRoles,
         [CustomRoles.ChainShifter] = From.TownOfHost_Y,
         [CustomRoles.Chairman] = From.TownOfHost_Y,
@@ -285,6 +287,7 @@ public static class RoleFrom
             From.TownOfHost_hamo => "<#fb85ff>TownOfHost-hamo</color>",
             From.TownOfHost_Temp => "<#b4b4b4>TownOfHost_Temp</color>",
             From.EndlessHostRoles => "<#ff8c8c>EndlessHostRoles</color>",
+            From.TownOfHost_Shell => "<#aa00ff>TownOfHost_Shell</color>",
             _ => "",
         };
         if (name.Length == 0) return "";
