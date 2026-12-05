@@ -89,13 +89,14 @@ public static class MeetingEscape
     /// 会議の終わりなら暗転対策が身代わりを配るが、抜ける時は本人だけが先に演出を終えるので、本人の画面の頭数をここでそろえる。
     /// そろえられない (生きている人が少なすぎる) 時は false
     /// </summary>
-    private static bool PrepareView(PlayerControl pc, List<PlayerControl> dummies)
+    /// <param name="extraCrew">本人の画面でだけ生きているクルーに見せている人数 (死んだ人を一時的に生きて見せた分)</param>
+    internal static bool PrepareView(PlayerControl pc, List<PlayerControl> dummies, int extraCrew = 0)
     {
         var alive = new List<PlayerControl>();
         foreach (var t in Main.AllAlivePlayerControls)
             if (t != null && t.Data != null && !t.Data.Disconnected) alive.Add(t);
         var killers = alive.FindAll(t => RoleView.IsKillerRole(RoleView.Screen(t, pc)));
-        int crew = alive.Count - killers.Count;
+        int crew = alive.Count - killers.Count + extraCrew;
 
         var plan = new List<(PlayerControl target, RoleTypes role)>();
         if (killers.Count == 0)

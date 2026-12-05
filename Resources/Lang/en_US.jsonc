@@ -8789,7 +8789,15 @@
   "CmdHelp.ws": "Whisper to a player",
   "CmdHelp.tc": "Send to the living impostors only (meetings)",
   "CmdHelp.lc": "Send to your living lover only (meetings)",
-  "CmdHelp.brackout": "Fix a blacked-out screen (also Left Ctrl+K+L)",
+  "CmdHelp.brackout": "Bring back players stuck on a black or frozen screen (host/moderators: everyone or one player, others: yourself)",
+  "CommandUsage.Brackout": "[ID or name]",
+  "ScreenRescue.Done": [
+    "Fixed the screen of: {0}",
+    "(They go through a \"No one was ejected\" screen and return to the ship)"
+  ],
+  "ScreenRescue.Wait": "Just fixed a moment ago. Wait about 10 seconds and try again: {0}",
+  "ScreenRescue.NotFound": "Player not found. Put an ID or name after /bo (see /id)",
+  "ScreenRescue.NotInGame": "/bo works only during a game",
   "CommandList.Moderator": "Moderator commands:",
   "CommandList.HostHint": "Most of these are also on the panel from the ≡ button at the bottom left.",
   "ChatPushOut.Title": "Recent chat",

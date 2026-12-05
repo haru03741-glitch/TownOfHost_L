@@ -401,9 +401,13 @@ public static class ChatCommandTable
             Host = Modules.TeamChat.StandCommand,
             Remote = Modules.TeamChat.StandCommand,
         },
+        // 暗転・画面の固まりから戻す (Modules/Net/ScreenRescue)。ホストとモデレーターは全員か 1 人、他の人は自分
         new("/brackout", "/bo")
         {
-            Host = _ => { if (GameStates.InGame) Main.AllPlayerControls.Do(pc => pc.KillFlash()); },
+            Usage = "CommandUsage.Brackout",
+            ForModerator = true,
+            Host = Modules.Net.ScreenRescue.HostCommand,
+            Remote = Modules.Net.ScreenRescue.SelfCommand,
         },
     };
 

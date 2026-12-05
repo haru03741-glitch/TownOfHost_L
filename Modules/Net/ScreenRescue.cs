@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AmongUs.GameOptions;
+using Hazel;
+using InnerNet;
+using TownOfHostL.Attributes;
+using TownOfHostL.Roles.Core;
+using UnityEngine;
+using static TownOfHostL.Translator;
+
+namespace TownOfHostL.Modules.Net;
+
+/// <summary>
+/// /bo: 暗転したまま・画面が固まったまま (動けない・HUD が出ない・湧き位置の選択や演出から抜けられない) の人を、試合へ戻す (本編の客にも効く)。
+///
+/// タスクの場面では、本人の画面にだけ見えない会議を出してすぐ閉じる。本編は会議を閉じると「誰も追放されなかった」の演出を経て、
+/// 開いていた画面 (湧き位置の選択など) を閉じ、HUD・操作・画面の暗さを全部戻してタスクの場面へ戻す (ExileController.ReEnableGameplay)。
+/// 演出の終わりに本人の手元の頭数で試合の終わりを判定して黒いまま止まらないよう、会議から抜ける時 (MeetingEscape) と同じく頭数をそろえる。
+/// その前に、全員の本当の生死・本人の視界・名前を送り直す (ずれていると、暗転や「みんな死んでいる」見え方になる)。
+/// 会議・追放の演出の間は、本物の会議の画面を壊さないよう、視界と名前だけを直す。ホスト自身は手元で同じ戻しをする。
+/// </summary>
+public static class ScreenRescue
+{
+    private const string Tag = nameof(ScreenRescue);
+    // 閉じてから「誰も追放されなかった」の演出が終わるまで (実機で約 10 秒)。終わってから見え方を戻し、会議を消す
+    private const float CutsceneSeconds = 11f;
+    // 同じ人へ続けて使える間隔 (演出の途中で重ねない)
+    private const float Cooldown = 13f;
+
+    private static readonly Dictionary<byte, float> lastAt = new();
+    private static int generation;
+
+    [GameModuleInitializer]
+    public static void Init()
+    {
+        lastAt.Clear();
+        generation++;
+    }
+
+    /// <summary>ホスト・モデレーター: /bo で全員、/bo ID か名前 でその人</summary>
+    public static void HostCommand(ChatCommandContext c)
+    {
+        var words = c.Args.Where(a => a.Length > 0).ToArray();
+        List<PlayerControl> targets;
+        if (words.Length < 2) targets = Main.AllPlayerControls.Where(p => p != null).ToList();
+        else
+        {
+            var arg = string.Join(" ", words.Skip(1));
+            var pc = byte.TryParse(arg, out var id) ? Utils.GetPlayerById(id) : ChatCommands.FindPlayer(arg);
+            if (pc == null)
+            {
+                Reply(c.Player, GetString("ScreenRescue.NotFound"));
+                return;
+            }
+            targets = new() { pc };
+        }
+        Run(c.Player, targets);
+    }
+
+    /// <summary>他の人: /bo で自分の画面を直す</summary>
+    public static void SelfCommand(ChatCommandContext c) => Run(c.Player, new() { c.Player });
+
+    private static void Run(PlayerControl by, List<PlayerControl> targets)
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        if (!GameStates.IsInGame || GameEndChecker.BlocksRoleSend)
+        {
+            Reply(by, GetString("ScreenRescue.NotInGame"));
+            return;
+        }
+        var done = new List<string>();
+        var waiting = new List<string>();
+        foreach (var pc in targets)
+        {
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
+            try
+            {
+                if (!Rescue(pc)) waiting.Add(pc.GetPlainName());
+                else done.Add(pc.GetPlainName());
+            }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+        }
+        var text = done.Count > 0 ? string.Format(GetString("ScreenRescue.Done"), string.Join("・", done)) : "";
+        if (waiting.Count > 0) text += (text != "" ? "\n" : "") + string.Format(GetString("ScreenRescue.Wait"), string.Join("・", waiting));
+        if (text != "") Reply(by, text);
+    }
+
+    private static void Reply(PlayerControl to, string text)
+    {
+        if (to == null || to.AmOwner) HostNote.Post(text);
+        else Utils.SendMessageAutoSplit(text, true, sendTo: to.PlayerId);
+    }
+
+    /// <summary>1 人を直す。続けて使い過ぎた時は false</summary>
+    private static bool Rescue(PlayerControl pc)
+    {
+        float now = Time.realtimeSinceStartup;
+        if (lastAt.TryGetValue(pc.PlayerId, out var last) && now - last < Cooldown) return false;
+        lastAt[pc.PlayerId] = now;
+
+        bool calm = GameStates.IsInTask && !ExileController.Instance && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
+                    && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch;
+        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面を直す ({(calm ? "全部" : "見え方だけ")})", Tag);
+
+        FixVision(pc);
+        if (!calm)
+        {
+            Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
+            return true;
+        }
+        if (pc.AmOwner)
+        {
+            ResetLocal();
+            Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
+            return true;
+        }
+
+        // 本当の生死をそろえてから、演出の終わりの試合終了の判定用の頭数をそろえ、見えない会議を閉じる
+        SendRealPlayers(pc);
+        var ghosts = new List<NetworkedPlayerInfo>();
+        bool ready = MeetingEscape.PrepareView(pc, new List<PlayerControl>());
+        if (!ready)
+        {
+            // 生きている人が少ない時は、死んだクルーを演出の間だけ本人の画面で生きていることにして、頭数を足す
+            var dead = Main.AllPlayerControls
+                .Where(t => t != null && t.PlayerId != pc.PlayerId && t.Data != null && !t.Data.Disconnected && t.Data.IsDead
+                            && !TownOfHostL.Core.CustomNetObject.Is(t) && LooksCrewGhost(t, pc))
+                .Select(t => t.Data).ToList();
+            for (int n = 1; n <= dead.Count && !ready; n++)
+            {
+                if (!MeetingEscape.PrepareView(pc, new List<PlayerControl>(), n)) continue;
+                ready = true;
+                ghosts = dead.Take(n).ToList();
+            }
+        }
+        // それでもそろえられない (生きている人が 2 人以下など) 時は、演出を通さずに見え方だけ直す
+        if (!ready)
+        {
+            Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面の頭数をそろえられないので、見え方だけ直す", Tag);
+            Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
+            return true;
+        }
+        if (ghosts.Count > 0) SendPlayers(pc, ghosts, asAlive: true);
+        if (!SendCloseMeeting(pc))
+        {
+            if (ghosts.Count > 0) SendRealPlayers(pc);
+            Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
+        }
+        return true;
+    }
+
+    // 本人の画面で、クルーの幽霊に見えている (生きていることにした時にクルーとして数えられる)
+    private static bool LooksCrewGhost(PlayerControl t, PlayerControl seer)
+    {
+        var role = RoleView.Screen(t, seer);
+        return role != RoleTypes.ImpostorGhost && !RoleView.IsKillerRole(role) && !t.Is(CustomRoleTypes.Impostor);
+    }
+
+    // 見えない会議を出して閉じる。演出が終わってから会議を消し、見え方を戻す
+    private static bool SendCloseMeeting(PlayerControl pc)
+    {
+        if (!HudManager.InstanceExists || HudManager.Instance.MeetingPrefab == null) return false;
+        int clientId = pc.GetClientId();
+        if (clientId < 0) return false;
+        var client = AmongUsClient.Instance;
+        uint hudId = client.NetIdCnt;
+        client.NetIdCnt = hudId + 1U;
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        try
+        {
+            writer.StartMessage(6);
+            writer.Write(client.GameId);
+            writer.WritePacked(clientId);
+            // 見えない会議を出す (投票欄は無し)
+            writer.StartMessage(4);
+            writer.WritePacked(HudManager.Instance.MeetingPrefab.SpawnId);
+            writer.WritePacked(-2);
+            writer.Write((byte)SpawnFlags.None);
+            writer.WritePacked(1);
+            writer.WritePacked(hudId);
+            writer.StartMessage(1);
+            writer.WritePacked(0);
+            writer.EndMessage();
+            writer.EndMessage();
+            // すぐ閉じる (「誰も追放されなかった」の演出を経て、タスクの場面へ戻る)
+            writer.StartMessage(2);
+            writer.WritePacked(hudId);
+            writer.Write((byte)RpcCalls.CloseMeeting);
+            writer.EndMessage();
+            writer.EndMessage();
+            client.SendOrDisconnect(writer);
+        }
+        finally { writer.Recycle(); }
+
+        byte id = pc.PlayerId;
+        uint netId = hudId;
+        int gen = generation;
+        _ = new LateTask(() => AfterCutscene(id, netId, gen), CutsceneSeconds, "ScreenRescue.After");
+        return true;
+    }
+
+    private static void AfterCutscene(byte id, uint hudId, int gen)
+    {
+        if (gen != generation || !GameStates.IsInGame) return;
+        var pc = Utils.GetPlayerById(id);
+        if (pc == null || pc.Data == null || pc.Data.Disconnected) return;
+        int clientId = pc.GetClientId();
+        if (clientId < 0) return;
+        // 会議を消す (本人の手元に残すと、次の本物の会議の画面が壊れる)
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        try
+        {
+            writer.StartMessage(6);
+            writer.Write(AmongUsClient.Instance.GameId);
+            writer.WritePacked(clientId);
+            writer.StartMessage(5);
+            writer.WritePacked(hudId);
+            writer.EndMessage();
+            writer.EndMessage();
+            AmongUsClient.Instance.SendOrDisconnect(writer);
+        }
+        finally { writer.Recycle(); }
+
+        // 演出の間だけ生きていることにした人を、本当の生死へ戻す
+        SendRealPlayers(pc);
+        if (GameEndChecker.BlocksRoleSend) return;
+        // 頭数をそろえるために変えて見せた役職を、今の見え方へ戻す (本人の役職も送り直す)
+        foreach (var t in Main.AllPlayerControls)
+        {
+            if (t == null || t.Data == null || t.Data.Disconnected || TownOfHostL.Core.CustomNetObject.Is(t)) continue;
+            if (!t.IsAlive() && t.PlayerId != pc.PlayerId) continue;
+            RoleView.SendIfChanged(t, pc, t.IsAlive() ? RoleView.Living(t, pc) : RoleView.Screen(t, pc));
+        }
+        FixVision(pc);
+        if (GameStates.IsInTask && !MeetingHud.Instance)
+        {
+            TaskTurnChat.Reopen(pc);
+            if (pc.IsAlive()) pc.RpcResetAbilityCooldown();
+        }
+        Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
+        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面の戻しを終えた", Tag);
+    }
+
+    // 暗転 (キルフラッシュ・通報などの視界 0) を解き、本人の設定を送り直す
+    private static void FixVision(PlayerControl pc)
+    {
+        var state = PlayerState.GetByPlayerId(pc.PlayerId);
+        if (state != null) state.IsBlackOut = false;
+        pc.MarkDirtySettings();
+    }
+
+    // 全員の本当の PlayerInfo (生死) を本人へ送る
+    private static void SendRealPlayers(PlayerControl pc)
+    {
+        if (GameData.Instance) SendPlayers(pc, GameData.Instance.AllPlayers.ToArray(), asAlive: false);
+    }
+
+    // PlayerInfo を本人へだけ送る。asAlive の時は生きていることにして送る (ホストの手元の値は変えない)
+    private static void SendPlayers(PlayerControl pc, IEnumerable<NetworkedPlayerInfo> players, bool asAlive)
+    {
+        int clientId = pc.GetClientId();
+        if (clientId < 0) return;
+        var writer = MessageWriter.Get(SendOption.Reliable);
+        GameDataSerializePatch.SerializeMessageCount++;
+        try
+        {
+            writer.StartMessage(6);
+            writer.Write(AmongUsClient.Instance.GameId);
+            writer.WritePacked(clientId);
+            foreach (var data in players)
+            {
+                if (data == null) continue;
+                if (writer.Length > 500)
+                {
+                    writer.EndMessage();
+                    AmongUsClient.Instance.SendOrDisconnect(writer);
+                    writer.Clear(SendOption.Reliable);
+                    writer.StartMessage(6);
+                    writer.Write(AmongUsClient.Instance.GameId);
+                    writer.WritePacked(clientId);
+                }
+                // 宛先 1 人への書き出しで dirty を消すと、他の客へ配るはずの更新が届かなくなる
+                var dirty = data.DirtyBits;
+                bool wasDead = data.IsDead;
+                if (asAlive) data.IsDead = false;
+                try
+                {
+                    writer.StartMessage(1);
+                    writer.WritePacked(data.NetId);
+                    data.Serialize(writer, true);
+                    writer.EndMessage();
+                }
+                finally
+                {
+                    data.IsDead = wasDead;
+                    data.DirtyBits = dirty;
+                }
+            }
+            writer.EndMessage();
+            AmongUsClient.Instance.SendOrDisconnect(writer);
+        }
+        finally
+        {
+            GameDataSerializePatch.SerializeMessageCount--;
+            writer.Recycle();
+        }
+    }
+
+    // ホスト自身の画面を戻す (本編が会議の後に行う戻しと同じ所を手元で直す)
+    private static void ResetLocal()
+    {
+        var hud = HudManager.Instance;
+        var me = PlayerControl.LocalPlayer;
+        if (!hud || !me) return;
+        if (Minigame.Instance)
+        {
+            try { Minigame.Instance.ForceClose(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+        }
+        if (IntroCutscene.Instance) UnityEngine.Object.Destroy(IntroCutscene.Instance.gameObject);
+        if (hud.FullScreen)
+        {
+            hud.FullScreen.color = Color.clear;
+            hud.FullScreen.gameObject.SetActive(false);
+        }
+        me.moveable = true;
+        me.NetTransform.Halt();
+        if (hud.PlayerCam) hud.PlayerCam.SetTarget(me);
+        if (me.Data != null && me.Data.Role != null && !me.Data.IsDead) hud.SetHudActive(me, me.Data.Role, true);
+        else hud.SetHudActive(true);
+    }
+}

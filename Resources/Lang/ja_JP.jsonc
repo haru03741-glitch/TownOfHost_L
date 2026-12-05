@@ -9221,7 +9221,15 @@
   "CmdHelp.ws": "プレイヤーに耳打ちする",
   "CmdHelp.tc": "会議中、生きているインポスターだけに送る",
   "CmdHelp.lc": "会議中、生きている恋人だけに送る",
-  "CmdHelp.brackout": "画面が暗転した人を直す (左 Ctrl+K+L でも)",
+  "CmdHelp.brackout": "暗転したまま・画面が固まったままの人を試合へ戻す (ホストとモデレーターは全員か 1 人、他の人は自分)",
+  "CommandUsage.Brackout": "[ID か名前]",
+  "ScreenRescue.Done": [
+    "画面を直しました: {0}",
+    "(「誰も追放されませんでした」の画面を通って、船内へ戻ります)"
+  ],
+  "ScreenRescue.Wait": "少し前に直したばかりです。10 秒ほど待ってから、もう 1 度打ってください: {0}",
+  "ScreenRescue.NotFound": "その人が見つかりません。/bo の後に ID か名前を書いてください (/id で一覧)",
+  "ScreenRescue.NotInGame": "/bo は試合の間だけ使えます",
   "CommandList.Moderator": "モデレーターのコマンド:",
   "CommandList.HostHint": "多くは左下の ≡ から開く操作盤にもあります。",
   "ChatPushOut.Title": "ここまでの会話",
