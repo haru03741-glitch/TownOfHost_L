@@ -1225,7 +1225,7 @@
 
   "KillFlashDuration": "\"Kill Flash\" Duration",
   "SeerFlashColor": "Seer Flash Color (vanilla clients)",
-  "SeerFlashColor.Blue": "Blue (visible area only, no sound)",
+  "SeerFlashColor.Blue": "Blue (visible area only, shield-break sound)",
   "SeerFlashColor.Red": "Red (blackout and reactor alarm)",
   "KillFlashDurationInfoLong": [
     "Sets the length of the kill flash that announces a kill, and of the notification flashes caused by role abilities.",

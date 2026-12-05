@@ -1253,7 +1253,7 @@
 
   "KillFlashDuration": "フラッシュの長さ",
   "SeerFlashColor": "シーアとシーイングの光の色 (MOD なしのクライアント)",
-  "SeerFlashColor.Blue": "青 (見えている範囲だけ・音なし)",
+  "SeerFlashColor.Blue": "青 (見えている範囲だけ・守りの割れる音)",
   "SeerFlashColor.Red": "赤 (暗転とリアクターの音)",
   "KillFlashDurationInfoLong": [
     "誰かがキルされたことを知らせるキルフラッシュや、役職の能力によって起こる通知のフラッシュの明暗転の長さを設定できる。",
