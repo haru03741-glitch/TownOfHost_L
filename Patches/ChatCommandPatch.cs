@@ -855,10 +855,8 @@ namespace TownOfHostL
             if (string.IsNullOrEmpty(text) || source == null || AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return false;
             if (!Modules.Net.ModClientSync.IsLinked) return false;
             if (source.AmOwner || source.OwnerId == AmongUsClient.Instance.HostId) return false;
-            var t = text.TrimStart('\n', '\r', ' ');
-            if (!t.StartsWith('/')) return false;
-            var space = t.IndexOf(' ');
-            return ChatCommandTable.Find(space < 0 ? t : t[..space]) != null;
+            // 冒頭が半角の / なら、知らないコマンド (打ち間違いなど) も含めて出さない (ホストの中継と同じ決まり)
+            return text.TrimStart().StartsWith('/');
         }
     }
 
