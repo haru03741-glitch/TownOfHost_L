@@ -2114,6 +2114,7 @@
   "updateButton": "Update",
   "ModUpdate.Button": "★ Update to {0}",
   "ModUpdate.Sub": "Click to install the new version (restart after)",
+  "ModUpdate.ChatNotice": "<color=#fff27a><b>[Update available]</b></color>\nA new version of TOH_L, {0}, is out (you have {1}).\nInstall it from \"★ Update to {0}\" on the main menu.",
   "updatePleaseWait": "Please Wait...",
   "updateManually": [
     "Update failed.",

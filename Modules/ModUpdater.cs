@@ -14,7 +14,7 @@ namespace TownOfHostL
     [HarmonyPatch]
     public class ModUpdater
     {
-        private static readonly string URL = "https://api.github.com/repos/haru03741-glitch/TownOfHost_L";
+        internal static readonly string URL = "https://api.github.com/repos/haru03741-glitch/TownOfHost_L";
         public static bool hasUpdate = false;
         public static bool isBroken = false;
         public static bool isChecked = false;
@@ -98,7 +98,7 @@ namespace TownOfHostL
             button.Button.transform.localScale = new Vector3(s, s, 1f);
         }
         // スレッドプールで動く。管理コードだけを使う (il2cpp・Unity・ログ・翻訳は触らない)
-        private static async Task<(string Body, string Error)> FetchRelease(string url)
+        internal static async Task<(string Body, string Error)> FetchRelease(string url)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace TownOfHostL
         }
 
         // メインスレッドで、取ってきた中身を読む
-        private static bool CheckRelease(string result, string error, bool beta, Platforms platform)
+        internal static bool CheckRelease(string result, string error, bool beta, Platforms platform)
         {
             if (result == null)
             {
