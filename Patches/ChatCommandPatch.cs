@@ -554,8 +554,11 @@ namespace TownOfHostL
 
             // 見せたくないコマンドを /cmd 無しで送られた時は、本編がもう全員に配っているので、返事より先に空白で押し出す
             // (後に押し出すと、返事まで画面の上へ消える)。返事の間隔で止めた時も押し出す
-            bool pushedOut = command?.Remote != null && command.Hidden && !viaCmd && !shielded;
+            bool hiddenCommand = command?.Remote != null && command.Hidden && !viaCmd;
+            bool pushedOut = hiddenCommand && !shielded;
             if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player);
+            // 隠しの間も、会議で死んでいる本編の客には生きている人の書き込みがそのまま出るので、その人たちだけ押し出す
+            else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
             bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
             // モデレーターはホストの一部のコマンドを使える (ホストが選んだ人なので、返事の間隔の制限はかけない)

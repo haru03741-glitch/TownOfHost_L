@@ -97,25 +97,28 @@ public static class ChatPushOut
     private static float hiddenPushedAt = float.NegativeInfinity;
     /// <summary>
     /// 見せたくないコマンドを /cmd 無しで送られた時の押し出し。全員に見える発言 (ロビー・会議中の生きた人) の時だけ、
-    /// 3 秒に 1 回まで押し出す (連打で全員のチャット欄を消し続け、送信の列を埋めないように)
+    /// 3 秒に 1 回まで押し出す (連打で全員のチャット欄を消し続け、送信の列を埋めないように)。
+    /// only を渡したら、その人たちのチャット欄だけを押し出す (他の人の画面には元から出ていない時)
     /// </summary>
-    public static void PushOutForHiddenCommand(PlayerControl sender)
+    public static void PushOutForHiddenCommand(PlayerControl sender, IReadOnlyList<byte> only = null)
     {
         bool visibleToAll = !GameStates.IsInGame || (GameStates.IsMeeting && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
+        if (only != null && only.Count == 0) return;
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (now - hiddenPushedAt < HiddenCommandInterval) return;
         hiddenPushedAt = now;
-        PushOut();
+        if (only == null) PushOut();
+        else foreach (var id in only) PushOut(sendTo: id);
     }
 
-    /// <summary>全員のチャット欄を大きな空白で押し出し、resend なら控えの会話を送り直す</summary>
-    public static void PushOut(bool resend = true)
+    /// <summary>チャット欄を大きな空白で押し出し、resend なら控えの会話を送り直す (sendTo を省くと全員)</summary>
+    public static void PushOut(bool resend = true, byte sendTo = byte.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        Logger.Info("チャットを空白で押し出します", "ChatPushOut");
+        Logger.Info($"チャットを空白で押し出します (宛先 {sendTo})", "ChatPushOut");
         // 続けて押し出させても、送信待ちに同じ空白・同じまとめがあれば重ねて積まない (Utils.EnqueueMessage)
-        Utils.SendRawChat(Blank);
+        Utils.SendRawChat(Blank, sendTo);
         if (!resend || history.Count == 0) return;
         var sb = new StringBuilder();
         foreach (var (id, text) in history)
@@ -128,7 +131,7 @@ public static class ChatPushOut
         }
         if (sb.Length == 0) return;
         // 何通かに割れても、続きの字の大きさを 1 通目とそろえる
-        Utils.SendMessageAutoSplit(sb.ToString().TrimEnd('\n'), true, $"<color=#aaaaff>{GetString("ChatPushOut.Title")}</color>", formatTag: "");
+        Utils.SendMessageAutoSplit(sb.ToString().TrimEnd('\n'), true, $"<color=#aaaaff>{GetString("ChatPushOut.Title")}</color>", sendTo, formatTag: "");
     }
 
     /// <summary>人が打った文や名前の &lt; &gt; を全角にする (装飾を混ぜて、ホストのお知らせに見える偽の表示を作れないように)</summary>

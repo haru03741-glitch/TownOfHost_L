@@ -190,6 +190,19 @@ public static class ChatShield
         }
     }
 
+    /// <summary>
+    /// 隠しが効かずに sender の書き込みがそのまま見える本編の客 (会議で死んでいる人。死んだ人の画面には生きている人の書き込みが全部出る)。
+    /// 見せたくないコマンドは、この人たちのチャット欄だけを押し出す
+    /// </summary>
+    public static List<byte> UnshieldedViewers(PlayerControl sender)
+    {
+        var list = new List<byte>();
+        if (phase != Phase.Meeting) return list;
+        foreach (var pc in Main.AllPlayerControls)
+            if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data.IsDead) list.Add(pc.PlayerId);
+        return list;
+    }
+
     /// <summary>この書き込みを送り直すか (コマンドは送り直さない)</summary>
     public static bool ShouldRelay(string text)
         => phase != Phase.None && !string.IsNullOrWhiteSpace(text) && !text.TrimStart().StartsWith('/');
