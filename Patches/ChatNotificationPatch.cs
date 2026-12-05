@@ -44,7 +44,11 @@ static class ChatNotificationPatch
     {
         if (sender == null || sender.Data == null) return null;
         if (!GameStates.IsInGame) return Utils.LobbyChatName(sender.Data.PlayerName);
-        return Main.AllPlayerNames.TryGetValue(sender.PlayerId, out var real) ? real : null;
+        // 試合中は、今の名前が本当の名前に行を足した物の時だけ本当の名前にする。
+        // ホストが見出しへ名前を替えて送る知らせや、変身・迷彩の名前はそのまま出す (本当の名前を出すと見出しが消え、変身も見抜ける)
+        var now = sender.Data.PlayerName;
+        return Main.AllPlayerNames.TryGetValue(sender.PlayerId, out var real) && !string.IsNullOrEmpty(real)
+            && now != null && now.Contains(real, StringComparison.Ordinal) ? real : null;
     }
 
     static void Fix(ChatNotification n)
