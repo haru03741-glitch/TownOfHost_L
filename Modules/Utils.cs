@@ -216,12 +216,12 @@ public static partial class Utils
         var Duration = Options.KillFlashDuration.GetFloat();
         if (ReactorCheck) Duration += 0.2f;
         //キルフラッシュ(ブラックアウト+リアクターフラッシュ)の処理
-        if (player.PlayerId == 0)
+        // ホストは手元で、客の画面と同じ本編のリアクターの点滅を出す (本物のリアクターの最中は、客と同じく点滅を足さない)
+        if (!ReactorCheck)
         {
-            FlashColor(new(1f, 0f, 0f, 0.5f));
-            if (Constants.ShouldPlaySfx()) RPC.PlaySound(player.PlayerId, Sounds.KillSound);
+            if (player.AmOwner) VanillaFlash(Color.red, Options.KillFlashDuration.GetFloat());
+            else player.ReactorFlash(0f);//リアクターフラッシュ
         }
-        else if (!ReactorCheck) player.ReactorFlash(0f);//リアクターフラッシュ
         player.KillFlashBlackOut();
     }
     /// <summary>キルフラッシュの長さの間、その人の視界を 0 にする</summary>
