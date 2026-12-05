@@ -16,8 +16,9 @@ public static partial class Options
             .SetColor(Palette.CrewmateSettingChangeText);
         ExAftermeetingflash = BooleanOptionItem.Create("ExAftermeetingflash", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode).SetTopic(OptionTopic.Meeting);
         ExChatMonochrome = BooleanOptionItem.Create("ExChatMonochrome", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode);
-        // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く。
-        // 会議の分は、本編の客の画面で他の人が幽霊の見た目になったのでやめた (会議のコマンドは空白で押し出して隠す)
+        // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く
+        HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
+            .SetGameMode(CustomGameMode.All);
         HideLobbyCommands = BooleanOptionItem.Create("HideLobbyCommands", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
             .SetGameMode(CustomGameMode.All);
     }

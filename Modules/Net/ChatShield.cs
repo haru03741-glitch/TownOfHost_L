@@ -22,6 +22,7 @@ namespace TownOfHostL.Modules.Net;
 /// ・客は MeetingHud の生成 (InnerNetClient.CoHandleSpawn) で部品の非同期の読み込みを待ち、その間に届いた PlayerInfo は先に当たる
 ///   (届いたデータは 1 件ずつ別のコルーチンで処理される)。読み込みの遅い端末 (試合の最初の会議など) では、欄ができる前に死亡扱いが届くと
 ///   欄が死亡のまま作られ、会議の終わりまで直らない。なので会議の始まりから十分に待ってから送る。待つ間に打たれたコマンドは押し出しで隠す
+/// ・吹き出しは表示のたびに (ChatBubble.OnEnable) その時の生死で描き直すので、隠しの間にチャットを開き直すと、他の人の吹き出しは幽霊の見た目 (帽子が透ける) になる
 /// 試合が始まる前 (開始のカウントダウン)・投票の結果の前に、本物へ戻す。TOHL 入りの客には死亡扱いを送らない (手元で他の人のコマンドを隠す: ChatCommands.AddChatPatch)
 /// </summary>
 public static class ChatShield
@@ -60,8 +61,10 @@ public static class ChatShield
         if (Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
             && GameStates.IsLobby && !starting && !GameStates.IsFreePlay) return Phase.Lobby;
-        // 会議では使わない。死亡扱いの PlayerInfo が届くと、本編の客の画面で投票欄のアイコンや吹き出しが幽霊の見た目に描き直され、
-        // 「みんな死んでいる」ように見えた (2026-12-05 の部屋)。会議のコマンドは今までどおり空白で押し出して隠す
+        if (Options.HideMeetingCommands?.GetBool() == true
+            && GameStates.IsMeeting && MeetingHud.Instance && !ExileController.Instance && !votingDone
+            && meetingStartedAt >= 0f && Time.realtimeSinceStartup - meetingStartedAt >= MeetingDelay
+            && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending && !FirstMeetingChatBlock.HidingForVanilla) return Phase.Meeting;
         return Phase.None;
     }
 
