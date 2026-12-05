@@ -176,6 +176,8 @@ static partial class ExtendedPlayerControl
             if (!force) return;
             name = IntroTeamLabel.LabelOf(seer.PlayerId);
         }
+        // キルフラッシュの青い四角を出している間は、送り直す名前にも四角を足す (覚えは四角なしのまま)
+        else if (SeerFlash.Holds(player, seer)) name = SeerFlash.Wrap(name);
         NameRpcBatcher.Enqueue(clientId, player.NetId, player.Data.NetId, name, DontShowOnModdedClient);
     }
     /// <summary>

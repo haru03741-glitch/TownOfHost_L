@@ -827,6 +827,8 @@ partial class ReportDeadBodyPatch
         Step(DeadBodyMover.OnReportDeadBody, "DeadBodyMover.OnReportDeadBody");
         Step(DecoyClone.OnReportDeadBody, "DecoyClone.OnReportDeadBody");
         Step(AbilityCooldownClock.ClearAll, "AbilityCooldownClock.ClearAll");
+        // キルフラッシュの青い四角を、会議の名前を送る前に外す (会議の札に残らないように)
+        Step(SeerFlash.ClearAll, "SeerFlash.ClearAll");
         Step(() => Utils.NotifyRoles(isForMeeting: true, NoCache: true), "ReportDeadBody.NotifyRoles");
         Step(Utils.SyncAllSettings, "ReportDeadBody.SyncAllSettings");
     }

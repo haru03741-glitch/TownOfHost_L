@@ -12,7 +12,7 @@ namespace TownOfHostL.Modules;
 public static class ClientEffects
 {
     // 送る演出の種類。番号は送る中身の形と結び付くので、並べ替えずに後ろへ足す
-    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain }
+    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash }
     // 番号は音の乱数の種に使うので、詰めずに残す (0 と 1 は使っていない)
     public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank, HadouHoFire }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
@@ -374,6 +374,19 @@ public static class ClientEffects
         }
     }
 
+    /// <summary>
+    /// その客の画面を、手元でその色に光らせてキルの音を鳴らす (キルフラッシュ)。光の有無は演出の設定に関係なく送る。
+    /// 送れない時 (客が TOHL でない) は false。
+    /// </summary>
+    public static bool Flash(PlayerControl seer, Color color)
+    {
+        if (!CanSend || seer == null) return false;
+        var clientId = seer.GetClientId();
+        if (clientId < 0 || !Net.ModClientSync.IsPeer(clientId)) return false;
+        Send(Kind.Flash, w => WriteColor(w, color), only: seer);
+        return true;
+    }
+
     // シーアにだけ、死んだ場所から魂がのぼっていくのが見える
     public static void SeerSoul(PlayerControl seer, Vector2 pos, int colorId)
     {
@@ -575,6 +588,14 @@ public static class ClientEffects
                         var id = reader.ReadByte();
                         var duration = reader.ReadSingle();
                         ShowBind(id, duration, reader.ReadByte() / 100f);
+                        break;
+                    }
+                case Kind.Flash:
+                    {
+                        var color = ReadColor(reader);
+                        Utils.FlashColor(new(color.r, color.g, color.b, 0.5f));
+                        if (Constants.ShouldPlaySfx() && PlayerControl.LocalPlayer != null)
+                            SoundManager.Instance.PlaySound(PlayerControl.LocalPlayer.KillSfx, false, 0.8f);
                         break;
                     }
                 case Kind.BloodStain:

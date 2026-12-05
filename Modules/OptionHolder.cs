@@ -992,6 +992,7 @@ public static partial class Options
         KillFlashDuration = FloatOptionItem.Create("KillFlashDuration", new(0.1f, 0.45f, 0.05f), 0.3f, TabGroup.ModMainSettings, true)
             .SetColor(Palette.ImpostorRed)
             .SetValueFormat(OptionFormat.Seconds);
+        SeerFlash.SetupCustomOption();
         // CO可否表示(id+499まで使用)
         DisplayComingOut.SetupCustomOption();
         // 陣営マーク表示
