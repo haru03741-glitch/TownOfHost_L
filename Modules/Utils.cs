@@ -213,8 +213,6 @@ public static partial class Utils
     {
         bool ReactorCheck = IsActive(GetCriticalSabotageSystemType());
 
-        var Duration = Options.KillFlashDuration.GetFloat();
-        if (ReactorCheck) Duration += 0.2f;
         //キルフラッシュ(ブラックアウト+リアクターフラッシュ)の処理
         // ホストは手元で、客の画面と同じ本編のリアクターの点滅を出す (本物のリアクターの最中は、客と同じく点滅を足さない)
         if (!ReactorCheck)
@@ -2058,33 +2056,6 @@ public static partial class Utils
             yield return null;
         }
         if (obj != null && gen == vanillaFlashGeneration) obj.SetActive(false);
-    }
-
-    public static void FlashColor(Color color, float duration = 1f)
-    {
-        var hud = DestroyableSingleton<HudManager>.Instance;
-        if (hud.FullScreen == null) return;
-        var obj = hud.transform.FindChild("FlashColor_FullScreen")?.gameObject;
-        if (obj == null)
-        {
-            obj = GameObject.Instantiate(hud.FullScreen.gameObject, hud.transform);
-            obj.name = "FlashColor_FullScreen";
-        }
-        // Effects.Lerp に管理側のラムダを渡すと呼ぶたびに GCHandle が 1 つ残るので、自前のコルーチンで同じ動きをする
-        hud.StartCoroutine(CoFlashColor(obj, color, duration).WrapToIl2Cpp());
-    }
-    private static System.Collections.IEnumerator CoFlashColor(GameObject obj, Color color, float duration)
-    {
-        var renderer = obj.GetComponent<SpriteRenderer>();
-        for (float time = 0f; time < duration; time += Time.deltaTime)
-        {
-            if (obj == null) yield break;
-            float t = time / duration;
-            obj.SetActive(true);
-            renderer.color = new(color.r, color.g, color.b, Mathf.Clamp01((-2f * Mathf.Abs(t - 0.5f) + 1) * color.a)); //アルファ値を0→目標→0に変化させる
-            yield return null;
-        }
-        if (obj != null) obj.SetActive(false);
     }
 
     // 同じ絵を開くたびに作り直すと Texture2D と Sprite が積み上がるので、作った物を使い回す
