@@ -42,8 +42,6 @@ public static class ReadyCheck
     /// <summary>今の部屋で準備OK が働いているか</summary>
     public static bool Active => Enabled;
     private static bool AreaOn => Enabled && Options.ReadyByArea.GetBool();
-    /// <summary>準備OK の場所が働いているか (Mod の無い人へ場所の絵を出すかを ReadyAreaSprite が見る)</summary>
-    public static bool AreaActive => AreaOn;
     private static bool CommandOn => Enabled && Options.ReadyByCommand.GetBool();
 
     public static bool IsReady(byte playerId) => ready.Contains(playerId);
@@ -284,10 +282,45 @@ public static class ReadyCheck
         return square;
     }
 
+    private const string LabelObjectName = "TOHL_ReadyAreaLabel";
+
+    /// <summary>場所の真ん中に出す字 (Mod の人の画面だけ)</summary>
+    public static string AreaLabel => $"<b><color=#7dffa0>{GetString("ReadyArea.Label")}</color></b>";
+
+    private static void DrawLabel(LobbyBehaviour lobby, Rect? area)
+    {
+        var tr = lobby.transform.Find(LabelObjectName);
+        if (area == null)
+        {
+            if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
+            return;
+        }
+        TMPro.TextMeshPro tmp;
+        if (tr == null)
+        {
+            var src = PlayerControl.LocalPlayer ? PlayerControl.LocalPlayer.cosmetics?.nameText : null;
+            if (src == null) return;
+            tmp = UnityEngine.Object.Instantiate(src, lobby.transform);
+            for (int i = tmp.transform.childCount - 1; i >= 0; i--)
+                UnityEngine.Object.Destroy(tmp.transform.GetChild(i).gameObject);
+            tmp.gameObject.name = LabelObjectName;
+            tmp.transform.localScale = Vector3.one;
+            tr = tmp.transform;
+        }
+        else tmp = tr.GetComponent<TMPro.TextMeshPro>();
+        if (tmp == null) return;
+        if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
+        var a = area.Value;
+        tr.position = new Vector3(a.center.x, a.center.y, 0.45f);
+        var text = AreaLabel;
+        if (tmp.text != text) tmp.text = text;
+    }
+
     private static void DrawArea(LobbyBehaviour lobby)
     {
         var tr = lobby.transform.Find(AreaObjectName);
         var area = AreaOn ? AreaRect() : null;
+        DrawLabel(lobby, area);
         if (area == null)
         {
             if (tr != null && tr.gameObject.activeSelf) tr.gameObject.SetActive(false);

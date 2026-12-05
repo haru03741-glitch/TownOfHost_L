@@ -206,10 +206,12 @@ static class DevBridge
                         sb.AppendLine($"  {PathOf(r.transform)} mask={r.maskInteraction} layer={r.sortingLayerName}/{r.sortingOrder} on={r.enabled && r.gameObject.activeInHierarchy} spr={(r.sprite ? r.sprite.name : "-")}");
                     break;
                 }
-            // 準備OK のエリアの絵 (CNO) を Mod の人の画面でも隠さない (Mod の無い客の見え方を Mod の客で試す): cnoview 1 / 0
-            case "cnoview":
-                ReadyAreaSprite.DebugShowOnClient = string.Join(" ", a.Skip(1)).Trim() != "0";
-                sb.AppendLine($"CNOVIEW {ReadyAreaSprite.DebugShowOnClient}");
+            // 鳴っている音の一覧 (分身で音楽が止まる件を調べる): audio
+            case "audio":
+                foreach (var src in UnityEngine.Object.FindObjectsOfType<AudioSource>())
+                    if (src.isPlaying)
+                        sb.AppendLine($"  {PathOf(src.transform)} clip={(src.clip ? src.clip.name : "-")} vol={src.volume:0.00} mute={src.mute} group={(src.outputAudioMixerGroup ? src.outputAudioMixerGroup.name : "-")}");
+                sb.AppendLine("AUDIO");
                 break;
             // 自分の名前の上に仮の二つ名を出す (見た目を試す): titletest 文字 / titletest (消す)
             case "titletest":

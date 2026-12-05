@@ -1548,7 +1548,8 @@ public static partial class Utils
     public static string LobbyChatName(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
-        var s = Modules.DevTag.StripHostTag(StripHostHeader(name));
+        // 準備OK の印 (◯) も外す。吹き出し・知らせ・ホストの欄では名前の前のただの丸に見えて紛らわしい
+        var s = Modules.ReadyCheck.Strip(Modules.DevTag.StripHostTag(StripHostHeader(name)));
         int nl = s.IndexOfAny(new[] { '\r', '\n' });
         return nl >= 0 ? s[..nl] : s;
     }

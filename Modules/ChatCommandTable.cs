@@ -358,6 +358,14 @@ public static class ChatCommandTable
             Host = Roles.Crewmate.Psychic.MeetingCommand,
             Remote = Roles.Crewmate.Psychic.MeetingCommand,
         },
+        // 秘匿を統一している時の陣営チャット (自分の陣営へだけ届く)
+        new("/c")
+        {
+            Usage = "CommandUsage.TeamChat",
+            Hidden = true,
+            Host = Modules.TeamChat.CommonCommand,
+            Remote = Modules.TeamChat.CommonCommand,
+        },
         new("/tc", "/teamchat")
         {
             Usage = "CommandUsage.TeamChat",

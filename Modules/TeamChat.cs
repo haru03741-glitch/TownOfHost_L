@@ -97,6 +97,22 @@ public static class TeamChat
     public static void PavlovCommand(ChatCommandContext c) => Command(c, Team.Pavlov);
     public static void StandCommand(ChatCommandContext c) => Command(c, Team.Stand);
 
+    /// <summary>
+    /// /c: 秘匿を統一している時だけ使える、短い陣営チャット。届くのは自分のいる陣営だけ (全部の陣営をまとめて 1 つにはしない)。
+    /// 統一していない部屋では、陣営ごとのコマンド (/tc・/lc など) を使ってもらう
+    /// </summary>
+    public static void CommonCommand(ChatCommandContext c)
+    {
+        var from = c.Player;
+        if (from == null) return;
+        if (Unify == null || !Unify.GetBool() || Enabled == null || !Enabled.GetBool())
+        {
+            Tell(from, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", GetString("TeamChat.CommonOff"));
+            return;
+        }
+        Command(c, Team.Impostor);
+    }
+
     private static void Command(ChatCommandContext c, Team team)
     {
         var from = c.Player;

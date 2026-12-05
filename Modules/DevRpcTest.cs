@@ -65,6 +65,12 @@ static class DevRpcTest
             case "doors": ShipStatus.Instance.RpcCloseDoorsOfType(Enum.Parse<SystemTypes>(parts[1], true)); break;
             case "cno": lastCno = CustomNetObject.Create("<size=300%>★</size>", pos + new Vector2(1f, 0f)); break;
             case "clone": lastCno = CustomNetObject.CreateClone(me, pos + new Vector2(-1f, 0f)); break;
+            case "cloneof":
+                {
+                    var who = PlayerControl.AllPlayerControls.ToArray().FirstOrDefault(p => p && !p.AmOwner && p.PlayerId < CustomNetObject.MinPlayerId);
+                    lastCno = CustomNetObject.CreateClone(who, (Vector2)who.transform.position + new Vector2(-1f, 0f));
+                    break;
+                }
             case "cnomove": lastCno?.MoveTo(pos + new Vector2(0f, 1f)); break;
             case "cnosprite": lastCno?.ChangeSprite("<size=300%>●</size>"); break;
             case "cnodespawn": lastCno?.Despawn(); lastCno = null; break;

@@ -189,7 +189,12 @@ namespace TownOfHostL
 
                     // タイマーテキスト
                     if (__instance.StartButton != null && __instance.StartButton.buttonText != null)
-                        __instance.StartButton.buttonText.text = GetString("Start") + countDown;
+                    {
+                        // 自動スタートが ON なら、時間の下に自動スタートまでの残りを小さく出す
+                        var auto = AutoProgress.AutoStartLine();
+                        __instance.StartButton.buttonText.text = GetString("Start") + countDown
+                            + (auto != null ? $"\n<size=45%>{auto}</size>" : "");
+                    }
                 }
                 catch (Exception ex)
                 {

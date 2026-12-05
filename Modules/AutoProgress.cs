@@ -143,6 +143,20 @@ public static class AutoProgress
         }
     }
 
+    /// <summary>
+    /// 開始ボタンの時間の下に出す、自動スタートまでの残り (ホストだけ)。自動スタートが OFF・秒読み中なら null。
+    /// 人数が足りない間は、あと何人で始まるかを出す
+    /// </summary>
+    public static string AutoStartLine()
+    {
+        if (AutoStart == null || !AutoStart.GetBool() || lastLimit < 0f) return null;
+        if (GameStartManager.InstanceExists && GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) return null;
+        int need = AutoStartMinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
+        if (need > 0) return string.Format(GetString("AutoStart.NeedPlayers"), need);
+        int left = Mathf.CeilToInt(Mathf.Max(0f, lastLimit - lobbyTimer));
+        return string.Format(GetString("AutoStart.Remaining"), $"{left / 60:00}:{left % 60:00}");
+    }
+
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Update))]
     static class LobbyUpdatePatch
     {
