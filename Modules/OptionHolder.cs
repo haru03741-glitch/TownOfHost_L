@@ -350,6 +350,7 @@ public static partial class Options
 
     public static OptionItem ApplyDenyNameList;
     public static OptionItem HideLobbyCommands;
+    public static OptionItem HideMeetingCommands;
     public static OptionItem KickPlayerFriendCodeNotExist;
     public static OptionItem ApplyBanList;
     public static OptionItem AntiCheat;
@@ -1114,7 +1115,9 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
-        // ロビーで /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)
+        // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)
+        HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.All);
         HideLobbyCommands = BooleanOptionItem.Create("HideLobbyCommands", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All);
 

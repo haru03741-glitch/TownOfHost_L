@@ -694,7 +694,7 @@ namespace TownOfHostL
             }
             // 初手会議のチャットを止めている間は、本編の客の画面で本人以外が死亡扱い。借りた人の名前の知らせは見えないので、
             // 全員宛ては 1 人ずつに分け、生きている本編の客へは本人の名前で送る (コマンドの返事が出なかった)
-            if (FirstMeetingChatBlock.HidingForVanilla && GameStates.IsMeeting)
+            if ((FirstMeetingChatBlock.HidingForVanilla || Modules.Net.ChatShield.HidingInMeeting) && GameStates.IsMeeting)
             {
                 if (sendTo == byte.MaxValue)
                 {
@@ -824,19 +824,7 @@ namespace TownOfHostL
         public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, string chatText)
         {
             if (chatText != null && chatText.TrimStart('\n', '\r', ' ').StartsWith("/cmd")) return false;
-            // 客の画面では、他の客が /cmd 無しで打ったコマンドを出さない (ホストに届けば動く。他の人に見せない)
-            if (IsOthersCommand(sourcePlayer, chatText)) return false;
             return true;
-        }
-
-        static bool IsOthersCommand(PlayerControl source, string text)
-        {
-            if (string.IsNullOrEmpty(text) || source == null || AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return false;
-            if (source.AmOwner || source.OwnerId == AmongUsClient.Instance.HostId) return false;
-            var t = text.TrimStart('\n', '\r', ' ');
-            if (!t.StartsWith('/')) return false;
-            var space = t.IndexOf(' ');
-            return ChatCommandTable.Find(space < 0 ? t : t[..space]) != null;
         }
         public static void Postfix(string chatText)
         {
@@ -848,6 +836,32 @@ namespace TownOfHostL
             if (!AmongUsClient.Instance.AmHost) return;
         }
     }
+    /// <summary>
+    /// 客の画面では、他の人が /cmd 無しで打ったコマンドを出さない (ホストに届けば動く。他の人に見せない)。
+    /// 客の間は Core の束だけが生きているので、ここも Core に置く。TOHL のホストの部屋 (握手済み) の時だけ
+    /// </summary>
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
+    class GuestCommandHidePatch
+    {
+        public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)
+        {
+            try { return !IsOthersCommand(sourcePlayer, chatText); }
+            catch { return true; }
+        }
+
+        public static bool IsOthersCommand(PlayerControl source, string text)
+        {
+            if (string.IsNullOrEmpty(text) || source == null || AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return false;
+            if (!Modules.Net.ModClientSync.IsLinked) return false;
+            if (source.AmOwner || source.OwnerId == AmongUsClient.Instance.HostId) return false;
+            var t = text.TrimStart('\n', '\r', ' ');
+            if (!t.StartsWith('/')) return false;
+            var space = t.IndexOf(' ');
+            return ChatCommandTable.Find(space < 0 ? t : t[..space]) != null;
+        }
+    }
+
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
     class RpcSendChatPatch
     {

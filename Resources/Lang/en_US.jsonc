@@ -1236,7 +1236,8 @@
     "Clairvoyance: only for players with the mod. While dead, scroll the mouse wheel to zoom the camera out and in."
   ],
   "ChangeIntro": "(MOD)Change the Intro the Original TOH Specs.",
-  "HideLobbyCommands": "Fully hide lobby commands (players without the mod can't see others in the lobby)",
+  "HideMeetingCommands": "Hide meeting commands from others (even without /cmd)",
+  "HideLobbyCommands": "Hide lobby commands from others (players without the mod see others as ghosts)",
   "CanKill": "Can Kill",
   "RevengeNeutral": "Can Revenge Neutrals",
   "RevengeImpostorByImpostor": "Can Revenge Impostors By Impostor Team",
