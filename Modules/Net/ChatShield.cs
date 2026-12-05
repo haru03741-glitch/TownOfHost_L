@@ -19,6 +19,9 @@ namespace TownOfHostL.Modules.Net;
 ///   ロビーでは、ない役職の番号の SetRole を送って客の画面の役職の物を消し、体を見えるままにする (幽霊の見た目にはなる。PlayerPhysics.HandleAnimation は役職を見ない)
 /// ・会議の投票欄の死亡 (AmDead) は MeetingHud の生成 (PopulateButtons) の時にしか決まらない。投票を押す時は欄の印と自分の生死しか見ないので、
 ///   欄ができた後に死亡扱いを送れば投票は壊れない。会議では体は見えないので役職はそのまま。PlayerInfo を送ると名前が本名に戻るので、見えていた名前を送り直す
+/// ・客は MeetingHud の生成 (InnerNetClient.CoHandleSpawn) で部品の非同期の読み込みを待ち、その間に届いた PlayerInfo は先に当たる
+///   (届いたデータは 1 件ずつ別のコルーチンで処理される)。読み込みの遅い端末 (試合の最初の会議など) では、欄ができる前に死亡扱いが届くと
+///   欄が死亡のまま作られ、会議の終わりまで直らない。なので会議の始まりから十分に待ってから送る。待つ間に打たれたコマンドは押し出しで隠す
 /// 試合が始まる前 (開始のカウントダウン)・投票の結果の前に、本物へ戻す。TOHL 入りの客には死亡扱いを送らない (手元で他の人のコマンドを隠す: ChatCommands.AddChatPatch)
 /// </summary>
 public static class ChatShield
@@ -40,7 +43,7 @@ public static class ChatShield
     // 会議: 始まった時刻 (投票欄ができるのを待つ)・投票が終わったか
     static float meetingStartedAt = -1f;
     static bool votingDone;
-    const float MeetingDelay = 2f;
+    const float MeetingDelay = 5f;
     // 本編に無い役職の番号 (客の画面の役職の物を消す)
     const ushort NoRole = 200;
 
