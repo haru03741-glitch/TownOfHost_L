@@ -350,7 +350,6 @@ public static partial class Options
 
     public static OptionItem ApplyDenyNameList;
     public static OptionItem HideLobbyCommands;
-    public static OptionItem HideMeetingCommands;
     public static OptionItem KickPlayerFriendCodeNotExist;
     public static OptionItem ApplyBanList;
     public static OptionItem AntiCheat;

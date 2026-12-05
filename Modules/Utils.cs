@@ -1258,7 +1258,7 @@ public static partial class Utils
     }
     private const int MAX_LENGTH = 320;
     private const int MAX_LINES = 13;
-    private const string FORMAT_TAG_START = "<align=left><color=#ffffff>";
+    internal const string FORMAT_TAG_START = "<align=left><color=#ffffff>";
 
     private static bool FitsOneMessage(string fullText, int maxBytes)
         => fullText.Length <= MAX_LENGTH && fullText.Split('\n').Length <= MAX_LINES

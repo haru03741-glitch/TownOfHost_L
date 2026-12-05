@@ -16,7 +16,9 @@ namespace TownOfHostL.Patches
         public static void Postfix(ChatBubble __instance)
         {
             // ロビーの TOHL のホストの名前は、上にモードの行・下に版の行が付いて 2 行以上になり、チャットの文に重なる。チャットでは 1 行にする
-            if (!GameStates.IsInGame && __instance.NameText != null)
+            // システムメッセージ (コマンドの返事など) は本文を名前の欄に入れて出すので、切ると 2 行目から先が消える
+            if (!GameStates.IsInGame && __instance.NameText != null
+                && !__instance.NameText.text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal))
             {
                 var text = __instance.NameText.text;
                 var stripped = Utils.LobbyChatName(text);

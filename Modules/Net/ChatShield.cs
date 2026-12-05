@@ -56,10 +56,8 @@ public static class ChatShield
         if (Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
             && GameStates.IsLobby && !starting && !GameStates.IsFreePlay) return Phase.Lobby;
-        if (Options.HideMeetingCommands?.GetBool() == true
-            && GameStates.IsMeeting && MeetingHud.Instance && !ExileController.Instance && !votingDone
-            && meetingStartedAt >= 0f && Time.realtimeSinceStartup - meetingStartedAt >= MeetingDelay
-            && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending && !FirstMeetingChatBlock.HidingForVanilla) return Phase.Meeting;
+        // 会議では使わない。死亡扱いの PlayerInfo が届くと、本編の客の画面で投票欄のアイコンや吹き出しが幽霊の見た目に描き直され、
+        // 「みんな死んでいる」ように見えた (2026-12-05 の部屋)。会議のコマンドは今までどおり空白で押し出して隠す
         return Phase.None;
     }
 
