@@ -8,8 +8,8 @@ namespace TownOfHostL.Modules;
 /// <summary>
 /// シーア・シーイングのキルフラッシュを青く光らせる (元の役職の光の色)。ほかの理由のキルフラッシュは赤のまま。
 ///
-/// - ホスト: 手元で画面を青く塗る。
-/// - TOHL を入れた客: 演出の RPC で、その客の手元で青く塗らせる。
+/// - ホスト: 本編のキルフラッシュと同じ物 (視界 0 + 色の板 + 警報音) を手元で青く出す。
+/// - TOHL を入れた客: 演出の RPC で、その客の手元で同じ物を出させる (視界 0 は設定の送信で)。
 /// - MOD なしの客: 本人の画面の本人の名前に、画面を覆う大きさの半透明の青い四角を足し、光る長さの後に名前を戻す。音は守りの割れる音
 ///   (<see cref="IntroRolePage"/> と同じ型)。視界の外の影は名前より手前に描かれるので、青くなるのは見えている範囲だけ。
 ///   暗転 (視界 0) と一緒に使うと全部影に隠れるので、この時は暗転もリアクターの点滅もしない。
@@ -75,17 +75,22 @@ public static class SeerFlash
         if (seer == null || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsInGame || GameStates.IsMeeting || Time.realtimeSinceStartup < blockedUntil) return false;
 
+        // ホストと TOHL を入れた客は、本編のキルフラッシュ (視界 0 + 色の板 + 警報音) を青で出す
         if (seer.AmOwner)
         {
-            Utils.FlashColor(new(Blue.r, Blue.g, Blue.b, 0.5f));
-            if (Constants.ShouldPlaySfx()) RPC.PlaySound(seer.PlayerId, Sounds.KillSound);
+            Utils.VanillaFlash(Blue, Options.KillFlashDuration.GetFloat());
+            seer.KillFlashBlackOut();
             return true;
         }
 
         var clientId = seer.GetClientId();
         if (clientId < 0) return false;
         if (Net.ModClientSync.IsPeer(clientId))
-            return ClientEffects.Flash(seer, Blue);
+        {
+            if (!ClientEffects.Flash(seer, Blue, Options.KillFlashDuration.GetFloat())) return false;
+            seer.KillFlashBlackOut();
+            return true;
+        }
 
         if (!UsesBlueOnVanilla) return false;
         if (IntroRolePage.HoldsNames(seer.PlayerId) || IntroTeamLabel.Holds(seer, seer)) return false;

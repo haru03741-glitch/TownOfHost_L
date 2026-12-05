@@ -216,14 +216,19 @@ public static partial class Utils
         var Duration = Options.KillFlashDuration.GetFloat();
         if (ReactorCheck) Duration += 0.2f;
         //キルフラッシュ(ブラックアウト+リアクターフラッシュ)の処理
-        var state = PlayerState.GetByPlayerId(player.PlayerId);
-        state.IsBlackOut = true;//ブラックアウト
         if (player.PlayerId == 0)
         {
             FlashColor(new(1f, 0f, 0f, 0.5f));
             if (Constants.ShouldPlaySfx()) RPC.PlaySound(player.PlayerId, Sounds.KillSound);
         }
         else if (!ReactorCheck) player.ReactorFlash(0f);//リアクターフラッシュ
+        player.KillFlashBlackOut();
+    }
+    /// <summary>キルフラッシュの長さの間、その人の視界を 0 にする</summary>
+    public static void KillFlashBlackOut(this PlayerControl player)
+    {
+        var state = PlayerState.GetByPlayerId(player.PlayerId);
+        state.IsBlackOut = true;//ブラックアウト
         player.MarkDirtySettings();
         _ = new LateTask(() =>
         {
@@ -2018,6 +2023,43 @@ public static partial class Utils
     }
     public static string RemoveHtmlTags(this string str) => Regex.Replace(str, "<[^>]*?>", "");
     public static string RemoveColorTags(this string str) => Regex.Replace(str, "</?color(=#[0-9a-fA-F]*)?>", "");
+    // 本編のリアクターの点滅の板の色の α (HudManager.CoReactorFlash は (1, 0, 0, 0.3725) の板を 1 秒ごとに出し入れし、そのたびに警報音を鳴らす)
+    public const float ReactorFlashAlpha = 0.372549f;
+    private static int vanillaFlashGeneration;
+
+    /// <summary>
+    /// 本編のキルフラッシュ (リアクターの点滅の 1 回目) と同じ物を手元で出す。その色の板を長さの間だけ出し、警報音を鳴らす。
+    /// 本編と同じく、板が消えても警報音は最後まで鳴らす。暗転 (視界 0) は呼んだ側で立てる。
+    /// </summary>
+    public static void VanillaFlash(Color color, float duration)
+    {
+        var hud = DestroyableSingleton<HudManager>.Instance;
+        if (hud == null || hud.FullScreen == null) return;
+        var obj = hud.transform.FindChild("KillFlash_FullScreen")?.gameObject;
+        if (obj == null)
+        {
+            obj = GameObject.Instantiate(hud.FullScreen.gameObject, hud.transform);
+            obj.name = "KillFlash_FullScreen";
+        }
+        int gen = ++vanillaFlashGeneration;
+        hud.StartCoroutine(CoVanillaFlash(obj, new(color.r, color.g, color.b, ReactorFlashAlpha), duration, gen).WrapToIl2Cpp());
+        var clip = ShipStatus.Instance != null ? ShipStatus.Instance.SabotageSound : null;
+        if (clip != null && Constants.ShouldPlaySfx()) SoundManager.Instance.PlaySound(clip, false, 1f);
+    }
+    private static System.Collections.IEnumerator CoVanillaFlash(GameObject obj, Color color, float duration, int gen)
+    {
+        var renderer = obj.GetComponent<SpriteRenderer>();
+        for (float time = 0f; time < duration; time += Time.deltaTime)
+        {
+            // 後から来た回が板を引き継ぐ (前の回の終わりで消さない)
+            if (obj == null || gen != vanillaFlashGeneration) yield break;
+            obj.SetActive(true);
+            renderer.color = color;
+            yield return null;
+        }
+        if (obj != null && gen == vanillaFlashGeneration) obj.SetActive(false);
+    }
+
     public static void FlashColor(Color color, float duration = 1f)
     {
         var hud = DestroyableSingleton<HudManager>.Instance;

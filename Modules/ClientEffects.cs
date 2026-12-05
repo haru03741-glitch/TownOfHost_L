@@ -375,15 +375,15 @@ public static class ClientEffects
     }
 
     /// <summary>
-    /// その客の画面を、手元でその色に光らせてキルの音を鳴らす (キルフラッシュ)。光の有無は演出の設定に関係なく送る。
-    /// 送れない時 (客が TOHL でない) は false。
+    /// その客の手元で、本編のキルフラッシュと同じ色の板と警報音をその色で出させる (視界 0 は呼んだ側が設定で送る)。
+    /// 光の有無は演出の設定に関係なく送る。送れない時 (客が TOHL でない) は false。
     /// </summary>
-    public static bool Flash(PlayerControl seer, Color color)
+    public static bool Flash(PlayerControl seer, Color color, float duration)
     {
         if (!CanSend || seer == null) return false;
         var clientId = seer.GetClientId();
         if (clientId < 0 || !Net.ModClientSync.IsPeer(clientId)) return false;
-        Send(Kind.Flash, w => WriteColor(w, color), only: seer);
+        Send(Kind.Flash, w => { WriteColor(w, color); w.Write(duration); }, only: seer);
         return true;
     }
 
@@ -593,9 +593,7 @@ public static class ClientEffects
                 case Kind.Flash:
                     {
                         var color = ReadColor(reader);
-                        Utils.FlashColor(new(color.r, color.g, color.b, 0.5f));
-                        if (Constants.ShouldPlaySfx() && PlayerControl.LocalPlayer != null)
-                            SoundManager.Instance.PlaySound(PlayerControl.LocalPlayer.KillSfx, false, 0.8f);
+                        Utils.VanillaFlash(color, reader.ReadSingle());
                         break;
                     }
                 case Kind.BloodStain:
