@@ -163,7 +163,7 @@ public static class ChatCommandTable
             Remote = c => Utils.SendMessageAutoSplit(PlayerIdList(), true, sendTo: c.Player.PlayerId),
         },
         new("/start") { Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
-        new("/end", "/abort", "/fe", "/forceend") { ForModerator = true, Host = _ => EndAsDraw() },
+        new("/end", "/abort", "/fe", "/forceend") { ForModerator = true, Host = c => EndAsDraw(c.Player) },
         new("/mt", "/endmeeting", "/mf", "/ms") { ForModerator = true, Host = _ => { if (GameStates.IsMeeting) MeetingHud.Instance.RpcClose(); } },
         new("/kick") { Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
         new("/mute") { Usage = "CommandUsage.Mute", ForModerator = true, Host = Modules.ChatMute.MuteCommand },
@@ -445,12 +445,13 @@ public static class ChatCommandTable
     }
 
     /// <summary>/end: 廃村にする (Shift+Enter+L と同じ)</summary>
-    internal static void EndAsDraw() => EndWith(CustomWinner.Draw);
+    internal static void EndAsDraw(PlayerControl by = null) => EndWith(CustomWinner.Draw, by);
 
     /// <summary>勝者を決めて試合を終える (/end・/sw)。鬼の体の差し替えの窓の間は GameManager が無いので何もしない</summary>
-    internal static void EndWith(CustomWinner winner)
+    internal static void EndWith(CustomWinner winner, PlayerControl by = null)
     {
         if (!GameStates.IsInGame || !Main.IsSetRoleFinished || !GameManager.Instance) return;
+        Logger.Info($"コマンドで試合を終える: {winner} (打った人: {(by != null ? by.GetRealName() : "ホスト")})", "EndGame");
         CustomWinnerHolder.ResetAndSetWinner(winner);
         GameManager.Instance.LogicFlow.CheckEndCriteria();
     }

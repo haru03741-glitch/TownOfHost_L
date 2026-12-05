@@ -128,6 +128,7 @@ namespace TownOfHostL
             //廃村
             if (ModHotkeys.Abandon.Down() && GameStates.IsInGame && Main.IsSetRoleFinished) 
             {
+                Logger.Info("ホストのキー操作で廃村にする", "EndGame");
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
             }

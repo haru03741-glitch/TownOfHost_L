@@ -207,7 +207,7 @@ public static class HamoCommands
             Utils.SendMessage(GetString("CommandUsage.SetWinner"), c.Player.PlayerId);
             return;
         }
-        ChatCommandTable.EndWith(winner.Value);
+        ChatCommandTable.EndWith(winner.Value, c.Player);
     }
 
     static void ForceMeeting(ChatCommandContext c)

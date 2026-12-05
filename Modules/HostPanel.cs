@@ -545,6 +545,7 @@ public class HostPanel : MonoBehaviour
         if (Main.IsSetRoleFinished)
             Button(ref y, w, Armed("abort", GetString("HostPanel.Abort")), sDanger, () => Arm("abort", () =>
             {
+                Logger.Info("操作盤のボタンで廃村にする", "EndGame");
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
             }));

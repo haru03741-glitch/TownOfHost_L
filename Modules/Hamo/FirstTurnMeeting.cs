@@ -86,11 +86,15 @@ public static class FirstTurnMeeting
         // 会議の間は、役職を送っても暗転対策の見え方とぶつかる
         IntroSelfRole.ReleaseAll(false, withPages: true);
         // HasSpawned はホストのイントロの終わりに全員分立つので、エアシップでは湧き位置を選び終えたかも見る
-        var notSpawned = Main.AllAlivePlayerControls.Count(pc => pc != null
-            && (!(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true) || Revive.IsChoosingSpawn(pc)));
+        var waiting = Main.AllAlivePlayerControls.Where(pc => pc != null
+            && (!(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true) || Revive.IsChoosingSpawn(pc))).ToList();
+        var notSpawned = waiting.Count;
         if (notSpawned > 0 && waited < MaxWait)
         {
-            _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "FirstTurnMeeting.Wait");
+            // 誰を待っているかを 2 秒ごとに残す (画面が暗いままの人と、選ぶのが遅い人を後から見分ける)
+            if (waited % 2f < Step)
+                Logger.Info($"湧くのを待っている ({waited:0.0} 秒): {string.Join(", ", waiting.Select(pc => pc.GetRealName()))}", "FirstTurnMeeting");
+            _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "");
             return;
         }
         if (notSpawned > 0) Logger.Warn($"湧いていない人が {notSpawned} 人いますが、{MaxWait} 秒待ったので 1 ターン目の会議を始めます", "FirstTurnMeeting");
