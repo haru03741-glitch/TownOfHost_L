@@ -73,7 +73,7 @@ namespace TownOfHostL
             CheckRelease(body, error, checkBetaUrl != "", checkPlatform);
             ShowUpdateButton();
         }
-        private static void ShowUpdateButton()
+        internal static void ShowUpdateButton()
         {
             var button = MainMenuManagerPatch.UpdateButton;
             if (Templates.SimpleButton.IsNullOrDestroyed(button)) return;

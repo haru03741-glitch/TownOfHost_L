@@ -33,7 +33,12 @@ public static class UpdateNotice
         {
             var (body, error) = task.Status == TaskStatus.RanToCompletion ? task.Result : (null, task.Exception?.ToString());
             task = null;
-            if (body != null) ModUpdater.CheckRelease(body, error, false, Constants.GetPlatformType());
+            if (body != null)
+            {
+                ModUpdater.CheckRelease(body, error, false, Constants.GetPlatformType());
+                // メニューにいる間に見つかった時も、開き直さずに更新のボタンを出す (メニューの外ではボタンが無いので何もしない)
+                ModUpdater.ShowUpdateButton();
+            }
             else Logger.Info($"最新の版を確かめられませんでした: {error}", Tag);
         }
 
