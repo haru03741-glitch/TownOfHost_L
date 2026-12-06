@@ -12,7 +12,8 @@ namespace TownOfHostL.Modules;
 /// ・ホストが試合の終わりに 1 回だけ送る (PlayerStats.OnGameEnd から呼ぶ)。廃村 (Draw)・全滅 (None) は送らない
 /// ・送るのは役職と勝ち負けだけ (人の名前やフレンドコードは送らない。ホストのフレンドコードは本人の確かめにだけ使う)
 /// ・サイトのアカウントに結んだ人の試合の履歴のため、フレンドコードのハッシュ・キル数・死んだかも付ける。鯖は結ばれていない人のハッシュを捨てる (Modules/WebLink)
-/// ・リプレイ (ReplayRecorder) があれば、同じ試合の印 (gameId) で続けて POST /replay へ送る
+/// ・リプレイ (ReplayRecorder) があれば、同じ試合の印 (gameId) で続けて POST /replay へ送る。
+///   こちらには試合中の表示名・位置・会議のチャットが入る (上の「名前を送らない」は /stats の話)
 /// ・役職の勝率を知るための物なので、いつも送る (止める設定と、送る前の知らせは無い)
 /// </summary>
 public static class RoleStatsUpload
