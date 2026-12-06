@@ -251,7 +251,7 @@ public sealed class Dollmaster : RoleBase, IImpostor
 
         if (!canMakeKill) { Fail("DollmasterActFailed", "kill off"); return; }
         // 仲間のインポスターはキルさせない
-        if (chosen.Is(CountTypes.Impostor)) { Fail("DollmasterActFailed", "impostor"); return; }
+        if (Player.IsTeammate(chosen)) { Fail("DollmasterActFailed", "impostor"); return; }
         float killRange = GameManager.Instance.LogicOptions.GetKillDistance();
         float dist = Vector2.Distance(puppet.GetTruePosition(), chosen.GetTruePosition());
         if (dist > killRange || chosen.inVent || !chosen.CanMove)

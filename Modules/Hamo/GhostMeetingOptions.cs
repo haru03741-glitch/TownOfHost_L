@@ -206,7 +206,8 @@ public static class HamoMeeting
         var pc = exiled.Object;
         if (pc == null) return "...?";
         var count = pc.GetCountTypes();
-        if (count == CountTypes.Impostor) return Utils.GetRoleColorAndName(CustomRoles.Impostor);
+        // インポスターとして数えるだけの第三陣営 (ヤンデレ) は、インポスター陣営と出さない
+        if (count == CountTypes.Impostor && (pc.GetCustomRole().IsImpostor() || pc.GetCustomRole().JoinsImpostorTeam())) return Utils.GetRoleColorAndName(CustomRoles.Impostor);
         if (count == CountTypes.Crew) return Utils.GetRoleColorAndName(CustomRoles.Crewmate);
         var faction = Core.Win.GameEndRules.FactionOf(count);
         if (faction != null && faction.WinnerRoles.Length > 0) return Utils.GetRoleColorAndName(faction.WinnerRoles[0]);

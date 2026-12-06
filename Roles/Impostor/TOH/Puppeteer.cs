@@ -79,7 +79,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
             Dictionary<PlayerControl, float> targetDistance = new();
             foreach (var pc in Main.AllAlivePlayerControls.ToArray())
             {
-                if (pc.PlayerId != puppet.PlayerId && !pc.Is(CountTypes.Impostor))
+                if (pc.PlayerId != puppet.PlayerId && !Player.IsTeammate(pc))
                 {
                     var dis = Vector2.Distance(puppetPos, pc.transform.position);
                     targetDistance.Add(pc, dis);
