@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules.ClientOptions;
@@ -100,7 +102,7 @@ public class ClientActionItem
             ToggleButton.Text.text = Translator.GetString(name);
             var passiveButton = ToggleButton.GetComponent<PassiveButton>();
             passiveButton.OnClick = new();
-            passiveButton.OnClick.AddListener((Action)OnClick);
+            passiveButton.OnClick.AddListener(ClickActionFor(name, this));
         }
         finally
         {
@@ -124,6 +126,26 @@ public class ClientActionItem
         {
             OnClickAction = onClickAction
         };
+    }
+
+    // ボタンへ渡す処理は項目の名前ごとに 1 つだけ作り、押された時に名前から今の項目を引く。
+    // 項目そのものを渡すと、il2cpp のボタン → 処理 → 項目 → ボタン の輪になり、メニューが作り直されても
+    // 古いボタンが回収されない (メニューを開くシーンごとに項目の数だけ残る)
+    private static readonly Dictionary<string, ClientActionItem> Current = new();
+    private static readonly Dictionary<string, UnityAction> Actions = new();
+
+    private static UnityAction ClickActionFor(string name, ClientActionItem item)
+    {
+        Current[name] = item;
+        if (!Actions.TryGetValue(name, out var action))
+        {
+            action = (UnityAction)(() =>
+            {
+                if (Current.TryGetValue(name, out var it)) it.OnClick();
+            });
+            Actions[name] = action;
+        }
+        return action;
     }
 
     public void OnClick()
