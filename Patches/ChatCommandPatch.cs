@@ -917,6 +917,8 @@ namespace TownOfHostL
                 __result = false;
                 return false;
             }
+            // リプレイに会議のチャットを控える (ホストが打った物。コマンドは控えない)
+            if (__instance.AmOwner) Modules.ReplayRecorder.OnChat(__instance, chatText);
 
             // ロビーのホスト: 名前 (上のモードの行・下の版の行つき) を 1 行にしてから話し、戻す。
             // 本文の前に改行を足して名前の下へずらす形は、Mod の無い人の吹き出しでは名前の行が本文に重なって読みにくかった

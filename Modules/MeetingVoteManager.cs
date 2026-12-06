@@ -254,6 +254,8 @@ public class MeetingVoteManager
 
         try { MeetingExtras.OnVotes(states); }
         catch (Exception ex) { Logger.Exception(ex, "MeetingExtras.OnVotes"); }
+        try { ReplayRecorder.OnVotes(states, exiled, result.IsTie); }
+        catch (Exception ex) { Logger.Exception(ex, "ReplayRecorder.OnVotes"); }
         if (exiled != null) AntiBlackout.ExiledPlayerId = exiled.PlayerId;
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
         // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、

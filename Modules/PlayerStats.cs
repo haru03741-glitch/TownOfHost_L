@@ -110,7 +110,7 @@ public static class PlayerStats
         }
         if (changed) Save();
         keysAtStart.Clear();
-        RoleStatsUpload.Send(upload);
+        RoleStatsUpload.Send(upload, ReplayRecorder.Build(upload));
     }
 
     // 試合の始めの、PlayerId → 見分ける鍵
