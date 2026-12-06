@@ -83,7 +83,7 @@ public static class ChatShield
         // 客 1 人ごとに他の全員の情報を送るので、15 人で 1 回 20KB ほどになる。会議の始まりや画面の戻しで他の送信が多い秒に重ねると、
         // 公式サーバーに送りすぎ (Hacking) でホストが切られる (2026-12-06 のログ)。多い秒は 1 秒ずつ後へずらす。
         // 会議で初めて嘘を送る時はずらさない (遅れると、その間の書き込みが本編の客に見える)
-        if (phase == want && TownOfHostL.Modules.Net.NetTraffic.LastSecondBytes > BusyBytes)
+        if (phase == want && TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes)
         {
             nextKeep = now + 1f;
             return;

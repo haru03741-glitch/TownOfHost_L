@@ -29,6 +29,23 @@ public static class NetTraffic
     /// <summary>直近 1 秒に送ったバイト数 (DevBridge の traffic で見る)</summary>
     public static int LastSecondBytes { get; private set; }
     public static int LastSecondPackets { get; private set; }
+    // LastSecondBytes がどの秒の物か
+    static int lastStamp = -1;
+
+    /// <summary>
+    /// 今の 1 つ前の秒に送ったバイト数。LastSecondBytes は次の送信で秒が替わるまで書き換わらないので、
+    /// 送信が途絶えた後も古い秒の値を返し続ける。こちらは古い秒なら 0 にする
+    /// </summary>
+    public static int RecentSecondBytes
+    {
+        get
+        {
+            int now = (int)Time.realtimeSinceStartup;
+            if (secondStamp == now - 1) return secBytes;
+            if (secondStamp == now && lastStamp == now - 1) return LastSecondBytes;
+            return 0;
+        }
+    }
 
     public static void Record(MessageWriter msg)
     {
@@ -55,6 +72,7 @@ public static class NetTraffic
         if (secondStamp >= 0)
         {
             LastSecondBytes = secBytes;
+            lastStamp = secondStamp;
             LastSecondPackets = secPackets;
             if (secBytes >= SpikeBytes)
                 Logger.Warn($"1 秒に {Kb(secBytes)} 送った ({secPackets} パケット, ping={AmongUsClient.Instance.Ping}ms, {Phase()}) 内訳: {Top(secKinds.Select(kv => (kv.Key, (long)kv.Value)), secBytes)}", "NetTraffic");
