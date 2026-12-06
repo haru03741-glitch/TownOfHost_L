@@ -98,8 +98,13 @@ public static class FirstTurnMeeting
             return;
         }
         if (notSpawned > 0) Logger.Warn($"湧いていない人が {notSpawned} 人いますが、{MaxWait} 秒待ったので 1 ターン目の会議を始めます", "FirstTurnMeeting");
-        _ = new LateTask(() => ReportDeadBodyPatch.ExReportDeadBody(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.Data, false, "Firstmeetinginfo", "#23dbc0"),
-            waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
+        _ = new LateTask(() =>
+        {
+            // 湧けないまま待ちきれなかった人は画面が暗いままのことが多く、会議で戻る。湧き位置の選択を理由にさらに預けない
+            if (notSpawned > 0) Modules.Revive.IgnoreSpawnSelectOnce = true;
+            try { ReportDeadBodyPatch.ExReportDeadBody(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.Data, false, "Firstmeetinginfo", "#23dbc0"); }
+            finally { Modules.Revive.IgnoreSpawnSelectOnce = false; }
+        }, waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]

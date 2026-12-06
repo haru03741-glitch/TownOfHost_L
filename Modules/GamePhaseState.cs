@@ -165,5 +165,8 @@ static class SpawnState
     public static void SetAll(bool spawned)
     {
         foreach (var state in PlayerState.AllPlayerStates.Values) state.HasSpawned = spawned;
+        // エアシップで湧き位置を選べないまま止まった人を見張る (湧く場面の始まりから数える)
+        if (spawned) Modules.Net.SpawnStuckWatch.Begin();
+        else Modules.Net.SpawnStuckWatch.End();
     }
 }

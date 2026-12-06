@@ -60,6 +60,13 @@ public static class Revive
     private const float ChooseAfterStartSeconds = 60f;
     private const float ChooseAfterMeetingSeconds = 30f;
     private static float gameStartedAt = float.NegativeInfinity;
+    // 預かった通報を通している間 (通した通報をもう一度預からない)
+    private static bool releasing;
+    /// <summary>
+    /// 次の通報 1 件は、湧き位置を選んでいる人がいても預からない。初手会議が湧くのを待ちきれずに開く時に使う
+    /// (湧けないまま画面が暗い人は会議でしか戻らないので、さらに待たせない。2026-12-06 の暗転で 40 秒待たせて 4 人が抜けた)
+    /// </summary>
+    public static bool IgnoreSpawnSelectOnce;
 
     [GameModuleInitializer]
     public static void Init()
@@ -117,9 +124,13 @@ public static class Revive
     /// </summary>
     public static bool HoldReport(PlayerControl reporter, NetworkedPlayerInfo target)
     {
+        // 待ちきれずに通している通報は預かり直さない (預かり直すと、湧けない人がいる間ずっと会議が開かない)
+        if (releasing) return false;
+        bool ignoreSelecting = IgnoreSpawnSelectOnce;
+        IgnoreSpawnSelectOnce = false;
         bool window = InAfterMeetingWindow;
         // 役職の能力で開く会議は、湧き位置を選んでいる間に来た物も預かる
-        bool selecting = ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
+        bool selecting = !ignoreSelecting && ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
         if (!IsSettling && !window && !selecting) return false;
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;
@@ -198,7 +209,9 @@ public static class Revive
             Logger.Warn($"預かった通報が {MaxHoldSeconds} 秒たっても通せないので通す (ExiledAnimate={GameStates.ExiledAnimate}, Cached={AntiBlackout.IsCached}, RevertPending={AntiBlackout.IsRevertPending})", "Revive");
             // 残った印も下ろす (次の通報も止めない)
             GameStates.ExiledAnimate = false;
-            FlushHeldReport();
+            releasing = true;
+            try { FlushHeldReport(); }
+            finally { releasing = false; }
         }
 
         if (pending.Count == 0 || now < nextReviveAt || !CanRunNow(now)) return;

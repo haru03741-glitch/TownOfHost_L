@@ -8802,6 +8802,7 @@
     "Fixed the screen of: {0}",
     "(They go through a \"No one was ejected\" screen and return to the ship)"
   ],
+  "ScreenRescue.Auto": "Automatically fixed the screen of players stuck before choosing a spawn point: {0}",
   "ScreenRescue.Wait": "Just fixed a moment ago. Wait about 10 seconds and try again: {0}",
   "ScreenRescue.NotFound": "Player not found. Put an ID or name after /bo (see /id)",
   "ScreenRescue.NotInGame": "/bo works only during a game",
