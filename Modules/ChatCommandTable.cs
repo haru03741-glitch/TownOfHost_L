@@ -261,6 +261,8 @@ public static class ChatCommandTable
         new("/devtag") { DeveloperOnly = true, Host = Modules.DevTag.Command, Remote = Modules.DevTag.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
+        // 送っている途中のコマンドの返事を止める (長い一覧などを途中で切る)
+        new("/cstop") { Host = StopReplies, Remote = StopReplies },
         // ミューターの残りチャット回数
         new("/mc")
         {
@@ -454,6 +456,20 @@ public static class ChatCommandTable
         Logger.Info($"コマンドで試合を終える: {winner} (打った人: {(by != null ? by.GetRealName() : "ホスト")})", "EndGame");
         CustomWinnerHolder.ResetAndSetWinner(winner);
         GameManager.Instance.LogicFlow.CheckEndCriteria();
+    }
+
+    /// <summary>
+    /// /cstop: まだ送っていないコマンドの返事を捨てる。他の人は自分宛ての物だけ。
+    /// ホストは自分宛てと全員宛て (ホストのコマンドの返事は全員へ出る物が多い)、「/cstop all」なら送信待ちを全部
+    /// </summary>
+    private static void StopReplies(ChatCommandContext c)
+    {
+        var id = c.Player.PlayerId;
+        var host = AmongUsClient.Instance.AmHost && c.Player.AmOwner;
+        var all = host && c.Arg(1).Equals("all", StringComparison.OrdinalIgnoreCase);
+        int removed = Main.MessagesToSend.RemoveAll(m => all || m.Item2 == id || (host && m.Item2 == byte.MaxValue));
+        Logger.Info($"/cstop: {c.Player.GetRealName()} が送信待ちを {removed} 件止めた (all={all})", "ChatCommand");
+        Utils.SendMessageAutoSplit(string.Format(GetString("ChatStop.Stopped"), removed), false, sendTo: id);
     }
 
     private static void ShowMyRole(ChatCommandContext c)
