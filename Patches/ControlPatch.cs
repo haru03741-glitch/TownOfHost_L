@@ -100,7 +100,8 @@ namespace TownOfHostL
             // 左上の設定の一覧は通常モードの物 (本編のかくれんぼの間は出していない)
             bool standard = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
             if (standard) OptionViewKeys();
-            if (GameStates.IsLobby)
+            // チャットに打っている字をキー操作として受け取らない
+            if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
                 // 現在の設定を文字列形式のデータに変換してコピー
                 if (ModHotkeys.SaveOptionsClipboard.Down())
