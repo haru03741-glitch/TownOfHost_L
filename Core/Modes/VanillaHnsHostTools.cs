@@ -76,7 +76,8 @@ public static class VanillaHnsHostTools
         public static void Postfix()
         {
             if (!AmHost) return;
-            try { JoinGuard.OnGameEnd(); }
+            // 勝った陣営は通常モードの試合の物が残っているので見ず、かくれんぼの廃村かで決める
+            try { JoinGuard.OnGameEnd(VanillaHnsGameEnd.Aborted); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
     }

@@ -156,10 +156,13 @@ public static class JoinGuard
     }
 
     /// <summary>試合の終わりに呼ぶ。この試合の人を「前の試合の人」として覚える (廃村は数えない設定なら忘れる)</summary>
-    public static void OnGameEnd()
+    public static void OnGameEnd() => OnGameEnd(CustomWinnerHolder.WinnerTeam == CustomWinner.Draw);
+
+    /// <summary>廃村かを呼ぶ側が決める (本編のかくれんぼは勝った陣営を持たない)</summary>
+    public static void OnGameEnd(bool abandoned)
     {
         previousKeys.Clear();
-        if (!(PreviousPlayersSkipDraw.GetBool() && CustomWinnerHolder.WinnerTeam == CustomWinner.Draw))
+        if (!(PreviousPlayersSkipDraw.GetBool() && abandoned))
             previousKeys.UnionWith(currentKeys);
         currentKeys.Clear();
     }
