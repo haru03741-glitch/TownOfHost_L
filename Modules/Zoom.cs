@@ -73,12 +73,27 @@ namespace TownOfHostL
                 Camera.main.orthographicSize *= size;
                 HudManager.Instance.UICamera.orthographicSize *= size;
             }
+            FitFullScreen();
 
             if (ResetButtons)
             {
                 ResolutionManager.ResolutionChanged.Invoke((float)Screen.width / Screen.height, Screen.width, Screen.height, Screen.fullScreen);
                 ResetButtons = false;
             }
+        }
+
+        // 画面全体を覆う板 (本編のリアクターの赤い点滅・停電の暗転など) は UI のカメラの中にあるので、
+        // 引いたままだと画面の真ん中の一部だけを覆う四角になる。引いた分だけ大きくする
+        static Vector3? fullScreenBase;
+        /// <summary>引く前の板の大きさ (ここでしか変えないので、最初に見た大きさが元の大きさ)</summary>
+        public static Vector3 FullScreenBaseScale(SpriteRenderer fs) => fullScreenBase ??= fs.transform.localScale;
+        static void FitFullScreen()
+        {
+            var fs = HudManager.Instance?.FullScreen;
+            if (fs == null) return;
+            float zoom = Mathf.Max(1f, HudManager.Instance.UICamera.orthographicSize / 3f);
+            var b = FullScreenBaseScale(fs);
+            fs.transform.localScale = new Vector3(b.x * zoom, b.y * zoom, b.z);
         }
     }
 }

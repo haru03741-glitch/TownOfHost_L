@@ -2041,11 +2041,11 @@ public static partial class Utils
             obj.name = "KillFlash_FullScreen";
         }
         int gen = ++vanillaFlashGeneration;
-        hud.StartCoroutine(CoVanillaFlash(obj, new(color.r, color.g, color.b, ReactorFlashAlpha), duration, gen).WrapToIl2Cpp());
+        hud.StartCoroutine(CoVanillaFlash(obj, Zoom.FullScreenBaseScale(hud.FullScreen),new(color.r, color.g, color.b, ReactorFlashAlpha), duration, gen).WrapToIl2Cpp());
         var clip = ShipStatus.Instance != null ? ShipStatus.Instance.SabotageSound : null;
         if (clip != null && Constants.ShouldPlaySfx()) SoundManager.Instance.PlaySound(clip, false, 1f);
     }
-    private static System.Collections.IEnumerator CoVanillaFlash(GameObject obj, Color color, float duration, int gen)
+    private static System.Collections.IEnumerator CoVanillaFlash(GameObject obj, Vector3 baseScale, Color color, float duration, int gen)
     {
         var renderer = obj.GetComponent<SpriteRenderer>();
         for (float time = 0f; time < duration; time += Time.deltaTime)
@@ -2053,6 +2053,11 @@ public static partial class Utils
             // 後から来た回が板を引き継ぐ (前の回の終わりで消さない)
             if (obj == null || gen != vanillaFlashGeneration) yield break;
             obj.SetActive(true);
+            // 幽霊・GM がホイールで画面を引いている時は、UI のカメラも引かれるので、板を同じだけ大きくして画面全体を覆う
+            // (そのままだと画面の真ん中の一部だけが赤い四角になる)
+            var uiCam = DestroyableSingleton<HudManager>.Instance?.UICamera;
+            float zoom = uiCam != null ? Mathf.Max(1f, uiCam.orthographicSize / 3f) : 1f;
+            obj.transform.localScale = new Vector3(baseScale.x * zoom, baseScale.y * zoom, baseScale.z);
             renderer.color = color;
             yield return null;
         }
