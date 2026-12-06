@@ -47,7 +47,8 @@ public static class ChatInput
     /// <summary>送った文を覚える (コマンドは送られないので送る処理の入口で呼ぶ)。同じ文を続けて送った時は 1 つにまとめる</summary>
     public static void Remember(string text)
     {
-        if (string.IsNullOrEmpty(text)) return;
+        // /link と二つ名の引換コードは入力の履歴に残さない (どこから呼んでも同じにするため、ここで見る)
+        if (string.IsNullOrEmpty(text) || WebLink.IsSecret(text)) return;
         if (history.Count == 0 || history[^1] != text)
         {
             history.Add(text);

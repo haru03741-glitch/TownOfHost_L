@@ -64,7 +64,7 @@ public static class VanillaHnsCommands
         }
         var command = FindTableCommand(ref args);
         if (command == null) return false;
-        Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : text, "VanillaHnsCommands");
+        Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : TownOfHostL.Modules.WebLink.ForLog(text), "VanillaHnsCommands");
         var ctx = new ChatCommandContext(args, PlayerControl.LocalPlayer, chat);
         Main.isChatCommand = true;
         try

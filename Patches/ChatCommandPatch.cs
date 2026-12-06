@@ -37,8 +37,8 @@ namespace TownOfHostL
             if (__instance.freeChatField.textArea.text == "") return __instance.quickChatField.Visible;
             __instance.timeSinceLastMessage = 3f;
             var text = __instance.freeChatField.textArea.text;
-            // /link (サイトのアカウントと結ぶ) は入力の履歴にもログにも残さない
-            if (!Modules.WebLink.IsSecret(text)) ChatInput.Remember(text);
+            // /link と二つ名の引換コードは入力の履歴にもログにも残さない (履歴は Remember の中で外す)
+            ChatInput.Remember(text);
             string[] args = text.Split(' ');
             var canceled = false;
             var cancelVal = "";
