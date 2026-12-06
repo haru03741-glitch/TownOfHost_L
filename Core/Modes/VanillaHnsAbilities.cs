@@ -117,7 +117,15 @@ public static class VanillaHnsAbilities
             byte id = __instance.PlayerId;
             if (target == __instance)
             {
-                if (Hold(id, pendingRevert)) return false;
+                if (Hold(id, pendingRevert))
+                {
+                    // 客は戻す要求を送ると、ホストの返事 (Shapeshift か RejectShapeshift) が来るまで歩けない
+                    // (waitingForShapeshiftResponse を PlayerControl.CanMove が見る)。待たせる間は本人にだけ断りを返して歩けるようにし、
+                    // 戻すのは長さが過ぎた時の Release に任せる。断りは印を下ろすだけで、本人の画面の変身は残る。
+                    // 待つ間にボタンで戻そうとすると同じ要求がまた来るので、そのたびに返す
+                    if (!__instance.AmOwner) SendToSelf(__instance, RpcCalls.RejectShapeshift, null);
+                    return false;
+                }
                 // 変身していない人の戻しは本編に任せ、待ち時間は始めない
                 if (usedAt.ContainsKey(id)) Finished(id);
                 return true;
