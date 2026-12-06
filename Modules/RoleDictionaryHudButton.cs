@@ -33,7 +33,13 @@ public static class RoleDictionaryHudButton
             if (reportButton) reportButton.SetActive(false);
             return;
         }
-        if (b.name != Name) Replace(b);
+        // 名前の読み出しは il2cpp の文字列の写しになるので、ボタンが替わった時だけ見る
+        // 番地は回収後に使い回されうるので、時々は名前も見る
+        if (b.Pointer != replacedPtr || Time.frameCount % 60 == 0)
+        {
+            replacedPtr = b.Pointer;
+            if (b.name != Name) Replace(b);
+        }
         UpdateLobbyButton(__instance, b);
         KeepClearOfChat(__instance);
         UpdateReportButtons(b);
@@ -98,7 +104,23 @@ public static class RoleDictionaryHudButton
         return go;
     }
 
+    private static IntPtr replacedPtr;
+
+    // 幅は子の絵を全部集めて測るので、同じボタンなら 0.5 秒ごとにだけ測り直す
+    private static readonly System.Collections.Generic.Dictionary<IntPtr, (float width, float at)> widthCache = new();
+
     private static float ButtonWidth(PassiveButton b)
+    {
+        var key = b.Pointer;
+        var now = Time.unscaledTime;
+        if (widthCache.TryGetValue(key, out var c) && now - c.at < 0.5f) return c.width;
+        if (widthCache.Count > 8) widthCache.Clear();
+        var w = MeasureButtonWidth(b);
+        widthCache[key] = (w, now);
+        return w;
+    }
+
+    private static float MeasureButtonWidth(PassiveButton b)
     {
         // 見えている枠の絵の幅 (当たり判定は枠より細いので、それで並べると枠が重なる)
         try
@@ -113,6 +135,8 @@ public static class RoleDictionaryHudButton
         return 0.7f;
     }
 
+    private static PassiveButton reportPassive, lobbyPassive;
+
     private static void UpdateReportButtons(PassiveButton dict)
     {
         // 試合中: 本のボタンの左隣
@@ -124,7 +148,8 @@ public static class RoleDictionaryHudButton
             var p = dict.transform.position;
             reportButton.transform.position = new Vector3(p.x - ButtonWidth(dict) * 1.06f, p.y, p.z);
             // 試合の始まりの演出の間など、本のボタンが押せない時に写すと押せないままになるので、毎フレーム合わせる
-            var rb = reportButton.GetComponent<PassiveButton>();
+            if (!reportPassive) reportPassive = reportButton.GetComponent<PassiveButton>();
+            var rb = reportPassive;
             if (rb && rb.enabled != dict.enabled) rb.enabled = dict.enabled;
             if (rb && rb.Colliders != null && dict.Colliders != null)
                 for (int i = 0; i < rb.Colliders.Length && i < dict.Colliders.Length; i++)
@@ -135,10 +160,11 @@ public static class RoleDictionaryHudButton
         // ロビー: ロビーの辞典のボタンの左隣
         if (InLobby && lobbyButton && lobbyButton.activeSelf)
         {
-            if (!lobbyReportButton) lobbyReportButton = MakeReportButton(lobbyButton.GetComponent<PassiveButton>(), LobbyReportName);
+            if (!lobbyPassive) lobbyPassive = lobbyButton.GetComponent<PassiveButton>();
+            if (!lobbyReportButton) lobbyReportButton = MakeReportButton(lobbyPassive, LobbyReportName);
             if (!lobbyReportButton.activeSelf) lobbyReportButton.SetActive(true);
             var p = lobbyButton.transform.position;
-            lobbyReportButton.transform.position = new Vector3(p.x - ButtonWidth(lobbyButton.GetComponent<PassiveButton>()) * 1.06f, p.y, p.z);
+            lobbyReportButton.transform.position = new Vector3(p.x - ButtonWidth(lobbyPassive) * 1.06f, p.y, p.z);
         }
         else if (lobbyReportButton && lobbyReportButton.activeSelf) lobbyReportButton.SetActive(false);
     }

@@ -15,6 +15,8 @@ namespace TownOfHostL.Modules;
 public static class StartRoleLabel
 {
     static TextMeshPro label;
+    static string builtText = "";
+    static float nextBuild;
 
     static string Text()
     {
@@ -39,7 +41,13 @@ public static class StartRoleLabel
         var button = gsm.StartButton;
         bool show = button != null && button.gameObject.activeInHierarchy
             && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && GameStates.IsLobby;
-        var text = show ? Text() : "";
+        // 字は役職の指定・GM の設定・人の出入りでしか変わらないので、組み直しは 0.25 秒ごと
+        if (show && Time.unscaledTime >= nextBuild)
+        {
+            nextBuild = Time.unscaledTime + 0.25f;
+            builtText = Text();
+        }
+        var text = show ? builtText : "";
         if (text == "")
         {
             if (label != null) label.gameObject.SetActive(false);
@@ -63,7 +71,7 @@ public static class StartRoleLabel
             label.transform.localPosition = new Vector3(0f, 1.25f, -1f);
             label.transform.localScale = Vector3.one;
         }
-        if (label.text != text) label.text = text;
+        TextWriteCache.SetText(label, text);
         label.gameObject.SetActive(true);
     }
 

@@ -107,6 +107,28 @@ namespace TownOfHostL
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
         public class GameStartManagerUpdatePatch
         {
+            private static readonly string[] kickName =
+            {
+                "mod",
+                "toh",
+                "tohy",
+                "モッド",
+                "もっど",
+                "勧誘",
+                "招待",
+                "宣伝"
+            };
+            private static string checkedHostName;
+            private static bool hostNameBlocked;
+
+            private static bool IsBlockedHostName(string hostName)
+            {
+                var lower = hostName?.ToLower() ?? "";
+                foreach (var line in kickName)
+                    if (Regex.IsMatch(lower, line)) return true;
+                return false;
+            }
+
             public static void Prefix(GameStartManager __instance)
             {
                 try
@@ -144,26 +166,17 @@ namespace TownOfHostL
                     if (AmongUsClient.Instance.AmHost)
                     {
                         // 客の TOHL は客の間ホストの処理を外して本編の客のまま動くので、版が違っても開始を止めない
-                        string[] kickName =
+                        // 名前の判定は名前が変わった時だけ (毎フレーム 8 本の正規表現を回さない)
+                        var hostName = AmongUsClient.Instance.PlayerPrefab?.GetRealName();
+                        if (!string.Equals(hostName, checkedHostName, StringComparison.Ordinal))
                         {
-                            "mod",
-                            "toh",
-                            "tohy",
-                            "モッド",
-                            "もっど",
-                            "勧誘",
-                            "招待",
-                            "宣伝"
-                        };
-                        foreach (var line in kickName)
+                            checkedHostName = hostName;
+                            hostNameBlocked = IsBlockedHostName(hostName);
+                        }
+                        if (hostNameBlocked)
                         {
-                            if (line == "") continue;
-                            var hostName = AmongUsClient.Instance.PlayerPrefab?.GetRealName();
-                            if (Regex.IsMatch(hostName?.ToLower() ?? "", line))
-                            {
-                                __instance.StartButton.gameObject.SetActive(false);
-                                warningMessage = Utils.ColorString(Color.red, "MOD内でエラーが発生しています。\nTOH_LのDiscordまでご連絡ください。");
-                            }
+                            __instance.StartButton.gameObject.SetActive(false);
+                            warningMessage = Utils.ColorString(Color.red, "MOD内でエラーが発生しています。\nTOH_LのDiscordまでご連絡ください。");
                         }
                         if (cancelButton != null) cancelButton.gameObject.SetActive(__instance.startState == GameStartManager.StartingStates.Countdown);
                     }
@@ -196,8 +209,8 @@ namespace TownOfHostL
                     {
                         // 自動スタートが ON なら、時間の下に自動スタートまでの残りを小さく出す
                         var auto = AutoProgress.AutoStartLine();
-                        __instance.StartButton.buttonText.text = GetString("Start") + countDown
-                            + (auto != null ? $"\n<size=45%>{auto}</size>" : "");
+                        TextWriteCache.SetText(__instance.StartButton.buttonText, GetString("Start") + countDown
+                            + (auto != null ? $"\n<size=45%>{auto}</size>" : ""));
                     }
                 }
                 catch (Exception ex)

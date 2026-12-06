@@ -67,11 +67,17 @@ namespace TownOfHostL
         public Vector3 TextOffset = new(0, TextOffsetY, -1000f);
         public void Update()
         {
-            AllErrors.ForEach(err => err.IncreaseTimer());
-            var ToRemove = AllErrors.Where(err => err.ErrorLevel <= 1 && 8f < err.Timer);
-            if (ToRemove.Any())
+            if (AllErrors.Count == 0) return;
+            bool expired = false;
+            for (int i = 0; i < AllErrors.Count; i++)
             {
-                AllErrors.RemoveAll(err => ToRemove.Contains(err));
+                var err = AllErrors[i];
+                err.IncreaseTimer();
+                if (err.ErrorLevel <= 1 && 8f < err.Timer) expired = true;
+            }
+            if (expired)
+            {
+                AllErrors.RemoveAll(err => err.ErrorLevel <= 1 && 8f < err.Timer);
                 UpdateText();
                 if (PublicFlag || NotHostFlag)
                     Destroy(this.gameObject);
