@@ -254,6 +254,19 @@ public static class RoleFrom
         // 属性
         [CustomRoles.Guesser] = From.TheOtherRoles,
         [CustomRoles.Lovers] = From.Love_Couple_Mod,
+        [CustomRoles.Management] = From.TownOfHost_Y,
+        [CustomRoles.Revenger] = From.TownOfHost_Y,
+        [CustomRoles.NonReport] = From.TownOfHost_K,
+        [CustomRoles.AddSeer] = From.TownOfHost_Y,
+        [CustomRoles.CompleteCrew] = From.TownOfHost,
+        [CustomRoles.Guarding] = From.TownOfHost_Y,
+        [CustomRoles.Autopsy] = From.TheOtherRoles,
+        [CustomRoles.AddWatch] = From.TOR_GM_Edition,
+        [CustomRoles.LastImpostor] = From.TownOfHost,
+        [CustomRoles.Workhorse] = From.TownOfHost,
+        [CustomRoles.TieBreaker] = From.TheOtherRoles,
+        [CustomRoles.Sunglasses] = From.TheOtherRoles,
+        [CustomRoles.VIP] = From.TheOtherRoles,
     };
 
     public static From Get(CustomRoles role) => Table.TryGetValue(role, out var from) ? from : From.None;
