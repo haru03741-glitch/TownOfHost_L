@@ -105,8 +105,22 @@ public static class ChatShield
             nextKeep = now + 1f;
             return;
         }
-        nextKeep = now + (want == Phase.Lobby ? 10f : 8f);
+        // かけ直しは保険。本物が客へ届きうる時 (人が入った・他の仕組みが PlayerInfo を直に送った) は別にすぐかけ直すので、
+        // 決まった間隔の分は長めにする (13 人の会議で 8 秒ごとだと、1 回 25〜30KB の送信が会議の間ずっと続いていた 2026-12-06 のログ)
+        nextKeep = now + (want == Phase.Lobby ? 20f : 30f);
         Apply(want);
+    }
+
+    /// <summary>
+    /// 他の仕組みが PlayerInfo を客へ直に送った (本物の生死が届いたかもしれない) 時に呼ぶ。隠しの間なら 1 秒後にかけ直す
+    /// </summary>
+    public static void NoteRealDataSent()
+    {
+        if (writing || phase == Phase.None) return;
+        var at = Time.realtimeSinceStartup + 1f;
+        // 続けて送られた時は 1 回にまとめる
+        foreach (var t in reapplyAt) if (Math.Abs(t - at) < 0.5f) return;
+        reapplyAt.Add(at);
     }
 
     /// <summary>嘘を送る相手 (本編の客。会議では生きている人だけ。死んだ人の画面には元から全部出る)</summary>

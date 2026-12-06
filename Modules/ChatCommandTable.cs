@@ -557,41 +557,27 @@ public static class ChatCommandTable
                 break;
             case "n":
             case "now":
-                Utils.ShowActiveSettingsHelp(sendTo);
+                // 有効な役職の長い説明を全部並べるので、ホストが打っても全員へは送らない (数百通になり、他の返事や会議の案内が詰まる)。
+                // 他の人は自分で /h n を打てば見られる
+                Utils.ShowActiveSettingsHelp(sendTo == byte.MaxValue ? (c.Player ?? PlayerControl.LocalPlayer).PlayerId : sendTo);
+                break;
+            case null:
+                ShowCommandList(c.Player, showGeneralHelp, null);
                 break;
             default:
-                ShowCommandList(c.Player, showGeneralHelp);
+                ShowCommandList(c.Player, showGeneralHelp, string.Join(" ", words.Skip(1)));
                 break;
         }
     }
 
     /// <summary>
-    /// 打った人が使えるコマンドの一覧を、その人にだけ出す。表から作るので、足したコマンドもそのまま載る。
-    /// ホストは自分の手元で動く物、他の人はホストが止めていない物 (モデレーターはモデレーターの物も) を並べる
+    /// その人に見せるコマンドを、誰が使えるか (0 みんな / 1 ホストとモデレーター / 2 ホストだけ) → 種類 の順にまとめる。
+    /// ホストは全部、他の人はホストが止めていない物 (モデレーターはモデレーターの物も)。/h の目次・種類・1 つの説明で同じ物を使う
     /// </summary>
-    private static void ShowCommandList(PlayerControl to, bool asHost)
+    private static List<(int who, int cat, List<ChatCommand> cmds)> VisibleCommands(PlayerControl to, bool asHost)
     {
-        if (to == null) return;
         var moderator = !asHost && Modules.Moderators.Is(to);
-        // 流れて途中から読んでも分かるよう、コマンドを種類ごとのまとまり (見出し + 1 行 1 コマンド) に分け、
-        // まとまりの途中では通を割らない。色はまとまりの見出しとコマンドの名前だけ (色を増やすと 1 通に入る数が減る)
-        string Line(ChatCommand cmd)
-        {
-            var sb = new System.Text.StringBuilder();
-            sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
-            if (cmd.Names.Length > 1) sb.Append(" (").Append(string.Join(" ", cmd.Names.Skip(1))).Append(')');
-            var usage = cmd.UsageText;
-            if (usage != "") sb.Append(' ').Append(usage);
-            var help = cmd.HelpText;
-            if (help != "") sb.Append(" ⇒ ").Append(help);
-            return sb.ToString();
-        }
-        // 誰でも使える物は種類ごとに並べ、モデレーターも使える物・ホストだけの物は最後に別のまとまりにする
-        bool ForModeratorOnly(ChatCommand cmd) => cmd.ForModerator && cmd.Host != null && cmd.Remote == null;
-        // 他の人が送って動く物だけを「みんな」にする (手元だけで動く配信・開発用などはホストの所に出す)
-        bool ForEveryone(ChatCommand cmd) => cmd.Remote != null;
-        // 2 段に分ける: ★ 誰が使えるか (みんな / ホストとモデレーター / ホストだけ) → ■ 種類 (情報系・プレイヤー系など)
-        var audiences = new[] { new SortedDictionary<int, List<string>>(), new SortedDictionary<int, List<string>>(), new SortedDictionary<int, List<string>>() };
+        var groups = new SortedDictionary<(int who, int cat), List<ChatCommand>>();
         foreach (var cmd in All)
         {
             // 開発者だけのコマンドは、開発者にだけ見せる
@@ -603,7 +589,7 @@ public static class ChatCommandTable
             if (asHost)
             {
                 if (cmd.Host == null && cmd.Local == null) continue;
-                who = ForModeratorOnly(cmd) ? 1 : ForEveryone(cmd) ? 0 : 2;
+                who = AudienceOf(cmd);
             }
             else
             {
@@ -611,27 +597,148 @@ public static class ChatCommandTable
                 else if (cmd.Remote == null || cmd.IsRestricted) continue;
                 else who = 0;
             }
-            int cat = CategoryOf(cmd.Names[0]);
-            if (!audiences[who].TryGetValue(cat, out var list)) audiences[who][cat] = list = new();
-            list.Add(Line(cmd));
+            var key = (who, CategoryOf(cmd.Names[0]));
+            if (!groups.TryGetValue(key, out var list)) groups[key] = list = new();
+            list.Add(cmd);
         }
-        // ★ のまとまり (みんな / ホストとモデレーター / ホストのみ) ごとにチャットを分け、★ の見出しは大きな字でチャットの頭に出す。
-        // 見出しの行には行の高さを付けない (付けると大きな字が次の行と重なる)
-        bool firstTitle = true;
-        for (int who = 0; who < audiences.Length; who++)
+        return groups.Select(kv => (kv.Key.who, kv.Key.cat, kv.Value)).ToList();
+    }
+
+    private static bool ForModeratorOnly(ChatCommand cmd) => cmd.ForModerator && cmd.Host != null && cmd.Remote == null;
+    // 他の人が送って動く物だけを「みんな」にする (手元だけで動く配信・開発用などはホストの所に出す)
+    private static int AudienceOf(ChatCommand cmd) => ForModeratorOnly(cmd) ? 1 : cmd.Remote != null ? 0 : 2;
+
+    /// <summary>
+    /// /h: 打った人が使えるコマンドを、その人にだけ出す。表から作るので、足したコマンドもそのまま載る。
+    /// ・/h … 目次 (種類ごとに番号とコマンドの名前だけ。チャットが流れないよう短く)
+    /// ・/h 番号 / /h 種類の名前 … その種類のコマンドを、書き方と説明つきで
+    /// ・/h /kl (/h kl) … そのコマンド 1 つの説明
+    /// ・/h all … 全部を説明つきで
+    /// </summary>
+    private static void ShowCommandList(PlayerControl to, bool asHost, string query)
+    {
+        if (to == null) return;
+        var groups = VisibleCommands(to, asHost);
+        const string Format = "<size=70%><line-height=1.6pic>";
+        string CatName(int cat) => GetString("CmdCat." + CategoryKeys[cat]);
+
+        var q = (query ?? "").Trim();
+        var lower = q.ToLowerInvariant();
+        string Title() => $"<#ffd84a>【{GetString("CommandList").TrimEnd(':', '：')}】</color>";
+
+        // /h (と /h all): 使えるコマンドを全部、種類ごとに説明つきで。1 コマンド 1 行に詰めて通数を抑える
+        // (別名は /h /kl で見る)。誰が使えるかと種類の見出しは、その最初のコマンドと同じまとまりにする (見出しだけが前の通の終わりに残らないように)
+        if (q.Length == 0 || lower is "all" or "a" or "全部" or "ぜんぶ" or "すべて")
         {
-            // ホストの /h では、ホスト用 (ホストとモデレーター・ホストだけ) はチャットに出さない。役職辞典のコマンドの欄で見る
-            if (asHost && who > 0) continue;
             var blocks = new List<string>();
-            foreach (var (cat, lines) in audiences[who])
-                blocks.Add($"<#{CategoryColors[cat]}>■ {string.Format(GetString("CmdCat.Sub"), GetString("CmdCat." + CategoryKeys[cat]))}</color>\n" + string.Join("\n", lines));
-            if (asHost) blocks.Add("<#9a9a9a>" + GetString("CommandList.HostInDictionary") + "</color>");
-            if (blocks.Count == 0) continue;
-            var title = $"<size=100%><b><#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color></b></size>";
-            if (firstTitle) title = $"<size=70%><#ffd84a>【{GetString("CommandList").TrimEnd(':', '：')}】</color></size>\n" + title;
-            firstTitle = false;
-            Utils.SendBlocks(blocks, title, to.PlayerId, "<size=70%><line-height=1.6pic>");
+            int last = -1;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                var (who, cat, cmds) = groups[i];
+                var head = $"<#{CategoryColors[cat]}>■ {i + 1} {CatName(cat)}</color>\n";
+                if (who != last) head = $"<#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color>\n" + head;
+                last = who;
+                for (int k = 0; k < cmds.Count; k++) blocks.Add((k == 0 ? head : "") + Compact(cmds[k]));
+            }
+            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
+            Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
+            return;
         }
+
+        // /h 目次: 種類ごとに番号とコマンドの名前だけ (短く見たい時)
+        if (lower is "目次" or "もくじ" or "index" or "i")
+        {
+            // 誰が使えるかの見出しと、その最初の種類は同じまとまりにする
+            var blocks = new List<string>();
+            int last = -1;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                var (who, cat, cmds) = groups[i];
+                var line = $"<#{CategoryColors[cat]}>{i + 1} {CatName(cat)}</color>  {string.Join(" ", cmds.Select(x => x.Names[0]))}";
+                if (who != last) line = $"<#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color>\n" + line;
+                last = who;
+                blocks.Add(line);
+            }
+            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
+            Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
+            return;
+        }
+
+        if (int.TryParse(q, out var number) && number >= 1 && number <= groups.Count)
+        {
+            SendGroup(number - 1);
+            return;
+        }
+        // /付きならコマンドを先に、無ければ種類の名前を先に見る (「c」が「チャット」に当たらないよう、種類は 2 字以上)
+        if (q.StartsWith('/') && TrySendCommand(q)) return;
+        var nq = SettingsSearch.Normalize(q);
+        if (nq.Length >= 2)
+        {
+            bool any = false;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                var cat = groups[i].cat;
+                if (SettingsSearch.Normalize(CatName(cat)).Contains(nq, StringComparison.Ordinal) || CategoryKeys[cat].ToLowerInvariant() == lower)
+                {
+                    SendGroup(i);
+                    any = true;
+                }
+            }
+            if (any) return;
+        }
+        if (TrySendCommand("/" + q.TrimStart('/'))) return;
+        Utils.SendMessageAutoSplit(string.Format(GetString("CommandList.NotFound"), q), true, sendTo: to.PlayerId);
+
+        // その種類のコマンドを、1 つずつ「名前 別名 書き方」「　説明」の 2 行で
+        void SendGroup(int index)
+        {
+            var (who, cat, cmds) = groups[index];
+            var blocks = cmds.Select(Entry).ToList();
+            var title = $"<#{CategoryColors[cat]}><b>{index + 1} {CatName(cat)}</b></color> <size=80%><#{AudienceColors[who]}>({GetString(AudienceKeys[who])})</color></size>";
+            Utils.SendBlocks(blocks, title, to.PlayerId, Format);
+        }
+
+        bool TrySendCommand(string name)
+        {
+            var cmd = Find(name.Split(' ')[0]);
+            if (cmd == null) return false;
+            var group = groups.FirstOrDefault(g => g.cmds.Contains(cmd));
+            if (group.cmds == null) return false;
+            var sb = new System.Text.StringBuilder();
+            if (cmd.Names.Length > 1) sb.Append(GetString("CommandList.Aliases")).Append(": ").Append(string.Join(" ", cmd.Names.Skip(1))).Append('\n');
+            var usage = cmd.UsageText;
+            sb.Append(GetString("CommandList.Usage")).Append(": <#ffe08c>").Append(cmd.Names[0]).Append(usage != "" ? " " + usage : "").Append("</color>\n");
+            if (cmd.HelpText != "") sb.Append(cmd.HelpText).Append('\n');
+            sb.Append(GetString("CommandList.Who")).Append(": <#").Append(AudienceColors[group.who]).Append('>').Append(GetString(AudienceKeys[group.who])).Append("</color>");
+            sb.Append(" ・ <#").Append(CategoryColors[group.cat]).Append('>').Append(CatName(group.cat)).Append("</color>");
+            Utils.SendMessageAutoSplit(Format + sb, true, $"<#7fdcff><b>{cmd.Names[0]}</b></color>", to.PlayerId, Format);
+            return true;
+        }
+    }
+
+    // /h の全部の一覧の 1 行: 「名前 書き方 … 説明」
+    private static string Compact(ChatCommand cmd)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
+        var usage = cmd.UsageText;
+        if (usage != "") sb.Append(" <#ffe08c>").Append(usage).Append("</color>");
+        var help = cmd.HelpText;
+        if (help != "") sb.Append(" … ").Append(help);
+        return sb.ToString();
+    }
+
+    // /h の種類の中の 1 つのコマンド: 「名前 別名 書き方」と、次の行に字下げした説明
+    private static string Entry(ChatCommand cmd)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
+        var usage = cmd.UsageText;
+        if (usage != "") sb.Append(" <#ffe08c>").Append(usage).Append("</color>");
+        if (cmd.Names.Length > 1) sb.Append(" <#8f8f8f>(").Append(string.Join(" ", cmd.Names.Skip(1))).Append(")</color>");
+        var help = cmd.HelpText;
+        if (help != "") sb.Append("\n　").Append(help);
+        return sb.ToString();
     }
 
     private static readonly string[] AudienceKeys = { "CmdCat.Everyone", "CmdCat.ModeratorOnly", "CmdCat.HostOnly" };
@@ -666,7 +773,7 @@ public static class ChatCommandTable
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
             if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(PlayerControl.LocalPlayer)) continue;
             if (cmd.Host == null && cmd.Local == null && cmd.Remote == null) continue;
-            int who = cmd.ForModerator && cmd.Host != null && cmd.Remote == null ? 1 : cmd.Remote != null ? 0 : 2;
+            int who = AudienceOf(cmd);
             int cat = CategoryOf(cmd.Names[0]);
             list.Add((new DictionaryCommand
             {
@@ -685,19 +792,29 @@ public static class ChatCommandTable
     }
 
     // /h の一覧のまとまり (並びもこの順)。どこにも当てはまらないコマンドは「その他」
-    private static readonly string[] CategoryKeys = { "Info", "Chat", "Game", "Player", "Vote", "Stream", "Fun", "Other", "Dev" };
-    private static readonly string[] CategoryColors = { "8cffff", "b7ff8c", "ff8c8c", "ffb86c", "d9a3ff", "ff9ae8", "ffe08c", "cccccc", "9a9a9a" };
+    private static readonly string[] CategoryKeys = { "Info", "Role", "Chat", "Account", "Room", "Game", "Player", "Vote", "Stream", "Fun", "Other", "Dev" };
+    private static readonly string[] CategoryColors = { "8cffff", "ffb0b0", "b7ff8c", "ffd27f", "a8c8ff", "ff8c8c", "ffb86c", "d9a3ff", "ff9ae8", "ffe08c", "cccccc", "9a9a9a" };
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
-        "/h" or "/n" or "/r" or "/m" or "/me" or "/rw" or "/l" or "/kl" or "/co" or "/colist" or "/aco" or "/acl" or "/v" or "/id" or "/win" or "/rule" or "/bug" or "/rp" => 0,
-        "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/mw" or "/vo" or "/nc" or "/ns" or "/hn" or "/mm" or "/mc" => 1,
-        "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/timer" or "/sw" or "/time" or "/brackout" or "/killflash" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 2,
-        "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 3,
-        "/poll" or "/pv" or "/pe" => 4,
-        "/webhook" or "/yt" or "/audience" => 5,
-        "/8ball" or "/dice" => 6,
-        "/dump" or "/log" or "/dev" or "/devtag" => 8,
-        _ => 7,
+        // 情報 (試合・設定・役職を見る)
+        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" => 0,
+        // 役職の能力・会議
+        "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
+        // チャット
+        "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
+        // 戦績・アカウント
+        "/me" or "/rw" or "/title" or "/link" or "/survey" => 3,
+        // 部屋・困った時
+        "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" => 4,
+        // ゲームの操作 (ホスト・モデレーター)
+        "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
+        // プレイヤーの管理
+        "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
+        "/poll" or "/pv" or "/pe" => 7,
+        "/webhook" or "/yt" or "/audience" or "/obs" => 8,
+        "/8ball" or "/dice" => 9,
+        "/dump" or "/log" or "/dev" or "/devtag" => 11,
+        _ => 10,
     };
 
     private static void ForceWin(ChatCommandContext c)

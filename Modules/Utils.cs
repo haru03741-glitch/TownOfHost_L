@@ -617,7 +617,7 @@ public static partial class Utils
     /// <summary>「ゲーム設定を隠す」で、参加者のコマンドには設定を見せない時に、その返事を送って true</summary>
     private static bool HideSettingsFrom(byte PlayerId)
     {
-        if (!Options.HideGameSettings.GetBool() || PlayerId == byte.MaxValue) return false;
+        if (!Options.HideGameSettings.GetBool() || PlayerId == byte.MaxValue || PlayerId == PlayerControl.LocalPlayer?.PlayerId) return false;
         SendMessageAutoSplit(GetString("Message.HideGameSettings"), true, "", PlayerId);
         return true;
     }
@@ -1128,6 +1128,8 @@ public static partial class Utils
     // 宛先ごとの送信待ちの上限。超えた分は送らない (返事の連打で、同じ宛先への送信が長く続かないようにする)。
     // 宛先ごとに数えるので、試合の開始に全員へ役職の説明を送る時のように宛先が多くても削られない
     private const int MaxQueuedMessagesPerTarget = 20;
+    // 1 つの返事で同じ宛先へ送る数の上限。これより長い返事は途中で切る (全員宛てに何百通も積まれると、他の返事や会議の案内が出なくなる)
+    private const int MaxMessagesPerReply = 40;
     private static void EnqueueMessage((string text, byte sendTo, string title, bool custom) message)
     {
         int queued = 0;
@@ -1153,6 +1155,19 @@ public static partial class Utils
                 }
                 replyAdmitted.Add(message.sendTo);
             }
+            int sent = replySent.GetValueOrDefault(message.sendTo) + 1;
+            replySent[message.sendTo] = sent;
+            // ホスト宛ては手元に出すだけで鯖を通らないので、数で切らない
+            if (sent > MaxMessagesPerReply && message.sendTo != PlayerControl.LocalPlayer?.PlayerId)
+            {
+                if (sent == MaxMessagesPerReply + 1)
+                {
+                    Logger.Warn($"宛先 {message.sendTo} への 1 つの返事が {MaxMessagesPerReply} 通を超えたので、残りは送りません", "SendMessage");
+                    // 黙って切れると続きを待ってしまうので、切ったことを添える
+                    Main.MessagesToSend.Add(($"{FORMAT_TAG_START}<#bdbdbd>{GetString("Message.ReplyTruncated")}</color>", message.sendTo, "", true));
+                }
+                return;
+            }
             Main.MessagesToSend.Add(message);
             return;
         }
@@ -1167,6 +1182,7 @@ public static partial class Utils
     private static int replyDepth;
     private static readonly HashSet<byte> replyAdmitted = new();
     private static readonly HashSet<byte> replyRejected = new();
+    private static readonly Dictionary<byte, int> replySent = new();
     private sealed class ReplyScope : IDisposable
     {
         bool done;
@@ -1178,6 +1194,7 @@ public static partial class Utils
             replyDepth = 0;
             replyAdmitted.Clear();
             replyRejected.Clear();
+            replySent.Clear();
         }
     }
     /// <summary>
@@ -1491,6 +1508,8 @@ public static partial class Utils
     public static void ApplySuffix()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        // 部屋に入った直後は自分の PlayerInfo がまだ無いことがある (次の周で合わせる)
+        if (PlayerControl.LocalPlayer == null || PlayerControl.LocalPlayer.Data == null || DataManager.player == null) return;
         string name = DataManager.player.Customization.Name;
         if (Main.nickName != "") name = Main.nickName;
         // 試合中のホストの名前は NotifyRoles が見る人ごとに配る。ここで素の名前を全員へ送ると、その名前 (役職表示や隠した名前) を上書きし、

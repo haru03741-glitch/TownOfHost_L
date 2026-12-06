@@ -33,7 +33,7 @@ public static class Blacklist
     /// <summary>今使っている一覧 (別のスレッドから丸ごと差し替える)</summary>
     static volatile HashSet<string> hashes = new();
     static long version = -1;
-    static bool loadedCache, fetching, selfNoticeShown;
+    static bool loadedCache, fetching, selfNoticeShown, unsignedNoted;
     static float nextPoll;
     static volatile bool changed;
 
@@ -86,7 +86,13 @@ public static class Blacklist
         var sig = root.TryGetProperty("sig", out var se) ? se.GetString() ?? "" : "";
         if (!Verify(v, list, sig))
         {
-            Logger.Warn($"ブラックリストの署名が合わないので使いません ({(fromCache ? "手元の控え" : "鯖")})", Tag);
+            // 鯖に署名の鍵 (BLACKLIST_SIGN_KEY) が無い時は署名が空で来る。5 分ごとに同じ警告を出さないよう、起動ごとに 1 回だけ書く
+            if (sig.Length == 0)
+            {
+                if (!unsignedNoted) Logger.Warn($"ブラックリストに署名が付いていないので使いません ({(fromCache ? "手元の控え" : "鯖")}・{list.Length} 件)。鯖の 設定.json に BLACKLIST_SIGN_KEY が要ります", Tag);
+                unsignedNoted = true;
+            }
+            else Logger.Warn($"ブラックリストの署名が合わないので使いません ({(fromCache ? "手元の控え" : "鯖")})", Tag);
             return false;
         }
         // 古い一覧に戻さない (控えを古い物に差し替えられても効かないように)

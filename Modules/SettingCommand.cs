@@ -20,16 +20,20 @@ public static class SettingCommand
     const int MaxCandidates = 8;
     static readonly Regex Tags = new("<[^>]*>", RegexOptions.Compiled);
 
-    public static void Command(ChatCommandContext c)
+    public static void Command(ChatCommandContext c) => Run(c.Player, c.Args.Skip(1).ToArray());
+
+    /// <summary>
+    /// 語… 値 で設定を変える (/cs と /s から)。by はホストなら null か自分、モデレーターならその人。返事は打った人へ
+    /// </summary>
+    public static void Run(PlayerControl by, string[] args)
     {
-        var by = c.Player;
         void Reply(string text)
         {
             if (by == null || by.AmOwner) HostNote.Post(text);
             else Utils.SendMessageAutoSplit(text, true, sendTo: by.PlayerId);
         }
 
-        var words = c.Args.Skip(1).Where(a => a.Length > 0).ToArray();
+        var words = Words(args);
         if (words.Length < 2)
         {
             Reply(GetString("ChangeSetting.Usage"));
@@ -41,38 +45,11 @@ public static class SettingCommand
             return;
         }
         var value = words[^1];
-        var tokens = SettingsSearch.Tokens(string.Join(" ", words[..^1]));
-        if (tokens.Length == 0)
-        {
-            Reply(GetString("ChangeSetting.Usage"));
-            return;
-        }
+        var found = Search(by, words[..^1]);
 
-        var hits = new List<OptionItem>();
-        var exact = new List<OptionItem>();
-        // 名前ちょうど (または「親 子」の名前をつないだ物ちょうど) の指定は、カナをそろえた形で比べる
-        var joined = SettingsSearch.Normalize(string.Concat(words[..^1]));
-        foreach (var opt in OptionItem.AllOptions)
+        // 本編 (バニラ) の設定 (キルクール・タスク数など)
+        if (found.Vanilla is { } v)
         {
-            if (!Settable(opt)) continue;
-            // プレイヤーとモデレーターのコマンドの制限 (親と、コマンドごとの子) はホストだけが変える
-            if (by != null && !by.AmOwner && IsCommandRestriction(opt.Key)) continue;
-            var own = SettingsSearch.Normalize(PlainName(opt));
-            var path = Path(opt);
-            // 親の名前も探す対象に入れる (役職の名前 + 設定の名前で指せるように)
-            var hay = SettingsSearch.Haystack(path);
-            if (!SettingsSearch.AllIn(tokens, hay)) continue;
-            hits.Add(opt);
-            if (own == joined || SettingsSearch.Normalize(path.Replace(" > ", "")) == joined) exact.Add(opt);
-        }
-        if (exact.Count == 1) hits = exact;
-
-        // 本編 (バニラ) の設定 (キルクール・タスク数など)。MOD の設定に当たりが無い時か、名前がちょうど同じ時に使う
-        var vanillaHits = Vanilla.Where(v => SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(v.Ja + " " + v.En))).ToList();
-        var vanillaExact = vanillaHits.Where(v => SettingsSearch.Normalize(v.Ja) == joined || SettingsSearch.Normalize(v.En.Replace(" ", "")) == joined).ToList();
-        if (vanillaExact.Count == 1 && exact.Count == 0 || hits.Count == 0 && vanillaHits.Count == 1)
-        {
-            var v = vanillaExact.Count == 1 ? vanillaExact[0] : vanillaHits[0];
             if (Main.NormalOptions == null || !v.Set(SettingsSearch.Normalize(value)))
             {
                 Reply(string.Format(GetString("ChangeSetting.BadValue"), v.Ja, v.Choices));
@@ -84,9 +61,10 @@ public static class SettingCommand
             Logger.Info($"Vanilla {v.En} = {v.Get()}{whoV}", "ChangeSetting");
             return;
         }
-        if (hits.Count == 0 && vanillaHits.Count > 1)
+        var hits = found.Hits;
+        if (hits.Count == 0 && found.VanillaHits.Count > 1)
         {
-            Reply(string.Format(GetString("ChangeSetting.Many"), vanillaHits.Count) + "\n" + string.Join("\n", vanillaHits.Select(v => $"・{v.Ja} = {v.Get()}")));
+            Reply(string.Format(GetString("ChangeSetting.Many"), found.VanillaHits.Count) + "\n" + string.Join("\n", found.VanillaHits.Select(x => $"・{x.Ja} = {x.Get()}")));
             return;
         }
         if (hits.Count == 0)
@@ -96,10 +74,16 @@ public static class SettingCommand
         }
         if (hits.Count > 1)
         {
-            var list = hits.Take(MaxCandidates).Select(o => $"・{Path(o)} = {Plain(o.GetString())}");
-            Reply(string.Format(GetString("ChangeSetting.Many"), hits.Count) + "\n" + string.Join("\n", list)
-                + (hits.Count > MaxCandidates ? "\n…" : ""));
-            return;
+            // 値がそのまま入る物が 1 つだけなら、それに決める (「ワーカホリック 死亡 オン」で ON/OFF の設定が 1 つだけの時など)
+            var settable = hits.Where(o => TryParseValue(o, value, out _)).ToList();
+            if (settable.Count == 1) hits = settable;
+            else
+            {
+                var list = hits.Take(MaxCandidates).Select(o => $"・{Path(o)} = {Plain(o.GetString())}");
+                Reply(string.Format(GetString("ChangeSetting.Many"), hits.Count) + "\n" + string.Join("\n", list)
+                    + (hits.Count > MaxCandidates ? "\n…" : ""));
+                return;
+            }
         }
 
         var option = hits[0];
@@ -112,7 +96,129 @@ public static class SettingCommand
         var who = by == null || by.AmOwner ? "" : $" ({by.GetPlainName()})";
         // 変えたことは全員に知らせる
         Utils.SendMessageAutoSplit(string.Format(GetString("ChangeSetting.Done"), Path(option), Plain(option.GetString())) + who, true);
-        Logger.Info($"{option.Key} = {option.GetString()}{who}", "ChangeSetting");
+        Logger.Info($"{option.Key} = {option.GetString()}{who}{(found.Fuzzy ? " (表記ゆれで一致)" : "")}", "ChangeSetting");
+    }
+
+    /// <summary>
+    /// 語… 値 が設定の変更として読めるか (/s r … を部屋のルールと設定のどちらとして扱うかに使う)。
+    /// 名前で設定が見つかり、値がその設定に入る時だけ true
+    /// </summary>
+    public static bool LooksLikeChange(PlayerControl by, string[] args)
+    {
+        var words = Words(args);
+        if (words.Length < 2) return false;
+        var found = Search(by, words[..^1]);
+        if (found.Vanilla != null) return true;
+        return found.Hits.Any(o => TryParseValue(o, words[^1], out _));
+    }
+
+    // 全角の空白でも区切る
+    static string[] Words(string[] args)
+        => args.SelectMany(a => a.Split(new[] { ' ', '　', '\t' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
+
+    sealed class Found
+    {
+        public List<OptionItem> Hits = new();
+        public List<VanillaSetting> VanillaHits = new();
+        /// <summary>本編の設定に決まった時</summary>
+        public VanillaSetting Vanilla;
+        /// <summary>表記ゆれ・近い名前で当てた</summary>
+        public bool Fuzzy;
+        public bool Empty => Hits.Count == 0 && VanillaHits.Count == 0;
+    }
+
+    // 名前の前に付けがちな語 (「r ワーカホリック …」「役職 シェリフ …」)。そのままで当たらなければ外して探し直す
+    static readonly HashSet<string> LeadWords = new(StringComparer.OrdinalIgnoreCase) { "r", "role", "役職", "s", "set", "setting", "設定" };
+
+    static Found Search(PlayerControl by, string[] nameWords)
+    {
+        var found = SearchOnce(by, nameWords);
+        if (found.Empty && nameWords.Length > 1 && LeadWords.Contains(nameWords[0])) found = SearchOnce(by, nameWords[1..]);
+        return found;
+    }
+
+    static Found SearchOnce(PlayerControl by, string[] nameWords)
+    {
+        var found = new Found();
+        var tokens = SettingsSearch.Tokens(string.Join(" ", nameWords));
+        if (tokens.Length == 0) return found;
+        // 名前ちょうど (または「親 子」の名前をつないだ物ちょうど) の指定は、カナをそろえた形で比べる
+        var joined = SettingsSearch.Normalize(string.Concat(nameWords));
+        var exact = new List<OptionItem>();
+        var all = new List<(OptionItem opt, string path)>();
+        foreach (var opt in OptionItem.AllOptions)
+        {
+            if (!Settable(opt)) continue;
+            // プレイヤーとモデレーターのコマンドの制限 (親と、コマンドごとの子) はホストだけが変える
+            if (by != null && !by.AmOwner && IsCommandRestriction(opt.Key)) continue;
+            // 親の名前も探す対象に入れる (役職の名前 + 設定の名前で指せるように)
+            var path = Path(opt);
+            all.Add((opt, path));
+            if (!SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(path))) continue;
+            found.Hits.Add(opt);
+            if (SettingsSearch.Normalize(PlainName(opt)) == joined || SettingsSearch.Normalize(path.Replace(" > ", "")) == joined) exact.Add(opt);
+        }
+        if (exact.Count == 1) found.Hits = exact;
+
+        // 本編 (バニラ) の設定。MOD の設定に当たりが無い時か、名前がちょうど同じ時に使う
+        found.VanillaHits = Vanilla.Where(v => SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(v.Ja + " " + v.En))).ToList();
+        var vanillaExact = found.VanillaHits.Where(v => SettingsSearch.Normalize(v.Ja) == joined || SettingsSearch.Normalize(v.En.Replace(" ", "")) == joined).ToList();
+        if (vanillaExact.Count == 1 && exact.Count == 0 || found.Hits.Count == 0 && found.VanillaHits.Count == 1)
+            found.Vanilla = vanillaExact.Count == 1 ? vanillaExact[0] : found.VanillaHits[0];
+        if (!found.Empty) return found;
+
+        // 表記ゆれ (「時」と「とき」など) をそろえてもう一度
+        var loose = tokens.Select(Loose).ToArray();
+        foreach (var (opt, path) in all)
+            if (SettingsSearch.AllIn(loose, Loose(SettingsSearch.Haystack(path)))) found.Hits.Add(opt);
+        if (found.Hits.Count > 0) { found.Fuzzy = true; return found; }
+
+        // それでも無ければ、字の並びがはっきり一番近い設定 (打ち間違い・送り仮名の違い)
+        var query = Bigrams(Loose(joined));
+        if (query.Count < 2) return found;
+        OptionItem best = null;
+        double bestScore = 0, second = 0;
+        foreach (var (opt, path) in all)
+        {
+            var s = Math.Max(Dice(query, Bigrams(Loose(SettingsSearch.Normalize(path.Replace(" > ", ""))))),
+                             Dice(query, Bigrams(Loose(SettingsSearch.Normalize(PlainName(opt))))));
+            if (s > bestScore) { second = bestScore; bestScore = s; best = opt; }
+            else if (s > second) second = s;
+        }
+        if (best != null && bestScore >= 0.6 && bestScore - second >= 0.1)
+        {
+            found.Hits.Add(best);
+            found.Fuzzy = true;
+        }
+        return found;
+    }
+
+    // 漢字とかなの書き分けをそろえる (設定の名前は「死亡した時」、打つ人は「死亡したとき」など)
+    static readonly (string from, string to)[] Spellings =
+    {
+        ("時", "とき"), ("事", "こと"), ("出来", "でき"), ("無し", "なし"), ("無い", "ない"), ("無く", "なく"), ("全て", "すべて"),
+        ("又は", "または"), ("及び", "および"), ("後", "あと"), ("達", "たち"), ("毎", "ごと"), ("迄", "まで"),
+        ("ー", ""), ("-", ""), ("~", ""), ("〜", ""), ("、", ""), ("。", ""), ("(", ""), (")", ""), ("（", ""), ("）", ""),
+    };
+    static string Loose(string s)
+    {
+        foreach (var (from, to) in Spellings) s = s.Replace(from, to);
+        return s;
+    }
+
+    static HashSet<string> Bigrams(string s)
+    {
+        var set = new HashSet<string>();
+        for (int i = 0; i + 1 < s.Length; i++)
+            if (s[i] != '\n' && s[i + 1] != '\n') set.Add(s.Substring(i, 2));
+        return set;
+    }
+    static double Dice(HashSet<string> a, HashSet<string> b)
+    {
+        if (a.Count == 0 || b.Count == 0) return 0;
+        int both = 0;
+        foreach (var x in a) if (b.Contains(x)) both++;
+        return 2.0 * both / (a.Count + b.Count);
     }
 
     // ---- 本編 (バニラ) の設定 ----

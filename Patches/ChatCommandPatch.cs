@@ -25,6 +25,13 @@ namespace TownOfHostL
         /// 先頭の /cmd を外す。/cmd は本編のサーバーが送った人とホストにしか届けない書き方で、付けると他の人に見えない。
         /// 「/cmd n」「/cmd /n」のどちらも「/n」にする。外したら true
         /// </summary>
+        /// <summary>打った文を語に分ける (全角の空白でも区切り、続いた空白は 1 つにまとめる)。空なら [""]</summary>
+        public static string[] SplitArgs(string text)
+        {
+            var a = (text ?? "").Trim().Split(new[] { ' ', '\u3000' }, StringSplitOptions.RemoveEmptyEntries);
+            return a.Length > 0 ? a : new[] { "" };
+        }
+
         public static bool StripCmd(ref string[] args)
         {
             if (args.Length < 2 || !args[0].Equals("/cmd", StringComparison.OrdinalIgnoreCase)) return false;
@@ -40,7 +47,7 @@ namespace TownOfHostL
             var text = __instance.freeChatField.textArea.text;
             // /link と二つ名の引換コードは入力の履歴にもログにも残さない (履歴は Remember の中で外す)
             ChatInput.Remember(text);
-            string[] args = text.Split(' ');
+            string[] args = SplitArgs(text);
             Main.isChatCommand = true;
             // Webhook の URL には鍵が入っているのでログに残さない
             Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : Modules.WebLink.ForLog(text), "SendChat");
@@ -598,7 +605,7 @@ namespace TownOfHostL
             if (guard == ChatGuard.Result.Kicked) return;
             if (ChatMute.OnChat(player)) return;
 
-            string[] args = text.Trim().Split(' ');
+            string[] args = SplitArgs(text);
             bool viaCmd = StripCmd(ref args);
             // モードだけのコマンド (本編のかくれんぼの /h など)。押し出しの控えと中継に入れる前に受ける。返事の間隔はモードの側で見る
             if (text.TrimStart().StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;

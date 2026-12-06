@@ -68,13 +68,47 @@ public static class HamoCommands
         else Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString("Hamo.Rule")}</color>\n{RuleText}</size>", to);
     }
 
+    /// <summary>
+    /// /s: 「/s r 文」「/s rule 文」で部屋のルールを書く。それ以外 (「/s シェリフ キル 20」) は設定の変更 (/cs と同じ)。
+    /// 「/s r ワーカホリック 死亡した時勝利できない オン」のように、r の後ろが設定の名前と値として読める時も設定の変更にする
+    /// (モデレーターが設定を変えるつもりで打って、部屋のルールが書き換わっていたので)。「rule」と書いた時はいつもルール
+    /// </summary>
     static void SetRule(ChatCommandContext c)
     {
-        if (!IsRuleSub(c)) return;
-        var text = string.Join(" ", c.Args.Skip(2));
+        var sub = c.Arg(1).ToLowerInvariant();
+        bool asSetting = sub != "rule" && (sub != "r" || Modules.SettingCommand.LooksLikeChange(c.Player, c.Args.Skip(2).ToArray()));
+        if (asSetting && c.Args.Length > 1)
+        {
+            // モデレーターに /cs を使わせない設定なら、/s からも変えさせない
+            if (c.Player != null && !c.Player.AmOwner && ChatCommandTable.Find("/cs")?.IsModeratorRestricted == true)
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: c.Player.PlayerId);
+                return;
+            }
+            Modules.SettingCommand.Run(c.Player, c.Args.Skip(sub == "r" ? 2 : 1).ToArray());
+            return;
+        }
+        if (!IsRuleSub(c))
+        {
+            ReplyTo(c, GetString("Hamo.SetUsage"));
+            return;
+        }
+        var text = string.Join(" ", c.Args.Skip(2)).Trim();
+        // 文の無い「/s r」でルールを消さない (消すのは /d r)
+        if (text.Length == 0)
+        {
+            ReplyTo(c, GetString("Hamo.SetUsage"));
+            return;
+        }
         var existed = RuleText != "";
         RuleText = text;
         Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString(existed ? "Hamo.RuleChanged" : "Hamo.RuleSet")}</color>\n{RuleText}</size>");
+    }
+
+    static void ReplyTo(ChatCommandContext c, string text)
+    {
+        if (c.Player == null || c.Player.AmOwner) Modules.HostNote.Post(text);
+        else Utils.SendMessageAutoSplit(text, true, sendTo: c.Player.PlayerId);
     }
 
     static void DeleteRule(ChatCommandContext c)
