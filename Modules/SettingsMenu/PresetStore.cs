@@ -7,6 +7,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using AmongUs.GameOptions;
+using SpawnEditorKit;
 using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
@@ -20,6 +21,9 @@ internal static class PresetStore
 {
     private const string Header = "#TOHL-preset 1";
     private const string VanillaKey = "vanilla.options";
+    // スポーンのピン: 「spawn.<マップの番号>=x,y,重さ,使う(1/0),色,名前;…」。値が数でないので、古い版は読み飛ばす
+    private const string SpawnKey = "spawn.";
+    private const int MaxPins = 40;
     private const string CodePrefix = "TOHL1.";
     private const int MaxCodeChars = 64 * 1024;   // 受け取るコードの上限 (大きな物でメモリを食わせない)
     private const int MaxText = 512 * 1024;       // 展開した後の上限
@@ -80,14 +84,98 @@ internal static class PresetStore
             if (o.CurrentValue != o.DefaultValue) sb.Append(o.Key).Append('=').Append(o.CurrentValue.ToString(CultureInfo.InvariantCulture)).Append('\n');
         var vanilla = VanillaLine();
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
+        try
+        {
+            var maps = SpawnStore.Library.Current.Maps;
+            var pins = new Dictionary<int, List<SpawnPoint>>();
+            foreach (var (id, m) in maps) if (m?.Points is { Count: > 0 }) pins[id] = m.Points;
+            AppendSpawns(sb, pins);
+        }
+        catch (Exception e) { Logger.Warn($"スポーンのピンを入れられません: {e.Message}", "PresetStore"); }
         return sb.ToString();
     }
 
+    private static readonly int[] SpawnMaps = [0, 1, 2, 4, 5];
+
+    private static void AppendSpawns(StringBuilder sb, Dictionary<int, List<SpawnPoint>> pins)
+    {
+        if (pins == null) return;
+        foreach (var id in SpawnMaps)
+        {
+            if (!pins.TryGetValue(id, out var list) || list == null) continue;
+            sb.Append(SpawnKey).Append(id.ToString(CultureInfo.InvariantCulture)).Append('=');
+            for (int i = 0; i < list.Count && i < MaxPins; i++)
+            {
+                var p = list[i];
+                if (i > 0) sb.Append(';');
+                sb.Append(p.X.ToString("0.###", CultureInfo.InvariantCulture)).Append(',')
+                  .Append(p.Y.ToString("0.###", CultureInfo.InvariantCulture)).Append(',')
+                  .Append(p.Weight.ToString(CultureInfo.InvariantCulture)).Append(',')
+                  .Append(p.Enabled ? '1' : '0').Append(',')
+                  .Append(p.Color.ToString(CultureInfo.InvariantCulture)).Append(',')
+                  .Append(Uri.EscapeDataString(p.Name ?? ""));
+            }
+            sb.Append('\n');
+        }
+    }
+
+    // 「spawn.<番号>=…」の値を読む。読めない物は飛ばす
+    private static bool ParseSpawn(string key, string value, out int mapId, out List<SpawnPoint> list)
+    {
+        list = null;
+        if (!int.TryParse(key[SpawnKey.Length..], NumberStyles.Integer, CultureInfo.InvariantCulture, out mapId) || Array.IndexOf(SpawnMaps, mapId) < 0) return false;
+        list = new List<SpawnPoint>();
+        foreach (var part in value.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (list.Count >= MaxPins) break;
+            var f = part.Split(',');
+            if (f.Length < 6) continue;
+            if (!float.TryParse(f[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) || !float.TryParse(f[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)) continue;
+            if (float.IsNaN(x) || float.IsNaN(y) || Math.Abs(x) > 200 || Math.Abs(y) > 200) continue;
+            int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int w);
+            int.TryParse(f[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int c);
+            string name;
+            try { name = Uri.UnescapeDataString(f[5]); } catch (Exception) { name = ""; }
+            if (name.Length > 24) name = name[..24];
+            list.Add(new SpawnPoint
+            {
+                Name = name,
+                Color = SpawnPalette.Wrap(c),
+                X = x,
+                Y = y,
+                Weight = Math.Clamp(w == 0 ? SpawnPoint.DefaultRoomWeight : w, SpawnPoint.MinWeight, SpawnPoint.MaxWeight),
+                Enabled = f[3] != "0"
+            });
+        }
+        return true;
+    }
+
+    // 書いてあったマップのピンだけを今のピンと置き換える
+    private static void ApplySpawns(Dictionary<int, List<SpawnPoint>> spawns)
+    {
+        if (spawns == null || spawns.Count == 0) return;
+        try
+        {
+            var cur = SpawnStore.Library.Current;
+            foreach (var (id, list) in spawns)
+            {
+                var pts = cur.GetPoints(id, true);
+                pts.Clear();
+                pts.AddRange(list);
+            }
+            SpawnStore.Save();
+        }
+        catch (Exception e) { Logger.Warn($"スポーンのピンを当てられません: {e.Message}", "PresetStore"); }
+    }
+
     // 中身の文を読む。版の印が無ければ false
-    private static bool Parse(string text, out Dictionary<string, int> values, out string vanilla)
+    private static bool Parse(string text, out Dictionary<string, int> values, out string vanilla) => Parse(text, out values, out vanilla, out _);
+
+    private static bool Parse(string text, out Dictionary<string, int> values, out string vanilla, out Dictionary<int, List<SpawnPoint>> spawns)
     {
         values = new Dictionary<string, int>();
         vanilla = null;
+        spawns = new Dictionary<int, List<SpawnPoint>>();
         if (string.IsNullOrEmpty(text)) return false;
         var lines = text.Split('\n');
         if (lines[0].Trim() != Header) return false;
@@ -97,6 +185,12 @@ internal static class PresetStore
             if (line.Length == 0 || line[0] == '#') continue;
             // 本編の設定の行は base64 の末尾に '=' が付くので、頭の鍵で見分ける
             if (line.StartsWith(VanillaKey + "=", StringComparison.Ordinal)) { vanilla = line[(VanillaKey.Length + 1)..]; continue; }
+            if (line.StartsWith(SpawnKey, StringComparison.Ordinal))
+            {
+                int se = line.IndexOf('=');
+                if (se > 0 && ParseSpawn(line[..se], line[(se + 1)..], out int mapId, out var pins)) spawns[mapId] = pins;
+                continue;
+            }
             // 鍵の中に '=' が入りうるので、最後の '=' で割る
             int eq = line.LastIndexOf('=');
             if (eq <= 0) continue;
@@ -107,10 +201,11 @@ internal static class PresetStore
 
     // 値を当てる。書かれていない設定は初期値・範囲の外の値は端に寄せる。変わった数を返す。
     // TOHL の設定は 1 回の「元に戻す」で戻る。本編の設定は丸ごと置き換えるので「元に戻す」には入らない
-    private static int Apply(Dictionary<string, int> values, string vanilla)
+    private static int Apply(Dictionary<string, int> values, string vanilla, Dictionary<int, List<SpawnPoint>> spawns = null)
     {
         int changed = 0;
         if (vanilla != null) LoadVanilla(vanilla);
+        ApplySpawns(spawns);
         SettingsPages.Batch(() =>
         {
             OptHistory.BeginGroup();
@@ -240,8 +335,8 @@ internal static class PresetStore
         string text;
         try { text = File.ReadAllText(PathOf(name)); }
         catch (Exception) { text = null; }
-        if (!Parse(text, out var values, out var vanilla)) return string.Format(Tr("PresetStore.CouldntRead"), name);
-        int changed = Apply(values, vanilla);
+        if (!Parse(text, out var values, out var vanilla, out var spawns)) return string.Format(Tr("PresetStore.CouldntRead"), name);
+        int changed = Apply(values, vanilla, spawns);
         return string.Format(Tr("PresetStore.Loaded"), name, changed);
     }
 
@@ -337,7 +432,7 @@ internal static class PresetStore
         string text;
         try { text = Decode(GUIUtility.systemCopyBuffer); }
         catch (Exception) { text = null; }
-        if (!Parse(text, out var values, out var vanilla)) return Tr("SettingCode.NotACode");
+        if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
         if (string.IsNullOrEmpty(name))
         {
             name = "Code";
@@ -351,6 +446,7 @@ internal static class PresetStore
         foreach (var (key, value) in values)
             sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
+        AppendSpawns(sb, spawns);
         try
         {
             Directory.CreateDirectory(Dir);
@@ -379,8 +475,8 @@ internal static class PresetStore
         string text;
         try { text = Decode(GUIUtility.systemCopyBuffer); }
         catch (Exception) { text = null; }
-        if (!Parse(text, out var values, out var vanilla)) return Tr("SettingCode.NotACode");
-        int changed = Apply(values, vanilla);
+        if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
+        int changed = Apply(values, vanilla, spawns);
         return string.Format(Tr("SettingCode.Loaded"), changed);
     }
 
