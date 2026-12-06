@@ -83,8 +83,8 @@ public static class ObsOutput
     static string Ready()
     {
         if (!InLobby || !ReadyCheck.Active) return "";
-        var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected).ToList();
-        return $"{all.Count(p => ReadyCheck.IsReady(p.PlayerId))}/{all.Count}";
+        var (ready, all) = ReadyCheck.Tally();
+        return $"{ready}/{all}";
     }
 
     static string State()

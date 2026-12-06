@@ -232,6 +232,7 @@ public static class RoleFrom
         [CustomRoles.Warlock] = From.TheOtherRoles,
         [CustomRoles.Witch] = From.TheOtherRoles,
         [CustomRoles.Workaholic] = From.TownOfHost_Y,
+        [CustomRoles.Yandere] = From.ExtremeRoles,
         [CustomRoles.Zombie] = From.TownOfHost_Pko,
         [CustomRoles.Whiteshark] = From.TownOfHost_Pko,
         [CustomRoles.Limiter] = From.TownOfHost_K,

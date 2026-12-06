@@ -34,7 +34,8 @@ internal static class WinterEffects
 
     // ===== 画面の下に積もる雪 (列ごとの高さ) =====
     const int Columns = 40;
-    const float GroundMax = 0.42f, GroundAdd = 0.012f;
+    // 画面の下の版の表示 (本編と TOHL) を隠さない高さまで
+    const float GroundMax = 0.12f, GroundAdd = 0.006f;
     static readonly float[] ground = new float[Columns];
     static readonly Transform[] groundTf = new Transform[Columns];
     static bool groundDirty;
@@ -84,7 +85,11 @@ internal static class WinterEffects
     static float time;
     static readonly System.Random rnd = new();
 
-    public static void OnMainMenu(MainMenuManager mm) => menu = mm;
+    public static void OnMainMenu(MainMenuManager mm)
+    {
+        menu = mm;
+        baseline = null;
+    }
 
     public static void Tick()
     {
@@ -158,6 +163,8 @@ internal static class WinterEffects
         float w = viewW, h = viewH;
         if (snowRoot == null || snowCam != cam) BuildSnow(cam);
 
+        // 設定などの窓が開いている間は、ボタンに積もらせない (窓のボタンや後ろのボタンの雪が窓の上に出ていた)
+        if (accumulate && (PopupOpen() || time < popupUntil)) accumulate = false;
         if (!accumulate)
         {
             if (caps.Count > 0) { dropKeys.Clear(); dropKeys.AddRange(caps.Keys); foreach (var id in dropKeys) DropCap(id); }
@@ -193,7 +200,7 @@ internal static class WinterEffects
                 }
             }
             // 画面の下
-            if (!landed && accumulate)
+            if (!landed && menu != null)
             {
                 var ci = Mathf.Clamp((int)((f.P.x + w / 2f) / colW), 0, Columns - 1);
                 if (f.P.y < bottom + ground[ci] * 0.8f)
@@ -202,7 +209,7 @@ internal static class WinterEffects
                     landed = true;
                 }
             }
-            if (!accumulate && f.P.y < bottom - 0.2f) landed = true;
+            if (menu == null && f.P.y < bottom - 0.2f) landed = true;
             if (landed) { f.P.y = h / 2f + R(0.1f, 0.6f); f.P.x = R(-w / 2f, w / 2f); }
             f.Tf.localPosition = new Vector3(f.P.x, f.P.y, 0f);
         }
@@ -262,6 +269,38 @@ internal static class WinterEffects
         }
         groundDirty = true;
         nextScan = 0f;
+    }
+
+    // 窓が閉じた後も、閉じる動きの間は少し待つ
+    static float popupUntil;
+    static float popupCheckAt;
+    static bool popupCached;
+    // メニューを開いた時からある大きな板 (メニューの背景など)。これは窓として数えない
+    static HashSet<int> baseline;
+
+    /// <summary>メニューの上に窓 (設定・アカウント・お知らせなど) が開いているか。画面のほとんどを覆う押せない板 (窓の後ろの幕) があれば開いている</summary>
+    static bool PopupOpen()
+    {
+        if (DestroyableSingleton<OptionsMenuBehaviour>.InstanceExists && DestroyableSingleton<OptionsMenuBehaviour>.Instance.IsOpen) return Mark(true);
+        if (time < popupCheckAt) return popupCached;
+        popupCheckAt = time + 0.25f;
+        popupCached = false;
+        bool first = baseline == null;
+        baseline ??= new HashSet<int>();
+        foreach (var col in Object.FindObjectsOfType<BoxCollider2D>())
+        {
+            if (col == null || !col.isActiveAndEnabled || col.gameObject.layer != 5) continue;
+            var size = col.bounds.size;
+            if (size.x < viewW * 0.8f || size.y < viewH * 0.6f) continue;
+            if (first) { baseline.Add(col.GetInstanceID()); continue; }
+            if (!baseline.Contains(col.GetInstanceID())) { popupCached = true; break; }
+        }
+        return Mark(popupCached);
+    }
+    static bool Mark(bool open)
+    {
+        if (open) popupUntil = time + 0.6f;
+        return open;
     }
 
     // 当たり判定のある UI (ボタンなど) を 1 秒ごとに数え直す

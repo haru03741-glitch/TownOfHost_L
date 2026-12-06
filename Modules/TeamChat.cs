@@ -1,4 +1,4 @@
-// Based on the team chats (ImpostorChat / LoversChat) of https://github.com/Gurge44/EndlessHostRoles Patches/ChatCommandPatch.cs and
+﻿// Based on the team chats (ImpostorChat / LoversChat) of https://github.com/Gurge44/EndlessHostRoles Patches/ChatCommandPatch.cs and
 // https://github.com/haru03741-glitch/More-Roles-Plus src/Commands/TeamChat.cs (GPL-3.0)
 using System.Collections.Generic;
 using System.Linq;
@@ -89,6 +89,21 @@ public static class TeamChat
         return list;
     }
 
+    /// <summary>
+    /// /h のコマンド一覧で隠すか。統一している時はラバーズ以外の陣営チャットを /c にまとめて見せ、
+    /// 統一していない時は /c を出さない (/lc はいつも出す)
+    /// </summary>
+    public static bool HidesInHelp(string name)
+    {
+        bool unify = Unify != null && Unify.GetBool() && Enabled != null && Enabled.GetBool();
+        return name.ToLowerInvariant() switch
+        {
+            "/tc" or "/jc" or "/pc" or "/sc" => unify,
+            "/c" => !unify,
+            _ => false,
+        };
+    }
+
     private static void Tell(PlayerControl to, string title, string text) => Utils.SendMessageAutoSplit(text, true, title, to.PlayerId);
 
     public static void ImpostorCommand(ChatCommandContext c) => Command(c, Team.Impostor);
@@ -118,12 +133,13 @@ public static class TeamChat
         var from = c.Player;
         if (from == null) return;
         string system = $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>";
-        bool unify = Unify != null && Unify.GetBool();
+        // 秘匿のラバーズ (/lc) は統一に入れず、いつもラバーズだけのチャットのまま
+        bool unify = Unify != null && Unify.GetBool() && team != Team.Lovers;
         if (unify && Enabled != null && Enabled.GetBool())
         {
-            // 統一: 使えて相手のいる陣営のうち、並びの先のものへ送る (どれにもいなければ、打ったコマンドの陣営で知らせる)
+            // 統一: ラバーズ以外で、使えて相手のいる陣営のうち、並びの先のものへ送る (どれにもいなければ、打ったコマンドの陣営で知らせる)
             foreach (var (t, _, _, _) in Teams)
-                if (TeamOn(t) && Members(from, t).Count >= 2) { team = t; break; }
+                if (t != Team.Lovers && TeamOn(t) && Members(from, t).Count >= 2) { team = t; break; }
         }
         if (Enabled == null || !Enabled.GetBool() || !TeamOn(team))
         {

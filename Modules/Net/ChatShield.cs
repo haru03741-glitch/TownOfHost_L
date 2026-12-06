@@ -41,6 +41,8 @@ public static class ChatShield
     // 本物を送ってある TOHL 入りの客 (ClientId)。入ってすぐは本編の客か分からず嘘を送るので、TOHL と分かったら本物を送り直す
     static readonly HashSet<int> realSent = new();
     static float nextKeep;
+    // この秒数より前の 1 秒に多く送っていたら、送り直しを後へずらす
+    const int BusyBytes = 12 * 1024;
     // 会議: 始まった時刻 (投票欄ができるのを待つ)・投票が終わったか
     static float meetingStartedAt = -1f;
     static bool votingDone;
@@ -78,7 +80,15 @@ public static class ChatShield
         for (var i = reapplyAt.Count - 1; i >= 0; i--)
             if (now >= reapplyAt[i]) { due = true; reapplyAt.RemoveAt(i); }
         if (!due) return;
-        nextKeep = now + (want == Phase.Lobby ? 10f : 5f);
+        // 客 1 人ごとに他の全員の情報を送るので、15 人で 1 回 20KB ほどになる。会議の始まりや画面の戻しで他の送信が多い秒に重ねると、
+        // 公式サーバーに送りすぎ (Hacking) でホストが切られる (2026-12-06 のログ)。多い秒は 1 秒ずつ後へずらす。
+        // 会議で初めて嘘を送る時はずらさない (遅れると、その間の書き込みが本編の客に見える)
+        if (phase == want && TownOfHostL.Modules.Net.NetTraffic.LastSecondBytes > BusyBytes)
+        {
+            nextKeep = now + 1f;
+            return;
+        }
+        nextKeep = now + (want == Phase.Lobby ? 10f : 8f);
         Apply(want);
     }
 

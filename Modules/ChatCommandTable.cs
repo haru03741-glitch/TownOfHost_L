@@ -568,6 +568,8 @@ public static class ChatCommandTable
             // 開発者だけのコマンドは、開発者にだけ見せる
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
             if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(to)) continue;
+            // 陣営チャットは、統一していればラバーズ以外を /c にまとめ、していなければ /c を出さない
+            if (Modules.TeamChat.HidesInHelp(cmd.Names[0])) continue;
             int who;
             if (asHost)
             {

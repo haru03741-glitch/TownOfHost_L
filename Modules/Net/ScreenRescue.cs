@@ -62,18 +62,30 @@ public static class ScreenRescue
     /// ホストが自動で直す (SpawnStuckWatch: エアシップで湧き位置を選べないまま止まった人)。直した人の名前をホストに知らせる。
     /// 直した (続けて使い過ぎでない) 人の数を返す
     /// </summary>
+    /// <summary>自動の戻しで、1 人ずつずらす秒数</summary>
+    public const float AutoRescueGap = 0.4f;
+
     public static int AutoRescue(IEnumerable<PlayerControl> targets)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || GameEndChecker.BlocksRoleSend) return 0;
-        var done = new List<string>();
-        foreach (var pc in targets)
+        var list = targets.Where(pc => pc != null && pc.Data != null && !pc.Data.Disconnected && !pc.AmOwner && !TownOfHostL.Core.CustomNetObject.Is(pc)).ToList();
+        if (list.Count == 0) return 0;
+        // 1 人の戻しで他の全員の情報を送る (15 人なら 1 人 3KB ほど)。全員を同じ瞬間に戻すと 1 秒に 40KB を超え、
+        // 公式サーバーに送りすぎでホストが切られうるので、AutoRescueGap 秒ずつずらす
+        for (int i = 0; i < list.Count; i++)
         {
-            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.AmOwner || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
-            try { if (Rescue(pc)) done.Add(pc.GetPlainName()); }
-            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            var pc = list[i];
+            void Go()
+            {
+                if (pc == null || pc.Data == null || pc.Data.Disconnected || !GameStates.IsInGame || GameEndChecker.BlocksRoleSend) return;
+                try { Rescue(pc); }
+                catch (Exception ex) { Logger.Exception(ex, Tag); }
+            }
+            if (i == 0) Go();
+            else _ = new LateTask(Go, i * AutoRescueGap, "ScreenRescue.Auto");
         }
-        if (done.Count > 0) HostNote.Post(string.Format(GetString("ScreenRescue.Auto"), string.Join("・", done)));
-        return done.Count;
+        HostNote.Post(string.Format(GetString("ScreenRescue.Auto"), string.Join("・", list.Select(pc => pc.GetPlainName()))));
+        return list.Count;
     }
 
     /// <summary>他の人: /bo で自分の画面を直す</summary>

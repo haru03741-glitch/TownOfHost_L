@@ -47,6 +47,18 @@ public static class ReadyCheck
 
     public static bool IsReady(byte playerId) => ready.Contains(playerId);
 
+    /// <summary>準備OK の人数と部屋の人数に入れる人。GM のホストは遊ばないので、どちらにも入れない (部屋の人数から 1 引く)</summary>
+    public static bool Counts(PlayerControl p)
+        => p != null && p.Data != null && !p.Data.Disconnected && !TownOfHostL.Core.CustomNetObject.Is(p)
+           && !(p.AmOwner && Options.EnableGM != null && Options.EnableGM.GetBool());
+
+    /// <summary>準備OK の人と、数える人 (GM のホストを除く)</summary>
+    public static (int ready, int all) Tally()
+    {
+        var all = Main.AllPlayerControls.Where(Counts).ToList();
+        return (all.Count(p => ready.Contains(p.PlayerId)), all.Count);
+    }
+
     public static void OnGameJoined() => Clear();
     public static void OnPlayerLeft(byte playerId)
     {
@@ -170,8 +182,7 @@ public static class ReadyCheck
 
         // 全員が準備OK になったら、ホストにだけ知らせる (誰かが外れたら、また知らせられるようにする)
         // GM のホストは遊ばないので、準備OK の数にも人数にも入れない
-        bool gm = Options.EnableGM != null && Options.EnableGM.GetBool();
-        var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected && !(gm && p.AmOwner)).ToList();
+        var all = Main.AllPlayerControls.Where(Counts).ToList();
         bool everyone = all.Count >= 2 && all.All(p => ready.Contains(p.PlayerId));
         if (everyone && !announcedAll) HostNote.Post(string.Format(GetString("Ready.AllReady"), all.Count));
         announcedAll = everyone;
