@@ -26,6 +26,9 @@ public static class VanillaHnsRules
         _ => RoleTypes.Impostor,
     };
 
+    /// <summary>開始時の鬼の役職が、能力のボタンを持つ役職か。</summary>
+    internal static bool SeekerHasAbility => SeekerRole is RoleTypes.Shapeshifter or RoleTypes.Phantom;
+
     // 本編は鬼の数を人数ごとの上限 (かくれんぼは 1 人) で絞り、3 人以下だと 0 にする。
     // 鬼の人数は本編の配役 (PickSeekersRoundRobin) がそのまま選ぶ。隠れる側は 1 人は残す
     [HarmonyPatch(typeof(IGameOptionsExtensions), nameof(IGameOptionsExtensions.GetAdjustedNumImpostors))]
@@ -62,6 +65,7 @@ public static class VanillaHnsRules
                     VanillaHnsFury.Reset();
                     VanillaHnsMimic.Reset();
                     VanillaHnsHiddenSeeker.Reset();
+                    VanillaHnsSeekerButton.Reset();
                     VanillaHnsSeekerPick.Begin();
                     VanillaHnsSeekerPick.SkipGone();
                 }
@@ -81,6 +85,7 @@ public static class VanillaHnsRules
             if (assigning)
             {
                 VanillaHnsHiddenSeeker.Flush();
+                VanillaHnsSeekerButton.Flush();
                 VanillaHnsRoleSwap.SendStart();
             }
             assigning = false;
