@@ -105,61 +105,11 @@ class ChangeRoleSettings
             RpcSetTasksPatch.taskIds.Clear();
             // 前の試合が途中で閉じて減らし損ねた分を残さない (残ると会議中の PlayerInfo の送信保留が効かない)
             GameDataSerializePatch.SerializeMessageCount = 0;
-            // 前の試合が開始の待ちの途中で閉じると、PlayerInfo の送りの止めが立ったまま残る。
-            // 本編のかくれんぼは下ろす処理 (ShowIntroForVanilla) を通らないので、残ると試合の間ずっと PlayerInfo が送られない
+            // 前の試合の途中で閉じると、役職が立てた PlayerInfo の送りの止めが残ることがある
             GameDataSerializePatch.DontTouch = false;
 
-            if (ModeCatalog.Current.UsesStandardRoles)
-            {
-                _ = new LateTask(() =>
-                {
-                    GameDataSerializePatch.SerializeMessageCount++;
-                    try
-                    {
-                        bool IsSend = false;
-                        var stream = MessageWriter.Get(SendOption.Reliable);
-                        stream.StartMessage(5);
-                        stream.Write(AmongUsClient.Instance.GameId);
-                        foreach (var data in GameData.Instance.AllPlayers)
-                        {
-                            if (data.PlayerId == 0) continue;
-                            if (IsSend)
-                            {
-                                stream = MessageWriter.Get(SendOption.Reliable);
-                                stream.StartMessage(5);
-                                stream.Write(AmongUsClient.Instance.GameId);
-                                IsSend = false;
-                            }
-                            data.Disconnected = true;
-                            stream.StartMessage(1);
-                            stream.WritePacked(data.NetId);
-                            data.Serialize(stream, false);
-                            stream.EndMessage();
-                            if (stream.Length > 800)
-                            {
-                                IsSend = true;
-                                stream.EndMessage();
-                                AmongUsClient.Instance.SendOrDisconnect(stream);
-                                stream.Recycle();
-                            }
-                        }
-                        if (!IsSend)
-                        {
-                            stream.EndMessage();
-                            AmongUsClient.Instance.SendOrDisconnect(stream);
-                            stream.Recycle();
-                        }
-                    }
-                    finally
-                    {
-                        GameDataSerializePatch.SerializeMessageCount--;
-                    }
-
-                    GameDataSerializePatch.DontTouch = true;
-                    foreach (var data in GameData.Instance.AllPlayers)
-                        data.Disconnected = false;
-                }, 0.5f, "CoGameIntroWeight");
-            }
+            // 通常モードは、開始の 0.5 秒後に全員を Disconnected にして配役まで抱える (Modules/Net/StartWindow)
+            Modules.Net.StartWindow.Begin();
 
             RandomSpawn.CustomNetworkTransformPatch.FirstTP = new();
 
@@ -885,139 +835,35 @@ public static class StandardIntroHelper
 
         HudManagerCoShowIntroPatch.Cancel = false;
 
-        GameDataSerializePatch.DontTouch = false;
-        GameDataSerializePatch.SerializeMessageCount++;
-
-
-        var stream = MessageWriter.Get(SendOption.Reliable);
-        stream.StartMessage(5);
-        stream.Write(AmongUsClient.Instance.GameId);
+        // 客の全員のイントロの起点を送り、0.75 秒後に残りの人を戻す (Modules/Net/StartWindow)
+        Modules.Net.StartWindow.Trigger(onRestored: () =>
         {
-            var data = PlayerControl.LocalPlayer.Data;
-            data.Disconnected = true;
-            stream.StartMessage(1);
-            stream.WritePacked(data.NetId);
-            data.Serialize(stream, false);
-            stream.EndMessage();
-        }
-        stream.StartMessage(2);
-        stream.WritePacked(PlayerControl.LocalPlayer.NetId);
-        stream.Write((byte)RpcCalls.SetRole); // 画面の表は送った後で、全員の画面のホストを分からないにする (下の Unknown)
-        stream.Write((ushort)RoleTypes.Crewmate);
-        stream.Write(true);
-        stream.EndMessage();
-
-        int i = 0;
-        foreach (var data in GameData.Instance.AllPlayers)
-        {
-            i++;
-            data.Disconnected = false;
-            if (i > 4) continue;
-            var pc = Utils.GetPlayerById(data.PlayerId);
-            var isDesync = pc != null && RoleView.IsDesync(pc);
-            var originalRole = data.Role?.Role ?? RoleTypes.Crewmate;
-            if (isDesync && data.Role != null)
-                data.Role.Role = RoleTypes.Crewmate;
-            stream.StartMessage(1);
-            stream.WritePacked(data.NetId);
-            data.Serialize(stream, false);
-            stream.EndMessage();
-            if (isDesync && data.Role != null)
-                data.Role.Role = originalRole;
-        }
-        stream.EndMessage();
-        AmongUsClient.Instance.SendOrDisconnect(stream);
-        stream.Recycle();
-        RoleView.Unknown(null, PlayerControl.LocalPlayer);
-
-
-
-        _ = new LateTask(() =>
-        {
-            if (!SelectRolesPatch.roleAssigned)
+            if (SelectRolesPatch.roleAssigned) return;
+            _ = new LateTask(() =>
             {
-                var sender = MessageWriter.Get(SendOption.Reliable);
-                sender.StartMessage(5);
-                sender.Write(AmongUsClient.Instance.GameId);
-                int idx = 0;
-                bool issend = false;
-                bool hasData = false;
-                foreach (var data in GameData.Instance.AllPlayers)
+                RpcSetTasksPatch.SkipPatch = true;
+                foreach (var pc in Main.AllPlayerControls)
                 {
-                    idx++;
-                    if (idx > 4)
+                    if (RpcSetTasksPatch.taskIds.TryGetValue(pc.PlayerId, out var taskids))
+                        pc.Data.RpcSetTasks(taskids);
+                    else
                     {
-                        if (issend)
-                        {
-                            sender = MessageWriter.Get(SendOption.Reliable);
-                            sender.StartMessage(5);
-                            sender.Write(AmongUsClient.Instance.GameId);
-                            issend = false;
-                        }
-                        hasData = true;
-                        data.Disconnected = false;
-                        var pc2 = Utils.GetPlayerById(data.PlayerId);
-                        var isDesync2 = pc2 != null && RoleView.IsDesync(pc2);
-                        var originalRole2 = data.Role?.Role ?? RoleTypes.Crewmate;
-                        if (isDesync2 && data.Role != null)
-                            data.Role.Role = RoleTypes.Crewmate;
-                        sender.StartMessage(1);
-                        sender.WritePacked(data.NetId);
-                        data.Serialize(sender, false);
-                        sender.EndMessage();
-                        if (isDesync2 && data.Role != null)
-                            data.Role.Role = originalRole2;
-                        if (sender.Length > 800)
-                        {
-                            issend = true;
-                            sender.EndMessage();
-                            AmongUsClient.Instance.SendOrDisconnect(sender);
-                            sender.Recycle();
-                        }
+                        Logger.Error($"{pc?.Data?.PlayerName} => taskIds is null", "AssignTask");
+                        pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(0));
                     }
                 }
-                // プレイヤー数が4以下の場合このバッチにデータがないため、空パケットを送らない
-                if (!issend && hasData)
-                {
-                    sender.EndMessage();
-                    AmongUsClient.Instance.SendOrDisconnect(sender);
-                    sender.Recycle();
-                }
-                else if (!issend)
-                {
-                    sender.Recycle();
-                }
-                if (hasData) IntroTeamLabel.OnLateDataSent();
-
-
-                _ = new LateTask(() =>
-                {
-                    RpcSetTasksPatch.SkipPatch = true;
-                    foreach (var pc in Main.AllPlayerControls)
-                    {
-                        if (RpcSetTasksPatch.taskIds.TryGetValue(pc.PlayerId, out var taskids))
-                            pc.Data.RpcSetTasks(taskids);
-                        else
-                        {
-                            Logger.Error($"{pc?.Data?.PlayerName} => taskIds is null", "AssignTask");
-                            pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(0));
-                        }
-                    }
-                    RpcSetTasksPatch.SkipPatch = false;
-                    IntroRolePage.OnTasksSent();
-                    foreach (var pc in Main.AllPlayerControls)
-                        PlayerState.GetByPlayerId(pc.PlayerId).InitTask(pc);
-                    GameData.Instance.RecomputeTaskCounts();
-                    TaskState.InitialTotalTasks = GameData.Instance.TotalTasks;
-                    Utils.SyncAllSettings();
-                    Utils.NotifyRoles();
-                }, 3f, "StandardIntro_SetTask");
-
-                SelectRolesPatch.roleAssigned = true;
-                // 待つ間に次の試合の開始で 0 に戻っていることがあるので、負にしない
-                if (GameDataSerializePatch.SerializeMessageCount > 0) GameDataSerializePatch.SerializeMessageCount--;
-            }
-        }, 0.75f, "StandardIntro_RestoreDisconnected");
+                RpcSetTasksPatch.SkipPatch = false;
+                IntroRolePage.OnTasksSent();
+                foreach (var pc in Main.AllPlayerControls)
+                    PlayerState.GetByPlayerId(pc.PlayerId).InitTask(pc);
+                GameData.Instance.RecomputeTaskCounts();
+                TaskState.InitialTotalTasks = GameData.Instance.TotalTasks;
+                Utils.SyncAllSettings();
+                Utils.NotifyRoles();
+            }, 3f, "StandardIntro_SetTask");
+            SelectRolesPatch.roleAssigned = true;
+        });
+        RoleView.Unknown(null, PlayerControl.LocalPlayer);
 
         Intoro();
     }

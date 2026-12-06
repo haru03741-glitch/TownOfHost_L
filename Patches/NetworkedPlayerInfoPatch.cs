@@ -13,16 +13,23 @@ class GameDataSerializePatch
    
     public static int SerializeMessageCount;
     
-    public static bool DontTouch;
+    /// <summary>
+    /// PlayerInfo を配らない間。試合の開始の待ち (<see cref="Modules.Net.StartWindow.Holding"/>) と、役職が立てる止め (書き込みはこちら)
+    /// </summary>
+    public static bool DontTouch
+    {
+        get => held || Modules.Net.StartWindow.Holding;
+        set => held = value;
+    }
+    private static bool held;
 
     public static bool Prefix(NetworkedPlayerInfo __instance, ref bool __result, [HarmonyArgument(1)] bool initialState)
     {
-        // 試合の開始からホストのイントロまで (DontTouch が立ち、まだ IsInGame でない間) は、全員への配りを止める。
-        // 開始の直前にロビーの印 (準備OK・開発者の印など) を外した名前の変更が、DontTouch を立てた後に
-        // 本物の PlayerInfo (Disconnected=false) として全員へ出ると、本編の客のイントロの起点が外れて真っ暗になる
-        // (log(9) の 2 試合目: ここで id=11・12・13・4 が出て、全員が湧き位置を選べなかった)。
-        // TOH-K はこの間に名前を変えないので漏れない。名前はイントロで全員へ送り直すので、ここで止めても欠けない
-        if (DontTouch && !initialState && SerializeMessageCount == 0 && AmongUsClient.Instance != null && AmongUsClient.Instance.IsGameStarted && !GameStates.IsInGame)
+        // 試合の開始の待ちで全員を Disconnected にして抱えている間は、全員への配りを止める。
+        // この間に本物の PlayerInfo (Disconnected=false) が 1 本でも出ると、本編の客の全員のイントロの起点が外れて真っ暗になる
+        // (2026-12-06: 開始の直前の名前の変更などで出て、2 試合目から全員が湧き位置を選べなかった)。
+        // 名前などはイントロで全員へ送り直すので、ここで止めても欠けない
+        if (Modules.Net.StartWindow.Holding && !initialState && SerializeMessageCount == 0)
         {
             if (!__instance.Disconnected)
                 Logger.Info($"試合の開始の待ちの間の PlayerInfo の配りを止めた: id={__instance.PlayerId} dirty={__instance.DirtyBits}", "GameDataSerialize");
@@ -39,11 +46,6 @@ class GameDataSerializePatch
         }
         if (AmongUsClient.Instance == null || !GameStates.IsInGame)
         {
-            // 試合の開始からホストのイントロまでは IsInGame が偽なので、下の DontTouch の止めが効かない。
-            // この間に本物の PlayerInfo (Disconnected=false) が全員へ出ると、本編の客のイントロの起点
-            // (全員が Disconnected の瞬間の SetRole) が外れて客が真っ暗になりうる。出た時だけ、出どころを残す
-            if (DontTouch && !initialState && SerializeMessageCount == 0 && !__instance.Disconnected)
-                Logger.Warn($"試合の開始の待ちの間に PlayerInfo が全員へ出る: id={__instance.PlayerId} dirty={__instance.DirtyBits} 呼び元={string.Join(" < ", new System.Diagnostics.StackTrace(1, false).GetFrames().Take(4).Select(f => f.GetMethod()?.Name))}", "GameDataSerialize");
             __result = true;
             return true;
         }
