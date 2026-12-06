@@ -41,6 +41,11 @@ public static class ChatShield
     // 本物を送ってある TOHL 入りの客 (ClientId)。入ってすぐは本編の客か分からず嘘を送るので、TOHL と分かったら本物を送り直す
     static readonly HashSet<int> realSent = new();
     static float nextKeep;
+    // かけ直しの残り (ClientId)。全員へ一度に送ると 15 人で 1 秒に 20〜30KB になるので、少しずつ送る
+    static readonly List<int> keepQueue = new();
+    static float nextKeepStep;
+    const int KeepPerStep = 2;
+    const float KeepStepGap = 0.4f;
     // この秒数より前の 1 秒に多く送っていたら、送り直しを後へずらす
     const int BusyBytes = 12 * 1024;
     // 会議: 始まった時刻 (投票欄ができるのを待つ)・投票が終わったか
@@ -91,8 +96,9 @@ public static class ChatShield
     {
         var want = Wanted();
         if (phase != Phase.None && want != phase) Restore("off");
-        if (want == Phase.None) { reapplyAt.Clear(); return; }
+        if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); return; }
         var now = Time.realtimeSinceStartup;
+        if (phase == want && keepQueue.Count > 0) KeepStep(want, now);
         var due = phase == Phase.None || now >= nextKeep;
         for (var i = reapplyAt.Count - 1; i >= 0; i--)
             if (now >= reapplyAt[i]) { due = true; reapplyAt.RemoveAt(i); }
@@ -108,7 +114,33 @@ public static class ChatShield
         // かけ直しは保険。本物が客へ届きうる時 (人が入った・他の仕組みが PlayerInfo を直に送った) は別にすぐかけ直すので、
         // 決まった間隔の分は長めにする (13 人の会議で 8 秒ごとだと、1 回 25〜30KB の送信が会議の間ずっと続いていた 2026-12-06 のログ)
         nextKeep = now + (want == Phase.Lobby ? 20f : 30f);
-        Apply(want);
+        // 初めて嘘を送る時は全員へすぐ送る。かけ直しは少しずつ送る (山を作らない)
+        if (phase != want) { keepQueue.Clear(); Apply(want); return; }
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (!IsClient(target)) continue;
+            var cid = target.GetClientId();
+            if (!keepQueue.Contains(cid)) keepQueue.Add(cid);
+        }
+        KeepStep(want, now);
+    }
+
+    static void KeepStep(Phase p, float now)
+    {
+        if (now < nextKeepStep) return;
+        if (TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes) { nextKeepStep = now + KeepStepGap; return; }
+        nextKeepStep = now + KeepStepGap;
+        var done = 0;
+        while (keepQueue.Count > 0 && done < KeepPerStep)
+        {
+            var cid = keepQueue[0];
+            keepQueue.RemoveAt(0);
+            PlayerControl target = null;
+            foreach (var pc in Main.AllPlayerControls)
+                if (pc != null && pc.GetClientId() == cid) { target = pc; break; }
+            if (target == null || !IsClient(target)) continue;
+            if (ApplyTo(target, p)) done++;
+        }
     }
 
     /// <summary>
@@ -136,37 +168,40 @@ public static class ChatShield
     {
         var sent = 0;
         foreach (var target in Main.AllPlayerControls)
-        {
-            if (!IsClient(target)) continue;
-            if (target.IsModClient())
-            {
-                if (realSent.Add(target.GetClientId()) && p == Phase.Lobby && phase == Phase.Lobby) SendReal(target, p);
-                continue;
-            }
-            if (!IsTarget(target, p)) continue;
-            var writer = Begin(target);
-            if (writer == null) continue;
-            var written = 0;
-            foreach (var data in GameData.Instance.AllPlayers)
-            {
-                if (!Hides(data, target, p)) continue;
-                if (writer.Length > 500)
-                {
-                    Finish(writer);
-                    writer = Begin(target);
-                }
-                WriteData(writer, data, dead: true);
-                if (p == Phase.Lobby) WriteRole(writer, data.Object, NoRole);
-                else WriteShownName(writer, data.Object, target);
-                written++;
-            }
-            // 隠す相手がいない (ホストと本人だけ) 時は空の電文を送らない
-            if (written == 0) { writer.Recycle(); continue; }
-            Finish(writer);
-            sent++;
-        }
+            if (IsClient(target) && ApplyTo(target, p)) sent++;
         if (phase != p) Logger.Info($"コマンド隠し ({p}): {sent} 人の画面で他の人を死亡扱いにした", Tag);
         phase = p;
+    }
+
+    /// <summary>1 人の客へ死亡扱いを送る。送ったら true</summary>
+    static bool ApplyTo(PlayerControl target, Phase p)
+    {
+        if (target.IsModClient())
+        {
+            if (realSent.Add(target.GetClientId()) && p == Phase.Lobby && phase == Phase.Lobby) SendReal(target, p);
+            return false;
+        }
+        if (!IsTarget(target, p)) return false;
+        var writer = Begin(target);
+        if (writer == null) return false;
+        var written = 0;
+        foreach (var data in GameData.Instance.AllPlayers)
+        {
+            if (!Hides(data, target, p)) continue;
+            if (writer.Length > 500)
+            {
+                Finish(writer);
+                writer = Begin(target);
+            }
+            WriteData(writer, data, dead: true);
+            if (p == Phase.Lobby) WriteRole(writer, data.Object, NoRole);
+            else WriteShownName(writer, data.Object, target);
+            written++;
+        }
+        // 隠す相手がいない (ホストと本人だけ) 時は空の電文を送らない
+        if (written == 0) { writer.Recycle(); return false; }
+        Finish(writer);
+        return true;
     }
 
     /// <summary>嘘を送った客全員へ本物を送り直す</summary>
@@ -175,6 +210,7 @@ public static class ChatShield
         var p = phase;
         phase = Phase.None;
         reapplyAt.Clear();
+        keepQueue.Clear();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameData.Instance)
             foreach (var target in Main.AllPlayerControls)
                 if (IsClient(target) && !realSent.Contains(target.GetClientId())) SendReal(target, p);
@@ -469,6 +505,7 @@ public static class ChatShield
             starting = false;
             phase = Phase.None;
             reapplyAt.Clear();
+            keepQueue.Clear();
             realSent.Clear();
             meetingStartedAt = -1f;
         }

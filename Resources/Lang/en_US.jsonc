@@ -9890,7 +9890,6 @@
   "gho": "Ghoul",
   "ech": "Evil Chainer",
   "rui": "Ruiner",
-  "but": "Butcher",
   "pwf": "Parent Wolf",
   "cwf": "Child Wolf",
   "mco": "Mad Corrode",
@@ -9946,10 +9945,6 @@
   "RuinerWait": "Ruin can be used in {0}s.",
   "RuinerVote": "Vote for yourself to Ruin",
   "RuinerAnnounceAnon": "The meeting was ruined!",
-  "Butcher": "Butcher",
-  "ButcherInfo": "Revel in the slaughter",
-  "ButcherInfoLong": "Your kill cooldown is short, but after each kill you cannot move for a while. If you kill a Trapper, the longer of the two holds.",
-  "ButcherBindTime": "Bind Time",
   "ParentWolf": "Parent Wolf",
   "ParentWolfInfo": "Raise your cub",
   "ParentWolfInfoLong": [

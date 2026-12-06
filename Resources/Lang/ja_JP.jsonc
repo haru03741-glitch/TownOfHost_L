@@ -10321,7 +10321,6 @@
   "gho": "グール",
   "ech": "イビルチェイナー",
   "rui": "ルイーナー",
-  "but": "ブッチャー",
   "pwf": "親狼",
   "cwf": "子狼",
   "mco": "マッドコロード",
@@ -10377,10 +10376,6 @@
   "RuinerWait": "ルーインはあと {0} 秒で使える。",
   "RuinerVote": "自投票でルーイン",
   "RuinerAnnounceAnon": "会議がルーインされた!",
-  "Butcher": "ブッチャー",
-  "ButcherInfo": "惨殺をして歓びに浸ろう",
-  "ButcherInfoLong": "キルクールが短いが、キルのたびに決めた時間だけ動けない。トラッパーを殺した時は、罠と拘束の長い方だけ動けない。",
-  "ButcherBindTime": "拘束の時間",
   "ParentWolf": "親狼",
   "ParentWolfInfo": "子狼を育てよう",
   "ParentWolfInfoLong": [
