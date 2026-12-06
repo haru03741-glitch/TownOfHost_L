@@ -755,11 +755,48 @@ public class GameSettingMenuPatch
         return true;
     }
 
+    private static readonly HashSet<IntPtr> purged = new();
+
+    private static void PurgeInstancedMaterials(Component c)
+    {
+        if (c) PurgeInstancedMaterials(c.gameObject);
+    }
+
+    private static void PurgeInstancedMaterials(GameObject root)
+    {
+        if (!root) return;
+        purged.Clear();
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!r) continue;
+            if (r.GetComponent<TMPro.TMP_Text>() || r.GetComponent<TMPro.TMP_SubMesh>()) continue;
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                // 実行中に作った複製 (instance ID が負・名前が "(Instance)" で終わる) だけ
+                if (!m || m.GetInstanceID() >= 0 || !purged.Add(m.Pointer)) continue;
+                if (!m.name.EndsWith("(Instance)", StringComparison.Ordinal)) continue;
+                UnityEngine.Object.Destroy(m);
+            }
+        }
+        purged.Clear();
+    }
+
     [HarmonyPatch(nameof(GameSettingMenu.Close)), HarmonyPostfix]
     private static void ClosePostfix() => CloseMenu();
 
     private static void CloseMenu()
     {
+        // 画面の絵が .material で作った複製は、GameObject を消しても未使用の素材の解放 (シーンの切り替え) まで残り、
+        // ロビーで画面を開け閉めするたびに 1 回あたり百数十個ずつ積み上がる。消える前に捨てる。
+        // TMP の字の材質は TMP が自分で持つので触らない (先に壊すと作り直されて逆に増える)
+        PurgeInstancedMaterials(OpenMenu);
+        PurgeInstancedMaterials(ModTab);
+        PurgeInstancedMaterials(RoleHost);
+        PurgeInstancedMaterials(PresetHost);
+        PurgeInstancedMaterials(ModeHost);
+        PurgeInstancedMaterials(AssignHost);
         // 頁 (自前の部品) を全部捨てる。ホストは本編のゲーム設定を変えていれば保存して全員へ送る
         SettingsUI.SettingsPages.Forget();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost) SettingsUI.VanillaGame.OnMenuClosed();
