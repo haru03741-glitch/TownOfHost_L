@@ -9,8 +9,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// BepInEx のログファイル (LogOutput.log) の扱い。
-/// 書き出しは BepInEx が溜めてまとめて行うので、写す前に Flush して末尾の取りこぼしを防ぐ。
+/// ログファイルの読み口。この起動のログ (LogStore) を読み、作れなかった時だけ BepInEx の LogOutput.log を読む。
 /// </summary>
 public static class LogFile
 {
@@ -19,8 +18,8 @@ public static class LogFile
     private static BepInEx.Logging.DiskLogListener FindListener()
         => BepInEx.Logging.Logger.Listeners.OfType<BepInEx.Logging.DiskLogListener>().FirstOrDefault();
 
-    /// <summary>今書いているログファイルのパス。同時に複数起動して LogOutput.log.1 などになっている時もそちらを返す。</summary>
-    public static string CurrentPath
+    /// <summary>BepInEx が今書いている LogOutput.log のパス。同時に複数起動して LogOutput.log.1 などになっている時もそちらを返す。</summary>
+    public static string BepInExPath
     {
         get
         {
@@ -37,24 +36,30 @@ public static class LogFile
         }
     }
 
+    /// <summary>読むログファイル (この起動のログ。作れなかった時は LogOutput.log)。</summary>
+    public static string CurrentPath => LogStore.CurrentPath ?? BepInExPath;
+
+    /// <summary>溜まっている行を書き出して、読める状態にする。</summary>
     public static void Flush()
     {
         Logger.FlushSuppressedExceptions();
         try { FindListener()?.LogWriter?.Flush(); }
         catch (Exception ex) { Logger.Warn($"ログの Flush に失敗: {ex.Message}", "LogFile"); }
+        LogStore.Flush(wait: true);
     }
 
-    /// <summary>今のファイルの長さ。試合の始まりの位置を控えるのに使う。Flush しないので、溜まっている分だけ手前になる (切り出しが少し前から始まるだけ)。</summary>
-    public static long Length
+    /// <summary>今の書き出し済みの位置。試合の始まりを控えるのに使う。待たないので、溜まっている分だけ手前になる (切り出しが少し前から始まるだけ)。</summary>
+    public static long Position
     {
         get
         {
-            try { return new FileInfo(CurrentPath).Length; }
+            if (LogStore.CurrentPath != null) return LogStore.Position;
+            try { return new FileInfo(BepInExPath).Length; }
             catch { return 0; }
         }
     }
 
-    /// <summary>offset から末尾までを destPath へ写す。BepInEx が書き込み中のファイルなので共有で開く。</summary>
+    /// <summary>offset から末尾までを destPath へ写す。書き込み中のファイルなので共有で開く。</summary>
     public static void CopyTail(long offset, string destPath, string header)
     {
         Flush();
@@ -62,8 +67,11 @@ public static class LogFile
         if (offset < 0 || offset > src.Length) offset = 0;
         src.Seek(offset, SeekOrigin.Begin);
         using var dst = new FileStream(destPath, FileMode.CreateNew, FileAccess.Write);
-        var headerBytes = new UTF8Encoding(false).GetBytes(header);
-        dst.Write(headerBytes, 0, headerBytes.Length);
+        if (!string.IsNullOrEmpty(header))
+        {
+            var headerBytes = new UTF8Encoding(false).GetBytes(header);
+            dst.Write(headerBytes, 0, headerBytes.Length);
+        }
         src.CopyTo(dst);
     }
 }
@@ -78,7 +86,7 @@ public static class GameLogMark
     internal static void Mark(int sessionId)
     {
         SessionId = sessionId;
-        Offset = LogFile.Length;
+        Offset = LogFile.Position;
         StartedAt = DateTime.Now;
     }
 

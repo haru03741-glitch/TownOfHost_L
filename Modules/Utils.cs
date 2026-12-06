@@ -1971,15 +1971,9 @@ public static partial class Utils
         foreach (char c in t) bc += Encoding.GetEncoding("UTF-8").GetByteCount(c.ToString()) == 1 ? 1 : 2;
         return t?.PadRight(Mathf.Max(num - (bc - t.Length), 0));
     }
-    public static DirectoryInfo GetLogFolder(bool auto = false)
-    {
-        var folder = Directory.CreateDirectory($"{Application.persistentDataPath}/TownOfHost_L/Logs");
-        if (auto)
-        {
-            folder = Directory.CreateDirectory($"{folder.FullName}/AutoLogs");
-        }
-        return folder;
-    }
+    public static DirectoryInfo GetLogFolder()
+        => Directory.CreateDirectory($"{Application.persistentDataPath}/TownOfHost_L/Logs");
+    /// <summary>今のログを Logs へ写して、エクスプローラーで見せる。</summary>
     public static void DumpLog()
     {
         var logs = GetLogFolder();
@@ -1988,27 +1982,21 @@ public static partial class Utils
         if (PlayerControl.LocalPlayer != null && HudManager.InstanceExists)
             TownOfHostL.Modules.HostNote.Post(Translator.GetString("Message.LogsSavedInLogsFolder"));
     }
-    public static void SaveNowLog()
-    {
-        var logs = GetLogFolder(true);
-        // 7日以上前のログを削除
-        logs.EnumerateFiles().Where(f => f.CreationTime < DateTime.Now.AddDays(-7)).ToList().ForEach(f => f.Delete());
-        CopyLog(logs.FullName);
-    }
     public static string CopyLog(string path)
     {
         string t = DateTime.Now.ToString("yyyy-MM-dd_HH.mm.ss");
-        string fileName = $"{path}/TownOfHost-v{Main.PluginVersion}-{t}.log";
-        LogFile.Flush();
-        FileInfo file = new(LogFile.CurrentPath);
-        var logFile = file.CopyTo(fileName);
-
-        return logFile.FullName;
+        string stem = $"{path}/TownOfHost-v{Main.PluginVersion}-{t}";
+        string fileName = $"{stem}.log";
+        for (int n = 2; File.Exists(fileName); n++) fileName = $"{stem}-{n}.log";
+        LogFile.CopyTail(0, fileName, null);
+        return fileName;
     }
+    /// <summary>起動ごとのログのフォルダを開く (この起動のファイルを選んだ状態で)。</summary>
     public static void OpenLogFolder()
     {
-        var logs = GetLogFolder(true);
-        OpenDirectory(logs.FullName);
+        LogFile.Flush();
+        if (LogStore.CurrentPath != null) OpenDirectory(LogStore.CurrentPath);
+        else OpenDirectory(GetLogFolder().FullName);
     }
     public static void OpenDirectory(string path)
     {

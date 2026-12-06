@@ -156,6 +156,8 @@ public partial class Main : BasePlugin
     {
         Instance = this;
         TownOfHostL.Logger.MainThreadId = System.Environment.CurrentManagedThreadId;
+        // 起動ごとのログを最初に作る (ここから後の行は、落ちても強制終了しても残る)
+        TownOfHostL.Modules.LogStore.Start(System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, "TownOfHost_L", "Logs"));
         TownOfHostL.Modules.IncrementalGcGate.Apply();
         TownOfHostL.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
 
@@ -281,9 +283,10 @@ public partial class Main : BasePlugin
         try { TownOfHostL.Core.Modes.PatchBundleSet.Apply(TownOfHostL.Core.Modes.ModeCatalog.Standard.LiveBundles); }
         finally { TownOfHostL.Core.Modes.DeferredPatches.Enabled = false; }
         TownOfHostL.Logger.Info($"init={bootInit}ms roles={bootRoles - bootInit}ms rest={bootWatch.ElapsedMilliseconds - bootRoles}ms", "BootTime");
-        Application.quitting += new Action(Utils.SaveNowLog);
         // まとめて保存する設定を、終了前に書き切る
         Application.quitting += new Action(TownOfHostL.Modules.OptionSaver.Flush);
+        // ログは最後に閉じる (ほかの終了処理のログも残す)
+        Application.quitting += new Action(TownOfHostL.Modules.LogStore.Stop);
     }
 }
 public enum CustomDeathReason

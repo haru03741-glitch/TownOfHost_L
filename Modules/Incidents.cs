@@ -12,8 +12,8 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// 試合や部屋で起きた「いつもと違う出来事」の控え (ホストのみ)。暗転からの救出・アンチチート・キック・BAN・変な切断・ホストの切断など。
-/// ・LogOutput.log には「【出来事:種類】」で始まる行で書く (探しやすいように)
-/// ・TOHL_DATA/Incidents.txt に日時・何試合目・場面と一緒に書き足す (試合をまたいで残る)
+/// ・ログには「【出来事:種類】」で始まる行で書く (探しやすいように)
+/// ・TOHL_DATA/Incidents.txt に日時・何試合目・場面と一緒に書き足す (試合をまたいで残る)。起動ごとのログのファイル名と位置も添え、そのログは長めに残す
 /// ・試合中なら試合の記録 (/l) にも短く載せる (フレンドコードなどの細かい事は載せない)
 /// ・/inc でホストの画面に最近の物を出す。バグの報告の zip にも incidents.txt として付く
 /// キックと BAN は、どこから呼ばれたか (放置・入室の見張り・アンチチートなど) を呼び出し元から見分けて書く。
@@ -52,10 +52,13 @@ public static class Incidents
             Logger.Warn($"【出来事:{LabelOf(kind)}】{e.Text}{(string.IsNullOrEmpty(detail) ? "" : $" ({detail})")}", "Incident");
             entries.Add(e);
             if (entries.Count > Keep) entries.RemoveAt(0);
+            // この起動のログを長めに残し、控えの行にどのファイルのどこかを添える (前後のログをすぐ引けるように)
+            LogStore.MarkIncident();
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                File.AppendAllText(FilePath, Line(e) + Environment.NewLine, Encoding.UTF8);
+                string at = LogStore.CurrentPath != null ? $" [log: {Path.GetFileName(LogStore.CurrentPath)} @{LogStore.Position}]" : "";
+                File.AppendAllText(FilePath, Line(e) + at + Environment.NewLine, Encoding.UTF8);
             }
             catch { }
             // 試合中は試合の記録にも (キックや切断は誰が抜けたかが分かれば足りるので、細かい事は書かない)

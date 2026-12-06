@@ -178,9 +178,10 @@ public static class BugReport
 
     // 付けるログの長さ (最後の部分だけ)。zip にすると 1/10 ほどになる
     const int LogTailBytes = 4_000_000;
+    const int PreviousTailBytes = 1_000_000;
 
     /// <summary>
-    /// ホストのゲームのログ (BepInEx/LogOutput.log の最後の部分と、TOHL の試合のログ) を zip にして保存する。作れなければ null。
+    /// ホストのゲームのログ (この起動と前の起動のログの最後の部分と、TOHL の試合のログ) を zip にして保存する。作れなければ null。
     /// ログの中の Windows のユーザー名 (C:\Users\名前\ など) は伏せる
     /// </summary>
     static string SaveLogZip(string zipPath)
@@ -198,9 +199,6 @@ public static class BugReport
                 s = System.Text.RegularExpressions.Regex.Replace(s, @"\b[0-9a-f]{32}\b", "<puid>");
                 return s;
             }
-            // 同時に複数起動している時は LogOutput.log.1 などに書いているので、決め打ちせずに今のファイルを読む。溜まっている分も先に書き出す
-            LogFile.Flush();
-            var bepLog = LogFile.CurrentPath;
             using var zip = System.IO.Compression.ZipFile.Open(zipPath, System.IO.Compression.ZipArchiveMode.Create);
             void AddText(string entryName, string text)
             {
@@ -208,14 +206,15 @@ public static class BugReport
                 using var w = new StreamWriter(e.Open(), new UTF8Encoding(false));
                 w.Write(Mask(text));
             }
-            if (File.Exists(bepLog))
-            {
-                // BepInEx が書いている途中のファイルなので、書き込みを許したまま読む
-                using var fs = new FileStream(bepLog, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                if (fs.Length > LogTailBytes) fs.Seek(-LogTailBytes, SeekOrigin.End);
-                using var sr = new StreamReader(fs, Encoding.UTF8);
-                AddText("LogOutput.log", sr.ReadToEnd());
-            }
+            // この起動のログの最後の部分。作れなかった時は BepInEx が今書いている LogOutput.log (複数起動で .1 などになっていてもそちら)
+            LogFile.Flush();
+            var current = LogFile.CurrentPath;
+            if (File.Exists(current))
+                AddText(LogStore.CurrentPath != null ? "tohl.log" : "LogOutput.log", LogStore.ReadFrom(current, 0, LogTailBytes));
+            // 前の起動のログの最後 (落ちて起動し直した後の報告でも、落ちた時の様子が分かるように)
+            var previous = LogStore.PreviousPath;
+            if (previous != null && File.Exists(previous))
+                AddText("previous.log", LogStore.ReadFrom(previous, 0, PreviousTailBytes));
             if (!string.IsNullOrEmpty(GameLog.LastText)) AddText("gamelog.txt", GameLog.LastText);
             // 暗転・アンチチート・キックなどの出来事の控え
             AddText("incidents.txt", Incidents.RecentText());

@@ -73,22 +73,8 @@ namespace TownOfHostL
             if (DestroyableSingleton<HudManager>._instance) DestroyableSingleton<HudManager>.Instance.Notifier.AddDisconnectMessage(text);
         }
 
-        // 時刻の文字列は秒が変わった時だけ作り直す。別スレッドから呼ばれても、組ごと差し替えるので食い違わない
-        private sealed class Stamp
-        {
-            public readonly long Second;
-            public readonly string Text;
-            public Stamp(long second, string text) { Second = second; Text = text; }
-        }
-        private static Stamp stamp = new(-1, "");
-        private static string TimeStamp()
-        {
-            var now = DateTime.Now;
-            long second = now.Ticks / TimeSpan.TicksPerSecond;
-            var s = stamp;
-            if (s.Second != second) stamp = s = new Stamp(second, now.ToString("HH:mm:ss"));
-            return s.Text;
-        }
+        // 時刻はミリ秒まで (同じ秒の中の並びを、別のスレッドや客の側のログと突き合わせるため)
+        private static string TimeStamp() => LogStore.Stamp();
 
         private static void SendToFile(string text, LogLevel level, string tag, bool escapeCRLF, int lineNumber, string fileName, string memberName)
         {
