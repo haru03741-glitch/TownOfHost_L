@@ -17,6 +17,7 @@ namespace TownOfHostL.Modules.Net;
 /// </list>
 /// 抱えている間に本物の PlayerInfo (Disconnected=false) が 1 本でも出ると、客の全員のイントロが始まらず、湧けないまま暗転する。
 /// 抱えている間は <see cref="GameDataSerializePatch"/> が Serialize を止める。
+/// 戻す時、本当に抜けた人は Disconnected のまま送る (戻すと、客の画面で抜けた人が生きている人として残る)。
 /// </summary>
 public static class StartWindow
 {
@@ -68,7 +69,7 @@ public static class StartWindow
             foreach (var data in GameData.Instance.AllPlayers)
             {
                 // ホストは起点のパケットで Disconnected にする (ここで混ぜると、ホストの SetRole より前に客の条件がそろってしまう)
-                if (data == null || data.PlayerId == 0) continue;
+                if (data == null || data.PlayerId == host.PlayerId) continue;
                 data.Disconnected = true;
                 chunks.Write(data);
             }
@@ -78,9 +79,9 @@ public static class StartWindow
             GameDataSerializePatch.SerializeMessageCount--;
         }
         Current = Phase.Holding;
-        // ホストの手元は戻す (配りは止めているので客へは出ない)
+        // ホストの手元は本当の状態に戻す (配りは止めているので客へは出ない)
         foreach (var data in GameData.Instance.AllPlayers)
-            if (data != null) data.Disconnected = false;
+            if (data != null) data.Disconnected = HasLeft(data);
     }
 
     /// <summary>
@@ -116,7 +117,7 @@ public static class StartWindow
         {
             if (data == null) continue;
             i++;
-            data.Disconnected = false;
+            data.Disconnected = HasLeft(data);
             if (i > FirstRestoreCount) continue;
             WriteRestored(stream, data);
         }
@@ -147,12 +148,24 @@ public static class StartWindow
                 if (data == null) continue;
                 i++;
                 if (i <= FirstRestoreCount) continue;
-                data.Disconnected = false;
+                data.Disconnected = HasLeft(data);
                 chunks.Write(data, restore: true);
                 any = true;
             }
         }
         if (any) IntroTeamLabel.OnLateDataSent();
+    }
+
+    /// <summary>
+    /// 試合の開始の後に抜けた人。本編は抜けた人の PlayerInfo を Disconnected にして残すが、抱えている間は配りを止めていて、
+    /// ここで戻すと本物 (Disconnected=false) で上書きしてしまうので、体と接続と記録の死因から見る
+    /// </summary>
+    static bool HasLeft(NetworkedPlayerInfo data)
+    {
+        if (data.Object == null) return true;
+        if (data.PlayerId != PlayerControl.LocalPlayer.PlayerId && AmongUsClient.Instance.GetClientFromCharacter(data.Object) == null) return true;
+        var state = PlayerState.GetByPlayerId(data.PlayerId);
+        return state != null && state.IsDead && state.DeathReason == CustomDeathReason.Disconnected;
     }
 
     // デシンクの役職の人は、戻しの PlayerInfo の役職をクルーにして送る (本物の基底を全員へ見せない)
