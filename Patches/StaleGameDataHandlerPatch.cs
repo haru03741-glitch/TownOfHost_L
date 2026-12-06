@@ -18,7 +18,9 @@ namespace TownOfHostL.Patches
             {
                 var handlers = __instance.DisconnectHandlers;
                 if (handlers == null) return;
-                IntPtr current = GameData.Instance ? GameData.Instance.Pointer : IntPtr.Zero;
+                // 今の GameData が分からない時は、どれが古いか決められないので触らない
+                if (!GameData.Instance) return;
+                IntPtr current = GameData.Instance.Pointer;
                 int removed = 0;
                 for (int i = handlers.Count - 1; i >= 0; i--)
                 {
