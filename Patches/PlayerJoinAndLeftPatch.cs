@@ -32,7 +32,6 @@ namespace TownOfHostL
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
                 Modules.WelcomeMessage.OnGameJoined();
-                try { AutoRehost.OnGameJoined(); } catch (Exception ex) { Logger.Warn($"AutoRehost.OnGameJoined failed: {ex.Message}", "OnGameJoined"); }
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
                 // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
@@ -85,8 +84,6 @@ namespace TownOfHostL
             try
             {
                 Logger.Info($"切断(理由:{reason}:{stringReason}, ping:{__instance?.Ping})", "Session");
-                try { AutoRehost.OnDisconnect(__instance, reason); }
-                catch (Exception ex) { Logger.Warn($"AutoRehost.OnDisconnect failed: {ex.Message}", "DisconnectInternalPatch"); }
 
                 // 終了の送信が失敗しても役職の後始末は必ず行う
                 try

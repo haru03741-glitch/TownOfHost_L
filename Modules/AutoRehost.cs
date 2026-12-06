@@ -87,6 +87,10 @@ public static class AutoRehost
     /// <summary>自分で作り直すために抜けている (ExitGame の理由で止めない)</summary>
     static bool selfLeaving;
     static int gamesSinceRehost;
+    /// <summary>前の部屋が本編のかくれんぼだった (新しい部屋は部屋作りの画面のモードで立つので、入った後にかくれんぼへ戻す)</summary>
+    static bool wasHideNSeek;
+    /// <summary>最後に新しい部屋へ入った時刻。<see cref="StabilizeSeconds"/> もっていれば、次の作り直しで試した回数を戻す</summary>
+    static float joinedAt = -1f;
 
     // ===== 切断 =====
 
@@ -169,6 +173,10 @@ public static class AutoRehost
         FailureText = null;
         oldGameId = gameId;
         wasPublic = isPublic;
+        // 回数を戻すのは LateTask にしない (かくれんぼへ戻すと LateTask がまとめて捨てられる)
+        if (joinedAt >= 0f && Time.realtimeSinceStartup - joinedAt >= StabilizeSeconds) Attempts = 0;
+        joinedAt = -1f;
+        wasHideNSeek = gameId != -1 && GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
         var delay = Mathf.Max(1, Delay?.GetInt() ?? 5);
         Logger.Info($"{why}。{delay} 秒後に部屋を作り直す ({Attempts + 1}/{AttemptLimit}) 前の部屋={oldGameId} 公開={wasPublic}", "AutoRehost");
         var mySeq = ++seq;
@@ -306,6 +314,7 @@ public static class AutoRehost
         Pending = false;
         var mySeq = ++seq;
         gamesSinceRehost = 0;
+        joinedAt = Time.realtimeSinceStartup;
         var restorePublic = wasPublic;
         _ = new LateTask(() =>
         {
@@ -313,7 +322,17 @@ public static class AutoRehost
             if (restorePublic && !AmongUsClient.Instance.IsGamePublic) AmongUsClient.Instance.ChangeGamePublic(true);
             Logger.SendInGame(GetString("AutoRehost.Done"));
         }, 2f, "AutoRehost.Done", true);
-        _ = new LateTask(() => { if (seq == mySeq && !Pending) Attempts = 0; }, StabilizeSeconds, "AutoRehost.Stabilize", true);
+        if (wasHideNSeek)
+        {
+            // 入った時の挨拶などの LateTask が済んでから切り替える (かくれんぼで休む時に残りの LateTask は捨てられる)
+            _ = new LateTask(() =>
+            {
+                if (seq != mySeq || !GameStates.IsLobby || !AmongUsClient.Instance.AmHost) return;
+                if (GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek) return;
+                Logger.Info("前の部屋はかくれんぼだったので、かくれんぼへ戻す", "AutoRehost");
+                TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.HideNSeek);
+            }, 5f, "AutoRehost.RestoreHideNSeek", true);
+        }
     }
 
     // ===== N 試合ごと =====
@@ -370,12 +389,37 @@ public static class AutoRehost
         return FailureText;
     }
 
+    // 入室・切断・試合の終わりは、本編のかくれんぼで TOHL が休んでいる間も見る (通常モードの束に置くと、かくれんぼの部屋では作り直さない)
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.Start))]
     static class EndGameStartPatch
     {
         public static void Postfix()
         {
-            if (AmongUsClient.Instance.AmHost) OnGameEnded();
+            if (!AmongUsClient.Instance.AmHost) return;
+            // かくれんぼの間は TOHL の勝ち負けを決めないので、廃村かを見ずに数える
+            if (TownOfHostL.Core.VanillaHideAndSeek.IsSuspended) gamesSinceRehost++;
+            else OnGameEnded();
+        }
+    }
+
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameJoined))]
+    static class GameJoinedPatch
+    {
+        public static void Postfix()
+        {
+            try { OnGameJoined(); } catch (Exception ex) { Logger.Warn($"AutoRehost.OnGameJoined failed: {ex.Message}", "AutoRehost"); }
+        }
+    }
+
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.DisconnectInternal))]
+    static class DisconnectPatch
+    {
+        public static void Prefix(InnerNetClient __instance, DisconnectReasons reason)
+        {
+            try { OnDisconnect(__instance, reason); } catch (Exception ex) { Logger.Warn($"AutoRehost.OnDisconnect failed: {ex.Message}", "AutoRehost"); }
         }
     }
 }
