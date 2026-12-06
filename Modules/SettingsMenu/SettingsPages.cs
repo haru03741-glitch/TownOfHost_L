@@ -403,7 +403,9 @@ internal static class SettingsPages
     }
 
     // 値を変えられるのは、ホストがロビーにいる間だけ (画面を開いたまま試合が始まった時に書かせない)
-    public static bool CanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame;
+    // モードの切り替えの途中は、頁の本編の行が前のモードの物なので書かせない
+    public static bool CanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame
+        && !TownOfHostL.Core.VanillaHideAndSeek.IsSwitching;
 
     // 本編のマップ選びと同じ設定の欄へ書く (同期と保存は画面を閉じた時に本編の仕組みで)
     private static void SelectMap(int id)

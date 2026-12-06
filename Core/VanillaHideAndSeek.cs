@@ -501,14 +501,7 @@ public static class VanillaHideAndSeek
     public class Driver : MonoBehaviour
     {
         public Driver(IntPtr ptr) : base(ptr) { }
-        public void Update()
-        {
-            Tick();
-            if (state == State.Unloaded) return;
-            // モードの切り替えで閉じた設定画面を開き直す (休んでいる間も動かす)
-            try { GameSettingMenuPatch.TickReopen(); }
-            catch (Exception ex) { Logger.Exception(ex, "GameSettingMenuPatch.TickReopen"); }
-        }
+        public void Update() => Tick();
         // 冬の雪は、本編のかくれんぼで TOHL を休ませている間も降らせる (通常モードの束の毎フレームの処理は外れる)
         public void LateUpdate()
         {
