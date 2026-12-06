@@ -76,6 +76,7 @@ public static class RoleFrom
         [CustomRoles.Detector] = From.TownOfHost_Y,
         [CustomRoles.Dictator] = From.TownOfHost,
         [CustomRoles.Doctor] = From.NebulaontheShip,
+        [CustomRoles.Dollmaster] = From.SuperNewRoles,
         [CustomRoles.Eater] = From.ExtremeRoles,
         [CustomRoles.Egoist] = From.TownOfHost,
         [CustomRoles.Elder] = From.TownOfHost_Y,

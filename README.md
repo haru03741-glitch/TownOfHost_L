@@ -95,6 +95,7 @@ Thank you for finding and using TOH_L!<br>
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
   - オーバーキラー・自宅警備員・三匹の仔豚
   - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
+  - 人形使いのアイデア (リモコン)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
 - [TheOtherRoles](https://github.com/TheOtherRolesAU/TheOtherRoles)
   - サングラス・弁護士・VIP・タイブレーカー・ゲッサー・チェインシフター・マフィア・ジャッカルサイドキック

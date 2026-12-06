@@ -8,6 +8,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
+// 選んだ人を自分の操作で歩かせる案は SuperNewRoles のリモコン (RemoteController) から。コードは移していない。
 // 人形使い: 変身のボタンで選んだ人を、決めた時間だけ操る。操っている間、相手は人形使いが歩いたのと同じ向き・同じ距離を歩く
 // (本人の操作は効かない)。歩かせる仕組みは PlayerWalker。壁や机があれば相手はその手前で止まる。
 // 本編の客が自分で動けないのは歩かされている最中だけで、着いた後は操作が戻る。操っている間は相手の速さを止めておく
