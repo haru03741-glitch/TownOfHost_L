@@ -56,7 +56,7 @@ public static class TitleSystem
 
     // 通信の後の続きはワーカーのスレッドで動くので、ゲームの物に触る処理はメインスレッドへ戻す
     static readonly ConcurrentQueue<Action> mainQueue = new();
-    static void RunOnMain(Action a) => mainQueue.Enqueue(a);
+    internal static void RunOnMain(Action a) => mainQueue.Enqueue(a);
     static void DrainMain()
     {
         while (mainQueue.TryDequeue(out var a))
@@ -73,7 +73,7 @@ public static class TitleSystem
     const float PollSeconds = 60f;
 
     public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
-    static string FriendCodeOf(PlayerControl pc) => NormalizeFriendCode(BugReport.FriendCodeOf(pc));
+    internal static string FriendCodeOf(PlayerControl pc) => NormalizeFriendCode(BugReport.FriendCodeOf(pc));
 
     static bool IsValidId(string id)
         => !string.IsNullOrEmpty(id) && id.Length <= 32

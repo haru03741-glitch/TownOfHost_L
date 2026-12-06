@@ -200,6 +200,14 @@ public static class ChatCommandTable
             Remote = c => Utils.ShowLastResult(c.Player.PlayerId),
         },
         // バグ・要望の報告 (誰でも)。ホストの PC に書き足し、Webhook があれば送る
+        // サイトのアカウントと Among Us を結ぶ (打ったことを他の人に見せない・ログに残さない)
+        new("/link")
+        {
+            Usage = "CommandUsage.Link",
+            Hidden = true,
+            Local = Modules.WebLink.LocalCommand,
+            Remote = Modules.WebLink.RemoteCommand,
+        },
         // 二つ名 (Modules/TitleSystem): 一覧・番号で付ける・off で外す。TOHL を入れていない人はホストが代わりに鯖へ送る
         new("/title", "/ti", "/二つ名") { Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
         // 運営のアンケート (Modules/Survey): 一覧・番号で中身・番号と選んだ番号か文で答える。TOHL を入れていない人はホストが代わりに鯖へ送る

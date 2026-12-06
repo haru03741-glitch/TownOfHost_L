@@ -100,7 +100,7 @@ namespace TownOfHostL
                     break;
                 case RpcCalls.SendChat:
                     var text = subReader.ReadString();
-                    Logger.Info($"{__instance.GetNameWithRole()}:{text}", "SendChat");
+                    Logger.Info($"{__instance.GetNameWithRole()}:{Modules.WebLink.ForLog(text)}", "SendChat");
                     // 発言の処理の例外で、本編の発言の処理 (他の客の画面に出す) まで止めない
                     try { ChatCommands.OnReceiveChat(__instance, text); }
                     catch (Exception ex) { Logger.Exception(ex, "OnReceiveChat"); }

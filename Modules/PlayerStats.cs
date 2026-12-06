@@ -84,7 +84,15 @@ public static class PlayerStats
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             var role = state?.GetNowMainRole() ?? CustomRoles.NotAssigned;
             if (role is CustomRoles.NotAssigned or CustomRoles.GM) continue;
-            upload.Add(new() { Role = role, Win = winners.Contains(pc.PlayerId) });
+            keysAtStart.TryGetValue(pc.PlayerId, out var linkKey);
+            upload.Add(new()
+            {
+                Role = role,
+                Win = winners.Contains(pc.PlayerId),
+                Hash = linkKey != null && linkKey.Contains('#') ? WebLink.HashOf(linkKey) : null,
+                Kills = state?.GetKillCount(true) ?? 0,
+                Dead = state?.IsDead == true,
+            });
             // 試合の終わりには接続の情報 (ClientData.Character) が外れているので、試合の始めに控えた鍵を使う
             if (!keysAtStart.TryGetValue(pc.PlayerId, out var key)) continue;
             if (!Data.TryGetValue(key, out var r)) Data[key] = r = new Record();

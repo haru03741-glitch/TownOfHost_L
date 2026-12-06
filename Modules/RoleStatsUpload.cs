@@ -11,6 +11,7 @@ namespace TownOfHostL.Modules;
 /// 役職ごとの勝ち負けを報告の鯖 (POST /stats) へ送る。Discord の /rolestats で役職の勝率のランキングを見られる。
 /// ・ホストが試合の終わりに 1 回だけ送る (PlayerStats.OnGameEnd から呼ぶ)。廃村 (Draw)・全滅 (None) は送らない
 /// ・送るのは役職と勝ち負けだけ (人の名前やフレンドコードは送らない。ホストのフレンドコードは本人の確かめにだけ使う)
+/// ・サイトのアカウントに結んだ人の試合の履歴のため、フレンドコードのハッシュ・キル数・死んだかも付ける。鯖は結ばれていない人のハッシュを捨てる (Modules/WebLink)
 /// ・役職の勝率を知るための物なので、いつも送る (止める設定と、送る前の知らせは無い)
 /// </summary>
 public static class RoleStatsUpload
@@ -22,6 +23,10 @@ public static class RoleStatsUpload
     {
         public CustomRoles Role;
         public bool Win;
+        /// <summary>フレンドコードのハッシュ (WebLink.HashOf)。分からなければ null</summary>
+        public string Hash;
+        public int Kills;
+        public bool Dead;
     }
 
     public static void Send(List<Entry> entries)
@@ -38,7 +43,9 @@ public static class RoleStatsUpload
                 // 鯖では日本語の名前で出す (無ければ今の言語の名前)
                 var name = Translator.GetString(key, SupportedLangs.Japanese);
                 if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(e.Role);
-                players.Add(new() { ["role"] = key, ["name"] = name.RemoveHtmlTags(), ["win"] = e.Win });
+                var p = new Dictionary<string, object> { ["role"] = key, ["name"] = name.RemoveHtmlTags(), ["win"] = e.Win, ["kills"] = e.Kills, ["dead"] = e.Dead };
+                if (!string.IsNullOrEmpty(e.Hash)) p["h"] = e.Hash;
+                players.Add(p);
             }
             var body = JsonSerializer.Serialize(new Dictionary<string, object>
             {
@@ -48,6 +55,8 @@ public static class RoleStatsUpload
                 ["mode"] = Options.CurrentGameMode.ToString(),
                 ["version"] = Main.PluginVersion,
                 ["players"] = players,
+                ["map"] = GameMap.Base.ToString(),
+                ["winner"] = CustomWinnerHolder.WinnerTeam.ToString(),
             });
             _ = Post(body, players.Count);
         }
