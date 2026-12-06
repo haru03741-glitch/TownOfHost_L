@@ -21,7 +21,8 @@ public static class VanillaHnsSeekerButton
     // 配役の間に止めた隠れる側の役職。鬼が全員決まってから、見る人ごとに送る
     private static readonly List<(PlayerControl hider, RoleTypes role, bool canOverride)> pending = new();
 
-    private static bool HasAbility(RoleTypes role) => role is RoleTypes.Shapeshifter or RoleTypes.Phantom;
+    /// <summary>本編のかくれんぼで能力のボタンを使う役職か (鬼の変身・透明化と、死んだ隠れる側の守護天使)。</summary>
+    internal static bool HasAbility(RoleTypes role) => role is RoleTypes.Shapeshifter or RoleTypes.Phantom or RoleTypes.GuardianAngel;
 
     private static bool IsHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == GameModes.HideNSeek;
 

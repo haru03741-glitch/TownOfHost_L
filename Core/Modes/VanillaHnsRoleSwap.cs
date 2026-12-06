@@ -62,10 +62,10 @@ public static class VanillaHnsRoleSwap
         var role = target.Data.RoleType;
         if (viewer == target || revealed) return role;
         bool hidden = VanillaHnsHiddenSeeker.Enabled && !viewer.Data.Role.IsImpostor;
-        if (hidden && target.Data.Role.IsImpostor) return RoleTypes.Engineer;
-        if (!hidden && disguised.Contains(target.PlayerId)) return RoleTypes.Impostor;
-        // 他の人をエンジニアに替えると、能力を持つ鬼の画面のボタンの字と回数が書き換わる
-        if (role == RoleTypes.Engineer && viewer.Data.RoleType is RoleTypes.Shapeshifter or RoleTypes.Phantom) return RoleTypes.Crewmate;
+        if (hidden && target.Data.Role.IsImpostor) role = RoleTypes.Engineer;
+        else if (!hidden && disguised.Contains(target.PlayerId)) return RoleTypes.Impostor;
+        // 他の人をエンジニアにすると、本編のかくれんぼでは見る人の能力のボタン (鬼の変身・透明化・幽霊の守り) の字と回数が書き換わる
+        if (role == RoleTypes.Engineer && VanillaHnsSeekerButton.HasAbility(viewer.Data.RoleType)) return RoleTypes.Crewmate;
         return role;
     }
 
@@ -76,7 +76,8 @@ public static class VanillaHnsRoleSwap
     {
         if (!Active) return;
         var targets = PlayerControl.AllPlayerControls.ToArray().Where(Here).ToList();
-        if (VanillaHnsHiddenSeeker.Enabled)
+        // 能力を持つ鬼には隠れる側をクルーとして見せるので、見る人ごとに送る
+        if (VanillaHnsHiddenSeeker.Enabled || VanillaHnsRules.SeekerHasAbility)
         {
             foreach (var viewer in targets)
                 if (!viewer.AmOwner) TrySendStart(viewer, targets);
