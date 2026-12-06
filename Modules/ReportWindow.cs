@@ -44,7 +44,23 @@ public class ReportWindow : MonoBehaviour
             SetFocus(true);
             caretMoved = true;
         }
-        else SetFocus(false);
+        else
+        {
+            SetFocus(false);
+            ReleaseThumbs();
+        }
+    }
+
+    // 見本の絵は開いている間だけ持つ (見た画像の数だけ溜まらないよう、閉じたら捨てる)
+    static void ReleaseThumbs()
+    {
+        foreach (var t in thumbs.Values)
+        {
+            ImguiTex.Forget(t);
+            if (t != null) Destroy(t);
+        }
+        thumbs.Clear();
+        thumbWanted.Clear();
     }
 
     public void Awake()

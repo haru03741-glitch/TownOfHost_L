@@ -296,9 +296,10 @@ public static class ModHotkeys
         {
             if (sBox != null && Mathf.Approximately(scale, lastScale) && bg) return;
             lastScale = scale;
-            bg = Solid(new Color(0.08f, 0.09f, 0.12f, 0.96f));
-            keyBg = Solid(new Color(0.22f, 0.25f, 0.32f, 1f));
-            keyOnBg = Solid(new Color(0.95f, 0.75f, 0.2f, 1f));
+            // 色の絵は大きさに関係しないので 1 回だけ作る (大きさが変わるたびに作ると古い方が残る)
+            if (!bg) bg = Solid(new Color(0.08f, 0.09f, 0.12f, 0.96f));
+            if (!keyBg) keyBg = Solid(new Color(0.22f, 0.25f, 0.32f, 1f));
+            if (!keyOnBg) keyOnBg = Solid(new Color(0.95f, 0.75f, 0.2f, 1f));
             int f = Mathf.Max(11, Mathf.RoundToInt(19f * scale));
             sBox = new GUIStyle { normal = { background = bg } };
             sTitle = new GUIStyle { fontSize = Mathf.RoundToInt(f * 1.25f), fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.85f, 0.3f) }, alignment = TextAnchor.MiddleLeft };

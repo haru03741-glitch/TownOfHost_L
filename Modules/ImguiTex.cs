@@ -17,4 +17,10 @@ internal static class ImguiTex
         }
         GUI.Box(rect, GUIContent.none, style);
     }
+
+    // 捨てる絵の style を外す (残すと絵の包みを握り続ける)
+    public static void Forget(Texture2D tex)
+    {
+        if ((object)tex != null) styles.Remove(tex);
+    }
 }
