@@ -30,7 +30,9 @@ public static partial class Options
 
 public static class HamoExperimental
 {
-    public static bool CommandPushOut => On(Options.ExCommandPushOut);
+    // 前からある動きなので、試験的設定を ON にしてこの設定を切った時だけ止める (試験的設定が OFF の既定では押し出す)
+    public static bool CommandPushOut => !(Options.ExperimentalMode != null && Options.ExperimentalMode.GetBool()
+                                           && Options.ExCommandPushOut != null && !Options.ExCommandPushOut.GetBool());
     static bool On(OptionItem opt) => Options.ExperimentalMode != null && Options.ExperimentalMode.GetBool() && opt.GetBool();
 
     public static void AfterExile()
