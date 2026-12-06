@@ -232,6 +232,8 @@ public static class ChatCommandTable
         new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
         new("/bug", "/report", "/req") { AnyMode = true, Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         // 荒らしの通報 (Modules/TrollReport)。運営にだけ届き、相手には知らせない
+        // 部屋のルールへの同意 (Modules/RoomRules)
+        new("/agree", "/同意") { AnyMode = true, Host = Modules.RoomRules.Agree, Remote = Modules.RoomRules.Agree },
         new("/rp", "/troll", "/通報") { AnyMode = true, Usage = "CommandUsage.Troll", Host = Modules.TrollReport.Host, Remote = Modules.TrollReport.Remote },
         new("/co") { Restrictable = true, Usage = "CommandUsage.Co", Host = CoLog.Co, Remote = CoLog.Co },
         new("/colist", "/cl") { Restrictable = true, Host = CoLog.List, Remote = CoLog.List },

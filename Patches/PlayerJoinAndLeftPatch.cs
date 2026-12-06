@@ -33,6 +33,7 @@ namespace TownOfHostL
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
                 Modules.WelcomeMessage.OnGameJoined();
+                Modules.RoomRules.OnGameJoined();
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
                 // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
@@ -293,6 +294,7 @@ namespace TownOfHostL
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (client == null) return;
                 Modules.WelcomeMessage.OnPlayerJoined(client);
+                Modules.RoomRules.OnPlayerJoined(client);
                 // TOHL の案内と前の試合の結果・死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
                 if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 _ = new LateTask(() =>
