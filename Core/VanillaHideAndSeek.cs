@@ -500,5 +500,12 @@ public static class VanillaHideAndSeek
     {
         public Driver(IntPtr ptr) : base(ptr) { }
         public void Update() => Tick();
+        // 冬の雪は、本編のかくれんぼで TOHL を休ませている間も降らせる (通常モードの束の毎フレームの処理は外れる)
+        public void LateUpdate()
+        {
+            if (state == State.Unloaded) return;
+            try { Modules.WinterEffects.Tick(); }
+            catch (Exception ex) { Logger.Exception(ex, "WinterEffects.Tick"); }
+        }
     }
 }
