@@ -58,6 +58,41 @@ namespace TownOfHostL
             finally { copy.Recycle(); }
         }
     }
+    /// <summary>
+    /// ロビーで受けた本編の RPC へのホストの処理 (ロビーキルの検出・帽子などの禁止)。モードに関係ないので、本編のかくれんぼの間も当てる
+    /// </summary>
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
+    class LobbyRpcPatch
+    {
+        public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId)
+        {
+            if ((RpcCalls)callId != RpcCalls.MurderPlayer || !GameStates.IsLobby || !Options.CheatLobbyKill.GetBool()) return true;
+            if (!AmongUsClient.Instance.AmHost) return true;
+            //ロビーキルチート
+            var client = __instance.GetClient();
+            if (client == null) return false;
+            // 自動 BAN はこの部屋の BAN と、次の部屋でも効く手元の BAN リストの両方
+            bool autoBan = Options.CheaterAutoBan.GetBool();
+            if (autoBan) BanManager.AddBanPlayer(client, true);
+            AmongUsClient.Instance.KickPlayer(client.Id, autoBan);
+            Logger.Info($"LobbyKillCancel {client.PlayerName}, FriendCode={client.FriendCode}, ProductUserId={client.ProductUserId}", "RPCHandlerPatch");
+            return false;
+        }
+
+        public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] byte callId)
+        {
+            switch ((RpcCalls)callId)
+            {
+                case RpcCalls.SetHatStr:
+                case RpcCalls.SetSkinStr:
+                case RpcCalls.SetPetStr:
+                case RpcCalls.SetVisorStr:
+                    SkinControle.Check(__instance);
+                    break;
+            }
+        }
+    }
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class RPCHandlerPatch
@@ -155,20 +190,7 @@ namespace TownOfHostL
                         return false;
                     }
                     break;
-                case RpcCalls.MurderPlayer: //MurderPlayerRPC
-                    if (GameStates.IsLobby && Options.CheatLobbyKill.GetBool())
-                    {
-                        //ロビーキルチート
-                        var client = __instance.GetClient();
-                        if (client == null) return false;
-                        // 自動 BAN はこの部屋の BAN と、次の部屋でも効く手元の BAN リストの両方
-                        bool autoBan = Options.CheaterAutoBan.GetBool();
-                        if (autoBan) BanManager.AddBanPlayer(client, true);
-                        AmongUsClient.Instance.KickPlayer(client.Id, autoBan);
-                        Logger.Info($"LobbyKillCancel {client.PlayerName}, FriendCode={client.FriendCode}, ProductUserId={client.ProductUserId}", "RPCHandlerPatch");
-                        return false;
-                    }
-                    break;
+                // ロビーキルの検出は LobbyRpcPatch (どのモードでも当たるホストの束)
             }
             return true;
         }
@@ -177,12 +199,6 @@ namespace TownOfHostL
         {
             switch ((RpcCalls)callId)
             {
-                case RpcCalls.SetHatStr:
-                case RpcCalls.SetSkinStr:
-                case RpcCalls.SetPetStr:
-                case RpcCalls.SetVisorStr:
-                    SkinControle.Check(__instance);
-                    break;
             }
 
             //CustomRPC以外は処理しない
