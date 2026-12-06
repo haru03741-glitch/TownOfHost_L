@@ -54,6 +54,7 @@ static class SendGuardPatch
                         continue;
                     }
                     Logger.Warn($"分割できない長いメッセージ: tag={part.Tag} {part.Length}バイト", "SendGuard");
+                    Modules.Incidents.Add(Modules.Incidents.Kind.Network, string.Format(Translator.GetString("Incident.TooLong"), part.Length), $"tag={part.Tag}");
                 }
 
                 // 書く前に溜まりを送る (書いた後に判定すると上限の倍まで膨らむ)

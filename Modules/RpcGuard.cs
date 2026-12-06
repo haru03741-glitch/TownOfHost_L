@@ -107,6 +107,7 @@ public static class RpcGuard
         if (!seen.Add((owner, (byte)call))) return;
         string name = Modules.DevTag.Strip(pc.Data?.PlayerName) ?? $"#{pc.PlayerId}";
         Logger.Warn($"本編の客なら送らない電文: {call} (宛先 {name}・持ち主 {owner})", nameof(RpcGuard));
+        Incidents.Add(Incidents.Kind.AntiCheat, string.Format(Translator.GetString("Incident.IllegalRpc"), name, call), $"{pc.GetClient()?.FriendCode}・持ち主 {owner}");
 
         var mode = Options.CheatIllegalRpc?.GetBool() == true ? Options.CheatIllegalRpc.GetValue() : 0;
         if (mode == 0) return;

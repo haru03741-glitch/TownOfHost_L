@@ -237,6 +237,8 @@ public static class ChatCommandTable
         new("/colist", "/cl") { Restrictable = true, Host = CoLog.List, Remote = CoLog.List },
         new("/aco") { Restrictable = true, Usage = "CommandUsage.Aco", Host = CoLog.Aco, Remote = CoLog.Aco },
         new("/acl") { Restrictable = true, Host = CoLog.AddonList, Remote = CoLog.AddonList },
+        // 試合や部屋で起きた出来事 (暗転・アンチチート・キック・BAN・変な切断) の控え (Modules/Incidents)
+        new("/inc", "/incident", "/出来事") { AnyMode = true, Host = Modules.Incidents.Command },
         new("/kl", "/killlog")
         {
             Restrictable = true,

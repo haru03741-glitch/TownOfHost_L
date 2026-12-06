@@ -88,6 +88,10 @@ namespace TownOfHostL
             try
             {
                 Logger.Info($"切断(理由:{reason}:{stringReason}, ping:{__instance?.Ping})", "Session");
+                // ホスト自身が部屋から切れた (自分で抜けた時以外)。公式鯖の送りすぎ (Hacking) などはここに出る
+                if (reason is not DisconnectReasons.ExitGame and not DisconnectReasons.Destroy)
+                    Incidents.Add(reason == DisconnectReasons.Hacking ? Incidents.Kind.AntiCheat : Incidents.Kind.Server,
+                        string.Format(Translator.GetString("Incident.HostDisconnected"), reason), $"{stringReason}・ping {__instance?.Ping}");
 
                 // 終了の送信が失敗しても役職の後始末は必ず行う。本編のかくれんぼの試合は本編に任せる
                 try
@@ -196,6 +200,9 @@ namespace TownOfHostL
         }
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData data, [HarmonyArgument(1)] DisconnectReasons reason)
         {
+            // 変な抜け方 (公式鯖のアンチチート・時間切れ・エラーなど) を出来事の控えに残す (同じ接続の 2 回目は残さない)
+            try { if (data != null && __instance.AmHost && !handledClientIds.Contains(data.Id)) Incidents.OnPlayerLeft(data, reason); }
+            catch (Exception ex) { Logger.Exception(ex, "Incident"); }
             bool isFailure = false;
             try
             {

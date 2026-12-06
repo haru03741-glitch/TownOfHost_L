@@ -215,6 +215,8 @@ public static class BugReport
                 AddText("LogOutput.log", sr.ReadToEnd());
             }
             if (!string.IsNullOrEmpty(GameLog.LastText)) AddText("gamelog.txt", GameLog.LastText);
+            // 暗転・アンチチート・キックなどの出来事の控え
+            AddText("incidents.txt", Incidents.RecentText());
             AddText("info.txt", $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit})\nAmong Us {UnityEngine.Application.version}\n{DateTime.Now:yyyy-MM-dd HH:mm:ss}\n");
             return zipPath;
         }
