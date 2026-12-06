@@ -198,7 +198,9 @@ public static class BugReport
                 s = System.Text.RegularExpressions.Regex.Replace(s, @"\b[0-9a-f]{32}\b", "<puid>");
                 return s;
             }
-            var bepLog = Path.Combine(BepInEx.Paths.BepInExRootPath, "LogOutput.log");
+            // 同時に複数起動している時は LogOutput.log.1 などに書いているので、決め打ちせずに今のファイルを読む。溜まっている分も先に書き出す
+            LogFile.Flush();
+            var bepLog = LogFile.CurrentPath;
             using var zip = System.IO.Compression.ZipFile.Open(zipPath, System.IO.Compression.ZipArchiveMode.Create);
             void AddText(string entryName, string text)
             {
