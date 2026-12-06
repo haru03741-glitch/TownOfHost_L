@@ -105,6 +105,9 @@ class ChangeRoleSettings
             RpcSetTasksPatch.taskIds.Clear();
             // 前の試合が途中で閉じて減らし損ねた分を残さない (残ると会議中の PlayerInfo の送信保留が効かない)
             GameDataSerializePatch.SerializeMessageCount = 0;
+            // 前の試合が開始の待ちの途中で閉じると、PlayerInfo の送りの止めが立ったまま残る。
+            // 本編のかくれんぼは下ろす処理 (ShowIntroForVanilla) を通らないので、残ると試合の間ずっと PlayerInfo が送られない
+            GameDataSerializePatch.DontTouch = false;
 
             if (ModeCatalog.Current.UsesStandardRoles)
             {
