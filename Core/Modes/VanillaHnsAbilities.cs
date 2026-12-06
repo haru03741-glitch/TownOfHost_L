@@ -28,6 +28,7 @@ public static class VanillaHnsAbilities
     private static readonly HashSet<byte> pendingAppear = new();
     // 待ち時間の間に押した「消える」を取り消して、本人の画面へ「現れる」を返すのを待っている人
     private static readonly HashSet<byte> cancelling = new();
+    private static readonly Dictionary<byte, float> lastStrayAppearAt = new();
     // ホストが自分で戻す時は、待たせる処理を通さない
     private static bool hostCall;
 
@@ -50,6 +51,7 @@ public static class VanillaHnsAbilities
         pendingRevert.Clear();
         pendingAppear.Clear();
         cancelling.Clear();
+        lastStrayAppearAt.Clear();
     }
 
     // 能力を使い終えた (戻した) 時。次に使えるのは待ち時間の後
@@ -167,7 +169,10 @@ public static class VanillaHnsAbilities
             {
                 if (__instance.AmOwner) return true;
                 // 本編の客が「現れる」を求めるのは、本人の画面で透明の時だけ (取り消しの後に消える流れが続いた時など)。
-                // 他の人の画面では消えていないので全員へは流さないが、捨てると本人の画面が透明のまま止まるので、本人にだけ返す
+                // 他の人の画面では消えていないので全員へは流さないが、捨てると本人の画面が透明のまま止まるので、本人にだけ返す。
+                // 続けて送ってきても、返すのは 1 人につき 1 秒に 1 回まで
+                if (lastStrayAppearAt.TryGetValue(id, out var last) && Now - last < 1f) return false;
+                lastStrayAppearAt[id] = Now;
                 Logger.Info($"{__instance.Data?.PlayerName}: 消えていない人の「現れる」を本人にだけ返します", nameof(VanillaHnsAbilities));
                 AppearToSelf(__instance, true);
                 return false;
@@ -280,6 +285,7 @@ public static class VanillaHnsAbilities
 
     private static void SendToSelf(PlayerControl pc, RpcCalls call, bool? arg)
     {
+        if (pc.LacksClient(call.ToString())) return;
         var writer = AmongUsClient.Instance.StartRpcImmediately(pc.NetId, (byte)call, Hazel.SendOption.Reliable, pc.OwnerId);
         if (arg is bool b) writer.Write(b);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
