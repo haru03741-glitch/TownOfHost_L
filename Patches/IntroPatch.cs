@@ -138,7 +138,9 @@ class BeginCrewmatePatch
     public static void Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
     {
         if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.GetCustomRole().IsLoneImpostor()
-            || PlayerControl.LocalPlayer.GetCustomRole().IsCCLeaderRoles())
+            || PlayerControl.LocalPlayer.GetCustomRole().IsCCLeaderRoles()
+            // GM もニュートラルと同じく自分だけを並べる
+            || PlayerControl.LocalPlayer.GetCustomRole() == CustomRoles.GM)
         {
             var soloTeam = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
             soloTeam.Add(PlayerControl.LocalPlayer);
@@ -248,6 +250,15 @@ class BeginCrewmatePatch
             // 本編のクルーの画面 (陣営の帯を持たないクルーの役職)
             case var r when r.GetCustomRoleTypes() == CustomRoleTypes.Crewmate && r.GetRoleInfo()?.IntroTeam == null:
                 SetImpostorCountText(__instance, knownImpostors);
+                break;
+
+            // GM: ニュートラルのような自分だけの画面で、帯の字は「GM」(役職名の所はゲームマスター)
+            case CustomRoles.GM:
+                __instance.TeamTitle.text = "GM";
+                __instance.TeamTitle.color = Utils.GetRoleColor(role);
+                __instance.BackgroundBar.material.color = Utils.GetRoleColor(role);
+                __instance.ImpostorText.gameObject.SetActive(false);
+                StartFadeIntro(__instance, Color.gray, Utils.GetRoleColor(role));
                 break;
 
             case var r when r.IsSpectator():

@@ -413,7 +413,8 @@ public static class TitleSystem
     }
 
     // =====================================================================
-    //  /title  (/title・/title 番号・/title 二つ名の ID か名前・/title off・/title draw で引く・
+    //  /title (/ti)  (d・a・c・o・al はそれぞれ draw・attr・code・off・all の省略)
+    //  (/title・/title 番号・/title 二つ名の ID か名前・/title off・/title draw で引く・
     //           /title attr [番号|off] で属性・/title all で全部の一覧)
     // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
@@ -461,7 +462,7 @@ public static class TitleSystem
                 return;
             }
             // 全部の一覧 (作られている二つ名・属性と、持っている物・出る割合)
-            if (lower is "all" or "全部" or "一覧" or "catalog")
+            if (lower is "all" or "al" or "全部" or "一覧" or "catalog")
             {
                 var (items, seconds) = await FetchCatalog().ConfigureAwait(false);
                 if (items == null) { reply(GetString("Title.ServerError")); return; }
@@ -489,7 +490,7 @@ public static class TitleSystem
                 reply(sb.ToString());
                 return;
             }
-            if (lower is "draw" or "gacha" or "引く" or "ガチャ")
+            if (lower is "draw" or "d" or "gacha" or "引く" or "ガチャ")
             {
                 var (dc, derr, got, next) = await PostDraw(fc, hostFc, key).ConfigureAwait(false);
                 if (dc == 200 && got != null)
@@ -516,7 +517,7 @@ public static class TitleSystem
             // 属性: /title attr (一覧)・/title attr 番号 (付ける)・/title attr off (外す)
             var words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             // コード: /title code コード [自分で決める名前]
-            if (words.Length > 0 && words[0].ToLowerInvariant() is "code" or "redeem" or "コード")
+            if (words.Length > 0 && words[0].ToLowerInvariant() is "code" or "c" or "redeem" or "コード")
             {
                 var parts = words.Length > 1 ? words[1].Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries) : Array.Empty<string>();
                 if (parts.Length == 0) { reply(GetString("Title.CodeUsage")); return; }
@@ -545,7 +546,7 @@ public static class TitleSystem
                 });
                 return;
             }
-            if (words.Length > 0 && words[0].ToLowerInvariant() is "attr" or "attribute" or "属性")
+            if (words.Length > 0 && words[0].ToLowerInvariant() is "attr" or "a" or "attribute" or "属性")
             {
                 var rest = words.Length > 1 ? words[1].Trim() : "";
                 if (rest.Length == 0)
@@ -557,7 +558,7 @@ public static class TitleSystem
                     reply(sb.ToString());
                     return;
                 }
-                if (rest.ToLowerInvariant() is "off" or "none" or "なし" or "外す")
+                if (rest.ToLowerInvariant() is "off" or "o" or "none" or "なし" or "外す")
                 {
                     var (ac, aerr) = await PostSelect(fc, "", hostFc, key, "attr").ConfigureAwait(false);
                     if (ac != 200) { reply(GetString(ac == 429 ? "Title.TooFast" : aerr == "key_required" ? "Title.KeyRequired" : "Title.ServerError")); return; }
@@ -573,7 +574,7 @@ public static class TitleSystem
                 reply(string.Format(GetString("Title.AttrSelected"), Colored(attr)));
                 return;
             }
-            if (lower is "off" or "none" or "なし" or "外す")
+            if (lower is "off" or "o" or "none" or "なし" or "外す")
             {
                 var (code, error) = await PostSelect(fc, "", hostFc, key).ConfigureAwait(false);
                 if (code != 200) { reply(GetString(code == 429 ? "Title.TooFast" : error == "key_required" ? "Title.KeyRequired" : "Title.ServerError")); return; }

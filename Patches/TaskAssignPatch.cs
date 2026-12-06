@@ -96,7 +96,15 @@ namespace TownOfHostL
             if (taskTypeIds.Count == 0) hasCommonTasks = false;
             if (!hasCommonTasks && NumLongTasks == 0 && NumShortTasks == 0) NumShortTasks = 1;
                        
-            if (!onlyVentCleaning
+            // 共通タスクの種類が配る数より少ないマップ (エアシップは 2 種類) では、本編が同じ共通タスクを重ねて配る。
+            // 重なった物は済ませても地図の「！」が残るので、重なりがあれば配り直して、重なった分は短いタスクにする
+            bool duplicated = false;
+            {
+                var seen = new HashSet<byte>();
+                foreach (var id in taskTypeIds) if (!seen.Add(id)) { duplicated = true; break; }
+            }
+
+            if (!onlyVentCleaning && !duplicated
                 && hasCommonTasks && numCommonTasks < 0
                 && NumLongTasks == Main.NormalOptions.NumLongTasks
                 && NumShortTasks == Main.NormalOptions.NumShortTasks
@@ -118,6 +126,20 @@ namespace TownOfHostL
                 : defaultCommonTasksNum;
             if (hasCommonTasks) TasksList.RemoveRange(commonToKeep, TasksList.Count - commonToKeep);
             else TasksList.Clear();
+            // 共通タスクの重なりを外し、外した数だけ短いタスクを増やす (タスクの数は変えない)
+            // (共通タスクを引き直す時は、下で引く数を種類の数までにする)
+            if (!(hasCommonTasks && HamoConvenient.CommonReset))
+            {
+                var seen = new HashSet<byte>();
+                for (int i = TasksList.Count - 1; i >= 0; i--)
+                    if (!seen.Add(TasksList[i])) { TasksList.RemoveAt(i); NumShortTasks++; }
+            }
+            else
+            {
+                var kinds = new HashSet<TaskTypes>();
+                foreach (var task in ShipStatus.Instance.CommonTasks) kinds.Add(task.TaskType);
+                if (commonToKeep > kinds.Count) { NumShortTasks += commonToKeep - kinds.Count; commonToKeep = kinds.Count; }
+            }
 
             Il2CppSystem.Collections.Generic.HashSet<TaskTypes> usedTaskTypes = new();
             int start2 = 0;

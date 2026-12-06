@@ -142,7 +142,8 @@ public sealed class MadKaiser : RoleBase
 
         if (seer == Player) return;
 
-        if (!seer.Is(CustomRoleTypes.Crewmate)) return;
+        // クルー以外 (インポスター・マッド・第三陣営) にも同じ肩書きを見せる。ただし幽霊などで元から本当の役職が見えている人はそのまま
+        if (!seer.Is(CustomRoleTypes.Crewmate) && view.Enabled) return;
 
 
 

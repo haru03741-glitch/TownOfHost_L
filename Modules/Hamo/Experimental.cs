@@ -8,6 +8,7 @@ public static partial class Options
     public static OptionItem ExperimentalMode;
     public static OptionItem ExAftermeetingflash;
     public static OptionItem ExChatMonochrome;
+    public static OptionItem ExCommandPushOut;
 
     static void SetupExperimentalOptions()
     {
@@ -16,6 +17,9 @@ public static partial class Options
             .SetColor(Palette.CrewmateSettingChangeText);
         ExAftermeetingflash = BooleanOptionItem.Create("ExAftermeetingflash", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode).SetTopic(OptionTopic.Meeting);
         ExChatMonochrome = BooleanOptionItem.Create("ExChatMonochrome", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode);
+        // 見せたくないコマンドを打った時、チャット欄を白紙で押し出して控えの会話を出し直す (Modules/ChatPushOut)
+        ExCommandPushOut = BooleanOptionItem.Create("ExCommandPushOut", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
+            .SetGameMode(CustomGameMode.All);
         // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く
         HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
             .SetGameMode(CustomGameMode.All);
@@ -26,6 +30,7 @@ public static partial class Options
 
 public static class HamoExperimental
 {
+    public static bool CommandPushOut => On(Options.ExCommandPushOut);
     static bool On(OptionItem opt) => Options.ExperimentalMode != null && Options.ExperimentalMode.GetBool() && opt.GetBool();
 
     public static void AfterExile()
