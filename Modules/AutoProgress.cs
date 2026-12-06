@@ -49,6 +49,14 @@ public static class AutoProgress
             .SetGameMode(CustomGameMode.All);
     }
 
+    /// <summary>本編のかくれんぼの間も働く設定か (自動進行と部屋の作り直しの設定と、その子)</summary>
+    public static bool WorksInHideAndSeek(OptionItem option)
+    {
+        for (var o = option; o != null; o = o.Parent)
+            if (o == ReturnToLobby || o == AutoStart || o == AutoRehost.Enabled) return true;
+        return false;
+    }
+
     // ===== 結果画面からロビーへ =====
 
     const int MaxNextGameAttempts = 3;
