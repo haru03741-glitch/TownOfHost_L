@@ -165,7 +165,7 @@ namespace TownOfHostL
             }
         }
         [HarmonyPatch(typeof(VersionShower), nameof(VersionShower.Start))]
-        [PatchBundle(PatchBundles.Standard)]
+        [PatchBundle(PatchBundles.Core)]
         class VersionShowerStartPatch
         {
             static string[] mainManuText = {
@@ -277,7 +277,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
-        [PatchBundle(PatchBundles.Standard)]
+        [PatchBundle(PatchBundles.Core)]
         class TitleLogoPatch
         {
             public static GameObject amongUsLogo;

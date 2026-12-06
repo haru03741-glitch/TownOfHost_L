@@ -11,7 +11,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(SplashManager), nameof(SplashManager.Update))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     class SplashLogoAnimatorPatch
     {
         public static void Prefix(SplashManager __instance)
@@ -25,7 +25,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.IsAllowedOnline))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     class RunLoginPatch
     {
         public static void Prefix(ref bool canOnline)

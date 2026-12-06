@@ -14,7 +14,7 @@ using UnityEngine.Networking;
 namespace TownOfHostL;
 
 [HarmonyPatch]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 public class ModNews
 {
     public static List<ModNews> AllModNews = new();

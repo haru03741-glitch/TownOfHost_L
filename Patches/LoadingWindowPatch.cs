@@ -6,7 +6,7 @@ using HarmonyLib;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 static class LoadingWindowPatch
 {
     static bool sent;
