@@ -26,6 +26,8 @@ public static class VanillaHnsAbilities
     private const float BlockedNoticeInterval = 1f;
     private static readonly HashSet<byte> pendingRevert = new();
     private static readonly HashSet<byte> pendingAppear = new();
+    // 待ち時間の間に押した「消える」を取り消して、本人の画面へ「現れる」を返すのを待っている人
+    private static readonly HashSet<byte> cancelling = new();
     // ホストが自分で戻す時は、待たせる処理を通さない
     private static bool hostCall;
 
@@ -47,6 +49,7 @@ public static class VanillaHnsAbilities
         lastBlockedAt.Clear();
         pendingRevert.Clear();
         pendingAppear.Clear();
+        cancelling.Clear();
     }
 
     // 能力を使い終えた (戻した) 時。次に使えるのは待ち時間の後
@@ -120,17 +123,22 @@ public static class VanillaHnsAbilities
             byte id = __instance.PlayerId;
             if (!CanUse(id))
             {
-                // 客の画面は押した時点で消える途中になっているので、本人にだけ消えて戻る電文を返して画面を戻す
-                // (通常モードの PlayerControlCheckVanishPatch と同じ取り消し)。他の人の画面では消えていない
-                if (!__instance.AmOwner)
+                // 押した本人の画面は押した時点で消える途中になり、ホストの許可 (StartVanish) を待っている。
+                // 許可が来ないと透明のまま、キルもはしごも使えずに止まるので、本人にだけ消えて戻るを返して画面を戻す
+                // (通常モードの PlayerControlCheckVanishPatch と同じ取り消し)。他の人の画面では消えていない。
+                // ホスト自身は本編が部屋の外 (公式鯖) を回して CheckVanish を呼ぶので、ここへ来る。電文ではなく手元で同じ処理を通す
+                Logger.Info($"{__instance.Data?.PlayerName}: 待ち時間の間の透明化を取り消します", nameof(VanillaHnsAbilities));
+                // 本編のかくれんぼでは本人の手元の長さも 1 秒なので、本人が時間切れで「現れる」を求めてくるのと、ここから返す「現れる」が
+                // 前後する。先に求めてきたら、その場で動きつきで返す (動きなしで返すと、姿を出す途中の印が残ってキルできない)
+                var phantom = __instance;
+                cancelling.Add(id);
+                if (phantom.AmOwner) phantom.HandleServerVanish();
+                else SendToSelf(phantom, RpcCalls.StartVanish, null);
+                _ = new LateTask(() =>
                 {
-                    SendToSelf(__instance, RpcCalls.StartVanish, null);
-                    var phantom = __instance;
-                    _ = new LateTask(() =>
-                    {
-                        if (phantom && phantom.Data != null && !phantom.Data.Disconnected && Active) SendToSelf(phantom, RpcCalls.StartAppear, false);
-                    }, 1f, "VanillaHnsAbilities.CancelVanish");
-                }
+                    if (!cancelling.Remove(id) || !phantom || phantom.Data == null || phantom.Data.Disconnected || !Active) return;
+                    AppearToSelf(phantom, false);
+                }, 1f, "VanillaHnsAbilities.CancelVanish");
                 return false;
             }
             usedAt[id] = Now;
@@ -146,7 +154,12 @@ public static class VanillaHnsAbilities
         {
             if (!Active || hostCall || !__instance) return true;
             byte id = __instance.PlayerId;
-            // 待ち時間の間に押した「消える」の後に客が求めてくる出現は、取り消しの電文で戻すので通さない
+            // 待ち時間の間に押した「消える」の後に本人が求めてくる出現は、本人にだけ返す (他の人の画面では消えていない)
+            if (cancelling.Remove(id))
+            {
+                AppearToSelf(__instance, true);
+                return false;
+            }
             if (!usedAt.ContainsKey(id)) return __instance.AmOwner;
             if (Hold(id, pendingAppear)) return false;
             Finished(id);
@@ -214,6 +227,13 @@ public static class VanillaHnsAbilities
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsAbilities)); }
         }
+    }
+
+    // 本人の画面だけで姿を出す。ホスト自身は電文でなく手元で同じ処理を通す
+    private static void AppearToSelf(PlayerControl pc, bool animate)
+    {
+        if (pc.AmOwner) pc.HandleServerAppear(animate);
+        else SendToSelf(pc, RpcCalls.StartAppear, animate);
     }
 
     private static void SendToSelf(PlayerControl pc, RpcCalls call, bool? arg)
