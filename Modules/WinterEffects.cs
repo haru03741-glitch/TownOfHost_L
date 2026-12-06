@@ -94,8 +94,8 @@ internal static class WinterEffects
         var onMenu = menu != null;
         var inLobby = LobbyBehaviour.Instance != null;
         var cam = Camera.main;
-        if (cam == null || !(onMenu || inLobby)) ClearSnow();
-        else UpdateSnow(cam, dt);
+        if (cam == null || !(onMenu || inLobby) || Main.HideSnow.Value) ClearSnow();
+        else UpdateSnow(cam, dt, onMenu);
         if (onMenu && cam != null) UpdateCrew(cam, dt);
         else ClearCrew();
     }
@@ -150,15 +150,23 @@ internal static class WinterEffects
 
     // ---- 雪 ----
 
-    static void UpdateSnow(Camera cam, float dt)
+    // accumulate: 積もらせるか (タイトルだけ。ロビーでは降るだけにする)
+    static void UpdateSnow(Camera cam, float dt, bool accumulate)
     {
         viewH = cam.orthographicSize * 2f;
         viewW = viewH * cam.aspect;
         float w = viewW, h = viewH;
         if (snowRoot == null || snowCam != cam) BuildSnow(cam);
 
-        if (time >= nextScan) { nextScan = time + 1f; ScanCaps(cam); }
-        UpdateCapPositions(cam);
+        if (!accumulate)
+        {
+            if (caps.Count > 0) { dropKeys.Clear(); dropKeys.AddRange(caps.Keys); foreach (var id in dropKeys) DropCap(id); }
+        }
+        else
+        {
+            if (time >= nextScan) { nextScan = time + 1f; ScanCaps(cam); }
+            UpdateCapPositions(cam);
+        }
 
         var bottom = -h / 2f;
         var colW = w / Columns;
@@ -185,7 +193,7 @@ internal static class WinterEffects
                 }
             }
             // 画面の下
-            if (!landed)
+            if (!landed && accumulate)
             {
                 var ci = Mathf.Clamp((int)((f.P.x + w / 2f) / colW), 0, Columns - 1);
                 if (f.P.y < bottom + ground[ci] * 0.8f)
@@ -194,6 +202,7 @@ internal static class WinterEffects
                     landed = true;
                 }
             }
+            if (!accumulate && f.P.y < bottom - 0.2f) landed = true;
             if (landed) { f.P.y = h / 2f + R(0.1f, 0.6f); f.P.x = R(-w / 2f, w / 2f); }
             f.Tf.localPosition = new Vector3(f.P.x, f.P.y, 0f);
         }
@@ -206,7 +215,7 @@ internal static class WinterEffects
                 var t = groundTf[i];
                 if (t == null) continue;
                 t.localPosition = new Vector3(-w / 2f + colW * (i + 0.5f), bottom - 0.02f, 0.01f);
-                t.localScale = new Vector3(colW * 2.2f, Mathf.Max(0.001f, ground[i] + 0.02f) * 2f, 1f);
+                t.localScale = ground[i] <= 0f ? Vector3.zero : new Vector3(colW * 2.2f, (ground[i] + 0.02f) * 2f, 1f);
             }
         }
     }

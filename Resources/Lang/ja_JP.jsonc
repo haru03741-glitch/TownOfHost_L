@@ -1743,6 +1743,7 @@
   "ModMusic": "TOHL の BGM",
   "OnlyTohlLobbies": "TOH_Lの部屋だけ表示",
   "CompactCrewMeter": "役職の人数を数字で表示",
+  "HideSnow": "雪を隠す",
   "UnloadMod": "Modを無効化",
   "UnloadWarning": [
     "<color=#ffff00><size=200%>警告</size></color>",

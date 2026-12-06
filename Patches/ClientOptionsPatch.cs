@@ -20,6 +20,7 @@ namespace TownOfHostL
         private static ClientActionItem CrashWatchdog;
         private static ClientActionItem GuestReportHostLog;
         private static ClientActionItem CompactCrewMeter;
+        private static ClientActionItem HideSnow;
 
         public static void Postfix(OptionsMenuBehaviour __instance)
         {
@@ -63,6 +64,10 @@ namespace TownOfHostL
             if (CompactCrewMeter == null || CompactCrewMeter.ToggleButton == null)
             {
                 CompactCrewMeter = ClientOptionItem.Create("CompactCrewMeter", Main.CompactCrewMeter, __instance, TownOfHostL.SettingsUI.RolePage.RebuildCards);
+            }
+            if (HideSnow == null || HideSnow.ToggleButton == null)
+            {
+                HideSnow = ClientOptionItem.Create("HideSnow", Main.HideSnow, __instance);
             }
             if (Modules.Watchdog.IsSupported && (CrashWatchdog == null || CrashWatchdog.ToggleButton == null))
             {

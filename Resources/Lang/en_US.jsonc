@@ -1715,6 +1715,7 @@
   "ModMusic": "TOHL Music",
   "OnlyTohlLobbies": "Find Only TOH_L Lobbies",
   "CompactCrewMeter": "Show Role Counts as Numbers",
+  "HideSnow": "Hide Snow",
   "UnloadMod": "Disable The Mod",
   "UnloadWarning": [
     "<color=#ffff00><size=200%>Warning</size></color>",
