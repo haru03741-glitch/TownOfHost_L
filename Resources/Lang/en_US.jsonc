@@ -9606,6 +9606,7 @@
   "Title.CodeTooFast": "Too many tries. Wait a moment and try again.",
   "Title.KindTitle": "title",
   "Title.KindAttr": "attribute",
+  "Title.WebOnly": "[Web only]",
   "CommandUsage.Survey": "[number] [choice numbers…|your answer]",
   "Survey.Header": "Survey",
   "Survey.ListHeader": "Open surveys (✔ = answered)",

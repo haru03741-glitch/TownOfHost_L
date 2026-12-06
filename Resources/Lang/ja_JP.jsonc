@@ -10038,6 +10038,7 @@
   "Title.CodeTooFast": "続けて試しすぎです。少し待ってからもう一度どうぞ。",
   "Title.KindTitle": "二つ名",
   "Title.KindAttr": "属性",
+  "Title.WebOnly": "[Web 限定]",
   "CommandUsage.Survey": "[番号] [選ぶ番号…|答えの文]",
   "Survey.Header": "アンケート",
   "Survey.ListHeader": "受付中のアンケート (✔ は答えた物)",

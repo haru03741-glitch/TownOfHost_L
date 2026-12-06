@@ -40,6 +40,8 @@ public static class TitleSystem
         public double Chance;
         /// <summary>一緒に付けている属性 (付けている物の一覧の時だけ)</summary>
         public Title Attr;
+        /// <summary>Web 限定 (サイトの配布でだけもらえる物)</summary>
+        public bool Web;
         public bool IsAttr => Kind == "attr";
     }
 
@@ -93,6 +95,7 @@ public static class TitleSystem
         return n.ToString();
     }
     static string CountMark(Title t) => t.Count > 1 ? $" <color=#ffd84d>×{ShortCount(t.Count)}</color>" : "";
+    static string WebMark(Title t) => t.Web ? $" <size=80%><color=#8cc8ff>{GetString("Title.WebOnly")}</color></size>" : "";
 
     static string Colored(Title t)
     {
@@ -122,6 +125,7 @@ public static class TitleSystem
         Count = e.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci) ? Math.Max(1, ci) : 1,
         Chance = e.TryGetProperty("chance", out var ch) && ch.ValueKind == JsonValueKind.Number ? ch.GetDouble() : 0,
         Attr = e.TryGetProperty("attr", out var a) && a.ValueKind == JsonValueKind.Object ? ReadTitle(a) : null,
+        Web = e.TryGetProperty("web", out var w) && w.ValueKind == JsonValueKind.True,
     };
 
     /// <summary>部屋の人の付けている二つ名を引き直す</summary>
@@ -437,7 +441,7 @@ public static class TitleSystem
                 var sb = new StringBuilder($"<b>{GetString("Title.ListHeader")}</b>\n");
                 if (owned.Count == 0) sb.Append(GetString("Title.NoneOwned")).Append('\n');
                 for (int i = 0; i < owned.Count; i++)
-                    sb.Append(owned[i].Id == mine.Selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append('\n');
+                    sb.Append(owned[i].Id == mine.Selected ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append(WebMark(owned[i])).Append('\n');
                 if (mine.Attrs.Count > 0)
                 {
                     sb.Append($"<b>{GetString("Title.AttrHeader")}</b>\n");
@@ -467,6 +471,7 @@ public static class TitleSystem
                         sb.Append(worn ? "★ " : has ? "○ " : "・ ").Append(Colored(t));
                         if (has && cnt > 1) sb.Append($" <color=#ffd84d>×{ShortCount(cnt)}</color>");
                         if (t.Chance > 0) sb.Append($" <size=80%><color=#aaaaaa>{t.Chance:0.#}%</color></size>");
+                        sb.Append(WebMark(t));
                         sb.Append('\n');
                     }
                 }
@@ -597,6 +602,6 @@ public static class TitleSystem
     static void AppendAttrs(StringBuilder sb, Mine mine)
     {
         for (int i = 0; i < mine.Attrs.Count; i++)
-            sb.Append(mine.Attrs[i].Id == mine.SelectedAttr ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(mine.Attrs[i])).Append(CountMark(mine.Attrs[i])).Append('\n');
+            sb.Append(mine.Attrs[i].Id == mine.SelectedAttr ? "★ " : "　").Append(i + 1).Append(". ").Append(Colored(mine.Attrs[i])).Append(CountMark(mine.Attrs[i])).Append(WebMark(mine.Attrs[i])).Append('\n');
     }
 }
