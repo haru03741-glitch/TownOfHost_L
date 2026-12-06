@@ -55,6 +55,12 @@ public abstract class GameMode
     /// </summary>
     public virtual List<PlayerControl> ResolveOutroWinners(List<PlayerControl> winners) => winners;
 
+    /// <summary>
+    /// このモードだけのチャットコマンド。通常のコマンドの表より先に見る。<paramref name="player"/> は打った人 (ホスト自身も)、
+    /// <paramref name="args"/> は /cmd を外した物。受けたら true
+    /// </summary>
+    public virtual bool TryRunCommand(PlayerControl player, string[] args) => false;
+
     /// <summary>ロビーの右上に出すモードの名前。null なら出さない。</summary>
     public virtual (string Key, Color Color)? Label => null;
 }

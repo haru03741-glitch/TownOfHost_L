@@ -15,7 +15,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameJoined))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class OnGameJoinedPatch
     {
         public static void Postfix(AmongUsClient __instance)
@@ -36,7 +36,8 @@ namespace TownOfHostL
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
                 // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
-                if (__instance.AmHost) { try { RPC.RpcVersionCheck(); } catch { } }
+                // 本編のかくれんぼの間は送らない (TOHL を入れた客に、役職の届かない TOHL の画面を出させない)
+                if (__instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) { try { RPC.RpcVersionCheck(); } catch { } }
                 try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch { }
 
                 ChatUpdatePatch.DoBlockChat = false;
@@ -78,7 +79,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.DisconnectInternal))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class DisconnectInternalPatch
     {
         public static void Prefix(InnerNetClient __instance, DisconnectReasons reason, string stringReason)
@@ -87,10 +88,10 @@ namespace TownOfHostL
             {
                 Logger.Info($"切断(理由:{reason}:{stringReason}, ping:{__instance?.Ping})", "Session");
 
-                // 終了の送信が失敗しても役職の後始末は必ず行う
+                // 終了の送信が失敗しても役職の後始末は必ず行う。本編のかくれんぼの試合は本編に任せる
                 try
                 {
-                    if (AmongUsClient.Instance.AmHost && GameStates.InGame)
+                    if (AmongUsClient.Instance.AmHost && GameStates.InGame && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
                         GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
                 }
                 catch (Exception ex)
@@ -113,7 +114,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerJoined))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class OnPlayerJoinedPatch
     {
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData client)
@@ -123,6 +124,8 @@ namespace TownOfHostL
                 if (client == null) return;
                 Logger.Info($"{client.PlayerName}(ClientID:{client.Id}(HashedPUID:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(client.ProductUserId))).ToLowerInvariant()}))が参加", "Session");
                 CheckJoiner(client);
+                // 版の確認は通常モードの間だけ (本編のかくれんぼの間は送らない。部屋に入った時と同じ)
+                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 try { RPC.RpcVersionCheck(); } catch { }
                 // 入った直後の版は、入った人の側でホストの PlayerControl がまだ出来ておらず捨てられることがある。
                 // TOHL を入れた客は客の間は電文を送らないので、ホストから出来た頃にもう一度送る
@@ -135,7 +138,7 @@ namespace TownOfHostL
                 Logger.Exception(ex, "OnPlayerJoinedPatch");
             }
         }
-        /// <summary>入ってきた人をホストの決まり (フレンドコード無し・ブロック・BAN・禁止名・入室の守り) で確かめる。本編のかくれんぼの間も同じ物を呼ぶ</summary>
+        /// <summary>入ってきた人をホストの決まり (フレンドコード無し・ブロック・BAN・禁止名・入室の守り) で確かめる</summary>
         public static void CheckJoiner(ClientData client)
         {
             if (AmongUsClient.Instance.AmHost && client.FriendCode == "" && Options.KickPlayerFriendCodeNotExist.GetBool())
@@ -155,7 +158,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerLeft))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class OnPlayerLeftPatch
     {
         // 試合開始の読み込み待ちで本編が客を ClientTimeout で切ると、同じ接続の OnPlayerLeft が 2 回来る。
@@ -181,7 +184,7 @@ namespace TownOfHostL
         {
             try
             {
-                if (data == null || data.Character == null) return;
+                if (data == null || data.Character == null || !TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
 
                 VentEnterTask.TaskRemove(data.Character.PlayerId);
             }
@@ -212,8 +215,10 @@ namespace TownOfHostL
                 }
                 else
                 {
-                    // 試合の開始からイントロまでの間 (IsInGame がまだ false) に抜けた人も、試合中の離脱として扱う
-                    if ((GameStates.IsInGame || AmongUsClient.Instance.IsGameStarted)
+                    // 試合の開始からイントロまでの間 (IsInGame がまだ false) に抜けた人も、試合中の離脱として扱う。
+                    // 本編のかくれんぼの試合には TOHL の役職が無い (前の通常モードの試合の状態が残っているだけ) ので見ない
+                    if (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive
+                        && (GameStates.IsInGame || AmongUsClient.Instance.IsGameStarted)
                         && PlayerState.GetByPlayerId(playerId) is PlayerState state)
                     {
                         var wasAlive = !state.IsDead;
@@ -270,7 +275,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CreatePlayer))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class CreatePlayerPatch
     {
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData client)
@@ -290,6 +295,8 @@ namespace TownOfHostL
                     }
                     catch { }
                 }, 3f, "Welcome Message");
+                // 前の試合の結果と死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
+                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 if (Options.AutoDisplayLastResult.GetBool() && PlayerState.AllPlayerStates.Count != 0 && Main.clientIdList.Contains(client.Id))
                 {
                     _ = new LateTask(() =>

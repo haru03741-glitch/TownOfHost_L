@@ -1,108 +1,57 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using HarmonyLib;
 using TownOfHostL.Roles.Core;
-using UnityEngine;
 
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
 /// <summary>
-/// 本編のかくれんぼの間のチャットコマンド。通常モードのチャットの処理は休んでいるので、かくれんぼの役職の説明と設定はここで答える。
+/// 本編のかくれんぼの間だけのチャットコマンド。かくれんぼの役職の説明と設定 (/h・/r・/n) に答え、/end はかくれんぼの廃村にする。
+/// 通常のコマンドの表より先に、モード (<see cref="GameMode.TryRunCommand"/>) から呼ばれる。
 /// ホストが打てば自分のチャット欄に出し、客が打てば本人宛てのチャットで返す (客は mod が無くても /h のまま打てる)。
-/// ロビーと部屋の管理に使うコマンド (キック・BAN・モデレーター・二つ名・準備OK など。<see cref="TableCommands"/>) は、
-/// 通常モードのコマンド表 (ChatCommandTable) の処理をそのまま呼ぶ。返事の送信待ちは VanillaHnsHostTools が流す。
+/// ロビーと部屋の管理に使うコマンドは、通常のコマンドの表のうち <see cref="ChatCommand.AnyMode"/> の物がそのまま動く。
 /// 試合中はチャットが無いので、使うのはロビーだけ。
 /// </summary>
-[PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsCommands
 {
-    /// <summary>
-    /// かくれんぼの間も通常モードのコマンド表から受けるコマンド (表の最初の名前)。
-    /// 役職・会議・試合の勝ち負けに触れる物 (/sr・/kill・/w など) は、本編のかくれんぼには無い仕組みを動かすので入れない
-    /// </summary>
-    private static readonly HashSet<string> TableCommands = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // 手元だけ
-        "/v", "/dump", "/log", "/dev", "/webhook", "/yt", "/audience", "/obs",
-        // 部屋の管理 (ホスト・モデレーター)
-        "/id", "/start", "/kick", "/ban", "/mute", "/unmute", "/kp", "/aj", "/mod", "/cs", "/say", "/cstop",
-        "/welcome", "/rn", "/mw", "/t",
-        // ロビーの便利な物
-        "/title", "/ready", "/bug",
-    };
-
-    // 呼ぶ側で /cmd を外してから渡す
-    private static ChatCommand FindTableCommand(string[] args)
-    {
-        var command = ChatCommandTable.Find(args[0]);
-        return command != null && TableCommands.Contains(command.Names[0]) ? command : null;
-    }
-
     private static bool IsEnd(string name) => name.ToLowerInvariant() is "/end" or "/abort" or "/fe" or "/forceend";
 
-    /// <summary>ホストが打ったコマンドを通常モードの表で動かす。動かしたら true</summary>
-    private static bool RunAsHost(ChatController chat, string text)
+    /// <summary>かくれんぼのコマンドなら動かして true。<paramref name="args"/> は /cmd を外した物</summary>
+    public static bool TryRun(PlayerControl player, string[] args)
     {
-        var args = text.Trim().Split(' ');
-        if (args.Length == 0 || args[0] == "") return false;
-        ChatCommands.StripCmd(ref args);
-        // 廃村は通常モードの勝者の仕組みを使えないので、かくれんぼの廃村にする
+        args = args.Where(a => a != "").ToArray();
+        if (args.Length == 0 || player == null) return false;
+        bool host = player.AmOwner;
         if (IsEnd(args[0]))
         {
-            VanillaHnsGameEnd.Abort("/end");
-            return true;
-        }
-        var command = FindTableCommand(args);
-        if (command == null) return false;
-        Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : TownOfHostL.Modules.WebLink.ForLog(text), "VanillaHnsCommands");
-        // 動かし方 (自分の画面の処理 → ホストの処理 → 入力欄の戻し) は通常モードと同じ部品で
-        try { return ChatCommands.RunTyped(chat, command, args); }
-        finally { Main.isChatCommand = false; }
-    }
-
-    /// <summary>客が送ったコマンドを通常モードの表で動かす (モデレーターはホストの処理も)。受けたら true</summary>
-    private static bool RunAsRemote(PlayerControl player, string text)
-    {
-        var args = text.Trim().Split(' ');
-        if (args.Length == 0 || args[0] == "") return false;
-        ChatCommands.StripCmd(ref args);
-        bool moderator = TownOfHostL.Modules.Moderators.Is(player);
-        if (moderator && IsEnd(args[0]))
-        {
+            // 廃村は通常モードの勝者の仕組みを使えないので、かくれんぼの廃村にする
+            if (host)
+            {
+                VanillaHnsGameEnd.Abort("/end");
+                return true;
+            }
+            if (!TownOfHostL.Modules.Moderators.Is(player)) return false;
             // ホストが /end をモデレーターに使わせないようにしている時は、通常モードと同じく断る
             if (ChatCommandTable.Find("/end")?.IsModeratorRestricted == true)
             {
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
                 return true;
             }
-            Logger.Info($"モデレーター {player.Data?.PlayerName}: {TownOfHostL.Modules.WebLink.ForLog(text)}", "Moderator");
+            Logger.Info($"モデレーター {player.Data?.PlayerName}: {string.Join(" ", args)}", "Moderator");
             VanillaHnsGameEnd.Abort($"モデレーター {player.Data?.PlayerName}");
             return true;
         }
-        var command = FindTableCommand(args);
-        if (command == null) return false;
-        // モデレーター・禁止・返事の間隔の決まりは、通常モードと同じ部品で見る
-        if (ChatCommands.TryRunAsModerator(player, command, args, text)) return true;
-        if (command.Remote == null) return false;
-        if (ChatCommands.TryTakeReplySlot(player)) ChatCommands.RunRemote(player, command, args);
+        var answer = Answer(args);
+        if (answer == null) return false;
+        if (host) TownOfHostL.Modules.HostNote.Post(answer);
+        else if (ChatCommands.TryTakeReplySlot(player)) VanillaHideAndSeekRoles.SendChatTo(player.OwnerId, answer);
         return true;
     }
 
     /// <summary>コマンドなら答えを返す。コマンドでなければ null。</summary>
-    private static string Answer(string text)
+    private static string Answer(string[] args)
     {
-        var args = text.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (args.Length == 0) return null;
-        // TOHL の客は /cmd を付けて送ってくる
-        if (args[0].Equals("/cmd", StringComparison.OrdinalIgnoreCase))
-        {
-            if (args.Length < 2) return null;
-            args = args.Skip(1).ToArray();
-            if (!args[0].StartsWith('/')) args[0] = "/" + args[0];
-        }
         switch (args[0].ToLowerInvariant())
         {
             case "/h":
@@ -153,72 +102,5 @@ public static class VanillaHnsCommands
         foreach (var opt in new[] { Options.VanillaHnsSeekers, Options.VanillaHnsTimeOnKill, Options.VanillaHnsSeekerRole, Options.VanillaHnsGhostGuard, Options.VanillaHnsCatch, Options.VanillaHnsRise, Options.VanillaHnsFury, Options.VanillaHnsDash, Options.VanillaHnsLastSpeed })
             if (opt.CurrentValue != opt.DefaultValue) lines.Add($"{opt.GetName(disableColor: true)}: {opt.GetString().RemoveHtmlTags()}");
         return lines.Count == 0 ? GetString("VanillaHns.NoRoles") : string.Join("\n", lines);
-    }
-
-    // ホストが打った時。/mode は常駐の側が先に拾う
-    [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
-    private static class HostPatch
-    {
-        public static bool Prefix(ChatController __instance)
-        {
-            var field = __instance.freeChatField;
-            if (!field || !field.textArea || !AmongUsClient.Instance.AmHost) return true;
-            var text = field.textArea.text ?? "";
-            var answer = Answer(text);
-            if (answer == null)
-            {
-                if (!text.StartsWith('/')) return true;
-                TownOfHostL.Modules.ChatInput.Remember(text);
-                return !RunAsHost(__instance, text);
-            }
-            field.textArea.Clear();
-            TownOfHostL.Modules.HostNote.Post(answer);
-            return false;
-        }
-    }
-
-    // 客の発言はホストの画面に AddChat で出る。そこで拾って本人にだけ返す
-    [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
-    private static class RemotePatch
-    {
-        // 客が打ったコマンドは、ホストの画面のチャット欄に出さない (/cmd 付きも無しも。通常モードの AddChatPatch と同じ)。
-        // 前置きで止めても後置き (コマンドの処理) は走る
-        public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)
-        {
-            try
-            {
-                if (!AmongUsClient.Instance.AmHost || !sourcePlayer || sourcePlayer.AmOwner || CustomNetObject.Is(sourcePlayer)) return true;
-                return string.IsNullOrEmpty(chatText) || !chatText.TrimStart().StartsWith('/');
-            }
-            catch { return true; }
-        }
-
-        public static void Postfix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)
-        {
-            if (!AmongUsClient.Instance.AmHost || !sourcePlayer || sourcePlayer.AmOwner || CustomNetObject.Is(sourcePlayer)) return;
-            if (string.IsNullOrEmpty(chatText)) return;
-            try
-            {
-                // 部屋の守り (禁止語・開始の催促の注意と自動キック) とミュートは、通常モードと同じに数える
-                var guard = TownOfHostL.Modules.ChatGuard.OnChat(sourcePlayer, chatText);
-                if (guard == TownOfHostL.Modules.ChatGuard.Result.Kicked) return;
-                if (TownOfHostL.Modules.ChatMute.OnChat(sourcePlayer)) return;
-                // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか届かないので、コマンドでない物を送り直す (通常モードと同じ)
-                if (TownOfHostL.Modules.Net.ChatShield.Active && guard == TownOfHostL.Modules.ChatGuard.Result.None
-                    && !chatText.TrimStart().StartsWith("/cmd", StringComparison.OrdinalIgnoreCase)
-                    && TownOfHostL.Modules.Net.ChatShield.ShouldRelay(chatText))
-                    TownOfHostL.Modules.Net.ChatShield.Relay(sourcePlayer, (byte)RpcCalls.SendChat, w => w.Write(chatText));
-                if (!chatText.StartsWith('/')) return;
-                var answer = Answer(chatText);
-                if (answer == null)
-                {
-                    RunAsRemote(sourcePlayer, chatText);
-                    return;
-                }
-                if (!ChatCommands.TryTakeReplySlot(sourcePlayer)) return;
-                VanillaHideAndSeekRoles.SendChatTo(sourcePlayer.OwnerId, answer);
-            }
-            catch (Exception ex) { Logger.Exception(ex, "VanillaHnsCommands"); }
-        }
     }
 }

@@ -16,7 +16,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ChatCommands
     {
         private static Dictionary<CustomRoles, string> roleCommands;
@@ -51,7 +51,14 @@ namespace TownOfHostL
             if (text.StartsWith("試合結果:") || text.StartsWith("キル履歴:")) tag = "SendSystemChat";
             VoiceReader.ReadHost(text, tag);
 
-            var command = ChatCommandTable.Find(args[0]);
+            // モードだけのコマンド (本編のかくれんぼの /h など) は、通常のコマンドの表より先に見る
+            if (AmongUsClient.Instance.AmHost && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(PlayerControl.LocalPlayer, args))
+            {
+                Main.isChatCommand = false;
+                __instance.freeChatField.textArea.Clear();
+                return false;
+            }
+            var command = ChatCommandTable.FindLive(args[0]);
             // ホストでない時、ホストで動くコマンドは /cmd を付けて送る (付けると他の人に見えない)
             if (!AmongUsClient.Instance.AmHost && command?.Local == null)
             {
@@ -592,7 +599,7 @@ namespace TownOfHostL
 
             string[] args = text.Trim().Split(' ');
             bool viaCmd = StripCmd(ref args);
-            var command = ChatCommandTable.Find(args[0]);
+            var command = ChatCommandTable.FindLive(args[0]);
             // 初手会議のチャット無効化で、本編の客の画面の死亡扱いがまだ効いていない間の書き込みは押し出す (控えに入れない)
             bool pushedBlocked = command == null && FirstMeetingChatBlock.PushOutBeforeHiding(player, text);
             // 注意を受けた書き込み (禁止語など) は送り直さない
@@ -611,6 +618,8 @@ namespace TownOfHostL
             // 隠しの間も、会議で死んでいる本編の客には生きている人の書き込みがそのまま出るので、その人たちだけ押し出す
             else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
+            // モードだけのコマンド (本編のかくれんぼの /h など)。返事の間隔はモードの側で見る
+            if (text.StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
             bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
             // モデレーターはホストの一部のコマンドを使える
             if (TryRunAsModerator(player, command, args, text)) return;
@@ -638,7 +647,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.Update))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ChatUpdatePatch
     {
         public static bool DoBlockChat = false;
@@ -856,7 +865,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class AddChatPatch
     {
         public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, string chatText)
@@ -902,7 +911,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class RpcSendChatPatch
     {
         static bool TrySendLobbyHostChat(PlayerControl player, string chatText)

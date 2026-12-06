@@ -93,31 +93,32 @@ public static partial class CustomWinnerHolder
 }
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class CalledMeetingStatePatch
 {
     public static void Prefix() { if (AmongUsClient.Instance.AmHost) GameStates.CalledMeeting = true; }
 }
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class MeetingStartStatePatch
 {
     public static void Prefix()
     {
         GameStates.ExiledAnimate = false;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
         SpawnState.SetAll(false);
         // 会議ごとに、追放の締めの処理を 1 回だけ走らせる準備をする
         AirshipExileWrapUpStatePatch.Arm();
     }
 }
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.VotingComplete))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class VotingCompleteStatePatch
 {
     public static void Postfix() => GameStates.ExiledAnimate = true;
 }
 [HarmonyPatch(typeof(ExileController), nameof(ExileController.WrapUp))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class ExileWrapUpStatePatch
 {
     // 追放の確定 (ExilePatch の WrapUp の Postfix) より先に走る。優先度が無いと順は型の並びで決まり、ファイルの増減で入れ替わる
@@ -126,12 +127,13 @@ class ExileWrapUpStatePatch
     {
         GameStates.CalledMeeting = false;
         _ = new LateTask(() => GameStates.ExiledAnimate = false, 3f + Main.LagTime, "Tuihoufin");
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
         SpawnState.SetAll(true);
         RoleHooks.OnExileWrapUp(false);
     }
 }
 [HarmonyPatch(typeof(AirshipExileController), nameof(AirshipExileController.WrapUpAndSpawn))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class AirshipExileWrapUpStatePatch
 {
     // 今の本編では WrapUpAndSpawn が呼ばれない (追放の演出のコルーチンの中で済む) ので、
@@ -145,23 +147,25 @@ class AirshipExileWrapUpStatePatch
         armed = false;
         GameStates.CalledMeeting = false;
         _ = new LateTask(() => GameStates.ExiledAnimate = false, 3f + Main.LagTime, "Tuihoufin");
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
         SpawnState.SetAll(true);
         RoleHooks.OnExileWrapUp(true);
     }
 }
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class IntroStatePatch
 {
     public static void Prefix() => GameStates.Intro = true;
 }
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class IntroEndStatePatch
 {
     public static void Postfix()
     {
         GameStates.Intro = false;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
         SpawnState.SetAll(true);
         RoleHooks.OnIntroEnd();
     }

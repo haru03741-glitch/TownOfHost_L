@@ -308,14 +308,34 @@ namespace TownOfHostL
                 // 1 つが投げても残りは止めない (切断の直後は送信が投げることがある)
                 try { TownOfHostL.Core.NotifyRolesQueue.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
-                try { NameRpcBatcher.Flush(); }
-                catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { Modules.IntroRolePage.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "IntroRolePage.Tick"); }
                 try { Modules.Net.OutfitSync.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { Modules.DeathBurst.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+            }
+        }
+        // 名前の送信をまとめた物を流す。ロビーの名前の整えはどのモードでも送るのでホストの束に置き、
+        // 通常モードの名前の通知 (上の NotifyRolesQueue.Flush) が積んだ物も同じフレームで流れるよう後に回す
+        [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+        [PatchBundle(PatchBundles.Host)]
+        class NameFlushPatch
+        {
+            [HarmonyPriority(Priority.Low)]
+            public static void Prefix()
+            {
+                try { NameRpcBatcher.Flush(); }
+                catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+            }
+        }
+        // 設定の保存の予約を書く。自分の手元だけの事なので、本編のかくれんぼの間も客の間も動かす
+        [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+        [PatchBundle(PatchBundles.Core)]
+        class OptionSaveTickPatch
+        {
+            public static void Prefix()
+            {
                 try { OptionSaver.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
             }

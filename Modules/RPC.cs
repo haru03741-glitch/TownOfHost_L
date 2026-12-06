@@ -34,6 +34,30 @@ namespace TownOfHostL
         TaskComplete,
         SabotageAlarm
     }
+    /// <summary>
+    /// 他の人の発言を受けた時のホストの処理 (コマンド・部屋の守り・ミュート・ロビーの投票など)。
+    /// 本編のかくれんぼの間も動かすため、通常モードの受け口 (RPCHandlerPatch) とは別の束に置く。
+    /// 受け口の守り (RpcGuard) が捨てた発言は扱わないよう、後に回して本編の処理が走る時だけ動く
+    /// </summary>
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
+    class ChatReceivePatch
+    {
+        [HarmonyPriority(Priority.Low)]
+        public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] MessageReader reader, bool __runOriginal)
+        {
+            if (!__runOriginal || (RpcCalls)callId != RpcCalls.SendChat || reader == null) return;
+            var copy = MessageReader.Get(reader);
+            try
+            {
+                var text = copy.ReadString();
+                // 発言の処理の例外で、本編の発言の処理 (他の客の画面に出す) まで止めない
+                ChatCommands.OnReceiveChat(__instance, text);
+            }
+            catch (Exception ex) { Logger.Exception(ex, "OnReceiveChat"); }
+            finally { copy.Recycle(); }
+        }
+    }
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class RPCHandlerPatch
@@ -102,9 +126,7 @@ namespace TownOfHostL
                 case RpcCalls.SendChat:
                     var text = subReader.ReadString();
                     Logger.Info($"{__instance.GetNameWithRole()}:{Modules.WebLink.ForLog(text)}", "SendChat");
-                    // 発言の処理の例外で、本編の発言の処理 (他の客の画面に出す) まで止めない
-                    try { ChatCommands.OnReceiveChat(__instance, text); }
-                    catch (Exception ex) { Logger.Exception(ex, "OnReceiveChat"); }
+                    // コマンドなどの処理は ChatReceivePatch (どのモードでも当たるホストの束) が行う
                     // リプレイに会議のチャットを控える (コマンドは控えない)
                     Modules.ReplayRecorder.OnChat(__instance, text);
                     break;

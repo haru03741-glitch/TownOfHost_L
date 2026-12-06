@@ -3,7 +3,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches
 {
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetRight))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ChatBubbleSetRightPatch
     {
         public static void Postfix(ChatBubble __instance)
@@ -13,7 +13,7 @@ namespace TownOfHostL.Patches
         }
     }
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetName))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ChatBubbleSetNamePatch
     {
         public static void Postfix(ChatBubble __instance)
@@ -27,7 +27,8 @@ namespace TownOfHostL.Patches
                 var stripped = Utils.LobbyChatName(text);
                 if (stripped != text) __instance.NameText.text = stripped;
             }
-            if (GameStates.IsInGame && __instance.playerInfo.PlayerId == PlayerControl.LocalPlayer.PlayerId)
+            // 自分の役職の色は通常モードの役職の物 (本編のかくれんぼの間は本編の色のまま)
+            if (GameStates.IsInGame && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && __instance.playerInfo.PlayerId == PlayerControl.LocalPlayer.PlayerId)
                 __instance.NameText.color = PlayerControl.LocalPlayer.GetRoleColor(true);
         }
     }

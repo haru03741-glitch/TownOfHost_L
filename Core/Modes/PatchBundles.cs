@@ -53,6 +53,12 @@ public static class PatchBundleSet
     /// <summary>いま当たっている束。</summary>
     public static PatchBundles Live { get; private set; }
 
+    /// <summary>
+    /// 通常モードの役職と試合の仕組み (<see cref="PatchBundles.Standard"/>) が動いているか。
+    /// どのモードでも当たるパッチ (Core・Host) の中で、役職の状態に触る所はこれで分ける。
+    /// </summary>
+    public static bool StandardLive => (Live & PatchBundles.Standard) != 0;
+
     /// <summary>束の分け方を読む。<see cref="Standard"/> は TOHL の元の Harmony (ID を変えない) を使う。</summary>
     public static void Init(Harmony standard)
     {

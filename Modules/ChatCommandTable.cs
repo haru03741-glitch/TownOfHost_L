@@ -48,6 +48,11 @@ public sealed class ChatCommand
     public string Usage;
     /// <summary>モデレーター (Modules/Moderators) が送った時も Host の処理を行う。返事はホストの画面とモデレーター本人へ出る</summary>
     public bool ForModerator;
+    /// <summary>
+    /// 通常モードの役職と試合の仕組みが動いていない間 (本編のかくれんぼ) も使える。役職・会議・試合の勝ち負けに触れないコマンドだけに付ける。
+    /// 付けていないコマンドは、その間は無い物として扱う (<see cref="ChatCommandTable.FindLive"/>)
+    /// </summary>
+    public bool AnyMode;
     /// <summary>ホストの設定で、他の人 (Remote) に使わせないようにできる</summary>
     public bool Restrictable;
     /// <summary>開発者の目印が付く人だけのコマンド。個別に止める設定は作らず、一覧にもその人にだけ見せる</summary>
@@ -78,6 +83,13 @@ public static class ChatCommandTable
 {
     private static readonly ChatCommand[] All = Build().Concat(HamoCommands.Build()).ToArray();
     private static readonly Dictionary<string, ChatCommand> byName = BuildMap();
+
+    /// <summary>今のモードで使えるコマンドを名前から探す。通常モードの仕組みが休んでいる間は <see cref="ChatCommand.AnyMode"/> の物だけ</summary>
+    public static ChatCommand FindLive(string name)
+    {
+        var command = Find(name);
+        return command == null || command.AnyMode || TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? command : null;
+    }
 
     public static ChatCommand Find(string name) => name != null && byName.TryGetValue(name, out var cmd) ? cmd : (HamoCommands.IsDice(name) ? byName.GetValueOrDefault("/dice") : null);
 
@@ -151,35 +163,36 @@ public static class ChatCommandTable
 
     private static ChatCommand[] Build() => new ChatCommand[]
     {
-        new("/dump") { Local = Modules.DevCommands.Dump },
-        new("/log") { Local = Modules.DevCommands.LogCommand },
-        new("/dev") { Local = Modules.DevCommands.DevCommand },
-        new("/v", "/version") { Local = _ => ShowVersions() },
+        new("/dump") { AnyMode = true, Local = Modules.DevCommands.Dump },
+        new("/log") { AnyMode = true, Local = Modules.DevCommands.LogCommand },
+        new("/dev") { AnyMode = true, Local = Modules.DevCommands.DevCommand },
+        new("/v", "/version") { AnyMode = true, Local = _ => ShowVersions() },
         new("/sr", "/setrole") { Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args) },
         new("/id", "/ids")
         {
+            AnyMode = true,
             Restrictable = true,
             Host = _ => Modules.HostNote.Post(PlayerIdList()),
             Remote = c => Utils.SendMessageAutoSplit(PlayerIdList(), true, sendTo: c.Player.PlayerId),
         },
-        new("/start") { Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
+        new("/start") { AnyMode = true, Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
         new("/end", "/abort", "/fe", "/forceend") { ForModerator = true, Host = c => EndAsDraw(c.Player) },
         new("/mt", "/endmeeting", "/mf", "/ms") { ForModerator = true, Host = _ => { if (GameStates.IsMeeting) MeetingHud.Instance.RpcClose(); } },
-        new("/kick") { Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
-        new("/mute") { Usage = "CommandUsage.Mute", ForModerator = true, Host = Modules.ChatMute.MuteCommand },
-        new("/unmute") { Usage = "CommandUsage.Kick", ForModerator = true, Host = Modules.ChatMute.UnmuteCommand },
-        new("/ban") { Usage = "CommandUsage.Ban", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: true, c.Player) },
+        new("/kick") { AnyMode = true, Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
+        new("/mute") { AnyMode = true, Usage = "CommandUsage.Mute", ForModerator = true, Host = Modules.ChatMute.MuteCommand },
+        new("/unmute") { AnyMode = true, Usage = "CommandUsage.Kick", ForModerator = true, Host = Modules.ChatMute.UnmuteCommand },
+        new("/ban") { AnyMode = true, Usage = "CommandUsage.Ban", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: true, c.Player) },
         // 前の試合に居た人の再入室: 見つけた人を一括キック / このロビーだけ許す
-        new("/kp", "/kickprevious", "/kickprev") { ForModerator = true, Host = _ => Modules.JoinGuard.KickDetected() },
-        new("/aj", "/allowjoin") { ForModerator = true, Host = _ => Modules.JoinGuard.AllowThisLobby() },
+        new("/kp", "/kickprevious", "/kickprev") { AnyMode = true, ForModerator = true, Host = _ => Modules.JoinGuard.KickDetected() },
+        new("/aj", "/allowjoin") { AnyMode = true, ForModerator = true, Host = _ => Modules.JoinGuard.AllowThisLobby() },
         // 試合の結果を送る Discord の Webhook (URL・on・off・test)
-        new("/webhook") { Usage = "CommandUsage.Webhook", Local = Modules.DiscordWebhook.Command },
+        new("/webhook") { AnyMode = true, Usage = "CommandUsage.Webhook", Local = Modules.DiscordWebhook.Command },
         // 配信の YouTube のコメントを読む (URL・stop) と、視聴者の干渉の管理
-        new("/yt", "/youtube") { Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
-        new("/audience") { Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
-        new("/mod", "/moderator") { Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
+        new("/yt", "/youtube") { AnyMode = true, Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
+        new("/audience") { AnyMode = true, Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
+        new("/mod", "/moderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
         // 設定を名前で探して変える (ロビーだけ)
-        new("/cs", "/changesetting") { Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
+        new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         // ロビーの投票: 自由な質問 / プリセット / 打ち切り
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
         new("/pv", "/presetvote") { ForModerator = true, Host = c => Modules.LobbyPoll.StartPresetVote(c.Player) },
@@ -208,16 +221,16 @@ public static class ChatCommandTable
             Remote = Modules.WebLink.RemoteCommand,
         },
         // 二つ名 (Modules/TitleSystem): 一覧・番号で付ける・off で外す。TOHL を入れていない人はホストが代わりに鯖へ送る
-        new("/title", "/ti", "/二つ名") { Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
+        new("/title", "/ti", "/二つ名") { AnyMode = true, Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
         // 運営のアンケート (Modules/Survey): 一覧・番号で中身・番号と選んだ番号か文で答える。TOHL を入れていない人はホストが代わりに鯖へ送る
         new("/survey", "/enq", "/アンケート") { Usage = "CommandUsage.Survey", Local = Modules.Survey.LocalCommand, Remote = Modules.Survey.RemoteCommand },
         // ウェルカムメッセージの見え方を見る (中身は運営が鯖で決める)
-        new("/welcome", "/wm") { Host = Modules.WelcomeMessage.Command },
+        new("/welcome", "/wm") { AnyMode = true, Host = Modules.WelcomeMessage.Command },
         // ロビーの準備OK (Modules/ReadyCheck)。ホストの設定で「コマンドで準備OK」が ON の時だけ効く
         // 配信 (OBS) に出す字をファイルへ書く (Modules/ObsOutput)。打った本人の PC だけ
-        new("/obs") { Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
-        new("/ready", "/rd", "/準備") { Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
-        new("/bug", "/report", "/req") { Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
+        new("/obs") { AnyMode = true, Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
+        new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
+        new("/bug", "/report", "/req") { AnyMode = true, Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         new("/co") { Restrictable = true, Usage = "CommandUsage.Co", Host = CoLog.Co, Remote = CoLog.Co },
         new("/colist", "/cl") { Restrictable = true, Host = CoLog.List, Remote = CoLog.List },
         new("/aco") { Restrictable = true, Usage = "CommandUsage.Aco", Host = CoLog.Aco, Remote = CoLog.Aco },
@@ -229,7 +242,7 @@ public static class ChatCommandTable
             Remote = c => Utils.ShowKillLog(c.Player.PlayerId),
         },
         // 名前の変更は EHR 系に合わせて /rn。/r は EHR 系と同じく役職の説明に使う
-        new("/rn", "/rename", "/name") { Usage = "CommandUsage.Rename", Host = c => Main.nickName = c.Arg(1) },
+        new("/rn", "/rename", "/name") { AnyMode = true, Usage = "CommandUsage.Rename", Host = c => Main.nickName = c.Arg(1) },
         new("/r", "/hr")
         {
             Restrictable = true,
@@ -269,7 +282,7 @@ public static class ChatCommandTable
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
         // 送っている途中のコマンドの返事を止める (長い一覧などを途中で切る)。ホストとモデレーターだけ
-        new("/cstop") { ForModerator = true, Host = StopReplies },
+        new("/cstop") { AnyMode = true, ForModerator = true, Host = StopReplies },
         // ミューターの残りチャット回数
         new("/mc")
         {
@@ -285,6 +298,7 @@ public static class ChatCommandTable
         },
         new("/t", "/template")
         {
+            AnyMode = true,
             Restrictable = true,
             Usage = "CommandUsage.Template",
             Host = c =>
@@ -300,6 +314,7 @@ public static class ChatCommandTable
         },
         new("/mw", "/messagewait")
         {
+            AnyMode = true,
             Usage = "CommandUsage.MessageWait",
             Host = c =>
             {
@@ -315,6 +330,7 @@ public static class ChatCommandTable
         },
         new("/say")
         {
+            AnyMode = true,
             Usage = "CommandUsage.Say",
             ForModerator = true,
             Host = c =>
