@@ -222,6 +222,18 @@ public static class VanillaHnsCommands
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
     private static class RemotePatch
     {
+        // 客が打ったコマンドは、ホストの画面のチャット欄に出さない (/cmd 付きも無しも。通常モードの AddChatPatch と同じ)。
+        // 前置きで止めても後置き (コマンドの処理) は走る
+        public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)
+        {
+            try
+            {
+                if (!AmongUsClient.Instance.AmHost || !sourcePlayer || sourcePlayer.AmOwner || CustomNetObject.Is(sourcePlayer)) return true;
+                return string.IsNullOrEmpty(chatText) || !chatText.TrimStart().StartsWith('/');
+            }
+            catch { return true; }
+        }
+
         public static void Postfix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)
         {
             if (!AmongUsClient.Instance.AmHost || !sourcePlayer || sourcePlayer.AmOwner || CustomNetObject.Is(sourcePlayer)) return;
