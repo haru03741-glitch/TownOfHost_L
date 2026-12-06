@@ -79,6 +79,9 @@ public static class ChatShield
             && GameStates.IsLobby && !starting && !GameStates.IsFreePlay) return Phase.Lobby;
         if (Options.HideMeetingCommands?.GetBool() == true
             && GameStates.IsMeeting && MeetingHud.Instance && !ExileController.Instance && !votingDone
+            // 試合の最初の会議 (初手会議など) は客の読み込みが遅く、5 秒待っても投票欄ができる前に死亡扱いが届くことがある
+            // (欄が死亡のまま作られ、投票できず「チャットしかできない」になる 2026-12-06 のログ)。最初の会議は隠さず、押し出しだけにする
+            && !MeetingStates.FirstMeeting
             && meetingStartedAt >= 0f && Time.realtimeSinceStartup - meetingStartedAt >= MeetingDelay
             && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending && !FirstMeetingChatBlock.HidingForVanilla) return Phase.Meeting;
         return Phase.None;
