@@ -9605,7 +9605,10 @@
   "Hamo.InGameOnly": "ゲーム中のみ使用できます。",
   "Hamo.CannotNow": "今は使用できません。",
   "CommandUsage.SetRule": "r ルールの文 / 設定の名前 値",
-  "Hamo.SetUsage": "/s r ルールの文 … 部屋のルールを書く (消すのは /d r)\n/s 設定の名前 値 … 設定を変える (/cs と同じ)  例: /s シェリフ キルクール 20",
+  "Hamo.SetUsage": [
+    "/s r ルールの文 … 部屋のルールを書く (消すのは /d r)",
+    "/s 設定の名前 値 … 設定を変える (/cs と同じ)  例: /s シェリフ キルクール 20"
+  ],
   "CommandUsage.NameColor": "(色)",
   "CommandUsage.NameSize": "(大きさ %)",
   "CommandUsage.Dice": "(最小)d(最大)",

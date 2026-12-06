@@ -9173,7 +9173,10 @@
   "Hamo.InGameOnly": "Only usable during a game.",
   "Hamo.CannotNow": "Cannot be used right now.",
   "CommandUsage.SetRule": "r <rule text> / <setting name> <value>",
-  "Hamo.SetUsage": "/s r <rule text> … write the room rule (delete with /d r)\n/s <setting name> <value> … change a setting (same as /cs)  e.g. /s sheriff kill cooldown 20",
+  "Hamo.SetUsage": [
+    "/s r <rule text> … write the room rule (delete with /d r)",
+    "/s <setting name> <value> … change a setting (same as /cs)  e.g. /s sheriff kill cooldown 20"
+  ],
   "CommandUsage.NameColor": "(color)",
   "CommandUsage.NameSize": "(size %)",
   "CommandUsage.Dice": "(min)d(max)",
