@@ -8782,7 +8782,7 @@
   "CmdHelp.me": "Show your stats",
   "CmdHelp.devtag": "Hide or show your developer tag (lobby only)",
   "CmdHelp.m": "Show your role's description",
-  "CmdHelp.cstop": "Stop command replies that are still being sent (host: /cstop all stops everything)",
+  "CmdHelp.cstop": "Stop command replies that are still being sent (host and moderators only; /cstop all stops everything)",
   "ChatStop.Stopped": "Stopped command replies ({0} messages)",
   "CmdHelp.mm": "Pick the role to transform into by number (Mad Magic, in meetings)",
   "CmdHelp.mc": "See how many chats you have left this meeting (Muter)",
