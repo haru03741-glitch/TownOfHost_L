@@ -1231,6 +1231,12 @@ public static class StandardIntroHelper
         {
             HudManagerCoShowIntroPatch.Cancel = false;
 
+            // 初手会議がある時は送り直さない (TownOfHost-K と同じ)。会議明けの配り直し (AfterMeeting_RoleSync) で本当の基底に戻る。
+            // この送り直しは客のイントロの終わり際に届き、2026-12-06 には初手会議ありの試合で客の全員がイントロの後に湧けず暗転した
+            // イントロの見え方は生きている時の見え方の表に入っているので、送らずに表だけ本当の基底へ書き換える (会議明けに送られる)
+            bool deferToMeeting = Options.firstturnmeeting && !SuddenDeath.Active;
+            if (deferToMeeting) Logger.Info("初手会議があるので、イントロの後の役職の送り直しを会議明けに回す", "StandardIntro");
+
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId && Options.EnableGM.GetBool()) continue;
@@ -1245,6 +1251,12 @@ public static class StandardIntroHelper
                 if (IntroSelfRole.IsPending(pc)) continue;
 
                 var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;
+                // ホストの手元はイントロに関係ないので今戻す
+                if (deferToMeeting && !pc.AmOwner)
+                {
+                    RoleView.RestoreLiving(pc, pc, baseRole);
+                    continue;
+                }
                 pc.RpcSetRoleDesync(baseRole, pc.GetClientId());
             }
             Main.IsSetRoleFinished = true;
