@@ -1,5 +1,6 @@
 //参考：TOH-K
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 
 namespace TownOfHostL;
@@ -25,6 +26,11 @@ class GameDataSerializePatch
         }
         if (AmongUsClient.Instance == null || !GameStates.IsInGame)
         {
+            // 試合の開始からホストのイントロまでは IsInGame が偽なので、下の DontTouch の止めが効かない。
+            // この間に本物の PlayerInfo (Disconnected=false) が全員へ出ると、本編の客のイントロの起点
+            // (全員が Disconnected の瞬間の SetRole) が外れて客が真っ暗になりうる。出た時だけ、出どころを残す
+            if (DontTouch && !initialState && SerializeMessageCount == 0 && !__instance.Disconnected)
+                Logger.Warn($"試合の開始の待ちの間に PlayerInfo が全員へ出る: id={__instance.PlayerId} dirty={__instance.DirtyBits} 呼び元={string.Join(" < ", new System.Diagnostics.StackTrace(1, false).GetFrames().Take(4).Select(f => f.GetMethod()?.Name))}", "GameDataSerialize");
             __result = true;
             return true;
         }
