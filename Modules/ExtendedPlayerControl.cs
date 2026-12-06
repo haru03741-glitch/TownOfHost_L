@@ -1129,7 +1129,7 @@ static class NameRpcBatcher
     /// <summary>送らずに捨てる。部屋を出た後に前の部屋宛ての名前を送らないため、試合が閉じた時に呼ぶ。</summary>
     public static void Discard()
     {
-        foreach (var sender in senders.Values) sender.stream.Recycle();
+        foreach (var sender in senders.Values) sender.Release();
         senders.Clear();
     }
 
@@ -1140,7 +1140,9 @@ static class NameRpcBatcher
         senders.Clear();
         foreach (var sender in pending)
         {
-            sender.SendMessage();
+            // 1 つが投げても、残りの宛先へは送る
+            try { sender.SendMessage(); }
+            catch (Exception ex) { Logger.Exception(ex, "NameRpcBatcher.Flush"); }
         }
     }
 }

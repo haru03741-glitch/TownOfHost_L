@@ -427,7 +427,7 @@ class SelectRolesPatch
             if (s.CurrentState == CustomRpcSender.State.Ready)
                 s.SendMessage();
             else
-                s.stream.Recycle();
+                s.Release();
         });
 
         RpcSetRoleReplacer.senders = null;

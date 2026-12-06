@@ -267,7 +267,7 @@ public static partial class AntiBlackout
             }
             else
             {
-                sender.stream.Recycle();
+                sender.Release();
             }
             Logger.Info($"SetDummyImpostor player: {pc?.name} ({count} rpc{(filledCrew.TryGetValue(clientId, out var f) ? $", 生きたクルーに見せた死者 {f.Count}" : "")})", "AntiBlackout");
         }
@@ -338,7 +338,7 @@ public static partial class AntiBlackout
                     // SetRole の直後に会議が届くと本編の客の会議の画面が壊れるので、落ち着くまで通報を預かる
                     Revive.BeginSettling();
                 }
-                else sender.stream.Recycle();
+                else sender.Release();
                 logger.Info($"身代わりを見え方へ戻した: {seer.name} の画面 ({count} 人)");
             }
         }
@@ -472,7 +472,7 @@ public static partial class AntiBlackout
             }
             else
             {
-                sender.stream.Recycle();
+                sender.Release();
             }
         }
         logger.Info($"生きたクルーに見せた死者を幽霊に戻した ({filledCrew.Count} 人の画面)");

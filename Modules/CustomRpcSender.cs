@@ -218,9 +218,22 @@ namespace TownOfHostL
             }
             finally
             {
-                currentState = State.Finished;
-                stream.Recycle();
+                Release();
             }
+        }
+
+        private bool released;
+
+        /// <summary>
+        /// 送らずに捨てる時・送り終えた時に writer をプールへ戻す。2 回目以降は何もしない
+        /// (同じ writer を 2 回戻すと、次に取った 2 か所が同じ中身を共有してしまう)
+        /// </summary>
+        public void Release()
+        {
+            currentState = State.Finished;
+            if (released) return;
+            released = true;
+            stream.Recycle();
         }
 
         // Write
