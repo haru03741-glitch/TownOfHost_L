@@ -559,11 +559,9 @@ namespace TownOfHostL
             // (後に押し出すと、返事まで画面の上へ消える)。返事の間隔で止めた時も押し出す
             bool hiddenCommand = command?.Remote != null && command.Hidden && !viaCmd;
             bool pushedOut = hiddenCommand && !shielded;
-            // /link (アカウントを結ぶ) は試験的設定によらず必ず押し出す
-            bool secret = Modules.WebLink.IsSecret(text);
-            if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player, always: secret);
+            if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player);
             // 隠しの間も、会議で死んでいる本編の客には生きている人の書き込みがそのまま出るので、その人たちだけ押し出す
-            else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player), secret);
+            else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
             bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
             // モデレーターはホストの一部のコマンドを使える (ホストが選んだ人なので、返事の間隔の制限はかけない)

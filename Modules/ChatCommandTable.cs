@@ -200,11 +200,10 @@ public static class ChatCommandTable
             Remote = c => Utils.ShowLastResult(c.Player.PlayerId),
         },
         // バグ・要望の報告 (誰でも)。ホストの PC に書き足し、Webhook があれば送る
-        // サイトのアカウントと Among Us を結ぶ (打ったことを他の人に見せない・ログに残さない)
+        // サイトのアカウントと Among Us を結ぶコードを、打った人にだけ出す (打ったことはログに残さない)
         new("/link")
         {
             Usage = "CommandUsage.Link",
-            Hidden = true,
             Local = Modules.WebLink.LocalCommand,
             Remote = Modules.WebLink.RemoteCommand,
         },

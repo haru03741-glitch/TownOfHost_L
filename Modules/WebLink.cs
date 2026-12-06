@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -10,9 +11,10 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// サイト (toh-l.nkzk.win) のアカウントと Among Us を結ぶ。サイトで出したコードをロビーで /link コード と打つ。
+/// サイト (toh-l.nkzk.win) のアカウントと Among Us を結ぶ。ロビーで /link と打つと 8 桁のコードが本人にだけ出て、
+/// サイトのアカウントのページでそれを入れると、そのフレンドコードと結ばれる (コードは 10 分・1 回だけ)。
 /// ・TOHL を入れた人は自分で鯖へ送り、入れていない人はホストが代わりに送る (二つ名と同じ確かめ方)
-/// ・打ったことが他の人やログに残らないよう、ログ・入力の履歴に書かない (IsSecret)。コマンドは押し出しの対象 (Hidden)
+/// ・打ったことがログに残らないよう、ログ・入力の履歴に書かない (IsSecret)。コードは本人にだけ返すので、チャットの押し出しはしない
 /// ・結んだ人の試合の履歴は、役職の勝ち負けと一緒に送る (RoleStatsUpload。フレンドコードはハッシュにして送る)
 /// </summary>
 public static class WebLink
@@ -60,31 +62,33 @@ public static class WebLink
     {
         try
         {
-            var code = c.Args.Length > 1 ? c.Args[1].Trim() : "";
             if (!BugReport.SendsToDeveloper) { reply(GetString("WebLink.NoServer")); return; }
-            if (code.Length == 0) { reply(GetString("WebLink.Usage")); return; }
             if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
             var key = RelayKey.Of(hostFc ?? fc);
-            var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["code"] = code });
+            var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key });
             using var content = new StringContent(body, Encoding.UTF8, "application/json");
             using var res = await http.PostAsync($"{BugReport.RelayUrl}/link", content).ConfigureAwait(false);
-            string error = "", name = "";
+            string error = "", code = "";
+            bool linked = false;
             try
             {
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
-                if (doc.RootElement.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String) error = e.GetString();
-                if (doc.RootElement.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String) name = n.GetString();
+                var r = doc.RootElement;
+                if (r.TryGetProperty("error", out var e) && e.ValueKind == JsonValueKind.String) error = e.GetString();
+                if (r.TryGetProperty("code", out var cd) && cd.ValueKind == JsonValueKind.String) code = cd.GetString();
+                linked = r.TryGetProperty("linked", out var l) && l.ValueKind == JsonValueKind.True;
             }
             catch { }
-            if ((int)res.StatusCode == 200)
+            // コードは英数字の 8 字だけ (鯖から来た物でも、装飾を混ぜない)
+            if ((int)res.StatusCode == 200 && code.Length == 8 && code.All(ch => ch < 128 && char.IsLetterOrDigit(ch)))
             {
-                // 名前は人が付けた物なので、装飾を混ぜられないよう逃がす
-                reply(string.Format(GetString("WebLink.Done"), ChatPushOut.Escape(name)));
+                var text = string.Format(GetString("WebLink.Code"), code[..4] + "-" + code[4..]);
+                if (linked) text += "\n" + GetString("WebLink.AlreadyLinked");
+                reply(text);
                 return;
             }
             reply(error switch
             {
-                "bad_code" => GetString("WebLink.BadCode"),
                 "too_fast" => GetString("WebLink.TooFast"),
                 "key_required" => GetString("Title.KeyRequired"),
                 "blocked" => GetString("WebLink.Blocked"),

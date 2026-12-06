@@ -100,10 +100,10 @@ public static class ChatPushOut
     /// 3 秒に 1 回まで押し出す (連打で全員のチャット欄を消し続け、送信の列を埋めないように)。
     /// only を渡したら、その人たちのチャット欄だけを押し出す (他の人の画面には元から出ていない時)
     /// </summary>
-    public static void PushOutForHiddenCommand(PlayerControl sender, IReadOnlyList<byte> only = null, bool always = false)
+    public static void PushOutForHiddenCommand(PlayerControl sender, IReadOnlyList<byte> only = null)
     {
-        // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない (/link のように必ず隠す物は always)
-        if (!always && !HamoExperimental.CommandPushOut) return;
+        // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない
+        if (!HamoExperimental.CommandPushOut) return;
         bool visibleToAll = !GameStates.IsInGame || (GameStates.IsMeeting && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
         if (only != null && only.Count == 0) return;
