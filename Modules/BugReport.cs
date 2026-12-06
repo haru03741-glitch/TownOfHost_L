@@ -215,6 +215,8 @@ public static class BugReport
                 AddText("LogOutput.log", sr.ReadToEnd());
             }
             if (!string.IsNullOrEmpty(GameLog.LastText)) AddText("gamelog.txt", GameLog.LastText);
+            // 暗転・アンチチート・キックなどの出来事の控え
+            AddText("incidents.txt", Incidents.RecentText());
             AddText("info.txt", $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit})\nAmong Us {UnityEngine.Application.version}\n{DateTime.Now:yyyy-MM-dd HH:mm:ss}\n");
             return zipPath;
         }
@@ -267,7 +269,11 @@ public static class BugReport
         catch { return ""; }
     }
 
-    static Task<string> SendToDeveloper(PlayerControl pc, string name, string fc, string text, IReadOnlyList<string> saved, bool isBug)
+    /// <summary>荒らしの通報 (TrollReport) を運営の鯖へ送る</summary>
+    public static Task<string> SendTroll(PlayerControl pc, string text)
+        => SendToDeveloper(pc, pc?.GetPlainName() ?? "?", FriendCodeOf(pc), text, Array.Empty<string>(), false, "troll");
+
+    static Task<string> SendToDeveloper(PlayerControl pc, string name, string fc, string text, IReadOnlyList<string> saved, bool isBug, string type = null)
     {
         if (string.IsNullOrEmpty(DevRelayUrl) || fc.Length == 0) return null;
         bool fromSelf = pc != null && pc == PlayerControl.LocalPlayer;
@@ -275,7 +281,7 @@ public static class BugReport
         var payload = JsonSerializer.Serialize(new Dictionary<string, string>
         {
             ["kind"] = fromHost ? "host" : "player",
-            ["type"] = isBug ? "bug" : "request",
+            ["type"] = type ?? (isBug ? "bug" : "request"),
             ["name"] = name,
             ["friendCode"] = fc,
             ["host"] = HostName(),
@@ -314,7 +320,7 @@ public static class BugReport
                 {
                     Logger.Info("開発者へ報告を送った", nameof(BugReport));
                     // 自分の報告なら、運営とやりとりできるよう投稿の ID と合言葉を残す
-                    if (fromSelf)
+                    if (fromSelf && type == null)
                     {
                         try
                         {

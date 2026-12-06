@@ -24,11 +24,16 @@ public static class GameLog
     static DateTime startedAt;
     /// <summary>直前の試合の記録 (試合の終わりに作る)</summary>
     public static string LastText { get; private set; } = "";
+    /// <summary>直前の試合のキルだけの短い一覧 (/kl k)</summary>
+    public static string LastKillsText { get; private set; } = "";
+    // 死んだ時にいた部屋の名前 (キルの行に添える)
+    static readonly Dictionary<byte, string> deathRooms = new();
 
     [GameModuleInitializer]
     public static void Init()
     {
         entries.Clear();
+        deathRooms.Clear();
         GameCount++;
         startedAt = DateTime.Now;
     }
@@ -81,22 +86,52 @@ public static class GameLog
 
     public static void OnDisconnected(byte id) => Add("Disconnected", Name(id) + GetString("DeathReason.Disconnected"));
 
+    /// <summary>キルなどで死んだ時 (ホストのみ)。その時にいた部屋を覚えておき、試合の終わりにキルの行へ添える</summary>
+    public static void OnDeath(PlayerControl target)
+    {
+        try
+        {
+            if (target == null || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || deathRooms.ContainsKey(target.PlayerId)) return;
+            var rooms = ShipStatus.Instance != null ? ShipStatus.Instance.AllRooms : null;
+            if (rooms == null) return;
+            var pos = target.GetTruePosition();
+            foreach (var room in rooms)
+            {
+                // 死んだ人は当たり判定が切れていることがあるので、体の位置が部屋の中かで見る
+                if (room == null || !room.roomArea || !room.roomArea.OverlapPoint(pos)) continue;
+                var name = DestroyableSingleton<TranslationController>.Instance.GetString(room.RoomId);
+                if (!string.IsNullOrEmpty(name)) deathRooms[target.PlayerId] = name;
+                return;
+            }
+        }
+        catch (Exception ex) { Logger.Exception(ex, "GameLog.OnDeath"); }
+    }
+
     // ===== 文にする =====
 
     /// <summary>試合の終わりに呼び、キルを時刻順に差し込んで記録を文にする</summary>
     public static void Finish()
     {
         var all = new List<Entry>(entries);
+        var kills = new List<(DateTime At, string Text)>();
         foreach (var (id, state) in PlayerState.AllPlayerStates)
         {
             var at = state.RealKiller.Item1;
             if (at == DateTime.MinValue) continue;
             var killerId = state.GetRealKiller();
-            var text = $"{NameWithRole(id)} [{Utils.GetVitalText(id)}]";
-            if (killerId != byte.MaxValue && killerId != id)
-                text += $"\n\t\t<size=75%>⇐ {NameWithRole(killerId)}</size>";
+            var room = deathRooms.TryGetValue(id, out var r) ? $" <size=75%>@{r}</size>" : "";
+            var text = $"{NameWithRole(id)} [{Utils.GetVitalText(id)}]{room}";
+            var byKiller = killerId != byte.MaxValue && killerId != id ? NameWithRole(killerId) : null;
+            if (byKiller != null)
+                text += $"\n\t\t<size=75%>⇐ {byKiller}</size>";
             all.Add(new(at, DayAt(at), "Kill", text));
+            kills.Add((at, $"{Elapsed(at)} {(byKiller != null ? byKiller + " → " : "")}{NameWithRole(id)} [{Utils.GetVitalText(id)}]{room}"));
         }
+        var ks = new StringBuilder();
+        ks.Append("<size=100%><align=\"center\">").Append(GetString("GameLog.Kill")).Append("</align></size><size=70%>");
+        foreach (var k in kills.OrderBy(k => k.At)) ks.Append('\n').Append(k.Text);
+        if (kills.Count == 0) ks.Append('\n').Append('-');
+        LastKillsText = Trim(ks.ToString());
         // 時刻が同じなら足した順 (OrderBy は安定)
         var sorted = all.OrderBy(e => e.At);
 

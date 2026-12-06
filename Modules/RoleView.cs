@@ -197,9 +197,15 @@ public static class RoleView
         if (SuddenDeath.Active) return SuddenDeath.SameTeam(a.PlayerId, b.PlayerId);
         var type = a.GetCountTypes();
         if (type is CountTypes.Crew or CountTypes.None or CountTypes.OutOfGame || type != b.GetCountTypes()) return false;
-        // 数がインポスターでも、インポスターの組でない第三陣営 (ヤンデレ) はインポスターの仲間に見せない
-        if (type == CountTypes.Impostor && !(InImpostorTeam(a) && InImpostorTeam(b))) return false;
+        // 数がインポスターでも、インポスターの組でない第三陣営 (ヤンデレなど) はインポスターの仲間に見せない
+        // (仲間にすると、イントロでインポスターが相方に見え、名前も赤くなる)
+        if (type == CountTypes.Impostor && (!(InImpostorTeam(a) && InImpostorTeam(b)) || IsNeutralDesync(a) || IsNeutralDesync(b))) return false;
         return IsKillerRole(SelfRole(a)) && IsKillerRole(SelfRole(b));
+    }
+    private static bool IsNeutralDesync(PlayerControl pc)
+    {
+        var role = pc.GetCustomRole();
+        return role.IsNeutral() && role.GetRoleInfo()?.IsDesyncImpostor == true;
     }
 
     private static bool InImpostorTeam(PlayerControl pc)

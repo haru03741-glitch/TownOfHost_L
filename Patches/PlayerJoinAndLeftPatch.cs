@@ -33,6 +33,7 @@ namespace TownOfHostL
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
                 Modules.WelcomeMessage.OnGameJoined();
+                Modules.RoomRules.OnGameJoined();
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
                 // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
@@ -88,6 +89,10 @@ namespace TownOfHostL
             try
             {
                 Logger.Info($"切断(理由:{reason}:{stringReason}, ping:{__instance?.Ping})", "Session");
+                // ホスト自身が部屋から切れた (自分で抜けた時以外)。公式鯖の送りすぎ (Hacking) などはここに出る
+                if (reason is not DisconnectReasons.ExitGame and not DisconnectReasons.Destroy)
+                    Incidents.Add(reason == DisconnectReasons.Hacking ? Incidents.Kind.AntiCheat : Incidents.Kind.Server,
+                        string.Format(Translator.GetString("Incident.HostDisconnected"), reason), $"{stringReason}・ping {__instance?.Ping}");
 
                 // 終了の送信が失敗しても役職の後始末は必ず行う。本編のかくれんぼの試合は本編に任せる
                 try
@@ -196,6 +201,9 @@ namespace TownOfHostL
         }
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData data, [HarmonyArgument(1)] DisconnectReasons reason)
         {
+            // 変な抜け方 (公式鯖のアンチチート・時間切れ・エラーなど) を出来事の控えに残す (同じ接続の 2 回目は残さない)
+            try { if (data != null && __instance.AmHost && !handledClientIds.Contains(data.Id)) Incidents.OnPlayerLeft(data, reason); }
+            catch (Exception ex) { Logger.Exception(ex, "Incident"); }
             bool isFailure = false;
             try
             {
@@ -286,6 +294,7 @@ namespace TownOfHostL
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (client == null) return;
                 Modules.WelcomeMessage.OnPlayerJoined(client);
+                Modules.RoomRules.OnPlayerJoined(client);
                 // TOHL の案内と前の試合の結果・死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
                 if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 _ = new LateTask(() =>

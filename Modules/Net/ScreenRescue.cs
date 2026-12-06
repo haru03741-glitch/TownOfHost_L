@@ -134,6 +134,7 @@ public static class ScreenRescue
         bool calm = GameStates.IsInTask && !ExileController.Instance && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
                     && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch;
         Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面を直す ({(calm ? "全部" : "見え方だけ")})", Tag);
+        Incidents.Add(Incidents.Kind.Blackout, string.Format(Translator.GetString(calm ? "Incident.Rescue" : "Incident.RescueView"), pc.GetRealName()));
 
         FixVision(pc);
         if (!calm)

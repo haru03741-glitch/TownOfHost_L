@@ -41,6 +41,8 @@ public static class HamoCommands
     static string RuleFilePath => Path.Combine(Environment.CurrentDirectory, "TOHL_Rule.txt");
     static string ruleText;
 
+    /// <summary>今の部屋のルールの文 (/rule。無ければ空)。入ってきた人に見せる時に使う (Modules/RoomRules)</summary>
+    public static string CurrentRuleText => RuleText;
     static string RuleText
     {
         get

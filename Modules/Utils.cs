@@ -179,6 +179,7 @@ public static partial class Utils
         PlayerControl killer = info.AppearanceKiller, target = info.AttemptTarget;
 
         if (!target.Data.IsDead || GameStates.IsMeeting) return;
+        GameLog.OnDeath(target);
         foreach (var seer in Main.AllPlayerControls)
         {
             if (KillFlashCheck(info, seer))
@@ -1083,7 +1084,7 @@ public static partial class Utils
         }
         SendMessageAutoSplitAndClearSB(PlayerId, sb, formatTag: formatTag);
     }
-    public static void ShowKillLog(byte PlayerId = byte.MaxValue)
+    public static void ShowKillLog(byte PlayerId = byte.MaxValue, bool killsOnly = false)
     {
         string formatTag = $"<size=70%><line-height=1.6pic>";
 
@@ -1092,7 +1093,9 @@ public static partial class Utils
             SendMessageAutoSplit($"{formatTag}{GetString("CantUse.killlog")}", true, "", PlayerId, formatTag);
             return;
         }
-        SendMessageAutoSplit($"{formatTag}{EndGamePatch.KillLog}", true, "", PlayerId, formatTag);
+        // /kl k: キルだけの短い一覧 (誰が誰をどこで)
+        var log = killsOnly && !string.IsNullOrEmpty(GameLog.LastKillsText) ? GameLog.LastKillsText : EndGamePatch.KillLog;
+        SendMessageAutoSplit($"{formatTag}{log}", true, "", PlayerId, formatTag);
     }
 
     public static string GetTeamMark(CustomRoles role, int sizePer, bool sizeTag = true)
@@ -2041,11 +2044,11 @@ public static partial class Utils
             obj.name = "KillFlash_FullScreen";
         }
         int gen = ++vanillaFlashGeneration;
-        hud.StartCoroutine(CoVanillaFlash(obj, new(color.r, color.g, color.b, ReactorFlashAlpha), duration, gen).WrapToIl2Cpp());
+        hud.StartCoroutine(CoVanillaFlash(obj, Zoom.FullScreenBaseScale(hud.FullScreen),new(color.r, color.g, color.b, ReactorFlashAlpha), duration, gen).WrapToIl2Cpp());
         var clip = ShipStatus.Instance != null ? ShipStatus.Instance.SabotageSound : null;
         if (clip != null && Constants.ShouldPlaySfx()) SoundManager.Instance.PlaySound(clip, false, 1f);
     }
-    private static System.Collections.IEnumerator CoVanillaFlash(GameObject obj, Color color, float duration, int gen)
+    private static System.Collections.IEnumerator CoVanillaFlash(GameObject obj, Vector3 baseScale, Color color, float duration, int gen)
     {
         var renderer = obj.GetComponent<SpriteRenderer>();
         for (float time = 0f; time < duration; time += Time.deltaTime)
@@ -2053,6 +2056,11 @@ public static partial class Utils
             // 後から来た回が板を引き継ぐ (前の回の終わりで消さない)
             if (obj == null || gen != vanillaFlashGeneration) yield break;
             obj.SetActive(true);
+            // 幽霊・GM がホイールで画面を引いている時は、UI のカメラも引かれるので、板を同じだけ大きくして画面全体を覆う
+            // (そのままだと画面の真ん中の一部だけが赤い四角になる)
+            var uiCam = DestroyableSingleton<HudManager>.Instance?.UICamera;
+            float zoom = uiCam != null ? Mathf.Max(1f, uiCam.orthographicSize / 3f) : 1f;
+            obj.transform.localScale = new Vector3(baseScale.x * zoom, baseScale.y * zoom, baseScale.z);
             renderer.color = color;
             yield return null;
         }

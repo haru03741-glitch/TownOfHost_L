@@ -166,6 +166,8 @@ namespace TownOfHostL
                     // コマンドなどの処理は ChatReceivePatch (どのモードでも当たるホストの束) が行う
                     // リプレイに会議のチャットを控える (コマンドは控えない)
                     Modules.ReplayRecorder.OnChat(__instance, text);
+                    // 荒らしの通報 (/rp) に添える最近のチャット
+                    Modules.TrollReport.OnChat(__instance, text);
                     break;
                 case RpcCalls.StartMeeting:
                     var p = Utils.GetPlayerById(subReader.ReadByte());

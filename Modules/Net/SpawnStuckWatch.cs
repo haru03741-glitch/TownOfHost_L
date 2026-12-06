@@ -73,6 +73,7 @@ public static class SpawnStuckWatch
         if (stuck.Count == 0) return;
         foreach (var pc in stuck) rescued.Add(pc.PlayerId);
         Logger.Warn($"湧き位置を選べないまま {StuckSeconds} 秒たった人を戻す: {string.Join(", ", stuck.Select(pc => pc.GetRealName()))}", "SpawnStuckWatch");
+        Incidents.Add(Incidents.Kind.Blackout, string.Format(Translator.GetString("Incident.SpawnStuck"), string.Join(", ", stuck.Select(pc => pc.GetRealName())), StuckSeconds));
         // 1 人ずつずらして戻すので、最後の人の戻しの始まりから数える
         int n = ScreenRescue.AutoRescue(stuck);
         if (n > 0) rescuedAt = Time.realtimeSinceStartup + (n - 1) * ScreenRescue.AutoRescueGap;
