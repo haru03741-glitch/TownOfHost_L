@@ -55,6 +55,8 @@ public static class AfkDetector
     static float checkTimer;
     static bool wasCounting;
 
+    // ロビーの放置は、本編のかくれんぼの部屋でも見る (かくれんぼの試合中は InGame が立たないので、試合中の処分は動かない)
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     static class HudUpdatePatch
     {

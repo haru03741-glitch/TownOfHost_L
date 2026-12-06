@@ -8,6 +8,8 @@ namespace TownOfHostL.Patches;
 // 開始と同時に落とされる。本編の処理はそのまま使い、待ちの起点 (_start) を寄せ続けて上限を 25 秒
 // (Airship/Fungle は 30 秒) に延ばす。全員の読み込みが終われば本編がすぐに先へ進むので、速い部屋は待たない。
 // 本編の更新でコルーチンの型名 (_CoStartGameHost_d__NN) が変わった時はビルドが通らなくなるので、ここを直す。
+// かくれんぼの開始も同じ待ちを通るので、本編のかくれんぼの間も当てる
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 [HarmonyPatch(typeof(AmongUsClient._CoStartGameHost_d__28), nameof(AmongUsClient._CoStartGameHost_d__28.MoveNext))]
 static class StartGameLoadWaitPatch
 {

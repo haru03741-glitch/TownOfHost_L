@@ -49,11 +49,11 @@ public static class AutoProgress
             .SetGameMode(CustomGameMode.All);
     }
 
-    /// <summary>本編のかくれんぼの間も働く設定か (自動進行と部屋の作り直しの設定と、その子)</summary>
+    /// <summary>本編のかくれんぼの間も働く設定か (自動進行・部屋の作り直し・ロビーの放置の設定と、その子)</summary>
     public static bool WorksInHideAndSeek(OptionItem option)
     {
         for (var o = option; o != null; o = o.Parent)
-            if (o == ReturnToLobby || o == AutoStart || o == AutoRehost.Enabled) return true;
+            if (o == ReturnToLobby || o == AutoStart || o == AutoRehost.Enabled || o == AfkDetector.Enabled) return true;
         return false;
     }
 

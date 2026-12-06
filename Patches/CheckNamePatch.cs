@@ -7,6 +7,8 @@ namespace TownOfHostL;
 /// 客が名乗った名前を、ホストが受け付ける前に整える。
 /// 名前にタグ (&lt;size&gt; など) や改行が入っていると、名前に役職などを足して送る表示が全員の画面で崩れる。
 /// </summary>
+// 本編のかくれんぼの間も客の名前を整える (ホストだけ・電文は送らない)
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckName))]
 class CheckNamePatch
 {
