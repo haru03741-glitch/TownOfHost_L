@@ -211,6 +211,7 @@ public static class VanillaHnsAbilities
     {
         public static void Postfix(PlayerControl __instance)
         {
+            if (__instance == PlayerControl.LocalPlayer && Active) WatchOwnFading(__instance);
             // 1 フレームに 1 回だけ回す
             if (__instance != PlayerControl.LocalPlayer || (pendingRevert.Count == 0 && pendingAppear.Count == 0 && !usedAt.ContainsKey(__instance.PlayerId)) || !Active) return;
             try
@@ -227,6 +228,36 @@ public static class VanillaHnsAbilities
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsAbilities)); }
         }
+    }
+
+    // ホスト自身のファントムは、姿を出し終えても「姿を出す途中」(fading) の印が残ることがあり、
+    // その間はベント・はしご・ジップライン・昇降台が使えない (PhantomRole.CanUse)。
+    // 見えていて、能力を使っていないのに印だけが 2 秒残っていたら下ろす (姿を出す動きは 2 秒より短い。
+    // 動きが終わらずに残っていることもあるので、動きの有無では見分けない)
+    private static float fadingStuckSince = -1f;
+    private const float FadingStuckSeconds = 2f;
+    private static void WatchOwnFading(PlayerControl me)
+    {
+        try
+        {
+            var phantom = me.Data?.Role?.TryCast<PhantomRole>();
+            if (phantom == null || !phantom.fading || phantom.isInvisible || usedAt.ContainsKey(me.PlayerId)
+                || cancelling.Contains(me.PlayerId))
+            {
+                fadingStuckSince = -1f;
+                return;
+            }
+            if (fadingStuckSince < 0f) { fadingStuckSince = Now; return; }
+            if (Now - fadingStuckSince < FadingStuckSeconds) return;
+            fadingStuckSince = -1f;
+            var anims = new System.Text.StringBuilder();
+            if (me.currentRoleAnimations != null)
+                foreach (var a in me.currentRoleAnimations) if (a) anims.Append(a.effectType).Append(' ');
+            Logger.Warn($"{me.Data.PlayerName}: 姿を出し終えたのに fading が残っていたので下ろします (serverApproved={phantom.serverApproved} invisibleAlpha={me.invisibilityAlpha:0.00} 動き=[{anims.ToString().Trim()}])", nameof(VanillaHnsAbilities));
+            phantom.SetFading(false);
+            me.SetInvisibility(false);
+        }
+        catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsAbilities)); fadingStuckSince = -1f; }
     }
 
     // 本人の画面だけで姿を出す。ホスト自身は電文でなく手元で同じ処理を通す
