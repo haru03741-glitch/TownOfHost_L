@@ -63,7 +63,27 @@ public static class DevTag
 
     /// <summary>名前から目印を取り除く。ロビーの名前を人の名前として使う所は、これを通す</summary>
     public static string Strip(string name)
-        => ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name)?.Replace(ModeratorMark, "");
+    {
+        name = StripTitle(name);
+        return ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name)?.Replace(ModeratorMark, "");
+    }
+
+    // ---- 二つ名 (Modules/TitleSystem) ----
+    // TOHL を入れていない人にも見えるよう、ホストがロビーの間だけ名前ごと送る。客の開発者の目印と同じく、
+    // 行の高さを 0 にした見えない字の行の上へ浮かせて、名前の位置と吹き出しを動かさない。
+    // 見えない字を T にして開発者の目印 (I) と見分け、外す時はこの形で探す
+    private const string TitleStart = "<line-height=0><alpha=#00>T<alpha=#FF>\n<voffset=";
+    private static readonly System.Text.RegularExpressions.Regex TitleTagPattern =
+        new("<line-height=0><alpha=#00>T<alpha=#FF>\n<voffset=[^>]*>.*?</voffset>\n</line-height>", System.Text.RegularExpressions.RegexOptions.Singleline);
+    private static string TitleTag(string title, bool dev)
+        => $"{TitleStart}{(dev ? "1.9em" : "0.95em")}><size=80%>{title}</size></voffset>\n</line-height>";
+
+    /// <summary>名前から二つ名の行を外す</summary>
+    public static string StripTitle(string name)
+        => name != null && name.Contains(TitleStart, StringComparison.Ordinal) ? TitleTagPattern.Replace(name, "") : name;
+
+    /// <summary>名前に二つ名が載っているか (載っていれば、TOHL の人の画面で重ねて出さない)</summary>
+    public static bool HasTitle(string name) => name != null && name.Contains(TitleStart, StringComparison.Ordinal);
 
     /// <summary>ホストの名前の上の開発者の印の行を外す (チャットの吹き出しで 1 行にする時)</summary>
     public static string StripHostTag(string name) => name?.Replace(HostTag, "");
@@ -81,7 +101,11 @@ public static class DevTag
         if (name != null && GameStates.IsLobby && Moderators.Is(pc)) name = ModeratorMark + name;
         // 準備OK の印 (Modules/ReadyCheck) も、名前を合わせるこの流れで付ける
         name = ReadyCheck.Decorate(pc, name);
-        return IsDeveloper(pc) && !hidden.Contains(PuidOf(pc)) ? (pc.AmOwner ? HostTag : GuestTag) + name : name;
+        bool dev = IsDeveloper(pc) && !hidden.Contains(PuidOf(pc));
+        if (dev) name = (pc.AmOwner ? HostTag : GuestTag) + name;
+        // 二つ名はロビーの間だけ、一番外側 (目印より上) に付ける
+        var title = name != null && GameStates.IsLobby ? TitleSystem.NameTagOf(pc) : null;
+        return title != null ? TitleTag(title, dev && !pc.AmOwner) + name : name;
     }
 
     /// <summary>ホストがロビーの間、客の名前を合わせる。違っている時だけ送る</summary>

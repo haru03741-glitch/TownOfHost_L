@@ -327,6 +327,10 @@ public static class TitleSystem
         }
     }
 
+    /// <summary>ホストが名前に載せて送る二つ名 (色付き・無ければ null)。DevTag.Decorate から呼ぶ</summary>
+    public static string NameTagOf(PlayerControl pc)
+        => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
+
     /// <summary>その人の付けている二つ名 (色付き・無ければ null)。ウェルカムメッセージなどで使う</summary>
     public static string ShownTitleOf(PlayerControl pc)
         => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
@@ -354,7 +358,8 @@ public static class TitleSystem
         bool want = GameStates.IsLobby && (debugTitle || shown.ContainsKey(pc.PlayerId));
 #else
         const bool debugTitle = false;
-        bool want = GameStates.IsLobby && shown.ContainsKey(pc.PlayerId);
+        // ホスト (TOHL) が二つ名を名前に載せて送っていれば、それが見えるので、手元では重ねて出さない
+        bool want = GameStates.IsLobby && shown.ContainsKey(pc.PlayerId) && !DevTag.HasTitle(pc.Data?.PlayerName);
 #endif
         // 二つ名の無い人・ロビーの外で、字を作っていなければ何もしない (ほとんどの時はここで終わる)
         if (!want && tagged.Count == 0) return;

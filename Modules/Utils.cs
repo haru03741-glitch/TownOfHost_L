@@ -1555,7 +1555,8 @@ public static partial class Utils
     {
         if (string.IsNullOrEmpty(name)) return name;
         // 準備OK の印 (◯) も外す。吹き出し・知らせ・ホストの欄では名前の前のただの丸に見えて紛らわしい
-        var s = Modules.ReadyCheck.Strip(Modules.DevTag.StripHostTag(StripHostHeader(name)));
+        // 二つ名の行と客の開発者の目印の行も外す (1 行目が見えない字だけになり、名前が消えていた)
+        var s = Modules.ReadyCheck.Strip(Modules.DevTag.StripGuest(Modules.DevTag.StripTitle(Modules.DevTag.StripHostTag(StripHostHeader(name)))));
         int nl = s.IndexOfAny(new[] { '\r', '\n' });
         return nl >= 0 ? s[..nl] : s;
     }
