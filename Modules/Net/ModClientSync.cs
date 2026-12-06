@@ -208,10 +208,11 @@ public static class ModClientSync
 
     private static void Send(int clientId, CustomRPC call, Action<MessageWriter> write)
     {
+        MessageWriter writer = null;
         try
         {
             if (clientId < 0) return;
-            var writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)call, SendOption.Reliable, clientId);
+            writer = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)call, SendOption.Reliable, clientId);
             write(writer);
             if (writer.Length > MaxMessageBytes)
             {
@@ -219,10 +220,14 @@ public static class ModClientSync
                 writer.Recycle();
                 return;
             }
-            AmongUsClient.Instance.FinishRpcImmediately(writer);
+            var w = writer;
+            writer = null;
+            AmongUsClient.Instance.FinishRpcImmediately(w);
         }
         catch (Exception ex)
         {
+            // 書いている途中で投げた writer はプールへ戻す
+            writer?.Recycle();
             Logger.Exception(ex, "ModClientSync.Send");
         }
     }

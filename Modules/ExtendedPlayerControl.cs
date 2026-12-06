@@ -1004,6 +1004,7 @@ static partial class ExtendedPlayerControl
     {
         if (AntiBlackout.IsCached) return;
 
+        if (targetClientId >= 0 && targetClientId == PlayerControl.LocalPlayer.GetClientId()) return;
         MessageWriter writer = MessageWriter.Get(sendOption);
         if (targetClientId < 0)
         {
@@ -1012,7 +1013,6 @@ static partial class ExtendedPlayerControl
         }
         else
         {
-            if (targetClientId == PlayerControl.LocalPlayer.GetClientId()) return;
             writer.StartMessage(6);
             writer.Write(AmongUsClient.Instance.GameId);
             writer.WritePacked(targetClientId);
@@ -1129,6 +1129,7 @@ static class NameRpcBatcher
     /// <summary>送らずに捨てる。部屋を出た後に前の部屋宛ての名前を送らないため、試合が閉じた時に呼ぶ。</summary>
     public static void Discard()
     {
+        foreach (var sender in senders.Values) sender.stream.Recycle();
         senders.Clear();
     }
 

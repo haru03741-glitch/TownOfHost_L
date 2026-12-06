@@ -194,26 +194,33 @@ namespace TownOfHostL
         }
         public void SendMessage()
         {
-            if (currentState == State.InRootMessage) this.EndMessage();
-            if (currentState != State.Ready)
+            // 途中で投げても writer はプールへ戻す
+            try
             {
-                string errorMsg = $"RPCを送信しようとしましたが、StateがReadyではありません (in: \"{name}\")";
-                if (isUnsafe)
+                if (currentState == State.InRootMessage) this.EndMessage();
+                if (currentState != State.Ready)
                 {
-                    Logger.Warn(errorMsg, "CustomRpcSender.Warn");
+                    string errorMsg = $"RPCを送信しようとしましたが、StateがReadyではありません (in: \"{name}\")";
+                    if (isUnsafe)
+                    {
+                        Logger.Warn(errorMsg, "CustomRpcSender.Warn");
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException(errorMsg);
+                    }
                 }
-                else
-                {
-                    throw new InvalidOperationException(errorMsg);
-                }
-            }
 
-            if (keptMessages > 0) AmongUsClient.Instance.SendOrDisconnect(stream);
-            else Log.Info("CustomRpcSender", $"\"{name}\" は中身が無いので送らない");
-            onSendDelegate();
-            currentState = State.Finished;
-            Log.Info("CustomRpcSender", $"\"{name}\" is finished");
-            stream.Recycle();
+                if (keptMessages > 0) AmongUsClient.Instance.SendOrDisconnect(stream);
+                else Log.Info("CustomRpcSender", $"\"{name}\" は中身が無いので送らない");
+                onSendDelegate();
+                Log.Info("CustomRpcSender", $"\"{name}\" is finished");
+            }
+            finally
+            {
+                currentState = State.Finished;
+                stream.Recycle();
+            }
         }
 
         // Write
