@@ -102,8 +102,9 @@ public static class ChatPushOut
     /// </summary>
     public static void PushOutForHiddenCommand(PlayerControl sender, IReadOnlyList<byte> only = null)
     {
-        // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない
-        if (!HamoExperimental.CommandPushOut) return;
+        // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない。
+        // ただしコマンド隠しが ON の場面では、隠しが効いていない瞬間を埋めるために押し出す
+        if (!HamoExperimental.CommandPushOut && !Net.ChatShield.Configured) return;
         bool visibleToAll = !GameStates.IsInGame || (GameStates.IsMeeting && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
         if (only != null && only.Count == 0) return;

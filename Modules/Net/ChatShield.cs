@@ -55,6 +55,20 @@ public static class ChatShield
     /// <summary>会議で本編の客の画面の他の人を死亡扱いにしている (借りた人の名前の知らせは宛先の本人の名前で送る)</summary>
     public static bool HidingInMeeting => phase == Phase.Meeting;
 
+    /// <summary>
+    /// 今の場面 (会議・ロビー) でコマンド隠しが設定で ON になっている。隠しが効いていない瞬間 (会議の始まりの待ち・投票の結果の間・
+    /// 会議で死んでいる本編の客など) は、押し出しの設定と関係なく押し出して埋める (ChatPushOut.PushOutForHiddenCommand)
+    /// </summary>
+    public static bool Configured
+    {
+        get
+        {
+            if (Options.ExperimentalMode?.GetBool() != true) return false;
+            if (GameStates.IsMeeting) return Options.HideMeetingCommands?.GetBool() == true;
+            return GameStates.IsLobby && Options.HideLobbyCommands?.GetBool() == true;
+        }
+    }
+
     static Phase Wanted()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !PlayerControl.LocalPlayer || !GameData.Instance) return Phase.None;
