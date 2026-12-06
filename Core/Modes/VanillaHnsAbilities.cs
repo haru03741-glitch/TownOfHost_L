@@ -29,6 +29,9 @@ public static class VanillaHnsAbilities
     // 待ち時間の間に押した「消える」を取り消して、本人の画面へ「現れる」を返すのを待っている人
     private static readonly HashSet<byte> cancelling = new();
     private static readonly Dictionary<byte, float> lastStrayAppearAt = new();
+    // 待ち時間の間の透明化を取り消した後、本人の時間切れの「現れる」を待つ長さ。本人の求めは許可から 3〜4.5 秒ほどで届く
+    // (溜め + 煙 2 段 + 手元の長さ 1 秒 + 遅れ・2026-12-07 実機)
+    private const float CancelFallbackSeconds = 6f;
     // ホストが自分で戻す時は、待たせる処理を通さない
     private static bool hostCall;
 
@@ -161,6 +164,8 @@ public static class VanillaHnsAbilities
                 // ここから返す方も動きつきにする。本人の画面の消える流れ (溜め → 煙 → 透明に描く → 煙 → 印を下ろす) は 1 秒より長く、
                 // その途中に動きなしの「現れる」が届くと、後から透明に描き直されて、本人の画面だけ透明のまま残る。
                 // 動きつきなら最後に姿と印を下ろす処理が消える流れより後に終わるので、どこに届いても見える姿に落ち着く
+                // ここからの「現れる」は、本人の時間切れの求めが来なかった時だけの保険にする。本人の画面のボタンの字 (出現する) と
+                // 残り時間の数字は、本人の時間切れ (MakePlayerVisible) でしか戻らないので、先に返すと見えているのに「出現する」のまま残る
                 var phantom = __instance;
                 cancelling.Add(id);
                 if (phantom.AmOwner) phantom.HandleServerVanish();
@@ -168,8 +173,9 @@ public static class VanillaHnsAbilities
                 _ = new LateTask(() =>
                 {
                     if (!cancelling.Remove(id) || !phantom || phantom.Data == null || phantom.Data.Disconnected || !Active) return;
+                    Logger.Info($"{phantom.Data.PlayerName}: 取り消しの後の「現れる」が来ないので、本人にだけ返します", nameof(VanillaHnsAbilities));
                     AppearToSelf(phantom, true);
-                }, 1f, "VanillaHnsAbilities.CancelVanish");
+                }, CancelFallbackSeconds, "VanillaHnsAbilities.CancelVanish");
                 return false;
             }
             usedAt[id] = Now;
