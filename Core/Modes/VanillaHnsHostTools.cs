@@ -92,6 +92,14 @@ public static class VanillaHnsHostTools
                 WelcomeMessage.OnGameJoined();
                 ReadyCheck.OnGameJoined();
                 Blacklist.OnGameJoined();
+                // 前の部屋を試合中・会議中に抜けた時の印を戻す (通常モードの入室の処理は、かくれんぼの部屋では走らない)。
+                // 残るとコマンドの返事が流れず、試合中とみなす処理 (放置の処分など) がロビーで動く
+                ChatUpdatePatch.DoBlockChat = false;
+                GameStates.InGame = false;
+                ChatGuard.Reset();
+                ChatMute.Reset();
+                DevTag.OnGameJoined();
+                OnPlayerLeftPatch.ResetHandled();
             }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
