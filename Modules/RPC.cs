@@ -35,7 +35,7 @@ namespace TownOfHostL
         SabotageAlarm
     }
     /// <summary>
-    /// 他の人の発言を受けた時のホストの処理 (コマンド・部屋の守り・ミュート・ロビーの投票など)。
+    /// 他の人の発言を受けた時のホストの処理 (コマンド・部屋の守り・ミュート・ロビーの投票・コマンド隠しの間の定型文の中継など)。
     /// 本編のかくれんぼの間も動かすため、通常モードの受け口 (RPCHandlerPatch) とは別の束に置く。
     /// 受け口の守り (RpcGuard) が捨てた発言は扱わないよう、後に回して本編の処理が走る時だけ動く
     /// </summary>
@@ -46,7 +46,21 @@ namespace TownOfHostL
         [HarmonyPriority(Priority.Low)]
         public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] MessageReader reader, bool __runOriginal)
         {
-            if (!__runOriginal || (RpcCalls)callId != RpcCalls.SendChat || reader == null) return;
+            if (!__runOriginal || reader == null) return;
+            // ロビーのコマンド隠しの間は、客の定型文もホストにしか見えないので送り直す
+            if ((RpcCalls)callId == RpcCalls.SendQuickChat && Modules.Net.ChatShield.Active)
+            {
+                var quick = MessageReader.Get(reader);
+                try
+                {
+                    var bytes = quick.ReadBytes(quick.BytesRemaining);
+                    Modules.Net.ChatShield.Relay(__instance, callId, w => w.Write(bytes));
+                }
+                catch (Exception ex) { Logger.Exception(ex, "ChatShield"); }
+                finally { quick.Recycle(); }
+                return;
+            }
+            if ((RpcCalls)callId != RpcCalls.SendChat) return;
             var copy = MessageReader.Get(reader);
             try
             {
@@ -102,18 +116,6 @@ namespace TownOfHostL
             var rpcType = (RpcCalls)callId;
             // 本編の客なら送らない電文の受け口 (ホストのみ)
             if (RpcGuard.ShouldDrop(__instance, rpcType, reader)) return false;
-            // ロビーのコマンド隠しの間は、客の定型文もホストにしか見えないので送り直す
-            if (rpcType == RpcCalls.SendQuickChat && Modules.Net.ChatShield.Active)
-            {
-                var copy = MessageReader.Get(reader);
-                try
-                {
-                    var bytes = copy.ReadBytes(copy.BytesRemaining);
-                    Modules.Net.ChatShield.Relay(__instance, callId, w => w.Write(bytes));
-                }
-                catch (Exception ex) { Logger.Exception(ex, "ChatShield"); }
-                finally { copy.Recycle(); }
-            }
             if (Logger.IsTagEnabled("ReceiveRPC")) Log.Info("ReceiveRPC", $"{__instance?.Data?.PlayerId}({__instance?.Data?.PlayerName}):{callId}({RPC.GetRpcName(callId)})");
             switch (rpcType)
             {
