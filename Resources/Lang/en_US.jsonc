@@ -9556,10 +9556,12 @@
   "Welcome.TitleLine": "Your title: {0}",
   "Welcome.Help": "The text is set by the developers. Change when it is sent with the \"Send welcome message\" setting",
   "CmdHelp.welcome": "Preview the welcome message for new players",
-  "CommandUsage.Link": "",
   "CmdHelp.link": "Get a code to link your website account (only you can see it)",
   "WebLink.Header": "Account link",
-  "WebLink.Code": "Link code: <size=150%><b>{0}</b></size>\nLog in on the website (toh-l.nkzk.win) and enter this code on the Account page. It expires in 10 minutes and works once. Don't show it to anyone.",
+  "WebLink.Code": [
+    "Link code: <size=150%><b>{0}</b></size>",
+    "Log in on the website (toh-l.nkzk.win) and enter this code on the Account page. It expires in 10 minutes and works once. Don't show it to anyone."
+  ],
   "WebLink.AlreadyLinked": "(Already linked to a website account. Entering the code moves the link to that account.)",
   "WebLink.TooFast": "Please wait a moment before trying again.",
   "WebLink.Blocked": "This account can't be linked.",
