@@ -67,19 +67,20 @@ public static class VanillaHideAndSeekRoles
                 assigned[pc.PlayerId] = role;
             }
         }
-        if (VanillaHnsFury.Enabled || VanillaHnsDash.Enabled)
-            _ = new LateTask(() =>
+        // 激怒・ダッシュの使い手と、ファントムの鬼 (ペットで姿を出す・VanillaHnsAbilities.OnPet) にペットを持たせる
+        _ = new LateTask(() =>
+        {
+            if (!AmongUsClient.Instance.IsGameStarted) return;
+            int n = 0;
+            foreach (var pc in Players.All)
             {
-                if (!AmongUsClient.Instance.IsGameStarted) return;
-                int n = 0;
-                foreach (var pc in Players.All)
-                {
-                    if (!((VanillaHnsFury.Enabled && VanillaHnsRoleSwap.IsSeeker(pc)) || VanillaHnsDash.CanDash(pc))) continue;
-                    // 同じ RPC を一度に送らない
-                    var target = pc;
-                    _ = new LateTask(() => EnsurePet(target), PetInterval * n++, "VanillaHideAndSeekRoles.EnsurePet");
-                }
-            }, MarkDelay, "VanillaHideAndSeekRoles.SeekerPet");
+                bool seeker = VanillaHnsRoleSwap.IsSeeker(pc);
+                if (!((VanillaHnsFury.Enabled && seeker) || VanillaHnsDash.CanDash(pc) || (seeker && pc.Data.Role.Role == AmongUs.GameOptions.RoleTypes.Phantom))) continue;
+                // 同じ RPC を一度に送らない
+                var target = pc;
+                _ = new LateTask(() => EnsurePet(target), PetInterval * n++, "VanillaHideAndSeekRoles.EnsurePet");
+            }
+        }, MarkDelay, "VanillaHideAndSeekRoles.SeekerPet");
         if (assigned.Count == 0) return;
         Logger.Info("割り当て: " + string.Join(", ", assigned.Select(p => $"{Players.ById(p.Key)?.Data?.PlayerName}={p.Value}")), "VanillaHideAndSeekRoles");
         VanillaHnsIntroNotice.Send(assigned);
