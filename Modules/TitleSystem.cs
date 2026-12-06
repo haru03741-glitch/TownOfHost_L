@@ -238,6 +238,10 @@ public static class TitleSystem
             if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object) title = ReadTitle(t);
             if (title != null && r.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci)) title.Count = Math.Max(1, ci);
             if (r.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.Number) next = n.GetInt64();
+            // 鯖と PC の時計がずれていると next (鯖の時刻) では残りが合わない (ずっと「あと 1 秒」になっていた)。
+            // 残り (left) が来ていれば、それをこの PC の時刻に足して使う
+            if (r.TryGetProperty("left", out var lf) && lf.ValueKind == JsonValueKind.Number && lf.TryGetInt64(out var leftMs) && leftMs > 0)
+                next = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + leftMs;
         }
         catch { }
         return ((int)res.StatusCode, error, title, next);
