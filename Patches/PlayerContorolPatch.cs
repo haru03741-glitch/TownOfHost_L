@@ -565,12 +565,15 @@ public static class PlayerControlCheckVanishPatch
             phantom.NetId, (byte)RpcCalls.StartVanish, SendOption.Reliable, phantom.GetClientId());
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
+    // 動きつきで返す。本人の画面の消える流れ (溜め → 煙 → 透明に描く → 煙) は 1 秒より長く、その途中に動きなしの「現れる」が届くと、
+    // 後から透明に描き直されて本人の画面だけ透明のまま残り、時間切れも来ないので戻らない (2026-12-06 実機で確認)。
+    // 動きつきなら姿を出す処理が消える流れより後に終わるので、どこに届いても見える姿に落ち着く
     private static void SendAppearToSelfOnly(PlayerControl phantom)
     {
         if (phantom.LacksClient("StartAppear")) return;
         var writer = AmongUsClient.Instance.StartRpcImmediately(
             phantom.NetId, (byte)RpcCalls.StartAppear, SendOption.Reliable, phantom.GetClientId());
-        writer.Write(false);
+        writer.Write(true);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
 }
