@@ -7,7 +7,8 @@ namespace TownOfHostL.Patches
     {
         public static void Postfix(ChatBubble __instance)
         {
-            if (Main.isChatCommand) __instance.SetLeft();
+            // コマンドの返事も、ホストが普通に話した後に流れるシステムメッセージも、ホストの吹き出し (右) にしない
+            if (Main.isChatCommand || ChatUpdatePatch.AddingSystem) __instance.SetLeft();
         }
     }
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetName))]

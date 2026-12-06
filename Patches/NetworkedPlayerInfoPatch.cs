@@ -17,6 +17,19 @@ class GameDataSerializePatch
 
     public static bool Prefix(NetworkedPlayerInfo __instance, ref bool __result, [HarmonyArgument(1)] bool initialState)
     {
+        // 試合の開始からホストのイントロまで (DontTouch が立ち、まだ IsInGame でない間) は、全員への配りを止める。
+        // 開始の直前にロビーの印 (準備OK・開発者の印など) を外した名前の変更が、DontTouch を立てた後に
+        // 本物の PlayerInfo (Disconnected=false) として全員へ出ると、本編の客のイントロの起点が外れて真っ暗になる
+        // (log(9) の 2 試合目: ここで id=11・12・13・4 が出て、全員が湧き位置を選べなかった)。
+        // TOH-K はこの間に名前を変えないので漏れない。名前はイントロで全員へ送り直すので、ここで止めても欠けない
+        if (DontTouch && !initialState && SerializeMessageCount == 0 && AmongUsClient.Instance != null && AmongUsClient.Instance.IsGameStarted && !GameStates.IsInGame)
+        {
+            if (!__instance.Disconnected)
+                Logger.Info($"試合の開始の待ちの間の PlayerInfo の配りを止めた: id={__instance.PlayerId} dirty={__instance.DirtyBits}", "GameDataSerialize");
+            __instance.ClearDirtyBits();
+            __result = false;
+            return false;
+        }
         // ロビーのコマンド隠しの間は、全員への配りを本人と他の客で送り分ける (生成の時の書き出しは止めない)
         if (SerializeMessageCount == 0 && !initialState && Modules.Net.ChatShield.TrySplitBroadcast(__instance))
         {

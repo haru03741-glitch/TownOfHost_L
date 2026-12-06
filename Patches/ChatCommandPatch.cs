@@ -750,13 +750,16 @@ namespace TownOfHostL
             writer.SendMessage();
             TownOfHostL.Core.ChatSenderName.Restored(sender, restoreName, clientId);
         }
+        /// <summary>システムメッセージ (コマンドの返事など) を自分の画面に出している間。吹き出しを左に寄せる (ChatBubbleSetRightPatch)</summary>
+        public static bool AddingSystem;
         private static void AddChatAsAlive(PlayerControl player, string msg)
         {
             var wasDead = player.Data.IsDead;
             if (wasDead) player.Data.IsDead = false;
+            AddingSystem = true;
             // 吹き出しの例外で、死んだ人をホストの手元で生きたまま残さない
             try { DestroyableSingleton<HudManager>.Instance.Chat.AddChat(player, msg); }
-            finally { if (wasDead) player.Data.IsDead = true; }
+            finally { AddingSystem = false; if (wasDead) player.Data.IsDead = true; }
         }
         private static void SendMessageAsDeadSender(PlayerControl sender, string msg, string title, byte sendTo)
         {
