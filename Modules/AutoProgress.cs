@@ -162,6 +162,19 @@ public static class AutoProgress
         return string.Format(GetString("AutoStart.Remaining"), $"{left / 60:00}:{left % 60:00}");
     }
 
+    // ロビーへ入るたびに数え直す。開始ボタンやコマンドで始めた試合はカウントを 0 に戻さないので、
+    // 前のロビーの時間が残り、試合からロビーへ戻ってすぐに自動スタートが掛かってしまう
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+    static class LobbyStartPatch
+    {
+        public static void Postfix()
+        {
+            lobbyTimer = 0f;
+            lastPlayerCount = 0;
+            countChangedAt = Time.time;
+        }
+    }
+
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Update))]
     static class LobbyUpdatePatch
     {
