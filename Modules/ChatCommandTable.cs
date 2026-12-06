@@ -622,9 +622,33 @@ public static class ChatCommandTable
         const string Format = "<size=70%><line-height=1.6pic>";
         string CatName(int cat) => GetString("CmdCat." + CategoryKeys[cat]);
 
-        if (query == null)
+        var q = (query ?? "").Trim();
+        var lower = q.ToLowerInvariant();
+        string Title() => $"<#ffd84a>【{GetString("CommandList").TrimEnd(':', '：')}】</color>";
+
+        // /h (と /h all): 使えるコマンドを全部、種類ごとに説明つきで。1 コマンド 1 行に詰めて通数を抑える
+        // (別名は /h /kl で見る)。誰が使えるかと種類の見出しは、その最初のコマンドと同じまとまりにする (見出しだけが前の通の終わりに残らないように)
+        if (q.Length == 0 || lower is "all" or "a" or "全部" or "ぜんぶ" or "すべて")
         {
-            // 目次。誰が使えるかの見出しと、その最初の種類は同じまとまりにする (見出しだけが前の通の終わりに残らないように)
+            var blocks = new List<string>();
+            int last = -1;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                var (who, cat, cmds) = groups[i];
+                var head = $"<#{CategoryColors[cat]}>■ {i + 1} {CatName(cat)}</color>\n";
+                if (who != last) head = $"<#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color>\n" + head;
+                last = who;
+                for (int k = 0; k < cmds.Count; k++) blocks.Add((k == 0 ? head : "") + Compact(cmds[k]));
+            }
+            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
+            Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
+            return;
+        }
+
+        // /h 目次: 種類ごとに番号とコマンドの名前だけ (短く見たい時)
+        if (lower is "目次" or "もくじ" or "index" or "i")
+        {
+            // 誰が使えるかの見出しと、その最初の種類は同じまとまりにする
             var blocks = new List<string>();
             int last = -1;
             for (int i = 0; i < groups.Count; i++)
@@ -636,19 +660,10 @@ public static class ChatCommandTable
                 blocks.Add(line);
             }
             blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
-            if (asHost) blocks.Add("<#9a9a9a>" + GetString("CommandList.HostInDictionary") + "</color>");
-            var title = $"<#ffd84a>【{GetString("CommandList").TrimEnd(':', '：')}】</color>";
-            Utils.SendBlocks(blocks, title, to.PlayerId, Format);
+            Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
             return;
         }
 
-        var q = query.Trim();
-        var lower = q.ToLowerInvariant();
-        if (lower is "all" or "a" or "全部" or "ぜんぶ" or "すべて")
-        {
-            for (int i = 0; i < groups.Count; i++) SendGroup(i);
-            return;
-        }
         if (int.TryParse(q, out var number) && number >= 1 && number <= groups.Count)
         {
             SendGroup(number - 1);
@@ -699,6 +714,18 @@ public static class ChatCommandTable
             Utils.SendMessageAutoSplit(Format + sb, true, $"<#7fdcff><b>{cmd.Names[0]}</b></color>", to.PlayerId, Format);
             return true;
         }
+    }
+
+    // /h の全部の一覧の 1 行: 「名前 書き方 … 説明」
+    private static string Compact(ChatCommand cmd)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
+        var usage = cmd.UsageText;
+        if (usage != "") sb.Append(" <#ffe08c>").Append(usage).Append("</color>");
+        var help = cmd.HelpText;
+        if (help != "") sb.Append(" … ").Append(help);
+        return sb.ToString();
     }
 
     // /h の種類の中の 1 つのコマンド: 「名前 別名 書き方」と、次の行に字下げした説明

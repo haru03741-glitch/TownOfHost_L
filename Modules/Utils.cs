@@ -1157,7 +1157,8 @@ public static partial class Utils
             }
             int sent = replySent.GetValueOrDefault(message.sendTo) + 1;
             replySent[message.sendTo] = sent;
-            if (sent > MaxMessagesPerReply)
+            // ホスト宛ては手元に出すだけで鯖を通らないので、数で切らない
+            if (sent > MaxMessagesPerReply && message.sendTo != PlayerControl.LocalPlayer?.PlayerId)
             {
                 if (sent == MaxMessagesPerReply + 1)
                 {
