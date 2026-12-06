@@ -93,11 +93,17 @@ internal static class WinterEffects
 
     public static void Tick()
     {
+        var onMenu = menu != null;
+        var inLobby = LobbyBehaviour.Instance != null;
+        // 試合中などは、片付ける物が残っている時だけ片付けて抜ける (毎フレームの探しと片付けを省く)
+        if (!onMenu && !inLobby)
+        {
+            if (snowRoot != null || crewRoot != null || flakes.Count > 0 || caps.Count > 0 || crews.Count > 0) { ClearSnow(); ClearCrew(); }
+            return;
+        }
         if (!InSeason) { ClearSnow(); ClearCrew(); return; }
         var dt = Mathf.Min(Time.deltaTime, 0.1f);
         time += dt;
-        var onMenu = menu != null;
-        var inLobby = LobbyBehaviour.Instance != null;
         var cam = Camera.main;
         if (cam == null || !(onMenu || inLobby) || Main.HideSnow.Value) ClearSnow();
         else UpdateSnow(cam, dt, onMenu);
@@ -167,7 +173,8 @@ internal static class WinterEffects
         if (accumulate && (PopupOpen() || time < popupUntil)) accumulate = false;
         if (!accumulate)
         {
-            if (caps.Count > 0) { dropKeys.Clear(); dropKeys.AddRange(caps.Keys); foreach (var id in dropKeys) DropCap(id); }
+            // 消さずに隠すだけにして、窓を閉じたら積もっていた分のまま戻す (消すと窓を開くたびに積もりが 0 に戻る)
+            foreach (var c in caps.Values) if (c.Tf != null) c.Tf.localScale = Vector3.zero;
         }
         else
         {
@@ -188,7 +195,7 @@ internal static class WinterEffects
 
             var landed = false;
             // ボタンの上の辺を上から通り過ぎたら積もる
-            foreach (var c in caps.Values)
+            if (accumulate) foreach (var c in caps.Values)
             {
                 if (c.Tf == null || c.Sheltered || f.P.x < c.X0 || f.P.x > c.X1) continue;
                 var surface = c.Top + c.Height * 0.6f;
