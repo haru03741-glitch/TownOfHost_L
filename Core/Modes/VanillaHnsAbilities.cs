@@ -129,7 +129,10 @@ public static class VanillaHnsAbilities
                 // ホスト自身は本編が部屋の外 (公式鯖) を回して CheckVanish を呼ぶので、ここへ来る。電文ではなく手元で同じ処理を通す
                 Logger.Info($"{__instance.Data?.PlayerName}: 待ち時間の間の透明化を取り消します", nameof(VanillaHnsAbilities));
                 // 本編のかくれんぼでは本人の手元の長さも 1 秒なので、本人が時間切れで「現れる」を求めてくるのと、ここから返す「現れる」が
-                // 前後する。先に求めてきたら、その場で動きつきで返す (動きなしで返すと、姿を出す途中の印が残ってキルできない)
+                // 前後する。先に求めてきたら、その場で動きつきで返す (動きなしで返すと、姿を出す途中の印が残ってキルできない)。
+                // ここから返す方も動きつきにする。本人の画面の消える流れ (溜め → 煙 → 透明に描く → 煙 → 印を下ろす) は 1 秒より長く、
+                // その途中に動きなしの「現れる」が届くと、後から透明に描き直されて、本人の画面だけ透明のまま残る。
+                // 動きつきなら最後に姿と印を下ろす処理が消える流れより後に終わるので、どこに届いても見える姿に落ち着く
                 var phantom = __instance;
                 cancelling.Add(id);
                 if (phantom.AmOwner) phantom.HandleServerVanish();
@@ -137,7 +140,7 @@ public static class VanillaHnsAbilities
                 _ = new LateTask(() =>
                 {
                     if (!cancelling.Remove(id) || !phantom || phantom.Data == null || phantom.Data.Disconnected || !Active) return;
-                    AppearToSelf(phantom, false);
+                    AppearToSelf(phantom, true);
                 }, 1f, "VanillaHnsAbilities.CancelVanish");
                 return false;
             }
@@ -160,7 +163,15 @@ public static class VanillaHnsAbilities
                 AppearToSelf(__instance, true);
                 return false;
             }
-            if (!usedAt.ContainsKey(id)) return __instance.AmOwner;
+            if (!usedAt.ContainsKey(id))
+            {
+                if (__instance.AmOwner) return true;
+                // 本編の客が「現れる」を求めるのは、本人の画面で透明の時だけ (取り消しの後に消える流れが続いた時など)。
+                // 他の人の画面では消えていないので全員へは流さないが、捨てると本人の画面が透明のまま止まるので、本人にだけ返す
+                Logger.Info($"{__instance.Data?.PlayerName}: 消えていない人の「現れる」を本人にだけ返します", nameof(VanillaHnsAbilities));
+                AppearToSelf(__instance, true);
+                return false;
+            }
             if (Hold(id, pendingAppear)) return false;
             Finished(id);
             return true;
