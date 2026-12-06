@@ -35,10 +35,11 @@ public static class ReadyCheck
     private static readonly HashSet<byte> inArea = new();
     private static bool announcedAll;
 
-    // ホストが TOHL で、通常モードの仕組み (名前を合わせる FixedUpdatePatch) が当たっている間だけ。
-    // MOD の無いホストの部屋や、本編のかくれんぼのロビーでは印を付けられないので、場所も出さない
+    // ホストが TOHL で、名前を合わせる処理が当たっている間だけ (通常モードは FixedUpdatePatch、本編のかくれんぼのロビーは VanillaHnsHostTools)。
+    // MOD の無いホストの部屋では印を付けられないので、場所も出さない
     private static bool Enabled => Options.ReadyCheck != null && Options.ReadyCheck.GetBool()
-        && GameStates.IsModHost && TownOfHostL.Core.Modes.PatchBundleSet.Live.HasFlag(TownOfHostL.Core.Modes.PatchBundles.Standard);
+        && GameStates.IsModHost
+        && (TownOfHostL.Core.Modes.PatchBundleSet.Live & (TownOfHostL.Core.Modes.PatchBundles.Standard | TownOfHostL.Core.Modes.PatchBundles.VanillaHideAndSeek)) != 0;
     /// <summary>今の部屋で準備OK が働いているか</summary>
     public static bool Active => Enabled;
     private static bool AreaOn => Enabled && Options.ReadyByArea.GetBool();
@@ -228,7 +229,8 @@ public static class ReadyCheck
         int delay = Options.ReadyAutoStartDelay.GetInt();
         // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す。
         // 止める検査に当たったら、誰かが準備OK を外すまで試し直さない (知らせを 0.5 秒ごとに繰り返さない)
-        if (!GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) { waitForChange = true; return; }
+        // 本編のかくれんぼは通常モードの準備 (役職の数・キルクールの検査・試合の設定の写し) を通さず、本編のまま始める
+        if (!TownOfHostL.Core.VanillaHideAndSeek.IsSuspended && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) { waitForChange = true; return; }
         Logger.Info($"全員 ({count} 人) が準備OK なので {delay} 秒後に始める", Tag);
         gsm.countDownTimer = delay;
         gsm.startState = GameStartManager.StartingStates.Countdown;
