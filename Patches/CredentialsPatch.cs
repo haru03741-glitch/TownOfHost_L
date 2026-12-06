@@ -292,6 +292,7 @@ namespace TownOfHostL
                 logoTransform.localPosition = new(0f, 0.18f, 1f);
                 //logoTransform.localScale *= 1f;
                 TohLogo.sprite = Utils.LoadSprite("TownOfHost_L.Resources.TownOfHostL-Logo.png", 485f);
+                Modules.WinterEffects.OnMainMenu(__instance);
             }
         }
         [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
@@ -305,6 +306,8 @@ namespace TownOfHostL
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { NameRpcBatcher.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+                try { Modules.WinterEffects.Tick(); }
+                catch (System.Exception ex) { Logger.Exception(ex, "WinterEffects.Tick"); }
                 try { Modules.IntroRolePage.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "IntroRolePage.Tick"); }
                 try { Modules.Net.OutfitSync.Tick(); }
