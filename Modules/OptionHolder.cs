@@ -1067,8 +1067,10 @@ public static partial class Options
 
         // その他
         TextOptionItem.Create("Head.System", TabGroup.ModMainSettings).SetColor(Color.blue).SetGameMode(CustomGameMode.All);
+        // 終わり方ごとの子は通常モードの勝ち方の物なので、親だけをどのモードでも出す
         NoGameEnd = StringOptionItem.Create("NoGameEnd", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         // 終わり方ごとに止める。初期値は全部 ON (親だけ ON にすれば、どの終わり方でも終わらない)
         NoGameEndByCount = StringOptionItem.Create("NoGameEnd.ByCount", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(NoGameEnd)
             .SetGameMode(CustomGameMode.All);

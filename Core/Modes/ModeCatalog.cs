@@ -68,9 +68,9 @@ public sealed class VanillaHideAndSeekMode : GameMode
     public override CustomGameMode Id => CustomGameMode.VanillaHideAndSeek;
     public override PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.Host | PatchBundles.VanillaHideAndSeek;
     public override bool UsesStandardRoles => false;
-    // 本編のかくれんぼで効くのは、本編のかくれんぼの決まり (VanillaHnsRules)・TOHL が載せるかくれんぼの役職の設定・「ゲームを終了しない」(親だけ。終わり方ごとの子は通常モード用)
-    // 部屋の運営の自動化 (結果画面からロビーへ・自動スタート・部屋の作り直し) は、かくれんぼの間も動くので出す
-    public override bool ShowsOption(OptionItem option) => option.GameMode == Id || option == Options.NoGameEnd || TownOfHostL.Modules.AutoProgress.WorksInHideAndSeek(option);
+    // 本編のかくれんぼで効くのは、本編のかくれんぼの決まり (VanillaHnsRules)・TOHL が載せるかくれんぼの役職の設定と、
+    // どのモードでも効く印 (OptionItem.SetAnyMode) を付けた設定 (部屋の運営など)
+    public override bool ShowsOption(OptionItem option) => option.GameMode == Id || option.WorksInAnyMode;
     public override bool TryRunCommand(PlayerControl player, string[] args) => VanillaHnsCommands.TryRun(player, args);
     public override (string Key, Color Color)? Label => ("VanillaHideAndSeekLabel", Color.cyan);
 }

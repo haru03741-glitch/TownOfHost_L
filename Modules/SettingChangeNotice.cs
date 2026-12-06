@@ -47,7 +47,8 @@ public static class SettingChangeNotice
     public static void SetupCustomOption()
     {
         Enabled = StringOptionItem.Create("SettingChangeNotice", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
     }
 
     static bool Active => Enabled != null && Enabled.GetBool() && GameStates.IsLobby

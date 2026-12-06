@@ -30,14 +30,16 @@ public static class AutoProgress
     {
         ReturnToLobby = StringOptionItem.Create("AutoReturnToLobby", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         ReturnToLobbyDelay = IntegerOptionItem.Create("AutoReturnToLobbyDelay", new(3, 30, 1), 5, TabGroup.ModMainSettings, false).SetParent(ReturnToLobby)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         AutoRehost.SetupEveryGamesOption(ReturnToLobby);
         AutoStart = StringOptionItem.Create("AutoStartGame", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         AutoStartWait = IntegerOptionItem.Create("AutoStartWait", new(30, 600, 10), 180, TabGroup.ModMainSettings, false).SetParent(AutoStart)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
@@ -50,13 +52,6 @@ public static class AutoProgress
     }
 
     /// <summary>本編のかくれんぼの間も働く設定か (自動進行・部屋の作り直し・ロビーの放置の設定と、その子)</summary>
-    public static bool WorksInHideAndSeek(OptionItem option)
-    {
-        for (var o = option; o != null; o = o.Parent)
-            if (o == ReturnToLobby || o == AutoStart || o == AutoRehost.Enabled || o == AfkDetector.Enabled) return true;
-        return false;
-    }
-
     // ===== 結果画面からロビーへ =====
 
     const int MaxNextGameAttempts = 3;

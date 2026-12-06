@@ -33,7 +33,8 @@ public static class AfkDetector
     {
         Enabled = StringOptionItem.Create("AfkDetect", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new Color32(0, 255, 165, 255))
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         Seconds = IntegerOptionItem.Create("AfkDetectSeconds", new(30, 600, 10), 120, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);

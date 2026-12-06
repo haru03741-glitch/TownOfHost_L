@@ -22,6 +22,17 @@ namespace TownOfHostL
         AnySabotage = 8,
     }
 
+    /// <summary>設定が、通常モードの役職と試合の仕組みの無いモード (本編のかくれんぼ) でも効くか</summary>
+    public enum AnyModeScope
+    {
+        /// <summary>通常モードの仕組みの上でだけ効く (既定)</summary>
+        None,
+        /// <summary>この設定だけがどのモードでも効く (子は通常モード用)</summary>
+        Self,
+        /// <summary>この設定と子のすべてがどのモードでも効く</summary>
+        WithChildren,
+    }
+
     public abstract class OptionItem
     {
         #region static
@@ -60,6 +71,8 @@ namespace TownOfHostL
         public bool IsText { get; protected set; }
         /// <summary>この設定が前提にする試合の仕組み。その仕組みの無いモードでは画面に出さない (子は親の分も受け継ぐ)。</summary>
         public OptionTopic Topic { get; protected set; }
+        /// <summary>通常モードの役職と試合の仕組みの無いモード (本編のかくれんぼ) でも効くか。<see cref="SetAnyMode"/> で付ける</summary>
+        public AnyModeScope AnyMode { get; protected set; }
 
         public Dictionary<string, string> ReplacementDictionary
         {
@@ -146,6 +159,22 @@ namespace TownOfHostL
         public OptionItem SetHeader(bool value, string str = "") => Do(i => { i.IsHeader = value; if (str != "") i.IsHeaderName = str; });
         public OptionItem SetHidden(bool value) => Do(i => i.IsHidden = value);
         public OptionItem SetTopic(OptionTopic value) => Do(i => i.Topic = value);
+        /// <summary>
+        /// 通常モードの役職と試合の仕組みが休んでいる間 (本編のかくれんぼ) も効く印を付ける。その間はこの印のある設定だけを画面に出す。
+        /// 部屋の運営のように、モードに関係なく動く処理 (どのモードでも当たる束にある物) の設定にだけ付ける
+        /// </summary>
+        public OptionItem SetAnyMode(bool withChildren = true) => Do(i => i.AnyMode = withChildren ? AnyModeScope.WithChildren : AnyModeScope.Self);
+        /// <summary>自分か、子まで含めて印を付けた親が <see cref="SetAnyMode"/> を名乗っているか</summary>
+        public bool WorksInAnyMode
+        {
+            get
+            {
+                if (AnyMode != AnyModeScope.None) return true;
+                for (var o = Parent; o != null; o = o.Parent)
+                    if (o.AnyMode == AnyModeScope.WithChildren) return true;
+                return false;
+            }
+        }
         /// <summary>自分と親の話題を合わせた物。</summary>
         public OptionTopic AllTopics
         {

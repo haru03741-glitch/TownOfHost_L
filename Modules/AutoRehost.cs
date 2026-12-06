@@ -30,7 +30,8 @@ public static class AutoRehost
     {
         Enabled = StringOptionItem.Create("AutoRehost", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         Delay = IntegerOptionItem.Create("AutoRehostDelay", new(3, 60, 1), 5, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
