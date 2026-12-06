@@ -65,6 +65,7 @@ internal static class SettingsCover
     internal static void Reset()
     {
         Roots.Clear();
+        LowerChatNotice();
         Hidden.Clear();
         _covered = false;
     }
@@ -74,11 +75,13 @@ internal static class SettingsCover
 
     /// <summary>
     /// チャットが届いた時、左上に出る本編の知らせ (と未読の点) を設定画面の頁の手前に描く。
-    /// 本編の知らせは順番 0 のままなので、設定画面を開いていると頁の後ろに隠れて、届いたのが分からない
+    /// 本編の知らせは順番 0 のままなので、設定画面を開いていると頁の後ろに隠れて、届いたのが分からない。
+    /// 知らせに SortingGroup を付けると中の切り抜き (マスク) が効かなくなり、黒い帯が消えて吹き出しが崩れるので、
+    /// 付けるのは設定画面の頁が出ている間だけにし、閉じたら外す
     /// </summary>
     internal static void RaiseChatNotice(ChatController chat)
     {
-        if (!chat) return;
+        if (!chat || Roots.Count == 0) return;
         try
         {
             if (chat.chatNotification) Raise(chat.chatNotification.gameObject);
@@ -87,11 +90,20 @@ internal static class SettingsCover
         catch (System.Exception ex) { Logger.Warn($"チャットの知らせを手前に出せません: {ex.Message}", "SettingsCover"); }
     }
 
+    private static readonly List<UnityEngine.Rendering.SortingGroup> Raised = new();
+
     private static void Raise(GameObject go)
     {
         var g = go.GetComponent<UnityEngine.Rendering.SortingGroup>();
-        if (!g) g = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
+        if (!g) { g = go.AddComponent<UnityEngine.Rendering.SortingGroup>(); Raised.Add(g); }
         if (g.sortingOrder != ChatNoticeOrder) g.sortingOrder = ChatNoticeOrder;
+    }
+
+    // 付けた SortingGroup を外して、本編の知らせの描き方に戻す
+    internal static void LowerChatNotice()
+    {
+        foreach (var g in Raised) if (g) Object.Destroy(g);
+        Raised.Clear();
     }
 
     private static bool Covered()
