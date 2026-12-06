@@ -502,6 +502,9 @@ public static class PlayerControlCheckVanishPatch
         if (!phantom.IsAlive() || GameStates.InMeetingUntilWrapUp)
         {
             Logger.Info($"{phantom.GetNameWithRole()} : 死後か会議の間なので捨てる", "CheckVanish");
+            // 会議の中で捨てた押しは、本編の投票の終わり (PhantomRole.OnVotingComplete) が本人の画面を戻す。
+            // 会議の後 (追放の演出・暗転対策の戻しの前) に届いた押しは戻す物が無く、本人の画面が消える途中で止まるので、取り消しを本人にだけ返す
+            if (phantom.IsAlive() && phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId && AfterMeeting) CancelVanishForSelf(phantom);
             return false;
         }
 
@@ -549,8 +552,11 @@ public static class PlayerControlCheckVanishPatch
 
         return true;
     }
-    // 本人の画面だけで消えて戻す (他の人の画面では消えていない)
-    private static void CancelVanishForSelf(PlayerControl phantom)
+    /// <summary>会議の後で、ホストがまだ追放の締めの前にいる間か (会議の中と、通報から会議が始まるまでを除く)。</summary>
+    internal static bool AfterMeeting => GameStates.InGame && !MeetingHud.Instance && !MeetingStates.MeetingCalled;
+
+    /// <summary>本人の画面だけで消えて戻す (他の人の画面では消えていない)。</summary>
+    internal static void CancelVanishForSelf(PlayerControl phantom)
     {
         SendVanishToSelfOnly(phantom);
         _ = new LateTask(() =>

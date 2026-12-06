@@ -187,10 +187,13 @@ namespace TownOfHostL
                     // (受け取った確認を判定へ回す形は End K not の Modules/RPC.cs を参考にした)
                     if (AmongUsClient.Instance.AmHost && __instance.Data?.Role?.Role != RoleTypes.Phantom)
                     {
-                        if (GameStates.IsInTask && !ExileController.Instance && !AntiBlackout.IsCached
-                            && __instance.IsAlive() && !TempGhost.IsGhost(__instance)
+                        if (__instance.IsAlive() && !TempGhost.IsGhost(__instance)
                             && (RoleView.SelfRole(__instance) == RoleTypes.Phantom || RoleView.Screen(__instance, __instance) == RoleTypes.Phantom))
-                            __instance.CheckVanish();
+                        {
+                            if (GameStates.IsInTask && !ExileController.Instance && !AntiBlackout.IsCached) __instance.CheckVanish();
+                            // 会議の後の窓に届いた確認は、捨てると本人の画面が消える途中で止まるので、取り消しを本人にだけ返す (会議の中は本編の投票の終わりが戻す)
+                            else if (PlayerControlCheckVanishPatch.AfterMeeting) PlayerControlCheckVanishPatch.CancelVanishForSelf(__instance);
+                        }
                         return false;
                     }
                     break;
