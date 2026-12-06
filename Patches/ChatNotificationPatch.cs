@@ -16,7 +16,7 @@ static class ChatNotificationPatch
     static readonly Regex LeadingColor = new(@"^<color=#[0-9A-Fa-f]{6,8}>");
 
     [HarmonyPatch(typeof(ChatNotification), nameof(ChatNotification.SetUp))]
-    static class SetUpPatch
+    internal static class SetUpPatch
     {
         public static void Postfix(ChatNotification __instance, [HarmonyArgument(0)] PlayerControl sender)
         {
@@ -30,7 +30,7 @@ static class ChatNotificationPatch
     }
 
     [HarmonyPatch(typeof(ChatNotification), nameof(ChatNotification.Update))]
-    static class UpdatePatch
+    internal static class UpdatePatch
     {
         public static void Postfix(ChatNotification __instance)
         {
