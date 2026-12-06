@@ -31,6 +31,8 @@ namespace TownOfHostL
         #endregion
         public static void Create(TMPro.TextMeshPro baseText)
         {
+            // メニューへ戻るたびに呼ばれる。既にあるなら作らない (作っても Awake で消されるが、背景の絵は残ってしまう)
+            if (_instance != null) return;
             var Text = Instantiate(baseText);
             Text.fontSizeMax = Text.fontSizeMin = 2f;
             var instance = Text.gameObject.AddComponent<ErrorText>();
@@ -46,20 +48,15 @@ namespace TownOfHostL
             // 背景
             var bgObject = new GameObject("Background") { layer = LayerMask.NameToLayer("UI") };
             var bgRenderer = instance.background = bgObject.AddComponent<SpriteRenderer>();
-            var bgTexture = new Texture2D(Screen.width, 150, TextureFormat.ARGB32, false);
-            for (var x = 0; x < bgTexture.width; x++)
-            {
-                for (var y = 0; y < bgTexture.height; y++)
-                {
-                    bgTexture.SetPixel(x, y, new(0f, 0f, 0f, 0.6f));
-                }
-            }
-            bgTexture.Apply();
-            var bgSprite = Sprite.Create(bgTexture, new(0, 0, bgTexture.width, bgTexture.height), new(0.5f, 1f /* 上端の真ん中を中心とする */ ));
-            bgRenderer.sprite = bgSprite;
+            // 1 画素の半透明の黒を、幅 Screen.width 画素・高さ 150 画素ぶん (100 画素 = 1) へ引き伸ばす
+            var bgTexture = new Texture2D(1, 1, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp };
+            bgTexture.SetPixel(0, 0, new(0f, 0f, 0f, 0.6f));
+            bgTexture.Apply(false, true);
+            bgRenderer.sprite = Sprite.Create(bgTexture, new(0, 0, 1, 1), new(0.5f, 1f /* 上端の真ん中を中心とする */ ), 1f);
             var bgTransform = bgObject.transform;
             bgTransform.parent = instance.transform;
             bgTransform.localPosition = new(0f, TextOffsetY, 1f);
+            bgTransform.localScale = new(Screen.width / 100f, 1.5f, 1f);
             bgObject.SetActive(false);
         }
 
