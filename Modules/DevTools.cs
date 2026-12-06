@@ -18,7 +18,7 @@ public static class LogFile
     private static BepInEx.Logging.DiskLogListener FindListener()
         => BepInEx.Logging.Logger.Listeners.OfType<BepInEx.Logging.DiskLogListener>().FirstOrDefault();
 
-    /// <summary>BepInEx が今書いている LogOutput.log のパス。同時に複数起動して LogOutput.log.1 などになっている時もそちらを返す。</summary>
+    /// <summary>BepInEx が今書いている LogOutput.log のパス。LogOutput.log を書けずに LogOutput.log.1 などへ書いている時 (ほかの道具が開いたままの時など) もそちらを返す。</summary>
     public static string BepInExPath
     {
         get

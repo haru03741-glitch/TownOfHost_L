@@ -206,7 +206,7 @@ public static class BugReport
                 using var w = new StreamWriter(e.Open(), new UTF8Encoding(false));
                 w.Write(Mask(text));
             }
-            // この起動のログの最後の部分。作れなかった時は BepInEx が今書いている LogOutput.log (複数起動で .1 などになっていてもそちら)
+            // この起動のログの最後の部分。作れなかった時は BepInEx が今書いている LogOutput.log (書けずに .1 などへ書いている時はそちら)
             LogFile.Flush();
             var current = LogFile.CurrentPath;
             if (File.Exists(current))
