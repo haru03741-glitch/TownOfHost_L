@@ -47,6 +47,7 @@ public static class StartRoleLabel
             nextBuild = Time.unscaledTime + 0.25f;
             builtText = Text();
         }
+        if (!show) nextBuild = 0f; // 出し直す時は最初のフレームで組み直す
         var text = show ? builtText : "";
         if (text == "")
         {
