@@ -39,7 +39,7 @@ public class ClientActionItem
                 closeButton.Background.color = Palette.DisabledGrey;
                 var closePassiveButton = closeButton.GetComponent<PassiveButton>();
                 closePassiveButton.OnClick = new();
-                closePassiveButton.OnClick.AddListener(new Action(() =>
+                closePassiveButton.OnClick.AddListener(closeAction ??= (Action)(() =>
                 {
                     CustomBackground.gameObject.SetActive(false);
                 }));
@@ -76,7 +76,7 @@ public class ClientActionItem
                 }
                 var modOptionsPassiveButton = ModOptionsButton.GetComponent<PassiveButton>();
                 modOptionsPassiveButton.OnClick = new();
-                modOptionsPassiveButton.OnClick.AddListener(new Action(() =>
+                modOptionsPassiveButton.OnClick.AddListener(openAction ??= (Action)(() =>
                 {
                     CustomBackground.gameObject.SetActive(true);
                 }));
@@ -132,6 +132,8 @@ public class ClientActionItem
     // 項目そのものを渡すと、il2cpp のボタン → 処理 → 項目 → ボタン の輪になり、メニューが作り直されても
     // 古いボタンが回収されない (メニューを開くシーンごとに項目の数だけ残る)
     private static readonly Dictionary<string, ClientActionItem> Current = new();
+    // 閉じる・開くのボタンの処理も 1 回だけ il2cpp の形へ変えて使い回す
+    private static UnityAction closeAction, openAction;
     private static readonly Dictionary<string, UnityAction> Actions = new();
 
     private static UnityAction ClickActionFor(string name, ClientActionItem item)

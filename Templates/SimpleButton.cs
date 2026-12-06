@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine.Events;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -48,10 +50,29 @@ public class SimpleButton
         Button.transform.localPosition = localPosition;
         NormalSprite.color = normalColor;
         HoverSprite.color = hoverColor;
-        Button.OnClick.AddListener(action);
+        Button.OnClick.AddListener(ClickActionFor(name, action));
         Label.text = label;
         Button.gameObject.SetActive(isActive);
     }
+    // ボタンへ渡す処理は名前ごとに 1 回だけ il2cpp の形へ変え、押された時に名前から今の処理を引く
+    // (メニューへ戻ってボタンを作り直すたびに変えると、変えた分が解放されずに残る)
+    private static readonly Dictionary<string, Action> currentActions = new();
+    private static readonly Dictionary<string, UnityAction> clickActions = new();
+
+    private static UnityAction ClickActionFor(string name, Action action)
+    {
+        currentActions[name] = action;
+        if (!clickActions.TryGetValue(name, out var click))
+        {
+            click = (Action)(() =>
+            {
+                if (currentActions.TryGetValue(name, out var a)) a?.Invoke();
+            });
+            clickActions[name] = click;
+        }
+        return click;
+    }
+
     public PassiveButton Button { get; }
     public TextMeshPro Label { get; }
     public SpriteRenderer NormalSprite { get; }

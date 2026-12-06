@@ -51,6 +51,11 @@ namespace TownOfHostL
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
         public class GameStartManagerStartPatch
         {
+            // 取り消しのボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ロビーに入るたびに変えると、変えた分が残る)。
+            // __instance を捕まえると前のロビーの GameStartManager がずっと残るので、押された時の物を引く
+            private static UnityEngine.Events.UnityAction cancelAction;
+            private static UnityEngine.Events.UnityAction CancelAction => cancelAction ??= (Action)(() => { if (GameStartManager.InstanceExists) GameStartManager.Instance.ResetStartState(); });
+
             public static void Postfix(GameStartManager __instance)
             {
                 if (__instance == null) return;
@@ -88,8 +93,7 @@ namespace TownOfHostL
                     cancelButton.transform.localPosition = new(0f, -0.2f, 0f);
                     var buttonComponent = cancelButton.GetComponent<PassiveButton>();
                     buttonComponent.OnClick = new();
-                    // __instance を捕まえると前のロビーの GameStartManager がずっと残るので、押された時の物を引く
-                    buttonComponent.OnClick.AddListener((Action)(() => { if (GameStartManager.InstanceExists) GameStartManager.Instance.ResetStartState(); }));
+                    buttonComponent.OnClick.AddListener(CancelAction);
                     cancelButton.gameObject.SetActive(false);
                 }
                 catch (Exception ex)

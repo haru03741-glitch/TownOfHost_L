@@ -215,9 +215,22 @@ public class GameSettingMenuPatch
         btn.OnMouseOver = new UnityEngine.Events.UnityEvent();
         btn.OnMouseOut = new UnityEngine.Events.UnityEvent();
         btn.OnClick = new();
-        btn.OnClick.AddListener((Action)(() => menu.ChangeTab(tabNum, false)));
+        btn.OnClick.AddListener(TabAction(tabNum));
         menu.ControllerSelectable.Add(btn);
         Cats.Add(cat);
+    }
+
+    // 区分のボタンへ渡す処理は頁の番号ごとに 1 回だけ il2cpp の形へ変え、押された時に今開いている画面を引く
+    // (画面を開くたびに変えると、変えた分が解放されずに残る。画面を捕まえると閉じた画面も残る)
+    static readonly Dictionary<int, UnityEngine.Events.UnityAction> tabActions = new();
+    static UnityEngine.Events.UnityAction TabAction(int tabNum)
+    {
+        if (!tabActions.TryGetValue(tabNum, out var a))
+        {
+            a = (Action)(() => { if (OpenMenu) OpenMenu.ChangeTab(tabNum, false); });
+            tabActions[tabNum] = a;
+        }
+        return a;
     }
 
     // ボタンの左端に区分の絵 (クルーのポーズ)。字は絵の右の残りの幅へ寄せる

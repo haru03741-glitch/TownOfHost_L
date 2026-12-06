@@ -9,6 +9,8 @@ namespace TownOfHostL.Modules.ClientOptions;
 
 public static class ModUnloaderScreen
 {
+    // ボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (画面を作り直すたびに変えると、変えた分が残る)
+    private static UnityEngine.Events.UnityAction cancelAction, unloadAction;
     public static SpriteRenderer Popup { get; private set; }
     public static TextMeshPro WarnText { get; private set; }
     public static ToggleButtonBehaviour CancelButton { get; private set; }
@@ -34,7 +36,7 @@ public static class ModUnloaderScreen
         CancelButton.Text.text = Translator.GetString("Cancel");
         var cancelPassiveButton = CancelButton.GetComponent<PassiveButton>();
         cancelPassiveButton.OnClick = new();
-        cancelPassiveButton.OnClick.AddListener((Action)Hide);
+        cancelPassiveButton.OnClick.AddListener(cancelAction ??= (Action)Hide);
         CancelButton.gameObject.SetActive(true);
 
         UnloadButton = Object.Instantiate(optionsMenuBehaviour.DisableMouseMovement, Popup.transform);
@@ -44,7 +46,7 @@ public static class ModUnloaderScreen
         UnloadButton.Text.text = Translator.GetString("Unload");
         var unloadPassiveButton = UnloadButton.GetComponent<PassiveButton>();
         unloadPassiveButton.OnClick = new();
-        unloadPassiveButton.OnClick.AddListener(new Action(() =>
+        unloadPassiveButton.OnClick.AddListener(unloadAction ??= (Action)(() =>
         {
             ClientActionItem.CustomBackground.gameObject.SetActive(false);
             ClientActionItem.ModOptionsButton.gameObject.SetActive(false);

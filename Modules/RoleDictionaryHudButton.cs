@@ -10,6 +10,11 @@ namespace TownOfHostL.Modules;
 public static class RoleDictionaryHudButton
 {
     private const string Name = "Tohl_RoleDictButton";
+
+    // ボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ボタンを作るたびに変えると、変えた分が解放されずに残る)
+    private static UnityEngine.Events.UnityAction dictToggleAction, reportToggleAction;
+    private static UnityEngine.Events.UnityAction DictToggleAction => dictToggleAction ??= (Action)RoleDictionary.Toggle;
+    private static UnityEngine.Events.UnityAction ReportToggleAction => reportToggleAction ??= (Action)ReportWindow.Toggle;
     private static Sprite icon;
 
     private const string LobbyName = "Tohl_LobbyDictButton";
@@ -87,7 +92,7 @@ public static class RoleDictionaryHudButton
         StripPlacement(go);
         var pb = go.GetComponent<PassiveButton>();
         pb.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
-        pb.OnClick.AddListener((Action)ReportWindow.Toggle);
+        pb.OnClick.AddListener(ReportToggleAction);
         foreach (var r in go.GetComponentsInChildren<SpriteRenderer>(true))
             if (r.sprite && r.sprite == Icon) r.sprite = ReportIcon;
         return go;
@@ -208,7 +213,7 @@ public static class RoleDictionaryHudButton
             StripPlacement(lobbyButton);
             var pb = lobbyButton.GetComponent<PassiveButton>();
             pb.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
-            pb.OnClick.AddListener((Action)RoleDictionary.Toggle);
+            pb.OnClick.AddListener(DictToggleAction);
         }
         if (!lobbyButton.activeSelf) lobbyButton.SetActive(true);
         var c = chatButton.position;
@@ -229,7 +234,7 @@ public static class RoleDictionaryHudButton
         b.name = Name;
 
         b.OnClick = new UnityEngine.UI.Button.ButtonClickedEvent();
-        b.OnClick.AddListener((Action)RoleDictionary.Toggle);
+        b.OnClick.AddListener(DictToggleAction);
         foreach (var r in b.GetComponentsInChildren<SpriteRenderer>(true))
         {
             if (!r.sprite) continue;
