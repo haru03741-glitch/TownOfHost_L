@@ -9605,7 +9605,10 @@
   "Title.AllCooldown": "You can /ti d once every {0}.",
   "Title.AllNoCooldown": "You can /ti d any number of times.",
   "Title.CodeUsage": "Type /ti c <code> to receive a title or attribute (codes are handed out by the developers or on the website).",
-  "Title.CodeGot": "🎁 Received with the code: {0}\nWear it with /title (attributes: /title attr).",
+  "Title.CodeGot": [
+    "🎁 Received with the code: {0}",
+    "Wear it with /title (attributes: /title attr)."
+  ],
   "Title.CodeBad": "That code does not exist. Check it for typos.",
   "Title.CodeExpired": "That code has expired.",
   "Title.CodeUsedUp": "That code has been used up.",

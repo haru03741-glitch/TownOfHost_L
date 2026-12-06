@@ -10037,7 +10037,10 @@
   "Title.AllCooldown": "/ti d は {0} に 1 回引けます。",
   "Title.AllNoCooldown": "/ti d は何度でも引けます。",
   "Title.CodeUsage": "/ti c コード で二つ名・属性を受け取れます (コードは運営が配ったり、サイトでもらえたりします)。",
-  "Title.CodeGot": "🎁 コードで受け取りました: {0}\n/title (属性は /title attr) で付けられます。",
+  "Title.CodeGot": [
+    "🎁 コードで受け取りました: {0}",
+    "/title (属性は /title attr) で付けられます。"
+  ],
   "Title.CodeBad": "そのコードはありません。打ち間違いがないか確かめてください。",
   "Title.CodeExpired": "そのコードは期限が切れています。",
   "Title.CodeUsedUp": "そのコードはもう使い切られています。",
