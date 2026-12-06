@@ -359,7 +359,7 @@ public static class TitleSystem
         if (pc.AmOwner) Tick();
 #if DEBUG
         bool debugTitle = DebugTitle != null && pc.AmOwner;
-        bool want = GameStates.IsLobby && (debugTitle || shown.ContainsKey(pc.PlayerId));
+        bool want = GameStates.IsLobby && (debugTitle || shown.ContainsKey(pc.PlayerId) && !DevTag.HasTitle(pc.Data?.PlayerName));
 #else
         const bool debugTitle = false;
         // ホスト (TOHL) が二つ名を名前に載せて送っていれば、それが見えるので、手元では重ねて出さない

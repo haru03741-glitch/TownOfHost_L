@@ -851,7 +851,9 @@ public static class StandardIntroHelper
                         pc.Data.RpcSetTasks(taskids);
                     else
                     {
-                        Logger.Error($"{pc?.Data?.PlayerName} => taskIds is null", "AssignTask");
+                        // GM はタスクを持たないので、無いのが普通
+                        if (pc.Is(CustomRoles.GM)) Logger.Info($"{pc?.Data?.PlayerName} => GM なのでタスク無し", "AssignTask");
+                        else Logger.Error($"{pc?.Data?.PlayerName} => taskIds is null", "AssignTask");
                         pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(0));
                     }
                 }
