@@ -88,6 +88,12 @@ public static class VanillaHnsCommands
         bool moderator = TownOfHostL.Modules.Moderators.Is(player);
         if (moderator && IsEnd(args[0]))
         {
+            // ホストが /end をモデレーターに使わせないようにしている時は、通常モードと同じく断る
+            if (ChatCommandTable.Find("/end")?.IsModeratorRestricted == true)
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
+                return true;
+            }
             Logger.Info($"モデレーター {player.Data?.PlayerName}: {text}", "Moderator");
             VanillaHnsGameEnd.Abort($"モデレーター {player.Data?.PlayerName}");
             return true;
@@ -241,8 +247,14 @@ public static class VanillaHnsCommands
             try
             {
                 // 部屋の守り (禁止語・開始の催促の注意と自動キック) とミュートは、通常モードと同じに数える
-                if (TownOfHostL.Modules.ChatGuard.OnChat(sourcePlayer, chatText) == TownOfHostL.Modules.ChatGuard.Result.Kicked) return;
+                var guard = TownOfHostL.Modules.ChatGuard.OnChat(sourcePlayer, chatText);
+                if (guard == TownOfHostL.Modules.ChatGuard.Result.Kicked) return;
                 if (TownOfHostL.Modules.ChatMute.OnChat(sourcePlayer)) return;
+                // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか届かないので、コマンドでない物を送り直す (通常モードと同じ)
+                if (TownOfHostL.Modules.Net.ChatShield.Active && guard == TownOfHostL.Modules.ChatGuard.Result.None
+                    && !chatText.TrimStart().StartsWith("/cmd", StringComparison.OrdinalIgnoreCase)
+                    && TownOfHostL.Modules.Net.ChatShield.ShouldRelay(chatText))
+                    TownOfHostL.Modules.Net.ChatShield.Relay(sourcePlayer, (byte)RpcCalls.SendChat, w => w.Write(chatText));
                 if (!chatText.StartsWith('/')) return;
                 var answer = Answer(chatText);
                 if (answer == null)
