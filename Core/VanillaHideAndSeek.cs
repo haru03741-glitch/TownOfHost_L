@@ -294,6 +294,10 @@ public static class VanillaHideAndSeek
         }
         Players.Invalidate();
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
+        // 本編のかくれんぼの間 (と、ホストを引き継ぐ前) はバージョンの確認を送っていない。その間に入った TOHL の人は、
+        // 確認が届かないと本編のクライアントのまま扱われるので、通常モードへ戻った今送る
+        try { RPC.RpcVersionCheck(); }
+        catch (Exception ex) { Logger.Warn($"バージョンの確認を送れませんでした: {ex.Message}", "VanillaHideAndSeek"); }
         // 休んでいる間は抜けた人の版を消していない。休む前と別の人がいる番号 (空いた番号に入った別人) の版を捨てる
         // 客の間から戻った時 (控えが無い) は見ない。自分の版は消さない
         if (clientIdsAtSuspend.Count > 0)
