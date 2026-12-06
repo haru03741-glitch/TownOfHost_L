@@ -179,6 +179,7 @@ public static partial class Utils
         PlayerControl killer = info.AppearanceKiller, target = info.AttemptTarget;
 
         if (!target.Data.IsDead || GameStates.IsMeeting) return;
+        GameLog.OnDeath(target);
         foreach (var seer in Main.AllPlayerControls)
         {
             if (KillFlashCheck(info, seer))
@@ -1083,7 +1084,7 @@ public static partial class Utils
         }
         SendMessageAutoSplitAndClearSB(PlayerId, sb, formatTag: formatTag);
     }
-    public static void ShowKillLog(byte PlayerId = byte.MaxValue)
+    public static void ShowKillLog(byte PlayerId = byte.MaxValue, bool killsOnly = false)
     {
         string formatTag = $"<size=70%><line-height=1.6pic>";
 
@@ -1092,7 +1093,9 @@ public static partial class Utils
             SendMessageAutoSplit($"{formatTag}{GetString("CantUse.killlog")}", true, "", PlayerId, formatTag);
             return;
         }
-        SendMessageAutoSplit($"{formatTag}{EndGamePatch.KillLog}", true, "", PlayerId, formatTag);
+        // /kl k: キルだけの短い一覧 (誰が誰をどこで)
+        var log = killsOnly && !string.IsNullOrEmpty(GameLog.LastKillsText) ? GameLog.LastKillsText : EndGamePatch.KillLog;
+        SendMessageAutoSplit($"{formatTag}{log}", true, "", PlayerId, formatTag);
     }
 
     public static string GetTeamMark(CustomRoles role, int sizePer, bool sizeTag = true)

@@ -9698,6 +9698,13 @@
   "CmdCat.Other": "その他",
   "CmdCat.Dev": "開発用",
   "CommandUsage.Report": "内容",
+  "CommandUsage.Troll": "ID か名前 理由",
+  "Troll.HowTo": "荒らしの通報: /rp ID か名前 理由 (例: /rp 3 暴言をくり返す)。運営にだけ届き、相手には知らされません。ID は /id で見られます。",
+  "Troll.NotFound": "「{0}」という人が見つかりませんでした。/id で ID を見て、/rp ID 理由 と打ってください。",
+  "Troll.Self": "自分は通報できません。",
+  "Troll.TooFast": "続けて通報できません。1 分ほど待ってください。",
+  "Troll.Sent": "{0} を運営に通報しました。ありがとうございます。相手には知らされません。",
+  "Troll.NoRelay": "この部屋からは運営へ送れません。",
   "Report.HowTo": [
     "バグ: /bug 内容 (ホストのゲームのログが自動で付きます)",
     "要望: /req 内容",

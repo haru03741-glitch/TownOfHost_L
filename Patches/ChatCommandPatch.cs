@@ -44,6 +44,7 @@ namespace TownOfHostL
             Main.isChatCommand = true;
             // Webhook の URL には鍵が入っているのでログに残さない
             Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : Modules.WebLink.ForLog(text), "SendChat");
+            Modules.TrollReport.OnChat(PlayerControl.LocalPlayer, text);
 
             if (StripCmd(ref args)) text = string.Join(" ", args);
 

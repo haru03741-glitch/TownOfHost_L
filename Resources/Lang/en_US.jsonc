@@ -9266,6 +9266,13 @@
   "CmdCat.Other": "Other",
   "CmdCat.Dev": "Developer",
   "CommandUsage.Report": "<text>",
+  "CommandUsage.Troll": "<id|name> <reason>",
+  "Troll.HowTo": "Report a troll: /rp <id|name> <reason> (e.g. /rp 3 keeps insulting). Only the staff see it; the player is not told. See IDs with /id.",
+  "Troll.NotFound": "Could not find \"{0}\". Check the ID with /id, then type /rp <id> <reason>.",
+  "Troll.Self": "You cannot report yourself.",
+  "Troll.TooFast": "Please wait about a minute before reporting again.",
+  "Troll.Sent": "Reported {0} to the staff. Thank you. The player is not told.",
+  "Troll.NoRelay": "Reports cannot be sent from this room.",
   "Report.HowTo": [
     "Bug: /bug what happened (the host's game log is attached)",
     "Request: /req what you'd like",
