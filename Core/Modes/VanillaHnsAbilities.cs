@@ -76,6 +76,24 @@ public static class VanillaHnsAbilities
         finally { hostCall = false; }
     }
 
+    /// <summary>
+    /// ペットをかわいがった時 (ホストのみ)。透明化の最中のファントムなら、設定の長さを待たずにその場で姿を出す。
+    /// 本人の手元の長さは 1 秒なので、それを過ぎると本人の画面は姿を出す途中で止まり、能力のボタンでは戻れない。
+    /// 本編はその間もかわいがりを止めない (PlayerControl.CanPet はファントムの状態を見ない) ので、ペットを戻る口にする
+    /// </summary>
+    internal static void OnPet(PlayerControl pc)
+    {
+        if (!Active || !pc || pc.Data?.Role?.Role != RoleTypes.Phantom) return;
+        byte id = pc.PlayerId;
+        if (!usedAt.ContainsKey(id)) return;
+        pendingAppear.Remove(id);
+        Finished(id);
+        Logger.Info($"{pc.Data.PlayerName}: ペットで姿を出します", nameof(VanillaHnsAbilities));
+        hostCall = true;
+        try { pc.CheckAppear(true); }
+        finally { hostCall = false; }
+    }
+
     /// <summary>守護天使に守られているか。</summary>
     internal static bool IsGuarded(byte id) => protectedUntil.TryGetValue(id, out var t) && Now < t;
 

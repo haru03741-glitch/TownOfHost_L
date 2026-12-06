@@ -52,6 +52,7 @@ public static class PetAbility
             {
                 // 氷鬼で凍っている間は使えない
                 if (VanillaHnsFreeze.IsFrozen(pc.PlayerId)) return;
+                VanillaHnsAbilities.OnPet(pc);
                 VanillaHnsPortalMaker.OnPet(pc);
                 VanillaHnsMimic.OnPet(pc);
                 VanillaHnsFury.OnPet(pc);
