@@ -555,6 +555,39 @@ public class GameSettingMenuPatch
     }
 
     static bool backToGame;
+    // 本編のモードの切り替えで閉じた設定画面を開き直す。開き直す頁 (-1 で開き直さない) と、諦める時刻
+    static int reopenTab = -1;
+    static float reopenUntil;
+    static bool reopenClicked;
+    const float ReopenTimeout = 10f;
+
+    /// <summary>毎フレーム (設定画面が閉じていても)。モードの切り替えで閉じた設定画面を、切り替えが済んだら開き直す</summary>
+    internal static void TickReopen()
+    {
+        if (reopenTab < 0) return;
+        if (Time.realtimeSinceStartup > reopenUntil) { reopenTab = -1; reopenClicked = false; return; }
+        var client = AmongUsClient.Instance;
+        if (client == null || !client.AmHost || !LobbyBehaviour.Instance || !GameManager.Instance) return;
+        if (TownOfHostL.Core.VanillaHideAndSeek.IsSwitching) return;
+        if (GameStartManager.InstanceExists && GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) { reopenTab = -1; reopenClicked = false; return; }
+        if (!OpenMenu)
+        {
+            if (reopenClicked) return; // 押した後、画面ができるのを待つ
+            var pane = LobbyInfoPane.InstanceExists ? LobbyInfoPane.Instance : null;
+            var button = pane && pane.EditButton ? pane.EditButton.TryCast<PassiveButton>() : null;
+            if (!button || !button.isActiveAndEnabled) return;
+            reopenClicked = true;
+            button.OnClick.Invoke();
+            return;
+        }
+        // 左の列ができてから頁を替える (Start で作る)
+        if (Cats.Count == 0) return;
+        var tab = reopenTab;
+        reopenTab = -1;
+        reopenClicked = false;
+        if (tab != ModGameOptionsMenu.TabIndex && (tab == 1 || Cats.Any(c => c.TabNum == tab))) OpenMenu.ChangeTab(tab, false);
+    }
+
     static GameMode shownMode;
     static AmongUs.GameOptions.GameModes openVanillaMode;
 
@@ -566,6 +599,9 @@ public class GameSettingMenuPatch
         var vanillaMode = GameOptionsManager.Instance != null ? GameOptionsManager.Instance.currentGameMode : openVanillaMode;
         if (vanillaMode != openVanillaMode)
         {
+            // 閉じたままにせず、モードの切り替えが済んだら同じ頁で開き直す
+            reopenTab = ModGameOptionsMenu.TabIndex;
+            reopenUntil = Time.realtimeSinceStartup + ReopenTimeout;
             OpenMenu.Close();
             return;
         }

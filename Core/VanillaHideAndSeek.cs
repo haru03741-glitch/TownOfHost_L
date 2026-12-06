@@ -42,6 +42,8 @@ public static class VanillaHideAndSeek
     private const float SpawnDelay = 0.8f;
 
     public static bool IsSuspended => state == State.Suspended;
+    /// <summary>ロビーでのモードの切り替えの途中か (予約・GameManager の出し直し・TOHL を戻す待ち)</summary>
+    public static bool IsSwitching => requested != null || spawnAt >= 0f || resumeAfterSpawn;
     /// <summary>客として部屋にいて、TOHL のホストの処理を外している間</summary>
     public static bool IsClientMode => state == State.Client;
 
@@ -499,7 +501,14 @@ public static class VanillaHideAndSeek
     public class Driver : MonoBehaviour
     {
         public Driver(IntPtr ptr) : base(ptr) { }
-        public void Update() => Tick();
+        public void Update()
+        {
+            Tick();
+            if (state == State.Unloaded) return;
+            // モードの切り替えで閉じた設定画面を開き直す (休んでいる間も動かす)
+            try { GameSettingMenuPatch.TickReopen(); }
+            catch (Exception ex) { Logger.Exception(ex, "GameSettingMenuPatch.TickReopen"); }
+        }
         // 冬の雪は、本編のかくれんぼで TOHL を休ませている間も降らせる (通常モードの束の毎フレームの処理は外れる)
         public void LateUpdate()
         {
