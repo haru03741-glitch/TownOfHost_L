@@ -78,6 +78,8 @@ public static class ScreenRescue
             void Go()
             {
                 if (pc == null || pc.Data == null || pc.Data.Disconnected || !GameStates.IsInGame || GameEndChecker.BlocksRoleSend) return;
+                // ずらしている間に会議が開き始めたら、本物の会議の画面を壊さないよう見えない会議と重ねない (会議明けの湧く場面で SpawnStuckWatch がまた見張る)
+                if (MeetingStates.MeetingCalled) return;
                 try { Rescue(pc); }
                 catch (Exception ex) { Logger.Exception(ex, Tag); }
             }
