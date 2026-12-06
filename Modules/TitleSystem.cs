@@ -239,6 +239,28 @@ public static class TitleSystem
         return ((int)res.StatusCode, error, title, next);
     }
 
+    /// <summary>コードで受け取る (運営が Discord の /title code_new で発行した物・サイトで 1 人 1 本ずつ配った物)</summary>
+    static async Task<(int code, string error, List<Title> got, string kind, int max)> PostRedeem(string fc, string hostFc, string key, string code, string name)
+    {
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["code"] = code, ["name"] = name ?? "" });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var res = await http.PostAsync($"{BaseUrl}/titles/redeem", content).ConfigureAwait(false);
+        string error = "", kind = "title";
+        int max = 16;
+        var got = new List<Title>();
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            var r = doc.RootElement;
+            error = ReadString(r, "error");
+            if (ReadString(r, "kind") == "attr") kind = "attr";
+            if (r.TryGetProperty("max", out var m) && m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var mi)) max = mi;
+            got = ReadList(r, "got");
+        }
+        catch { }
+        return ((int)res.StatusCode, error, got, kind, max);
+    }
+
     /// <summary>次に引けるまでの残り (例: 3 時間 20 分・45 秒)</summary>
     static string Remaining(long nextMs) => Duration(DateTimeOffset.FromUnixTimeMilliseconds(nextMs) - DateTimeOffset.UtcNow);
     static string Duration(TimeSpan left)
@@ -479,6 +501,36 @@ public static class TitleSystem
             }
             // 属性: /title attr (一覧)・/title attr 番号 (付ける)・/title attr off (外す)
             var words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            // コード: /title code コード [自分で決める名前]
+            if (words.Length > 0 && words[0].ToLowerInvariant() is "code" or "redeem" or "コード")
+            {
+                var parts = words.Length > 1 ? words[1].Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries) : Array.Empty<string>();
+                if (parts.Length == 0) { reply(GetString("Title.CodeUsage")); return; }
+                var codeText = parts[0];
+                var name = parts.Length > 1 ? parts[1].Trim() : "";
+                var (rc, rerr, got, rkind, max) = await PostRedeem(fc, hostFc, key, codeText, name).ConfigureAwait(false);
+                if (rc == 200 && got.Count > 0)
+                {
+                    RefreshSoon();
+                    var names = string.Join(" ", got.Select(t => (t.IsAttr ? GetString("Title.KindAttr") + " " : "") + Colored(t) + CountMark(t)));
+                    reply(string.Format(GetString("Title.CodeGot"), names));
+                    return;
+                }
+                reply(rerr switch
+                {
+                    "bad_code" => GetString("Title.CodeBad"),
+                    "expired" => GetString("Title.CodeExpired"),
+                    "used_up" => GetString("Title.CodeUsedUp"),
+                    "already" => GetString("Title.CodeAlready"),
+                    "name_required" => string.Format(GetString("Title.CodeNameRequired"), GetString(rkind == "attr" ? "Title.KindAttr" : "Title.KindTitle"), codeText, max),
+                    "bad_name" => string.Format(GetString("Title.CodeBadName"), max),
+                    "too_many" => GetString("Title.CodeTooMany"),
+                    "too_fast" => GetString("Title.CodeTooFast"),
+                    "key_required" => GetString("Title.KeyRequired"),
+                    _ => GetString("Title.ServerError"),
+                });
+                return;
+            }
             if (words.Length > 0 && words[0].ToLowerInvariant() is "attr" or "attribute" or "属性")
             {
                 var rest = words.Length > 1 ? words[1].Trim() : "";

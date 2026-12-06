@@ -829,6 +829,9 @@ namespace TownOfHostL
         public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, string chatText)
         {
             if (chatText != null && chatText.TrimStart('\n', '\r', ' ').StartsWith("/cmd")) return false;
+            // ホストの画面には、他の人が打ったコマンド (/cmd 無しも) を出さない。コマンドの処理は電文を受けた所 (OnReceiveChat) で走る
+            if (chatText != null && sourcePlayer != null && !sourcePlayer.AmOwner && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost
+                && !TownOfHostL.Core.CustomNetObject.Is(sourcePlayer) && chatText.TrimStart().StartsWith('/')) return false;
             return true;
         }
         public static void Postfix(string chatText)
