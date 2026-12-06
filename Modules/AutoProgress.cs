@@ -15,6 +15,8 @@ namespace TownOfHostL.Modules;
 /// NextGame の再試行と、開始前に人数と外見が落ち着くのを待つ条件は TownOfHost-hamo
 /// (rar006/TownOfHost-hamo@f7b00a9e Patches/AutoReturnToRoomPatch.cs・AutoStartWhenTimerLowPatch.cs) を元にした。
 /// </remarks>
+// 本編のかくれんぼで TOHL が休んでいる間も動かす (通常モードの束に置くと、かくれんぼの部屋では戻らず始まらない)
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 public static class AutoProgress
 {
     public static OptionItem ReturnToLobby;
@@ -185,7 +187,9 @@ public static class AutoProgress
             }
             lobbyTimer += Time.deltaTime;
 
-            var full = Main.NormalOptions != null && count >= Main.NormalOptions.MaxPlayers;
+            var hns = TownOfHostL.Core.VanillaHideAndSeek.IsSuspended;
+            var max = hns ? GameOptionsManager.Instance?.currentHideNSeekGameOptions?.MaxPlayers : Main.NormalOptions?.MaxPlayers;
+            var full = max != null && count >= max;
             var limit = full ? Mathf.Min(AutoStartFullWait.GetInt(), AutoStartWait.GetInt()) : AutoStartWait.GetInt();
             lastLimit = limit;
             if (lobbyTimer < limit || !IsReadyToStart(count)) return;
@@ -194,8 +198,9 @@ public static class AutoProgress
             Logger.Info($"ロビーで {limit} 秒経ち {count} 人が揃ったので始める", "AutoStart");
             if (!GameStartManager.InstanceExists) return;
             var gsm = GameStartManager.Instance;
-            // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す
-            if (!GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
+            // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す。
+            // かくれんぼの間は TOHL の開始の準備を通さない (本編の開始ボタンと同じく、そのまま秒読みへ)
+            if (!hns && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
             gsm.countDownTimer = 5f;
             gsm.startState = GameStartManager.StartingStates.Countdown;
             autoCountdown = true;
