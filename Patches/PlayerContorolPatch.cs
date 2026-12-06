@@ -484,8 +484,13 @@ public static class PlayerControlCheckVanishPatch
             return true;
         }
 
-        if (FirstTurnMeeting.BeforeFirstMeeting) return false;
         var phantom = __instance;
+        if (FirstTurnMeeting.BeforeFirstMeeting)
+        {
+            // 押した客の画面は消える途中になり、ホストの許可を待ち続ける。能力を使わない時と同じ取り消しを本人にだけ返す
+            if (phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId) CancelVanishForSelf(phantom);
+            return false;
+        }
         Logger.Info($"{phantom.GetNameWithRole()} : CheckVanishStart", "CheckVanish");
         // 死んだ後や会議・追放の演出の間に届いた要求では、役職の能力 (ワンクリックのボタンなど) を起こさず、消えさせもしない
         if (!phantom.IsAlive() || GameStates.InMeetingUntilWrapUp)
@@ -517,11 +522,7 @@ public static class PlayerControlCheckVanishPatch
             {
                 if (phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId)
                 {
-                    SendVanishToSelfOnly(phantom);
-                    _ = new LateTask(() =>
-                    {
-                        if (phantom != null && phantom.IsAlive()) SendAppearToSelfOnly(phantom);
-                    }, 1.0f, "PhantomVanishCancel");
+                    CancelVanishForSelf(phantom);
                 }
                 else
                 {
@@ -541,6 +542,15 @@ public static class PlayerControlCheckVanishPatch
         }
 
         return true;
+    }
+    // 本人の画面だけで消えて戻す (他の人の画面では消えていない)
+    private static void CancelVanishForSelf(PlayerControl phantom)
+    {
+        SendVanishToSelfOnly(phantom);
+        _ = new LateTask(() =>
+        {
+            if (phantom != null && phantom.IsAlive()) SendAppearToSelfOnly(phantom);
+        }, 1.0f, "PhantomVanishCancel");
     }
     private static void SendVanishToSelfOnly(PlayerControl phantom)
     {
