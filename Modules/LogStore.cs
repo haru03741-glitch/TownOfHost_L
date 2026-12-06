@@ -30,7 +30,28 @@ public sealed class LogStore : ILogListener
     /// <summary>この起動のログファイル。作れなかった時は null。</summary>
     public static string CurrentPath { get; private set; }
     /// <summary>この起動より前の、いちばん新しいログファイル (落ちて起動し直した時の報告に付ける)。無ければ null。</summary>
-    public static string PreviousPath { get; private set; }
+    public static string PreviousPath
+    {
+        get
+        {
+            // 要る時 (報告を作る時) に 1 回だけ探す。起動の時に探すと、ファイルの多い時に起動が遅れる
+            if (previousSearched) return previous;
+            previousSearched = true;
+            try
+            {
+                var me = Path.GetFileName(CurrentPath ?? "");
+                // 同時に動いている別の起動が書いているファイルは「前の起動」ではないので飛ばす
+                previous = new DirectoryInfo(Folder).EnumerateFiles("*.log")
+                    .Where(f => !string.Equals(f.Name, me, StringComparison.OrdinalIgnoreCase) && f.CreationTimeUtc <= startedUtc)
+                    .OrderByDescending(f => f.CreationTimeUtc).FirstOrDefault(f => !InUse(f.FullName))?.FullName;
+            }
+            catch { previous = null; }
+            return previous;
+        }
+    }
+    static string previous;
+    static bool previousSearched;
+    static DateTime startedUtc;
 
     static LogStore instance;
     static readonly UTF8Encoding Utf8 = new(false);
@@ -71,7 +92,7 @@ public sealed class LogStore : ILogListener
         try
         {
             Folder = Directory.CreateDirectory(Path.Combine(rootFolder, "Sessions")).FullName;
-            PreviousPath = new DirectoryInfo(Folder).EnumerateFiles("*.log").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()?.FullName;
+            startedUtc = DateTime.UtcNow;
             var now = DateTime.Now;
             string stem = Path.Combine(Folder, $"{now:yyyy-MM-dd_HH.mm.ss}_p{Environment.ProcessId}");
             string path = stem + ".log";
@@ -284,6 +305,18 @@ public sealed class LogStore : ILogListener
         catch { }
     }
 
+    /// <summary>別の起動が書いている最中か (書き手は FileShare.Read で開くので、共有なしでは開けない)。</summary>
+    static bool InUse(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+            return false;
+        }
+        catch (IOException) { return true; }
+        catch { return false; }
+    }
+
     static void Cleanup()
     {
         try
@@ -302,7 +335,7 @@ public sealed class LogStore : ILogListener
                 // 本数の上限は出来事の無い起動だけで数える (試験で何度も起動しても、出来事のログが押し出されない)
                 bool tooMany = !incident && ++plain > KeepFiles;
                 bool tooBig = total + f.Length > KeepBytes;
-                if (tooOld || tooMany || tooBig)
+                if ((tooOld || tooMany || tooBig) && !InUse(f.FullName))
                 {
                     try
                     {
