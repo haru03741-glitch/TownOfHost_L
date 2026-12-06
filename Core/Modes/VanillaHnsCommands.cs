@@ -19,13 +19,6 @@ namespace TownOfHostL.Core.Modes;
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsCommands
 {
-    // 同じ客への返事の間隔。続けて打たれても送る数を抑える
-    private const float ReplyInterval = 2f;
-    private static readonly Dictionary<byte, float> lastReplyAt = new();
-
-    /// <summary>ロビーに戻った時に呼ぶ。返事の間隔は部屋や試合をまたいで持ち越さない。</summary>
-    public static void Reset() => lastReplyAt.Clear();
-
     /// <summary>
     /// かくれんぼの間も通常モードのコマンド表から受けるコマンド (表の最初の名前)。
     /// 役職・会議・試合の勝ち負けに触れる物 (/sr・/kill・/w など) は、本編のかくれんぼには無い仕組みを動かすので入れない
@@ -41,9 +34,9 @@ public static class VanillaHnsCommands
         "/title", "/ready", "/bug",
     };
 
-    private static ChatCommand FindTableCommand(ref string[] args)
+    // 呼ぶ側で /cmd を外してから渡す
+    private static ChatCommand FindTableCommand(string[] args)
     {
-        ChatCommands.StripCmd(ref args);
         var command = ChatCommandTable.Find(args[0]);
         return command != null && TableCommands.Contains(command.Names[0]) ? command : null;
     }
@@ -62,21 +55,12 @@ public static class VanillaHnsCommands
             VanillaHnsGameEnd.Abort("/end");
             return true;
         }
-        var command = FindTableCommand(ref args);
+        var command = FindTableCommand(args);
         if (command == null) return false;
         Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : TownOfHostL.Modules.WebLink.ForLog(text), "VanillaHnsCommands");
-        var ctx = new ChatCommandContext(args, PlayerControl.LocalPlayer, chat);
-        Main.isChatCommand = true;
-        try
-        {
-            command.Local?.Invoke(ctx);
-            if (command.Host != null) using (Utils.OneReply()) command.Host(ctx);
-        }
-        catch (Exception ex) { Logger.Exception(ex, "VanillaHnsCommands.Host"); }
+        // 動かし方 (自分の画面の処理 → ホストの処理 → 入力欄の戻し) は通常モードと同じ部品で
+        try { return ChatCommands.RunTyped(chat, command, args); }
         finally { Main.isChatCommand = false; }
-        chat.freeChatField.textArea.Clear();
-        if (!string.IsNullOrEmpty(ctx.CancelText)) chat.freeChatField.textArea.SetText(ctx.CancelText);
-        return command.Local != null || command.Host != null;
     }
 
     /// <summary>客が送ったコマンドを通常モードの表で動かす (モデレーターはホストの処理も)。受けたら true</summary>
@@ -94,47 +78,16 @@ public static class VanillaHnsCommands
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
                 return true;
             }
-            Logger.Info($"モデレーター {player.Data?.PlayerName}: {text}", "Moderator");
+            Logger.Info($"モデレーター {player.Data?.PlayerName}: {TownOfHostL.Modules.WebLink.ForLog(text)}", "Moderator");
             VanillaHnsGameEnd.Abort($"モデレーター {player.Data?.PlayerName}");
             return true;
         }
-        var command = FindTableCommand(ref args);
+        var command = FindTableCommand(args);
         if (command == null) return false;
-        if (moderator && command.ForModerator && command.Host != null)
-        {
-            if (command.IsModeratorRestricted)
-            {
-                if (command.Remote == null)
-                {
-                    Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
-                    return true;
-                }
-            }
-            else
-            {
-                Logger.Info($"モデレーター {player.Data?.PlayerName}: {text}", "Moderator");
-                try { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
-                catch (Exception ex) { Logger.Exception(ex, "Moderator"); }
-                return true;
-            }
-        }
+        // モデレーター・禁止・返事の間隔の決まりは、通常モードと同じ部品で見る
+        if (ChatCommands.TryRunAsModerator(player, command, args, text)) return true;
         if (command.Remote == null) return false;
-        if (!TakeReplySlot(player)) return true;
-        if (command.IsRestricted)
-        {
-            Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
-            return true;
-        }
-        try { using (Utils.OneReply()) command.Remote(new ChatCommandContext(args, player, null)); }
-        catch (Exception ex) { Logger.Exception(ex, "VanillaHnsCommands.Remote"); }
-        return true;
-    }
-
-    private static bool TakeReplySlot(PlayerControl player)
-    {
-        float now = Time.realtimeSinceStartup;
-        if (lastReplyAt.TryGetValue(player.PlayerId, out var last) && now - last < ReplyInterval) return false;
-        lastReplyAt[player.PlayerId] = now;
+        if (ChatCommands.TryTakeReplySlot(player)) ChatCommands.RunRemote(player, command, args);
         return true;
     }
 
@@ -262,7 +215,7 @@ public static class VanillaHnsCommands
                     RunAsRemote(sourcePlayer, chatText);
                     return;
                 }
-                if (!TakeReplySlot(sourcePlayer)) return;
+                if (!ChatCommands.TryTakeReplySlot(sourcePlayer)) return;
                 VanillaHideAndSeekRoles.SendChatTo(sourcePlayer.OwnerId, answer);
             }
             catch (Exception ex) { Logger.Exception(ex, "VanillaHnsCommands"); }

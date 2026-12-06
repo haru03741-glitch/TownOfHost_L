@@ -227,7 +227,6 @@ public static class VanillaHideAndSeekRoles
         originalPets.Clear();
         assigned.Clear();
         VanillaHnsPortalMaker.Reset();
-        VanillaHnsCommands.Reset();
         VanillaHnsGameEnd.Reset();
         if (pendingResult == null) return;
         // 前の試合の結果を、別の部屋や次のロビーで出し直さない

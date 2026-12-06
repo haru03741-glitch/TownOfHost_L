@@ -40,8 +40,6 @@ namespace TownOfHostL
             // /link と二つ名の引換コードは入力の履歴にもログにも残さない (履歴は Remember の中で外す)
             ChatInput.Remember(text);
             string[] args = text.Split(' ');
-            var canceled = false;
-            var cancelVal = "";
             Main.isChatCommand = true;
             // Webhook の URL には鍵が入っているのでログに残さない
             Logger.Info(text.Contains("/webhook ", StringComparison.OrdinalIgnoreCase) ? "/webhook ***" : Modules.WebLink.ForLog(text), "SendChat");
@@ -74,31 +72,8 @@ namespace TownOfHostL
             if (AmongUsClient.Instance.AmHost && command == null) ChatPushOut.Record(PlayerControl.LocalPlayer, text);
             if (AmongUsClient.Instance.AmHost && command == null) Modules.LobbyPoll.TryVote(PlayerControl.LocalPlayer, text);
 
-            // 自分の画面だけで動くコマンド (ホストでなくても使える)
-            var ctx = new ChatCommandContext(args, PlayerControl.LocalPlayer, __instance);
-            var local = command?.Local;
-            // コマンドの例外で前置きが途中で止まり、入力欄の文字やコマンド中の旗が残らないよう囲う
-            try { local?.Invoke(ctx); }
-            catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Local"); }
-            canceled = local != null;
-            Main.isChatCommand = local != null;
-            if (AmongUsClient.Instance.AmHost)
-            {
-                var host = command?.Host;
-                // コマンド 1 回の返事 (何通に分かれても) を、送信待ちの上限で途中から削らない
-                try { using (Utils.OneReply()) host?.Invoke(ctx); }
-                catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Host"); }
-                canceled |= host != null;
-                Main.isChatCommand = host != null;
-            }
-            cancelVal = ctx.CancelText;
-            if (canceled)
-            {
-                Logger.Info("Command Canceled", "ChatCommand");
-                __instance.freeChatField.textArea.Clear();
-                __instance.freeChatField.textArea.SetText(cancelVal);
-            }
-            return !canceled;
+            // 自分の画面だけで動くコマンド (ホストでなくても使える) と、ホストの処理
+            return !RunTyped(__instance, command, args);
         }
         public static void SendCustomChat(string SendName, string command, string name, PlayerControl sender = null)
         {
@@ -518,15 +493,86 @@ namespace TownOfHostL
             }
         }
         // 客 1 人あたり、返事は ReplyInterval 秒に 1 回まで。連打の返事が溜まると、同じ宛先への送信が続いて公式サーバーに切られる恐れがある
-        private const float ReplyInterval = 2f;
+        // (本編のかくれんぼの間のコマンドも同じ枠を使う)
+        internal const float ReplyInterval = 2f;
         private static readonly Dictionary<byte, float> lastReplyAt = new();
-        private static bool TryTakeReplySlot(PlayerControl player)
+        internal static bool TryTakeReplySlot(PlayerControl player)
         {
             if (player == null || player.AmOwner) return true;
             float now = UnityEngine.Time.realtimeSinceStartup;
             if (lastReplyAt.TryGetValue(player.PlayerId, out var last) && now - last < ReplyInterval) return false;
             lastReplyAt[player.PlayerId] = now;
             return true;
+        }
+
+        // ---- コマンドを動かす所 (通常モードと本編のかくれんぼで共通。権限・禁止の決まりをここだけに置く) ----
+
+        /// <summary>
+        /// ホスト (と TOHL を入れた人) が打ったコマンドを動かす: 自分の画面の処理 (Local) → ホストならホストの処理 (Host)。
+        /// 動かしたら入力欄を空にして (取り消しの文があれば戻して) true。Main.isChatCommand はホストの処理の有無で残す
+        /// </summary>
+        internal static bool RunTyped(ChatController chat, ChatCommand command, string[] args)
+        {
+            var ctx = new ChatCommandContext(args, PlayerControl.LocalPlayer, chat);
+            var local = command?.Local;
+            // コマンドの例外で前置きが途中で止まり、入力欄の文字やコマンド中の旗が残らないよう囲う
+            try { local?.Invoke(ctx); }
+            catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Local"); }
+            bool canceled = local != null;
+            Main.isChatCommand = local != null;
+            if (AmongUsClient.Instance.AmHost)
+            {
+                var host = command?.Host;
+                // コマンド 1 回の返事 (何通に分かれても) を、送信待ちの上限で途中から削らない
+                try { using (Utils.OneReply()) host?.Invoke(ctx); }
+                catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Host"); }
+                canceled |= host != null;
+                Main.isChatCommand = host != null;
+            }
+            if (canceled)
+            {
+                Logger.Info("Command Canceled", "ChatCommand");
+                chat.freeChatField.textArea.Clear();
+                chat.freeChatField.textArea.SetText(ctx.CancelText);
+            }
+            return canceled;
+        }
+
+        /// <summary>
+        /// モデレーターが打ったホストのコマンドを動かす。受けたら true。
+        /// ホストがモデレーターに使わせないようにしたコマンドは断って true (誰でも使える形 (Remote) があれば false にしてそちらへ回す)
+        /// </summary>
+        internal static bool TryRunAsModerator(PlayerControl player, ChatCommand command, string[] args, string text)
+        {
+            if (command == null || !command.ForModerator || command.Host == null || !Modules.Moderators.Is(player)) return false;
+            if (command.IsModeratorRestricted)
+            {
+                if (command.Remote != null) return false;
+                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
+                return true;
+            }
+            // ホストが選んだ人なので、返事の間隔の制限はかけない
+            Logger.Info($"モデレーター {player.Data?.PlayerName}: {Modules.WebLink.ForLog(text)}", "Moderator");
+            try { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
+            catch (Exception ex) { Logger.Exception(ex, "Moderator"); }
+            return true;
+        }
+
+        /// <summary>
+        /// 他の人が打ったコマンドの、誰でも使える形 (Remote) を動かす (返事の枠を取った後に呼ぶ)。ホストが使えなくしたコマンドは断る。
+        /// hintCmd: 見せたくないコマンドを /cmd 無しで打った人に、/cmd を付ける案内を先に送る
+        /// </summary>
+        internal static void RunRemote(PlayerControl player, ChatCommand command, string[] args, bool hintCmd = false)
+        {
+            if (command?.Remote == null) return;
+            if (command.IsRestricted)
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
+                return;
+            }
+            if (hintCmd) Utils.SendMessageAutoSplit(GetString("Message.UseCmdToHide"), true, sendTo: player.PlayerId);
+            try { using (Utils.OneReply()) command.Remote(new ChatCommandContext(args, player, null)); }
+            catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Remote"); }
         }
         public static void OnReceiveChat(PlayerControl player, string text)
         {
@@ -565,21 +611,8 @@ namespace TownOfHostL
             else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
             bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
-            // モデレーターはホストの一部のコマンドを使える (ホストが選んだ人なので、返事の間隔の制限はかけない)
-            if (command != null && command.ForModerator && command.Host != null && Modules.Moderators.Is(player)
-                && command.IsModeratorRestricted && command.Remote == null)
-            {
-                // ホストがモデレーターに使わせないようにしたコマンド
-                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
-                return;
-            }
-            if (command != null && command.ForModerator && command.Host != null && Modules.Moderators.Is(player) && !command.IsModeratorRestricted)
-            {
-                Logger.Info($"モデレーター {player.Data?.PlayerName}: {text}", "Moderator");
-                try { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
-                catch (Exception ex) { Logger.Exception(ex, "Moderator"); }
-                return;
-            }
+            // モデレーターはホストの一部のコマンドを使える
+            if (TryRunAsModerator(player, command, args, text)) return;
             // ロビーの投票中は、数字だけの発言を票にする
             if (Modules.LobbyPoll.TryVote(player, text)) return;
             // 返事をしない発言はここで終わる
@@ -600,15 +633,7 @@ namespace TownOfHostL
                 }
             }
 
-            if (command == null) return;
-            if (command.Remote == null) return;
-            if (command.IsRestricted)
-            {
-                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
-                return;
-            }
-            if (pushedOut) Utils.SendMessageAutoSplit(GetString("Message.UseCmdToHide"), true, sendTo: player.PlayerId);
-            using (Utils.OneReply()) command.Remote(new ChatCommandContext(args, player, null));
+            RunRemote(player, command, args, hintCmd: pushedOut);
         }
     }
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.Update))]
