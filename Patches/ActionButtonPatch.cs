@@ -3,6 +3,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches;
 
 [HarmonyPatch(typeof(SabotageButton), nameof(SabotageButton.DoClick))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SabotageButtonDoClickPatch
 {
     public static bool Prefix()

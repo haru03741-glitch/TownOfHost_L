@@ -100,6 +100,7 @@ public static class FreePlayRole
     }
 
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.DisconnectInternal))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class DisconnectPatch
     {
         public static void Prefix()

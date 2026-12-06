@@ -4,6 +4,7 @@ using TownOfHostL.Roles.Core;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(GameData), nameof(GameData.RecomputeTaskCounts))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class CustomTaskCountsPatch
     {
         public static bool Prefix(GameData __instance)
@@ -40,6 +41,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(GameData), nameof(GameData.CompleteTask))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class CompleteTaskPatch
     {
         public static bool Prefix(PlayerControl pc, uint taskId)

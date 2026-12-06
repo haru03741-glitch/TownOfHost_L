@@ -109,6 +109,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
         return list.Count > 0 ? list[0] : CustomRoles.Impostor;
     }
     [HarmonyLib.HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoStartGame))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class PickHaveRolePatch
     {
         public static void Prefix()

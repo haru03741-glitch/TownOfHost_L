@@ -74,6 +74,7 @@ public static class MeetingExtras
     static int nextMark;
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class MeetingUpdatePatch
     {
         public static void Postfix(MeetingHud __instance)

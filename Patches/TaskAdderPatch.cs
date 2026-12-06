@@ -8,6 +8,7 @@ using TownOfHostL.Roles.Core;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(TaskAdderGame), nameof(TaskAdderGame.ShowFolder))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ShowFolderPatch
     {
         private static TaskFolder CustomRolesFolder;
@@ -77,6 +78,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(TaskAddButton), nameof(TaskAddButton.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class TaskAddButtonUpdatePatch
     {
         public static bool Prefix(TaskAddButton __instance)
@@ -97,6 +99,7 @@ namespace TownOfHostL
     // 役職のファイルの Role は Unity に無い RoleBehaviour (new で作った物) なので、本編の Start はタスクのファイルとして扱い、
     // FindTaskByType で NullReferenceException を出す (役職の数だけ)。Start で決める物は無く、選ばれている印は Update の前置で付ける
     [HarmonyPatch(typeof(TaskAddButton), nameof(TaskAddButton.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class TaskAddButtonStartPatch
     {
         public static bool Prefix(TaskAddButton __instance)
@@ -111,6 +114,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(TaskAddButton), nameof(TaskAddButton.AddTask))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class AddTaskButtonPatch
     {
         public static bool Prefix(TaskAddButton __instance)

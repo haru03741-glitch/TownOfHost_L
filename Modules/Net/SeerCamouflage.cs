@@ -85,6 +85,7 @@ public static class SeerCamouflage
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class TickPatch
     {
         public static void Postfix() => FlushPending();

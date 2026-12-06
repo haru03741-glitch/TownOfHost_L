@@ -4,6 +4,7 @@ using Hazel;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(MushroomMixupSabotageSystem), nameof(MushroomMixupSabotageSystem.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MushroomMixupSabotageSystemUpdateSystemPatch
 {
     public static void Prefix([HarmonyArgument(1)] MessageReader msgReader, ref byte __state /* amount */)

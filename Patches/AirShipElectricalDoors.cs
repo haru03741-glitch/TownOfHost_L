@@ -39,6 +39,7 @@ namespace TownOfHostL
         // 11: LeftDoorBottom
     }
     [HarmonyPatch(typeof(ElectricalDoors), nameof(ElectricalDoors.Initialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ElectricalDoorsInitializePatch
     {
         public static void Postfix(ElectricalDoors __instance)

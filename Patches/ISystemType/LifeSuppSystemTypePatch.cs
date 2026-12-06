@@ -6,6 +6,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(LifeSuppSystemType), nameof(LifeSuppSystemType.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class LifeSuppSystemUpdateSystemPatch
 {
     // 酸素のサボタージュを始める値 (原子炉の ReactorSystemType.StartCountdown と同じ)

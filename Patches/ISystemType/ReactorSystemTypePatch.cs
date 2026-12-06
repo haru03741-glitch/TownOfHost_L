@@ -6,6 +6,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(ReactorSystemType), nameof(ReactorSystemType.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class ReactorSystemTypeUpdateSystemPatch
 {
     public static bool Prefix(ReactorSystemType __instance, [HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader, ref bool __state /* 止まっている所からサボを始める電文か */)

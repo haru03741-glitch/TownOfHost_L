@@ -112,6 +112,7 @@ public static class FirstTurnMeeting
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class IntroPatch
     {
         public static void Postfix()
@@ -231,6 +232,7 @@ public static class FirstMeetingChatBlock
         }, delay, "FirstMeetingChatBlock.ResendNames");
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class StartPatch
     {
         public static void Postfix()
@@ -249,12 +251,14 @@ public static class FirstMeetingChatBlock
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.OnDestroy))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class EndPatch
     {
         public static void Postfix() { active = false; hiding = false; }
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChatNote))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class RpcSendChatNotePatch
     {
         public static bool Prefix([HarmonyArgument(1)] ChatNoteTypes noteType)
@@ -262,6 +266,7 @@ public static class FirstMeetingChatBlock
     }
 
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChatNote))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AddChatNotePatch
     {
         public static bool Prefix([HarmonyArgument(1)] ChatNoteTypes noteType)
@@ -269,6 +274,7 @@ public static class FirstMeetingChatBlock
     }
 
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AddChatPatch
     {
         public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyArgument(1)] string chatText)

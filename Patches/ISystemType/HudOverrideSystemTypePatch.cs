@@ -9,6 +9,7 @@ using TownOfHostL.Roles.Neutral;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(HudOverrideSystemType), nameof(HudOverrideSystemType.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class HudOverrideSystemTypeUpdateSystemPatch
 {
     public static bool Prefix(HudOverrideSystemType __instance, [HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)

@@ -14,6 +14,7 @@ namespace TownOfHostL.Modules;
 /// </summary>
 /// <remarks>TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/SettingChangeNotice.cs) を元にした。</remarks>
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SettingChangeNotice
 {
     public static OptionItem Enabled;

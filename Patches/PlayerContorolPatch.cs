@@ -22,6 +22,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckProtect))]
+[PatchBundle(PatchBundles.Standard)]
 class CheckProtectPatch
 {
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
@@ -46,6 +47,7 @@ class CheckProtectPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckMurder))]
+[PatchBundle(PatchBundles.Standard)]
 class CheckMurderPatch
 {
     public static Dictionary<byte, float> TimeSinceLastKill = new();
@@ -197,6 +199,7 @@ class CheckMurderPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
+[PatchBundle(PatchBundles.Standard)]
 class MurderPlayerPatch
 {
     private static readonly LogHandler logger = Logger.Handler(nameof(PlayerControl.MurderPlayer));
@@ -284,6 +287,7 @@ class MurderPlayerPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckShapeshift))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlCheckShapeshiftPatch
 {
     private static readonly LogHandler logger = Logger.Handler(nameof(PlayerControl.CheckShapeshift));
@@ -412,6 +416,7 @@ public static class PlayerControlCheckShapeshiftPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Shapeshift))]
+[PatchBundle(PatchBundles.Standard)]
 class ShapeshiftPatch
 {
     public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
@@ -468,6 +473,7 @@ class ShapeshiftPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckVanish))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlCheckVanishPatch
 {
     private static readonly LogHandler logger = Logger.Handler(nameof(PlayerControl.CheckVanish));
@@ -569,6 +575,7 @@ public static class PlayerControlCheckVanishPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CmdCheckVanish))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlCmdCheckVanishPatch
 {
     public static bool Prefix(PlayerControl __instance)
@@ -583,6 +590,7 @@ public static class PlayerControlCmdCheckVanishPatch
     }
 }
 [HarmonyPatch(typeof(PhantomRole), nameof(PhantomRole.UseAbility))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PhantomRoleUseAbilityPatch
 {
     public static bool Prefix(PhantomRole __instance)
@@ -626,6 +634,7 @@ public static class PhantomRoleUseAbilityPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
+[PatchBundle(PatchBundles.Standard)]
 partial class ReportDeadBodyPatch
 {
     public static NetworkedPlayerInfo reporter;
@@ -844,6 +853,7 @@ partial class ReportDeadBodyPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlStartMeetingPatch
 {
     public static void Prefix()
@@ -857,6 +867,7 @@ public static class PlayerControlStartMeetingPatch
 }
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Start))]
+[PatchBundle(PatchBundles.Standard)]
 class PlayerStartPatch
 {
     public static void Postfix(PlayerControl __instance)
@@ -872,6 +883,7 @@ class PlayerStartPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.SetColor))]
+[PatchBundle(PatchBundles.Standard)]
 class SetColorPatch
 {
     public static bool IsAntiGlitchDisabled = false;
@@ -888,6 +900,7 @@ class SetColorPatch
     }
 }
 [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.CoEnterVent))]
+[PatchBundle(PatchBundles.Standard)]
 class CoEnterVentPatch
 {
     public static bool Prefix(PlayerPhysics __instance, [HarmonyArgument(0)] int id)
@@ -958,6 +971,7 @@ class CoEnterVentPatch
     }
 }
 [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.RpcEnterVent))]
+[PatchBundle(PatchBundles.Standard)]
 class RpcEnterVentPatch
 {
     /// <summary>RpcEnterVent の実行中なら 1 以上</summary>
@@ -975,6 +989,7 @@ class RpcEnterVentPatch
 }
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.SetName))]
+[PatchBundle(PatchBundles.Standard)]
 class SetNamePatch
 {
     public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] string name)
@@ -982,6 +997,7 @@ class SetNamePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CompleteTask))]
+[PatchBundle(PatchBundles.Standard)]
 class PlayerControlCompleteTaskPatch
 {
     /// <summary>true の間の完了は数えない (タスクを配り直した後、済んでいた物を済みに戻す時)</summary>
@@ -1028,6 +1044,7 @@ class PlayerControlCompleteTaskPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ProtectPlayer))]
+[PatchBundle(PatchBundles.Standard)]
 class PlayerControlProtectPlayerPatch
 {
     public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
@@ -1036,6 +1053,7 @@ class PlayerControlProtectPlayerPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RemoveProtection))]
+[PatchBundle(PatchBundles.Standard)]
 class PlayerControlRemoveProtectionPatch
 {
     public static void Postfix(PlayerControl __instance)
@@ -1044,6 +1062,7 @@ class PlayerControlRemoveProtectionPatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetRole))]
+[PatchBundle(PatchBundles.Standard)]
 class PlayerControlSetRolePatch
 {
     private const float GhostRoleSyncDelay = 0.5f;
@@ -1129,6 +1148,7 @@ class PlayerControlSetRolePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Die))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlDiePatch
 {
     public static void Postfix(PlayerControl __instance)
@@ -1142,6 +1162,7 @@ public static class PlayerControlDiePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckUseZipline))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlCheckUseZiplinePatch
 {
     public static bool Prefix(PlayerControl target, ZiplineBehaviour ziplineBehaviour, bool fromTop)
@@ -1162,6 +1183,7 @@ public static class PlayerControlCheckUseZiplinePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckSporeTrigger))]
+[PatchBundle(PatchBundles.Standard)]
 public static class PlayerControlCheckSporeTriggerPatch
 {
     public static bool Prefix()

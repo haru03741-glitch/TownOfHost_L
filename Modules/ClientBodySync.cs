@@ -759,6 +759,7 @@ public static class ClientBodySync
     /// ホストが客から SnapTo を受けた時 (番号で捨てる前)。合わせ直しを送った本人からなら、偽の会議まで処理された印として記録する
     /// </summary>
     [HarmonyLib.HarmonyPatch(typeof(CustomNetworkTransform), nameof(CustomNetworkTransform.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class AckPatch
     {
         public static void Prefix(CustomNetworkTransform __instance, byte callId)

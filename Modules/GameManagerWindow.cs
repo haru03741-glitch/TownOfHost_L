@@ -285,6 +285,7 @@ public static class GameManagerWindow
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class TickPatch
     {
         public static void Postfix() => Update();
@@ -292,6 +293,7 @@ public static class GameManagerWindow
 
     // 窓の間はホストの手元でも本編がキルの距離を引けない。キルの対象は無いことにする
     [HarmonyPatch(typeof(ImpostorRole), nameof(ImpostorRole.FindClosestTarget))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class FindClosestTargetPatch
     {
         public static bool Prefix(ref PlayerControl __result)
@@ -304,6 +306,7 @@ public static class GameManagerWindow
 
     // 窓の間だけ置くかくれんぼの GameManager に、勝敗を判定させない
     [HarmonyPatch(typeof(LogicGameFlowHnS), nameof(LogicGameFlowHnS.CheckEndCriteria))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class HnsEndPatch
     {
         public static bool Prefix() => !InWindow;

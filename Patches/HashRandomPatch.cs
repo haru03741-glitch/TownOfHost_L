@@ -4,6 +4,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches;
 
 [HarmonyPatch(typeof(HashRandom))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class HashRandomPatch
 {
     [HarmonyPatch(nameof(HashRandom.FastNext)), HarmonyPrefix]

@@ -13,6 +13,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [PatchBundle(PatchBundles.Standard)]
     class FixedUpdatePatch
     {
         private static StringBuilder Mark = new(20);

@@ -536,6 +536,7 @@ public static class SuddenDeath
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [PatchBundle(PatchBundles.Standard)]
     static class LobbyPatch
     {
         static void Postfix(PlayerControl __instance)
@@ -546,6 +547,7 @@ public static class SuddenDeath
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
+    [PatchBundle(PatchBundles.Standard)]
     static class MurderPatch
     {
         static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
@@ -565,6 +567,7 @@ public static class SuddenDeath
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.BeginCrewmate))]
+    [PatchBundle(PatchBundles.Standard)]
     static class IntroCrew
     {
         [HarmonyPriority(Priority.Last)]
@@ -572,6 +575,7 @@ public static class SuddenDeath
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.BeginImpostor))]
+    [PatchBundle(PatchBundles.Standard)]
     static class IntroImpostor
     {
         [HarmonyPriority(Priority.Last)]

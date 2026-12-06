@@ -222,6 +222,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     public class RemoveDisableDevicesPatch
     {
         public static void Postfix()

@@ -17,9 +17,11 @@ using TownOfHostL.Core;
 namespace TownOfHostL;
 
 [HarmonyPatch]
+[PatchBundle(PatchBundles.Standard)]
 public static partial class MeetingHudPatch
 {
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.CheckForEndVoting))]
+    [PatchBundle(PatchBundles.Standard)]
     class CheckForEndVotingPatch
     {
         public static bool Prefix()
@@ -30,6 +32,7 @@ public static partial class MeetingHudPatch
         }
     }
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.CastVote))]
+    [PatchBundle(PatchBundles.Standard)]
     public static class CastVotePatch
     {
         public static bool Prefix(MeetingHud __instance, [HarmonyArgument(0)] PlayerId srcPlayerId /* 投票した人 */ , [HarmonyArgument(1)] PlayerId suspectPlayerId /* 投票された人 */ )
@@ -74,6 +77,7 @@ public static partial class MeetingHudPatch
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.SetJudgeOverrule))]
+    [PatchBundle(PatchBundles.Standard)]
     public static class SetJudgeOverrulePatch
     {
         public static void ShowOverruleLocally(ushort overruleNonce)
@@ -140,6 +144,7 @@ public static partial class MeetingHudPatch
         }
     }
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [PatchBundle(PatchBundles.Standard)]
     class StartPatch
     {
         public static void Prefix()
@@ -395,6 +400,7 @@ public static partial class MeetingHudPatch
         }
     }
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
+    [PatchBundle(PatchBundles.Standard)]
     class UpdatePatch
     {
         public static void Postfix(MeetingHud __instance)
@@ -438,6 +444,7 @@ public static partial class MeetingHudPatch
         }
     }
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.OnDestroy))]
+    [PatchBundle(PatchBundles.Standard)]
     class OnDestroyPatch
     {
         public static void Postfix()
@@ -587,6 +594,7 @@ public static partial class MeetingHudPatch
 }
 
 [HarmonyPatch(typeof(PlayerVoteArea), nameof(PlayerVoteArea.SetHighlighted))]
+[PatchBundle(PatchBundles.Standard)]
 class SetHighlightedPatch
 {
     public static bool Prefix(PlayerVoteArea __instance, bool value)

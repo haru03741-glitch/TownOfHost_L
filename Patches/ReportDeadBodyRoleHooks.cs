@@ -100,6 +100,7 @@ partial class ReportDeadBodyPatch
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class MeetingInfoPatch
     {
         public static void Postfix()
@@ -116,6 +117,7 @@ partial class ReportDeadBodyPatch
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.OnDestroy))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class BannerInfoClearPatch
     {
         public static void Postfix() => BannerInfo = null;

@@ -66,7 +66,7 @@ public sealed class CatchCatMode : GameMode
 public sealed class VanillaHideAndSeekMode : GameMode
 {
     public override CustomGameMode Id => CustomGameMode.VanillaHideAndSeek;
-    public override PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.VanillaHideAndSeek;
+    public override PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.Host | PatchBundles.VanillaHideAndSeek;
     public override bool UsesStandardRoles => false;
     // 本編のかくれんぼで効くのは、本編のかくれんぼの決まり (VanillaHnsRules)・TOHL が載せるかくれんぼの役職の設定・「ゲームを終了しない」(親だけ。終わり方ごとの子は通常モード用)
     // 部屋の運営の自動化 (結果画面からロビーへ・自動スタート・部屋の作り直し) は、かくれんぼの間も動くので出す

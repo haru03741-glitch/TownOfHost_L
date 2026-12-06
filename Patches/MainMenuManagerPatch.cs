@@ -7,6 +7,7 @@ using UnityEngine;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(MainMenuManager))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     public class MainMenuManagerPatch
     {
         private static SimpleButton discordButton;

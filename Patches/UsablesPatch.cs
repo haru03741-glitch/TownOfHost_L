@@ -7,6 +7,7 @@ using TownOfHostL.Roles.Neutral;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(Console), nameof(Console.CanUse))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class CanUsePatch
     {
         public static bool Prefix(ref float __result, Console __instance, [HarmonyArgument(0)] NetworkedPlayerInfo pc, [HarmonyArgument(1)] out bool canUse, [HarmonyArgument(2)] out bool couldUse)
@@ -18,6 +19,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(EmergencyMinigame), nameof(EmergencyMinigame.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class EmergencyMinigamePatch
     {
         public static void Postfix(EmergencyMinigame __instance)
@@ -25,6 +27,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(Vent), nameof(Vent.CanUse))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class CanUseVentPatch
     {
         public static bool Prefix(Vent __instance, [HarmonyArgument(0)] NetworkedPlayerInfo pc,

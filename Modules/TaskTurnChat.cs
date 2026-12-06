@@ -176,6 +176,7 @@ public static class TaskTurnChat
 
     // 試合の始め (イントロの後)
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class IntroEndPatch
     {
         public static void Postfix()

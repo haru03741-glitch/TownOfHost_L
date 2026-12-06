@@ -124,6 +124,7 @@ public static class HamoFall
     static bool LadderOn(OptionItem opt) => Options.LadderDeath.GetBool() && opt != null && opt.GetBool();
 
     [HarmonyPatch(typeof(MovingPlatformBehaviour), nameof(MovingPlatformBehaviour.Use), typeof(PlayerControl))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class PlatformPatch
     {
         [HarmonyPriority(Priority.Low)]
@@ -138,6 +139,7 @@ public static class HamoFall
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckUseZipline))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ZiplinePatch
     {
         static void Postfix(PlayerControl target, bool fromTop, bool __runOriginal)

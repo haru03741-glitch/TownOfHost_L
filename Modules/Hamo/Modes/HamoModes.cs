@@ -91,6 +91,7 @@ public static class HamoModes
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [PatchBundle(PatchBundles.Standard)]
     static class IntroEnd
     {
         static void Postfix()
@@ -103,6 +104,7 @@ public static class HamoModes
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [PatchBundle(PatchBundles.Standard)]
     static class Tick
     {
         static void Postfix(PlayerControl __instance)
@@ -115,6 +117,7 @@ public static class HamoModes
     }
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
+    [PatchBundle(PatchBundles.Standard)]
     static class Hud
     {
         [HarmonyPriority(Priority.Last)]

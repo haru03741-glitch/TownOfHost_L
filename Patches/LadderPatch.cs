@@ -68,6 +68,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.ClimbLadder))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class LadderPatch
     {
         public static void Postfix(PlayerPhysics __instance, Ladder source, byte climbLadderSid)

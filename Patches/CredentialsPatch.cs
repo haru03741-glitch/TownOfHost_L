@@ -17,6 +17,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL
 {
     [HarmonyPatch]
+    [PatchBundle(PatchBundles.Standard)]
     public static class CredentialsPatch
     {
         public static SpriteRenderer TohLogo { get; private set; }
@@ -164,6 +165,7 @@ namespace TownOfHostL
             }
         }
         [HarmonyPatch(typeof(VersionShower), nameof(VersionShower.Start))]
+        [PatchBundle(PatchBundles.Standard)]
         class VersionShowerStartPatch
         {
             static string[] mainManuText = {
@@ -275,6 +277,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
+        [PatchBundle(PatchBundles.Standard)]
         class TitleLogoPatch
         {
             public static GameObject amongUsLogo;
@@ -296,6 +299,7 @@ namespace TownOfHostL
             }
         }
         [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+        [PatchBundle(PatchBundles.Standard)]
         class ModManagerLateUpdatePatch
         {
             public static void Prefix(ModManager __instance)

@@ -15,6 +15,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(HudManager))]
+[PatchBundle(PatchBundles.Standard)]
 class HudManagerPatch
 {
     static TextMeshPro optionShowerText;
@@ -254,6 +255,7 @@ class HudManagerPatch
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ToggleHighlight))]
+    [PatchBundle(PatchBundles.Standard)]
     class ToggleHighlightPatch
     {
         public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] bool active, [HarmonyArgument(1)] RoleTeamTypes team)
@@ -269,6 +271,7 @@ class HudManagerPatch
     }
 }
 [HarmonyPatch(typeof(Vent), nameof(Vent.SetOutline))]
+[PatchBundle(PatchBundles.Standard)]
 class SetVentOutlinePatch
 {
     public static void Postfix(Vent __instance, [HarmonyArgument(1)] ref bool mainTarget)
@@ -280,6 +283,7 @@ class SetVentOutlinePatch
     }
 }
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.SetHudActive), new Type[] { typeof(PlayerControl), typeof(RoleBehaviour), typeof(bool) })]
+[PatchBundle(PatchBundles.Standard)]
 class SetHudActivePatch
 {
     public static bool IsActive = false;
@@ -298,6 +302,7 @@ class SetHudActivePatch
     }
 }
 [HarmonyPatch(typeof(MapBehaviour), nameof(MapBehaviour.Show))]
+[PatchBundle(PatchBundles.Standard)]
 class MapBehaviourShowPatch
 {
     public static void Prefix(MapBehaviour __instance, ref MapOptions opts)
@@ -315,6 +320,7 @@ class MapBehaviourShowPatch
     }
 }
 [HarmonyPatch(typeof(TaskPanelBehaviour), nameof(TaskPanelBehaviour.SetTaskText))]
+[PatchBundle(PatchBundles.Standard)]
 class TaskPanelBehaviourPatch
 {
     // タスク表示の文章が更新・適用された後に実行される
@@ -347,6 +353,7 @@ class TaskPanelBehaviourPatch
     }
 }
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.CoShowIntro))]
+[PatchBundle(PatchBundles.Standard)]
 class HudManagerCoShowIntroPatch
 {
     public static bool Cancel = true;

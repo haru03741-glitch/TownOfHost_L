@@ -392,6 +392,7 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 [HarmonyLib.HarmonyPatch(typeof(DoorConsole), nameof(DoorConsole.Use))]
 
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class AntiHeroBlockDoorConsolePatch
 
 {

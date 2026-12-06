@@ -31,6 +31,7 @@ public enum CustomGameMode
     All = int.MaxValue
 }
 [HarmonyPatch]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static partial class Options
 {
     //static Task taskOptionsLoad;

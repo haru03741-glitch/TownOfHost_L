@@ -13,6 +13,7 @@ using TownOfHostL.Roles.AddOns;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+[PatchBundle(PatchBundles.Standard)]
 class SetUpRoleTextCoBeginPatch
 {
     public static void Postfix(IntroCutscene __instance, ref Il2CppSystem.Collections.IEnumerator __result)
@@ -64,6 +65,7 @@ class SetUpRoleTextPatch
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+[PatchBundle(PatchBundles.Standard)]
 class CoBeginPatch
 {
     public static void Prefix()
@@ -133,6 +135,7 @@ class CoBeginPatch
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.BeginCrewmate))]
+[PatchBundle(PatchBundles.Standard)]
 class BeginCrewmatePatch
 {
     public static void Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
@@ -364,6 +367,7 @@ class BeginCrewmatePatch
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.BeginImpostor))]
+[PatchBundle(PatchBundles.Standard)]
 class BeginImpostorPatch
 {
     public static bool Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)
@@ -403,6 +407,7 @@ class BeginImpostorPatch
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[PatchBundle(PatchBundles.Standard)]
 class IntroCutsceneDestroyPatch
 {
     public static void Postfix(IntroCutscene __instance)

@@ -1096,6 +1096,7 @@ public sealed class Stand : RoleBase, ILNKiller
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.MurderPlayer))]
 
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class StandMasterMurderPatch
 
 {

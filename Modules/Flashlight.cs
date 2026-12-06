@@ -348,6 +348,7 @@ public static class Flashlight
     }
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class IntroBeginPatch
     {
         public static void Postfix()
@@ -358,6 +359,7 @@ public static class Flashlight
     }
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.OnGameStart))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class HostIntroEndPatch
     {
         public static void Postfix()
@@ -399,18 +401,21 @@ public static class Flashlight
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class TickPatch
     {
         public static void Postfix() => Tick();
     }
 
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class GameEndPatch
     {
         public static void Postfix() => Clear();
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcStartMeeting))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class MeetingPatch
     {
         public static void Prefix()
@@ -425,6 +430,7 @@ public static class Flashlight
         => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && !LobbyBehaviour.Instance && Active && Has(PlayerControl.LocalPlayer);
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.IsFlashlightEnabled))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class HostEnabledPatch
     {
         public static void Postfix(ref bool __result)
@@ -434,6 +440,7 @@ public static class Flashlight
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.AdjustLighting))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class HostLightingPatch
     {
         public static bool Prefix(PlayerControl __instance)

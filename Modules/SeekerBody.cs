@@ -246,6 +246,7 @@ public static class SeekerBody
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class TickPatch
     {
         public static void Postfix() => Update();

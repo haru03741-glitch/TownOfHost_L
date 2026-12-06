@@ -5,6 +5,7 @@ using UnityEngine;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(JoinGameButton), nameof(JoinGameButton.OnClick))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class JoinGameButtonPatch
     {
         public static void Prefix(JoinGameButton __instance)

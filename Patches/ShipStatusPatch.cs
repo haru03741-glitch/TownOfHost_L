@@ -13,6 +13,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+    [PatchBundle(PatchBundles.Standard)]
     class ShipFixedUpdatePatch
     {
         public static void Postfix(ShipStatus __instance)
@@ -32,6 +33,7 @@ namespace TownOfHostL
     //    }
     //}
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.UpdateSystem), typeof(SystemTypes), typeof(PlayerControl), typeof(byte))]
+    [PatchBundle(PatchBundles.Standard)]
     class ShipStatusUpdateSystemPatch
     {
         public static void Prefix(ShipStatus __instance,
@@ -73,6 +75,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.CloseDoorsOfType))]
+    [PatchBundle(PatchBundles.Standard)]
     class CloseDoorsPatch
     {
         public static bool Prefix(ShipStatus __instance)
@@ -81,6 +84,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [PatchBundle(PatchBundles.Standard)]
     class StartPatch
     {
         public static void Postfix()
@@ -92,6 +96,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.StartMeeting))]
+    [PatchBundle(PatchBundles.Standard)]
     class StartMeetingPatch
     {
         public static void Prefix(ShipStatus __instance, PlayerControl reporter, NetworkedPlayerInfo target)
@@ -103,6 +108,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Begin))]
+    [PatchBundle(PatchBundles.Standard)]
     class BeginPatch
     {
         public static void Postfix()
@@ -116,6 +122,7 @@ namespace TownOfHostL
     // 本編の判定が先に走ると (会議の開始と最後のタスクが重なった時など) それらを飛ばして本編のまま試合が終わるので、
     // 本編側のタスク勝利の判定は常に止める。
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.CheckTaskCompletion))]
+    [PatchBundle(PatchBundles.Standard)]
     class CheckTaskCompletionPatch
     {
         public static bool Prefix(ref bool __result)
@@ -125,6 +132,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.CheckEndGameViaTasks))]
+    [PatchBundle(PatchBundles.Standard)]
     class CheckEndGameViaTasksPatch
     {
         public static bool Prefix(ref bool __result)

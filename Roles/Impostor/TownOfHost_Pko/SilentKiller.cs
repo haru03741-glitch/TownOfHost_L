@@ -276,6 +276,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
     static int active;
 
     [HarmonyLib.HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class InfoSentPatch
     {
         public static void Postfix(NetworkedPlayerInfo __instance, bool __result)
@@ -285,6 +286,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
     }
 
     [HarmonyLib.HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Shapeshift))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ShiftedPatch
     {
         public static void Postfix(PlayerControl __instance, bool animate)

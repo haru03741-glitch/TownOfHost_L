@@ -3,6 +3,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches;
 
 [HarmonyPatch(typeof(MovingPlatformBehaviour))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MovingPlatformBehaviourPatch
 {
     private static bool isDisabled = false;

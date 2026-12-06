@@ -55,6 +55,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ControllerManager), nameof(ControllerManager.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ControllerManagerUpdatePatch
     {
         /// <summary>
@@ -292,6 +293,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ConsoleJoystick), nameof(ConsoleJoystick.HandleHUD))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ConsoleJoystickHandleHUDPatch
     {
         public static void Postfix()
@@ -300,6 +302,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(KeyboardJoystick), nameof(KeyboardJoystick.HandleHud))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class KeyboardJoystickHandleHUDPatch
     {
         public static void Postfix()

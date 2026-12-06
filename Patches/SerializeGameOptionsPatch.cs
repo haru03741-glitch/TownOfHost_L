@@ -4,6 +4,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches
 {
     [HarmonyPatch(typeof(LogicOptions), nameof(LogicOptions.GetKillDistance))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     internal class KillDistancePatch
     {
         public static bool Prefix(LogicOptions __instance, ref float __result)
@@ -18,6 +19,7 @@ namespace TownOfHostL.Patches
     }
 
     [HarmonyPatch(typeof(GameOptionsFactory), nameof(GameOptionsFactory.ToBytes))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     internal class SerializeGameOptionsPatch
     {
         // IL2CPP の実際のパラメータ名に合わせて 'data' に変更

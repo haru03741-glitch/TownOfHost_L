@@ -19,6 +19,7 @@ namespace TownOfHostL;
 
 
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoStartGame))]
+[PatchBundle(PatchBundles.Standard)]
 class ChangeRoleSettings
 {
     public static void Postfix(AmongUsClient __instance)
@@ -193,6 +194,7 @@ class ChangeRoleSettings
 }
 
 [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
+[PatchBundle(PatchBundles.Standard)]
 class SelectRolesPatch
 {
 
@@ -717,6 +719,7 @@ class SelectRolesPatch
 
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetRole)), HarmonyPriority(Priority.High)]
+[PatchBundle(PatchBundles.Standard)]
 public class RpcSetRoleReplacer
 {
     public static bool doReplace = false;

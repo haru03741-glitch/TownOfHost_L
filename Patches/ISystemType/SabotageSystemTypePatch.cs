@@ -10,6 +10,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(SabotageSystemType), nameof(SabotageSystemType.UpdateSystem))]
+[PatchBundle(PatchBundles.Standard)]
 public static class SabotageSystemTypeUpdateSystemPatch
 {
     private static bool isCooldownModificationEnabled;
@@ -93,6 +94,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
 }
 
 [HarmonyPatch(typeof(ElectricTask), nameof(ElectricTask.Initialize))]
+[PatchBundle(PatchBundles.Standard)]
 public static class ElectricTaskInitializePatch
 {
     public static void Postfix()
@@ -103,6 +105,7 @@ public static class ElectricTaskInitializePatch
     }
 }
 [HarmonyPatch(typeof(ElectricTask), nameof(ElectricTask.Complete))]
+[PatchBundle(PatchBundles.Standard)]
 public static class ElectricTaskCompletePatch
 {
     public static void Postfix()

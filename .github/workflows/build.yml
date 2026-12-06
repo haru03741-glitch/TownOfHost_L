@@ -47,6 +47,10 @@ jobs:
       - name: Build (Release)
         run: dotnet build TownOfHost.csproj -c Release -o build/
 
+      - name: Check patch bundles
+        shell: pwsh
+        run: ./tools/check-patch-bundles.ps1 -Dll build/TownOfHost_L.dll
+
       - name: Upload TownOfHost_L.dll
         uses: actions/upload-artifact@v4
         with:

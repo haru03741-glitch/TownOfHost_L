@@ -48,6 +48,7 @@ public static class HamoExperimental
     public static bool Monochrome => monoDepth > 0 && On(Options.ExChatMonochrome);
 
     [HarmonyPatch(typeof(Utils))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class MonochromePatch
     {
         [HarmonyTargetMethods]

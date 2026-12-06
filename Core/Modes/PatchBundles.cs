@@ -8,21 +8,30 @@ using HarmonyLib;
 namespace TownOfHostL.Core.Modes;
 
 /// TOHL のパッチの束。モードは <see cref="GameMode.LiveBundles"/> で、どの束を当てておくかを宣言する。
-/// 束を付けていないパッチは <see cref="Standard"/> に入る。
+/// パッチのクラスは必ず <see cref="PatchBundleAttribute"/> でどれか 1 つの束を名乗る (既定の束は無い)。
+/// 名乗っていないクラスは起動時にエラーを出し、tools/check-patch-bundles.ps1 でも止める。
 [Flags]
 public enum PatchBundles
 {
     None = 0,
-    /// <summary>通常モードの仕組み全体。束を付けていないパッチは全部ここ。</summary>
+    /// <summary>通常モードの役職と試合の仕組み (割り当て・キル・会議・勝敗・名前の通知・サボタージュなど)。本編のかくれんぼと客の間は外す。</summary>
     Standard = 1 << 0,
-    /// <summary>どのモードでも要る下回り (試合の寿命・プレイヤーの一覧・LateTask の駆動・TOHL の表記)。電文は送らない。</summary>
+    /// <summary>
+    /// いつも当てる物。客の間も当たる。自分の画面だけの物・状態の見張り (試合中/会議中の印・一覧)・中でホストかを確かめてから送る物。
+    /// ホストでない時に送る物と、通常モードの役職の状態に頼る物は入れない。
+    /// </summary>
     Core = 1 << 1,
-    /// <summary>本編のかくれんぼで TOHL が休んでいる間だけ当てる物 (かくれんぼ用の役職)。</summary>
+    /// <summary>本編のかくれんぼで TOHL が休んでいる間だけ当てる物 (かくれんぼ用の役職と決まり)。</summary>
     VanillaHideAndSeek = 1 << 2,
     /// <summary>ロビーの設定の画面 (TOHL のタブ)。どの設定を出すかはモードの <see cref="GameMode.ShowsOption"/> で決まる。</summary>
     Settings = 1 << 3,
+    /// <summary>
+    /// モードに関係ない、自分が部屋のホストの間の運営 (入退室の検査・BAN・チャットのコマンドと送信待ち・ロビーの自動化・名前の整え)。
+    /// 通常モードでも本編のかくれんぼでも当て、客の間は外す。
+    /// </summary>
+    Host = 1 << 4,
 
-    All = Standard | Core | VanillaHideAndSeek | Settings,
+    All = Standard | Core | VanillaHideAndSeek | Settings | Host,
 }
 
 /// <summary>パッチのクラス (入れ子なら外側のどれか) に付けて、束を決める。</summary>
@@ -36,7 +45,7 @@ public sealed class PatchBundleAttribute(PatchBundles bundle) : Attribute
 public static class PatchBundleSet
 {
     // 当てる順。同じメソッドに当てる束どうしの順番がいつも同じになるよう、足す時もこの順で全部を当て直す
-    private static readonly PatchBundles[] Order = [PatchBundles.Core, PatchBundles.Settings, PatchBundles.VanillaHideAndSeek, PatchBundles.Standard];
+    private static readonly PatchBundles[] Order = [PatchBundles.Core, PatchBundles.Settings, PatchBundles.Host, PatchBundles.VanillaHideAndSeek, PatchBundles.Standard];
 
     private static readonly Dictionary<PatchBundles, Harmony> harmonies = new();
     private static readonly Dictionary<PatchBundles, List<Type>> types = new();
@@ -52,15 +61,24 @@ public static class PatchBundleSet
             harmonies[bundle] = bundle == PatchBundles.Standard ? standard : new Harmony($"{Main.PluginGuid}.{bundle}");
             types[bundle] = new();
         }
+        var undeclared = new List<string>();
         foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Main).Assembly))
         {
             // パッチではないクラス (数千個) は Harmony に渡さない。渡すだけで起動が遅くなる (TownOfHost-hamo の DeferredPatcher を元にした)。
             if (!IsPatchClass(type)) continue;
             var bundle = BundleOf(type);
-            if (!types.TryGetValue(bundle, out var list))
+            if (bundle == null)
+            {
+                // 束を名乗っていない物は、モードの切り替えで黙って外れないよう気づけるようにする。動きは通常モードの束に入れて今までと揃える
+                undeclared.Add(type.FullName);
+                bundle = PatchBundles.Standard;
+            }
+            if (!types.TryGetValue(bundle.Value, out var list))
                 throw new InvalidOperationException($"{type.FullName} の束 {bundle} は 1 つの束ではありません");
             list.Add(type);
         }
+        if (undeclared.Count > 0)
+            Logger.Error($"束を名乗っていないパッチが {undeclared.Count} 個あります ([PatchBundle] を付ける): {string.Join(", ", undeclared)}", "PatchBundles");
     }
 
     private static bool IsPatchClass(Type type)
@@ -75,11 +93,11 @@ public static class PatchBundleSet
         return false;
     }
 
-    private static PatchBundles BundleOf(Type type)
+    private static PatchBundles? BundleOf(Type type)
     {
         for (var t = type; t != null; t = t.DeclaringType)
             if (t.GetCustomAttribute<PatchBundleAttribute>(false) is { } attr) return attr.Bundle;
-        return PatchBundles.Standard;
+        return null;
     }
 
     /// <summary>当てる束を <paramref name="target"/> に合わせる。</summary>

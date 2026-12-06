@@ -205,12 +205,14 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResetPatch
     {
         public static void Postfix() => Reset();
     }
 
     [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class SerializePatch
     {
         public static void Postfix() => ResendAll = true;
@@ -219,6 +221,7 @@ public static class VentLock
     // 全員向けの船の状態は ShipStatus.Serialize で書かれ、換気の系統は印 (IsDirty) が立っている時だけ入る。
     // ホスト以外の誰かがベントの中にいる間は印を下ろして全員向けから外し、1 人ずつ送る (客の画面でふさいだベントが一瞬開いて見えないように)
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ShipSerializePatch
     {
         public static void Prefix([HarmonyArgument(1)] bool initialState)
@@ -236,6 +239,7 @@ public static class VentLock
 
     // 全員向けに換気の系統が送られた時 (ベントの中に客がいない時) は、同じフレームのうちに偽の状態を送り直す
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AfterStreamPatch
     {
         public static void Postfix()
@@ -247,6 +251,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class UpdatePatch
     {
         public static void Postfix(PlayerControl __instance)
@@ -258,6 +263,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(Vent), nameof(Vent.UpdateArrows))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ArrowPatch
     {
         public static void Postfix(Vent __instance)
@@ -273,6 +279,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(Vent), nameof(Vent.TryMoveToVent))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class MovePatch
     {
         public static bool Prefix(Vent __instance, Vent otherVent, ref bool __result)

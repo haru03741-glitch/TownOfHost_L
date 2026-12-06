@@ -123,6 +123,7 @@ public sealed class Muter : RoleBase
 
 /// <summary>ホスト以外の人のチャット (RPC) を数える</summary>
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MuterChatPatch
 {
     public static void Postfix(PlayerControl __instance, byte callId)
@@ -136,6 +137,7 @@ public static class MuterChatPatch
 
 /// <summary>ホスト自身のチャットを数える</summary>
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MuterHostChatPatch
 {
     public static void Prefix(ChatController __instance)

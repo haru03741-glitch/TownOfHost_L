@@ -1059,6 +1059,7 @@ static partial class ExtendedPlayerControl
 /// 次に同じ名前を組み立てた時に送られず、客の画面が戻らない。
 /// </summary>
 [HarmonyLib.HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetName))]
+[PatchBundle(PatchBundles.Standard)]
 static class RpcSetNameMirrorPatch
 {
     public static void Postfix(PlayerControl __instance, string name)

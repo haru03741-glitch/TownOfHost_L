@@ -71,6 +71,7 @@ public static class HamoSabotage
     }
 
     [HarmonyPatch]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class CommsFixPatch
     {
         static System.Collections.Generic.IEnumerable<System.Reflection.MethodBase> TargetMethods()
@@ -83,6 +84,7 @@ public static class HamoSabotage
     }
 
     [HarmonyPatch(typeof(SwitchSystem), nameof(SwitchSystem.UpdateSystem))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class LightsFixPatch
     {
         [HarmonyPriority(Priority.High)]

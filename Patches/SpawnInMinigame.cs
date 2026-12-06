@@ -6,6 +6,7 @@ namespace TownOfHostL.Patches;
 
 // reference :: TOH-H Patches/SpawnInMinigamePatch.cs
 [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.SpawnAt))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SpawnInMinigameSpawnAtPatch
 {
     public static void Postfix()

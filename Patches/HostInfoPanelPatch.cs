@@ -8,6 +8,7 @@ namespace TownOfHostL.Patches;
 /// (開発者は上に印の行もある) ので、そのままだとモードだけが出て名前が隠れる。この欄では名前の行だけを出す (Mod を入れた人の画面だけ)。
 /// </summary>
 [HarmonyPatch(typeof(HostInfoPanel), nameof(HostInfoPanel.Update))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class HostInfoPanelPatch
 {
     public static void Postfix(HostInfoPanel __instance)

@@ -117,6 +117,7 @@ public static class DoorButtonLock
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResetPatch
     {
         public static void Postfix() => Reset();
@@ -124,6 +125,7 @@ public static class DoorButtonLock
 
     // 全員へドアの状態を送ると、本人の画面の待ち時間が本物に戻る
     [HarmonyPatch(typeof(DoorsSystemType), nameof(DoorsSystemType.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class SerializePatch
     {
         public static void Postfix(bool initialState)
@@ -133,6 +135,7 @@ public static class DoorButtonLock
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class UpdatePatch
     {
         public static void Postfix(PlayerControl __instance)
@@ -146,6 +149,7 @@ public static class DoorButtonLock
 
     // ホスト自身の操作は、手元で止める
     [HarmonyPatch(typeof(MapRoom), nameof(MapRoom.SabotageDoors))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class LocalPatch
     {
         public static bool Prefix() => !AmongUsClient.Instance.AmHost || !Locks(PlayerControl.LocalPlayer);

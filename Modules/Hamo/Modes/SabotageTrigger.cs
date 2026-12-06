@@ -27,6 +27,7 @@ public static class HamoSabotageTrigger
     }
 
     [HarmonyPatch(typeof(ReactorSystemType), nameof(ReactorSystemType.UpdateSystem))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class Reactor
     {
         static bool Prefix([HarmonyArgument(1)] MessageReader msgReader)
@@ -45,6 +46,7 @@ public static class HamoSabotageTrigger
     }
 
     [HarmonyPatch(typeof(LifeSuppSystemType), nameof(LifeSuppSystemType.UpdateSystem))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class LifeSupp
     {
         static bool Prefix([HarmonyArgument(1)] MessageReader msgReader)
@@ -63,6 +65,7 @@ public static class HamoSabotageTrigger
     }
 
     [HarmonyPatch(typeof(HeliSabotageSystem), nameof(HeliSabotageSystem.UpdateSystem))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class Heli
     {
         static bool Prefix([HarmonyArgument(1)] MessageReader msgReader)

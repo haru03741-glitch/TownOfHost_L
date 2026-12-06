@@ -16,6 +16,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ChatCommands
     {
         private static Dictionary<CustomRoles, string> roleCommands;
@@ -637,6 +638,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ChatUpdatePatch
     {
         public static bool DoBlockChat = false;
@@ -854,6 +856,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class AddChatPatch
     {
         public static bool Prefix([HarmonyArgument(0)] PlayerControl sourcePlayer, string chatText)
@@ -899,6 +902,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendChat))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class RpcSendChatPatch
     {
         static bool TrySendLobbyHostChat(PlayerControl player, string chatText)

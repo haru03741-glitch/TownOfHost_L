@@ -76,6 +76,7 @@ public static class DoorSabotageHold
 
     // サボタージュのドアの閉め (インポスターのマップ・配信の視聴者の干渉)。役職の都合などで止められた時は数えない。
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.CloseDoorsOfType))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class RecordPatch
     {
         public static void Postfix([HarmonyArgument(0)] SystemTypes room, bool __runOriginal)
@@ -85,6 +86,7 @@ public static class DoorSabotageHold
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResetPatch
     {
         public static void Postfix() => Clear();
@@ -92,12 +94,14 @@ public static class DoorSabotageHold
 
     // 会議の間と後は本編どおり (会議の後は閉めたドアを持ち越さない)
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class MeetingPatch
     {
         public static void Postfix() => Clear();
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class TickPatch
     {
         public static void Postfix(PlayerControl __instance)

@@ -49,6 +49,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         public class GameStartManagerStartPatch
         {
             // 取り消しのボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ロビーに入るたびに変えると、変えた分が残る)。
@@ -105,6 +106,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         public class GameStartManagerUpdatePatch
         {
             private static readonly string[] kickName =
@@ -222,6 +224,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         public static class GameStartManagerBeginGamePatch
         {
             public static bool Prefix(GameStartManager __instance)
@@ -318,6 +321,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ResetStartState))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         class ResetStartStatePatch
         {
             public static void Prefix()
@@ -341,6 +345,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.SetText))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         public static class HiddenTextPatch
         {
             private static void Postfix(TextBoxTMP __instance)
@@ -357,6 +362,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(IGameOptionsExtensions), nameof(IGameOptionsExtensions.GetAdjustedNumImpostors))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         class UnrestrictedNumImpostorsPatch
         {
             public static bool Prefix(ref int __result)

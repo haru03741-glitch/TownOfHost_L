@@ -92,6 +92,7 @@ public static class DragVisual
 }
 
 [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class DragVisualPatch
 {
     static void Postfix()

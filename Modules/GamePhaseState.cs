@@ -93,11 +93,13 @@ public static partial class CustomWinnerHolder
 }
 
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class CalledMeetingStatePatch
 {
     public static void Prefix() { if (AmongUsClient.Instance.AmHost) GameStates.CalledMeeting = true; }
 }
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class MeetingStartStatePatch
 {
     public static void Prefix()
@@ -109,11 +111,13 @@ class MeetingStartStatePatch
     }
 }
 [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.VotingComplete))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class VotingCompleteStatePatch
 {
     public static void Postfix() => GameStates.ExiledAnimate = true;
 }
 [HarmonyPatch(typeof(ExileController), nameof(ExileController.WrapUp))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class ExileWrapUpStatePatch
 {
     // 追放の確定 (ExilePatch の WrapUp の Postfix) より先に走る。優先度が無いと順は型の並びで決まり、ファイルの増減で入れ替わる
@@ -127,6 +131,7 @@ class ExileWrapUpStatePatch
     }
 }
 [HarmonyPatch(typeof(AirshipExileController), nameof(AirshipExileController.WrapUpAndSpawn))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class AirshipExileWrapUpStatePatch
 {
     // 今の本編では WrapUpAndSpawn が呼ばれない (追放の演出のコルーチンの中で済む) ので、
@@ -145,11 +150,13 @@ class AirshipExileWrapUpStatePatch
     }
 }
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class IntroStatePatch
 {
     public static void Prefix() => GameStates.Intro = true;
 }
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class IntroEndStatePatch
 {
     public static void Postfix()

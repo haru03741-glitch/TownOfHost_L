@@ -9,6 +9,7 @@ namespace TownOfHostL;
 // 部屋を作る画面 (開く所・出す所) とローカルの部屋は、オンラインの権限の確かめを通らずに点数を直接見る。
 // banPoints は手元だけで計算される値で、サーバー側の BAN とは関係しない。
 [HarmonyPatch]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class DisconnectPenaltyPatch
 {
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CheckOnlinePermissions)), HarmonyPrefix]

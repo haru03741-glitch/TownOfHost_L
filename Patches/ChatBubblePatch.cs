@@ -3,6 +3,7 @@ using HarmonyLib;
 namespace TownOfHostL.Patches
 {
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetRight))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ChatBubbleSetRightPatch
     {
         public static void Postfix(ChatBubble __instance)
@@ -12,6 +13,7 @@ namespace TownOfHostL.Patches
         }
     }
     [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetName))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class ChatBubbleSetNamePatch
     {
         public static void Postfix(ChatBubble __instance)

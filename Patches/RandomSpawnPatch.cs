@@ -12,6 +12,7 @@ namespace TownOfHostL
     class RandomSpawn
     {
         [HarmonyPatch(typeof(CustomNetworkTransform), nameof(CustomNetworkTransform.SnapTo), typeof(Vector2), typeof(ushort))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         public class CustomNetworkTransformPatch
         {
             public static Dictionary<byte, bool> FirstTP = new();

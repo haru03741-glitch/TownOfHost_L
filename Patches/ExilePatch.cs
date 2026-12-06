@@ -14,6 +14,7 @@ namespace TownOfHostL
     {
         public static NetworkedPlayerInfo AntiBlackout_LastExiled;
         [HarmonyPatch(typeof(ExileController), nameof(ExileController.WrapUp))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         class BaseExileControllerPatch
         {
             public static void Postfix(ExileController __instance)
@@ -30,6 +31,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(AirshipExileController), nameof(AirshipExileController.Animate))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         class AirshipExileControllerPatch
         {
             public static void Postfix(AirshipExileController __instance, ref Il2CppSystem.Collections.IEnumerator __result)
@@ -243,6 +245,7 @@ namespace TownOfHostL
 
 
     [HarmonyPatch(typeof(PbExileController), nameof(PbExileController.PlayerSpin))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class PolusExileHatFixPatch
     {
         public static void Prefix(PbExileController __instance)

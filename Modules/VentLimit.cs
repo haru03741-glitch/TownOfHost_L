@@ -76,6 +76,7 @@ public static class VentLimit
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class FixedUpdatePatch
     {
         static float nextCheck;

@@ -96,6 +96,7 @@ public static class NotifyRolesQueue
 
     // 会議が始まると NotifyRoles は何もしなくなる。溜まっている分は会議の前に送る
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class StartMeetingPatch
     {
         [HarmonyPriority(Priority.First)]
@@ -103,6 +104,7 @@ public static class NotifyRolesQueue
     }
 
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class GameEndPatch
     {
         [HarmonyPriority(Priority.First)]

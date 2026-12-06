@@ -136,6 +136,7 @@ public static class VitalsMask
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class TickPatch
     {
         public static void Postfix(PlayerControl __instance)
@@ -315,6 +316,7 @@ public static class VitalsMask
 
     // 嘘を出している死者の本物の PlayerInfo が、宛先指定で誰かへ書き出された (全員への配りは上で送り分ける)
     [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class SerializePatch
     {
         public static void Postfix(NetworkedPlayerInfo __instance, bool __result)
@@ -326,6 +328,7 @@ public static class VitalsMask
 
     // 宛先指定の書き出しの後、同じフレームのうちに見る人へ嘘を送り直す
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AfterStreamPatch
     {
         public static void Prefix() => inStream = true;
@@ -338,6 +341,7 @@ public static class VitalsMask
 
     // ホストが見る人の時: Data は替えず、手元のバイタルの札だけを生存に描き直す (本編の Update が毎フレーム死亡へ戻すので毎フレーム)
     [HarmonyPatch(typeof(VitalsMinigame), nameof(VitalsMinigame.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class HostVitalsPatch
     {
         public static void Postfix(VitalsMinigame __instance)

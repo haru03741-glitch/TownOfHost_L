@@ -219,6 +219,7 @@ public partial class Main
 }
 
 [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.CoExitVent))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class ExitVentHookPatch
 {
     public static void Prefix(PlayerPhysics __instance)
@@ -235,6 +236,7 @@ static class ExitVentHookPatch
 
 // ===== サボタージュ =====
 [HarmonyPatch(typeof(SabotageSystemType), nameof(SabotageSystemType.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class SabotageStartHookPatch
 {
     [HarmonyPriority(Priority.First)]
@@ -256,6 +258,7 @@ static class SabotageStartHookPatch
     }
 }
 [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.FixedUpdate))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class SabotageTimerHookPatch
 {
     public static void Postfix()
@@ -264,6 +267,7 @@ static class SabotageTimerHookPatch
     }
 }
 [HarmonyPatch]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class FixSabotageHookPatch
 {
     static IEnumerable<System.Reflection.MethodBase> TargetMethods()
@@ -288,6 +292,7 @@ static class FixSabotageHookPatch
     }
 }
 [HarmonyPatch]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class SabotageCompleteHookPatch
 {
     static IEnumerable<System.Reflection.MethodBase> TargetMethods()
@@ -305,6 +310,7 @@ static class SabotageCompleteHookPatch
 
 // ===== ベント =====
 [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class VentilationSystemHookPatch
 {
     public static void Prefix([HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)
@@ -324,6 +330,7 @@ static class VentilationSystemHookPatch
     }
 }
 [HarmonyPatch(typeof(Vent), nameof(Vent.TryMoveToVent))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class TryMoveToVentHookPatch
 {
     public static bool Prefix(Vent __instance, ref bool __result)

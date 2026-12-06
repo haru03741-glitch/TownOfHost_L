@@ -152,6 +152,7 @@ public static class ExileScreenText
     /// ホストの手元の名前は見る人ごとの表示に書き換わっていることがあるので、ホストの画面には文を直接入れる
     /// </summary>
     [HarmonyPatch(typeof(ExileController), nameof(ExileController.Begin))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class BeginPatch
     {
         public static void Postfix(ExileController __instance, [HarmonyArgument(0)] ExileController.InitProperties init)

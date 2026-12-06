@@ -8,6 +8,7 @@ namespace TownOfHostL;
 
 
 [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.Serialize))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class GameDataSerializePatch
 {
    
@@ -118,6 +119,7 @@ class GameDataSerializePatch
 }
 
 [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.MarkDirty))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 class NetworkedPlayerInfoMarkDirtyPatch
 {
     public static bool Prefix() => GameDataSerializePatch.DontTouch is false;

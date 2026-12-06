@@ -12,6 +12,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     public class ModUpdater
     {
         internal static readonly string URL = "https://api.github.com/repos/haru03741-glitch/TownOfHost_L";

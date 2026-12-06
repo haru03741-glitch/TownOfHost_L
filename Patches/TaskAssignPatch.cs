@@ -13,6 +13,7 @@ using TownOfHostL.Roles.Neutral;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.AddTasksFromList))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class AddTasksFromListPatch
     {
         public static void Prefix(ShipStatus __instance,
@@ -40,6 +41,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.RpcSetTasks))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class RpcSetTasksPatch
     {
        

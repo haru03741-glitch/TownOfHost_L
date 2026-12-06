@@ -155,6 +155,7 @@ public static class PetAbility
     // ===== ペットを持たせる・外す =====
 
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [PatchBundle(PatchBundles.Standard)]
     private static class IntroPatch
     {
         // 試合開始の直後は PlayerInfo を送れないので、OutfitSync が送れるようになるまで持つ
@@ -165,6 +166,7 @@ public static class PetAbility
     }
 
     [HarmonyPatch(typeof(ExileController), nameof(ExileController.WrapUp))]
+    [PatchBundle(PatchBundles.Standard)]
     private static class AfterMeetingPatch
     {
         // 会議の間に復活した人など
@@ -175,6 +177,7 @@ public static class PetAbility
     }
 
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [PatchBundle(PatchBundles.Standard)]
     private static class MeetingStartPatch
     {
         public static void Postfix()

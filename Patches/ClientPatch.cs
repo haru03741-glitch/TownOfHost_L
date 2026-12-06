@@ -11,6 +11,7 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(SplashManager), nameof(SplashManager.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class SplashLogoAnimatorPatch
     {
         public static void Prefix(SplashManager __instance)
@@ -24,6 +25,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.IsAllowedOnline))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class RunLoginPatch
     {
         public static void Prefix(ref bool canOnline)
@@ -35,6 +37,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(BanMenu), nameof(BanMenu.SetVisible))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class BanMenuSetVisiblePatch
     {
         public static bool Prefix(BanMenu __instance, bool show)
@@ -49,6 +52,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.CanBan))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class InnerNetClientCanBanPatch
     {
         public static bool Prefix(InnerNet.InnerNetClient __instance, ref bool __result)

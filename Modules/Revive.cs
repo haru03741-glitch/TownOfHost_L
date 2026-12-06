@@ -295,6 +295,7 @@ public static class Revive
 
     // 湧き位置の選択は全員の追放の画面の終わりに始まるので、ホストの画面で始まった時から数える
     [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.Begin))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class SpawnSelectPatch
     {
         public static void Postfix() => spawnSelectUntil = Time.realtimeSinceStartup + SpawnSelectSeconds;
@@ -339,6 +340,7 @@ public static class Revive
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class DrivePatch
     {
         public static void Postfix() => Update();

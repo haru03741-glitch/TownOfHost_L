@@ -108,6 +108,7 @@ namespace TownOfHostL.Modules
 
         // 前の会議で能力のモードに入ったまま終わっても、次の会議はふつうの投票から始める
         [HarmonyLib.HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         static class ResetModePatch
         {
             public static void Prefix()

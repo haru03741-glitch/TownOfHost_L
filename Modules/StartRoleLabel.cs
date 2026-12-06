@@ -83,6 +83,7 @@ public static class StartRoleLabel
     }
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class UpdatePatch
     {
         public static void Postfix(GameStartManager __instance)

@@ -181,6 +181,7 @@ public static class PhantomButton
 
 // ===== ファントムのボタン (ホスト自身) =====
 [HarmonyPatch(typeof(AbilityButton), nameof(AbilityButton.DoClick))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class PhantomButtonDoClickPatch
 {
     public static bool Prefix(AbilityButton __instance)

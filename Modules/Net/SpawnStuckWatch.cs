@@ -79,6 +79,7 @@ public static class SpawnStuckWatch
     }
 
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class DrivePatch
     {
         public static void Postfix() => Update();

@@ -10,6 +10,7 @@ using UnityEngine;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(SwitchSystem), nameof(SwitchSystem.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SwitchSystemUpdateSystemPatch
 {
     private static bool wasActive;

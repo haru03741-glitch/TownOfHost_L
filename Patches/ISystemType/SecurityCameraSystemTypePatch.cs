@@ -4,6 +4,7 @@ using Hazel;
 namespace TownOfHostL.Patches.ISystemType;
 
 [HarmonyPatch(typeof(SecurityCameraSystemType), nameof(SecurityCameraSystemType.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SecurityCameraSystemTypeUpdateSystemPatch
 {
     public static bool Prefix([HarmonyArgument(1)] MessageReader msgReader)

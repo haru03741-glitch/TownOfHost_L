@@ -12,6 +12,7 @@ using TownOfHostL.Roles.Core;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(LogicGameFlowNormal), nameof(LogicGameFlowNormal.CheckEndCriteria))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class GameEndChecker
     {
         private static GameEndRuleSet predicate;

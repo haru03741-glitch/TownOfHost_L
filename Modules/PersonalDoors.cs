@@ -178,6 +178,7 @@ public static class PersonalDoors
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResetPatch
     {
         public static void Postfix() => Reset();
@@ -185,6 +186,7 @@ public static class PersonalDoors
 
     // 全員への送り直しはこの後に送られるので、閉めた人への送り直しは次のフレーム以降にする。
     [HarmonyPatch(typeof(AutoDoorsSystemType), nameof(AutoDoorsSystemType.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AutoSerializePatch
     {
         public static void Prefix(AutoDoorsSystemType __instance, bool initialState)
@@ -198,6 +200,7 @@ public static class PersonalDoors
     }
 
     [HarmonyPatch(typeof(DoorsSystemType), nameof(DoorsSystemType.Serialize))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class DoorsSerializePatch
     {
         public static void Postfix(bool initialState)
@@ -211,6 +214,7 @@ public static class PersonalDoors
     // 本編どおり開けると全員へ「開」が送られ、閉めの送り直しが届くまでの間 (2026-11-25 実機で約 0.1〜0.17 秒) その人の画面でドアが開いて通れてしまう。
     // 役職の都合で本編の処理が止められた時 (別の Prefix が false を返した時) は解かない。
     [HarmonyPatch(typeof(DoorsSystemType), nameof(DoorsSystemType.UpdateSystem))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class OpenByMinigamePatch
     {
         [HarmonyPriority(Priority.First)]
@@ -257,6 +261,7 @@ public static class PersonalDoors
     // 全員への送りと閉めた人への送りは別の電文なので、届く順が入れ替わることがある (2026-11-25 実機で、開いたまま 2 秒余り残った)。
     // 入れ替わっても閉め直せるよう、FollowUpDelay の後にもう一度送る (この 1 回は MinResendInterval で間引かない)。
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AfterStreamPatch
     {
         public static void Postfix()
@@ -272,6 +277,7 @@ public static class PersonalDoors
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResendPatch
     {
         public static void Postfix(PlayerControl __instance)

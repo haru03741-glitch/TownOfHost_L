@@ -10,6 +10,7 @@ using TownOfHostL.Roles.Neutral;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(MushroomMixupSabotageSystem), nameof(MushroomMixupSabotageSystem.UpdateSystem))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MushroomMixupUpdateSystemPatch
 {
     public static bool InSabotage => NameChanged && instance != null && instance.IsActive;
@@ -88,6 +89,7 @@ public static class MushroomMixupUpdateSystemPatch
     public const float EffectSettleDelay = 3f;
 }
 [HarmonyPatch(typeof(MushroomMixupSabotageSystem), nameof(MushroomMixupSabotageSystem.Deteriorate))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MushroomMixupDeterioratePatch
 {
     public static void Prefix(MushroomMixupSabotageSystem __instance, float deltaTime)

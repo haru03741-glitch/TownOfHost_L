@@ -17,6 +17,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
+[PatchBundle(PatchBundles.Standard)]
 class EndGamePatch
 {
     public static Dictionary<byte, string> SummaryText = new();
@@ -115,6 +116,7 @@ class EndGamePatch
 }
 
 [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.SetEverythingUp))]
+[PatchBundle(PatchBundles.Standard)]
 class SetEverythingUpPatch
 {
     public static string LastWinsText = "";

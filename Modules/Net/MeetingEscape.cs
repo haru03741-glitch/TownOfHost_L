@@ -136,6 +136,7 @@ public static class MeetingEscape
     // 会議の画面がある間 (本人の歩きはホストへ届き続ける)、ホストの手元の位置と歩きの番号を控える。
     // 会議の画面が消えた後はホストの手元でも会議明けの配置で位置が書き換わるので、ここの値を使う
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class TrackPatch
     {
         public static void Postfix()
