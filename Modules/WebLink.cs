@@ -22,7 +22,10 @@ public static class WebLink
     private const string Tag = "WebLink";
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
 
-    /// <summary>/link (/cmd link も) の書き込みか。ログ・入力の履歴に残さない時に使う</summary>
+    /// <summary>
+    /// ログ・入力の履歴・リプレイに残さない書き込みか (/cmd を付けた形も)。
+    /// /link と、二つ名の引換コードを打つ /title code (1 本ずつ配るコードなので、見えると他の人に先に使われる)
+    /// </summary>
     public static bool IsSecret(string text)
     {
         var t = text?.TrimStart() ?? "";
@@ -31,7 +34,11 @@ public static class WebLink
             t = t[5..].TrimStart();
             if (!t.StartsWith('/')) t = "/" + t;
         }
-        return t.Equals("/link", StringComparison.OrdinalIgnoreCase) || t.StartsWith("/link ", StringComparison.OrdinalIgnoreCase);
+        var words = t.Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return false;
+        var head = words[0].ToLowerInvariant();
+        if (head == "/link") return true;
+        return head is "/title" or "/ti" or "/二つ名" && words.Length > 1 && TitleSystem.IsCodeWord(words[1]);
     }
 
     /// <summary>ログに書く時の文。/link は中身を伏せる</summary>

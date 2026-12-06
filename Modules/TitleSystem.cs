@@ -72,6 +72,9 @@ public static class TitleSystem
     static bool refetch;
     const float PollSeconds = 60f;
 
+    /// <summary>/title の後の、引換コードを打つ言葉 (code・c・redeem・コード)</summary>
+    public static bool IsCodeWord(string word) => word?.ToLowerInvariant() is "code" or "c" or "redeem" or "コード";
+
     public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
     internal static string FriendCodeOf(PlayerControl pc) => NormalizeFriendCode(BugReport.FriendCodeOf(pc));
 
@@ -152,8 +155,9 @@ public static class TitleSystem
                         if (t.Name.Length > 0) fresh[p.Name] = t;
                     }
             }
-            roomTitles.Clear();
+            // 空にしてから詰め直すと、その間にメインで名前を組み立てた時に全員の二つ名が外れて送られるので、差し替えだけにする
             foreach (var kv in fresh) roomTitles[kv.Key] = kv.Value;
+            foreach (var key in roomTitles.Keys) if (!fresh.ContainsKey(key)) roomTitles.TryRemove(key, out _);
             RunOnMain(RebuildShown);
         }
         catch (Exception e) { Logger.Warn($"二つ名を引けない: {e.Message}", Tag); }
@@ -517,7 +521,7 @@ public static class TitleSystem
             // 属性: /title attr (一覧)・/title attr 番号 (付ける)・/title attr off (外す)
             var words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             // コード: /title code コード [自分で決める名前]
-            if (words.Length > 0 && words[0].ToLowerInvariant() is "code" or "c" or "redeem" or "コード")
+            if (words.Length > 0 && IsCodeWord(words[0]))
             {
                 var parts = words.Length > 1 ? words[1].Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries) : Array.Empty<string>();
                 if (parts.Length == 0) { reply(GetString("Title.CodeUsage")); return; }

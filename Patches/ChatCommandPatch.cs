@@ -557,7 +557,8 @@ namespace TownOfHostL
 
             // 見せたくないコマンドを /cmd 無しで送られた時は、本編がもう全員に配っているので、返事より先に空白で押し出す
             // (後に押し出すと、返事まで画面の上へ消える)。返事の間隔で止めた時も押し出す
-            bool hiddenCommand = command?.Remote != null && command.Hidden && !viaCmd;
+            // 引換コードを打つ /title code も、コードが他の人に使われないよう押し出す
+            bool hiddenCommand = command?.Remote != null && (command.Hidden || Modules.WebLink.IsSecret(text)) && !viaCmd;
             bool pushedOut = hiddenCommand && !shielded;
             if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player);
             // 隠しの間も、会議で死んでいる本編の客には生きている人の書き込みがそのまま出るので、その人たちだけ押し出す
