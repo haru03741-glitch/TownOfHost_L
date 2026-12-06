@@ -17,7 +17,8 @@ static class HostNameTick
 
     public static void Postfix(PlayerControl __instance)
     {
-        if (!__instance || !__instance.AmOwner || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
+        // 人数分呼ばれるので、軽い確認から先に見る
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !__instance || !__instance.AmOwner) return;
         timer -= Time.fixedDeltaTime;
         if (timer > 0f) return;
         timer = 0.5f;

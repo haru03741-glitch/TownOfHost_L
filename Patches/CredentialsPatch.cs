@@ -308,6 +308,9 @@ namespace TownOfHostL
                 // 1 つが投げても残りは止めない (切断の直後は送信が投げることがある)
                 try { TownOfHostL.Core.NotifyRolesQueue.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+                // まとめた名前は、名前の通知の直後・変身などの名前の直接の送信より前に流す (後の送信を古い名前で上書きしない)
+                try { NameRpcBatcher.Flush(); }
+                catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
                 try { Modules.IntroRolePage.Tick(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "IntroRolePage.Tick"); }
                 try { Modules.Net.OutfitSync.Tick(); }
@@ -316,15 +319,15 @@ namespace TownOfHostL
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
             }
         }
-        // 名前の送信をまとめた物を流す。ロビーの名前の整えはどのモードでも送るのでホストの束に置き、
-        // 通常モードの名前の通知 (上の NotifyRolesQueue.Flush) が積んだ物も同じフレームで流れるよう後に回す
+        // 名前の送信をまとめた物を、通常モードの仕組みが休んでいる間 (本編のかくれんぼのロビーの名前の整え) に流す。
+        // 通常モードでは上の ModManagerLateUpdatePatch が決まった順で流す
         [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
         [PatchBundle(PatchBundles.Host)]
         class NameFlushPatch
         {
-            [HarmonyPriority(Priority.Low)]
             public static void Prefix()
             {
+                if (PatchBundleSet.StandardLive) return;
                 try { NameRpcBatcher.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
             }

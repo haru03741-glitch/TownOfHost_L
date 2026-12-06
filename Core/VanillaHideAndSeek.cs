@@ -242,7 +242,7 @@ public static class VanillaHideAndSeek
     private static void Suspend()
     {
         if (state != State.Live) return;
-        // ホストの名前に付けた mod の表示を外す (休んでいる間は付け直す処理が動かない)
+        // ホストの名前に付けた通常モードの表示を外す (かくれんぼのロビーの印は Modules/HostNameTick が付け直す)
         try
         {
             if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer)
@@ -257,7 +257,8 @@ public static class VanillaHideAndSeek
         clientIdsAtSuspend.Clear();
         foreach (var pc in PlayerControl.AllPlayerControls)
             if (pc && pc.Data) clientIdsAtSuspend[pc.PlayerId] = pc.GetClientId();
-        // 溜まっているのは通常モードの処理なので、その束を外した後の本編のかくれんぼでは走らせずに捨てる
+        // 溜まっているのは主に通常モードの処理なので、その束を外した後の本編のかくれんぼでは走らせずに捨てる
+        // (ホストの束が積んだ物 (入った人への案内など) も一緒に捨てる。切り替えの直前に入った人への案内は出ない)
         if (LateTask.Tasks.Count > 0) Logger.Info($"休む前に LateTask を {LateTask.Tasks.Count} 件捨てます", "VanillaHideAndSeek");
         LateTask.Tasks.Clear();
         Modes.PatchBundleSet.Apply(Modes.ModeCatalog.Vanilla.LiveBundles);

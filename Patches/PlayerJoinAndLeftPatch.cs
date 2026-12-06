@@ -49,7 +49,8 @@ namespace TownOfHostL
                 Modules.ReadyCheck.OnGameJoined();
                 Modules.Blacklist.OnGameJoined();
                 try { ErrorText.Instance.Clear(); } catch { }
-                if (AmongUsClient.Instance.AmHost) //以下、ホストのみ実行
+                // 通常モードの設定の書き戻し (本編のかくれんぼの部屋では通常モードの設定に触らない)
+                if (AmongUsClient.Instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) //以下、ホストのみ実行
                 {
                     if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown == 0f)
                         Main.NormalOptions.KillCooldown = Main.LastKillCooldown.Value;
@@ -285,6 +286,8 @@ namespace TownOfHostL
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (client == null) return;
                 Modules.WelcomeMessage.OnPlayerJoined(client);
+                // TOHL の案内と前の試合の結果・死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
+                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 _ = new LateTask(() =>
                 {
                     try
@@ -295,8 +298,6 @@ namespace TownOfHostL
                     }
                     catch { }
                 }, 3f, "Welcome Message");
-                // 前の試合の結果と死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
-                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 if (Options.AutoDisplayLastResult.GetBool() && PlayerState.AllPlayerStates.Count != 0 && Main.clientIdList.Contains(client.Id))
                 {
                     _ = new LateTask(() =>

@@ -599,6 +599,8 @@ namespace TownOfHostL
 
             string[] args = text.Trim().Split(' ');
             bool viaCmd = StripCmd(ref args);
+            // モードだけのコマンド (本編のかくれんぼの /h など)。押し出しの控えと中継に入れる前に受ける。返事の間隔はモードの側で見る
+            if (text.TrimStart().StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
             var command = ChatCommandTable.FindLive(args[0]);
             // 初手会議のチャット無効化で、本編の客の画面の死亡扱いがまだ効いていない間の書き込みは押し出す (控えに入れない)
             bool pushedBlocked = command == null && FirstMeetingChatBlock.PushOutBeforeHiding(player, text);
@@ -618,9 +620,8 @@ namespace TownOfHostL
             // 隠しの間も、会議で死んでいる本編の客には生きている人の書き込みがそのまま出るので、その人たちだけ押し出す
             else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
-            // モードだけのコマンド (本編のかくれんぼの /h など)。返事の間隔はモードの側で見る
-            if (text.StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
-            bool isNimrodMeeting = Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting();
+            // ニムロッドの処刑の会議は通常モードの役職の物 (本編のかくれんぼの間は前の試合の印を見ない)
+            bool isNimrodMeeting = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && (Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting());
             // モデレーターはホストの一部のコマンドを使える
             if (TryRunAsModerator(player, command, args, text)) return;
             // ロビーの投票中は、数字だけの発言を票にする
