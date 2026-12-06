@@ -112,7 +112,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(BanMenu), nameof(BanMenu.Select))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class BanMenuSelectPatch
     {
         public static void Postfix(BanMenu __instance, int clientId)

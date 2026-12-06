@@ -24,19 +24,13 @@ namespace TownOfHostL
         public static TextMeshPro HideName;
         private static PassiveButton cancelButton;
 
-        /// <summary>TOHL を休ませている間に作られたロビーなら、Start の後置で足す物を今のロビーに足す。</summary>
         /// <summary>
-        /// 通常モードのロビーの表示 (開始ボタンの残り時間・警告) は、この束の Update だけが書き直す。
-        /// 本編のかくれんぼへ休む時に、止まった時刻のまま残さないよう本編の形に戻す
+        /// 開始ボタンの役職の予約の表示は、通常モードの束だけが書き直す。本編のかくれんぼへ休む時に隠す
+        /// (開始ボタンの残り時間・警告はホストの束にあり、どのモードでも書き直す)
         /// </summary>
-        public static void ResetLobbyUiForSuspend(GameStartManager instance)
-        {
-            if (instance && instance.StartButton != null && instance.StartButton.buttonText != null)
-                instance.StartButton.buttonText.text = GetString("Start");
-            if (warningText != null) warningText.gameObject.SetActive(false);
-            StartRoleLabel.Hide();
-        }
+        public static void ResetLobbyUiForSuspend(GameStartManager instance) => StartRoleLabel.Hide();
 
+        /// <summary>他の人の部屋から戻った時 (ホストの束が外れていた間に作られたロビー) なら、Start の後置で足す物を今のロビーに足す。</summary>
         public static void EnsureLobbyUi(GameStartManager instance)
         {
             if (instance == null) return;
@@ -49,7 +43,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
-        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
         public class GameStartManagerStartPatch
         {
             // 取り消しのボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ロビーに入るたびに変えると、変えた分が残る)。
@@ -60,6 +54,7 @@ namespace TownOfHostL
             public static void Postfix(GameStartManager __instance)
             {
                 if (__instance == null) return;
+                // 本編の最低人数 (4 人) を外す。本編のかくれんぼでは、鬼の数の絞り (VanillaHnsRules) も合わせて外している
                 __instance.MinPlayers = 1;
                 // フリープレイではロビー用の表示が無い
                 if (__instance.GameRoomNameCode == null) return;
@@ -106,7 +101,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
-        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
         public class GameStartManagerUpdatePatch
         {
             private static readonly string[] kickName =
@@ -345,7 +340,7 @@ namespace TownOfHostL
         }
 
         [HarmonyPatch(typeof(TextBoxTMP), nameof(TextBoxTMP.SetText))]
-        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+        [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
         public static class HiddenTextPatch
         {
             private static void Postfix(TextBoxTMP __instance)

@@ -19,7 +19,6 @@ namespace TownOfHostL
         private static StringBuilder Mark = new(20);
         private static StringBuilder Suffix = new(120);       
         private static float OptionsSendTimer = 1f;
-        private static float SuffixTimer;
         private const int NameUpdateInterval = 3;
         // RoleText は名前の子に一度作られたら変わらないので、毎フレーム探し直さずに覚えておく (nameText の場所で引く)
         private static readonly System.Collections.Generic.Dictionary<IntPtr, TMPro.TextMeshPro> RoleTextCache = new();
@@ -78,12 +77,8 @@ namespace TownOfHostL
                     if (GameStates.IsInGame && player.AmOwner)
                         DisableDevice.FixedUpdate();
 
-                    if (__instance.AmOwner)
-                    {
-                        SuffixTimer -= Time.fixedDeltaTime;
-                        if (SuffixTimer <= 0f) { SuffixTimer = 0.5f; Modules.ReadyCheck.Update(); Utils.ApplySuffix(); Modules.DevTag.UpdateGuests(); }
-                        PeriodicSendDirtyGameOptions();
-                    }
+                    // 名前の印の合わせは Modules/HostNameTick (どのモードでも当たるホストの束)
+                    if (__instance.AmOwner) PeriodicSendDirtyGameOptions();
                 }
 
                 // LocalPlayer専用

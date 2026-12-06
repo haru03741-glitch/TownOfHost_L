@@ -100,7 +100,7 @@ public static class JoinGuard
     static readonly Regex InitialNameShape = new("^[A-Z][a-z]+$", RegexOptions.Compiled);
 
     [HarmonyPatch(typeof(RandomNameGenerator), nameof(RandomNameGenerator.Parse))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class RandomNameGeneratorParsePatch
     {
         public static void Postfix(RandomNameGenerator __instance)

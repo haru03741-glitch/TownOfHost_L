@@ -55,12 +55,12 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(ControllerManager), nameof(ControllerManager.Update))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ControllerManagerUpdatePatch
     {
         /// <summary>
         /// 設定の一覧を見るキー (Tab と 1〜9 でページ・Alt+C で設定を文字でコピー)。
-        /// ホストはこのパッチから、TOHL 入りの客は <see cref="ControllerLocalKeysPatch"/> から呼ぶ (客の間はこのパッチが外れている)
+        /// ホストはこのパッチから (通常モードの時)、TOHL 入りの客は <see cref="ControllerLocalKeysPatch"/> から呼ぶ (客の間はこのパッチが外れている)
         /// </summary>
         public static void OptionViewKeys()
         {
@@ -97,7 +97,9 @@ namespace TownOfHostL
             if (!Input.anyKeyDown) return;
             // 設定画面の検索欄に字を打っている間は、キー操作として受け取らない
             if (SettingsSearchBox.IsTyping || SettingsUI.TextField.Typing || RoleDictionary.Typing || ReportWindow.Typing || ModHotkeys.Recording != null) return;
-            OptionViewKeys();
+            // 左上の設定の一覧は通常モードの物 (本編のかくれんぼの間は出していない)
+            bool standard = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
+            if (standard) OptionViewKeys();
             if (GameStates.IsLobby)
             {
                 // 現在の設定を文字列形式のデータに変換してコピー
@@ -119,6 +121,25 @@ namespace TownOfHostL
 
             //--以下ホスト専用コマンド--//
             if (!AmongUsClient.Instance.AmHost) return;
+            // 試合中 (タスクの間) でも自分のチャット欄を出す。客の画面は変えない
+            if (ModHotkeys.ShowChat.Down() && HudManager.InstanceExists && HudManager.Instance.Chat && !HudManager.Instance.Chat.IsOpenOrOpening)
+            {
+                HudManager.Instance.Chat.SetVisible(true);
+            }
+            //即スタート
+            if (Input.GetKeyDown(KeyCode.LeftShift) && GameStates.IsCountDown && !ChatInput.IsTyping)
+            {
+                Logger.Info("CountDownTimer set to 0", "KeyCommand");
+                GameStartManager.Instance.countDownTimer = 0;
+            }
+            //カウントダウンキャンセル
+            if (Input.GetKeyDown(KeyCode.C) && GameStates.IsCountDown && !ChatInput.IsTyping)
+            {
+                Logger.Info("Reset CountDownTimer", "KeyCommand");
+                GameStartManager.Instance.ResetStartState();
+            }
+            // ここから下は通常モードの役職と試合の仕組みに触る (本編のかくれんぼの廃村は VanillaHnsGameEnd のキー)
+            if (!standard) return;
             //全員にキルフラッシュ表示する（暗転時修復用）
             if (ModHotkeys.KillFlash.Down())
             {
@@ -133,27 +154,10 @@ namespace TownOfHostL
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
             }
-            // 試合中 (タスクの間) でも自分のチャット欄を出す。客の画面は変えない
-            if (ModHotkeys.ShowChat.Down() && HudManager.InstanceExists && HudManager.Instance.Chat && !HudManager.Instance.Chat.IsOpenOrOpening)
-            {
-                HudManager.Instance.Chat.SetVisible(true);
-            }
             //ミーティングを強制終了
             if (ModHotkeys.EndMeeting.Down() && GameStates.IsMeeting)
             {
                 MeetingHud.Instance.RpcClose();
-            }
-            //即スタート
-            if (Input.GetKeyDown(KeyCode.LeftShift) && GameStates.IsCountDown && !ChatInput.IsTyping)
-            {
-                Logger.Info("CountDownTimer set to 0", "KeyCommand");
-                GameStartManager.Instance.countDownTimer = 0;
-            }
-            //カウントダウンキャンセル
-            if (Input.GetKeyDown(KeyCode.C) && GameStates.IsCountDown && !ChatInput.IsTyping)
-            {
-                Logger.Info("Reset CountDownTimer", "KeyCommand");
-                GameStartManager.Instance.ResetStartState();
             }
             //現在の有効な設定の説明を表示
             if (ModHotkeys.ShowSettingsHelp.Down())

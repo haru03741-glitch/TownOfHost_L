@@ -37,7 +37,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(BanMenu), nameof(BanMenu.SetVisible))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class BanMenuSetVisiblePatch
     {
         public static bool Prefix(BanMenu __instance, bool show)
@@ -52,7 +52,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.CanBan))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class InnerNetClientCanBanPatch
     {
         public static bool Prefix(InnerNet.InnerNetClient __instance, ref bool __result)

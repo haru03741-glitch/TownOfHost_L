@@ -14,7 +14,7 @@ namespace TownOfHostL.Modules;
 /// </summary>
 /// <remarks>TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/SettingChangeNotice.cs) を元にした。</remarks>
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
 public static class SettingChangeNotice
 {
     public static OptionItem Enabled;
@@ -40,6 +40,8 @@ public static class SettingChangeNotice
 
     // 本編の設定の前回の値 (名前 → 値)。ロビーのホストでない間は捨てる
     static Dictionary<string, string> vanillaBefore;
+    // 前回の値を読んだ時の本編のモード。モード (通常・かくれんぼ) を切り替えると本編の設定の器ごと替わるので、見比べ直す
+    static AmongUs.GameOptions.GameModes vanillaMode;
     static float nextVanillaCheck;
 
     public static void SetupCustomOption()
@@ -97,6 +99,9 @@ public static class SettingChangeNotice
         if (Time.time < nextVanillaCheck) return;
         nextVanillaCheck = Time.time + VanillaCheckSeconds;
         var now = ReadVanilla();
+        var mode = GameOptionsManager.Instance.currentGameMode;
+        if (mode != vanillaMode) vanillaBefore = null;
+        vanillaMode = mode;
         if (vanillaBefore != null)
         {
             foreach (var (name, value) in now)
