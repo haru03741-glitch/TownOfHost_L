@@ -495,8 +495,10 @@ public static class PlayerControlCheckVanishPatch
         }
 
         var phantom = __instance;
-        // 前の取り消しの後の「現れる」を待っている間に押し直したら、前の待ちは捨てる (取り消すなら下でまた待つ)
+        // 前の取り消しの後の「現れる」を待っている間に押し直したら、前の待ちと保険は捨てる (取り消すなら下でまた待つ。
+        // 本当に消える時に、前の回の保険が本人にだけ「現れる」を返さないように)
         cancelling.Remove(phantom.PlayerId);
+        cancelSerial[phantom.PlayerId] = cancelSerial.GetValueOrDefault(phantom.PlayerId) + 1;
         if (FirstTurnMeeting.BeforeFirstMeeting)
         {
             // 押した客の画面は消える途中になり、ホストの許可を待ち続ける。能力を使わない時と同じ取り消しを本人にだけ返す
@@ -567,9 +569,15 @@ public static class PlayerControlCheckVanishPatch
     private const float CancelFallbackSeconds = 6f;
     // 取り消しの後の、本人の時間切れの「現れる」を待っている人
     private static readonly HashSet<byte> cancelling = new();
+    // 取り消しの回の番号。保険の遅れた処理が、その後の押し直しの待ちを消さないように比べる
+    private static readonly Dictionary<byte, int> cancelSerial = new();
 
     [Attributes.GameModuleInitializer]
-    public static void Init() => cancelling.Clear();
+    public static void Init()
+    {
+        cancelling.Clear();
+        cancelSerial.Clear();
+    }
 
     /// <summary>取り消しの後の、本人の時間切れの「現れる」を待っていたか (待っていたら待ちを外す)</summary>
     internal static bool TakeCancelledAppear(byte playerId) => cancelling.Remove(playerId);
@@ -585,10 +593,15 @@ public static class PlayerControlCheckVanishPatch
         float duration = PlayerGameOptionsSender.Of(phantom.PlayerId)?.SentPhantomDuration ?? -1f;
         bool waitSelf = duration > 0f && duration <= ShortDuration;
         byte id = phantom.PlayerId;
+        int serial = cancelSerial[id] = cancelSerial.GetValueOrDefault(id) + 1;
         if (waitSelf) cancelling.Add(id);
         _ = new LateTask(() =>
         {
+            // この後に押し直していたら、新しい回に任せる
+            if (cancelSerial.GetValueOrDefault(id) != serial) return;
             if (waitSelf && !cancelling.Remove(id)) return;
+            // 会議の中は本編の投票の終わりが本人の画面を戻す
+            if (GameStates.InMeetingUntilWrapUp) return;
             if (phantom != null && phantom.IsAlive()) SendAppearToSelfOnly(phantom);
         }, waitSelf ? CancelFallbackSeconds : 1.0f, "PhantomVanishCancel");
     }
