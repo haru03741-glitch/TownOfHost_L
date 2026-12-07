@@ -27,6 +27,11 @@ public static class VanillaHnsHostTools
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             try { JoinGuard.OnGameStart(); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 通常モードの試合ごとの初期化はかくれんぼでは走らないので、ロビーの投票と視聴者の干渉の待ちをここで捨てる
+            try { LobbyPoll.OnGameStart(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            try { Modules.Streaming.Audience.Init(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
     }
 
