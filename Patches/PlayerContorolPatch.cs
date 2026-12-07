@@ -493,6 +493,8 @@ public static class PlayerControlCheckVanishPatch
         }
 
         var phantom = __instance;
+        // 前の取り消しの後の「現れる」を待っている間に押し直したら、前の待ちは捨てる (取り消すなら下でまた待つ)
+        cancelling.Remove(phantom.PlayerId);
         if (FirstTurnMeeting.BeforeFirstMeeting)
         {
             // 押した客の画面は消える途中になり、ホストの許可を待ち続ける。能力を使わない時と同じ取り消しを本人にだけ返す
@@ -557,14 +559,41 @@ public static class PlayerControlCheckVanishPatch
     /// <summary>会議の後で、ホストがまだ追放の締めの前にいる間か (会議の中と、通報から会議が始まるまでを除く)。</summary>
     internal static bool AfterMeeting => GameStates.InGame && !MeetingHud.Instance && !MeetingStates.MeetingCalled;
 
+    // 本人の画面の消えている長さがこれ以下の人は、取り消しの後、本人の時間切れの「現れる」を待って本人にだけ返す
+    private const float ShortDuration = 1.5f;
+    // 本人の時間切れの「現れる」が来ない時に、本人にだけ返すまでの秒数
+    private const float CancelFallbackSeconds = 6f;
+    // 取り消しの後の、本人の時間切れの「現れる」を待っている人
+    private static readonly HashSet<byte> cancelling = new();
+
+    [Attributes.GameModuleInitializer]
+    public static void Init() => cancelling.Clear();
+
+    /// <summary>取り消しの後の、本人の時間切れの「現れる」を待っていたか (待っていたら待ちを外す)</summary>
+    internal static bool TakeCancelledAppear(byte playerId) => cancelling.Remove(playerId);
+
     /// <summary>本人の画面だけで消えて戻す (他の人の画面では消えていない)。</summary>
     internal static void CancelVanishForSelf(PlayerControl phantom)
     {
         SendVanishToSelfOnly(phantom);
+        // 本人の画面のボタンの字 (出現する) と残りの数字は、本人の時間切れ (MakePlayerVisible) でしか戻らない。
+        // 本人の長さが短い人に先に「現れる」を返すと、見えているのにボタンが「出現する」のまま残るので、
+        // 本人が時間切れで求めてくる「現れる」を本人にだけ返し、ここからの「現れる」は来なかった時の保険にする。
+        // 長い人は待つと本人の画面だけ長く透明のまま残るので、今まで通り 1 秒で返す
+        float duration = PlayerGameOptionsSender.Of(phantom.PlayerId)?.SentPhantomDuration ?? -1f;
+        bool waitSelf = duration > 0f && duration <= ShortDuration;
+        byte id = phantom.PlayerId;
+        if (waitSelf) cancelling.Add(id);
         _ = new LateTask(() =>
         {
+            if (waitSelf && !cancelling.Remove(id)) return;
             if (phantom != null && phantom.IsAlive()) SendAppearToSelfOnly(phantom);
-        }, 1.0f, "PhantomVanishCancel");
+        }, waitSelf ? CancelFallbackSeconds : 1.0f, "PhantomVanishCancel");
+    }
+    /// <summary>取り消しの後に本人が求めてきた「現れる」を、本人にだけ返す</summary>
+    internal static void AppearToSelfAfterCancel(PlayerControl phantom)
+    {
+        if (phantom != null && phantom.IsAlive()) SendAppearToSelfOnly(phantom);
     }
     private static void SendVanishToSelfOnly(PlayerControl phantom)
     {
@@ -583,6 +612,19 @@ public static class PlayerControlCheckVanishPatch
             phantom.NetId, (byte)RpcCalls.StartAppear, SendOption.Reliable, phantom.GetClientId());
         writer.Write(true);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
+    }
+}
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckAppear))]
+[PatchBundle(PatchBundles.Standard)]
+public static class PlayerControlCheckAppearPatch
+{
+    // 取り消した「消える」の後に本人が時間切れで求めてくる「現れる」は、他の人の画面では消えていないので全員へ流さず、本人にだけ返す
+    public static bool Prefix(PlayerControl __instance)
+    {
+        if (!AmongUsClient.Instance.AmHost || !__instance) return true;
+        if (!PlayerControlCheckVanishPatch.TakeCancelledAppear(__instance.PlayerId)) return true;
+        PlayerControlCheckVanishPatch.AppearToSelfAfterCancel(__instance);
+        return false;
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CmdCheckVanish))]

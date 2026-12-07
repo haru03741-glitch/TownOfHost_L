@@ -46,6 +46,10 @@ namespace TownOfHostL.Modules
         // 最後に送った設定の、能力のクールの長さ
         float sentEngineerCooldown, sentShapeshifterCooldown, sentPhantomCooldown;
         bool hasSentCooldowns;
+        // 最後に送った設定の、ファントムの消えている長さ (送っていなければ負)
+        float sentPhantomDuration = -1f;
+        /// <summary>この人へ最後に送った設定の、ファントムの消えている長さ (まだ送っていなければ負)</summary>
+        public float SentPhantomDuration => sentPhantomDuration;
         // 役職が能力を使えない間に置く、能力のクールの長さ (これ以上は「使えない」とみなす)
         const float LockedAbilityCooldown = 255f;
 
@@ -81,6 +85,7 @@ namespace TownOfHostL.Modules
             sentEngineerCooldown = engineer;
             sentShapeshifterCooldown = shapeshifter;
             sentPhantomCooldown = phantom;
+            sentPhantomDuration = opt.GetFloat(FloatOptionNames.PhantomDuration);
             hasSentCooldowns = true;
             if (player.AmOwner)
             {
