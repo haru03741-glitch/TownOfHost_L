@@ -145,7 +145,9 @@ namespace TownOfHostL
                 if (!asClient && ModeCatalog.Current.Label is { } label) sb.Append($"\r\n").Append(Utils.ColorString(label.Color, GetString(label.Key)));
                 //if (Options.IsONMode) sb.Append($"\r\n").Append(Utils.ColorString(Utils.GetRoleColor(CustomRoles.ONVillager), GetString("OneNight")));
                 // 自分がホストなら MOD は入っている (本編のかくれんぼで立てた部屋では版の登録が走らないので、登録は見ない)
-                if (!GameStates.IsModHost && !(AmongUsClient.Instance && AmongUsClient.Instance.AmHost)) sb.Append($"\r\n").Append(Utils.ColorString(Color.red, GetString("Warning.NoModHost")));
+                // 本編のかくれんぼの部屋では、ホストが TOHL でもバージョンの確認を送らず、TOHL を入れたクライアントも MOD なしのクライアントとして動くので出さない
+                bool hnsRoom = GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
+                if (!GameStates.IsModHost && !hnsRoom && !(AmongUsClient.Instance && AmongUsClient.Instance.AmHost)) sb.Append($"\r\n").Append(Utils.ColorString(Color.red, GetString("Warning.NoModHost")));
                 if (DebugModeManager.IsDebugMode) sb.Append("\r\n").Append(Utils.ColorString(Color.green, "デバッグモード"));
 
                 if (GameStates.IsLobby) sb.Append("\r\n").Append(LobbyClock.Text);
