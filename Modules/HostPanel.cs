@@ -312,6 +312,7 @@ public class HostPanel : MonoBehaviour
         }
         if (GameStates.IsLobby) LobbySection(ref y, w);
         if (GameStates.IsInGame) GameSection(ref y, w);
+        else if (InVanillaHnsMatch) VanillaHnsGameSection(ref y, w);
         StreamSection(ref y, w);
         PlayersSection(ref y, w);
         ReportSection(ref y, w);
@@ -549,6 +550,18 @@ public class HostPanel : MonoBehaviour
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
             }));
+    }
+
+    // 本編のかくれんぼの試合中 (試合中の印は通常モードのイントロのパッチが立てるので、本編の状態で見る)
+    static bool InVanillaHnsMatch => TownOfHostL.Core.VanillaHideAndSeek.IsSuspended
+        && AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance;
+
+    void VanillaHnsGameSection(ref float y, float w)
+    {
+        Section(ref y, w, GetString("HostPanel.InGame"));
+        if (TownOfHostL.Core.Modes.VanillaHnsGameEnd.Aborted) return;
+        Button(ref y, w, Armed("abort", GetString("HostPanel.Abort")), sDanger, () => Arm("abort", () =>
+            TownOfHostL.Core.Modes.VanillaHnsGameEnd.Abort("操作盤のボタン")));
     }
 
     // 壁にはまった人を一番近いベントから出す。開くと生きている人の名前が 2 列で並び、2 度押しで送る
