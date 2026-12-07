@@ -37,12 +37,12 @@ public static class VanillaHnsCatch
     }
 
     /// <summary>試合中に鬼になった人への知らせと支度。</summary>
-    internal static void OnBecameSeeker(PlayerControl pc)
+    internal static void OnBecameSeeker(PlayerControl pc, RoleTypes role)
     {
         lockedUntil[pc.PlayerId] = Now + Grace;
         VanillaHnsIntroNotice.ShowOwn(pc, GetString("VanillaHns.YouBecameSeeker"), 5f);
         // ファントムの鬼はペットで姿を出す (VanillaHnsAbilities.OnPet)。本人の手元の透明は 1 秒で止まるので、ペットが無いと長さが切れるまで戻れない
-        if (VanillaHnsFury.Enabled || pc.Data.RoleType == RoleTypes.Phantom) VanillaHideAndSeekRoles.EnsurePet(pc);
+        if (VanillaHnsFury.Enabled || role == RoleTypes.Phantom) VanillaHideAndSeekRoles.EnsurePet(pc);
     }
 
     /// <summary>少しの間、捕まらないようにする。</summary>
@@ -79,7 +79,7 @@ public static class VanillaHnsCatch
         // 変身したまま鬼をやめると、本人の画面から戻す要求が来ず、変身が残る
         if (Tag) VanillaHnsAbilities.End(seeker);
         VanillaHnsRoleSwap.Turn(target, role);
-        OnBecameSeeker(target);
+        OnBecameSeeker(target, role);
         if (Tag)
         {
             VanillaHnsRoleSwap.Turn(seeker, RoleTypes.Engineer);
