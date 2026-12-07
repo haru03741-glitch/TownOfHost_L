@@ -423,6 +423,8 @@ class ShapeshiftPatch
     {
         // CNO は見た目を入れるためにホストへ変身する。役職の処理も名前の配り直しも要らない
         if (Core.CustomNetObject.Is(__instance)) return;
+        // ロビーの変身 (Modules/LobbyShapeshift) は見た目だけ。役職の処理も名前の配り直しも要らない (ロビーでは役職が無く例外になる)
+        if (GameStates.IsLobby) return;
         Logger.Info($"{__instance?.GetNameWithRole()} => {target?.GetNameWithRole()}", "Shapeshift");
 
         var shapeshifter = __instance;

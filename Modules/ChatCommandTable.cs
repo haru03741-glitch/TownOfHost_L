@@ -234,6 +234,8 @@ public static class ChatCommandTable
         // ロビーの準備OK (Modules/ReadyCheck)。ホストの設定で「コマンドで準備OK」が ON の時だけ効く
         // 配信 (OBS) に出す字をファイルへ書く (Modules/ObsOutput)。打った本人の PC だけ
         new("/obs") { AnyMode = true, Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
+        // ロビーの変身 (Modules/LobbyShapeshift)。ホストの設定で ON の時だけ効く
+        new("/ss", "/変身") { AnyMode = true, Usage = "CommandUsage.LobbyShapeshift", Host = Modules.LobbyShapeshift.Command, Remote = Modules.LobbyShapeshift.Command },
         new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
         new("/bug", "/report", "/req") { AnyMode = true, Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         // 荒らしの通報 (Modules/TrollReport)。運営にだけ届き、相手には知らせない

@@ -337,6 +337,9 @@ public static partial class Options
     public static OptionItem RoomRulesOnJoin;
     public static OptionItem RoomRulesNeedAgree;
     public static OptionItem ReadyCheck;
+    public static OptionItem LobbyShapeshift;
+    public static OptionItem LobbyShapeshiftTarget;
+    public static OptionItem LobbyShapeshiftDuration;
     public static OptionItem ReadyByArea;
     public static OptionItem ReadyAreaSide;
     public static OptionItem ReadyAreaSize;
@@ -1099,6 +1102,15 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();
         RoomRulesNeedAgree = BooleanOptionItem.Create("RoomRulesNeedAgree", false, TabGroup.ModMainSettings, true).SetParent(RoomRulesOnJoin)
+            .SetGameMode(CustomGameMode.All);
+        // ロビーの変身 (Modules/LobbyShapeshift)。ペットをかわいがるか /ss で他の人の姿になる
+        LobbyShapeshift = BooleanOptionItem.Create("LobbyShapeshift", false, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
+        LobbyShapeshiftTarget = StringOptionItem.Create("LobbyShapeshiftTarget", Modules.LobbyShapeshift.TargetModes, 0, TabGroup.ModMainSettings, true).SetParent(LobbyShapeshift)
+            .SetGameMode(CustomGameMode.All);
+        LobbyShapeshiftDuration = FloatOptionItem.Create("LobbyShapeshiftDuration", new(0f, 180f, 5f), 30f, TabGroup.ModMainSettings, true).SetParent(LobbyShapeshift)
+            .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
         ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)

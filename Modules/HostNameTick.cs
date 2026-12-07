@@ -25,6 +25,7 @@ static class HostNameTick
         try
         {
             ReadyCheck.Update();
+            LobbyShapeshift.Update();
             if (!PatchBundleSet.StandardLive && (!GameStates.IsLobby || AmongUsClient.Instance.IsGameStarted)) return;
             Utils.ApplySuffix();
             DevTag.UpdateGuests();
