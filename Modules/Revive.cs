@@ -68,6 +68,9 @@ public static class Revive
     /// </summary>
     public static bool IgnoreSpawnSelectOnce;
 
+    /// <summary>生き返った人の記録だけを消す。試合ごとの初期化 (Init) が走らない本編のかくれんぼの開始で呼ぶ</summary>
+    public static void ClearRevived() => revived.Clear();
+
     [GameModuleInitializer]
     public static void Init()
     {

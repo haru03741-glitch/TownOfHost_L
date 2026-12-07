@@ -32,6 +32,9 @@ public static class VanillaHnsHostTools
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             try { Modules.Streaming.Audience.Init(); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 前の通常の試合で生き返った人を、かくれんぼでも死んだ扱いにして CNO の見え方を変えないように
+            try { Revive.ClearRevived(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
     }
 
