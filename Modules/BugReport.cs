@@ -58,17 +58,20 @@ public static class BugReport
             Reply(GetString("Report.HowTo"));
             return;
         }
+        // 英語で書いた人には、ホストの言語に関係なく英語で返す
+        bool english = !host && TextLang(text) == "en";
+        string Say(string key) => english ? GetString(key, SupportedLangs.English) : GetString(key);
         // 誰からの報告か分かるよう、フレンドコードの無い人 (ゲストのアカウントなど) からは受け付けない
         if (FriendCodeOf(c.Player).Length == 0)
         {
-            Reply(GetString("Report.NoFriendCode"));
+            Reply(Say("Report.NoFriendCode"));
             return;
         }
         if (text.Length > MaxLength) text = text[..MaxLength];
         var now = UnityEngine.Time.realtimeSinceStartup;
         if (!host && lastAt.TryGetValue(to, out var last) && now - last < Interval)
         {
-            Reply(GetString("Report.TooFast"));
+            Reply(Say("Report.TooFast"));
             return;
         }
         lastAt[to] = now;
@@ -78,7 +81,7 @@ public static class BugReport
         var name = Submit(c.Player, text, Array.Empty<string>(), isBug);
         // 開発者の鯖が断った時は、後から理由を返す
         NoticeRelayFailure(LastRelay, Reply);
-        Reply(GetString("Report.Thanks") + (SendsToDeveloper ? "\n" + GetString("Report.DevNote") : ""));
+        Reply(Say("Report.Thanks") + (SendsToDeveloper ? "\n" + Say("Report.DevNote") : ""));
         // ホストへは、誰から何が届いたかを知らせる
         if (!host) HostNote.Post(string.Format(GetString("Report.ToHost"), name, text));
     }
@@ -250,6 +253,20 @@ public static class BugReport
     static readonly System.Net.Http.HttpClient relayHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
     static readonly HashSet<string> relayExt = new(StringComparer.OrdinalIgnoreCase) { ".zip", ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".mp4", ".mov", ".webm", ".mkv", ".avi" };
 
+    /// <summary>報告の文の言語: 仮名・漢字があれば ja、無くて英字の言葉があれば en、どちらでもなければ空</summary>
+    static string TextLang(string text)
+    {
+        bool latin = false;
+        int run = 0;
+        foreach (var ch in text ?? "")
+        {
+            if (ch is >= '぀' and <= 'ヿ' or >= '㐀' and <= '鿿' or >= 'ｦ' and <= 'ﾟ') return "ja";
+            if (ch is >= 'A' and <= 'Z' or >= 'a' and <= 'z') { if (++run >= 2) latin = true; }
+            else run = 0;
+        }
+        return latin ? "en" : "";
+    }
+
     /// <summary>今のゲームの言語 (ja・en・zh など)</summary>
     static string LangCode()
     {
@@ -293,8 +310,8 @@ public static class BugReport
             ["commit"] = ThisAssembly.Git.Commit,
             ["gameVersion"] = GameVersion,
             ["platform"] = Platform,
-            // ゲームの言語 (英語なら Discord の投稿に en のタグが付く)。ホストが代わりに送る時はホストの言語
-            ["lang"] = LangCode(),
+            // 報告の言語: 文が日本語か英語かで決める (決まらない時はゲームの言語)。Discord の投稿に「日本語」「English」のタグが付く
+            ["lang"] = TextLang(text) is { Length: > 0 } tl ? tl : LangCode(),
             // ほかの人の分をホストが代わりに送る時は、ホストの鍵で確かめてもらう
             ["via"] = fromSelf || pc == null ? "self" : "host",
             ["key"] = RelayKey.Of(fromSelf || pc == null ? fc : HostFriendCode()),
