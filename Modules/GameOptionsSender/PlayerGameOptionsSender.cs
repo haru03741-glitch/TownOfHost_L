@@ -289,14 +289,14 @@ namespace TownOfHostL.Modules
                 opt.SetInt(Int32OptionNames.EmergencyCooldown, 3600);
             }
             // 暗転 (キルの閃光・通報・ステルス) は、視界を書き換える役職や属性 (ライター・ブラインダー・サングラスなど) より後に書く
-            if (state.IsBlackOut)
+            if (state?.IsBlackOut == true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, 0f);
                 opt.SetFloat(FloatOptionNames.ImpostorLightMod, 0f);
             }
             // 鬼の体の差し替えの間は、自分の周りだけが見えるまで暗くする。
             // 元の視界の広さ (サングラス・停電など) によらず同じ半径にそろえ、自分の姿と名前の下の文字が切れないようにする
-            if (GameManagerWindow.IsDimmed(player.PlayerId) && !state.IsBlackOut)
+            if (GameManagerWindow.IsDimmed(player.PlayerId) && state?.IsBlackOut != true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, GameManagerWindow.DimVision * GameManagerWindow.CrewLightCompensation());
                 opt.SetFloat(FloatOptionNames.ImpostorLightMod, GameManagerWindow.DimVision);
