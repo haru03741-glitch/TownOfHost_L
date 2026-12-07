@@ -569,15 +569,12 @@ public static class PlayerControlCheckVanishPatch
     private const float CancelFallbackSeconds = 6f;
     // 取り消しの後の、本人の時間切れの「現れる」を待っている人
     private static readonly HashSet<byte> cancelling = new();
-    // 取り消しの回の番号。保険の遅れた処理が、その後の押し直しの待ちを消さないように比べる
+    // 取り消しの回の番号。保険の遅れた処理が、その後の押し直しの待ちを消さないように比べる。
+    // 試合をまたいだ保険とも比べられるよう、試合ごとには消さない
     private static readonly Dictionary<byte, int> cancelSerial = new();
 
     [Attributes.GameModuleInitializer]
-    public static void Init()
-    {
-        cancelling.Clear();
-        cancelSerial.Clear();
-    }
+    public static void Init() => cancelling.Clear();
 
     /// <summary>取り消しの後の、本人の時間切れの「現れる」を待っていたか (待っていたら待ちを外す)</summary>
     internal static bool TakeCancelledAppear(byte playerId) => cancelling.Remove(playerId);
