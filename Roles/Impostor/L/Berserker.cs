@@ -125,6 +125,8 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     public override void ApplyGameOptions(IGameOptions opt)
     {
         AURoleOptions.PhantomCooldown = cooldown;
+        // ボタンはワンクリックで本当には消えない。取り消した時に本人の画面が早く戻るよう、消えている長さを短くする
+        AURoleOptions.PhantomDuration = 1f;
         if (rampaging) opt.SetFloat(FloatOptionNames.ImpostorLightMod, rampageVision);
     }
 
@@ -142,6 +144,10 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
                 Logger.Info($"鎮静化: {Player.GetNameWithRole()}", nameof(Berserker));
                 EndRampage(release: true);
             }
+            // 鎮静化しない押し (鎮静化できない設定・暴走の始めの窓の間) は何も返さないと、押した本人の画面が消える途中で止まり、
+            // ボタンが「出現する」のまま暴走中のキルもできなくなる (2026-12-08 実機で確認)。役職を送り直すと鬼の体が外れるので、
+            // 本人の画面だけで消えて戻す
+            else PlayerControlCheckVanishPatch.CancelVanishForSelf(Player);
             return;
         }
         rampaging = true;
