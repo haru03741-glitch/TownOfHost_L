@@ -60,7 +60,6 @@ public static class RoleFrom
         [CustomRoles.Blinder] = From.TownOfHost_Y,
         [CustomRoles.Bomber] = From.TownOfHost_K,
         [CustomRoles.BountyHunter] = From.TheOtherRoles,
-        [CustomRoles.Butcher] = From.TownOfHost_Shell,
         [CustomRoles.Busker] = From.EndlessHostRoles,
         [CustomRoles.ChainShifter] = From.TownOfHost_Y,
         [CustomRoles.Chairman] = From.TownOfHost_Y,

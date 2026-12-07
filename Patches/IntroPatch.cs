@@ -68,6 +68,7 @@ class SetUpRoleTextPatch
 [PatchBundle(PatchBundles.Standard)]
 class CoBeginPatch
 {
+    static string lastSettingsDump;
     public static void Prefix()
     {
         if (AmongUsClient.Instance.AmHost is false)
@@ -111,13 +112,18 @@ class CoBeginPatch
                 Logger.Exception(ex, "Platform");
             }
         }
-        logger.Info("------------基本設定------------");
-        var tmp = GameOptionsManager.Instance.CurrentGameOptions.ToHudString(GameData.Instance ? GameData.Instance.PlayerCount : 10).Split("\r\n").Skip(1);
-        foreach (var t in tmp) logger.Info(t);
-        logger.Info("------------詳細設定------------");
+        // 設定は 1 試合で 2000 行近くになる。1 行ずつ書くと始まりの画面で引っかかるので、まとめて 1 回で書き、前の試合と同じなら書かない
+        var settings = new System.Text.StringBuilder();
+        settings.Append("------------基本設定------------\n");
+        foreach (var t in GameOptionsManager.Instance.CurrentGameOptions.ToHudString(GameData.Instance ? GameData.Instance.PlayerCount : 10).Split("\r\n").Skip(1))
+            settings.Append(t).Append('\n');
+        settings.Append("------------詳細設定------------\n");
         foreach (var o in OptionItem.AllOptions)
             if (o.IsShown() && (o.Parent == null ? !o.GetString().Equals("0%") : o.Parent.GetBool()))
-                logger.Info($"{(o.Parent == null ? o.Name.PadRightV2(40) : $"┗ {o.Name}".PadRightV2(41))}:{o.GetString().RemoveHtmlTags()}");
+                settings.Append(o.Parent == null ? o.Name.PadRightV2(40) : $"┗ {o.Name}".PadRightV2(41)).Append(':').Append(o.GetString().RemoveHtmlTags()).Append('\n');
+        var dump = settings.ToString().TrimEnd('\n');
+        logger.Info(dump == lastSettingsDump ? "------------設定------------ 前の試合と同じ" : dump);
+        lastSettingsDump = dump;
         logger.Info("-------------その他-------------");
         logger.Info($"プレイヤー数: {Main.AllPlayerControls.Count()}人");
 

@@ -17,7 +17,8 @@ public static class ChatSenderName
     // チャット 1 通は「見出しの名前に本文を入れる書き換え + チャット + 名前の戻し」を 1 パケットに入れるので、
     // 本文は戻す名前とヘッダの分を引いた残りに収める
     public const int PacketLimit = 990;
-    private const int Overhead = 80;
+    // 80 では /l の結果で 1006 バイトになり、上限を 16 バイト超えた (2026-12-06 のログ)
+    private const int Overhead = 110;
     // 名前を借りる人が死んでいる時 (生きている人が居ない時のホスト) は、前後に自分の情報 (NetworkedPlayerInfo) を
     // 1 回ずつ付けて生きている扱いにして送る
     private const int DeadHostInfo = 300;

@@ -82,8 +82,11 @@ namespace TownOfHostL
             this.name = name;
             owner = outlivesSession ? null : GameSession.Current;
             Tasks.Add(this);
+#if DEBUG
+            // 作った・終わったの記録は、多い時に試合のログの 4 分の 1 を占め (チャット 1 通ごとに作る物など)、書き込みが重いので開発版だけ
             if (name != "")
                 Log.Info("LateTask", $"\"{name}\" is created");
+#endif
         }
         // 役職が持つ予約 (RoleBase.After から作る)
         internal LateTask(Action action, float time, string name, Roles.Core.RoleBase role, LateTaskUntil until, string callerFile, int callerLine)
@@ -115,8 +118,10 @@ namespace TownOfHostL
                 {
                     if (task.Run(i < existing ? deltaTime : 0f))
                     {
+#if DEBUG
                         if (task.name != "")
                             Log.Info("LateTask", $"\"{task.name}\" is finished");
+#endif
                         task.done = anyDone = true;
                     }
                 }
