@@ -146,7 +146,7 @@ public static partial class AntiBlackout
         recognizeType = remaining;
 
         Logger.Info($"SetDummyImpostor type: {recognizeType}, count:{list.Count}", "AntiBlackout");
-        var deadPlayers = Main.AllDeadPlayerControls.Where(x => !x.Data.Disconnected).ToList();
+        var deadPlayers = Main.AllDeadPlayerControls.Where(x => x.Data != null && !x.Data.Disconnected).ToList();
         PlayerControl hiddenExiled = null;
         if (fillCrew)
         {
@@ -163,7 +163,7 @@ public static partial class AntiBlackout
         }
         var exiledForFill = fillCrew ? GetExiledForFill(list) : null;
 
-        foreach (var pc in Main.AllPlayerControls.Where(x => !x.Data.Disconnected))
+        foreach (var pc in Main.AllPlayerControls.Where(x => x.Data != null && !x.Data.Disconnected))
         {
             if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
             // デシンクの人は、自分の画面で自分がキル役なら生存インポスターが自分で足りるので送らない。
