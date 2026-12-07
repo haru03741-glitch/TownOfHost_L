@@ -44,11 +44,12 @@ public static class PetAbility
         if (lastPressAt.TryGetValue(pc.PlayerId, out var last) && now - last < PressInterval) return;
         lastPressAt[pc.PlayerId] = now;
 
-        if (FirstTurnMeeting.BeforeFirstMeeting) return;
-        try
+        // 本編のかくれんぼの決まりは、設定が ON のままでも通常モードでは効かせない。
+        // 最初の会議の門より先に見る: かくれんぼの開始では通常モードの試合ごとの初期化が走らないので、
+        // 前の通常の試合が最初の会議の前に終わると、門が立ったまま残る。
+        if (GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek)
         {
-            // 本編のかくれんぼの決まりは、設定が ON のままでも通常モードでは効かせない
-            if (GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek)
+            try
             {
                 // 氷鬼で凍っている間は使えない
                 if (VanillaHnsFreeze.IsFrozen(pc.PlayerId)) return;
@@ -58,8 +59,10 @@ public static class PetAbility
                 VanillaHnsFury.OnPet(pc);
                 VanillaHnsDash.OnPet(pc);
             }
+            catch (Exception ex) { Logger.Exception(ex, "PetAbility"); }
         }
-        catch (Exception ex) { Logger.Exception(ex, "PetAbility"); }
+
+        if (FirstTurnMeeting.BeforeFirstMeeting) return;
 
         if (pc.GetRoleClass() is not IUsePetButton user || !user.UsesPet || !pc.IsAlive()) return;
         Logger.Info($"{data.PlayerName} がペットの能力を使った", "PetAbility");
