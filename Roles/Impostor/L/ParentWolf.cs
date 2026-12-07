@@ -119,6 +119,14 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
 
     private PlayerControl Child => Main.AllPlayerControls.FirstOrDefault(pc => pc.GetRoleClass() is ChildWolf && IsPair(Player, pc));
 
+    // 死なずに役職だけ外れた時も、組の子狼には親がいなくなったのと同じに伝える (伝えないと子狼が育たないまま残る)
+    public override void OnDestroy()
+    {
+        if (!AmongUsClient.Instance.AmHost || !GameStates.InGame || GameEndChecker.EndingStarted || Player == null || !Player.IsAlive()) return;
+        if (!pairs.TryGetValue(Player.PlayerId, out var childId)) return;
+        if (Utils.GetPlayerById(childId)?.GetRoleClass() is ChildWolf child) child.ParentGone(Raised, "親狼の役職が外れた");
+    }
+
     public float CalculateKillCooldown() => killCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
