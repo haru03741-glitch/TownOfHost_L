@@ -98,6 +98,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
 
         if (IsCharging || ShowBeamMark || IsFiring)
         {
+            // 溜めの途中で役職が外れても、MOD を入れた人の画面に溜めの演出を残さない
+            if (IsCharging) TownOfHostL.Modules.ClientEffects.ChargeStop(Player);
             Holdings.RemoveSpeed(Player.PlayerId, nameof(HadouHo));
             Player.MarkDirtySettings();
             if (AmongUsClient.Instance.AmHost)

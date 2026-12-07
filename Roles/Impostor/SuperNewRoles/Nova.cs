@@ -489,6 +489,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     public override void OnDestroy()
     {
         Holdings.RemoveSpeed(Player.PlayerId, nameof(Nova));
+        // 溜めや発射の途中で役職が外れても、MOD を入れた人の画面に演出を残さない
+        if (charging || waiting || beaming)
+        {
+            charging = waiting = beaming = false;
+            ClientEffects.ChargeStop(Player);
+            ClientEffects.NovaClear(Player);
+        }
         RemoveTiles();
     }
 
