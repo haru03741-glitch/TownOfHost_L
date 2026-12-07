@@ -110,7 +110,8 @@ static partial class ExtendedPlayerControl
             Logger.Warn("CustomSubRoleを取得しようとしましたが、対象がnullでした。", "getCustomSubRole");
             return new() { CustomRoles.NotAssigned };
         }
-        return PlayerState.GetByPlayerId(player.PlayerId).SubRoles;
+        // ロビーなど PlayerState の無い間は属性なし
+        return PlayerState.GetByPlayerId(player.PlayerId)?.SubRoles ?? new();
     }
     public static CountTypes GetCountTypes(this PlayerControl player)
     {
