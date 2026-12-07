@@ -37,7 +37,18 @@ static class StartGameLoadWaitPatch
     static Il2CppSystem.DateTime realStart;
     static bool loggedOverVanilla;
     static bool loggedCutoff;
+    static bool sawWaitStep;
     static DateTime firstReadyAt;
+    // StartGame を受けて開始の処理に入った時刻 (公式鯖の約 28 秒の起点)。試合の寿命の記録に頼らず自分で取る
+    static DateTime startGameAt;
+
+    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoStartGame))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    static class StartGameAtPatch
+    {
+        [HarmonyPriority(Priority.First)]
+        static void Prefix() => startGameAt = DateTime.Now;
+    }
 
     static void Prefix(AmongUsClient._CoStartGameHost_d__28 __instance)
     {
@@ -54,6 +65,7 @@ static class StartGameLoadWaitPatch
                 loggedOverVanilla = false;
                 loggedCutoff = false;
                 firstReadyAt = default;
+                sawWaitStep = false;
                 Logger.Info("客の読み込み待ちを開始", "StartGameLoadWait");
             }
 
@@ -64,12 +76,18 @@ static class StartGameLoadWaitPatch
             double vanillaLimit = largeMap ? 15 : 10;
             double limit = largeMap ? WaitSecondsLargeMap : WaitSeconds;
 
-            if (firstReadyAt == default && AnyGuestReady()) firstReadyAt = nowManaged;
+            if (firstReadyAt == default && AnyGuestReady())
+            {
+                // 待ちに入った最初の一歩で既に Ready の客は、ホストの読み込みの間に Ready を送っている。
+                // いつ送ったかは分からないので、いちばん早い開始の時刻を Ready とみなす (延長が短くなる側に倒す)
+                firstReadyAt = !sawWaitStep && startGameAt != default ? startGameAt : nowManaged;
+            }
+            sawWaitStep = true;
 
             string cutoffReason = null;
             if (elapsed >= limit) cutoffReason = $"上限 {limit} 秒";
-            else if (Core.GameSession.Current is { } session
-                && (nowManaged - session.StartedAt).TotalSeconds >= ServerDeadlineSeconds)
+            else if (startGameAt != default
+                && (nowManaged - startGameAt).TotalSeconds >= ServerDeadlineSeconds)
                 cutoffReason = $"開始から {ServerDeadlineSeconds} 秒";
             else if (firstReadyAt != default
                 && (nowManaged - firstReadyAt).TotalSeconds >= (largeMap ? ClientWaitSecondsLargeMap : ClientWaitSeconds) - ClientMarginSeconds)
