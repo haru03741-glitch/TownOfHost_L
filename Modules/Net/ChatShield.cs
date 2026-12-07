@@ -46,6 +46,10 @@ public static class ChatShield
     static float nextKeepStep;
     const int KeepPerStep = 2;
     const float KeepStepGap = 0.4f;
+    // 他の仕組みの直の送信で本物 (生きている状態) が届いた人と、その分をかけ直す時刻 (無い時は -1)
+    static readonly HashSet<byte> leaked = new();
+    static float leakAt = -1f;
+    static void ClearLeaked() { leaked.Clear(); leakAt = -1f; }
     // この秒数より前の 1 秒に多く送っていたら、送り直しを後へずらす
     const int BusyBytes = 12 * 1024;
     // 会議: 始まった時刻 (投票欄ができるのを待つ)・投票が終わったか
@@ -96,9 +100,21 @@ public static class ChatShield
     {
         var want = Wanted();
         if (phase != Phase.None && want != phase) Restore("off");
-        if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); return; }
+        if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); ClearLeaked(); return; }
         var now = Time.realtimeSinceStartup;
         if (phase == want && keepQueue.Count > 0) KeepStep(want, now);
+        // 本物が漏れた人の分は、その人だけを全員へすぐ送り直す (1 人分なので 15 人でも 2〜3KB で済み、少しずつに回さない)
+        if (phase == want && leakAt >= 0f && now >= leakAt)
+        {
+            if (TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes) leakAt = now + 0.5f;
+            else
+            {
+                foreach (var target in Main.AllPlayerControls)
+                    if (IsClient(target)) ApplyTo(target, want, leaked);
+                leaked.Clear();
+                leakAt = -1f;
+            }
+        }
         var due = phase == Phase.None || now >= nextKeep;
         for (var i = reapplyAt.Count - 1; i >= 0; i--)
             if (now >= reapplyAt[i]) { due = true; reapplyAt.RemoveAt(i); }
@@ -115,7 +131,7 @@ public static class ChatShield
         // 決まった間隔の分は長めにする (13 人の会議で 8 秒ごとだと、1 回 25〜30KB の送信が会議の間ずっと続いていた 2026-12-06 のログ)
         nextKeep = now + (want == Phase.Lobby ? 20f : 30f);
         // 初めて嘘を送る時は全員へすぐ送る。かけ直しは少しずつ送る (山を作らない)
-        if (phase != want) { keepQueue.Clear(); Apply(want); return; }
+        if (phase != want) { keepQueue.Clear(); ClearLeaked(); Apply(want); return; }
         foreach (var target in Main.AllPlayerControls)
         {
             if (!IsClient(target)) continue;
@@ -144,15 +160,15 @@ public static class ChatShield
     }
 
     /// <summary>
-    /// 他の仕組みが PlayerInfo を客へ直に送った (本物の生死が届いたかもしれない) 時に呼ぶ。隠しの間なら 1 秒後にかけ直す
+    /// 他の仕組みが PlayerInfo を客へ直に送る時に呼ぶ。隠す人が生きた状態で書かれる (本物の生死が届く) なら、
+    /// 1 秒後 (続けて送られた分をまとめる) にその人の分だけかけ直す。ホストの分と、死亡の状態で書かれる分は隠しを崩さないので数えない
     /// </summary>
-    public static void NoteRealDataSent()
+    public static void NoteRealDataSent(NetworkedPlayerInfo data)
     {
-        if (writing || phase == Phase.None) return;
-        var at = Time.realtimeSinceStartup + 1f;
-        // 続けて送られた時は 1 回にまとめる
-        foreach (var t in reapplyAt) if (Math.Abs(t - at) < 0.5f) return;
-        reapplyAt.Add(at);
+        if (writing || phase == Phase.None || data == null || data.IsDead) return;
+        if (PlayerControl.LocalPlayer && data.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
+        leaked.Add(data.PlayerId);
+        if (leakAt < 0f) leakAt = Time.realtimeSinceStartup + 1f;
     }
 
     /// <summary>嘘を送る相手 (本編の客。会議では生きている人だけ。死んだ人の画面には元から全部出る)</summary>
@@ -173,8 +189,8 @@ public static class ChatShield
         phase = p;
     }
 
-    /// <summary>1 人の客へ死亡扱いを送る。送ったら true</summary>
-    static bool ApplyTo(PlayerControl target, Phase p)
+    /// <summary>1 人の客へ死亡扱いを送る。only があればその人たちの分だけ。送ったら true</summary>
+    static bool ApplyTo(PlayerControl target, Phase p, HashSet<byte> only = null)
     {
         if (target.IsModClient())
         {
@@ -188,6 +204,7 @@ public static class ChatShield
         foreach (var data in GameData.Instance.AllPlayers)
         {
             if (!Hides(data, target, p)) continue;
+            if (only != null && !only.Contains(data.PlayerId)) continue;
             if (writer.Length > 500)
             {
                 Finish(writer);
@@ -211,6 +228,7 @@ public static class ChatShield
         phase = Phase.None;
         reapplyAt.Clear();
         keepQueue.Clear();
+        ClearLeaked();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameData.Instance)
             foreach (var target in Main.AllPlayerControls)
                 if (IsClient(target) && !realSent.Contains(target.GetClientId())) SendReal(target, p);
@@ -506,6 +524,7 @@ public static class ChatShield
             phase = Phase.None;
             reapplyAt.Clear();
             keepQueue.Clear();
+            ClearLeaked();
             realSent.Clear();
             meetingStartedAt = -1f;
         }
