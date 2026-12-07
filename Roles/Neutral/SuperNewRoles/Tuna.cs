@@ -110,8 +110,9 @@ public sealed class Tuna : RoleBase
             return;
         }
 
-        // ★ 梯子・ぬーん・ジップラインはカウントしない
-        if (IsUsingMovingPlatform(player))
+        // ★ 梯子・ぬーん・ジップラインと、ほかの役職の足止めで動けない間はカウントしない
+        // (ベントの中は自分で選んで止まっているので、今まで通り数える)
+        if (IsUsingMovingPlatform(player) || Modules.PlayerSpeed.Get(player.PlayerId) <= Main.MinSpeed + 0.001f)
         {
             stopTimer = 0f;
             isStopped = false;
