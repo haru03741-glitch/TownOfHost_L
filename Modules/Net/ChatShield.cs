@@ -109,8 +109,12 @@ public static class ChatShield
             if (TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes) leakAt = now + 0.5f;
             else
             {
+                var resent = 0;
                 foreach (var target in Main.AllPlayerControls)
-                    if (IsClient(target)) ApplyTo(target, want, leaked);
+                    if (IsClient(target) && ApplyTo(target, want, leaked)) resent++;
+#if DEBUG
+                Logger.Info($"コマンド隠し ({want}): 本物が届いた {string.Join(",", leaked)} の分を {resent} 人へ送り直した", Tag);
+#endif
                 leaked.Clear();
                 leakAt = -1f;
             }
