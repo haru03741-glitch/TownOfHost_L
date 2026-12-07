@@ -171,6 +171,9 @@ public static class BugReport
     {
         try
         {
+            // 本編のかくれんぼの試合では試合中の印が立たないので、本編の状態で見る (役職は通常モードの物なので出さない)
+            if (!GameStates.InMatch && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance)
+                return "HideAndSeek";
             if (!GameStates.InMatch) return "Lobby";
             var map = ((MapNames)Main.NormalOptions.MapId).ToString();
             if (pc == null) return map;
