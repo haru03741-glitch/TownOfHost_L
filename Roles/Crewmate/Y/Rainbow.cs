@@ -52,6 +52,8 @@ public sealed class Rainbow : RoleBase
             .Write(Player.GetNextRpcSequenceId(RpcCalls.SetNamePlateStr))
             .EndRpc()
             .SendMessage();
+        // 名前を色にする設定では、色が変わり続けるので色の名前でなく「レインボー」にする (役職の色とネームプレートで元から全員に分かる)
+        if (AmongUsClient.Instance.AmHost && Options.GetNameChangeModes() == NameChange.Color) SetColorModeName(Translator.GetString("RainbowColor"));
     }
     private static readonly int[] RainbowColors = { 8, 1, 10, 2, 11, 14, 5, 4, 17, 0, 3, 13, 7, 15, 6, 12, 9, 16 };
     private int lastSentColor = -1;
@@ -81,6 +83,7 @@ public sealed class Rainbow : RoleBase
         if (!AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.AmConnected || !GameStates.InGame || GameEndChecker.EndingStarted || Player.Data == null || Player.Data.Disconnected) return;
         if (!Camouflage.PlayerSkins.TryGetValue(Player.PlayerId, out var outfit)) return;
         if (!Camouflage.IsCamouflage) Player.RpcSetColor((byte)outfit.ColorId);
+        if (Options.GetNameChangeModes() == NameChange.Color) SetColorModeName(Palette.GetColorName(outfit.ColorId));
         var namePlate = string.IsNullOrEmpty(outfit.NamePlateId) ? "nameplate_NoPlate" : outfit.NamePlateId;
         Player.SetNamePlate(namePlate);
         CustomRpcSender.Create(name: $"RpcSetNamePlate({Player.Data.PlayerName})").AutoStartRpc(Player.NetId, (byte)RpcCalls.SetNamePlateStr)
@@ -88,6 +91,13 @@ public sealed class Rainbow : RoleBase
             .Write(Player.GetNextRpcSequenceId(RpcCalls.SetNamePlateStr))
             .EndRpc()
             .SendMessage();
+    }
+
+    private void SetColorModeName(string name)
+    {
+        Player.RpcSetName(name);
+        Main.AllPlayerNames[Player.PlayerId] = name;
+        Utils.NotifyRoles(NoCache: true);
     }
 
     public override bool ShowsRoleColorToAll(bool isMeeting) => true;

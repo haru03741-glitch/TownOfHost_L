@@ -153,8 +153,8 @@ class ChangeRoleSettings
                 {
                     if (Options.GetNameChangeModes() == NameChange.Color)
                     {
-                        if (pc.Is(CustomRoles.Rainbow)) pc.RpcSetName(GetString("RainbowColor"));
-                        else pc.RpcSetName(Palette.GetColorName(colorId));
+                        // ここは役職を配る前なので、にじいろスターの名前は役職が付いた時 (Rainbow.Add) に変える
+                        pc.RpcSetName(Palette.GetColorName(colorId));
                     }
                 }
                 PlayerState.Create(pc.PlayerId);
