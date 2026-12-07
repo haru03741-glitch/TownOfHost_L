@@ -21,10 +21,6 @@ namespace TownOfHostL
     {
         private static Dictionary<CustomRoles, string> roleCommands;
 
-        /// <summary>
-        /// 先頭の /cmd を外す。/cmd は本編のサーバーが送った人とホストにしか届けない書き方で、付けると他の人に見えない。
-        /// 「/cmd n」「/cmd /n」のどちらも「/n」にする。外したら true
-        /// </summary>
         /// <summary>打った文を語に分ける (全角の空白でも区切り、続いた空白は 1 つにまとめる)。空なら [""]</summary>
         public static string[] SplitArgs(string text)
         {
@@ -32,6 +28,10 @@ namespace TownOfHostL
             return a.Length > 0 ? a : new[] { "" };
         }
 
+        /// <summary>
+        /// 先頭の /cmd を外す。/cmd は本編のサーバーが送った人とホストにしか届けない書き方で、付けると他の人に見えない。
+        /// 「/cmd n」「/cmd /n」のどちらも「/n」にする。外したら true
+        /// </summary>
         public static bool StripCmd(ref string[] args)
         {
             if (args.Length < 2 || !args[0].Equals("/cmd", StringComparison.OrdinalIgnoreCase)) return false;
