@@ -177,7 +177,7 @@ public static class ChatShield
 
     /// <summary>嘘を送る相手 (本編の客。会議では生きている人だけ。死んだ人の画面には元から全部出る)</summary>
     static bool IsTarget(PlayerControl pc, Phase p)
-        => IsClient(pc) && !realSent.Contains(pc.GetClientId()) && (p == Phase.Lobby || pc.Data is { IsDead: false });
+        => IsClient(pc) && !realSent.Contains(pc.GetClientId()) && (p == Phase.Lobby || pc.Data != null && !pc.Data.IsDead);
 
     /// <summary>target の画面で死亡扱いにする人</summary>
     static bool Hides(NetworkedPlayerInfo data, PlayerControl target, Phase p)
@@ -271,7 +271,7 @@ public static class ChatShield
     {
         var p = phase;
         if (p == Phase.None || sender == null || sender.Data == null || sender.AmOwner) return;
-        if (p == Phase.Meeting && sender.Data is not { IsDead: false }) return;
+        if (p == Phase.Meeting && sender.Data.IsDead) return;
         foreach (var target in Main.AllPlayerControls)
         {
             if (!IsTarget(target, p) || target.PlayerId == sender.PlayerId) continue;
@@ -303,7 +303,7 @@ public static class ChatShield
         var list = new List<byte>();
         if (phase != Phase.Meeting) return list;
         foreach (var pc in Main.AllPlayerControls)
-            if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data is { IsDead: true }) list.Add(pc.PlayerId);
+            if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data != null && pc.Data.IsDead) list.Add(pc.PlayerId);
         return list;
     }
 
