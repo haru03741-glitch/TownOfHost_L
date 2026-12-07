@@ -41,7 +41,8 @@ public static class VanillaHnsCatch
     {
         lockedUntil[pc.PlayerId] = Now + Grace;
         VanillaHnsIntroNotice.ShowOwn(pc, GetString("VanillaHns.YouBecameSeeker"), 5f);
-        if (VanillaHnsFury.Enabled) VanillaHideAndSeekRoles.EnsurePet(pc);
+        // ファントムの鬼はペットで姿を出す (VanillaHnsAbilities.OnPet)。本人の手元の透明は 1 秒で止まるので、ペットが無いと長さが切れるまで戻れない
+        if (VanillaHnsFury.Enabled || pc.Data.RoleType == RoleTypes.Phantom) VanillaHideAndSeekRoles.EnsurePet(pc);
     }
 
     /// <summary>少しの間、捕まらないようにする。</summary>
