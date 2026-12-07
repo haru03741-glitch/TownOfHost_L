@@ -269,7 +269,7 @@ namespace TownOfHostL.Modules
 
             AURoleOptions.PlayerSpeedMod = Mathf.Clamp(PlayerSpeed.Get(player.PlayerId), Main.MinSpeed, 3f);
 
-            state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
+            if (state != null) state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
             if (GmOptions.IsGM(player) ? GmOptions.Get(GmOptions.CanSeeVotes) : !Options.GhostCantSeeOtherVotes.GetBool() && player.Data.IsDead)
                 opt.SetBool(BoolOptionNames.AnonymousVotes, false);
             if (Options.AdditionalEmergencyCooldown.GetBool() &&

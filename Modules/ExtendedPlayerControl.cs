@@ -885,6 +885,8 @@ static partial class ExtendedPlayerControl
             return;
         }
         var State = PlayerState.GetByPlayerId(target.PlayerId);
+        // ロビーなど PlayerState の無い間は記録しない
+        if (State == null) return;
         if (State.RealKiller.Item1 != DateTime.MinValue && NotOverRide) return; //既に値がある場合上書きしない
         byte killerId = killer == null ? byte.MaxValue : killer.PlayerId;
         RPC.SetRealKiller(target.PlayerId, killerId);
@@ -988,7 +990,7 @@ static partial class ExtendedPlayerControl
         PlayerControlSetRolePatch.SendGhostRoleNow = true;
         try { player.Exiled(); }
         finally { PlayerControlSetRolePatch.SendGhostRoleNow = false; }
-        PlayerState.GetByPlayerId(player.PlayerId).SetDead(reason, keepExisting);
+        PlayerState.GetByPlayerId(player.PlayerId)?.SetDead(reason, keepExisting);
         player.Data.IsDead = true;
         GameDataSerializePatch.SerializeMessageCount++;
         try

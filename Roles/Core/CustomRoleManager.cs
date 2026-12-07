@@ -248,7 +248,7 @@ public static partial class CustomRoleManager
 
         // 死因が書かれていなければ、キルの判定に渡された死因 (既定は Kill)。
         // ホストの死後のタスク免除は SetDead の中で行う (キル以外の死に方でも効かせるため)
-        targetState.SetDead(info.DeathReason, keepExisting: true);
+        targetState?.SetDead(info.DeathReason, keepExisting: true);
 
         Utils.CountAlivePlayers(true);
 

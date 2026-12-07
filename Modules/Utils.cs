@@ -383,7 +383,7 @@ public static partial class Utils
     {
         var ProgressText = new StringBuilder();
         var State = PlayerState.GetByPlayerId(playerId);
-        var role = State.GetNowMainRole();
+        var role = State?.GetNowMainRole();
         var roleClass = CustomRoleManager.GetByPlayerId(playerId);
         ProgressText.Append(GetTaskProgressText(playerId, comms));
         ProgressText.Append(VentEnterTask.GetProgressText(playerId, comms));
