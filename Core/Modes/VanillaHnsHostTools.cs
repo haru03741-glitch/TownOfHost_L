@@ -35,6 +35,9 @@ public static class VanillaHnsHostTools
             // 前の通常の試合で生き返った人を、かくれんぼでも死んだ扱いにして CNO の見え方を変えないように
             try { Revive.ClearRevived(); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 前のロビーや通常の試合の会話を、かくれんぼの後のロビーのチャットの押し出しで送り直さないように
+            try { ChatPushOut.Reset(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
     }
 
