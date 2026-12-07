@@ -1089,18 +1089,21 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         // 部屋に入ってきた人へのウェルカムメッセージ (Modules/WelcomeMessage)。中身は運営が鯖で決め、いつ出すかはホストが決める
         WelcomeMessage = StringOptionItem.Create("WelcomeMessage", Modules.WelcomeMessage.Modes, Modules.WelcomeMessage.ModeFirstSinceLaunch, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         WelcomeMessageDelay = FloatOptionItem.Create("WelcomeMessageDelay", new(1f, 30f, 1f), 3f, TabGroup.ModMainSettings, true).SetParent(WelcomeMessage)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         // 入ってきた人に部屋のルール (/rule の文) を 1 回だけ見せる (Modules/RoomRules)。同意 (/agree) を求めることもできる
         RoomRulesOnJoin = BooleanOptionItem.Create("RoomRulesOnJoin", false, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         RoomRulesNeedAgree = BooleanOptionItem.Create("RoomRulesNeedAgree", false, TabGroup.ModMainSettings, true).SetParent(RoomRulesOnJoin)
             .SetGameMode(CustomGameMode.All);
         // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
         ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         ReadyByArea = StringOptionItem.Create("ReadyByArea", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
             .SetGameMode(CustomGameMode.All);
         ReadyAreaSide = StringOptionItem.Create("ReadyAreaSide", Modules.ReadyCheck.Sides, Modules.ReadyCheck.SideBottom, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
@@ -1120,7 +1123,8 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         NameChangeMode = StringOptionItem.Create("NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         ChangeNameToRoleInfo = StringOptionItem.Create("ChangeNameToRoleInfo", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
