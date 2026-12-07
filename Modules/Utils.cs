@@ -1697,7 +1697,7 @@ public static partial class Utils
             try
             {
             //seerが落ちているときに何もしない
-            if (!TownOfHostL.Core.NativeObject.IsAlive(seer) || seer.Data.Disconnected) continue;
+            if (!TownOfHostL.Core.NativeObject.IsAlive(seer) || seer.Data == null || seer.Data.Disconnected) continue;
 
             //if (seer.IsModClient()) continue;
             string fontSize = isForMeeting ? "1.5" : Main.RoleTextSize.ToString();
