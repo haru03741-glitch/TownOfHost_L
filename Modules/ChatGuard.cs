@@ -25,7 +25,8 @@ public static class ChatGuard
     {
         Enabled = StringOptionItem.Create("ChatGuard", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         BanWords = StringOptionItem.Create("ChatGuard.BanWords", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetGameMode(CustomGameMode.All);
         StartSpam = StringOptionItem.Create("ChatGuard.StartSpam", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(Enabled)

@@ -1128,19 +1128,26 @@ public static partial class Options
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
 
+        // 入室の確認 (BAN・禁止名・フレンドコード) とロビーキルの検出は本編のかくれんぼの間も動くので、かくれんぼの画面にも出す
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);
         ApplyDenyNameList = StringOptionItem.Create("ApplyDenyNameList", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         KickPlayerFriendCodeNotExist = StringOptionItem.Create("KickPlayerFriendCodeNotExist", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         ApplyBanList = StringOptionItem.Create("ApplyBanList", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         AntiCheat = StringOptionItem.Create("AntiCheat", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         CheaterAutoBan = StringOptionItem.Create("CheaterAutoBan", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         CheatLobbyKill = StringOptionItem.Create("CheatLobbyKill", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         // 本編の客なら送らない電文 (ホストだけが送るキル・会議の開始など) が試合中に届いた時: 0 = 何もしない・1 = ホストに知らせる・2 = 追い出す
         CheatIllegalRpc = StringOptionItem.Create("CheatIllegalRpc", new string[] { "ColoredOff", "CheatIllegalRpcNotify", "CheatIllegalRpcKick" }, 1, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
             .SetGameMode(CustomGameMode.All);

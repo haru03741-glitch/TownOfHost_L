@@ -38,15 +38,20 @@ public static class JoinGuard
     public static void SetupCustomOption()
     {
         KickNotFriend = StringOptionItem.Create("KickNotFriend", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         KickMobile = StringOptionItem.Create("KickMobilePlayer", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         KickInitialName = StringOptionItem.Create("KickInitialName", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         BanRepeatedJoin = StringOptionItem.Create("BanRepeatedJoin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         PreviousPlayers = StringOptionItem.Create("PreviousPlayersJoin", previousModes, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         PreviousPlayersSkipDraw = StringOptionItem.Create("PreviousPlayersSkipDraw", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(PreviousPlayers)
             .SetGameMode(CustomGameMode.All);
     }

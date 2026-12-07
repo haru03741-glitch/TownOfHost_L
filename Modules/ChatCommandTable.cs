@@ -101,9 +101,11 @@ public static class ChatCommandTable
     /// </summary>
     public static void SetupCustomOption()
     {
+        // 見出しはどのモードでも出し、子は本編のかくれんぼでも使えるコマンド (AnyMode) の物だけをかくれんぼの画面に出す
         var head = StringOptionItem.Create("RestrictGuestCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         foreach (var cmd in All)
         {
             if (cmd.Remote == null || cmd.DeveloperOnly) continue;
@@ -112,10 +114,12 @@ public static class ChatCommandTable
                 .SetParent(head)
                 .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
                 .SetGameMode(CustomGameMode.All);
+            if (cmd.AnyMode) cmd.RestrictOption.SetAnyMode(withChildren: false);
         }
         var modHead = StringOptionItem.Create("RestrictModeratorCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         foreach (var cmd in All)
         {
             if (!cmd.ForModerator || cmd.Host == null) continue;
@@ -124,6 +128,7 @@ public static class ChatCommandTable
                 .SetParent(modHead)
                 .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
                 .SetGameMode(CustomGameMode.All);
+            if (cmd.AnyMode) cmd.ModeratorRestrictOption.SetAnyMode(withChildren: false);
         }
     }
 
