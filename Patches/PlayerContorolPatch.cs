@@ -76,7 +76,7 @@ class CheckMurderPatch
 
         if (!CustomRoleManager.OnCheckMurder(__instance, target))
         {
-            __instance.RpcMurderPlayer(target, false);
+            __instance.RpcFailedMurderPlayer(target);
         }
 
         return false;

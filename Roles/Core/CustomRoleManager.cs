@@ -166,7 +166,7 @@ public static partial class CustomRoleManager
                     // 生きている殺し手の客には、キルの判定で止めた時と同じく失敗の返事を送る (送らないと客のキルの待ちが残りうる)
                     if (!capKiller.IsAlive() || capTarget.Data == null || capTarget.Data.Disconnected || !capTarget.IsAlive())
                     {
-                        if (capKiller.IsAlive() && capTarget.Data != null) capKiller.RpcMurderPlayer(capTarget, false);
+                        if (capKiller.IsAlive() && capTarget.Data != null) capKiller.RpcFailedMurderPlayer(capTarget);
                         return;
                     }
                     Kill.Send(capKiller, capTarget, dissolveBody: false, noBody: false);

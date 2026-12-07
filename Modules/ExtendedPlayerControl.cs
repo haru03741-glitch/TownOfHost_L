@@ -312,6 +312,20 @@ static partial class ExtendedPlayerControl
         if (delay) _ = new LateTask(Protect, 0.2f, "SetKillCooldown_ProtectedMurder");
         else Protect();
     }
+    /// <summary>
+    /// 止めたキルの「失敗したキル」を返す (本編の RpcMurderPlayer(target, false))。
+    /// 公式鯖以外 (MOD の自前鯖など) では、ホスト自身のキルの失敗を全員へ送るとホストが切られる鯖があるので、
+    /// ホスト自身の分は手元で同じ処理をするだけにする (本編の RpcMurderPlayer も手元では同じ MurderPlayer を呼ぶ)
+    /// </summary>
+    public static void RpcFailedMurderPlayer(this PlayerControl killer, PlayerControl target)
+    {
+        if (killer.AmOwner && !TownOfHostL.Modules.Net.OfficialServer.IsActive)
+        {
+            killer.MurderPlayer(target, MurderResultFlags.FailedError);
+            return;
+        }
+        killer.RpcMurderPlayer(target, false);
+    }
     public static void RpcSpecificMurderPlayer(this PlayerControl killer, PlayerControl target = null)
     {
         if (target == null) target = killer;

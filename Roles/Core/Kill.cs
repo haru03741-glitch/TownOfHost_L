@@ -87,7 +87,7 @@ public static class Kill
                 // 待つ間に相手が別の手で死んだ・抜けた時は送らない。キルボタンのキルなら殺し手の客はキルの返事を待っているので、失敗の返事を送る
                 if (appearanceTarget.Data == null || appearanceTarget.Data.Disconnected || !appearanceTarget.IsAlive())
                 {
-                    if (appearanceKiller.IsAlive() && appearanceTarget.Data != null) appearanceKiller.RpcMurderPlayer(appearanceTarget, false);
+                    if (appearanceKiller.IsAlive() && appearanceTarget.Data != null) appearanceKiller.RpcFailedMurderPlayer(appearanceTarget);
                     return;
                 }
                 Send(appearanceKiller, appearanceTarget, dissolveBody, noBody);

@@ -107,7 +107,7 @@ public static class VanillaHnsCatch
                     var aim = VanillaHnsFreeze.Redirect(__instance, target);
                     if (!aim)
                     {
-                        __instance.RpcMurderPlayer(target, false);
+                        __instance.RpcFailedMurderPlayer(target);
                         return false;
                     }
                     target = aim;
@@ -116,7 +116,7 @@ public static class VanillaHnsCatch
                     || (safeUntil.TryGetValue(target.PlayerId, out var safe) && Now < safe)
                     || VanillaHnsRoleSwap.IsDisguised(target.PlayerId))
                 {
-                    __instance.RpcMurderPlayer(target, false);
+                    __instance.RpcFailedMurderPlayer(target);
                     return false;
                 }
                 if (!Enabled && !VanillaHnsFreeze.Enabled) return true;

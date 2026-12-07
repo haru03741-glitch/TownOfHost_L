@@ -252,7 +252,7 @@ public static class VanillaHnsAbilities
             if (__instance.Data.Role.Role == RoleTypes.Phantom && usedAt.ContainsKey(__instance.PlayerId)) return true;
             if (lastBlockedAt.TryGetValue(__instance.PlayerId, out var last) && Now - last < BlockedNoticeInterval) return false;
             lastBlockedAt[__instance.PlayerId] = Now;
-            __instance.RpcMurderPlayer(target, false);
+            __instance.RpcFailedMurderPlayer(target);
             Logger.Info($"{__instance.Data?.PlayerName} のキルを {target.Data?.PlayerName} の護衛が防ぎました", nameof(VanillaHnsAbilities));
             return false;
         }
