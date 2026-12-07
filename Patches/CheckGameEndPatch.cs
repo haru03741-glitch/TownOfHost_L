@@ -59,6 +59,9 @@ namespace TownOfHostL
             if (!AmongUsClient.Instance.AmHost) return true;
             // GameManager を差し替えている窓の間は、試合を終わらせる電文を出せない
             if (Modules.GameManagerWindow.InWindow) return false;
+            // ロビーでは判定しない。試合の決め方は廃村などで終えた後も残るので、ロビーで本編から呼ばれると、
+            // 役職の無い人を数えて勝ちを決め、ロビーで全員へ役職を送ってホストが切られる (2026-12-08 実機で確認)
+            if (GameStates.IsLobby || !AmongUsClient.Instance.IsGameStarted) return false;
 
             //ゲーム終了判定済みなら中断
             if (predicate == null) return false;
