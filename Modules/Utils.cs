@@ -1667,6 +1667,8 @@ public static partial class Utils
         if (GameEndChecker.EndingStarted) return;
 
         if (MushroomMixupUpdateSystemPatch.InSabotage) return; //キノコカオス中は無効
+        // ロビーには役職も PlayerState も無いので、役職の名前を組まない (ロビーの名前は HostNameTick などが付ける)
+        if (GameStates.IsLobby) return;
 
         var logger = Logger.Handler("NotifyRoles");
         // 1 回の NotifyRoles で見る人 × 見られる人のぶん呼ばれるので、記録が切られている時は名前を組まない

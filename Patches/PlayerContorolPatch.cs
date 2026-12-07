@@ -65,6 +65,8 @@ class CheckMurderPatch
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
     {
         if (!AmongUsClient.Instance.AmHost || AmongUsClient.Instance.IsGameOver) return false;
+        // ロビーには役職も PlayerState も無いので、キルの判定をしない (客から届いたロビーのキルも通さない)
+        if (GameStates.IsLobby) return false;
         // GameManager を差し替えている窓の間は、客がキルの電文を処理できないのでキルを通さない
         if (GameManagerWindow.InWindow) return false;
         // 分身へのキル (体を分身に重ねている持ち主へのキルも) は、分身が受ける
