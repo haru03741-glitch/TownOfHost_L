@@ -87,11 +87,18 @@ public static class ChatPushOut
         if (player == null || string.IsNullOrWhiteSpace(text) || !AmongUsClient.Instance.AmHost) return;
         text = text.Trim();
         if (text.StartsWith('/')) return;
-        if (GameStates.IsInGame && (!GameStates.IsMeeting || !player.IsAlive() || ExileController.Instance != null)) return;
+        if (InMatch && (!GameStates.IsMeeting || !player.IsAlive() || ExileController.Instance != null)) return;
         if (text.Length > MaxLength) text = text[..MaxLength] + "…";
         history.Add((player.PlayerId, text));
         if (history.Count > MaxHistory) history.RemoveAt(0);
     }
+
+    /// <summary>
+    /// 試合中か。本編のかくれんぼの試合では IsInGame が立たないので、本編の状態でも見る
+    /// (見ないと、かくれんぼの試合中の死んだ人の発言をロビーと同じに扱って控え、全員へ送り直してしまう)
+    /// </summary>
+    private static bool InMatch => GameStates.IsInGame
+        || (AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance);
 
     private const float HiddenCommandInterval = 3f;
     private static float hiddenPushedAt = float.NegativeInfinity;
@@ -105,7 +112,7 @@ public static class ChatPushOut
         // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない。
         // ただしコマンド隠しが ON の場面では、隠しが効いていない瞬間を埋めるために押し出す
         if (!HamoExperimental.CommandPushOut && !Net.ChatShield.Configured) return;
-        bool visibleToAll = !GameStates.IsInGame || (GameStates.IsMeeting && sender != null && sender.IsAlive());
+        bool visibleToAll = !InMatch || (GameStates.IsMeeting && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
         if (only != null && only.Count == 0) return;
         float now = UnityEngine.Time.realtimeSinceStartup;
