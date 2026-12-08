@@ -51,7 +51,7 @@ public readonly struct RoleHudState : IEquatable<RoleHudState>
            && Uses == o.Uses && UsesOn == o.UsesOn
            && UsesColor.r == o.UsesColor.r && UsesColor.g == o.UsesColor.g && UsesColor.b == o.UsesColor.b;
     public override bool Equals(object obj) => obj is RoleHudState o && Equals(o);
-    public override int GetHashCode() => HashCode.Combine(KillLabel, AbilityLabel, Uses, HideKill, HideAbility);
+    public override int GetHashCode() => HashCode.Combine(KillLabel, AbilityLabel, PetLabel, Uses, UsesOn, HideKill, HideAbility);
 
     public void Write(MessageWriter w)
     {
@@ -171,12 +171,20 @@ public static class RoleHud
     // ペットのボタンの、書き換える前の本編の字 (戻す時に使う)
     private static string petDefaultText;
     private static bool petOverridden;
+    private static ActionButton petButton;
 
     /// <summary>ペットのボタンの字を当てる。null なら、書き換えていた時だけ本編の字へ戻す</summary>
     public static void ApplyPetLabel(HudManager hud, string text)
     {
         var button = hud == null ? null : hud.PetButton;
         if (button == null) return;
+        // HUD が作り直されたら、前のボタンの記録は使わない
+        if (petButton != button)
+        {
+            petButton = button;
+            petOverridden = false;
+            petDefaultText = null;
+        }
         if (text != null)
         {
             if (!petOverridden)
@@ -198,6 +206,7 @@ public static class RoleHud
     {
         petOverridden = false;
         petDefaultText = null;
+        petButton = null;
     }
 
     private static string Clip(string text)

@@ -447,6 +447,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
     public override bool UsesOnKillButton => AddRole?.UsesOnKillButton ?? base.UsesOnKillButton;
     bool IUsePetButton.UsesPet => AddRole is IUsePetButton pet && pet.UsesPet;
     string IUsePetButton.PetButtonText => AddRole is IUsePetButton pet ? pet.PetButtonText : null;
+    bool IUsePetButton.PetReplacesKillButton => AddRole is IUsePetButton pet && pet.PetReplacesKillButton;
     public override bool UsesOnPetButton => AddRole?.UsesOnPetButton ?? base.UsesOnPetButton;
     void IUsePetButton.OnPet() { if (AddRole is IUsePetButton pet) pet.OnPet(); }
     bool IDissolvingKiller.DissolvesBody(PlayerControl target) => AddRole is IDissolvingKiller dissolver && dissolver.DissolvesBody(target);
