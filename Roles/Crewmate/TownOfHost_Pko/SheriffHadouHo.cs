@@ -485,7 +485,8 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         return "";
     }
 
-    public override int? UsesRemaining => IsBeamUnlocked ? ShotLimit : null;
+    // ビームのモードの外では能力ボタンが通気孔なので、弾数はビームのモードの間だけ出す
+    public override int? UsesRemaining => IsBeamUnlocked && beamMode ? ShotLimit : null;
     public override string GetProgressText(bool comms = false)
     {
         if (!Player.IsAlive()) return "";

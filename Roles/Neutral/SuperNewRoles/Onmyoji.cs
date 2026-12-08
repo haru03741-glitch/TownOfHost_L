@@ -1376,6 +1376,7 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSuicide");
     void IUsePetButton.OnPet() => OnPet();
     void OnPet()
 
