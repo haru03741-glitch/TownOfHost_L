@@ -179,15 +179,16 @@ public static class GameManagerWindow
     private static void StartWindow()
     {
         Revive.BeginSettling();
-        phase = Phase.Cover;
         // 直しは GameManager が無い間 (SpawnGap) だけ止まるので暗くしない (窓の直後にもう一度暗くなると、暗転が 2 回に見える)
         if (repairing)
         {
+            phase = Phase.Cover;
             nextAt = Time.realtimeSinceStartup;
             return;
         }
-        // 暗転の設定は窓に入る前に送る (窓の間は送れない)
+        // 暗転の設定は窓に入る前 (phase を変える前) に送る (窓の間は送れない)
         Cover();
+        phase = Phase.Cover;
         nextAt = Time.realtimeSinceStartup + CoverLead;
     }
 
