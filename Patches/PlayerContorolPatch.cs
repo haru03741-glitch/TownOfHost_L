@@ -282,8 +282,6 @@ class MurderPlayerPatch
         {
             AntiBlackout.SetRoleChange(__instance);
         }, 0.5f, "PostMurderSetRoleChange");
-        // 上の送り直しで外れた鬼の体を付け直す
-        SeekerBody.OnAnyMurder();
         // ヴァイパーの見せはキルの前に送り、2 秒後に戻す (RevealVisualRoleBeforeMurder)。
         // キルの後に全員へ送り直すと、見せを飛ばした画面 (デシンクの役職) に戻らないヴァイパーが残る
     }

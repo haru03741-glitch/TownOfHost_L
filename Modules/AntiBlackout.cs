@@ -199,6 +199,9 @@ public static partial class AntiBlackout
                 // キルの後に、本人の手元と同じ役職を本人へ送り直すと、本編が役職を作り直してキルクールを 10 秒・能力のクールを 0 にする。
                 // 手元が既にその役職なら身代わりとして数えられているので送らない (会議の締めは会議明けに本編がクールを戻すので送る)
                 if (killer != null && dummy.PlayerId == pc.PlayerId && dummyRole == RoleView.Screen(pc, pc)) continue;
+                // 鬼の体を付けた人は、その画面で既にキル役 (生存インポスター) に数えられている。送り直すと SetRole で鬼の体が外れ、
+                // 付け直しの窓 (全員の暗転) がキルのたびに起きるので送らない
+                if (!fillCrew && SeekerBody.IsMasked(dummy.PlayerId) && RoleView.IsKillerRole(RoleView.Screen(dummy, pc))) continue;
                 sender.WriteSetRole(dummy, pc, dummyRole, transient: true);
                 count++;
                 // デシンクの人の画面と、デシンクの役職・インポスターに差し替えた身代わり (会議明けの配り直しが見え方へ戻してしまう) は、演出の後で戻す。

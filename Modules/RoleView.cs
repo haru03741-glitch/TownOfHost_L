@@ -54,9 +54,11 @@ public static class RoleView
         onScreen[(seer.PlayerId, target.PlayerId)] = role;
         // 本人へ役職を送ると、客の手元で役職が作り直され、能力のクールが 0 になる
         if (seer.PlayerId == target.PlayerId && !keepsCooldown) AbilityCooldownClock.Clear(target.PlayerId);
-        if (transient || RoleManager.IsGhostRole(role)) return;
+        if (RoleManager.IsGhostRole(role)) return;
+        // 一時の見え方でも、客の手元では SetRole で鬼の体が外れるので付け直す
+        SeekerBody.OnRoleSent(target, seer);
+        if (transient) return;
         living[(seer.PlayerId, target.PlayerId)] = role;
-        SeekerBody.OnRoleSent(target);
     }
 
     /// <summary>
