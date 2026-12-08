@@ -87,6 +87,7 @@ public sealed class Busker : RoleBase, IUsePetButton
 
     public override void Add() => pet?.Restart();
     bool IUsePetButton.UsesPet => pet != null;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("BuskerGhostButtonText");
     void IUsePetButton.OnPet() => pet?.OnPet();
     public override void AfterMeetingTasks() => pet?.Restart();
 
@@ -130,7 +131,7 @@ public sealed class Busker : RoleBase, IUsePetButton
         return true;
     }
 
-    public override int? UsesRemaining => pet == null ? uses : null;
+    public override int? UsesRemaining => uses;
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(uses > 0 ? RoleInfo.RoleColor : UnityEngine.Color.gray, $"[{uses}]");
     public override string GetAbilityButtonText() => GetString("BuskerGhostButtonText");

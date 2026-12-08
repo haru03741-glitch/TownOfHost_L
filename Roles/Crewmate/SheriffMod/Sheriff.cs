@@ -179,6 +179,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
 
     // ---- ペットでモードを切り替える・撃つ ----
     bool IUsePetButton.UsesPet => EffectiveRequiresTasks || ShootsWithPet;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString(EffectiveRequiresTasks ? "PetButtonSwitchMode" : "KillButtonText");
+    public override bool UsesOnPetButton => !EffectiveRequiresTasks && ShootsWithPet;
     void IUsePetButton.OnPet()
     {
         if (!EffectiveRequiresTasks)

@@ -31,6 +31,8 @@ public static class ModClientView
     {
         applied = RoleHudState.None;
         RoleHud.ClearUses();
+        if (HudManager.InstanceExists) RoleHud.ApplyPetLabel(HudManager.Instance, null);
+        RoleHud.ForgetPetLabel();
     }
 
     /// <summary>
@@ -65,6 +67,8 @@ public static class ModClientView
         if (state.HideAbility) hud.AbilityButton.ToggleVisible(false);
         if (state.HideVent && !pc.inVent && hud.ImpostorVentButton != null) hud.ImpostorVentButton.ToggleVisible(false);
         if (state.HideSabotage && hud.SabotageButton != null) hud.SabotageButton.ToggleVisible(false);
+
+        if (state.PetLabel != null || prev.PetLabel != null) RoleHud.ApplyPetLabel(hud, state.PetLabel);
 
         RoleHud.ApplyUses(hud, state);
     }

@@ -166,6 +166,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     public override RoleTypes? AfterMeetingRole
         => (beamMode && ShotLimit > 0 && IsBeamUnlocked) ? RoleTypes.Phantom : RoleTypes.Engineer;
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPetUsed();
     void OnPetUsed()
     {

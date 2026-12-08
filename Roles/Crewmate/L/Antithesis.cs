@@ -80,6 +80,8 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
     public override RoleTypes? AfterMeetingRole => killMode && CanKill ? RoleTypes.Impostor : RoleTypes.Crewmate;
 
     bool IUsePetButton.UsesPet => true;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
+    public override bool UsesOnPetButton => false;
     void IUsePetButton.OnPet()
     {
         if (!Player.IsAlive() || !CanKill)

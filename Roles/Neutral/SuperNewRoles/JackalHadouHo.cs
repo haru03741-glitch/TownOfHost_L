@@ -489,6 +489,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPetUsed();
     private void OnPetUsed()
 

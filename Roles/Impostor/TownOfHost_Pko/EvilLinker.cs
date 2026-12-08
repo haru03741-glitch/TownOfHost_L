@@ -249,6 +249,7 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("EvilLinkerAbilityText");
     void IUsePetButton.OnPet() => OnPetAction();
     void OnPetAction()
 

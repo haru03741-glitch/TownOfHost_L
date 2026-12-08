@@ -284,6 +284,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPetUsed();
     private void OnPetUsed()
 

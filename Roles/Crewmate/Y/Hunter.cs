@@ -101,6 +101,7 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
     readonly PetKill petKill;
     public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
     bool IUsePetButton.UsesPet => ShootsWithPet;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("KillButtonText");
     void IUsePetButton.OnPet()
     {
         if (ShootsWithPet && CanUseKillButton()) petKill.TryShoot(CurrentKillCooldown);

@@ -87,7 +87,12 @@ class HudManagerPatch
         }
         UpdateOptionShower();
         //ゲーム中でなければ以下は実行されない
-        if (!AmongUsClient.Instance.IsGameStarted) return;
+        if (!AmongUsClient.Instance.IsGameStarted)
+        {
+            // 試合で書き換えたペットのボタンの字を、ロビーでは本編の字へ戻す
+            RoleHud.ApplyPetLabel(__instance, null);
+            return;
+        }
         Modules.Net.ModClientSync.TickHud();
         UpdateInGame(__instance, player, TaskTextPrefix);
     }
@@ -163,6 +168,7 @@ class HudManagerPatch
                     __instance.AbilityButton.ToggleVisible(!hud.HideAbility && GameStates.IsInTask);
                 }
                 RoleHud.ApplyUses(__instance, hud);
+                RoleHud.ApplyPetLabel(__instance, hud.PetLabel);
 
                 //バウンティハンターのターゲットテキスト
                 if (LowerInfoText == null)
@@ -210,6 +216,7 @@ class HudManagerPatch
             else
             {
                 RoleHud.ClearUses();
+                RoleHud.ApplyPetLabel(__instance, null);
                 __instance.ReportButton.Hide();
                 __instance.ImpostorVentButton.Hide();
                 __instance.KillButton.Hide();

@@ -213,6 +213,7 @@ public sealed class SpectreImmoralist : RoleBase, IKillFlashSeeable, IUsePetButt
 
     // 自決 (ペットをなでる)
     bool IUsePetButton.UsesPet => Spectre.OptionImmoralistCanSuicide.GetBool();
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSuicide");
     public void OnPet()
     {
         if (!Spectre.OptionImmoralistCanSuicide.GetBool() || !Player.IsAlive() || suicideCooldown > 0f) return;

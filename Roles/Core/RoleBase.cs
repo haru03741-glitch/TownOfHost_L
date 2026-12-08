@@ -415,6 +415,8 @@ public abstract class RoleBase : IDisposable
     public virtual int? UsesRemaining => null;
     /// <summary>残り回数をキルボタンに出すか。出さない時は能力ボタンに出す</summary>
     public virtual bool UsesOnKillButton => !HasAbility;
+    /// <summary>残り回数をペットのボタンに出すか。既定は、ペットで能力を使っていて能力ボタンを持たない時</summary>
+    public virtual bool UsesOnPetButton => this is Interfaces.IUsePetButton { UsesPet: true } && !HasAbility;
     /// <summary>
     /// seerが自分であるときのMark
     /// seer,seenともに自分以外であるときに表示したい場合は同じ引数でstaticとして実装し
