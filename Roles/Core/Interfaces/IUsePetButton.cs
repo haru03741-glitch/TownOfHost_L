@@ -13,6 +13,9 @@ public interface IUsePetButton
     /// <summary>ペットのボタンの字。null は本編の字のまま</summary>
     public string PetButtonText => null;
 
+    /// <summary>ペットで撃っていて、キルボタンを使わないか (本人の画面のキルボタンを隠す)</summary>
+    public bool PetReplacesKillButton => false;
+
     /// <summary>ペットをかわいがった時 (ホストのみ・生きている間だけ)</summary>
     public void OnPet();
 }

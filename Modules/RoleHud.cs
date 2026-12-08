@@ -119,7 +119,7 @@ public static class RoleHud
         if (player.GetCustomRole().IsCCCatRoles())
             hideAbility = !CatchCat.CatPlayer.CanUseVent(player);
 
-        bool hideKill = !player.CanUseKillButton();
+        bool hideKill = !player.HasKillButtonOnScreen();
         bool hideVent = !player.CanUseImpostorVentButton();
         bool hideSabotage = roleClass is IKiller killer && !killer.CanUseSabotageButton();
 

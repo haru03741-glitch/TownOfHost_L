@@ -196,7 +196,7 @@ class HudManagerPatch
                     LowerInfoText.enabled = false;
                 }
 
-                if (player.CanUseKillButton())
+                if (player.HasKillButtonOnScreen())
                 {
                     __instance.KillButton.ToggleVisible(player.IsAlive() && GameStates.IsInTask);
                     player.Data.Role.CanUseKillButton = true;
@@ -270,7 +270,7 @@ class HudManagerPatch
             var player = PlayerControl.LocalPlayer;
             if (!GameStates.IsInTask) return;
 
-            if (player.CanUseKillButton())
+            if (player.HasKillButtonOnScreen())
             {
                 ((Renderer)__instance.cosmetics.currentBodySprite.BodySprite).material.SetColor("_OutlineColor", Utils.GetRoleColor(player.GetCustomRole()));
             }
@@ -303,7 +303,7 @@ class SetHudActivePatch
         if (!isActive) return;
 
         var player = PlayerControl.LocalPlayer;
-        __instance.KillButton.ToggleVisible(player.CanUseKillButton());
+        __instance.KillButton.ToggleVisible(player.HasKillButtonOnScreen());
         __instance.ImpostorVentButton.ToggleVisible(player.CanUseImpostorVentButton());
         __instance.SabotageButton.ToggleVisible(player.CanUseSabotageButton());
     }

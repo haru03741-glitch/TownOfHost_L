@@ -160,6 +160,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
     public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
     bool IUsePetButton.UsesPet => ShootsWithPet;
     string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("KillButtonText");
+    bool IUsePetButton.PetReplacesKillButton => true;
     void IUsePetButton.OnPet()
     {
         if (ShootsWithPet && CanUseKillButton()) petKill.TryShoot(CurrentKillCooldown);

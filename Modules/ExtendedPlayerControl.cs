@@ -628,6 +628,13 @@ static partial class ExtendedPlayerControl
 
         return roleCanUse ?? pc.Is(CustomRoleTypes.Impostor);
     }
+    /// <summary>
+    /// 本人の画面にキルボタンを出すか。キルできてもペットで撃つ役職はキルボタンを使わないので出さない
+    /// (キルの的の縁取りも付けない)
+    /// </summary>
+    public static bool HasKillButtonOnScreen(this PlayerControl pc)
+        => pc.CanUseKillButton()
+           && pc.GetRoleClass() is not TownOfHostL.Roles.Core.Interfaces.IUsePetButton { UsesPet: true, PetReplacesKillButton: true };
     public static bool CanUseImpostorVentButton(this PlayerControl pc)
     {
         if (!pc.IsAlive()) return false;
