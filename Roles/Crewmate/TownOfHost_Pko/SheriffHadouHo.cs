@@ -484,6 +484,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         return "";
     }
 
+    public override int? UsesRemaining => IsBeamUnlocked ? ShotLimit : null;
     public override string GetProgressText(bool comms = false)
     {
         if (!Player.IsAlive()) return "";

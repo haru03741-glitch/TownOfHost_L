@@ -72,6 +72,7 @@ public sealed class EvilIgnition : RoleBase, IImpostor
     }
 
     public float CalculateKillCooldown() => KillCooldown;
+    public override int? UsesRemaining => ignitionCount;
     public override string GetProgressText(bool comms = false) => Utils.ColorString(ignitionCount > 0 ? Palette.ImpostorRed : Color.gray, $"[{ignitionCount}]");
     public static bool CanBombTarget()
     {

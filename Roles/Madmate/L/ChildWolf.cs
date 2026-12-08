@@ -175,6 +175,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
+    public override int? UsesRemaining => canKill ? killsLeft : null;
     public override string GetProgressText(bool comms = false)
     {
         if (!canKill) return "";

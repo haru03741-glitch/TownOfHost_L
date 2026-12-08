@@ -227,6 +227,7 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
         return Utils.ColorString(Palette.ImpostorRed, "■");
     }
 
+    public override int? UsesRemaining => maxChain - chained.Count;
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(chained.Count < maxChain ? RoleInfo.RoleColor : Color.gray, $"({chained.Count}/{maxChain})");
 }

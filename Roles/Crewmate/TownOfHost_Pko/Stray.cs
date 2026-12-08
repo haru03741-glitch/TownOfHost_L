@@ -130,6 +130,7 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
         CustomWinnerHolder.CantWinPlayerIds.Add(Player.PlayerId);
         CustomWinnerHolder.WinnerIds.Remove(Player.PlayerId);
     }
+    public override int? UsesRemaining => KillCount;
     public override string GetProgressText(bool comms = false) => Utils.ColorString(Color.yellow, $"({KillCount})") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
 
     public void OnCheckMurderAsKiller(MurderInfo info)

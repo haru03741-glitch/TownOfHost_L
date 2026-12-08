@@ -145,6 +145,7 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
     {
         AURoleOptions.PhantomCooldown = AbilityCount <= 0 ? 200f : Cooldown;
     }
+    public override int? UsesRemaining => AbilityCount;
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(0 < AbilityCount ? RoleInfo.RoleColor : Color.gray, $"({AbilityCount})");
     public override string GetAbilityButtonText() => GetString("MagicianAbilityText");

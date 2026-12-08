@@ -133,6 +133,9 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
         return false;
     }
 
+    // 撫でで切り替えるキルの回数。押すのはキルボタン
+    public override int? UsesRemaining => killUnlocked ? killsLeft : null;
+    public override bool UsesOnKillButton => true;
     public override string GetProgressText(bool comms = false)
     {
         var text = $"({totalVotes})";
