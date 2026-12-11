@@ -1,6 +1,7 @@
 # TownOfHost-L
 
 ## TownOfHost-Lへようこそ！
+このMODはTOH-hamoとTOH-Yのフォークです！
 ### よくある質問
 - 公開ルームは使えるの？
   - 使えます。公式サーバーでは、TOH_L の部屋に Mod の部屋であることを示す印 (Mod GUID) を付けて立てます。
@@ -21,7 +22,7 @@
   - 部屋を抜けて自分で部屋を立てると、TOH_L のホストに戻ります。参加中の部屋でホストを引き継いだ場合は、その部屋では本編のホストのままです。
 
 - ほかの Mod と一緒に入れられる？
-  - 現在、本家TOH・TOH_Y を含め、ほかの Mod と同じ Among Us に一緒に入れることはできません。TOH_L だけを入れてください。
+  - 現在、本家TOH・TOH_Y・TOH-hamo を含め、ほかの Mod と同じ Among Us に一緒に入れることはできません。TOH_L だけを入れてください。
 
 - ペットの問題は？
   - ペットを撫でて能力を使う役職があるため、試合中は生きている全員にペットが付きます (ペットを付けていない人には仮のペットが付きます)。どの役職でも同じように付くので、ペットの有無で役職は分かりません。
@@ -75,7 +76,7 @@ Thank you for finding and using TOH_L!<br>
 
 ※[TownOfHost](https://github.com/tukasa0001/TownOfHost) Fork<br>
 ※[TownOfHost_Y](https://github.com/Yumenopai/TownOfHost_Y) Fork<br>
-
+※[TownOfHost_hamo]([https://github.com/rar006/TownOfHost-hamo]) Fork<br>
 ## TOH_L外部サイト
 [Discord](https://discord.gg/Bv8XRBvCXW)
 
