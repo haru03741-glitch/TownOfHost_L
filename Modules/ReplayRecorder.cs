@@ -16,6 +16,7 @@ namespace TownOfHostL.Modules;
 /// サイト (toh-l.nkzk.win) で試合を見返すリプレイを、ホストの手元で記録する。
 /// ・タスクの間は 0.25 秒ごとに全員の位置 (と死んだ・ベントの中・抜けた) を控える
 /// ・キル・会議 (通報した人と死体)・投票・会議のチャット (/ で始まるコマンドは控えない) を時刻つきで控える
+/// ・役職と属性 (恋人の ♥ など) が変わった時 (サイドキックにされた・純愛者に選ばれた など) を控える
 /// ・試合の終わりに、役職の勝ち負けと同じ鯖へ gzip にして送る (RoleStatsUpload の後)。
 ///   鯖は、サイトのアカウントに結んだ人が 1 人もいなければ捨て、残した物も参加した (結んだ) 人にだけ見せ、30 日で消す
 /// </summary>
@@ -36,7 +37,8 @@ public static class ReplayRecorder
     static readonly List<Dictionary<string, object>> events = new();
     static readonly List<Dictionary<string, object>> chat = new();
     static readonly HashSet<byte> killed = new();
-    static float startTime, nextFrame;
+    static readonly Dictionary<byte, string> lastRole = new();
+    static float startTime, nextFrame, nextRoleCheck;
     static bool active;
 
     static float Now => Time.realtimeSinceStartup - startTime;
@@ -52,8 +54,10 @@ public static class ReplayRecorder
         events.Clear();
         chat.Clear();
         killed.Clear();
+        lastRole.Clear();
         startTime = Time.realtimeSinceStartup;
         nextFrame = 0;
+        nextRoleCheck = 0;
         active = AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && BugReport.SendsToDeveloper;
     }
 
@@ -94,6 +98,47 @@ public static class ReplayRecorder
             frameWriter.Write(flags);
         }
         frameCount++;
+        if (now >= nextRoleCheck) { nextRoleCheck = now + 1f; CheckRoles(); }
+    }
+
+    /// <summary>サイトに出す役職の名前 (日本語)</summary>
+    static string RoleLabel(CustomRoles role)
+    {
+        var name = Translator.GetString(role.ToString(), SupportedLangs.Japanese);
+        if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(role);
+        return (name ?? "").RemoveHtmlTags();
+    }
+    static string Hex(CustomRoles role) => "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role));
+    /// <summary>名前の横に付く印 (恋人の ♥ など)。印の無い属性は空</summary>
+    static string SubMark(CustomRoles sub) => sub switch
+    {
+        CustomRoles.Lovers => "♥",
+        _ => "",
+    };
+
+    /// <summary>役職か属性が変わった人を控える (最初の 1 回は全員の最初の役職)</summary>
+    static void CheckRoles()
+    {
+        foreach (var sl in slots)
+        {
+            var state = PlayerState.GetByPlayerId(sl.Id);
+            if (state == null) continue;
+            var role = state.GetNowMainRole();
+            if (role == CustomRoles.NotAssigned) continue;
+            var subs = (state.SubRoles ?? new List<CustomRoles>()).Distinct().ToList();
+            var sig = role + "|" + string.Join(",", subs);
+            if (lastRole.TryGetValue(sl.Id, out var prev) && prev == sig) continue;
+            bool first = prev == null;
+            lastRole[sl.Id] = sig;
+            AddEvent(new()
+            {
+                ["k"] = first ? "role0" : "role",
+                ["p"] = (int)sl.Id,
+                ["role"] = RoleLabel(role),
+                ["rc"] = Hex(role),
+                ["subs"] = subs.Select(x => new Dictionary<string, object> { ["n"] = RoleLabel(x), ["c"] = Hex(x), ["m"] = SubMark(x) }).ToList(),
+            });
+        }
     }
 
     static void AddEvent(Dictionary<string, object> e)
@@ -113,6 +158,7 @@ public static class ReplayRecorder
     static void OnMeeting(PlayerControl reporter, NetworkedPlayerInfo body)
     {
         if (!active || reporter == null) return;
+        CheckRoles();
         var e = new Dictionary<string, object> { ["k"] = "meet", ["by"] = (int)reporter.PlayerId };
         if (body != null) e["body"] = (int)body.PlayerId;
         AddEvent(e);
@@ -152,6 +198,7 @@ public static class ReplayRecorder
         try
         {
             if (!active || frameCount == 0 || slots.Count == 0) return null;
+            try { CheckRoles(); } catch (Exception ex) { Logger.Exception(ex, Tag); }
             active = false;
             var winners = CustomWinnerHolder.WinnerIds;
             var players = new List<Dictionary<string, object>>();
@@ -159,9 +206,8 @@ public static class ReplayRecorder
             {
                 var state = PlayerState.GetByPlayerId(s.Id);
                 var role = state?.GetNowMainRole() ?? CustomRoles.NotAssigned;
-                var key = role.ToString();
-                var roleName = Translator.GetString(key, SupportedLangs.Japanese);
-                if (string.IsNullOrWhiteSpace(roleName) || roleName.StartsWith('*')) roleName = Utils.GetRoleName(role);
+                var roleName = RoleLabel(role);
+                var subs = (state?.SubRoles ?? new List<CustomRoles>()).Distinct().ToList();
                 var color = s.Color >= 0 && s.Color < Palette.PlayerColors.Length ? (Color)Palette.PlayerColors[s.Color] : Color.white;
                 players.Add(new()
                 {
@@ -170,12 +216,13 @@ public static class ReplayRecorder
                     ["color"] = "#" + ColorUtility.ToHtmlStringRGB(color),
                     ["role"] = roleName.RemoveHtmlTags(),
                     ["roleColor"] = "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role)),
+                    ["subs"] = subs.Select(x => new Dictionary<string, object> { ["n"] = RoleLabel(x), ["c"] = Hex(x), ["m"] = SubMark(x) }).ToList(),
                     ["win"] = winners.Contains(s.Id),
                 });
             }
             var data = new Dictionary<string, object>
             {
-                ["v"] = 1,
+                ["v"] = 2,
                 ["map"] = (int)GameMap.Base,
                 ["mirrored"] = GameMap.IsMirrored,
                 ["winner"] = CustomWinnerHolder.WinnerTeam.ToString(),

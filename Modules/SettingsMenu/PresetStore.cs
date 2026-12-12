@@ -23,6 +23,8 @@ internal static class PresetStore
     private const string VanillaKey = "vanilla.options";
     // スポーンのピン: 「spawn.<マップの番号>=x,y,重さ,使う(1/0),色,名前;…」。値が数でないので、古い版は読み飛ばす
     private const string SpawnKey = "spawn.";
+    // 説明文: 「#desc=<URL の形で包んだ文>」。# の行なので古い版は読み飛ばす (Modules/PresetDescription)
+    private const string DescKey = "#desc=";
     private const int MaxPins = 40;
     private const string CodePrefix = "TOHL1.";
     private const int MaxCodeChars = 64 * 1024;   // 受け取るコードの上限 (大きな物でメモリを食わせない)
@@ -76,10 +78,11 @@ internal static class PresetStore
     }
 
     // 今の値を中身の文にする
-    internal static string MakeText()
+    internal static string MakeText(string description = null)
     {
         var sb = new StringBuilder();
         sb.Append(Header).Append('\n');
+        AppendDescription(sb, description);
         foreach (var o in Stored())
             if (o.CurrentValue != o.DefaultValue) sb.Append(o.Key).Append('=').Append(o.CurrentValue.ToString(CultureInfo.InvariantCulture)).Append('\n');
         var vanilla = VanillaLine();
@@ -166,6 +169,58 @@ internal static class PresetStore
             SpawnStore.Save();
         }
         catch (Exception e) { Logger.Warn($"スポーンのピンを当てられません: {e.Message}", "PresetStore"); }
+    }
+
+    private static void AppendDescription(StringBuilder sb, string description)
+    {
+        if (string.IsNullOrWhiteSpace(description)) return;
+        var d = description.Trim();
+        if (d.Length > TownOfHostL.Modules.PresetDescription.MaxLength) d = d[..TownOfHostL.Modules.PresetDescription.MaxLength];
+        sb.Append(DescKey).Append(Uri.EscapeDataString(d)).Append('\n');
+    }
+
+    // 中身の文から説明文を読む (無ければ "")
+    private static string DescriptionOf(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith(DescKey, StringComparison.Ordinal)) continue;
+            try { return Uri.UnescapeDataString(line[DescKey.Length..]); }
+            catch (Exception) { return ""; }
+        }
+        return "";
+    }
+
+    /// <summary>保存したプリセットの説明文 (無ければ "")</summary>
+    public static string Description(string name)
+    {
+        try { return Exists(name) ? DescriptionOf(File.ReadAllText(PathOf(name))) : ""; }
+        catch (Exception) { return ""; }
+    }
+
+    /// <summary>保存したプリセットの説明文を書き換える ("" で消す)。中身の設定はそのまま</summary>
+    public static bool SetDescription(string name, string description)
+    {
+        try
+        {
+            if (!Exists(name)) return false;
+            var lines = File.ReadAllText(PathOf(name)).Split('\n');
+            if (lines.Length == 0 || lines[0].Trim() != Header) return false;
+            var sb = new StringBuilder();
+            sb.Append(Header).Append('\n');
+            AppendDescription(sb, description);
+            for (int i = 1; i < lines.Length; i++)
+            {
+                var line = lines[i].TrimEnd('\r');
+                if (line.Length == 0 || line.TrimStart().StartsWith(DescKey, StringComparison.Ordinal)) continue;
+                sb.Append(line).Append('\n');
+            }
+            File.WriteAllText(PathOf(name), sb.ToString());
+            return true;
+        }
+        catch (Exception e) { Logger.Warn($"説明文を書けません: {e.Message}", "PresetStore"); return false; }
     }
 
     // 中身の文を読む。版の印が無ければ false
@@ -316,13 +371,15 @@ internal static class PresetStore
 
     // ---- 名前を付けた保存 ----
 
-    public static string Save(string name)
+    // 説明文が空なら、同じ名前の前の説明文を残す
+    public static string Save(string name, string description = null)
     {
         if (!ValidName(name)) return Tr("PresetStore.BadName");
         try
         {
+            if (string.IsNullOrWhiteSpace(description)) description = Description(name);
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(PathOf(name), MakeText());
+            File.WriteAllText(PathOf(name), MakeText(description));
             return string.Format(Tr("PresetStore.Saved"), name);
         }
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
@@ -337,6 +394,7 @@ internal static class PresetStore
         catch (Exception) { text = null; }
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return string.Format(Tr("PresetStore.CouldntRead"), name);
         int changed = Apply(values, vanilla, spawns);
+        TownOfHostL.Modules.PresetDescription.OnLoaded(name);
         return string.Format(Tr("PresetStore.Loaded"), name, changed);
     }
 
@@ -443,6 +501,7 @@ internal static class PresetStore
         // 受け取った文をそのまま書かず、読めた行だけで書き直す
         var sb = new StringBuilder();
         sb.Append(Header).Append('\n');
+        AppendDescription(sb, DescriptionOf(text));
         foreach (var (key, value) in values)
             sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');

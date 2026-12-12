@@ -187,6 +187,8 @@ public static class ChatCommandTable
         new("/aj", "/allowjoin") { AnyMode = true, ForModerator = true, Host = _ => Modules.JoinGuard.AllowThisLobby() },
         // 試合の結果を送る Discord の Webhook (URL・on・off・test)
         new("/webhook") { AnyMode = true, Usage = "CommandUsage.Webhook", Local = Modules.DiscordWebhook.Command },
+        // Discord の VC bot (近接 VC と試合結果) へ様子を送る (Modules/Net/VcBotLink)
+        new("/vc") { AnyMode = true, Usage = "CommandUsage.Vc", Local = Modules.Net.VcBotLink.Command },
         // 配信の YouTube のコメントを読む (URL・stop) と、視聴者の干渉の管理
         new("/yt", "/youtube") { AnyMode = true, Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
         new("/audience") { AnyMode = true, Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
@@ -195,6 +197,7 @@ public static class ChatCommandTable
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         // ロビーの投票: 自由な質問 / プリセット / 打ち切り
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
+        new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Host = c => Modules.LobbyPoll.StartPresetVote(c.Player) },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },
         new("/offhat") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, false, false, false) },
@@ -451,11 +454,11 @@ public static class ChatCommandTable
     }
 
     /// <summary>「ID: 名前」を ID の順に並べた一覧。/sr /kick /ws などで相手を ID で指すため</summary>
-    private static string PlayerIdList()
+    internal static string PlayerIdList()
         => string.Join("\n", Main.AllPlayerControls
             .Where(pc => pc != null && pc.Data != null)
             .OrderBy(pc => pc.PlayerId)
-            .Select(pc => $"{pc.PlayerId}: {pc.GetPlainName()}"));
+            .Select(pc => $"{pc.PlayerId}: {pc.GetPlainName()}" + (pc.AmOwner ? " " + Translator.GetString("Message.IdListYou") : "")));
 
     /// <summary>
     /// /start: 開始のカウントダウンを始める。/start 秒数 で残りをその秒数 (60 秒まで) に、/start c でカウントダウンを取りやめる (ロビーだけ)
@@ -619,7 +622,8 @@ public static class ChatCommandTable
     {
         if (to == null) return;
         var groups = VisibleCommands(to, asHost);
-        const string Format = "<size=70%><line-height=1.6pic>";
+        // 字は少し大きく、行の間は詰める (hamo の /h に近い見え方。小さい字が詰まって見えづらいという声があった)
+        const string Format = "<size=78%><line-height=1.3pic>";
         string CatName(int cat) => GetString("CmdCat." + CategoryKeys[cat]);
 
         var q = (query ?? "").Trim();
@@ -635,12 +639,12 @@ public static class ChatCommandTable
             for (int i = 0; i < groups.Count; i++)
             {
                 var (who, cat, cmds) = groups[i];
-                var head = $"<#{CategoryColors[cat]}>■ {i + 1} {CatName(cat)}</color>\n";
-                if (who != last) head = $"<#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color>\n" + head;
+                var head = $"<#{CategoryColors[cat]}><b>■ {i + 1} {CatName(cat)}</b></color>\n";
+                if (who != last) head = AudienceHead(who) + head;
                 last = who;
                 for (int k = 0; k < cmds.Count; k++) blocks.Add((k == 0 ? head : "") + Compact(cmds[k]));
             }
-            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
+            blocks.Add("<#e6e6e6>" + GetString("CommandList.Footer") + "</color>");
             Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
             return;
         }
@@ -654,12 +658,12 @@ public static class ChatCommandTable
             for (int i = 0; i < groups.Count; i++)
             {
                 var (who, cat, cmds) = groups[i];
-                var line = $"<#{CategoryColors[cat]}>{i + 1} {CatName(cat)}</color>  {string.Join(" ", cmds.Select(x => x.Names[0]))}";
-                if (who != last) line = $"<#{AudienceColors[who]}>★ {GetString(AudienceKeys[who])}</color>\n" + line;
+                var line = $"<#{CategoryColors[cat]}><b>■ {i + 1} {CatName(cat)}</b></color>  <#7fdcff>{string.Join("  ", cmds.Select(x => x.Names[0]))}</color>";
+                if (who != last) line = AudienceHead(who) + line;
                 last = who;
                 blocks.Add(line);
             }
-            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
+            blocks.Add("<#e6e6e6>" + GetString("CommandList.Footer") + "</color>");
             Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
             return;
         }
@@ -716,28 +720,37 @@ public static class ChatCommandTable
         }
     }
 
-    // /h の全部の一覧の 1 行: 「名前 書き方 … 説明」
+    // 誰が使えるかの見出し (hamo の「【~~~ 全員 ~~~】」と同じ形)
+    private static string AudienceHead(int who)
+        => $"<size=110%><#{AudienceColors[who]}><b>【~~~ {GetString(AudienceKeys[who])} ~~~】</b></color></size>\n";
+
+    // 短い別名 (一覧に添える。長い物と、名前と同じ読みの物は /h /now で見る)
+    private static string ShortAliases(ChatCommand cmd)
+    {
+        var shorts = cmd.Names.Skip(1).Where(n => n.Length <= 5).Take(2).Select(n => n.TrimStart('/')).ToList();
+        return shorts.Count == 0 ? "" : $" <#c8c8c8>({string.Join(" ", shorts)})</color>";
+    }
+
+    // /h の全部の一覧の 1 行: 「/now (n) - 説明」(hamo の形。書き方は /h /now で見る)
     private static string Compact(ChatCommand cmd)
     {
         var sb = new System.Text.StringBuilder();
-        sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
-        var usage = cmd.UsageText;
-        if (usage != "") sb.Append(" <#ffe08c>").Append(usage).Append("</color>");
+        sb.Append("<#7fdcff><b>").Append(cmd.Names[0]).Append("</b></color>").Append(ShortAliases(cmd));
         var help = cmd.HelpText;
-        if (help != "") sb.Append(" … ").Append(help);
+        if (help != "") sb.Append(" - ").Append(help);
         return sb.ToString();
     }
 
-    // /h の種類の中の 1 つのコマンド: 「名前 別名 書き方」と、次の行に字下げした説明
+    // /h の種類の中の 1 つのコマンド: 「/now (別名) - 説明」と、書き方があれば次の行に「例: /now 書き方」
     private static string Entry(ChatCommand cmd)
     {
         var sb = new System.Text.StringBuilder();
-        sb.Append("<#7fdcff>").Append(cmd.Names[0]).Append("</color>");
-        var usage = cmd.UsageText;
-        if (usage != "") sb.Append(" <#ffe08c>").Append(usage).Append("</color>");
-        if (cmd.Names.Length > 1) sb.Append(" <#8f8f8f>(").Append(string.Join(" ", cmd.Names.Skip(1))).Append(")</color>");
+        sb.Append("<#7fdcff><b>").Append(cmd.Names[0]).Append("</b></color>");
+        if (cmd.Names.Length > 1) sb.Append(" <#c8c8c8>(").Append(string.Join(" ", cmd.Names.Skip(1).Select(n => n.TrimStart('/')))).Append(")</color>");
         var help = cmd.HelpText;
-        if (help != "") sb.Append("\n　").Append(help);
+        if (help != "") sb.Append(" - ").Append(help);
+        var usage = cmd.UsageText;
+        if (usage != "") sb.Append("\n　<#ffe08c>").Append(GetString("CommandList.Usage")).Append(": ").Append(cmd.Names[0]).Append(' ').Append(usage).Append("</color>");
         return sb.ToString();
     }
 
@@ -811,7 +824,8 @@ public static class ChatCommandTable
         // プレイヤーの管理
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
         "/poll" or "/pv" or "/pe" => 7,
-        "/webhook" or "/yt" or "/audience" or "/obs" => 8,
+        "/pdesc" => 5,
+        "/webhook" or "/vc" or "/yt" or "/audience" or "/obs" => 8,
         "/8ball" or "/dice" => 9,
         "/dump" or "/log" or "/dev" or "/devtag" => 11,
         _ => 10,

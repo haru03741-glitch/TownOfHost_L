@@ -97,6 +97,9 @@ public static class DevTag
     /// <summary>名前に目印を付ける (付けない人ならそのまま)</summary>
     public static string Decorate(PlayerControl pc, string name)
     {
+        // ボイスチャットのツールと一緒に使う時は印を付けない (ツールは名前で人を見分けるので、印の付け外しで「抜けた」ことになる)。
+        // 付いている印は UpdateGuests が外す
+        if (VoiceChatTools.Enabled) return name;
         // モデレーターは名前のすぐ前に★ (ロビーだけ。試合の名前は Strip で外してから覚える)
         if (name != null && GameStates.IsLobby && Moderators.Is(pc)) name = ModeratorMark + name;
         // 準備OK の印 (Modules/ReadyCheck) も、名前を合わせるこの流れで付ける

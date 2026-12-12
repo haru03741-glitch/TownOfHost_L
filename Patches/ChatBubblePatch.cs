@@ -32,4 +32,20 @@ namespace TownOfHostL.Patches
                 __instance.NameText.color = PlayerControl.LocalPlayer.GetRoleColor(true);
         }
     }
+    [HarmonyPatch(typeof(ChatBubble), nameof(ChatBubble.SetName))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    class ChatBubbleOneLineInGamePatch
+    {
+        public static void Postfix(ChatBubble __instance)
+        {
+            // 試合中、MOD を入れた人の画面では名前の上にタスクの数や番号の行 ((2/11)[1] など) が付いて 2 行になり、
+            // 吹き出しの名前が本文に重なって読めなかった (死んだ人のチャットで目立つ)。チャットでは 1 行に並べる
+            if (!GameStates.IsInGame || __instance.NameText == null) return;
+            var text = __instance.NameText.text;
+            if (string.IsNullOrEmpty(text) || text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal)) return;
+            if (text.IndexOfAny(new[] { '\r', '\n' }) < 0 && !text.Contains("<br>")) return;
+            var one = System.Text.RegularExpressions.Regex.Replace(text, @"\s*(\r\n|\r|\n|<br>)\s*", " ").Trim();
+            __instance.NameText.text = one;
+        }
+    }
 }

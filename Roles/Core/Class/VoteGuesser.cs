@@ -281,7 +281,7 @@ public abstract class VoteGuesser : RoleBase
             error = GetString("GuessError2");
             return false;
         }
-        if (role == CustomRoles.GM || target.Is(CustomRoles.GM) || role.IsAddOn())
+        if (role == CustomRoles.GM || target.Is(CustomRoles.GM) || role.IsAddOn() || TownOfHostL.Roles.Crewmate.King.IsGuessImmune(target))
         {
             error = GetString("GuessErrorCannotGuess");
             return false;

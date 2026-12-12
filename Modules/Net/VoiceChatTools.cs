@@ -1,0 +1,41 @@
+namespace TownOfHostL.Modules.Net;
+
+/// <summary>
+/// ボイスチャットのツール (AutoMuteUs の amonguscapture・BetterCrewLink) と一緒に遊ぶための決まり。設定「ボイスチャットのツールと一緒に使う」。
+/// <para>
+/// 2 つともゲームのメモリから GameData.AllPlayers の PlayerInfo を直に読み (書き込みはしない)、名前 (既定の外見の PlayerName)・色・死亡・切断を見る。
+/// AutoMuteUs はプレイヤーを名前で見分け、名前が変わると「抜けた + 入った」として扱い、Discord の人との紐付けを外す
+/// (古い 5.0.0 は名前を辞書のキーにしていて、同じ名前が 2 つあると読み取りが毎回止まる)。BetterCrewLink も人ごとの音量を名前で覚える。
+/// </para>
+/// <para>
+/// TOHL はロビーでホストの名前に部屋の行 (TOHL の版・モード・GM) や印 (二つ名・準備OK・モデレーター・開発者) を足し、試合の始まりに外す。
+/// 試合中はホストの手元の PlayerInfo の名前を、ホストから見た表示 (役職・タスク数・隠した名前など) に何度も書き換える。
+/// そのため AutoMuteUs ではホストが試合の始まりに「抜けた」ことになって紐付けが外れ、試合中も名前が変わるたびに抜けたり入ったりして、ミュートが効かなくなっていた。
+/// </para>
+/// この設定の間は:
+/// <list type="bullet">
+/// <item>ロビーの名前に部屋の行や印を足さない (足してある物は外す)</item>
+/// <item>試合中もホストの手元の PlayerInfo の名前を本当の名前のままにし、名前の上の見た目の文字だけを書き換える</item>
+/// </list>
+/// 客へ送る名前と、ホストの画面の名前の見た目は変わらない。
+/// </summary>
+public static class VoiceChatTools
+{
+    public static bool Enabled => Options.VoiceChatToolSupport != null && Options.VoiceChatToolSupport.GetBool();
+
+    /// <summary>
+    /// ホストの画面での player の名前を name にする (見る人がホストの時の RpcSetNamePrivate)。
+    /// 設定の間は、試合中の PlayerInfo の名前 (ツールが読む欄) を本当の名前へ戻し、見た目の文字だけを name のままにする。
+    /// ホストの画面の名前は FixedUpdatePatch が、会議の名前は MeetingHudPatch が毎回組み直すので、PlayerInfo の名前には頼っていない。
+    /// PlayerInfo を客へ送る時も GameDataSerializePatch が本当の名前に差し替えて送っているので、送る中身も変わらない
+    /// </summary>
+    public static void SetLocalName(PlayerControl player, string name)
+    {
+        player.SetName(name);
+        if (!Enabled || !GameStates.IsInGame) return;
+        var outfit = player.Data?.DefaultOutfit;
+        if (outfit == null || Main.AllPlayerNames == null) return;
+        if (!Main.AllPlayerNames.TryGetValue(player.PlayerId, out var real) || string.IsNullOrEmpty(real)) return;
+        if (outfit.PlayerName != real) outfit.PlayerName = real;
+    }
+}

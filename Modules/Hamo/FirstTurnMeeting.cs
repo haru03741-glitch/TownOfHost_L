@@ -166,8 +166,10 @@ public static class FirstMeetingChatBlock
         try { HudManager.Instance?.Chat?.AddChat(PlayerControl.LocalPlayer, Notice); } catch { }
     }
 
+    // ボイスチャットのツール (BetterCrewLink) と一緒に使う時は、客の画面で他の全員を死亡扱いにしない。
+    // BetterCrewLink は会議中、生きている人に死んだ人の声を出さないので、最初の会議の声が全員聞こえなくなる。止めたい書き込みは押し出しで隠す
     static bool CanUseDeadTrick =>AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost
-        && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending;
+        && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending && !Modules.Net.VoiceChatTools.Enabled;
 
     public static void HideOthersForVanilla()
     {

@@ -335,6 +335,7 @@ public static partial class Options
     public static OptionItem WelcomeMessage;
     public static OptionItem WelcomeMessageDelay;
     public static OptionItem RoomRulesOnJoin;
+    public static OptionItem PresetDescriptionOnChange;
     public static OptionItem RoomRulesNeedAgree;
     public static OptionItem ReadyCheck;
     public static OptionItem ReadyByArea;
@@ -346,6 +347,7 @@ public static partial class Options
     public static OptionItem ReadyAutoStartDelay;
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
+    public static OptionItem VoiceChatToolSupport;
     public static OptionItem HideGameSettings;
     public static OptionItem NameChangeMode;
     public static OptionItem ChangeNameToRoleInfo;
@@ -1098,6 +1100,9 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         RoomRulesNeedAgree = BooleanOptionItem.Create("RoomRulesNeedAgree", false, TabGroup.ModMainSettings, true).SetParent(RoomRulesOnJoin)
             .SetGameMode(CustomGameMode.All);
+        // プリセットを読み込んだ時に、その説明文を全員のチャットへ出す (Modules/PresetDescription)
+        PresetDescriptionOnChange = BooleanOptionItem.Create("PresetDescriptionOnChange", true, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
         // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
         ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
@@ -1120,6 +1125,9 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
+        // AutoMuteUs・BetterCrewLink と一緒に使う (Modules/Net/VoiceChatTools)。ロビーの名前に行や印を足さず、試合中もホストの手元の PlayerInfo の名前を本当の名前に保つ
+        VoiceChatToolSupport = StringOptionItem.Create("VoiceChatToolSupport", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         NameChangeMode = StringOptionItem.Create("NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);

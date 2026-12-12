@@ -32,7 +32,8 @@ public static class ChatInput
             return area && area.hasFocus;
         }
     }
-    private static readonly Color GhostColor = new(0.45f, 0.45f, 0.45f, 0.75f);
+    // 打っている文字 (黒) と見分けが付き、白いチャット欄の上でも読める青 (前は薄い灰色で見えづらかった)
+    private static readonly Color GhostColor = new(0.16f, 0.42f, 0.86f, 0.9f);
 
     private static TextMeshPro ghost;     // 入力欄の文字の複製 (入力欄の子なので欄と一緒に消える)
     private static IntPtr ghostOwner;     // 複製を作った入力欄

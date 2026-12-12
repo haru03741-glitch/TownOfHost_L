@@ -87,6 +87,9 @@ public static class ChatShield
             // 試合の最初の会議 (初手会議など) は客の読み込みが遅く、5 秒待っても投票欄ができる前に死亡扱いが届くことがある
             // (欄が死亡のまま作られ、投票できず「チャットしかできない」になる 2026-12-06 のログ)。最初の会議は隠さず、押し出しだけにする
             && !MeetingStates.FirstMeeting
+            // BetterCrewLink は会議中「生きている人には死んだ人の声を出さない」ので、客の画面で他の人を死亡扱いにすると、その客には会議の声が全部聞こえなくなる。
+            // ボイスチャットのツールと一緒に使う時は会議で死亡扱いを送らず、押し出しだけで隠す (Configured のまま)
+            && !VoiceChatTools.Enabled
             && meetingStartedAt >= 0f && Time.realtimeSinceStartup - meetingStartedAt >= MeetingDelay
             && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending && !FirstMeetingChatBlock.HidingForVanilla) return Phase.Meeting;
         return Phase.None;

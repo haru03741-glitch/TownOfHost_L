@@ -15,6 +15,8 @@ namespace TownOfHostL.Modules;
 /// ・選択肢を 1 つ / 何個でも (上限あり) 選ぶ・自由な文で答える、を運営が決める
 /// ・TOHL を入れていない人も、ホストが TOHL なら答えられる (ホストが代わりに鯖へ送る。二つ名の /title と同じ確かめ方)
 /// 使い方: /survey (一覧)・/survey 番号 (中身)・/survey 番号 1 3 (選ぶ)・/survey 番号 好きな文 (自由な答え)
+///        /survey 番号 +A (ほかの人の自由な答え A に 1 票。もう一度で取り消し)
+/// 自由な答えは中身に「みんなの自由な答え」として A・B・C… の印で出る (匿名なら書いた人は出さない)
 /// </summary>
 public static class Survey
 {
@@ -34,6 +36,16 @@ public static class Survey
         public int Texts, Voters;
         public List<int> MyChoices;
         public string MyText;
+        public bool Anon = true;
+        public List<FreeAnswer> Frees = new();
+        public int FreeCount;
+    }
+    /// <summary>みんなの自由な答え (K: A・B…の印・N: 票 = 書いた人 + 1 票入れた人・By: 書いた人 (匿名なら空))</summary>
+    sealed class FreeAnswer
+    {
+        public string K = "", T = "", By = "";
+        public int N;
+        public bool Mine, Liked;
     }
 
     static Poll ReadPoll(JsonElement e)
@@ -67,6 +79,16 @@ public static class Survey
             p.MyText = Str(mine, "t");
         }
         if (p.ChoicesEn.Count != p.Choices.Count) p.ChoicesEn = new();
+        p.Anon = !e.TryGetProperty("anon", out var an) || an.ValueKind != JsonValueKind.False;
+        if (e.TryGetProperty("frees", out var fr) && fr.ValueKind == JsonValueKind.Array)
+            foreach (var f in fr.EnumerateArray())
+                p.Frees.Add(new FreeAnswer
+                {
+                    K = Str(f, "k"), T = Str(f, "t"), By = Str(f, "by"),
+                    N = f.TryGetProperty("n", out var fn) && fn.ValueKind == JsonValueKind.Number ? fn.GetInt32() : 1,
+                    Mine = Bool(f, "mine"), Liked = Bool(f, "liked"),
+                });
+        p.FreeCount = e.TryGetProperty("freeCount", out var fcn) && fcn.ValueKind == JsonValueKind.Number ? fcn.GetInt32() : p.Frees.Count;
         return p;
     }
 
@@ -81,7 +103,31 @@ public static class Survey
         return list;
     }
 
-    static async Task<(int code, string error, int max, Poll poll)> PostVote(string fc, string hostFc, string key, int id, List<int> choices, string text)
+    /// <summary>ほかの人の自由な答えに 1 票 (もう一度で取り消し)。liked: 入れたか・n: 今の票</summary>
+    static async Task<(int code, string error, bool liked, int n, string t, Poll poll)> PostLike(string fc, string hostFc, string key, int id, string k)
+    {
+        var body = JsonSerializer.Serialize(new Dictionary<string, object> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["id"] = id, ["k"] = k });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var res = await http.PostAsync($"{BaseUrl}/polls/like", content).ConfigureAwait(false);
+        string error = "", t = "";
+        bool liked = false;
+        int n = 0;
+        Poll poll = null;
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            var r = doc.RootElement;
+            if (r.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
+            liked = r.TryGetProperty("liked", out var l) && l.ValueKind == JsonValueKind.True;
+            if (r.TryGetProperty("n", out var nn) && nn.ValueKind == JsonValueKind.Number) n = nn.GetInt32();
+            if (r.TryGetProperty("t", out var tt) && tt.ValueKind == JsonValueKind.String) t = (tt.GetString() ?? "").RemoveHtmlTags();
+            if (r.TryGetProperty("poll", out var p) && p.ValueKind == JsonValueKind.Object) poll = ReadPoll(p);
+        }
+        catch { }
+        return ((int)res.StatusCode, error, liked, n, t, poll);
+    }
+
+    static async Task<(int code, string error, int max, Poll poll)> PostVote(string fc, string hostFc, string key, int id, List<int> choices, string text, string name)
     {
         var body = JsonSerializer.Serialize(new Dictionary<string, object>
         {
@@ -91,6 +137,7 @@ public static class Survey
             ["id"] = id,
             ["choices"] = choices,
             ["text"] = text ?? "",
+            ["name"] = name ?? "",
         });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/polls/vote", content).ConfigureAwait(false);
@@ -162,6 +209,21 @@ public static class Survey
             sb.Append('\n');
         }
         if (p.Results) sb.Append(string.Format(GetString("Survey.Voters"), p.Voters)).Append('\n');
+        if (p.Free && p.Frees.Count > 0)
+        {
+            // みんなの自由な答え: ★ 自分の答え・+1 自分が 1 票入れた答え (匿名なら書いた人は出さない)
+            sb.Append("<b>").Append(GetString(p.Anon ? "Survey.FreeHeaderAnon" : "Survey.FreeHeader")).Append("</b>\n");
+            foreach (var f in p.Frees)
+            {
+                sb.Append(f.Mine ? "<color=#7cff7c>★</color> " : f.Liked ? "<color=#ff7cb0>+1</color> " : "　");
+                sb.Append("<b>").Append(f.K).Append("</b>. ").Append(f.T.Length > 60 ? f.T.Substring(0, 60) + "…" : f.T);
+                sb.Append($" <color=#ffd27c>({string.Format(GetString("Survey.FreeVotes"), f.N)})</color>");
+                if (!p.Anon && f.By.Length > 0) sb.Append($" <size=80%><color=#aaaaaa>― {f.By}</color></size>");
+                sb.Append('\n');
+            }
+            if (p.FreeCount > p.Frees.Count) sb.Append(string.Format(GetString("Survey.FreeMore"), p.FreeCount - p.Frees.Count)).Append('\n');
+            sb.Append("<size=80%>").Append(string.Format(GetString("Survey.LikeHint"), p.Id, p.Frees.FirstOrDefault(f => !f.Mine)?.K ?? "A")).Append("</size>\n");
+        }
         if (p.MyChoices != null)
         {
             if (!string.IsNullOrEmpty(p.MyText)) sb.Append(string.Format(GetString("Survey.MyText"), p.MyText)).Append('\n');
@@ -227,7 +289,9 @@ public static class Survey
             if (fc.Length == 0) { reply(GetString("Survey.NoFriendCode")); return; }
             // 代わりに送る時はホストの鍵 (二つ名と同じ)。鍵の読み書きはメインスレッドで
             var key = RelayKey.Of(hostFc ?? fc);
-            var words = c.Args.Skip(1).Where(w => w.Length > 0).ToArray();
+            var words = c.Args.Skip(1).Where(w => w.Length > 0).Select(w => w.Normalize(NormalizationForm.FormKC)).ToArray();
+            // 自由な答えを書いた人の名前 (匿名でないアンケートで出す)。ゲームの物なので、待つ前 (メインスレッド) に読む
+            var name = (c.Player?.Data?.PlayerName ?? "").RemoveHtmlTags();
 
             var polls = await FetchPolls(fc).ConfigureAwait(false);
             if (polls == null) { reply(GetString("Survey.ServerError")); return; }
@@ -244,11 +308,34 @@ public static class Survey
             if (p == null) { reply(string.Format(GetString("Survey.NotFound"), id) + "\n" + ListText(polls, forOther)); return; }
             if (words.Length == 1) { reply(DetailText(p, forOther)); return; }
 
+            // /survey 番号 +A … ほかの人の自由な答えに 1 票 (もう一度で取り消し)
+            if (words.Length == 2 && words[1].Length >= 2 && words[1][0] == '+' && words[1].Skip(1).All(char.IsLetter))
+            {
+                var k = words[1].Substring(1).ToUpperInvariant();
+                if (!p.Free) { reply(string.Format(GetString("Survey.NoFree"), p.Choices.Count)); return; }
+                var (lcode, lerror, liked, n, t, lafter) = await PostLike(fc, hostFc, key, p.Id, k).ConfigureAwait(false);
+                if (lcode == 200)
+                {
+                    reply(string.Format(GetString(liked ? "Survey.Liked" : "Survey.Unliked"), k, t, n) + "\n" + DetailText(lafter ?? p, forOther));
+                    return;
+                }
+                reply(lerror switch
+                {
+                    "own_answer" => GetString("Survey.LikeOwn"),
+                    "no_answer" => string.Format(GetString("Survey.LikeNone"), k, p.Id),
+                    "closed" => GetString("Survey.Closed"),
+                    "key_required" => GetString("Title.KeyRequired"),
+                    "no_poll" => string.Format(GetString("Survey.NotFound"), p.Id),
+                    _ => GetString(lcode == 429 ? "Survey.TooFast" : "Survey.ServerError"),
+                });
+                return;
+            }
+
             var (choices, text) = ParseAnswer(words.Skip(1).ToArray(), p);
             if (choices.Any(x => x < 0 || x >= p.Choices.Count)) { reply(string.Format(GetString("Survey.BadChoice"), p.Choices.Count)); return; }
             if (text.Length > 0 && !p.Free) { reply(string.Format(GetString("Survey.NoFree"), p.Choices.Count)); return; }
 
-            var (code, error, max, after) = await PostVote(fc, hostFc, key, p.Id, choices.Distinct().ToList(), text).ConfigureAwait(false);
+            var (code, error, max, after) = await PostVote(fc, hostFc, key, p.Id, choices.Distinct().ToList(), text, name).ConfigureAwait(false);
             if (code == 200)
             {
                 var head = GetString(error == "" && after != null && p.MyChoices != null ? "Survey.Changed" : "Survey.Voted");

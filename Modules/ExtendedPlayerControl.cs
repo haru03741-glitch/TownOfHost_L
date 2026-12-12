@@ -153,7 +153,8 @@ static partial class ExtendedPlayerControl
         var clientId = seer.GetClientId();
         if (AmongUsClient.Instance.ClientId == clientId)
         {
-            player.SetName(name);
+            // ボイスチャットのツールと一緒に使う時は、PlayerInfo の名前 (ツールが読む欄) を本当の名前のままにする
+            Modules.Net.VoiceChatTools.SetLocalName(player, name);
             return;
         }
         // 宛先が引けない時に -1 のまま送ると全員宛てになり、見る人ごとの名前 (役職・仲間の色) が全員に見える
@@ -640,6 +641,7 @@ static partial class ExtendedPlayerControl
         if (TownOfHostL.Roles.Impostor.EvilCommander.TryGetKillCooldownOverride(player.PlayerId, out var overridden))
             Main.AllPlayerKillCooldown[player.PlayerId] = overridden;
         TownOfHostL.Roles.Madmate.MadDevote.AdjustKillCooldown(player);
+        TownOfHostL.Roles.Impostor.Sacrificer.AdjustKillCooldown(player);
         TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);
 

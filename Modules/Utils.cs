@@ -1516,15 +1516,18 @@ public static partial class Utils
         // 送った名前の覚え書きとも食い違うので、以後の NotifyRoles が送り直さなくなる。色モードの名前は試合開始時に全員分を送っている
         if (AmongUsClient.Instance.IsGameStarted) return;
 
+        // ボイスチャットのツール (AutoMuteUs・BetterCrewLink) と一緒に使う時は、名前に何も足さない。
+        // ツールは名前で人を見分けるので、ロビーだけの行や印が試合の始まりに外れると、ホストが「抜けた」ことになる (Modules/Net/VoiceChatTools)
+        bool plain = Modules.Net.VoiceChatTools.Enabled;
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
         // 部屋の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
         // 役職は出さない (GM のほかは、/sr で決めた役職でも見せない)
         // 名前の下 (一番下) に置く (TOH-hamo と同じ)。上に置くと、Mod の人の画面で名前の上に出る二つ名と重なって、名前が埋もれた
         // フリープレイは試合が始まっても IsGameStarted が立たないので、部屋の見出しを付けない (名前の上に重なって出ていた)
-        var header = GameStates.IsFreePlay ? "" : "\r\n" + LobbyHeader();
+        var header = GameStates.IsFreePlay || plain ? "" : "\r\n" + LobbyHeader();
         //if (Options.IsONMode)
         //    name = $"<color={GetRoleColorCode(CustomRoles.ONVillager)}>TOH_Y {GetString("OneNight")}</color>\r\n" + name;
-        switch (Options.GetSuffixMode())
+        switch (plain ? SuffixModes.None : Options.GetSuffixMode())
         {
             case SuffixModes.None:
                 break;

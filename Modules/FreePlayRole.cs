@@ -66,13 +66,14 @@ public static class FreePlayRole
         ready = true;
     }
 
-    public static void Become(CustomRoles role)
+    /// <summary>フリープレイで役職を変える。target を省くと自分 (ダミーも変えられる)。変えられたら true</summary>
+    public static bool Become(CustomRoles role, PlayerControl target = null)
     {
-        if (!Available || role is CustomRoles.NotAssigned || role.GetRoleInfo() == null && role is not (CustomRoles.Crewmate or CustomRoles.Impostor)) return;
+        if (!Available || role is CustomRoles.NotAssigned || role.GetRoleInfo() == null && role is not (CustomRoles.Crewmate or CustomRoles.Impostor)) return false;
         try
         {
             EnsureInit();
-            var pc = PlayerControl.LocalPlayer;
+            var pc = target ? target : PlayerControl.LocalPlayer;
             pc.GetRoleClass()?.Dispose();
             PlayerState.GetByPlayerId(pc.PlayerId).SetMainRole(role);
             RoleManager.Instance.SetRole(pc, role.GetRoleTypes());
@@ -83,12 +84,14 @@ public static class FreePlayRole
             pc.SetKillCooldown(1f);
             Utils.SyncAllSettings();
             Utils.NotifyRoles(ForceLoop: true);
-            RPC.PlaySound(pc.PlayerId, Sounds.TaskComplete);
-            Logger.Info($"フリープレイの役職: {role}", "FreePlayRole");
+            if (pc.AmOwner) RPC.PlaySound(pc.PlayerId, Sounds.TaskComplete);
+            Logger.Info($"フリープレイの役職: {pc.PlayerId} → {role}", "FreePlayRole");
+            return true;
         }
         catch (Exception ex)
         {
             Logger.Error($"フリープレイで役職を付けられませんでした: {ex}", "FreePlayRole");
+            return false;
         }
     }
 

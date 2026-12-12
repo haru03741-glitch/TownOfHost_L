@@ -159,7 +159,7 @@ public static class GuessCommand
         if (team == CustomRoleTypes.Impostor && role == CustomRoles.Egoist) return;
         if (Blocked(pc, team, target, role)) return;
 
-        if (role == CustomRoles.GM || target.Is(CustomRoles.GM) || (role.IsAddOn() && role != CustomRoles.Lovers))
+        if (role == CustomRoles.GM || target.Is(CustomRoles.GM) || (role.IsAddOn() && role != CustomRoles.Lovers) || TownOfHostL.Roles.Crewmate.King.IsGuessImmune(target))
         {
             Error(pc, "GuessErrorCannotGuess");
             return;

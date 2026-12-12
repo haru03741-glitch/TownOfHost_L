@@ -20,7 +20,7 @@ internal static class PresetPage
     // 頁の置き場 (ほかの頁と同じ)
     private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
     private const float W = 6.3f, H = 4.15f;
-    private const float NameW = 3.4f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.3f, BarH = 0.4f;
+    private const float NameW = 1.9f, DescW = 2.6f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.3f, BarH = 0.4f;
     private const int Cols = 3;
 
     private static readonly Color SubText = new(0.78f, 0.8f, 0.86f, 1f);
@@ -34,6 +34,7 @@ internal static class PresetPage
     private static UiScreen _screen;
     private static IntPtr _menu;
     private static string _nameText = "";
+    private static string _descText = "";
     private static string _status = "";
     private static List<string> _names = new();
     private static string _current;   // 今の値と同じプリセット (無ければ null)
@@ -51,6 +52,7 @@ internal static class PresetPage
         _armed = -1;
         _status = "";
         _nameText = "";
+        _descText = "";
     }
 
     public static void Build(GameOptionsMenu m)
@@ -102,9 +104,12 @@ internal static class PresetPage
         // 上の段: 名前の欄と、右に知らせの文
         string status = _status.Length > 0 ? _status : _names.Count == 0 ? Tr("PresetPage.NoSaved") : "";
         var field = new TextField(new Vector2(NameW, NameH), _nameText, Tr("PresetPage.NameHint")) { MaxLength = 30, OnChange = s => _nameText = s ?? "", OnSubmit = () => Click(0), OnCancel = TextField.Blur };
+        // 説明文の欄: 保存する時にプリセットへ付く (空なら前の説明文を残す)。読み込んだ時にチャットへ出す (Modules/PresetDescription)
+        var desc = new TextField(new Vector2(DescW, NameH), _descText, Tr("PresetPage.DescHint")) { MaxLength = TownOfHostL.Modules.PresetDescription.MaxLength, OnChange = s => _descText = s ?? "", OnSubmit = () => Click(0), OnCancel = TextField.Blur };
         var top = new Stack(true,
             field,
-            new Label(status, 1.15f) { Color = SubText, Width = W - NameW - 0.15f, MinFontSize = 0.8f }) { Gap = 0.15f };
+            desc,
+            new Label(status, 1.15f) { Color = SubText, Width = W - NameW - DescW - 0.3f, MinFontSize = 0.7f }) { Gap = 0.15f };
 
         float slotW = (W - 0.2f - Gap * (Cols - 1)) / Cols;
         var grid = new Stack(false) { Gap = Gap, Width = W - 0.2f, Align = Align.Start };
@@ -142,6 +147,8 @@ internal static class PresetPage
         var text = new Stack(false, new Label(name, 1.8f) { Bold = true, Width = textW - 0.6f, MinFontSize = 1.1f, Align = Align.Start }) { Gap = 0f, Width = textW };
         if (current) text.Add(new Label(Tr("PresetPage.Current"), 1.0f) { Color = Gold, Width = textW, Align = Align.Start });
         else if (at is DateTime t) text.Add(new Label(string.Format(Tr("PresetPage.SavedAt"), t.ToString("M/d HH:mm")), 1.0f) { Color = SubText, Width = textW, Align = Align.Start });
+        var d = PresetStore.Description(name);
+        if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.9f) { Color = SubText, Width = textW, MinFontSize = 0.6f, Align = Align.Start });
         slot.Add(text, 0.1f, 0.1f);
 
         int id = 100 + n * 4;
@@ -200,7 +207,7 @@ internal static class PresetPage
         switch (id)
         {
             case 0:
-                Say(PresetStore.Save(_nameText.Trim()));
+                Say(PresetStore.Save(_nameText.Trim(), _descText.Trim()));
                 break;
             case 1:
                 Say(PresetStore.Import());

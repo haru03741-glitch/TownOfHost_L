@@ -264,26 +264,35 @@ namespace TownOfHostL
         }
 
         /// <summary>
-        /// /sr (/setrole) ID 役職: 次の試合の役職を予約する。ID の代わりに名前でもよい (ホスト専用・ロビーだけ)。/sr list で一覧、/sr clear で解除。
+        /// /sr (/setrole) [ID] 役職: ロビーでは次の試合の役職を予約し、フリープレイの試合中はその場で変える。ID の代わりに名前でもよく、省くと自分 (ホスト専用)。/sr list で一覧、/sr clear で解除 (ロビーだけ)。
         /// 返事はホストの画面にだけ出す (予約した役職を他の人に見せない)。
         /// </summary>
         internal static void SelectRolesCommand(string[] args)
         {
             static void Reply(string text) => HostNote.Post(text);
+            // 分からない時は、番号と名前の一覧も一緒に出す
+            static void ReplyWithIds(string text) => Reply(text + "\n" + GetString("Message.SelectRolesIdHeader") + "\n" + ChatCommandTable.PlayerIdList());
 
-            if (!GameStates.IsLobby)
+            // フリープレイの試合中は、次の試合の予約ではなく、その場で役職を変える
+            bool freePlay = GameStates.IsFreePlay && !GameStates.IsLobby;
+            if (!GameStates.IsLobby && !freePlay)
             {
                 Reply(GetString("Message.SelectRolesLobbyOnly"));
                 return;
             }
+            if (freePlay && !Modules.FreePlayRole.Available)
+            {
+                Reply(GetString("Message.SelectRolesFreePlayWait"));
+                return;
+            }
 
-            if (args.Length >= 2 && String.Compare(args[1], "clear", true) == 0)
+            if (!freePlay && args.Length >= 2 && String.Compare(args[1], "clear", true) == 0)
             {
                 Modules.SelectRoles.Clear();
                 Reply(GetString("Message.SelectRolesCleared"));
                 return;
             }
-            if (args.Length == 2 && String.Compare(args[1], "list", true) == 0)
+            if (!freePlay && args.Length == 2 && String.Compare(args[1], "list", true) == 0)
             {
                 var lines = Modules.SelectRoles.Reserved
                     .Select(p => (pc: Utils.GetPlayerById(p.Key), role: p.Value))
@@ -293,34 +302,40 @@ namespace TownOfHostL
                 Reply(text == "" ? GetString("Message.SelectRolesNone") : text);
                 return;
             }
-            if (args.Length < 3)
+            if (args.Length < 2)
             {
-                Reply(GetString("Message.SelectRolesUsage"));
+                ReplyWithIds(GetString(freePlay ? "Message.SelectRolesFreePlayUsage" : "Message.SelectRolesUsage"));
                 return;
             }
 
-            // 相手は ID が基本 (/id で一覧)。数字でない時だけ、最後の語を役職・その前を名前として探す
+            // 相手は番号 (ID) か名前。省くと自分 (/sr シェリフ)。
+            // 数字でない時は、最後の語を役職・その前を名前として探し、当たる人がいなければ全部を役職として自分に付ける
             PlayerControl target;
             string roleArg;
-            if (byte.TryParse(args[1], out var id))
+            if (args.Length >= 3 && byte.TryParse(args[1], out var id))
             {
                 target = Utils.GetPlayerById(id);
                 roleArg = string.Join(" ", args[2..]);
                 if (target == null)
                 {
-                    Reply(string.Format(GetString("Message.SelectRolesNoPlayer"), args[1]));
+                    ReplyWithIds(string.Format(GetString("Message.SelectRolesNoPlayer"), args[1]));
                     return;
                 }
             }
             else
             {
-                roleArg = args[^1];
-                var nameArg = string.Join(" ", args[1..^1]);
-                target = FindPlayer(nameArg);
+                var nameArg = args.Length >= 3 ? string.Join(" ", args[1..^1]) : "";
+                target = nameArg != "" ? FindPlayer(nameArg) : null;
+                roleArg = target != null ? args[^1] : string.Join(" ", args[1..]);
                 if (target == null)
                 {
-                    Reply(string.Format(GetString("Message.SelectRolesNoPlayer"), nameArg));
-                    return;
+                    target = PlayerControl.LocalPlayer;
+                    // 名前のつもりで打った語が役職にも当たらない時は、相手が見つからなかったと返す
+                    if (nameArg != "" && !TryGetRoleByName(roleArg, out _, out _))
+                    {
+                        ReplyWithIds(string.Format(GetString("Message.SelectRolesNoPlayer"), nameArg));
+                        return;
+                    }
                 }
             }
 
@@ -337,9 +352,16 @@ namespace TownOfHostL
                 return;
             }
 
+            var roleText = Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
+            if (freePlay)
+            {
+                Reply(Modules.FreePlayRole.Become(role, target)
+                    ? string.Format(GetString("Message.SelectRolesFreePlaySet"), target.GetPlainName(), roleText)
+                    : string.Format(GetString("Message.SelectRolesFreePlayFailed"), roleText));
+                return;
+            }
             Modules.SelectRoles.Set(target.PlayerId, role);
-            Reply(string.Format(GetString("Message.SelectRolesSet"),
-                target.GetPlainName(), Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))));
+            Reply(string.Format(GetString("Message.SelectRolesSet"), target.GetPlainName(), roleText));
         }
         /// <summary>
         /// 名前でプレイヤーを探す。完全に一致する人を先に見て、無ければ名前の一部が 1 人だけに当たる時にその人を返す。
@@ -398,33 +420,25 @@ namespace TownOfHostL
         }
 
         /// <summary>
-        /// 入力に当たる役職を探す。内部名・短縮名・表示名 (今の言語・日本語・英語) のどれかと完全に一致する物があればそれだけを返し、
-        /// 無ければ表示名か内部名に入力を含む物をすべて返す (「波動砲」→ 波動砲シェリフ・波動砲ジャッカル)
+        /// 入力に当たる役職を探す。名前はひらがな/カタカナ・全角/半角・大文字/小文字・長音や空白の違いを揃えて比べる (RoleSearch.Normalize)。
+        /// 内部名・短縮名・表示名 (今の言語・日本語・英語)・別名 (スナ・砂など) のどれかと完全に一致する物があればそれだけ、
+        /// 無ければ前方一致する物、それも無ければ表示名か内部名に入力を含む物をすべて返す (「波動砲」→ 波動砲シェリフ・波動砲ジャッカル)
         /// </summary>
         public static List<CustomRoles> FindRoles(string input)
         {
             InitRoleCommands();
-            var result = new List<CustomRoles>();
-            input = input?.Trim();
-            if (string.IsNullOrEmpty(input)) return result;
-
-            IEnumerable<string> Names(KeyValuePair<CustomRoles, string> r)
+            IEnumerable<string> Names(CustomRoles role)
             {
-                var key = r.Key.ToString();
+                var key = role.ToString();
                 yield return key;
-                yield return r.Value;
                 if (!HasString(key)) yield break;
                 yield return GetString(key);
                 yield return GetString(key, SupportedLangs.Japanese);
                 yield return GetString(key, SupportedLangs.English);
             }
-            var roles = roleCommands.Where(r => (int)r.Key >= 0).ToList();
-            foreach (var r in roles)
-                if (Names(r).Any(n => String.Compare(input, n, true) == 0)) result.Add(r.Key);
-            if (result.Count > 0) return result;
-            foreach (var r in roles)
-                if (Names(r).Any(n => n != null && n.Contains(input, StringComparison.OrdinalIgnoreCase))) result.Add(r.Key);
-            return result;
+            var candidates = roleCommands.Where(r => (int)r.Key >= 0)
+                .Select(r => (r.Key, Names(r.Key), (IEnumerable<string>)new[] { r.Value }));
+            return RoleSearch.Find(input, candidates);
         }
         /// <summary>当たる役職が 1 つだけの時に true。<paramref name="candidates"/> には当たった物をすべて入れる</summary>
         public static bool TryGetRoleByName(string input, out CustomRoles role, out List<CustomRoles> candidates)

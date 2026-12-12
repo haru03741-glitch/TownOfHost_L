@@ -231,6 +231,7 @@ public static class RoleFrom
         [CustomRoles.VillageChief] = From.SuperNewRoles,
         [CustomRoles.Vulture] = From.TheOtherRoles,
         [CustomRoles.Walkure] = From.TownOfHost_Pko,
+        [CustomRoles.King] = From.TownOfHost_K,
         [CustomRoles.Warlock] = From.TheOtherRoles,
         [CustomRoles.Witch] = From.TheOtherRoles,
         [CustomRoles.Workaholic] = From.TownOfHost_Y,

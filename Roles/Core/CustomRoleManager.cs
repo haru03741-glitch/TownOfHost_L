@@ -839,7 +839,7 @@ public enum CustomRoles
     EvilLinker, Tairou, EvilBlender, Ballooner, AntiReporter, EvilAddoer, SlaveDriver, Assassin, EvilCommander,
     Magician, Evolver, Destroyer, Nova, Reloader, Whiteshark, Limiter,
     MadMagic, MadKaiser, MadAvenger, MadWorker, MadChanger,
-    Sage, MeetingSheriff, Balancer, VillageChief, NiceHacker, Guardian, Walkure, Repeater, NiceWorkaholic,
+    Sage, MeetingSheriff, Balancer, VillageChief, NiceHacker, Guardian, Walkure, King, Repeater, NiceWorkaholic,
     SheriffHadouHo, Analyzer, UltraStar, NiceAddoer, Merlin, Fanatic, Pukupuku,
     Spelunker, Tuna, Vulture, PavlovDog, PavlovOwner, PavlovDogImprint, JackalHadouHo, Tama, Onmyoji, Shikigami,
     Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor, Muter,
@@ -851,7 +851,7 @@ public enum CustomRoles
 
     // TownOfHost_L の役職
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
-    Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf,
+    Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer,
     MadCorrode, MadCharisma, MadMayor, MadDevote,
     Antithesis, Melos, Yandere, Depraver, ShiftApprove, KillMe,
 
@@ -941,7 +941,7 @@ public enum CustomRoles
     // 役職から名前だけ参照される、配られない役職
     HamoOnlyStart = 20000,
     Alien, AlienHijack, Amanojaku, Amnesia, Amnesiac, Autocrat, ConnectSaver, CountKiller, DoppelGanger, Elector,
-    EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, King, LastNeutral,
+    EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, LastNeutral,
     MagicHand, Moon, Opener, Powerful, Remotekiller, Serial, Speeding, Stack, Stamina,
     Strawdoll, SwitchSheriff, Water, WolfBoy,
 }

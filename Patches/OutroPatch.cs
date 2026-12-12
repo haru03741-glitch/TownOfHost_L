@@ -51,6 +51,8 @@ class EndGamePatch
             if (AmongUsClient.Instance.AmHost) Record(Modules.JoinGuard.OnGameEnd, "JoinGuard.OnGameEnd");
             Record(Modules.MeetingExtras.OnGameEnd, "MeetingExtras.OnGameEnd");
             Record(Modules.PlayerStats.OnGameEnd, "PlayerStats.OnGameEnd");
+            var overReason = endGameResult.GameOverReason;
+            Record(() => Modules.Net.VcBotLink.OnGameEnd(overReason), "VcBotLink.OnGameEnd");
 
             //winnerListリセット
             EndGameResult.CachedWinners = new Il2CppSystem.Collections.Generic.List<CachedPlayerData>();
@@ -211,6 +213,7 @@ class SetEverythingUpPatch
             LastWinsText = WinnerText.text;
             LastWinsText = LastWinsText.RemoveHtmlTags();
             Modules.DiscordWebhook.SendResult();
+            Modules.Net.VcBotLink.SendResult();
 
             ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
