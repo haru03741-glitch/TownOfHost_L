@@ -32,15 +32,19 @@ public static class Audience
     {
         Enabled = BooleanOptionItem.Create("Audience", false, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         PointsPerComment = IntegerOptionItem.Create("AudiencePointsPerComment", new(1, 100, 1), 10, TabGroup.ModMainSettings, false).SetParent(Enabled)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         PointsCooldown = IntegerOptionItem.Create("AudiencePointsCooldown", new(0, 300, 5), 30, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetValueFormat(OptionFormat.Seconds)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         Interval = IntegerOptionItem.Create("AudienceInterval", new(3, 120, 1), 10, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetValueFormat(OptionFormat.Seconds)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         TargetCooldown = IntegerOptionItem.Create("AudienceTargetCooldown", new(0, 600, 5), 60, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
@@ -56,6 +60,8 @@ public static class Audience
                 .SetGameMode(CustomGameMode.All);
             var p = IntegerOptionItem.Create($"Audience{kind}Price", new(0, 10000, 10), price, TabGroup.ModMainSettings, false).SetParent(on)
                 .SetGameMode(CustomGameMode.All);
+            // 本編のかくれんぼで行えるのは天の声だけ (サボとドアはモードが断り、呪いと祝福は試合の仕組みが無く行われない)
+            if (kind == Kind.Voice) on.SetAnyMode();
             kindOptions[kind] = (on, p);
         }
     }

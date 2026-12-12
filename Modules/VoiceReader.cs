@@ -65,6 +65,7 @@ namespace TownOfHostL
             VoiceReaderMode = BooleanOptionItem.Create("VoiceReaderMode", false, TabGroup.ModMainSettings, true)
                 .SetColor(Palette.CrewmateBlue)
                 .SetGameMode(CustomGameMode.All)
+                .SetAnyMode()
                 .SetHidden(hidden);
             // 既定では色ごとに別の声にする。自動の一覧はキャラごとに散らして並べてあるので、隣の色が同じキャラになりにくい
             VoiceReaderHost = StringOptionItem.Create("VoiceReaderHost", names, ColorKeys.Length, TabGroup.ModMainSettings, true).SetParent(VoiceReaderMode)

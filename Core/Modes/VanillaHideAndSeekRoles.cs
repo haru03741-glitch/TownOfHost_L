@@ -128,7 +128,7 @@ public static class VanillaHideAndSeekRoles
         outfit.HatSequenceId = seq;
     }
 
-    private static void SetPet(PlayerControl pc, string petId)
+    internal static void SetPet(PlayerControl pc, string petId)
     {
         var outfit = pc.Data.DefaultOutfit;
         byte seq = (byte)(outfit.PetSequenceId + CosmeticSequenceSkip);

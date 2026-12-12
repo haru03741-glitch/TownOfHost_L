@@ -48,6 +48,7 @@ namespace TownOfHostL
                 Modules.ChatPushOut.Reset();
                 Modules.DevTag.OnGameJoined();
                 Modules.ReadyCheck.OnGameJoined();
+                Modules.LobbyShapeshift.OnGameJoined();
                 Modules.Blacklist.OnGameJoined();
                 try { ErrorText.Instance.Clear(); } catch { }
                 // 通常モードの設定の書き戻し (本編のかくれんぼの部屋では通常モードの設定に触らない)
@@ -130,6 +131,7 @@ namespace TownOfHostL
                 if (client == null) return;
                 Logger.Info($"{client.PlayerName}(ClientID:{client.Id}(HashedPUID:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(client.ProductUserId))).ToLowerInvariant()}))が参加", "Session");
                 CheckJoiner(client);
+                Modules.LobbyShapeshift.OnPlayerJoined();
                 // 版の確認は通常モードの間だけ (本編のかくれんぼの間は送らない。部屋に入った時と同じ)
                 if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 try { RPC.RpcVersionCheck(); } catch { }
@@ -265,6 +267,7 @@ namespace TownOfHostL
                     AfkDetector.OnPlayerLeft(playerId);
                     LobbyPoll.OnPlayerLeft(playerId);
                     Modules.ReadyCheck.OnPlayerLeft(playerId);
+                    Modules.LobbyShapeshift.OnPlayerLeft(playerId);
                     if (!GameStates.IsInGame) SelectRoles.OnPlayerLeft(playerId);
                     Logger.Info($"{data.PlayerName}(ClientID:{data.Id})が切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
                 }

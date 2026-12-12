@@ -55,6 +55,8 @@ public sealed class EvilDiviner : RoleBase, IImpostor
     }
 
     public float CalculateKillCooldown() => KillCooldown;
+    // 使い切った後もふつうのキルはできるので、0 はキルボタンに出さない
+    public override int? UsesRemaining => divinationCount > 0 ? divinationCount : null;
     public override string GetProgressText(bool comms = false) => Utils.ColorString(divinationCount > 0 ? Palette.ImpostorRed : Color.gray, $"[{divinationCount}]");
 
     public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => divinationTargets.Contains(seen.PlayerId) && Player.IsAlive();

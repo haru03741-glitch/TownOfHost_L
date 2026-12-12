@@ -254,7 +254,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);
         RoleView.ApplyBasisChange(cat);
 
-        foreach (var pc in Main.AllPlayerControls.Where(x => x != null && !x.Data.Disconnected))
+        foreach (var pc in Main.AllPlayerControls.Where(x => x != null && x.Data != null && !x.Data.Disconnected))
         {
             if (pc.PlayerId == cat.PlayerId) continue;
             if (pc.GetRoleClass() is ISchrodingerCatOwner killer && killer.SchrodingerCatChangeTo == team)

@@ -321,7 +321,7 @@ namespace TownOfHostL
         {
             if (player.GetButtonDown(8) && // 8:キルボタンのactionId
             PlayerControl.LocalPlayer.Data?.Role?.IsImpostor == false &&
-            PlayerControl.LocalPlayer.CanUseKillButton())
+            PlayerControl.LocalPlayer.HasKillButtonOnScreen())
             {
                 DestroyableSingleton<HudManager>.Instance.KillButton.DoClick();
             }

@@ -46,6 +46,10 @@ namespace TownOfHostL.Modules
         // 最後に送った設定の、能力のクールの長さ
         float sentEngineerCooldown, sentShapeshifterCooldown, sentPhantomCooldown;
         bool hasSentCooldowns;
+        // 最後に送った設定の、ファントムの消えている長さ (送っていなければ負)
+        float sentPhantomDuration = -1f;
+        /// <summary>この人へ最後に送った設定の、ファントムの消えている長さ (まだ送っていなければ負)</summary>
+        public float SentPhantomDuration => sentPhantomDuration;
         // 役職が能力を使えない間に置く、能力のクールの長さ (これ以上は「使えない」とみなす)
         const float LockedAbilityCooldown = 255f;
 
@@ -81,6 +85,7 @@ namespace TownOfHostL.Modules
             sentEngineerCooldown = engineer;
             sentShapeshifterCooldown = shapeshifter;
             sentPhantomCooldown = phantom;
+            sentPhantomDuration = opt.GetFloat(FloatOptionNames.PhantomDuration);
             hasSentCooldowns = true;
             if (player.AmOwner)
             {
@@ -269,7 +274,7 @@ namespace TownOfHostL.Modules
 
             AURoleOptions.PlayerSpeedMod = Mathf.Clamp(PlayerSpeed.Get(player.PlayerId), Main.MinSpeed, 3f);
 
-            state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
+            if (state != null) state.taskState.hasTasks = Utils.HasTasks(player.Data, false);
             if (GmOptions.IsGM(player) ? GmOptions.Get(GmOptions.CanSeeVotes) : !Options.GhostCantSeeOtherVotes.GetBool() && player.Data.IsDead)
                 opt.SetBool(BoolOptionNames.AnonymousVotes, false);
             if (Options.AdditionalEmergencyCooldown.GetBool() &&
@@ -284,14 +289,14 @@ namespace TownOfHostL.Modules
                 opt.SetInt(Int32OptionNames.EmergencyCooldown, 3600);
             }
             // 暗転 (キルの閃光・通報・ステルス) は、視界を書き換える役職や属性 (ライター・ブラインダー・サングラスなど) より後に書く
-            if (state.IsBlackOut)
+            if (state?.IsBlackOut == true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, 0f);
                 opt.SetFloat(FloatOptionNames.ImpostorLightMod, 0f);
             }
             // 鬼の体の差し替えの間は、自分の周りだけが見えるまで暗くする。
             // 元の視界の広さ (サングラス・停電など) によらず同じ半径にそろえ、自分の姿と名前の下の文字が切れないようにする
-            if (GameManagerWindow.IsDimmed(player.PlayerId) && !state.IsBlackOut)
+            if (GameManagerWindow.IsDimmed(player.PlayerId) && state?.IsBlackOut != true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, GameManagerWindow.DimVision * GameManagerWindow.CrewLightCompensation());
                 opt.SetFloat(FloatOptionNames.ImpostorLightMod, GameManagerWindow.DimVision);

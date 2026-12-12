@@ -166,6 +166,7 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         return "";
     }
 
+    public override int? UsesRemaining => usesLeft;
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(usesLeft > 0 ? RoleInfo.RoleColor : Color.gray, $"({usesLeft})");
 }

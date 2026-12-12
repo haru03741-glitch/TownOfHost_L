@@ -338,6 +338,9 @@ public static partial class Options
     public static OptionItem PresetDescriptionOnChange;
     public static OptionItem RoomRulesNeedAgree;
     public static OptionItem ReadyCheck;
+    public static OptionItem LobbyShapeshift;
+    public static OptionItem LobbyShapeshiftTarget;
+    public static OptionItem LobbyShapeshiftDuration;
     public static OptionItem ReadyByArea;
     public static OptionItem ReadyAreaSide;
     public static OptionItem ReadyAreaSize;
@@ -1091,21 +1094,34 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         // 部屋に入ってきた人へのウェルカムメッセージ (Modules/WelcomeMessage)。中身は運営が鯖で決め、いつ出すかはホストが決める
         WelcomeMessage = StringOptionItem.Create("WelcomeMessage", Modules.WelcomeMessage.Modes, Modules.WelcomeMessage.ModeFirstSinceLaunch, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         WelcomeMessageDelay = FloatOptionItem.Create("WelcomeMessageDelay", new(1f, 30f, 1f), 3f, TabGroup.ModMainSettings, true).SetParent(WelcomeMessage)
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         // 入ってきた人に部屋のルール (/rule の文) を 1 回だけ見せる (Modules/RoomRules)。同意 (/agree) を求めることもできる
         RoomRulesOnJoin = BooleanOptionItem.Create("RoomRulesOnJoin", false, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         RoomRulesNeedAgree = BooleanOptionItem.Create("RoomRulesNeedAgree", false, TabGroup.ModMainSettings, true).SetParent(RoomRulesOnJoin)
+            .SetGameMode(CustomGameMode.All);
+        // ロビーの変身 (Modules/LobbyShapeshift)。ペットをかわいがるか /ss で他の人の姿になる
+        LobbyShapeshift = BooleanOptionItem.Create("LobbyShapeshift", false, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
+        LobbyShapeshiftTarget = StringOptionItem.Create("LobbyShapeshiftTarget", Modules.LobbyShapeshift.TargetModes, 0, TabGroup.ModMainSettings, true).SetParent(LobbyShapeshift)
+            .SetGameMode(CustomGameMode.All);
+        LobbyShapeshiftDuration = FloatOptionItem.Create("LobbyShapeshiftDuration", new(0f, 180f, 5f), 30f, TabGroup.ModMainSettings, true).SetParent(LobbyShapeshift)
+            .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         // プリセットを読み込んだ時に、その説明文を全員のチャットへ出す (Modules/PresetDescription)
         PresetDescriptionOnChange = BooleanOptionItem.Create("PresetDescriptionOnChange", true, TabGroup.ModMainSettings, true)
+            .SetAnyMode()
             .SetGameMode(CustomGameMode.All);
         // ロビーの準備OK (Modules/ReadyCheck)。場所で・コマンドで、をそれぞれ選べる
         ReadyCheck = StringOptionItem.Create("ReadyCheck", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         ReadyByArea = StringOptionItem.Create("ReadyByArea", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true).SetParent(ReadyCheck)
             .SetGameMode(CustomGameMode.All);
         ReadyAreaSide = StringOptionItem.Create("ReadyAreaSide", Modules.ReadyCheck.Sides, Modules.ReadyCheck.SideBottom, TabGroup.ModMainSettings, true).SetParent(ReadyByArea)
@@ -1125,7 +1141,8 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         SuffixMode = StringOptionItem.Create("SuffixMode", suffixModes, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         // AutoMuteUs・BetterCrewLink と一緒に使う (Modules/Net/VoiceChatTools)。ロビーの名前に行や印を足さず、試合中もホストの手元の PlayerInfo の名前を本当の名前に保つ
         VoiceChatToolSupport = StringOptionItem.Create("VoiceChatToolSupport", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
@@ -1136,19 +1153,26 @@ public static partial class Options
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
 
+        // 入室の確認 (BAN・禁止名・フレンドコード) とロビーキルの検出は本編のかくれんぼの間も動くので、かくれんぼの画面にも出す
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);
         ApplyDenyNameList = StringOptionItem.Create("ApplyDenyNameList", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         KickPlayerFriendCodeNotExist = StringOptionItem.Create("KickPlayerFriendCodeNotExist", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         ApplyBanList = StringOptionItem.Create("ApplyBanList", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         AntiCheat = StringOptionItem.Create("AntiCheat", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         CheaterAutoBan = StringOptionItem.Create("CheaterAutoBan", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         CheatLobbyKill = StringOptionItem.Create("CheatLobbyKill", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         // 本編の客なら送らない電文 (ホストだけが送るキル・会議の開始など) が試合中に届いた時: 0 = 何もしない・1 = ホストに知らせる・2 = 追い出す
         CheatIllegalRpc = StringOptionItem.Create("CheatIllegalRpc", new string[] { "ColoredOff", "CheatIllegalRpcNotify", "CheatIllegalRpcKick" }, 1, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
             .SetGameMode(CustomGameMode.All);

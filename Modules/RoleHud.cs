@@ -7,6 +7,9 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Modules;
 
+/// <summary>残り回数を出すボタン</summary>
+public enum UsesButton : byte { Ability, Kill, Pet }
+
 /// <summary>
 /// 役職ごとのボタンの見え方 (字・隠すか・隅の残り回数)。
 /// ホストは自分の画面にこれを当て、同じ版の TOHL の客には客の分を組んで送る (<see cref="Net.ModClientSync"/>)。
@@ -18,34 +21,37 @@ public readonly struct RoleHudState : IEquatable<RoleHudState>
     public readonly string KillLabel;
     /// <summary>能力ボタンの字。null は本編の字</summary>
     public readonly string AbilityLabel;
+    /// <summary>ペットのボタンの字。null は本編の字</summary>
+    public readonly string PetLabel;
     public readonly bool HideKill, HideAbility, HideVent, HideSabotage;
     /// <summary>ボタンの隅の残り回数。負なら出さない</summary>
     public readonly int Uses;
-    public readonly bool UsesOnKill;
+    public readonly UsesButton UsesOn;
     public readonly Color32 UsesColor;
 
-    public RoleHudState(string killLabel, string abilityLabel, bool hideKill, bool hideAbility, bool hideVent, bool hideSabotage, int uses, bool usesOnKill, Color32 usesColor)
+    public RoleHudState(string killLabel, string abilityLabel, string petLabel, bool hideKill, bool hideAbility, bool hideVent, bool hideSabotage, int uses, UsesButton usesOn, Color32 usesColor)
     {
         KillLabel = killLabel;
         AbilityLabel = abilityLabel;
+        PetLabel = petLabel;
         HideKill = hideKill;
         HideAbility = hideAbility;
         HideVent = hideVent;
         HideSabotage = hideSabotage;
         Uses = uses;
-        UsesOnKill = usesOnKill;
+        UsesOn = usesOn;
         UsesColor = usesColor;
     }
 
-    public static readonly RoleHudState None = new(null, null, false, false, false, false, -1, false, Color.white);
+    public static readonly RoleHudState None = new(null, null, null, false, false, false, false, -1, UsesButton.Ability, Color.white);
 
     public bool Equals(RoleHudState o)
-        => KillLabel == o.KillLabel && AbilityLabel == o.AbilityLabel
+        => KillLabel == o.KillLabel && AbilityLabel == o.AbilityLabel && PetLabel == o.PetLabel
            && HideKill == o.HideKill && HideAbility == o.HideAbility && HideVent == o.HideVent && HideSabotage == o.HideSabotage
-           && Uses == o.Uses && UsesOnKill == o.UsesOnKill
+           && Uses == o.Uses && UsesOn == o.UsesOn
            && UsesColor.r == o.UsesColor.r && UsesColor.g == o.UsesColor.g && UsesColor.b == o.UsesColor.b;
     public override bool Equals(object obj) => obj is RoleHudState o && Equals(o);
-    public override int GetHashCode() => HashCode.Combine(KillLabel, AbilityLabel, Uses, HideKill, HideAbility);
+    public override int GetHashCode() => HashCode.Combine(KillLabel, AbilityLabel, PetLabel, Uses, UsesOn, HideKill, HideAbility);
 
     public void Write(MessageWriter w)
     {
@@ -56,12 +62,13 @@ public readonly struct RoleHudState : IEquatable<RoleHudState>
         if (HideAbility) flags |= 8;
         if (HideVent) flags |= 16;
         if (HideSabotage) flags |= 32;
-        if (UsesOnKill) flags |= 64;
+        if (PetLabel != null) flags |= 64;
         w.Write(flags);
         if (KillLabel != null) w.Write(KillLabel);
         if (AbilityLabel != null) w.Write(AbilityLabel);
+        if (PetLabel != null) w.Write(PetLabel);
         w.WritePacked(Uses);
-        if (Uses >= 0) { w.Write(UsesColor.r); w.Write(UsesColor.g); w.Write(UsesColor.b); }
+        if (Uses >= 0) { w.Write((byte)UsesOn); w.Write(UsesColor.r); w.Write(UsesColor.g); w.Write(UsesColor.b); }
     }
 
     public static RoleHudState Read(MessageReader r)
@@ -69,9 +76,17 @@ public readonly struct RoleHudState : IEquatable<RoleHudState>
         byte flags = r.ReadByte();
         string kill = (flags & 1) != 0 ? r.ReadString() : null;
         string ability = (flags & 2) != 0 ? r.ReadString() : null;
+        string pet = (flags & 64) != 0 ? r.ReadString() : null;
         int uses = r.ReadPackedInt32();
-        Color32 color = uses >= 0 ? new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255) : Color.white;
-        return new(kill, ability, (flags & 4) != 0, (flags & 8) != 0, (flags & 16) != 0, (flags & 32) != 0, uses, (flags & 64) != 0, color);
+        var usesOn = UsesButton.Ability;
+        Color32 color = Color.white;
+        if (uses >= 0)
+        {
+            byte on = r.ReadByte();
+            usesOn = on <= (byte)UsesButton.Pet ? (UsesButton)on : UsesButton.Ability;
+            color = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), 255);
+        }
+        return new(kill, ability, pet, (flags & 4) != 0, (flags & 8) != 0, (flags & 16) != 0, (flags & 32) != 0, uses, usesOn, color);
     }
 }
 
@@ -104,25 +119,32 @@ public static class RoleHud
         if (player.GetCustomRole().IsCCCatRoles())
             hideAbility = !CatchCat.CatPlayer.CanUseVent(player);
 
-        bool hideKill = !player.CanUseKillButton();
+        bool hideKill = !player.HasKillButtonOnScreen();
         bool hideVent = !player.CanUseImpostorVentButton();
         bool hideSabotage = roleClass is IKiller killer && !killer.CanUseSabotageButton();
 
+        string petLabel = null;
+        if (roleClass is IUsePetButton { UsesPet: true } petUser)
+        {
+            try { petLabel = Clip(petUser.PetButtonText); }
+            catch (Exception ex) { Logger.Exception(ex, "RoleHud.Pet"); }
+        }
+
         int uses = -1;
-        bool usesOnKill = false;
+        var usesOn = UsesButton.Ability;
         Color32 usesColor = Color.white;
         try
         {
             if (roleClass.UsesRemaining is int n)
             {
                 uses = Math.Max(0, n);
-                usesOnKill = roleClass.UsesOnKillButton;
+                usesOn = roleClass.UsesOnPetButton ? UsesButton.Pet : roleClass.UsesOnKillButton ? UsesButton.Kill : UsesButton.Ability;
                 usesColor = Utils.GetRoleColor(player.GetCustomRole());
             }
         }
         catch (Exception ex) { Logger.Exception(ex, "RoleHud.Uses"); }
 
-        return new(killLabel, abilityLabel, hideKill, hideAbility, hideVent, hideSabotage, uses, usesOnKill, usesColor);
+        return new(killLabel, abilityLabel, petLabel, hideKill, hideAbility, hideVent, hideSabotage, uses, usesOn, usesColor);
     }
 
     private static bool OverridesAbilityText(RoleBase roleClass)
@@ -146,6 +168,47 @@ public static class RoleHud
         if (label != null) TextWriteCache.Remember(label, text);
     }
 
+    // ペットのボタンの、書き換える前の本編の字 (戻す時に使う)
+    private static string petDefaultText;
+    private static bool petOverridden;
+    private static ActionButton petButton;
+
+    /// <summary>ペットのボタンの字を当てる。null なら、書き換えていた時だけ本編の字へ戻す</summary>
+    public static void ApplyPetLabel(HudManager hud, string text)
+    {
+        var button = hud == null ? null : hud.PetButton;
+        if (button == null) return;
+        // HUD が作り直されたら、前のボタンの記録は使わない
+        if (petButton != button)
+        {
+            petButton = button;
+            petOverridden = false;
+            petDefaultText = null;
+        }
+        if (text != null)
+        {
+            if (!petOverridden)
+            {
+                petDefaultText = button.buttonLabelText != null ? button.buttonLabelText.text : null;
+                petOverridden = true;
+            }
+            SetButtonText(button, text);
+        }
+        else if (petOverridden)
+        {
+            petOverridden = false;
+            if (petDefaultText != null) SetButtonText(button, petDefaultText);
+        }
+    }
+
+    /// <summary>画面が作り直された時など。書き換えの記録を捨てる</summary>
+    public static void ForgetPetLabel()
+    {
+        petOverridden = false;
+        petDefaultText = null;
+        petButton = null;
+    }
+
     private static string Clip(string text)
         => text == null ? null : text.Length > MaxLabelLength ? text.Substring(0, MaxLabelLength) : text;
 
@@ -158,7 +221,12 @@ public static class RoleHud
     public static void ApplyUses(HudManager hud, in RoleHudState state)
     {
         if (hud == null) return;
-        ActionButton target = state.Uses < 0 ? null : state.UsesOnKill ? hud.KillButton : hud.AbilityButton;
+        ActionButton target = state.Uses < 0 ? null : state.UsesOn switch
+        {
+            UsesButton.Kill => hud.KillButton,
+            UsesButton.Pet => hud.PetButton,
+            _ => hud.AbilityButton,
+        };
         if (usesButton != null && usesButton != target)
         {
             HideUses(usesButton);
@@ -188,7 +256,7 @@ public static class RoleHud
     }
 
     /// <summary>
-    /// 数を出す部品があるか。キルボタンに無い時は、能力ボタンの部品を写して付ける
+    /// 数を出す部品があるか。キルボタン・ペットのボタンに無い時は、能力ボタンの部品をコピーして付ける
     /// </summary>
     private static bool EnsureUsesBadge(ActionButton button, HudManager hud)
     {
@@ -196,10 +264,20 @@ public static class RoleHud
         var source = hud.AbilityButton;
         if (source == null || source == button || source.usesRemainingSprite == null) return false;
         var copy = UnityEngine.Object.Instantiate(source.usesRemainingSprite, button.transform);
-        copy.transform.localPosition = source.usesRemainingSprite.transform.localPosition;
+        var pos = source.usesRemainingSprite.transform.localPosition;
+        var text = copy.GetComponentInChildren<TextMeshPro>(true);
+        // ボタンの絵より手前に描く (ペットのボタンは絵の重なり順が能力ボタンと違い、そのままだと数が絵の後ろに隠れる)
+        if (button.graphic != null)
+        {
+            pos.z = Mathf.Min(pos.z, button.graphic.transform.localPosition.z - 0.1f);
+            int order = button.graphic.sortingOrder + 1;
+            copy.sortingOrder = order;
+            if (text != null) text.sortingOrder = order + 1;
+        }
+        copy.transform.localPosition = pos;
         copy.gameObject.SetActive(false);
         button.usesRemainingSprite = copy;
-        button.usesRemainingText = copy.GetComponentInChildren<TextMeshPro>(true);
-        return button.usesRemainingText != null;
+        button.usesRemainingText = text;
+        return text != null;
     }
 }

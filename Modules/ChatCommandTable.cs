@@ -101,9 +101,11 @@ public static class ChatCommandTable
     /// </summary>
     public static void SetupCustomOption()
     {
+        // 見出しはどのモードでも出し、子は本編のかくれんぼでも使えるコマンド (AnyMode) の物だけをかくれんぼの画面に出す
         var head = StringOptionItem.Create("RestrictGuestCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         foreach (var cmd in All)
         {
             if (cmd.Remote == null || cmd.DeveloperOnly) continue;
@@ -112,10 +114,12 @@ public static class ChatCommandTable
                 .SetParent(head)
                 .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
                 .SetGameMode(CustomGameMode.All);
+            if (cmd.AnyMode) cmd.RestrictOption.SetAnyMode(withChildren: false);
         }
         var modHead = StringOptionItem.Create("RestrictModeratorCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode(withChildren: false);
         foreach (var cmd in All)
         {
             if (!cmd.ForModerator || cmd.Host == null) continue;
@@ -124,6 +128,7 @@ public static class ChatCommandTable
                 .SetParent(modHead)
                 .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
                 .SetGameMode(CustomGameMode.All);
+            if (cmd.AnyMode) cmd.ModeratorRestrictOption.SetAnyMode(withChildren: false);
         }
     }
 
@@ -232,6 +237,8 @@ public static class ChatCommandTable
         // ロビーの準備OK (Modules/ReadyCheck)。ホストの設定で「コマンドで準備OK」が ON の時だけ効く
         // 配信 (OBS) に出す字をファイルへ書く (Modules/ObsOutput)。打った本人の PC だけ
         new("/obs") { AnyMode = true, Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
+        // ロビーの変身 (Modules/LobbyShapeshift)。ホストの設定で ON の時だけ効く
+        new("/ss", "/変身") { AnyMode = true, Usage = "CommandUsage.LobbyShapeshift", Host = Modules.LobbyShapeshift.Command, Remote = Modules.LobbyShapeshift.Command },
         new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
         new("/bug", "/report", "/req") { AnyMode = true, Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
         // 荒らしの通報 (Modules/TrollReport)。運営にだけ届き、相手には知らせない

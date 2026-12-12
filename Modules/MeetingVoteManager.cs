@@ -406,7 +406,7 @@ public class MeetingVoteManager
             var vote = voteData.Value;
             var voter = Utils.GetPlayerById(vote.Voter);
             if (voter == null) continue;
-            if (!vote.IsSkip && !voter.Data.IsDead)
+            if (!vote.IsSkip && voter.Data != null && !voter.Data.IsDead)
             {
                 SetVote(vote.Voter, Skip, isIntentional: false);
                 logger.Info($"スキップ以外のため{voter.GetNameWithRole()}にスキップさせました");

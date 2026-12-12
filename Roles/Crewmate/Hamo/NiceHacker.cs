@@ -79,6 +79,7 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         killerMask.Clear();
     }
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPet();
     private void OnPet()
     {

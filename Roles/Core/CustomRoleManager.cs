@@ -166,7 +166,7 @@ public static partial class CustomRoleManager
                     // 生きている殺し手の客には、キルの判定で止めた時と同じく失敗の返事を送る (送らないと客のキルの待ちが残りうる)
                     if (!capKiller.IsAlive() || capTarget.Data == null || capTarget.Data.Disconnected || !capTarget.IsAlive())
                     {
-                        if (capKiller.IsAlive() && capTarget.Data != null) capKiller.RpcMurderPlayer(capTarget, false);
+                        if (capKiller.IsAlive() && capTarget.Data != null) capKiller.RpcFailedMurderPlayer(capTarget);
                         return;
                     }
                     Kill.Send(capKiller, capTarget, dissolveBody: false, noBody: false);
@@ -248,7 +248,7 @@ public static partial class CustomRoleManager
 
         // 死因が書かれていなければ、キルの判定に渡された死因 (既定は Kill)。
         // ホストの死後のタスク免除は SetDead の中で行う (キル以外の死に方でも効かせるため)
-        targetState.SetDead(info.DeathReason, keepExisting: true);
+        targetState?.SetDead(info.DeathReason, keepExisting: true);
 
         Utils.CountAlivePlayers(true);
 

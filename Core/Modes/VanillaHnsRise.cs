@@ -58,6 +58,6 @@ public static class VanillaHnsRise
         if (!IsDeadHere(riser)) return;
         var pc = Players.ById(riser);
         VanillaHnsRoleSwap.Rise(pc, RoleTypes.Impostor, diedAt[riser]);
-        VanillaHnsCatch.OnBecameSeeker(pc);
+        VanillaHnsCatch.OnBecameSeeker(pc, RoleTypes.Impostor);
     }
 }

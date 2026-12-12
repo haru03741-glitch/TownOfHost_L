@@ -160,6 +160,7 @@ public sealed class Sage : RoleBase, IUsePetButton
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("SageBarrierButtonText");
     void IUsePetButton.OnPet() => ActivateBarrier();
     public void ActivateBarrier()
 

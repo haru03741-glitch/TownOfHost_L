@@ -106,10 +106,17 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         if (!AmongUsClient.Instance.AmHost || parentDied) return;
         var dead = Utils.GetPlayerById(deadId);
         if (dead?.GetRoleClass() is not ParentWolf parent || !ParentWolf.IsPair(dead, Player)) return;
+        ParentGone(parent.Raised, "親狼が死んだ");
+    }
+
+    /// <summary>組の親狼がいなくなった (死んだ・役職が外れた)。次の会議の後から育ち始める</summary>
+    public void ParentGone(int raised, string why)
+    {
+        if (!AmongUsClient.Instance.AmHost || parentDied) return;
         parentDied = true;
-        // 子育てが足りないまま親が死んだ
-        noAbility = parent.Raised < ParentWolf.RaisesNeeded;
-        Logger.Info($"親狼が死んだ (子育て {parent.Raised}/{ParentWolf.RaisesNeeded})", nameof(ChildWolf));
+        // 子育てが足りないまま親がいなくなった
+        noAbility = raised < ParentWolf.RaisesNeeded;
+        Logger.Info($"{why} (子育て {raised}/{ParentWolf.RaisesNeeded})", nameof(ChildWolf));
     }
 
     public override void AfterMeetingTasks()
@@ -168,6 +175,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
+    public override int? UsesRemaining => canKill ? killsLeft : null;
     public override string GetProgressText(bool comms = false)
     {
         if (!canKill) return "";

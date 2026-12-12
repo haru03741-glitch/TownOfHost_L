@@ -135,6 +135,7 @@ public sealed class PlagueDoctor : RoleBase, IKiller
         return true;
     }
     public bool CanUseSabotageButton() => false;
+    public override int? UsesRemaining => InfectCount;
     public override string GetProgressText(bool comms = false)
     {
         return Utils.ColorString(RoleInfo.RoleColor.ShadeColor(0.25f), $"({InfectCount})");

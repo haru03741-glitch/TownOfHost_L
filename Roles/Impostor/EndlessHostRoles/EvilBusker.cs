@@ -68,6 +68,7 @@ public sealed class EvilBusker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
     public override void Add() => pet?.Restart();
     bool IUsePetButton.UsesPet => pet != null;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("BuskerGhostButtonText");
     void IUsePetButton.OnPet() => pet?.OnPet();
     public override void AfterMeetingTasks() => pet?.Restart();
 
@@ -102,7 +103,7 @@ public sealed class EvilBusker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    public override int? UsesRemaining => pet == null ? uses : null;
+    public override int? UsesRemaining => uses;
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(uses > 0 ? RoleInfo.RoleColor : UnityEngine.Color.gray, $"[{uses}]");
     public override string GetAbilityButtonText() => GetString("BuskerGhostButtonText");

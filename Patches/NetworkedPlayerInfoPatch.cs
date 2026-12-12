@@ -27,7 +27,7 @@ class GameDataSerializePatch
     public static bool Prefix(NetworkedPlayerInfo __instance, ref bool __result, [HarmonyArgument(1)] bool initialState)
     {
         // 他の仕組みが客へ直に送る PlayerInfo。コマンド隠しの死亡扱いが上書きされるので、隠しをかけ直してもらう
-        if (SerializeMessageCount > 0 && !initialState) Modules.Net.ChatShield.NoteRealDataSent();
+        if (SerializeMessageCount > 0 && !initialState) Modules.Net.ChatShield.NoteRealDataSent(__instance);
         // 試合の開始の待ちで全員を Disconnected にして抱えている間は、全員への配りを止める。
         // この間に本物の PlayerInfo (Disconnected=false) が 1 本でも出ると、本編の客の全員のイントロの起点が外れて真っ暗になる
         // (2026-12-06: 開始の直前の名前の変更などで出て、2 試合目から全員が湧き位置を選べなかった)。

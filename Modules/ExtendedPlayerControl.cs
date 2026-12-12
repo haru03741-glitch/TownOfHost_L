@@ -110,7 +110,8 @@ static partial class ExtendedPlayerControl
             Logger.Warn("CustomSubRoleを取得しようとしましたが、対象がnullでした。", "getCustomSubRole");
             return new() { CustomRoles.NotAssigned };
         }
-        return PlayerState.GetByPlayerId(player.PlayerId).SubRoles;
+        // ロビーなど PlayerState の無い間は属性なし
+        return PlayerState.GetByPlayerId(player.PlayerId)?.SubRoles ?? new();
     }
     public static CountTypes GetCountTypes(this PlayerControl player)
     {
@@ -311,6 +312,20 @@ static partial class ExtendedPlayerControl
         }
         if (delay) _ = new LateTask(Protect, 0.2f, "SetKillCooldown_ProtectedMurder");
         else Protect();
+    }
+    /// <summary>
+    /// 止めたキルの「失敗したキル」を返す (本編の RpcMurderPlayer(target, false))。
+    /// 公式鯖以外 (MOD の自前鯖など) では、ホスト自身のキルの失敗を全員へ送るとホストが切られる鯖があるので、
+    /// ホスト自身の分は手元で同じ処理をするだけにする (本編の RpcMurderPlayer も手元では同じ MurderPlayer を呼ぶ)
+    /// </summary>
+    public static void RpcFailedMurderPlayer(this PlayerControl killer, PlayerControl target)
+    {
+        if (killer.AmOwner && !TownOfHostL.Modules.Net.OfficialServer.IsActive)
+        {
+            killer.MurderPlayer(target, MurderResultFlags.FailedError);
+            return;
+        }
+        killer.RpcMurderPlayer(target, false);
     }
     public static void RpcSpecificMurderPlayer(this PlayerControl killer, PlayerControl target = null)
     {
@@ -614,6 +629,13 @@ static partial class ExtendedPlayerControl
 
         return roleCanUse ?? pc.Is(CustomRoleTypes.Impostor);
     }
+    /// <summary>
+    /// 本人の画面にキルボタンを出すか。キルできてもペットで撃つ役職はキルボタンを使わないので出さない
+    /// (キルの的の縁取りも付けない)
+    /// </summary>
+    public static bool HasKillButtonOnScreen(this PlayerControl pc)
+        => pc.CanUseKillButton()
+           && pc.GetRoleClass() is not TownOfHostL.Roles.Core.Interfaces.IUsePetButton { UsesPet: true, PetReplacesKillButton: true };
     public static bool CanUseImpostorVentButton(this PlayerControl pc)
     {
         if (!pc.IsAlive()) return false;
@@ -886,6 +908,8 @@ static partial class ExtendedPlayerControl
             return;
         }
         var State = PlayerState.GetByPlayerId(target.PlayerId);
+        // ロビーなど PlayerState の無い間は記録しない
+        if (State == null) return;
         if (State.RealKiller.Item1 != DateTime.MinValue && NotOverRide) return; //既に値がある場合上書きしない
         byte killerId = killer == null ? byte.MaxValue : killer.PlayerId;
         RPC.SetRealKiller(target.PlayerId, killerId);
@@ -989,7 +1013,7 @@ static partial class ExtendedPlayerControl
         PlayerControlSetRolePatch.SendGhostRoleNow = true;
         try { player.Exiled(); }
         finally { PlayerControlSetRolePatch.SendGhostRoleNow = false; }
-        PlayerState.GetByPlayerId(player.PlayerId).SetDead(reason, keepExisting);
+        PlayerState.GetByPlayerId(player.PlayerId)?.SetDead(reason, keepExisting);
         player.Data.IsDead = true;
         GameDataSerializePatch.SerializeMessageCount++;
         try

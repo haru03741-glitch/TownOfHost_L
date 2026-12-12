@@ -80,6 +80,8 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
     public override RoleTypes? AfterMeetingRole => killMode && CanKill ? RoleTypes.Impostor : RoleTypes.Crewmate;
 
     bool IUsePetButton.UsesPet => true;
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
+    public override bool UsesOnPetButton => false;
     void IUsePetButton.OnPet()
     {
         if (!Player.IsAlive() || !CanKill)
@@ -133,6 +135,9 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
         return false;
     }
 
+    // 撫でで切り替えるキルの回数。押すのはキルボタン
+    public override int? UsesRemaining => killUnlocked ? killsLeft : null;
+    public override bool UsesOnKillButton => true;
     public override string GetProgressText(bool comms = false)
     {
         var text = $"({totalVotes})";

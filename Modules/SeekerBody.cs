@@ -100,17 +100,12 @@ public static class SeekerBody
         Revive.BeginSettling();
     }
 
-    /// <summary>キルの後に呼ぶ。暗転対策の送り直し (キルの 0.5 秒後) で外れた分を付け直す</summary>
-    public static void OnAnyMurder()
+    /// <summary>関所 (RoleView) で target の見え方が送られた時 (一時の見え方も)。窓の外なら付け直しを予約する</summary>
+    internal static void OnRoleSent(PlayerControl target, PlayerControl seer)
     {
-        if (masked.Count == 0) return;
-        foreach (var id in masked.Keys) RequestApply(id, 1f);
-    }
-
-    /// <summary>関所 (RoleView) で target の見え方が送られた時。窓の外なら付け直しを予約する</summary>
-    internal static void OnRoleSent(PlayerControl target)
-    {
-        if (selfSending || target == null || !masked.ContainsKey(target.PlayerId)) return;
+        if (selfSending || target == null || !masked.TryGetValue(target.PlayerId, out var entry)) return;
+        // マスクを送っていない画面 (自分の画面でキルを持つ人) への送りでは外れる体が無い。ホストの画面は手元で体を付けている
+        if (seer != null && !seer.AmOwner && !entry.Original.ContainsKey(seer.PlayerId)) return;
         RequestApply(target.PlayerId, 0.5f);
     }
 

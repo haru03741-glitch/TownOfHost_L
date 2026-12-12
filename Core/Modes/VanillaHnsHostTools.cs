@@ -27,6 +27,17 @@ public static class VanillaHnsHostTools
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             try { JoinGuard.OnGameStart(); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 通常モードの試合ごとの初期化はかくれんぼでは走らないので、ロビーの投票と視聴者の干渉の待ちをここで捨てる
+            try { LobbyPoll.OnGameStart(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            try { Modules.Streaming.Audience.Init(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 前の通常の試合で生き返った人を、かくれんぼでも死んだ扱いにして CNO の見え方を変えないように
+            try { Revive.ClearRevived(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            // 前のロビーや通常の試合の会話を、かくれんぼの後のロビーのチャットの押し出しで送り直さないように
+            try { ChatPushOut.Reset(); }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
     }
 

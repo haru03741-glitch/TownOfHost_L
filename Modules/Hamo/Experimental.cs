@@ -14,17 +14,21 @@ public static partial class Options
     {
         ExperimentalMode = BooleanOptionItem.Create("ExperimentalMode", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
-            .SetColor(Palette.CrewmateSettingChangeText);
+            .SetColor(Palette.CrewmateSettingChangeText)
+            // 子のうちコマンドの押し出しとロビーのコマンド隠しは本編のかくれんぼでも動くので、親もかくれんぼの画面に出す
+            .SetAnyMode(withChildren: false);
         ExAftermeetingflash = BooleanOptionItem.Create("ExAftermeetingflash", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode).SetTopic(OptionTopic.Meeting);
         ExChatMonochrome = BooleanOptionItem.Create("ExChatMonochrome", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode);
         // 見せたくないコマンドを打った時、チャット欄を白紙で押し出して控えの会話を出し直す (Modules/ChatPushOut)
         ExCommandPushOut = BooleanOptionItem.Create("ExCommandPushOut", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
         // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く
         HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
             .SetGameMode(CustomGameMode.All);
         HideLobbyCommands = BooleanOptionItem.Create("HideLobbyCommands", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
     }
 }
 

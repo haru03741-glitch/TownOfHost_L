@@ -10,6 +10,12 @@ public interface IUsePetButton
     /// <summary>今ペットで発動するか。false の間は押しても <see cref="OnPet"/> を呼ばない (設定や形態で切り替わる役職用)</summary>
     public bool UsesPet => true;
 
+    /// <summary>ペットのボタンの字。null は本編の字のまま</summary>
+    public string PetButtonText => null;
+
+    /// <summary>ペットで撃っていて、キルボタンを使わないか (本人の画面のキルボタンを隠す)</summary>
+    public bool PetReplacesKillButton => false;
+
     /// <summary>ペットをかわいがった時 (ホストのみ・生きている間だけ)</summary>
     public void OnPet();
 }

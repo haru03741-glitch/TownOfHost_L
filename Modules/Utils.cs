@@ -383,7 +383,7 @@ public static partial class Utils
     {
         var ProgressText = new StringBuilder();
         var State = PlayerState.GetByPlayerId(playerId);
-        var role = State.GetNowMainRole();
+        var role = State?.GetNowMainRole();
         var roleClass = CustomRoleManager.GetByPlayerId(playerId);
         ProgressText.Append(GetTaskProgressText(playerId, comms));
         ProgressText.Append(VentEnterTask.GetProgressText(playerId, comms));
@@ -1670,6 +1670,8 @@ public static partial class Utils
         if (GameEndChecker.EndingStarted) return;
 
         if (MushroomMixupUpdateSystemPatch.InSabotage) return; //キノコカオス中は無効
+        // ロビーには役職も PlayerState も無いので、役職の名前を組まない (ロビーの名前は HostNameTick などが付ける)
+        if (GameStates.IsLobby) return;
 
         var logger = Logger.Handler("NotifyRoles");
         // 1 回の NotifyRoles で見る人 × 見られる人のぶん呼ばれるので、記録が切られている時は名前を組まない
@@ -1700,7 +1702,7 @@ public static partial class Utils
             try
             {
             //seerが落ちているときに何もしない
-            if (!TownOfHostL.Core.NativeObject.IsAlive(seer) || seer.Data.Disconnected) continue;
+            if (!TownOfHostL.Core.NativeObject.IsAlive(seer) || seer.Data == null || seer.Data.Disconnected) continue;
 
             //if (seer.IsModClient()) continue;
             string fontSize = isForMeeting ? "1.5" : Main.RoleTextSize.ToString();

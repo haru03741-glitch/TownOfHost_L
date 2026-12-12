@@ -37,11 +37,12 @@ public static class VanillaHnsCatch
     }
 
     /// <summary>試合中に鬼になった人への知らせと支度。</summary>
-    internal static void OnBecameSeeker(PlayerControl pc)
+    internal static void OnBecameSeeker(PlayerControl pc, RoleTypes role)
     {
         lockedUntil[pc.PlayerId] = Now + Grace;
         VanillaHnsIntroNotice.ShowOwn(pc, GetString("VanillaHns.YouBecameSeeker"), 5f);
-        if (VanillaHnsFury.Enabled) VanillaHideAndSeekRoles.EnsurePet(pc);
+        // ファントムの鬼はペットで姿を出す (VanillaHnsAbilities.OnPet)。本人の手元の透明は 1 秒で止まるので、ペットが無いと長さが切れるまで戻れない
+        if (VanillaHnsFury.Enabled || role == RoleTypes.Phantom) VanillaHideAndSeekRoles.EnsurePet(pc);
     }
 
     /// <summary>少しの間、捕まらないようにする。</summary>
@@ -78,7 +79,7 @@ public static class VanillaHnsCatch
         // 変身したまま鬼をやめると、本人の画面から戻す要求が来ず、変身が残る
         if (Tag) VanillaHnsAbilities.End(seeker);
         VanillaHnsRoleSwap.Turn(target, role);
-        OnBecameSeeker(target);
+        OnBecameSeeker(target, role);
         if (Tag)
         {
             VanillaHnsRoleSwap.Turn(seeker, RoleTypes.Engineer);
@@ -106,7 +107,7 @@ public static class VanillaHnsCatch
                     var aim = VanillaHnsFreeze.Redirect(__instance, target);
                     if (!aim)
                     {
-                        __instance.RpcMurderPlayer(target, false);
+                        __instance.RpcFailedMurderPlayer(target);
                         return false;
                     }
                     target = aim;
@@ -115,7 +116,7 @@ public static class VanillaHnsCatch
                     || (safeUntil.TryGetValue(target.PlayerId, out var safe) && Now < safe)
                     || VanillaHnsRoleSwap.IsDisguised(target.PlayerId))
                 {
-                    __instance.RpcMurderPlayer(target, false);
+                    __instance.RpcFailedMurderPlayer(target);
                     return false;
                 }
                 if (!Enabled && !VanillaHnsFreeze.Enabled) return true;

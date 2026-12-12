@@ -284,6 +284,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPetUsed();
     private void OnPetUsed()
 
@@ -1375,6 +1376,7 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
 
 
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSuicide");
     void IUsePetButton.OnPet() => OnPet();
     void OnPet()
 

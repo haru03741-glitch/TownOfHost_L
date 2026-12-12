@@ -149,7 +149,7 @@ public static class NameParts
     public static bool NeedsSeenNames(PlayerControl seer)
         => seer.Data.IsDead
             || seer.GetCustomRole().IsImpostor()
-            || PlayerState.GetByPlayerId(seer.PlayerId).TargetColorData.Count > 0
+            || PlayerState.GetByPlayerId(seer.PlayerId)?.TargetColorData.Count > 0
             || seer.IsCountedNeutralKiller()
             || seer.GetRoleClass()?.NeedsSeenNames == true
             || PlayerTraits.NeedsSeenNames(seer)

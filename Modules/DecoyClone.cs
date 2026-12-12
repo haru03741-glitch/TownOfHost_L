@@ -736,7 +736,7 @@ public sealed class DecoyClone
     {
         // CNO への返事は客に届けない (CNO を狙えるのはホストだけ)
         if (killer.AmOwner) killer.isKilling = false;
-        if (!CustomNetObject.Is(target)) killer.RpcMurderPlayer(target, false);
+        if (!CustomNetObject.Is(target)) killer.RpcFailedMurderPlayer(target);
     }
 
     private void Kill(PlayerControl killer)

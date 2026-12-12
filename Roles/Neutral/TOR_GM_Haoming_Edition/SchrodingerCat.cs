@@ -112,7 +112,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     {
         if (!KnownImpostor()) return;
 
-        foreach (var impostor in Main.AllPlayerControls.Where(pc => !pc.Data.Disconnected && pc.GetCustomRole().IsImpostor()))
+        foreach (var impostor in Main.AllPlayerControls.Where(pc => pc.Data != null && !pc.Data.Disconnected && pc.GetCustomRole().IsImpostor()))
         {
             NameColorManager.Add(impostor.PlayerId, Player.PlayerId, Utils.GetRoleColorCode(CustomRoles.SchrodingerCat));
         }

@@ -158,6 +158,7 @@ public sealed class Depraver : RoleBase, IKiller
         return Utils.ColorString(RoleInfo.RoleColor, GetString(key));
     }
 
+    public override int? UsesRemaining => obsessed ? killsLeft : null;
     public override string GetProgressText(bool comms = false)
         => obsessed ? Utils.ColorString(killsLeft > 0 ? RoleInfo.RoleColor : Color.gray, $"({killsLeft})") : "";
 

@@ -13,14 +13,12 @@ namespace TownOfHostL.Modules;
 /// BepInEx の LogOutput.log は起動のたびに上書きされ、書き出しも数秒まとめて行うので、落ちた・強制終了した・番犬が起動し直した時の記録が残らない。
 /// ここでは BepInEx の listener として全部のログ (TOHL・BepInEx・Harmony・ほかのプラグイン・Unity の警告とエラー) を受け、
 /// 裏のスレッドで FlushIntervalMs ごとに OS まで書き出す。Warning 以上はすぐに書き出すので、プロセスが落ちても末尾が残る。
-/// 古いファイルは起動の後に裏で消す (KeepDays 日・KeepFiles 本・合計 KeepBytes。出来事のあった起動は KeepIncidentDays 日)。
+/// 日数や本数では消さない。合計が KeepBytes を超えた時だけ、起動の後に裏で古い物から消す (出来事の無い起動を先に、出来事のあった起動は最後に)。
+/// 試験で 1 日に何十回も起動しても、その日の朝のログが押し出されない。
 /// Steam・Epic・ほかの置き場の Among Us が同じフォルダを使うので、別の起動が書いているファイルは消さない (開いたままのファイルは消せない)。
 /// </summary>
 public sealed class LogStore : ILogListener
 {
-    public const int KeepDays = 7;
-    public const int KeepIncidentDays = 14;
-    public const int KeepFiles = 30;
     public const long KeepBytes = 300L * 1024 * 1024;
     const int FlushIntervalMs = 50;
     // 出来事のあった起動の印 (ログと同じ名前で拡張子だけ違う空のファイル)
@@ -322,37 +320,32 @@ public sealed class LogStore : ILogListener
         try
         {
             var dir = new DirectoryInfo(Folder);
-            var now = DateTime.Now;
-            var files = dir.EnumerateFiles("*.log").OrderByDescending(f => f.LastWriteTimeUtc).ToList();
-            long total = 0;
-            int plain = 0;
-            foreach (var f in files)
+            var files = dir.EnumerateFiles("*.log").ToList();
+            long total = files.Sum(f => f.Length);
+            if (total > KeepBytes)
             {
-                if (string.Equals(f.FullName, CurrentPath, StringComparison.OrdinalIgnoreCase)) { total += f.Length; continue; }
-                string mark = Path.ChangeExtension(f.FullName, IncidentMarkExt);
-                bool incident = File.Exists(mark);
-                bool tooOld = f.LastWriteTime < now.AddDays(-(incident ? KeepIncidentDays : KeepDays));
-                // 本数の上限は出来事の無い起動だけで数える (試験で何度も起動しても、出来事のログが押し出されない)
-                bool tooMany = !incident && ++plain > KeepFiles;
-                bool tooBig = total + f.Length > KeepBytes;
-                if ((tooOld || tooMany || tooBig) && !InUse(f.FullName))
+                // 古い物から。出来事の無い起動を先に消し、それでも超える時だけ出来事のあった起動を消す
+                var order = files
+                    .Where(f => !string.Equals(f.FullName, CurrentPath, StringComparison.OrdinalIgnoreCase))
+                    .Select(f => (file: f, mark: Path.ChangeExtension(f.FullName, IncidentMarkExt)))
+                    .OrderBy(x => File.Exists(x.mark))
+                    .ThenBy(x => x.file.LastWriteTimeUtc)
+                    .ToList();
+                foreach (var (f, mark) in order)
                 {
+                    if (total <= KeepBytes) break;
+                    // 別の起動が書いている最中のファイルは消せない。そのまま残す
+                    if (InUse(f.FullName)) continue;
                     try
                     {
+                        long len = f.Length;
                         f.Delete();
-                        if (incident) File.Delete(mark);
+                        if (File.Exists(mark)) File.Delete(mark);
+                        total -= len;
                     }
-                    // 別の起動が書いている最中のファイルは消せない。そのまま残す
-                    catch { total += f.Length; }
-                    continue;
+                    catch { }
                 }
-                total += f.Length;
             }
-            // 以前の版が終了の時に写していた控え (AutoLogs) も同じ日数で消す
-            var legacy = new DirectoryInfo(Path.Combine(Path.GetDirectoryName(Folder), "AutoLogs"));
-            if (legacy.Exists)
-                foreach (var f in legacy.EnumerateFiles())
-                    if (f.LastWriteTime < now.AddDays(-KeepDays)) try { f.Delete(); } catch { }
             // ログの無くなった印
             foreach (var m in dir.EnumerateFiles("*" + IncidentMarkExt))
                 if (!File.Exists(Path.ChangeExtension(m.FullName, ".log"))) try { m.Delete(); } catch { }

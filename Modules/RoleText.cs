@@ -102,7 +102,7 @@ public static class RoleText
         var isTOHDisplay = Options.GetAddonShowModes() == AddonShowMode.TOH;
 
         // 属性リスト
-        var subRolesList = PlayerState.GetByPlayerId(playerId).SubRoles;
+        var subRolesList = PlayerState.GetByPlayerId(playerId)?.SubRoles;
         // Addonが先に表示されるので前に持ってくる
         if (subRolesList != null)
         {
@@ -165,7 +165,7 @@ public static class RoleText
     public static string GetDisplayMainRole(byte playerId, bool disableColor = false)
     {
         var sb = new StringBuilder();
-        var MainRoles = PlayerState.GetByPlayerId(playerId).MainRoleList;
+        var MainRoles = PlayerState.GetByPlayerId(playerId)?.MainRoleList;
 
         if (MainRoles == null || MainRoles.Count == 0) return "";
 
@@ -201,7 +201,8 @@ public static class RoleText
 
     public static string GetAllMainRoleText(byte playerId, bool disableColor = false)
     {
-        var MainRoles = PlayerState.GetByPlayerId(playerId).MainRoleList;
+        var MainRoles = PlayerState.GetByPlayerId(playerId)?.MainRoleList;
+        if (MainRoles == null) return "";
         var sb = new StringBuilder();
 
         bool first = true; // 矢印は初め付けない
@@ -225,8 +226,8 @@ public static class RoleText
 
     public static string GetSubRolesText(byte id, bool disableColor = false)
     {
-        var SubRoles = PlayerState.GetByPlayerId(id).SubRoles;
-        if (SubRoles.Count == 0) return "";
+        var SubRoles = PlayerState.GetByPlayerId(id)?.SubRoles;
+        if (SubRoles == null || SubRoles.Count == 0) return "";
         var sb = new StringBuilder();
         foreach (var role in SubRoles)
         {

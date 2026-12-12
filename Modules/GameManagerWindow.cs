@@ -24,6 +24,7 @@ namespace TownOfHostL.Modules;
 ///   通常の物は Awake で消え、Instance は消えたかくれんぼの物を指したまま残る。その客は試合の終わりまで設定が引けず、
 ///   ボタンも押せず、SetRole も受けない (CoSetRole が GameManager を待ち続ける)。窓の後で間を空けてもう一度、
 ///   通常の物だけを出し直す (直し)。消えた物は Awake の判定で無いことになるので、固まった客にも新しい物が入る。
+///   直しは止まる間が短い (SpawnGap) ので暗くしない。
 /// </summary>
 public static class GameManagerWindow
 {
@@ -178,7 +179,14 @@ public static class GameManagerWindow
     private static void StartWindow()
     {
         Revive.BeginSettling();
-        // 暗転の設定は窓に入る前に送る (窓の間は送れない)
+        // 直しは GameManager が無い間 (SpawnGap) だけ止まるので暗くしない (窓の直後にもう一度暗くなると、暗転が 2 回に見える)
+        if (repairing)
+        {
+            phase = Phase.Cover;
+            nextAt = Time.realtimeSinceStartup;
+            return;
+        }
+        // 暗転の設定は窓に入る前 (phase を変える前) に送る (窓の間は送れない)
         Cover();
         phase = Phase.Cover;
         nextAt = Time.realtimeSinceStartup + CoverLead;

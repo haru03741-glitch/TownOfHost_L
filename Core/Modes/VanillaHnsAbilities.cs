@@ -29,6 +29,8 @@ public static class VanillaHnsAbilities
     // 待ち時間の間に押した「消える」を取り消して、本人の画面へ「現れる」を返すのを待っている人
     private static readonly HashSet<byte> cancelling = new();
     private static readonly Dictionary<byte, float> lastStrayAppearAt = new();
+    // 取り消しの回の番号。保険の遅れた処理が、その後の押し直しの待ちを消さないように比べる (試合をまたいでも比べられるよう消さない)
+    private static readonly Dictionary<byte, int> cancelSerial = new();
     // 待ち時間の間の透明化を取り消した後、本人の時間切れの「現れる」を待つ長さ。本人の求めは許可から 3〜4.5 秒ほどで届く
     // (溜め + 煙 2 段 + 手元の長さ 1 秒 + 遅れ・2026-12-07 実機)
     private const float CancelFallbackSeconds = 6f;
@@ -168,10 +170,12 @@ public static class VanillaHnsAbilities
                 // 残り時間の数字は、本人の時間切れ (MakePlayerVisible) でしか戻らないので、先に返すと見えているのに「出現する」のまま残る
                 var phantom = __instance;
                 cancelling.Add(id);
+                int serial = cancelSerial[id] = cancelSerial.GetValueOrDefault(id) + 1;
                 if (phantom.AmOwner) phantom.HandleServerVanish();
                 else SendToSelf(phantom, RpcCalls.StartVanish, null);
                 _ = new LateTask(() =>
                 {
+                    if (cancelSerial.GetValueOrDefault(id) != serial) return;
                     if (!cancelling.Remove(id) || !phantom || phantom.Data == null || phantom.Data.Disconnected || !Active) return;
                     Logger.Info($"{phantom.Data.PlayerName}: 取り消しの後の「現れる」が来ないので、本人にだけ返します", nameof(VanillaHnsAbilities));
                     AppearToSelf(phantom, true);
@@ -248,7 +252,7 @@ public static class VanillaHnsAbilities
             if (__instance.Data.Role.Role == RoleTypes.Phantom && usedAt.ContainsKey(__instance.PlayerId)) return true;
             if (lastBlockedAt.TryGetValue(__instance.PlayerId, out var last) && Now - last < BlockedNoticeInterval) return false;
             lastBlockedAt[__instance.PlayerId] = Now;
-            __instance.RpcMurderPlayer(target, false);
+            __instance.RpcFailedMurderPlayer(target);
             Logger.Info($"{__instance.Data?.PlayerName} のキルを {target.Data?.PlayerName} の護衛が防ぎました", nameof(VanillaHnsAbilities));
             return false;
         }

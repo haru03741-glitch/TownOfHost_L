@@ -166,6 +166,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     public override RoleTypes? AfterMeetingRole
         => (beamMode && ShotLimit > 0 && IsBeamUnlocked) ? RoleTypes.Phantom : RoleTypes.Engineer;
 
+    string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPetUsed();
     void OnPetUsed()
     {
@@ -484,6 +485,8 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         return "";
     }
 
+    // ビームのモードの外では能力ボタンが通気孔なので、弾数はビームのモードの間だけ出す
+    public override int? UsesRemaining => IsBeamUnlocked && beamMode ? ShotLimit : null;
     public override string GetProgressText(bool comms = false)
     {
         if (!Player.IsAlive()) return "";

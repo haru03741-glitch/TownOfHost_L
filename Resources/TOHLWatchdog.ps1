@@ -49,8 +49,12 @@ function Write-Log([string]$msg) {
     $line = '[{0:yyyy-MM-dd HH:mm:ss}] {1}' -f (Get-Date), $msg
     Write-Host $line
     try {
+        # 1MB で時刻つきの名前へ回す。1 世代だけだと前の分が次の回しで上書きされるので、20 本までは残す
         if ((Test-Path $LogFile) -and (Get-Item $LogFile).Length -gt 1MB) {
-            Move-Item $LogFile ($LogFile + '.old') -Force -ErrorAction SilentlyContinue
+            $old = Join-Path $DataDir ('watchdog-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date))
+            Move-Item $LogFile $old -Force -ErrorAction SilentlyContinue
+            Get-ChildItem $DataDir -Filter 'watchdog-*.log' | Sort-Object LastWriteTime -Descending |
+                Select-Object -Skip 20 | Remove-Item -Force -ErrorAction SilentlyContinue
         }
         Add-Content -Path $LogFile -Value $line -Encoding UTF8
     } catch { }
