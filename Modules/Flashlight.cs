@@ -414,7 +414,9 @@ public static class Flashlight
         public static void Postfix() => Clear();
     }
 
-    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcStartMeeting))]
+    // RpcStartMeeting は本編の通報の処理に埋め込まれていて、普通の通報ではパッチが呼ばれない。
+    // ホストは RPC を送る前に StartMeeting を手元で呼ぶので、そちらに掛ける
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class MeetingPatch
     {
