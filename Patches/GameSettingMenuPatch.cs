@@ -579,6 +579,7 @@ public class GameSettingMenuPatch
         SettingsUI.VanillaArt.Prepare();
         SettingsUI.SettingsPages.GameTab = __instance.GameSettingsTab;
         SettingsUI.MenuRail.Create(buttonParent, new Vector3(CatX, RailY, searchPos.z - 0.5f), RailW, __instance.gameObject.layer, PickSection);
+        SettingsUI.MenuRail.AddSelectable(__instance.ControllerSelectable);
         var board = __instance.transform.FindChild("PanelSprite")?.GetComponent<SpriteRenderer>();
         if (board)
         {

@@ -18,6 +18,8 @@ internal sealed class CrewMeter : Widget
     public Color Color = Color.white;
     public float FontSize = 1.15f;
     public bool Slim;   // 低く作る (働きの文と一緒に置くカード)
+    public const int SlimPerRow = 8;   // 低い時に 6 人から先を並べる 1 段の人数 (2 段で 15 人まで)
+    private bool SlimTwo => Slim && !_compact && _count > PerRow;
 
     private readonly bool _compact;
     private readonly int _rows;          // 人形の欄に取った段の数 (隣のカードと高さを揃えるため、要る段より多いことがある)
@@ -62,7 +64,7 @@ internal sealed class CrewMeter : Widget
     public int Rows => _rows;
     public int NeedRows => RowsFor(_compact, _on, _hasCount, _count);
 
-    private float FigH => _compact ? (Slim ? 0.2f : BigH) : SmallH;
+    private float FigH => _compact ? (Slim ? 0.2f : BigH) : SlimTwo ? 0.095f : SmallH;
     private float FigW => FigH * 0.8f;
     private float FigGap => FigH * GapRatio;
     private float AreaH => Math.Max(Slim ? 0.2f : BigH, _rows * SmallH + (_rows - 1) * RowStep);
@@ -160,10 +162,11 @@ internal sealed class CrewMeter : Widget
     private void Apply(int popFrom)
     {
         int n = Figures;
-        int perRow = _compact ? CompactMax : PerRow;
+        int perRow = _compact ? CompactMax : SlimTwo ? SlimPerRow : PerRow;
         int usedRows = Math.Max(1, (n + perRow - 1) / perRow);
         // 使う段のまとまりを欄の真ん中に置く (隣に合わせて広げた欄でも字と人形の高さが揃う)
-        float blockH = usedRows * FigH + (usedRows - 1) * RowStep;
+        float step = SlimTwo ? 0.01f : RowStep;
+        float blockH = usedRows * FigH + (usedRows - 1) * step;
         float topY = _areaY + blockH / 2f - FigH / 2f;
         var figColor = Color.Lerp(Color, Color.white, 0.25f);
         int upto = Math.Max(n, _figs.Count);
@@ -176,7 +179,7 @@ internal sealed class CrewMeter : Widget
             if (show)
             {
                 int r = i / perRow, c = i % perRow;
-                holder.localPosition = new Vector3(-Width / 2f + FigW / 2f + c * (FigW + FigGap), topY - r * (FigH + RowStep), -0.01f);
+                holder.localPosition = new Vector3(-Width / 2f + FigW / 2f + c * (FigW + FigGap), topY - r * (FigH + step), -0.01f);
                 f.color = figColor;
             }
             if (holder.gameObject.activeSelf != show) holder.gameObject.SetActive(show);

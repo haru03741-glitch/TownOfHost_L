@@ -62,6 +62,16 @@ internal static class MenuRail
         _bar.enabled = false;
     }
 
+    // コントローラーで選べるボタンに札を足す (左の列のボタンと同じ扱い)
+    public static void AddSelectable(Il2CppSystem.Collections.Generic.List<UiElement> list)
+    {
+        foreach (var b in Buttons)
+        {
+            var pb = b != null && b.BackRenderer ? b.BackRenderer.transform.parent.GetComponent<PassiveButton>() : null;
+            if (pb) list.Add(pb);
+        }
+    }
+
     // 左の列のボタンの真ん中に合わせる (親の座標の x)
     public static void AlignTo(float x)
     {

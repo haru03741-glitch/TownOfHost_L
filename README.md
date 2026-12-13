@@ -110,6 +110,7 @@ Thank you for finding and using TOH_L!<br>
   - ドクター・スナイパー・バーサーカーのアイデア
   - incremental GC を実行時に切る方法 ([Nebula-Public](https://github.com/Dolly1016/Nebula-Public))
   - 設定画面の部品 (本編の絵で組む窓・スクロールする欄・ボタン) と、役職のカードの一覧と役職ごとの頁の設定画面 ([Nebula-Public](https://github.com/Dolly1016/Nebula-Public)・More Roles Plus 経由)
+  - 設定画面の、板の下の操作の案内・カードに合わせると絵が滑り込む見出し・出る役職を縁の色で示すカードの考え方
 - [Foolers Mod](https://github.com/MengTube/Foolers-Mod)
   - テロリスト
 - [Town-Of-Us-R](https://github.com/eDonnes124/Town-Of-Us-R)

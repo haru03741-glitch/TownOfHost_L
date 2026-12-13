@@ -192,6 +192,7 @@ internal sealed class RoleBrowser
     private float _slideAt;
     private bool _pendingSide;   // つまみを引いている間に出る行が変わった (離したら右の欄を作り直す)
     private bool _sideDirty;     // 当てた物が変わった (次の Tick で右の欄を書き直す)
+    private RoleEntry _sideShown;   // 右の欄に今出している要約の役職 (同じ物なら書き直さない)
     private string _query = "";
     private string[] _tokens = Array.Empty<string>();
 
@@ -679,6 +680,7 @@ internal sealed class RoleBrowser
 
     private Widget SideContent()
     {
+        _sideShown = SideEdit && _open != null ? null : _hover;
         if (SideEdit && _open != null) return SideEditor(_open);
         if (_hover != null) return Summary(_hover);
         if (_active) return Lineup();
@@ -1315,10 +1317,11 @@ internal sealed class RoleBrowser
     public void Tick()
     {
         Pump();
+        // 1 枚のカードの中で左の帯と右側をまたぐと「外れた → 当たった」が続けて来る。当てている役職が同じなら書き直さない
         if (_sideDirty)
         {
             _sideDirty = false;
-            RefreshSide();
+            if (_hover == null || _hover != _sideShown) RefreshSide();
         }
         // つまみを離したら、出る行が変わっていた右の欄を作り直す
         if (_pendingSide && !Input.GetMouseButton(0) && Input.touchCount == 0)

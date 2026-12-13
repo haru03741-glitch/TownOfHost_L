@@ -1,3 +1,5 @@
+// Based on https://github.com/haru03741-glitch/More-Roles-Plus src/Options/RoleBrowser.cs (GPL-3.0),
+// which is based on https://github.com/Dolly1016/Nebula-Public NebulaPluginNova/Configuration/NebulaSettingMenu.cs (GPL-3.0)
 using System;
 using TMPro;
 using TownOfHostL.Roles.Core;
@@ -11,7 +13,7 @@ namespace TownOfHostL.SettingsUI;
 internal sealed class RoleCard : Widget
 {
     public const float FullH = 0.8f, CompactH = 0.38f;
-    private const float StripW = 0.46f, CompactStripW = 0.4f, Pad = 0.07f, LowerH = 0.46f;
+    private const float StripW = 0.46f, CompactStripW = 0.4f, Pad = 0.07f, LowerH = 0.46f, DescFont = 1.1f;
 
     private static readonly Color Gray = new(0.4f, 0.41f, 0.45f, 1f);
     private static readonly Color DescColor = new(0.74f, 0.77f, 0.83f, 1f);
@@ -188,8 +190,9 @@ internal sealed class RoleCard : Widget
     // 名前の下: 出る役職は 1 行の働きと人形・棒、出ない役職は働きを 3 行まで、役職でないまとまりは項目の数
     private void RefreshLower(bool animate)
     {
-        bool manyFigures = !_bigFigures && Count is > 3 and <= CrewMeter.PerRow;
-        int key = !Entry.IsRole ? 0 : !_on ? 1 : manyFigures ? 2 : 3;
+        // 人形: 3 人までは大きく、15 人までは小さく並べ、それより多い時 (と「人数を数字で」の設定の時) は ×人数。大きさの境目をまたいだら作り直す
+        bool small = !_bigFigures && Count is > CrewMeter.CompactMax and <= CrewMeter.PerRow * CrewMeter.MaxRows;
+        int key = !Entry.IsRole ? 0 : !_on ? 1 : !small ? 3 : Count <= CrewMeter.PerRow ? 2 : 4;
         if (key == _lowerKey)
         {
             _meter?.Set(Entry.Color, _on, Chance, Count, animate);
@@ -209,11 +212,11 @@ internal sealed class RoleCard : Widget
         if (text.Length == 0) text = Entry.Blurb;
         if (key == 1)
         {
-            _lower.Screen.Set(new Label(Clip(text, w, 1.0f, 3), 1.0f) { Width = w, Color = Color.Lerp(DescColor, Gray, 0.25f) });
+            _lower.Screen.Set(new Label(Clip(text, w, DescFont, 3), DescFont) { Width = w, Color = Color.Lerp(DescColor, Gray, 0.15f) });
             return;
         }
         _meter = new CrewMeter(w, Entry.Color, _on, Chance, Entry.Count != null, Count, key == 3) { FontSize = 1.15f, Slim = true };
-        _lower.Screen.Set(new Stack(false, new Label(Clip(text, w, 1.0f, 1), 1.0f) { Width = w, Color = DescColor, Align = Align.Start }, _meter) { Gap = 0.02f, Width = w });
+        _lower.Screen.Set(new Stack(false, new Label(Clip(text, w, DescFont, 1), DescFont) { Width = w, Color = DescColor, Align = Align.Start }, _meter) { Gap = 0.02f, Width = w });
     }
 
     // 入る分だけの字に切り、切ったら「…」を付ける (字の幅は見本の部品で測る)
