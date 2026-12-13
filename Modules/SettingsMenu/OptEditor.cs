@@ -90,11 +90,11 @@ internal sealed class OptEditor
     public const float NarrowFont = 1.35f, NarrowStepW = 0.3f, NarrowValueW = 0.74f, NarrowRowH = 0.34f;
 
     // ON/OFF はスイッチ (編集できない時は字だけ)
-    public Widget NarrowRow(MenuOpt opt, bool editable, float width, float indent = 0f, Color? nameColor = null)
+    public Widget NarrowRow(MenuOpt opt, bool editable, float width, float indent = 0f, Color? nameColor = null, bool help = true)
     {
         opt.Sync();
         editable &= !opt.Fixed;
-        var info = InfoButton(opt);
+        var info = help ? InfoButton(opt) : null;
         const float gap = 0.06f;
         float controls = opt.IsToggle ? (editable ? Switch.W : NarrowValueW) : NarrowStepW * 2f + NarrowValueW + gap * 2f;
         float infoW = info != null ? InfoW + gap : 0f;

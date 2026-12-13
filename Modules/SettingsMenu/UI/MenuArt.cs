@@ -29,6 +29,28 @@ internal static class MenuArt
         return sp;
     }
 
+    // 角の半径が radius・線の太さが line の、中が透けた輪郭だけの板
+    private static readonly Dictionary<int, Sprite> Rings = new();
+
+    public static Sprite Ring(float radius, float line)
+    {
+        int key = (int)(radius * 1000f + 0.5f) * 1000 + (int)(line * 1000f + 0.5f);
+        if (Rings.TryGetValue(key, out var sp) && sp) return sp;
+        const float lo = Radius, hi = Size - Radius;
+        float half = line * (Radius / radius) / 2f;
+        var tex = Bake(Size, (x, y) =>
+        {
+            float dx = x - Math.Clamp(x, lo, hi), dy = y - Math.Clamp(y, lo, hi);
+            float d = MathF.Sqrt(dx * dx + dy * dy) - (Radius - 0.5f);
+            return Math.Abs(d + half) - half;
+        });
+        sp = Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Radius / radius, 0,
+            SpriteMeshType.FullRect, new Vector4(Radius, Radius, Radius, Radius));
+        sp.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        Rings[key] = sp;
+        return sp;
+    }
+
     // 虫眼鏡 (幅 0.3 単位)
     public static Sprite Glass()
     {

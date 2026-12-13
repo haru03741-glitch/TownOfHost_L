@@ -1,6 +1,7 @@
 // Based on https://github.com/haru03741-glitch/More-Roles-Plus src/Options/SettingsMenu.cs (GPL-3.0),
 // which is based on https://github.com/waffle-ful/Aeterna-End-K-not Patches/GameOptionsMenuPatch.cs (GPL-3.0)
-// 画面の枠は本編の大きさのまま。左の列 1 本 (ゲーム / 全般 / 区分ごと) と板の上の検索欄で、全部の設定へ行く
+// 画面の枠は本編の大きさのまま。左の列の上の 4 つの札 (あそび方 / 役職 / ルール / プリセット) で大きく分け、
+// その下の列に、選んだ札の中の頁だけを並べる。板の上の検索欄はどの頁からでも全部の設定を探す
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,6 +60,7 @@ public class GameSettingMenuPatch
     static GameOptionsMenu PresetHost;
     static GameOptionsMenu ModeHost;
     static GameOptionsMenu AssignHost;
+    static GameOptionsMenu PlayHost;
     static SettingsSearchBox SearchBox;
     // 検索欄の今の語 (検索の結果の頁を出している間だけ頁に渡す)
     static string searchQuery = "";
@@ -68,11 +70,13 @@ public class GameSettingMenuPatch
 
     // 左の列 (設定画面の座標・More Roles Plus と同じ寸法)。X は本編のタブのボタンと同じ所。
     // ボタンが CatFitCount 個を超えたら、同じ高さに収まるよう間隔とボタンの高さを詰める
-    const float CatX = -2.96f, CatTopY = 1.6f, CatStepY = 0.46f;
-    const float CatScaleX = 1f, CatScaleY = 0.78f;
+    const float CatX = -2.96f, CatTopY = 0.93f, CatStepY = 0.42f;
+    const float CatScaleX = 1f, CatScaleY = 0.74f;
     const int CatFitCount = 7;
+    // 大きな分かれ道の札 (MenuRail) の中心の高さと幅
+    const float RailY = 1.62f, RailW = 2.62f;
     // 区分の絵: ボタンの高さに対する絵の高さ・選んだ時の大きさ
-    const float CatArtHeight = 1.05f, CatArtPicked = 1.15f;
+    const float CatArtHeight = 0.8f, CatArtPicked = 1.18f;
     static readonly Vector2 SearchBoxPosition = new(-2.3f, 2.6f);
     const float SearchBoxWidth = 2.1f;
     static readonly Vector2 JumpButtonPosition = new(-0.47f, 2.6f);
@@ -87,11 +91,12 @@ public class GameSettingMenuPatch
         public bool Presets;
         public bool Mode; // 今のモードだけの設定の頁
         public bool Assign; // 配役設定の頁
+        public bool Play; // あそび方の頁
+        public bool Active; // 出る役職の一覧
         public TextMeshPro Label;
         public string Shown; // 字に書いた今の文
         public Transform Art;
-        public Vector3 ArtPos, ArtScale;
-        public float ArtLift;
+        public Vector3 ArtScale;
     }
     static readonly List<Cat> Cats = new();
 
@@ -108,7 +113,118 @@ public class GameSettingMenuPatch
     const string GameCategoryColor = "#8aa2ff";
 
     // モードの頁のボタンの字 (今のモードで替わる)
-    static string ModeLabel() => SettingsUI.SettingsPages.ModeTitle();
+    static string ModeLabel() => string.Format(Translator.GetString("MenuCat.ModeOf"), SettingsUI.SettingsPages.ModeTitle());
+
+    static string LabelOf(Cat cat) =>
+        cat.Presets ? Translator.GetString("MenuCat.Presets")
+        : cat.Mode ? ModeLabel()
+        : cat.Assign ? Translator.GetString("MenuCat.Assign")
+        : cat.Play ? Translator.GetString("MenuCat.Play")
+        : cat.Active ? ActiveLabel()
+        : CategoryLabel(cat.Tab);
+
+    static readonly Color ActiveColor = new(0.55f, 0.9f, 0.6f, 1f);
+
+    static string ActiveLabel()
+    {
+        int lit = 0;
+        foreach (var option in Options.CustomRoleSpawnChances.Values)
+            if (option.IsShown() && option.GetInt() > 0) lit++;
+        return $"{Translator.GetString("MenuCat.Active")}<size=80%>  {lit}</size>";
+    }
+
+    // ---- 大きな分かれ道 (左の列の上の札) ----
+
+    static SettingsUI.MenuSection SectionOf(int tab)
+    {
+        if (tab == ModGameOptionsMenu.PresetTab) return SettingsUI.MenuSection.Presets;
+        if (tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.ModeTab) return SettingsUI.MenuSection.Mode;
+        if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return SettingsUI.MenuSection.Rules;
+        return SettingsUI.MenuSection.Roles;
+    }
+
+    // 今の左の列の中身・札ごとに最後に開いていた頁・画面を閉じる前に開いていた頁 (次に開いた時もそこから)
+    static SettingsUI.MenuSection section = SettingsUI.MenuSection.Mode;
+    static readonly Dictionary<SettingsUI.MenuSection, int> lastTabOf = new();
+    static int lastTab = -1;
+
+    static void PickSection(SettingsUI.MenuSection to)
+    {
+        if (!OpenMenu) return;
+        if (to == SettingsUI.MenuSection.Roles && !RolesUsable()) { SettingsUI.MenuHints.Show("MenuHint.NoRoles"); return; }
+        int tab = lastTabOf.TryGetValue(to, out int t) && Available(t) ? t : to switch
+        {
+            SettingsUI.MenuSection.Mode => ModGameOptionsMenu.PlayTab,
+            SettingsUI.MenuSection.Rules => 1,
+            SettingsUI.MenuSection.Presets => ModGameOptionsMenu.PresetTab,
+            _ => FirstRoleTab(),
+        };
+        OpenMenu.ChangeTab(tab, false);
+    }
+
+    // 頁の中のボタンから別の頁を開く
+    internal static void Open(int tab)
+    {
+        if (OpenMenu && Available(tab)) OpenMenu.ChangeTab(tab, false);
+    }
+
+    // 今のモードに、役職の札の中で開ける頁があるか (タスクバトルなどには無い)
+    static bool RolesUsable()
+    {
+        var (_, _, assign, tabs) = ShownCats();
+        return assign || RoleTabsOf(tabs);
+    }
+
+    static bool RoleTabsOf(HashSet<TabGroup> tabs)
+    {
+        foreach (var t in tabs) if (t != TabGroup.ModMainSettings) return true;
+        return false;
+    }
+
+    static int FirstRoleTab()
+    {
+        var (_, _, _, tabs) = ShownCats();
+        if (!RoleTabsOf(tabs)) return ModGameOptionsMenu.AssignTab;
+        return tabs.Contains(TabGroup.ImpostorRoles) ? ModGameOptionsMenu.FirstModTab + (int)TabGroup.ImpostorRoles : ModGameOptionsMenu.FirstModTab + (int)tabs.Min();
+    }
+
+    // 今のモードで開ける頁か
+    internal static bool Available(int tab)
+    {
+        if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab) return true;
+        if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.SearchTab) return false;
+        var (mode, general, assign, tabs) = ShownCats();
+        if (tab == ModGameOptionsMenu.ModeTab) return mode;
+        if (tab == ModGameOptionsMenu.AssignTab) return assign;
+        if (tab == ModGameOptionsMenu.ActiveTab) return RoleTabsOf(tabs);
+        var group = (TabGroup)(tab - ModGameOptionsMenu.FirstModTab);
+        return group == TabGroup.ModMainSettings ? general : tabs.Contains(group);
+    }
+
+    // 開く頁が別の札の中なら、左の列をその札の中身に組み直す
+    static void EnsureSection(int tab)
+    {
+        if (tab == ModGameOptionsMenu.SearchTab) { SettingsUI.MenuRail.Select(null); return; }
+        var to = SectionOf(tab);
+        lastTabOf[to] = tab;
+        lastTab = tab;
+        if (to != section || Cats.Count == 0)
+        {
+            section = to;
+            BuildCats(OpenMenu);
+        }
+        SettingsUI.MenuRail.Select(to);
+    }
+
+    // 板の下の操作の案内
+    static string HintOf(int tab)
+    {
+        if (tab == ModGameOptionsMenu.PresetTab) return null;
+        if (tab == ModGameOptionsMenu.PlayTab) return "MenuHint.Play";
+        if (tab == ModGameOptionsMenu.SearchTab || tab == 1 || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab
+            || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return "MenuHint.Rows";
+        return "MenuHint.Roles";
+    }
 
     internal static Color CatColor(TabGroup? tab)
     {
@@ -136,7 +252,7 @@ public class GameSettingMenuPatch
     public static void RefreshCategoryLabels()
     {
         if (OpenMenu == null) return;
-        // モードを変えると出す区分が変わる (左の列を組み直す)
+        // モードを変えると出す頁が変わる (左の列を組み直す)
         if (ShownCatsKey() != builtCatsKey)
         {
             BuildCats(OpenMenu);
@@ -144,9 +260,9 @@ public class GameSettingMenuPatch
         }
         foreach (var cat in Cats)
         {
-            if (cat.Label == null || cat.Presets) continue;
+            if (cat.Label == null) continue;
             // 書き込みは字の組み直しを伴うので、変わった時だけ
-            var text = cat.Mode ? ModeLabel() : cat.Assign ? Translator.GetString("MenuCat.Assign") : CategoryLabel(cat.Tab);
+            var text = LabelOf(cat);
             if (text == cat.Shown) continue;
             cat.Shown = text;
             cat.Label.text = text;
@@ -159,7 +275,8 @@ public class GameSettingMenuPatch
     internal static bool IsPresetHost(GameOptionsMenu menu) => menu && PresetHost && menu.Pointer == PresetHost.Pointer;
     internal static bool IsModeHost(GameOptionsMenu menu) => menu && ModeHost && menu.Pointer == ModeHost.Pointer;
     internal static bool IsAssignHost(GameOptionsMenu menu) => menu && AssignHost && menu.Pointer == AssignHost.Pointer;
-    internal static bool IsPageHost(GameOptionsMenu menu) => IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu);
+    internal static bool IsPlayHost(GameOptionsMenu menu) => menu && PlayHost && menu.Pointer == PlayHost.Pointer;
+    internal static bool IsPageHost(GameOptionsMenu menu) => IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu) || IsPlayHost(menu);
 
     // 左の列の一番下のボタンのすぐ下 (世界座標の左上と幅)。役職の区分ではここに絞り込みの札を置く
     internal static bool CatFoot(out Vector3 topLeft, out float width)
@@ -177,11 +294,11 @@ public class GameSettingMenuPatch
     }
 
     // 左の列のボタン 1 つ (本編のゲーム設定のボタンの複製・押す音と当てた時の見た目は本編のまま)
-    static void AddCat(GameSettingMenu menu, TabGroup? tab, int tabNum, float step, float scaleY, bool presets = false, bool mode = false, bool assign = false)
+    static void AddCat(GameSettingMenu menu, Cat cat, float step, float scaleY)
     {
         var proto = templateGameSettingsButton;
         var btn = Object.Instantiate(proto, menu.GameSettingsButton.transform.parent);
-        string key = presets ? "Presets" : mode ? "Mode" : assign ? "Assign" : tab?.ToString() ?? "Game";
+        string key = cat.Presets ? "Presets" : cat.Mode ? "Mode" : cat.Assign ? "Assign" : cat.Play ? "Play" : cat.Active ? "Active" : cat.Tab?.ToString() ?? "Game";
         btn.name = "Cat_" + key;
         btn.gameObject.SetActive(true);
         var z = proto.transform.localPosition.z;
@@ -202,20 +319,23 @@ public class GameSettingMenuPatch
         label.fontSizeMin = 1f;
         label.fontSizeMax = label.fontSize;
         label.alignment = TextAlignmentOptions.Center;
-        label.text = presets ? Translator.GetString("MenuCat.Presets") : mode ? ModeLabel() : assign ? Translator.GetString("MenuCat.Assign") : CategoryLabel(tab);
+        label.text = LabelOf(cat);
 
-        var c = presets ? SettingsUI.PresetPage.TabColor : mode ? SettingsUI.SettingsPages.ModeColor() : assign ? SettingsUI.SettingsPages.AssignColor : CatColor(tab);
-        btn.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color(c.r * 0.6f, c.g * 0.6f, c.b * 0.6f, 1f);
+        var c = cat.Presets ? SettingsUI.PresetPage.TabColor : cat.Mode ? SettingsUI.SettingsPages.ModeColor() : cat.Assign ? SettingsUI.SettingsPages.AssignColor
+            : cat.Play ? SettingsUI.ModePage.TabColor : cat.Active ? ActiveColor : CatColor(cat.Tab);
+        btn.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color(c.r * 0.55f, c.g * 0.55f, c.b * 0.55f, 1f);
         btn.activeSprites.GetComponent<SpriteRenderer>().color = c;
         btn.selectedSprites.GetComponent<SpriteRenderer>().color = c;
 
-        var cat = new Cat { Button = btn, TabNum = tabNum, Tab = tab, Presets = presets, Mode = mode, Assign = assign, Label = label, Shown = label.text };
-        AddCatArt(cat, $"TownOfHost_L.Resources.MenuCat_{key}.png");
+        cat.Button = btn;
+        cat.Label = label;
+        cat.Shown = label.text;
+        AddCatArt(cat, IconOf(cat), c);
 
         btn.OnMouseOver = new UnityEngine.Events.UnityEvent();
         btn.OnMouseOut = new UnityEngine.Events.UnityEvent();
         btn.OnClick = new();
-        btn.OnClick.AddListener(TabAction(tabNum));
+        btn.OnClick.AddListener(TabAction(cat.TabNum));
         menu.ControllerSelectable.Add(btn);
         Cats.Add(cat);
     }
@@ -233,12 +353,21 @@ public class GameSettingMenuPatch
         return a;
     }
 
-    // ボタンの左端に区分の絵 (クルーのポーズ)。字は絵の右の残りの幅へ寄せる
-    static void AddCatArt(Cat cat, string resource)
+    static string IconOf(Cat cat) =>
+        cat.Presets ? SettingsUI.VanillaArt.Copy
+        : cat.Play ? SettingsUI.VanillaArt.Runner
+        : cat.Mode || cat.Tab == TabGroup.ModMainSettings ? SettingsUI.VanillaArt.Cog
+        : cat.Assign ? SettingsUI.VanillaArt.Turn
+        : cat.Active ? SettingsUI.VanillaArt.Crowd
+        : cat.Tab is TabGroup tab ? SettingsUI.RoleBrowser.TeamIcon(tab)
+        : SettingsUI.VanillaArt.Lobby;
+
+    // ボタンの左端に頁の絵 (本編の役職のアイコンなど)。字は絵の右の残りの幅へ寄せる
+    static void AddCatArt(Cat cat, string icon, Color tint)
     {
         var btn = cat.Button;
         var bg = btn.inactiveSprites.GetComponent<SpriteRenderer>();
-        var sprite = Utils.LoadSprite(resource, 100f);
+        var sprite = SettingsUI.VanillaArt.Get(icon);
         if (bg == null || sprite == null) return;
         var t = btn.transform;
         var b = bg.bounds;
@@ -253,21 +382,20 @@ public class GameSettingMenuPatch
         go.transform.SetParent(t, false);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
+        sr.color = SettingsUI.VanillaArt.IsPainted(icon) ? Color.white : Color.Lerp(tint, Color.white, 0.55f);
         sr.sortingOrder = bg.sortingOrder + 1;
         float s = artH / sprite.bounds.size.y;
         go.transform.localScale = new Vector3(s * aspect, s, 1f);
-        go.transform.localPosition = new Vector3(min.x, min.y + h * 0.04f + artH / 2f, -0.01f);
-        // 絵の左端をボタンの左の縁の少し内側へ (ポーズで横幅が違う)
-        go.transform.position += new Vector3(b.min.x + b.size.y * 0.08f - sr.bounds.min.x, 0f, 0f);
+        go.transform.localPosition = new Vector3(min.x, (min.y + max.y) / 2f, -0.01f);
+        // 絵の中心をボタンの左の縁から同じ幅の所へ (絵ごとに横幅が違っても縦に揃う)
+        go.transform.position += new Vector3(b.min.x + b.size.y * 0.75f - sr.bounds.center.x, b.center.y - sr.bounds.center.y, 0f);
         cat.Art = go.transform;
-        cat.ArtPos = go.transform.localPosition;
         cat.ArtScale = go.transform.localScale;
-        cat.ArtLift = h * 0.07f;
 
         var label = cat.Label;
         if (label.sortingOrder <= sr.sortingOrder) label.sortingOrder = sr.sortingOrder + 1;
         // 字の左の余白 = 絵の右端まで
-        float edge = label.transform.InverseTransformPoint(new Vector3(sr.bounds.max.x, b.center.y, b.center.z)).x;
+        float edge = label.transform.InverseTransformPoint(new Vector3(b.min.x + b.size.y * 1.3f, b.center.y, b.center.z)).x;
         float m = edge - label.rectTransform.rect.xMin;
         if (m > 0f) label.margin = new Vector4(m, 0f, 0f, 0f);
     }
@@ -359,8 +487,11 @@ public class GameSettingMenuPatch
             bool on = cat.TabNum == tabNum;
             cat.Button.SelectButton(on);
             if (cat.Art == null) continue;
-            cat.Art.localScale = on ? cat.ArtScale * CatArtPicked : cat.ArtScale;
-            cat.Art.localPosition = on ? cat.ArtPos + new Vector3(0f, cat.ArtLift, 0f) : cat.ArtPos;
+            // 選んだ頁の絵はふくらんで、少し大きいまま止まる
+            var art = cat.Art;
+            Vector3 from = art.localScale, to = on ? cat.ArtScale * CatArtPicked : cat.ArtScale;
+            if (from == to) continue;
+            SettingsUI.UiFx.Play(art, SettingsUI.UiFx.ChannelScale, 0.16f, p => art.localScale = Vector3.Lerp(from, to, SettingsUI.UiFx.EaseOut(p)));
         }
     }
 
@@ -444,11 +575,24 @@ public class GameSettingMenuPatch
         SettingsUI.JumpMenu.Create(buttonParent, new Vector3(JumpButtonPosition.x, JumpButtonPosition.y, searchPos.z), __instance.gameObject.layer);
         SettingsUI.RolePickMenu.Create(__instance.transform, __instance.gameObject.layer, 0f);
 
+        // 大きな分かれ道の札と、板の下の操作の案内
+        SettingsUI.VanillaArt.Prepare();
+        SettingsUI.SettingsPages.GameTab = __instance.GameSettingsTab;
+        SettingsUI.MenuRail.Create(buttonParent, new Vector3(CatX, RailY, searchPos.z - 0.5f), RailW, __instance.gameObject.layer, PickSection);
+        var board = __instance.transform.FindChild("PanelSprite")?.GetComponent<SpriteRenderer>();
+        if (board)
+        {
+            var foot = __instance.transform.InverseTransformPoint(new Vector3(board.bounds.center.x, board.bounds.min.y, board.transform.position.z));
+            SettingsUI.MenuHints.Create(__instance.transform, new Vector3(foot.x, foot.y - 0.17f, searchPos.z - 0.5f), __instance.gameObject.layer);
+        }
+
         // 左の列: プリセット・ゲーム・モードの頁と、全般・役職の区分 (出す設定のある物だけ)
         Cats.Clear();
         generalSet = SettingsUI.SettingsPages.GeneralGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
         modeSet = SettingsUI.SettingsPages.ModeGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
         assignSet = SettingsUI.SettingsPages.AssignGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
+        int first = lastTab >= 0 && Available(lastTab) ? lastTab : ModGameOptionsMenu.PlayTab;
+        section = SectionOf(first);
         BuildCats(__instance);
 
         // 頁の置き場にする画面を作る (ゲーム設定の画面の複製)。全般の頁用と、役職の区分・検索の結果用
@@ -467,6 +611,12 @@ public class GameSettingMenuPatch
         AssignHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
         AssignHost.name = "AssignPage";
         AssignHost.gameObject.SetActive(false);
+        PlayHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
+        PlayHost.name = "PlayPage";
+        PlayHost.gameObject.SetActive(false);
+
+        // 前に開いていた頁から始める (初めて開いた時はあそび方)
+        __instance.ChangeTab(first, false);
     }
 
     // 全般の頁・モードの頁に置く TOHL の設定 (TabGroup.ModMainSettings の残りはゲームの頁)。並びは起動後に変わらないので画面を開く時に 1 回求める
@@ -495,7 +645,7 @@ public class GameSettingMenuPatch
 
     static string KeyOf(bool mode, bool general, bool assign, HashSet<TabGroup> tabs)
     {
-        var sb = new System.Text.StringBuilder(mode ? "M" : "-").Append(general ? 'G' : '-').Append(assign ? 'A' : '-');
+        var sb = new System.Text.StringBuilder().Append((int)section).Append(mode ? 'M' : '-').Append(general ? 'G' : '-').Append(assign ? 'A' : '-');
         foreach (var tab in tabs.OrderBy(t => t)) sb.Append((int)tab).Append(',');
         return sb.ToString();
     }
@@ -522,36 +672,52 @@ public class GameSettingMenuPatch
 
         var (mode, general, assign, tabs) = ShownCats();
         builtCatsKey = KeyOf(mode, general, assign, tabs);
+        SettingsUI.MenuRail.SetUsable(SettingsUI.MenuSection.Roles, assign || RoleTabsOf(tabs));
         shownMode = ModeCatalog.Current;
         var groups = EnumHelper.GetAllValues<TabGroup>()
-            .Where(tab => tab == TabGroup.ModMainSettings ? general : tabs.Contains(tab))
+            .Where(tab => tab != TabGroup.ModMainSettings && tabs.Contains(tab))
             .ToList();
-        int catCount = 2 + (mode ? 1 : 0) + (assign ? 1 : 0) + groups.Count;
-        float fit = catCount > CatFitCount ? (CatFitCount - 1f) / (catCount - 1f) : 1f;
-        float step = CatStepY * fit, scaleY = CatScaleY * fit;
-        AddCat(menu, null, ModGameOptionsMenu.PresetTab, step, scaleY, presets: true);
-        AddCat(menu, null, 1, step, scaleY);
-        if (mode) AddCat(menu, null, ModGameOptionsMenu.ModeTab, step, scaleY, mode: true);
-        foreach (var tab in groups)
+        var list = new List<Cat>();
+        switch (section)
         {
-            // 配役設定は全般の次・インポスターの上
-            if (assign && tab == TabGroup.ImpostorRoles) { AddCat(menu, null, ModGameOptionsMenu.AssignTab, step, scaleY, assign: true); assign = false; }
-            AddCat(menu, tab, (int)tab + ModGameOptionsMenu.FirstModTab, step, scaleY);
+            case SettingsUI.MenuSection.Mode:
+                list.Add(new Cat { TabNum = ModGameOptionsMenu.PlayTab, Play = true });
+                if (mode) list.Add(new Cat { TabNum = ModGameOptionsMenu.ModeTab, Mode = true });
+                break;
+            case SettingsUI.MenuSection.Presets:
+                list.Add(new Cat { TabNum = ModGameOptionsMenu.PresetTab, Presets = true });
+                break;
+            case SettingsUI.MenuSection.Rules:
+                list.Add(new Cat { TabNum = 1 });
+                if (general) list.Add(new Cat { TabNum = ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings, Tab = TabGroup.ModMainSettings });
+                break;
+            default:
+                if (RoleTabsOf(tabs)) list.Add(new Cat { TabNum = ModGameOptionsMenu.ActiveTab, Active = true });
+                foreach (var tab in groups) list.Add(new Cat { TabNum = (int)tab + ModGameOptionsMenu.FirstModTab, Tab = tab });
+                if (assign) list.Add(new Cat { TabNum = ModGameOptionsMenu.AssignTab, Assign = true });
+                break;
         }
-        if (assign) AddCat(menu, null, ModGameOptionsMenu.AssignTab, step, scaleY, assign: true);
-        menu.DefaultButtonSelected = Cats[1].Button;
+        float fit = list.Count > CatFitCount ? (CatFitCount - 1f) / (list.Count - 1f) : 1f;
+        float step = CatStepY * fit, scaleY = CatScaleY * fit;
+        foreach (var cat in list) AddCat(menu, cat, step, scaleY);
+        if (Cats.Count > 0)
+        {
+            menu.DefaultButtonSelected = Cats[0].Button;
+            var col = Cats[0].Button.GetComponent<Collider2D>();
+            if (col) SettingsUI.MenuRail.AlignTo(Cats[0].Button.transform.parent.InverseTransformPoint(col.bounds.center).x);
+        }
         PlaceDescription(menu);
         int cur = ModGameOptionsMenu.TabIndex;
         HighlightCat(cur == ModGameOptionsMenu.SearchTab ? -1 : cur);
         if (!rebuilt) return;
 
         // 役職の頁の絞り込みの札は左の列の一番下に合わせて置くので、役職の頁が隠れている間なら次に出す時に作り直させる
-        bool onRolePage = cur == ModGameOptionsMenu.SearchTab
+        bool onRolePage = cur == ModGameOptionsMenu.SearchTab || cur == ModGameOptionsMenu.ActiveTab
             || (cur >= ModGameOptionsMenu.FirstModTab && cur < ModGameOptionsMenu.SearchTab && cur != ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings);
         if (!onRolePage) SettingsUI.RolePage.Unbuild();
-        // 開いている区分が消えたら、ゲームの頁へ。値を書き換えている最中に頁を替えないよう、次のフレームで
+        // 開いている頁が今のモードに無くなったら、あそび方の頁へ。値を書き換えている最中に頁を替えないよう、次のフレームで
         // (LateTask は本編のモードの切り替えでまとめて捨てられることがあるので使わない)
-        if (cur != ModGameOptionsMenu.SearchTab && !Cats.Any(c => c.TabNum == cur)) backToGame = true;
+        if (cur != ModGameOptionsMenu.SearchTab && !Available(cur)) backToGame = true;
     }
 
     static bool backToGame;
@@ -565,7 +731,7 @@ public class GameSettingMenuPatch
             shownMode = ModeCatalog.Current;
             SettingsUI.SettingsPages.RefreshAllSafe();
             int cur = ModGameOptionsMenu.TabIndex;
-            if (OpenMenu && cur != ModGameOptionsMenu.SearchTab && cur != 1 && !Cats.Any(c => c.TabNum == cur)) OpenMenu.ChangeTab(1, false);
+            if (OpenMenu && cur != ModGameOptionsMenu.SearchTab && !Available(cur)) OpenMenu.ChangeTab(ModGameOptionsMenu.PlayTab, false);
             else HighlightCat(cur == ModGameOptionsMenu.SearchTab ? -1 : cur);
             Logger.Info($"本編のモードが {openVanillaMode} に変わったので、設定画面を組み直しました", "GameSettingMenu");
         }
@@ -599,7 +765,7 @@ public class GameSettingMenuPatch
         if (!backToGame) return;
         backToGame = false;
         int cur = ModGameOptionsMenu.TabIndex;
-        if (OpenMenu && cur != ModGameOptionsMenu.SearchTab && !Cats.Any(c => c.TabNum == cur)) OpenMenu.ChangeTab(1, false);
+        if (OpenMenu && cur != ModGameOptionsMenu.SearchTab && !Available(cur)) OpenMenu.ChangeTab(ModGameOptionsMenu.PlayTab, false);
     }
     private static void SetDefaultButton(GameSettingMenu __instance)
     {
@@ -623,7 +789,7 @@ public class GameSettingMenuPatch
         }
         if (!TranslationController.Instance) return;
         SetDescription(__instance, TranslationController.Instance.GetString(StringNames.GameSettingsDescription)
-            + "\n\n" + Translator.GetString("GameSettingHelpText.Page"));
+           );
     }
 
     [HarmonyPatch(nameof(GameSettingMenu.ChangeTab)), HarmonyPrefix]
@@ -649,7 +815,11 @@ public class GameSettingMenuPatch
             if (PresetHost != null) PresetHost.gameObject.SetActive(false);
             if (ModeHost != null) ModeHost.gameObject.SetActive(false);
             if (AssignHost != null) AssignHost.gameObject.SetActive(false);
+            if (PlayHost != null) PlayHost.gameObject.SetActive(false);
+            // 本編が開いた直後に出すゲームの頁 (左の列をまだ作っていない) は、最後に開いた頁として覚えない
+            if (PlayHost != null && !previewOnly) EnsureSection(tabNum);
             HighlightCat(isSearch ? -1 : tabNum);
+            SettingsUI.MenuHints.Show(HintOf(tabNum));
         }
 
         if (!previewOnly)
@@ -690,7 +860,16 @@ public class GameSettingMenuPatch
                 {
                     AssignHost.gameObject.SetActive(true);
                     SettingsUI.SettingsPages.RefreshFromOutside();
-                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Assign") + "\n\n" + Translator.GetString("GameSettingHelpText.Page"));
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Assign"));
+                }
+            }
+            else if (tabNum == ModGameOptionsMenu.PlayTab)
+            {
+                if (PlayHost != null)
+                {
+                    PlayHost.gameObject.SetActive(true);
+                    SettingsUI.ModePage.RefreshFromOutside();
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Play"));
                 }
             }
             else if (tabNum == ModGameOptionsMenu.ModeTab)
@@ -699,13 +878,14 @@ public class GameSettingMenuPatch
                 {
                     ModeHost.gameObject.SetActive(true);
                     SettingsUI.SettingsPages.RefreshFromOutside();
-                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Mode") + "\n\n" + Translator.GetString("GameSettingHelpText.Page"));
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Mode"));
                 }
             }
             else if (shown != null)
             {
                 // 役職の頁は区分と検索の語を先に渡す (初めて出す時は、出す時に頁が作られる)
-                if (!modPage) SettingsUI.RolePage.Prepare(group, isSearch ? searchQuery : "");
+                bool active = tabNum == ModGameOptionsMenu.ActiveTab;
+                if (!modPage) SettingsUI.RolePage.Prepare(active ? null : group, isSearch ? searchQuery : "", active);
                 shown.gameObject.SetActive(true);
                 if (!modPage) SettingsUI.RolePage.Apply();
                 // 検索の結果の行など、頁の外で変えた値を頁へ写す
@@ -714,7 +894,7 @@ public class GameSettingMenuPatch
                 if (isSearch) SetDescription(__instance, SearchDescription());
                 else
                     SetDescription(__instance,
-                        Translator.GetString($"MenuDescriptionText.{group}") + (modPage ? "\n\n" + Translator.GetString("GameSettingHelpText.Page") : ""),
+                        Translator.GetString(active ? "MenuDescriptionText.Active" : $"MenuDescriptionText.{group}"),
                         modPage ? 0f : SettingsUI.RolePage.ChipsWorldHeight);
             }
         }
@@ -817,6 +997,7 @@ public class GameSettingMenuPatch
         PurgeInstancedMaterials(PresetHost);
         PurgeInstancedMaterials(ModeHost);
         PurgeInstancedMaterials(AssignHost);
+        PurgeInstancedMaterials(PlayHost);
         // 頁 (自前の部品) を全部捨てる。ホストは本編のゲーム設定を変えていれば保存して全員へ送る
         SettingsUI.SettingsPages.Forget();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost) SettingsUI.VanillaGame.OnMenuClosed();
@@ -832,11 +1013,15 @@ public class GameSettingMenuPatch
         if (PresetHost != null) UnityEngine.Object.Destroy(PresetHost);
         if (ModeHost != null) UnityEngine.Object.Destroy(ModeHost);
         if (AssignHost != null) UnityEngine.Object.Destroy(AssignHost);
+        if (PlayHost != null) UnityEngine.Object.Destroy(PlayHost);
         ModTab = null;
         RoleHost = null;
         PresetHost = null;
         ModeHost = null;
         AssignHost = null;
+        PlayHost = null;
+        SettingsUI.MenuRail.Forget();
+        SettingsUI.MenuHints.Forget();
         builtCatsKey = null;
         backToGame = false;
         SearchBox = null;

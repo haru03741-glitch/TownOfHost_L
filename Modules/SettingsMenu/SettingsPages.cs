@@ -18,7 +18,7 @@ internal static class SettingsPages
         GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings), GeneralGroups);
 
     public static readonly SectionPage Game = new("gamepage", () => Translator.GetString("MenuCat.Game"),
-        GameSettingMenuPatch.CatColor(null), GameGroups, GameTop, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
+        GameSettingMenuPatch.CatColor(null), GameGroups, null, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
 
     // 今のモードだけの設定の頁。題と色は今のモードで替わる (通常モードでは出す設定が無く、左の列にも出さない)
     public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups, SeekerTop, null, () => SeekerKey());
@@ -27,7 +27,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
+    public static bool AnyBuilt => ModePage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
 
     // ゲームの頁を作った本編の画面 (マップの絵を借りる)
     public static GameOptionsMenu GameTab;
@@ -36,11 +36,14 @@ internal static class SettingsPages
     public static void Forget()
     {
         OptEditor.EndInput(false);
+        // 壊れる物を握ったまま次に開くまで残さない
+        UiFx.Clear();
         GameTab = null;
         General.Forget();
         Game.Forget();
         Mode.Forget();
         Assign.Forget();
+        ModePage.Forget();
         RolePage.Forget();
         PresetPage.Forget();
         Footage.ReleaseAll();
@@ -74,6 +77,7 @@ internal static class SettingsPages
         Game.RefreshFromOutside();
         Mode.RefreshFromOutside();
         Assign.RefreshFromOutside();
+        ModePage.RefreshFromOutside();
     }
 
     // 値をまとめて書き換える間 (設定の文字列の読み込みなど) は値ごとに頁を書き直さず、終わった後に 1 回だけ書き直す
@@ -248,24 +252,16 @@ internal static class SettingsPages
         return list;
     }
 
-    // ---- ゲームの頁の上の段: マップ ----
+    // ---- マップとゲームモード (あそび方の頁 ModePage が使う) ----
 
     private static readonly Color Accent = new(0.5f, 0.85f, 0.75f, 1f);
-    private const float MapBtn = 0.62f;
 
     private static IGameOptions GameOpts => GameOptionsManager.Instance?.CurrentGameOptions;
 
-    // 上の段の見た目が変わる値 (外で変えた時に組み直すかを決める)
-    private static int TopKey() => HashCode.Combine(GameOpts != null ? (int)GameMap.Current : -1, InVanillaHns ? 15 : Options.GameMode.GetValue(), SeekerKey());
+    // あそび方・ゲームの頁の見た目が変わる値 (外で変えた時に組み直すかを決める)
+    internal static int TopKey() => HashCode.Combine(GameOpts != null ? (int)GameMap.Current : -1, InVanillaHns ? 15 : Options.GameMode.GetValue(), SeekerKey());
 
-    private static bool InVanillaHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
-
-    private static Widget GameTop(bool edit)
-    {
-        var modes = ModeTop(edit);
-        // Stack は null の子を飛ばす (マップの絵が無い時・かくれんぼでない時)
-        return new Stack(false, modes, MapTop(edit), SeekerTop(edit)) { Gap = 0.08f, Width = SectionPage.RowW };
-    }
+    internal static bool InVanillaHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
 
     // ---- かくれんぼの鬼の指名 (VanillaHnsSeekerPick): 部屋にいる人のボタンを並べ、押した人が鬼になる ----
 
@@ -311,35 +307,8 @@ internal static class SettingsPages
         return column;
     }
 
-    // ゲームモードのボタン。TOHL のモードは設定の値を変え、本編のかくれんぼは部屋のモードごと切り替える
-    private static Widget ModeTop(bool edit)
-    {
-        const float gap = 0.06f;
-        var line = new Stack(true) { Gap = gap };
-        int count = Options.gameModes.Length + 1;
-        float w = (SectionPage.RowW - gap * (count - 1)) / count;
-        bool hns = InVanillaHns;
-        void Add(string key, bool on, Action pick)
-        {
-            var label = new Label(Translator.GetString(key).RemoveHtmlTags(), 1.2f) { Width = w - 0.12f, NoWrap = true, Bold = true, MinFontSize = 0.6f, TextAlign = TMPro.TextAlignmentOptions.Center };
-            line.Add(new Button(label, () => { if (!on && CanEdit()) pick(); })
-            {
-                Size = new Vector2(w, 0.36f),
-                Padding = new Vector2(0.06f, 0.02f),
-                Color = on ? Accent : OptEditor.Dim,
-                Fill = on ? Color.Lerp(Color.black, Accent, 0.35f) : null,
-            });
-        }
-        for (int i = 0; i < Options.gameModes.Length; i++)
-        {
-            int index = i;
-            Add(Options.gameModes[i], !hns && Options.GameMode.GetValue() == i, () => SelectMode(index));
-        }
-        Add("VanillaHideAndSeekLabel", hns, () => TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.HideNSeek));
-        return line;
-    }
-
-    private static void SelectMode(int index)
+    // ゲームモードを選ぶ。TOHL のモードは設定の値を変え、本編のかくれんぼは部屋のモードごと切り替える
+    internal static void SelectMode(int index)
     {
         // かくれんぼから戻す時は、部屋のモードが戻る前に値だけ決めておく
         if (InVanillaHns && !TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.Normal)) return;
@@ -347,9 +316,8 @@ internal static class SettingsPages
         RefreshAll();
     }
 
-    private static Widget MapTop(bool edit)
+    internal static Widget MapTop(float rowW, float most)
     {
-        float rowW = SectionPage.RowW;
         // 本編の OnEnable を差し替えているので GameSettingMenu.Instance は当てにせず、頁を作った画面のマップの絵を使う
         var picker = GameTab ? GameTab.MapPicker : null;
         var icons = picker ? picker.AllMapIcons : null;
@@ -361,7 +329,7 @@ internal static class SettingsPages
         // 本編の一覧に反転スケルドを足した数が行に収まる大きさ
         int count = 1;
         foreach (var icon in icons) if (icon != null && icon.MapIcon) count++;
-        float btn = Mathf.Min(MapBtn, (rowW - gap * (count - 1)) / count);
+        float btn = Mathf.Min(most, (rowW - gap * (count - 1)) / count);
         void Add(Sprite sprite, int id, bool flip)
         {
             bool on = id == cur;
@@ -385,7 +353,7 @@ internal static class SettingsPages
     }
 
     // 選んでいるマップの名前
-    private static string MapName()
+    internal static string MapName()
     {
         var o = GameOpts;
         if (o == null || !TranslationController.Instance) return "";
@@ -437,6 +405,7 @@ internal static class SettingsPagesTick
         SettingsPages.General.Tick();
         SettingsPages.Mode.Tick();
         SettingsPages.Assign.Tick();
+        ModePage.Tick();
         RolePage.Tick();
         SettingsCover.Tick();
         JumpMenu.Tick();

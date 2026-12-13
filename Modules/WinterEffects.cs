@@ -105,7 +105,8 @@ internal static class WinterEffects
         var dt = Mathf.Min(Time.deltaTime, 0.1f);
         time += dt;
         var cam = Camera.main;
-        if (cam == null || !(onMenu || inLobby) || Main.HideSnow.Value) ClearSnow();
+        // 設定画面の手前に降ると字が読みにくいので、開いている間は降らせない
+        if (cam == null || !(onMenu || inLobby) || Main.HideSnow.Value || SettingsUI.SettingsPages.AnyBuilt) ClearSnow();
         else UpdateSnow(cam, dt, onMenu);
         if (onMenu && cam != null) UpdateCrew(cam, dt);
         else ClearCrew();

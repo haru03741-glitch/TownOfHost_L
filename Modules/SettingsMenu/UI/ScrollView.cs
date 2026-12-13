@@ -84,18 +84,18 @@ internal sealed class ScrollView : Widget
         track.transform.localPosition = new Vector3(Size.x / 2f - BarW / 2f, 0f, -0.02f);
         var trackSr = track.AddComponent<SpriteRenderer>();
         trackSr.sprite = UiAssets.Blank;
-        trackSr.color = new Color(1f, 1f, 1f, 0.15f);
+        trackSr.color = new Color(1f, 1f, 1f, 0.07f);
         trackSr.sortingOrder = 1;
         track.transform.localScale = new Vector3(BarW / Math.Max(mb.x, 0.0001f), Size.y / Math.Max(mb.y, 0.0001f), 1f);
 
         var bar = Node("Bar", view.transform, ctx.Layer);
         bar.transform.localPosition = new Vector3(Size.x / 2f - BarW / 2f, 0f, -0.04f);
         var barSr = bar.AddComponent<SpriteRenderer>();
-        barSr.sprite = UiAssets.Box;
+        barSr.sprite = MenuArt.Round(BarW / 2f);
         barSr.drawMode = SpriteDrawMode.Sliced;
         float barH = Math.Max(Size.y * 0.25f, 0.3f);
         barSr.size = new Vector2(BarW, barH);
-        barSr.color = new Color(0.75f, 0.9f, 0.9f, 1f);
+        barSr.color = new Color(0.62f, 0.68f, 0.78f, 1f);
         barSr.sortingOrder = 2;
         bar.AddComponent<BoxCollider2D>().size = new Vector2(BarW * 2f, barH);
         var sb = bar.AddComponent<Scrollbar>();

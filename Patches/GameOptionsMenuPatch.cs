@@ -19,6 +19,10 @@ public static class ModGameOptionsMenu
     public static readonly int ModeTab = PresetTab + 1;
     // 配役設定の頁 (役職の割り当ての決まり)
     public static readonly int AssignTab = ModeTab + 1;
+    // あそび方 (ゲームモードとマップ) の頁
+    public static readonly int PlayTab = AssignTab + 1;
+    // 出る役職 (全部の陣営から、今出る役職だけ) の一覧
+    public static readonly int ActiveTab = PlayTab + 1;
     public static int TabIndex = 0;
     public static bool IsModTab(int tabNum) => tabNum >= FirstModTab;
 }
@@ -70,6 +74,7 @@ public static class GameOptionsMenuPatch
             else if (GameSettingMenuPatch.IsModTabMenu(__instance)) SettingsUI.SettingsPages.General.Build(__instance);
             else if (GameSettingMenuPatch.IsModeHost(__instance)) SettingsUI.SettingsPages.Mode.Build(__instance);
             else if (GameSettingMenuPatch.IsAssignHost(__instance)) SettingsUI.SettingsPages.Assign.Build(__instance);
+            else if (GameSettingMenuPatch.IsPlayHost(__instance)) SettingsUI.ModePage.Build(__instance);
             else return true;
         }
         catch (Exception e) { Logger.Exception(e, "GameOptionsMenuPatch.Page"); }

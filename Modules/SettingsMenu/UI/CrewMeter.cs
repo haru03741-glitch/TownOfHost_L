@@ -17,6 +17,7 @@ internal sealed class CrewMeter : Widget
     public float Width;
     public Color Color = Color.white;
     public float FontSize = 1.15f;
+    public bool Slim;   // 低く作る (働きの文と一緒に置くカード)
 
     private readonly bool _compact;
     private readonly int _rows;          // 人形の欄に取った段の数 (隣のカードと高さを揃えるため、要る段より多いことがある)
@@ -61,10 +62,10 @@ internal sealed class CrewMeter : Widget
     public int Rows => _rows;
     public int NeedRows => RowsFor(_compact, _on, _hasCount, _count);
 
-    private float FigH => _compact ? BigH : SmallH;
+    private float FigH => _compact ? (Slim ? 0.2f : BigH) : SmallH;
     private float FigW => FigH * 0.8f;
     private float FigGap => FigH * GapRatio;
-    private float AreaH => Math.Max(BigH, _rows * SmallH + (_rows - 1) * RowStep);
+    private float AreaH => Math.Max(Slim ? 0.2f : BigH, _rows * SmallH + (_rows - 1) * RowStep);
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
     {
@@ -73,7 +74,7 @@ internal sealed class CrewMeter : Widget
         _layer = ctx.Layer;
         _crew = CrewSprite();
         _figs.Clear();
-        float h = AreaH + RowGap + BarH;
+        float h = AreaH + (Slim ? 0.03f : RowGap) + BarH;
         size = new Vector2(Width, h);
         _areaY = h / 2f - AreaH / 2f;
         _barY = -h / 2f + BarH / 2f;

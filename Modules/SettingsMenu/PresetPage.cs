@@ -27,8 +27,12 @@ internal static class PresetPage
     private static readonly Color Gold = new(1f, 0.82f, 0.2f, 1f);
     private static readonly Color Dim = new(0.42f, 0.42f, 0.45f, 1f);
     private static readonly Color Blue = new(0.4f, 0.75f, 1f), Green = new(0.45f, 0.9f, 0.55f), Red = new(1f, 0.45f, 0.45f);
-    // 枠に置く絵 (区分の絵を並び順で回す)
-    private static readonly string[] SlotArt = { "Presets", "Game", "ImpostorRoles", "CrewmateRoles", "NeutralRoles", "MadmateRoles", "UnitRoles", "Addons", "ModMainSettings" };
+    // 枠に置く絵 (本編の絵を並び順で回す。同じ名前の並びでも、絵で見分けられるように)
+    private static readonly (string icon, Color color)[] SlotArt =
+    {
+        (VanillaArt.Runner, Color.white), (VanillaArt.Impostor, new Color(1f, 0.4f, 0.4f)), (VanillaArt.Angel, new Color(0.55f, 1f, 1f)), (VanillaArt.Star, Color.white),
+        (VanillaArt.Viper, new Color(1f, 0.6f, 0.3f)), (VanillaArt.Crowd, Color.white), (VanillaArt.Detective, new Color(0.75f, 0.8f, 1f)), (VanillaArt.Heart, Color.white), (VanillaArt.Clock, Color.white),
+    };
 
     private static GameObject _root;
     private static UiScreen _screen;
@@ -139,8 +143,8 @@ internal static class PresetPage
         bool current = name == _current;
         var slot = new Layers(w, SlotH);
         slot.Add(new Box(null) { Size = new Vector2(w, SlotH), Color = current ? Gold : Color.white, Fill = current ? new Color(0.16f, 0.13f, 0.04f) : Color.black }, 0f, 0f);
-        var sp = Utils.LoadSprite($"TownOfHost_L.Resources.MenuCat_{SlotArt[n % SlotArt.Length]}.png", 100f);
-        if (sp) slot.Add(new Picture(sp, 0.75f, 0.68f) { Fit = true, Color = new Color(1f, 1f, 1f, 0.9f) }, 0.06f, 0.06f, true);
+        var (icon, tint) = SlotArt[n % SlotArt.Length];
+        slot.Add(VanillaArt.Icon(icon, 0.56f, tint, 0.9f), 0.12f, 0.12f, true);
 
         float textW = w - 0.2f;
         var at = PresetStore.SavedAt(name);

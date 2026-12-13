@@ -81,6 +81,7 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> SleepAccountMenu { get; private set; }
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
+    public static ConfigEntry<bool> CompactRoleCards { get; private set; }
     /// <summary>冬の雪を出さない</summary>
     public static ConfigEntry<bool> HideSnow { get; private set; }
     /// <summary>番犬 (Among Us が落ちた・固まった時に起動し直す外の見張り役) を動かすか</summary>
@@ -175,6 +176,8 @@ public partial class Main : BasePlugin
             "Find Game lists only lobbies hosted with TOHL (official servers only). When off, TOHL lobbies are not listed.");
         CompactCrewMeter = Config.Bind("Client Options", "Compact Crew Meter", false,
             "Role cards in the settings menu show up to 3 crew figures and write larger counts as a number, instead of lining up to 15 small figures.");
+        CompactRoleCards = Config.Bind("Client Options", "Compact Role Cards", false,
+            "Role cards in the settings menu show only the icon, the switch and the name, so more roles fit on the screen.");
         HideSnow = Config.Bind("Client Options", "Hide Snow", false,
             "Do not show the winter snow on the title screen and in the lobby.");
         CrashWatchdog = Config.Bind("Client Options", "Crash Watchdog", false,

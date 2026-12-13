@@ -12,8 +12,8 @@ internal static class RolePage
     // 頁の置き場と大きさ (全般・ゲームの頁と同じ)
     private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
     private const float W = 6.3f, H = 4.15f;
-    // 絞り込みの札 (2 枚) を左の列の下に置くのに掛かる高さ (画面の座標)
-    private const float ChipsHeight = 0.8f;
+    // 並べ替えと表示の札 (1 段) を左の列の下に置くのに掛かる高さ (画面の座標)
+    private const float ChipsHeight = 0.42f;
 
     private static readonly RoleBrowser Browser = new(W, H, "rolepage");
 
@@ -21,6 +21,7 @@ internal static class RolePage
     private static System.IntPtr _menu;
     private static bool _built;
     private static TabGroup _team = TabGroup.ImpostorRoles;
+    private static bool _active;   // 「出る役職」の一覧
     private static string _query = "";
     private static bool _dirty;
 
@@ -53,7 +54,7 @@ internal static class RolePage
         _built = true;
         _dirty = false;
         Browser.ChipScreen = ChipScreen(m);
-        Browser.Attach(new UiScreen(_root.transform) { MaxWidth = W, BaseOrder = 1 }, _team, _query);
+        Browser.Attach(new UiScreen(_root.transform) { MaxWidth = W, BaseOrder = 1 }, _team, _active, _query);
     }
 
     // 絞り込みの札の置き場 = 左の列の下 (左の列の位置が分からなければ一覧の上に出す)
@@ -87,6 +88,7 @@ internal static class RolePage
     {
         Teardown();
         _team = TabGroup.ImpostorRoles;
+        _active = false;
         _query = "";
         _dirty = false;
         RoleCatalog.Clear();
@@ -94,12 +96,17 @@ internal static class RolePage
     }
 
     // 出す区分と検索の語を決める (画面を出す前に呼ぶ。team = null は今の区分のまま)。組み直しは Apply で
-    public static void Prepare(TabGroup? team, string query)
+    public static void Prepare(TabGroup? team, string query, bool active = false)
     {
         query ??= "";
         if (team.HasValue && team.Value != _team)
         {
             _team = team.Value;
+            _dirty = true;
+        }
+        if (active != _active && query.Length == 0)
+        {
+            _active = active;
             _dirty = true;
         }
         if (query != _query)
@@ -114,13 +121,13 @@ internal static class RolePage
     {
         if (!_dirty) return;
         _dirty = false;
-        if (Built) Browser.Show(_team, _query);
+        if (Built) Browser.Show(_team, _active, _query);
     }
 
     // 検索欄の語が変わった (空 = 検索をやめた)
     public static void SetQuery(string q)
     {
-        Prepare(null, q);
+        Prepare(null, q, _active);
         Apply();
     }
 

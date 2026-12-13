@@ -145,7 +145,8 @@ internal static class RoleCatalog
 }
 
 // 役職の一覧と細かい欄。設定画面の役職の区分 (インポスター・マッドメイト・クルー・第三陣営・ユニット・属性) と検索の結果が 1 つずつ持つ。
-// 一覧 = 左に役職のカード (縁の色 = 役職の色・出ない役職は暗く)・右にカードの要約か編集の欄。カードを押すと右の欄で編集する。
+// 一覧 = 左に役職のカード (持ち味ごとの見出しで分けて 2 列)・右にカードの要約か編集の欄。カードを押すと右の欄で編集し、カードの左の帯を押すと出す/止める。
+// 上の絵の札で持ち味を 1 つに絞れる。「出る役職」の一覧では、陣営ごとの見出しで今出る役職だけを並べる。
 // 検索の間 = 語に当たる設定を、まとまりごとの行と役職のカードで並べる (カードを押すと細かい頁)。
 // 値を変えられるのは CanEdit が真の間だけ (それ以外は値の文だけ出す)。
 internal sealed class RoleBrowser
@@ -154,8 +155,8 @@ internal sealed class RoleBrowser
     private static readonly Color SubText = new(0.78f, 0.8f, 0.86f, 1f);
     private static readonly Color Highlight = new(1f, 0.88f, 0.4f, 1f);
     private const float ChipH = 0.36f;
-    private const float CardGap = 0.07f;
-    private const int SortCount = 3;   // 0 = 標準・1 = 出現率の高い順・2 = 名前
+    private const float CardGap = 0.07f, HeadH = 0.27f, StyleH = 0.34f;
+    private const int SortCount = 3;   // 0 = 持ち味ごと・1 = 出現率の高い順・2 = 名前
     private const int SummaryLines = 10;
 
     private readonly float W, H, ListW, SideW, CardW;
@@ -167,7 +168,10 @@ internal sealed class RoleBrowser
 
     // 開き直しても残す
     private TabGroup _team = TabGroup.ImpostorRoles;
-    private bool _enabledOnly;
+    private bool _active;        // 「出る役職」の一覧 (全部の陣営から、今出る役職だけ)
+    private readonly HashSet<RoleEntry> _kept = new();   // 「出る役職」を開いた後に止めた物 (押し間違えを戻せるよう、開き直すまで並べておく)
+    private RoleStyle? _style;   // 絞り込んでいる持ち味 (null = 全部)
+    private static readonly Dictionary<CustomRoles, int> LastChance = new();   // 止める前の出現率 (もう一度出す時に戻す)
     private int _sort;
     private int _bulkChance = 50, _bulkCount = 1;
 
@@ -178,15 +182,15 @@ internal sealed class RoleBrowser
     private Holder _side;
     private float _sideH;
     private ScrollView _list, _sideList;
-    private readonly List<(RoleEntry e, Button card, Label values, Label name, CrewMeter meter)> _cards = new();
-    private bool _growIn;   // 次に組んだ一覧で出現率の棒を 0 から伸ばす (区分を開いた時)
+    private readonly List<RoleCard> _cards = new();
+    private readonly List<(RoleEntry e, Button card, Label values, Label name)> _hits = new();   // 検索の結果のカード
+    private bool _growIn;   // 次に組んだ一覧のカードを下から上げ、出現率の棒を 0 から伸ばす (区分を開いた時)
     private readonly List<RoleEntry> _listed = new();   // 一覧に並べている役職の欄 (外で値が変わった時に並びが変わったかを比べる)
     private Button _resetBtn, _undoBtn;
     private Slider _slider;
     private MenuOpt _slideOpt;
     private float _slideAt;
     private bool _pendingSide;   // つまみを引いている間に出る行が変わった (離したら右の欄を作り直す)
-    private bool _relayout;      // カードの高さを揃え直す (次に指を離している Tick で組み直す)
     private bool _sideDirty;     // 当てた物が変わった (次の Tick で右の欄を書き直す)
     private string _query = "";
     private string[] _tokens = Array.Empty<string>();
@@ -198,9 +202,9 @@ internal sealed class RoleBrowser
     {
         W = width;
         H = height;
-        ListW = (float)Math.Round(width * 0.56f, 2);
+        ListW = (float)Math.Round(width * 0.6f, 2);
         SideW = width - ListW - 0.15f;
-        CardW = ListW - 0.2f;
+        CardW = ListW - 0.18f;
         _tag = tag;
         _editor = new OptEditor(OnShownChanged, AfterEdit, CanEdit);
     }
@@ -211,10 +215,13 @@ internal sealed class RoleBrowser
     public bool Searching => _tokens.Length > 0;
 
     // 画面に付ける (前の画面の物は捨てる)。新しく開いた時は 1 枚目から
-    public void Attach(UiScreen screen, TabGroup team, string query)
+    public void Attach(UiScreen screen, TabGroup team, bool active, string query)
     {
         _screen = screen;
         _team = team;
+        _active = active;
+        _style = null;
+        _kept.Clear();
         SetQueryText(query);
         _open = null;
         _hover = null;
@@ -224,8 +231,6 @@ internal sealed class RoleBrowser
 
     public void Detach()
     {
-        // 画面を捨てた後に動きの後始末 (壊れた物を握ったまま次に開くまで残さない)
-        UiFx.Clear();
         _screen?.Clear();
         _screen = null;
         ChipScreen?.Clear();
@@ -238,13 +243,14 @@ internal sealed class RoleBrowser
         _slideOpt = null;
         _resetBtn = _undoBtn = null;
         _cards.Clear();
+        _hits.Clear();
         _listed.Clear();
+        _kept.Clear();
         _editor.Clear();
         _open = _hover = null;
         _tokens = Array.Empty<string>();
         _query = "";
         _pendingSide = false;
-        _relayout = false;
     }
 
     private void SetQueryText(string q)
@@ -254,11 +260,17 @@ internal sealed class RoleBrowser
     }
 
     // 区分と検索の語を決めて組み直す (検索の語を打ち進めた時は開いている細かい頁を閉じない)
-    public void Show(TabGroup team, string query)
+    public void Show(TabGroup team, bool active, string query)
     {
         bool was = Searching;
-        bool teamChanged = team != _team;
+        bool teamChanged = team != _team || active != _active;
         _team = team;
+        _active = active;
+        if (teamChanged)
+        {
+            _style = null;
+            _kept.Clear();
+        }
         SetQueryText(query);
         if (teamChanged || Searching != was)
         {
@@ -278,6 +290,7 @@ internal sealed class RoleBrowser
         _sideList?.Remember();
         _sideList = null;
         _cards.Clear();
+        _hits.Clear();
         _listed.Clear();
         _editor.Clear();
         _side = null;
@@ -285,16 +298,20 @@ internal sealed class RoleBrowser
         _slider = null;
         _resetBtn = _undoBtn = null;
         _pendingSide = false;
-        _relayout = false;
         ChipScreen?.Clear();
+        _parts.Clear();
+        _nextPart = 0;
         _screen.Set(_open != null && !SideEdit ? DetailPage(_open) : Searching ? SearchPage() : ListPage());
         if (_growIn)
         {
             _growIn = false;
-            // 上から順に少しずつ遅らせて伸ばす (全部で 0.3 秒ほど・操作は待たせない)
-            int i = 0;
-            foreach (var c in _cards)
-                if (c.meter != null) c.meter.GrowIn(Math.Min(i++ * 0.012f, 0.3f));
+            // 上から順に少しずつ遅らせる (見えている所だけ・全部で 0.3 秒ほど・操作は待たせない)
+            for (int i = 0; i < _cards.Count && i < 16; i++)
+            {
+                float delay = i / 2 * 0.025f;
+                _cards[i].RiseIn(delay);
+                _cards[i].GrowIn(delay);
+            }
         }
     }
 
@@ -313,68 +330,209 @@ internal sealed class RoleBrowser
     private Widget ListPage()
     {
         var cards = new Stack(false) { Gap = CardGap, Width = CardW };
-        float half = (CardW - CardGap) / 2f;
         var visible = Visible();
-        int n = visible.Count;
-        for (int i = 0; i < n; i += 2)
+        _listed.AddRange(visible);
+        _parts.Clear();
+        _nextPart = 0;
+        // 見出しごとのまとまり (持ち味か陣営)。並べ替えている時・1 つに絞っている時は見出しを置かない
+        bool heads = _active || _sort == 0 && _style == null;
+        int at = 0;
+        while (at < visible.Count)
         {
-            // 横に並ぶ 2 枚は人形の段の数を揃える (カードの高さが揃う)
-            var b = i + 1 < n ? visible[i + 1] : null;
-            int rows = Math.Max(MeterRows(visible[i]), b != null ? MeterRows(b) : 1);
-            var line = new Stack(true) { Gap = CardGap, Align = Align.Start };
-            cards.Add(line);
-            line.Add(Card(visible[i], half, true, rows));
-            _listed.Add(visible[i]);
-            if (b == null) continue;
-            line.Add(Card(b, half, true, rows));
-            _listed.Add(b);
+            int end = visible.Count;
+            if (heads)
+            {
+                end = at + 1;
+                while (end < visible.Count && GroupOf(visible[end]) == GroupOf(visible[at])) end++;
+                int from = at, to = end;
+                _parts.Add(() =>
+                {
+                    var head = GroupHead(visible, from, to);
+                    return from == 0 ? head : new Stack(false, new Spacer(CardW, 0.02f), head) { Gap = CardGap, Width = CardW };
+                });
+            }
+            for (int i = at; i < end; i += 2)
+            {
+                int n = i, last = end;
+                _parts.Add(() => Row(visible, n, last));
+            }
+            at = end;
         }
-        if (n == 0) cards.Add(new Label(Tr("RoleBrowser.NoMatch"), 1.6f) { Color = SubText, Width = CardW, TextAlign = TextAlignmentOptions.Center });
+        // 見える所だけ先に作り、残りは次のフレームから少しずつ足す (役職の多い陣営でも、押した時に引っ掛からない)。
+        // 前に下の方までスクロールしていた時は、その位置を出せるよう全部作る
+        _listTag = $"{_tag}:{(_active ? "active" : _team)}:{_sort}:{_style}:{Compact}";
+        int firstParts = ScrollView.RememberedY(_listTag) > 0.01f ? int.MaxValue : Compact ? 13 : 8;
+        while (_nextPart < _parts.Count && _nextPart < firstParts) cards.Add(_parts[_nextPart++]());
+        if (visible.Count == 0)
+            cards.Add(new Label(Tr(_active ? "RoleBrowser.NoActive" : "RoleBrowser.NoMatch"), 1.6f) { Color = SubText, Width = CardW, TextAlign = TextAlignmentOptions.Center });
 
         bool outside = ChipScreen != null && ChipScreen.Alive;
         if (outside) ChipScreen.Set(Chips(ChipScreen.MaxWidth));
-        float listH = outside ? H : H - ChipH * 2f - 0.17f;
-        _list = new ScrollView(new Vector2(ListW, listH), cards) { Tag = _tag + ":" + _team + (_enabledOnly ? "+" : "") + _sort };
-        _sideH = listH;
-        _side = new Holder(new Vector2(SideW, listH), SideContent());
-        var body = new Stack(true, _list, _side) { Gap = 0.15f, Align = Align.Start };
+        var styles = StyleBar();
+        float listH = H - (styles != null ? StyleH + 0.08f : 0f) - (outside ? 0f : ChipH + 0.12f);
+        _list = new ScrollView(new Vector2(ListW, listH), cards) { Tag = _listTag };
+        _sideH = outside ? H : H - ChipH - 0.12f;
+        _side = new Holder(new Vector2(SideW, _sideH), SideContent());
+        Widget left = styles == null ? _list : new Stack(false, styles, _list) { Gap = 0.08f, Width = ListW };
+        var body = new Stack(true, left, _side) { Gap = 0.15f, Align = Align.Start };
         if (outside) return body;
         return new Stack(false, Chips(W), body) { Gap = 0.12f, Width = W };
     }
 
-    // 絞り込みと並べ替えの札 (幅いっぱいの札を縦に並べる)
-    private Widget Chips(float width)
+    private static bool Compact => Main.CompactRoleCards.Value;
+
+    // 一覧の行 (見出しか、横に並ぶ 2 枚のカード) の作り方。_nextPart から先はまだ作っていない
+    private readonly List<Func<Widget>> _parts = new();
+    private int _nextPart;
+    private string _listTag;
+    private const float PumpMs = 5f;
+
+    private Widget Row(List<RoleEntry> list, int i, int end)
     {
-        var col = new Stack(false) { Gap = 0.05f, Width = width, Align = Align.Start };
-        col.Add(Chip(Tr("RoleBrowser.EnabledOnly"), new Color(0.6f, 1f, 0.6f), _enabledOnly, width, () => { _enabledOnly = !_enabledOnly; _open = null; Rebuild(); }));
-        col.Add(Chip(Tr("RoleBrowser.Sort" + _sort), new Color(0.78f, 0.78f, 0.84f), false, width, () => { _sort = (_sort + 1) % SortCount; Rebuild(); }));
-        return col;
+        float half = (CardW - CardGap) / 2f;
+        var line = new Stack(true) { Gap = CardGap, Align = Align.Start };
+        line.Add(MakeCard(list[i], half));
+        if (i + 1 < end) line.Add(MakeCard(list[i + 1], half));
+        // 足す時も左に揃うよう、幅の決まった箱に入れる
+        return new Stack(false, line) { Width = CardW };
     }
 
-    private static Button Chip(string text, Color c, bool on, float width, Action click)
+    // まだ作っていない行を、時間の許す分だけ足す
+    private void Pump()
     {
-        var label = new Label(text, 1.15f) { TextAlign = TextAlignmentOptions.Center, Bold = true, Color = on ? new Color(0.08f, 0.08f, 0.1f) : c, Width = width - 0.1f, MinFontSize = 0.75f };
-        var b = new Button(label, click) { Size = new Vector2(width, ChipH * 0.9f), MinSize = Vector2.zero, Padding = new Vector2(0.04f, 0.02f), Color = c };
-        if (on) b.Fill = c;
-        return b;
+        if (_nextPart >= _parts.Count || _list == null || Searching || _screen == null || !_screen.Alive) return;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        do
+        {
+            var chunk = new Stack(false) { Gap = CardGap, Width = CardW };
+            for (int k = 0; k < 3 && _nextPart < _parts.Count; k++) chunk.Add(_parts[_nextPart++]());
+            _list.Append(chunk, CardGap);
+        }
+        while (_nextPart < _parts.Count && sw.Elapsed.TotalMilliseconds < PumpMs);
     }
+
+    private RoleCard MakeCard(RoleEntry e, float width)
+    {
+        var card = new RoleCard(e, width, Compact, CompactMeter)
+        {
+            OnOpen = () => OnCard(e),
+            OnToggle = Editable && e.IsRole && !e.Chance.Fixed ? () => Toggle(e) : null,
+            OnHover = () => ShowSide(e),
+            OnUnhover = () => { if (_hover == e) ShowSide(null); },
+            Selected = () => _open == e,
+        };
+        _cards.Add(card);
+        return card;
+    }
+
+    // ---- 見出し (持ち味・陣営) ----
+
+    private int GroupOf(RoleEntry e) => _active ? Array.IndexOf(RoleCatalog.Tabs, e.Tab) : e.IsRole ? (int)StyleOf(e) : -1;
+
+    private static RoleStyle StyleOf(RoleEntry e) => e.Role is CustomRoles r ? RoleStyles.Of(r) : RoleStyle.Other;
+
+    private Widget GroupHead(List<RoleEntry> list, int from, int to)
+    {
+        var first = list[from];
+        int on = 0;
+        for (int i = from; i < to; i++) if (list[i].IsRole && list[i].On) on++;
+        string icon = _active ? TeamIcon(first.Tab) : first.IsRole ? RoleStyles.Icon(StyleOf(first)) : VanillaArt.Cog;
+        string name = _active ? Category(first) : first.IsRole ? RoleStyles.Name(StyleOf(first)) : Tr("RoleBrowser.Common");
+        var c = MenuOpt.Readable(_active ? GameSettingMenuPatch.CatColor(first.Tab) : Color.Lerp(GameSettingMenuPatch.CatColor(_team), Color.white, 0.35f));
+        string count = !first.IsRole ? "" : _active ? $"  <size=75%><color=#9AA3B5>{on}</color></size>" : $"  <size=75%><color=#9AA3B5>{on} / {to - from}</color></size>";
+        var line = new Stack(true) { Gap = 0.08f, Align = Align.Start };
+        line.Add(VanillaArt.Icon(icon, HeadH - 0.03f, c));
+        line.Add(new Label(name + count, 1.5f) { Bold = true, Color = c, NoWrap = true });
+        return line;
+    }
+
+    internal static string TeamIcon(TabGroup tab) => tab switch
+    {
+        TabGroup.ImpostorRoles => VanillaArt.Impostor,
+        TabGroup.MadmateRoles => VanillaArt.Viper,
+        TabGroup.CrewmateRoles => VanillaArt.Angel,
+        TabGroup.NeutralRoles => VanillaArt.Star,
+        TabGroup.UnitRoles => VanillaArt.Crowd,
+        TabGroup.Addons => VanillaArt.Camera,
+        _ => VanillaArt.Cog,
+    };
+
+    // 持ち味の絵の札 (1 列)。押すとその持ち味だけを並べ、もう一度押すと全部へ戻る。種類が少ない陣営では出さない
+    private Widget StyleBar()
+    {
+        if (_active) return null;
+        var styles = new SortedSet<RoleStyle>();
+        foreach (var e in RoleCatalog.Of(_team))
+            if (e.IsRole && e.Listed) styles.Add(StyleOf(e));
+        if (styles.Count < 3) { _style = null; return null; }
+        const float gap = 0.025f, allW = 0.42f;
+        float w = Math.Min((ListW - allW - gap * styles.Count) / styles.Count, 0.42f);
+        var accent = GameSettingMenuPatch.CatColor(_team);
+        var bar = new Stack(true) { Gap = gap, Align = Align.Start };
+        bar.Add(StyleChip(new Label(Tr("RoleBrowser.All"), 1.2f) { Bold = true, NoWrap = true, Width = allW - 0.08f, MinFontSize = 0.7f, TextAlign = TextAlignmentOptions.Center }, null, allW, accent));
+        foreach (var st in styles)
+            bar.Add(StyleChip(VanillaArt.Icon(RoleStyles.Icon(st), Math.Min(w - 0.02f, StyleH - 0.07f), Color.white), st, w, accent));
+        return new Stack(false, bar) { Width = ListW };
+    }
+
+    private Widget StyleChip(Widget face, RoleStyle? style, float w, Color accent)
+    {
+        bool on = _style == style;
+        return new IconChip(new Vector2(w, StyleH), face, on, accent, () =>
+        {
+            Tooltip.Hide();
+            _style = on ? null : style;
+            _open = _hover = null;
+            _growIn = true;
+            Rebuild();
+        })
+        { Tip = style is RoleStyle s ? $"<b>{RoleStyles.Name(s)}</b>\n{Tr("RoleStyle." + s + ".Info")}" : null };
+    }
+
+    // 並べ替えと、カードの詳しさの札 (幅いっぱいの札を縦に並べる)
+    private Widget Chips(float width)
+    {
+        const float gap = 0.06f;
+        var row = new Stack(true) { Gap = gap, Align = Align.Start };
+        var ink = new Color(0.78f, 0.8f, 0.86f);
+        float w = _active ? width : (width - gap) / 2f;
+        if (!_active) row.Add(Chip(Tr("RoleBrowser.Sort" + _sort), ink, w, () => { _sort = (_sort + 1) % SortCount; Rebuild(); }));
+        row.Add(Chip(Tr(Compact ? "RoleBrowser.ViewCompact" : "RoleBrowser.ViewFull"), ink, w, () => { Main.CompactRoleCards.Value = !Compact; Rebuild(); }));
+        return row;
+    }
+
+    private static Widget Chip(string text, Color c, float width, Action click)
+        => new IconChip(new Vector2(width, ChipH * 0.9f), new Label(text, 1.2f) { TextAlign = TextAlignmentOptions.Center, Bold = true, NoWrap = true, Color = c, Width = width - 0.12f, MinFontSize = 0.7f }, false, c, click);
 
     private List<RoleEntry> Visible()
     {
         var list = new List<RoleEntry>();
+        if (_active)
+        {
+            foreach (var tab in RoleCatalog.Tabs)
+                foreach (var e in RoleCatalog.Of(tab))
+                {
+                    if (!e.IsRole || !e.Listed) continue;
+                    if (e.On) _kept.Add(e);
+                    if (_kept.Contains(e)) list.Add(e);
+                }
+            return list;
+        }
         foreach (var e in RoleCatalog.Of(_team))
         {
             if (!e.Listed) continue;
-            if (_enabledOnly && !(e.IsRole && e.On)) continue;
+            if (_style != null && !(e.IsRole && StyleOf(e) == _style)) continue;
             list.Add(e);
         }
-        if (_sort == 0 || list.Count < 2) return list;
+        if (list.Count < 2) return list;
         var order = new Dictionary<RoleEntry, int>();
         for (int i = 0; i < list.Count; i++) order[list[i]] = i;
         list.Sort((x, y) =>
         {
             int c = 0;
-            if (_sort == 1) c = (y.IsRole ? y.Chance.Item.GetInt() : -1).CompareTo(x.IsRole ? x.Chance.Item.GetInt() : -1);
+            // 持ち味ごと: 役職でない共通の設定は最後へ。同じ持ち味の中は登録の順
+            if (_sort == 0) c = (x.IsRole ? (int)StyleOf(x) : int.MaxValue).CompareTo(y.IsRole ? (int)StyleOf(y) : int.MaxValue);
+            else if (_sort == 1) c = (y.IsRole ? y.Chance.Item.GetInt() : -1).CompareTo(x.IsRole ? x.Chance.Item.GetInt() : -1);
             else if (_sort == 2) c = string.CompareOrdinal(SettingsSearch.Normalize(x.Title), SettingsSearch.Normalize(y.Title));
             return c != 0 ? c : order[x].CompareTo(order[y]);
         });
@@ -406,61 +564,61 @@ internal sealed class RoleBrowser
 
     // 人数の人形を小さく 15 人まで並べるか、大きく 3 人まで並べて残りは数字にするか (手元の設定)
     private static bool CompactMeter => Main.CompactCrewMeter.Value;
-    private static int MeterRows(RoleEntry e) =>
-        e.IsRole ? CrewMeter.RowsFor(CompactMeter, e.On, e.Count != null, CountOf(e)) : 1;
 
-    // narrow = 2 列の一覧のカード (名前+出現率と人数の 1 行・説明は右の欄だけ)。検索の結果は幅いっぱいで説明つき
-    private Widget Card(RoleEntry e, float width, bool narrow, int meterRows = 1)
+    // 検索の結果のカード (幅いっぱい・説明つき)
+    private Widget HitCard(RoleEntry e, float width)
     {
         bool on = !e.IsRole || e.On;
-        float pad = narrow ? 0.09f : 0.14f;
-        Label name, values = null;
-        CrewMeter meter = null;
-        Widget body;
-        if (narrow)
-        {
-            float textW = width - pad * 2f;
-            name = new Label(e.Title, 1.6f) { Width = textW, MinFontSize = 1.05f, Bold = true, Color = NameColor(e), Align = Align.Start };
-            // 役職は人数をクルーの人形・出現率を棒で見せる (まとまりは項目の数の字)
-            Widget under;
-            if (e.IsRole) under = meter = new CrewMeter(textW, e.Color, e.On, ChanceOf(e), e.Count != null, CountOf(e), CompactMeter, meterRows) { Align = Align.Start };
-            else under = values = new Label(CardValues(e), 1.3f) { Width = textW, Bold = true, Color = on ? Color.white : Gray, Align = Align.Start };
-            body = new Stack(false, name, under) { Gap = 0.02f, Width = textW, Align = Align.Start };
-        }
-        else
-        {
-            name = new Label(e.Title, 1.9f) { Width = width - 1.0f, Bold = true, Color = NameColor(e), Align = Align.Start };
-            var desc = new Label(e.Blurb, 1.3f) { Width = width - 1.0f, Color = on ? SubText : Gray, Align = Align.Start };
-            values = new Label(CardValues(e), 1.35f) { Width = 0.9f, TextAlign = TextAlignmentOptions.Right, Bold = true, Color = on ? Color.white : Gray };
-            var text = new Stack(false, name) { Gap = 0.01f, Width = width - 1.25f };
-            if (desc.Content.Length > 0) text.Add(desc);
-            body = new Stack(true, text, values) { Gap = 0.1f };
-        }
+        var name = new Label(e.Title, 1.9f) { Width = width - 1.75f, Bold = true, Color = NameColor(e), Align = Align.Start };
+        string about = e.Role is CustomRoles r ? RoleStyles.Short(r) : e.Blurb;
+        var desc = new Label(about, 1.15f) { Width = width - 1.75f, Color = on ? SubText : Gray, Align = Align.Start };
+        var values = new Label(CardValues(e), 1.35f) { Width = 0.9f, TextAlign = TextAlignmentOptions.Right, Bold = true, Color = on ? Color.white : Gray };
+        var text = new Stack(false, name) { Gap = 0.01f, Width = width - 1.75f };
+        if (desc.Content.Length > 0) text.Add(desc);
+        var body = new Stack(true, VanillaArt.Icon(e.Role is CustomRoles role ? RoleStyles.Icon(role) : VanillaArt.Cog, 0.34f, Color.Lerp(e.Color, Color.white, 0.25f), on ? 1f : 0.6f), text, values) { Gap = 0.1f };
         var card = new Button(body, () => OnCard(e))
         {
             Size = new Vector2(width, 0f),
             MinSize = new Vector2(width, 0.55f),
-            Padding = new Vector2(pad, 0.07f),
+            Padding = new Vector2(0.14f, 0.07f),
             Color = CardColor(e),
             Badge = true,
             BadgeOn = DetailChanged(e),
-            // 選んだカードは中を薄く塗る (選び直しは塗りの色だけ書き換える)
-            Fill = narrow && SideEdit ? SelectFill(e) : null,
-            OnHover = () => { if (narrow) ShowSide(e); },
-            OnUnhover = () => { if (narrow && _hover == e) ShowSide(null); },
         };
-        _cards.Add((e, card, values, name, meter));
+        _hits.Add((e, card, values, name));
         return card;
     }
 
-    private static int ChanceOf(RoleEntry e) => e.Chance?.Item.GetInt() ?? 0;
-    private static int CountOf(RoleEntry e) => e.Count?.Item.GetInt() ?? 0;
-
-    // 選んだカードは濃く、出る役職は薄く陣営の色で塗る
-    private Color SelectFill(RoleEntry e) =>
-        e == _open ? Color.Lerp(Color.black, e.Color, 0.32f)
-        : e.IsRole && e.On ? Color.Lerp(Color.black, e.Color, 0.12f)
-        : Color.black;
+    // 出す/止めるを切り替える。止める前の出現率を覚えておき、もう一度出す時はそこへ戻す (覚えが無ければ最大)
+    private void Toggle(RoleEntry e)
+    {
+        var c = e.Chance;
+        if (c == null || !Editable || e.Role is not CustomRoles role) return;
+        int next;
+        bool countUp = false;
+        if (e.On)
+        {
+            LastChance[role] = c.Index;
+            next = 0;
+        }
+        else
+        {
+            next = c.Index > 0 ? c.Index : LastChance.TryGetValue(role, out int last) && last > 0 && last < c.Count ? last : c.Count - 1;
+            countUp = e.Count != null && e.Count.Item.GetInt() <= 0;
+        }
+        OptHistory.BeginGroup();
+        bool any;
+        try
+        {
+            any = next != c.Index && SetIndex(c, next);
+            // 出現率があっても人数が 0 なら出ない → 1 人にする
+            if (countUp) any |= SetIndex(e.Count, e.Count.IndexForInput("1"));
+        }
+        finally { OptHistory.EndGroup(); }
+        if (!any) return;
+        AfterEdit(c);
+        RefreshView();
+    }
 
     private void OnCard(RoleEntry e)
     {
@@ -508,8 +666,7 @@ internal sealed class RoleBrowser
     private void Select(RoleEntry e)
     {
         _open = e;
-        foreach (var (s, card, _, _, _) in _cards)
-            if (card.FillRenderer) card.FillRenderer.color = SelectFill(s);
+        foreach (var card in _cards) card.PaintFrame();
         RefreshSide();
     }
 
@@ -517,6 +674,7 @@ internal sealed class RoleBrowser
     {
         if (SideEdit && _open != null) return SideEditor(_open);
         if (_hover != null) return Summary(_hover);
+        if (_active) return Lineup();
         if (Editable && HasRoles()) return Bulk();
         return new Stack(false,
             new Label(Tr("RoleBrowser.Hint"), 1.3f) { Color = SubText, Width = SideW, Align = Align.Start }) { Gap = 0.12f, Width = SideW };
@@ -531,17 +689,22 @@ internal sealed class RoleBrowser
 
     private static string Category(RoleEntry e) => Tr("MenuCat." + e.Tab);
 
-    private static Widget Hero(float width, RoleEntry e, Widget tools = null) => SectionPage.Hero(width, e.Color, e.Title, Category(e), tools);
+    private static Widget Hero(float width, RoleEntry e, Widget tools = null, bool slide = true)
+    {
+        string sub = e.Role is CustomRoles r && RoleStyles.Of(r) != RoleStyle.Other ? $"{Category(e)} ・ {RoleStyles.Name(RoleStyles.Of(r))}" : Category(e);
+        return new RoleHero(width, e.Color, e.Title, sub, e.Role is CustomRoles role ? RoleStyles.Icon(role) : VanillaArt.Cog, e.IsRole, tools, slide);
+    }
 
     private Widget Summary(RoleEntry e)
     {
         var col = new Stack(false) { Gap = 0.03f, Width = SideW };
         col.Add(Hero(SideW, e));
         col.Add(new Spacer(0.1f, 0.03f));
-        if (e.Blurb.Length > 0) col.Add(new Label(e.Blurb, 1.35f) { Color = SubText, Width = SideW, Align = Align.Start });
-        col.Add(new Spacer(0.1f, 0.06f));
-        int n = 0;
-        foreach (var opt in e.Opts)
+        // 何をする役職かを先に、今の設定を後に
+        string about = e.Role is CustomRoles role ? RoleStyles.Short(role) : e.Blurb;
+        if (about.Length > 0) col.Add(new Label(about, 1.3f) { Color = Color.white, Width = SideW, Align = Align.Start });
+        col.Add(new Spacer(0.1f, 0.07f));
+        int n = 0;        foreach (var opt in e.Opts)
         {
             if (opt.IsText || !opt.Shown) continue;
             if (n++ >= SummaryLines)
@@ -549,7 +712,7 @@ internal sealed class RoleBrowser
                 col.Add(new Label("…", 1.35f) { Width = SideW, Align = Align.Start, Color = SubText });
                 break;
             }
-            col.Add(new Label($"{opt.Label}{(opt.Changed ? OptEditor.ChangedMark : "")}: {ValueText(opt)}", 1.35f) { Width = SideW, Align = Align.Start, MinFontSize = 0.9f, NoWrap = true });
+            col.Add(new Label($"<color=#B4BAC8>{opt.Label}{(opt.Changed ? OptEditor.ChangedMark : "")}</color>  <b>{ValueText(opt)}</b>", 1.25f) { Width = SideW, Align = Align.Start, MinFontSize = 0.9f, NoWrap = true });
         }
         return col;
     }
@@ -562,21 +725,60 @@ internal sealed class RoleBrowser
         return opt.Display();
     }
 
+    // ---- 今の配役の内訳 (「出る役職」で何も選んでいない時の右の欄) ----
+
+    private Widget Lineup()
+    {
+        var col = new Stack(false) { Gap = 0.07f, Width = SideW };
+        int all = 0;
+        var rows = new Stack(false) { Gap = 0.07f, Width = SideW };
+        foreach (var tab in RoleCatalog.Tabs)
+        {
+            int sure = 0, maybe = 0;
+            foreach (var e in RoleCatalog.Of(tab))
+            {
+                if (!e.IsRole || !e.Listed || !e.On) continue;
+                int people = e.Count?.Item.GetInt() ?? 1;
+                if (e.Chance.Item.GetInt() >= 100) sure += people;
+                else maybe += people;
+                all++;
+            }
+            if (sure + maybe == 0) continue;
+            var c = MenuOpt.Readable(GameSettingMenuPatch.CatColor(tab));
+            var line = new Stack(true) { Gap = 0.08f, Align = Align.Start };
+            line.Add(VanillaArt.Icon(TeamIcon(tab), 0.28f, c));
+            var parts = new List<string>();
+            if (sure > 0) parts.Add(string.Format(Tr("RoleBrowser.Sure"), sure));
+            if (maybe > 0) parts.Add(string.Format(Tr("RoleBrowser.Maybe"), maybe));
+            line.Add(new Stack(false,
+                new Label(Tr("MenuCat." + tab), 1.3f) { Bold = true, Color = c, Width = SideW - 0.4f, Align = Align.Start },
+                new Label(string.Join("   ", parts), 1.15f) { Width = SideW - 0.4f, Color = Color.white, Align = Align.Start }) { Gap = 0f, Width = SideW - 0.4f });
+            rows.Add(line);
+        }
+        col.Add(SectionPage.Hero(SideW, new Color(0.55f, 0.9f, 0.6f), Tr("MenuCat.Active"), string.Format(Tr("RoleBrowser.ActiveCount"), all)));
+        col.Add(rows);
+        col.Add(new Label(Tr(all == 0 ? "RoleBrowser.ActiveEmptyHint" : "RoleBrowser.ActiveHint"), 1.15f) { Color = SubText, Width = SideW, Align = Align.Start });
+        return col;
+    }
+
     // ---- 区分ぜんぶを一度に変える (何も選んでいない時の右の欄) ----
 
     private Widget Bulk()
     {
         string team = Tr("MenuCat." + _team);
         var col = new Stack(false) { Gap = 0.08f, Width = SideW };
-        string head = string.Format(Tr("RoleBrowser.BulkTeam"), team);
-        col.Add(SectionPage.Hero(SideW, GameSettingMenuPatch.CatColor(_team), team, head));
-        col.Add(new Label(string.Format(Tr("RoleBrowser.EnabledBig"), EnabledIn(), CountIn()), 2.4f) { Bold = true, Width = SideW, Align = Align.Start });
-        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.35f) { Color = SubText, Width = SideW, Align = Align.Start });
+        string head = _style is RoleStyle st ? RoleStyles.Name(st) : Tr("RoleBrowser.BulkAll");
+        string icon = _style is RoleStyle si ? RoleStyles.Icon(si) : TeamIcon(_team);
+        col.Add(new RoleHero(SideW, GameSettingMenuPatch.CatColor(_team), team, head, icon, true, null, false));
+        col.Add(new Label(string.Format(Tr("RoleBrowser.EnabledBig"), EnabledIn(), CountIn()), 2.2f) { Bold = true, Width = SideW, Align = Align.Start });
+        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.2f) { Color = SubText, Width = SideW, Align = Align.Start });
+        col.Add(new Spacer(0.1f, 0.04f));
+        col.Add(new Label(string.Format(Tr("RoleBrowser.BulkTeam"), CountIn()), 1.25f) { Bold = true, Width = SideW, Align = Align.Start });
         float third = (SideW - 0.16f) / 3f;
         col.Add(new Stack(true,
-            new Button("0%", () => ApplyBulk(true, 0), 1.4f) { Size = new Vector2(third, 0.4f) },
-            new Button("100%", () => ApplyBulk(true, 100), 1.4f) { Size = new Vector2(third, 0.4f) },
-            new Button(Tr("SettingsUI.Undo"), Undo, 1.2f) { Size = new Vector2(third, 0.4f), Color = UndoColor }) { Gap = 0.08f });
+            new Button("0%", () => ApplyBulk(true, 0), 1.4f) { Size = new Vector2(third, 0.36f) },
+            new Button("100%", () => ApplyBulk(true, 100), 1.4f) { Size = new Vector2(third, 0.36f) },
+            new Button(new Label(Tr("SettingsUI.Undo"), 1.2f) { Width = third - 0.14f, NoWrap = true, MinFontSize = 0.6f, TextAlign = TextAlignmentOptions.Center }, Undo) { Size = new Vector2(third, 0.36f), Padding = new Vector2(0.05f, 0.02f), Color = UndoColor }) { Gap = 0.08f });
         col.Add(BulkStepper(string.Format(Tr("RoleBrowser.ChanceTo"), _bulkChance),
             () => { _bulkChance = Math.Max(0, _bulkChance - 10); ShowSide(null); },
             () => { _bulkChance = Math.Min(100, _bulkChance + 10); ShowSide(null); },
@@ -592,9 +794,9 @@ internal sealed class RoleBrowser
     {
         const float step = 0.36f;
         return new Stack(true,
-            new Button("-", minus, 1.5f) { Size = new Vector2(step, 0.4f) },
-            new Button(new Label(label, 1.2f) { TextAlign = TextAlignmentOptions.Center, Width = SideW - step * 2f - 0.4f, MinFontSize = 0.8f }, apply) { Size = new Vector2(SideW - step * 2f - 0.16f, 0.4f) },
-            new Button("+", plus, 1.5f) { Size = new Vector2(step, 0.4f) }) { Gap = 0.08f };
+            new Button("-", minus, 1.5f) { Size = new Vector2(step, 0.36f) },
+            new Button(new Label(label, 1.2f) { TextAlign = TextAlignmentOptions.Center, Width = SideW - step * 2f - 0.4f, MinFontSize = 0.8f }, apply) { Size = new Vector2(SideW - step * 2f - 0.16f, 0.36f) },
+            new Button("+", plus, 1.5f) { Size = new Vector2(step, 0.36f) }) { Gap = 0.08f };
     }
 
     private IEnumerable<RoleEntry> TeamRoles()
@@ -776,50 +978,22 @@ internal sealed class RoleBrowser
     // カードの値と縁の色だけを今の値に (作り直さない)
     public void RefreshCards()
     {
-        foreach (var (e, card, values, name, meter) in _cards)
+        foreach (var card in _cards) card.Refresh(true);
+        foreach (var (e, card, values, name) in _hits)
         {
             if (!card.BackRenderer) continue;
             bool on = !e.IsRole || e.On;
             card.SetColor(CardColor(e));
             card.SetBadge(DetailChanged(e));
-            if (meter != null)
-            {
-                bool was = meter.On;
-                meter.Set(e.Color, on, ChanceOf(e), CountOf(e), true);
-                if (was != on) Flip(e, card, on);
-            }
             // 字はゲーム側へ写すたびに費用が掛かるので、変わったカードだけ書く
-            if (values != null && values.Built)
+            if (values.Built)
             {
                 string v = CardValues(e);
                 if (v != values.Content) values.SetText(v);
                 values.Built.color = on ? Color.white : Gray;
             }
             if (name.Built) name.Built.color = NameColor(e);
-            if (SideEdit && card.FillRenderer) card.FillRenderer.color = SelectFill(e);
         }
-        // 人形の段の数が変わった組があれば、カードの高さを揃え直すために組み直す (つまみを離してから)
-        if (!Searching)
-            for (int i = 0; i < _cards.Count; i += 2)
-            {
-                var a = _cards[i].meter;
-                var b = i + 1 < _cards.Count ? _cards[i + 1].meter : null;
-                if (a == null && b == null) continue;
-                int need = Math.Max(a?.NeedRows ?? 1, b?.NeedRows ?? 1);
-                if ((a != null && a.Rows != need) || (b != null && b.Rows != need)) { _relayout = true; break; }
-            }
-    }
-
-    // 出す/止めるが切り替わったカード: 出したら弾んで陣営の色に光り、止めたら少し沈む
-    private void Flip(RoleEntry e, Button card, bool on)
-    {
-        var t = card.BackRenderer ? card.BackRenderer.transform.parent : null;
-        if (!t) return;
-        UiFx.Pop(t, on ? 0.07f : -0.04f, on ? 0.2f : 0.16f);
-        var fill = card.FillRenderer;
-        if (!on || !fill) return;
-        var flash = Color.Lerp(Color.black, e.Color, 0.65f);
-        UiFx.Play(fill, UiFx.ChannelColor, 0.35f, p => fill.color = Color.Lerp(flash, SelectFill(e), UiFx.EaseOut(p)));
     }
 
     // 外 (ほかの頁・プリセット・コマンド・取り消し) で値を変えた後。並びが変わっていれば組み直し、そうでなければ値だけ書き直す
@@ -868,11 +1042,12 @@ internal sealed class RoleBrowser
         tools.Add(new Button("×", () => Select(null), 1.5f) { Size = new Vector2(btn, btn), Padding = Vector2.zero });
 
         var col = new Stack(false) { Gap = 0.05f, Width = SideW };
-        col.Add(Hero(SideW, e, tools));
+        col.Add(Hero(SideW, e, tools, false));
         // 何をする役職かの 1 行を見出しのすぐ下に (長い説明は設定の行の後ろ)。1 行に収まるよう縮める
-        const float blurbH = 0.2f;
-        bool blurb = e.Blurb.Length > 0;
-        if (blurb) col.Add(new Label(e.Blurb, 1.35f) { Color = SubText, Width = SideW, MaxLines = 2, MinFontSize = 1.0f, Align = Align.Start });
+        const float blurbH = 0.3f;
+        string about = e.Role is CustomRoles cr ? RoleStyles.Short(cr) : e.Blurb;
+        bool blurb = about.Length > 0;
+        if (blurb) col.Add(new Label(about, 1.2f) { Color = SubText, Width = SideW, MaxLines = 2, MinFontSize = 0.8f, Align = Align.Start });
 
         // 項目の行 (多い時はこの中だけスクロール)。出現率と人数は役職の色の枠にまとめ、0% / 100% のボタンを添える
         float rowW = SideW - 0.18f;
@@ -890,7 +1065,7 @@ internal sealed class RoleBrowser
                 continue;
             }
             bool inCore = opt == e.Chance || opt == e.Count;
-            var r = _editor.NarrowRow(opt, edit, inCore ? coreW : rowW, inCore ? 0f : indent * 0.2f);
+            var r = _editor.NarrowRow(opt, edit, inCore ? coreW : rowW, inCore ? 0f : indent * 0.2f, null, !inCore);
             r.Align = Align.Start;
             if (!inCore) { rows.Add(r); continue; }
             if (core == null)
@@ -934,7 +1109,7 @@ internal sealed class RoleBrowser
             if (share) bar.Add(ShareButton(e, bw, barH, 1.2f));
         }
 
-        float used = SectionPage.HeroH + 0.05f + (edit ? barH + 0.1f : 0f) + (blurb ? blurbH + 0.05f : 0f);
+        float used = RoleHero.H + 0.05f + (edit ? barH + 0.1f : 0f) + (blurb ? blurbH + 0.05f : 0f);
         // 値を変えて作り直しても同じ所を見せる (欄ごとの位置)
         _sideList = new ScrollView(new Vector2(SideW, Math.Max(_sideH - used, 1f)), rows) { Tag = _tag + ":side:" + (e.Root?.Name ?? e.Title) };
         col.Add(_sideList);
@@ -1048,6 +1223,10 @@ internal sealed class RoleBrowser
         float colW = W - 0.3f;
         var col = new Stack(false) { Gap = 0.08f, Width = colW };
         var watch = new List<MenuOpt>();
+        // 名前に当たった役職をいちばん上に、次に役職でない設定、最後に説明や設定の名前で当たった役職
+        var named = new List<(int rank, List<Widget> rows)>();
+        var others = new List<Widget>();
+        string asked = SettingsSearch.Normalize(_query);
 
         foreach (var (title, color, opts) in PlainGroups())
         {
@@ -1082,12 +1261,19 @@ internal sealed class RoleBrowser
                 foreach (var opt in e.Opts) hay.Append('\n').Append(SettingsSearch.Haystack(opt));
                 if (!SettingsSearch.AllIn(_tokens, hay.ToString())) continue;
                 HitCount++;
-                var card = Card(e, colW, false);
-                card.Align = Align.Start;
-                col.Add(card);
-                watch.AddRange(e.Opts);
                 // 役職の名前に当たった時はその設定を全部、そうでなければ当たった設定だけ
                 bool nameHit = SettingsSearch.AnyIn(_tokens, nameHay);
+                var to = others;
+                if (nameHit)
+                {
+                    // 名前がぴったり → 頭から合う → 途中で合う、の順
+                    string title = SettingsSearch.Normalize(e.Title);
+                    named.Add((title == asked ? 0 : title.StartsWith(asked, StringComparison.Ordinal) ? 1 : 2, to = new List<Widget>()));
+                }
+                var card = HitCard(e, colW);
+                card.Align = Align.Start;
+                to.Add(card);
+                watch.AddRange(e.Opts);
                 // 役職の設定の行は、カードの下に一段下げた地で並べる
                 const float under = 0.2f;
                 float subW = colW - under;
@@ -1098,11 +1284,15 @@ internal sealed class RoleBrowser
                     bool hit = SettingsSearch.AnyIn(_tokens, SettingsSearch.Haystack(opt));
                     if (!nameHit && !hit) continue;
                     var r = _editor.Row(opt, edit, 0.2f + Math.Max(0, opt.Depth - 1) * 0.2f, null, subW - OptEditor.PlatePad * 2f, hit ? MarkedLabel(opt) : null);
-                    col.Add(new Stack(true, new Spacer(under, 0.1f), OptEditor.Plated(r, subW, k++)) { Gap = 0f, Align = Align.Start });
+                    to.Add(new Stack(true, new Spacer(under, 0.1f), OptEditor.Plated(r, subW, k++)) { Gap = 0f, Align = Align.Start });
                 }
             }
         }
 
+        for (int rank = 2; rank >= 0; rank--)
+            for (int i = named.Count - 1; i >= 0; i--)
+                if (named[i].rank == rank) col.Children.InsertRange(0, named[i].rows);
+        col.Children.AddRange(others);
         if (HitCount == 0)
             col.Add(new Label(string.Format(Tr("MenuSearch.NoHit"), _query), 1.6f) { Color = SubText, Width = W - 0.4f, TextAlign = TextAlignmentOptions.Center });
         else
@@ -1117,14 +1307,11 @@ internal sealed class RoleBrowser
 
     public void Tick()
     {
+        Pump();
         if (_sideDirty)
         {
             _sideDirty = false;
             RefreshSide();
-        }
-        if (_relayout && !Input.GetMouseButton(0) && Input.touchCount == 0)
-        {
-            Rebuild();
         }
         // つまみを離したら、出る行が変わっていた右の欄を作り直す
         if (_pendingSide && !Input.GetMouseButton(0) && Input.touchCount == 0)
@@ -1132,11 +1319,8 @@ internal sealed class RoleBrowser
             _pendingSide = false;
             RefreshSide();
         }
-        // カードに当てている間の右クリック = 出現率を 0% と最大で切り替える (値を変えられる時だけ)
+        // カードに当てている間の右クリック = 左の帯を押すのと同じ (出す/止める) (値を変えられる時だけ)
         if (!SideEdit || _hover?.Chance == null || !Input.GetMouseButtonDown(1) || !Editable) return;
-        var c = _hover.Chance;
-        if (!SetIndex(c, c.Index > 0 ? 0 : c.Count - 1)) return;
-        AfterEdit(c);
-        RefreshView();
+        Toggle(_hover);
     }
 }

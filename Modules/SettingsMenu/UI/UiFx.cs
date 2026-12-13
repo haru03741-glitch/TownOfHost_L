@@ -18,7 +18,7 @@ internal static class UiFx
 
     private static readonly List<Run> Active = new();
 
-    public const int ChannelScale = 0, ChannelBar = 1, ChannelColor = 2;
+    public const int ChannelScale = 0, ChannelBar = 1, ChannelColor = 2, ChannelMove = 3;
 
     // owner が生きている間 duration 秒かけて step(0→1) を呼ぶ。最後は必ず step(1)
     public static void Play(UnityEngine.Object owner, int channel, float duration, Action<float> step)

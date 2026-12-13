@@ -272,7 +272,7 @@ internal sealed class Stack : Widget
     }
 }
 
-// 本編の値の欄と同じ白い縁の黒い箱で中身を囲む。Size を決めると中身に関わらずその大きさ
+// 細い縁の角の丸い黒い箱で中身を囲む。Size を決めると中身に関わらずその大きさ
 internal class Box : Widget
 {
     public Widget Content;
@@ -280,13 +280,16 @@ internal class Box : Widget
     public Vector2 MinSize;
     public Vector2 Size;
     public Color Color = Color.white;
-    public Color? Fill;   // 中を塗る色 (null = 本編の箱のまま黒)
+    public Color? Fill;   // 中を塗る色 (null = 黒に近い地・Hollow なら塗らない)
     public bool Hollow;   // 中を透かす (縁だけ・後ろに敷いた絵を見せる)
     public bool Badge;    // 右上の角に変えた所の点を置く (出すかは BadgeOn・後から SetBadge で切り替える)
     public bool BadgeOn;
     private GameObject _badge;
 
     public Box(Widget content) { Content = content; }
+
+    private const float EdgeW = 0.026f, MaxRadius = 0.1f;
+    private static readonly Color Ground = new(0.07f, 0.074f, 0.09f, 1f);
 
     protected SpriteRenderer Back;
     public SpriteRenderer BackRenderer => Back;
@@ -317,19 +320,21 @@ internal class Box : Widget
         }
         var bg = Node(UiScreen.BackName, go.transform, ctx.Layer);
         Back = bg.AddComponent<SpriteRenderer>();
-        Back.sprite = Hollow ? UiAssets.Hollow : UiAssets.Box;
+        // 角の丸みは箱の高さに合わせる (低い箱で丸みが重ならないように)
+        float radius = Math.Clamp(MathF.Round(Math.Min(s.x, s.y) * 0.28f, 2), 0.04f, MaxRadius);
+        Back.sprite = Hollow ? MenuArt.Ring(radius, EdgeW) : MenuArt.Round(radius);
         Back.drawMode = SpriteDrawMode.Sliced;
         Back.size = s;
         Back.color = Color;
-        if (Fill is Color fill)
+        if ((Fill ?? (Hollow ? null : Ground)) is Color fill)
         {
             var f = Node(UiScreen.FillName, bg.transform, ctx.Layer);
             f.transform.localPosition = new Vector3(0f, 0f, -0.01f);
             var fr = f.AddComponent<SpriteRenderer>();
-            fr.sprite = UiAssets.Blank;
-            // 白い縁の内側だけを塗る (縁の太さと角の丸みのぶん小さく)
-            var b = fr.sprite ? fr.sprite.bounds.size : Vector3.one;
-            f.transform.localScale = new Vector3(Math.Max(s.x - 0.12f, 0.01f) / Math.Max(b.x, 0.0001f), Math.Max(s.y - 0.12f, 0.01f) / Math.Max(b.y, 0.0001f), 1f);
+            // 縁の内側だけを塗る
+            fr.sprite = MenuArt.Round(Math.Max(radius - EdgeW, 0.02f));
+            fr.drawMode = SpriteDrawMode.Sliced;
+            fr.size = new Vector2(Math.Max(s.x - EdgeW * 2f, 0.04f), Math.Max(s.y - EdgeW * 2f, 0.04f));
             fr.color = fill;
             FillRenderer = fr;
         }
@@ -450,7 +455,7 @@ internal class Button : Box
 
     private bool _over;
 
-    private static void PlayHover()
+    internal static void PlayHover()
     {
         var clip = UiAssets.HoverSound;
         var sm = SoundManager.Instance;
@@ -486,7 +491,8 @@ internal sealed class Switch : Button
     protected override void OnBuilt(GameObject go, BuildCtx ctx, Vector2 size)
     {
         base.OnBuilt(go, ctx, size);
-        // 箱の絵を丸い筒に替え、縁の内側を地の色で塗る
+        // 箱の絵を丸い筒に替え、縁の内側を地の色で塗る (箱の地は使わない)
+        if (FillRenderer) FillRenderer.enabled = false;
         Back.sprite = MenuArt.Round(size.y / 2f);
         Back.size = size;
         var f = Node(UiScreen.FillName, Back.transform, ctx.Layer);

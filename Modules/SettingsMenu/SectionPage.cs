@@ -222,7 +222,7 @@ internal sealed class SectionPage
         {
             Size = new Vector2(rowW, HeadH + 0.06f),
             Padding = new Vector2(0.15f, 0.04f),
-            Color = HeadLine,
+            Color = HeadFill,
             Fill = HeadFill,
             Align = Align.Start,
         };

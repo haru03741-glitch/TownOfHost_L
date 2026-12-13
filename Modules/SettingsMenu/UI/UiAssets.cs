@@ -57,43 +57,7 @@ internal static class UiAssets
         return sp;
     }
 
-    // 中が透明な箱 (Box と同じ二重の縁・中だけ抜く)。後ろに敷いた絵を見せたい欄で使う。
-    // 本編の箱の絵 (100px 四方・9 分割の縁 25px・ppu 100) を測った寸法: 外の白 3.5px → 黒 3px → 内の白 2px・角の半径 12px
-    private static Sprite _hollow;
-    public static Sprite Hollow => _hollow ? _hollow : _hollow = BakeHollow();
-
-    private static Sprite BakeHollow()
-    {
-        const int n = 100;
-        const float r = 12f, half = n / 2f;
-        var px = new byte[n * n * 4];
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
-        {
-            // 角の丸い四角の縁からの内向きの距離 (px)
-            float qx = MathF.Abs(x + 0.5f - half) - (half - r), qy = MathF.Abs(y + 0.5f - half) - (half - r);
-            float ox = MathF.Max(qx, 0f), oy = MathF.Max(qy, 0f);
-            float d = r - MathF.Sqrt(ox * ox + oy * oy) - MathF.Min(MathF.Max(qx, qy), 0f);
-            float white = Band(d, 0f, 3.5f) + Band(d, 6.5f, 8.5f);
-            float alpha = Clamp01(d + 0.5f) * (1f - Clamp01(d - 8.5f + 0.5f));
-            int i = (y * n + x) * 4;
-            byte c = (byte)(Clamp01(white) * 255f + 0.5f);
-            px[i] = px[i + 1] = px[i + 2] = c;
-            px[i + 3] = (byte)(alpha * 255f + 0.5f);
-        }
-        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "TohlUiHollow", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-        tex.LoadRawTextureData(px);
-        tex.Apply(false, true);
-        tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
-        var sp = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(25f, 25f, 25f, 25f));
-        sp.hideFlags = HideFlags.DontUnloadUnusedAsset;
-        return sp;
-    }
-
     private static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
-
-    // d が [a, b) の内なら 1 (縁は半画素ぼかす)
-    private static float Band(float d, float a, float b) => Clamp01(d - a + 0.5f) * Clamp01(b - d + 0.5f);
 
     // 本編のボタンの押した音と当てた音 (Twitch の窓の ExitGame のボタンの物)。無ければ鳴らさない
     public static AudioClip ClickSound { get; private set; }
