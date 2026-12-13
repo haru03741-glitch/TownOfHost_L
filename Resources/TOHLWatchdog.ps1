@@ -99,21 +99,30 @@ function Get-FlagAge([string]$path) {
     try { return ((Get-Date) - (Get-Item $path).LastWriteTime).TotalSeconds } catch { return [double]::PositiveInfinity }
 }
 
-# Epic 版なら起動の URL。Epic のマニフェストのうち、入れ先が見張る exe のフォルダと同じ物を探す (無ければ Epic 版ではない)
+# Epic 版なら起動の URL。Epic 版でなければ null。
+# Epic 版は exe を直接起動するとログインに使う引数が渡らず、オンラインに入れない (Unable to get Epic Account ID)。必ずランチャーの URL で起動する。
+# ID は、Epic が入れ先のフォルダに置く .egstore\*.mancpn を先に読む。ランチャーの側のマニフェスト (ProgramData) は、2026-12 の新しいランチャーには無い
 function Find-EpicUrl {
-    try {
-        if (-not $ExePath) { return $null }
-        $auDir = (Split-Path -Parent $ExePath).TrimEnd('\')
+    if (-not $ExePath) { return $null }
+    $auDir = (Split-Path -Parent $ExePath).TrimEnd('\')
+    $store = Join-Path $auDir '.egstore'
+    $app = $null
+    foreach ($f in @(Get-ChildItem -LiteralPath $store -Filter '*.mancpn' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)) {
+        try { $app = "$((Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).AppName)" } catch { continue }
+        if ($app) { break }
+    }
+    if (-not $app) {
         $dir = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests'
         foreach ($f in @(Get-ChildItem -Path $dir -Filter '*.item' -ErrorAction SilentlyContinue)) {
-            try { $m = Get-Content -Path $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
+            try { $m = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
             $loc = "$($m.InstallLocation)".TrimEnd('\', '/')
-            if ($m.AppName -and $loc -and ($loc -ieq $auDir)) {
-                return "com.epicgames.launcher://apps/$($m.AppName)?action=launch&silent=true"
-            }
+            if ($m.AppName -and $loc -and ($loc -ieq $auDir)) { $app = "$($m.AppName)"; break }
         }
-    } catch { }
-    return $null
+    }
+    # どちらも読めなくても、Epic が入れたフォルダなら、Epic の Among Us の ID で起動する (exe の直接起動よりは確か)
+    if (-not $app -and (Test-Path -LiteralPath $store)) { $app = '963137e4c29d4c79a81323b8fab03a40' }
+    if (-not $app) { return $null }
+    return "com.epicgames.launcher://apps/${app}?action=launch&silent=true"
 }
 
 # Steam 版は Steam 本体が立っていないと起動の途中で止まるので、先に起こして待つ
@@ -143,6 +152,7 @@ function Start-Au([string]$why) {
         $url = $null
         if ($Platform -ne 'Steam') { $url = Find-EpicUrl }
         if ($url) {
+            Write-Log 'Epic のランチャーから起動する'
             Start-Process $url
         } elseif ($ExePath -and (Test-Path $ExePath)) {
             if ($Platform -eq 'Steam') { Start-SteamIfNeeded }
