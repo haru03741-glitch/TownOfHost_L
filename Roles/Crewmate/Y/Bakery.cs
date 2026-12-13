@@ -127,7 +127,7 @@ public sealed class Bakery : RoleBase, ISoloWinner
     {
         var PlayerId = Player.PlayerId;
         var BakeryTitle = $"<color={RoleInfo.RoleColorCode}>{GetString("PanAliveMessageTitle")}</color>";
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         if (nBakeries.Contains(this) && Player.IsAlive())
         {
@@ -213,7 +213,8 @@ public sealed class Bakery : RoleBase, ISoloWinner
         //第三パン屋でない
         if (!nBakeries.Contains(this)) return;
         // 死んだ (吊られた・ほかの死) 覚醒パン屋の毒は取り消す (残すと毒の印が試合の終わりまで出続ける)
-        if (!Player.IsAlive())
+        // 会議の画面が消えた時 (追放の演出より前) はまだ追放の死が付いていないので、この会議で追放されたかも見る
+        if (!Player.IsAlive() || TownOfHostL.Modules.MeetingVoteManager.LastExiledId == PlayerId)
         {
             PoisonPlayer = null;
             return;
@@ -224,7 +225,7 @@ public sealed class Bakery : RoleBase, ISoloWinner
 
         // 毒の相手がこの会議で追放されていた・もう死んでいた時は、毒の死を重ねない
         if (PoisonPlayer != null
-            && PoisonPlayer.IsAlive() && PlayerState.GetByPlayerId(PoisonPlayer.PlayerId)?.IsDead != true
+            && PoisonPlayer.IsAlive() && TownOfHostL.Modules.MeetingVoteManager.LastExiledId != PoisonPlayer.PlayerId && PlayerState.GetByPlayerId(PoisonPlayer.PlayerId)?.IsDead != true
             && !Main.AfterMeetingDeathPlayers.ContainsKey(PoisonPlayer.PlayerId))
         {
             PoisonPlayer.SetRealKiller(Player);

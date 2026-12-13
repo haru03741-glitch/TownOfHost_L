@@ -152,6 +152,8 @@ public static class GameEndRules
             if (killers != mine || crew > mine) continue;
             if (faction.CanWin != null && !faction.CanWin()) continue;
             CustomWinnerHolder.ResetAndSetWinner(faction.Winner);
+            // 第三陣営の陣営勝ちは、その陣営の勝利優先度を持つ (後から勝ちを奪う役は、これより大きい時だけ奪える)
+            if (faction.Winner != CustomWinner.Impostor) CustomWinnerHolder.WinPriority = System.Math.Max(0, TownOfHostL.WinPriority.Of(faction.Winner));
             foreach (var role in faction.WinnerRoles) CustomWinnerHolder.WinnerRoles.Add(role);
             foreach (var role in faction.AdditionalWinnerRoles) CustomWinnerHolder.AdditionalWinnerRoles.Add(role);
             faction.AddWinners?.Invoke();

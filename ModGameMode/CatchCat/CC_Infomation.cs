@@ -84,7 +84,7 @@ static class Infomation
         sb.AppendFormat("\n{0}×{1}", GetRoleName(CustomRoles.CCBlueLeader), CustomRoles.CCBlueLeader.GetCount());
         if (CustomRoles.CCYellowLeader.IsEnable()) sb.AppendFormat("\n{0}×{1}", GetRoleName(CustomRoles.CCYellowLeader), CustomRoles.CCYellowLeader.GetCount());
         sb.Append("\n--------------------------------------------------------\n");
-        sb.Append("<line-height=1.7pic>").Append(GetString("Settings")).Append(":\n<size=80%>");
+        sb.Append("<line-height=2.24pic>").Append(GetString("Settings")).Append(":\n<size=80%>");
 
         // common
         sb.Append($" {IgnoreReport.GetName(true)}: {IgnoreReport.GetString()}\n");
@@ -138,7 +138,7 @@ static class Infomation
             else
                 sb.Append($"\n【{opt.GetName(true)}】\n");
 
-            sb.Append("<size=65%><line-height=1.5pic>");
+            sb.Append("<size=65%><line-height=1.82pic>");
             ShowChildrenSettings(opt, ref sb);
             sb.Append("</size></line-height>");
         }

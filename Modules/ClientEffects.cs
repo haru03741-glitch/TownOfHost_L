@@ -185,9 +185,11 @@ public static class ClientEffects
 
 
 
-    // ため: 体のまわりに光が集まり、輪が縮んでいく(波動砲・スラッガー)
-    public static void Charge(PlayerControl owner, float duration, Color color)
+    // ため: 体のまわりに光が集まり、輪が縮んでいく(波動砲・ノヴァ)
+    // MOD の無い客には、<paramref name="style"/> のドット絵 (砲台・星) を CNO で <paramref name="facingLeft"/> の側に見せる (自前の演出が出る人の画面からは隠す)
+    public static void Charge(PlayerControl owner, float duration, Color color, Core.ChargeAura.Style style, bool facingLeft)
     {
+        Core.ChargeAura.Start(owner, duration, style, facingLeft, color);
         if (!CanSend || !On || owner == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         var id = owner.PlayerId;
@@ -203,6 +205,7 @@ public static class ClientEffects
 
     public static void ChargeStop(PlayerControl owner)
     {
+        Core.ChargeAura.Stop(owner);
         if (!CanSend || !On || owner == null) return;
         var id = owner.PlayerId;
         Send(Kind.ChargeStop, w => w.Write(id), KeyOf(Kind.Charge, id));

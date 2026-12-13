@@ -86,23 +86,11 @@ public sealed class LoveCutter : RoleBase
     }
 
 
+    // 勝った時に全員を爆破しない (勝利優先度で、同時に勝った陣営と比べられるように)
     public void Win()
     {
-        foreach (var pc in Main.AllAlivePlayerControls)
-        {
-            var playerState = PlayerState.GetByPlayerId(pc.PlayerId);
-            if (pc == Player)
-            {
-                playerState.DeathReason = CustomDeathReason.Kill;
-                continue;
-            }
-            pc.SetRealKiller(Player);
-            playerState.DeathReason = CustomDeathReason.Bombed;
-            Kill.Suicide(pc);
-            playerState.SetDead(CustomDeathReason.Bombed);
-        }
-        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.LoveCutter);
-        CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
+        MyState.DeathReason = CustomDeathReason.Kill;
+        CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.LoveCutter, Player.PlayerId);
     }
 
     public override string GetProgressText(bool comms = false)

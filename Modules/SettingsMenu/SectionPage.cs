@@ -309,7 +309,7 @@ internal sealed class SectionPage
         hero.Add(new Box(null) { Size = new Vector2(width, HeroH), Color = Color.Lerp(c, Color.black, 0.5f), Fill = fill, Hollow = true }, 0f, 0f);
         float textW = width - 0.3f;
         var text = new Stack(false, new Label(title, 1.9f) { Bold = true, Color = c, Width = textW, MinFontSize = 1.2f, Align = Align.Start }) { Gap = 0f, Width = textW };
-        if (!string.IsNullOrEmpty(sub)) text.Add(new Label(sub, 1.05f) { Color = SubText, Width = textW, Align = Align.Start });
+        if (!string.IsNullOrEmpty(sub)) text.Add(new Label(sub, 1.3f) { Color = SubText, Width = textW, Align = Align.Start });
         hero.Add(text, 0.14f, 0.06f, false, true);
         if (tools != null) hero.Add(tools, 0.1f, 0.08f);
         return hero;

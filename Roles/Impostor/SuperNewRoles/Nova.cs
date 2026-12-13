@@ -85,9 +85,12 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private const float GuideAngleStep = 1.5f;
     // チャージが終わってから、この秒数ボタンを押さなかったら自動で撃つ(ずっと止まったままにならないように)
     private const float MaxHoldTime = 10f;
-    private const int MaxTiles = 16;
-    // 壁を貫通する時はビームが長いので、MOD を入れていない人の画面でも途切れにくいよう少しだけ多く出す
-    private const int MaxTilesPierce = 24;
+    // ビームの棒のダミーの数の上限。ダミーは全員分で 14 体までにしたいので、長い棒 (「—」) で少なく描く (2026-12-12)
+    private const int MaxTiles = 5;
+    // 壁を貫通する時はビームが長いので、1 体だけ多く出す
+    private const int MaxTilesPierce = 6;
+    // 棒どうしの重なり (次の棒までの間隔 = 棒の長さ × この値)。重ねるほどつなぎ目が目立たないが、数が要る
+    private const float BarStep = 0.8f;
     private static int TileLimit => pierceWalls ? MaxTilesPierce : MaxTiles;
 
     private bool charging;
@@ -116,6 +119,11 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private float guideAngle;
     private float nextGuideAt;
     private bool slowed;
+    // 撃つのを待つ間の照準と、撃っている間のビームの明るさを脈打たせる (CNO の絵の切り替えは全体で 0.2 秒に 1 回なので、それより長く)
+    // 名前の書き換えを減らすため 0.3 秒から延ばした (2026-12-12)
+    private const float PulseGap = 0.6f;
+    private float nextPulseAt;
+    private bool pulseAlt;
     private int lastShownSec = -1;
     private int lastShownAngle = int.MinValue;
 
@@ -177,7 +185,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         guideAngle = float.NaN;
         SetSpeed(AimSpeed);
         ShowGuide(NovaBeamTile.Style.Guide);
-        ClientEffects.Charge(Player, chargeTime + fireDelay, new Color(0.5f, 0.94f, 1f));
+        ClientEffects.Charge(Player, chargeTime + fireDelay, new Color(0.5f, 0.94f, 1f), TownOfHostL.Core.ChargeAura.Style.Star, Player.cosmetics.FlipX);
         Utils.NotifyRoles(ForceLoop: true);
     }
 
@@ -291,6 +299,12 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         else if (waiting)
         {
             if (Time.time >= fireAt) { Fire(); return; }
+            if (Time.time >= nextPulseAt && tiles.Count > 0)
+            {
+                nextPulseAt = Time.time + PulseGap;
+                pulseAlt = !pulseAlt;
+                tiles[0].SetStyle(NovaBeamTile.Style.Locked, pulseAlt);
+            }
             if (Time.time >= nextAlarmAt)
             {
                 nextAlarmAt = Time.time + AlarmInterval;
@@ -311,7 +325,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         {
             var bar = NovaBeamTile.BarLength;
             var span = BeamLength - BeamStart;
-            var bars = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * 0.7f)) + 1;
+            var bars = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * BarStep)) + 1;
             return Mathf.Clamp(bars, 1, TileLimit) + 1;
         }
         var tile = NovaBeamTile.TileWorldSize;
@@ -341,6 +355,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         waiting = true;
         fireAt = Time.time + fireDelay;
         nextAlarmAt = 0f;
+        nextPulseAt = Time.time + PulseGap;
+        pulseAlt = false;
         SetSpeed(Main.MinSpeed);
         ShowGuide(NovaBeamTile.Style.Locked);
         if (NovaBeamTile.Smooth && tiles.Count > 1)
@@ -448,10 +464,11 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         var dir = Dir;
         var bar = NovaBeamTile.BarLength;
         var span = reach - BeamStart;
-        var count = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * 0.7f)) + 1;
+        var count = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * BarStep)) + 1;
         count = Mathf.Min(count, tiles.Count - 1);
         var first = BeamStart + bar * 0.5f;
-        var last = Mathf.Max(first, reach - bar * 0.5f);
+        // 数が足りない時は、間を空けずに届くところまで描く (間隔を広げて隙間を作らない)
+        var last = Mathf.Max(first, Mathf.Min(reach - bar * 0.5f, first + (count - 1) * bar * BarStep));
         var points = new List<Vector2>();
         for (var i = 0; i < count; i++)
         {
@@ -567,11 +584,21 @@ public sealed class NovaBeamTile
 
     // ===== なめらかなビーム用 =====
     // ゲームに入っている、ふち(黒い外枠)の無いフォントを探して、その「-」を回して使う。見つからない時はマス目で描く
-    private const char BarChar = '-';
+    // 横長の文字のうち、太さに対していちばん長い物を使う。長いほど少ないダミーでビームが届く。
+    // Barlow-Black (文字が決まったフォント) には「—」が無く、「_」が「-」の 1.7 倍ほど長い (2026-12-12 実機)
+    private static readonly char[] BarChars = { '\u2014', '_', '\u2013', '-' };
+    // 棒の文字の真ん中の、文字の並びの基準線からの高さ (em)。大きさの違う文字 (芯) の高さを揃えるのに使う
+    private static float barCenterEm = 0.3f;
+    private static string barText = "-";
     private static readonly string[] SmoothFonts = { "Barlow-Black SDF", "Barlow-ExtraBold SDF", "Barlow-Bold SDF", "Barlow-Regular SDF" };
     private static string smoothFont;
     private static int barSize = 100;
+    // 名前の文字の大きさと、「-」の幅 (em)。棒の絵を絶対値の大きさで書くのに使う
+    private static float nameFontSize = 2.25f;
+    private static float barWidthEm = 0.45f;
     private static Vector2 barShift;
+    // 重ねた棒は、向きに関係なく右へずれて見えた (左向き・右向きで撃って実測、2026-12-12。「-」で 0.9・「_」で 1.15)。行の並びは回らないので、横にだけ戻す
+    private const float BarFixX = 1.15f;
     private static float setupBeamSize = 1.25f;
     // 実際の画面で測った補正。棒は計算より 1.14 倍くらい長く見え、0.15 くらい下に出ていた (長さは 2026-11-10 実機で 3.23)
     private const float BarLengthFix = 1.14f;
@@ -579,11 +606,46 @@ public sealed class NovaBeamTile
     public static bool Smooth => smoothFont != null;
     public static float BarLength { get; private set; } = 1f;
 
+    // 棒の絵: 本家 (SuperNewRoles) の波動砲のビームのように、青いふち・水色の帯・白い芯を重ねる。どれも同じフォントの「-」を回した物。
+    // - 1 行に並べ、space と voffset で 1 文字ずつ置き場をずらす。文字は自分の真ん中で回るので、真ん中を向きに合わせてずらせば回しても重なる
+    // - ふちは帯と同じ大きさの「-」2 つを、向きに直角に少しずらして帯の後ろに置く (長さは帯と同じで、帯より少し太く見える)
+    // - 芯は半分の大きさの「-」2 つを向きに沿って並べる (長さは帯と同じで、太さが半分)
+    // - 文字の升は mspace で 1em に決め、文字は升の真ん中に来る。mspace と space の em はその時の大きさで数えるので、大きさを変えた後に書く
+    // - 大きさは絶対値で書く。CNO が絵を下げる分は「<size=数><voffset=数em>」の組に足される
+    // 細いフォント (Barlow-Regular) を重ねると撃った後にゲームが 10 秒ほど止まって切断された (2026-12-12) ので、太いフォントだけを使う
+    private const float FringeShift = 0.035f;
+    private const string FringeColor = "#39F9";
+    private const string BandColor = "#8EF";
     public static string BarName(float angle)
     {
         var rot = Mathf.RoundToInt(Mathf.DeltaAngle(0f, angle));
-        return $"<font=\"{smoothFont}\"><size={barSize}%><rotate={rot}><#7FEFFF>{BarChar}</color></rotate></size></font>";
+        var rad = rot * Mathf.Deg2Rad;
+        float dx = Mathf.Cos(rad), dy = Mathf.Sin(rad);
+        float px = -dy * FringeShift, py = dx * FringeShift;
+        var size = Num(barSize / 100f * nameFontSize);
+        var half = Num(barSize / 200f * nameFontSize);
+        var sb = new StringBuilder($"<font=\"{smoothFont}\"><rotate={rot}>");
+        sb.Append($"<size={size}><voffset={Num(py)}em><mspace=1em><space={Num(px)}em><{FringeColor}>{barText}<space={Num(-1f - px)}em>");
+        sb.Append($"<size={size}><voffset={Num(-py)}em><space={Num(-px)}em>{barText}<space={Num(-1f + px)}em>");
+        sb.Append($"<size={size}><voffset=0em><{BandColor}>{barText}");
+        // 芯 2 つの升の左端 (帯の em。帯の升は 0〜1 で、真ん中は 0.5)。今のペンは 1
+        float pen = 1f;
+        for (var i = 0; i < 2; i++)
+        {
+            float sgn = i == 0 ? -1f : 1f;
+            // 芯 2 つは少し重ねて、真ん中に切れ目を作らない
+            float qx = sgn * dx * barWidthEm * 0.22f, qy = sgn * dy * barWidthEm * 0.22f;
+            float left = 0.5f + qx - 0.25f;
+            sb.Append($"<size={half}><voffset={Num(barCenterEm + 2f * qy)}em>");
+            if (i == 0) sb.Append("<mspace=1em><#FFF>");
+            sb.Append($"<space={Num((left - pen) * 2f)}em>{barText}");
+            pen = left + 0.5f;
+        }
+        sb.Append($"<space={Num((1f - pen) * 2f)}em>");
+        return sb.ToString();
     }
+
+    private static string Num(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
     private static void FindSmoothFont()
     {
@@ -603,7 +665,20 @@ public sealed class NovaBeamTile
                 var mat = font.material;
                 var outline = mat != null && mat.HasProperty("_OutlineWidth") ? mat.GetFloat("_OutlineWidth") : 0f;
                 if (outline > 0.01f) continue;
-                if (!font.characterLookupTable.TryGetValue(BarChar, out var ch) || ch?.glyph == null) continue;
+                TMPro.TMP_Character ch = null;
+                var best = 0f;
+                foreach (var c in BarChars)
+                {
+                    // 後から文字を足すフォントでは、使われるまで表に無いことがあるので、無ければ足してみる
+                    if (!font.characterLookupTable.ContainsKey(c)) font.HasCharacter(c, false, true);
+                    if (!font.characterLookupTable.TryGetValue(c, out var found) || found?.glyph == null) continue;
+                    var gm = found.glyph.metrics;
+                    if (gm.width <= 0f || gm.height <= 0f || gm.width / gm.height <= best) continue;
+                    best = gm.width / gm.height;
+                    ch = found;
+                    barText = c.ToString();
+                }
+                if (ch == null) continue;
                 var m = ch.glyph.metrics;
                 var face = font.faceInfo;
                 // フォントの数値を、1em あたりの長さに直す
@@ -611,6 +686,8 @@ public sealed class NovaBeamTile
                 var width = m.width * unit;
                 var height = m.height * unit;
                 if (width <= 0f || height <= 0f) continue;
+                barWidthEm = width;
+                barCenterEm = (m.horizontalBearingY - m.height * 0.5f) * unit;
                 // 「-」の高さがビームの太さになる大きさ
                 barSize = Mathf.Clamp(Mathf.RoundToInt(setupBeamSize / height / emAt100 * 100f), 50, 20000);
                 var em = emAt100 * barSize / 100f;
@@ -618,9 +695,9 @@ public sealed class NovaBeamTile
                 // 文字の真ん中が、名前の行の真ん中からどれだけずれるか(文字は自分の真ん中で回るので、回しても同じ)
                 var centerX = (m.horizontalBearingX + m.width * 0.5f - m.horizontalAdvance * 0.5f) * unit;
                 var centerY = (m.horizontalBearingY - m.height * 0.5f) * unit - (face.ascentLine + face.descentLine) * 0.5f * unit;
-                barShift = new Vector2(centerX, centerY) * em - new Vector2(0f, BarRaise);
+                barShift = new Vector2(centerX, centerY) * em - new Vector2(0f, BarRaise) + new Vector2(BarFixX, 0f);
                 smoothFont = name;
-                Logger.Info($"なめらかなビーム: {name} 文字={barSize}% 長さ={BarLength:F2} 文字のずれ={barShift}", "Nova");
+                Logger.Info($"なめらかなビーム: {name} 棒={barText} 高さ={barCenterEm:F2} 文字={barSize}% 長さ={BarLength:F2} 文字のずれ={barShift}", "Nova");
                 return;
             }
             catch (System.Exception e) { Logger.Warn($"{name} を使えませんでした: {e.Message}", "Nova"); }
@@ -644,11 +721,25 @@ public sealed class NovaBeamTile
         if (!measured) Measure();
     }
 
-    // 照準は、波動砲の足元の星と同じ★。向きを決めた後は赤くなる
     public string GuideColor = "#FFFFFF";
-    private static string GuideName(bool locked, string color) => locked
-        ? "<size=500%><color=#FF2040>★</color></size>"
-        : $"<size=500%><color={color}>★</color></size>";
+    // 照準はドット絵の丸い照準 (c 輪・w 真ん中の十字)。向きを決める前は自分の色、決めた後は赤くなって脈打つ。
+    // 前の★と同じ高さになるよう、絵全体を下げる (2026-12-12 実機で合わせた)
+    private static readonly string[] GuideGrid =
+    {
+        "..ccc..",
+        ".c...c.",
+        "c..w..c",
+        "c.www.c",
+        "c..w..c",
+        ".c...c.",
+        "..ccc..",
+    };
+    private const string GuidePixel = "2.4";
+    private const float GuideLift = -2.6f;
+    internal static string GuideName(bool locked, string color, bool alt = false)
+        => TownOfHostL.Core.PixelArt.Build(GuideGrid, c => c == 'w'
+            ? (locked && !alt ? "#F68" : "#FFF")
+            : (locked ? (alt ? "#F6A" : "#F24") : color), GuidePixel, GuideLift);
 
     // 文字の大きさは、ホストの名前の文字で測る (並べた時の幅は、文字の形を作らなくても出る)
     private static void Measure()
@@ -658,6 +749,7 @@ public sealed class NovaBeamTile
             var source = PlayerControl.LocalPlayer?.cosmetics?.nameText;
             if (source == null) return;
             var scale = Mathf.Abs(source.transform.lossyScale.x);
+            if (source.fontSize > 0.01f) nameFontSize = source.fontSize;
             var row = string.Concat(Enumerable.Repeat(Cell, Grid));
             var width = source.GetPreferredValues($"{TilePrefix}{row}").x * scale;
             if (width > 0.01f) emAt100 = width / Grid;
@@ -700,13 +792,13 @@ public sealed class NovaBeamTile
         return any ? sb.Append("</size>").ToString() : null;
     }
 
-    public void SetStyle(Style next)
+    public void SetStyle(Style next, bool alt = false)
     {
         style = next;
         var name = next switch
         {
             Style.Guide => GuideName(false, GuideColor),
-            Style.Locked => GuideName(true, GuideColor),
+            Style.Locked => GuideName(true, GuideColor, alt),
             _ => null,
         };
         if (name != null) cno?.ChangeSprite(name);

@@ -158,12 +158,13 @@ public sealed class Lawyer : RoleBase, ILateWinner
         var winners = Main.AllPlayerControls.Select(pc => pc.GetRoleClass() as Lawyer).Where(l => l != null && l.ClientWon).ToArray();
         if (winners.Length == 0) return;
         // 弁護士が生きている時 リセットして単独勝利
-        if (winners.Any(l => l.Player.IsAlive())) CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lawyer);
+        // 今の勝者より勝利優先度が小さい時は奪えず、追加勝利になる
+        var solo = winners.Any(l => l.Player.IsAlive()) && CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Lawyer, byte.MaxValue);
         foreach (var lawyer in winners)
         {
             CustomWinnerHolder.WinnerIds.Add(lawyer.Player.PlayerId);
             // 弁護士が死んでいる時 勝者と共に追加勝利
-            if (!lawyer.Player.IsAlive()) CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Lawyer);
+            if (!solo || !lawyer.Player.IsAlive()) CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Lawyer);
         }
     }
     private bool ClientWon => Target != null &&

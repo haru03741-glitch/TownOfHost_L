@@ -424,13 +424,13 @@ internal sealed class RoleBrowser
             // 役職は人数をクルーの人形・出現率を棒で見せる (まとまりは項目の数の字)
             Widget under;
             if (e.IsRole) under = meter = new CrewMeter(textW, e.Color, e.On, ChanceOf(e), e.Count != null, CountOf(e), CompactMeter, meterRows) { Align = Align.Start };
-            else under = values = new Label(CardValues(e), 1.15f) { Width = textW, Bold = true, Color = on ? Color.white : Gray, Align = Align.Start };
+            else under = values = new Label(CardValues(e), 1.3f) { Width = textW, Bold = true, Color = on ? Color.white : Gray, Align = Align.Start };
             body = new Stack(false, name, under) { Gap = 0.02f, Width = textW, Align = Align.Start };
         }
         else
         {
             name = new Label(e.Title, 1.9f) { Width = width - 1.0f, Bold = true, Color = NameColor(e), Align = Align.Start };
-            var desc = new Label(e.Blurb, 1.15f) { Width = width - 1.0f, Color = on ? SubText : Gray, Align = Align.Start };
+            var desc = new Label(e.Blurb, 1.3f) { Width = width - 1.0f, Color = on ? SubText : Gray, Align = Align.Start };
             values = new Label(CardValues(e), 1.35f) { Width = 0.9f, TextAlign = TextAlignmentOptions.Right, Bold = true, Color = on ? Color.white : Gray };
             var text = new Stack(false, name) { Gap = 0.01f, Width = width - 1.25f };
             if (desc.Content.Length > 0) text.Add(desc);
@@ -538,7 +538,7 @@ internal sealed class RoleBrowser
         var col = new Stack(false) { Gap = 0.03f, Width = SideW };
         col.Add(Hero(SideW, e));
         col.Add(new Spacer(0.1f, 0.03f));
-        if (e.Blurb.Length > 0) col.Add(new Label(e.Blurb, 1.2f) { Color = SubText, Width = SideW, Align = Align.Start });
+        if (e.Blurb.Length > 0) col.Add(new Label(e.Blurb, 1.35f) { Color = SubText, Width = SideW, Align = Align.Start });
         col.Add(new Spacer(0.1f, 0.06f));
         int n = 0;
         foreach (var opt in e.Opts)
@@ -546,10 +546,10 @@ internal sealed class RoleBrowser
             if (opt.IsText || !opt.Shown) continue;
             if (n++ >= SummaryLines)
             {
-                col.Add(new Label("…", 1.25f) { Width = SideW, Align = Align.Start, Color = SubText });
+                col.Add(new Label("…", 1.35f) { Width = SideW, Align = Align.Start, Color = SubText });
                 break;
             }
-            col.Add(new Label($"{opt.Label}{(opt.Changed ? OptEditor.ChangedMark : "")}: {ValueText(opt)}", 1.25f) { Width = SideW, Align = Align.Start, MinFontSize = 0.9f, NoWrap = true });
+            col.Add(new Label($"{opt.Label}{(opt.Changed ? OptEditor.ChangedMark : "")}: {ValueText(opt)}", 1.35f) { Width = SideW, Align = Align.Start, MinFontSize = 0.9f, NoWrap = true });
         }
         return col;
     }
@@ -571,7 +571,7 @@ internal sealed class RoleBrowser
         string head = string.Format(Tr("RoleBrowser.BulkTeam"), team);
         col.Add(SectionPage.Hero(SideW, GameSettingMenuPatch.CatColor(_team), team, head));
         col.Add(new Label(string.Format(Tr("RoleBrowser.EnabledBig"), EnabledIn(), CountIn()), 2.4f) { Bold = true, Width = SideW, Align = Align.Start });
-        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.1f) { Color = SubText, Width = SideW, Align = Align.Start });
+        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.35f) { Color = SubText, Width = SideW, Align = Align.Start });
         float third = (SideW - 0.16f) / 3f;
         col.Add(new Stack(true,
             new Button("0%", () => ApplyBulk(true, 0), 1.4f) { Size = new Vector2(third, 0.4f) },
@@ -872,7 +872,7 @@ internal sealed class RoleBrowser
         // 何をする役職かの 1 行を見出しのすぐ下に (長い説明は設定の行の後ろ)。1 行に収まるよう縮める
         const float blurbH = 0.2f;
         bool blurb = e.Blurb.Length > 0;
-        if (blurb) col.Add(new Label(e.Blurb, 1.2f) { Color = SubText, Width = SideW, NoWrap = true, MinFontSize = 0.8f, Align = Align.Start });
+        if (blurb) col.Add(new Label(e.Blurb, 1.35f) { Color = SubText, Width = SideW, MaxLines = 2, MinFontSize = 1.0f, Align = Align.Start });
 
         // 項目の行 (多い時はこの中だけスクロール)。出現率と人数は役職の色の枠にまとめ、0% / 100% のボタンを添える
         float rowW = SideW - 0.18f;
@@ -917,19 +917,21 @@ internal sealed class RoleBrowser
         if (!string.IsNullOrEmpty(detail))
         {
             rows.Add(new Spacer(0.1f, 0.06f));
-            rows.Add(new Label(detail, 1.05f) { Color = SubText, Width = rowW, Align = Align.Start });
+            rows.Add(new Label(detail, 1.3f) { Color = SubText, Width = rowW, Align = Align.Start });
         }
         _editor.Refresh();
 
         // 下の段: 初期値に戻す・元に戻す
         const float barH = 0.38f;
         var bar = new Stack(true) { Gap = gap, Align = Align.Start };
-        float bw = (SideW - gap) / 2f;
+        bool share = CanShare(e);
+        float bw = share ? (SideW - gap * 2f) / 3f : (SideW - gap) / 2f;
         if (edit)
         {
             _resetBtn = new Button(new Label(Tr("SettingsUI.Reset"), 1.2f) { TextAlign = TextAlignmentOptions.Center, Width = bw - 0.2f, MinFontSize = 0.8f, NoWrap = true }, () => ResetEntry(e)) { Size = new Vector2(bw, barH), Color = ResetColor(e) };
             _undoBtn = new Button(Tr("SettingsUI.Undo"), Undo, 1.2f) { Size = new Vector2(bw, barH), Color = UndoColor };
             bar.Add(_resetBtn).Add(_undoBtn);
+            if (share) bar.Add(ShareButton(e, bw, barH, 1.2f));
         }
 
         float used = SectionPage.HeroH + 0.05f + (edit ? barH + 0.1f : 0f) + (blurb ? blurbH + 0.05f : 0f);
@@ -938,6 +940,21 @@ internal sealed class RoleBrowser
         col.Add(_sideList);
         if (edit) col.Add(bar);
         return col;
+    }
+
+    // ---- 役職の説明をロビーに送る (ホストだけ・/r 役職名 と同じ物を全員へ) ----
+
+    private static readonly Color ShareColor = new(0.25f, 0.5f, 0.85f, 1f);
+
+    private static bool CanShare(RoleEntry e) => e?.Role is CustomRoles role && TownOfHostL.Modules.RoleShare.Available(role);
+
+    private static Button ShareButton(RoleEntry e, float w, float h, float size)
+        => new(new Label(Tr("SettingsUI.ShareRole"), size) { TextAlign = TextAlignmentOptions.Center, Width = w - 0.2f, MinFontSize = 0.8f, NoWrap = true }, () => ShareRole(e))
+        { Size = new Vector2(w, h), Color = ShareColor };
+
+    private static void ShareRole(RoleEntry e)
+    {
+        if (e?.Role is CustomRoles role) TownOfHostL.Modules.RoleShare.Send(role);
     }
 
     // ---- 細かい頁 (検索の結果から開く) ----
@@ -957,7 +974,9 @@ internal sealed class RoleBrowser
         {
             _resetBtn = new Button(Tr("SettingsUI.Reset"), () => ResetEntry(e), 1.35f) { Size = new Vector2(0f, 0.4f), MinSize = new Vector2(1.5f, 0.4f), Color = ResetColor(e) };
             _undoBtn = new Button(Tr("SettingsUI.Undo"), Undo, 1.35f) { Size = new Vector2(0f, 0.4f), MinSize = new Vector2(1.2f, 0.4f), Color = UndoColor };
-            rows.Add(new Stack(true, _resetBtn, _undoBtn) { Gap = 0.1f, Align = Align.Start });
+            var btns = new Stack(true, _resetBtn, _undoBtn) { Gap = 0.1f, Align = Align.Start };
+            if (CanShare(e)) btns.Add(ShareButton(e, 2.2f, 0.4f, 1.35f));
+            rows.Add(btns);
         }
         _editor.Watch(e.Opts);
         float rowW = W - 0.3f;

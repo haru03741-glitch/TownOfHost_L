@@ -129,7 +129,7 @@ public class GameSettingMenuPatch
             total++;
             if (option.GetInt() > 0) lit++;
         }
-        return total == 0 ? name : $"{name}<size=65%>  {lit}/{total}</size>";
+        return total == 0 ? name : $"{name}<size=80%>  {lit}/{total}</size>";
     }
 
     // 出る役職の数が変わった時 (出現率の項目は子を持つので RefreshChildSettings から呼ばれる)

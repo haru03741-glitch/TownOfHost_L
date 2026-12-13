@@ -206,6 +206,15 @@ public static partial class MeetingHudPatch
                 roleTextMeeting.enableWordWrapping = false;
                 (roleTextMeeting.enabled, roleTextMeeting.text)
                     = Utils.GetRoleNameAndProgressTextData(true, PlayerControl.LocalPlayer, pc);
+                // 属性が 2 つ以上だと役職の字が 2 行になり、下の行が名前にかぶる。会議では 1 行にまとめ、長い時は字を小さくする
+                if (roleTextMeeting.text.Contains('\n'))
+                {
+                    var one = roleTextMeeting.text.Replace("\n", " ");
+                    float width = 0f;
+                    foreach (var ch in one.RemoveHtmlTags()) width += ch < 0x2000 ? 0.6f : 1f;
+                    const float fit = 14f;
+                    roleTextMeeting.text = width <= fit ? one : $"<size={(int)(fit * 100f / width)}%>{one}</size>";
+                }
 
 
                 suffixTextMeeting.transform.localPosition = new Vector3(3.25f, 0.02f, 0f);
@@ -281,7 +290,7 @@ public static partial class MeetingHudPatch
 
             if (messageList.Count > 0)
             {
-                string formatTag = "<size=70%><line-height=1.6pic>";
+                string formatTag = "<size=70%><line-height=1.96pic>";
 
                 var message = string.Join("\n", messageList);
                 Utils.SendMessageAutoSplit($"{formatTag}{message}", true, formatTag: formatTag);
@@ -436,7 +445,7 @@ public static partial class MeetingHudPatch
                     }
                     MeetingVoteManager.OnMeetingKill(player.PlayerId);
 
-                    string formatTag = "<size=70%><line-height=1.6pic>";
+                    string formatTag = "<size=70%><line-height=1.96pic>";
                     Utils.SendMessageAutoSplit($"{formatTag}{string.Format(GetString("Message.Executed"), player.GetPlainName())}", true);
                     Logger.Info($"{player.GetNameWithRole()}を処刑しました", "Execution");
                 });

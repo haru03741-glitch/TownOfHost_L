@@ -163,6 +163,8 @@ public static class StartWindow
     static bool HasLeft(NetworkedPlayerInfo data)
     {
         if (data.Object == null) return true;
+        // 本編の練習用のダミー (フリープレイ・開発の撮影) は客を持たないが、抜けた人ではない
+        if (data.Object.isDummy) return false;
         if (data.PlayerId != PlayerControl.LocalPlayer.PlayerId && AmongUsClient.Instance.GetClientFromCharacter(data.Object) == null) return true;
         var state = PlayerState.GetByPlayerId(data.PlayerId);
         return state != null && state.IsDead && state.DeathReason == CustomDeathReason.Disconnected;

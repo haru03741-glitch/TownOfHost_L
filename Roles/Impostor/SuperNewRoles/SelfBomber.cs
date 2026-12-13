@@ -74,6 +74,7 @@ public sealed class SelfBomber : RoleBase, IImpostor
 
         var allKill = true;
         var pos = Player.transform.position;
+        TownOfHostL.Modules.DeathBurst.Blast(pos, BombRadius);
         foreach (var fireTarget in Main.AllAlivePlayerControls)
         {
             if (fireTarget.inVent) { allKill = false; continue; }

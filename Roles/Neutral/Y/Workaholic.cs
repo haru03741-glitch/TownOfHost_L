@@ -86,10 +86,9 @@ public sealed class Workaholic : RoleBase
             //    playerState.DeathReason = CustomDeathReason.Bombed;
             //    playerState.SetDead();
             //}
+            // 勝利優先度で、先に決まった勝者に負けている時は勝たない
+            if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Workaholic, Player.PlayerId)) return true;
             GameManager.Instance.enabled = false;
-
-            CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Workaholic);
-            CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
             if (!AmongUsClient.Instance.AmHost) return true;
             GameEndChecker.StartEndGame(TownOfHostL.Core.Win.WinnerResolver.ResolveAdditional(GameOverReason.CrewmatesByTask));
         }

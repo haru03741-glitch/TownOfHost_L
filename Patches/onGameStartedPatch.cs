@@ -842,7 +842,7 @@ public static class StandardIntroHelper
         Modules.Net.StartWindow.Trigger(onRestored: () =>
         {
             if (SelectRolesPatch.roleAssigned) return;
-            _ = new LateTask(() =>
+            _ = new LateTask(WhileInGame(() =>
             {
                 RpcSetTasksPatch.SkipPatch = true;
                 foreach (var pc in Main.AllPlayerControls)
@@ -865,7 +865,7 @@ public static class StandardIntroHelper
                 TaskState.InitialTotalTasks = GameData.Instance.TotalTasks;
                 Utils.SyncAllSettings();
                 Utils.NotifyRoles();
-            }, 3f, "StandardIntro_SetTask");
+            }), 3f, "StandardIntro_SetTask");
             SelectRolesPatch.roleAssigned = true;
         });
         RoleView.Unknown(null, PlayerControl.LocalPlayer);
@@ -935,8 +935,8 @@ public static class StandardIntroHelper
                     if (seen.PlayerId == pc.PlayerId) continue;
                     var capPc = pc;
                     var capSeen = seen;
-                    _ = new LateTask(() =>
-                        capSeen.RpcSetRoleDesync(RoleTypes.Impostor, capPc.GetClientId()),
+                    _ = new LateTask(WhileInGame(() =>
+                        capSeen.RpcSetRoleDesync(RoleTypes.Impostor, capPc.GetClientId())),
                         0.1f, "StandardIntro_ImpSync");
                 }
             }
@@ -944,7 +944,7 @@ public static class StandardIntroHelper
         }
 
 
-        new LateTask(() =>
+        new LateTask(WhileInGame(() =>
         {
             foreach (var pc in Main.AllPlayerControls)
                 pc.cosmetics.nameText.text = pc.name;
@@ -983,10 +983,10 @@ public static class StandardIntroHelper
             DestroyableSingleton<HudManager>.Instance.HideGameLoader();
             Utils.NotifyRoles();
             Logger.Info("ShowIntroForVanilla: CoShowIntro 呼び出し完了", "StandardIntro");
-        }, 0.2f, "StandardIntro_ShowIntro");
+        }), 0.2f, "StandardIntro_ShowIntro");
 
 
-        new LateTask(() =>
+        new LateTask(WhileInGame(() =>
         {
             if (SuddenDeath.Active)
             {
@@ -1040,9 +1040,9 @@ public static class StandardIntroHelper
                     }
                 }
             }
-        }, 2.2f, "StandardIntro_PostIntroRoleSync");
+        }), 2.2f, "StandardIntro_PostIntroRoleSync");
 
-        _ = new LateTask(() => SetRole(), 5.5f, "StandardIntro_SetRole");
+        _ = new LateTask(WhileInGame(SetRole), 5.5f, "StandardIntro_SetRole");
     }
 
     /// <summary>
@@ -1076,12 +1076,27 @@ public static class StandardIntroHelper
     }
 
 
+    /// <summary>
+    /// イントロの予約は、試合がその間に終わった時 (読み込み中の切断で廃村など) は走らせない。
+    /// 試合が終わってからロビーに戻るまでに走ると、ロビーで本当の役職 (インポスター) が配られてキルができてしまう (2026-12-13 の報告)
+    /// </summary>
+    private static System.Action WhileInGame(System.Action action) => () =>
+    {
+        // GameStates.InGame はイントロの途中で立つので見ない。試合の終わり (GameSession.Finish) で Current が null になる
+        if (TownOfHostL.Core.GameSession.Current == null)
+        {
+            Logger.Info("試合が終わっているので、イントロの予約を捨てる", "StandardIntro");
+            return;
+        }
+        action();
+    };
+
     public static void SetRole()
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
 
-        _ = new LateTask(() =>
+        _ = new LateTask(WhileInGame(() =>
         {
             HudManagerCoShowIntroPatch.Cancel = false;
 
@@ -1114,6 +1129,6 @@ public static class StandardIntroHelper
                 pc.RpcSetRoleDesync(baseRole, pc.GetClientId());
             }
             Main.IsSetRoleFinished = true;
-        }, 2.0f, "StandardIntro_SetRoleDelay");
+        }), 2.0f, "StandardIntro_SetRoleDelay");
     }
 }

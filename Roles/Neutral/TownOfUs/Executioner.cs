@@ -146,13 +146,9 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
 
         TargetExiled = true;
 
-        if (!DecidedWinner)
-        {
-            if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return; //勝者がいるなら処理をスキップ
-
-            CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Executioner);
-        }
-        CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
+        if (!DecidedWinner && CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return; //勝者がいるなら処理をスキップ
+        // 勝利優先度で、先に決まった勝者 (同じ追放で勝ったてるてるなど) と比べる
+        CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Executioner, Player.PlayerId);
     }
     public bool CheckWin(ref CustomRoles winnerRole)
     {

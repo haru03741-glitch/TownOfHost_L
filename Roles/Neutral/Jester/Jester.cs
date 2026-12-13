@@ -29,8 +29,6 @@ public sealed class Jester : RoleBase
     {
         if (!AmongUsClient.Instance.AmHost || Player.PlayerId != exiled.PlayerId) return;
 
-        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Jester);
-        CustomWinnerHolder.WinnerIds.Add(exiled.PlayerId);
-        DecidedWinner = true;
+        if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Jester, exiled.PlayerId)) DecidedWinner = true;
     }
 }

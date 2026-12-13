@@ -117,7 +117,7 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
     }
 
     /// <summary>済んだタスクを最大 num 個、同じ種類 (共通・ロング・ショート) の新しいタスクに戻す。戻した数を返す</summary>
-    static int ReplaceTasks(PlayerControl pc, int num)
+    internal static int ReplaceTasks(PlayerControl pc, int num)
     {
         var ship = ShipStatus.Instance;
         if (ship == null) return 0;

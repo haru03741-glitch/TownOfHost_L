@@ -92,6 +92,7 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
     private static void Win()
     {
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Egoist);
+        CustomWinnerHolder.WinPriority = System.Math.Max(0, TownOfHostL.WinPriority.Of(CustomWinner.Egoist));
         CustomWinnerHolder.WinnerRoles.Add(CustomRoles.Egoist);
     }
     public bool CanMakeSidekick() => CanCreateMadmate;

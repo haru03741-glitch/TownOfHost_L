@@ -182,8 +182,6 @@ public sealed class AntiComplete : RoleBase
         if (!AmongUsClient.Instance.AmHost || Player.PlayerId != exiled.PlayerId) return;
         if (MyState.DeathReason != CustomDeathReason.Win) return;
 
-        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.AntiComplete);
-        CustomWinnerHolder.WinnerIds.Add(exiled.PlayerId);
-        DecidedWinner = true;
+        if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.AntiComplete, exiled.PlayerId)) DecidedWinner = true;
     }
 }

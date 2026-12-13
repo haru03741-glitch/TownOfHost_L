@@ -20,6 +20,9 @@ namespace TownOfHostL
             {
                 if (KnowTargetRoleColor(seer, target, isMeeting))
                     colorCode = target.GetRoleColorCode();
+                // ジャッカル陣営の仲間同士は、名前をジャッカルの青で見せる (白だと仲間か分かりづらい)
+                else if (JackalTeamSees(seer, target, isMeeting))
+                    colorCode = Utils.GetRoleColorCode(CustomRoles.Jackal);
             }
             // 役職に関わらない色の上書き (ジャニターの対象など)。登録はその試合の役職が行う
             colorCode = CustomRoleManager.ApplyNameColorOthers(seer, target, colorCode);
@@ -45,6 +48,15 @@ namespace TownOfHostL
                 || (target.GetRoleClass()?.ShowsRoleColorToAll(isMeeting) ?? false)
                 || HamoMadmate.SeesImpostor(seer, target)
                 || (seer.GetRoleClass()?.KnowsRoleColorOf(target, isMeeting) ?? false);
+        }
+        /// <summary>ジャッカル陣営 (人数でジャッカルに数える役) の仲間同士か。ジャッカルウルフは自分の「見える・見せる」設定に従う</summary>
+        private static bool JackalTeamSees(PlayerControl seer, PlayerControl target, bool isMeeting)
+        {
+            if (!seer.Is(CountTypes.Jackal) || !target.Is(CountTypes.Jackal)) return false;
+            if (seer.GetRoleClass() is JackalWolf || target.GetRoleClass() is JackalWolf)
+                return (seer.GetRoleClass()?.KnowsRoleOf(target, isMeeting) ?? false)
+                    || (target.GetRoleClass()?.ShowsRoleTo(seer, isMeeting) ?? false);
+            return true;
         }
         public static bool TryGetData(PlayerControl seer, PlayerControl target, out string colorCode)
         {

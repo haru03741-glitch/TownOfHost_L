@@ -76,6 +76,7 @@ public static class AddOnList
                 MagicBarrier.Info,
                 Exposure.Info,
                 Minimum.Info,
+                Mistletoe.Info,
             };
             var map = new Dictionary<CustomRoles, AddOnInfo>(list.Length);
             foreach (var info in list)

@@ -38,6 +38,8 @@ public static class ReplayRecorder
     static readonly List<Dictionary<string, object>> chat = new();
     static readonly HashSet<byte> killed = new();
     static readonly Dictionary<byte, string> lastRole = new();
+    // サイトの地図に出す部屋の名前 (日本語) と真ん中の位置。最初のこまの時に控える
+    static readonly List<Dictionary<string, object>> rooms = new();
     static float startTime, nextFrame, nextRoleCheck;
     static bool active;
 
@@ -55,6 +57,7 @@ public static class ReplayRecorder
         chat.Clear();
         killed.Clear();
         lastRole.Clear();
+        rooms.Clear();
         startTime = Time.realtimeSinceStartup;
         nextFrame = 0;
         nextRoleCheck = 0;
@@ -80,6 +83,7 @@ public static class ReplayRecorder
         nextFrame = now + Interval;
         EnsureSlots();
         if (slots.Count == 0) return;
+        if (frameCount == 0) CaptureRooms();
         // 1 こま: 時刻 (ミリ秒) と、人ごとに x・y (100 倍の整数) と印 (1 死んだ・2 ベントの中・4 抜けた)
         frameWriter.Write((uint)(now * 1000));
         foreach (var s in slots)
@@ -152,7 +156,61 @@ public static class ReplayRecorder
     {
         if (!active || killer == null || target == null || target.Data == null || !target.Data.IsDead || !killed.Add(target.PlayerId)) return;
         Vector2 pos = target.transform.position;
-        AddEvent(new() { ["k"] = "kill", ["by"] = (int)killer.PlayerId, ["to"] = (int)target.PlayerId, ["x"] = Math.Round(pos.x, 2), ["y"] = Math.Round(pos.y, 2) });
+        var e = new Dictionary<string, object> { ["k"] = "kill", ["by"] = (int)killer.PlayerId, ["to"] = (int)target.PlayerId, ["x"] = Math.Round(pos.x, 2), ["y"] = Math.Round(pos.y, 2) };
+        var room = RoomAt(pos);
+        if (room != null) e["room"] = room;
+        AddEvent(e);
+    }
+
+    static string RoomLabel(SystemTypes id)
+    {
+        var name = Translator.GetString(id.ToString(), SupportedLangs.Japanese);
+        if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*'))
+        {
+            try { name = DestroyableSingleton<TranslationController>.Instance.GetString(id); } catch { name = id.ToString(); }
+        }
+        return (name ?? "").RemoveHtmlTags();
+    }
+
+    // 死んだ場所の部屋の名前。通路なら一番近い部屋の「〜付近」
+    static string RoomAt(Vector2 pos)
+    {
+        try
+        {
+            var all = ShipStatus.Instance?.AllRooms;
+            if (all == null) return null;
+            var room = pos.GetPlainShipRoom();
+            if (room != null && room.RoomId != SystemTypes.Hallway) return RoomLabel(room.RoomId);
+            PlainShipRoom nearest = null;
+            float best = float.MaxValue;
+            foreach (var r in all)
+            {
+                if (r == null || r.RoomId == SystemTypes.Hallway) continue;
+                Vector2 c = r.roomArea != null ? r.roomArea.bounds.center : r.transform.position;
+                var d = Vector2.Distance(pos, c);
+                if (d < best) { best = d; nearest = r; }
+            }
+            return nearest == null ? null : RoomLabel(nearest.RoomId) + "付近";
+        }
+        catch (Exception ex) { Logger.Warn($"部屋を調べられませんでした: {ex.Message}", Tag); return null; }
+    }
+
+    static void CaptureRooms()
+    {
+        rooms.Clear();
+        try
+        {
+            var all = ShipStatus.Instance?.AllRooms;
+            if (all == null) return;
+            var seen = new HashSet<SystemTypes>();
+            foreach (var r in all)
+            {
+                if (r == null || r.roomArea == null || r.RoomId == SystemTypes.Hallway || !seen.Add(r.RoomId)) continue;
+                var c = r.roomArea.bounds.center;
+                rooms.Add(new() { ["n"] = RoomLabel(r.RoomId), ["x"] = Math.Round(c.x, 2), ["y"] = Math.Round(c.y, 2) });
+            }
+        }
+        catch (Exception ex) { Logger.Warn($"部屋の一覧を控えられませんでした: {ex.Message}", Tag); }
     }
 
     static void OnMeeting(PlayerControl reporter, NetworkedPlayerInfo body)
@@ -232,6 +290,7 @@ public static class ReplayRecorder
                 ["frames"] = Convert.ToBase64String(frames.ToArray()),
                 ["events"] = events,
                 ["chat"] = chat,
+                ["rooms"] = rooms,
             };
             var raw = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(data));
             using var ms = new MemoryStream();

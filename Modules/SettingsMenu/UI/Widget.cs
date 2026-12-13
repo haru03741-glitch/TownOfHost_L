@@ -67,6 +67,7 @@ internal sealed class Label : Widget
     public TextAlignmentOptions TextAlign = TextAlignmentOptions.Left;
     public float MinFontSize;   // > 0 なら、1 行で Width に入らない時にこの大きさまで縮める
     public bool NoWrap;         // 折り返さない (Width を少しはみ出す小さな印を後ろに足す名前)
+    public int MaxLines = 1;    // 縮める時に使ってよい行数。2 以上なら折り返して、その行数に入る大きさまでしか縮めない
     public Action<Label> OnDoubleClick;   // 字をすばやく 2 回押した時 (null なら押せない字)
     public float HitHeight;               // 押せる所の高さ (0 = 字の高さ)
 
@@ -104,7 +105,9 @@ internal sealed class Label : Widget
         t.fontSize = FontSize;
         if (MinFontSize <= 0f || Width <= 0f) return;
         float one = t.GetPreferredValues(text).x;
-        if (one > Width) t.fontSize = Math.Max(MinFontSize, FontSize * Width / one * 0.98f);
+        // 折り返してよい時は、行数分の幅 (折り返しの無駄を見て 9 割) に入るまでだけ縮める
+        float room = MaxLines > 1 ? Width * MaxLines * 0.9f : Width;
+        if (one > room) t.fontSize = Math.Max(MinFontSize, FontSize * room / one * 0.98f);
     }
 
     // 作った字だけを書き換える (作り直さない)。幅に入らない時は作った時と同じく小さくする

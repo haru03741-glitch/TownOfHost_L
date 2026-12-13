@@ -479,14 +479,14 @@ public static partial class Utils
         foreach (var tail in new[] { FromLine(role), FromLine(role.VanillaRoleConversion()) })
             if (tail.Length > 0 && infoLong.EndsWith(tail)) infoLong = infoLong[..^tail.Length];
         var color = GetRoleColor(role).ToReadableColor();
-        string formatTag = "<size=75%><line-height=1.7pic>";
+        string formatTag = "<size=75%><line-height=2.1pic>";
 
         // 行の高さを決めると、大きな字の行が次の行と重なる。見出しの 2 行には行の高さを付けず、字の大きさに任せる
         var sb0 = new StringBuilder();
         sb0.Append("<size=75%><size=140%><b>").Append(name.Color(color)).Append("</b></size>\n");
         if (!string.IsNullOrEmpty(intro))
             sb0.Append("<size=110%>").Append(intro.Trim()).Append("</size>\n");
-        sb0.Append("<line-height=1.7pic>");
+        sb0.Append("<line-height=2.1pic>");
         sb0.Append("<#9aa4b2>").Append(GetString("RoleDictionary.Team")).Append("<pos=34%>").Append(GetString("RoleDictionary.BaseRole"))
            .Append("<pos=68%>").Append(GetString("Basis")).Append("</color>\n");
         sb0.Append(RoleTeamText(role)).Append("<pos=34%>").Append(RoleBaseText(role)).Append("<pos=68%>").Append(RoleCountText(role)).Append('\n');
@@ -503,7 +503,7 @@ public static partial class Utils
             ShowChildrenSettings(opt, ref sb);
             if (sb.Length > 0)
             {
-                formatTag = "<size=70%><line-height=1.6pic>";
+                formatTag = "<size=70%><line-height=1.96pic>";
                 sb.Insert(0, $"{formatTag}<#b7ff8c>■ {GetString("RoleDictionary.Settings")}</color>（{name}）\n");
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
             }
@@ -624,7 +624,7 @@ public static partial class Utils
     public static void ShowActiveSettingsHelp(byte PlayerId = byte.MaxValue)
     {
         if (HideSettingsFrom(PlayerId)) return;
-        string formatTag = "<size=65%><line-height=1.5pic>";
+        string formatTag = "<size=65%><line-height=1.82pic>";
 
         if (ModeCatalog.IsCatchCat)
         {
@@ -645,7 +645,7 @@ public static partial class Utils
             //if (Options.SyncButtonMode.GetBool()) { SendMessage(GetString("SyncButtonModeInfo"), PlayerId); }
             //if (Options.SabotageTimeControl.GetBool()) { SendMessage(GetString("SabotageTimeControlInfo"), PlayerId); }
 
-            formatTag = "<size=70%><line-height=1.6pic>";
+            formatTag = "<size=70%><line-height=1.96pic>";
             if (Options.RandomMapsMode.GetBool())
             {
                 SendMessageAutoSplit($"{formatTag}{GetString("RandomMapsModeInfo")}", false, "", PlayerId, formatTag);
@@ -682,14 +682,14 @@ public static partial class Utils
                 }
 
                 var sb = new StringBuilder();
-                formatTag = "<size=70%><line-height=1.6pic>";
+                formatTag = "<size=70%><line-height=1.96pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
                     .Append(formatTag).Append(infoLongText);
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
 
                 //setting
-                formatTag = "<size=60%><line-height=1.5pic>";
+                formatTag = "<size=60%><line-height=1.68pic>";
                 ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
                 if (sb.Length > 0)
                 {
@@ -703,14 +703,14 @@ public static partial class Utils
                 if (!role.IsEnable()) continue;
                 var addonName = role.ToString();
                 var sb = new StringBuilder();
-                formatTag = "<size=70%><line-height=1.6pic>";
+                formatTag = "<size=70%><line-height=1.96pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
                     .Append(formatTag).Append(GetString($"{addonName}InfoLong"));
                 SendMessageAutoSplitAndClearSB(PlayerId, sb, "", formatTag);
 
                 //setting
-                formatTag = "<size=60%><line-height=1.5pic>";
+                formatTag = "<size=60%><line-height=1.68pic>";
                 ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
                 if (sb.Length > 0)
                 {
@@ -724,7 +724,7 @@ public static partial class Utils
                 if (!role.IsEnable()) continue;
                 var addonName = role.ToString();
                 var sb = new StringBuilder();
-                formatTag = "<size=70%><line-height=1.6pic>";
+                formatTag = "<size=70%><line-height=1.96pic>";
 
                 sb.Append($"<size=85%>{GetRoleName(role)}</size>".Color(GetRoleColor(role).ToReadableColor()))
                     .Append(formatTag).Append(GetString($"{addonName}InfoLong"));
@@ -734,7 +734,7 @@ public static partial class Utils
         }
         if (Options.NoGameEnd.GetBool())
         {
-            formatTag = "<size=70%><line-height=1.6pic>";
+            formatTag = "<size=70%><line-height=1.96pic>";
             SendMessageAutoSplit($"{formatTag}{GetString("NoGameEndInfo")}", false, "", PlayerId, formatTag);
         }
     }
@@ -778,12 +778,12 @@ public static partial class Utils
             {
                 sb.AppendFormat("<size={0}>", ActiveSettingsSize);
 
-                formatTag = "<size=65%><line-height=1.5pic>";
+                formatTag = "<size=65%><line-height=1.82pic>";
                 if (PlayerCountComposition.IsOn)
                 {
                     // 人数ごとの構成: 今の人数の分だけ出す
                     var players = PlayerCountComposition.CountedPlayers;
-                    sb.AppendFormat("<size={0}>{1}\n<line-height=1.5pic>", "65%", SettingHead($"{PlayerCountComposition.Enabled.GetName(true)} ({players})"));
+                    sb.AppendFormat("<size={0}>{1}\n<line-height=1.82pic>", "65%", SettingHead($"{PlayerCountComposition.Enabled.GetName(true)} ({players})"));
                     foreach (var type in new[] { CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Crewmate, CustomRoleTypes.Neutral })
                     {
                         var (min, max) = PlayerCountComposition.Get(players, type);
@@ -792,7 +792,7 @@ public static partial class Utils
                 }
                 else
                 {
-                    sb.AppendFormat("<size={0}>{1}\n<line-height=1.5pic>", "65%", SettingHead($"{RoleAssignManager.OptionAssignMode.GetName(true)}: {RoleAssignManager.OptionAssignMode.GetString()}"));
+                    sb.AppendFormat("<size={0}>{1}\n<line-height=1.82pic>", "65%", SettingHead($"{RoleAssignManager.OptionAssignMode.GetName(true)}: {RoleAssignManager.OptionAssignMode.GetString()}"));
                     if (roleAssignRandomMode)
                     {
                         ShowChildrenSettings(RoleAssignManager.OptionAssignMode, ref sb);
@@ -804,7 +804,7 @@ public static partial class Utils
                 {
 
                 // 区分の見出しを付けて設定画面と同じ順に並べ、1 通に入る分ずつ詰めて送る (役職の途中では割らない)
-                formatTag = "<size=65%><line-height=1.5pic>";
+                formatTag = "<size=65%><line-height=1.82pic>";
                 var blocks = new List<string>();
                 TabGroup? lastTab = null;
                 foreach (var role in RoleOrder.Sort(Options.CustomRoleCounts.Keys))
@@ -834,7 +834,7 @@ public static partial class Utils
                 }
             }
 
-            formatTag = "<size=65%><line-height=1.5pic>";
+            formatTag = "<size=65%><line-height=1.82pic>";
             foreach (var opt in OptionItem.AllOptions.Where(x => x.GetBool() && x.Parent == null && x.IsFeatureOption && x.IsShown()))
             {
                 // 常時表示しないオプション
@@ -910,7 +910,7 @@ public static partial class Utils
         }
 
         bool roleAssignRandomMode = RoleAssignManager.OptionAssignMode.GetBool();
-        string formatTag = $"<size=80%><line-height=1.8pic>";
+        string formatTag = $"<size=80%><line-height=2.24pic>";
         var sb = new StringBuilder();
 
         //if (Options.IsONMode) sb.Append("\n").Append(GetString("ONInfoWarning")).Append("\n");
@@ -989,7 +989,7 @@ public static partial class Utils
         var example = GetRoleName(first.Count > 0 ? first[0] : CustomRoles.Sheriff);
         var text = string.Format(GetString("RoleHelpIndexUsage"), example);
         if (!hide) text += "\n" + GetString("RoleHelpIndexActive");
-        SendMessageAutoSplit("<size=80%><line-height=1.7pic>" + text, true, $"【{GetString("RoleHelpIndexTitle")}】".Color(Color.yellow), PlayerId, "<size=80%><line-height=1.7pic>");
+        SendMessageAutoSplit("<size=80%><line-height=2.24pic>" + text, true, $"【{GetString("RoleHelpIndexTitle")}】".Color(Color.yellow), PlayerId, "<size=80%><line-height=2.24pic>");
     }
     public static string RoleChanceCountColumns(CustomRoles role, bool alwaysChance = false)
     {
@@ -1039,7 +1039,7 @@ public static partial class Utils
     public static void ShowVanillaSetting(byte PlayerId = byte.MaxValue)
     {
         if (HideSettingsFrom(PlayerId)) return;
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         StringBuilder message = new();
         message.Append(formatTag);
@@ -1066,7 +1066,7 @@ public static partial class Utils
         sb.Append(SetEverythingUpPatch.LastWinsText.Mark(winnerColor, false)).Append('\n');
         sb.Append("</align>");
 
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         sb.Append(formatTag);
         List<byte> cloneRoles = new(PlayerState.AllPlayerStates.Keys);
@@ -1086,7 +1086,7 @@ public static partial class Utils
     }
     public static void ShowKillLog(byte PlayerId = byte.MaxValue, bool killsOnly = false)
     {
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         if (GameStates.IsInGame)
         {
@@ -1129,7 +1129,7 @@ public static partial class Utils
     // 宛先ごとに数えるので、試合の開始に全員へ役職の説明を送る時のように宛先が多くても削られない
     private const int MaxQueuedMessagesPerTarget = 20;
     // 1 つの返事で同じ宛先へ送る数の上限。これより長い返事は途中で切る (全員宛てに何百通も積まれると、他の返事や会議の案内が出なくなる)
-    private const int MaxMessagesPerReply = 40;
+    private const int MaxMessagesPerReply = 60;
     private static void EnqueueMessage((string text, byte sendTo, string title, bool custom) message)
     {
         int queued = 0;
@@ -1160,12 +1160,9 @@ public static partial class Utils
             // ホスト宛ては手元に出すだけで鯖を通らないので、数で切らない
             if (sent > MaxMessagesPerReply && message.sendTo != PlayerControl.LocalPlayer?.PlayerId)
             {
+                // 切ったことの知らせは出さない (チャットが流れる中で読みにくいと言われた)。記録にだけ残す
                 if (sent == MaxMessagesPerReply + 1)
-                {
                     Logger.Warn($"宛先 {message.sendTo} への 1 つの返事が {MaxMessagesPerReply} 通を超えたので、残りは送りません", "SendMessage");
-                    // 黙って切れると続きを待ってしまうので、切ったことを添える
-                    Main.MessagesToSend.Add(($"{FORMAT_TAG_START}<#bdbdbd>{GetString("Message.ReplyTruncated")}</color>", message.sendTo, "", true));
-                }
                 return;
             }
             Main.MessagesToSend.Add(message);
@@ -1224,11 +1221,15 @@ public static partial class Utils
         float curSize = 100f;
         var tall = new bool[lines.Length];
         var lhAtStart = new string[lines.Length];
+        var lineSize = new float[lines.Length];      // 行の中の一番大きな字
+        var lineUnder = new bool[lines.Length];      // 下線のある行
+        var lhSizeAtEnd = new float[lines.Length];   // 行の終わりで効いている行の高さを決めた時の字の大きさ
         bool any = false;
         for (int i = 0; i < lines.Length; i++)
         {
             lhAtStart[i] = lineHeight;
-            float maxSize = curSize;
+            // 行の高さがまだ決まっていない行 (各通の頭) は、決める前の字の大きさ (100%) を数えない
+            float maxSize = lineHeight == null ? 0f : curSize;
             bool underline = false;
             foreach (System.Text.RegularExpressions.Match m in HeightTagRe.Matches(lines[i]))
             {
@@ -1254,8 +1255,11 @@ public static partial class Utils
                         break;
                 }
             }
-            // 行の高さを決めた行そのもの (各通の頭) は除く
-            tall[i] = lineHeight != null && lhAtStart[i] != null && (underline || maxSize > lhSize + 5f);
+            // 各通の頭の行 (行の高さを決めた行) も見る。/n の役職名の見出し (下線付きの大きな字) は通の頭に来て、次の行に下線が重なっていた
+            tall[i] = lineHeight != null && (underline || maxSize > lhSize + 5f);
+            lineSize[i] = maxSize;
+            lineUnder[i] = underline;
+            lhSizeAtEnd[i] = lhSize;
             any |= tall[i];
         }
         if (!any) return text;
@@ -1266,11 +1270,25 @@ public static partial class Utils
             if (i > 0 && tall[i - 1] && !tall[i] && lhAtStart[i] != null) sb.Append("<line-height=").Append(lhAtStart[i]).Append('>');
             sb.Append(lines[i]);
             if (i == lines.Length - 1) break;
-            // 大きい行の上の改行と、大きい行の終わりの改行は、行の高さを外して打つ
-            if ((tall[i] || tall[i + 1]) && lhAtStart[i + 1] != null) sb.Append("</line-height>");
+            // 大きい行の上の改行と、大きい行の終わりの改行は、行の高さを字の大きさに合わせて広げて打つ
+            // (外すだけでは、次の行の字が小さいと下線や大きな字の下がまだ重なった)
+            if ((tall[i] || tall[i + 1]) && lhAtStart[i + 1] != null)
+            {
+                float factor = Math.Max(lineSize[i], lineSize[i + 1]) / Math.Max(1f, lhSizeAtEnd[i]);
+                if (lineUnder[i]) factor += 0.35f;
+                sb.Append(ScaledLineHeight(lhAtStart[i + 1], Math.Max(1f, factor)));
+            }
             sb.Append('\n');
         }
         return sb.ToString();
+    }
+    // <line-height=1.82pic> の数を factor 倍にしたタグ。数が読めない時は行の高さを外す
+    private static string ScaledLineHeight(string value, float factor)
+    {
+        int end = 0;
+        while (end < value.Length && (char.IsDigit(value[end]) || value[end] == '.')) end++;
+        if (end == 0 || !float.TryParse(value[..end], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) return "</line-height>";
+        return "<line-height=" + (v * factor).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + value[end..] + ">";
     }
     /// <summary>
     /// 本文をそのまま 1 通送る (送り主の名前はお知らせの見出し)。装飾や分割を足さないので、短い決まった文だけに使う
@@ -1280,12 +1298,15 @@ public static partial class Utils
         if (!AmongUsClient.Instance.AmHost) return;
         EnqueueMessage((text, sendTo, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", false));
     }
+    // 1 通の字数の上限。色などのタグは数えない (数えると 1 行ごとのタグで 4〜5 行しか入らず、/n が 40 通を超えて切れた)。
+    // 送れる量そのものはバイト数 (ChatSenderName.BodyBudget) で別に見る
     private const int MAX_LENGTH = 320;
+    private static int VisibleLength(string text) => text.RemoveHtmlTags().Length;
     private const int MAX_LINES = 13;
     internal const string FORMAT_TAG_START = "<align=left><color=#ffffff>";
 
     private static bool FitsOneMessage(string fullText, int maxBytes)
-        => fullText.Length <= MAX_LENGTH && fullText.Split('\n').Length <= MAX_LINES
+        => VisibleLength(fullText) <= MAX_LENGTH && fullText.Split('\n').Length <= MAX_LINES
             && Encoding.UTF8.GetByteCount(fullText) <= maxBytes;
 
     /// <summary>
@@ -1305,7 +1326,8 @@ public static partial class Utils
             if (string.IsNullOrEmpty(block)) continue;
             if (cur.Length > 0)
             {
-                if (FitsOneMessage($"{FORMAT_TAG_START}{titleText}{formatTag}{cur}\n{block}", maxBytes))
+                // 送る時に足す行の間のタグ (KeepTallLinesApart) の分も入れて見積もる。入れないと、詰めた役職の終わりが次の通へこぼれた
+                if (FitsOneMessage($"{FORMAT_TAG_START}{titleText}{KeepTallLinesApart($"{formatTag}{cur}\n{block}")}", maxBytes))
                 {
                     cur.Append('\n').Append(block);
                     continue;
@@ -1320,7 +1342,7 @@ public static partial class Utils
         if (cur.Length > 0) SendMessageAutoSplit(formatTag + cur, showTitle, title, sendTo, formatTag);
     }
 
-    public static void SendMessageAutoSplit(string text, bool showTitle, string title = "", byte sendTo = byte.MaxValue, string formatTag = "<size=70%><line-height=1.6pic>")
+    public static void SendMessageAutoSplit(string text, bool showTitle, string title = "", byte sendTo = byte.MaxValue, string formatTag = "<size=70%><line-height=1.96pic>")
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
@@ -1378,7 +1400,7 @@ public static partial class Utils
                     : $"{FORMAT_TAG_START}{formatTag}{string.Join("\n", chunk)}";
             }
 
-            bool willExceed = chunkText.Length > MAX_LENGTH || chunk.Count > MAX_LINES
+            bool willExceed = VisibleLength(chunkText) > MAX_LENGTH || chunk.Count > MAX_LINES
                 || Encoding.UTF8.GetByteCount(chunkText) > MAX_LINE_BYTES;
             if (willExceed)
             {
@@ -1887,6 +1909,7 @@ public static partial class Utils
         Balancer.AfterMeetingReset();
 
         ChainShifterAddon.AfterMeetingTasks();
+        TownOfHostL.Roles.AddOns.Common.Mistletoe.AfterMeetingTasks();
         VentEnterTask.AfterMeetingTasks();
 
         if (Options.AirShipVariableElectrical.GetBool())

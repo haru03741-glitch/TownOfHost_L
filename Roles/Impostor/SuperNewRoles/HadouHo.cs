@@ -130,10 +130,11 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         if (IsFiring || ShowBeamMark || !Player.IsAlive() || IsCharging) return;
 
         // 背中側に壁がある時は、その場で壁へ向き直ってもホストに届かないので、動いて向きを決めてからためる
-        if (beam?.Pending == true) return;
-        if (beam != null && beam.WaitForDirection(StartCharge))
+        // 壁が無くても、遅れて届く振り向きの動きを待ってからためる (すぐ向きを決めると逆へ撃つことがあった)
+        if (beam?.Busy == true) return;
+        if (beam != null)
         {
-            Utils.NotifyRoles(SpecifySeer: Player);
+            if (beam.WaitForDirection(StartCharge)) Utils.NotifyRoles(SpecifySeer: Player);
             return;
         }
         StartCharge();
@@ -145,8 +146,9 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         IsFiring = true;
         IsCharging = true;
         chargeTimer = 0f;
-        TownOfHostL.Modules.ClientEffects.Charge(Player, ChargeTime, new Color(1f, 0.55f, 0.2f));
+        // CNO は後に作った物から先に出るので、いちばん先に見せたい砲台を後に作る
         beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.SmallWarningSize : 0);
+        TownOfHostL.Modules.ClientEffects.Charge(Player, ChargeTime, new Color(0.33f, 0.8f, 1f), TownOfHostL.Core.ChargeAura.Style.Cannon, beam?.FacingLeft ?? Player.cosmetics.FlipX);
         Holdings.Freeze(Player.PlayerId, nameof(HadouHo));
         Player.MarkDirtySettings();
         Utils.AllPlayerKillFlash();
@@ -234,7 +236,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         var beamFrom = Player.GetTruePosition() + (BeamFacingLeft ? Vector2.left : Vector2.right) * 0.5f;
         TownOfHostL.Modules.ClientEffects.Beam(Player, beamFrom, BeamFacingLeft ? 180f : 0f, TownOfHostL.Modules.ClientEffects.MapReach(beamFrom, BeamFacingLeft ? Vector2.left : Vector2.right), 2.2f, BeamTime);
         TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.HadouHoFire);
-        beam?.Fire("#FF6600", HadouHoBeam.NormalSize);
+        beam?.Fire(HadouHoBeam.DefaultColor, HadouHoBeam.NormalSize);
         Utils.AllPlayerKillFlash();
         IsCharging = false; chargeTimer = 0f; HasHit = false; ShowBeamMark = true;
         beamJudged.Clear();

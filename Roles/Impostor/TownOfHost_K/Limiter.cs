@@ -119,6 +119,7 @@ public sealed class Limiter : RoleBase, IImpostor
     void Explode()
     {
         var center = Player.GetTruePosition();
+        TownOfHostL.Modules.DeathBurst.Blast(Player.transform.position, blastrange);
         foreach (var target in Main.AllAlivePlayerControls.ToArray())
         {
             if (target.PlayerId == Player.PlayerId) continue;

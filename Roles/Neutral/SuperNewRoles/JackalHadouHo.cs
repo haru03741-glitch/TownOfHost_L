@@ -771,10 +771,11 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
         // 背中側に壁がある時は、その場で壁へ向き直ってもホストに届かないので、動いて向きを決めてからためる
-        if (beam?.Pending == true) return;
-        if (beam != null && beam.WaitForDirection(StartCharge))
+        // 壁が無くても、遅れて届く振り向きの動きを待ってからためる (すぐ向きを決めると逆へ撃つことがあった)
+        if (beam?.Busy == true) return;
+        if (beam != null)
         {
-            Utils.NotifyRoles(SpecifySeer: Player);
+            if (beam.WaitForDirection(StartCharge)) Utils.NotifyRoles(SpecifySeer: Player);
             return;
         }
         StartCharge();
@@ -793,7 +794,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
             IsSuperCharging = true;
             superChargeTimer = 0f;
-            beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.SuperSize : 0);
+            beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.SuperSize : 0, "#FF0000");
 
             Utils.AllPlayerKillFlash();
 
@@ -807,7 +808,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
             IsCharging = true;
             chargeTimer = 0f;
-            beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.NormalSize : 0);
+            beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.NormalSize : 0, "#00b4eb");
             Utils.AllPlayerKillFlash();
 
         }

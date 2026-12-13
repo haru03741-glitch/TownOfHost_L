@@ -65,11 +65,7 @@ public sealed class Terrorist : RoleBase
             return;
         }
 
-        if (CanWin())
-        {
-            Win();
-            DecidedWinner = true;
-        }
+        if (CanWin() && Win()) DecidedWinner = true;
     }
     public bool CanWin()
     {
@@ -79,21 +75,6 @@ public sealed class Terrorist : RoleBase
         }
         return IsTaskFinished;
     }
-    public void Win()
-    {
-        foreach (var otherPlayer in Main.AllAlivePlayerControls)
-        {
-            if (otherPlayer.Is(CustomRoles.Terrorist))
-            {
-                continue;
-            }
-            otherPlayer.SetRealKiller(Player);
-            var playerState = PlayerState.GetByPlayerId(otherPlayer.PlayerId);
-            playerState.DeathReason = CustomDeathReason.Bombed;
-            Kill.Suicide(otherPlayer);
-            playerState.SetDead(CustomDeathReason.Bombed);
-        }
-        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Terrorist);
-        CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
-    }
+    // 勝った時に全員を爆破しない (勝利優先度で、同時に勝った陣営と比べられるように)
+    public bool Win() => CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Terrorist, Player.PlayerId);
 }

@@ -630,6 +630,14 @@ public class RoleDictionary : MonoBehaviour
         var ow = 230f * Scale;
         var ox = fx - 80f * Scale - ow;
         if (GUI.Button(new Rect(ox, wy + (titleH - fh) / 2f, ow, fh), (onlyEnabled ? "☑ " : "☐ ") + GetString("RoleDictionary.OnlyEnabled"), onlyEnabled ? sTabOn : sTab)) { onlyEnabled = !onlyEnabled; listDirty = true; }
+        // ロビーのホストは、選んだ役職の説明を全員へ送れる (/r 役職名 と同じ)
+        if (tab != Tab.Command && RoleShare.Available(selected))
+        {
+            var sw = 220f * Scale;
+            if (GUI.Button(new Rect(ox - Pad - sw, wy + (titleH - fh) / 2f, sw, fh), GetString("SettingsUI.ShareRole"), sTabOn))
+                RoleShare.Send(selected);
+            ox -= Pad + sw;
+        }
         if (FreePlayRole.Available && tab != Tab.Command && selected != CustomRoles.NotAssigned)
         {
             var pw = 220f * Scale;

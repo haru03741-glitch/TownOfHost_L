@@ -28,8 +28,12 @@ public class MeetingVoteManager
         ClearVotes();
     }
 
+    /// <summary>この会議で投票により追放された人 (いなければ byte.MaxValue)。会議の画面が消えた後 (追放の演出の前) も読める</summary>
+    public static byte LastExiledId { get; private set; } = byte.MaxValue;
+
     public static void Start()
     {
+        LastExiledId = byte.MaxValue;
         _instance = new();
         TieBreaker.OnStartMeeting();
     }
@@ -150,6 +154,7 @@ public class MeetingVoteManager
         }
         // 役職が数えないと決めた票 (決闘者の宿敵選びなど) は増やさない
         if (numVotes > 0) numVotes = PlusVote.OnVote(voter, numVotes);
+        numVotes = Mistletoe.OnVote(voter, numVotes);
         // ミニマムは投票できない (0 票)
         numVotes = Minimum.OnVote(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
@@ -257,6 +262,7 @@ public class MeetingVoteManager
         try { ReplayRecorder.OnVotes(states, exiled, result.IsTie); }
         catch (Exception ex) { Logger.Exception(ex, "ReplayRecorder.OnVotes"); }
         if (exiled != null) AntiBlackout.ExiledPlayerId = exiled.PlayerId;
+        LastExiledId = exiled?.PlayerId ?? byte.MaxValue;
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
         // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、
         // ここでは OverrideExiledPlayer の場合のみ即時呼び出しを維持する。

@@ -852,7 +852,7 @@ public enum CustomRoles
     // TownOfHost_L の役職
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
     Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer,
-    MadCorrode, MadCharisma, MadMayor, MadDevote,
+    MadCorrode, MadCharisma, MadMayor, MadDevote, PresentThief,
     Antithesis, Melos, Yandere, Depraver, ShiftApprove, KillMe,
 
     GM,
@@ -932,6 +932,7 @@ public enum CustomRoles
     MagicBarrier,
     Exposure,
     Minimum,
+    Mistletoe,
 
     MaxAddon,
 

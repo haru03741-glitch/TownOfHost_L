@@ -152,9 +152,13 @@ public static class WinnerResolver
 
     private static void AddSoloWinner(Context ctx, PlayerControl pc, CustomWinner winner, ref bool triggered)
     {
-        if (!triggered)
+        // 勝利優先度: 今の勝者より小さければ奪えない。大きければ (同じ段の 1 人目は同じでも) 入れ替え、同じなら一緒に勝つ
+        var priority = System.Math.Max(0, TownOfHostL.WinPriority.Of(winner));
+        if (priority < CustomWinnerHolder.WinPriority) return;
+        if (!triggered || priority > CustomWinnerHolder.WinPriority)
         {
             CustomWinnerHolder.ResetAndSetWinner(winner);
+            CustomWinnerHolder.WinPriority = priority;
             ctx.Overridden = true;
             triggered = true;
         }

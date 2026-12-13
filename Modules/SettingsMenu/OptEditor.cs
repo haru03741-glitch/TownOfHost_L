@@ -127,13 +127,13 @@ internal sealed class OptEditor
                 _rows.Add((opt, name, null, sw, null, null, null));
                 return row;
             }
-            var value = new Label(opt.Display(), NarrowFont) { Width = controls, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), NoWrap = true, MinFontSize = 0.7f };
+            var value = new Label(opt.Display(), NarrowFont) { Width = controls, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), MaxLines = 2, MinFontSize = 0.9f };
             ctl.Add(value);
             _rows.Add((opt, name, value, null, null, null, null));
             return row;
         }
 
-        var val = new Label(opt.Display(), NarrowFont) { Width = editable ? NarrowValueW : controls, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = Color.white, NoWrap = true, MinFontSize = 0.7f };
+        var val = new Label(opt.Display(), NarrowFont) { Width = editable ? NarrowValueW : controls, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = Color.white, MaxLines = 2, MinFontSize = 0.9f };
         if (editable) Typable(opt, val, NarrowRowH);
         if (!editable)
         {
@@ -179,7 +179,7 @@ internal sealed class OptEditor
 
         if (opt.IsToggle)
         {
-            var value = new Label(opt.Display(), FontSize) { Width = ValueW - 0.2f, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), NoWrap = true, MinFontSize = 0.7f };
+            var value = new Label(opt.Display(), FontSize) { Width = ValueW - 0.2f, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), MaxLines = 2, MinFontSize = 0.9f };
             Button toggle = null, treset = null;
             if (editable)
             {
@@ -194,7 +194,7 @@ internal sealed class OptEditor
             return row;
         }
 
-        var val = new Label(opt.Display(), FontSize) { Width = ValueW, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = Color.white, NoWrap = true, MinFontSize = 0.7f };
+        var val = new Label(opt.Display(), FontSize) { Width = ValueW, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = Color.white, MaxLines = 2, MinFontSize = 0.9f };
         if (editable) Typable(opt, val, RowH);
         if (!editable)
         {

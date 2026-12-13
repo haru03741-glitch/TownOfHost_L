@@ -137,12 +137,14 @@ namespace TownOfHostL.Roles.Impostor
         }
         public override void AfterMeetingTasks()
         {
-            if (Player.IsAlive() || MyState.DeathReason != CustomDeathReason.Vote)
+            // 会議の画面が消えた時 (追放の演出より前) にも呼ばれ、その時はまだ追放の死が付いていないので、この会議で追放された人かも見る
+            bool exiled = MyState.DeathReason == CustomDeathReason.Vote || TownOfHostL.Modules.MeetingVoteManager.LastExiledId == Player.PlayerId;
+            if (!exiled && (Player.IsAlive() || MyState.DeathReason != CustomDeathReason.Vote))
             {//吊られなかった時呪いキル発動
                 var spelledIdList = new List<byte>();
                 foreach (var pc in Main.AllAlivePlayerControls)
                 {
-                    if (SpelledPlayer.Contains(pc.PlayerId) && !Main.AfterMeetingDeathPlayers.ContainsKey(pc.PlayerId))
+                    if (SpelledPlayer.Contains(pc.PlayerId) && !Main.AfterMeetingDeathPlayers.ContainsKey(pc.PlayerId) && TownOfHostL.Modules.MeetingVoteManager.LastExiledId != pc.PlayerId)
                     {
                         pc.SetRealKiller(Player);
                         spelledIdList.Add(pc.PlayerId);

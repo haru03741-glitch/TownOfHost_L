@@ -61,9 +61,27 @@ public sealed class CustomNetObject
     // 名前の文字は縦の中央揃えなので、voffset で下げた分の半分だけ動く (絵の大きさ・行の数を変えても同じ。2026-12-01 実測)
     private const float ShiftPerEm = 0.0805f;
     // 行の間隔を決めていない複数行の絵は、自動の行間に下げた分が足されて行がばらばらになるので、間隔を決める
-    private static string Lowered(string sprite, int level)
-        => FormattableString.Invariant($"<voffset={-level * Lift / ShiftPerEm:0.#}em>")
+    // 名前の文字の大きさ (本編の名前の文字。下げる voffset の em はこの大きさで数える)。測れない時の値
+    private const float DefaultNameSize = 2.25f;
+    // 絵の中で行ごとに上下をずらしている所 (「<size=数><voffset=数em>」の組)。voffset は前の物を上書きするので、ここにも下げる分を足す
+    private static readonly System.Text.RegularExpressions.Regex SizedVoffset = new(@"<size=(\d+(?:\.\d+)?)><voffset=(-?\d+(?:\.\d+)?)em>");
+    private static string Lowered(string sprite, int level, float nameSize)
+    {
+        float lower = -level * Lift / ShiftPerEm;
+        if (level != 0 && sprite.Contains("<voffset"))
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            sprite = SizedVoffset.Replace(sprite, m =>
+            {
+                float size = float.Parse(m.Groups[1].Value, inv);
+                float off = float.Parse(m.Groups[2].Value, inv);
+                if (size <= 0f) return m.Value;
+                return FormattableString.Invariant($"<size={m.Groups[1].Value}><voffset={off + lower * nameSize / size:0.###}em>");
+            });
+        }
+        return FormattableString.Invariant($"<voffset={lower:0.#}em>")
             + (sprite.Contains('\n') && !sprite.Contains("<line-height") ? "<line-height=100%>" : "") + sprite;
+    }
     // 電文で送れる座標の端 (本編の NetHelpers)
     private const float MaxCoordinate = 50f;
     // spawn 前の置き場 (誰にも見えない所)
@@ -71,8 +89,9 @@ public sealed class CustomNetObject
 
     private const float AfterIntro = 13f;
     private const float AfterMeeting = 10f;
-    private const float MinSpawnGap = 0.2f;
-    private const float VisibilityPerSecond = 12f;
+    // 1 体ずつ出す間隔。一度にたくさん出すと MOD なしの客が落ちると報告があったので、間を空ける (2026-12-12)
+    private const float MinSpawnGap = 0.5f;
+    private const float VisibilityPerSecond = 8f;
     private const int VisibilityTargetsPerEnvelope = 4;
     private const float VisibilityDelay = 0.1f;
     // spawn から見た目までが短いと、重い客の手元では見た目が届いた時に CNO がまだ無く、絵が出ないまま残る
@@ -89,11 +108,13 @@ public sealed class CustomNetObject
     private const int MaxPacketBytes = 1000;
     // 1 つの包みで変身させる CNO の数。ノヴァのビーム (24 体) を 1 つで送った直後に、MOD なしの客が全員落ちたことがあるので、
     // 数体ずつに分けて SpritePacketGap おきに送る
-    private const int MaxShapeshiftsPerPacket = 6;
+    // (2026-12-12: 一度にたくさん変えると落ちると報告があったので 6 から 3 へ)
+    private const int MaxShapeshiftsPerPacket = 3;
     // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、数に比例して MOD なしの客の fps が落ちる
     // (2026-12-03 実機: 0 体 55〜60 → 54 体 38〜53 → 100 体 26〜39 → 150 体 20〜30・どれも切断なし・画面の外でも同じ)。
     // 会議の後は全部が位置を送り直し、SnapToBudget (100 本) から払うので、それに収まる 80 体にする (ノヴァのビーム 3 人分 75 体が入る)
-    private const int MaxObjects = 80;
+    // 2026-12-12: 公式部屋でも落ちないよう、全員分で 14 体までにした (ユーザーの報告: ダミーは最大 14、それより多いと落ちる)
+    private const int MaxObjects = 14;
 
     // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
     // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
@@ -808,7 +829,7 @@ public sealed class CustomNetObject
         {
             w.StartMessage(5);
             w.Write(client.GameId);
-            outfit.PlayerName = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite, targets[0].liftLevel));
+            outfit.PlayerName = SpriteNamePrefix + (targets[0].bodyAtSprite ? sprite : Lowered(sprite, targets[0].liftLevel, NameSize(targets[0])));
             outfit.ColorId = bodyColor;
             outfit.HatId = outfit.SkinId = outfit.PetId = outfit.VisorId = "";
             w.StartMessage(1);
@@ -999,6 +1020,12 @@ public sealed class CustomNetObject
         w.Recycle();
         SnapToBudget.Record();
         lastSnapAt = now;
+    }
+
+    private static float NameSize(CustomNetObject o)
+    {
+        var t = o.pc ? o.pc.cosmetics?.nameText : null;
+        return t && t.fontSize > 0f ? t.fontSize : DefaultNameSize;
     }
 
     // ---- 絵の長さ ----

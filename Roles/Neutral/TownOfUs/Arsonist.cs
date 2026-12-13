@@ -153,22 +153,9 @@ public sealed class Arsonist : RoleBase, IKiller
     {
         if (GameStates.IsInGame && IsDouseDone(Player))
         {
-            foreach (var pc in Main.AllAlivePlayerControls)
-            {
-                if (pc.PlayerId != Player.PlayerId)
-                {
-                    //生存者は焼殺
-                    pc.SetRealKiller(Player);
-                    var state = PlayerState.GetByPlayerId(pc.PlayerId);
-                    state.DeathReason = CustomDeathReason.Torched;
-                    Kill.Suicide(pc);
-                    state.SetDead(CustomDeathReason.Torched);
-                }
-                else
-                    RPC.PlaySound(pc.PlayerId, Sounds.KillSound);
-            }
-            CustomWinnerHolder.ShiftWinnerAndSetWinner(CustomWinner.Arsonist); //焼殺で勝利した人も勝利させる
-            CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
+            // 勝った時に全員を焼かない (勝利優先度で、同時に勝った陣営と比べられるように)
+            RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
+            CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Arsonist, Player.PlayerId);
             return true;
         }
         return false;

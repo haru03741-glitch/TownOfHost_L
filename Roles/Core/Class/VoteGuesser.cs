@@ -97,7 +97,7 @@ public abstract class VoteGuesser : RoleBase
         // Ensure helper object exists when needed
         if (guesserInfo == null) guesserInfo = new();
 
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         if (selecting)
         {
@@ -298,7 +298,7 @@ public abstract class VoteGuesser : RoleBase
     }
     private void SendMessageGuide()
     {
-        string formatTag = $"<size=70%><line-height=1.6pic>";
+        string formatTag = $"<size=70%><line-height=1.96pic>";
 
         if (NumOfGuess > 0 && (!guessed || MultipleInMeeting))
         {

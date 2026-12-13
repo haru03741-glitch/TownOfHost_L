@@ -26,6 +26,7 @@ public static class LAddOnAssign
             MagicBarrier.Assign(players);
             Bipolar.Assign(players);
             Exposure.Assign(players);
+            Mistletoe.Assign(players);
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(LAddOnAssign)); }
     }

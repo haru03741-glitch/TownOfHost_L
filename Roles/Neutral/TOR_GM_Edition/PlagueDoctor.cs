@@ -318,17 +318,7 @@ public sealed class PlagueDoctor : RoleBase, IKiller
         if (comprete)
         {
             InfectActive = false;
-            var i = 0;
-            foreach (var player in Main.AllAlivePlayerControls)
-            {
-                if (player.Is(CustomRoles.PlagueDoctor)) continue;
-                i++;
-                player.SetRealKiller(null);
-                var state = PlayerState.GetByPlayerId(player.PlayerId);
-                state.DeathReason = CustomDeathReason.Infected;
-                Kill.Suicide(player);
-                state.SetDead(CustomDeathReason.Infected);
-            }
+            // 勝った時に全員を倒さない (勝利優先度で、同時に勝った陣営と比べられるように)
             foreach (var plagueDoctor in Main.AllPlayerControls.Where(p => p.Is(CustomRoles.PlagueDoctor)))
             {
                 if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.PlagueDoctor, plagueDoctor.PlayerId, true))

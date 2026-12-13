@@ -112,6 +112,7 @@ public sealed class FireWorks : RoleBase, IImpostor
                 {
                     //爆破処理はホストのみ
                     bool suicide = false;
+                    foreach (var pos in FireWorksPosition) TownOfHostL.Modules.DeathBurst.Blast(pos, FireWorksRadius);
                     foreach (var fireTarget in Main.AllAlivePlayerControls)
                     {
                         foreach (var pos in FireWorksPosition)

@@ -48,6 +48,9 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         : base(RoleInfo, player)
     {
         CanUse = true;
+        // 斬った時の演出は名前の下の行に出す (ダミーを使わない)。演出の間だけ、全員の画面の他人の名前を組み直す
+        Holdings.Subscribe(CustomRoleManager.SuffixOthers, SlashSuffix);
+        Holdings.Subscribe(CustomRoleManager.EveryoneNeedsSeenNamesOthers, AnySlashing);
     }
 
     static void SetupOptionItem()
@@ -129,6 +132,7 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         {
             ForceResetKillCooldown();
             RestorePositionWithoutWarp(origin);
+            PlaySlash(forward.x < 0f);
         }
 
         return killCount;
@@ -183,6 +187,69 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         if (HidesUsage(isForHud)) return "";
         if (isForHud) return GetString("SamuraiLowerText");
         return $"<size=50%>{GetString("SamuraiLowerText")}</size>";
+    }
+
+    // ---- 斬った時の演出 (名前の下の行) ----
+    // 白い一閃 → 赤い「斬」と太刀筋 → 薄れる → 消す。名前の書き換えは消す分を入れて 4 回だけ
+    // 演出の中のサムライ (番号 → 今のコマ・左向きか)。コマ -1 は「消した名前を送る間」で、送り終えたら外す
+    static readonly Dictionary<byte, (int frame, bool left)> slashing = new();
+    static readonly float[] FrameAt = { 0f, 0.12f, 0.4f, 0.75f };
+    const float ForgetAfter = 0.4f;
+
+    static bool AnySlashing() => slashing.Count > 0;
+
+    internal void PlaySlash(bool left)
+    {
+        var id = Player.PlayerId;
+        for (int i = 0; i < FrameAt.Length; i++)
+        {
+            int frame = i < FrameAt.Length - 1 ? i : -1;
+            void Show()
+            {
+                slashing[id] = (frame, left);
+                Utils.NotifyRoles();
+            }
+            if (i == 0) Show();
+            else _ = After(Show, FrameAt[i], "SamuraiSlashFx", LateTaskUntil.Death);
+        }
+        _ = After(() => { if (slashing.TryGetValue(id, out var s) && s.frame < 0) slashing.Remove(id); },
+            FrameAt[^1] + ForgetAfter, "SamuraiSlashFxEnd", LateTaskUntil.Death);
+    }
+
+    static string SlashSuffix(PlayerControl seer, PlayerControl seen, bool isForMeeting)
+    {
+        seen ??= seer;
+        if (isForMeeting || seen == null || !slashing.TryGetValue(seen.PlayerId, out var s) || s.frame < 0) return "";
+        return SlashArt(s.frame, s.left);
+    }
+
+    // 体の前に出すため、見える部分と同じ幅の透明な字を反対側に置く (名前は真ん中そろえなので、見える部分が体の前にずれる)
+    static string Front(string visible, string pad, bool left)
+        => left ? visible + "<alpha=#00>" + pad + "<alpha=#FF>" : "<alpha=#00>" + pad + "<alpha=#FF>" + visible;
+
+    // 太刀筋は「━」を詰めて並べた 1 本の線 (間を詰めないと点線になる)、文字は「斬」。体の高さまで下げて重ねる
+    static string SlashArt(int frame, bool left)
+    {
+        string Streak(float size, float drop, int n, string color)
+            => $"<size={size}><voffset={drop}em><mspace=0.62em>"
+               + Front($"<color={color}>{new string('━', n)}</color>", new string('━', n), left)
+               + "</mspace></voffset></size>";
+        string Kanji(float size, float drop, string color)
+            => $"<size={size}><voffset={drop}em>" + Front($"<color={color}>斬</color>", "斬", left) + "</voffset></size>";
+        var layers = frame switch
+        {
+            // 抜いた瞬間の白い一閃 (細く・短く)
+            0 => new[] { Streak(3.5f, -3.1f, 4, "#FFFFFF") },
+            // 赤い太刀筋に白い芯を重ね、前に大きな「斬」
+            1 => new[] { Streak(5.5f, -1.95f, 6, "#FF2020"), Streak(3.2f, -3.35f, 10, "#FFFFFF"), Kanji(7f, -0.85f, "#D00000") },
+            // 薄れていく
+            _ => new[] { Streak(5.5f, -1.95f, 6, "#FF202050"), Kanji(7f, -0.85f, "#D0000080") },
+        };
+        // 名前は、字の行の並び (行の数・最後の行の大きさ) で上下の真ん中に置かれる。絵の行を足すと名前が動き、役職名などと重なるので、
+        // ごく小さい透明な行の後で行の高さを 0 にして絵を同じ高さに重ね、最後も小さい透明な行で閉じる (名前はほとんど動かない)
+        return "<size=0.1><alpha=#00>.<alpha=#FF></size><line-height=0>\n"
+            + string.Join("\n", layers)
+            + "\n<size=1><alpha=#00>.<alpha=#FF></size></line-height>";
     }
 
     public override string GetAbilityButtonText() => GetString("SamuraiAbilityButtonText");

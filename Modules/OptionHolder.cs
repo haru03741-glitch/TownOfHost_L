@@ -484,12 +484,14 @@ public static partial class Options
         {
             SetupRoleOptions(info);
             info.OptionCreator?.Invoke();
+            WinPriority.EnsureOption(info);
         });
         // 常設
         sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(info =>
         {
             SetupRoleOptions(info);
             info.OptionCreator?.Invoke();
+            WinPriority.EnsureOption(info);
         });
 
         TextOptionItem.Create("Head.CommonImpostor", TabGroup.ImpostorRoles);
@@ -1011,6 +1013,7 @@ public static partial class Options
         FixFirstKillCooldown = StringOptionItem.Create("FixFirstKillCooldown", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue);
         IntroRolePage.SetupCustomOption();
+        IntroFx.SetupCustomOption();
         SetupHamoMainOptions();
 
         // 転落死
@@ -1264,7 +1267,7 @@ public static partial class Options
         foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsBuffAddOn()))
         {
             // 2 人 1 組の属性は、1 人だけに付けても働かない
-            if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure) continue;
+            if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure or CustomRoles.Mistletoe) continue;
             if (Addon == CustomRoles.Loyalty && PlayerRole.IsDontSelectLoyaltyRole()) continue;
             if (Addon == CustomRoles.Revenger && PlayerRole is CustomRoles.MadNimrod) continue;
 

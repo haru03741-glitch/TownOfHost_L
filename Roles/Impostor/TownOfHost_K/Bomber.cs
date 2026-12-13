@@ -103,6 +103,7 @@ namespace TownOfHostL.Roles.Impostor
                     if (target.IsAlive())
                     {
                         var pos = target.transform.position;
+                        TownOfHostL.Modules.DeathBurst.Blast(pos, Blastrange);
                         var count = 0;
                         foreach (var target2 in Main.AllAlivePlayerControls)
                         {

@@ -297,7 +297,7 @@ public sealed class Sniper : RoleBase, IImpostor
         {
             //エイムアシスト中のスナイパー
             if (lastAimMarkVisible)
-                return $"<size=200%>{Utils.ColorString(Palette.ImpostorRed, "◎")}</size>";
+                return "<color=#FF3550>━<size=170%>◉</size>━</color>";
         }
         return "";
     }
@@ -310,7 +310,7 @@ public sealed class Sniper : RoleBase, IImpostor
             var snList = sniper.ShotNotify;
             if (snList.Count > 0 && snList.Contains(seer.PlayerId))
             {
-                return $"<size=200%>{Utils.ColorString(Palette.ImpostorRed, "!")}</size>";
+                return "<size=170%><color=#FF4A3A>⚠</color></size>";
             }
         }
         return "";

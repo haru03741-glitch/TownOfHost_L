@@ -297,6 +297,14 @@ public static class ChatCommandTable
         new("/devtag") { DeveloperOnly = true, Host = Modules.DevTag.Command, Remote = Modules.DevTag.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
+        // 第三陣営の勝利優先度の一覧 (/wp all で無効な役も)
+        new("/wp", "/winpriority", "/優先度")
+        {
+            Restrictable = true,
+            Usage = "CommandUsage.WinPriority",
+            Host = c => WinPriority.Command(c, byte.MaxValue),
+            Remote = c => WinPriority.Command(c, c.Player.PlayerId),
+        },
         // 送っている途中のコマンドの返事を止める (長い一覧などを途中で切る)。ホストとモデレーターだけ
         new("/cstop") { AnyMode = true, ForModerator = true, Host = StopReplies },
         // ミューターの残りチャット回数
@@ -630,7 +638,7 @@ public static class ChatCommandTable
         if (to == null) return;
         var groups = VisibleCommands(to, asHost);
         // 字は少し大きく、行の間は詰める (hamo の /h に近い見え方。小さい字が詰まって見えづらいという声があった)
-        const string Format = "<size=78%><line-height=1.3pic>";
+        const string Format = "<size=78%><line-height=2.18pic>";
         string CatName(int cat) => GetString("CmdCat." + CategoryKeys[cat]);
 
         var q = (query ?? "").Trim();
@@ -783,13 +791,15 @@ public static class ChatCommandTable
     /// 役職辞典のコマンドの欄の中身。誰が使えるか (みんな / ホストとモデレーター / ホストだけ) → 種類の順に、全部のコマンドを並べる。
     /// 分け方はホストの /h と同じ
     /// </summary>
-    public static List<DictionaryCommand> ForDictionary()
+    /// <param name="forWeb">Web サイトの一覧に書き出す時。開発者用・隠しコマンドは入れない</param>
+    public static List<DictionaryCommand> ForDictionary(bool forWeb = false)
     {
         var list = new List<(DictionaryCommand cmd, int cat, int order)>();
         int order = 0;
         foreach (var cmd in All)
         {
             order++;
+            if (forWeb && (cmd.Hidden || cmd.DeveloperOnly || cmd.Names[0] is "/dev" or "/log")) continue;
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
             if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(PlayerControl.LocalPlayer)) continue;
             if (cmd.Host == null && cmd.Local == null && cmd.Remote == null) continue;
@@ -817,7 +827,7 @@ public static class ChatCommandTable
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         // 情報 (試合・設定・役職を見る)
-        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" => 0,
+        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" => 0,
         // 役職の能力・会議
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
         // チャット
