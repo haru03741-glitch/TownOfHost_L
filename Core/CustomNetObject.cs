@@ -522,6 +522,99 @@ public sealed class CustomNetObject
         lastMeetingAt = float.NegativeInfinity;
         nextSpawnAt = nextSpritePacketAt = 0f;
         seatFixAt = float.PositiveInfinity;
+        shiftKeyLost.Clear();
+    }
+
+    // ---- 客の手元の体が読む外見 ----
+
+    // 客の手元の CNO は「変身中」で、可視化で借りた人の PlayerInfo にある変身中の外見を読む。これが消えると、会議の始まりに
+    // 本編が全員の体を戻す所 (ResetForMeeting) が CNO の番で例外で止まり、その客の画面では死体が片付かず、会議の画面も出ない。
+    // 消えるのは 2 つの時: PlayerInfo を受け取った時 (外見を全部入れ替える) と、借りた人が変身を解いた時。
+    // そこで、CNO がある間の PlayerInfo には変身中の外見をいつも入れ (ShiftKeyPatch)、変身を解いた人の PlayerInfo は送り直す
+
+    // 変身を解いた人と、PlayerInfo を送り直す時刻
+    private static readonly Dictionary<byte, float> shiftKeyLost = new();
+    // 変身の演出が終わって、客の手元で外見が外れるまで
+    private const float RevertDelay = 1.5f;
+
+    /// <summary>変身を解いた人の PlayerInfo の送り直しを待っている。この間に会議の始まりを客へ送る時は、先に届くのを待つ</summary>
+    public static bool AwaitsShiftKeys => shiftKeyLost.Count > 0;
+
+    private static bool AnyBody()
+    {
+        foreach (var obj in all)
+            if (obj.state != State.Waiting && obj.state != State.Gone && obj.pc) return true;
+        return false;
+    }
+
+    private static void ResendLostShiftKeys(float now)
+    {
+        if (shiftKeyLost.Count == 0 || inMeeting || AntiBlackout.IsCached || GameDataSerializePatch.DontTouch) return;
+        foreach (byte id in shiftKeyLost.Where(kv => now >= kv.Value).Select(kv => kv.Key).ToArray())
+        {
+            shiftKeyLost.Remove(id);
+            SendInfo(Players.All.FirstOrDefault(p => p && p.PlayerId == id));
+        }
+    }
+
+    // 会議の始まりの直前に、送り直しを待っている人の分を送り切る
+    private static void FlushLostShiftKeys()
+    {
+        // 今は PlayerInfo を書き出せない (中身が空になる)
+        if (GameDataSerializePatch.DontTouch) return;
+        foreach (byte id in shiftKeyLost.Keys.ToArray())
+        {
+            shiftKeyLost.Remove(id);
+            var who = Players.All.FirstOrDefault(p => p && p.PlayerId == id);
+            if (!who) continue;
+            // 変身を解く演出の途中なら、先に解き終えさせる (後から演出が終わっても、もう外見は外れない)
+            if (who.shapeshifting)
+            {
+                var client = AmongUsClient.Instance;
+                var w = MessageWriter.Get(SendOption.Reliable);
+                w.StartMessage(5);
+                w.Write(client.GameId);
+                w.StartMessage(2);
+                w.WritePacked(who.NetId);
+                w.Write((byte)RpcCalls.Shapeshift);
+                w.WriteNetObject(who);
+                w.Write(false);
+                w.EndMessage();
+                w.EndMessage();
+                client.SendOrDisconnect(w);
+                w.Recycle();
+            }
+            SendInfo(who);
+        }
+    }
+
+    private static void SendInfo(PlayerControl who)
+    {
+        if (!who || who.Data == null || who.Data.Disconnected) return;
+        var client = AmongUsClient.Instance;
+        var data = who.Data;
+        // ここで書き出しても、ほかの更新を配る予定は消さない
+        uint dirty = data.DirtyBits;
+        var w = MessageWriter.Get(SendOption.Reliable);
+        GameDataSerializePatch.SerializeMessageCount++;
+        try
+        {
+            w.StartMessage(5);
+            w.Write(client.GameId);
+            w.StartMessage(1);
+            w.WritePacked(data.NetId);
+            data.Serialize(w, false);
+            w.EndMessage();
+            w.EndMessage();
+            client.SendOrDisconnect(w);
+            Log.Info(Tag, $"変身を解いた人の PlayerInfo を送り直した id={who.PlayerId}");
+        }
+        finally
+        {
+            GameDataSerializePatch.SerializeMessageCount--;
+            data.DirtyBits = dirty;
+            w.Recycle();
+        }
     }
 
     // ---- 毎フレーム ----
@@ -537,6 +630,8 @@ public sealed class CustomNetObject
         if (all.Count == 0) return;
         var client = AmongUsClient.Instance;
         if (!client || !client.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return;
+
+        ResendLostShiftKeys(now);
 
         if (now >= seatFixAt)
         {
@@ -1086,6 +1181,69 @@ public sealed class CustomNetObject
             if (!Is(target) && !Is(__instance)) return true;
             Log.Info(Tag, $"CNO へのキルを捨てた: {__instance?.Data?.PlayerName}");
             return false;
+        }
+    }
+
+    // CNO がある間は、送る PlayerInfo に変身中の外見を足す (変身していない人でも、あって困る物ではない。
+    // CNO を変身させた時点で、客の手元では借りた人の PlayerInfo に同じ物が入っている)。
+    // ホストを借りた CNO は「変身していない」扱いになるので、ホストの分には要らない
+    [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.Serialize))]
+    private static class ShiftKeyPatch
+    {
+        // 名前を本当の名前に替えるパッチの後に読む
+        [HarmonyPriority(Priority.Last)]
+        public static void Prefix(NetworkedPlayerInfo __instance, out bool __state)
+        {
+            __state = false;
+            if (all.Count == 0 || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AnyBody()) return;
+            if (!PlayerControl.LocalPlayer || __instance.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
+            var outfits = __instance.Outfits;
+            if (outfits.ContainsKey(PlayerOutfitType.Shapeshifted) || !outfits.TryGetValue(PlayerOutfitType.Default, out var real) || real == null) return;
+            outfits[PlayerOutfitType.Shapeshifted] = new NetworkedPlayerInfo.PlayerOutfit
+            {
+                PlayerName = real.PlayerName,
+                ColorId = real.ColorId,
+                HatId = "",
+                SkinId = "",
+                VisorId = "",
+                PetId = "",
+                NamePlateId = "",
+            };
+            __state = true;
+        }
+
+        public static void Finalizer(NetworkedPlayerInfo __instance, bool __state)
+        {
+            if (__state) __instance.Outfits.Remove(PlayerOutfitType.Shapeshifted);
+        }
+    }
+
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Shapeshift))]
+    private static class RevertedPatch
+    {
+        public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl targetPlayer, [HarmonyArgument(1)] bool animate)
+        {
+            if (all.Count == 0 || !AmongUsClient.Instance.AmHost || Is(__instance) || !targetPlayer) return;
+            if (targetPlayer.PlayerId != __instance.PlayerId)
+            {
+                shiftKeyLost.Remove(__instance.PlayerId);
+                return;
+            }
+            if (__instance.AmOwner || !AnyBody()) return;
+            shiftKeyLost[__instance.PlayerId] = Time.realtimeSinceStartup + (animate ? RevertDelay : 0f);
+        }
+    }
+
+    // ホストは StartMeeting を手元で呼んでから RPC を送る。RpcStartMeeting は本編の通報の処理に埋め込まれていて、
+    // パッチを掛けても普通の通報では呼ばれない
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
+    private static class BeforeMeetingPatch
+    {
+        public static void Prefix()
+        {
+            if (shiftKeyLost.Count == 0 || !AmongUsClient.Instance.AmHost) return;
+            try { FlushLostShiftKeys(); }
+            catch (Exception ex) { Log.Exception(Tag, ex); }
         }
     }
 

@@ -301,6 +301,8 @@ public static class ClientBodySync
         if (Revive.IsSettling) return "revive";
         // 動かしている途中の死体は、作り直しが 2 つ重なる
         if (DeadBodyMover.IsBusy) return "moving body";
+        // 変身を解いた人の PlayerInfo が届く前だと、その人の画面の CNO で会議の始まりの処理が止まる
+        if (CustomNetObject.AwaitsShiftKeys) return "reverted shapeshift";
         if (!HudManager.InstanceExists || HudManager.Instance.MeetingPrefab == null) return "no hud";
         // はしご・昇降機・ジップラインの途中の人は、会議の始まりを受けた客の画面で動きが止まる
         foreach (var pc in Main.AllAlivePlayerControls)
