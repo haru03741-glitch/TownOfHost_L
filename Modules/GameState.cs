@@ -279,6 +279,11 @@ public static partial class GameStates
     public static bool AlreadyDied = false;
     public static bool IsModHost => TownOfHostL.Core.Players.ById(0) is { } host && host.IsModClient();
     public static bool IsLobby => AmongUsClient.Instance.GameState == AmongUsClient.GameStates.Joined;
+    /// <summary>
+    /// 部屋のロビーにいるか。プラクティスは船に入っても本編の状態がロビーと同じ (Joined) なので除く。
+    /// 「ロビーには役職が無いので処理をしない」の判定にはこちらを使う (<see cref="IsLobby"/> だとプラクティスの役職まで止まる)
+    /// </summary>
+    public static bool IsLobbyRoom => IsLobby && !IsFreePlay;
     public static bool IsInGame => InGame;
     /// <summary>
     /// 試合中か (会議中も含む)。TOHL 入りの客の間は <see cref="InGame"/> を立てる処理 (ホストの処理の束) が外れているので、

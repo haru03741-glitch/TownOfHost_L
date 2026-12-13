@@ -36,7 +36,7 @@ public static class PetAbility
         var data = pc.Data;
         if (data == null || data.IsDead || data.Disconnected) return;
         // ロビーの変身 (Modules/LobbyShapeshift) は自分で連打を見る
-        if (GameStates.IsLobby) { LobbyShapeshift.OnPet(pc); return; }
+        if (GameStates.IsLobbyRoom) { LobbyShapeshift.OnPet(pc); return; }
         if (GameStates.IsMeeting || ExileController.Instance) return;
         if (pc.inVent || pc.inMovingPlat || pc.onLadder || pc.walkingToVent) return;
         var anim = pc.MyPhysics?.Animations;

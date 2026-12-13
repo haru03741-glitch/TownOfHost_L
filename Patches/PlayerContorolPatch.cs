@@ -66,7 +66,7 @@ class CheckMurderPatch
     {
         if (!AmongUsClient.Instance.AmHost || AmongUsClient.Instance.IsGameOver) return false;
         // ロビーには役職も PlayerState も無いので、キルの判定をしない (客から届いたロビーのキルも通さない)
-        if (GameStates.IsLobby) return false;
+        if (GameStates.IsLobbyRoom) return false;
         // GameManager を差し替えている窓の間は、客がキルの電文を処理できないのでキルを通さない
         if (GameManagerWindow.InWindow) return false;
         // 分身へのキル (体を分身に重ねている持ち主へのキルも) は、分身が受ける
@@ -424,7 +424,7 @@ class ShapeshiftPatch
         // CNO は見た目を入れるためにホストへ変身する。役職の処理も名前の配り直しも要らない
         if (Core.CustomNetObject.Is(__instance)) return;
         // ロビーの変身 (Modules/LobbyShapeshift) は見た目だけ。役職の処理も名前の配り直しも要らない (ロビーでは役職が無く例外になる)
-        if (GameStates.IsLobby) return;
+        if (GameStates.IsLobbyRoom) return;
         Logger.Info($"{__instance?.GetNameWithRole()} => {target?.GetNameWithRole()}", "Shapeshift");
 
         var shapeshifter = __instance;
