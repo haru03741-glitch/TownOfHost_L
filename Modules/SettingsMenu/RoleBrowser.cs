@@ -780,8 +780,7 @@ internal sealed class RoleBrowser
         string icon = _style is RoleStyle si ? RoleStyles.Icon(si) : TeamIcon(_team);
         col.Add(new RoleHero(SideW, GameSettingMenuPatch.CatColor(_team), team, head, icon, true, null, false));
         col.Add(new Label(string.Format(Tr("RoleBrowser.EnabledBig"), EnabledIn(), CountIn()), 2.2f) { Bold = true, Width = SideW, Align = Align.Start });
-        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.2f) { Color = SubText, Width = SideW, Align = Align.Start });
-        col.Add(new Spacer(0.1f, 0.04f));
+        col.Add(new Label(Tr("RoleBrowser.Hint"), 1.1f) { Color = SubText, Width = SideW, Align = Align.Start });
         col.Add(new Label(string.Format(Tr("RoleBrowser.BulkTeam"), CountIn()), 1.25f) { Bold = true, Width = SideW, Align = Align.Start });
         float third = (SideW - 0.16f) / 3f;
         col.Add(new Stack(true,

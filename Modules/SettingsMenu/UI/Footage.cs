@@ -9,6 +9,8 @@ namespace TownOfHostL.SettingsUI;
 
 // 設定の説明に使う本編の映像。Resources/Footage/<名前>.jpg (コマを格子に並べた 1 枚の絵) と <名前>.txt (大きさ・コマ数・fps・値) の組。
 // 使う時に初めて読み込み、設定画面を閉じたら捨てる (常には持たない)。
+// ゲームモードのカードの映像 (mode_) だけは、設定画面を開くたびに 4 本読み直すと il2cpp 側の配列が積み上がるので、
+// 圧縮した絵 (4 本で 3MB ほど) にして持ち続ける
 internal sealed class Footage
 {
     public int W, H, Cols, Count;
@@ -36,7 +38,7 @@ internal sealed class Footage
     {
         List<string> drop = null;
         foreach (var kv in Loaded)
-            if (kv.Key != name && !kv.Key.StartsWith("mode_", StringComparison.Ordinal)) (drop ??= new()).Add(kv.Key);
+            if (kv.Key != name && !Kept(kv.Key)) (drop ??= new()).Add(kv.Key);
         if (drop == null) return;
         foreach (var k in drop)
         {
@@ -47,9 +49,10 @@ internal sealed class Footage
 
     public static void ReleaseAll()
     {
-        foreach (var f in Loaded.Values) f?.Release();
-        Loaded.Clear();
+        KeepOnly(null);
     }
+
+    private static bool Kept(string name) => name.StartsWith("mode_", StringComparison.Ordinal);
 
     private static Footage Load(string name)
     {
@@ -86,7 +89,13 @@ internal sealed class Footage
             using var ms = new MemoryStream();
             img.CopyTo(ms);
             f._tex = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "TohlFootage_" + name };
-            if (!ImageConversion.LoadImage(f._tex, ms.ToArray(), true)) { f.Release(); return null; }
+            bool kept = Kept(name);
+            if (!ImageConversion.LoadImage(f._tex, ms.ToArray(), !kept)) { f.Release(); return null; }
+            if (kept)
+            {
+                f._tex.Compress(false);
+                f._tex.Apply(false, true);
+            }
             f._tex.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             f._tex.filterMode = FilterMode.Bilinear;
             f._tex.wrapMode = TextureWrapMode.Clamp;

@@ -222,7 +222,7 @@ internal sealed class RoleCard : Widget
     // 入る分だけの字に切り、切ったら「…」を付ける (字の幅は見本の部品で測る)
     private static string Clip(string text, float width, float font, int lines)
     {
-        float room = width * lines - (lines > 1 ? width * 0.12f : 0f);
+        float room = width * lines - (lines > 1 ? width * 0.32f : 0f);
         float all = Label.Measure(text, font, false);
         if (all <= room || text.Length < 4) return text;
         int n = Math.Max(3, (int)(text.Length * room / all) - 1);
