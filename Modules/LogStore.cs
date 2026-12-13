@@ -68,6 +68,7 @@ public sealed class LogStore : ILogListener
     volatile bool closing;
     // 書き手のスレッドだけが触る
     long written;
+    long foldsCheckedAt;
     // Flush(wait) の待ち合わせ
     long requested, completed;
     readonly object doneLock = new();
@@ -175,7 +176,12 @@ public sealed class LogStore : ILogListener
             string head = HeadOf(level, source);
             string body = e.Data?.ToString() ?? "";
             // TOHL の Logger の行は中身に時刻とタグが付いている。それ以外の出どころの行には時刻を足す
-            if (!ReferenceEquals(source, Main.Logger)) head = $"{head}[{Stamp()}] ";
+            if (!ReferenceEquals(source, Main.Logger))
+            {
+                // 本編や他の部品が毎フレーム同じエラーを出し続けると、それだけでログが埋まる (TOHL の行は Logger.Exception がまとめる)
+                if ((level & Urgent) != 0 && Fold(head, body)) return;
+                head = $"{head}[{Stamp()}] ";
+            }
             Enqueue(new Line(head, body));
             if ((level & Urgent) != 0 && Interlocked.Exchange(ref urgent, 1) == 0) wake.Set();
         }
@@ -185,6 +191,69 @@ public sealed class LogStore : ILogListener
     void Enqueue(Line line)
     {
         lock (queueLock) queue.Add(line);
+    }
+
+    // ---- 同じ行の繰り返しをまとめる ----
+    // 同じ中身の行は、FoldWindowMs の間に FoldFree 回まではそのまま書き、それより後は数だけ覚えて、窓の終わりに 1 行で書く。
+    // 2〜4 種類の行が交互に出続けることもあるので、直前の行とではなく、覚えている行の全部と比べる
+
+    const int FoldFree = 5;
+    const int FoldWindowMs = 60_000;
+    const int MaxFoldKeys = 512;
+    sealed class Repeat
+    {
+        public long Since;
+        public int Seen, Skipped;
+        public string Head, LastAt;
+    }
+    readonly Dictionary<string, Repeat> repeats = new();
+
+    /// <summary>この行を書かずに数えるだけにするなら true</summary>
+    bool Fold(string head, string body)
+    {
+        lock (repeats)
+        {
+            if (!repeats.TryGetValue(body, out var r))
+            {
+                if (repeats.Count >= MaxFoldKeys) WriteFoldsLocked(all: true);
+                repeats[body] = new Repeat { Since = Environment.TickCount64, Seen = 1, Head = head };
+                return false;
+            }
+            if (++r.Seen <= FoldFree) return false;
+            r.Skipped++;
+            // 続いているあいだの時刻は 1 行ごとには作らず、区切りの時だけ控える
+            if (r.Skipped == 1 || r.Skipped % 50 == 0) r.LastAt = Stamp();
+            return true;
+        }
+    }
+
+    /// <summary>省いた回数を書く。all でなければ、窓の過ぎた物だけ。</summary>
+    void WriteFolds(bool all)
+    {
+        lock (repeats) WriteFoldsLocked(all);
+    }
+
+    void WriteFoldsLocked(bool all)
+    {
+        if (repeats.Count == 0) return;
+        long now = Environment.TickCount64;
+        List<string> ended = null;
+        foreach (var (body, r) in repeats)
+        {
+            if (!all && now - r.Since < FoldWindowMs) continue;
+            (ended ??= new()).Add(body);
+            if (r.Skipped == 0) continue;
+            int cut = body.IndexOf('\n');
+            string first = cut >= 0 ? body.Substring(0, cut).TrimEnd('\r') : body;
+            // 例外は 1 行目がどれも同じ文のことがあるので、2 行目 (例外の種類) も添える
+            if (cut >= 0)
+            {
+                int next = body.IndexOf('\n', cut + 1);
+                first += " / " + (next >= 0 ? body.Substring(cut + 1, next - cut - 1) : body.Substring(cut + 1)).TrimEnd('\r');
+            }
+            Enqueue(new Line($"{r.Head}[{Stamp()}] ", $"(同じ行を {r.Skipped} 回省略・{(now - r.Since) / 1000} 秒間・最後は {r.LastAt} 頃) {first}"));
+        }
+        if (ended != null) foreach (var body in ended) repeats.Remove(body);
     }
 
     // 行の頭 "[Info   :     TOH_L] " は、レベルと出どころの組ごとに 1 回だけ作る
@@ -211,6 +280,13 @@ public sealed class LogStore : ILogListener
             Volatile.Write(ref urgent, 0);
             long want = Interlocked.Read(ref requested);
             bool last = closing;
+            // 窓の過ぎた分だけ書く。待ち合わせのある Flush (報告やログの保存) と終了の時は、数えている途中の分も書く
+            long tick = Environment.TickCount64;
+            if (last || want > completed || tick - foldsCheckedAt > 5_000)
+            {
+                foldsCheckedAt = tick;
+                try { WriteFolds(all: last || want > completed); } catch { }
+            }
             WriteQueued();
             if (want > 0)
             {
