@@ -27,6 +27,8 @@ namespace TownOfHostL
         ModClientBodyErase = 94,
         ModClientBodyMove = 95,
         ModClientEffect = 96,
+        // 逆向き: 同じ版の TOHL の客が、自分の画面で起きた例外をホストにだけ宛てる (ClientErrorReport)
+        ModClientError = 97,
     }
     public enum Sounds
     {

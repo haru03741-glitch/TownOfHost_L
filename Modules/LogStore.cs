@@ -183,6 +183,7 @@ public sealed class LogStore : ILogListener
                 head = $"{head}[{Stamp()}] ";
             }
             Enqueue(new Line(head, body));
+            if ((level & (LogLevel.Error | LogLevel.Fatal)) != 0 && source?.GetType().Name != "IL2CPPUnityLogSource") Net.ClientErrorReport.Offer(body);
             if ((level & Urgent) != 0 && Interlocked.Exchange(ref urgent, 1) == 0) wake.Set();
         }
         catch { }
