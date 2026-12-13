@@ -76,7 +76,7 @@ Thank you for finding and using TOH_L!<br>
 
 ※[TownOfHost](https://github.com/tukasa0001/TownOfHost) Fork<br>
 ※[TownOfHost_Y](https://github.com/Yumenopai/TownOfHost_Y) Fork<br>
-※[TownOfHost_hamo]([https://github.com/rar006/TownOfHost-hamo]) Fork<br>
+※[TownOfHost_hamo](https://github.com/rar006/TownOfHost-hamo) Fork<br>
 ## TOH_L外部サイト
 [Discord](https://discord.gg/Bv8XRBvCXW)
 
