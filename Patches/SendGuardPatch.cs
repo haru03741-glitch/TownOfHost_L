@@ -30,6 +30,7 @@ static class SendGuardPatch
     static bool Prefix(InnerNetClient __instance, [HarmonyArgument(0)] MessageWriter msg)
     {
         NetTraffic.Record(msg);
+        NetTrace.RecordSend(msg);
         if (msg.Length <= SplitThreshold) return true;
 
         bool official = OfficialServer.IsActive;

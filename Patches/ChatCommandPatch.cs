@@ -614,6 +614,7 @@ namespace TownOfHostL
 
             if (!AmongUsClient.Instance.AmHost) return;
             ChatPushOut.NoteChat(player);
+            Modules.Net.NetTrace.OnChat(player, text);
             // 禁止語の回数はミュート中でも数える (ミュート中に荒らし続けても自動のキックが効くように)
             var guard = ChatGuard.OnChat(player, text);
             if (guard == ChatGuard.Result.Kicked) return;

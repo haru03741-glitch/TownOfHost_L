@@ -152,6 +152,9 @@ public static class NetTraffic
         return $"RPC{i}";
     }).ToArray();
 
+    /// <summary>RPC の番号の名前 (直前の通信の控えの書き出し用)</summary>
+    internal static string NameOfRpc(byte call) => RpcNames[call];
+
     static bool Defined(Type type, int value) => Enum.IsDefined(type, Convert.ChangeType(value, Enum.GetUnderlyingType(type)));
 
     static string RpcName(Il2CppStructArray<byte> buf, int p, int end)

@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using InnerNet;
+using TownOfHostL.Core;
 using TownOfHostL.Core.Modes;
+using TownOfHostL.Modules.Net;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
@@ -14,6 +16,7 @@ namespace TownOfHostL.Modules;
 /// 試合や部屋で起きた「いつもと違う出来事」の控え (ホストのみ)。暗転からの救出・アンチチート・キック・BAN・変な切断・ホストの切断など。
 /// ・ログには「【出来事:種類】」で始まる行で書く (探しやすいように)
 /// ・TOHL_DATA/Incidents.txt に日時・何試合目・場面と一緒に書き足す (試合をまたいで残る)。起動ごとのログのファイル名と位置も添え、そのログは長めに残す
+/// ・直前の通信と全員の状態も、続けてログに書く (NetTrace)
 /// ・試合中なら試合の記録 (/l) にも短く載せる (フレンドコードなどの細かい事は載せない)
 /// ・/inc でホストの画面に最近の物を出す。バグの報告の zip にも incidents.txt として付く
 /// キックと BAN は、どこから呼ばれたか (放置・入室の見張り・アンチチートなど) を呼び出し元から見分けて書く。
@@ -54,6 +57,8 @@ public static class Incidents
             if (entries.Count > Keep) entries.RemoveAt(0);
             // この起動のログを長めに残し、控えの行にどのファイルのどこかを添える (前後のログをすぐ引けるように)
             LogStore.MarkIncident();
+            // 直前に何を送って何が届いていたかと、今の全員の状態をログへ。ロビーのキックと BAN は入室の検査で普通に起きるので書かない
+            if (GameSession.Current != null || kind is not (Kind.Kick or Kind.Ban)) NetTrace.Dump($"{LabelOf(kind)}: {e.Text}");
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));

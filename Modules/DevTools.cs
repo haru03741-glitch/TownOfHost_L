@@ -237,7 +237,7 @@ public static class DevCommands
             var data = pc.Data;
             var cd = pc.GetClient();
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
-            sb.Append($"{pc.PlayerId,2} {data?.PlayerName} cid:{cd?.Id.ToString() ?? "-"} {cd?.PlatformData?.Platform.ToString() ?? "-"} 色:{data?.DefaultOutfit?.ColorId}");
+            sb.Append($"{pc.PlayerId,2} {Net.NetTrace.Plain(data?.PlayerName)} cid:{cd?.Id.ToString() ?? "-"} {cd?.PlatformData?.Platform.ToString() ?? "-"} 色:{data?.DefaultOutfit?.ColorId}");
             if (state != null)
             {
                 sb.Append($" 役職:{state.GetNowMainRole()}");

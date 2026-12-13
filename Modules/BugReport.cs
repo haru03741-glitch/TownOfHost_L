@@ -213,6 +213,7 @@ public static class BugReport
                 w.Write(Mask(text));
             }
             // この起動のログの最後の部分。作れなかった時は BepInEx が今書いている LogOutput.log (書けずに .1 などへ書いている時はそちら)
+            Net.NetTrace.Dump("不具合の報告", force: true);
             LogFile.Flush();
             var current = LogFile.CurrentPath;
             if (File.Exists(current))

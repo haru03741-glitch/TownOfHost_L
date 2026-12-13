@@ -101,6 +101,7 @@ public static class ScreenRescue
             Reply(by, GetString("ScreenRescue.NotInGame"));
             return;
         }
+        Logger.Info($"/bo を打った人: {by?.GetRealName()}・直す人 {targets.Count} 人", Tag);
         var done = new List<string>();
         var waiting = new List<string>();
         foreach (var pc in targets)

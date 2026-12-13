@@ -130,6 +130,7 @@ namespace TownOfHostL
             {
                 if (client == null) return;
                 Logger.Info($"{client.PlayerName}(ClientID:{client.Id}(HashedPUID:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(client.ProductUserId))).ToLowerInvariant()}))が参加", "Session");
+                Modules.Net.NetTrace.OnJoined(client);
                 CheckJoiner(client);
                 Modules.LobbyShapeshift.OnPlayerJoined();
                 // 版の確認は通常モードの間だけ (本編のかくれんぼの間は送らない。部屋に入った時と同じ)
@@ -204,7 +205,14 @@ namespace TownOfHostL
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData data, [HarmonyArgument(1)] DisconnectReasons reason)
         {
             // 変な抜け方 (公式鯖のアンチチート・時間切れ・エラーなど) を出来事の控えに残す (同じ接続の 2 回目は残さない)
-            try { if (data != null && __instance.AmHost && !handledClientIds.Contains(data.Id)) Incidents.OnPlayerLeft(data, reason); }
+            try
+            {
+                if (data != null && __instance.AmHost && !handledClientIds.Contains(data.Id))
+                {
+                    Incidents.OnPlayerLeft(data, reason);
+                    Modules.Net.NetTrace.OnLeft(data, reason);
+                }
+            }
             catch (Exception ex) { Logger.Exception(ex, "Incident"); }
             bool isFailure = false;
             try

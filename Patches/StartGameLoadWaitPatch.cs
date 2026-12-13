@@ -97,11 +97,14 @@ static class StartGameLoadWaitPatch
             {
                 loggedOverVanilla = true;
                 Logger.Info($"本編の上限を超えて待機中 ({elapsed:F1}秒 / 上限 {limit}秒)", "StartGameLoadWait");
+                Logger.Info($"読み込みがまだの人: {Modules.Net.NetTrace.NotReady()}", "StartGameLoadWait");
             }
             if (cutoffReason != null && !loggedCutoff)
             {
                 loggedCutoff = true;
                 Logger.Info($"待ちの延長をやめる ({cutoffReason}・{elapsed:F1}秒)", "StartGameLoadWait");
+                Logger.Warn($"待ちをやめた時に読み込みがまだの人: {Modules.Net.NetTrace.NotReady()}", "StartGameLoadWait");
+                Modules.Net.NetTrace.Dump("開始の読み込みを待ち切れなかった");
             }
             // 延ばす間は本編から見た経過を 0 に保ち、やめたら本当の起点に戻して本編に切断させる
             var next = cutoffReason == null ? now : realStart;

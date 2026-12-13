@@ -43,6 +43,7 @@ public sealed class GameSession
         latest = Current = new GameSession(nextId++);
         TownOfHostL.Modules.GameLogMark.Mark(Current.Id);
         Log.Info("GameSession", $"#{Current.Id} 開始");
+        TownOfHostL.Modules.Net.NetTrace.OnGameStart(Current.Id);
     }
 
     internal static void Finish()
