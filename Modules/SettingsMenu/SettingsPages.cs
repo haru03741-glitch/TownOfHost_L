@@ -27,7 +27,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => ModePage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
+    public static bool AnyBuilt => ModePage.Built || PresetPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
 
     // ゲームの頁を作った本編の画面 (マップの絵を借りる)
     public static GameOptionsMenu GameTab;

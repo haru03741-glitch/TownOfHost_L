@@ -172,14 +172,14 @@ internal static class RoleStyles
 
     private static readonly Dictionary<CustomRoles, string> Shorts = new();
     private static HashSet<string> _common;   // 何役職もの説明に同じ形で出る文 (「クルーだがインポスターの味方をする。」など)
-    private static SupportedLangs _lang;
+    private static (SupportedLangs lang, bool forceJapanese) _lang;
 
     private const int CommonAt = 4;      // これだけの役職に同じ文があれば、見分ける役に立たない文とみなす
     private const int EnoughChars = 26;  // これより短い文だけなら、次の文も足す
 
     public static string Short(CustomRoles role)
     {
-        var lang = TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English;
+        var lang = (TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English, Main.ForceJapanese.Value);
         if (_common == null || lang != _lang)
         {
             _lang = lang;

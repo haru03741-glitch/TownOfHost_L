@@ -40,10 +40,12 @@ internal static class VanillaArt
         return Found.TryGetValue(name, out s) && s ? s : null;
     }
 
-    // 設定画面を開いた時に呼ぶ: 前に見つからなかった絵があれば、もう 1 回だけ探す
+    // 設定画面を開いた時に呼ぶ: 見つけた絵が捨てられていたら、次に引く時に探し直す (初めから無かった絵のためには探し直さない)
     public static void Prepare()
     {
-        if (_scanned && Found.Count < Wanted.Count) _scanned = false;
+        if (!_scanned) return;
+        foreach (var s in Found.Values)
+            if (!s) { _scanned = false; return; }
     }
 
     private static void Scan()

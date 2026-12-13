@@ -247,6 +247,10 @@ internal sealed class RoleBrowser
         _listed.Clear();
         _kept.Clear();
         _editor.Clear();
+        _parts.Clear();
+        _nextPart = 0;
+        _sideDirty = false;
+        LastChance.Clear();
         _open = _hover = null;
         _tokens = Array.Empty<string>();
         _query = "";
@@ -298,6 +302,8 @@ internal sealed class RoleBrowser
         _slider = null;
         _resetBtn = _undoBtn = null;
         _pendingSide = false;
+        // カードを作り直すと「外れた」が届かないので、当てている物は忘れる (カーソルが乗っていれば、新しいカードに当て直しが来る)
+        _hover = null;
         ChipScreen?.Clear();
         _parts.Clear();
         _nextPart = 0;
@@ -397,18 +403,19 @@ internal sealed class RoleBrowser
         return new Stack(false, line) { Width = CardW };
     }
 
-    // まだ作っていない行を、時間の許す分だけ足す
+    // まだ作っていない行を足す。1 フレームに 1 回だけ、前の回に掛かった時間から行の数を決める
+    private int _pumpRows = 3;
+
     private void Pump()
     {
-        if (_nextPart >= _parts.Count || _list == null || Searching || _screen == null || !_screen.Alive) return;
+        if (_nextPart >= _parts.Count || _list == null || Searching || _screen == null || !_screen.Alive || !_screen.Root.gameObject.activeInHierarchy) return;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        do
-        {
-            var chunk = new Stack(false) { Gap = CardGap, Width = CardW };
-            for (int k = 0; k < 3 && _nextPart < _parts.Count; k++) chunk.Add(_parts[_nextPart++]());
-            _list.Append(chunk, CardGap);
-        }
-        while (_nextPart < _parts.Count && sw.Elapsed.TotalMilliseconds < PumpMs);
+        var chunk = new Stack(false) { Gap = CardGap, Width = CardW };
+        for (int k = 0; k < _pumpRows && _nextPart < _parts.Count; k++) chunk.Add(_parts[_nextPart++]());
+        _list.Append(chunk, CardGap);
+        double ms = sw.Elapsed.TotalMilliseconds;
+        if (ms > PumpMs) _pumpRows = Math.Max(1, _pumpRows - 1);
+        else if (ms < PumpMs / 2f) _pumpRows = Math.Min(6, _pumpRows + 1);
     }
 
     private RoleCard MakeCard(RoleEntry e, float width)
@@ -1320,7 +1327,7 @@ internal sealed class RoleBrowser
             RefreshSide();
         }
         // カードに当てている間の右クリック = 左の帯を押すのと同じ (出す/止める) (値を変えられる時だけ)
-        if (!SideEdit || _hover?.Chance == null || !Input.GetMouseButtonDown(1) || !Editable) return;
+        if (!SideEdit || _hover?.Chance == null || !Input.GetMouseButtonDown(1) || !Editable || !_screen.Root.gameObject.activeInHierarchy) return;
         Toggle(_hover);
     }
 }

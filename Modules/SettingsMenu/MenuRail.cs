@@ -119,11 +119,12 @@ internal static class MenuRail
         float x0 = from >= 0 ? X(from) : X(to), x1 = X(to);
         var c0 = from >= 0 ? Items[from].color : Items[to].color;
         var c1 = Items[to].color;
-        UiFx.Play(_bar, UiFx.ChannelMove, 0.18f, p =>
+        var bar = _bar;
+        UiFx.Play(bar, UiFx.ChannelMove, 0.18f, p =>
         {
             float q = UiFx.EaseOut(p);
-            _bar.transform.localPosition = new Vector3(x0 + (x1 - x0) * q, y, -0.1f);
-            _bar.color = Color.Lerp(c0, c1, q);
+            bar.transform.localPosition = new Vector3(x0 + (x1 - x0) * q, y, -0.1f);
+            bar.color = Color.Lerp(c0, c1, q);
         });
         var t = Buttons[to]?.BackRenderer ? Buttons[to].BackRenderer.transform.parent : null;
         if (from >= 0 && t) UiFx.Pop(t, 0.05f, 0.18f);

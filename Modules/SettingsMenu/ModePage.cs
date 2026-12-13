@@ -28,6 +28,7 @@ internal static class ModePage
         public Action Pick;
         public SpriteRenderer Screen;
         public int Frame = -1;
+        public bool Missing;       // 映像が読めなかった (読み直さない)
         public float T;
     }
 
@@ -87,8 +88,6 @@ internal static class ModePage
         if (!Built) return;
         _key = SettingsPages.TopKey();
         _hover = null;
-        bool edit = SettingsPages.CanEdit();
-        bool hns = SettingsPages.InVanillaHns;
 
         Modes.Clear();
         for (int i = 0; i < Options.gameModes.Length; i++)
@@ -118,8 +117,8 @@ internal static class ModePage
         for (int i = 0; i < Modes.Count; i += 2)
         {
             var line = new Stack(true) { Gap = Gap, Align = Align.Start };
-            line.Add(Card(Modes[i], w, edit));
-            if (i + 1 < Modes.Count) line.Add(Card(Modes[i + 1], w, edit));
+            line.Add(Card(Modes[i], w));
+            if (i + 1 < Modes.Count) line.Add(Card(Modes[i + 1], w));
             left.Add(line);
         }
         left.Add(new Spacer(ListW, 0.02f));
@@ -129,10 +128,13 @@ internal static class ModePage
 
         _side = new Holder(new Vector2(SideW, H), Side());
         _screen.Set(new Stack(true, new Holder(new Vector2(ListW, H), left), _side) { Gap = 0.15f, Align = Align.Start });
-        foreach (var m in Modes) { m.Frame = -1; Show(m, 0); }
+        // 映像は今のモードの物だけ先に読み、残りは 1 フレームに 1 本ずつ (Tick)
+        foreach (var m in Modes) m.Frame = -1;
+        var now = Current();
+        if (now != null) Show(now, 0);
     }
 
-    private static Widget Card(Mode m, float w, bool edit)
+    private static Widget Card(Mode m, float w)
     {
         bool on = m.On();
         var card = new Layers(w, CardH);
@@ -168,7 +170,7 @@ internal static class ModePage
         var col = new Stack(false) { Gap = 0.09f, Width = SideW };
         if (m == null) return col;
         bool on = m.On();
-        col.Add(SectionPage.Hero(SideW, m.Color, Tr(m.Key).RemoveHtmlTags(), Tr(on ? "ModePage.Now" : "ModePage.Click")));
+        col.Add(SectionPage.Hero(SideW, m.Color, Tr(m.Key).RemoveHtmlTags(), on ? Tr("ModePage.Now") : SettingsPages.CanEdit() ? Tr("ModePage.Click") : ""));
         col.Add(new Label(Tr("ModePage.About." + m.Key), 1.25f) { Width = SideW, Color = Color.white });
         if (!on || _hover != null) return col;
         col.Add(new Spacer(SideW, 0.06f));
@@ -182,7 +184,7 @@ internal static class ModePage
             first = false;
         }
         Next("ModePage.ToMode", ModGameOptionsMenu.ModeTab);
-        Next("ModePage.ToRoles", ModGameOptionsMenu.FirstModTab + (int)TabGroup.ImpostorRoles);
+        Next("ModePage.ToRoles", GameSettingMenuPatch.FirstRoleTab());
         Next("ModePage.ToRules", 1);
         return col;
     }
@@ -207,6 +209,8 @@ internal static class ModePage
         }
         float now = Time.unscaledTime, dt = Math.Min(now - _last, 0.1f);
         _last = now;
+        foreach (var m in Modes)
+            if (m.Frame < 0 && !m.Missing) { Show(m, 0); m.Missing = m.Frame < 0; break; }
         var run = _hover ?? Current();
         if (run == null) return;
         var f = Footage.Get(run.Film);

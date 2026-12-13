@@ -181,7 +181,7 @@ public class GameSettingMenuPatch
         return false;
     }
 
-    static int FirstRoleTab()
+    internal static int FirstRoleTab()
     {
         var (_, _, _, tabs) = ShownCats();
         if (!RoleTabsOf(tabs)) return ModGameOptionsMenu.AssignTab;
