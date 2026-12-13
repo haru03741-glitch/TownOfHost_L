@@ -25,8 +25,11 @@ public class Watchdog : MonoBehaviour
 {
     public Watchdog(IntPtr ptr) : base(ptr) { }
 
-    const string TaskName = "TOHLWatchdog";
-    const string MutexName = "Local\\TOHLWatchdog";
+    // 番犬は入れ先ごとに 1 匹。Steam 版と Epic 版を一緒に動かしても、片方の番犬を自分の物と取り違えないよう、名前に入れ先を混ぜる
+    static string taskName;
+    static string TaskName => taskName ??= "TOHLWatchdog-" + Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Dir.ToLowerInvariant())), 0, 4);
+    static string MutexName => "Local\\" + TaskName;
     const string ResourceName = "TownOfHostL.Resources.TOHLWatchdog.ps1";
     const float HeartbeatInterval = 5f;
     /// <summary>起動からこの秒数までは再起動しない (起動の直後に落ち続けるのを防ぐ)</summary>
@@ -199,7 +202,7 @@ public class Watchdog : MonoBehaviour
             // 前の止めの印が残っていると、起動した番犬がすぐ終わってしまう
             TryDelete(StopFlagPath);
             if (!WriteScript()) return;
-            var args = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File \"{ScriptPath}\" -DataDir \"{Dir}\" -ExePath \"{exe}\" -Platform {platform}";
+            var args = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File \"{ScriptPath}\" -DataDir \"{Dir}\" -ExePath \"{exe}\" -Platform {platform} -Name {TaskName}";
             WriteTaskXml(args);
             // タスク スケジューラに起動させ、Among Us のプロセスの外に置く (Among Us を強制終了しても道連れにならない)
             if (RunSchtasks($"/Create /F /TN {TaskName} /XML \"{TaskXmlPath}\"") && RunSchtasks($"/Run /TN {TaskName}"))

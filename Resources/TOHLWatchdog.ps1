@@ -23,6 +23,7 @@ param(
     [Parameter(Mandatory = $true)][string]$DataDir,
     [string]$ExePath = '',
     [string]$Platform = 'Other',   # Steam / Other (Steam でなければ Epic のマニフェストを探す)
+    [string]$Name = 'TOHLWatchdog', # タスクと「もう動いている」の印の名前 (入れ先ごとに違う)
     [int]$RunSeconds = 0           # 0 = ずっと。>0 はその秒数で終わる (試し用)
 )
 
@@ -38,7 +39,7 @@ $BootDeathRetrySec  = 1800
 $RestartFlagMaxAge  = 300
 $RestartQuitWaitSec = 40
 
-$TaskName    = 'TOHLWatchdog'
+$TaskName    = $Name
 $Heartbeat   = Join-Path $DataDir 'heartbeat.txt'
 $StopFlag    = Join-Path $DataDir 'stop.flag'
 $RestartFlag = Join-Path $DataDir 'restart.flag'
@@ -189,11 +190,20 @@ function Stop-AuProcess($p, [string]$why) {
 # ===== 本体 =====
 
 try { New-Item -ItemType Directory -Force -Path $DataDir | Out-Null } catch { }
-$mutex = New-Object System.Threading.Mutex($false, 'Local\TOHLWatchdog')
+$mutex = New-Object System.Threading.Mutex($false, "Local\$Name")
 if (-not $mutex.WaitOne(0)) {
     Write-Log '番犬はもう動いているので、こちらは終わる'
     return
 }
+# 更新の前の版の番犬 (名前が違う) が同じ入れ先を見張ったまま残っていると、2 匹で起動し直してしまうので終わらせる
+try {
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction Stop |
+        Where-Object { $_.ProcessId -ne $PID -and $PSCommandPath -and "$($_.CommandLine)".Contains("-File `"$PSCommandPath`"") } |
+        ForEach-Object {
+            Write-Log "同じ入れ先の前の番犬 (pid=$($_.ProcessId)) を終わらせる"
+            Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+} catch { }
 try { Remove-Item $StopFlag -Force -ErrorAction SilentlyContinue } catch { }
 Write-Log "番犬を始めた (Platform=$Platform ExePath=$ExePath)"
 $started = Get-Date
