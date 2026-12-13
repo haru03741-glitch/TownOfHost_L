@@ -158,7 +158,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
     public static string TestSteal(PlayerControl pc, int n, bool take)
     {
         Func<PlayerControl, PlayerControl, bool, bool, string> f = GetLowerOthers;
-        if (!CustomRoleManager.LowerOthers.Contains(f)) CustomRoleManager.LowerOthers.Add(f);
+        if (!CustomRoleManager.LowerOthers.Contains(f)) CustomRoleManager.LowerOthers.Add(f); // 役職が外れても残す (確かめ用の命令だけで使う。同じ関数なので 2 回は足さない)
         var st = pc.GetPlayerTaskState();
         var before = $"{st.CompletedTasksCount}/{st.AllTasksCount}";
         var r = take ? SlaveDriver.ReplaceTasks(pc, n) : AddTasks(pc, n);
