@@ -296,9 +296,10 @@ class SetHudActivePatch
     public static bool IsActive = false;
     public static void Postfix(HudManager __instance, [HarmonyArgument(2)] bool isActive)
     {
-        __instance.ReportButton.ToggleVisible(!GameStates.IsLobby && isActive);
+        __instance.ReportButton.ToggleVisible(!GameStates.IsLobbyRoom && isActive);
         if (!GameStates.IsModHost) return;
         IsActive = isActive;
+        // プラクティスのボタンは本編のまま (TOHL の役職を付けずに、本編の役職だけを選んで試すこともある)
         if (GameStates.IsLobby) return;
         if (!isActive) return;
 
@@ -333,7 +334,7 @@ class TaskPanelBehaviourPatch
     // タスク表示の文章が更新・適用された後に実行される
     public static void Postfix(TaskPanelBehaviour __instance)
     {
-        if (GameStates.IsLobby) return;
+        if (GameStates.IsLobbyRoom) return;
         if (!GameStates.IsModHost) return;
         PrependRoleInfo(__instance);
 

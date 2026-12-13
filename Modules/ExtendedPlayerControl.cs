@@ -969,7 +969,7 @@ static partial class ExtendedPlayerControl
     public static bool IsAlive(this PlayerControl target)
     {
         //ロビーなら生きている
-        if (GameStates.IsLobby)
+        if (GameStates.IsLobbyRoom)
         {
             return true;
         }

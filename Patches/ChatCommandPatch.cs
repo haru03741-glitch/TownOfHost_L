@@ -274,7 +274,7 @@ namespace TownOfHostL
             static void ReplyWithIds(string text) => Reply(text + "\n" + GetString("Message.SelectRolesIdHeader") + "\n" + ChatCommandTable.PlayerIdList());
 
             // フリープレイの試合中は、次の試合の予約ではなく、その場で役職を変える
-            bool freePlay = GameStates.IsFreePlay && !GameStates.IsLobby;
+            bool freePlay = GameStates.IsFreePlay;
             if (!GameStates.IsLobby && !freePlay)
             {
                 Reply(GetString("Message.SelectRolesLobbyOnly"));

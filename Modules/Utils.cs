@@ -295,7 +295,7 @@ public static partial class Utils
 
     public static bool HasTasks(NetworkedPlayerInfo p, bool ForRecompute = true)
     {
-        if (GameStates.IsLobby) return false;
+        if (GameStates.IsLobbyRoom) return false;
         //Tasksがnullの場合があるのでその場合タスク無しとする
         if (p.Tasks == null) return false;
         if (p.Role == null) return false;
@@ -305,6 +305,8 @@ public static partial class Utils
         var States = PlayerState.GetByPlayerId(p.PlayerId);
         if (p.Role.IsImpostor)
             hasTasks = false;
+        // プラクティスで TOHL の役職を付ける前は PlayerState が無い (数える先も無いので、タスク無しとする)
+        if (States == null) return false;
         //タスクはCustomRoleを元に判定する
         if (ModeCatalog.IsCatchCat)
         {

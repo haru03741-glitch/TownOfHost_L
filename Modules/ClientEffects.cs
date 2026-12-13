@@ -352,10 +352,10 @@ public static class ClientEffects
         var meeting = MeetingHud.Instance != null || !InGame;
         foreach (var (netId, s) in stains)
         {
-            var exists = !GameStates.IsLobby && AmongUsClient.Instance != null && AmongUsClient.Instance.FindObjectByNetId<PlayerControl>(netId) != null;
+            var exists = !GameStates.IsLobbyRoom && AmongUsClient.Instance != null && AmongUsClient.Instance.FindObjectByNetId<PlayerControl>(netId) != null;
             if (exists) s.seen = true;
             // ダミーが消えたら消す(届くのが先になった時のために、最初の 5 秒は待つ)
-            if (GameStates.IsLobby || (!exists && (s.seen || Time.time - s.since > 5f)))
+            if (GameStates.IsLobbyRoom || (!exists && (s.seen || Time.time - s.since > 5f)))
             {
                 stainsGone.Add(netId);
                 continue;
@@ -616,7 +616,7 @@ public static class ClientEffects
     internal static void Update()
     {
         if (stains.Count > 0) UpdateStains();
-        if (GameStates.IsLobby)
+        if (GameStates.IsLobbyRoom)
         {
             if (hiddenDummies.Count > 0) { hiddenDummies.Clear(); dummyRenderers.Clear(); dummyFoundAt.Clear(); dummyAddedAt.Clear(); }
             if (jumboSent || jumbos.Count > 0 || lastDeathFx.Count > 0)

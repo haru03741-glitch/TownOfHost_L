@@ -81,7 +81,7 @@ namespace TownOfHostL
     {
         public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId)
         {
-            if ((RpcCalls)callId != RpcCalls.MurderPlayer || !GameStates.IsLobby || !Options.CheatLobbyKill.GetBool()) return true;
+            if ((RpcCalls)callId != RpcCalls.MurderPlayer || !GameStates.IsLobbyRoom || !Options.CheatLobbyKill.GetBool()) return true;
             if (!AmongUsClient.Instance.AmHost) return true;
             //ロビーキルチート
             var client = __instance.GetClient();
