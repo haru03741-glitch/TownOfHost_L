@@ -2148,14 +2148,15 @@ public static partial class Utils
 
     // 同じ絵を開くたびに作り直すと Texture2D と Sprite が積み上がるので、作った物を使い回す
     private static readonly Dictionary<(string, float), Sprite> SpriteCache = new();
-    public static Sprite LoadSprite(string path, float pixelsPerUnit = 1f)
+    // mipmaps = 元の絵よりずっと小さく出す時に、輪郭がギザギザにならないよう縮小版も持つ
+    public static Sprite LoadSprite(string path, float pixelsPerUnit = 1f, bool mipmaps = false)
     {
         if (SpriteCache.TryGetValue((path, pixelsPerUnit), out var cached) && cached != null) return cached;
         Sprite sprite = null;
         try
         {
             var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(path);
-            var texture = new Texture2D(1, 1, TextureFormat.ARGB32, false);
+            var texture = new Texture2D(1, 1, TextureFormat.ARGB32, mipmaps);
             using MemoryStream ms = new();
             stream.CopyTo(ms);
             ImageConversion.LoadImage(texture, ms.ToArray());

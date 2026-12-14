@@ -108,6 +108,7 @@ public class GameSettingMenuPatch
         public string Shown; // 字に書いた今の文
         public Transform Art;
         public Vector3 ArtPos, ArtScale;
+        public int ArtOrder;
         public float ArtLift; // 選んだ時に持ち上げる高さ (クルーの絵だけ)
     }
     static readonly List<Cat> Cats = new();
@@ -378,7 +379,7 @@ public class GameSettingMenuPatch
         : cat.Active ? SettingsUI.VanillaArt.Crowd
         : SettingsUI.VanillaArt.Cog;
 
-    internal static Sprite CrewArt(string name) => Utils.LoadSprite($"TownOfHost_L.Resources.MenuCat_{name}.png", 100f);
+    internal static Sprite CrewArt(string name) => Utils.LoadSprite($"TownOfHost_L.Resources.MenuCat_{name}.png", 100f, mipmaps: true);
 
     // ボタンの左端に頁の絵 (クルーの絵か、本編のアイコン)。字は絵の右の残りの幅へ寄せる
     static void AddCatArt(Cat cat, Color tint)
@@ -412,10 +413,11 @@ public class GameSettingMenuPatch
         cat.Art = go.transform;
         cat.ArtPos = go.transform.localPosition;
         cat.ArtScale = go.transform.localScale;
+        cat.ArtOrder = sr.sortingOrder;
         cat.ArtLift = crew != null ? h * 0.07f : 0f;
 
         var label = cat.Label;
-        if (label.sortingOrder <= sr.sortingOrder) label.sortingOrder = sr.sortingOrder + 1;
+        if (label.sortingOrder <= sr.sortingOrder + 1) label.sortingOrder = sr.sortingOrder + 2;
         // 字の左の余白 = 絵の右端まで
         float edge = label.transform.InverseTransformPoint(new Vector3(b.min.x + b.size.y * 1.3f, b.center.y, b.center.z)).x;
         float m = edge - label.rectTransform.rect.xMin;
@@ -511,6 +513,9 @@ public class GameSettingMenuPatch
             if (cat.Art == null) continue;
             // 選んだ頁の絵はふくらんで、少し大きいまま止まる
             var art = cat.Art;
+            // 選んだ絵は上の隣のボタンへ少しはみ出すので、隣の絵より手前に描く
+            var artSr = art.GetComponent<SpriteRenderer>();
+            if (artSr) artSr.sortingOrder = cat.ArtOrder + (on ? 1 : 0);
             Vector3 from = art.localScale, to = on ? cat.ArtScale * CatArtPicked : cat.ArtScale;
             if (from == to) continue;
             Vector3 pos0 = art.localPosition, pos1 = cat.ArtPos + (on ? new Vector3(0f, cat.ArtLift, 0f) : Vector3.zero);
