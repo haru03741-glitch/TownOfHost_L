@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定項目 1 つの編集の行 (「名前 : 値」と -/+、ON/OFF は押すと切り替わるスイッチ)。
+// 設定項目 1 つの編集の行 (「名前 : 値」と -/+、ON/OFF は押すと切り替わるチェックボックス)。
 // 値は MenuOpt の 1 か所だけ。値を変えた時は字と縁の色だけ書き換え、行を作り直さない。
 // 出る行が変わった時だけ onShownChanged を呼ぶ。
 internal sealed class OptEditor
@@ -23,7 +23,7 @@ internal sealed class OptEditor
     // Shift を押しながら ± を押した時の幅
     private const int ShiftStep = 5;
 
-    private readonly List<(MenuOpt opt, Label name, Label value, Button toggle, Button minus, Button plus, Button reset)> _rows = new();
+    private readonly List<(MenuOpt opt, Label name, Label value, CheckFace check, Button minus, Button plus, Button reset)> _rows = new();
 
     // 項目の名前の右の小さい点 (初期値から変えた項目・値の字は白のまま)
     internal static readonly string ChangedMark = $"<size=60%> <color=#{ColorUtility.ToHtmlStringRGB(ChangeDot.Color)}>●</color></size>";
@@ -89,14 +89,33 @@ internal sealed class OptEditor
     private const float ShrinkLimit = 0.78f;
     public const float NarrowFont = 1.35f, NarrowStepW = 0.3f, NarrowValueW = 0.74f, NarrowRowH = 0.34f;
 
-    // ON/OFF はスイッチ (編集できない時は字だけ)
+    // ON/OFF はチェックボックス。押せる所は箱より広い (狭い行 = 左へ広げて箱は + の列・広い行 = 値の欄いっぱいで箱はその中央)。
+    // 編集できない時は、縁の暗い箱だけ
+    private const float CheckSize = 0.3f, NarrowCheckW = 0.52f;
+
+    private CheckFace AddCheck(Stack row, MenuOpt opt, bool editable, Vector2 hit, Align align)
+    {
+        bool on = opt.Index != 0;
+        if (editable)
+        {
+            var box = new CheckBox(hit, CheckSize, on, () => Changed(opt, 1), align);
+            row.Add(box);
+            return box.Face;
+        }
+        var face = new CheckFace(CheckSize, on, CheckFace.DimFrame);
+        float room = hit.x - CheckSize;
+        if (align == Align.Center) row.Add(new Spacer(room / 2f - row.Gap, 0.1f)).Add(face).Add(new Spacer(room / 2f - row.Gap, 0.1f));
+        else row.Add(new Spacer(room - row.Gap, 0.1f)).Add(face);
+        return face;
+    }
+
     public Widget NarrowRow(MenuOpt opt, bool editable, float width, float indent = 0f, Color? nameColor = null, bool help = true)
     {
         opt.Sync();
         editable &= !opt.Fixed;
         var info = help ? InfoButton(opt) : null;
         const float gap = 0.06f;
-        float controls = opt.IsToggle ? (editable ? Switch.W : NarrowValueW) : NarrowStepW * 2f + NarrowValueW + gap * 2f;
+        float controls = opt.IsToggle ? NarrowCheckW : NarrowStepW * 2f + NarrowValueW + gap * 2f;
         float infoW = info != null ? InfoW + gap : 0f;
         float nameW = width - indent - controls - gap - infoW;
         // 少しだけはみ出す名前は字を縮めて 1 行に収め、それでも入らない時だけ 2 段にする
@@ -120,16 +139,7 @@ internal sealed class OptEditor
 
         if (opt.IsToggle)
         {
-            if (editable)
-            {
-                var sw = new Switch(opt.Index != 0, () => Changed(opt, 1));
-                ctl.Add(sw);
-                _rows.Add((opt, name, null, sw, null, null, null));
-                return row;
-            }
-            var value = new Label(opt.Display(), NarrowFont) { Width = controls, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), MaxLines = 2, MinFontSize = 0.9f };
-            ctl.Add(value);
-            _rows.Add((opt, name, value, null, null, null, null));
+            _rows.Add((opt, name, null, AddCheck(ctl, opt, editable, new Vector2(NarrowCheckW, NarrowRowH), Align.End), null, null, null));
             return row;
         }
 
@@ -179,18 +189,12 @@ internal sealed class OptEditor
 
         if (opt.IsToggle)
         {
-            var value = new Label(opt.Display(), FontSize) { Width = ValueW - 0.2f, TextAlign = TextAlignmentOptions.Center, Bold = true, Color = ToggleColor(opt), MaxLines = 2, MinFontSize = 0.9f };
-            Button toggle = null, treset = null;
-            if (editable)
-            {
-                toggle = new Button(value, () => Changed(opt, 1)) { Size = new Vector2(ValueW, RowH), Color = ToggleColor(opt) };
-                row.Add(toggle);
-                treset = ResetButton(opt);
-                // 「初期値」を数値の行 (- 値 +) と同じ列に置く
-                if (treset != null) row.Add(new Spacer(StepW * 2f + 0.08f, 0.1f)).Add(treset);
-            }
-            else row.Add(value);
-            _rows.Add((opt, name, value, toggle, null, null, treset));
+            // 箱と「初期値」を、数値の行 (- 値 +) の値と「初期値」と同じ列に置く
+            if (editable) row.Add(new Spacer(StepW, 0.1f));
+            var check = AddCheck(row, opt, editable, new Vector2(ValueW, RowH), Align.Center);
+            Button treset = editable ? ResetButton(opt) : null;
+            if (treset != null) row.Add(new Spacer(StepW, 0.1f)).Add(treset);
+            _rows.Add((opt, name, null, check, null, null, treset));
             return row;
         }
 
@@ -398,8 +402,6 @@ internal sealed class OptEditor
         Edited(opt);
     }
 
-    private static Color ToggleColor(MenuOpt opt) => opt.Index != 0 ? OnColor : OffColor;
-
     private void Changed(MenuOpt opt, int delta)
     {
         if (_canEdit != null && !_canEdit()) return;
@@ -434,7 +436,7 @@ internal sealed class OptEditor
     // 並んでいる行の字を今の値に (外から値を変えた後も)
     public void Refresh()
     {
-        foreach (var (opt, name, value, toggle, minus, plus, reset) in _rows)
+        foreach (var (opt, name, value, check, minus, plus, reset) in _rows)
         {
             opt.Sync();
             bool changed = opt.Changed;
@@ -442,19 +444,12 @@ internal sealed class OptEditor
             var nt = name.Built;
             string ns = NameText(opt, _labels.TryGetValue(name, out var lb) ? lb : null);
             if (nt && ns != name.Content) { name.Content = ns; nt.text = ns; }
-            if (toggle is Switch sw)
+            if (check != null)
             {
-                sw.SetOn(opt.Index != 0);
+                check.Set(opt.Index != 0, true);
                 continue;
             }
-            var t = value.Built;
             value.SetText(opt.Display());
-            if (opt.IsToggle)
-            {
-                if (t) t.color = ToggleColor(opt);
-                toggle?.SetColor(ToggleColor(opt));
-                continue;
-            }
             // 数値は端で止まるので、それ以上動かない側を暗くする
             minus?.SetColor(opt.WrapsAround || opt.Index > 0 ? Color.white : Dim);
             plus?.SetColor(opt.WrapsAround || opt.Index < opt.Count - 1 ? Color.white : Dim);

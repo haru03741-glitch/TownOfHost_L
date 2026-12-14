@@ -33,58 +33,6 @@ internal sealed class HitArea : Widget
     }
 }
 
-// ON/OFF の小さな目印 (押せない絵だけ。押す所は外に置く)。ON はつまみが右・地が色付き
-internal sealed class MiniSwitch : Widget
-{
-    private readonly float _w, _h;
-    private bool _on;
-    private Color _color;
-    private SpriteRenderer _back, _knob;
-    private float _shown;
-
-    public MiniSwitch(float width, bool on, Color color)
-    {
-        _w = width;
-        _h = width * 0.54f;
-        _on = on;
-        _color = color;
-    }
-
-    public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
-    {
-        size = new Vector2(_w, _h);
-        var go = Node("MiniSwitch", parent, ctx.Layer);
-        _back = Node(UiScreen.BackName, go.transform, ctx.Layer).AddComponent<SpriteRenderer>();
-        _back.sprite = MenuArt.Round(_h / 2f);
-        _back.drawMode = SpriteDrawMode.Sliced;
-        _back.size = size;
-        _knob = Slider.Disc(go.transform, "Knob", UiAssets.Circle, _h * 0.74f, Color.white, ctx.Layer);
-        Show(_on ? 1f : 0f);
-        return go;
-    }
-
-    public void Set(bool on, Color color, bool animate)
-    {
-        _color = color;
-        bool turned = on != _on;
-        _on = on;
-        if (!_back) return;
-        float from = _shown, to = on ? 1f : 0f;
-        if (!animate || !turned) { Show(to); return; }
-        UiFx.Play(_back, UiFx.ChannelBar, 0.14f, p => Show(from + (to - from) * UiFx.EaseOut(p)));
-    }
-
-    private void Show(float t)
-    {
-        _shown = t;
-        if (!_back) return;
-        _back.color = Color.Lerp(new Color(0.23f, 0.24f, 0.28f, 1f), Color.Lerp(_color, Color.black, 0.15f), t);
-        _knob.color = Color.Lerp(new Color(0.55f, 0.57f, 0.62f, 1f), Color.white, t);
-        float x = _w / 2f - _h / 2f;
-        _knob.transform.localPosition = new Vector3(-x + 2f * x * t, 0f, -0.01f);
-    }
-}
-
 // 絵か字だけの小さな札。細い縁なので、小さくても絵が潰れない。当てると縁が緑・選ぶと地が色付き
 internal sealed class IconChip : Widget
 {

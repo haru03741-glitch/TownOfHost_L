@@ -7,13 +7,13 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 役職の一覧のカード 1 枚。左の帯 = 役職の絵と出す/止めるのスイッチ (押すと切り替わる)・
+// 役職の一覧のカード 1 枚。左の帯 = 役職の絵と出す/止めるのチェックボックス (押すと切り替わる)・
 // 右 = 名前・何をする役職か・出る役職は人数の人形と出現率の棒 (押すと右の欄で細かく変える)。
 // 簡易表示では左の帯と名前だけ。値が変わった時は作り直さず、変わった所だけを書き換える。
 internal sealed class RoleCard : Widget
 {
     public const float FullH = 0.8f, CompactH = 0.38f;
-    private const float StripW = 0.46f, CompactStripW = 0.4f, Pad = 0.07f, LowerH = 0.46f, DescFont = 1.1f;
+    private const float StripW = 0.46f, CompactStripW = 0.4f, Pad = 0.07f, CheckSize = 0.24f, LowerH = 0.46f, DescFont = 1.1f;
 
     private static readonly Color Gray = new(0.4f, 0.41f, 0.45f, 1f);
     private static readonly Color DescColor = new(0.74f, 0.77f, 0.83f, 1f);
@@ -28,7 +28,7 @@ internal sealed class RoleCard : Widget
 
     private GameObject _root;
     private SpriteRenderer _edge, _fill, _iconR, _badge;
-    private MiniSwitch _switch;
+    private CheckFace _check;
     private Label _name, _value;
     private Holder _lower;
     private CrewMeter _meter;
@@ -67,22 +67,22 @@ internal sealed class RoleCard : Widget
         float strip = _compact ? CompactStripW : StripW;
         float left = -_w / 2f;
 
-        // 役職の絵とスイッチ (簡易表示では横に並べる)
+        // 役職の絵とチェックボックス (簡易表示では横に並べる)
         float iconSize = _compact ? 0.23f : 0.34f;
         var icon = VanillaArt.Icon(_icon, iconSize, Color.white);
         if (icon != null)
         {
             var go = icon.Build(t, ctx, iconSize, out _);
             go.transform.localPosition = _compact
-                ? new Vector3(left + (role ? 0.5f : 0.22f), 0f, -0.02f)
-                : new Vector3(left + strip / 2f, role ? 0.11f : 0f, -0.02f);
+                ? new Vector3(left + (role ? 0.48f : 0.22f), 0f, -0.02f)
+                : new Vector3(left + strip / 2f, role ? 0.14f : 0f, -0.02f);
             _iconR = go.GetComponent<SpriteRenderer>();
         }
         if (role)
         {
-            _switch = new MiniSwitch(_compact ? 0.28f : 0.32f, _on, Entry.Color);
-            var go = _switch.Build(t, ctx, strip, out _);
-            go.transform.localPosition = _compact ? new Vector3(left + 0.21f, 0f, -0.02f) : new Vector3(left + strip / 2f, -h / 2f + 0.16f, -0.02f);
+            _check = new CheckFace(CheckSize, _on, CheckFrame(_on));
+            var go = _check.Build(t, ctx, strip, out _);
+            go.transform.localPosition = _compact ? new Vector3(left + 0.2f, 0f, -0.02f) : new Vector3(left + strip / 2f, -h / 2f + 0.19f, -0.02f);
         }
 
         // 簡易表示では、出る役職の出現率 (と人数) を右端に置くぶん、名前の幅を空けておく
@@ -109,7 +109,7 @@ internal sealed class RoleCard : Widget
         _badge = ChangeDot.Make(t, new Vector3(_w / 2f - 0.09f, h / 2f - 0.09f, -0.03f), ctx.Layer);
 
         // 押せる所は左の帯と右の 2 つ。重ねないので、どちらに入ったかがぶれない
-        if (role && OnToggle != null) AddHit(t, ctx, left, strip, h, OnToggle);
+        if (role && OnToggle != null) AddHit(t, ctx, left, strip, h, OnToggle, true);
         float from = role && OnToggle != null ? strip : 0f;
         AddHit(t, ctx, left + from, _w - from, h, OnOpen);
 
@@ -117,9 +117,16 @@ internal sealed class RoleCard : Widget
         return _root;
     }
 
-    private void AddHit(Transform t, BuildCtx ctx, float x, float w, float h, Action click)
+    private static Color CheckFrame(bool on) => on ? Color.white : CheckFace.DimFrame;
+
+    private void AddHit(Transform t, BuildCtx ctx, float x, float w, float h, Action click, bool toggles = false)
     {
-        var hit = new HitArea(new Vector2(w, h), click) { OnHover = () => Over(true), OnUnhover = () => Over(false) };
+        // 左の帯に当てている間は、箱の縁も色を変える (押すと切り替わるのはこの箱だと分かるように)
+        var hit = new HitArea(new Vector2(w, h), click)
+        {
+            OnHover = () => { if (toggles) _check?.Hover(true); Over(true); },
+            OnUnhover = () => { if (toggles) _check?.Hover(false); Over(false); },
+        };
         hit.Build(t, ctx, w, out _).transform.localPosition = new Vector3(x + w / 2f, 0f, -0.04f);
     }
 
@@ -172,7 +179,7 @@ internal sealed class RoleCard : Widget
             ic.a = on ? 1f : 0.6f;
             _iconR.color = ic;
         }
-        _switch?.Set(on, c, animate);
+        _check?.Set(on, animate, CheckFrame(on));
         bool changed = false;
         foreach (var o in Entry.Opts)
             if (o != Entry.Chance && o.Changed) { changed = true; break; }
