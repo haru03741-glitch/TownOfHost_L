@@ -980,17 +980,21 @@ internal sealed class RoleBrowser
 
     private void AfterEdit(MenuOpt opt)
     {
-        if (_open != null)
-        {
-            _resetBtn?.SetColor(ResetColor(_open));
-            _undoBtn?.SetColor(UndoColor);
-            if (_slider != null && _open.Chance != null) _slider.Show(Frac(_open.Chance));
-        }
+        RefreshSideControls();
         RefreshCards();
         SettingsPages.RefreshOtherPages();
         GameSettingMenuPatch.RefreshCategoryLabels();
         // プリセットとゲームモードは出る設定がまるごと変わる
         if (opt?.Item is PresetOptionItem || opt?.Item == Options.GameMode) Rebuild();
+    }
+
+    // 編集の欄の「初期値」「元に戻す」の色と、出現率のつまみを今の値に
+    private void RefreshSideControls()
+    {
+        if (_open == null) return;
+        _resetBtn?.SetColor(ResetColor(_open));
+        _undoBtn?.SetColor(UndoColor);
+        if (_slider != null && _open.Chance != null) _slider.Show(Frac(_open.Chance));
     }
 
     // カードの値と縁の色だけを今の値に (作り直さない)
@@ -1039,8 +1043,12 @@ internal sealed class RoleBrowser
         RefreshCards();
         if (_open != null || _hover != null || _side != null)
         {
-            // 右の欄は出る行が変わっていれば作り直し、そうでなければ行の字だけ
-            if (_open != null && _side != null && !_editor.ShownChanged()) _editor.Refresh();
+            // 右の欄は出る行が変わっていれば作り直し、そうでなければ行の字とボタンとつまみだけ
+            if (_open != null && _side != null && !_editor.ShownChanged())
+            {
+                _editor.Refresh();
+                RefreshSideControls();
+            }
             else RefreshSide();
         }
     }

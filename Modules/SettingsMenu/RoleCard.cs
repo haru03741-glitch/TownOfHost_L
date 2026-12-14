@@ -199,7 +199,11 @@ internal sealed class RoleCard : Widget
     {
         // 人形: 3 人までは大きく、15 人までは小さく並べ、それより多い時 (と「人数を数字で」の設定の時) は ×人数。大きさの境目をまたいだら作り直す
         bool small = !_bigFigures && Count is > CrewMeter.CompactMax and <= CrewMeter.PerRow * CrewMeter.MaxRows;
-        int key = !Entry.IsRole ? 0 : !_on ? 1 : !small ? 3 : Count <= CrewMeter.PerRow ? 2 : 4;
+        int items = 0;
+        if (!Entry.IsRole)
+            foreach (var o in Entry.Opts) if (!o.IsText && o.Shown) items++;
+        // 役職でないまとまりは、出ている項目の数が変わったら書き直す (役職の 1〜4 と重ならない負の数)
+        int key = !Entry.IsRole ? -1 - items : !_on ? 1 : !small ? 3 : Count <= CrewMeter.PerRow ? 2 : 4;
         if (key == _lowerKey)
         {
             _meter?.Set(Entry.Color, _on, Chance, Count, animate);
@@ -208,11 +212,9 @@ internal sealed class RoleCard : Widget
         _lowerKey = key;
         _meter = null;
         float w = _lower.Size.x;
-        if (key == 0)
+        if (!Entry.IsRole)
         {
-            int n = 0;
-            foreach (var o in Entry.Opts) if (!o.IsText && o.Shown) n++;
-            _lower.Screen.Set(new Label(string.Format(Translator.GetString("SettingsUI.Count"), n), 1.1f) { Width = w, Color = DescColor });
+            _lower.Screen.Set(new Label(string.Format(Translator.GetString("SettingsUI.Count"), items), 1.1f) { Width = w, Color = DescColor });
             return;
         }
         string text = Entry.Role is CustomRoles r ? RoleStyles.Short(r) : "";
