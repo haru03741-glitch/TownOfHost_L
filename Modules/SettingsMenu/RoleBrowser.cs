@@ -183,6 +183,7 @@ internal sealed class RoleBrowser
     private float _sideH;
     private ScrollView _list, _sideList;
     private readonly List<RoleCard> _cards = new();
+    private readonly List<(Label label, Func<string> text)> _heads = new();   // 見出しの字 (出す役職の数が入る)
     private readonly List<(RoleEntry e, Button card, Label values, Label name)> _hits = new();   // 検索の結果のカード
     private bool _growIn;   // 次に組んだ一覧のカードを下から上げ、出現率の棒を 0 から伸ばす (区分を開いた時)
     private readonly List<RoleEntry> _listed = new();   // 一覧に並べている役職の欄 (外で値が変わった時に並びが変わったかを比べる)
@@ -246,6 +247,7 @@ internal sealed class RoleBrowser
         _cards.Clear();
         _hits.Clear();
         _listed.Clear();
+        _heads.Clear();
         _kept.Clear();
         _editor.Clear();
         _parts.Clear();
@@ -297,6 +299,7 @@ internal sealed class RoleBrowser
         _cards.Clear();
         _hits.Clear();
         _listed.Clear();
+        _heads.Clear();
         _editor.Clear();
         _side = null;
         _list = null;
@@ -442,15 +445,22 @@ internal sealed class RoleBrowser
     private Widget GroupHead(List<RoleEntry> list, int from, int to)
     {
         var first = list[from];
-        int on = 0;
-        for (int i = from; i < to; i++) if (list[i].IsRole && list[i].On) on++;
         string icon = _active ? TeamIcon(first.Tab) : first.IsRole ? RoleStyles.Icon(StyleOf(first)) : VanillaArt.Cog;
         string name = _active ? Category(first) : first.IsRole ? RoleStyles.Name(StyleOf(first)) : Tr("RoleBrowser.Common");
         var c = MenuOpt.Readable(_active ? GameSettingMenuPatch.CatColor(first.Tab) : Color.Lerp(GameSettingMenuPatch.CatColor(_team), Color.white, 0.35f));
-        string count = !first.IsRole ? "" : _active ? $"  <size=75%><color=#9AA3B5>{on}</color></size>" : $"  <size=75%><color=#9AA3B5>{on} / {to - from}</color></size>";
+        bool active = _active;
+        string Text()
+        {
+            if (!first.IsRole) return name;
+            int on = 0;
+            for (int i = from; i < to; i++) if (list[i].IsRole && list[i].On) on++;
+            return $"{name}  <size=75%><color=#9AA3B5>{(active ? $"{on}" : $"{on} / {to - from}")}</color></size>";
+        }
+        var label = new Label(Text(), 1.5f) { Bold = true, Color = c, NoWrap = true };
+        _heads.Add((label, Text));
         var line = new Stack(true) { Gap = 0.08f, Align = Align.Start };
         line.Add(VanillaArt.Icon(icon, HeadH - 0.03f, c));
-        line.Add(new Label(name + count, 1.5f) { Bold = true, Color = c, NoWrap = true });
+        line.Add(label);
         return line;
     }
 
@@ -987,6 +997,12 @@ internal sealed class RoleBrowser
     public void RefreshCards()
     {
         foreach (var card in _cards) card.Refresh(true);
+        foreach (var (label, text) in _heads)
+        {
+            if (!label.Built) continue;
+            string t = text();
+            if (t != label.Content) label.SetText(t);
+        }
         foreach (var (e, card, values, name) in _hits)
         {
             if (!card.BackRenderer) continue;
