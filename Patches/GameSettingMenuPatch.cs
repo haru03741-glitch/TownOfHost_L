@@ -75,8 +75,8 @@ public class GameSettingMenuPatch
     const int CatFitCount = 7;
     // 大きな分かれ道の札 (MenuRail) の中心の高さと幅
     const float RailY = 1.62f, RailW = 2.62f;
-    // 区分の絵: ボタンの高さに対する絵の高さ・選んだ時の大きさ
-    const float CatArtHeight = 0.8f, CatArtPicked = 1.18f;
+    // 区分の絵: ボタンの高さに対する絵の高さ (クルーの絵・アイコン)・選んだ時の大きさ
+    const float CatArtHeight = 1.05f, CatIconHeight = 0.8f, CatArtPicked = 1.15f;
     static readonly Vector2 SearchBoxPosition = new(-2.3f, 2.6f);
     const float SearchBoxWidth = 2.1f;
     static readonly Vector2 JumpButtonPosition = new(-0.47f, 2.6f);
@@ -96,7 +96,8 @@ public class GameSettingMenuPatch
         public TextMeshPro Label;
         public string Shown; // 字に書いた今の文
         public Transform Art;
-        public Vector3 ArtScale;
+        public Vector3 ArtPos, ArtScale;
+        public float ArtLift; // 選んだ時に持ち上げる高さ (クルーの絵だけ)
     }
     static readonly List<Cat> Cats = new();
 
@@ -330,7 +331,7 @@ public class GameSettingMenuPatch
         cat.Button = btn;
         cat.Label = label;
         cat.Shown = label.text;
-        AddCatArt(cat, IconOf(cat), c);
+        AddCatArt(cat, c);
 
         btn.OnMouseOver = new UnityEngine.Events.UnityEvent();
         btn.OnMouseOut = new UnityEngine.Events.UnityEvent();
@@ -353,21 +354,28 @@ public class GameSettingMenuPatch
         return a;
     }
 
-    static string IconOf(Cat cat) =>
-        cat.Presets ? SettingsUI.VanillaArt.Copy
-        : cat.Play ? SettingsUI.VanillaArt.Runner
-        : cat.Mode || cat.Tab == TabGroup.ModMainSettings ? SettingsUI.VanillaArt.Cog
-        : cat.Assign ? SettingsUI.VanillaArt.Turn
-        : cat.Active ? SettingsUI.VanillaArt.Crowd
-        : cat.Tab is TabGroup tab ? SettingsUI.RoleBrowser.TeamIcon(tab)
-        : SettingsUI.VanillaArt.Lobby;
+    // クルーの絵のある頁 (Resources/MenuCat_<名前>.png)。無い頁 (あそび方・今のモード・出る役職) は null
+    static string CrewArtOf(Cat cat) =>
+        cat.Play || cat.Mode || cat.Active ? null
+        : cat.Presets ? "Presets"
+        : cat.Assign ? "Assign"
+        : cat.Tab?.ToString() ?? "Game";
 
-    // ボタンの左端に頁の絵 (本編の役職のアイコンなど)。字は絵の右の残りの幅へ寄せる
-    static void AddCatArt(Cat cat, string icon, Color tint)
+    // クルーの絵の無い頁に置く、本編のアイコン
+    static string IconOf(Cat cat) =>
+        cat.Play ? SettingsUI.VanillaArt.Runner
+        : cat.Active ? SettingsUI.VanillaArt.Crowd
+        : SettingsUI.VanillaArt.Cog;
+
+    internal static Sprite CrewArt(string name) => Utils.LoadSprite($"TownOfHost_L.Resources.MenuCat_{name}.png", 100f);
+
+    // ボタンの左端に頁の絵 (クルーの絵か、本編のアイコン)。字は絵の右の残りの幅へ寄せる
+    static void AddCatArt(Cat cat, Color tint)
     {
         var btn = cat.Button;
         var bg = btn.inactiveSprites.GetComponent<SpriteRenderer>();
-        var sprite = SettingsUI.VanillaArt.Get(icon);
+        string crew = CrewArtOf(cat), icon = crew == null ? IconOf(cat) : null;
+        var sprite = crew != null ? CrewArt(crew) : SettingsUI.VanillaArt.Get(icon);
         if (bg == null || sprite == null) return;
         var t = btn.transform;
         var b = bg.bounds;
@@ -375,22 +383,25 @@ public class GameSettingMenuPatch
         float h = max.y - min.y;
         var ls = t.lossyScale;
         float aspect = ls.y / ls.x; // ボタンは縦横で縮みが違うので、絵の横を戻す
-        float artH = h * CatArtHeight;
+        float artH = h * (crew != null ? CatArtHeight : CatIconHeight);
 
         var go = new GameObject("CatArt");
         go.layer = btn.gameObject.layer;
         go.transform.SetParent(t, false);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
-        sr.color = SettingsUI.VanillaArt.IsPainted(icon) ? Color.white : Color.Lerp(tint, Color.white, 0.55f);
+        sr.color = crew != null || SettingsUI.VanillaArt.IsPainted(icon) ? Color.white : Color.Lerp(tint, Color.white, 0.55f);
         sr.sortingOrder = bg.sortingOrder + 1;
         float s = artH / sprite.bounds.size.y;
         go.transform.localScale = new Vector3(s * aspect, s, 1f);
-        go.transform.localPosition = new Vector3(min.x, (min.y + max.y) / 2f, -0.01f);
-        // 絵の中心をボタンの左の縁から同じ幅の所へ (絵ごとに横幅が違っても縦に揃う)
-        go.transform.position += new Vector3(b.min.x + b.size.y * 0.75f - sr.bounds.center.x, b.center.y - sr.bounds.center.y, 0f);
+        // 絵の中心をボタンの左の縁から同じ幅の所へ (絵ごとに横幅が違っても縦に揃う)。クルーは足をボタンの下の縁に乗せ、頭を少し上へ出す
+        float y = crew != null ? min.y + h * 0.04f + artH / 2f : (min.y + max.y) / 2f;
+        go.transform.localPosition = new Vector3(min.x, y, -0.01f);
+        go.transform.position += new Vector3(b.min.x + b.size.y * 0.75f - sr.bounds.center.x, 0f, 0f);
         cat.Art = go.transform;
+        cat.ArtPos = go.transform.localPosition;
         cat.ArtScale = go.transform.localScale;
+        cat.ArtLift = crew != null ? h * 0.07f : 0f;
 
         var label = cat.Label;
         if (label.sortingOrder <= sr.sortingOrder) label.sortingOrder = sr.sortingOrder + 1;
@@ -491,7 +502,13 @@ public class GameSettingMenuPatch
             var art = cat.Art;
             Vector3 from = art.localScale, to = on ? cat.ArtScale * CatArtPicked : cat.ArtScale;
             if (from == to) continue;
-            SettingsUI.UiFx.Play(art, SettingsUI.UiFx.ChannelScale, 0.16f, p => art.localScale = Vector3.Lerp(from, to, SettingsUI.UiFx.EaseOut(p)));
+            Vector3 pos0 = art.localPosition, pos1 = cat.ArtPos + (on ? new Vector3(0f, cat.ArtLift, 0f) : Vector3.zero);
+            SettingsUI.UiFx.Play(art, SettingsUI.UiFx.ChannelScale, 0.16f, p =>
+            {
+                float q = SettingsUI.UiFx.EaseOut(p);
+                art.localScale = Vector3.Lerp(from, to, q);
+                art.localPosition = Vector3.Lerp(pos0, pos1, q);
+            });
         }
     }
 
