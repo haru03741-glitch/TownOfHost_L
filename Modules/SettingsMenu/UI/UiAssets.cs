@@ -19,7 +19,11 @@ namespace TownOfHostL.SettingsUI;
 internal static class UiAssets
 {
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
-    public static void OnMainMenu() => Load();
+    public static void OnMainMenu()
+    {
+        Load();
+        VanillaArt.Prepare();
+    }
 
     private static Sprite _box, _blank;
     private static TextMeshPro _textProto;

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TownOfHostL.SettingsUI;
 
 // 設定画面のアイコンに使う本編の絵 (役職のアイコン・能力のボタン・歯車など) を、絵の名前で引く。
-// 読み込まれている絵を 1 回だけ全部なめて要る物だけを控える。本編の絵なので、DLL に素材は増えない。
+// 読み込まれている絵をメインメニューで 1 回なめて、要る物だけを控える (星など、部屋に入ると片付けられる絵があるため)。本編の絵なので、DLL に素材は増えない。
 // 見つからない絵は null を返す (使う側は絵なしで組む)
 internal static class VanillaArt
 {
@@ -41,12 +41,11 @@ internal static class VanillaArt
         return Found.TryGetValue(name, out s) && s ? s : null;
     }
 
-    // 設定画面を開いた時に呼ぶ: 見つけた絵が捨てられていたら、次に引く時に探し直す (初めから無かった絵のためには探し直さない)
+    // メインメニューと、設定画面を開いた時に呼ぶ: 足りない絵 (まだ見つかっていない・捨てられた) があれば探し直す
     public static void Prepare()
     {
-        if (!_scanned) return;
-        foreach (var s in Found.Values)
-            if (!s) { _scanned = false; return; }
+        foreach (var name in Wanted)
+            if (!Found.TryGetValue(name, out var s) || !s) { Scan(); return; }
     }
 
     private static void Scan()
@@ -66,7 +65,9 @@ internal static class VanillaArt
             if (sp.texture) sp.texture.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             Found[name] = sp;
         }
-        Logger.Info($"本編の絵 {Found.Count}/{Wanted.Count} 枚 ({n} 枚の中から・{sw.ElapsedMilliseconds}ms)", "VanillaArt");
+        int live = 0;
+        foreach (var s in Found.Values) if (s) live++;
+        Logger.Info($"本編の絵 {live}/{Wanted.Count} 枚 ({n} 枚の中から・{sw.ElapsedMilliseconds}ms)", "VanillaArt");
     }
 
     // w × h の中に収めたアイコン (色の付いた絵は白のまま・暗くする時だけ薄める)。絵が無ければ null
