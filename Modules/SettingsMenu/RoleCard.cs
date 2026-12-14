@@ -106,7 +106,8 @@ internal sealed class RoleCard : Widget
             _lower.Build(t, ctx, textW, out _).transform.localPosition = new Vector3(textL + textW / 2f, -h / 2f + 0.05f + LowerH / 2f, -0.02f);
         }
 
-        _badge = ChangeDot.Make(t, new Vector3(_w / 2f - 0.09f, h / 2f - 0.09f, -0.03f), ctx.Layer);
+        // 幅いっぱいの名前の最後の字に重ならないよう、角に寄せる
+        _badge = ChangeDot.Make(t, new Vector3(_w / 2f - 0.035f, h / 2f - 0.035f, -0.03f), ctx.Layer);
 
         // 押せる所は左の帯と右の 2 つ。重ねないので、どちらに入ったかがぶれない
         if (role && OnToggle != null) AddHit(t, ctx, left, strip, h, OnToggle, true);
