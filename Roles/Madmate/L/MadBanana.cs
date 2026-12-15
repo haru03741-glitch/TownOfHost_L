@@ -285,7 +285,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         held--;
         lastPlacedAt = Time.time;
         Utils.NotifyRoles(SpecifySeer: Player);
-        _ = new LateTask(() =>
+        After(() =>
         {
             if (!GameStates.IsInTask || !Player.IsAlive() || !Place(pos))
             {
@@ -381,7 +381,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         banana.Eater = pc.PlayerId;
         banana.EatEndsAt = now + eatTime;
         banana.Cno?.ChangeSprite(EatingSprite);
-        PlayerSpeed.Freeze(pc.PlayerId, EatKey);
+        banana.Owner.Holdings.Freeze(pc.PlayerId, EatKey);
         pc.MarkDirtySettings();
         Utils.NotifyRoles(SpecifySeer: pc);
         Logger.Info($"{pc.GetNameWithRole()} がバナナを食べ始めた ({eatTime} 秒止まる)", nameof(MadBanana));
@@ -443,7 +443,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
             if (!peelHitsImpostors && pc.Is(CustomRoleTypes.Impostor)) continue;
             if (!peelHitsOwner && peel.Owner.Player == pc) continue;
             if (Vector2.Distance(pc.GetTruePosition(), peel.Position) > PeelRange) continue;
-            Slip(pc, now);
+            Slip(peel.Owner, pc, now);
             peel.PeelLeft--;
             if (peel.PeelLeft <= 0)
             {
@@ -453,10 +453,10 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         }
     }
 
-    private static void Slip(PlayerControl pc, float now)
+    private static void Slip(MadBanana owner, PlayerControl pc, float now)
     {
         Slipped[pc.PlayerId] = now + peelDuration;
-        PlayerSpeed.Multiply(pc.PlayerId, SlipKey, peelSpeed);
+        owner.Holdings.MultiplySpeed(pc.PlayerId, SlipKey, peelSpeed);
         pc.MarkDirtySettings();
         Utils.NotifyRoles(SpecifySeer: pc);
         Logger.Info($"{pc.GetNameWithRole()} がバナナの皮で滑った (速さ ×{peelSpeed}・{peelDuration} 秒)", nameof(MadBanana));

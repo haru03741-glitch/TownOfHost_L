@@ -43,7 +43,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         showCannon = OptionShowCannon.GetBool();
         chargeSeenByAll = OptionChargeSeenByAll.GetBool();
         nearMissOn = OptionNearMiss.GetBool();
-        CustomRoleManager.LowerOthers.Add(GetLowerOthers);
+        Holdings.Subscribe(CustomRoleManager.LowerOthers, GetLowerOthers);
     }
 
     public enum FireMode { Free, LeftRight, FourWay }
@@ -634,7 +634,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             ClientEffects.NovaClear(Player);
         }
         RemoveTiles();
-        CustomRoleManager.LowerOthers.Remove(GetLowerOthers);
     }
 
     // 会議が始まる前にダミーを消し、会議の後にまた出す
