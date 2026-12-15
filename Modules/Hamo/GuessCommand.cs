@@ -4,6 +4,7 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Class;
 using TownOfHostL.Roles.AddOns.Common;
@@ -13,7 +14,8 @@ namespace TownOfHostL;
 
 /// <summary>
 /// 会議中のチャットの /bt (番号か色) (役職名) で役職を当てる。属性のゲッサーと、撃ち方を「コマンド」にした役職のゲッサー
-/// (ナイスゲッサー・イビルゲッサー・マッドゲッサー) が使う。番号は会議の名前の前に出る数 (生きている人を PlayerId の順に 1 から)。
+/// (ナイスゲッサー・イビルゲッサー・マッドゲッサー) が使う。番号はロビーや試合中に名前の前に出る ID (PlayerIdTag・PlayerId) と同じ。
+/// 自分の番号は撃てない。
 /// </summary>
 /// <remarks>
 /// TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/GuessManager.cs) から移した。
@@ -25,60 +27,45 @@ public static class GuessCommand
     static readonly Dictionary<byte, int> guessed = new();
     static readonly Dictionary<byte, int> meetingGuessed = new();
 
-    // 会議ごとの番号。会議を開くたびに作り直す (途中で人が死んでも番号はずれない)
-    static Dictionary<byte, int> numbers = new();
-    static int numbersSerial = -1;
-
     public static void Reset()
     {
         guessed.Clear();
         meetingGuessed.Clear();
-        numbers = new();
-        numbersSerial = -1;
     }
     /// <summary>会議が終わった時。1 会議の回数を戻す</summary>
     public static void AfterMeeting() => meetingGuessed.Clear();
 
-    /// <summary>この会議の番号 (PlayerId → 1 からの数)</summary>
+    /// <summary>撃つ時の番号 (PlayerId → 番号)。ロビー・試合中に名前の前に出る ID (PlayerIdTag) と同じ数で、生きている人だけ</summary>
     public static Dictionary<byte, int> Numbers
-    {
-        get
-        {
-            if (numbersSerial != MeetingStates.Serial || numbers.Count == 0)
-            {
-                numbers = new();
-                var n = 1;
-                foreach (var pc in Main.AllAlivePlayerControls.OrderBy(x => x.PlayerId))
-                    numbers[pc.PlayerId] = n++;
-                numbersSerial = MeetingStates.Serial;
-            }
-            return numbers;
-        }
-    }
+        => Main.AllAlivePlayerControls.Where(x => x != null).ToDictionary(x => x.PlayerId, x => (int)x.PlayerId);
+
+    /// <summary>番号から生きている人を引く (無ければ null)</summary>
+    static PlayerControl ByNumber(int num)
+        => num is >= 0 and <= byte.MaxValue && Numbers.ContainsKey((byte)num) ? Utils.GetPlayerById((byte)num) : null;
 
     /// <summary>属性のゲッサーで、まだ撃てるか (番号を見せるか)</summary>
     static bool AddonCanStillGuess(PlayerControl pc)
         => pc != null && pc.IsAlive() && pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole())
             && Count(guessed, pc.PlayerId) < Guesser.CanGuessTime.GetInt();
 
-    /// <summary>番号を名前の横に付けて見せる必要がある人か。属性のゲッサーと、コマンドで撃つ役職のゲッサー
-    /// (投票だけで撃つ役職のゲッサーは、役職の表示の所で出す)</summary>
+    /// <summary>番号 (ID) を名前の前に付けて見せる必要がある人か。属性のゲッサー・役職のゲッサー (撃ち方を問わない)・バウンティゲッサー</summary>
     public static bool NeedsNumbers(PlayerControl seer)
     {
         if (seer == null) return false;
-        if (seer.GetRoleClass() is VoteGuesser vg)
-            return vg.UsesCommand && (vg.ShowsCommandNumbers || AddonCanStillGuess(seer));
+        // バウンティゲッサー (/bg) も同じ番号で選ぶ
+        if (BountyGuesser.ShowsNumbers(seer)) return true;
+        if (seer.GetRoleClass() is VoteGuesser vg && vg.ShowsNumbers) return true;
         return AddonCanStillGuess(seer);
     }
-    // /bt の番号の色 (チーズの色)
-    const string NumberColor = "#ffcc33";
 
-    /// <summary>会議の名前の前に付ける番号</summary>
+    /// <summary>会議の名前の前に付ける番号。ゲッサー用の別の番号は出さず、ロビーと同じ ID の表示 (PlayerIdTag) を出す。
+    /// 設定「プレイヤーの ID を名前に付ける」が ON なら全員に出ているので、ここでは何も足さない</summary>
     public static string NumberPrefix(PlayerControl seer, PlayerControl target, bool isForMeeting)
     {
+        if (PlayerIdTag.On) return "";
         if (!isForMeeting || target == null || !target.IsAlive() || !NeedsNumbers(seer)) return "";
-        if (!Numbers.TryGetValue(target.PlayerId, out var n)) return "";
-        return $"<color={NumberColor}><size=110%><b>{n}</b></size></color> ";
+        // 自分の名前にも付ける (ロビーと同じ。投票で撃つ時は、役職を選ぶ一覧で自分の番号も使う)
+        return PlayerIdTag.Tag(target.PlayerId);
     }
 
     static int Count(Dictionary<byte, int> d, byte id) => d.TryGetValue(id, out var v) ? v : 0;
@@ -123,6 +110,12 @@ public static class GuessCommand
         if (!TryParse(c.Arg(1), c.Arg(2), out var target, out var role, out var parseError))
         {
             Utils.SendMessage(parseError, pc.PlayerId, "<#e6b422>" + GetString("GuessErrortitle") + "</color>");
+            return;
+        }
+        // 自分には撃てない (撃たずに知らせるだけ。回数も使わない)
+        if (target.PlayerId == pc.PlayerId)
+        {
+            Error(pc, "GuessErrorSelf");
             return;
         }
 
@@ -175,17 +168,14 @@ public static class GuessCommand
         }
         if (pc.Is(CustomRoles.Egoist) && target.Is(CustomRoleTypes.Impostor) && Guesser.ICanGuessNakama.GetBool()) return;
 
+        // 自分は Run で止めている
+        if (pc.PlayerId == target.PlayerId) return;
         bool suicide;
-        if (pc.PlayerId == target.PlayerId)
-        {
-            Tell(pc, GetString("Guesssuicide"), Color.cyan, "Guesssuicidetitle");
-            suicide = true;
-        }
-        else if (role == CustomRoles.Lovers) suicide = !target.Is(CustomRoles.Lovers);
+        if (role == CustomRoles.Lovers) suicide = !target.Is(CustomRoles.Lovers);
         else suicide = !Hits(target, role);
 
         // 当たっていても、守られている人は撃てない (撃った人に跳ね返す)
-        if (!suicide && pc.PlayerId != target.PlayerId)
+        if (!suicide)
         {
             // マジックバリア: ゲッサーで死なない。撃った人に知らせ、回数を使わせる (設定)
             if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.Has(target))
@@ -343,6 +333,14 @@ public static class GuessCommand
         new[] { "コーラル", "珊瑚", "coral" },
     };
 
+    /// <summary>「番号か色」で生きている人を 1 人引く (/bg)。見つからなければ null</summary>
+    public static PlayerControl FindTarget(string who)
+    {
+        if (string.IsNullOrWhiteSpace(who)) return null;
+        if (int.TryParse(who, out var num)) return ByNumber(num);
+        return FindByColor(who);
+    }
+
     static PlayerControl FindByColor(string word)
     {
         var w = word.Trim().ToLowerInvariant();
@@ -372,12 +370,7 @@ public static class GuessCommand
         error = GetString("GuessError1");
         if (string.IsNullOrWhiteSpace(who) || string.IsNullOrWhiteSpace(roleName)) return false;
 
-        if (int.TryParse(who, out var num))
-        {
-            var id = Numbers.FirstOrDefault(kv => kv.Value == num);
-            if (id.Value == num) target = Utils.GetPlayerById(id.Key);
-        }
-        else target = FindByColor(who);
+        target = int.TryParse(who, out var num) ? ByNumber(num) : FindByColor(who);
 
         if (target == null || !target.IsAlive() || target.Data.Disconnected)
         {

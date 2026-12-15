@@ -306,6 +306,13 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     // 村長の設定で、任命されたシェリフの誤射は相手も道連れにする
     bool MisfireKillsTarget() => IsAppointed && VillageChief.SheriffMisfireKillsTarget.GetBool();
     public override int? UsesRemaining => ShotLimit;
+    public override bool StealOneUse()
+    {
+        if (ShotLimit <= 0) return false;
+        ShotLimit--;
+        Logger.Info($"{Player.GetNameWithRole()} : 盗まれて残り{ShotLimit}発", "Sheriff");
+        return true;
+    }
     public override string GetProgressText(bool comms = false)
     {
         var text = Utils.ColorString(CanShoot() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉");

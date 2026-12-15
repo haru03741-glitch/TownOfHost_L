@@ -132,6 +132,13 @@ public sealed class Busker : RoleBase, IUsePetButton
     }
 
     public override int? UsesRemaining => uses;
+    public override bool StealOneUse()
+    {
+        if (uses <= 0) return false;
+        uses--;
+        Player.MarkDirtySettings();
+        return true;
+    }
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(uses > 0 ? RoleInfo.RoleColor : UnityEngine.Color.gray, $"[{uses}]");
     public override string GetAbilityButtonText() => GetString("BuskerGhostButtonText");

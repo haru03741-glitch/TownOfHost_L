@@ -18,7 +18,7 @@ public static class TeamChat
     public static OptionItem Unify;
     private static readonly Dictionary<Team, OptionItem> TeamEnabled = new();
 
-    public enum Team { Impostor, Lovers, Jackal, Pavlov, Stand }
+    public enum Team { Impostor, Lovers, Jackal, Pavlov, Stand, Raccoon }
 
     private static readonly (Team team, string option, string title, string color)[] Teams =
     {
@@ -27,6 +27,7 @@ public static class TeamChat
         (Team.Jackal, "JackalHideChat", "TeamChat.JackalTitle", "#00b4eb"),
         (Team.Pavlov, "PavlovHideChat", "TeamChat.PavlovTitle", "#e6ab6c"),
         (Team.Stand, "StandHideChat", "TeamChat.StandTitle", "#b98bd8"),
+        (Team.Raccoon, "RaccoonHideChat", "TeamChat.RaccoonTitle", "#a0785a"),
     };
 
     public static void SetupCustomOption()
@@ -80,6 +81,7 @@ public static class TeamChat
                 {
                     Team.Jackal => CountTypes.Jackal,
                     Team.Pavlov => CountTypes.Pavlov,
+                    Team.Raccoon => CountTypes.Raccoon,
                     _ => CountTypes.StandMaster,
                 };
                 if (!IsCountMember(from, type)) return list;
@@ -110,7 +112,9 @@ public static class TeamChat
     public static void LoversCommand(ChatCommandContext c) => Command(c, Team.Lovers);
     public static void JackalCommand(ChatCommandContext c) => Command(c, Team.Jackal);
     public static void PavlovCommand(ChatCommandContext c) => Command(c, Team.Pavlov);
-    public static void StandCommand(ChatCommandContext c) => Command(c, Team.Stand);
+    // /sc はスタンド陣営とアライグマ陣営で使う (hamo と同じ)。打った人のいる陣営へ送る
+    public static void StandCommand(ChatCommandContext c)
+        => Command(c, c.Player != null && IsCountMember(c.Player, CountTypes.Raccoon) ? Team.Raccoon : Team.Stand);
 
     /// <summary>
     /// /c: 秘匿を統一している時だけ使える、短い陣営チャット。届くのは自分のいる陣営だけ (全部の陣営をまとめて 1 つにはしない)。

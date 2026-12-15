@@ -63,6 +63,7 @@ public static class AddOnList
                 Revealer.Info,
                 Loyalty.Info,
                 Guesser.Info,
+                BountyGuesser.Info,
 
                 Sunglasses.Info,
                 Clumsy.Info,

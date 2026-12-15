@@ -335,6 +335,8 @@ public static class Survey
             if (choices.Any(x => x < 0 || x >= p.Choices.Count)) { reply(string.Format(GetString("Survey.BadChoice"), p.Choices.Count)); return; }
             if (text.Length > 0 && !p.Free) { reply(string.Format(GetString("Survey.NoFree"), p.Choices.Count)); return; }
 
+            var wait = AntiSpam.Check(fc, "survey", 2, 10);
+            if (wait > 0) { reply(string.Format(GetString("AntiSpam.Wait"), wait)); return; }
             var (code, error, max, after) = await PostVote(fc, hostFc, key, p.Id, choices.Distinct().ToList(), text, name).ConfigureAwait(false);
             if (code == 200)
             {

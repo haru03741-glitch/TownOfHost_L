@@ -16,6 +16,7 @@ namespace TownOfHostL.Modules;
 ///     起動してから初めての人 … Among Us を起動し直すまで、同じ人 (フレンドコード) には 1 回だけ
 ///     部屋に入るたび         … 部屋に入った (作った) 時から数えて、同じ人には 1 回 (試合の後にロビーへ戻った時は出さない)
 ///   と、入ってから何秒後に出すか (WelcomeMessageDelay)
+/// ・最後にいつも、フレンドコードを使うことのお知らせ (Welcome.FriendCodeNotice) を付ける
 /// ・{name} = 入ってきた人の名前・{title} = その人の二つ名・{version} = TOHL の版・{host} = ホストの名前 に置き換える
 /// </summary>
 public static class WelcomeMessage
@@ -120,6 +121,8 @@ public static class WelcomeMessage
         text = Replace(text, "host", (PlayerControl.LocalPlayer?.GetPlainName() ?? "").RemoveHtmlTags());
         // 文に {title} が無くても、二つ名を持っていれば一言足す
         if (!wroteTitle && title != null) text += "\n" + string.Format(GetString("Welcome.TitleLine"), title);
+        // フレンドコードを使うことのお知らせ (運営の文でも決まりの文でも、いつも最後に付ける)
+        text = text.Trim() + "\n\n" + GetString("Welcome.FriendCodeNotice");
         return text.Trim();
     }
 

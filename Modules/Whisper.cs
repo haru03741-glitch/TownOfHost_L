@@ -78,6 +78,10 @@ public static class Whisper
         Tell(to, Title("Whisper.From", NameOf(from)), text);
         Tell(from, Title("Whisper.To", NameOf(to)), text);
         if (Announce.GetBool())
-            Utils.SendMessageAutoSplit(string.Format(GetString("Whisper.Announced"), NameOf(from), NameOf(to)), true);
+        {
+            // 幽霊同士の耳打ちを生きている人に知らせると、2 人が死んでいると分かるので、幽霊だけに知らせる
+            var announced = string.Format(GetString("Whisper.Announced"), NameOf(from), NameOf(to));
+            ChatCommandTable.SendToSpeakerAudience(from, id => Utils.SendMessageAutoSplit(announced, true, sendTo: id));
+        }
     }
 }

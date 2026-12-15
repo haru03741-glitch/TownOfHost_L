@@ -24,4 +24,20 @@ public static class RoleShare
         Logger.Info($"役職の説明をロビーに送りました: {role}", "RoleShare");
         return true;
     }
+
+    /// <summary>
+    /// 設定画面の役職のカードの「?」を右クリックした時: ホストは部屋の全員へ (ロビーでも試合中でも)、ホストでない時は自分にだけ出す。
+    /// 連打でチャットが流れないよう、Send と同じ間をあける
+    /// </summary>
+    public static void Post(CustomRoles role)
+    {
+        if (role == CustomRoles.NotAssigned || Time.realtimeSinceStartup < nextAt) return;
+        nextAt = Time.realtimeSinceStartup + Gap;
+        if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost)
+        {
+            Utils.ShowRoleInfoLong(role, byte.MaxValue);
+            Logger.Info($"役職の説明を全員に送りました: {role}", "RoleShare");
+        }
+        else Utils.ShowRoleInfoToMe(role);
+    }
 }

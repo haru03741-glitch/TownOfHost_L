@@ -29,6 +29,8 @@ namespace TownOfHostL
         ModClientEffect = 96,
         // 逆向き: 同じ版の TOHL の客が、自分の画面で起きた例外をホストにだけ宛てる (ClientErrorReport)
         ModClientError = 97,
+        // 客どうし: 二つ名の交換の知らせを、同じ版の TOHL の相手にだけ宛てる (TitleSystem の交換)
+        TitleTradeNote = 98,
     }
     public enum Sounds
     {

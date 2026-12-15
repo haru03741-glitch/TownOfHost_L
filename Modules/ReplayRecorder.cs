@@ -159,7 +159,23 @@ public static class ReplayRecorder
         var e = new Dictionary<string, object> { ["k"] = "kill", ["by"] = (int)killer.PlayerId, ["to"] = (int)target.PlayerId, ["x"] = Math.Round(pos.x, 2), ["y"] = Math.Round(pos.y, 2) };
         var room = RoomAt(pos);
         if (room != null) e["room"] = room;
+        var why = DeathLabel(PlayerState.GetByPlayerId(target.PlayerId));
+        if (why != null) e["why"] = why;
         AddEvent(e);
+    }
+
+    // 死因 (日本語の表記)。生きていれば null
+    static string DeathLabel(PlayerState state)
+    {
+        try
+        {
+            if (state == null || !state.IsDead) return null;
+            var key = state.DeathReason.ToString();
+            var name = Translator.GetString("DeathReason." + key, SupportedLangs.Japanese);
+            if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = key;
+            return name.RemoveHtmlTags();
+        }
+        catch (Exception ex) { Logger.Warn($"死因を調べられませんでした: {ex.Message}", Tag); return null; }
     }
 
     static string RoomLabel(SystemTypes id)
@@ -277,6 +293,13 @@ public static class ReplayRecorder
                     ["subs"] = subs.Select(x => new Dictionary<string, object> { ["n"] = RoleLabel(x), ["c"] = Hex(x), ["m"] = SubMark(x) }).ToList(),
                     ["win"] = winners.Contains(s.Id),
                 });
+                var death = DeathLabel(state);
+                if (death != null)
+                {
+                    players[^1]["death"] = death;
+                    if (state.RealKiller.Item1 != DateTime.MinValue && state.RealKiller.Item2 != byte.MaxValue && state.RealKiller.Item2 != s.Id)
+                        players[^1]["killer"] = (int)state.RealKiller.Item2;
+                }
             }
             var data = new Dictionary<string, object>
             {

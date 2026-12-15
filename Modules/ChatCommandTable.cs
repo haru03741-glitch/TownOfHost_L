@@ -91,6 +91,28 @@ public static class ChatCommandTable
         return command == null || command.AnyMode || TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? command : null;
     }
 
+    /// <summary>
+    /// 試合中 (会議中も) に死んだ人 (幽霊) が打ったか。幽霊の言葉や運で決まる結果は、生きている人に見せない。
+    /// ロビーと試合が終わった後は生死を問わない
+    /// </summary>
+    public static bool SpeaksAsGhost(PlayerControl speaker)
+        => speaker != null && GameStates.IsInGame && !GameStates.IsLobby && !GameStates.IsEnded && !speaker.IsAlive();
+
+    /// <summary>
+    /// 打った人の結果 (サイコロ・/8ball など) を全員へ出す時の送り先。幽霊が打った時 (<see cref="SpeaksAsGhost"/>) は
+    /// 死んだ人 (幽霊) へ 1 人ずつ送り、それ以外は全員 (byte.MaxValue) へ 1 度だけ送る
+    /// </summary>
+    public static void SendToSpeakerAudience(PlayerControl speaker, Action<byte> send)
+    {
+        if (!SpeaksAsGhost(speaker))
+        {
+            send(byte.MaxValue);
+            return;
+        }
+        foreach (var pc in Main.AllPlayerControls)
+            if (pc != null && pc.Data != null && !pc.Data.Disconnected && !pc.IsAlive()) send(pc.PlayerId);
+    }
+
     public static ChatCommand Find(string name) => name != null && byName.TryGetValue(name, out var cmd) ? cmd : (HamoCommands.IsDice(name) ? byName.GetValueOrDefault("/dice") : null);
 
     /// <summary>
@@ -172,6 +194,8 @@ public static class ChatCommandTable
         new("/log") { AnyMode = true, Local = Modules.DevCommands.LogCommand },
         new("/dev") { AnyMode = true, Local = Modules.DevCommands.DevCommand },
         new("/v", "/version") { AnyMode = true, Local = _ => ShowVersions() },
+        // 設定画面のチュートリアル (開いていれば今・無ければ次に開いた時に出す)
+        new("/tutorial", "/tut", "/チュートリアル") { AnyMode = true, Local = SettingsUI.SettingsTour.Command },
         new("/sr", "/setrole") { Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args) },
         new("/id", "/ids")
         {
@@ -232,6 +256,8 @@ public static class ChatCommandTable
         new("/title", "/ti", "/二つ名") { AnyMode = true, Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
         // 運営のアンケート (Modules/Survey): 一覧・番号で中身・番号と選んだ番号か文で答える。TOHL を入れていない人はホストが代わりに鯖へ送る
         new("/survey", "/enq", "/アンケート") { Usage = "CommandUsage.Survey", Local = Modules.Survey.LocalCommand, Remote = Modules.Survey.RemoteCommand },
+        // 役職アンケート (Modules/RolePoll): Discord の /poll roles で「ゲームでも答える」を ON にした物に、ほしい / いらない で答える
+        new("/rolepoll", "/rpoll", "/役職アンケート") { Usage = "CommandUsage.RolePoll", Local = Modules.RolePoll.LocalCommand, Remote = Modules.RolePoll.RemoteCommand },
         // ウェルカムメッセージの見え方を見る (中身は運営が鯖で決める)
         new("/welcome", "/wm") { AnyMode = true, Host = Modules.WelcomeMessage.Command },
         // ロビーの準備OK (Modules/ReadyCheck)。ホストの設定で「コマンドで準備OK」が ON の時だけ効く
@@ -645,21 +671,40 @@ public static class ChatCommandTable
         var lower = q.ToLowerInvariant();
         string Title() => $"<#ffd84a>【{GetString("CommandList").TrimEnd(':', '：')}】</color>";
 
-        // /h (と /h all): 使えるコマンドを全部、種類ごとに説明つきで。1 コマンド 1 行に詰めて通数を抑える
-        // (別名は /h /kl で見る)。誰が使えるかと種類の見出しは、その最初のコマンドと同じまとまりにする (見出しだけが前の通の終わりに残らないように)
-        if (q.Length == 0 || lower is "all" or "a" or "全部" or "ぜんぶ" or "すべて")
+        // /h: 使えるコマンドを、誰が使えるか → 種類の見出しの下に 1 コマンド 1 行 (名前と短い説明) で。
+        // ホストは「みんな」の分だけを説明つきにし、ホスト・モデレーター用は種類ごとに名前だけ並べる (全部を説明つきにすると何十通にもなって流れる)。
+        // /h ホスト … ホスト・モデレーター用を説明つきで / /h all … 全部を説明つきで。
+        // 誰が使えるかと種類の見出しは、その最初のコマンドと同じまとまりにする (見出しだけが前の通の終わりに残らないように)
+        bool all = lower is "all" or "a" or "全部" or "ぜんぶ" or "すべて";
+        bool hostOnly = lower is "host" or "ホスト" or "ほすと" or "mod" or "モデレーター";
+        if (q.Length == 0 || all || hostOnly)
         {
             var blocks = new List<string>();
             int last = -1;
+            bool folded = false;
             for (int i = 0; i < groups.Count; i++)
             {
                 var (who, cat, cmds) = groups[i];
+                if (hostOnly && who == 0) continue;
                 var head = $"<#{CategoryColors[cat]}><b>■ {i + 1} {CatName(cat)}</b></color>\n";
                 if (who != last) head = AudienceHead(who) + head;
                 last = who;
+                // /h だけのホスト: ホスト・モデレーター用は名前だけ
+                if (q.Length == 0 && asHost && who > 0)
+                {
+                    blocks.Add(head + $"<#7fdcff>{string.Join("  ", cmds.Select(x => x.Names[0]))}</color>");
+                    folded = true;
+                    continue;
+                }
                 for (int k = 0; k < cmds.Count; k++) blocks.Add((k == 0 ? head : "") + Compact(cmds[k]));
             }
-            blocks.Add("<#e6e6e6>" + GetString("CommandList.Footer") + "</color>");
+            if (blocks.Count == 0)
+            {
+                Utils.SendMessageAutoSplit(string.Format(GetString("CommandList.NotFound"), q), true, sendTo: to.PlayerId);
+                return;
+            }
+            if (folded) blocks.Add("<#ffd84a>" + GetString("CommandList.HostFolded") + "</color>");
+            blocks.Add("<#bdbdbd>" + GetString("CommandList.Footer") + "</color>");
             Utils.SendBlocks(blocks, Title(), to.PlayerId, Format);
             return;
         }
@@ -746,14 +791,26 @@ public static class ChatCommandTable
         return shorts.Count == 0 ? "" : $" <#c8c8c8>({string.Join(" ", shorts)})</color>";
     }
 
-    // /h の全部の一覧の 1 行: 「/now (n) - 説明」(hamo の形。書き方は /h /now で見る)
+    // /h の全部の一覧の 1 行: 「/now (n)  説明」(hamo の形。書き方は /h /now で見る)。
+    // 名前を目立たせ、説明は薄い色で、括弧の補足を外して短くする (補足は /h /now の 1 つの説明に出る)
     private static string Compact(ChatCommand cmd)
     {
         var sb = new System.Text.StringBuilder();
         sb.Append("<#7fdcff><b>").Append(cmd.Names[0]).Append("</b></color>").Append(ShortAliases(cmd));
-        var help = cmd.HelpText;
-        if (help != "") sb.Append(" - ").Append(help);
+        var help = ShortHelp(cmd.HelpText);
+        if (help != "") sb.Append("  <#d8d8d8>").Append(help).Append("</color>");
         return sb.ToString();
+    }
+
+    // 説明の終わりの「(…)」の補足を外す。外すと短くなりすぎる物 (補足が本体の物) はそのまま
+    private static string ShortHelp(string help)
+    {
+        if (string.IsNullOrEmpty(help)) return "";
+        var t = help.TrimEnd();
+        if (!t.EndsWith(')') && !t.EndsWith('）')) return t;
+        int open = Math.Max(t.LastIndexOf(" ("), t.LastIndexOf('（'));
+        if (open < 6) return t;
+        return t[..open].TrimEnd(' ', '、', ',', '・');
     }
 
     // /h の種類の中の 1 つのコマンド: 「/now (別名) - 説明」と、書き方があれば次の行に「例: /now 書き方」
@@ -763,7 +820,7 @@ public static class ChatCommandTable
         sb.Append("<#7fdcff><b>").Append(cmd.Names[0]).Append("</b></color>");
         if (cmd.Names.Length > 1) sb.Append(" <#c8c8c8>(").Append(string.Join(" ", cmd.Names.Skip(1).Select(n => n.TrimStart('/')))).Append(")</color>");
         var help = cmd.HelpText;
-        if (help != "") sb.Append(" - ").Append(help);
+        if (help != "") sb.Append("\n　<#d8d8d8>").Append(help).Append("</color>");
         var usage = cmd.UsageText;
         if (usage != "") sb.Append("\n　<#ffe08c>").Append(GetString("CommandList.Usage")).Append(": ").Append(cmd.Names[0]).Append(' ').Append(usage).Append("</color>");
         return sb.ToString();
@@ -827,13 +884,13 @@ public static class ChatCommandTable
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         // 情報 (試合・設定・役職を見る)
-        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" => 0,
+        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
         // 役職の能力・会議
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
         // チャット
         "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
         // 戦績・アカウント
-        "/me" or "/rw" or "/title" or "/link" or "/survey" => 3,
+        "/me" or "/rw" or "/title" or "/link" or "/survey" or "/rolepoll" => 3,
         // 部屋・困った時
         "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" => 4,
         // ゲームの操作 (ホスト・モデレーター)

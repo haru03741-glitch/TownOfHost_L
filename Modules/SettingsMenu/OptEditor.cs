@@ -375,10 +375,40 @@ internal sealed class OptEditor
             Size = new Vector2(InfoW, InfoW),
             Padding = Vector2.zero,
             Color = InfoColor,
-            OnHover = () => { if (!Touch && b.BackRenderer) Tooltip.Show(b.BackRenderer.transform, opt.Detail()); },
-            OnUnhover = () => { if (!Touch) Tooltip.Hide(); },
+            OnHover = () =>
+            {
+                _infoHover = (opt, b);
+                if (!Touch && b.BackRenderer) Tooltip.Show(b.BackRenderer.transform, opt.Detail());
+            },
+            OnUnhover = () =>
+            {
+                if (_infoHover.opt == opt) _infoHover = default;
+                if (!Touch) Tooltip.Hide();
+            },
         };
         return b;
+    }
+
+    // 今カーソルを当てている「?」の項目 (右クリックで役職の説明をチャットに出すため)
+    private static (MenuOpt opt, Button button) _infoHover;
+
+    // 毎フレーム: 役職の「?」に当てている間の右クリック = その役職の説明と今の設定を、システムメッセージで自分にだけ出す
+    // (左クリック・当てた時の札はそのまま)
+    internal static void Tick()
+    {
+        var (opt, b) = _infoHover;
+        if (opt == null || !Input.GetMouseButtonDown(1)) return;
+        // 頁を作り直して「?」が消えた後に残った印では出さない
+        if (b == null || !b.BackRenderer || !b.BackRenderer.gameObject.activeInHierarchy) { _infoHover = default; return; }
+        if (opt.Item == null || !Enum.TryParse(opt.Item.Name, true, out TownOfHostL.Roles.Core.CustomRoles role) || !Enum.IsDefined(typeof(TownOfHostL.Roles.Core.CustomRoles), role))
+        {
+            // 役職でない設定: 札と同じ詳しい説明を、チャットに自分にだけ出す (札が消えた後も読み返せるように)
+            var detail = opt.Detail();
+            if (!string.IsNullOrEmpty(detail)) TownOfHostL.Modules.HostNote.PostSystem(Translator.GetString("SettingDetail.ChatTitle"), detail);
+            return;
+        }
+        // 役職: 役職のカードの「?」と同じく、ホストは部屋の全員へ・ほかは自分にだけ (連打は間をあける)
+        Modules.RoleShare.Post(role);
     }
 
     private static readonly Color InfoColor = new(0.55f, 0.8f, 1f, 1f);

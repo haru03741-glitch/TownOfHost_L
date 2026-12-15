@@ -27,6 +27,21 @@ public class RoleDictionary : MonoBehaviour
     public static bool IsOpen => open;
 
     public static void Toggle() => SetOpen(!open);
+
+    // 「チャットに出す」ボタンで、選んだ役職の説明と今の設定をシステムメッセージで自分にだけ出す (/r 役職名 と同じ形)。
+    // 役職を押しただけでは出さない (読んでいるだけなのに、何の役職を見ているかが画面を見た人に分からないように)。
+    // 同じ役職を続けて押した時は少し間を空けるまで出さない (連打でチャットが埋まらないように)
+    const float PostInterval = 1.5f;
+    static CustomRoles lastPosted = CustomRoles.NotAssigned;
+    static float lastPostedAt = -100f;
+    static void PostRoleInfo(CustomRoles role)
+    {
+        float now = Time.realtimeSinceStartup;
+        if (role == lastPosted && now - lastPostedAt < PostInterval) return;
+        lastPosted = role;
+        lastPostedAt = now;
+        Utils.ShowRoleInfoToMe(role);
+    }
     public static void SetOpen(bool value)
     {
         open = value;
@@ -630,6 +645,14 @@ public class RoleDictionary : MonoBehaviour
         var ow = 230f * Scale;
         var ox = fx - 80f * Scale - ow;
         if (GUI.Button(new Rect(ox, wy + (titleH - fh) / 2f, ow, fh), (onlyEnabled ? "☑ " : "☐ ") + GetString("RoleDictionary.OnlyEnabled"), onlyEnabled ? sTabOn : sTab)) { onlyEnabled = !onlyEnabled; listDirty = true; }
+        // 選んだ役職の説明を、自分のチャットにだけ出す
+        if (tab != Tab.Command && selected != CustomRoles.NotAssigned)
+        {
+            var mw = 220f * Scale;
+            if (GUI.Button(new Rect(ox - Pad - mw, wy + (titleH - fh) / 2f, mw, fh), GetString("RoleDictionary.PostToMe"), sTabOn))
+                PostRoleInfo(selected);
+            ox -= Pad + mw;
+        }
         // ロビーのホストは、選んだ役職の説明を全員へ送れる (/r 役職名 と同じ)
         if (tab != Tab.Command && RoleShare.Available(selected))
         {

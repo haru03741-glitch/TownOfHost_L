@@ -368,7 +368,7 @@ public static partial class MeetingHudPatch
                     //else if (Options.IsONMode && (Main.DefaultRole[pva.PlayerId] == CustomRoles.ONPhantomThief))
                     //    pva.NameText.color = Utils.GetRoleColor(seer.GetCustomRole());
                     //else
-                    pva.NameText.text = pva.NameText.text.ApplyNameColorData(seer, target, true);
+                    pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + PlayerIdTag.Prefix(target.PlayerId) + pva.NameText.text.ApplyNameColorData(seer, target, true);
 
                     (Color c, string t) = (pva.NameText.color, "");
                     //trueRoleNameでColor上書きあればそれになる
@@ -384,7 +384,7 @@ public static partial class MeetingHudPatch
                     //else if (Options.IsONMode && (Main.DefaultRole[target.PlayerId] == CustomRoles.ONPhantomThief))
                     //{ }
                     //else
-                    pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + pva.NameText.text.ApplyNameColorData(seer, target, true);
+                    pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + PlayerIdTag.Prefix(target.PlayerId) + pva.NameText.text.ApplyNameColorData(seer, target, true);
                 }
 
                 sb.Append(TownOfHostL.Core.NameParts.DeathReason(seer, target));

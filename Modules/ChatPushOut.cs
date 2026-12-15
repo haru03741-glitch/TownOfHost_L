@@ -109,9 +109,9 @@ public static class ChatPushOut
     /// </summary>
     public static void PushOutForHiddenCommand(PlayerControl sender, IReadOnlyList<byte> only = null)
     {
-        // 試験的設定の「コマンドを打った時にチャットを押し出す」が切ってあれば何もしない。
-        // ただしコマンド隠しが ON の場面では、隠しが効いていない瞬間を埋めるために押し出す
-        if (!HamoExperimental.CommandPushOut && !Net.ChatShield.Configured) return;
+        // 設定「コマンドを打った時にチャットを押し出す」が切ってあれば、コマンド隠しが ON の場面でも押し出さない
+        // (押し出しは Mod の無い人のチャット欄を流してしまうので、ホストが止められるように)
+        if (!HamoExperimental.CommandPushOut) return;
         bool visibleToAll = !InMatch || (GameStates.IsMeeting && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
         if (only != null && only.Count == 0) return;
@@ -136,6 +136,13 @@ public static class ChatPushOut
     public static void PushOut(bool resend = true, byte sendTo = byte.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        // 設定「チャットを白紙で押し出す」が切ってあれば、どの場面 (コマンド・ミュート・追放の画面の間・初手会議・会議の始まりなど) でも押し出さない。
+        // 前はコマンドの時だけ設定を見ていたので、OFF でも他の場面で客のチャット欄が白紙で流れた
+        if (!HamoExperimental.CommandPushOut)
+        {
+            Logger.Info($"押し出しの設定が OFF なので、チャットを押し出しません (宛先 {sendTo})", "ChatPushOut");
+            return;
+        }
         Logger.Info($"チャットを空白で押し出します (宛先 {sendTo})", "ChatPushOut");
         // 続けて押し出させても、送信待ちに同じ空白・同じまとめがあれば重ねて積まない (Utils.EnqueueMessage)
         Utils.SendRawChat(Blank, sendTo);
@@ -151,9 +158,34 @@ public static class ChatPushOut
         }
         if (sb.Length == 0) return;
         // 何通かに割れても、続きの字の大きさを 1 通目とそろえる
-        Utils.SendMessageAutoSplit(sb.ToString().TrimEnd('\n'), true, $"<color=#aaaaff>{GetString("ChatPushOut.Title")}</color>", sendTo, formatTag: "");
+        // 見出しに目印 (見えない link) を付け、Mod を入れた人の画面では出さない (押し出されていないので、同じ会話が 2 回出る)
+        Utils.SendMessageAutoSplit(sb.ToString().TrimEnd('\n'), true, $"<color=#aaaaff><link=\"{Marker}\">{GetString("ChatPushOut.Title")}</link></color>", sendTo, formatTag: "");
     }
+
+    // 押し出しの送り直しの見出しの目印
+    private const string Marker = "tohl-po";
+
+    /// <summary>押し出しの空白か、送り直しのまとめか (名前の欄か本文のどちらかに入っている)</summary>
+    public static bool IsPushOutText(string s)
+        => s != null && (s.Contains("<size=32767>", System.StringComparison.Ordinal) || s.Contains(Marker, System.StringComparison.Ordinal));
 
     /// <summary>人が打った文や名前の &lt; &gt; を全角にする (装飾を混ぜて、ホストのお知らせに見える偽の表示を作れないように)</summary>
     public static string Escape(string s) => s.Replace('<', '＜').Replace('>', '＞');
+}
+
+/// <summary>
+/// 押し出しの空白と送り直しのまとめは、Mod を入れた人 (ホストも) の画面には出さない。
+/// Mod を入れた人は他の人のコマンドを手元で隠すので押し出す必要が無く、出すと空白の大きな字が描けずに
+/// 名前も本文も無い白い吹き出しが並ぶ (2026-12-13 の画面)
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+static class ChatPushOutHidePatch
+{
+    [HarmonyLib.HarmonyPriority(HarmonyLib.Priority.First)]
+    public static bool Prefix([HarmonyLib.HarmonyArgument(0)] PlayerControl sourcePlayer, [HarmonyLib.HarmonyArgument(1)] string chatText)
+    {
+        try { return !(ChatPushOut.IsPushOutText(chatText) || ChatPushOut.IsPushOutText(sourcePlayer?.Data?.PlayerName)); }
+        catch { return true; }
+    }
 }

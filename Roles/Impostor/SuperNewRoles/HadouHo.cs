@@ -174,6 +174,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         IsFiring = false;
         chargeTimer = 0f;
         HasHit = false;
+        hitQueue.Clear();
         _prevCharging = false;
         _prevBeamMark = false;
         Holdings.RemoveSpeed(Player.PlayerId, nameof(HadouHo));
@@ -218,6 +219,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
 
         if (!IsCharging && !ShowBeamMark) beam?.TrackDirection();
         beam?.Tick();
+        // ビームが消えた後も、当たった人を順に倒し終える
+        KillNextHit();
         if (ShowBeamMark && Player.IsAlive()) ApplyBeamHit();
         if (IsCharging)
         {
@@ -313,6 +316,36 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
             // キルできない状態 (ベントの中・はしご・動く床) の相手は判定済みにせず、次のフレームで見直す
             if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat) continue;
             if (!beamJudged.Add(target.PlayerId)) continue;
+            // 当たった人は順に倒す (下の KillNextHit)。ビームを抜けても当たったことは変わらない
+            hitQueue.Enqueue(target.PlayerId);
+        }
+        KillNextHit();
+    }
+
+    // ビームに当たって、まだ倒していない人。1 人ずつ間を空けて倒す。
+    // 同じフレームで何人も倒すと、キルのたびの送信 (死・幽霊の役職・暗転対策の役職・全員の名前) が 1 秒に重なり、
+    // 公式サーバーに送りすぎ (Hacking) でホストが部屋から切られた (2026-12-14 のログ: 0.03 秒で 3 人・0.8 秒後に 4 人目を倒した直後に切断)
+    readonly Queue<byte> hitQueue = new();
+    float nextHitKillAt;
+    const float HitKillInterval = 0.3f;
+
+    void KillNextHit()
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        if (!Player.IsAlive() || MeetingHud.Instance != null) { hitQueue.Clear(); return; }
+        if (hitQueue.Count == 0 || Time.time < nextHitKillAt) return;
+        // 1 周見て、倒せる人を 1 人だけ倒す
+        for (var n = hitQueue.Count; n > 0; n--)
+        {
+            var target = Utils.GetPlayerById(hitQueue.Dequeue());
+            if (target == null || !target.IsAlive() || target.Data == null || target.Data.Disconnected) continue;
+            // 当たった後でキルできない状態 (ベントの中・はしご・動く床) になった人は、後ろへ回して待つ
+            if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat)
+            {
+                hitQueue.Enqueue(target.PlayerId);
+                continue;
+            }
+            nextHitKillAt = Time.time + HitKillInterval;
             if (target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
             {
                 // インポスター同士のキルはキルの判定で無効になるので、仲間に当てる設定の時は判定を通さずに死なせる
@@ -321,6 +354,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
                 Kill.Suicide(target);
             }
             else CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
+            return;
         }
     }
     public void OnCheckMurderAsKiller(MurderInfo info)

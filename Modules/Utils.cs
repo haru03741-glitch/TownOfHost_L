@@ -557,9 +557,36 @@ public static partial class Utils
     public static void ShowRoleInfoLong(CustomRoles role, byte PlayerId = byte.MaxValue)
     {
         // 並び: 大きな役職名 → 少し大きなイントロ → 陣営・置き換え役職・判定の表 → From → 説明 (1 文 1 行) → 設定 (別の通)
+        SendRoleInfoCard(role, PlayerId, !role.IsDontShowOptionRole() && (PlayerId == byte.MaxValue || !Options.HideGameSettings.GetBool()));
+    }
+
+    static void SendRoleInfoCard(CustomRoles role, byte PlayerId, bool withSettings)
+    {
         var r = role.VanillaRoleConversion();
         SendRoleCard(role, GetString(role.ToString()), Translator.HasString(role + "Info") ? GetString(role + "Info") : null,
-            GetRoleInfoLongText(r), PlayerId, !role.IsDontShowOptionRole() && (PlayerId == byte.MaxValue || !Options.HideGameSettings.GetBool()));
+            GetRoleInfoLongText(r), PlayerId, withSettings);
+    }
+
+    /// <summary>
+    /// true の間に送るシステムメッセージは、宛先によらず自分の画面にだけ足す (ホストでなくても出す。鯖へは送らない)
+    /// </summary>
+    static bool localOnly;
+
+    /// <summary>
+    /// 役職の説明と今の設定を、/r 役職名 と同じ形のシステムメッセージで自分の画面にだけ出す (設定画面の「？」の右クリック・役職辞典)。
+    /// ホストは送信待ちの列を通して自分宛てに出し、ホストでない時は手元のチャットに直に足す。
+    /// 「ゲーム設定を隠す」の部屋では、ホストでない人には設定を出さない
+    /// </summary>
+    public static void ShowRoleInfoToMe(CustomRoles role)
+    {
+        var me = PlayerControl.LocalPlayer;
+        if (me == null || role == CustomRoles.NotAssigned) return;
+        bool host = AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
+        bool withSettings = !role.IsDontShowOptionRole() && (host || !Options.HideGameSettings.GetBool());
+        localOnly = !host;
+        try { SendRoleInfoCard(role, me.PlayerId, withSettings); }
+        catch (Exception e) { Logger.Warn($"役職の説明を出せませんでした ({role}): {e.Message}", "ShowRoleInfoToMe"); }
+        finally { localOnly = false; }
     }
 
     // 陣営の名前を陣営の色で (属性は「属性」)
@@ -1134,6 +1161,13 @@ public static partial class Utils
     private const int MaxMessagesPerReply = 60;
     private static void EnqueueMessage((string text, byte sendTo, string title, bool custom) message)
     {
+        if (localOnly)
+        {
+            // custom は本文を見出しの名前に入れ、チャットは改行だけにする形 (ChatUpdatePatch と同じ)
+            if (message.custom) HostNote.PostSystem(message.text, "\n\n");
+            else HostNote.PostSystem(message.title, message.text);
+            return;
+        }
         int queued = 0;
         foreach (var x in Main.MessagesToSend)
         {
@@ -1346,7 +1380,7 @@ public static partial class Utils
 
     public static void SendMessageAutoSplit(string text, bool showTitle, string title = "", byte sendTo = byte.MaxValue, string formatTag = "<size=70%><line-height=1.96pic>")
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!localOnly && !AmongUsClient.Instance.AmHost) return;
 
         // 1 行が長すぎると下の分割では切れないので、バイト数でも割る。予算は戻す名前やホストの生死で変わる
         if (HamoExperimental.Monochrome) { text = text.RemoveColorTags(); title = title.RemoveColorTags(); }
@@ -1743,7 +1777,7 @@ public static partial class Utils
             TownOfHostL.Core.NameParts.AppendSelfLower(SelfLower, seer, isForMeeting);
 
             //RealNameを取得 なければ現在の名前をRealNamesに書き込む
-            string SeerRealName = seer.GetRealName(isForMeeting);
+            string SeerRealName = GuessCommand.NumberPrefix(seer, seer, isForMeeting) + PlayerIdTag.Prefix(seer.PlayerId) + seer.GetRealName(isForMeeting);
 
             //seerの役職名とSelfTaskTextとseerのプレイヤー名とSelfMarkを合成
             var (enabled, text) = GetRoleNameAndProgressTextData(isForMeeting, seer);
@@ -1844,6 +1878,13 @@ public static partial class Utils
                         TargetPlayerName = TargetPlayerName.ApplyNameColorData(seer, target, isForMeeting);
                         // 属性のゲッサーには /bt の番号を名前の前に出す
                         TargetPlayerName = GuessCommand.NumberPrefix(seer, target, isForMeeting) + TargetPlayerName;
+                        // 設定「プレイヤーの ID を名前に付ける」。変身中は変身先の ID (本人の ID だと正体が分かる)
+                        if (PlayerIdTag.On)
+                        {
+                            byte shownId = !isForMeeting && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var idShifted) && idShifted
+                                && Main.ShapeshiftTarget.TryGetValue(target.PlayerId, out var idShiftTo) ? idShiftTo : target.PlayerId;
+                            TargetPlayerName = PlayerIdTag.Tag(shownId) + TargetPlayerName;
+                        }
 
                         string TargetDeathReason = TownOfHostL.Core.NameParts.DeathReason(seer, target);
 
@@ -1884,6 +1925,7 @@ public static partial class Utils
         // 会議明けの処理は 1 回の会議で 2 回来るので、天秤会議を開くまでの間に来た 2 回目も素通りさせる (天秤の状態を消さない)
         if (Balancer.Scheduled) return;
         GuessCommand.AfterMeeting();
+        TownOfHostL.Roles.AddOns.Common.BountyGuesser.AfterMeeting();
         HamoMapTask.SetPlatform();
         PersonalDoors.RequestResend();
         if (AmongUsClient.Instance.AmHost && Balancer.Id == byte.MaxValue && Balancer.target1 != byte.MaxValue && Balancer.target2 != byte.MaxValue)

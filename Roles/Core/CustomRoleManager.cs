@@ -89,6 +89,13 @@ public static partial class CustomRoleManager
 
         if (!FirstTurnMeeting.AllowKill(info, deathReason)) return false;
 
+        // 盗人に能力を盗まれていたら、このキルボタンは不発 (役職が自分で起こすキルは止めない)
+        if (!killerMyselfInvoke && killerRole is IKiller && TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(attemptKiller, "キル"))
+        {
+            attemptKiller.SetKillCooldown();
+            return false;
+        }
+
         // キラーがキル能力持ちなら
         if (killerRole is IKiller killer)
         {
@@ -596,6 +603,8 @@ public static partial class CustomRoleManager
             Utils.AddGameLog("Guardian", attemptTarget.ColoredName() + ":  " + string.Format(Translator.GetString("GuardMaster.Guard"), attemptKiller.ColoredName()));
         }
         attemptKiller.RpcProtectedMurderPlayer(attemptTarget);
+        // 守られた人の画面にだけ、盾のドット絵を出す (守られたことは本編の演出でもキルした人にしか見えないので、守られた人に知らせる)
+        if (Options.GuardShieldArt.GetBool()) TownOfHostL.Core.RoleFx.Shield(attemptTarget.transform.position, attemptTarget.PlayerId);
         Utils.NotifyRoles();
         return true;
     }
@@ -851,9 +860,14 @@ public enum CustomRoles
 
     // TownOfHost_L の役職
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
-    Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer,
+    Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer, TimeBomber,
     MadCorrode, MadCharisma, MadMayor, MadDevote, PresentThief,
     Antithesis, Melos, Yandere, Depraver, ShiftApprove, KillMe,
+    LighthouseKeeper, Gambler, Drifter,
+    Stargazer, Archivist, Thief, MadBanana,
+
+    // TownOfHost-hamo から戻した役職
+    Null, RaccoonParent, RaccoonChild,
 
     GM,
     JackOLantern,
@@ -933,6 +947,7 @@ public enum CustomRoles
     Exposure,
     Minimum,
     Mistletoe,
+    BountyGuesser,
 
     MaxAddon,
 

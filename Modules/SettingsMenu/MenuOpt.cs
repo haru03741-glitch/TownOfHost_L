@@ -173,19 +173,102 @@ public class MenuOpt
 
     // ---- 項目の説明 (名前の右の「?」) ----
 
-    private bool? _hasDetail;
+    // 説明を出す項目か。見出しと値の無い項目を除いて全部 (説明文が無くても、値の範囲・初期値・効く条件は出せる)
+    public virtual bool HasDetail => !IsText && Item is not PresetOptionItem;
 
-    // 長い説明がある項目か (役職の説明か、<名前>InfoLong の翻訳がある項目)
-    public virtual bool HasDetail => _hasDetail ??= Item is not TextOptionItem
-        && (Enum.IsDefined(typeof(CustomRoles), Item.Name) || Translator.HasString(Item.Name + "InfoLong"));
+    // 説明文 (<名前>InfoLong の翻訳、無ければ短い <名前>Info。どちらも無ければ null)
+    public virtual string Description
+        => Translator.HasString(Item.Name + "InfoLong") ? Translator.GetString(Item.Name + "InfoLong", Item.ReplacementDictionary)
+        : Translator.HasString(Item.Name + "Info") ? Translator.GetString(Item.Name + "Info", Item.ReplacementDictionary)
+        : null;
 
-    // 説明の字。出す時にだけ組む
+    // index 番目の目盛りの値を、画面に出す形で
+    public virtual string DisplayAt(int index)
+    {
+        try
+        {
+            return Item switch
+            {
+                IntegerOptionItem i => i.ApplyFormat(i.Rule.GetValueByIndex(index).ToString()),
+                FloatOptionItem f => f.ApplyFormat(f.Rule.GetValueByIndex(index).ToString()),
+                StringOptionItem s => Translator.GetString(s.Selections[s.Rule.GetValueByIndex(index)]),
+                BooleanOptionItem => Translator.GetString(index != 0 ? BooleanOptionItem.TEXT_true : BooleanOptionItem.TEXT_false),
+                _ => null,
+            };
+        }
+        catch (Exception) { return null; }
+    }
+
+    // 名前 (説明の見出し)
+    protected virtual string DetailTitle => Item.GetName(colorLighter: true);
+
+    // この項目が効く条件 (親の項目)。親が無ければ null
+    protected virtual string ParentLine()
+    {
+        var p = Item.Parent;
+        if (p == null) return null;
+        string name = p.GetName(colorLighter: true);
+        if (IsRoleRoot(p)) return string.Format(Translator.GetString("SettingDetail.RoleSetting"), name);
+        var po = Of(p);
+        return string.Format(Translator.GetString(po.IsToggle ? "SettingDetail.OnlyWhenOn" : "SettingDetail.Under"), name);
+    }
+
+    // ON にすると出る子の数 (ON/OFF の項目だけ)
+    protected virtual int ChildCount => IsToggle && Item.Children != null ? Item.Children.Count : 0;
+
+    // 説明の字。出す時にだけ組む。
+    //   役職の出現率の項目: 役職の説明
+    //   ほか: 名前・説明文 (無ければその旨)・今の値と初期値・範囲か選択肢・効く条件・ON にすると出る設定の数
     public virtual string Detail()
     {
         if (!HasDetail) return null;
-        if (Enum.TryParse(typeof(CustomRoles), Item.Name, true, out var role) && role != null && Enum.IsDefined(typeof(CustomRoles), role))
+        if (Item != null && Enum.TryParse(typeof(CustomRoles), Item.Name, true, out var role) && role != null && Enum.IsDefined(typeof(CustomRoles), role))
             return Utils.GetRoleInfoLongWithColor((CustomRoles)role);
-        return $"<b>{Item.GetName(colorLighter: true)}</b>\n{Translator.GetString(Item.Name + "InfoLong", Item.ReplacementDictionary)}";
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<b>").Append(DetailTitle).Append("</b>\n");
+        var desc = Description;
+        sb.Append(string.IsNullOrEmpty(desc) ? "<#bbbbbb>" + Translator.GetString("SettingDetail.NoText") + "</color>" : desc);
+        sb.Append("\n<size=85%><#9fc8ff>").Append(Translator.GetString("SettingDetail.Values")).Append("</color>\n");
+        Sync();
+        string now = Display();
+        sb.Append(Translator.GetString("SettingDetail.Now")).Append(": <b>").Append(now).Append("</b>");
+        if (HasDefault)
+        {
+            var def = DisplayAt(DefaultIndex);
+            if (def != null) sb.Append("　").Append(Translator.GetString("SettingDetail.Default")).Append(": ").Append(def);
+        }
+        int n = Count;
+        if (!IsToggle && n > 1)
+        {
+            if (Numeric)
+            {
+                string lo = DisplayAt(0), hi = DisplayAt(n - 1);
+                if (lo != null && hi != null)
+                {
+                    double step = Math.Abs(ValueAt(1).Value - ValueAt(0).Value);
+                    sb.Append('\n').Append(string.Format(Translator.GetString("SettingDetail.Range"), lo, hi, step.ToString("0.###", CultureInfo.InvariantCulture)));
+                }
+            }
+            else if (n <= 12)
+            {
+                var names = new List<string>();
+                for (int i = 0; i < n; i++)
+                {
+                    var s = DisplayAt(i);
+                    if (s == null) { names = null; break; }
+                    names.Add(i == Index ? $"<b>{s}</b>" : s);
+                }
+                if (names != null) sb.Append('\n').Append(Translator.GetString("SettingDetail.Choices")).Append(": ").Append(string.Join(" / ", names));
+            }
+            else sb.Append('\n').Append(string.Format(Translator.GetString("SettingDetail.ManyChoices"), n));
+        }
+        var parent = ParentLine();
+        if (parent != null) sb.Append('\n').Append(parent);
+        int children = ChildCount;
+        if (children > 0) sb.Append('\n').Append(string.Format(Translator.GetString("SettingDetail.Children"), children));
+        if (!OperatingSystem.IsAndroid()) sb.Append("\n<#8c8c8c>").Append(Translator.GetString("SettingDetail.RightClick")).Append("</color>");
+        sb.Append("</size>");
+        return sb.ToString();
     }
 }
 

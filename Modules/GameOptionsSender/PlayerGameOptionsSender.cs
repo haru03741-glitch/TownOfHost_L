@@ -234,6 +234,14 @@ namespace TownOfHostL.Modules
             // ホストが数えている残りを入れておき、役職の送り直しで使い切ったボタンが戻らないようにする (役職の設定の方が優先)
             if (state != null)
                 opt.SetInt(Int32OptionNames.NumEmergencyMeetings, Mathf.Clamp((int)state.NumberOfRemainingButtons, 0, 100));
+            // 本編のインポスター数 (L では設定が無く 1 人のまま) を、試合では実際の数にする。
+            // MOD の無い客のイントロが「この中に 1 人」になり、インポスターに味方が出なくなるのを防ぐ
+            // (イントロより前の役職の割り当ての直後にも送るので、InGame ではなく試合が始まったかで見る)
+            if (AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted)
+            {
+                try { opt.SetInt(Int32OptionNames.NumImpostors, Roles.RoleAssignManager.VanillaImpostorCount()); }
+                catch (System.Exception ex) { Logger.Exception(ex, "VanillaImpostorCount"); }
+            }
 
             CustomRoles role = player.GetCustomRole();
             switch (role.GetCustomRoleTypes())
@@ -265,6 +273,7 @@ namespace TownOfHostL.Modules
             HamoMadmate.ApplyVision(player, opt);
             HamoModes.ApplyGameOptions(player, opt);
             Blinder.ApplyGameOptionsByOther(player.PlayerId, opt);
+            Roles.Crewmate.LighthouseKeeper.ApplyGameOptionsByOther(player.PlayerId, opt);
             Streaming.Audience.ApplyGameOptions(player.PlayerId, opt);
 
             if (Main.AllPlayerKillCooldown.TryGetValue(player.PlayerId, out var killCooldown))

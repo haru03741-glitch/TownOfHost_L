@@ -49,8 +49,8 @@ public abstract class VoteGuesser : RoleBase
     public bool UsesCommand => GuessMethod != 0;
     /// <summary>今 /bt で撃てるか</summary>
     public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && (!guessed || MultipleInMeeting);
-    /// <summary>/bt で撃つ人で、まだ弾が残っているか (会議の名前の横に /bt の番号を出す)</summary>
-    public bool ShowsCommandNumbers => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0;
+    /// <summary>まだ弾が残っているか (会議の名前の前に、ロビーと同じ ID を出す。撃ち方を問わない)</summary>
+    public bool ShowsNumbers => Player != null && Player.IsAlive() && NumOfGuess > 0;
 
     private GuesserInfo guesserInfo;
 
@@ -61,26 +61,7 @@ public abstract class VoteGuesser : RoleBase
     private PlayerControl targetForRole = null;
 
     public override string GetProgressText(bool comms = false) => Utils.ColorString(NumOfGuess > 0 ? Color.yellow : Color.gray, $"({NumOfGuess})");
-    public override void OverrideDisplayRoleNameAsSeer(PlayerControl seen, bool isMeeting, ref TownOfHostL.Core.RoleNameView view)
-    {
-        if (!isMeeting) return;
-        if (Player == null || !Player.IsAlive()) return;
-        if (seen == null || !seen.IsAlive() || seen.Data.Disconnected) return;
-        if (NumOfGuess <= 0) return;
-        // コマンドで撃つ時は、番号を役職の欄ではなく名前の横に出す (GuessCommand.NumberPrefix)
-        if (UsesCommand) return;
-
-        if (guesserInfo == null) guesserInfo = new();
-
-        if (!guesserInfo.PlayerNumbers.TryGetValue(seen.PlayerId, out int number)) return;
-
-        if (!view.Enabled)
-        {
-            view.Replace("");
-            view.Enabled = true;
-        }
-        view.Prefix = $"<color=#ffff00><size=110%>{number}</size></color>{view.Prefix}";
-    }
+    // 番号は役職の欄には出さず、ロビーと同じ ID を名前の前に出す (GuessCommand.NumberPrefix)
     public override bool CheckVoteAsVoter(PlayerControl votedFor)
     {
         if (Player == null) return true;
@@ -281,6 +262,11 @@ public abstract class VoteGuesser : RoleBase
             error = GetString("GuessError2");
             return false;
         }
+        if (target.PlayerId == Player.PlayerId)
+        {
+            error = GetString("GuessErrorSelf");
+            return false;
+        }
         if (role == CustomRoles.GM || target.Is(CustomRoles.GM) || role.IsAddOn() || TownOfHostL.Roles.Crewmate.King.IsGuessImmune(target))
         {
             error = GetString("GuessErrorCannotGuess");
@@ -380,7 +366,7 @@ public abstract class VoteGuesser : RoleBase
         }
         private void SetPlayerNumbers()
         {
-            // /bt の番号と同じ物 (会議ごとに 1 から)
+            // /bt の番号と同じ物 (ロビーと同じ ID)
             PlayerNumbers = new(GuessCommand.Numbers);
         }
         private void SetRoleList()

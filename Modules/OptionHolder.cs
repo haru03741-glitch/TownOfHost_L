@@ -103,6 +103,7 @@ public static partial class Options
     public static OptionItem MadmateVentMaxTime;
 
     public static OptionItem KillFlashDuration;
+    public static OptionItem GuardShieldArt;
 
     // 本編のかくれんぼ (/mode hns) の決まり
     public static OptionItem VanillaHnsSeekers;
@@ -1004,6 +1005,9 @@ public static partial class Options
             .SetColor(Palette.ImpostorRed)
             .SetValueFormat(OptionFormat.Seconds);
         SeerFlash.SetupCustomOption();
+        // キルを守りで止めた時、守られた人の画面にだけ盾のドット絵を出す
+        GuardShieldArt = BooleanOptionItem.Create("GuardShieldArt", true, TabGroup.ModMainSettings, false)
+            .SetColor(Palette.CrewmateBlue);
         // CO可否表示(id+499まで使用)
         DisplayComingOut.SetupCustomOption();
         // 陣営マーク表示

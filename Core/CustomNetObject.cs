@@ -33,6 +33,7 @@ namespace TownOfHostL.Core;
 /// 名前ごと隠れる)。そこで体は絵より北 (<see cref="Lift"/>) の画面の外へ置き、名前の文字だけを voffset で絵の場所へ戻す。
 /// 前後は体の y で決まる (z = y / 1000、名前の文字は体より 0.5 手前) ので、絵は体の手前・全員の名前の奥になる。
 /// 体そのものを使う物 (死体の作り直しの殺し手・分身) は、体を絵の所に置く。
+/// TOHL のホストと客の画面では、絵を持つ CNO の体の描画を手元で止める (<see cref="HideSpriteBodies"/>。分身は除く)。
 ///
 /// 謝辞: 名前で絵を描く CNO は MoreGamemodes (Rabek009, GPL-3.0) の AllObjects が元で、
 /// 公式鯖で通る形 (空の spawn・開始と会議明けの待ち) は Endless Host Roles (Gurge44, GPL-3.0) の CustomNetObject に倣った。
@@ -112,9 +113,14 @@ public sealed class CustomNetObject
     private const int MaxShapeshiftsPerPacket = 3;
     // 同時に置ける CNO の数。客の画面では 1 体ずつがプレイヤーなので、数に比例して MOD なしの客の fps が落ちる
     // (2026-12-03 実機: 0 体 55〜60 → 54 体 38〜53 → 100 体 26〜39 → 150 体 20〜30・どれも切断なし・画面の外でも同じ)。
-    // 会議の後は全部が位置を送り直し、SnapToBudget (100 本) から払うので、それに収まる 80 体にする (ノヴァのビーム 3 人分 75 体が入る)
-    // 2026-12-12: 公式部屋でも落ちないよう、全員分で 14 体までにした (ユーザーの報告: ダミーは最大 14、それより多いと落ちる)
-    private const int MaxObjects = 14;
+    // 会議の後は全部が位置を送り直し、SnapToBudget (100 本) から払うので、それに収まる 80 体にする (ノヴァのビーム 3 人分 75 体が入る)。
+    // MOD なしの客が落ちたのは同時にいる数ではなく、一度にまとめて送った時 (spawn・可視化・変身・位置・消す電文)。
+    // それは MinSpawnGap・MaxShapeshiftsPerPacket・MaxSendsPerFrame で間を空けて防ぐ (2026-12-15 見直し)
+    private const int MaxObjects = 80;
+    // 1 フレームに送る位置 (SnapTo) と消す電文の数。会議の後の送り直しやビームを消す時に、全部を同じ瞬間に送らない
+    private const int MaxSendsPerFrame = 3;
+    // 可視化の包みの間隔 (客が多い時、1 体分の包みを同じ瞬間に何通も送らない)
+    private const float VisibilityEnvelopeGap = 0.05f;
 
     // 会議が始まると、客は手元の一覧の全員 (CNO も) を席へ動かし、通し番号を進める。会議の画面が開いた後と、会議の後に位置を送り直す。
     // ホストの手元の CNO は一覧に無く番号が進まないので、送り直す前に客を追い越す分だけ進める
@@ -135,6 +141,10 @@ public sealed class CustomNetObject
     private static float seatFixAt = float.PositiveInfinity;
     // まとめて同じ絵に変える CNO (ChangeSpriteAll)。1 つの包みで送る
     private static List<CustomNetObject> pendingGroup;
+    // このフレームで送った位置と消す電文の数
+    private static int sendsThisFrame;
+    // 消す電文の順番待ち (netId)。MaxSendsPerFrame ずつ送る
+    private static readonly Queue<uint> despawnQueue = new();
 
     private State state = State.Waiting;
     private PlayerControl pc;
@@ -145,6 +155,9 @@ public sealed class CustomNetObject
     private bool seated;
     private float lastSnapAt = float.NegativeInfinity;
     private float settleAt = float.PositiveInfinity;
+    // 可視化を送り終えた客の数 (包みを間を空けて送る)
+    private int visibilitySent;
+    private List<PlayerControl> visibilityTargets;
     // この人の画面にだけ出す (ほかの客へは出し終えてから消す)。null なら全員
     private byte? onlyVisibleTo;
     // この条件に合う人の画面には出さない (出し終えてから消す)。null なら全員に出す
@@ -483,18 +496,8 @@ public sealed class CustomNetObject
             {
                 uint netId = pc.NetId;
                 var client = AmongUsClient.Instance;
-                if (sendToServer && client && client.AmConnected)
-                {
-                    var msg = MessageWriter.Get(SendOption.Reliable);
-                    msg.StartMessage(5);
-                    msg.Write(client.GameId);
-                    msg.StartMessage(5);
-                    msg.WritePacked(netId);
-                    msg.EndMessage();
-                    msg.EndMessage();
-                    client.SendOrDisconnect(msg);
-                    msg.Recycle();
-                }
+                // 消す電文は順番待ちに入れ、毎フレーム数通ずつ送る (たくさん一度に消す時に、同じ瞬間に全部送らない)
+                if (sendToServer && client && client.AmConnected) despawnQueue.Enqueue(netId);
                 if (client) client.RemoveNetObject(pc);
                 UnityEngine.Object.Destroy(pc.gameObject);
                 Log.Info(Tag, $"消した netId={netId} id={playerId}");
@@ -511,9 +514,38 @@ public sealed class CustomNetObject
         }
     }
 
+    // 順番待ちの消す電文を、limit 通まで送る
+    private static int SendQueuedDespawns(int limit)
+    {
+        var client = AmongUsClient.Instance;
+        if (!client || !client.AmConnected)
+        {
+            despawnQueue.Clear();
+            return 0;
+        }
+        int n = 0;
+        for (; n < limit && despawnQueue.Count > 0; n++)
+        {
+            uint netId = despawnQueue.Dequeue();
+            var msg = MessageWriter.Get(SendOption.Reliable);
+            msg.StartMessage(5);
+            msg.Write(client.GameId);
+            msg.StartMessage(5);
+            msg.WritePacked(netId);
+            msg.EndMessage();
+            msg.EndMessage();
+            client.SendOrDisconnect(msg);
+            msg.Recycle();
+        }
+        return n;
+    }
+
     private static void DespawnAll(bool sendToServer)
     {
         foreach (var obj in all.ToArray()) obj.Despawn(sendToServer);
+        // 試合の終わりは毎フレームの送りが止まるので、残りをここで送り切る (送らない時は捨てる)
+        if (sendToServer) SendQueuedDespawns(int.MaxValue);
+        despawnQueue.Clear();
         all.Clear();
         usedIds.Clear();
         nextId = MaxPlayerId;
@@ -627,6 +659,8 @@ public sealed class CustomNetObject
         inMeeting = MeetingHud.Instance || ExileController.Instance;
         if (inMeeting != wasInMeeting) seatFixAt = inMeeting ? now + SeatDelay : now;
         if (GameSession.Current != null && inMeeting) lastMeetingAt = now;
+        sendsThisFrame = 0;
+        if (despawnQueue.Count > 0) sendsThisFrame = SendQueuedDespawns(MaxSendsPerFrame);
         if (all.Count == 0) return;
         var client = AmongUsClient.Instance;
         if (!client || !client.AmHost || GameSession.Current == null || !PlayerControl.LocalPlayer) return;
@@ -694,7 +728,28 @@ public sealed class CustomNetObject
                 obj.Despawn();
             }
         }
+
+        // 位置は 1 フレームに MaxSendsPerFrame 本まで。始める所を毎フレームずらし、どの物も順に送れるようにする
+        int count = all.Count;
+        if (count == 0) return;
+        int start = positionCursor % count;
+        for (int k = 0; k < count && sendsThisFrame < MaxSendsPerFrame; k++)
+        {
+            int i = (start + k) % count;
+            var obj = all[i];
+            if (obj.state != State.Live || !obj.pc) continue;
+            try
+            {
+                if (obj.UpdatePosition(now)) positionCursor = i + 1;
+            }
+            catch (Exception ex)
+            {
+                Log.Exception(Tag, ex);
+            }
+        }
     }
+
+    private static int positionCursor;
 
     private void Tick(float now, ref bool spawning)
     {
@@ -737,7 +792,7 @@ public sealed class CustomNetObject
             case State.Live:
                 if (!pc) { Despawn(); return; }
                 if (pendingSprite != null && now >= nextSpritePacketAt && !inMeeting) SendSprite(now, Sprite, bodyColorId, SamePending(), first: null);
-                UpdatePosition(now);
+                // 位置は Update の最後に、送る数を絞って回す
                 return;
         }
     }
@@ -868,14 +923,24 @@ public sealed class CustomNetObject
     {
         HideFromHostList();
         var client = AmongUsClient.Instance;
-        var targets = Players.All.Where(p => p && !p.AmOwner && p.PlayerId < MinPlayerId).ToList();
-        for (int start = 0; start < targets.Count; start += VisibilityTargetsPerEnvelope)
+        // 送る相手は最初の回に決めて、間を空けた残りの回も同じ順で送る (途中で抜けた人がいても、ほかの客を飛ばさない)
+        if (visibilitySent == 0) visibilityTargets = Players.All.Where(p => p && !p.AmOwner && p.PlayerId < MinPlayerId).ToList();
+        var targets = visibilityTargets;
+        // ローカルの部屋のサーバー (ホストの手元) は、まとめの包み (26) を中継しない。1 人ずつの包みで送る
+        bool local = client.NetworkMode == NetworkModes.LocalGame;
+        int perEnvelope = local ? 1 : VisibilityTargetsPerEnvelope;
+        // 包みは 1 回に 1 通。残りは VisibilityEnvelopeGap おいて次の回に送る (同じ瞬間に何通も送らない)
+        for (int start = visibilitySent; start < targets.Count && start < visibilitySent + perEnvelope; start += perEnvelope)
         {
             var stream = MessageWriter.Get(SendOption.Reliable);
-            stream.StartMessage(26);
-            stream.WritePacked(client.GameId);
-            foreach (var target in targets.Skip(start).Take(VisibilityTargetsPerEnvelope))
+            if (!local)
             {
+                stream.StartMessage(26);
+                stream.WritePacked(client.GameId);
+            }
+            foreach (var target in targets.Skip(start).Take(perEnvelope))
+            {
+                if (!target) continue;
                 stream.StartMessage(6);
                 stream.Write(client.GameId);
                 stream.WritePacked(target.OwnerId);
@@ -896,10 +961,17 @@ public sealed class CustomNetObject
                 stream.EndMessage();
                 stream.EndMessage();
             }
-            stream.EndMessage();
+            if (!local) stream.EndMessage();
             client.SendOrDisconnect(stream);
             stream.Recycle();
         }
+        visibilitySent += perEnvelope;
+        if (visibilitySent < targets.Count)
+        {
+            stepAt = now + VisibilityEnvelopeGap;
+            return;
+        }
+        visibilitySent = 0;
         Log.Info(Tag, $"可視化 netId={pc.NetId} 客={targets.Count}");
         nextSpawnAt = now + Mathf.Max(MinSpawnGap, targets.Count / VisibilityPerSecond);
         pc.CachedPlayerData = CloneReady ? cloneOf.Data : PlayerControl.LocalPlayer.Data;
@@ -1068,30 +1140,33 @@ public sealed class CustomNetObject
         return hidden;
     }
 
-    private void UpdatePosition(float now)
+    // 位置を送ったら true
+    private bool UpdatePosition(float now)
     {
         if (seated)
         {
-            if (!SnapToBudget.CanSend()) return;
+            if (!SnapToBudget.CanSend()) return false;
             SendSnap(now, SendOption.Reliable);
             seated = moved = false;
             settleAt = float.PositiveInfinity;
-            return;
+            return true;
         }
         if (moved)
         {
-            if (now - lastSnapAt < MoveSendGap || !SnapToBudget.CanSend()) return;
+            if (now - lastSnapAt < MoveSendGap || !SnapToBudget.CanSend()) return false;
             // 動かしている間は取りこぼしてよい送り方で、止まったら最後の位置を確かな送り方で送り直す
             SendSnap(now, SendOption.None);
             moved = false;
             settleAt = now + SettleDelay;
-            return;
+            return true;
         }
         if (now >= settleAt && SnapToBudget.CanSend())
         {
             SendSnap(now, SendOption.Reliable);
             settleAt = float.PositiveInfinity;
+            return true;
         }
+        return false;
     }
 
     // 手元は通し番号 +1、電文は +2 (客の側は spawn の時に 1 つ進んでいる)。
@@ -1114,6 +1189,7 @@ public sealed class CustomNetObject
         client.SendOrDisconnect(w);
         w.Recycle();
         SnapToBudget.Record();
+        sendsThisFrame++;
         lastSnapAt = now;
     }
 
@@ -1149,7 +1225,77 @@ public sealed class CustomNetObject
     [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]
     private static class DrivePatch
     {
-        public static void Postfix() => Update();
+        public static void Postfix()
+        {
+            Update();
+            try { HideSpriteBodies(); }
+            catch (Exception ex) { Log.Exception(Tag, ex); }
+        }
+    }
+
+    // ---- TOHL の画面では、絵の CNO の体を描かない ----
+    // 本編の客には体だけを消す手段が無いので、体は地図の外へ置く (Lift)。TOHL のホストと客は手元で描画を止められるので、
+    // 名前の文字 (絵) 以外を毎フレーム消す。幽霊のズームで大きく引いた時 (Mira・Airship の上の端など) に地図の外の体が
+    // 並んで見えたり、死体の作り直しの殺し手 (体を絵の所に置く物) が絵の下に見えたりしないようにする。
+    // 分身 (CreateClone) は体そのものを見せる物なので触らない (客の手元では、名前が絵で始まらないので分かる)。
+    private const float BodyRendererRefresh = 1f;
+    private static readonly Dictionary<int, (Renderer[] renderers, float at)> bodyRenderers = new();
+    private static readonly List<PlayerControl> spriteBodies = new();
+    private static readonly HashSet<int> seenBodies = new();
+    private static readonly List<int> staleBodies = new();
+
+    private static void HideSpriteBodies()
+    {
+        var client = AmongUsClient.Instance;
+        if (!client || client.GameState != InnerNetClient.GameStates.Started)
+        {
+            if (bodyRenderers.Count > 0) bodyRenderers.Clear();
+            return;
+        }
+        spriteBodies.Clear();
+        // ホストの手元の CNO は一覧から外してあるので、作った物を見る
+        foreach (var obj in all)
+            if (obj.pc && obj.cloneOf is null && obj.state is State.Sprited or State.Live) spriteBodies.Add(obj.pc);
+        // 客の手元の CNO は一覧にいる。絵を受け取った物 (名前が絵の前の改行で始まる) だけ
+        foreach (var pc in PlayerControl.AllPlayerControls)
+        {
+            if (!Is(pc) || client.AmHost) continue;
+            var name = pc.cosmetics ? pc.cosmetics.nameText : null;
+            if (name && name.text != null && name.text.StartsWith(SpriteNamePrefix, StringComparison.Ordinal)) spriteBodies.Add(pc);
+        }
+        if (spriteBodies.Count == 0)
+        {
+            if (bodyRenderers.Count > 0) bodyRenderers.Clear();
+            return;
+        }
+        float now = Time.realtimeSinceStartup;
+        seenBodies.Clear();
+        foreach (var pc in spriteBodies)
+        {
+            int key = pc.GetInstanceID();
+            seenBodies.Add(key);
+            if (!bodyRenderers.TryGetValue(key, out var cached) || now >= cached.at)
+            {
+                // 見た目を替えると、帽子などの描き物が作り直されることがあるので、ときどき拾い直す
+                cached = (pc.GetComponentsInChildren<Renderer>(true), now + BodyRendererRefresh);
+                bodyRenderers[key] = cached;
+            }
+            var nameText = pc.cosmetics ? pc.cosmetics.nameText : null;
+            var keep = nameText ? nameText.transform : null;
+            foreach (var r in cached.renderers)
+            {
+                if (!r || !r.enabled) continue;
+                // 名前の文字 (と、日本語や記号のための子の描き物) は残す
+                if (keep && (r.transform == keep || r.transform.IsChildOf(keep))) continue;
+                r.enabled = false;
+            }
+        }
+        if (bodyRenderers.Count > seenBodies.Count)
+        {
+            staleBodies.Clear();
+            foreach (var key in bodyRenderers.Keys) if (!seenBodies.Contains(key)) staleBodies.Add(key);
+            foreach (var key in staleBodies) bodyRenderers.Remove(key);
+        }
     }
 
     // 開始直後の窓はイントロが終わった時から数える

@@ -278,10 +278,8 @@ class MurderPlayerPatch
         if (__instance.Is(RoleTypes.Viper)) DissolveKill.NoteDissolve(DissolveKill.ViperSeconds);
         // 処理は全てCustomRoleManager側で行う
         CustomRoleManager.OnMurderPlayer(__instance, target);
-        _ = new LateTask(() =>
-        {
-            AntiBlackout.SetRoleChange(__instance);
-        }, 0.5f, "PostMurderSetRoleChange");
+        // 0.5 秒の間に続いたキルは 1 回の送り直しにまとめる
+        AntiBlackout.SetRoleChangeAfterMurder(__instance);
         // ヴァイパーの見せはキルの前に送り、2 秒後に戻す (RevealVisualRoleBeforeMurder)。
         // キルの後に全員へ送り直すと、見せを飛ばした画面 (デシンクの役職) に戻らないヴァイパーが残る
     }
@@ -358,6 +356,12 @@ public static class PlayerControlCheckShapeshiftPatch
                     Utils.NotifyRoles();
                 }
             }
+        }
+        // 盗人に能力を盗まれていたら、この変身は不発 (戻すのは止めない)
+        if (shapeshifting && TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(shapeshifter, "シェイプシフト"))
+        {
+            shapeshifter.RpcRejectShapeshift();
+            return false;
         }
         // 役職の処理
         var role = shapeshifter.GetRoleClass();
@@ -523,6 +527,13 @@ public static class PlayerControlCheckVanishPatch
          * 　　ホストは仕様上キルクールは強制されないが、バニラの仕様に合わせセットする
          * ・canResetAbilityCooldown : アビリティクールダウンをリセットするか設定する
          *****************************/
+        // 盗人に能力を盗まれていたら、このボタンは不発
+        if (TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(phantom, "ファントムのボタン"))
+        {
+            if (phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId) CancelVanishForSelf(phantom);
+            else phantom.RpcResetAbilityCooldown();
+            return false;
+        }
         // ファントムのボタンをワンクリックで使う役職
         if (role is IUsePhantomButton phantomButton && phantomButton.UseOneclickButton)
             return PhantomButton.CheckVanish(phantom, phantomButton);
@@ -1013,7 +1024,13 @@ class CoEnterVentPatch
         bool roleAllowsVent = false, ventTaskAllows = false;
         try
         {
-            roleAllowsVent = user.GetRoleClass()?.OnEnterVent(physics, id) ?? false;
+            var ventRole = user.GetRoleClass();
+            // 盗人に能力を盗まれていたら、ベントで使う役職の能力は不発 (ベントを能力に使う役職だけ: OnEnterVent を自分で持つ役職)
+            if (ventRole != null && ventRole.GetType().GetMethod(nameof(RoleBase.OnEnterVent))?.DeclaringType != typeof(RoleBase)
+                && TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(user, "ベントの能力"))
+                roleAllowsVent = false;
+            else
+                roleAllowsVent = ventRole?.OnEnterVent(physics, id) ?? false;
         }
         catch (System.Exception ex) { Logger.Exception(ex, "OnEnterVent"); }
         try { ventTaskAllows = VentEnterTask.OnEnterVent(physics, id); }

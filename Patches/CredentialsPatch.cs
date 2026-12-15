@@ -75,6 +75,8 @@ namespace TownOfHostL
                     suffix = BuildSuffix();
                 }
                 __instance.text.text += suffix;
+                // 年越しの最後の 10 秒と、明けた瞬間のあいさつ (画面の真ん中)
+                NewYearCountdown.Tick(__instance);
             }
             static bool shiftedForButtons;
             static Vector3 shiftedDist;
@@ -151,6 +153,8 @@ namespace TownOfHostL
                 if (DebugModeManager.IsDebugMode) sb.Append("\r\n").Append(Utils.ColorString(Color.green, "デバッグモード"));
 
                 if (GameStates.IsLobby) sb.Append("\r\n").Append(LobbyClock.Text);
+                // 年越しまでのカウントダウン (12/26 から)・元日のあいさつ
+                if (NewYearCountdown.Line() is { } newYear) sb.Append("\r\n").Append(newYear);
 
                 if (GameStates.IsLobby && !asClient)
                 {

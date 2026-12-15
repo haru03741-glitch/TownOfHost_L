@@ -32,6 +32,7 @@ public enum From
     TownOfHost_Temp,
     EndlessHostRoles,
     TownOfHost_Shell,
+    Uchuaddon,
 }
 
 public static class RoleFrom
@@ -116,6 +117,10 @@ public static class RoleFrom
         [CustomRoles.JackalBusker] = From.EndlessHostRoles,
         [CustomRoles.JackalHadouHo] = From.SuperNewRoles,
         [CustomRoles.JackalWolf] = From.TownOfHost_hamo,
+        [CustomRoles.Null] = From.TownOfHost_hamo,
+        [CustomRoles.RaccoonParent] = From.TownOfHost_hamo,
+        [CustomRoles.RaccoonChild] = From.TownOfHost_hamo,
+        [CustomRoles.BountyGuesser] = From.TownOfHost_hamo,
         [CustomRoles.JackOLantern] = From.TownOfHost_Y,
         [CustomRoles.JClient] = From.TownOfHost_Y,
         [CustomRoles.Jester] = From.Jester,
@@ -168,7 +173,7 @@ public static class RoleFrom
         [CustomRoles.NormalShapeshifter] = From.AmongUs,
         [CustomRoles.NormalTracker] = From.AmongUs,
         [CustomRoles.NormalViper] = From.AmongUs,
-        [CustomRoles.Nova] = From.SuperNewRoles,
+        [CustomRoles.Nova] = From.Uchuaddon,
         [CustomRoles.Ogre] = From.TownOfHost_Y,
         [CustomRoles.Onmyoji] = From.SuperNewRoles,
         [CustomRoles.Opportunist] = From.TOR_GM_Edition,
@@ -317,6 +322,7 @@ public static class RoleFrom
             From.TownOfHost_Temp => "<#b4b4b4>TownOfHost_Temp</color>",
             From.EndlessHostRoles => "<#ff8c8c>EndlessHostRoles</color>",
             From.TownOfHost_Shell => "<#aa00ff>TownOfHost_Shell</color>",
+            From.Uchuaddon => "<#7b68ee>Uchuaddon</color>",
             _ => "",
         };
         if (name.Length == 0) return "";

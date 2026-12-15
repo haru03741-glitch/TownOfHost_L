@@ -46,17 +46,18 @@ public static class CnoBurst
 
     /// <summary>
     /// 一発物の演出を出す。frames は出す順の絵 (CNO の名前の絵)、frameGap はコマの間隔、life は出てから消すまでの秒、
-    /// shake は出始めに横へ揺らす幅 (0 で揺らさない)。出せない時 (ホストでない・混んでいる) は false。
+    /// shake は出始めに横へ揺らす幅 (0 で揺らさない)。onlyTo を決めると、その人の画面にだけ出す。出せない時 (ホストでない・混んでいる) は false。
     /// </summary>
-    public static bool Play(Vector2 position, string[] frames, byte bodyColor, float frameGap, float life, float shake = 0f)
+    public static bool Play(Vector2 position, string[] frames, byte bodyColor, float frameGap, float life, float shake = 0f, byte onlyTo = byte.MaxValue)
     {
         if (frames == null || frames.Length == 0) return false;
-        if (bursts.Count >= MaxAlive) return false;
-        if (Time.realtimeSinceStartup - lastPlayAt < MinGap) return false;
+        if (bursts.Count >= MaxAlive) { Logger.Info($"出さない: 同時に {bursts.Count} 個", nameof(CnoBurst)); return false; }
+        if (Time.realtimeSinceStartup - lastPlayAt < MinGap) { Logger.Info("出さない: 前の演出から 1 秒たっていない", nameof(CnoBurst)); return false; }
         foreach (var b in bursts)
-            if (!b.Cno.IsLive) return false;
+            if (!b.Cno.IsLive) { Logger.Info("出さない: 前の演出がまだ出ていない", nameof(CnoBurst)); return false; }
         var cno = CustomNetObject.Create(frames[0], position, bodyColor);
-        if (cno == null) return false;
+        if (cno == null) { Logger.Info("出さない: CNO を作れない", nameof(CnoBurst)); return false; }
+        if (onlyTo != byte.MaxValue) cno.ShowOnlyTo(onlyTo);
         lastPlayAt = Time.realtimeSinceStartup;
         bursts.Add(new Burst
         {
@@ -85,7 +86,7 @@ public static class CnoBurst
             if (!b.Cno.IsLive)
             {
                 // spawn する前なら捨てる。出す途中なら出し終えるのを待つ (出し終えたら下で消える)
-                if (b.Cno.IsWaiting && (meeting || now - b.CreatedAt > MaxWait)) { b.Cno.Despawn(); bursts.RemoveAt(i); }
+                if (b.Cno.IsWaiting && (meeting || now - b.CreatedAt > MaxWait)) { Logger.Info(meeting ? "会議なので出す前に捨てた" : "出すのが間に合わないので捨てた", nameof(CnoBurst)); b.Cno.Despawn(); bursts.RemoveAt(i); }
                 continue;
             }
             if (b.Aborted) { b.Cno.Despawn(); bursts.RemoveAt(i); continue; }

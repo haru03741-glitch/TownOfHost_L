@@ -40,15 +40,18 @@ public sealed class FireWorks : RoleBase, IImpostor
     )
     {
         FireWorksCount = OptionFireWorksCount.GetInt();
+        Unlimited = OptionFireWorksUnlimited.GetBool();
         FireWorksRadius = OptionFireWorksRadius.GetFloat();
     }
 
     static OptionItem OptionFireWorksCount;
     static OptionItem OptionFireWorksRadius;
+    static OptionItem OptionFireWorksUnlimited;
     enum OptionName
     {
         FireWorksMaxCount,
         FireWorksRadius,
+        FireWorksUnlimited,
     }
 
     // ●の半径 (ふちを含む) が 1 になる文字の大きさ
@@ -56,6 +59,8 @@ public sealed class FireWorks : RoleBase, IImpostor
     const int StarSize = 7;
 
     int FireWorksCount;
+    // 何個でも置ける。インポスター最後の生き残りになったら、次の変身で起爆する
+    bool Unlimited;
     float FireWorksRadius;
     int NowFireWorksCount;
     List<Vector3> FireWorksPosition = new();
@@ -65,10 +70,12 @@ public sealed class FireWorks : RoleBase, IImpostor
 
     public static void SetupCustomOption()
     {
-        OptionFireWorksCount = IntegerOptionItem.Create(RoleInfo, OptionName.FireWorksMaxCount, new(1, 3, 1), 1, false)
+        OptionFireWorksCount = IntegerOptionItem.Create(RoleInfo, OptionName.FireWorksMaxCount, new(1, 99, 1), 1, false)
             .SetValueFormat(OptionFormat.Pieces);
         OptionFireWorksRadius = FloatOptionItem.Create(RoleInfo, OptionName.FireWorksRadius, new(0.5f, 3f, 0.5f), 1f, false)
             .SetValueFormat(OptionFormat.Multiplier);
+        // 所持数の上限を無くす (後から足したので、前の設定の並びを崩さないよう最後に置く)
+        OptionFireWorksUnlimited = BooleanOptionItem.Create(RoleInfo, OptionName.FireWorksUnlimited, false, false);
     }
 
     public override void Add()
@@ -101,7 +108,10 @@ public sealed class FireWorks : RoleBase, IImpostor
                 FireWorksPosition.Add(Player.transform.position);
                 AddMark(Player.transform.position);
                 NowFireWorksCount--;
-                if (NowFireWorksCount == 0)
+                if (Unlimited)
+                    // 何個でも置ける。最後の生き残りなら、置いた後の次の変身で起爆する
+                    State = Main.AliveImpostorCount <= 1 ? FireWorksState.ReadyFire : FireWorksState.SettingFireWorks;
+                else if (NowFireWorksCount == 0)
                     State = Main.AliveImpostorCount <= 1 ? FireWorksState.ReadyFire : FireWorksState.WaitTime;
                 else
                     State = FireWorksState.SettingFireWorks;
@@ -186,7 +196,7 @@ public sealed class FireWorks : RoleBase, IImpostor
     {
         string retText = "";
 
-        if (State == FireWorksState.WaitTime && Main.AliveImpostorCount <= 1)
+        if ((State == FireWorksState.WaitTime || (Unlimited && State == FireWorksState.SettingFireWorks)) && Main.AliveImpostorCount <= 1)
         {
             Logger.Info("爆破準備OK", "FireWorks");
             State = FireWorksState.ReadyFire;
@@ -197,7 +207,9 @@ public sealed class FireWorks : RoleBase, IImpostor
         {
             case FireWorksState.Initial:
             case FireWorksState.SettingFireWorks:
-                retText = string.Format(GetString("FireworksPutPhase"), NowFireWorksCount);
+                retText = Unlimited
+                    ? string.Format(GetString("FireworksPutPhaseUnlimited"), FireWorksPosition.Count)
+                    : string.Format(GetString("FireworksPutPhase"), NowFireWorksCount);
                 break;
             case FireWorksState.WaitTime:
                 retText = GetString("FireworksWaitPhase");

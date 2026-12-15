@@ -56,7 +56,8 @@ internal static class RoleStyles
             CustomRoles.Witch, CustomRoles.Limiter, CustomRoles.HateKiller, CustomRoles.SilentKiller, CustomRoles.Ambitioner, CustomRoles.Charger, CustomRoles.Escalationer,
             CustomRoles.Scavenger, CustomRoles.Telekinetic, CustomRoles.Jack, CustomRoles.MadProxy, CustomRoles.MadSheriff,
             CustomRoles.Sheriff, CustomRoles.SillySheriff, CustomRoles.Stray, CustomRoles.Hunter,
-            CustomRoles.Jackal, CustomRoles.JackalWolf, CustomRoles.Eater, CustomRoles.AntiHero, CustomRoles.DarkHide, CustomRoles.Dracula, CustomRoles.Ogre, CustomRoles.PavlovDog);
+            CustomRoles.Jackal, CustomRoles.JackalWolf, CustomRoles.Eater, CustomRoles.AntiHero, CustomRoles.DarkHide, CustomRoles.Dracula, CustomRoles.Ogre, CustomRoles.PavlovDog,
+            CustomRoles.RaccoonParent, CustomRoles.RaccoonChild);
 
         Put(RoleStyle.Blast,
             CustomRoles.Sniper, CustomRoles.HadouHo, CustomRoles.Nova, CustomRoles.Samurai, CustomRoles.SelfBomber, CustomRoles.FireWorks, CustomRoles.Ballooner, CustomRoles.Bomber,
@@ -69,19 +70,19 @@ internal static class RoleStyles
         Put(RoleStyle.Move, CustomRoles.EvilLinker, CustomRoles.Chaser, CustomRoles.SpeedBooster, CustomRoles.Express);
 
         Put(RoleStyle.Control,
-            CustomRoles.Magician, CustomRoles.SlaveDriver, CustomRoles.Confiner, CustomRoles.Dollmaster, CustomRoles.Kamikakushi, CustomRoles.Puppeteer, CustomRoles.Warlock,
+            CustomRoles.Thief, CustomRoles.Magician, CustomRoles.SlaveDriver, CustomRoles.Confiner, CustomRoles.Dollmaster, CustomRoles.Kamikakushi, CustomRoles.Puppeteer, CustomRoles.Warlock,
             CustomRoles.AntiReporter, CustomRoles.EvilBlender, CustomRoles.Stealth, CustomRoles.TimeSleeper, CustomRoles.CharismaStar, CustomRoles.MadCharisma, CustomRoles.MadCorrode, CustomRoles.MadChanger);
 
         Put(RoleStyle.Info,
             CustomRoles.EvilWatcher, CustomRoles.Insider, CustomRoles.EvilTracker, CustomRoles.EvilHacker, CustomRoles.AntiAdminer, CustomRoles.EvilDiviner,
             CustomRoles.MadSnitch, CustomRoles.MadConnecter, CustomRoles.MadScientist, CustomRoles.jO,
             CustomRoles.Merlin, CustomRoles.NiceHacker, CustomRoles.Doctor, CustomRoles.NiceWatcher, CustomRoles.Seer, CustomRoles.Snitch, CustomRoles.Analyzer, CustomRoles.Detector,
-            CustomRoles.FortuneTeller, CustomRoles.Psychic, CustomRoles.Rabbit, CustomRoles.SeeingOff, CustomRoles.TaskManager, CustomRoles.LoyalDoggy, CustomRoles.Lighter,
+            CustomRoles.FortuneTeller, CustomRoles.Psychic, CustomRoles.Archivist, CustomRoles.Rabbit, CustomRoles.SeeingOff, CustomRoles.TaskManager, CustomRoles.LoyalDoggy, CustomRoles.Lighter,
             CustomRoles.AddWatch, CustomRoles.AddLight, CustomRoles.AddSeer, CustomRoles.Autopsy, CustomRoles.Management, CustomRoles.Sending, CustomRoles.Loyalty);
 
         Put(RoleStyle.Meeting,
             CustomRoles.Assassin, CustomRoles.Ruiner, CustomRoles.TimeThief, CustomRoles.EvilGuesser, CustomRoles.MadMayor, CustomRoles.PresentThief, CustomRoles.MadDictator, CustomRoles.MadGuesser,
-            CustomRoles.Repeater, CustomRoles.Antithesis, CustomRoles.Truant, CustomRoles.Balancer, CustomRoles.MeetingSheriff, CustomRoles.Dictator, CustomRoles.NiceGuesser,
+            CustomRoles.Repeater, CustomRoles.Antithesis, CustomRoles.Truant, CustomRoles.Stargazer, CustomRoles.Balancer, CustomRoles.MeetingSheriff, CustomRoles.Dictator, CustomRoles.NiceGuesser,
             CustomRoles.TimeManager, CustomRoles.Walkure, CustomRoles.Mayor, CustomRoles.Chairman,
             CustomRoles.TieBreaker, CustomRoles.PlusVote, CustomRoles.Guesser);
 
@@ -98,7 +99,7 @@ internal static class RoleStyles
 
         Put(RoleStyle.Ally,
             CustomRoles.EvilCommander, CustomRoles.Surrogate, CustomRoles.ParentWolf, CustomRoles.Sacrificer, CustomRoles.BestieWolf, CustomRoles.Telepathisters,
-            CustomRoles.ChildWolf, CustomRoles.MadDevote, CustomRoles.VillageChief, CustomRoles.Sympathizer, CustomRoles.JackOLantern,
+            CustomRoles.ChildWolf, CustomRoles.MadDevote, CustomRoles.MadBanana, CustomRoles.VillageChief, CustomRoles.Sympathizer, CustomRoles.JackOLantern,
             CustomRoles.PavlovOwner, CustomRoles.PavlovDogImprint, CustomRoles.Tama, CustomRoles.JClient, CustomRoles.JSidekick, CustomRoles.Onmyoji, CustomRoles.Shikigami, CustomRoles.SpectreFollower,
             CustomRoles.SpectreImmoralist, CustomRoles.StandMaster, CustomRoles.Stand, CustomRoles.Gang, CustomRoles.Pirate, CustomRoles.PlatonicLover, CustomRoles.Freeter, CustomRoles.Zombie,
             CustomRoles.Lovers, CustomRoles.Exposure, CustomRoles.Mistletoe, CustomRoles.Bipolar);

@@ -11,8 +11,10 @@ namespace TownOfHostL.Modules;
 /// </summary>
 public static class HostNote
 {
-    private const int MaxPending = 20;
-    private static readonly List<string> pending = new();
+    // 役職の説明の札は 1 つで何通にもなるので、溜める数は多めに
+    private const int MaxPending = 40;
+    // name が null なら自分の名前のまま足す。null でなければシステムメッセージとして、名前を見出しに替えて足す
+    private static readonly List<(string name, string text)> pending = new();
 
     /// <summary>部屋に入った時に呼ぶ (前の部屋で出せなかった返事を次の部屋で出さない)</summary>
     public static void Reset() => pending.Clear();
@@ -20,9 +22,24 @@ public static class HostNote
     public static void Post(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
-        if (pending.Count == 0 && TryAdd(text)) return;
+        Enqueue((null, text));
+    }
+
+    /// <summary>
+    /// システムメッセージ (ホストが送る返事と同じ見た目) を自分の画面だけに足す。ホストでなくても出せる。
+    /// title は送り主の名前の所に出す字 (本文を名前に入れる形なら本文そのもの)
+    /// </summary>
+    public static void PostSystem(string title, string text)
+    {
+        if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(text)) return;
+        Enqueue((title ?? "", string.IsNullOrEmpty(text) ? "\n\n" : text));
+    }
+
+    private static void Enqueue((string name, string text) note)
+    {
+        if (pending.Count == 0 && TryAdd(note)) return;
         if (pending.Count >= MaxPending) pending.RemoveAt(0);
-        pending.Add(text);
+        pending.Add(note);
     }
 
     private static bool Visible(out ChatController chat)
@@ -31,11 +48,35 @@ public static class HostNote
         return chat != null && chat.gameObject.activeInHierarchy && PlayerControl.LocalPlayer != null;
     }
 
-    private static bool TryAdd(string text)
+    private static bool TryAdd((string name, string text) note)
     {
         if (!Visible(out var chat)) return false;
-        chat.AddChat(PlayerControl.LocalPlayer, text);
+        Add(chat, note);
         return true;
+    }
+
+    private static void Add(ChatController chat, (string name, string text) note)
+    {
+        var me = PlayerControl.LocalPlayer;
+        if (note.name == null)
+        {
+            chat.AddChat(me, note.text);
+            return;
+        }
+        // ホストの返事を手元に出す時 (ChatUpdatePatch) と同じく、名前を見出しに替え、生きている扱いで左寄せに足して戻す
+        var data = me.Data;
+        var oldName = data != null ? data.PlayerName : me.name;
+        bool wasDead = data != null && data.IsDead;
+        me.SetName(note.name);
+        if (wasDead) data.IsDead = false;
+        TownOfHostL.ChatUpdatePatch.AddingSystem = true;
+        try { chat.AddChat(me, note.text); }
+        finally
+        {
+            TownOfHostL.ChatUpdatePatch.AddingSystem = false;
+            if (wasDead) data.IsDead = true;
+            me.SetName(oldName);
+        }
     }
 
     // 部屋に入るたびに捨てる。部屋に入る処理の本体は通常モードの束にあり、本編のかくれんぼの間は外れるので、ここで別に受ける
@@ -57,9 +98,9 @@ public static class HostNote
             // 先に取り出して空にする (足す途中で例外が出ても、毎フレーム同じ物を足し直さない)
             var notes = pending.ToArray();
             pending.Clear();
-            foreach (var text in notes)
+            foreach (var note in notes)
             {
-                try { chat.AddChat(PlayerControl.LocalPlayer, text); }
+                try { Add(chat, note); }
                 catch (System.Exception e) { Logger.Warn($"返事を出せませんでした: {e.Message}", "HostNote"); }
             }
         }

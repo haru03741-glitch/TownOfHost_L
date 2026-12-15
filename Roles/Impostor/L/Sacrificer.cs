@@ -22,8 +22,7 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpL + 1000,
             SetupOptionItem,
-            "scf",
-            "#8B1E3F"
+            "scf"
         );
 
     public Sacrificer(PlayerControl player)

@@ -182,6 +182,8 @@ public static class WinnerResolver
         if (pc.GetRoleClass() is IAdditionalWinner additionalWinner)
         {
             var winnerRole = pc.GetCustomRole();
+            // 勝利優先度: 勝った陣営の優先度がこの役より大きければ乗れない
+            if (!TownOfHostL.WinPriority.CanRide(pc.GetCustomRole())) return;
             if (additionalWinner.CheckWin(ref winnerRole))
             {
                 CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);

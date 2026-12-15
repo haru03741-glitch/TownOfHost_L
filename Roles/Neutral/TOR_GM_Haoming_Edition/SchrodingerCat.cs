@@ -153,6 +153,11 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         //自殺ならスルー
         if (info.IsSuicide) return true;
 
+        // 純愛者の押しはキルでなく恋人にする能力なので、陣営を決めずに純愛者へ任せる。
+        // 先に猫が反応すると、純愛者は陣営の持ち主でないので猫の陣営は決まらず、名前の色だけ見せ合って押しが止まり、
+        // 恋人にならないまま純愛者がもう一度押せた (2026-12-14 の報告)
+        if (killer.GetRoleClass() is PlatonicLover) return true;
+
         if (Team == TeamType.None && !killer.Is(CustomRoles.Pirate))
         {
             info.CanKill = false;

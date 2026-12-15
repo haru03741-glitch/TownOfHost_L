@@ -51,7 +51,9 @@ class Penguin : RoleBase, IImpostor
     {
         PenguinAbductTimerLimit,
         PenguinMeetingKill,
+        PenguinShowIce,
     }
+    private static OptionItem OptionShowIce;
 
     private PlayerControl AbductVictim;
     public PlayerControl DragVictim => AbductVictim;
@@ -68,6 +70,7 @@ class Penguin : RoleBase, IImpostor
         OptionAbductTimerLimit = FloatOptionItem.Create(RoleInfo, OptionName.PenguinAbductTimerLimit, new(5f, 100f, 1f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionMeetingKill = BooleanOptionItem.Create(RoleInfo, OptionName.PenguinMeetingKill, false, false);
+        OptionShowIce = BooleanOptionItem.Create(RoleInfo, OptionName.PenguinShowIce, true, false);
     }
     public override void Add()
     {
@@ -84,6 +87,7 @@ class Penguin : RoleBase, IImpostor
         CheckMurderPatch.TimeSinceLastKill[Player.PlayerId] = 0f;
         AbductVictim = target;
         AbductTimer = AbductTimerLimit;
+        if (OptionShowIce.GetBool()) TownOfHostL.Core.RoleFx.Ice(target.transform.position);
         Player.RpcResetAbilityCooldown(sync: true);
         movecount = 0;
         oldpos = Player.GetTruePosition();

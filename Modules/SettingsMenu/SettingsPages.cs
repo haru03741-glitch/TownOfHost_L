@@ -52,6 +52,7 @@ internal static class SettingsPages
         SettingsCover.Reset();
         JumpMenu.Forget();
         RolePickMenu.Forget();
+        SettingsTour.Forget();
     }
 
     public static void RefreshMarks()
@@ -410,5 +411,8 @@ internal static class SettingsPagesTick
         SettingsCover.Tick();
         JumpMenu.Tick();
         RolePickMenu.Tick();
+        OptEditor.Tick();
+        RoleCard.Tick();
+        SettingsTour.Tick();
     }
 }

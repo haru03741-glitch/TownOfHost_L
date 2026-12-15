@@ -11,11 +11,12 @@ namespace TownOfHostL;
 /// <summary>
 /// 第三陣営の勝利優先度。同じ時に複数の陣営が勝った時、大きい方が単独で勝ち、同じなら一緒に勝つ。
 /// クルー・インポスターは -1 (どの第三陣営よりも低い)。
-/// 他の陣営の勝ちに乗るだけの役 (追加勝利) は争わないので優先度を持たない。
+/// 他の陣営の勝ちに乗るだけの役 (追加勝利) も優先度を持ち、勝った陣営の優先度がそれ以下の時だけ乗れる
+/// (どれも 0 のままなら、今までどおりどの勝ちにも乗る)。
 /// </summary>
 public static class WinPriority
 {
-    /// <summary>勝ちに乗るだけで、自分の陣営として勝つことの無い役</summary>
+    /// <summary>勝ちに乗るだけで、自分の陣営として勝つことの無い役 (/wp で分けて出す)</summary>
     private static readonly HashSet<CustomRoles> RideOnly =
     [
         CustomRoles.Opportunist, CustomRoles.Pursuer, CustomRoles.SchrodingerCat, CustomRoles.SchrodingerCatKiller,
@@ -28,7 +29,7 @@ public static class WinPriority
     public static void EnsureOption(SimpleRoleInfo info)
     {
         if (info == null || info.CustomRoleType != CustomRoleTypes.Neutral) return;
-        if (RideOnly.Contains(info.RoleName) || SoloWinOption.AllData.ContainsKey(info.RoleName)) return;
+        if (SoloWinOption.AllData.ContainsKey(info.RoleName)) return;
         if (!IsListed(info)) return;
         SoloWinOption.Create(info);
     }
@@ -59,6 +60,13 @@ public static class WinPriority
         return best;
     }
 
+    /// <summary>
+    /// 勝ちに乗る役 (追加勝利) が、今の勝者に乗れるか。役の優先度が今の勝者の優先度より小さければ乗れない。
+    /// 設定の無い役 (第三陣営でない属性の勝ちなど) はいつも乗れる
+    /// </summary>
+    public static bool CanRide(CustomRoles role)
+        => !SoloWinOption.AllData.TryGetValue(role, out var d) || d.OptionWin.GetInt() >= CustomWinnerHolder.WinPriority;
+
     /// <summary>役職の優先度。設定が無ければ -1</summary>
     public static int OfRole(CustomRoles role)
         => SoloWinOption.AllData.TryGetValue(role, out var d) ? d.OptionWin.GetInt() : -1;
@@ -79,7 +87,7 @@ public static class WinPriority
 
         var sb = new StringBuilder();
         sb.Append(GetString("WinPriority.Head")).Append('\n');
-        var ranked = neutrals.Where(i => SoloWinOption.AllData.ContainsKey(i.RoleName))
+        var ranked = neutrals.Where(i => SoloWinOption.AllData.ContainsKey(i.RoleName) && !RideOnly.Contains(i.RoleName))
             .OrderByDescending(i => OfRole(i.RoleName)).ThenBy(i => i.ConfigId).ToArray();
         if (ranked.Length == 0) sb.Append(GetString(all ? "WinPriority.None" : "WinPriority.NoneEnabled")).Append('\n');
         int? last = null;
@@ -95,7 +103,7 @@ public static class WinPriority
         if (riders.Length > 0)
         {
             sb.Append(GetString("WinPriority.Riders"))
-              .Append(string.Join("・", riders.Select(i => Utils.ColorString(Utils.GetRoleColor(i.RoleName), Utils.GetRoleName(i.RoleName)))))
+              .Append(string.Join("・", riders.OrderByDescending(i => OfRole(i.RoleName)).Select(i => $"{Utils.ColorString(Utils.GetRoleColor(i.RoleName), Utils.GetRoleName(i.RoleName))} <b>{System.Math.Max(0, OfRole(i.RoleName))}</b>")))
               .Append('\n');
         }
         sb.Append(GetString("WinPriority.Foot"));

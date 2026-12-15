@@ -128,8 +128,36 @@ public static partial class AntiBlackout
     // 戻しまでの間は全員の画面で生きたクルーに見せ、死も戻しの後で送る (追放者がキル役かどうかで判定が変わらないようにする)
     private static int hiddenExiledId = -1;
 
-    public static void SetRoleChange(PlayerControl killer = null, bool fillCrew = false)
+    // キルの後の送り直しを待っている殺し手と、その送り直しの予定の時刻 (LateTask は試合が閉じると捨てられるので、旗でなく時刻で見る)
+    private static readonly HashSet<byte> murderKillers = new();
+    private static float murderRoleChangeAt = -1f;
+
+    /// <summary>
+    /// キルの 0.5 秒後に送る役職の送り直し (SetRoleChange) を頼む。待っている間に続いたキルは 1 回の送り直しにまとめる。
+    /// 1 回の送り直しは客全員へ数通ずつの SetRole なので、波動砲などで何人も同時に倒した時にキルの数だけ重ねると、
+    /// 名前の送り直しと合わせて公式サーバーに送りすぎ (Hacking) でホストが切られる (2026-12-14 のログ: 波動砲で 4 人を倒した 1 秒後に切断)
+    /// </summary>
+    public static void SetRoleChangeAfterMurder(PlayerControl killer)
     {
+        var now = UnityEngine.Time.realtimeSinceStartup;
+        bool queued = murderRoleChangeAt >= 0f && now < murderRoleChangeAt + 0.5f;
+        if (!queued) murderKillers.Clear();
+        if (killer != null) murderKillers.Add(killer.PlayerId);
+        if (queued) return;
+        murderRoleChangeAt = now + 0.5f;
+        _ = new LateTask(() =>
+        {
+            murderRoleChangeAt = -1f;
+            var killers = new HashSet<byte>(murderKillers);
+            murderKillers.Clear();
+            SetRoleChange(killerIds: killers);
+        }, 0.5f, "PostMurderSetRoleChange");
+    }
+
+    public static void SetRoleChange(PlayerControl killer = null, bool fillCrew = false, ICollection<byte> killerIds = null)
+    {
+        // キルの後の送り直し (殺し手が 1 人でも、まとめた何人かでも)。殺し手の画面には自分を身代わりとして送らない
+        if (killerIds == null && killer != null) killerIds = new[] { killer.PlayerId };
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
         if (fillCrew) revertPending = true;
 
@@ -180,7 +208,7 @@ public static partial class AntiBlackout
 
             var clientId = pc.GetClientId();
             if (clientId == -1) continue;
-            var isKiller = killer != null && pc.PlayerId == killer.PlayerId;
+            var isKiller = killerIds != null && killerIds.Contains(pc.PlayerId);
             var sender = CustomRpcSender.Create("AntiBlackout.SetRoleChange", Hazel.SendOption.Reliable);
             sender.StartMessage(clientId);
             var count = 0;
@@ -198,7 +226,7 @@ public static partial class AntiBlackout
                 if (replaced) dummyRole = RoleTypes.Impostor;
                 // キルの後に、本人の手元と同じ役職を本人へ送り直すと、本編が役職を作り直してキルクールを 10 秒・能力のクールを 0 にする。
                 // 手元が既にその役職なら身代わりとして数えられているので送らない (会議の締めは会議明けに本編がクールを戻すので送る)
-                if (killer != null && dummy.PlayerId == pc.PlayerId && dummyRole == RoleView.Screen(pc, pc)) continue;
+                if (killerIds != null && dummy.PlayerId == pc.PlayerId && dummyRole == RoleView.Screen(pc, pc)) continue;
                 // 鬼の体を付けた人は、その画面で既にキル役 (生存インポスター) に数えられている。送り直すと SetRole で鬼の体が外れ、
                 // 付け直しの窓 (全員の暗転) がキルのたびに起きるので送らない
                 if (!fillCrew && SeekerBody.IsMasked(dummy.PlayerId) && RoleView.IsKillerRole(RoleView.Screen(dummy, pc))) continue;

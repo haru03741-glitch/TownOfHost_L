@@ -152,6 +152,13 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
         }
     }
     public override int? UsesRemaining => ShotLimit;
+    public override bool StealOneUse()
+    {
+        if (ShotLimit <= 0) return false;
+        ShotLimit--;
+        Logger.Info($"{Player.GetNameWithRole()} : 盗まれて残り{ShotLimit}発", "Hunter");
+        return true;
+    }
     public override string GetProgressText(bool comms = false) => ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)

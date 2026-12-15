@@ -200,8 +200,29 @@ internal sealed class VanillaMenuOpt : MenuOpt
         or StringNames.GameDiscussTime or StringNames.GameVotingTime or StringNames.GameConfirmImpostor or StringNames.GameAnonymousVotes;
     public override int Depth => 0;
     public override bool HasDefault => false;
-    public override bool HasDetail => false;
-    public override string Detail() => null;
+    // 説明: 「Vanilla.<本編の設定の名前>InfoLong」の翻訳と、値の範囲 (MenuOpt.Detail が組む)
+    public override bool HasDetail => _setting != null;
+    public override string Description
+    {
+        get
+        {
+            var key = "Vanilla." + SettingTitle + "InfoLong";
+            return Translator.HasString(key) ? Translator.GetString(key) : null;
+        }
+    }
+    protected override string DetailTitle => _label;
+    protected override string ParentLine() => null;
+    protected override int ChildCount => 0;
+    public override string DisplayAt(int index)
+    {
+        if (_check != null) return index != 0 ? "ON" : "OFF";
+        if (_string != null)
+        {
+            if (index < 0 || index >= _values.Length) return null;
+            return TranslationController.Instance ? TranslationController.Instance.GetString(_values[index]) : _values[index].ToString();
+        }
+        return _setting.GetValueString(ValueOf(index));
+    }
 
 #pragma warning disable CS0618 // TryGet〜 は out 引数が il2cpp を跨ぐので、値を返す方を使う
     private float Read()

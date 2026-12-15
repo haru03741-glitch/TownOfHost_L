@@ -27,6 +27,12 @@ public static class ClientModeVersion
             ClientErrorReport.Receive(__instance, reader);
             return false;
         }
+        // 二つ名の交換の知らせ (同じ版の TOHL の客から自分にだけ届く)。どのモードでも受けて、本編へ渡さない
+        if (callId == (byte)CustomRPC.TitleTradeNote)
+        {
+            TitleSystem.ReceiveTradeNote(__instance, reader);
+            return false;
+        }
         if (!TownOfHostL.Core.VanillaHideAndSeek.IsClientMode) return true;
         if (callId == (byte)CustomRPC.RequestRetryVersionCheck) return false;
         var client = AmongUsClient.Instance;

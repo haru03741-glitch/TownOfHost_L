@@ -169,6 +169,12 @@ public sealed class Analyzer : RoleBase
         neutralMark.Set(null, null);
     }
     public override int? UsesRemaining => Maximum - Usecount;
+    public override bool StealOneUse()
+    {
+        if (Maximum <= Usecount) return false;
+        Usecount++;
+        return true;
+    }
     public override string GetProgressText(bool comms = false)
         => Maximum <= Usecount || turnmax <= turnusecount ? $"<#cccccc>({Maximum - Usecount})</color>" : $"<{RoleInfo.RoleColorCode}>({Maximum - Usecount})</color>";
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)

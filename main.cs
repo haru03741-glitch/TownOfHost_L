@@ -53,7 +53,7 @@ public partial class Main : BasePlugin
     // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
-    public const string PluginVersion = "1.0.6";
+    public const string PluginVersion = "1.0.7";
     // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
     // プレリリースかどうか
@@ -67,7 +67,7 @@ public partial class Main : BasePlugin
     public static bool hasArgumentException = false;
     public static string ExceptionMessage;
     public static bool ExceptionMessageIsShown = false;
-    public static string credentialsText;    
+    public static string credentialsText;
     public static NormalGameOptionsV12 NormalOptions => GameOptionsManager.Instance.currentNormalGameOptions;
     public static HideNSeekGameOptionsV12 HideNSeekOptions => GameOptionsManager.Instance.currentHideNSeekGameOptions;
 
@@ -127,8 +127,8 @@ public partial class Main : BasePlugin
     public static string nickName = "";
     public static bool introDestroyed = false;
     // イントロが終わった時刻。キル履歴を試合の経過時間で出すのに使う
-    public static DateTime IntroEndTime = DateTime.MinValue;  
-    public static bool SetRoleOverride = true;   
+    public static DateTime IntroEndTime = DateTime.MinValue;
+    public static bool SetRoleOverride = true;
     public static bool IsroleAssigned
         => !SetRoleOverride || SelectRolesPatch.roleAssigned;
     public static float DefaultCrewmateVision;

@@ -254,6 +254,13 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         // ここまで到達は通常キル
     }
     public override int? UsesRemaining => ShotLimit;
+    public override bool StealOneUse()
+    {
+        if (ShotLimit <= 0) return false;
+        ShotLimit--;
+        Logger.Info($"{Player.GetNameWithRole()} : 盗まれて残り{ShotLimit}発", "SillySheriff");
+        return true;
+    }
     public override string GetProgressText(bool comms = false) => Utils.ColorString(CanUseKillButton() ? Color.yellow : Color.gray, $"〈{ShotLimit}〉") + (ShootsWithPet && CanUseKillButton() ? petKill.CooldownText : "");
     public static bool CanBeKilledBy(PlayerControl player)
     {

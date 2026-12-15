@@ -14,6 +14,8 @@ internal sealed class RoleCard : Widget
 {
     public const float FullH = 0.8f, CompactH = 0.38f;
     private const float StripW = 0.46f, CompactStripW = 0.4f, Pad = 0.07f, CheckSize = 0.24f, LowerH = 0.46f, DescFont = 1.1f;
+    // 右上の「?」の箱の大きさと、置く列の幅
+    private const float InfoSize = 0.24f, InfoCol = 0.32f;
 
     private static readonly Color Gray = new(0.4f, 0.41f, 0.45f, 1f);
     private static readonly Color DescColor = new(0.74f, 0.77f, 0.83f, 1f);
@@ -89,7 +91,10 @@ internal sealed class RoleCard : Widget
         float textX = !_compact ? strip + 0.03f : role ? 0.65f : 0.38f;
         float textL = left + textX, textW = _w - textX - Pad;
         float valueW = _compact && role ? 0.3f : 0f;
-        _name = new Label(Entry.Title, _compact ? 1.4f : 1.55f) { Width = textW - valueW, MinFontSize = _compact ? 0.7f : 0.95f, Bold = true, NoWrap = true };
+        // 役職のカードは右上に「?」を置くので、名前 (簡易表示では値も) をその分だけ左へ寄せる
+        bool info = Entry.Role is CustomRoles;
+        float infoW = info ? InfoCol : 0f;
+        _name = new Label(Entry.Title, _compact ? 1.4f : 1.55f) { Width = textW - valueW - infoW, MinFontSize = _compact ? 0.7f : 0.95f, Bold = true, NoWrap = true };
         var nameGo = _name.Build(t, ctx, textW, out var ns);
         nameGo.transform.localPosition = new Vector3(textL + ns.x / 2f, _compact ? 0f : h / 2f - 0.06f - ns.y / 2f, -0.02f);
         if (_compact)
@@ -97,7 +102,7 @@ internal sealed class RoleCard : Widget
             if (role)
             {
                 _value = new Label("", 1.0f) { Width = valueW, NoWrap = true, Bold = true, MinFontSize = 0.55f, TextAlign = TextAlignmentOptions.Right };
-                _value.Build(t, ctx, valueW, out _).transform.localPosition = new Vector3(_w / 2f - Pad - valueW / 2f, 0f, -0.02f);
+                _value.Build(t, ctx, valueW, out _).transform.localPosition = new Vector3(_w / 2f - Pad - infoW - valueW / 2f, 0f, -0.02f);
             }
         }
         else
@@ -109,10 +114,19 @@ internal sealed class RoleCard : Widget
         // 幅いっぱいの名前の最後の字に重ならないよう、角に寄せる
         _badge = ChangeDot.Make(t, new Vector3(_w / 2f - 0.035f, h / 2f - 0.035f, -0.03f), ctx.Layer);
 
-        // 押せる所は左の帯と右の 2 つ。重ねないので、どちらに入ったかがぶれない
-        if (role && OnToggle != null) AddHit(t, ctx, left, strip, h, OnToggle, true);
+        // 押せる所は左の帯と右と「?」。重ねないので、どれに入ったかがぶれない
+        if (role && OnToggle != null) AddHit(t, ctx, left, strip, h, OnToggle, toggles: true);
         float from = role && OnToggle != null ? strip : 0f;
-        AddHit(t, ctx, left + from, _w - from, h, OnOpen);
+        if (!info) AddHit(t, ctx, left + from, _w - from, h, OnOpen);
+        else
+        {
+            // 右の列: 上は「?」、その下 (人形・棒の右の端) は右の欄を開く所のまま
+            AddHit(t, ctx, left + from, _w - from - InfoCol, h, OnOpen);
+            float infoY = _compact ? 0f : h / 2f - 0.05f - InfoSize / 2f;
+            float below = _compact ? 0f : h / 2f + infoY - InfoSize / 2f - 0.02f;
+            if (below > 0.05f) AddHit(t, ctx, _w / 2f - InfoCol, InfoCol, below, OnOpen, y: -h / 2f + below / 2f);
+            BuildInfo(t, ctx, new Vector3(_w / 2f - InfoCol / 2f - 0.02f, infoY, -0.05f));
+        }
 
         Refresh(false);
         return _root;
@@ -120,7 +134,7 @@ internal sealed class RoleCard : Widget
 
     private static Color CheckFrame(bool on) => on ? Color.white : CheckFace.DimFrame;
 
-    private void AddHit(Transform t, BuildCtx ctx, float x, float w, float h, Action click, bool toggles = false)
+    private void AddHit(Transform t, BuildCtx ctx, float x, float w, float h, Action click, bool toggles = false, float y = 0f)
     {
         // 左の帯に当てている間は、箱の縁も色を変える (押すと切り替わるのはこの箱だと分かるように)
         var hit = new HitArea(new Vector2(w, h), click)
@@ -128,7 +142,76 @@ internal sealed class RoleCard : Widget
             OnHover = () => { if (toggles) _check?.Hover(true); Over(true); },
             OnUnhover = () => { if (toggles) _check?.Hover(false); Over(false); },
         };
-        hit.Build(t, ctx, w, out _).transform.localPosition = new Vector3(x + w / 2f, 0f, -0.04f);
+        hit.Build(t, ctx, w, out _).transform.localPosition = new Vector3(x + w / 2f, y, -0.04f);
+    }
+
+    // ---- 「?」: 当てると役職の説明と今の設定の札・右クリックでチャットに出す (ホストは全員へ) ----
+
+    private static readonly Color InfoColor = new(0.55f, 0.8f, 1f, 1f);
+    private static readonly bool Touch = OperatingSystem.IsAndroid();
+    // 今カーソルを当てている「?」 (右クリックを毎フレーム見る)
+    private static (RoleCard card, Button button) _infoOver;
+
+    private void BuildInfo(Transform t, BuildCtx ctx, Vector3 pos)
+    {
+        Button b = null;
+        b = new Button("?", () =>
+        {
+            // スマホは押すと札を出す/消す。PC は押すと右の欄を開く (カードの他の所と同じ)
+            if (!Touch) { OnOpen?.Invoke(); return; }
+            var a = b.BackRenderer ? b.BackRenderer.transform : null;
+            if (Tooltip.ShownFor(a)) Tooltip.Hide();
+            else Tooltip.Show(a, InfoText());
+        }, 1.2f)
+        {
+            Size = new Vector2(InfoSize, InfoSize),
+            Padding = Vector2.zero,
+            Color = InfoColor,
+            // 当てている間はカードの「当てた」にしない (役職の一覧の右クリック = 出す/止める と重ねない)
+            OnHover = () =>
+            {
+                _infoOver = (this, b);
+                if (!Touch && b.BackRenderer) Tooltip.Show(b.BackRenderer.transform, InfoText());
+            },
+            OnUnhover = () =>
+            {
+                if (_infoOver.card == this) _infoOver = default;
+                if (!Touch) Tooltip.Hide();
+            },
+        };
+        b.Build(t, ctx, InfoSize, out _).transform.localPosition = pos;
+    }
+
+    // 札の字: 役職の説明 (色付きの名前・長い説明) と、今の出現率・人数と細かい設定
+    private string InfoText()
+    {
+        if (Entry.Role is not CustomRoles r) return null;
+        var sb = new System.Text.StringBuilder();
+        sb.Append(Utils.GetRoleInfoLongWithColor(r).Replace("\\n", "\n").TrimEnd());
+        sb.Append("\n<size=85%><#b7ff8c>■ ").Append(Translator.GetString("RoleDictionary.Settings")).Append("</color>\n");
+        sb.Append(Entry.Values).Append('\n');
+        if (Options.CustomRoleSpawnChances.TryGetValue(r, out var opt))
+        {
+            var lines = new System.Text.StringBuilder();
+            Utils.ShowChildrenSettings(opt, ref lines);
+            sb.Append(lines.ToString().TrimEnd());
+        }
+        if (!Touch)
+        {
+            bool host = AmongUsClient.Instance && AmongUsClient.Instance.AmHost;
+            sb.Append("\n<#8c8c8c>").Append(Translator.GetString(host ? "RoleCard.InfoRightClickHost" : "RoleCard.InfoRightClickSelf")).Append("</color>");
+        }
+        sb.Append("</size>");
+        return sb.ToString();
+    }
+
+    // 毎フレーム: 「?」に当てている間の右クリック = 役職の説明と設定をシステムメッセージで出す (ホストは全員・ほかは自分にだけ)
+    internal static void Tick()
+    {
+        var (card, b) = _infoOver;
+        if (card == null || !Input.GetMouseButtonDown(1)) return;
+        if (b == null || !b.BackRenderer || !b.BackRenderer.gameObject.activeInHierarchy || !card.Alive) { _infoOver = default; return; }
+        if (card.Entry.Role is CustomRoles r) Modules.RoleShare.Post(r);
     }
 
     private static SpriteRenderer Panel(Transform parent, string name, Vector2 size, float radius, int layer)
@@ -226,18 +309,24 @@ internal sealed class RoleCard : Widget
             return;
         }
         _meter = new CrewMeter(w, Entry.Color, _on, Chance, Entry.Count != null, Count, key == 3) { FontSize = 1.15f, Slim = true };
-        _lower.Screen.Set(new Stack(false, new Label(Clip(text, w, DescFont, 1), DescFont) { Width = w, Color = DescColor, Align = Align.Start }, _meter) { Gap = 0.02f, Width = w });
+        // 1 行に切った説明は折り返さない (折り返すと 2 行になり、下の人形と棒が押し出される)
+        _lower.Screen.Set(new Stack(false, new Label(Clip(text, w, DescFont, 1), DescFont) { Width = w, Color = DescColor, Align = Align.Start, NoWrap = true }, _meter) { Gap = 0.02f, Width = w });
     }
 
     // 入る分だけの字に切り、切ったら「…」を付ける (字の幅は見本の部品で測る)
+    // 字の幅は 1 字ずつ違うので、目安で切った後に「…」込みで測り直し、入るまで縮める (1 行の時は少し余白を残す)
     private static string Clip(string text, float width, float font, int lines)
     {
-        float room = width * lines - (lines > 1 ? width * 0.32f : 0f);
+        float room = lines > 1 ? width * lines - width * 0.32f : width * 0.95f;
         float all = Label.Measure(text, font, false);
         if (all <= room || text.Length < 4) return text;
-        int n = Math.Max(3, (int)(text.Length * room / all) - 1);
-        return text[..Math.Min(n, text.Length)].TrimEnd('、', '。', ' ', ',', '.') + "…";
+        int n = Math.Min(text.Length, Math.Max(2, (int)(text.Length * room / all)));
+        string cut = Cut(text, n);
+        while (n > 2 && Label.Measure(cut, font, false) > room) cut = Cut(text, --n);
+        return cut;
     }
+
+    private static string Cut(string text, int n) => text[..n].TrimEnd('、', '。', ' ', ',', '.') + "…";
 
     public void GrowIn(float delay) => _meter?.GrowIn(delay);
 

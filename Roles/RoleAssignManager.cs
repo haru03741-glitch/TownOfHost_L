@@ -137,6 +137,19 @@ namespace TownOfHostL.Roles
             if (Math.Max(r.min, r.max) != r.min) return null;
             return Math.Clamp(r.min, 0, Math.Max(0, players - 1));
         }
+        /// <summary>
+        /// MOD の無い客に送る「インポスター数」(本編のイントロの「この中に N 人」と、インポスターの味方の表示に使われる)。
+        /// L には本編のインポスター数の設定が無く 1 人のままなので、試合では実際の数を送る。
+        /// ランダムのアサインで数を伏せている時 (最少と最多が違う) は、実際の数が分からないよう最多を送る
+        /// </summary>
+        public static int VanillaImpostorCount()
+        {
+            var players = Main.AllPlayerControls.Where(p => !TownOfHostL.Core.CustomNetObject.Is(p)).ToArray();
+            int actual = players.Count(p => p.Is(CustomRoleTypes.Impostor));
+            if (KnownImpostorCount(players.Length) is int) return Math.Max(1, actual);
+            (int min, int max) r = PlayerCountComposition.IsOn ? PlayerCountComposition.Get(players.Length, CustomRoleTypes.Impostor) : RandomRange(CustomRoleTypes.Impostor);
+            return Math.Max(1, Math.Max(actual, Math.Clamp(r.max, 0, Math.Max(0, players.Length - 1))));
+        }
         static void WarnOverPlayers(int setCount, int playerCount)
         {
             var msg = string.Format(GetString("Warning.RoleCountOverPlayers"), setCount, playerCount);

@@ -35,7 +35,8 @@ public sealed class Pusher : RoleBase, IImpostor, IUsePhantomButton
 
     static OptionItem OptionKillCooldown;
     static OptionItem OptionPushCooldown;
-    enum OptionName { PusherCooldown }
+    enum OptionName { PusherCooldown, PusherShowPush }
+    static OptionItem OptionShowPush;
 
     static float killCooldown;
     static float pushCooldown;
@@ -46,6 +47,7 @@ public sealed class Pusher : RoleBase, IImpostor, IUsePhantomButton
             .SetValueFormat(OptionFormat.Seconds);
         OptionPushCooldown = FloatOptionItem.Create(RoleInfo, OptionName.PusherCooldown, new(0f, 180f, 2.5f), 15f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        OptionShowPush = BooleanOptionItem.Create(RoleInfo, OptionName.PusherShowPush, true, false);
     }
 
     enum PushTarget { Right, Left, Down, Up }
@@ -176,6 +178,7 @@ public sealed class Pusher : RoleBase, IImpostor, IUsePhantomButton
     void PushOffCliff(PlayerControl target, Vector2 pushPos)
     {
         Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} が {target.GetNameWithRole().RemoveHtmlTags()} を突き落としました", "Pusher");
+        if (OptionShowPush.GetBool()) TownOfHostL.Core.RoleFx.Push(target.transform.position);
         TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.Swing, target.GetTruePosition()); TownOfHostL.Modules.ClientEffects.MuteTeleport();
         target.RpcSnapTo(pushPos);
         _ = After(() =>
@@ -189,6 +192,7 @@ public sealed class Pusher : RoleBase, IImpostor, IUsePhantomButton
     void PushOffLadder(PlayerControl target, Ladder ladder)
     {
         Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} が {target.GetNameWithRole().RemoveHtmlTags()} を梯子から突き落としました", "Pusher");
+        if (OptionShowPush.GetBool()) TownOfHostL.Core.RoleFx.Push(target.transform.position);
         var bottom = (Vector2)ladder.Destination.transform.position + new Vector2(0f, -0.2f);
         TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.Swing, target.GetTruePosition()); TownOfHostL.Modules.ClientEffects.MuteTeleport();
         target.RpcSnapTo(bottom);

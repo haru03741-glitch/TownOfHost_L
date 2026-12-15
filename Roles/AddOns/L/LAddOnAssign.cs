@@ -27,6 +27,8 @@ public static class LAddOnAssign
             Bipolar.Assign(players);
             Exposure.Assign(players);
             Mistletoe.Assign(players);
+            // バウンティゲッサーはキルできる役職に付くので、役職のクラスを作った後に配る
+            BountyGuesser.Assign(players);
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(LAddOnAssign)); }
     }

@@ -23,6 +23,8 @@ public static class HamoCommands
     {
         // ゲッサー (属性・撃ち方をコマンドにした役職) の撃ち方。打った文は他の人に見せない
         new("/bt", "/guess") { Hidden = true, Usage = "CommandUsage.Guess", Host = GuessCommand.Run, Remote = GuessCommand.Run },
+        // バウンティゲッサーの推測 (番号か色)。打った文は他の人に見せない
+        new("/bg") { Hidden = true, Usage = "CommandUsage.BountyGuess", Host = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run, Remote = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run },
         new("/rule", "/rl") { Host = c => ShowRule(byte.MaxValue), Remote = c => ShowRule(c.Player.PlayerId), Restrictable = true },
         new("/s", "/set") { ForModerator = true, Usage = "CommandUsage.SetRule", Host = SetRule },
         new("/d", "/delete") { ForModerator = true, Host = DeleteRule },
@@ -175,7 +177,9 @@ public static class HamoCommands
         // 客の入力をホストの名前で全員へ流すので、色や大きさのタグは外す
         var question = string.Join(" ", c.Args.Skip(1)).RemoveHtmlTags();
         var answer = EightBallAnswers[IRandom.Instance.Next(EightBallAnswers.Length)];
-        Utils.SendMessage($"8ball {c.Player.GetPlainName()}「{question}」\n→ {answer}");
+        var text = $"8ball {c.Player.GetPlainName()}「{question}」\n→ {answer}";
+        // 幽霊が打った時は幽霊だけに見せる
+        ChatCommandTable.SendToSpeakerAudience(c.Player, to => Utils.SendMessage(text, to));
     }
 
     const int MaxDice = 1000000;
@@ -194,7 +198,9 @@ public static class HamoCommands
         if (max < min) (min, max) = (max, min);
         var result = IRandom.Instance.Next(min, max + 1);
         var colorName = Palette.GetColorName(c.Player.Data.DefaultOutfit.ColorId);
-        Utils.SendMessage(string.Format(GetString("Hamo.DiceResult"), c.Player.GetPlainName(), colorName, min, max, result));
+        var text = string.Format(GetString("Hamo.DiceResult"), c.Player.GetPlainName(), colorName, min, max, result);
+        // 幽霊が振った時は幽霊だけに見せる
+        ChatCommandTable.SendToSpeakerAudience(c.Player, to => Utils.SendMessage(text, to));
     }
 
     static void LobbyKillCooldown(ChatCommandContext c)

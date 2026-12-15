@@ -9,7 +9,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// 役職の元: SuperNewRoles の波動砲 (TownOfHost-hamo 経由)
+// 役職の元: Uchuaddon のノヴァ (作りは SuperNewRoles の波動砲を参考にした)
 // ノヴァ: 一直線上にビームを放つインポスター(星砲)。波動砲を参考にした作り。
 // ファントムのボタンでチャージを始める(チャージ中とビーム中はその場から動けない)。
 // チャージ中に歩こうとすると、照準(★)がその方向へ少しずつ回る。チャージが終わった後、もう一度ボタンを押すと向きが決まり、
@@ -40,6 +40,10 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         pierceWalls = OptionPierceWalls.GetBool();
         chargeTime = OptionChargeTime.GetFloat();
         fireDelay = OptionFireDelay.GetFloat();
+        showCannon = OptionShowCannon.GetBool();
+        chargeSeenByAll = OptionChargeSeenByAll.GetBool();
+        nearMissOn = OptionNearMiss.GetBool();
+        CustomRoleManager.LowerOthers.Add(GetLowerOthers);
     }
 
     public enum FireMode { Free, LeftRight, FourWay }
@@ -53,7 +57,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private static OptionItem OptionFireDelay;
     private static OptionItem OptionBeamLength;
     private static OptionItem OptionPierceWalls;
-    enum OptionName { NovaFireMode, NovaFireCooldown, NovaBeamSize, NovaChargeTime, NovaFireDelay, NovaBeamLength, NovaPierceWalls }
+    private static OptionItem OptionShowCannon;
+    private static OptionItem OptionChargeSeenByAll;
+    private static OptionItem OptionNearMiss;
+    enum OptionName { NovaFireMode, NovaFireCooldown, NovaBeamSize, NovaChargeTime, NovaFireDelay, NovaBeamLength, NovaPierceWalls, NovaShowCannon, NovaChargeSeenByAll, NovaNearMiss }
+    private static bool showCannon;
+    private static bool chargeSeenByAll;
+    private static bool nearMissOn;
 
     private static FireMode mode;
     private static float killCooldown;
@@ -71,7 +81,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     // 今回のビームが届く長さ(壁に当たったらそこまで)
     private float reach = 20f;
     // ビームが自分の体から少し前で始まるように
-    private const float BeamStart = 0.5f;
+    // 大砲を出す時は、砲口からビームが出るように見せる (当たりは前と同じで、体の前から全部)
+    private static float BeamStart => showCannon ? CannonForward + NovaCannon.Length * 0.5f - 0.15f : 0.5f;
     // チャージ中はほんの少しだけ歩けるようにして、歩こうとした向きを読む
     private const float AimSpeed = 0.15f;
     private const float AimDeadZone = 0.01f;
@@ -79,13 +90,18 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private const float AimLeash = 0.25f;
     // 照準が回る速さ(度/秒)。ちょっとだけ歩こうとすると、ちょっとだけ回るので、細かく合わせられる
     private const float AimTurnSpeed = 90f;
-    private const float GuideDistance = 1.3f;
+    // 大砲を出す時は、照準を砲口より先に置く (MOD を入れた人の照準も 2.3 先)
+    private static float GuideDistance => showCannon ? 2.3f : 1.3f;
+    // 大砲の真ん中を、体からどれだけ前に置くか (筒の後ろが体に少し重なる)
+    private static float CannonForward => NovaCannon.Length * 0.5f - 0.2f;
+    // 大砲の真ん中 (体の前・胸の高さ。2026-12-14 実機で、そのままだと腰の高さに見えたので少し上げる)
+    private Vector2 CannonCenter => (Vector2)Player.transform.position + Dir * CannonForward + Vector2.up * 0.15f;
     private const float GuideInterval = 0.1f;
     // 照準を動かし直すのは、向きがこれ以上変わった時だけ
     private const float GuideAngleStep = 1.5f;
     // チャージが終わってから、この秒数ボタンを押さなかったら自動で撃つ(ずっと止まったままにならないように)
     private const float MaxHoldTime = 10f;
-    // ビームの棒のダミーの数の上限。ダミーは全員分で 14 体までにしたいので、長い棒 (「—」) で少なく描く (2026-12-12)
+    // ビームの棒のダミーの数の上限。長い棒 (「—」) で少なく描く (2026-12-12。ノヴァのダミーは全員分で 14 体まで: NovaDummies)
     private const int MaxTiles = 5;
     // 壁を貫通する時はビームが長いので、1 体だけ多く出す
     private const int MaxTilesPierce = 6;
@@ -130,6 +146,18 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     // 0 番は照準、残りはビームの絵を貼るダミー
     private readonly List<NovaBeamTile> tiles = new();
     private bool tilesSpawned;
+    // 大砲 (CNO 最大 3 体)。撃ち終わった後は少しの間、冷えた色で残す
+    private NovaCannon cannon;
+    private float cannonParkAt;
+    private NovaCannon.Glow chargeGlow;
+    // 周りの人に見せるチャージのゲージ (0〜GaugeSteps) と、発射までの秒
+    private const int GaugeSteps = 6;
+    private int shownGauge = -1;
+    private int shownFireSec = -1;
+    // ビームをぎりぎりでかわした人 (名前の下に出す・いつまで)
+    private readonly Dictionary<byte, float> nearMiss = new();
+    private const float NearMissWidth = 1.2f;
+    private const float NearMissTime = 2.5f;
 
     private static void SetupOptionItem()
     {
@@ -147,6 +175,9 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         OptionBeamLength = FloatOptionItem.Create(RoleInfo, OptionName.NovaBeamLength, new(5f, 40f, 2.5f), 20f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionPierceWalls = BooleanOptionItem.Create(RoleInfo, OptionName.NovaPierceWalls, true, false);
+        OptionShowCannon = BooleanOptionItem.Create(RoleInfo, OptionName.NovaShowCannon, true, false);
+        OptionChargeSeenByAll = BooleanOptionItem.Create(RoleInfo, OptionName.NovaChargeSeenByAll, true, false);
+        OptionNearMiss = BooleanOptionItem.Create(RoleInfo, OptionName.NovaNearMiss, true, false);
     }
 
     public float CalculateKillCooldown() => killCooldown;
@@ -183,6 +214,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         lastShownAngle = int.MinValue;
         nextGuideAt = 0f;
         guideAngle = float.NaN;
+        chargeGlow = NovaCannon.Glow.Dim;
+        shownGauge = -1;
         SetSpeed(AimSpeed);
         ShowGuide(NovaBeamTile.Style.Guide);
         ClientEffects.Charge(Player, chargeTime + fireDelay, new Color(0.5f, 0.94f, 1f), TownOfHostL.Core.ChargeAura.Style.Star, Player.cosmetics.FlipX);
@@ -249,6 +282,16 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || player != Player) return;
+        if (nearMiss.Count > 0 && nearMiss.Values.Any(t => Time.time >= t))
+        {
+            foreach (var id in nearMiss.Where(p => Time.time >= p.Value).Select(p => p.Key).ToList()) nearMiss.Remove(id);
+            Utils.NotifyRoles(ForceLoop: true);
+        }
+        if (cannonParkAt > 0f && Time.time >= cannonParkAt)
+        {
+            cannonParkAt = 0f;
+            if (!(charging || waiting || beaming)) cannon?.Park();
+        }
         if (!Player.IsAlive())
         {
             if (charging || waiting || beaming) Stop();
@@ -268,6 +311,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             tilesSpawned = true;
             NovaBeamTile.SetupPixel(beamSize);
             for (var i = 0; i < TileCount(); i++) tiles.Add(new NovaBeamTile());
+            // 大砲はビームの後に作る (ノヴァのダミーは全員分で NovaDummies.Max 体まで。足りない時は大砲が欠ける)
+            if (showCannon) cannon = new NovaCannon();
         }
         // チャージ中・発射待ちに梯子などへ乗ったら、取り消す
         if ((charging || waiting) && OnLadder())
@@ -287,6 +332,11 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
                 ShowGuide(NovaBeamTile.Style.Guide);
             }
             if (Time.time >= chargeUntil + MaxHoldTime) { Player.RpcResetAbilityCooldown(); StartWait(); return; }
+            var progress = chargeTime <= 0f ? 1f : Mathf.Clamp01(1f - (chargeUntil - Time.time) / chargeTime);
+            var glow = progress >= 1f ? NovaCannon.Glow.Ready : progress >= 0.5f ? NovaCannon.Glow.Charge : NovaCannon.Glow.Dim;
+            if (glow != chargeGlow) { chargeGlow = glow; ShowCannon(glow); }
+            var gauge = Mathf.FloorToInt(progress * GaugeSteps);
+            if (chargeSeenByAll && gauge != shownGauge) { shownGauge = gauge; Utils.NotifyRoles(ForceLoop: true); }
             var sec = Mathf.CeilToInt(Mathf.Max(0f, chargeUntil - Time.time));
             var shownAngle = ShownAngle();
             if (sec != lastShownSec || (shownAngle != lastShownAngle && Time.time >= nextGuideAt - GuideInterval * 0.5f))
@@ -299,6 +349,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         else if (waiting)
         {
             if (Time.time >= fireAt) { Fire(); return; }
+            var fireSec = Mathf.CeilToInt(Mathf.Max(0f, fireAt - Time.time));
+            if (fireSec != shownFireSec) { shownFireSec = fireSec; Utils.NotifyRoles(ForceLoop: chargeSeenByAll, SpecifySeer: chargeSeenByAll ? null : Player); }
             if (Time.time >= nextPulseAt && tiles.Count > 0)
             {
                 nextPulseAt = Time.time + PulseGap;
@@ -346,6 +398,15 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         tiles[0].SetStyle(style);
         guideBody = Player.transform.position;
         tiles[0].MoveTo(guideBody + Dir * GuideDistance);
+        ShowCannon(style == NovaBeamTile.Style.Locked ? NovaCannon.Glow.Locked : chargeGlow);
+    }
+
+    // 大砲を体の前に、今の向きで出す
+    private void ShowCannon(NovaCannon.Glow glow)
+    {
+        if (cannon == null) return;
+        cannonParkAt = 0f;
+        cannon.Show(CannonCenter, angle, glow);
     }
 
     // 向きを決めた: その場で完全に止まり、照準の★を赤くして、少し待ってから撃つ
@@ -354,6 +415,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         charging = false;
         waiting = true;
         fireAt = Time.time + fireDelay;
+        shownFireSec = -1;
         nextAlarmAt = 0f;
         nextPulseAt = Time.time + PulseGap;
         pulseAlt = false;
@@ -372,6 +434,15 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
 
     private void Stop()
     {
+        // 撃ち終わった時は、大砲を冷えた色にして少し残す。取り消しや会議の時はすぐしまう
+        if (beaming && cannon != null && Player.IsAlive() && !GameStates.IsMeeting)
+        {
+            cannon.Show(CannonCenter, angle, NovaCannon.Glow.Cool);
+            cannonParkAt = Time.time + 1.2f;
+        }
+        else cannon?.Park();
+        shownGauge = -1;
+        shownFireSec = -1;
         charging = false;
         waiting = false;
         beaming = false;
@@ -393,7 +464,14 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         SetSpeed(Main.MinSpeed);
         Utils.AllPlayerKillFlash();
         reach = BeamReach();
-        if (tiles.Count > 0) tiles[0].Park();
+        // 照準のダミーは、砲口の光 (星の形) にして撃っている間だけ出す
+        if (tiles.Count > 0)
+        {
+            if (showCannon) tiles[0].ShowFlash(Player.transform.position + (Vector3)(Dir * (CannonForward + NovaCannon.Length * 0.5f)));
+            else tiles[0].Park();
+        }
+        ShowCannon(NovaCannon.Glow.Fire);
+        if (nearMissOn) MarkNearMiss();
         ClientEffects.ChargeStop(Player);
         ClientEffects.NovaClear(Player);
         ClientEffects.Beam(Player, anchor + Dir * BeamStart, angle, reach - BeamStart, beamSize + 0.9f, BeamTime);
@@ -501,6 +579,48 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     {
         foreach (var tile in tiles) tile.Remove();
         tiles.Clear();
+        cannon?.Remove();
+        cannon = null;
+        cannonParkAt = 0f;
+    }
+
+    // ビームの帯のすぐ外にいて当たらなかった人を覚える (名前の下に「ニアミス」と出す)
+    private void MarkNearMiss()
+    {
+        var dir = Dir;
+        var hit = beamSize * 0.5f + 0.3f;
+        var changed = false;
+        foreach (var target in Main.AllAlivePlayerControls)
+        {
+            if (target == null || target == Player || Player.IsTeammate(target)) continue;
+            var to = target.GetTruePosition() - anchor;
+            var along = Vector2.Dot(to, dir);
+            if (along <= 0f || along > reach) continue;
+            var side = (to - dir * along).magnitude;
+            if (side <= hit || side > hit + NearMissWidth) continue;
+            nearMiss[target.PlayerId] = Time.time + NearMissTime;
+            changed = true;
+        }
+        if (changed) Utils.NotifyRoles(ForceLoop: true);
+    }
+
+    // ほかの人から見たノヴァの名前の下 (チャージのゲージ・発射の警告・撃っている間) と、ニアミスした人の名前の下
+    private string GetLowerOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
+    {
+        seen ??= seer;
+        if (isForMeeting || seen == null) return "";
+        if (nearMiss.TryGetValue(seen.PlayerId, out var until) && Time.time < until && seen.IsAlive())
+            return "<#9CF>" + TownOfHostL.Translator.GetString("NovaNearMissText") + "</color>";
+        if (!chargeSeenByAll || seen != Player || seer == Player || !Player.IsAlive()) return "";
+        if (charging)
+        {
+            var full = Mathf.Clamp(shownGauge, 0, GaugeSteps);
+            if (full >= GaugeSteps) return "<#FFF>" + TownOfHostL.Translator.GetString("NovaSeenMax") + "</color>";
+            return "<#5EF>" + string.Format(TownOfHostL.Translator.GetString("NovaSeenCharge"), new string('■', full) + "<#345>" + new string('□', GaugeSteps - full) + "</color>") + "</color>";
+        }
+        if (waiting) return "<#F24>" + string.Format(TownOfHostL.Translator.GetString("NovaSeenFire"), Mathf.Max(0, shownFireSec)) + "</color>";
+        if (beaming) return "<#7FF>" + TownOfHostL.Translator.GetString("NovaSeenBeam") + "</color>";
+        return "";
     }
 
     public override void OnDestroy()
@@ -514,6 +634,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             ClientEffects.NovaClear(Player);
         }
         RemoveTiles();
+        CustomRoleManager.LowerOthers.Remove(GetLowerOthers);
     }
 
     // 会議が始まる前にダミーを消し、会議の後にまた出す
@@ -548,9 +669,34 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
 // ノヴァのビームの絵を貼るダミー(0 番は照準の★)。使わない時は、マップの外へ置いておく。
 // 文字そのものは透明にして、後ろの塗り(mark)だけでマス目を塗る(文字だと黒いふちが付いて、つなぎ目が見えてしまうため)。
 // CNO (Core.CustomNetObject) の名前の絵で描く。なめらかなビームの棒はどれも同じ絵なので、まとめて 1 つの包みで送る。
+/// <summary>
+/// ノヴァ (全員分) が使うダミー (CNO)。全体の上限 (80 体) とは別に、ノヴァだけは全員分で <see cref="Max"/> 体までにする
+/// (2026-12-15 ユーザーの指示: 全体の上限を戻しても、ノヴァの見た目と負荷は 14 体までの時と同じにする)。
+/// 足りない時は null を返す (ビームの棒や大砲の部品が欠ける。14 体の時と同じ)。
+/// </summary>
+internal static class NovaDummies
+{
+    public const int Max = 14;
+    private static readonly List<TownOfHostL.Core.CustomNetObject> alive = new();
+
+    public static TownOfHostL.Core.CustomNetObject Create(string sprite, Vector2 position, byte bodyColorId)
+    {
+        // 消えた物 (試合の終わりに CNO の側で全部消える分も) は数えない
+        alive.RemoveAll(c => c == null || c.IsGone);
+        if (alive.Count >= Max)
+        {
+            Logger.Info($"ノヴァのダミーは {Max} 体までなので作りません", "Nova");
+            return null;
+        }
+        var cno = TownOfHostL.Core.CustomNetObject.Create(sprite, position, bodyColorId);
+        if (cno != null) alive.Add(cno);
+        return cno;
+    }
+}
+
 public sealed class NovaBeamTile
 {
-    public enum Style { Hidden, Guide, Locked, Beam }
+    public enum Style { Hidden, Guide, Locked, Beam, Flash }
 
     // 絵 1 枚のマス目の数(縦横)。名前の長さの上限に収まる大きさにしている
     public const int Grid = 10;
@@ -707,7 +853,7 @@ public sealed class NovaBeamTile
 
     public NovaBeamTile()
     {
-        cno = TownOfHostL.Core.CustomNetObject.Create("", ParkPos, BodyColor);
+        cno = NovaDummies.Create("", ParkPos, BodyColor);
         // MOD を入れている人とホストは自前の演出でビームを描くので、CNO は隠す
         if (cno != null) cno.Spawned = c => { if (ClientEffects.BeamOn) ClientEffects.HideDummy(c.NetId); };
     }
@@ -792,6 +938,28 @@ public sealed class NovaBeamTile
         return any ? sb.Append("</size>").ToString() : null;
     }
 
+    // 砲口の光: 白い芯と水色の光の筋の星
+    private static readonly string[] FlashGrid =
+    {
+        "...c...",
+        "c..c..c",
+        ".cwwwc.",
+        "ccwwwcc",
+        ".cwwwc.",
+        "c..c..c",
+        "...c...",
+    };
+    private static string flashName;
+    private static string FlashName => flashName ??= TownOfHostL.Core.PixelArt.Build(FlashGrid, c => c == 'w' ? "#FFF" : "#7EF", GuidePixel, GuideLift);
+
+    // 砲口の光を point に出す
+    public void ShowFlash(Vector2 point)
+    {
+        style = Style.Flash;
+        cno?.ChangeSprite(FlashName);
+        MoveTo(point);
+    }
+
     public void SetStyle(Style next, bool alt = false)
     {
         style = next;
@@ -842,4 +1010,178 @@ public sealed class NovaBeamTile
     }
 
     public void Remove() => cno?.Despawn();
+}
+
+// ノヴァの大砲 (本家 SuperNewRoles の星砲の見た目: 白い筒に黒い帯・水色のふち・砲口に十字の羽)。
+// CNO の名前のドット絵で描き、撃つ向きに合わせて絵ごと回す (回した絵をマス目に取り直す)。MOD を入れていない人にも見える。
+// 名前の絵は 600 バイトまでなので、回した絵を上から何行かずつに分けて最大 3 体の CNO に貼る。
+// 3 体は同じ場所に置き、行の高さだけ lift でずらして 1 枚の絵に見せる。
+// CNO の絵の包みは全体で 0.2 秒に 1 回しか送れないので、向きは 15 度ごとにまとめ、変わった時だけ描き直す。
+public sealed class NovaCannon
+{
+    public enum Glow { Dim, Charge, Ready, Locked, Fire, Cool }
+
+    // 右向き (撃つ向き = 右)。W 白い筒・K 黒い帯と羽・C 水色のふち・M 砲口の光
+    private static readonly string[] Shape =
+    {
+        "............K...",
+        "CCCCCCCCCCC.KK..",
+        "WWKWWWWWKWWWKK.K",
+        "WWKWWWWWKWWWWMKK",
+        "WWKWWWWWKWWWKK.K",
+        "CCCCCCCCCCC.KK..",
+        "............K...",
+    };
+    // 下げ方は照準で実機に合わせた値 (em なので、大きさを変えても同じ割合で下がる)
+    private const string Size = "1.6";
+    private const float Lift = -2.6f;
+    /// <summary>ドット 1 つのワールドでの長さ (大きさ 1 につき約 0.052。2026-12-14 実機で、大きさ 2.4 の 1 点が 0.125 だった)</summary>
+    public const float PixelWorld = 1.6f * 0.052f;
+    /// <summary>筒の長さ (ワールド)</summary>
+    public static float Length => Shape[0].Length * PixelWorld;
+    private const int MaxParts = 3;
+    // CNO が送る時に行ごとの下げる量を書き足すので、600 より少し小さくしておく
+    private const int PartBytes = 550;
+    private const int AngleStep = 15;
+    private const byte BodyColor = 7;
+    private static readonly Vector2 ParkPos = new(50f, 46f);
+
+    private readonly List<TownOfHostL.Core.CustomNetObject> parts = new();
+    private static readonly Dictionary<(int, Glow), string[]> cache = new();
+    private int shownAngle = int.MinValue;
+    private Glow shownGlow;
+    private Vector2 shownAt;
+    private bool parked = true;
+
+    public NovaCannon()
+    {
+        for (var i = 0; i < MaxParts; i++)
+        {
+            var c = NovaDummies.Create("", ParkPos, BodyColor);
+            if (c != null) parts.Add(c);
+        }
+    }
+
+    public static int Quantize(float angle) => ((Mathf.RoundToInt(angle / AngleStep) * AngleStep) % 360 + 360) % 360;
+
+    /// <summary>筒の真ん中を center に置き、angle (度・0 が右) へ向ける</summary>
+    public void Show(Vector2 center, float angle, Glow glow)
+    {
+        if (parts.Count == 0) return;
+        var q = Quantize(angle);
+        if (parked || q != shownAngle || glow != shownGlow)
+        {
+            var arts = Art(q, glow);
+            for (var i = 0; i < parts.Count; i++)
+                if (i < arts.Length) parts[i].ChangeSprite(arts[i]);
+            shownAngle = q;
+            shownGlow = glow;
+            if (parked || Vector2.Distance(shownAt, center) > 0.01f)
+                for (var i = 0; i < parts.Count; i++) parts[i].MoveTo(i < arts.Length ? center : ParkPos);
+            else
+                for (var i = arts.Length; i < parts.Count; i++) parts[i].MoveTo(ParkPos);
+            shownAt = center;
+            parked = false;
+            return;
+        }
+        if (Vector2.Distance(shownAt, center) < 0.01f) return;
+        var used = Art(q, glow).Length;
+        for (var i = 0; i < used && i < parts.Count; i++) parts[i].MoveTo(center);
+        shownAt = center;
+    }
+
+    public void Park()
+    {
+        if (parked) return;
+        parked = true;
+        foreach (var p in parts) p.MoveTo(ParkPos);
+    }
+
+    public void Remove()
+    {
+        foreach (var p in parts) p.Despawn();
+        parts.Clear();
+    }
+
+    private static string Paint(char c, Glow glow) => c switch
+    {
+        'W' => glow == Glow.Cool ? "#BBB" : "#FFF",
+        'K' => "#234",
+        'C' => glow switch
+        {
+            Glow.Locked => "#F46",
+            Glow.Fire => "#FFF",
+            Glow.Cool => "#689",
+            _ => "#5EF",
+        },
+        _ => glow switch // 砲口の光
+        {
+            Glow.Dim => "#345",
+            Glow.Charge => "#5EF",
+            Glow.Ready => "#FFF",
+            Glow.Locked => "#F24",
+            Glow.Fire => "#FFF",
+            _ => "#555",
+        },
+    };
+
+    // 回した絵を、上から 550 バイトに収まる行ずつに分けて組む
+    private static string[] Art(int angle, Glow glow)
+    {
+        if (cache.TryGetValue((angle, glow), out var hit)) return hit;
+        var rows = Raster(angle);
+        var list = new List<string>();
+        var mid = (rows.Count - 1) / 2f;
+        var a = 0;
+        while (a < rows.Count && list.Count < MaxParts)
+        {
+            string best = null;
+            var bestEnd = a;
+            for (var b = a; b < rows.Count; b++)
+            {
+                var lift = Lift + (mid - (a + b) / 2f) * TownOfHostL.Core.PixelArt.Pixel;
+                var s = TownOfHostL.Core.PixelArt.Build(rows.GetRange(a, b - a + 1).ToArray(), c => Paint(c, glow), Size, lift);
+                if (Encoding.UTF8.GetByteCount(s) > PartBytes) break;
+                best = s;
+                bestEnd = b;
+            }
+            if (best == null) break;
+            list.Add(best);
+            a = bestEnd + 1;
+        }
+        var arts = list.ToArray();
+        cache[(angle, glow)] = arts;
+        return arts;
+    }
+
+    // 右向きの絵を angle 度回して、マス目に取り直す (マスの真ん中が元の絵のどの点に当たるかを見る)
+    private static List<string> Raster(int angle)
+    {
+        int w = Shape[0].Length, h = Shape.Length;
+        float cx = (w - 1) / 2f, cy = (h - 1) / 2f;
+        float ox = w % 2 == 0 ? 0.5f : 0f, oy = h % 2 == 0 ? 0.5f : 0f;
+        float rad = angle * Mathf.Deg2Rad, ca = Mathf.Cos(rad), sa = Mathf.Sin(rad);
+        var r = Mathf.CeilToInt(Mathf.Sqrt(w * w + h * h) / 2f) + 1;
+        var rows = new List<string>();
+        var sb = new StringBuilder();
+        for (var y = r; y >= -r; y--)
+        {
+            sb.Clear();
+            for (var x = -r; x <= r; x++)
+            {
+                float px = x + ox, py = y - oy;
+                float u = px * ca + py * sa, v = -px * sa + py * ca;
+                int i = Mathf.FloorToInt(cx + u + 0.5f), j = Mathf.FloorToInt(cy - v + 0.5f);
+                sb.Append(i >= 0 && i < w && j >= 0 && j < h ? Shape[j][i] : '.');
+            }
+            rows.Add(sb.ToString());
+        }
+        // 上下の空の行は、上と下で同じ数だけ落とす (真ん中の行を変えない)
+        while (rows.Count > 2 && rows[0].Trim('.').Length == 0 && rows[^1].Trim('.').Length == 0)
+        {
+            rows.RemoveAt(rows.Count - 1);
+            rows.RemoveAt(0);
+        }
+        return rows;
+    }
 }

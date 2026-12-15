@@ -81,6 +81,17 @@ public class GameSettingMenuPatch
     const float SearchBoxWidth = 2.1f;
     static readonly Vector2 JumpButtonPosition = new(-0.47f, 2.6f);
     const float SearchBoxHeight = 0.42f;
+    // チュートリアルの「使い方」ボタン (項目へ移動のボタンの右)
+    const float TourButtonX = 0.82f;
+
+    // 左の列にその頁のボタンがあるか (今のモードに無い頁はボタンが無い)。チュートリアルが使う
+    internal static bool HasTab(int tabNum) => tabNum == 1 || Cats.Any(c => c.TabNum == tabNum);
+
+    // 左の列のボタンを押した時と同じように頁を替える
+    internal static void OpenTab(int tabNum)
+    {
+        if (OpenMenu && HasTab(tabNum)) OpenMenu.ChangeTab(tabNum, false);
+    }
 
     // 左の列のボタン (押すと出すタブの番号)
     sealed class Cat
@@ -591,6 +602,8 @@ public class GameSettingMenuPatch
             Translator.GetString("MenuSearch.Hint"), OnSearchChanged);
         SettingsUI.JumpMenu.Create(buttonParent, new Vector3(JumpButtonPosition.x, JumpButtonPosition.y, searchPos.z), __instance.gameObject.layer);
         SettingsUI.RolePickMenu.Create(__instance.transform, __instance.gameObject.layer, 0f);
+        // 「使い方」ボタン (項目へ移動の右) とチュートリアルの窓。初めて開いた時は窓を自動で出す
+        SettingsUI.SettingsTour.Create(buttonParent, new Vector3(TourButtonX, SearchBoxPosition.y, searchPos.z), __instance.transform, __instance.gameObject.layer);
 
         // 大きな分かれ道の札と、板の下の操作の案内
         SettingsUI.VanillaArt.Prepare();

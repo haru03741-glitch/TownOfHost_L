@@ -38,12 +38,13 @@ static class SystemChatStylePatch
             LineSpacing = t.lineSpacing;
             Style = t.fontStyle;
         }
+        // 色は戻さない。普通の書き込みでは本編の SetName がその人の色 (インポスターの赤・役職の色) を先に入れているので、
+        // 前の色で上書きすると名前が白っぽく薄くなる
         public void Restore(TextMeshPro t)
         {
             t.font = Font;
             t.fontSharedMaterial = Material;
             t.outlineWidth = Outline;
-            t.color = Color;
             t.lineSpacing = LineSpacing;
             t.fontStyle = Style;
         }
@@ -69,7 +70,11 @@ static class SystemChatStylePatch
         if (!system)
         {
             restyledText.Remove(id);
-            if (styled.Remove(id, out var orig)) orig.Restore(name);
+            if (styled.Remove(id, out var orig))
+            {
+                orig.Restore(name);
+                Realign(__instance);
+            }
             return;
         }
         if (!styled.ContainsKey(id)) styled[id] = new Original(name);
@@ -82,6 +87,19 @@ static class SystemChatStylePatch
         name.lineSpacing = 0f;
         name.text = Restyle(text);
         restyledText[id] = name.text;
+        Realign(__instance);
+    }
+
+    /// <summary>
+    /// 字体や行の間を替えた後は、TextMeshPro の形 (textInfo) が描くまで古いままなので、すぐ作り直してから吹き出しを並べ直す。
+    /// 並べ直さないと、吹き出しの高さが替える前の文の高さで決まり、長い返事の下が切れたり、
+    /// 使い回した吹き出しで普通の書き込みの名前が上にずれて切れたりする
+    /// </summary>
+    static void Realign(ChatBubble bubble)
+    {
+        bubble.NameText.ForceMeshUpdate();
+        if (bubble.TextArea != null) bubble.TextArea.ForceMeshUpdate();
+        bubble.AlignChildren();
     }
 
     // 行の間の指定は名前用の字に合わせて詰めてあるので外し、字体の決まった行の間にする

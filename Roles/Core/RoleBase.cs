@@ -413,6 +413,9 @@ public abstract class RoleBase : IDisposable
     /// 会議の中で使う能力・狙われた時に勝手に減る守りは、押すボタンが無いので数えない
     /// </summary>
     public virtual int? UsesRemaining => null;
+    /// <summary>盗人 (<see cref="TownOfHostL.Roles.Impostor.Thief"/>) に能力の残り回数を 1 つ盗まれた時 (ホストのみ)。
+    /// 盗める役職は回数を 1 減らして true を返す。残りが無い・盗めない役職は false</summary>
+    public virtual bool StealOneUse() => false;
     /// <summary>残り回数をキルボタンに出すか。出さない時は能力ボタンに出す</summary>
     public virtual bool UsesOnKillButton => !HasAbility;
     /// <summary>残り回数をペットのボタンに出すか。既定は、ペットで能力を使っていて能力ボタンを持たない時</summary>

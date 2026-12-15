@@ -663,6 +663,7 @@ static partial class ExtendedPlayerControl
         if (TownOfHostL.Roles.Impostor.EvilCommander.TryGetKillCooldownOverride(player.PlayerId, out var overridden))
             Main.AllPlayerKillCooldown[player.PlayerId] = overridden;
         TownOfHostL.Roles.Madmate.MadDevote.AdjustKillCooldown(player);
+        TownOfHostL.Roles.Madmate.MadBanana.AdjustKillCooldown(player);
         TownOfHostL.Roles.Impostor.Sacrificer.AdjustKillCooldown(player);
         TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);

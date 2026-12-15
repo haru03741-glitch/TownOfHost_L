@@ -220,4 +220,6 @@ public enum CountTypes
     StandMaster,
     // TownOfHost_Pko から移植
     Dracula,
+    // TownOfHost-hamo から移植 (アライグマの親・子)
+    Raccoon,
 }

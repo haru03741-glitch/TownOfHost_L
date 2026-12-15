@@ -43,6 +43,14 @@ namespace TownOfHostL.Patches
             if (!GameStates.IsInGame || __instance.NameText == null) return;
             var text = __instance.NameText.text;
             if (string.IsNullOrEmpty(text) || text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal)) return;
+            // 会議の名前は本編の客の画面で赤くならないよう白の色で囲って送っている (NameColorManager.PlainMeetingName)。
+            // 白い吹き出しの上では白い名前が見えなくなるので、吹き出しでは囲いを外して本編の名前の色で出す
+            const string WhiteOpen = "<color=#ffffff>";
+            if (text.StartsWith(WhiteOpen, System.StringComparison.OrdinalIgnoreCase) && text.EndsWith("</color>", System.StringComparison.Ordinal))
+            {
+                text = text[WhiteOpen.Length..^"</color>".Length];
+                __instance.NameText.text = text;
+            }
             if (text.IndexOfAny(new[] { '\r', '\n' }) < 0 && !text.Contains("<br>")) return;
             var one = System.Text.RegularExpressions.Regex.Replace(text, @"\s*(\r\n|\r|\n|<br>)\s*", " ").Trim();
             __instance.NameText.text = one;

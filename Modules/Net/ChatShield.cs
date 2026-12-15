@@ -66,7 +66,7 @@ public static class ChatShield
 
     /// <summary>
     /// 今の場面 (会議・ロビー) でコマンド隠しが設定で ON になっている。隠しが効いていない瞬間 (会議の始まりの待ち・投票の結果の間・
-    /// 会議で死んでいる本編の客など) は、押し出しの設定と関係なく押し出して埋める (ChatPushOut.PushOutForHiddenCommand)
+    /// 会議で死んでいる本編の客など) は、押し出しの設定が ON なら押し出して埋める (ChatPushOut.PushOutForHiddenCommand)
     /// </summary>
     public static bool Configured
     {

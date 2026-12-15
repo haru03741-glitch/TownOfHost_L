@@ -260,7 +260,8 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         LeftAliveTime = Mathf.Clamp(LeftAliveTime + satiety * SatietyRate, 0f, MaxSatiety * SatietyRate);
         RefreshDisplay(force: true);
     }
-    bool Won => Player.IsAlive() && Satiety > RequiredSatiety;
+    // 説明どおり「設定以上」で勝ち (ちょうど設定の値でも勝つ)
+    bool Won => Player.IsAlive() && Satiety >= RequiredSatiety;
 
     string lastShown;
     void RefreshDisplay(bool force = false)
@@ -273,7 +274,7 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     internal string SatietyText()
     {
         var s = Mathf.Max(0f, Satiety);
-        var color = s > RequiredSatiety ? RoleInfo.RoleColorCode : "#ff8080";
+        var color = s >= RequiredSatiety ? RoleInfo.RoleColorCode : "#ff8080";
         return $"<{color}>({s:F1}/{MaxSatiety:0.##})</color>";
     }
     #endregion
@@ -602,7 +603,16 @@ public static class SpectreDishes
         }
         foreach (var pos in picked)
         {
-            var dish = new Dish { Id = All.Count, Position = pos };
+            // 皿の絵 (CNO) を出せない時 (CNO は部屋全体で 80 体まで。ほかの役職の CNO で埋まっている時) は、その皿を置かない。
+            // 見えない皿が食べられてしまわないように、絵を作れた皿だけを使う
+            var id = All.Count;
+            var cno = CustomNetObject.Create(id % 2 == 0 ? FullSprite : EmptySprite, pos);
+            if (cno == null)
+            {
+                Logger.Warn($"皿の絵を出せないので、残りの皿 ({picked.Count - id} 枚) は置かない", "Spectre");
+                break;
+            }
+            var dish = new Dish { Id = id, Position = pos, Cno = cno };
             All.Add(dish);
             if (dish.Id % 2 == 0)
             {
@@ -614,7 +624,6 @@ public static class SpectreDishes
                 dish.Ate = true;
                 dish.RespawnCooldown = Spectre.FriesReplenishmentCooldown * InitialRespawnCoeff[Math.Min(dish.Id / 2, InitialRespawnCoeff.Length - 1)];
             }
-            dish.Cno = CustomNetObject.Create(dish.Ate ? EmptySprite : FullSprite, pos);
         }
         Logger.Info($"皿を {All.Count} 枚置いた", "Spectre");
     }
