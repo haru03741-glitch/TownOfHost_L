@@ -562,6 +562,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     /// バナナのプレートの人の欄だけ、会議の画面ができた後に読み直す (MOD を入れた人の画面それぞれで)
     /// </summary>
     [HarmonyLib.HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class MeetingPlatePatch
     {
         public static void Postfix(MeetingHud __instance)
