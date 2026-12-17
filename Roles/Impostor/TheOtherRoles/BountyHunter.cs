@@ -179,6 +179,13 @@ public sealed class BountyHunter : RoleBase, IImpostor
         return target;
     }
     public override string GetAbilityButtonText() => GetString("BountyHunterChangeButtonText");
+    // 当たり外れのクールは次のキルまでの物。会議明けは本編と同じくふつうのクールで数え直させる
+    public override void OnStartMeeting()
+    {
+        if (!Player.IsAlive()) return;
+        Player.ResetKillCooldown();
+        Player.SyncSettings();
+    }
     public override void AfterMeetingTasks()
     {
         if (Player.IsAlive())

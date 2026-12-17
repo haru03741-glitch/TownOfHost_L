@@ -244,6 +244,10 @@ public sealed class Evilgambler : RoleBase, IImpostor
     {
         slotFrame = -1;
         slotShown = "";
+        // 賭けで決まったクールは次のキルまでの物。会議明けはふつうのクールで数え直させる
+        if (!Player.IsAlive()) return;
+        Player.ResetKillCooldown();
+        Player.SyncSettings();
     }
 
     public override void AfterMeetingTasks()
