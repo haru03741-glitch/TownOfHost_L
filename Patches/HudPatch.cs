@@ -35,7 +35,7 @@ class HudManagerPatch
     public static void StartPostfix(HudManager __instance)
     {
         CreateOptionShower(__instance);
-        optionShowerText.transform.position = new Vector3(-3.3f, 2.85f, 1f);
+        optionShowerText.transform.position = new Vector3(OptionShowerLeft(Vector3.zero), 2.85f, 1f);
     }
 
     /// <summary>TOHL が休んでいる間に HudManager が作られた時に、戻ってから作る。</summary>
@@ -45,7 +45,16 @@ class HudManagerPatch
         CreateOptionShower(hud);
         // HUD はカメラと一緒に動き、この時のカメラは原点にいない。Start の時と同じ見た目の位置になるよう HUD からの相対で置く
         var hudPos = hud.transform.position;
-        optionShowerText.transform.position = new Vector3(hudPos.x - 3.3f, hudPos.y + 2.85f, 1f);
+        optionShowerText.transform.position = new Vector3(OptionShowerLeft(hudPos), hudPos.y + 2.85f, 1f);
+    }
+
+    // 設定の一覧の左端。文の枠の左端を置き場所に合わせ (CreateOptionShower で pivot の x を 0 に)、画面の左の端から少し内へ置く。
+    // 決まった座標に置くと、枠の幅と画面の縦横比によっては先頭の字が画面の外へ切れる
+    static float OptionShowerLeft(Vector3 hudPos)
+    {
+        var cam = Camera.main;
+        float halfWidth = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect : 3f * 16f / 9f;
+        return hudPos.x - halfWidth + 0.15f;
     }
 
     private static void CreateOptionShower(HudManager __instance)
@@ -57,6 +66,8 @@ class HudManagerPatch
             alignment: TextAlignmentOptions.TopLeft,
             setActive: false,
             parent: __instance.transform);
+        var rect = optionShowerText.rectTransform;
+        rect.pivot = new Vector2(0f, rect.pivot.y);
         lastOptionText = null;
     }
     static float nextAliveCountAt;
