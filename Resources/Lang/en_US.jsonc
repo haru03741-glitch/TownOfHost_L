@@ -10134,11 +10134,9 @@
     "",
     "To opt out, turn off \"Attach my log to guest reports\" in \"TOH_L Options\" of the settings menu.",
     "",
-    "Also, at the end of each game you host, the role results and a replay of the game (names, movement and meeting chat) are sent. The buttons below do not stop this."
+    "Also, at the end of each game you host, the role results and a replay of the game (names, movement and meeting chat) are sent."
   ],
-  "DataNotice.Hint": "Choose below whether to send it.",
-  "DataNotice.Off": "Don't send",
-  "DataNotice.Keep": "Send",
+  "DataNotice.Close": "Close",
   "Report.KindBug": "Bug",
   "Report.KindRequest": "Request",
   "Report.FormRequest": "Request / idea",

@@ -9,8 +9,8 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// TOHL の開発者へ自動で送られる物 (客の報告に付く自分のログ) を、起動してメニューに着いた時に 1 つずつ知らせる。
-/// 既定で ON。小窓の「送らない」で、その場で OFF にできる。後からは TOH_L の設定で切り替えられる。役職の勝ち負けとリプレイはいつも送る (Modules/RoleStatsUpload) ので、ボタンでは止めず、ログの知らせの文に書き添えて知らせる。
+/// TOHL の開発者へ自動で送られる物 (客の報告に付く自分のログ・役職の勝ち負けとリプレイ) を、起動してメニューに着いた時に 1 つずつ知らせる。
+/// 知らせるだけで、小窓では止めない (送る物を人ごとに止めると、鯖の勝ち負けの集計がずれる)。ログの添付は TOH_L の設定で切り替えられる。
 /// 知らせる前は送らない (BugReport.SendsHostLog が見ている)
 /// </summary>
 public static class DataNotice
@@ -20,7 +20,6 @@ public static class DataNotice
     private sealed class Item
     {
         public ConfigEntry<bool> Shown;
-        public ConfigEntry<bool> Enabled;
         public string TextKey;
     }
 
@@ -33,7 +32,7 @@ public static class DataNotice
     private static void Build()
     {
         if (Items.Count > 0) return;
-        Items.Add(new() { Shown = Main.HostLogNoticeShown, Enabled = Main.GuestReportHostLog, TextKey = "Report.HostLogNotice" });
+        Items.Add(new() { Shown = Main.HostLogNoticeShown, TextKey = "Report.HostLogNotice" });
     }
 
     private static Item Next()
@@ -42,7 +41,7 @@ public static class DataNotice
         return null;
     }
 
-    private static Transform offButton, keepButton;
+    private static Transform closeButton;
 
     private static void Show(Item item)
     {
@@ -59,24 +58,13 @@ public static class DataNotice
             tmp.fontSize = 1.5f;
             tmp.GetComponent<RectTransform>().sizeDelta = new(4.9f, 3.2f);
             tmp.transform.localPosition = new Vector3(0f, 0.45f, tmp.transform.localPosition.z);
-            // 本編の小窓の「ゲームを終了」のボタンを、「送る」と「送らない」の 2 つにして使う
-            offButton = popup.transform.FindChild("ExitGame");
-            if (offButton != null)
-            {
-                keepButton = UnityEngine.Object.Instantiate(offButton.gameObject, offButton.parent).transform;
-                keepButton.name = "Keep";
-                var z = offButton.localPosition.z;
-                keepButton.localPosition = new Vector3(-1.0f, -1.75f, z);
-                offButton.localPosition = new Vector3(1.0f, -1.75f, z);
-            }
+            // 本編の小窓の「ゲームを終了」のボタンを、「閉じる」にして使う
+            closeButton = popup.transform.FindChild("ExitGame");
+            if (closeButton != null)
+                closeButton.localPosition = new Vector3(0f, -1.75f, closeButton.localPosition.z);
         }
-        popup.Show($"{GetString(item.TextKey)}\n\n{GetString("DataNotice.Hint")}");
-        SetButton(offButton, GetString("DataNotice.Off"), () =>
-        {
-            item.Enabled.Value = false;
-            Logger.Info($"{item.TextKey}: 送らないにしました", Tag);
-        });
-        SetButton(keepButton, GetString("DataNotice.Keep"), () => item.Enabled.Value = true);
+        popup.Show(GetString(item.TextKey));
+        SetButton(closeButton, GetString("DataNotice.Close"), () => { });
         // 押す前に落ちても、次の起動でもう一度知らせられるよう、印は小窓が閉じた時に付ける
         showing = item;
     }
