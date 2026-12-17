@@ -187,7 +187,7 @@ public sealed class Dollmaster : RoleBase, IImpostor
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         if (puppet == null) return true;
-        // インポスターのベントは役職が断っても押し出されないので、ここで押し出す。
+        // 役職が断った時の押し出しは 0.5 秒後なので、ここですぐ押し出す。
         // 出る動きの途中で元の場所へ戻すと、客がベントの中にいるまま残るので、出終わってから戻す
         if (!ventReleasePending)
         {

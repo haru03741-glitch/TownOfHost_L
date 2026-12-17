@@ -1038,17 +1038,19 @@ class CoEnterVentPatch
         try { ventTaskAllows = VentEnterTask.OnEnterVent(physics, id); }
         catch (System.Exception ex) { Logger.Exception(ex, "VentEnterTask.OnEnterVent"); }
 
-        if (!roleAllowsVent &&
-            !ventTaskAllows &&
-            !(user.GetCustomRole().IsCCCatRoles() && CatchCat.CatPlayer.CanUseVent(user)) &&
-            user.Data.Role.Role != RoleTypes.Engineer &&
-            !user.CanUseImpostorVentButton())
+        // どれか 1 つでも「入れない」なら押し出す。ベントのタスクを持たない人は ventTaskAllows が true (止めない)。
+        // 役職が止めた時 (任命モードの村長・ハックモードのナイスハッカーなど)・本来ベントを使えない人が入った時 (デシンクの役職の画面にボタンが出る) が当たる
+        bool isCat = user.GetCustomRole().IsCCCatRoles();
+        bool catCanVent = isCat && CatchCat.CatPlayer.CanUseVent(user);
+        bool boot = !roleAllowsVent
+            || !ventTaskAllows
+            || (isCat && !catCanVent)
+            || (!catCanVent && user.Data.Role.Role != RoleTypes.Engineer && !user.CanUseImpostorVentButton());
+        if (boot)
         {
-            _ = new LateTask(() => { if (physics != null && GameStates.IsInTask) physics.RpcBootFromVent(id); }, 0.5f, "Cancel Vent");
-        }
-        else if (user.GetCustomRole().IsCCCatRoles() && !CatchCat.CatPlayer.CanUseVent(user))
-        {
-            _ = new LateTask(() => { if (physics != null && GameStates.IsInTask) physics.RpcBootFromVent(id); }, 0.5f, "Cancel Vent");
+            Logger.Info($"{user.GetNameWithRole()}: ベントから押し出す (役職={roleAllowsVent}, タスク={ventTaskAllows})", "EnterVent");
+            // 役職が自分ですぐ押し出した時 (ドールマスター・灯台守など) は、もう出ているので重ねて送らない
+            _ = new LateTask(() => { if (physics != null && physics.myPlayer != null && physics.myPlayer.inVent && GameStates.IsInTask) physics.RpcBootFromVent(id); }, 0.5f, "Cancel Vent");
         }
     }
 }
