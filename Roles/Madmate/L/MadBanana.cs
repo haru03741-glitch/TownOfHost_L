@@ -440,7 +440,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         {
             if (!CanTouch(pc) || Slipped.ContainsKey(pc.PlayerId)) continue;
             if (Grace.TryGetValue(pc.PlayerId, out var g) && now < g) continue;
-            if (!peelHitsImpostors && pc.Is(CustomRoleTypes.Impostor)) continue;
+            if (!peelHitsImpostors && (SuddenDeath.Active ? peel.Owner.Player.IsTeammate(pc) : pc.Is(CustomRoleTypes.Impostor))) continue;
             if (!peelHitsOwner && peel.Owner.Player == pc) continue;
             if (Vector2.Distance(pc.GetTruePosition(), peel.Position) > PeelRange) continue;
             Slip(peel.Owner, pc, now);

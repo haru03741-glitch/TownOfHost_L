@@ -121,7 +121,7 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         foreach (var target in targets)
         {
             if (!target.IsAlive()) continue;
-            if (target.GetCustomRole().IsImpostor()) continue;
+            if (SuddenDeath.Active ? Player.IsTeammate(target) : target.GetCustomRole().IsImpostor()) continue;
             if (CustomRoleManager.OnCheckMurder(Player, target, target, target, true, true, 1, CustomDeathReason.Kill))
             {
                 killCount++;

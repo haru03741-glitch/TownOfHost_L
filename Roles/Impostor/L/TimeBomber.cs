@@ -234,7 +234,7 @@ public sealed class TimeBomber : RoleBase, IImpostor
                 if (pc.PlayerId == holder.PlayerId) continue;
                 if (Vector2.Distance(pos, pc.transform.position) > radius) continue;
                 if (pc.PlayerId == Player.PlayerId ? !OptionHitsSelf.GetBool()
-                    : pc.Is(CustomRoleTypes.Impostor) && !OptionHitsImpostors.GetBool()) continue;
+                    : (SuddenDeath.Active ? Player.IsTeammate(pc) : pc.Is(CustomRoleTypes.Impostor)) && !OptionHitsImpostors.GetBool()) continue;
                 victims.Add(pc);
             }
         }

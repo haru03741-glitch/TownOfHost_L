@@ -286,7 +286,8 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
     // 味方のジャッカル陣営の押しは、キル以外の押し (サイドキック化など) も受けない
     public override bool OnCheckPressAsTarget(MurderInfo info)
     {
-        if (info.IsSuicide || !info.AttemptKiller.Is(CountTypes.Jackal) || OptionJJackalCanKillMafia.GetBool()) return true;
+        // サドンデスは自分以外がみな敵 (チーム戦の味方はキルの判定が止める)
+        if (info.IsSuicide || SuddenDeath.Active || !info.AttemptKiller.Is(CountTypes.Jackal) || OptionJJackalCanKillMafia.GetBool()) return true;
         info.DoKill = false;
         info.AttemptKiller.SetKillCooldown(ForceProtect: true);
         return false;
@@ -297,7 +298,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
         (var killer, var target) = info.AttemptTuple;
 
-        if (killer.Is(CountTypes.Jackal) && !OptionJJackalCanKillMafia.GetBool())
+        if (!SuddenDeath.Active && killer.Is(CountTypes.Jackal) && !OptionJJackalCanKillMafia.GetBool())
 
         {
 
