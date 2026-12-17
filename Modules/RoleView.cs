@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using AmongUs.GameOptions;
 using TownOfHostL.Attributes;
 using TownOfHostL.Roles.Core;
@@ -33,6 +34,7 @@ public static class RoleView
     {
         living.Clear();
         onScreen.Clear();
+        masking.Clear();
     }
 
     // ---- 表 ----
@@ -228,8 +230,19 @@ public static class RoleView
         if (target == null || seer == null || seer.Data == null || seer.Data.Disconnected) return;
         int clientId = seer.GetClientId();
         if (clientId == -1) return;
+        // キル系の役職を隠している seer の画面へ、別の道 (バーサーカーの窓など) からキル系の役職が届くと隠しが破れる。
+        // 隠している間は Scientist に替えて送り、本当の役職は戻す時のために控える
+        if (target.PlayerId != seer.PlayerId && IsKillerRole(role) && masking.TryGetValue(seer.PlayerId, out var mask))
+        {
+            mask.Remember(target.PlayerId, role);
+            role = RoleTypes.Scientist;
+            transient = true;
+        }
         target.RpcSetRoleDesync(role, clientId, transient);
     }
+
+    // seer ごとの、いま隠している KillerMask
+    private static readonly Dictionary<byte, KillerMask> masking = new();
 
     /// <summary>
     /// seer の画面で seer を一時インポスター側の役職にする間、seer の画面でキル系の役職に見えている生きた人を Scientist に見せる。
@@ -261,6 +274,7 @@ public static class RoleView
         {
             if (seer == null || (seer.AmOwner && !includeHost)) return;
             if (before.Count == 0) serial = MeetingStates.Serial;
+            masking[seer.PlayerId] = this;
             foreach (var pc in Main.AllAlivePlayerControls)
             {
                 if (pc.PlayerId == seer.PlayerId || before.ContainsKey(pc.PlayerId)) continue;
@@ -277,6 +291,7 @@ public static class RoleView
         /// </summary>
         public void Restore(PlayerControl seer)
         {
+            Unregister();
             bool sameDay = serial == MeetingStates.Serial;
             foreach (var (id, role) in before)
             {
@@ -287,7 +302,20 @@ public static class RoleView
             before.Clear();
         }
 
-        public void Clear() => before.Clear();
+        public void Clear()
+        {
+            Unregister();
+            before.Clear();
+        }
+
+        // 隠している間に届いたキル系の役職を、戻す時の役職として控える
+        internal void Remember(byte targetId, RoleTypes role) => before[targetId] = role;
+
+        private void Unregister()
+        {
+            foreach (var (seerId, mask) in masking.ToArray())
+                if (mask == this) masking.Remove(seerId);
+        }
     }
 
     /// <summary>
