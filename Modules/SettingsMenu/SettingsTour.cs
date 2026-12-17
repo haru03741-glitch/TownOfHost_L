@@ -47,17 +47,23 @@ internal static class SettingsTour
 
     public static bool Running => _step >= 0;
 
+    // 設定画面を開いている間は毎フレーム見るので、ファイルを見るのは 1 回だけにする。
+    // 印を書けない時も、この起動の間はもう出さない
+    private static bool? seen;
     private static bool Seen
     {
         get
         {
-            try { return File.Exists(SeenPath); }
-            catch (Exception) { return true; }
+            if (seen is bool known) return known;
+            try { seen = File.Exists(SeenPath); }
+            catch (Exception) { seen = true; }
+            return seen.Value;
         }
     }
 
     private static void MarkSeen()
     {
+        seen = true;
         try
         {
             if (File.Exists(SeenPath)) return;
