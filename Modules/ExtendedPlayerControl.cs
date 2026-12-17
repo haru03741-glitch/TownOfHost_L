@@ -310,7 +310,13 @@ static partial class ExtendedPlayerControl
                 player.SyncSettings();
             }, 1f, "SetKillCooldown_Reset");
         }
-        if (delay) _ = new LateTask(Protect, 0.2f, "SetKillCooldown_ProtectedMurder");
+        if (delay)
+        {
+            // 守護の演出を 0.2 秒遅らせる間は、クライアントの画面でクールがまだ始まっていない。
+            // キルボタンを能力に使う役職 (噛む・呪う・吸う) で、その隙に別の人へ押すと 2 回目も通るので、連打の窓をその分だけ延ばす
+            CheckMurderPatch.TimeSinceLastKill[player.PlayerId] = -0.2f;
+            _ = new LateTask(Protect, 0.2f, "SetKillCooldown_ProtectedMurder");
+        }
         else Protect();
     }
     /// <summary>
