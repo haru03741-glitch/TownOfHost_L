@@ -189,6 +189,9 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
     public bool CanUseKillButton() => Player.IsAlive() && appointMode && !hasAppointed;
 
+    // タスクはクルーの勝ちに数えるので、任命モード (本人の画面で Impostor) のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
+    bool IKiller.GhostDoesTasks => true;
+
     public bool CanUseSabotageButton() => false;
 
     public bool CanUseImpostorVentButton() => false;
