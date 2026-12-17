@@ -184,8 +184,9 @@ public partial class Main : BasePlugin
             "Run a watchdog outside Among Us (Windows only) that relaunches the game when it crashes or freezes, and re-hosts the room.");
         GuestReportHostLog = Config.Bind("Client Options", "Guest Report Host Log", true,
             "When a guest reports a bug with /bug in a room you host, attach your game log to the report sent to the TOHL developers.");
-        HostLogNoticeShown = Config.Bind("Client Options", "Host Log Notice Shown", false,
-            "Set once the notice about attaching the host's log to guest reports has been shown.");
+        // 試合の記録の送信を知らせに書き足したので、見た人にももう 1 度出すよう鍵を変えた
+        HostLogNoticeShown = Config.Bind("Client Options", "Host Log Notice Shown 2", false,
+            "Set once the notice about attaching the host's log to guest reports, and about the game records sent at the end of hosted games, has been shown.");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
 
         Logger = BepInEx.Logging.Logger.CreateLogSource("TOH_L");

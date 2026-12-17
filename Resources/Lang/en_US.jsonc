@@ -10131,7 +10131,9 @@
     "When someone in your room reports a bug with /bug, your game log (as the host) is also sent to the TOHL developers to find the cause.",
     "(Your Windows user name and friend codes are hidden. Player names and chat remain.)",
     "",
-    "To opt out, turn off \"Attach my log to guest reports\" in \"TOH_L Options\" of the settings menu."
+    "To opt out, turn off \"Attach my log to guest reports\" in \"TOH_L Options\" of the settings menu.",
+    "",
+    "Also, at the end of each game you host, the role results and a replay of the game (names, movement and meeting chat) are sent. The buttons below do not stop this."
   ],
   "DataNotice.Hint": "Choose below whether to send it.",
   "DataNotice.Off": "Don't send",

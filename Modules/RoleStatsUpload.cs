@@ -14,7 +14,7 @@ namespace TownOfHostL.Modules;
 /// ・サイトのアカウントに結んだ人の試合の履歴のため、フレンドコードのハッシュ・キル数・死んだかも付ける。鯖は結ばれていない人のハッシュを捨てる (Modules/WebLink)
 /// ・リプレイ (ReplayRecorder) があれば、同じ試合の印 (gameId) で続けて POST /replay へ送る。
 ///   こちらには試合中の表示名・位置・会議のチャットが入る (上の「名前を送らない」は /stats の話)
-/// ・役職の勝率を知るための物なので、いつも送る (止める設定と、送る前の知らせは無い)
+/// ・役職の勝率を知るための物なので、いつも送る (止める設定は無い。送ることは起動時の知らせ (DataNotice) の文に書いてある)
 /// </summary>
 public static class RoleStatsUpload
 {

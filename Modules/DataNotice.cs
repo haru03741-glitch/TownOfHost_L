@@ -10,7 +10,7 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// TOHL の開発者へ自動で送られる物 (客の報告に付く自分のログ) を、起動してメニューに着いた時に 1 つずつ知らせる。
-/// 既定で ON。小窓の「送らない」で、その場で OFF にできる。後からは TOH_L の設定で切り替えられる。役職の勝ち負けはいつも送るので知らせない (Modules/RoleStatsUpload)。
+/// 既定で ON。小窓の「送らない」で、その場で OFF にできる。後からは TOH_L の設定で切り替えられる。役職の勝ち負けとリプレイはいつも送る (Modules/RoleStatsUpload) ので、ボタンでは止めず、ログの知らせの文に書き添えて知らせる。
 /// 知らせる前は送らない (BugReport.SendsHostLog が見ている)
 /// </summary>
 public static class DataNotice
@@ -52,13 +52,13 @@ public static class DataNotice
             popup.name = "TOHL_DataNotice";
             // 本編の小窓 (3×2) は長い文に足りないので、枠を広げて字を折り返す
             var background = popup.transform.FindChild("Background")?.GetComponent<SpriteRenderer>();
-            if (background != null) background.size = new Vector2(5.4f, 3.6f);
+            if (background != null) background.size = new Vector2(5.4f, 4.4f);
             var tmp = popup.TextAreaTMP;
             tmp.enableWordWrapping = true;
             tmp.enableAutoSizing = false;
             tmp.fontSize = 1.5f;
-            tmp.GetComponent<RectTransform>().sizeDelta = new(4.9f, 2.4f);
-            tmp.transform.localPosition = new Vector3(0f, 0.35f, tmp.transform.localPosition.z);
+            tmp.GetComponent<RectTransform>().sizeDelta = new(4.9f, 3.2f);
+            tmp.transform.localPosition = new Vector3(0f, 0.45f, tmp.transform.localPosition.z);
             // 本編の小窓の「ゲームを終了」のボタンを、「送る」と「送らない」の 2 つにして使う
             offButton = popup.transform.FindChild("ExitGame");
             if (offButton != null)
@@ -66,8 +66,8 @@ public static class DataNotice
                 keepButton = UnityEngine.Object.Instantiate(offButton.gameObject, offButton.parent).transform;
                 keepButton.name = "Keep";
                 var z = offButton.localPosition.z;
-                keepButton.localPosition = new Vector3(-1.0f, -1.35f, z);
-                offButton.localPosition = new Vector3(1.0f, -1.35f, z);
+                keepButton.localPosition = new Vector3(-1.0f, -1.75f, z);
+                offButton.localPosition = new Vector3(1.0f, -1.75f, z);
             }
         }
         popup.Show($"{GetString(item.TextKey)}\n\n{GetString("DataNotice.Hint")}");
