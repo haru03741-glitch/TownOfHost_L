@@ -43,6 +43,8 @@ namespace TownOfHostL.Roles.Impostor
         static float KillDelay;
 
         Dictionary<byte, float> BittenPlayers = new(14);
+        const float BiteGuardSeconds = 1f;
+        float lastBiteAt = float.NegativeInfinity;
 
         private static void SetupOptionItem()
         {
@@ -58,9 +60,18 @@ namespace TownOfHostL.Roles.Impostor
             if (target.Is(CustomRoles.Bait)) return;
             if (info.IsFakeSuicide) return;
 
+            // 噛んだ直後の押しは通さない。噛みのクールは守りの演出で始めるので、客の画面で数え始めるまでに
+            // 通信の往復分の隙があり、その間に別の人を押すと 2 人目も噛めてしまう
+            if (Time.time - lastBiteAt < BiteGuardSeconds)
+            {
+                info.DoKill = false;
+                return;
+            }
+
             //誰かに噛まれていなければ登録
             if (!BittenPlayers.ContainsKey(target.PlayerId))
             {
+                lastBiteAt = Time.time;
                 killer.SetKillCooldown(Main.LastKillCooldown.Value);
                 BittenPlayers.Add(target.PlayerId, 0f);
                 // プレイヤーがプラットフォームに乗ることを防ぐ
