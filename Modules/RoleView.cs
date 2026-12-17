@@ -230,16 +230,33 @@ public static class RoleView
         if (target == null || seer == null || seer.Data == null || seer.Data.Disconnected) return;
         int clientId = seer.GetClientId();
         if (clientId == -1) return;
-        // キル系の役職を隠している seer の画面へ、別の道 (バーサーカーの窓など) からキル系の役職が届くと隠しが破れる。
-        // 隠している間は Scientist に替えて送り、本当の役職は戻す時のために控える
-        if (target.PlayerId != seer.PlayerId && IsKillerRole(role) && masking.TryGetValue(seer.PlayerId, out var mask))
-        {
-            mask.Remember(target.PlayerId, role);
-            role = RoleTypes.Scientist;
-            transient = true;
-        }
+        role = ApplyMask(target, seer, role, ref transient);
         target.RpcSetRoleDesync(role, clientId, transient);
     }
+
+    /// <summary>
+    /// キル系の役職を隠している seer の画面へ、別の道 (バーサーカーの窓など) からキル系の役職が届くと隠しが破れる。
+    /// 隠している間は Scientist に替え、本当の役職は戻す時のために控える。
+    /// 暗転対策がまとめて送る身代わり (WriteSetRole) は、追放の時の画面の頭数のための物なので通さない
+    /// </summary>
+    internal static RoleTypes ApplyMask(PlayerControl target, PlayerControl seer, RoleTypes role, ref bool transient)
+    {
+        if (target.PlayerId == seer.PlayerId || !IsKillerRole(role) || !masking.TryGetValue(seer.PlayerId, out var mask)) return role;
+        // 隠したまま死んだ・抜けた seer の控えは残さない (役職の側は死んだ後に戻しを呼ばない)
+        if (!seer.IsAlive())
+        {
+            masking.Remove(seer.PlayerId);
+            return role;
+        }
+        mask.Remember(target.PlayerId, role);
+        // 生きている時の見え方は本当の役職で覚える (会議の後の配り直しが表から引く)
+        if (!transient) RestoreLiving(seer, target, role);
+        transient = true;
+        return RoleTypes.Scientist;
+    }
+
+    /// <summary>seer の画面でキル系の役職を隠している間か</summary>
+    public static bool IsMasking(PlayerControl seer) => seer != null && seer.IsAlive() && masking.ContainsKey(seer.PlayerId);
 
     // seer ごとの、いま隠している KillerMask
     private static readonly Dictionary<byte, KillerMask> masking = new();

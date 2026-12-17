@@ -97,6 +97,8 @@ class CheckMurderPatch
                 var was = RoleView.Living(killer, seer);
                 // 自分の画面でキルを持つ人 (デシンクの役職) にキル役で見せると、インポスターの仲間になってキルの対象から外れる
                 if (RoleView.IsDesync(seer) && !RoleView.IsKillerRole(was)) continue;
+                // キル系の役職を隠している人 (ハックモードのナイスハッカーなど) に見せると、隠しが破れて名前が赤くなる
+                if (RoleView.IsMasking(seer)) continue;
                 before[seer.PlayerId] = was;
                 killer.RpcSetRoleDesync(RoleTypes.Viper, seer.GetClientId(), transient: true);
             }
