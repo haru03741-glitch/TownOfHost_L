@@ -206,6 +206,8 @@ public static class PlayerRoleExtensions
     // ===== 陣営 =====
     public static bool IsTeammate(this PlayerControl player, PlayerControl target)
     {
+        // サドンデスは自分以外がみな敵。チーム戦なら同じチームだけが仲間
+        if (SuddenDeath.Active) return player.PlayerId == target.PlayerId || SuddenDeath.SameTeam(player.PlayerId, target.PlayerId);
         var plrole = player.GetCustomRole();
         var tgrole = target.GetCustomRole();
         if (plrole.IsImpostor() || plrole.JoinsImpostorTeam())

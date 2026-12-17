@@ -305,7 +305,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
             if (!Player.IsAlive()) break;
             if (target.PlayerId == Player.PlayerId) continue;
             if (!target.IsAlive()) continue;
-            if (!KillImpostor && target.GetCustomRole().IsImpostor()) continue;
+            // サドンデスは自分以外がみな敵なので、仲間に当てない設定は見ない
+            if (!KillImpostor && !SuddenDeath.Active && target.GetCustomRole().IsImpostor()) continue;
             var toTarget = target.GetTruePosition() - myPos;
             float dot = Vector2.Dot(toTarget, dir);
             if (dot <= 0) continue;
@@ -346,7 +347,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
                 continue;
             }
             nextHitKillAt = Time.time + HitKillInterval;
-            if (target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
+            if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
             {
                 // インポスター同士のキルはキルの判定で無効になるので、仲間に当てる設定の時は判定を通さずに死なせる
                 PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Evaporation;
