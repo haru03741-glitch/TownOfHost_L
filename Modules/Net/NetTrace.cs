@@ -31,6 +31,10 @@ public static class NetTrace
     // 1 フレームがこれより長く空いたら書く
     const float StallSeconds = 1f;
     const int PingWarn = 600;
+    // 試合のタスクの間に、鯖からの受信がこれより長く途切れたら、戻った時に書く。
+    // 本編の客は鯖から生存確認の返事が約 9 秒 (1.5 秒ごと 6 回) 来ないと自分から切るので、全員が一度に抜けた時に鯖の側の止まりと見分ける
+    const float InboundGapSeconds = 5f;
+    static float lastInbound = -1f;
 
     // ===== 控え =====
 
@@ -173,11 +177,29 @@ public static class NetTrace
             try
             {
                 if (!Hosting || reader == null) return;
+                NoteInbound();
                 int start = reader.Offset;
                 Root(reader.Buffer, reader.Tag, start, start + reader.Length, sendOption == SendOption.Reliable, true);
             }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
         }
+    }
+
+    static void NoteInbound()
+    {
+        float now = Time.realtimeSinceStartup;
+        // 会議・追放・イントロ・エアシップの湧く場所選びでは誰も何も送らない間が普通にあるので、タスクの間だけで測る
+        if (!GameStates.IsInTask || ExileController.Instance != null
+            || Main.IntroEndTime == DateTime.MinValue || (DateTime.Now - Main.IntroEndTime).TotalSeconds < 20)
+        {
+            lastInbound = -1f;
+            return;
+        }
+        float gap = now - lastInbound;
+        // 画面が止まっていた間の空きは、そちらの行 (ホストの画面が止まっていた) で書く
+        if (lastInbound >= 0f && gap >= InboundGapSeconds && now - lastFrame < gap - 1f)
+            Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
+        lastInbound = now;
     }
 
     static void Walk(Il2CppStructArray<byte> buf, int pos, int total, bool reliable, bool incoming)
