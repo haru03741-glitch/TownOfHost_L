@@ -7,6 +7,7 @@ using InnerNet;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.AddOns.Common;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using TownOfHostL.Roles.Impostor;
 using TownOfHostL.Roles.Neutral;
 using UnityEngine;
@@ -245,6 +246,8 @@ public static partial class MeetingHudPatch
             }
             }
             catch (System.Exception ex) { Logger.Exception(ex, "MeetingHud.Start.Postfix.Names"); }
+            try { PhantomButton.OnStartMeeting(); }
+            catch (System.Exception ex) { Logger.Exception(ex, "PhantomButton.OnStartMeeting"); }
             RoleHooks.ForEachRole(role => role.OnStartMeeting(), "OnStartMeeting");
             RoomTaskAssign.OnStartMeetingAll();
             // 役職が OnStartMeeting で積んだ知らせを送るので、その後に呼ぶ

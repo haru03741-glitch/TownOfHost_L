@@ -160,6 +160,23 @@ public static class PhantomButton
         return false;
     }
 
+    /// <summary>
+    /// 会議の始まりに、ボタンを押した時の残りのキルクールを持ったままの人を、ふつうのクールへ戻す。
+    /// 残したままだと会議明けにクライアントがその値 (数秒) から数え直し、明けてすぐキルできてしまう。役職の OnStartMeeting より先に呼ぶ
+    /// </summary>
+    public static void OnStartMeeting()
+    {
+        if (!AmongUsClient.Instance.AmHost) return;
+        foreach (var pc in Main.AllAlivePlayerControls)
+        {
+            if (pc.GetRoleClass() is not IUsePhantomButton) continue;
+            Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var before);
+            pc.ResetKillCooldown();
+            // 会議の始まりは送信が多いので、クールが本当に変わった人にだけ送る
+            if (Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var after) && after != before) pc.SyncSettings();
+        }
+    }
+
     /// <summary>ホスト自身がファントムのボタンを押した時</summary>
     public static void HandlePhantomClick(PlayerControl player, IUsePhantomButton pb)
     {
