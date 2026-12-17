@@ -313,8 +313,12 @@ static partial class ExtendedPlayerControl
         if (delay)
         {
             // 守護の演出を 0.2 秒遅らせる間は、クライアントの画面でクールがまだ始まっていない。
-            // キルボタンを能力に使う役職 (噛む・呪う・吸う) で、その隙に別の人へ押すと 2 回目も通るので、連打の窓をその分だけ延ばす
-            CheckMurderPatch.TimeSinceLastKill[player.PlayerId] = -0.2f;
+            // キルボタンを能力に使う役職 (噛む・呪う・吸う) で、その隙に別の人へ押すと 2 回目も通るので、連打の窓をその分だけ延ばす。
+            // 延ばすのはキルボタンを押したことに答えた時 (押してから 1 秒以内か、2 回押しの判定の後の 1 回押しの能力) だけ。
+            // キルボタンと関係なくクールを戻した直後の正しいキルは止めない
+            if ((CheckMurderPatch.TimeSinceLastKill.TryGetValue(player.PlayerId, out var sinceKill) && sinceKill < 1f)
+                || DoubleTrigger.RunningSingleActionFor == player.PlayerId)
+                CheckMurderPatch.TimeSinceLastKill[player.PlayerId] = -0.2f;
             _ = new LateTask(Protect, 0.2f, "SetKillCooldown_ProtectedMurder");
         }
         else Protect();

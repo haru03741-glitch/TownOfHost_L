@@ -92,6 +92,9 @@ namespace TownOfHostL
             pending[killer.PlayerId] = new Pending { Target = target.PlayerId, Timer = Window, SingleAction = singleAction };
         }
 
+        /// <summary>1 回押しの能力を実行している間だけ、その人の番号 (それ以外は byte.MaxValue)。キルボタンを押したことへの答えとして扱う</summary>
+        public static byte RunningSingleActionFor { get; private set; } = byte.MaxValue;
+
         public static void OnFixedUpdate(PlayerControl player)
         {
             if (pending.Count == 0) return;
@@ -106,7 +109,9 @@ namespace TownOfHostL
             if (p.Timer > 0) return;
             Logger.Info($"{player.name} DoSingleAction", "DoubleTrigger");
             pending.Remove(player.PlayerId);
-            p.SingleAction();
+            RunningSingleActionFor = player.PlayerId;
+            try { p.SingleAction(); }
+            finally { RunningSingleActionFor = byte.MaxValue; }
         }
     }
 }
