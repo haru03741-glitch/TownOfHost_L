@@ -79,6 +79,9 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         killerMask.Clear();
     }
 
+    // ハックモードは本人の画面をシェイプシフターにするので、MOD なしのクライアントにはベントのボタンが出る。入っても押し出す
+    public override bool OnEnterVent(PlayerPhysics physics, int ventId) => false;
+
     string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet() => OnPet();
     private void OnPet()
