@@ -389,10 +389,10 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
         {
 
             appointMode = false;
-
-            ApplyModeDesync(false);
-
-
+            // 本人の画面で Impostor のままキルされると、本編が本人の画面でインポスターの幽霊にしてタスクが消える。
+            // ApplyModeDesync は死者には送らないので、ここでクルーの幽霊を送り直す
+            killerMask.Clear();
+            if (!Player.Data.Disconnected) RoleView.SendIfChanged(Player, Player, RoleTypes.CrewmateGhost);
             return;
 
         }
