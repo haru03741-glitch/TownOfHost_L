@@ -179,13 +179,17 @@ public static class RoleView
     public static RoleTypes Ghost(PlayerControl target, PlayerControl seer)
     {
         // 死んだ後にタスクをする役職 (タスクモードのあるシェリフ) は、本人の幽霊をクルーにする
+        // タスクを持つクルーのキル役 (ウルトラスター・野良犬など) も、本人の幽霊はクルーにしてタスクを続けさせる
         bool targetIsKiller = target.GetRoleClass() is IKiller targetKiller
-            && (seer.PlayerId != target.PlayerId || !targetKiller.GhostDoesTasks);
+            && (seer.PlayerId != target.PlayerId || !(targetKiller.GhostDoesTasks || CrewWithTasks(target)));
         bool seerIsKiller = seer.GetRoleClass() is IKiller;
         if (seer.PlayerId == target.PlayerId ? targetIsKiller : !seerIsKiller && target.Is(CustomRoleTypes.Impostor))
             return RoleTypes.ImpostorGhost;
         return RoleTypes.CrewmateGhost;
     }
+
+    static bool CrewWithTasks(PlayerControl pc)
+        => pc.Is(CustomRoleTypes.Crewmate) && pc.GetRoleClass() is { } role && role.HasTasks != HasTask.False;
 
     public static bool IsDesync(PlayerControl pc) => SuddenDeath.Active || pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
 
