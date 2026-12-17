@@ -198,6 +198,9 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
 
     static bool AnySlashing() => slashing.Count > 0;
 
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ClearSlashing() => slashing.Clear();
+
     internal void PlaySlash(bool left)
     {
         var id = Player.PlayerId;
@@ -212,8 +215,17 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
             if (i == 0) Show();
             else _ = After(Show, FrameAt[i], "SamuraiSlashFx", LateTaskUntil.Death);
         }
-        _ = After(() => { if (slashing.TryGetValue(id, out var s) && s.frame < 0) slashing.Remove(id); },
-            FrameAt[^1] + ForgetAfter, "SamuraiSlashFxEnd", LateTaskUntil.Death);
+        // 途中で死ぬと消すコマ (-1) が走らないので、死んでいたらここで外して名前を戻す
+        _ = After(() =>
+        {
+            if (!slashing.TryGetValue(id, out var s)) return;
+            if (s.frame < 0) slashing.Remove(id);
+            else if (!Player.IsAlive())
+            {
+                slashing.Remove(id);
+                Utils.NotifyRoles();
+            }
+        }, FrameAt[^1] + ForgetAfter, "SamuraiSlashFxEnd");
     }
 
     static string SlashSuffix(PlayerControl seer, PlayerControl seen, bool isForMeeting)
