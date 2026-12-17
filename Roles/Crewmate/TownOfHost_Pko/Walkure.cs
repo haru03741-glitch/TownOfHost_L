@@ -453,6 +453,8 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
     bool IKiller.CanKill => HasKillAbility;
     bool IKiller.IsKiller => HasKillAbility;
     public bool CanUseKillButton() => Player.IsAlive() && HasKillAbility;
+    // タスクはクルーの勝ちに数えるので、キルできる形態のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
+    bool IKiller.GhostDoesTasks => true;
     public float CalculateKillCooldown() => HasKillAbility ? OptionKillCooldown.GetFloat() : 0f;
     public bool CanUseSabotageButton() => false;
     public bool CanUseImpostorVentButton() => HasKillAbility && OptionCanVent.GetBool();

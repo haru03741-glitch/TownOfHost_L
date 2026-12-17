@@ -1237,8 +1237,30 @@ public static class PlayerControlDiePatch
         {
             // 死者の最終位置にペットが残るバグ対応
             PetAbility.RemovePet(__instance);
+            bool wasKillerOnOwnScreen = !__instance.AmOwner
+                && RoleView.TryGetOnScreen(__instance, __instance, out var ownRole) && RoleView.IsKillerRole(ownRole);
             RoleView.OnDied(__instance);
+            if (wasKillerOnOwnScreen) KeepCrewGhost(__instance);
         }
+    }
+
+    /// <summary>
+    /// 能力の形態の間だけ本人の画面で Impostor 系になる役職 (村長の任命・シェリフのキルなど) がそのまま死ぬと、
+    /// 本編は死んだ本人の手元の役職の既定の幽霊 (インポスターの幽霊) を選ぶので、クルーの勝ちに数えるタスクが本人の画面から消える。
+    /// 本来クルーの幽霊でタスクを続ける人には、少し待ってからクルーの幽霊を送り直す
+    /// </summary>
+    static void KeepCrewGhost(PlayerControl pc)
+    {
+        var id = pc.PlayerId;
+        _ = new LateTask(() =>
+        {
+            var target = Utils.GetPlayerById(id);
+            if (target == null || target.IsAlive() || target.Data == null || target.Data.Disconnected) return;
+            if (GameEndChecker.BlocksRoleSend || !GameStates.IsInGame) return;
+            if (RoleView.Ghost(target, target) != RoleTypes.CrewmateGhost || !Utils.HasTasks(target.Data, true)) return;
+            if (RoleView.SendIfChanged(target, target, RoleTypes.CrewmateGhost))
+                Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} は本人の画面が Impostor 系のまま死んだので、クルーの幽霊を送り直した", "KeepCrewGhost");
+        }, 0.3f, "KeepCrewGhost");
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckUseZipline))]

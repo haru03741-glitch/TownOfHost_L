@@ -73,6 +73,8 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
 
     public bool CanKill => killUnlocked && killsLeft > 0;
     public bool CanUseKillButton() => killMode && CanKill && Player.IsAlive();
+    // タスクはクルーの勝ちに数えるので、キルできる形態のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
+    bool IKiller.GhostDoesTasks => true;
     public bool CanUseSabotageButton() => false;
     public bool CanUseImpostorVentButton() => false;
     public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
