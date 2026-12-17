@@ -32,7 +32,8 @@ public static class NetTrace
     const float StallSeconds = 1f;
     const int PingWarn = 600;
     // 試合のタスクの間に、鯖からの受信がこれより長く途切れたら、戻った時に書く。
-    // 本編の客は鯖から生存確認の返事が約 9 秒 (1.5 秒ごと 6 回) 来ないと自分から切るので、全員が一度に抜けた時に鯖の側の止まりと見分ける
+    // 本編の客は鯖から生存確認の返事が 6 回続けて来ないと自分から切るので、全員が一度に抜けた時に鯖の側の止まりと見分ける。
+    // 生きている人が少なく全員が止まっているだけでも空くので、その時の生きている客の数も書く
     const float InboundGapSeconds = 5f;
     static float lastInbound = -1f;
 
@@ -198,8 +199,15 @@ public static class NetTrace
         float gap = now - lastInbound;
         // 画面が止まっていた間の空きは、そちらの行 (ホストの画面が止まっていた) で書く
         if (lastInbound >= 0f && gap >= InboundGapSeconds && now - lastFrame < gap - 1f)
-            Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
+            Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・生きている客 {AliveClients()} 人・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
         lastInbound = now;
+    }
+
+    static int AliveClients()
+    {
+        int n = 0;
+        foreach (var pc in Main.AllAlivePlayerControls) if (!pc.AmOwner) n++;
+        return n;
     }
 
     static void Walk(Il2CppStructArray<byte> buf, int pos, int total, bool reliable, bool incoming)
