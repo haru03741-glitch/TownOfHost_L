@@ -832,34 +832,7 @@ public static partial class Utils
                 if (!settingsOnly)
                 {
 
-                // 区分の見出しを付けて設定画面と同じ順に並べ、1 通に入る分ずつ詰めて送る (役職の途中では割らない)
-                formatTag = "<size=65%><line-height=1.82pic>";
-                var blocks = new List<string>();
-                TabGroup? lastTab = null;
-                foreach (var role in RoleOrder.Sort(Options.CustomRoleCounts.Keys))
-                {
-                    if (!role.IsEnable() || role.IsHASRole() || role.IsCCRole())
-                    {
-                        continue;
-                    }
-                    var tab = RoleOrder.TabOf(role);
-                    if (tab is TabGroup t && tab != lastTab) sb.Append("<size=85%>").Append(RoleOrder.Header(t)).Append("</size>\n");
-                    lastTab = tab;
-
-                    sb.Append("<size=85%>").Append($"<u><b>{GetRoleName(role)}</b></u>".Color(GetRoleColor(role).ToReadableColor()))
-                        .Append(' ').Append(RoleChanceCount(role, roleAssignRandomMode)).Append("</size>");
-                    int head = sb.Length;
-                    ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
-                    if (sb.Length > head)
-                    {
-                        while (sb.Length > head && sb[^1] == '\n') sb.Length--;
-                        // 設定の行の字の大きさは、各通の頭に付く formatTag に任せる (</size> で 1 つ前の大きさに戻る)
-                        sb.Insert(head, "\n");
-                    }
-                    blocks.Add(sb.ToString());
-                    sb.Clear();
-                }
-                SendBlocks(blocks, "", PlayerId, formatTag);
+                SendRoleSettings(PlayerId, roleAssignRandomMode, null);
                 }
             }
 
@@ -930,6 +903,56 @@ public static partial class Utils
         ClipboardHelper.PutClipboardString(sb.ToString());
     }
     // Now Role
+    /// <summary>
+    /// 有効な役職と、その設定を区分の見出し付きで送る (/n の中ほど)。only があればその区分だけ (/n i・/n c など)。送る役職が無ければ false
+    /// </summary>
+    static bool SendRoleSettings(byte PlayerId, bool roleAssignRandomMode, TabGroup? only)
+    {
+        var sb = new StringBuilder();
+        // 区分の見出しを付けて設定画面と同じ順に並べ、1 通に入る分ずつ詰めて送る (役職の途中では割らない)
+        var formatTag = "<size=65%><line-height=1.82pic>";
+        var blocks = new List<string>();
+        TabGroup? lastTab = null;
+        foreach (var role in RoleOrder.Sort(Options.CustomRoleCounts.Keys))
+        {
+            if (!role.IsEnable() || role.IsHASRole() || role.IsCCRole())
+            {
+                continue;
+            }
+            var tab = RoleOrder.TabOf(role);
+            if (only != null && tab != only) continue;
+            if (tab is TabGroup t && tab != lastTab) sb.Append("<size=85%>").Append(RoleOrder.Header(t)).Append("</size>\n");
+            lastTab = tab;
+
+            sb.Append("<size=85%>").Append($"<u><b>{GetRoleName(role)}</b></u>".Color(GetRoleColor(role).ToReadableColor()))
+                .Append(' ').Append(RoleChanceCount(role, roleAssignRandomMode)).Append("</size>");
+            int head = sb.Length;
+            ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
+            if (sb.Length > head)
+            {
+                while (sb.Length > head && sb[^1] == '\n') sb.Length--;
+                // 設定の行の字の大きさは、各通の頭に付く formatTag に任せる (</size> で 1 つ前の大きさに戻る)
+                sb.Insert(head, "\n");
+            }
+            blocks.Add(sb.ToString());
+            sb.Clear();
+        }
+        SendBlocks(blocks, "", PlayerId, formatTag);
+        return blocks.Count > 0;
+    }
+
+    /// <summary>/n i・/n c など: 1 つの区分の有効な役職と、その設定だけを送る (全部の一覧は長く、途中で切れるので)</summary>
+    public static void ShowActiveRolesOf(TabGroup tab, byte PlayerId = byte.MaxValue)
+    {
+        if (Options.HideGameSettings.GetBool() && PlayerId != byte.MaxValue)
+        {
+            SendMessageAutoSplit(GetString("Message.HideGameSettings"), true, sendTo: PlayerId);
+            return;
+        }
+        if (!ModeCatalog.Current.UsesStandardRoles || !SendRoleSettings(PlayerId, RoleAssignManager.OptionAssignMode.GetBool(), tab))
+            SendMessageAutoSplit(GetString("Now.NoRolesInTab"), true, sendTo: PlayerId);
+    }
+
     public static void ShowActiveRoles(byte PlayerId = byte.MaxValue)
     {
         if (Options.HideGameSettings.GetBool() && PlayerId != byte.MaxValue)

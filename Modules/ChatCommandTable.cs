@@ -584,6 +584,35 @@ public static class ChatCommandTable
                 // 設定だけ (役職の確率は /n r)
                 Utils.ShowActiveSettings(sendTo, settingsOnly: true);
                 break;
+            // 区分ごとの役職と設定 (全部の一覧は長く、途中で切れるので)
+            case "i":
+            case "imp":
+            case "impostor":
+                Utils.ShowActiveRolesOf(TabGroup.ImpostorRoles, sendTo);
+                break;
+            case "m":
+            case "mad":
+            case "madmate":
+                Utils.ShowActiveRolesOf(TabGroup.MadmateRoles, sendTo);
+                break;
+            case "c":
+            case "crew":
+            case "crewmate":
+                Utils.ShowActiveRolesOf(TabGroup.CrewmateRoles, sendTo);
+                break;
+            case "ne":
+            case "neutral":
+                Utils.ShowActiveRolesOf(TabGroup.NeutralRoles, sendTo);
+                break;
+            case "u":
+            case "unit":
+                Utils.ShowActiveRolesOf(TabGroup.UnitRoles, sendTo);
+                break;
+            case "a":
+            case "addon":
+            case "addons":
+                Utils.ShowActiveRolesOf(TabGroup.Addons, sendTo);
+                break;
             default:
                 Utils.ShowActiveSettings(sendTo);
                 break;
