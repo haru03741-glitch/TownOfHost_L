@@ -197,8 +197,8 @@ Thank you for finding and using TOH_L!<br>
   - ブッチャー
 - [TownOfHost-hamo](https://github.com/rar006/TownOfHost-hamo)
   - hamo から移した役職 (役職の From ごと):
-    - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター
-    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー
+    - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター・ヌル・アライグマ・バウンティゲッサー (属性)
+    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー・君臨者
     - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles): 天秤・ミーティングシェリフ・賢者・村長・イビルギャンブラー・波動砲・ペンギン・突き落とし師・侍・フリーター・波動砲ジャッカル・弾・陰陽師・式神・パブロフの犬・スペランカー・マグロ・ノヴァ (波動砲が元)
     - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko): ナイスワーカホリック・波動砲シェリフ・ワルキューレ・イビルリンカー・ヘイトキラー・タイムリーパー・スタンドマスター・スタンド・ゾンビ・ホオジロザメ・盲信者・プクプク
     - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles): アサシン・マーリン・エボルバー・イーター・マジシャン・スレイヴドライバー
@@ -214,6 +214,7 @@ Thank you for finding and using TOH_L!<br>
   - 配信のコメントでのマップ投票
   - OBS 用に手元で小さな HTTP サーバーを立ててページを出す形
   - 設定を名前で変えるコマンド
+  - 二つ名の交換 (/ti t)
   - 鯖との接続が少し止まっても切れないよう、切断までの待ちを延ばす仕組み
   - ロビーの投票とプリセットの投票
   - 戦績を /me で見せる形
