@@ -1394,7 +1394,7 @@
     "Changing it changes which pages and settings are shown."
   ],
   "WhenSkipVoteInfoLong": [
-    "What happens when skip gets the most votes. Options like suicide or self-vote punish people who skipped.",
+    "What happens to people who vote skip. Options like suicide or self-vote punish people who skipped.",
     "Useful when skipping slows games down."
   ],
   "WhenSkipVoteIgnoreFirstMeetingInfoLong": "When ON, the skip rule doesn't apply to the first meeting.",
@@ -1403,8 +1403,8 @@
   "WhenNonVoteInfoLong": "What happens to players who didn't vote. 'Suicide' kills them; useful against idle players.",
   "WhenTieInfoLong": "What happens on a tie: eject everyone tied, eject one at random, or nobody (default).",
   "AllAliveMeetingTimeInfoLong": "Meeting time while everyone is still alive. Handy to shorten early meetings.",
-  "AdditionalEmergencyCooldownThresholdInfoLong": "When the number of living players drops to this or below, the emergency cooldown is extended.",
-  "AdditionalEmergencyCooldownTimeInfoLong": "How many seconds to add to the emergency cooldown.",
+  "AdditionalEmergencyCooldownThresholdInfoLong": "While at least this many players are alive, the emergency cooldown is set to the seconds below.",
+  "AdditionalEmergencyCooldownTimeInfoLong": "The emergency cooldown, in seconds, used while the condition above holds.",
   "SyncedButtonCountInfoLong": "Total emergency button presses shared by everyone.",
   "ExileScreenTextInfoLong": [
     "Choose what the eject screen shows (name only, role, team, ...).",
@@ -11034,7 +11034,7 @@
   "GamblerInfo": "Who gets ejected next?",
   "GamblerInfoLong": [
     "Bet: in a meeting vote for yourself to enter bet mode, then vote for someone to bet they get ejected (by setting, vote skip to bet no one is ejected). Once per meeting.",
-    "Hits earn chips; reach the goal to win (alone, or alongside the winners if alive). Penalties for misses (losing chips, dying after repeated misses) and for not betting are set in the options. No tasks."
+    "Hits earn chips; reach the goal to win (alone, or alongside the winners if alive). Penalties for misses (losing chips, dying after a set number of misses) and for not betting are set in the options. No tasks."
   ],
   "GamblerGoal": "Chips needed to win",
   "GamblerStartChips": "Starting chips",

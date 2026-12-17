@@ -1388,7 +1388,7 @@
   "AddOnDebuffAssignInfoLong": "ON にすると、この役職の人にもデバフ属性 (損になる属性) が付くことがあります。",
   "SoloWinOptionInfoLong": [
     "%role%が他の単独勝利の役職と同時に勝ちの条件を満たした時、どちらを勝ちにするかの順位です。",
-    "数が大きいほど優先されます。同じ数ならどちらも勝ちの扱いが決まりどおりになります。"
+    "数が大きいほど優先されます。同じ数ならどちらも勝ちます。"
   ],
   "KilldistanceInfoLong": "%role%のキルが届く距離です。本編のキル距離の代わりにこの役職だけ使います。",
   "addaddonsInfoLong": "ON にすると、%role%に属性 (追加の効果) を付けます。付ける属性は下の設定で選びます。",
@@ -1422,7 +1422,7 @@
     "モードを変えると、左の列に出る頁と設定が変わります。"
   ],
   "WhenSkipVoteInfoLong": [
-    "会議でスキップが一番多かった時の扱いです。「自殺」「自投票」などにすると、スキップした人に罰が付きます。",
+    "会議でスキップに投票した人の扱いです。「自殺」「自投票」などにすると、スキップした人に罰が付きます。",
     "スキップばかりで試合が進まない時に使います。"
   ],
   "WhenSkipVoteIgnoreFirstMeetingInfoLong": "ON にすると、最初の会議ではスキップの罰を付けません。",
@@ -1431,8 +1431,8 @@
   "WhenNonVoteInfoLong": "会議で投票しなかった人の扱いです。「自殺」にすると投票しなかった人が死にます。放置する人が多い部屋向け。",
   "WhenTieInfoLong": "票が同数になった時の扱いです。「全員追放」で同数の人を全員、「ランダム」で 1 人を選んで追放します。",
   "AllAliveMeetingTimeInfoLong": "全員が生きている間の会議の時間です。最初の会議を短くしたい時に使います。",
-  "AdditionalEmergencyCooldownThresholdInfoLong": "生きている人がこの数以下になった時、緊急ボタンのクールダウンを伸ばします。",
-  "AdditionalEmergencyCooldownTimeInfoLong": "伸ばす緊急ボタンのクールダウンの秒数です。",
+  "AdditionalEmergencyCooldownThresholdInfoLong": "生きている人がこの数以上いる間、緊急ボタンのクールダウンを下の秒数にします。",
+  "AdditionalEmergencyCooldownTimeInfoLong": "上の条件の間に使う、緊急ボタンのクールダウンの秒数です。",
   "SyncedButtonCountInfoLong": "全員で合わせて押せる緊急ボタンの回数です。",
   "ExileScreenTextInfoLong": [
     "追放の画面に出す文を選びます (名前だけ・役職・陣営など)。",
@@ -11465,7 +11465,7 @@
   "GamblerInfo": "次に吊られるのは、誰だ？",
   "GamblerInfoLong": [
     "賭け: 会議で自分に投票して賭けのモードにし、続けて誰かに投票すると「その人が追放される」に賭ける (設定でスキップに投票すると「誰も追放されない」に賭けられる)。1 会議 1 回。",
-    "当たるとチップが増え、決めた数まで貯めると勝つ (単独勝利か、生き残って相乗り)。外れの罰 (チップが減る・外れが続くと死ぬ) と、賭けなかった時に減るかは設定で決まる。タスクは無い。"
+    "当たるとチップが増え、決めた数まで貯めると勝つ (単独勝利か、生き残って相乗り)。外れの罰 (チップが減る・外れが決めた回数たまると死ぬ) と、賭けなかった時に減るかは設定で決まる。タスクは無い。"
   ],
   "GamblerGoal": "勝ちに要るチップ",
   "GamblerStartChips": "最初のチップ",
@@ -11484,8 +11484,8 @@
   "GamblerSlotBust": "破産!",
   "GamblerPenalty.None": "なし",
   "GamblerPenalty.Lose": "チップが減る",
-  "GamblerPenalty.Die": "外れが続くと死ぬ",
-  "GamblerPenalty.LoseAndDie": "チップが減り、外れが続くと死ぬ",
+  "GamblerPenalty.Die": "外れが重なると死ぬ",
+  "GamblerPenalty.LoseAndDie": "チップが減り、外れが重なると死ぬ",
   "GamblerWinMode.Solo": "貯めたら単独勝利",
   "GamblerWinMode.Share": "貯めて生き残れば相乗り",
   "Mode.Gambler": "<#d4a017>賭け</color>モード",
