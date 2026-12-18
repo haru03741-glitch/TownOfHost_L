@@ -58,8 +58,9 @@ static class SendGuardPatch
                     Modules.Incidents.Add(Modules.Incidents.Kind.Network, string.Format(Translator.GetString("Incident.TooLong"), part.Length), $"tag={part.Tag}");
                 }
 
-                // 書く前に溜まりを送る (書いた後に判定すると上限の倍まで膨らむ)
-                if (writer.Length > 0 && (divide || writer.Length + MessageHeader + part.Length > ChunkLength))
+                // 書く前に溜まりを送る。根 (GameData 5 / 6 など) は 1 つのパケットに 1 つだけにする:
+                // 1 つのパケットに根を 2 つ以上並べると (5 と 6・5 と 5・6 と 6)、公式サーバーはホストを Hacking で切る (2026-12-18 実機)
+                if (writer.Length > 0)
                 {
                     Send(__instance, writer);
                     sentAny = true;
