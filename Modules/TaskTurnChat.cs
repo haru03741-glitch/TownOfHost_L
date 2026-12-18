@@ -110,6 +110,9 @@ public static class TaskTurnChat
             return;
         }
         if (TownOfHostL.Core.CustomNetObject.Is(pc) || !HudManager.InstanceExists || HudManager.Instance.MeetingPrefab == null) return;
+        // 遅れて走った時に会議が始まりかけていたら送らない (本人宛ての生死の書き換えと見えない会議が、本物の会議の始まりと重なる)。
+        // 会議の後は AfterMeeting が開け直す
+        if (MeetingHud.Instance || MeetingStates.MeetingCalled || ExileController.Instance) return;
         int clientId = pc.GetClientId();
         if (clientId < 0) return;
 
