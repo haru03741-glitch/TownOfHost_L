@@ -52,6 +52,8 @@ public static class MeetingPresenceWatch
         {
             if (callId != (byte)RpcCalls.SnapTo || !__instance) return;
             if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !MeetingHud.Instance) return;
+            // 票の結果の画面からは、会議明けに向けた動きと重なるので数えない
+            if (MeetingHud.Instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return;
             float since = Time.realtimeSinceStartup - meetingAt;
             if (since < GraceSeconds) return;
             var pc = __instance.myPlayer;
