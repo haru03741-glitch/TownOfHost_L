@@ -10358,7 +10358,7 @@
     "Type /h for commands and /rule for the rules. Have fun!"
   ],
   "Welcome.TitleLine": "Your title: {0}",
-  "Welcome.FriendCodeNotice": "<size=85%>📋 This room's MOD (Town Of Host L) uses your friend code. It may be sent to the developers' server for titles, stats, polls, reports and ban checks.</size>",
+  "Welcome.FriendCodeNotice": "<size=85%>📋 This room's MOD (Town Of Host L) uses your friend code. It may be sent to the developers' server for titles, stats, polls, reports and ban checks. At the end of each game, a replay with display names, movement and meeting chat is also sent to the developers' server.</size>",
   "Welcome.Help": "The text is set by the developers. Change when it is sent with the \"Send welcome message\" setting",
   "CmdHelp.welcome": "Preview the welcome message for new players",
   "CmdHelp.link": "Get a code to link your website account (only you can see it)",
