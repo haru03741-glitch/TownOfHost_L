@@ -30,7 +30,18 @@ public static partial class StringHelper
         return ColorUtility.TryParseHtmlString(code, out var c) ? c : UnityEngine.Color.white;
     }
     static readonly System.Text.RegularExpressions.Regex SizeTagRegex = new("</?size[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
-    public static string RemoveSizeTags(this string str) => str.IndexOf('<') < 0 ? str : SizeTagRegex.Replace(str, "");
+    // 外したタグの前後が繋がって組み上がらないように、変わらなくなるまで外す
+    public static string RemoveSizeTags(this string str)
+    {
+        if (str.IndexOf('<') < 0) return str;
+        for (int i = 0; i < 8; i++)
+        {
+            var next = SizeTagRegex.Replace(str, "");
+            if (next == str) return str;
+            str = next;
+        }
+        return str.Replace("<", "＜");
+    }
 }
 
 public static partial class Utils

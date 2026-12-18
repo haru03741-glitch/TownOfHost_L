@@ -2126,7 +2126,17 @@ public static partial class Utils
         return builder.ToString();
     }
     public static string RemoveHtmlTags(this string str) => Regex.Replace(str, "<[^>]*?>", "");
-    public static string RemoveColorTags(this string str) => Regex.Replace(str, "</?color(=#[0-9a-fA-F]*)?>", "");
+    // 1 回の置換では、外したタグの前後が繋がって新しいタグが組み上がる (<<color=#f00>color=#f00> → <color=#f00>) ので、変わらなくなるまで外す
+    public static string RemoveColorTags(this string str)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            var next = Regex.Replace(str, "</?color(=#[0-9a-fA-F]*)?>", "");
+            if (next == str) return str;
+            str = next;
+        }
+        return str.Replace("<", "＜");
+    }
     // 本編のリアクターの点滅の板の色の α (HudManager.CoReactorFlash は (1, 0, 0, 0.3725) の板を 1 秒ごとに出し入れし、そのたびに警報音を鳴らす)
     public const float ReactorFlashAlpha = 0.372549f;
     private static int vanillaFlashGeneration;
