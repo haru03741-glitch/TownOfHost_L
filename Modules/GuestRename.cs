@@ -17,7 +17,6 @@ public static class GuestRename
 {
     private const int MaxVisible = 10; // 本編の名前の入力欄と同じ長さ
     private static readonly Dictionary<int, string> Names = new(); // clientId → 変えた名前
-    private static int roomId; // 覚えた名前の部屋 (GameId)
 
     private static readonly char[] Opens = { '(', '（', '[' };
     private static readonly char[] Closes = { ')', '）', ']' };
@@ -119,14 +118,10 @@ public static class GuestRename
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameJoined))]
     class ForgetOnJoinPatch
     {
-        // 部屋を移ったら、前の部屋の名前は使わない (clientId は部屋ごとに振られる)。
-        // 試合の後にロビーへ戻る時も同じ部屋のまま OnGameJoined が来るので、部屋のコードが変わった時だけ忘れる
+        // 部屋を移ったら、前の部屋の名前は使わない (clientId は部屋ごとに振られる)。試合の後のロビー戻りでは残す
         public static void Postfix()
         {
-            int id = AmongUsClient.Instance ? AmongUsClient.Instance.GameId : 0;
-            if (id == roomId) return;
-            roomId = id;
-            Names.Clear();
+            if (RoomChange.IsNew) Names.Clear();
         }
     }
 }

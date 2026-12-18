@@ -39,9 +39,9 @@ public static class DevTag
     // 接続 ID → その人に付けてよくなる時刻
     private static readonly Dictionary<int, float> readyAt = new();
 
-    public static void OnGameJoined()
+    public static void OnGameJoined(bool newRoom)
     {
-        hidden.Clear();
+        if (newRoom) hidden.Clear();
         readyAt.Clear();
     }
 

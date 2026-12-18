@@ -34,9 +34,9 @@ public static class WelcomeMessage
     static readonly HashSet<string> greetedThisRoom = new();
 
     /// <summary>部屋に入った (作った) 時に呼ぶ</summary>
-    public static void OnGameJoined()
+    public static void OnGameJoined(bool newRoom)
     {
-        greetedThisRoom.Clear();
+        if (newRoom) greetedThisRoom.Clear();
         if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost) FetchText(force: false);
     }
 

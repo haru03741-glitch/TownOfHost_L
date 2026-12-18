@@ -32,8 +32,10 @@ namespace TownOfHostL
                 // (試合の終わりを通らないので、ロビーの設定を全員へ送る送り手が無いままになる)
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
-                Modules.WelcomeMessage.OnGameJoined();
-                Modules.RoomRules.OnGameJoined();
+                // 試合の後のロビー戻りでも OnGameJoined は来る。部屋に入り直すまで覚える物は、別の部屋の時だけ消す
+                bool newRoom = Modules.RoomChange.IsNew;
+                Modules.WelcomeMessage.OnGameJoined(newRoom);
+                if (newRoom) Modules.RoomRules.OnGameJoined();
                 OnPlayerLeftPatch.ResetHandled();
                 // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
                 // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
@@ -43,10 +45,13 @@ namespace TownOfHostL
 
                 ChatUpdatePatch.DoBlockChat = false;
                 GameStates.InGame = false;
-                Modules.ChatGuard.Reset();
-                Modules.ChatMute.Reset();
+                if (newRoom)
+                {
+                    Modules.ChatGuard.Reset();
+                    Modules.ChatMute.Reset();
+                }
                 Modules.ChatPushOut.Reset();
-                Modules.DevTag.OnGameJoined();
+                Modules.DevTag.OnGameJoined(newRoom);
                 Modules.ReadyCheck.OnGameJoined();
                 Modules.LobbyShapeshift.OnGameJoined();
                 Modules.Blacklist.OnGameJoined();
