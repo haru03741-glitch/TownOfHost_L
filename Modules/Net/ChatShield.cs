@@ -81,6 +81,10 @@ public static class ChatShield
     // CheckName が来なかった時の逃げ道 (体を初めて見た時刻から)
     static readonly Dictionary<uint, float> firstSeen = new();
     const float SettleDelay = 2f;
+    // ロビー: 客ごとの最後の送り直し (その場限りの生成と Despawn) の時刻。直後に戻しを送ると、別のパケットなので届く順が入れ替わり、
+    // 戻した後に送り直しの Despawn が効いてその人の PlayerInfo ごと消えた (変身の送り直しの直後に始めた試合・2026-12-18 手元の鯖で 2/2)。
+    // 戻しは送り直しから InfoAlias.Gap あけて送る
+    static readonly Dictionary<int, float> relayAt = new();
     const float SettleFallback = 15f;
 
     public static bool Active => phase != Phase.None;
@@ -309,6 +313,7 @@ public static class ChatShield
         nextShowStep = now + ShowStepGap;
         var cid = showQueue[0];
         showQueue.RemoveAt(0);
+        if (relayAt.TryGetValue(cid, out var r) && now - r < InfoAlias.Gap) { showQueue.Add(cid); return; }
         if (!ShowAllFor(cid)) showQueue.Add(cid);
     }
 
@@ -417,6 +422,43 @@ public static class ChatShield
             }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             InfoAlias.Finish(writer);
+            relayAt[cid] = Time.realtimeSinceStartup;
+        }
+    }
+
+    /// <summary>
+    /// ロビー: pc の変身 (target の姿・戻す時は target = pc) を、隠している客ごとに送り直す。全員へ送る本物の変身は、
+    /// 客の手元に pc と target の PlayerInfo が無いと描けない (2026-12-18 手元の鯖)。客ごとに、隠している方の PlayerInfo を
+    /// その場限りの netId で生成し、SceneChange・変身 (演出なし。演出は終わりに Data を読み直す)・Despawn を 1 パケットで送る
+    /// </summary>
+    public static void RelayLobbyShapeshift(PlayerControl pc, PlayerControl target)
+    {
+        if (phase != Phase.Lobby || pc == null || target == null || pc.Data == null || target.Data == null) return;
+        foreach (var seer in Main.AllPlayerControls)
+        {
+            if (!IsTarget(seer, Phase.Lobby)) continue;
+            var cid = seer.GetClientId();
+            var hidePc = InfoAlias.IsHidden(cid, pc.Data);
+            var hideTarget = target.PlayerId != pc.PlayerId && InfoAlias.IsHidden(cid, target.Data);
+            if (!hidePc && !hideTarget) continue;
+            var writer = InfoAlias.Begin(cid);
+            try
+            {
+                var a = hidePc ? InfoAlias.WriteTempSpawn(writer, pc.Data) : 0;
+                var b = hideTarget ? InfoAlias.WriteTempSpawn(writer, target.Data) : 0;
+                InfoAlias.WriteScene(writer);
+                writer.StartMessage(2);
+                writer.WritePacked(pc.NetId);
+                writer.Write((byte)RpcCalls.Shapeshift);
+                writer.WriteNetObject(target);
+                writer.Write(false);
+                writer.EndMessage();
+                if (b != 0) InfoAlias.WriteDespawn(writer, b);
+                if (a != 0) InfoAlias.WriteDespawn(writer, a);
+            }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            InfoAlias.Finish(writer);
+            relayAt[cid] = Time.realtimeSinceStartup;
         }
     }
 
@@ -765,6 +807,7 @@ public static class ChatShield
             // 試合の後のロビー戻りでは体が作り直され、本編の客は CheckName を送り直す。古い体の分は要らない
             settleAt.Clear();
             firstSeen.Clear();
+            relayAt.Clear();
         }
     }
 

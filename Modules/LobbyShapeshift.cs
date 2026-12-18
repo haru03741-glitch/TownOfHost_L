@@ -246,6 +246,8 @@ public static class LobbyShapeshift
         writer.WriteNetObject(target);
         writer.Write(animate);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
+        // コマンド隠しで PlayerInfo を隠している MOD なしの客には、上の変身が描けないので送り直す
+        Net.ChatShield.RelayLobbyShapeshift(pc, target);
     }
 
     /// <summary>0.5 秒ごと (HostNameTick): 時間切れと、使えなくなった時の戻しと、入ってきた人への送り直し</summary>
