@@ -164,8 +164,9 @@ namespace TownOfHostL
                         Logger.Info($"{pc.GetNameWithRole()}: CrewmateGhostに変更", "ResetRoleAndEndGame");
                         pc.RpcSetRoleNormal(RoleTypes.CrewmateGhost);
                     }
-                    // 蘇生までの遅延の間にオートミュートをかけられないように元に戻しておく
-                    pc.Data.IsDead = isDead;
+                    // 蘇生までの遅延の間にオートミュートをかけられないように元に戻しておく。
+                    // 本当に死んでいる人は蘇生しないので、ホストの手元も死亡にして、結果の画面の生死をクライアントと合わせる
+                    pc.Data.IsDead = isDead || !pc.IsAlive();
                 }
             }
 

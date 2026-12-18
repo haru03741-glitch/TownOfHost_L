@@ -57,17 +57,6 @@ public static class TaskTurnChat
         }
     }
 
-    /// <summary>
-    /// 会議の後、遅れて死を送った人 (暗転対策で生きたクルーに見せていた追放者) のチャット欄を開く。
-    /// <see cref="OpenForDead"/> が走る時はまだ生きている扱いなので、そこでは開かれない
-    /// </summary>
-    public static void OpenForLateDead(PlayerControl pc)
-    {
-        if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask || pc == null || pc.Data == null || !pc.Data.IsDead) return;
-        try { Open(pc); }
-        catch (Exception ex) { Logger.Exception(ex, "TaskTurnChat.LateDead"); }
-    }
-
     /// <summary>生きている人全員のチャット欄を開く (ホストだけ)</summary>
     public static void OpenForAll()
     {
