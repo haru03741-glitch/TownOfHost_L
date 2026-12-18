@@ -94,7 +94,8 @@ public static class ReplayRecorder
             if (pc == null || pc.Data == null || pc.Data.Disconnected) flags |= 4;
             else
             {
-                if (pc.Data.IsDead) flags |= 1;
+                // 追放の画面の間は Data.IsDead が全員生存に書き換わっているので、本当の生死も見る
+                if (pc.Data.IsDead || !pc.IsAlive()) flags |= 1;
                 if (pc.inVent) flags |= 2;
             }
             frameWriter.Write((short)Mathf.Clamp(Mathf.RoundToInt(pos.x * 100), short.MinValue, short.MaxValue));
@@ -261,7 +262,7 @@ public static class ReplayRecorder
             if (text.Length == 0 || text.StartsWith('/') || WebLink.IsSecret(text)) return;
             text = text.RemoveHtmlTags();
             if (text.Length > 120) text = text[..120];
-            chat.Add(new() { ["t"] = T, ["p"] = (int)sender.PlayerId, ["m"] = text, ["d"] = sender.Data.IsDead });
+            chat.Add(new() { ["t"] = T, ["p"] = (int)sender.PlayerId, ["m"] = text, ["d"] = sender.Data.IsDead || !sender.IsAlive() });
         }
         catch (Exception ex) { Logger.Exception(ex, Tag); }
     }

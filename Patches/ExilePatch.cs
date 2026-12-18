@@ -189,6 +189,7 @@ namespace TownOfHostL
                                 if (obj == null) return;
                                 ExileOwnScreen(obj);
                                 obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true);
+                                Modules.TaskTurnChat.OpenForLateDead(obj);
                             }, 0.5f, "Restore IsDead Task (deferred)"));
                         else
                             obj.RpcExileV3(CustomDeathReason.Vote, keepExisting: true);

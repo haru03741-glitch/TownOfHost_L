@@ -116,7 +116,7 @@ public static class ObsOutput
     {
         if (!InGame) return "";
         var all = Main.AllPlayerControls.Where(p => p != null && p.Data != null).ToList();
-        return $"{all.Count(p => !p.Data.IsDead && !p.Data.Disconnected)}/{all.Count}";
+        return $"{all.Count(p => !p.Data.IsDead && !p.Data.Disconnected && p.IsAlive())}/{all.Count}";
     }
 
     static string GameTime() => InGame && gameStartedAt >= 0f ? Clock(Time.realtimeSinceStartup - gameStartedAt) : "";

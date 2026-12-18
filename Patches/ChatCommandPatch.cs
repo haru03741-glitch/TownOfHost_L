@@ -608,7 +608,8 @@ namespace TownOfHostL
         {
             if (player != null)
             {
-                var tag = !player.Data.IsDead ? "SendChatAlive" : "SendChatDead";
+                // 追放の画面の間は Data.IsDead が全員生存に書き換わっているので、本当の生死も見る
+                var tag = !player.Data.IsDead && player.IsAlive() ? "SendChatAlive" : "SendChatDead";
                 VoiceReader.Read(text, player, tag);
             }
 

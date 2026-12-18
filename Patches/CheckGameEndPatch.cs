@@ -152,7 +152,8 @@ namespace TownOfHostL
                 void SetGhostRole(bool ToGhostImpostor)
                 {
                     var isDead = pc.Data.IsDead;
-                    if (!isDead) ReviveRequiredPlayerIds.Add(pc.PlayerId);
+                    // 追放の画面の間は Data.IsDead が全員生存に書き換わっている。本当に死んでいる人は蘇生しない
+                    if (!isDead && pc.IsAlive()) ReviveRequiredPlayerIds.Add(pc.PlayerId);
                     if (ToGhostImpostor)
                     {
                         Logger.Info($"{pc.GetNameWithRole()}: ImpostorGhostに変更", "ResetRoleAndEndGame");

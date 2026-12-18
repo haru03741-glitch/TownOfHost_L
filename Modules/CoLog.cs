@@ -64,7 +64,8 @@ public static class CoLog
             Utils.SendMessage(GetString("Co.OnlyInGame"), player.PlayerId);
             return false;
         }
-        if (player.Data == null || player.Data.IsDead)
+        // 追放の画面の間は Data.IsDead が全員生存に書き換わっているので、本当の生死も見る
+        if (player.Data == null || player.Data.IsDead || !player.IsAlive())
         {
             Utils.SendMessage(GetString("Co.Dead"), player.PlayerId);
             return false;

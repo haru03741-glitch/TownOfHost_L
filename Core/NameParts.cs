@@ -147,7 +147,7 @@ public static class NameParts
 
     /// <summary>seer が他人の名前を見る必要があるか (役職の宣言と、役職に関わらない状態)</summary>
     public static bool NeedsSeenNames(PlayerControl seer)
-        => seer.Data.IsDead
+        => seer.Data.IsDead || !seer.IsAlive()   // 追放の画面の間は Data.IsDead が全員生存に書き換わっている
             || seer.GetCustomRole().IsImpostor()
             || PlayerState.GetByPlayerId(seer.PlayerId)?.TargetColorData.Count > 0
             || seer.IsCountedNeutralKiller()

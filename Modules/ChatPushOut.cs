@@ -48,7 +48,7 @@ public static class ChatPushOut
     public static void NoteChat(PlayerControl player)
     {
         if (player == null || player.AmOwner || !AmongUsClient.Instance.AmHost) return;
-        if (ExileController.Instance != null && player.Data != null && !player.Data.IsDead) chattedDuringExile = true;
+        if (ExileController.Instance != null && player.Data != null && !player.Data.IsDead && player.IsAlive()) chattedDuringExile = true;
         // バイタルで生きているように見せている死者も、嘘を受けた人の画面では生きている扱いなので書き込みが残る
         if (GameStates.IsInTask && !pushOutAtMeeting && (TempGhost.IsGhost(player) || Net.VitalsMask.ShowsChatOf(player.PlayerId)))
         {
