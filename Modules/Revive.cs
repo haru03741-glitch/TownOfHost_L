@@ -134,7 +134,9 @@ public static class Revive
         bool window = InAfterMeetingWindow;
         // 役職の能力で開く会議は、湧き位置を選んでいる間に来た物も預かる
         bool selecting = !ignoreSelecting && ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
-        if (!IsSettling && !window && !selecting) return false;
+        // 誰かの画面で、画面の戻しの見えない会議を閉じた後の演出が走っている間も預かる (その途中の客に会議が届くと、会議の画面に入れない)
+        bool rescue = Net.ScreenRescue.InCutscene;
+        if (!IsSettling && !window && !selecting && !rescue) return false;
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;
         ReportDeadBodyPatch.ForceReport = false;
@@ -146,7 +148,8 @@ public static class Revive
             heldForce = force;
             hasHeldReport = true;
             heldAt = Time.realtimeSinceStartup;
-            Logger.Info($"{(window ? "会議明けの暗転対策の戻しの前" : "役職の SetRole の直後")}なので通報を預かる: {reporter?.GetNameWithRole()} => {target?.PlayerName ?? "ボタン"}", "Revive");
+            string why = window ? "会議明けの暗転対策の戻しの前" : rescue ? "画面の戻しの演出中" : "役職の SetRole の直後";
+            Logger.Info($"{why}なので通報を預かる: {reporter?.GetNameWithRole()} => {target?.PlayerName ?? "ボタン"}", "Revive");
         }
         return true;
     }
@@ -203,11 +206,12 @@ public static class Revive
         if (MeetingHud.Instance || ExileController.Instance) lastMeetingAt = now;
         // 預かっている間に別の経路で会議が開いたら、預かった通報は捨てる (追放の演出の間に預かった物は残す)
         if (MeetingHud.Instance && hasHeldReport) ClearHeldReport();
-        if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && GameStates.IsInTask && !GameStates.IsMeeting
+        if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && !Net.ScreenRescue.InCutscene && GameStates.IsInTask && !GameStates.IsMeeting
             // 役職の能力で開く会議は、湧き位置を選んでいる人がいなくなるまで待つ (ふつうの通報は本編と同じく待たせない)
             && !(heldForce && SpawnSelecting(now))) FlushHeldReport();
+        // 画面の戻しの演出中は逃げ道でも通さない (演出は時間で終わるので、待ちは続かない)
         else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
-            && !MeetingHud.Instance && !ExileController.Instance)
+            && !MeetingHud.Instance && !ExileController.Instance && !Net.ScreenRescue.InCutscene)
         {
             Logger.Warn($"預かった通報が {MaxHoldSeconds} 秒たっても通せないので通す (ExiledAnimate={GameStates.ExiledAnimate}, Cached={AntiBlackout.IsCached}, RevertPending={AntiBlackout.IsRevertPending})", "Revive");
             // 残った印も下ろす (次の通報も止めない)

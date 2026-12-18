@@ -29,13 +29,41 @@ public static class ScreenRescue
     private const float Cooldown = 13f;
 
     private static readonly Dictionary<byte, float> lastAt = new();
+    // 見えない会議を閉じた人ごとの、演出が終わって見え方を戻し終える時刻。
+    // 本編では追放の演出の途中に会議が届くことはない。その途中の客へ本物の会議が届くと、その客だけ会議の画面に入れず、
+    // 会議のチャットも流れないまま残る (2026-12-18 のログで 3 回。3 回とも戻しの 6〜8 秒後の会議)。この間の会議は待たせる (InCutscene)
+    private static readonly Dictionary<byte, float> cutsceneUntil = new();
+    // AfterCutscene の LateTask が遅れても、見張りが先に切れないための余裕
+    private const float CutsceneMargin = 1f;
     private static int generation;
 
     [GameModuleInitializer]
     public static void Init()
     {
         lastAt.Clear();
+        cutsceneUntil.Clear();
         generation++;
+    }
+
+    /// <summary>
+    /// 誰かの画面で、見えない会議を閉じた後の演出が走っている (見え方を戻し終えるまで) か。
+    /// この間の通報・ボタン・確認なしの会議は、終わるまで待たせる (Revive.HoldReport・NoCheckStartMeeting)
+    /// </summary>
+    public static bool InCutscene
+    {
+        get
+        {
+            if (cutsceneUntil.Count == 0) return false;
+            float now = Time.realtimeSinceStartup;
+            foreach (var (id, until) in cutsceneUntil)
+            {
+                if (now >= until) continue;
+                var pc = Utils.GetPlayerById(id);
+                if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
+                return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>ホスト・モデレーター: /bo で全員、/bo ID か名前 でその人</summary>
@@ -132,7 +160,9 @@ public static class ScreenRescue
         if (lastAt.TryGetValue(pc.PlayerId, out var last) && now - last < Cooldown) return false;
         lastAt[pc.PlayerId] = now;
 
-        bool calm = GameStates.IsInTask && !ExileController.Instance && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
+        // 会議を開くと決めた後 (会議の画面が来る前) に見えない会議を閉じると、その演出の途中に本物の会議が届くので、見え方だけにする
+        bool calm = GameStates.IsInTask && !ExileController.Instance && !MeetingHud.Instance && !MeetingStates.MeetingCalled
+                    && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
                     && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch;
         Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面を直す ({(calm ? "全部" : "見え方だけ")})", Tag);
         Incidents.Add(Incidents.Kind.Blackout, string.Format(Translator.GetString(calm ? "Incident.Rescue" : "Incident.RescueView"), pc.GetRealName()));
@@ -230,13 +260,16 @@ public static class ScreenRescue
         byte id = pc.PlayerId;
         uint netId = hudId;
         int gen = generation;
+        cutsceneUntil[id] = Time.realtimeSinceStartup + CutsceneSeconds + CutsceneMargin;
         _ = new LateTask(() => AfterCutscene(id, netId, gen), CutsceneSeconds, "ScreenRescue.After");
         return true;
     }
 
     private static void AfterCutscene(byte id, uint hudId, int gen)
     {
-        if (gen != generation || !GameStates.IsInGame) return;
+        if (gen != generation) return;
+        cutsceneUntil.Remove(id);
+        if (!GameStates.IsInGame) return;
         var pc = Utils.GetPlayerById(id);
         if (pc == null || pc.Data == null || pc.Data.Disconnected) return;
         int clientId = pc.GetClientId();
@@ -256,16 +289,27 @@ public static class ScreenRescue
         }
         finally { writer.Recycle(); }
 
+        // 待たせる道を通らずに会議が始まっていたら、生死と役職は送らない (会議中の SetRole と PlayerInfo は暗転対策の控えと食い違う)。
+        // 会議の終わりに暗転対策が全員の生死と見え方を送り直す
+        if (MeetingHud.Instance || MeetingStates.MeetingCalled || ExileController.Instance || !GameStates.IsInTask)
+        {
+            Logger.Warn($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面の戻しの演出中に会議が始まったので、見え方は会議の後の送り直しに任せる", Tag);
+            return;
+        }
+
         // 演出の間だけ生きていることにした人を、本当の生死へ戻す
         SendRealPlayers(pc);
         if (GameEndChecker.BlocksRoleSend) return;
         // 頭数をそろえるために変えて見せた役職を、今の見え方へ戻す (本人の役職も送り直す)
+        bool sentRole = false;
         foreach (var t in Main.AllPlayerControls)
         {
             if (t == null || t.Data == null || t.Data.Disconnected || TownOfHostL.Core.CustomNetObject.Is(t)) continue;
             if (!t.IsAlive() && t.PlayerId != pc.PlayerId) continue;
-            RoleView.SendIfChanged(t, pc, t.IsAlive() ? RoleView.Living(t, pc) : RoleView.Screen(t, pc));
+            sentRole |= RoleView.SendIfChanged(t, pc, t.IsAlive() ? RoleView.Living(t, pc) : RoleView.Screen(t, pc));
         }
+        // 本編の客は SetRole の直後に会議が来ると会議の画面が壊れるので、落ち着くまで通報を預かる
+        if (sentRole) Revive.BeginSettling();
         FixVision(pc);
         if (GameStates.IsInTask && !MeetingHud.Instance)
         {

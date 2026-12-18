@@ -777,6 +777,8 @@ static partial class ExtendedPlayerControl
             if (Revive.IsSettling && noCheckMeetingSettleWaits < 8) hold = true;
             // 会議明けの暗転対策の戻しが終わるまでも待つ (通報の経路は Revive が預かる。この間に開くと、戻しの予約が次の会議の中で走る)
             if (Revive.InAfterMeetingWindow && noCheckMeetingSettleWaits < 8) hold = true;
+            // 誰かの画面で、画面の戻しの見えない会議を閉じた後の演出が走っている間も待つ (その途中の客に会議が届くと、会議の画面に入れない)
+            if (Modules.Net.ScreenRescue.InCutscene && noCheckMeetingSettleWaits < 8) hold = true;
             if (hold)
             {
                 noCheckMeetingSettleWaits++;
