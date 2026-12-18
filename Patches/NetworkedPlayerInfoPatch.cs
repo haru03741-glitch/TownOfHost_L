@@ -40,13 +40,6 @@ class GameDataSerializePatch
             __result = false;
             return false;
         }
-        // ロビーのコマンド隠しの間は、全員への配りを本人と他の客で送り分ける (生成の時の書き出しは止めない)
-        if (SerializeMessageCount == 0 && !initialState && Modules.Net.ChatShield.TrySplitBroadcast(__instance))
-        {
-            __instance.ClearDirtyBits();
-            __result = false;
-            return false;
-        }
         if (AmongUsClient.Instance == null || !GameStates.IsInGame)
         {
             __result = true;

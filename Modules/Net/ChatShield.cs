@@ -10,20 +10,25 @@ namespace TownOfHostL.Modules.Net;
 
 /// <summary>
 /// /cmd を付けずに打ったコマンドを他の人に見せない (ホストのみ・Mod の無い人にも効く)。
-/// 本編のチャット欄は「送り主が死亡で、自分が生存」の時だけ書き込みを出さない (ChatController.AddChat)。
-/// そこで本編の客ごとに「本人 (とホスト) 以外は死亡」の PlayerInfo をその客にだけ送り、客同士の書き込みをホストにだけ届ける。
-/// ホストはコマンドでない書き込みと定型文を、宛先ごとに「その間だけ送り主を生存」にして送り直す (送り主の見た目のまま出る)。
+/// 本編のチャット欄は「送り主の Data が無い」か「送り主が死亡で、自分が生存」の時だけ書き込みを出さない (ChatController.AddChat)。
+/// 客同士の書き込みはホストを通らずに届くので、前もって本編の客ごとに「本人とホスト以外は書き込みが出ない」状態にしておき、
+/// ホストはコマンドでない書き込みと定型文だけを宛先ごとに送り直す (送り主の名前と見た目のまま出る)。
 ///
+/// ロビー: 本編の客ごとに、本人とホスト以外の PlayerInfo をその客の手元からだけ消す (<see cref="InfoAlias"/>)。体は生きた見た目のまま歩く。
+/// 送り直しは 1 パケットで「その場限りの netId でその人の PlayerInfo を生成・SceneChange・書き込み・Despawn」。
+/// 試合の前 (開始のカウントダウン) に、客ごとに新しい netId で戻す。カウントダウンを通らずに始める時は、始める直前に残りを全部送る。
+/// 戻すまでの間、客の手元ではその人の着せ替えの変更が付かないので、変えた人は戻す時に描き直す。
+/// (死亡扱いで隠すと、本編の PlayerPhysics.HandleAnimation が毎フレーム幽霊の見た目にする 2026-12-18)
+///
+/// 会議: 本編の客ごとに「本人 (とホスト) 以外は死亡」の PlayerInfo をその客にだけ送り、送り直す間だけ送り主を生存にする。
 /// 本編の機械語で確かめたこと (2026-12-05):
-/// ・死んだ人の体は PlayerControl.FixedUpdate が毎フレーム隠すが、その人の役職 (Data.Role) が無い時はこの処理を飛ばす。
-///   ロビーでは、ない役職の番号の SetRole を送って客の画面の役職の物を消し、体を見えるままにする (幽霊の見た目にはなる。PlayerPhysics.HandleAnimation は役職を見ない)
 /// ・会議の投票欄の死亡 (AmDead) は MeetingHud の生成 (PopulateButtons) の時にしか決まらない。投票を押す時は欄の印と自分の生死しか見ないので、
 ///   欄ができた後に死亡扱いを送れば投票は壊れない。会議では体は見えないので役職はそのまま。PlayerInfo を送ると名前が本名に戻るので、見えていた名前を送り直す
 /// ・客は MeetingHud の生成 (InnerNetClient.CoHandleSpawn) で部品の非同期の読み込みを待ち、その間に届いた PlayerInfo は先に当たる
 ///   (届いたデータは 1 件ずつ別のコルーチンで処理される)。読み込みの遅い端末 (試合の最初の会議など) では、欄ができる前に死亡扱いが届くと
 ///   欄が死亡のまま作られ、会議の終わりまで直らない。なので会議の始まりから十分に待ってから送る。待つ間に打たれたコマンドは押し出しで隠す
 /// ・吹き出しは表示のたびに (ChatBubble.OnEnable) その時の生死で描き直すので、隠しの間にチャットを開き直すと、他の人の吹き出しは幽霊の見た目 (帽子が透ける) になる
-/// 試合が始まる前 (開始のカウントダウン)・投票の結果の前に、本物へ戻す。TOHL 入りの客には死亡扱いを送らない (手元で他の人のコマンドを隠す: ChatCommands.AddChatPatch)
+/// 投票の結果の前に本物へ戻す。TOHL 入りの客には隠しを送らない (手元で他の人のコマンドを隠す: ChatCommands.AddChatPatch)
 /// </summary>
 public static class ChatShield
 {
@@ -35,8 +40,6 @@ public static class ChatShield
     static bool starting;
     // 自分で書き出している間 (全員への配りの送り分けに入らない)
     static bool writing;
-    // SendAllStreamedObjects の中 (全員への配りの最中)
-    static bool inStream;
     static readonly List<float> reapplyAt = new();
     // 本物を送ってある TOHL 入りの客 (ClientId)。入ってすぐは本編の客か分からず嘘を送るので、TOHL と分かったら本物を送り直す
     static readonly HashSet<int> realSent = new();
@@ -57,8 +60,18 @@ public static class ChatShield
     static bool votingDone;
     /// <summary>会議の始まり (ホストの MeetingHud.Start) から、本編の客へ生死の嘘を送ってよくなるまでの秒数 (投票欄ができるのを待つ)</summary>
     public const float MeetingDelay = 5f;
-    // 本編に無い役職の番号 (客の画面の役職の物を消す)
+    // 本編に無い役職の番号 (試験で客の画面の役職の物を消す)
     const ushort NoRole = 200;
+    // ロビー: 戻しの残り (ClientId)。カウントダウンの間に少しずつ戻し、試合を始める直前に残りをまとめて送る
+    static readonly List<int> showQueue = new();
+    static float nextShowStep;
+    const float ShowStepGap = 0.15f;
+    // 戻しの 1 パケットの長さの目安。関所は 1000 バイトを超えると中身を別のパケットに分け、生成・SceneChange・SetRole の順が崩れうる
+    const int ShowPacketBytes = 600;
+    // 1 人ぶんの後ろの書き込み (SetRole と描き直し) の見込み
+    const int ShowTailBytes = 80;
+    // ロビー: 隠している間に着せ替えを変えた人 (見る人の ClientId, 変えた人)。戻す時にその見る人の画面で描き直す
+    static readonly HashSet<(int seer, byte target)> cosmeticDirty = new();
 
     public static bool Active => phase != Phase.None;
     /// <summary>会議で本編の客の画面の他の人を死亡扱いにしている (借りた人の名前の知らせは宛先の本人の名前で送る)</summary>
@@ -100,6 +113,7 @@ public static class ChatShield
 
     static void Tick()
     {
+        if (showQueue.Count > 0) ShowStep(Time.realtimeSinceStartup);
         var want = Wanted();
         if (phase != Phase.None && want != phase) Restore("off");
         if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); ClearLeaked(); return; }
@@ -171,7 +185,7 @@ public static class ChatShield
     /// </summary>
     public static void NoteRealDataSent(NetworkedPlayerInfo data)
     {
-        if (writing || phase == Phase.None || data == null || data.IsDead) return;
+        if (writing || phase != Phase.Meeting || data == null || data.IsDead) return;
         if (PlayerControl.LocalPlayer && data.PlayerId == PlayerControl.LocalPlayer.PlayerId) return;
         leaked.Add(data.PlayerId);
         if (leakAt < 0f) leakAt = Time.realtimeSinceStartup + 1f;
@@ -191,7 +205,7 @@ public static class ChatShield
         var sent = 0;
         foreach (var target in Main.AllPlayerControls)
             if (IsClient(target) && ApplyTo(target, p)) sent++;
-        if (phase != p) Logger.Info($"コマンド隠し ({p}): {sent} 人の画面で他の人を死亡扱いにした", Tag);
+        if (phase != p) Logger.Info(p == Phase.Lobby ? $"コマンド隠し ({p}): {sent} 人の画面から他の人の PlayerInfo を消した" : $"コマンド隠し ({p}): {sent} 人の画面で他の人を死亡扱いにした", Tag);
         phase = p;
     }
 
@@ -200,10 +214,12 @@ public static class ChatShield
     {
         if (target.IsModClient())
         {
-            if (realSent.Add(target.GetClientId()) && p == Phase.Lobby && phase == Phase.Lobby) SendReal(target, p);
+            // 入ってすぐは本編の客か分からず隠すので、TOHL と分かったら戻す
+            if (realSent.Add(target.GetClientId()) && p == Phase.Lobby && InfoAlias.HasHidden(target.GetClientId())) QueueShow(target.GetClientId());
             return false;
         }
         if (!IsTarget(target, p)) return false;
+        if (p == Phase.Lobby) return HideLobby(target);
         var writer = Begin(target);
         if (writer == null) return false;
         var written = 0;
@@ -217,14 +233,160 @@ public static class ChatShield
                 writer = Begin(target);
             }
             WriteData(writer, data, dead: true);
-            if (p == Phase.Lobby) WriteRole(writer, data.Object, NoRole);
-            else WriteShownName(writer, data.Object, target);
+            WriteShownName(writer, data.Object, target);
             written++;
         }
         // 隠す相手がいない (ホストと本人だけ) 時は空の電文を送らない
         if (written == 0) { writer.Recycle(); return false; }
         Finish(writer);
         return true;
+    }
+
+    /// <summary>
+    /// ロビー: 1 人の本編の客の手元から、ホストと本人以外の PlayerInfo を消す (InfoAlias)。送ったら true。
+    /// 前の戻しから間が空いていない人は、間を待ってからかけ直す
+    /// </summary>
+    static bool HideLobby(PlayerControl target)
+    {
+        var cid = target.GetClientId();
+        showQueue.Remove(cid);
+        var writer = InfoAlias.Begin(cid);
+        var written = 0;
+        var waiting = false;
+        foreach (var data in GameData.Instance.AllPlayers)
+        {
+            if (!Hides(data, target, Phase.Lobby) || InfoAlias.IsHidden(cid, data)) continue;
+            if (!InfoAlias.CanChange(cid, data)) { waiting = true; continue; }
+            if (InfoAlias.WriteHide(writer, cid, data)) written++;
+        }
+        if (waiting) reapplyAt.Add(Time.realtimeSinceStartup + InfoAlias.Gap + 0.3f);
+        if (written == 0) { writer.Recycle(); return false; }
+        InfoAlias.Finish(writer);
+        return true;
+    }
+
+    static void QueueShow(int cid)
+    {
+        if (!showQueue.Contains(cid)) showQueue.Add(cid);
+    }
+
+    /// <summary>戻しの残りを少しずつ送る (15 人で 1 人あたり約 1.5KB・全員で約 20KB になるので、山を作らない)</summary>
+    static void ShowStep(float now)
+    {
+        if (now < nextShowStep) return;
+        if (TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes) { nextShowStep = now + 0.2f; return; }
+        nextShowStep = now + ShowStepGap;
+        var cid = showQueue[0];
+        showQueue.RemoveAt(0);
+        if (!ShowAllFor(cid)) showQueue.Add(cid);
+    }
+
+    /// <summary>
+    /// 戻しの残りを全部すぐ送る (試合を始める直前)。前の隠しからの間を待たない
+    /// (隠したまま試合に入ると、その客の手元に相手の PlayerInfo が無く、役職の部品も付かずに暗転する)
+    /// </summary>
+    static void FlushShows()
+    {
+        foreach (var cid in showQueue.ToArray()) ShowAllFor(cid, force: true);
+        showQueue.Clear();
+    }
+
+    /// <summary>
+    /// cid の客の手元へ、隠している人を全員戻す (新しい netId で生成・SceneChange・役職の部品・着せ替えを変えた人の描き直し)。
+    /// 全員を戻せたら true (前の隠しから間が空いていない人が残れば false)
+    /// </summary>
+    static bool ShowAllFor(int cid, bool force = false)
+    {
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameData.Instance) return true;
+        PlayerControl seer = null;
+        foreach (var pc in Main.AllPlayerControls)
+            if (pc != null && pc.GetClientId() == cid) { seer = pc; break; }
+        if (seer == null) return true;
+        var all = true;
+        MessageWriter writer = null;
+        var shown = new List<NetworkedPlayerInfo>();
+        void Send()
+        {
+            if (writer == null) return;
+            if (shown.Count == 0) { writer.Recycle(); writer = null; return; }
+            InfoAlias.WriteScene(writer);
+            foreach (var d in shown)
+            {
+                InfoAlias.WriteRole(writer, d);
+                if (cosmeticDirty.Remove((cid, d.PlayerId))) WriteRedraw(writer, d.Object, seer);
+            }
+            InfoAlias.Finish(writer);
+            writer = null;
+            shown.Clear();
+        }
+        foreach (var data in GameData.Instance.AllPlayers)
+        {
+            if (data == null || !InfoAlias.IsHidden(cid, data)) continue;
+            if (data.Disconnected || !data.Object) continue;
+            if (!force && !InfoAlias.CanChange(cid, data)) { all = false; continue; }
+            writer ??= InfoAlias.Begin(cid);
+            if (InfoAlias.WriteShow(writer, cid, data, force)) shown.Add(data);
+            if (writer.Length + shown.Count * ShowTailBytes > ShowPacketBytes) Send();
+        }
+        Send();
+        return all;
+    }
+
+    /// <summary>pc が着せ替えを変えた。pc を隠している客ごとに、戻す時の描き直しを覚える</summary>
+    static void NoteCosmetic(PlayerControl pc)
+    {
+        if (phase != Phase.Lobby || pc == null || pc.Data == null) return;
+        foreach (var seer in Main.AllPlayerControls)
+        {
+            if (seer == null) continue;
+            var cid = seer.GetClientId();
+            if (cid >= 0 && InfoAlias.IsHidden(cid, pc.Data)) cosmeticDirty.Add((cid, pc.PlayerId));
+        }
+    }
+
+    /// <summary>
+    /// 隠している間に着せ替えを変えた人を描き直す (本編の客は PlayerInfo の Data だけでは描き直さず、その人を対象にした
+    /// 演出なしの Shapeshift で描き直す)。描き直すと名前が本名に戻るので、見えていた名前を送り直す。変身中の人は描き直さない
+    /// </summary>
+    static void WriteRedraw(MessageWriter writer, PlayerControl pc, PlayerControl seer)
+    {
+        if (pc == null || pc.CurrentOutfitType != PlayerOutfitType.Default) return;
+        writer.StartMessage(2);
+        writer.WritePacked(pc.NetId);
+        writer.Write((byte)RpcCalls.Shapeshift);
+        writer.WriteNetObject(pc);
+        writer.Write(false);
+        writer.EndMessage();
+        WriteShownName(writer, pc, seer);
+    }
+
+    /// <summary>
+    /// ロビー: 隠している人の普通の書き込みを、本編の客ごとに 1 パケットで送り直す
+    /// (その場限りの netId でその人の PlayerInfo を生成・SceneChange・書き込み・Despawn。生成している間だけ書き込みが出る)
+    /// </summary>
+    static void RelayLobby(PlayerControl sender, byte callId, Action<MessageWriter> payload)
+    {
+        foreach (var target in Main.AllPlayerControls)
+        {
+            if (!IsTarget(target, Phase.Lobby) || target.PlayerId == sender.PlayerId) continue;
+            var cid = target.GetClientId();
+            // 隠せていない客 (間を待っている人など) には元の書き込みがもう出ている
+            if (!InfoAlias.IsHidden(cid, sender.Data)) continue;
+            var writer = InfoAlias.Begin(cid);
+            try
+            {
+                var id = InfoAlias.WriteTempSpawn(writer, sender.Data);
+                InfoAlias.WriteScene(writer);
+                writer.StartMessage(2);
+                writer.WritePacked(sender.NetId);
+                writer.Write(callId);
+                payload(writer);
+                writer.EndMessage();
+                InfoAlias.WriteDespawn(writer, id);
+            }
+            catch (Exception ex) { Logger.Exception(ex, Tag); }
+            InfoAlias.Finish(writer);
+        }
     }
 
     /// <summary>嘘を送った客全員へ本物を送り直す</summary>
@@ -237,12 +399,19 @@ public static class ChatShield
         ClearLeaked();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameData.Instance)
             foreach (var target in Main.AllPlayerControls)
-                if (IsClient(target) && !realSent.Contains(target.GetClientId())) SendReal(target, p);
+            {
+                if (!IsClient(target)) continue;
+                if (p == Phase.Lobby)
+                {
+                    if (InfoAlias.HasHidden(target.GetClientId())) QueueShow(target.GetClientId());
+                }
+                else if (!realSent.Contains(target.GetClientId())) SendReal(target, p);
+            }
         realSent.Clear();
         Logger.Info($"コマンド隠し ({p}): 本物へ戻した ({why})", Tag);
     }
 
-    /// <summary>1 人の客へ、他の全員の本物の PlayerInfo (ロビーでは役職の物も・会議では見えていた名前も) を送る</summary>
+    /// <summary>1 人の客へ、他の全員の本物の PlayerInfo (会議では見えていた名前も) を送る</summary>
     static void SendReal(PlayerControl target, Phase p)
     {
         var writer = Begin(target);
@@ -256,11 +425,8 @@ public static class ChatShield
                 writer = Begin(target);
             }
             WriteData(writer, data, dead: data.IsDead);
-            if (data.Object && data.PlayerId != PlayerControl.LocalPlayer.PlayerId)
-            {
-                if (p == Phase.Lobby) WriteRole(writer, data.Object, (ushort)data.RoleType);
-                else if (p == Phase.Meeting) WriteShownName(writer, data.Object, target);
-            }
+            if (data.Object && data.PlayerId != PlayerControl.LocalPlayer.PlayerId && p == Phase.Meeting)
+                WriteShownName(writer, data.Object, target);
         }
         Finish(writer);
     }
@@ -274,6 +440,11 @@ public static class ChatShield
         var p = phase;
         if (p == Phase.None || sender == null || sender.Data == null || sender.AmOwner) return;
         if (p == Phase.Meeting && sender.Data.IsDead) return;
+        if (p == Phase.Lobby)
+        {
+            RelayLobby(sender, callId, payload);
+            return;
+        }
         foreach (var target in Main.AllPlayerControls)
         {
             if (!IsTarget(target, p) || target.PlayerId == sender.PlayerId) continue;
@@ -386,29 +557,6 @@ public static class ChatShield
         writer.EndMessage();
     }
 
-    /// <summary>
-    /// ロビーで全員への PlayerInfo の配り (名前・色などが変わった時) を、本人には本物・他の本編の客には死亡扱いで送り分ける。
-    /// そのまま配ると、受けた客の画面でその人が生き返り、書き込みが見えてしまう。送り分けたら true
-    /// (会議中は TOHL が全員への配りを止めているので要らない)
-    /// </summary>
-    public static bool TrySplitBroadcast(NetworkedPlayerInfo data)
-    {
-        if (phase != Phase.Lobby || writing || !inStream || data == null || data.DirtyBits == 0) return false;
-        if (!AmongUsClient.Instance.AmHost || data.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false;
-        var sent = 0;
-        foreach (var target in Main.AllPlayerControls)
-        {
-            if (!IsClient(target)) continue;
-            var writer = Begin(target);
-            if (writer == null) continue;
-            var hide = target.PlayerId != data.PlayerId && !realSent.Contains(target.GetClientId());
-            WriteData(writer, data, dead: hide || data.IsDead);
-            Finish(writer);
-            sent++;
-        }
-        return sent > 0;
-    }
-
 #if DEBUG
     /// <summary>
     /// 試験 (客 1 人でも確かめられるよう、ホストを「他の人」に見立てる): 客の画面でホストを死亡扱いにして話す (見えないはず)・
@@ -465,12 +613,37 @@ public static class ChatShield
         }
     }
 
+    // ロビーで隠している間に着せ替えを変えた人を覚える (客の手元に Data が無いので、その客には変えた着せ替えが付かない)
     [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.SendAllStreamedObjects))]
-    static class StreamPatch
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
+    static class CosmeticPatch
     {
-        public static void Prefix() => inStream = true;
-        public static void Postfix() => inStream = false;
+        public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] byte callId)
+        {
+            if (phase != Phase.Lobby || __instance == null) return;
+            switch ((RpcCalls)callId)
+            {
+                case RpcCalls.SetHatStr:
+                case RpcCalls.SetSkinStr:
+                case RpcCalls.SetPetStr:
+                case RpcCalls.SetVisorStr:
+                case RpcCalls.SetNamePlateStr:
+                case RpcCalls.CheckColor:
+                    NoteCosmetic(__instance);
+                    break;
+            }
+        }
+    }
+
+    // 色はホストが決めて全員へ送る (客の頼み CheckColor は上で拾う。ホストが自分で変える分はここで拾う)
+    [PatchBundle(PatchBundles.Core)]
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetColor))]
+    static class ColorPatch
+    {
+        public static void Postfix(PlayerControl __instance)
+        {
+            NoteCosmetic(__instance);
+        }
     }
 
     // 入ってきた人には本物が届き、その人の PlayerInfo も全員へ本物で届くので、少し後にかけ直す
@@ -516,6 +689,8 @@ public static class ChatShield
         {
             starting = true;
             if (phase == Phase.Lobby) Restore("start");
+            // 隠したまま試合に入ると、その客の手元に相手の PlayerInfo が無いまま始まる。残りの戻しを始める前に全部送る
+            FlushShows();
         }
     }
 
@@ -533,6 +708,8 @@ public static class ChatShield
             ClearLeaked();
             realSent.Clear();
             meetingStartedAt = -1f;
+            showQueue.Clear();
+            cosmeticDirty.Clear();
         }
     }
 

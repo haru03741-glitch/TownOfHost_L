@@ -88,11 +88,31 @@ public static class InfoAlias
     /// seer の手元へ d を新しい netId で生成し直す Spawn を w (seer 宛ての GameData 6 の中) に書く。書いたら true。
     /// 同じパケットの後ろに <see cref="WriteScene"/> を 1 回と、戻した人ごとの <see cref="WriteRole"/> を書くこと
     /// </summary>
-    public static bool WriteShow(MessageWriter w, int seer, NetworkedPlayerInfo d)
+    /// force なら前の隠しからの間を待たない (試合を始める直前。隠したまま試合に入るよりはよい)
+    public static bool WriteShow(MessageWriter w, int seer, NetworkedPlayerInfo d, bool force = false)
     {
-        if (!Allowed(seer, d) || !IsHidden(seer, d) || !CanChange(seer, d)) return false;
-        var client = AmongUsClient.Instance;
-        var id = client.NetIdCnt++;
+        if (!Allowed(seer, d) || !IsHidden(seer, d) || !force && !CanChange(seer, d)) return false;
+        var id = WriteTempSpawn(w, d);
+        Set(seer, d.NetId, id);
+        return true;
+    }
+
+    /// <summary>seer の手元に隠している人がいる</summary>
+    public static bool HasHidden(int seer)
+    {
+        if (!seers.TryGetValue(seer, out var m)) return false;
+        foreach (var a in m.Values) if (a == 0) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// d を新しい netId で生成する Spawn を w に書き、その netId を返す (表には載せない)。
+    /// 同じパケットの後ろに <see cref="WriteScene"/>・見せたい物 (書き込みなど)・<see cref="WriteDespawn"/> を置くと、
+    /// その間だけ d が客の手元に戻る (隠している人の普通の書き込みを送り直す時に使う)
+    /// </summary>
+    public static uint WriteTempSpawn(MessageWriter w, NetworkedPlayerInfo d)
+    {
+        var id = AmongUsClient.Instance.NetIdCnt++;
         var dirty = d.DirtyBits;
         try
         {
@@ -108,8 +128,14 @@ public static class InfoAlias
             w.EndMessage();
         }
         finally { d.DirtyBits = dirty; }
-        Set(seer, d.NetId, id);
-        return true;
+        return id;
+    }
+
+    public static void WriteDespawn(MessageWriter w, uint id)
+    {
+        w.StartMessage(5);
+        w.WritePacked(id);
+        w.EndMessage();
     }
 
     /// <summary>ホストの SceneChange (受けた客が RemoveDisconnectedPlayers で壊れた PlayerInfo を並びから抜く)</summary>
@@ -405,6 +431,19 @@ public static class InfoAlias
         }
         // 順に意味がある束: 客ごとの宛先指定にばらし、まとめの包みに詰める
         var gameId = AmongUsClient.Instance.GameId;
+        // ローカルの部屋のサーバーは包み (26) を中継しない。1 人分が長い束も包まない (包みは関所で分けられず、1150 バイトを超えると捨てられる)。
+        // その時は客ごとの宛先指定を 1 通ずつ送る (長い物は関所が子の境界で分ける)
+        if (AmongUsClient.Instance.NetworkMode == NetworkModes.LocalGame || end - start > PackBytes - 100)
+        {
+            foreach (var cd in AmongUsClient.Instance.allClients)
+            {
+                if (cd == null || cd.Id == AmongUsClient.Instance.ClientId) continue;
+                var w = Begin(cd.Id);
+                WriteChildren(w, buf, start + 4, end, cd.Id);
+                Finish(w);
+            }
+            return;
+        }
         MessageWriter pack = null;
         var packed = 0;
         void Flush()
