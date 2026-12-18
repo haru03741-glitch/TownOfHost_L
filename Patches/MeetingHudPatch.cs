@@ -470,7 +470,10 @@ public static partial class MeetingHudPatch
                 if (!AntiBlackout.IsCached) AntiBlackout.SetIsDead();
                 Utils.AfterMeetingTasks();
 
-                Main.AllPlayerControls.Where(pc => !pc.GetCustomRole().IsSpectator()).Do(pc => RandomSpawn.CustomNetworkTransformPatch.FirstTP[pc.PlayerId] = true);
+                // 会議を抜けた人は、会議の終わりに追放の演出も湧き位置の選択も通らない (抜けた時に済ませている) ので待たない。
+                // 待つと選んだ場所の SnapTo が来ず、エアシップでは湧けない人として自動の戻し (見えない会議) が当たる
+                Main.AllPlayerControls.Where(pc => !pc.GetCustomRole().IsSpectator())
+                    .Do(pc => RandomSpawn.CustomNetworkTransformPatch.FirstTP[pc.PlayerId] = !Modules.Net.MeetingEscape.HasEscaped(pc.PlayerId));
 
                 _ = new LateTask(() =>
                 {
