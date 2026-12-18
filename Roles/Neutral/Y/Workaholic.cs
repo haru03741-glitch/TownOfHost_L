@@ -24,7 +24,7 @@ public sealed class Workaholic : RoleBase
     : base(
         RoleInfo,
         player,
-        () => (CannotWinAtDeath && player.Data.IsDead) ? HasTask.False : HasTask.ForRecompute
+        () => (CannotWinAtDeath && !player.IsAlive()) ? HasTask.False : HasTask.ForRecompute
     )
     {
         Holdings.Subscribe(CustomRoleManager.EveryoneNeedsSeenNamesOthers, () => Seen);

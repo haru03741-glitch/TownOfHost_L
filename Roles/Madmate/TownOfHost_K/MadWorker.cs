@@ -25,7 +25,7 @@ public sealed class MadWorker : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     : base(
         RoleInfo,
         player,
-        () => (CannotWinAtDeath && player.Data.IsDead) ? HasTask.False : HasTask.ForRecompute
+        () => (CannotWinAtDeath && !player.IsAlive()) ? HasTask.False : HasTask.ForRecompute
     )
     {
         canSeeKillFlash = Options.MadmateCanSeeKillFlash.GetBool();
