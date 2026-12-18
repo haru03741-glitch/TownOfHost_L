@@ -45,7 +45,8 @@ public static class MeetingEscape
         escapeSerial = -1;
     }
 
-    public static bool HasEscaped(byte playerId) => escapers.ContainsKey(playerId);
+    /// <summary>今の会議を抜けた人か (前の会議の記録が残っていても、今の会議の物でなければ数えない)</summary>
+    public static bool HasEscaped(byte playerId) => escapeSerial == MeetingStates.Serial && escapers.ContainsKey(playerId);
 
     /// <summary>抜けさせられるか (ホスト自身・切断した人・CNO は不可)</summary>
     public static bool CanEscape(PlayerControl pc)
@@ -66,9 +67,13 @@ public static class MeetingEscape
         var meeting = MeetingHud.Instance;
         int clientId = pc.GetClientId();
         var client = AmongUsClient.Instance;
+        escapers[pc.PlayerId] = escaper;
+        // コマンド隠しは本人の画面で他の人を死亡扱いにしている。そのまま演出の締めを迎えると、本人の画面の頭数で試合が終わったとみなされて
+        // 画面が黒いまま残るので、閉じる前に本物の生死へ戻す (この会議の残りは隠しの相手から外れる)
+        ChatShield.ReleaseForEscape(pc);
+        FirstMeetingChatBlock.ReleaseForEscape(pc);
         var w = client.StartRpcImmediately(meeting.NetId, (byte)RpcCalls.CloseMeeting, SendOption.Reliable, clientId);
         client.FinishRpcImmediately(w);
-        escapers[pc.PlayerId] = escaper;
         Logger.Info($"{pc.GetNameWithRole()} を会議から抜けさせる", nameof(MeetingEscape));
 
         byte id = pc.PlayerId;

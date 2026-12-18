@@ -206,9 +206,26 @@ public static class ChatShield
         if (leakAt < 0f) leakAt = Time.realtimeSinceStartup + 1f;
     }
 
-    /// <summary>嘘を送る相手 (本編の客。会議では生きている人だけ。死んだ人の画面には元から全部出る)</summary>
+    /// <summary>
+    /// 嘘を送る相手 (本編の客。会議では生きている人だけ。死んだ人の画面には元から全部出る)。
+    /// 会議を抜けた人 (MeetingEscape) も外す (<see cref="ReleaseForEscape"/>)
+    /// </summary>
     static bool IsTarget(PlayerControl pc, Phase p)
-        => IsClient(pc) && !realSent.Contains(pc.GetClientId()) && (p == Phase.Lobby || pc.Data != null && !pc.Data.IsDead);
+        => IsClient(pc) && !realSent.Contains(pc.GetClientId())
+            && (p == Phase.Lobby || pc.Data != null && !pc.Data.IsDead && !MeetingEscape.HasEscaped(pc.PlayerId));
+
+    /// <summary>
+    /// 会議を抜ける本編の客へ、他の人の本物の生死を送る (この会議の残りは、隠しの相手から外す: <see cref="IsTarget"/>)。
+    /// 抜けた客は本人だけ先に追放の演出を終え、その締め (ExileController.WrapUp) で手元の頭数を見る。
+    /// 他の人が死亡扱いのままだと生きたキル役が 0 人で試合が終わったとみなし、操作と HUD を戻さずに画面が黒いまま残る。
+    /// 抜けた人はチャット欄を開けないので、この会議で打たれたコマンドは押し出しで流す (<see cref="UnshieldedViewers"/>)
+    /// </summary>
+    public static void ReleaseForEscape(PlayerControl pc)
+    {
+        if (phase != Phase.Meeting || !IsClient(pc) || pc.IsModClient() || realSent.Contains(pc.GetClientId())) return;
+        SendReal(pc, Phase.Meeting);
+        Logger.Info($"コマンド隠し (Meeting): 会議を抜ける {pc.GetRealName()} の画面へ本物を送った", Tag);
+    }
 
     /// <summary>target の画面で死亡扱いにする人</summary>
     static bool Hides(NetworkedPlayerInfo data, PlayerControl target, Phase p)
@@ -546,15 +563,16 @@ public static class ChatShield
     }
 
     /// <summary>
-    /// 隠しが効かずに sender の書き込みがそのまま見える本編の客 (会議で死んでいる人。死んだ人の画面には生きている人の書き込みが全部出る)。
-    /// 見せたくないコマンドは、この人たちのチャット欄だけを押し出す
+    /// 隠しが効かずに sender の書き込みがそのまま見える本編の客 (会議で死んでいる人。死んだ人の画面には生きている人の書き込みが全部出る。
+    /// 会議を抜けた人も、本物を送ってあるので全部届く)。見せたくないコマンドは、この人たちのチャット欄だけを押し出す
     /// </summary>
     public static List<byte> UnshieldedViewers(PlayerControl sender)
     {
         var list = new List<byte>();
         if (phase != Phase.Meeting) return list;
         foreach (var pc in Main.AllPlayerControls)
-            if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data != null && pc.Data.IsDead) list.Add(pc.PlayerId);
+            if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data != null
+                && (pc.Data.IsDead || MeetingEscape.HasEscaped(pc.PlayerId))) list.Add(pc.PlayerId);
         return list;
     }
 

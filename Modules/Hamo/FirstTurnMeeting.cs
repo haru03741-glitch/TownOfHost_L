@@ -182,6 +182,8 @@ public static class FirstMeetingChatBlock
             foreach (var pc in Main.AllAlivePlayerControls)
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId || pc.IsModClient()) continue;
+                // 会議を抜けた人は、追放の演出の締めで手元の頭数を見るので死亡扱いにしない (ReleaseForEscape)
+                if (Modules.Net.MeetingEscape.HasEscaped(pc.PlayerId)) continue;
                 foreach (var tg in Main.AllAlivePlayerControls)
                 {
                     if (tg.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
@@ -200,6 +202,20 @@ public static class FirstMeetingChatBlock
         hiding = true;
         ResendMeetingNames(0.3f);
         Logger.Info("初手会議のチャット無効化: 本編の客の画面で他の全員を死亡扱いにした", "FirstMeetingChatBlock");
+    }
+
+    /// <summary>
+    /// 会議を抜ける本編の客へ、他の人の本物の生死を送る。抜けた客は本人だけ先に追放の演出を終え、その締め (ExileController.WrapUp) で
+    /// 手元の頭数を見る。他の全員が死亡扱いのままだと生きたキル役が 0 人で試合が終わったとみなし、操作と HUD を戻さずに画面が黒いまま残る
+    /// </summary>
+    public static void ReleaseForEscape(PlayerControl pc)
+    {
+        if (!hiding || pc == null || pc.IsModClient() || pc.GetClientId() < 0) return;
+        if (!AmongUsClient.Instance.AmHost || AntiBlackout.IsCached || AntiBlackout.IsRevertPending) return;
+        GameDataSerializePatch.SerializeMessageCount++;
+        try { ExtendedPlayerControl.RpcSyncAllNetworkedPlayer(pc.GetClientId()); }
+        finally { GameDataSerializePatch.SerializeMessageCount--; }
+        Logger.Info($"初手会議のチャット無効化: 会議を抜ける {pc.GetRealName()} の画面を元に戻した", "FirstMeetingChatBlock");
     }
 
     static void RestoreForVanilla()
