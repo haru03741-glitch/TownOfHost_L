@@ -21,6 +21,8 @@ class CheckNamePatch
         // ホスト自身の名前は整えない (ホストの名前の飾りは別に送っている)
         if (!AmongUsClient.Instance.AmHost || __instance.AmOwner || name == null) return;
         var cleaned = Sanitize(name);
+        // /rn で変えた名前がある人は、ロビーへ戻って名前を送り直してもそれに戻す (タグは /rn の時に整えてある)
+        Modules.GuestRename.Restore(__instance, ref cleaned);
         if (cleaned == name) return;
         Logger.Info($"名前を整えました: \"{name}\" → \"{cleaned}\" (client {__instance.OwnerId})", "CheckName");
         name = cleaned;

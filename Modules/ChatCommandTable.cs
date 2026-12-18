@@ -284,7 +284,8 @@ public static class ChatCommandTable
             Remote = c => Utils.ShowKillLog(c.Player.PlayerId, c.Arg(1).ToLowerInvariant() is "k" or "kill"),
         },
         // 名前の変更は EHR 系に合わせて /rn。/r は EHR 系と同じく役職の説明に使う
-        new("/rn", "/rename", "/name") { AnyMode = true, Usage = "CommandUsage.Rename", Host = c => Main.nickName = c.Arg(1) },
+        // 本編の入力欄では < > を打てないので、[red]名前[/red] の書き方でも色や太字を付けられる (Modules/GuestRename)
+        new("/rn", "/rename", "/name") { AnyMode = true, Usage = "CommandUsage.Rename", Host = c => Main.nickName = Modules.GuestRename.HostName(c), Remote = Modules.GuestRename.Remote },
         new("/r", "/hr")
         {
             Restrictable = true,
