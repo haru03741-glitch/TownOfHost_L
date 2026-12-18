@@ -283,8 +283,9 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
     {
         if (uses <= 0) return false;
         uses--;
-        // 残りが 0 になったらボタンのクールを戻す (ApplyGameOptions で見る)
-        Player.MarkDirtySettings();
+        // 0 回になった時は、255 秒の待ち時間が届いてから数え直す (数え直さないと、客の手元で使えるままのボタンが残る)
+        if (uses == 0 && !OptionUsePet.GetBool()) Player.RpcResetAbilityCooldown(sync: true);
+        else Player.MarkDirtySettings();
         return true;
     }
     public override string GetProgressText(bool comms = false)
