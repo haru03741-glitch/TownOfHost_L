@@ -732,6 +732,8 @@ static partial class ExtendedPlayerControl
     // (待ちの LateTask が試合の終わりで捨てられても残らないよう、時刻で持つ)
     private static float noCheckMeetingWaitUntil;
     private static int noCheckMeetingSettleWaits;
+    /// <summary>確認なしの会議が、開くのを待っている間か</summary>
+    public static bool NoCheckMeetingWaiting => Time.realtimeSinceStartup < noCheckMeetingWaitUntil;
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void InitNoCheckStartMeeting()
     {

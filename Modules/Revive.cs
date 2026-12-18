@@ -50,6 +50,8 @@ public static class Revive
     private static float heldAt;
     // 預かった通報をこれ以上待たせない秒数 (会議明けの印が下りないまま残っても、通報とボタンが止まり続けないように)
     private const float MaxHoldSeconds = 15f;
+    // 画面の戻しの演出中も、この秒数を過ぎたら通す (演出は時間で終わるが、戻しが続けて始まっても会議が止まり続けないように)
+    private const float MaxHoldWithRescueSeconds = 30f;
     // エアシップの湧き位置の選択の制限時間 (10 秒) に、届くまでの遅れの分を足した物。
     // 選んでいる途中の本編の客に会議が届くと、会議の画面にタスクの一覧やスティックが重なって残る
     private const float SpawnSelectSeconds = 11f;
@@ -209,9 +211,10 @@ public static class Revive
         if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && !Net.ScreenRescue.InCutscene && GameStates.IsInTask && !GameStates.IsMeeting
             // 役職の能力で開く会議は、湧き位置を選んでいる人がいなくなるまで待つ (ふつうの通報は本編と同じく待たせない)
             && !(heldForce && SpawnSelecting(now))) FlushHeldReport();
-        // 画面の戻しの演出中は逃げ道でも通さない (演出は時間で終わるので、待ちは続かない)
+        // 画面の戻しの演出中は、逃げ道も MaxHoldWithRescueSeconds まで待つ
         else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
-            && !MeetingHud.Instance && !ExileController.Instance && !Net.ScreenRescue.InCutscene)
+            && !MeetingHud.Instance && !ExileController.Instance
+            && (!Net.ScreenRescue.InCutscene || now - heldAt >= MaxHoldWithRescueSeconds))
         {
             Logger.Warn($"預かった通報が {MaxHoldSeconds} 秒たっても通せないので通す (ExiledAnimate={GameStates.ExiledAnimate}, Cached={AntiBlackout.IsCached}, RevertPending={AntiBlackout.IsRevertPending})", "Revive");
             // 残った印も下ろす (次の通報も止めない)

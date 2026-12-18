@@ -173,7 +173,7 @@ public static class ScreenRescue
             if (pc == null || pc.Data == null || pc.Data.Disconnected || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
             try
             {
-                if (!Rescue(pc)) waiting.Add(pc.GetPlainName());
+                if (!Rescue(pc, manual: true)) waiting.Add(pc.GetPlainName());
                 else done.Add(pc.GetPlainName());
             }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
@@ -190,7 +190,7 @@ public static class ScreenRescue
     }
 
     /// <summary>1 人を直す。続けて使い過ぎた時は false</summary>
-    private static bool Rescue(PlayerControl pc)
+    private static bool Rescue(PlayerControl pc, bool manual = false)
     {
         float now = Time.realtimeSinceStartup;
         if (lastAt.TryGetValue(pc.PlayerId, out var last) && now - last < Cooldown) return false;
@@ -199,7 +199,9 @@ public static class ScreenRescue
         // 会議を開くと決めた後 (会議の画面が来る前) に見えない会議を閉じると、その演出の途中に本物の会議が届くので、見え方だけにする
         bool calm = GameStates.IsInTask && !ExileController.Instance && !MeetingHud.Instance && !MeetingStates.MeetingCalled
                     && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
-                    && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch;
+                    && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch
+                    // /bo は誰でも打てる。保留した会議があるのに演出を始め直すと、続けて打たれる間ずっと会議が開かないので、見え方だけにする
+                    && !(manual && (Revive.HasHeldReport || ExtendedPlayerControl.NoCheckMeetingWaiting));
         Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面を直す ({(calm ? "全部" : "見え方だけ")})", Tag);
         Incidents.Add(Incidents.Kind.Blackout, string.Format(Translator.GetString(calm ? "Incident.Rescue" : "Incident.RescueView"), pc.GetRealName()));
 
