@@ -7131,6 +7131,8 @@
   "Incident.SpawnStuck": "{0} could not pick a spawn for {1}s, so their screen was reset",
   "Incident.Rescue": "Fixed {0}'s screen (blackout / frozen)",
   "Incident.RescueView": "Fixed how {0}'s screen looks",
+  "Incident.OutOfMeeting": "{0} is not in the meeting screen (a spawn or move SnapTo arrived {1}s after the meeting started)",
+  "Incident.MeetingOverRescue": "A meeting started while someone's screen was still being reset",
   "Incident.TooLong": "A message too long to split ({0} bytes). The official server may disconnect the host",
   "GameLog.Task": "Task",
   "GameLog.Winner": "Winner",
