@@ -35,6 +35,16 @@ public static class ScreenRescue
     private static readonly Dictionary<byte, float> cutsceneUntil = new();
     // AfterCutscene の LateTask が遅れても、見張りが先に切れないための余裕
     private const float CutsceneMargin = 1f;
+    // エアシップは演出 (約 7 秒) の後に湧き位置の選択 (制限 10 秒) が続く。その途中に会議が届いても、
+    // その客は選び終えるまで会議の画面に入れず、選んだ後も会議の画面にタスクの一覧やスティックが重なる (2026-12-19 実機)。
+    // 選んだ場所への SnapTo が届くまで待つ。届かない時の上限は、戻しから選び終えるまで実機で約 18 秒かかったのに余裕を足した物
+    private const float AirshipSpawnSeconds = 22f;
+    // 選んだ客は SnapTo を送ってから選ぶ画面を閉じるので、閉じ終わるまでの分
+    private const float SpawnChosenMargin = 1f;
+    // 戻しの直前に送られた SnapTo を、選び終えた印と取り違えない
+    private const float SpawnIgnoreSeconds = 2f;
+    // エアシップで、湧き位置の SnapTo を待っている人と、戻しを始めた時刻
+    private static readonly Dictionary<byte, float> awaitingSpawn = new();
     private static int generation;
 
     [GameModuleInitializer]
@@ -42,7 +52,33 @@ public static class ScreenRescue
     {
         lastAt.Clear();
         cutsceneUntil.Clear();
+        awaitingSpawn.Clear();
         generation++;
+    }
+
+    /// <summary>エアシップで、戻した人が湧き位置を選んだ (SnapTo が届いた)。見え方を戻し終えていれば、待たせるのを終える</summary>
+    private static void OnSnapTo(byte id)
+    {
+        if (!awaitingSpawn.TryGetValue(id, out var startedAt)) return;
+        float now = Time.realtimeSinceStartup;
+        if (now - startedAt < SpawnIgnoreSeconds) return;
+        awaitingSpawn.Remove(id);
+        if (!cutsceneUntil.TryGetValue(id, out var until)) return;
+        // 見え方の戻し (AfterCutscene) がまだなら、それが終わるまでは待たせたまま
+        float afterRescue = startedAt + CutsceneSeconds + CutsceneMargin;
+        cutsceneUntil[id] = Mathf.Min(until, Mathf.Max(now + SpawnChosenMargin, afterRescue));
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(CustomNetworkTransform), nameof(CustomNetworkTransform.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    private static class SnapToPatch
+    {
+        public static void Prefix(CustomNetworkTransform __instance, byte callId)
+        {
+            if (callId != (byte)RpcCalls.SnapTo || awaitingSpawn.Count == 0 || !__instance) return;
+            var pc = __instance.myPlayer;
+            if (pc != null) OnSnapTo(pc.PlayerId);
+        }
     }
 
     /// <summary>
@@ -260,7 +296,14 @@ public static class ScreenRescue
         byte id = pc.PlayerId;
         uint netId = hudId;
         int gen = generation;
-        cutsceneUntil[id] = Time.realtimeSinceStartup + CutsceneSeconds + CutsceneMargin;
+        float now = Time.realtimeSinceStartup;
+        // 死んでいる人には湧き位置の選択が出ない
+        if (GameMap.IsAirship && !pc.Data.IsDead)
+        {
+            awaitingSpawn[id] = now;
+            cutsceneUntil[id] = now + AirshipSpawnSeconds;
+        }
+        else cutsceneUntil[id] = now + CutsceneSeconds + CutsceneMargin;
         _ = new LateTask(() => AfterCutscene(id, netId, gen), CutsceneSeconds, "ScreenRescue.After");
         return true;
     }
@@ -268,7 +311,8 @@ public static class ScreenRescue
     private static void AfterCutscene(byte id, uint hudId, int gen)
     {
         if (gen != generation) return;
-        cutsceneUntil.Remove(id);
+        // エアシップで湧き位置をまだ選んでいない人は、選び終えるまで待たせたまま (OnSnapTo)
+        if (!awaitingSpawn.ContainsKey(id)) cutsceneUntil.Remove(id);
         if (!GameStates.IsInGame) return;
         var pc = Utils.GetPlayerById(id);
         if (pc == null || pc.Data == null || pc.Data.Disconnected) return;
