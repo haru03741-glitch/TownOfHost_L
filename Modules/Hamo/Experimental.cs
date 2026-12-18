@@ -22,6 +22,10 @@ public static partial class Options
         ExCommandPushOut = BooleanOptionItem.Create("ExCommandPushOut", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();
+        // 会議の /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定の外に出し、これだけで ON/OFF を決める
+        HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.All)
+            .SetTopic(OptionTopic.Meeting);
         ExperimentalMode = BooleanOptionItem.Create("ExperimentalMode", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
             .SetColor(Palette.CrewmateSettingChangeText)
@@ -29,9 +33,7 @@ public static partial class Options
             .SetAnyMode(withChildren: false);
         ExAftermeetingflash = BooleanOptionItem.Create("ExAftermeetingflash", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode).SetTopic(OptionTopic.Meeting);
         ExChatMonochrome = BooleanOptionItem.Create("ExChatMonochrome", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode);
-        // /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く
-        HideMeetingCommands = BooleanOptionItem.Create("HideMeetingCommands", true, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
-            .SetGameMode(CustomGameMode.All);
+        // ロビーの /cmd 無しのコマンドを他の人に見せない (Modules/Net/ChatShield)。試験的設定が ON の時だけ効く
         HideLobbyCommands = BooleanOptionItem.Create("HideLobbyCommands", false, TabGroup.ModMainSettings, false).SetParent(ExperimentalMode)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();

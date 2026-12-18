@@ -72,18 +72,17 @@ public static class ChatShield
     {
         get
         {
-            if (Options.ExperimentalMode?.GetBool() != true) return false;
             if (GameStates.IsMeeting) return Options.HideMeetingCommands?.GetBool() == true;
-            return GameStates.IsLobby && Options.HideLobbyCommands?.GetBool() == true;
+            // ロビー側は試験的設定の中の項目なので、試験的設定が OFF なら効かない
+            return GameStates.IsLobby && Options.ExperimentalMode?.GetBool() == true && Options.HideLobbyCommands?.GetBool() == true;
         }
     }
 
     static Phase Wanted()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !PlayerControl.LocalPlayer || !GameData.Instance) return Phase.None;
-        // 試験的設定の中の項目なので、試験的設定が OFF なら何もしない
-        if (Options.ExperimentalMode?.GetBool() != true) return Phase.None;
-        if (Options.HideLobbyCommands?.GetBool() == true
+        // ロビー側は試験的設定の中の項目なので、試験的設定が OFF なら隠さない
+        if (Options.ExperimentalMode?.GetBool() == true && Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
             && GameStates.IsLobby && !starting && !GameStates.IsFreePlay) return Phase.Lobby;
         if (Options.HideMeetingCommands?.GetBool() == true
