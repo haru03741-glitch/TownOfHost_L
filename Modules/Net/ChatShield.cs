@@ -225,8 +225,12 @@ public static class ChatShield
     }
 
     /// <summary>まだ落ち着いていない体を覚え、落ち着く頃にかけ直す</summary>
+    static float nextTrack;
     static void TrackSettle(float now)
     {
+        // 入ってきた体を見つけるだけなので、毎回は見ない
+        if (now < nextTrack) return;
+        nextTrack = now + 0.5f;
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc == null || pc.AmOwner || firstSeen.ContainsKey(pc.NetId)) continue;
@@ -433,10 +437,11 @@ public static class ChatShield
     /// </summary>
     public static void RelayLobbyShapeshift(PlayerControl pc, PlayerControl target)
     {
-        if (phase != Phase.Lobby || pc == null || target == null || pc.Data == null || target.Data == null) return;
+        // カウントダウンで戻し始めた後 (phase は None) も、まだ戻していない客の手元には描けないので、隠しているかで見る
+        if (!InfoAlias.Any || !GameStates.IsLobby || pc == null || target == null || pc.Data == null || target.Data == null) return;
         foreach (var seer in Main.AllPlayerControls)
         {
-            if (!IsTarget(seer, Phase.Lobby)) continue;
+            if (!IsClient(seer) || seer.IsModClient()) continue;
             var cid = seer.GetClientId();
             var hidePc = InfoAlias.IsHidden(cid, pc.Data);
             var hideTarget = target.PlayerId != pc.PlayerId && InfoAlias.IsHidden(cid, target.Data);
@@ -780,12 +785,30 @@ public static class ChatShield
     /// 部屋は本編の客の誰かが引き継ぐが、その人は付け替えを知らないので、隠したままだと全員の手元に他の人の PlayerInfo が無いまま残り、
     /// 引き継いだ後のロビーで誰の発言も見えなくなる (2026-12-18 手元の鯖で 10 台)
     /// </summary>
-    internal static bool SendRestoreForExit()
+    internal static bool SendRestoreForExit(bool wait)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || phase != Phase.Lobby) return false;
+        // 待てる時は、戻しの残りに積んで普段と同じ間引き (ShowStep: 0.15 秒刻み・送りすぎの秒は後ろへ・送り直しから 2 秒) で出す。
+        // 全員分を同じフレームに出すと、15 人で 20KB ほどの山になる
         Restore("exit");
+        if (wait) return true;
+        // AU を閉じる時は待てないので、今すぐ全部送る
         FlushShows();
         return true;
+    }
+
+    /// <summary>戻しの残りがある (ホストが抜けるのを待たせる)</summary>
+    internal static bool HasPendingShows => showQueue.Count > 0;
+
+    /// <summary>戻しの残りが出るまでの秒数の見込み</summary>
+    internal static float PendingShowSeconds()
+    {
+        if (showQueue.Count == 0) return 0f;
+        var now = Time.realtimeSinceStartup;
+        var wait = 0f;
+        foreach (var cid in showQueue)
+            if (relayAt.TryGetValue(cid, out var r)) wait = Math.Max(wait, InfoAlias.Gap - (now - r));
+        return wait + ShowStepGap * showQueue.Count + 0.3f;
     }
 
     // ロビーへ戻った・部屋を作った時

@@ -200,14 +200,22 @@ public static class LobbyShapeshift
         Logger.Info($"全員を元の姿に戻した ({why})", Tag);
     }
 
-    /// <summary>ホストが抜ける前に全員を元の姿へ戻し、すぐ送る (<see cref="HostLobbyExit"/> から)。送ったら true</summary>
-    internal static bool RevertAllForExit()
+    /// <summary>
+    /// ホストが抜ける前に全員を元の姿へ戻す (<see cref="HostLobbyExit"/> から)。戻す人がいたら true。
+    /// wait なら普段の間隔 (0.2 秒に 1 本) で出し、出し終わる見込みの秒数を seconds に返す。待てない時は今すぐ全部出す
+    /// </summary>
+    internal static bool RevertAllForExit(bool wait, out float seconds)
     {
+        seconds = 0f;
         if (shifted.Count == 0 || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameStates.IsLobby) return false;
         RevertAll("exit");
-        Flush(int.MaxValue);
+        if (wait) seconds = queue.Count * SendInterval + 0.3f;
+        else Flush(int.MaxValue);
         return true;
     }
+
+    /// <summary>出していない変身・戻しがある</summary>
+    internal static bool HasPending => queue.Count > 0;
 
     // 全員へ 1 本ずつ送る (宛先の違う Shapeshift を 1 つの束に入れない)。ホストの手元も同じように変える。
     // 役職をまだ持たない人 (入室してから試合をしていない人) は、本編が演出の終わりに Data.Role を変身の役職として読む所で
