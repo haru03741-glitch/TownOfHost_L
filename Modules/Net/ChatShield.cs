@@ -72,6 +72,16 @@ public static class ChatShield
     const int ShowTailBytes = 80;
     // ロビー: 隠している間に着せ替えを変えた人 (見る人の ClientId, 変えた人)。戻す時にその見る人の画面で描き直す
     static readonly HashSet<(int seer, byte target)> cosmeticDirty = new();
+    // ロビー: 体 (PlayerControl の netId) ごとの、隠しに加えてよくなる時刻。本編の客は、体が生成されると Start で
+    // その体の PlayerInfo (Data) を拾うまで待ち、30 秒拾えないと自分から切れる (Timeout while waiting for player data containers)。
+    // 拾う前に Despawn が届くと待ちが終わらないので、入ってきた人は見る人としても隠される人としても、落ち着くまで隠さない。
+    // 落ち着いた印は本編の CheckName (入ってきた人の手元で自分の体の Start が済み、先に届いた他の人の体も拾い終わっている)。
+    // 前からいる人の手元で入ってきた人の体が Data を拾うのも、ほぼ同じ頃に届いた生成なので、同じ印から間をあけて待つ
+    static readonly Dictionary<uint, float> settleAt = new();
+    // CheckName が来なかった時の逃げ道 (体を初めて見た時刻から)
+    static readonly Dictionary<uint, float> firstSeen = new();
+    const float SettleDelay = 2f;
+    const float SettleFallback = 15f;
 
     public static bool Active => phase != Phase.None;
     /// <summary>会議で本編の客の画面の他の人を死亡扱いにしている (借りた人の名前の知らせは宛先の本人の名前で送る)</summary>
@@ -118,6 +128,7 @@ public static class ChatShield
         if (phase != Phase.None && want != phase) Restore("off");
         if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); ClearLeaked(); return; }
         var now = Time.realtimeSinceStartup;
+        if (want == Phase.Lobby) TrackSettle(now);
         if (phase == want && keepQueue.Count > 0) KeepStep(want, now);
         // 本物が漏れた人の分は、その人だけを全員へすぐ送り直す (1 人分なので 15 人でも 2〜3KB で済み、少しずつに回さない)
         if (phase == want && leakAt >= 0f && now >= leakAt)
@@ -198,7 +209,27 @@ public static class ChatShield
     /// <summary>target の画面で死亡扱いにする人</summary>
     static bool Hides(NetworkedPlayerInfo data, PlayerControl target, Phase p)
         => data != null && !data.Disconnected && data.PlayerId != target.PlayerId && data.PlayerId != PlayerControl.LocalPlayer.PlayerId
-            && data.Object && (p == Phase.Lobby || !data.IsDead);
+            && data.Object && (p == Phase.Lobby ? Settled(data.Object) && Settled(target) : !data.IsDead);
+
+    /// <summary>ロビー: この体は、持ち主の手元でも他の客の手元でも Data を拾い終わっている見込み (<see cref="settleAt"/>)</summary>
+    static bool Settled(PlayerControl pc)
+    {
+        if (pc == null) return false;
+        var now = Time.realtimeSinceStartup;
+        if (settleAt.TryGetValue(pc.NetId, out var t)) return now >= t;
+        return firstSeen.TryGetValue(pc.NetId, out var f) && now >= f + SettleFallback;
+    }
+
+    /// <summary>まだ落ち着いていない体を覚え、落ち着く頃にかけ直す</summary>
+    static void TrackSettle(float now)
+    {
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.AmOwner || firstSeen.ContainsKey(pc.NetId)) continue;
+            firstSeen[pc.NetId] = now;
+            if (!settleAt.ContainsKey(pc.NetId)) reapplyAt.Add(now + SettleFallback + 0.1f);
+        }
+    }
 
     static void Apply(Phase p)
     {
@@ -620,7 +651,15 @@ public static class ChatShield
     {
         public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] byte callId)
         {
-            if (phase != Phase.Lobby || __instance == null) return;
+            if (__instance == null) return;
+            // 落ち着いた印は隠していない時も覚える (後から ON にした時に、前からいる人を待たせない)
+            if ((RpcCalls)callId == RpcCalls.CheckName && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && !settleAt.ContainsKey(__instance.NetId))
+            {
+                var at = Time.realtimeSinceStartup + SettleDelay;
+                settleAt[__instance.NetId] = at;
+                if (phase == Phase.Lobby) reapplyAt.Add(at + 0.1f);
+            }
+            if (phase != Phase.Lobby) return;
             switch ((RpcCalls)callId)
             {
                 case RpcCalls.SetHatStr:
@@ -710,6 +749,9 @@ public static class ChatShield
             meetingStartedAt = -1f;
             showQueue.Clear();
             cosmeticDirty.Clear();
+            // 試合の後のロビー戻りでは体が作り直され、本編の客は CheckName を送り直す。古い体の分は要らない
+            settleAt.Clear();
+            firstSeen.Clear();
         }
     }
 
