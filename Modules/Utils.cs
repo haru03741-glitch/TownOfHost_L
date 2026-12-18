@@ -316,8 +316,10 @@ public static partial class Utils
         else
         {
             // 死んでいて，死人のタスク免除が有効なら確定でfalse
-            // 生死は PlayerState も見る (暗転対策の窓の間は Data.IsDead が全員偽で、タスクの数え直しが死者のタスクを母数に入れてしまう)
-            if ((p.IsDead || States.IsDead) && Options.GhostIgnoreTasks.GetBool() && !TownOfHostL.Core.PlayerTraits.KeepsTasksWhenDead(p.Object) && HamoGhost.IgnoreTasksFor(p))
+            // 暗転対策の窓の間は Data.IsDead が全員偽なので、生死は PlayerState で見る (母数の再計算が死者のタスクを入れないように)。
+            // 窓の外は今までどおり Data.IsDead (PlayerState が先に死亡になる SetDead の中から呼ばれる時に結果を変えない)
+            bool dead = AntiBlackout.IsCached || AntiBlackout.IsRevertPending ? States.IsDead : p.IsDead;
+            if (dead && Options.GhostIgnoreTasks.GetBool() && !TownOfHostL.Core.PlayerTraits.KeepsTasksWhenDead(p.Object) && HamoGhost.IgnoreTasksFor(p))
             {
                 return false;
             }
