@@ -167,12 +167,13 @@ public static class VentLock
         Dictionary<byte, byte> cleaning = new();
         foreach (var kv in vs.PlayersCleaningVents) cleaning[kv.Key] = kv.Value;
 
-        // 掃除している人には、部屋にいる人の番号を借りる (本人以外)。本編の客は、いない人の番号の掃除を読み捨てる
+        // 掃除している人には、部屋にいる人の番号を借りる (本人以外)。本編の客は、いない人の番号の掃除を読み捨てる。
+        // 追放の後の数秒は暗転対策が抜けた人の Disconnected も偽にしているので、体が残っているかで部屋にいるかを見る
         var next = 0;
         var players = GameData.Instance.AllPlayers;
         foreach (var vent in fake)
         {
-            while (next < players.Count && (players[next] == null || players[next].Disconnected
+            while (next < players.Count && (players[next] == null || players[next].Disconnected || !players[next].Object
                 || players[next].PlayerId == target.PlayerId || cleaning.ContainsKey(players[next].PlayerId))) next++;
             if (next >= players.Count) break;
             cleaning[players[next].PlayerId] = vent;
