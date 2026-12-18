@@ -1045,7 +1045,7 @@ class CoEnterVentPatch
         bool boot = !roleAllowsVent
             || !ventTaskAllows
             || (isCat && !catCanVent)
-            || (!catCanVent && user.Data.Role.Role != RoleTypes.Engineer && !user.CanUseImpostorVentButton());
+            || (!catCanVent && !SeesSelfAsEngineer(user) && !user.CanUseImpostorVentButton());
         if (boot)
         {
             Logger.Info($"{user.GetNameWithRole()}: ベントから押し出す (役職={roleAllowsVent}, タスク={ventTaskAllows})", "EnterVent");
@@ -1053,6 +1053,11 @@ class CoEnterVentPatch
             _ = new LateTask(() => { if (physics != null && physics.myPlayer != null && physics.myPlayer.inVent && GameStates.IsInTask) physics.RpcBootFromVent(id); }, 0.5f, "Cancel Vent");
         }
     }
+
+    // 本人の画面で Engineer か。デシンクの役職 (陰陽師など) や、試合の途中で本人にだけ Engineer を送る役職 (アナライザーなど) は、
+    // ホストの手元の Data.Role が Scientist や Crewmate のままなので、本人へ送った役職も見る
+    static bool SeesSelfAsEngineer(PlayerControl user)
+        => user.Data.Role.Role == RoleTypes.Engineer || RoleView.Living(user, user) == RoleTypes.Engineer;
 }
 [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.RpcEnterVent))]
 [PatchBundle(PatchBundles.Standard)]
