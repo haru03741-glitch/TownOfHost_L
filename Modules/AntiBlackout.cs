@@ -395,6 +395,15 @@ public static partial class AntiBlackout
     public static bool IsDeathDeferred(byte playerId) => deferredDead.ContainsKey(playerId);
 
     /// <summary>
+    /// 抜けた人か (控えの間と戻し待ちの間は、書き換える前の控えの値も見る)。
+    /// この間はホストの手元の Data.Disconnected が抜けた人も偽になっているので、勝敗の計算などはこちらを読む
+    /// </summary>
+    public static bool RealDisconnected(NetworkedPlayerInfo info)
+        => info != null && (info.Disconnected
+            || isDeadCache.TryGetValue(info.PlayerId, out var c) && c.Disconnected
+            || deferredDead.TryGetValue(info.PlayerId, out var d) && d.Disconnected);
+
+    /// <summary>
     /// ホストの追放の締め (退避した生死を戻した後) から、身代わりを戻すまでの間か。
     /// 本編の客はこの間にまだ追放の締めの頭数の判定をしていないことがあるので、新しい死は RunAfterRevert で戻しの後へ回す
     /// </summary>

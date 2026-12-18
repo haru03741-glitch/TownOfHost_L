@@ -299,8 +299,8 @@ public static partial class Utils
         //Tasksがnullの場合があるのでその場合タスク無しとする
         if (p.Tasks == null) return false;
         if (p.Role == null) return false;
-        // 追放の後の戻し待ちまでは暗転対策が抜けた人の Disconnected も偽にしているので、体が残っているかも見る
-        if (p.Disconnected || !p.Object) return false;
+        // 追放の後の戻し待ちまでは暗転対策が抜けた人の Disconnected も偽にしているので、控えの値も見る
+        if (AntiBlackout.RealDisconnected(p)) return false;
 
         var hasTasks = true;
         var States = PlayerState.GetByPlayerId(p.PlayerId);
