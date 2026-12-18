@@ -299,7 +299,8 @@ public static partial class Utils
         //Tasksがnullの場合があるのでその場合タスク無しとする
         if (p.Tasks == null) return false;
         if (p.Role == null) return false;
-        if (p.Disconnected) return false;
+        // 追放の後の戻し待ちまでは暗転対策が抜けた人の Disconnected も偽にしているので、体が残っているかも見る
+        if (p.Disconnected || !p.Object) return false;
 
         var hasTasks = true;
         var States = PlayerState.GetByPlayerId(p.PlayerId);
@@ -315,7 +316,8 @@ public static partial class Utils
         else
         {
             // 死んでいて，死人のタスク免除が有効なら確定でfalse
-            if (p.IsDead && Options.GhostIgnoreTasks.GetBool() && !TownOfHostL.Core.PlayerTraits.KeepsTasksWhenDead(p.Object) && HamoGhost.IgnoreTasksFor(p))
+            // 生死は PlayerState も見る (暗転対策の窓の間は Data.IsDead が全員偽で、タスクの数え直しが死者のタスクを母数に入れてしまう)
+            if ((p.IsDead || States.IsDead) && Options.GhostIgnoreTasks.GetBool() && !TownOfHostL.Core.PlayerTraits.KeepsTasksWhenDead(p.Object) && HamoGhost.IgnoreTasksFor(p))
             {
                 return false;
             }
