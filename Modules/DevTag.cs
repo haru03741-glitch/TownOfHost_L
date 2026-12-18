@@ -116,7 +116,7 @@ public static class DevTag
     /// <summary>ホストがロビーの間、客の名前を合わせる。違っている時だけ送る</summary>
     public static void UpdateGuests()
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!AmongUsClient.Instance.AmHost || HostLobbyExit.Pending) return;
         if (AmongUsClient.Instance.IsGameStarted || !GameStates.IsLobby)
         {
             readyAt.Clear();

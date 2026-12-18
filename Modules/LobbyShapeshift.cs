@@ -74,6 +74,7 @@ public static class LobbyShapeshift
     /// <summary>ロビーでペットをかわいがった (ホストのみ・PetAbility から)</summary>
     public static void OnPet(PlayerControl pc)
     {
+        if (HostLobbyExit.Pending) return;
         if (!Enabled || !CanUse(pc)) return;
         Toggle(pc, null);
     }
@@ -197,6 +198,15 @@ public static class LobbyShapeshift
         if (shifted.Count == 0) return;
         foreach (var id in shifted.Keys.ToList()) Revert(Utils.GetPlayerById(id), false);
         Logger.Info($"全員を元の姿に戻した ({why})", Tag);
+    }
+
+    /// <summary>ホストが抜ける前に全員を元の姿へ戻し、すぐ送る (<see cref="HostLobbyExit"/> から)。送ったら true</summary>
+    internal static bool RevertAllForExit()
+    {
+        if (shifted.Count == 0 || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameStates.IsLobby) return false;
+        RevertAll("exit");
+        Flush(int.MaxValue);
+        return true;
     }
 
     // 全員へ 1 本ずつ送る (宛先の違う Shapeshift を 1 つの束に入れない)。ホストの手元も同じように変える。

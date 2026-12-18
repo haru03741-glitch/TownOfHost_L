@@ -107,7 +107,7 @@ public static class ChatShield
         // ロビー側は試験的設定の中の項目なので、試験的設定が OFF なら隠さない
         if (Options.ExperimentalMode?.GetBool() == true && Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
-            && GameStates.IsLobby && !starting && !exitDelayed && !GameStates.IsFreePlay) return Phase.Lobby;
+            && GameStates.IsLobby && !starting && !HostLobbyExit.Pending && !GameStates.IsFreePlay) return Phase.Lobby;
         if (Options.HideMeetingCommands?.GetBool() == true
             && GameStates.IsMeeting && MeetingHud.Instance && !ExileController.Instance && !votingDone
             // 試合の最初の会議 (初手会議など) は客の読み込みが遅く、5 秒待っても投票欄ができる前に死亡扱いが届くことがある
@@ -733,57 +733,17 @@ public static class ChatShield
         }
     }
 
-    // ホストが自分で抜ける時 (抜けるボタン・AU を閉じる)。部屋は本編の客の誰かが引き継ぐが、その人は付け替えを知らないので、
-    // 隠したままだと全員の手元に他の人の PlayerInfo が無いまま残り、引き継いだ後のロビーで誰の発言も見えなくなる (2026-12-18 手元の鯖で 10 台)。
-    // 抜ける前に全員へ戻しを送る。送った直後に切ると後ろの戻しが届かない (10 台中 2 台は誰も戻らず、4 台は 1 人欠けた) ので、
-    // 抜けるボタンの時は 1 秒待ってから抜ける。AU を閉じる時 (Destroy) は待てないので送るだけ。落ちた時は送れない
-    static bool exitDelayed;
-    const float ExitDelay = 1f;
-
-    static bool SendRestoreForExit()
+    /// <summary>
+    /// ホストが自分で抜ける時に、ロビーの隠しを全員へ戻す (<see cref="HostLobbyExit"/> から)。送ったら true。
+    /// 部屋は本編の客の誰かが引き継ぐが、その人は付け替えを知らないので、隠したままだと全員の手元に他の人の PlayerInfo が無いまま残り、
+    /// 引き継いだ後のロビーで誰の発言も見えなくなる (2026-12-18 手元の鯖で 10 台)
+    /// </summary>
+    internal static bool SendRestoreForExit()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || phase != Phase.Lobby) return false;
         Restore("exit");
         FlushShows();
         return true;
-    }
-
-    [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.ExitGame))]
-    static class HostExitPatch
-    {
-        public static bool Prefix([HarmonyArgument(0)] DisconnectReasons reason)
-        {
-            if (exitDelayed) return true;
-            try
-            {
-                if (!SendRestoreForExit()) return true;
-                exitDelayed = true;
-                _ = new LateTask(() =>
-                {
-                    try { if (AmongUsClient.Instance && AmongUsClient.Instance.GameState != InnerNetClient.GameStates.NotJoined) AmongUsClient.Instance.ExitGame(reason); }
-                    finally { exitDelayed = false; }
-                }, ExitDelay, "ChatShield.ExitAfterRestore", true);
-                return false;
-            }
-            catch (Exception ex)
-            {
-                Logger.Exception(ex, Tag);
-                exitDelayed = false;
-                return true;
-            }
-        }
-    }
-
-    [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.DisconnectInternal))]
-    static class HostQuitPatch
-    {
-        public static void Prefix([HarmonyArgument(0)] DisconnectReasons reason)
-        {
-            try { if (reason is DisconnectReasons.ExitGame or DisconnectReasons.Destroy) SendRestoreForExit(); }
-            catch (Exception ex) { Logger.Exception(ex, Tag); }
-        }
     }
 
     // ロビーへ戻った・部屋を作った時
