@@ -29,6 +29,9 @@ static class SendGuardPatch
 
     static bool Prefix(InnerNetClient __instance, [HarmonyArgument(0)] MessageWriter msg)
     {
+        // 見る人ごとに PlayerInfo の netId を付け替えた客へ、本物の netId 宛ての送信を書き換えて届ける (長さが変わるので分割より前)。
+        // 組み立て直した物を送った時は元を送らない
+        if (InfoAlias.Any && InfoAlias.Process(__instance, msg)) return false;
         NetTraffic.Record(msg);
         NetTrace.RecordSend(msg);
         if (msg.Length <= SplitThreshold) return true;
