@@ -24,11 +24,18 @@ namespace TownOfHostL
         /// ゲームの言語。通信の続き (await の後) などの裏のスレッドでは il2cpp の物に触ると GC で落ちることがあるので、
         /// 主スレッドで最後に見た言語を返す
         /// </summary>
+#if DEBUG
+        /// <summary>Web の書き出し (WebExport) の間だけ使う言語</summary>
+        internal static SupportedLangs? ForcedLang;
+#endif
         static SupportedLangs CurrentLangId()
         {
             if (Logger.MainThreadId >= 0 && Environment.CurrentManagedThreadId != Logger.MainThreadId)
                 return (SupportedLangs)lastLangId;
-            var id = TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English;
+#if DEBUG
+            if (ForcedLang is SupportedLangs forced) return forced;
+#endif
+            var id = TranslationController.InstanceExists && TranslationController.Instance.currentLanguage != null ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English;
             lastLangId = (int)id;
             return id;
         }
@@ -313,6 +320,10 @@ namespace TownOfHostL
         public static string GetString(StringNames stringName)
         {
             var tc = DestroyableSingleton<TranslationController>.Instance;
+#if DEBUG
+            // Web の書き出しをメニューの前に走らせた時は、本編の文字がまだ引けない
+            if (ForcedLang != null && (tc == null || tc.currentLanguage == null)) return VanillaFallback(stringName);
+#endif
             var lang = tc.currentLanguage.languageID;
             if (lang != vanillaStringsLang)
             {
@@ -325,6 +336,16 @@ namespace TownOfHostL
             if (text != null && !text.StartsWith("STRMISS", StringComparison.Ordinal)) vanillaStrings[stringName] = text;
             return text;
         }
+#if DEBUG
+        /// <summary>本編の文字が引けない時に使う日本語 (Web の書き出しに出てくる物だけ)</summary>
+        internal static readonly System.Collections.Generic.Dictionary<string, string> VanillaJa = new();
+        static string VanillaFallback(StringNames n)
+        {
+            WebMissing.Add(n.ToString());
+            return VanillaJa.TryGetValue(n.ToString(), out var t) ? t : n.ToString();
+        }
+        internal static readonly System.Collections.Generic.HashSet<string> WebMissing = new();
+#endif
         public static string GetRoleString(string str)
         {
             var CurrentLanguage = TranslationController.Instance.currentLanguage.languageID;

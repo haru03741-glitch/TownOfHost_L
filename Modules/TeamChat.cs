@@ -18,7 +18,7 @@ public static class TeamChat
     public static OptionItem Unify;
     private static readonly Dictionary<Team, OptionItem> TeamEnabled = new();
 
-    public enum Team { Impostor, Lovers, Jackal, Pavlov, Stand, Raccoon }
+    public enum Team { Impostor, Lovers, Jackal, Pavlov, Stand, Raccoon, Freeter }
 
     private static readonly (Team team, string option, string title, string color)[] Teams =
     {
@@ -28,6 +28,8 @@ public static class TeamChat
         (Team.Pavlov, "PavlovHideChat", "TeamChat.PavlovTitle", "#e6ab6c"),
         (Team.Stand, "StandHideChat", "TeamChat.StandTitle", "#b98bd8"),
         (Team.Raccoon, "RaccoonHideChat", "TeamChat.RaccoonTitle", "#a0785a"),
+        // フリーターと就職先 (TownOfHost-hamo の /fc)。色はフリーターの役職の色
+        (Team.Freeter, "FreeterHideChat", "TeamChat.FreeterTitle", null),
     };
 
     public static void SetupCustomOption()
@@ -72,6 +74,24 @@ public static class TeamChat
                 if (!IsImpostorMember(from)) return list;
                 list.AddRange(Main.AllAlivePlayerControls.Where(IsImpostorMember));
                 break;
+            case Team.Freeter:
+                {
+                    // フリーター本人: 自分と就職先 (生きている人)。就職先: 自分と、自分に就職している生きているフリーター
+                    if (from.GetRoleClass() is TownOfHostL.Roles.Neutral.Freeter mine)
+                    {
+                        var job = Utils.GetPlayerById(mine.GetBetTargetId);
+                        if (mine.GetBetTargetId == byte.MaxValue || job == null || !job.IsAlive()) return list;
+                        list.Add(from);
+                        list.Add(job);
+                        break;
+                    }
+                    var freeters = Main.AllAlivePlayerControls
+                        .Where(p => p.PlayerId != from.PlayerId && p.GetRoleClass() is TownOfHostL.Roles.Neutral.Freeter f && f.GetBetTargetId == from.PlayerId).ToList();
+                    if (freeters.Count == 0) return list;
+                    list.Add(from);
+                    list.AddRange(freeters);
+                    break;
+                }
             case Team.Lovers:
                 if (!Lovers.playersList.Any(p => p != null && p.PlayerId == from.PlayerId)) return list;
                 list.AddRange(Lovers.playersList.Where(p => p != null && p.IsAlive()));
@@ -100,7 +120,7 @@ public static class TeamChat
         bool unify = Unify != null && Unify.GetBool() && Enabled != null && Enabled.GetBool();
         return name.ToLowerInvariant() switch
         {
-            "/tc" or "/jc" or "/pc" or "/sc" => unify,
+            "/tc" or "/jc" or "/pc" or "/sc" or "/fc" => unify,
             "/c" => !unify,
             _ => false,
         };
@@ -112,6 +132,7 @@ public static class TeamChat
     public static void LoversCommand(ChatCommandContext c) => Command(c, Team.Lovers);
     public static void JackalCommand(ChatCommandContext c) => Command(c, Team.Jackal);
     public static void PavlovCommand(ChatCommandContext c) => Command(c, Team.Pavlov);
+    public static void FreeterCommand(ChatCommandContext c) => Command(c, Team.Freeter);
     // /sc はスタンド陣営とアライグマ陣営で使う (hamo と同じ)。打った人のいる陣営へ送る
     public static void StandCommand(ChatCommandContext c)
         => Command(c, c.Player != null && IsCountMember(c.Player, CountTypes.Raccoon) ? Team.Raccoon : Team.Stand);
@@ -169,9 +190,13 @@ public static class TeamChat
         }
         var info = Teams.First(t => t.team == team);
         var text = ChatPushOut.Escape(string.Join(" ", c.Args.Skip(1)));
-        var color = info.color ?? Utils.GetRoleColorCode(CustomRoles.Lovers);
+        var color = info.color ?? Utils.GetRoleColorCode(team == Team.Freeter ? CustomRoles.Freeter : CustomRoles.Lovers);
         var title = $"<color={color}>{string.Format(GetString(unify ? "TeamChat.UnifiedTitle" : info.title), NameOf(from))}</color>";
         Logger.Info($"陣営チャット ({team}): {from.PlayerId} → {members.Count - 1} 人", "TeamChat");
         foreach (var to in members) Tell(to, title, text);
+        // フリーターのチャットは、死んでいる人にも全員届く (hamo と同じ)
+        if (team == Team.Freeter)
+            foreach (var dead in Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected && !p.IsAlive() && !members.Contains(p)))
+                Tell(dead, title, text);
     }
 }

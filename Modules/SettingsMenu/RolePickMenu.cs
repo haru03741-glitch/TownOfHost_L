@@ -27,6 +27,9 @@ internal static class RolePickMenu
     private static MenuOpt _from;
     private static Action<MenuOpt, int> _apply;
     private static int _team, _page;
+    // ON/OFF の設定を並べて選ぶ時 (役職に付ける属性など)。null なら役職を選ぶ設定 (FilterOptionItem) の枠
+    private static List<(CustomRoles role, OptionItem opt)> _toggles;
+    private static bool ToggleMode => _toggles != null;
 
     private static readonly string[] TeamKeys = { "RolePick.Impostor", "RolePick.Madmate", "RolePick.Crewmate", "RolePick.Neutral", "RolePick.Addon" };
 
@@ -55,6 +58,7 @@ internal static class RolePickMenu
         _shade = _panel = null;
         _from = null;
         _apply = null;
+        _toggles = null;
     }
 
     /// <summary>設定画面が無くなったら閉じる。Esc でも閉じる (開いている間は後ろを透明な幕で覆うので、頁は替えられない)</summary>
@@ -70,15 +74,31 @@ internal static class RolePickMenu
         if (opt?.Item is not FilterOptionItem || _panel == null || !_panel.Alive) return;
         _from = opt;
         _apply = apply;
+        _toggles = null;
+        Begin();
+    }
+
+    /// <summary>
+    /// ON/OFF の設定を並べた一覧を開く (opt.Item.PickToggles の物)。押すと ON/OFF を切り替える。
+    /// 子に ON/OFF がずらっと並ぶ設定 (役職に付けるバフ・デバフ属性) を、下へ流さずにこの一覧で選ぶ
+    /// </summary>
+    public static void OpenToggles(MenuOpt opt, Action<MenuOpt, int> apply)
+    {
+        var list = opt?.Item?.PickToggles?.Invoke();
+        if (list == null || list.Count == 0 || _panel == null || !_panel.Alive) return;
+        _from = opt;
+        _apply = apply;
+        _toggles = list;
+        Begin();
+    }
+
+    private static void Begin()
+    {
         BringToFront();
         // 最初に出すタブ: 選んである役職の陣営 (無ければ候補のある最初の陣営)
         var groups = Groups();
         _team = -1;
-        foreach (var s in Slots())
-        {
-            var r = s.GetRole();
-            if (r != CustomRoles.NotAssigned) { _team = TeamOf(r); break; }
-        }
+        foreach (var r in Chosen()) { _team = TeamOf(r); break; }
         if (_team < 0 || groups[_team].Count == 0) _team = Math.Max(0, Array.FindIndex(groups, g => g.Count > 0));
         _page = 0;
         Build(true);
@@ -88,6 +108,7 @@ internal static class RolePickMenu
     {
         _from = null;
         _apply = null;
+        _toggles = null;
         _shade?.Clear();
         _panel?.Clear();
     }
@@ -127,15 +148,35 @@ internal static class RolePickMenu
         _ => 2,
     };
 
+    // 今 ON の役職 (枠に入っている役職・ON の属性)
+    private static List<CustomRoles> Chosen()
+    {
+        var list = new List<CustomRoles>();
+        if (ToggleMode)
+        {
+            foreach (var (role, opt) in _toggles) if (opt.CurrentValue != 0) list.Add(role);
+            return list;
+        }
+        foreach (var s in Slots()) { var r = s.GetRole(); if (r != CustomRoles.NotAssigned && !list.Contains(r)) list.Add(r); }
+        return list;
+    }
+
     private static List<CustomRoles>[] Groups()
     {
         var groups = new List<CustomRoles>[TeamKeys.Length];
         for (int i = 0; i < groups.Length; i++) groups[i] = new();
-        var self = (FilterOptionItem)_from.Item;
-        foreach (var role in self.Sele)
+        if (ToggleMode)
         {
-            if (role == CustomRoles.NotAssigned || !self.IsSelectable(role)) continue;
-            groups[TeamOf(role)].Add(role);
+            foreach (var (role, _) in _toggles) groups[TeamOf(role)].Add(role);
+        }
+        else
+        {
+            var self = (FilterOptionItem)_from.Item;
+            foreach (var role in self.Sele)
+            {
+                if (role == CustomRoles.NotAssigned || !self.IsSelectable(role)) continue;
+                groups[TeamOf(role)].Add(role);
+            }
         }
         foreach (var g in groups)
             g.Sort((a, b) => string.Compare(Utils.GetRoleName(a), Utils.GetRoleName(b), StringComparison.CurrentCulture));
@@ -153,10 +194,10 @@ internal static class RolePickMenu
 
     private static void Build(bool first)
     {
-        var slots = Slots();
-        var self = (FilterOptionItem)_from.Item;
-        var chosen = new HashSet<CustomRoles>();
-        foreach (var s in slots) { var r = s.GetRole(); if (r != CustomRoles.NotAssigned) chosen.Add(r); }
+        var slots = ToggleMode ? null : Slots();
+        var self = _from.Item as FilterOptionItem;
+        var chosen = new HashSet<CustomRoles>(Chosen());
+        int total = ToggleMode ? _toggles.Count : slots.Count;
         var groups = Groups();
 
         if (first)
@@ -170,12 +211,12 @@ internal static class RolePickMenu
 
         float innerW = PanelW - Pad * 2f;
         var col = new Stack(false) { Gap = 0.09f, Width = innerW, Align = Align.Start };
-        col.Add(new Label($"<b>{_from.PlainLabel}</b>   <size=80%>{string.Format(Translator.GetString("RolePick.Count"), chosen.Count, slots.Count)}</size>", 1.5f)
+        col.Add(new Label($"<b>{_from.PlainLabel}</b>   <size=80%>{string.Format(Translator.GetString("RolePick.Count"), chosen.Count, total)}</size>", 1.5f)
         { Width = innerW, NoWrap = true, MinFontSize = 0.8f, Color = Ink });
         // 枠が複数ある時は、今の中身を枠の順に (役職の組み合わせは「出たら → 一緒に出る」の向きがある)
-        if (slots.Count > 1)
+        if (!ToggleMode && slots.Count > 1)
             col.Add(new Label(self.LinkedDisplay(), 1.2f) { Width = innerW, NoWrap = true, MinFontSize = 0.7f, Color = Ink });
-        string hint = self.PickHintKey ?? (slots.Count > 1 ? "RolePick.HintMulti" : "RolePick.Hint");
+        string hint = ToggleMode ? "RolePick.HintToggle" : self.PickHintKey ?? (slots.Count > 1 ? "RolePick.HintMulti" : "RolePick.Hint");
         col.Add(new Label(Translator.GetString(hint), 1.0f) { Width = innerW, Color = Sub });
 
         // 陣営のタブ (候補が 1 つも無い陣営は出さない。役職の組み合わせなら属性のタブは無い)
@@ -237,6 +278,13 @@ internal static class RolePickMenu
     private static void Toggle(CustomRoles role)
     {
         if (_from == null || _apply == null) return;
+        if (ToggleMode)
+        {
+            var t = _toggles.Find(x => x.role == role);
+            if (t.opt != null) _apply(MenuOpt.Of(t.opt), t.opt.CurrentValue == 0 ? 1 : 0);
+            if (_from != null) Build(false);
+            return;
+        }
         var slots = Slots();
         var holder = slots.Find(s => s.GetRole() == role);
         if (holder != null) Write(holder, CustomRoles.NotAssigned);
@@ -247,6 +295,12 @@ internal static class RolePickMenu
     private static void ClearAll()
     {
         if (_from == null || _apply == null) return;
+        if (ToggleMode)
+        {
+            foreach (var (_, opt) in _toggles.ToArray()) if (opt.CurrentValue != 0 && _from != null) _apply(MenuOpt.Of(opt), 0);
+            if (_from != null) Build(false);
+            return;
+        }
         foreach (var s in Slots()) if (s.GetRole() != CustomRoles.NotAssigned) Write(s, CustomRoles.NotAssigned);
         if (_from != null) Build(false);
     }
@@ -255,6 +309,13 @@ internal static class RolePickMenu
     {
         if (_from == null || _apply == null) return;
         var roles = Groups()[_team];
+        if (ToggleMode)
+        {
+            foreach (var (role, opt) in _toggles.ToArray())
+                if (roles.Contains(role) && opt.CurrentValue == 0 && _from != null) _apply(MenuOpt.Of(opt), 1);
+            if (_from != null) Build(false);
+            return;
+        }
         int n = _page * PerPage;
         foreach (var s in Slots())
         {

@@ -186,6 +186,17 @@ public static class DeathBurst
         return false;
     }
 
+    /// <summary>
+    /// ホストで、生きている人から血しぶきを出す (毒見役の毒が回った時)。withPoison なら、先に毒の泡を出してから血を出す。
+    /// 死んだ時の演出ではないので、近くの演出とはまとめない
+    /// </summary>
+    public static void Bleed(Vector2 pos, bool withPoison)
+    {
+        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return;
+        string[] frames = withPoison ? [.. Poison.Frames, .. Blood.Frames] : Blood.Frames;
+        CnoBurst.Play(pos, frames, Maroon, 0.35f, withPoison ? 2.2f : 1.2f, withPoison ? 0.05f : 0f);
+    }
+
     /// <summary>試しに見るための、範囲 radius の爆発の絵と、出す位置のずらし</summary>
     internal static (string[] frames, float drop) BlastFramesFor(float radius)
     {

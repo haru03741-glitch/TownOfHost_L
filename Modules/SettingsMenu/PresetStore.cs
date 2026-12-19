@@ -19,7 +19,10 @@ namespace TownOfHostL.SettingsUI;
 // 読む時は最後の '=' で割り、知らない鍵は飛ばし、書かれていない設定は初期値に戻す
 internal static class PresetStore
 {
-    private const string Header = "#TOHL-preset 1";
+    // 2: 秒の設定を 0.5 秒刻み・∞ の目盛りにした。1 のファイル・コードは、読む時に値を今の目盛りへ読み替える
+    private const string Header = "#TOHL-preset 2";
+    private const string HeaderV1 = "#TOHL-preset 1";
+    private static bool IsHeader(string line) => line.Trim() is Header or HeaderV1;
     private const string VanillaKey = "vanilla.options";
     // スポーンのピン: 「spawn.<マップの番号>=x,y,重さ,使う(1/0),色,名前;…」。値が数でないので、古い版は読み飛ばす
     private const string SpawnKey = "spawn.";
@@ -207,9 +210,10 @@ internal static class PresetStore
         {
             if (!Exists(name)) return false;
             var lines = File.ReadAllText(PathOf(name)).Split('\n');
-            if (lines.Length == 0 || lines[0].Trim() != Header) return false;
+            if (lines.Length == 0 || !IsHeader(lines[0])) return false;
             var sb = new StringBuilder();
-            sb.Append(Header).Append('\n');
+            // 中身の値は書き換えないので、版の印もそのまま
+            sb.Append(lines[0].Trim()).Append('\n');
             AppendDescription(sb, description);
             for (int i = 1; i < lines.Length; i++)
             {
@@ -233,7 +237,8 @@ internal static class PresetStore
         spawns = new Dictionary<int, List<SpawnPoint>>();
         if (string.IsNullOrEmpty(text)) return false;
         var lines = text.Split('\n');
-        if (lines[0].Trim() != Header) return false;
+        if (!IsHeader(lines[0])) return false;
+        bool legacy = lines[0].Trim() == HeaderV1;
         for (int i = 1; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
@@ -249,7 +254,8 @@ internal static class PresetStore
             // 鍵の中に '=' が入りうるので、最後の '=' で割る
             int eq = line.LastIndexOf('=');
             if (eq <= 0) continue;
-            if (int.TryParse(line[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) values[line[..eq]] = v;
+            if (int.TryParse(line[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v))
+                values[line[..eq]] = legacy ? OptionItem.UpgradeLegacy(line[..eq], v) : v;
         }
         return true;
     }
@@ -282,6 +288,27 @@ internal static class PresetStore
         });
         return changed;
     }
+
+    // 今の TOHL の設定の値を全部 (おまかせ・バックアップで使う)
+    internal static Dictionary<string, int> CurrentValues()
+    {
+        var d = new Dictionary<string, int>();
+        foreach (var o in Stored()) d[o.Key] = o.CurrentValue;
+        return d;
+    }
+
+    // 値を丸ごと当てる (書かれていない設定は初期値に戻る)。本編の設定とスポーンのピンはそのまま
+    internal static int ApplyValues(Dictionary<string, int> values) => Apply(values, null, null);
+
+    // 保存したプリセットの中身の文 (無ければ null)
+    internal static string ReadText(string name)
+    {
+        try { return Exists(name) ? File.ReadAllText(PathOf(name)) : null; }
+        catch (Exception) { return null; }
+    }
+
+    // 文がプリセットの形か
+    internal static bool IsPresetText(string text) => Parse(text, out _, out _);
 
     // 今の値がこのプリセットと同じか (本編の設定は見ない)
     public static bool Matches(string name)
@@ -378,6 +405,8 @@ internal static class PresetStore
         try
         {
             if (string.IsNullOrWhiteSpace(description)) description = Description(name);
+            // 上書きする前に、前の中身をバックアップへ残す
+            if (File.Exists(PathOf(name))) TownOfHostL.Modules.PresetBackup.Auto("save");
             Directory.CreateDirectory(Dir);
             File.WriteAllText(PathOf(name), MakeText(description));
             return string.Format(Tr("PresetStore.Saved"), name);
@@ -403,6 +432,7 @@ internal static class PresetStore
         if (!Exists(name)) return string.Format(Tr("PresetStore.NoPreset"), name);
         try
         {
+            TownOfHostL.Modules.PresetBackup.Auto("delete");
             File.Delete(PathOf(name));
             return string.Format(Tr("PresetStore.Deleted"), name);
         }

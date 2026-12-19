@@ -328,7 +328,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
     // 公式サーバーに送りすぎ (Hacking) でホストが部屋から切られた (2026-12-14 のログ: 0.03 秒で 3 人・0.8 秒後に 4 人目を倒した直後に切断)
     readonly Queue<byte> hitQueue = new();
     float nextHitKillAt;
-    const float HitKillInterval = 0.3f;
+    // 0.3 秒では 4 人で 1 秒に重なり、ほかのキル (シェリフなど) と合わさると送りすぎになる (2026-12-15 のログ)。少し広く空ける
+    const float HitKillInterval = 0.6f;
 
     void KillNextHit()
     {

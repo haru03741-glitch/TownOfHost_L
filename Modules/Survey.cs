@@ -36,6 +36,10 @@ public static class Survey
         public int Texts, Voters;
         public List<int> MyChoices;
         public string MyText;
+        /// <summary>自分の自由な答え (何個も書けるアンケートでは全部)</summary>
+        public List<string> MyTexts = new();
+        /// <summary>1 人が書ける自由な答えの数</summary>
+        public int FreeMax = 1;
         public bool Anon = true;
         public List<FreeAnswer> Frees = new();
         public int FreeCount;
@@ -68,6 +72,7 @@ public static class Survey
             Revote = Bool(e, "revote"),
             Results = Bool(e, "results"),
             Max = e.TryGetProperty("max", out var m) && m.ValueKind == JsonValueKind.Number ? m.GetInt32() : 0,
+            FreeMax = e.TryGetProperty("fmax", out var fm) && fm.ValueKind == JsonValueKind.Number ? Math.Max(1, fm.GetInt32()) : 1,
             Until = e.TryGetProperty("until", out var u) && u.ValueKind == JsonValueKind.Number ? u.GetInt64() : 0,
             Counts = Ints(e, "counts"),
             Texts = e.TryGetProperty("texts", out var t) && t.ValueKind == JsonValueKind.Number ? t.GetInt32() : 0,
@@ -77,6 +82,8 @@ public static class Survey
         {
             p.MyChoices = Ints(mine, "c") ?? new();
             p.MyText = Str(mine, "t");
+            p.MyTexts = Strs(mine, "ts");
+            if (p.MyTexts.Count == 0 && !string.IsNullOrEmpty(p.MyText)) p.MyTexts.Add(p.MyText);
         }
         if (p.ChoicesEn.Count != p.Choices.Count) p.ChoicesEn = new();
         p.Anon = !e.TryGetProperty("anon", out var an) || an.ValueKind != JsonValueKind.False;
@@ -172,7 +179,7 @@ public static class Survey
         var parts = new List<string>();
         if (p.Choices.Count > 0)
             parts.Add(p.Multi ? (p.Max > 0 ? string.Format(GetString("Survey.RuleMultiMax"), p.Max) : GetString("Survey.RuleMulti")) : GetString("Survey.RuleOne"));
-        if (p.Free) parts.Add(GetString("Survey.RuleFree"));
+        if (p.Free) parts.Add(p.FreeMax > 1 ? string.Format(GetString("Survey.RuleFreeMax"), p.FreeMax) : GetString("Survey.RuleFree"));
         parts.Add(GetString(p.Revote ? "Survey.RuleRevote" : "Survey.RuleOnce"));
         if (p.Until > 0)
         {
@@ -226,8 +233,11 @@ public static class Survey
         }
         if (p.MyChoices != null)
         {
-            if (!string.IsNullOrEmpty(p.MyText)) sb.Append(string.Format(GetString("Survey.MyText"), p.MyText)).Append('\n');
+            foreach (var t in p.MyTexts) sb.Append(string.Format(GetString("Survey.MyText"), t)).Append('\n');
             sb.Append(GetString(p.Revote ? "Survey.AnsweredCanChange" : "Survey.Answered"));
+            // 何個も書けるアンケート: あと何個書けるか
+            if (p.Free && p.FreeMax > 1 && p.MyTexts.Count < p.FreeMax)
+                sb.Append('\n').Append(string.Format(GetString("Survey.FreeLeft"), p.FreeMax - p.MyTexts.Count, p.Id));
         }
         else sb.Append(string.Format(GetString(p.Choices.Count == 0 ? "Survey.HowToFree" : p.Free ? "Survey.HowToBoth" : "Survey.HowTo"), p.Id));
         return sb.ToString();
@@ -340,7 +350,9 @@ public static class Survey
             var (code, error, max, after) = await PostVote(fc, hostFc, key, p.Id, choices.Distinct().ToList(), text, name).ConfigureAwait(false);
             if (code == 200)
             {
-                var head = GetString(error == "" && after != null && p.MyChoices != null ? "Survey.Changed" : "Survey.Voted");
+                var head = p.FreeMax > 1 && p.MyChoices != null && text.Length > 0
+                    ? string.Format(GetString("Survey.FreeAdded"), after?.MyTexts.Count ?? p.MyTexts.Count + 1, p.FreeMax)
+                    : GetString(error == "" && after != null && p.MyChoices != null ? "Survey.Changed" : "Survey.Voted");
                 reply(head + "\n" + DetailText(after ?? p, forOther));
                 return;
             }
@@ -350,6 +362,8 @@ public static class Survey
                 "closed" => GetString("Survey.Closed"),
                 "one_only" => GetString("Survey.OneOnly"),
                 "too_many" => string.Format(GetString("Survey.TooMany"), max),
+                "free_full" => string.Format(GetString("Survey.FreeFull"), max),
+                "free_same" => GetString("Survey.FreeSame"),
                 "empty" => string.Format(GetString("Survey.HowTo"), p.Id),
                 "no_free" => string.Format(GetString("Survey.NoFree"), p.Choices.Count),
                 "bad_choice" => string.Format(GetString("Survey.BadChoice"), p.Choices.Count),

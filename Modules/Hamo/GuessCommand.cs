@@ -283,7 +283,43 @@ public static class GuessCommand
 
     /// <summary>当たりか。別の役職の姿 (殺した後の猫など) は元の役職でも当たり</summary>
     public static bool Hits(PlayerControl target, CustomRoles role)
-        => target.Is(role) || target.GetCustomRole().AliasOf() == role;
+    {
+        var actual = target.GetCustomRole();
+        return target.Is(role) || actual.AliasOf() == role || VanillaBase(actual) == VanillaBase(role);
+    }
+
+    /// <summary>
+    /// 本編の役職と、その Normal 版 (インポスター と 通常インポスター など) は同じ役職として当てる。
+    /// 名前が違う組 (Impostor と NormalImpostor) は AliasOf でつながらず、本編のインポスターを「通常インポスター」で撃つと外れていた (2026-12-16 の報告)
+    /// </summary>
+    static CustomRoles VanillaBase(CustomRoles role)
+    {
+        var name = role.ToString();
+        if (name.StartsWith("Normal") && Enum.TryParse<CustomRoles>(name[6..], out var vanilla) && vanilla.IsVanilla()) return vanilla;
+        return role;
+    }
+
+    /// <summary>本編の役職の名前そのもの (「インポスター」など) を、その役職として読む。役職の一覧には本編の役職が無く、似た名前の役職が何個も当たって撃てなかった</summary>
+    static bool TryVanillaName(string input, out CustomRoles role)
+    {
+        role = CustomRoles.NotAssigned;
+        var name = input.Trim();
+        foreach (CustomRoles r in Enum.GetValues(typeof(CustomRoles)))
+        {
+            if (!r.IsVanilla()) continue;
+            var key = r.ToString();
+            if (name.Equals(key, StringComparison.OrdinalIgnoreCase)
+                || name == GetString(key)
+                || name == GetString(key, SupportedLangs.Japanese)
+                || name.Equals(GetString(key, SupportedLangs.English), StringComparison.OrdinalIgnoreCase))
+            {
+                // Normal 版があればそちらで読む (設定の「本編の役職を撃てる」の扱いを、一覧から選んだ時と同じにする。当たりは VanillaBase で同じになる)
+                role = Enum.TryParse<CustomRoles>("Normal" + key, out var normal) ? normal : r;
+                return true;
+            }
+        }
+        return false;
+    }
 
     /// <summary>会議中に撃って死なせる (役職のゲッサーと同じやり方)</summary>
     public static void Kill(PlayerControl killer, PlayerControl target, CustomDeathReason reason)
@@ -379,7 +415,7 @@ public static class GuessCommand
         }
         if (roleName.StartsWith("#") && int.TryParse(roleName[1..], out var roleNumber) && Enum.IsDefined(typeof(CustomRoles), roleNumber))
             role = (CustomRoles)roleNumber;
-        else if (!ChatCommands.TryGetRoleByName(roleName, out role))
+        else if (!TryVanillaName(roleName, out role) && !ChatCommands.TryGetRoleByName(roleName, out role))
         {
             error = GetString("GuessError1");
             return false;

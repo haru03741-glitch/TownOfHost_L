@@ -82,7 +82,7 @@ internal static class RoleStyles
 
         Put(RoleStyle.Meeting,
             CustomRoles.Assassin, CustomRoles.Ruiner, CustomRoles.TimeThief, CustomRoles.EvilGuesser, CustomRoles.MadMayor, CustomRoles.PresentThief, CustomRoles.MadDictator, CustomRoles.MadGuesser,
-            CustomRoles.Repeater, CustomRoles.Antithesis, CustomRoles.Truant, CustomRoles.Stargazer, CustomRoles.Balancer, CustomRoles.MeetingSheriff, CustomRoles.Dictator, CustomRoles.NiceGuesser,
+            CustomRoles.Repeater, CustomRoles.Antithesis, CustomRoles.Truant, CustomRoles.Stargazer, CustomRoles.PoisonTaster, CustomRoles.Signaler, CustomRoles.GoPlayer, CustomRoles.RunningMate, CustomRoles.Stamper, CustomRoles.Waymarker, CustomRoles.Notary, CustomRoles.Witness, CustomRoles.Balancer, CustomRoles.MeetingSheriff, CustomRoles.Dictator, CustomRoles.NiceGuesser,
             CustomRoles.TimeManager, CustomRoles.Walkure, CustomRoles.Mayor, CustomRoles.Chairman,
             CustomRoles.TieBreaker, CustomRoles.PlusVote, CustomRoles.Guesser);
 

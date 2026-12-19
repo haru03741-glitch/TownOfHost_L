@@ -318,11 +318,25 @@ public static class SettingCommand
         var raw = SettingsSearch.Normalize(text).TrimEnd('%');
         // 数の後ろの単位は外して読む (20s・20秒・3人)
         var t = raw.TrimEnd('s', '秒', '人', 'x', '倍');
+        // 秒の設定の ∞ (inf・∞・むげん)
+        if (raw is "∞" or "inf" or "infinity" or "むげん" or "無限")
+        {
+            if (opt is FloatOptionItem { Rule: SecondsValueRule sr }) { index = sr.InfiniteIndex; return true; }
+            if (opt is IntegerOptionItem { Rule: CountValueRule cr }) { index = cr.InfiniteIndex; return true; }
+        }
         switch (opt)
         {
+            case FloatOptionItem { Rule: SecondsValueRule } when float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var sv):
+                if (sv < 0f) return false;
+                index = ((FloatOptionItem)opt).Rule.GetNearestIndex(sv);
+                return true;
             case FloatOptionItem f when float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var fv):
                 if (fv < f.Rule.MinValue || fv > f.Rule.MaxValue) return false;
                 index = f.Rule.GetNearestIndex(fv);
+                return true;
+            case IntegerOptionItem { Rule: CountValueRule } when int.TryParse(t, out var cv):
+                if (cv < 0) return false;
+                index = ((IntegerOptionItem)opt).Rule.GetNearestIndex(cv);
                 return true;
             case IntegerOptionItem i when int.TryParse(t, out var iv):
                 if (iv < i.Rule.MinValue || iv > i.Rule.MaxValue) return false;
@@ -350,6 +364,8 @@ public static class SettingCommand
 
     static string Choices(OptionItem opt) => opt switch
     {
+        FloatOptionItem { Rule: SecondsValueRule s } => $"0〜{SecondsValueRule.Top} ({s.Step} 刻み) / ∞",
+        IntegerOptionItem { Rule: CountValueRule } => $"0〜{CountValueRule.Top} / ∞",
         FloatOptionItem f => $"{f.Rule.MinValue}〜{f.Rule.MaxValue}",
         IntegerOptionItem i => $"{i.Rule.MinValue}〜{i.Rule.MaxValue}",
         StringOptionItem s => string.Join(" / ", s.Selections.Take(12).Select(x => Plain(GetString(x)))),

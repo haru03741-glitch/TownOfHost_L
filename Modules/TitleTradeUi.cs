@@ -58,6 +58,9 @@ public static partial class TitleSystem
         static GameObject tab;
         static readonly List<int> tabSlots = new();
 
+        /// <summary>開いている画面 (無ければ null)。開いている間は、ほかのボタンを押させない</summary>
+        internal static Transform OpenRoot => open && root ? root.transform : null;
+
         static string LocalFcOrEmpty => PlayerControl.LocalPlayer ? FriendCodeOf(PlayerControl.LocalPlayer) : "";
         static bool Usable => IsConfigured && GameStates.IsLobby && PlayerControl.LocalPlayer && HudManager.Instance && LocalFcOrEmpty.Length > 0;
 
@@ -566,13 +569,41 @@ public static partial class TitleSystem
                 placedAspect = 0f;
             }
             if (!tab.activeSelf) tab.SetActive(true);
-            if (!Mathf.Approximately(placedAspect, aspect))
+            float lift = TimerBarLift(hud);
+            if (!Mathf.Approximately(placedAspect, aspect) || !Mathf.Approximately(placedLift, lift))
             {
                 placedAspect = aspect;
+                placedLift = lift;
                 float half = cam.orthographicSize;
-                // 左下のホストの操作盤のボタン (≡) の右
-                tab.transform.localPosition = new Vector3(-half * aspect + 1.55f, -half + 0.32f, -20f);
+                // 左下のホストの操作盤のボタン (≡) の右。部屋が消えるまでの帯が出ている間は、帯に重ならない高さへ上げる
+                tab.transform.localPosition = new Vector3(-half * aspect + 1.55f, -half + 0.32f + lift, -20f);
             }
+        }
+
+        static float placedLift, liftCheckAt, liftNow;
+        /// <summary>
+        /// 本編の「あと〇秒で部屋が消えます」の帯 (HudManager.LobbyTimerExtensionUI の下の物) が出ていれば、札を上げる量。
+        /// 帯の上の端より少し上に札が来るようにする。0.5 秒ごとに見る
+        /// </summary>
+        static float TimerBarLift(HudManager hud)
+        {
+            if (Time.realtimeSinceStartup < liftCheckAt) return liftNow;
+            liftCheckAt = Time.realtimeSinceStartup + 0.5f;
+            liftNow = 0f;
+            var ui = hud.LobbyTimerExtensionUI;
+            if (!ui || !ui.gameObject.activeInHierarchy) return liftNow;
+            float top = float.MinValue;
+            foreach (var r in ui.GetComponentsInChildren<Renderer>(false))
+            {
+                if (!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                top = Mathf.Max(top, hud.transform.InverseTransformPoint(r.bounds.max).y);
+            }
+            if (top == float.MinValue) return liftNow;
+            var cam = Camera.main;
+            float bottom = cam ? -cam.orthographicSize + 0.32f : 0f;
+            // 札の下の端 (高さ 0.42 の半分) が帯の上の端より 0.12 上
+            liftNow = Mathf.Max(0f, top + 0.12f + 0.21f - bottom);
+            return liftNow;
         }
 
         static void HideTab()
@@ -583,6 +614,55 @@ public static partial class TitleSystem
             Object.Destroy(tab);
             tab = null;
         }
+    }
+
+    /// <summary>
+    /// 交換の画面を開いている間は、画面の外のボタン (ロビーの設定・チャット・地図など) に当たらないようにする。
+    /// ボタンの一覧から画面の外の物をその間だけ抜いて、判定の後に戻す
+    /// </summary>
+    [HarmonyPatch(typeof(PassiveButtonManager), nameof(PassiveButtonManager.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    static class TradeUiBlockPatch
+    {
+        static readonly List<PassiveUiElement> taken = new();
+        static readonly List<int> takenAt = new();
+
+        public static void Prefix(PassiveButtonManager __instance)
+        {
+            taken.Clear();
+            takenAt.Clear();
+            var ui = TradeUi.OpenRoot;
+            if (!ui) return;
+            var list = __instance.Buttons;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var b = list[i];
+                if (b && b.transform.IsChildOf(ui)) continue;
+                taken.Add(b);
+                takenAt.Add(i);
+                list.RemoveAt(i);
+            }
+            if (__instance.currentOver && !__instance.currentOver.transform.IsChildOf(ui)) __instance.HandleMouseOut();
+        }
+
+        // 例外の時も必ず戻す (元の並びのまま)
+        public static void Finalizer(PassiveButtonManager __instance)
+        {
+            if (taken.Count == 0) return;
+            var list = __instance.Buttons;
+            for (int k = taken.Count - 1; k >= 0; k--)
+                list.Insert(Math.Min(takenAt[k], list.Count), taken[k]);
+            taken.Clear();
+            takenAt.Clear();
+        }
+    }
+
+    [HarmonyPatch(typeof(KeyboardJoystick), nameof(KeyboardJoystick.Update))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    static class TradeUiMovePatch
+    {
+        // 交換の画面を開いている間は、キーで自分のキャラを動かさない
+        public static bool Prefix() => !TradeUi.OpenRoot;
     }
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]

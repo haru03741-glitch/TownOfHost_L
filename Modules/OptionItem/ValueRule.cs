@@ -82,4 +82,37 @@ namespace TownOfHostL
             return Math.Clamp((int)Math.Round((num - MinValue) / Step), 0, (int)((MaxValue - MinValue) / Step));
         }
     }
+
+    /// <summary>
+    /// 数の設定 (秒・回数・個数・票・ターン・日) の整数の目盛り: 0〜560 を 1 刻み、その次 (いちばん上) が ∞。
+    /// ∞ の値は <see cref="Infinite"/>。目盛りの数を合わせるため、MaxValue は 561 にしてある
+    /// </summary>
+    public sealed class CountValueRule : IntegerValueRule
+    {
+        public const int Top = 560, Infinite = 9999;
+        public static readonly CountValueRule Instance = new();
+        CountValueRule() : base(0, Top + 1, 1) { }
+        public int InfiniteIndex => MaxValue - MinValue;
+        public bool IsInfinite(int index) => RepeatIndex(index) == InfiniteIndex;
+        public override int GetValueByIndex(int index) => IsInfinite(index) ? Infinite : base.GetValueByIndex(index);
+        // 560 より大きい値は ∞
+        public override int GetNearestIndex(int num) => num > Top ? InfiniteIndex : base.GetNearestIndex(num);
+    }
+
+    /// <summary>
+    /// 小数の数の設定の目盛り: 0〜560 を秒は 0.5 刻み (<see cref="Instance"/>)・ほかの単位は 1 刻み (<see cref="Whole"/>)、
+    /// その次 (いちばん上) が ∞。∞ の値は <see cref="Infinite"/> (試合の中では来ない長さ)。目盛りの数を合わせるため、MaxValue は 560 + 刻み にしてある
+    /// </summary>
+    public sealed class SecondsValueRule : FloatValueRule
+    {
+        public const float Top = 560f, Unit = 0.5f, Infinite = 9999f;
+        public static readonly SecondsValueRule Instance = new(Unit);
+        public static readonly SecondsValueRule Whole = new(1f);
+        SecondsValueRule(float step) : base(0f, Top + step, step) { }
+        public int InfiniteIndex => (int)((MaxValue - MinValue) / Step);
+        public bool IsInfinite(int index) => RepeatIndex(index) == InfiniteIndex;
+        public override float GetValueByIndex(int index) => IsInfinite(index) ? Infinite : base.GetValueByIndex(index);
+        // 560 秒より長い値は ∞
+        public override int GetNearestIndex(float num) => num > Top + Step / 2f ? InfiniteIndex : base.GetNearestIndex(num);
+    }
 }

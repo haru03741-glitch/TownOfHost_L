@@ -12,6 +12,7 @@ namespace TownOfHostL.SettingsUI;
 //   中: 保存したプリセットの枠 (3 列・クルーの絵・保存した日時・読み込む / 書き出す / コード / 消す)。今の設定のままのプリセットは金の縁。
 //       最後の枠は「今の設定を保存」(名前の欄の名前で)
 //   下: 取り込む (受け渡しのフォルダから)・フォルダを開く・今の設定のコードをコピー・コードを今の設定に読む・コードをプリセットとして保存 (名前の欄の名前で)
+//   いちばん下: おまかせ (Modules/AutoPreset) の方針・おまかせで作る・整える・毎試合入れ替え・戻す、プリセットのバックアップ (Modules/PresetBackup)・復元
 // 消すは 2 回押した時だけ消す。押すたびに頁を作り直す (スクロールの位置は残す)
 internal static class PresetPage
 {
@@ -39,6 +40,7 @@ internal static class PresetPage
     private static List<string> _names = new();
     private static string _current;   // 今の値と同じプリセット (無ければ null)
     private static int _armed = -1;
+    private const int RestoreArm = -100;
 
     public static bool Built => _root && _screen != null && _screen.Alive;
 
@@ -73,6 +75,8 @@ internal static class PresetPage
         SettingsCover.Add(_root);
         _menu = m.Pointer;
         _screen = new UiScreen(_root.transform) { MaxWidth = W, BaseOrder = 1 };
+        TownOfHostL.Modules.PresetBackup.Daily();
+        TownOfHostL.Modules.AutoPreset.FetchStats();
         Refresh();
     }
 
@@ -119,7 +123,7 @@ internal static class PresetPage
             if (i % Cols == 0) { row = new Stack(true) { Gap = Gap, Align = Align.Start }; grid.Add(row); }
             row.Add(i < _names.Count ? Slot(i, slotW) : SaveSlot(slotW));
         }
-        float listH = H - NameH - BarH - 0.24f;
+        float listH = H - NameH - BarH * 2 - 0.36f;
         var list = new ScrollView(new Vector2(W, listH), grid) { Tag = "presets" };
 
         float bw = (W - 0.2f - 0.1f * 4) / 5f;
@@ -129,7 +133,19 @@ internal static class PresetPage
             BarButton(Tr("PresetPage.CopyCode"), 5, bw, Blue),
             BarButton(Tr("PresetPage.PasteCode"), 6, bw, Green),
             BarButton(Tr("PresetPage.SaveCode"), 7, bw, Gold)) { Gap = 0.1f };
-        return new Stack(false, top, list, bar) { Gap = 0.12f, Width = W };
+        // おまかせとバックアップ
+        float aw = (W - 0.2f - 0.08f * 6) / 7f;
+        var style = TownOfHostL.Modules.AutoPreset.CurrentStyle;
+        bool reroll = TownOfHostL.Modules.AutoPreset.RerollEachGame;
+        var auto = new Stack(true,
+            BarButton(string.Format(Tr("AutoPreset.StyleButton"), TownOfHostL.Modules.AutoPreset.StyleName(style)), 10, aw, Dim),
+            BarButton(Tr("AutoPreset.Make"), 11, aw, Gold),
+            BarButton(Tr("AutoPreset.Rebalance"), 12, aw, Green),
+            BarButton(Tr(reroll ? "AutoPreset.RerollOn" : "AutoPreset.RerollOff"), 13, aw, reroll ? Green : Dim),
+            BarButton(Tr("AutoPreset.Undo"), 14, aw, TownOfHostL.Modules.AutoPreset.CanUndo ? Blue : Dim),
+            BarButton(Tr("PresetBackup.Make"), 15, aw, Blue),
+            BarButton(_armed == RestoreArm ? Tr("PresetBackup.Really") : Tr("PresetBackup.Restore"), 16, aw, Red)) { Gap = 0.08f };
+        return new Stack(false, top, list, bar, auto) { Gap = 0.12f, Width = W };
     }
 
     // 保存したプリセット 1 つの枠
@@ -194,6 +210,15 @@ internal static class PresetPage
         Logger.Info($"プリセット: {s}", "PresetPage");
     }
 
+    // 長い知らせ: 頁には 1 行目だけ出し、全部はホストのチャットへ出す
+    private static void SayLong(string s)
+    {
+        s ??= "";
+        int nl = s.IndexOf('\n');
+        Say(nl < 0 ? s : s[..nl] + " " + Tr("AutoPreset.SeeChat"));
+        if (nl >= 0 && PlayerControl.LocalPlayer) Utils.SendMessage(s, PlayerControl.LocalPlayer.PlayerId, Tr("AutoPreset.Title"));
+    }
+
     private static void Click(int id)
     {
         try { DoClick(id); }
@@ -224,6 +249,43 @@ internal static class PresetPage
             case 7:
                 Say(PresetStore.SaveCode(_nameText.Trim()));
                 break;
+            case 10:
+            {
+                var next = (TownOfHostL.Modules.AutoPreset.Style)(((int)TownOfHostL.Modules.AutoPreset.CurrentStyle + 1) % 3);
+                TownOfHostL.Modules.AutoPreset.CurrentStyle = next;
+                Say(Tr($"AutoPreset.StyleInfo.{next}"));
+                break;
+            }
+            case 11:
+                SayLong(TownOfHostL.Modules.AutoPreset.Generate());
+                break;
+            case 12:
+                SayLong(TownOfHostL.Modules.AutoPreset.Rebalance());
+                break;
+            case 13:
+                TownOfHostL.Modules.AutoPreset.RerollEachGame = !TownOfHostL.Modules.AutoPreset.RerollEachGame;
+                Say(Tr(TownOfHostL.Modules.AutoPreset.RerollEachGame ? "AutoPreset.RerollOnInfo" : "AutoPreset.RerollOffInfo"));
+                break;
+            case 14:
+                Say(TownOfHostL.Modules.AutoPreset.Undo());
+                break;
+            case 15:
+                try
+                {
+                    var f = TownOfHostL.Modules.PresetBackup.Make("manual");
+                    Say(string.Format(Tr("PresetBackup.Made"), TownOfHostL.Modules.PresetBackup.Describe(f)));
+                }
+                catch (Exception e) { Say(string.Format(Tr("PresetBackup.CouldntMake"), e.Message)); }
+                break;
+            case 16:
+            {
+                var f = TownOfHostL.Modules.PresetBackup.LatestForRestore();
+                if (f == null) { Say(Tr("PresetBackup.None")); break; }
+                if (armed != RestoreArm) { _armed = RestoreArm; Say(string.Format(Tr("PresetBackup.PressAgain"), TownOfHostL.Modules.PresetBackup.Describe(f))); break; }
+                int n = TownOfHostL.Modules.PresetBackup.Restore(f);
+                Say(n < 0 ? Tr("PresetBackup.CouldntRestore") : string.Format(Tr("PresetBackup.Restored"), n, TownOfHostL.Modules.PresetBackup.RestoredCurrentName));
+                break;
+            }
             default:
             {
                 int n = (id - 100) / 4, kind = (id - 100) % 4;
