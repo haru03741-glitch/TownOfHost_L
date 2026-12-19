@@ -181,6 +181,13 @@ public partial class FilterOptionItem : StringOptionItem
     }
 }
 
+/// <summary>設定の名前と説明の「%role%」を、色つきの役職名にする表</summary>
+public static class RoleNameReplacement
+{
+    public static Dictionary<string, string> Of(CustomRoles role)
+        => new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)) } };
+}
+
 /// <summary>単独勝利の優先度</summary>
 public class SoloWinOption
 {
@@ -193,7 +200,7 @@ public class SoloWinOption
         var rolename = roleName == CustomRoles.NotAssigned ? role : roleName;
         OptionWin = IntegerOptionItem.Create("SoloWinOption", new(0, 50, 1), defo, tab, false)
             .SetParent(parent ?? CustomRoleSpawnChances[role]);
-        OptionWin.ReplacementDictionary = new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(rolename), Utils.GetRoleName(rolename)) } };
+        OptionWin.ReplacementDictionary = RoleNameReplacement.Of(rolename);
         AllData.TryAdd(rolename, this);
     }
     public static SoloWinOption Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned, Func<bool> show = null, int defo = 0)
@@ -213,6 +220,7 @@ public class OverrideKilldistance
     {
         Killdistance = StringOptionItem.Create("Killdistance", EnumHelper.GetAllNames<KillDistance>(), (int)KillDistance.KDRoom, tab, false)
             .SetParent(CustomRoleSpawnChances[role]);
+        Killdistance.ReplacementDictionary = RoleNameReplacement.Of(role);
         AllData.TryAdd(role, this);
     }
     public static OverrideKilldistance Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned)
@@ -292,6 +300,7 @@ public class RoleAddAddons
         var isImpostor = role.IsImpostor();
         GiveAddons = BooleanOptionItem.Create("addaddons", DefaaultOn || NeutralKiller, tab, false)
             .SetParent(CustomRoleSpawnChances[role]).SetValueFormat(OptionFormat.None);
+        GiveAddons.ReplacementDictionary = RoleNameReplacement.Of(role);
         foreach (var (addon, name, impostorOk) in Addons)
         {
             if (!impostorOk && isImpostor) continue;
