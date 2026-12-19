@@ -37,7 +37,7 @@ public sealed class KillingFaction
 {
     public readonly CountTypes CountType;
     public readonly CustomWinner Winner;
-    /// <summary>判定の順。人数が同じでも小さい陣営が先に勝つ。今の順: インポスター 0・ジャッカル 100・海賊 200・パブロフ 300・スタンド 400</summary>
+    /// <summary>判定の順。人数が同じでも小さい陣営が先に勝つ。今の順: インポスター 0・ジャッカル 100・海賊 200・パブロフ 300・スタンド 400・ドラキュラ 500・アライグマ 600・イーター 700</summary>
     public readonly int Order;
     /// <summary>勝った時に、役職ごと勝者にする役職</summary>
     public readonly CustomRoles[] WinnerRoles;
