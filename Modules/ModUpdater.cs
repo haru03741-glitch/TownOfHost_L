@@ -32,6 +32,10 @@ namespace TownOfHostL
             InfoPopup = UnityEngine.Object.Instantiate(Twitch.TwitchManager.Instance.TwitchPopup);
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
+#if ANDROID
+            // スマホではランチャーが目録から更新を配る。ここで落とすと PC 用の DLL でランチャーの置いた物を上書きしてしまう
+            isChecked = true;
+#endif
             // 問い合わせはメインスレッドで待たず、終わったらメニューの LateUpdate で読んでボタンへ反映する
             if (!isChecked && checkTask == null)
             {
