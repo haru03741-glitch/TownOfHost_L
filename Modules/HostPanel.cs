@@ -48,7 +48,7 @@ public class HostPanel : MonoBehaviour
     GUIStyle sWindow, sTitle, sSection, sLabel, sAction, sHost, sDanger, sOn, sSmall;
     GUIContent titleContent;
 
-    float Scale => sw / 1920f;
+    float Scale => sw / 1920f * Platform.PlatformInfo.UiScale;
     int Font => Mathf.Max(12, Mathf.RoundToInt(22f * Scale));
     float RowH => 52f * Scale;
     float Pad => 8f * Scale;
@@ -138,7 +138,7 @@ public class HostPanel : MonoBehaviour
         if ((type == EventType.Repaint || itemCount == 0) && (dirty || Time.unscaledTime >= nextBuild || !Mathf.Approximately(builtWidth, vw)))
             Build();
         // 高さは中身に合わせる (会議の札やタスクの一覧をなるべく隠さない)
-        wh = Mathf.Min(sh * 0.70f, titleH + Pad * 3f + Mathf.Max(contentHeight, RowH));
+        wh = Mathf.Min(sh * Platform.PlatformInfo.PanelMaxHeight, titleH + Pad * 3f + Mathf.Max(contentHeight, RowH));
         HandleDrag(e, type);
         wx = Mathf.Clamp(wx, 0f, sw - ww);
         wy = Mathf.Clamp(wy, 0f, sh - wh);
@@ -166,12 +166,49 @@ public class HostPanel : MonoBehaviour
             scrollY += e.delta.y * RowH * 0.5f;
             e.Use();
         }
+        if (Platform.PlatformInfo.Touch) HandleTouchScroll(e, type);
         if (maxScroll > 0f)
             scrollY = GUI.VerticalScrollbar(new Rect(vx + vw + Pad, vy, barW, vh), scrollY, vh, 0f, contentHeight);
         scrollY = Mathf.Clamp(scrollY, 0f, maxScroll);
 
         try { DrawItems(); }
         catch (Exception ex) { Logger.Exception(ex, nameof(HostPanel)); }
+    }
+
+    // 指でなぞって中身を動かす (タッチにはホイールが無い)。少し動いたらなぞりとみなし、押していたボタンは押さなかったことにする
+    bool touchDown, touchScrolling;
+    float touchStartY, touchLastY;
+
+    void HandleTouchScroll(Event e, EventType type)
+    {
+        switch (type)
+        {
+            case EventType.MouseDown when Inside(e.mousePosition, vx, vy, vw, vh):
+                touchDown = true;
+                touchScrolling = false;
+                touchStartY = touchLastY = e.mousePosition.y;
+                break;
+            case EventType.MouseDrag when touchDown:
+                {
+                    var y = e.mousePosition.y;
+                    if (!touchScrolling && Mathf.Abs(y - touchStartY) > 12f * Scale) touchScrolling = true;
+                    if (!touchScrolling) break;
+                    scrollY -= y - touchLastY;
+                    touchLastY = y;
+                    GUIUtility.hotControl = 0;
+                    e.Use();
+                    break;
+                }
+            case EventType.MouseUp when touchDown:
+                touchDown = false;
+                if (touchScrolling)
+                {
+                    touchScrolling = false;
+                    GUIUtility.hotControl = 0;
+                    e.Use();
+                }
+                break;
+        }
     }
 
     static bool Inside(Vector2 p, float x, float y, float w, float h) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;

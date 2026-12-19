@@ -93,10 +93,11 @@ public class HostPanelButton : MonoBehaviour
         // 置き場所 (左下の隅・ロビーで左に出る設定の一覧より下)。画面の大きさかカメラの寄りが変わった時だけ置き直す
         float sw = Screen.width, sh = Screen.height;
         var ortho = cam.orthographicSize;
-        var scale = sw / 1920f;
+        var scale = sw / 1920f * Platform.PlatformInfo.UiScale;
         var size = 56f * scale;
-        var left = 16f * scale;
-        var bottom = sh * 0.10f;
+        // スマホは左下にジョイスティックがあるので、画面の左から 3 割・下の端に置く
+        var left = Platform.PlatformInfo.Touch ? sw * 0.30f : 16f * scale;
+        var bottom = Platform.PlatformInfo.Touch ? 10f * scale : sh * 0.10f;
         if (!Mathf.Approximately(placedW, sw) || !Mathf.Approximately(placedH, sh) || !Mathf.Approximately(placedOrtho, ortho))
         {
             placedW = sw; placedH = sh; placedOrtho = ortho;

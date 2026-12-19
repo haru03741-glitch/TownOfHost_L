@@ -92,6 +92,7 @@ internal sealed class CrewMeter : Widget
         _track.size = new Vector2(Width, BarH);
         _track.transform.localPosition = new Vector3(0f, _barY, 0f);
         _fill = Node(UiScreen.FillName, go.transform, ctx.Layer).AddComponent<SpriteRenderer>();
+        TownOfHostL.Platform.RendererCompat.SelfManaged(_fill);
         _fill.sprite = round;
         _fill.drawMode = SpriteDrawMode.Sliced;
 

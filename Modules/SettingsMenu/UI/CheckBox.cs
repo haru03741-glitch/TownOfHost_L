@@ -44,6 +44,7 @@ internal sealed class CheckFace : Widget
         _box.transform.localScale = new Vector3(_size / BoxArt, _size / BoxArt, 1f);
 
         _mark = Node("Mark", go.transform, ctx.Layer).AddComponent<SpriteRenderer>();
+        TownOfHostL.Platform.RendererCompat.SelfManaged(_mark);
         _mark.transform.localPosition = new Vector3(0f, 0f, -0.01f);
         var check = VanillaArt.Get(VanillaArt.CheckMark);
         // 本編の絵が無い時は、青緑の四角で塗る

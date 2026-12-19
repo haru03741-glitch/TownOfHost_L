@@ -55,6 +55,7 @@ internal static class MenuRail
         }
         _screen.Set(row);
         _bar = Widget.Node("Bar", _root.transform, layer).AddComponent<SpriteRenderer>();
+        TownOfHostL.Platform.RendererCompat.SelfManaged(_bar);
         _bar.sprite = MenuArt.Round(0.03f);
         _bar.drawMode = SpriteDrawMode.Sliced;
         _bar.size = new Vector2(_w - 0.16f, 0.06f);

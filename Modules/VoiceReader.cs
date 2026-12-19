@@ -44,7 +44,8 @@ namespace TownOfHostL
         public static void Init()
         {
             LoadVoiceList();
-            if (VoiceType.Count == 0 && (!ModeSpecified || ReadMode == Mode.VoiceVox))
+            // スマホには手元の VOICEVOX のエンジンが無いので、探しに行かない
+            if (VoiceType.Count == 0 && (!ModeSpecified || ReadMode == Mode.VoiceVox) && !Platform.PlatformInfo.Touch)
             {
                 // VoiceList.txt に声の行が無い時は、VOICEVOX の声の一覧を取って使う
                 ReadMode = Mode.VoiceVox;

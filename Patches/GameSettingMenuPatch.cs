@@ -235,7 +235,9 @@ public class GameSettingMenuPatch
         if (tab == ModGameOptionsMenu.PresetTab) return null;
         if (tab == ModGameOptionsMenu.PlayTab) return "MenuHint.Play";
         if (tab == ModGameOptionsMenu.SearchTab || tab == 1 || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab
-            || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return "MenuHint.Rows";
+            || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings)
+            // 行の案内はダブルクリック・Shift・マウスを重ねる、の PC の操作だけなので、スマホでは出さない
+            return TownOfHostL.Platform.PlatformInfo.Touch ? null : "MenuHint.Rows";
         return "MenuHint.Roles";
     }
 

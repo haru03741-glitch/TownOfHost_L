@@ -30,7 +30,7 @@ public static unsafe class NativeLayout
     public static bool Ok => Measure();
     public static string Failure { get; private set; }
 
-    const int ScanBytes = 1024;
+    const int ScanBytes = 512;
     const int RectRight = 4;
 
     public static void WriteStyleBool(GUIStyle s, int offset, bool v)
