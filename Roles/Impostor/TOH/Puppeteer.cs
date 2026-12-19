@@ -18,7 +18,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
             () => RoleTypes.Impostor,
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpTOH + 1000,
-            null,
+            SetupOptionItem,
             "パペッティア"
         );
     public Puppeteer(PlayerControl player)
@@ -33,7 +33,19 @@ public sealed class Puppeteer : RoleBase, IImpostor
     /// <summary>
     /// Key: ターゲットのPlayerId, Value: パペッティア
     /// </summary>
+    private static OptionItem OptionKillCooldown, OptionPuppetDelay;
+    enum OptionName { PuppeteerPuppetCool }
+    private static void SetupOptionItem()
+    {
+        OptionKillCooldown = RoleKillCooldown.Create(RoleInfo);
+        OptionPuppetDelay = FloatOptionItem.Create(RoleInfo, OptionName.PuppeteerPuppetCool, new(0f, 100f, 0.5f), 0f, false).SetValueFormat(OptionFormat.Seconds);
+        OverrideKilldistance.Create(RoleInfo);
+    }
+    public float CalculateKillCooldown() => RoleKillCooldown.Get(OptionKillCooldown);
+
     private static Dictionary<byte, Puppeteer> Puppets = new(15);
+    // 操り始めた時刻 (すぐにはキルさせない設定で使う)
+    private static readonly Dictionary<byte, float> PuppetSince = new();
     public override bool NeedsSeenNames => true;
 
     // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
@@ -52,6 +64,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
         var (puppeteer, target) = info.AttemptTuple;
 
         Puppets[target.PlayerId] = this;
+        PuppetSince[target.PlayerId] = UnityEngine.Time.time;
         puppeteer.SetKillCooldown();
         Utils.NotifyRoles(SpecifySeer: puppeteer);
         return false;
@@ -73,7 +86,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
         {
             Puppets.Remove(puppet.PlayerId);
         }
-        else
+        else if (UnityEngine.Time.time - PuppetSince.GetValueOrDefault(puppet.PlayerId) >= OptionPuppetDelay.GetFloat())
         {
             var puppetPos = puppet.transform.position;//puppetの位置
             Dictionary<PlayerControl, float> targetDistance = new();

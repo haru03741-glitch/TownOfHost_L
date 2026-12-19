@@ -29,6 +29,7 @@ namespace TownOfHostL.Roles.Crewmate
         private static void SetupOptionItem()
         {
             RoleAddAddons.Create(RoleInfo, DefaaultOn: true);
+            SaruWarningOption.AddTo(RoleInfo);
         }
     }
 }

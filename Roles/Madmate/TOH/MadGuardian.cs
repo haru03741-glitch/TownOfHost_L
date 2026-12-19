@@ -11,7 +11,7 @@ public sealed class MadGuardian : RoleBase
             typeof(MadGuardian),
             player => new MadGuardian(player),
             CustomRoles.MadGuardian,
-            () => RoleTypes.Crewmate,
+            () => OptionCanVent.GetBool() ? RoleTypes.Engineer : RoleTypes.Crewmate,
             CustomRoleTypes.Madmate,
             (int)Options.offsetId.MadTOH + 100,
             SetupOptionItem,
@@ -30,6 +30,7 @@ public sealed class MadGuardian : RoleBase
     }
 
     private static OptionItem OptionCanSeeWhoTriedToKill;
+    private static OptionItem OptionCanVent, OptionTaskTrigger;
     public static OverrideTasksData Tasks;
     enum OptionName
     {
@@ -41,6 +42,8 @@ public sealed class MadGuardian : RoleBase
     {
         OptionCanSeeWhoTriedToKill = BooleanOptionItem.Create(RoleInfo, OptionName.MadGuardianCanSeeWhoTriedToKill, false, false);
         //ID10120~10123を使用
+        OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
+        OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, GeneralOption.TaskTrigger, new(0, 99, 1), 99, false).SetValueFormat(OptionFormat.Pieces);
         Tasks = OverrideTasksData.Create(RoleInfo);
         SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
@@ -49,7 +52,7 @@ public sealed class MadGuardian : RoleBase
         (var killer, var target) = info.AttemptTuple;
 
         //MadGuardianを切れるかの判定処理
-        if (!IsTaskFinished) return true;
+        if (!MyTaskState.HasCompletedEnoughCountOfTasks(OptionTaskTrigger.GetInt())) return true;
 
         info.CanKill = false;
         if (!NameColorManager.TryGetData(killer, target, out var value) || value != RoleInfo.RoleColorCode)

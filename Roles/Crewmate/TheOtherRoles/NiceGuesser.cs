@@ -29,6 +29,7 @@ public sealed class NiceGuesser : VoteGuesser
         HideMisfire = OptionHideMisfire.GetBool();
         GuessAfterVote = OptionGuessAfterVote.GetBool();
         GuessMethod = OptionGuessMethod.GetValue();
+        UseLimits(RoleInfo.RoleName);
     }
     private static OptionItem OptionNumOfGuess;
     private static OptionItem OptionMultipleInMeeting;
@@ -49,6 +50,8 @@ public sealed class NiceGuesser : VoteGuesser
         OptionMultipleInMeeting = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserMultipleInMeeting, false, false);
         OptionHideMisfire = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserHideMisfire, false, false);
         OptionGuessAfterVote = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserGuessAfterVote, false, false);
+        SetupLimits(RoleInfo);
+        SaruWarningOption.AddTo(RoleInfo);
         OptionGuessMethod = StringOptionItem.Create(RoleInfo, "GuesserGuessMethod", GuessMethodSelections, 0, false);
     }
 }

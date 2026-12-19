@@ -881,7 +881,8 @@ static partial class ExtendedPlayerControl
 
         // 状態で説明が変わる役職は、翻訳キーの根を役職側が決める
         text = player.GetRoleClass()?.GetRoleKey(InfoLong) ?? text;
-        return GetString($"{text}{(InfoLong ? "InfoLong" : "Info")}");
+        var info = GetString($"{text}{(InfoLong ? "InfoLong" : "Info")}");
+        return InfoLong && SaruWarningOption.ShouldWarn(role) ? $"{info}\n<color=#ff3333>{GetString("SaruWarningText")}</color>" : info;
     }
     public static void SetRoleEx(this PlayerControl player, RoleTypes role)
     {

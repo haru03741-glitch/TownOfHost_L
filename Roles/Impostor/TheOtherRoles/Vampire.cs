@@ -34,7 +34,7 @@ namespace TownOfHostL.Roles.Impostor
             BittenPlayers.Clear();
         }
 
-        static OptionItem OptionKillDelay, OptionSpeedDown, OptionSpeedDownCount;
+        static OptionItem OptionKillCooldown, OptionKillDelay, OptionSpeedDown, OptionSpeedDownCount;
         enum OptionName
         {
             VampireKillDelay,
@@ -52,6 +52,7 @@ namespace TownOfHostL.Roles.Impostor
         {
             OptionKillDelay = FloatOptionItem.Create(RoleInfo, OptionName.VampireKillDelay, new(1f, 1000f, 1f), 10f, false)
                 .SetValueFormat(OptionFormat.Seconds);
+            OptionKillCooldown = RoleKillCooldown.Create(RoleInfo);
             OptionSpeedDown = BooleanOptionItem.Create(RoleInfo, OptionName.VampireSpeedDown, false, false);
             OptionSpeedDownCount = FloatOptionItem.Create(RoleInfo, OptionName.VampireSpeedDownCount, new(0f, 1000f, 1f), 10f, false, OptionSpeedDown)
                 .SetValueFormat(OptionFormat.Seconds);
@@ -150,6 +151,7 @@ namespace TownOfHostL.Roles.Impostor
             return true;
         }
 
+        public float CalculateKillCooldown() => RoleKillCooldown.Get(OptionKillCooldown);
         string SpeedKey => $"Vampire{Player.PlayerId}";
         // 噛まれてから決めた時間が過ぎたら、キルされる時に止まるまで少しずつ遅くする
         void SlowDown(byte targetId, float timer)

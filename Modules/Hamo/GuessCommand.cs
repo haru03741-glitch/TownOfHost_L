@@ -238,7 +238,9 @@ public static class GuessCommand
     }
 
     /// <summary>陣営ごとの「撃てない物」。止めた時は理由を送って true</summary>
-    static bool Blocked(PlayerControl pc, CustomRoleTypes team, PlayerControl target, CustomRoles role)
+    /// <remarks>役職のゲッサーは、役職ごとの設定を渡す</remarks>
+    public static bool Blocked(PlayerControl pc, CustomRoleTypes team, PlayerControl target, CustomRoles role,
+        OptionItem ownVanilla = null, OptionItem ownNakama = null, OptionItem ownSnitch = null, OptionItem ownWhite = null)
     {
         bool snitch = target.GetPlayerTaskState()?.IsTaskFinished == true && role == CustomRoles.Snitch;
         bool white = role == CustomRoles.UltraStar;
@@ -269,8 +271,9 @@ public static class GuessCommand
                 teamKey = "Neutral"; teamColor = Palette.DisabledGrey;
                 break;
         }
+        if (ownVanilla != null) (optVanilla, optNakama, optSnitch, optWhite) = (ownVanilla, optNakama == null ? null : ownNakama, optSnitch == null ? null : ownSnitch, ownWhite);
         // 役職のスイッチで付いた人は、その役職の値
-        if (Own(pc, AddOnValues.GuessNakama) is { } own)
+        else if (Own(pc, AddOnValues.GuessNakama) is { } own)
         {
             if (optNakama != null) optNakama = own;
             if (optSnitch != null) optSnitch = Own(pc, AddOnValues.GuessSnitch);

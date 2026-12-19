@@ -47,11 +47,14 @@ public sealed class FireWorks : RoleBase, IImpostor
     static OptionItem OptionFireWorksCount;
     static OptionItem OptionFireWorksRadius;
     static OptionItem OptionFireWorksUnlimited;
+    static OptionItem OptionAlwaysKill, OptionCooldown, OptionFireCooldown, OptionKillCooldown;
     enum OptionName
     {
         FireWorksMaxCount,
         FireWorksRadius,
         FireWorksUnlimited,
+        FireWorksCanKillAlways,
+        FireWorksPaaaaaanCoolDown,
     }
 
     // ●の半径 (ふちを含む) が 1 になる文字の大きさ
@@ -76,6 +79,12 @@ public sealed class FireWorks : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Multiplier);
         // 所持数の上限を無くす (後から足したので、前の設定の並びを崩さないよう最後に置く)
         OptionFireWorksUnlimited = BooleanOptionItem.Create(RoleInfo, OptionName.FireWorksUnlimited, false, false);
+        OptionKillCooldown = RoleKillCooldown.Create(RoleInfo);
+        OptionAlwaysKill = BooleanOptionItem.Create(RoleInfo, OptionName.FireWorksCanKillAlways, false, false);
+        OptionCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.Cooldown, new(0f, 180f, 0.5f), 0f, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Seconds);
+        OptionFireCooldown = FloatOptionItem.Create(RoleInfo, OptionName.FireWorksPaaaaaanCoolDown, new(0f, 180f, 0.5f), 0f, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Seconds);
     }
 
     public override void Add()
@@ -88,10 +97,13 @@ public sealed class FireWorks : RoleBase, IImpostor
     public bool CanUseKillButton()
     {
         if (!Player.IsAlive()) return false;
-        return (State & FireWorksState.CanUseKill) != 0;
+        return OptionAlwaysKill.GetBool() || (State & FireWorksState.CanUseKill) != 0;
     }
+    public float CalculateKillCooldown() => RoleKillCooldown.Get(OptionKillCooldown);
     public override void ApplyGameOptions(IGameOptions opt)
     {
+        float cooldown = (State is FireWorksState.ReadyFire or FireWorksState.WaitTime ? OptionFireCooldown : OptionCooldown).GetFloat();
+        if (cooldown > 0f) AURoleOptions.ShapeshifterCooldown = cooldown;
         AURoleOptions.ShapeshifterDuration = State != FireWorksState.FireEnd ? 1f : 30f;
     }
 

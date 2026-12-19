@@ -102,6 +102,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         Options.OverrideTasksData.Create(RoleInfo, StartInTaskMode);
         OptionMisfireKillsTarget = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffMisfireKillsTarget, false, false);
         OptionCanKillLovers = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffCanKillLovers, false, false);
+        SaruWarningOption.AddTo(RoleInfo);
         SetUpKillTargetOption(CustomRoles.Madmate);
         CanKillNeutrals = StringOptionItem.Create(RoleInfo, OptionName.SheriffCanKillNeutrals, KillOption, 0, false);
         SetUpNeutralOptions();

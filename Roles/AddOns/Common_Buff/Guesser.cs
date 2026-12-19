@@ -132,7 +132,7 @@ public static class Guesser
         if (AddOnTeamAssign.TryChoose(CustomRoles.Guesser, valid, count, out var chosen)) AddOnTeamAssign.Give(CustomRoles.Guesser, chosen);
     }
 
-    /// <summary>クルーメイトに付いた時、イントロに乱撃ちの注意を出すか</summary>
+    /// <summary>イントロに乱撃ちの注意を出すか (クルーメイトに付いた時と、役職の設定で決めた時)</summary>
     public static bool ShouldWarn(PlayerControl pc)
-        => WarnIfCrewmate?.GetBool() == true && pc != null && pc.Is(CustomRoles.Guesser) && pc.GetCustomRole().IsCrewmate();
+        => pc != null && SaruWarningOption.ShouldWarn(pc.GetCustomRole()) || WarnIfCrewmate?.GetBool() == true && pc != null && pc.Is(CustomRoles.Guesser) && pc.GetCustomRole().IsCrewmate();
 }

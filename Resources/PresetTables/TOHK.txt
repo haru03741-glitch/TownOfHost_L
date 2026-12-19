@@ -46,11 +46,11 @@
 101026	101022	B	0		SuddenTeam/SuddenTeamOption
 101027	101022	I	1	1,15,1	SuddenTeam/SuddenTeamMax
 101028	101022	B	0		SuddenTeam/SuddenTeamRole
-101029	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenRedTeamRole
-101030	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenBlueTeamRole
-101031	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenYellowTeamRole
-101032	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenGreenTeamRole
-101033	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenPurpleTeamRole
+101029	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier||Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenRedTeamRole
+101030	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier||Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenBlueTeamRole
+101031	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier||Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenYellowTeamRole
+101032	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier||Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenGreenTeamRole
+101033	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier||Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|EvilBlender|UnFortuner|Bloodlust|EvilButtoner|MadGuardian|Madmate|MadSnitch|MadAvenger|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadWare|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Shyboy|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|MMArcher|Driver|Braid|Vega|Altair	SuddenTeam/SuddenTeamRole/SuddenPurpleTeamRole
 115800		I	58	70,600,5		d	制限時間
 115802		I	6	0.1,1.5,0.05		d	残り1分のクルー視界
 115803		I	38	0.1,3,0.05		d	残り1分のインポスター視界
@@ -98,7 +98,7 @@
 15811	15800	I	0	0,50,1	Assassin/SoloWinOption
 15810	15800	B	0		Assassin/AssasinCanCallMeetingKill
 15813	15800	B	0		Assassin/AssasinHasOtherRole
-15812	15813	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin|EvilBlender||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff|||Balancer|||||NiceAddoer||||||||King|||||||||Express||||||Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal||||||||Workaholic|||||||||||||Vulture|||||JackalWolf	Assassin/AssasinHasOtherRole/AssassinHaveRole
+15812	15813	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber||AntiReporter|Tairou|Evilgambler|||||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin|EvilBlender||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff|||Balancer|||||NiceAddoer||||||||King|||||||||Express||||||Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal||||||||Workaholic|||||||||||||Vulture|||||JackalWolf	Assassin/AssasinHasOtherRole/AssassinHaveRole
 15825	15800	I	25	10,180,1	Assassin/AssassinMeetingTime
 15824	15800	B	0		Assassin/MerlinHasTask
 15816	15824	B	1		Assassin/MerlinHasTask/doOverride%role%
@@ -196,25 +196,16 @@
 3811	3800	I	1	0.5,30,0.5	Bomber/blastrange
 3812	3800	I	1	1,99,1	Bomber/BomberExplosion
 3813	3800	I	30	0,999,0.5	Bomber/Cooldown
-4000		I	0	0,100,10	Magician	R	マジシャン
-4001	4000	I	0	1,3,1	Magician/Maximum
-4010	4000	I	15	0,120,1	Magician/Cooldown
-4011	4000	I	3	0,99,1
-4012	4000	I	2	0.5,3,0.5
-4013	4000	I	1	0,99,1
-4014	4000	B	0
-4015	4000	B	1
-4016	4000	B	0
-4017	4000	B	0
+4000		I	0	0,100,10		RN	マジシャン
 4200		I	0	0,100,10		R	プロボーラー
 4300		I	0	0,100,10		R	テレポートキラー
 4400		I	0	0,100,10	FireWorks	R	花火職人
 4401	4400	I	0	1,3,1	FireWorks/Maximum
 4410	4400	I	0	1,5,1	FireWorks/FireWorksMaxCount
 4411	4400	I	1	0.5,3,0.5	FireWorks/FireWorksRadius
-4413	4400	B	0
-4414	4400	I	60	0,180,0.5
-4415	4400	I	30	0,180,0.5
+4413	4400	B	0		FireWorks/FireWorksCanKillAlways
+4414	4400	I	60	0,180,0.5	FireWorks/Cooldown
+4415	4400	I	30	0,180,0.5	FireWorks/FireWorksPaaaaaanCoolDown
 4500		I	0	0,100,10		R	コネクトセーバー
 4600		I	0	0,100,10		R	一途な狼
 5100		I	0	0,100,10	Witch	R	ウィッチ
@@ -224,15 +215,15 @@
 6200		I	0	0,100,10	Sniper	R	スナイパー
 6201	6200	I	0	1,3,1	Sniper/Maximum
 6210	6200	I	1	1,99,1	Sniper/SniperBulletCount
-6211	6200	I	80	0,180,0.5
-6212	6200	I	20	0,180,0.5
+6211	6200	I	80	0,180,0.5	Sniper/Cooldown
+6212	6200	I	20	0,180,0.5	Sniper/Duration
 6213	6200	B	0		Sniper/SniperPrecisionShooting
 6214	6200	B	0		Sniper/SniperAimAssist
 6215	6214	B	0		Sniper/SniperAimAssist/SniperAimAssistOneshot
-6216	6200	B	0
-6217	6200	B	1
+6216	6200	B	0		Sniper/SniperCanShapeshift
+6217	6200	B	1		Sniper/SniperCanKill
 6218	6200	I	10	0,60,1
-6219	6200	B	1
+6219	6200	B	1		Sniper/SniperFriendlyFire
 23800		I	0	0,100,10		R	アーチャー
 4100		I	0	0,100,10	Penguin	R	ペンギン
 4101	4100	I	0	1,3,1	Penguin/Maximum
@@ -245,14 +236,14 @@
 4712	4700	B	1		TimeThief/TimeThiefReturnStolenTimeUponDeath
 4800		I	0	0,100,10	Vampire	R	ヴァンパイア
 4801	4800	I	0	1,3,1	Vampire/Maximum
-4809	4800	I	60	0,180,0.5
+4809	4800	I	60	0,180,0.5	Vampire/KillCooldown
 4810	4800	I	90	1,1000,0.1	Vampire/VampireKillDelay
 4811	4800	B	1		Vampire/VampireSpeedDown
 4812	4811	I	10	0,1000,1	Vampire/VampireSpeedDown/VampireSpeedDownCount
 4900		I	0	0,100,10	Puppeteer	R	パペッティア
 4901	4900	I	0	1,3,1	Puppeteer/Maximum
-4910	4900	I	50	0,180,0.5
-4911	4900	I	10	0,100,0.5
+4910	4900	I	50	0,180,0.5	Puppeteer/KillCooldown
+4911	4900	I	10	0,100,0.5	Puppeteer/PuppeteerPuppetCool
 4912	4900	S	0	KDShort|KDMidium|KDLong
 4913	4900	S	0	KDShort|KDMidium|KDLong
 5000		I	0	0,100,10	Warlock	R	ウォーロック
@@ -462,8 +453,8 @@
 7600		I	0	0,100,10	MadGuardian	R	マッドガーディアン
 7601	7600	I	0	1,15,1	MadGuardian/Maximum
 7610	7600	B	0		MadGuardian/MadGuardianCanSeeWhoTriedToKill
-7613	7600	B	0
-7612	7600	I	1	0,99,1
+7613	7600	B	0		MadGuardian/CanVent
+7612	7600	I	1	0,99,1	MadGuardian/TaskTrigger
 7620	7600	B	0		MadGuardian/doOverride
 7621	7620	I	3	0,99,1	MadGuardian/doOverride/assignCommonTasks
 7622	7620	I	3	0,99,1	MadGuardian/doOverride/roleLongTasksNum
@@ -657,7 +648,7 @@
 9200		I	0	0,100,10	FortuneTeller	R	占い師
 9201	9200	I	0	1,15,1	FortuneTeller/Maximum
 9210	9200	I	0	1,99,1	FortuneTeller/FortuneTellerNumOfForecast
-9211	9200	S	1	NomalVote|SelfVote
+9211	9200	S	1	NomalVote|SelfVote	FortuneTeller/AbilityVotemode
 9217	9200	B	0
 9212	9200	B	1
 9213	9200	S	1	ColoredOn|ColoredOff	FortuneTeller/FortuneTellerConfirmCamp
@@ -857,7 +848,7 @@
 21400		I	0	0,100,10		R	ジャッカルマフィア
 24700		I	0	0,100,10	JackalWolf	R	ジャッカルウルフ
 24701	24700	I	0	1,1,1	JackalWolf/Maximum
-24717	24700	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin|EvilBlender||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff|||Balancer|||||NiceAddoer||||||||King|||||||||Express||||||Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal||||||||Workaholic|||||||||||||Vulture|||||JackalWolf	JackalWolf/AssassinHaveRole
+24717	24700	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber||AntiReporter|Tairou|Evilgambler|||||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin|EvilBlender||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff|||Balancer|||||NiceAddoer||||||||King|||||||||Express||||||Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal||||||||Workaholic|||||||||||||Vulture|||||JackalWolf	JackalWolf/AssassinHaveRole
 24711	24700	B	1		JackalWolf/CanVent
 24712	24700	B	0		JackalWolf/CanUseSabotage
 24713	24700	B	1		JackalWolf/ImpostorVision
@@ -996,7 +987,7 @@
 14203	14200	B	0
 14204	14203	I	60	0,180,0.5
 14205	14203	I	10	0,180,0.5
-14206	14200	B	0
+14206	14200	B	0		Jester/CanVent
 14207	14206	B	0
 14300		I	0	0,100,10	Executioner	R	エクスキューショナー
 14301	14300	I	0	1,15,1	Executioner/Maximum
@@ -1024,7 +1015,7 @@
 14700		I	0	0,100,10	Workaholic	R	ワーカホリック
 14701	14700	I	0	1,15,1	Workaholic/Maximum
 14710	14700	I	1	0,50,1	Workaholic/SoloWinOption
-14711	14700	B	0
+14711	14700	B	0		Workaholic/CanVent
 14712	14711	I	0	0,180,2.5	Workaholic/VentCooldown
 14713	14700	S	0	ColoredOn|ColoredOff	Workaholic/WorkaholicCannotWinAtDeath
 14720	14700	B	0		Workaholic/doOverride

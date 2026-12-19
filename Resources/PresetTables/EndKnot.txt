@@ -396,7 +396,7 @@
 2810	2800	I	2	1,10,1	FireWorks/FireWorksMaxCount
 2811	2800	I	3	0.5,5,0.5	FireWorks/FireWorksRadius
 2812	2800	B	1
-2813	2800	I	60	0,180,0.5
+2813	2800	I	60	0,180,0.5	FireWorks/KillCooldown
 2814	2800	B	0
 1300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	グリーディア
 640800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ヒットマン
@@ -436,7 +436,7 @@
 1911	1900	B	0		Sniper/SniperPrecisionShooting
 1912	1900	B	1		Sniper/SniperAimAssist
 1913	1912	B	0		Sniper/SniperAimAssist/SniperAimAssistOneshot
-1914	1900	B	1
+1914	1900	B	1		Sniper/SniperCanKill
 1915	1900	I	9	1,30,1
 700300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	テレポートキラー
 16500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トラップスター
@@ -493,7 +493,7 @@
 647550		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	催眠術師
 699100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Insider	Rti	インサイダー
 699101	699100	I	0	1,15,1	Insider/Maximum
-699110	699100	I	50	0,180,0.5
+699110	699100	I	50	0,180,0.5	Insider/KillCooldown
 699111	699100	B	0		Insider/InsiderCanSeeAllGhostsRoles
 699112	699100	B	1		Insider/InsiderCanSeeImpostorAbilities
 699113	699100	B	0		Insider/InsiderCanSeeMadmates
@@ -596,7 +596,7 @@
 740		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンダーテイカー
 4500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Vampire	Rti	ヴァンパイア
 4501	4500	I	0	1,15,1	Vampire/Maximum
-4509	4500	I	29	1,120,1
+4509	4500	I	29	1,120,1	Vampire/KillCooldown
 4510	4500	I	2	1,120,1	Vampire/VampireKillDelay
 4511	4500	B	1
 4512	4500	B	1		Vampire/VampireSpeedDown
@@ -1238,7 +1238,7 @@
 10900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Jester	Rtn	ジェスター
 10901	10900	I	0	1,15,1	Jester/Maximum
 10910	10900	B	0
-10911	10900	B	0
+10911	10900	B	0		Jester/CanVent
 10913	10911	I	0	0,60,0.5
 10914	10911	I	60	0,60,0.5
 10916	10911	B	0

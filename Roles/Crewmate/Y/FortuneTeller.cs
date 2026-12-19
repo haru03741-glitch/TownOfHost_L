@@ -45,6 +45,7 @@ public sealed class FortuneTeller : RoleBase
     private static OptionItem OptionCanForecastNoDeadBody;
     private static OptionItem OptionConfirmCamp;
     private static OptionItem OptionKillerOnly;
+    private static OptionItem OptionVoteMode;
     enum OptionName
     {
         FortuneTellerNumOfForecast,
@@ -52,6 +53,7 @@ public sealed class FortuneTeller : RoleBase
         FortuneTellerCanForecastNoDeadBody,
         FortuneTellerConfirmCamp,
         FortuneTellerKillerOnly,
+        AbilityVotemode,
     }
 
     private static int NumOfForecast;
@@ -72,6 +74,8 @@ public sealed class FortuneTeller : RoleBase
         OptionCanForecastNoDeadBody = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerCanForecastNoDeadBody, false, false);
         OptionConfirmCamp = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerConfirmCamp, true, false);
         OptionKillerOnly = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerKillerOnly, true, false);
+        OptionVoteMode = StringOptionItem.Create(RoleInfo, OptionName.AbilityVotemode, new[] { "NomalVote", "SelfVote" }, 1, false);
+        SaruWarningOption.AddTo(RoleInfo);
         Options.OverrideTasksData.Create(RoleInfo);
     }
 
@@ -84,6 +88,8 @@ public sealed class FortuneTeller : RoleBase
         if (!Is(voter)) return true;
         abilityArmed = false;
         if (!(CanAbilityVote()) || !SelfVoteManager.Canuseability()) return true;
+        // ふつうの投票で占う設定なら、自投票を挟まない
+        if (OptionVoteMode.GetValue() == 0) return abilityArmed = true;
         var pick = SelfVoteManager.SelfVotePick(Player, votedForId, "Mode.Divied", "Vote.Divied");
         if (pick == SelfVoteManager.PickResult.Cancel) return false;
         abilityArmed = pick == SelfVoteManager.PickResult.Pick;
@@ -198,6 +204,6 @@ public sealed class FortuneTeller : RoleBase
         //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
-        return GetString("ForecastVote").Color(RoleInfo.RoleColor);
+        return GetString(OptionVoteMode.GetValue() == 0 ? "NomalVoteRoleInfoMeg" : "ForecastVote").Color(RoleInfo.RoleColor);
     }
 }

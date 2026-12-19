@@ -65,6 +65,7 @@ public sealed class Destroyer : RoleBase, IImpostor
         OptionTraceTurns = IntegerOptionItem.Create(RoleInfo, OptionName.DestroyerTraceTurns, new(1, 15, 1), 2, false, OptionLeaveTrace)
             .SetValueFormat(OptionFormat.Turns);
         OptionAllKillFlash = BooleanOptionItem.Create(RoleInfo, OptionName.DestroyerAllKillFlash, true, false);
+        OverrideKilldistance.Create(RoleInfo);
     }
 
     public float CalculateKillCooldown() => killCooldown;

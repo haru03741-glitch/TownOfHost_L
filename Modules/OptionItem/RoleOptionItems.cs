@@ -227,6 +227,14 @@ public class OverrideKilldistance
     }
 }
 
+/// <summary>役職ごとのキルクール。0 (OFF) なら本編の「キルクールダウン」を使う</summary>
+public static class RoleKillCooldown
+{
+    public static OptionItem Create(SimpleRoleInfo roleInfo)
+        => FloatOptionItem.Create(roleInfo, "KillCooldown", new(0f, 180f, 0.5f), 0f, false).SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Seconds);
+    public static float Get(OptionItem option) => option?.GetFloat() is > 0f and var own ? own : DefaultKillCooldown;
+}
+
 /// <summary>「根拠の薄いキルは禁止」の注意を出すかの設定</summary>
 public static class SaruWarningOption
 {

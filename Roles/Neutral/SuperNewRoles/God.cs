@@ -41,17 +41,32 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner
     }
     private static OptionItem OptionTaskCompleteToWin;
     private static OptionItem OptionViewVoteFor;
+    private static OptionItem OptionSeesDeathReason, OptionTaskCount, OptionCantFixReactor, OptionCantFixLights, OptionCantFixHeli, OptionCantFixComms;
+    public bool CheckSeeDeathReason(PlayerControl seen) => OptionSeesDeathReason.GetBool();
     private static Options.OverrideTasksData Tasks;
     enum OptionName
     {
         GodTaskCompleteToWin,
         GodViewVoteFor,
+        GodTaskCount,
+        GodCanSeeDeathReason,
+        GodCantFixReactor,
+        GodCantFixLightsOut,
+        GodCantFixHeli,
+        GodCantFixComms,
     }
     private static bool taskCompleteToWin;
     private static bool viewVoteFor;
     public static void SetupOptionItem()
     {
         OptionTaskCompleteToWin = BooleanOptionItem.Create(RoleInfo, OptionName.GodTaskCompleteToWin, true, false);
+        OptionTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.GodTaskCount, new(0, 999, 1), 0, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Pieces);
+        OptionSeesDeathReason = BooleanOptionItem.Create(RoleInfo, OptionName.GodCanSeeDeathReason, false, false);
+        OptionCantFixReactor = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixReactor, true, false);
+        OptionCantFixLights = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixLightsOut, true, false);
+        OptionCantFixHeli = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixHeli, true, false);
+        OptionCantFixComms = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixComms, true, false);
         OptionViewVoteFor = BooleanOptionItem.Create(RoleInfo, OptionName.GodViewVoteFor, false, false);
         Tasks = Options.OverrideTasksData.Create(RoleInfo);
     }
@@ -76,38 +91,38 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner
     {
         return Main.AllAlivePlayerControls.ToArray()
                 .Any(p => p.Is(CustomRoles.God) &&
-                          (!taskCompleteToWin || p.GetPlayerTaskState().IsTaskFinished));
+                          (!taskCompleteToWin || (OptionTaskCount.GetInt() > 0 ? p.GetPlayerTaskState().HasCompletedEnoughCountOfTasks(OptionTaskCount.GetInt()) : p.GetPlayerTaskState().IsTaskFinished)));
     }
 
     // コミュ
     bool ISystemTypeUpdateHook.UpdateHudOverrideSystem(HudOverrideSystemType switchSystem, byte amount)
     {
-        if ((amount & HudOverrideSystemType.DamageBit) <= 0) return false;
+        if ((amount & HudOverrideSystemType.DamageBit) <= 0) return !OptionCantFixComms.GetBool();
         return true;
     }
     bool ISystemTypeUpdateHook.UpdateHqHudSystem(HqHudSystemType hqHudSystemType, byte amount)
     {
         var tags = (HqHudSystemType.Tags)(amount & HqHudSystemType.TagMask);
-        if (tags == HqHudSystemType.Tags.FixBit) return false;
+        if (tags == HqHudSystemType.Tags.FixBit) return !OptionCantFixComms.GetBool();
         return true;
     }
     // 停電
     bool ISystemTypeUpdateHook.UpdateSwitchSystem(SwitchSystem switchSystem, byte amount)
     {
-        return false;
+        return !OptionCantFixLights.GetBool();
     }
     // O2
     bool ISystemTypeUpdateHook.UpdateLifeSuppSystem(LifeSuppSystemType switchSystem, byte amount)
     {
-        return false;
+        return !OptionCantFixReactor.GetBool();
     }
     // リアクター
     bool ISystemTypeUpdateHook.UpdateReactorSystem(ReactorSystemType switchSystem, byte amount)
     {
-        return false;
+        return !OptionCantFixReactor.GetBool();
     }
     bool ISystemTypeUpdateHook.UpdateHeliSabotageSystem(HeliSabotageSystem switchSystem, byte amount)
     {
-        return false;
+        return !OptionCantFixHeli.GetBool();
     }
 }

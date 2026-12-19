@@ -111,6 +111,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         OptionBeamUnlockTask = IntegerOptionItem.Create(RoleInfo,
             OptionName.SheriffHadouHoBeamUnlockTask,
             new(0, 10, 1), 0, false).SetValueFormat(OptionFormat.Times);
+        SaruWarningOption.AddTo(RoleInfo);
     }
 
     public override void Add()

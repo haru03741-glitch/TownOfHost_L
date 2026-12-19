@@ -44,6 +44,7 @@ public sealed class Seer : RoleBase, IKillFlashSeeable
         OptionFirstMax = FloatOptionItem.Create(RoleInfo, OptionName.SeerFirstMaxdelay, new(0f, 60f, 0.5f), 7f, false, OptionDelay).SetValueFormat(OptionFormat.Seconds);
         OptionLastMin = FloatOptionItem.Create(RoleInfo, OptionName.SeerLastMindelay, new(0f, 60f, 0.5f), 0f, false, OptionDelay).SetValueFormat(OptionFormat.Seconds);
         OptionLastMax = FloatOptionItem.Create(RoleInfo, OptionName.SeerLastMaxdelay, new(0f, 60f, 0.5f), 5f, false, OptionDelay).SetValueFormat(OptionFormat.Seconds);
+        SaruWarningOption.AddTo(RoleInfo);
     }
 
     private static bool WorksNow => OptionActiveComms.GetBool() || !Utils.IsActive(SystemTypes.Comms);

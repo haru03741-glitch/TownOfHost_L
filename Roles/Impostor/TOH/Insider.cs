@@ -32,6 +32,8 @@ namespace TownOfHostL.Roles.Impostor
             killCountToSeeMadmates = optionKillCountToSeeMadmates.GetInt();
         }
         private static OptionItem optionCanSeeAllGhostsRoles;
+        private static OptionItem optionKillCooldown;
+        public float CalculateKillCooldown() => RoleKillCooldown.Get(optionKillCooldown);
         private static OptionItem optionCanSeeImpostorAbilities;
         private static OptionItem optionCanSeeMadmates;
         private static OptionItem optionKillCountToSeeMadmates;
@@ -49,6 +51,7 @@ namespace TownOfHostL.Roles.Impostor
 
         private static void SetupOptionItem()
         {
+            optionKillCooldown = RoleKillCooldown.Create(RoleInfo);
             optionCanSeeAllGhostsRoles = BooleanOptionItem.Create(RoleInfo, OptionName.InsiderCanSeeAllGhostsRoles, false, false);
             optionCanSeeImpostorAbilities = BooleanOptionItem.Create(RoleInfo, OptionName.InsiderCanSeeImpostorAbilities, true, false);
             optionCanSeeMadmates = BooleanOptionItem.Create(RoleInfo, OptionName.InsiderCanSeeMadmates, false, false);

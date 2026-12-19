@@ -47,12 +47,16 @@ public sealed class Sniper : RoleBase, IImpostor
     static OptionItem SniperPrecisionShooting;
     static OptionItem SniperAimAssist;
     static OptionItem SniperAimAssistOnshot;
+    static OptionItem OptionCooldown, OptionDuration, OptionCanKill, OptionCanShapeshift, OptionFriendlyFire;
     enum OptionName
     {
         SniperBulletCount,
         SniperPrecisionShooting,
         SniperAimAssist,
-        SniperAimAssistOneshot
+        SniperAimAssistOneshot,
+        SniperCanKill,
+        SniperCanShapeshift,
+        SniperFriendlyFire
     }
     Vector3 SnipeBasePosition;
     Vector3 LastPosition;
@@ -76,6 +80,13 @@ public sealed class Sniper : RoleBase, IImpostor
         SniperPrecisionShooting = BooleanOptionItem.Create(RoleInfo, OptionName.SniperPrecisionShooting, false, false);
         SniperAimAssist = BooleanOptionItem.Create(RoleInfo, OptionName.SniperAimAssist, false, false);
         SniperAimAssistOnshot = BooleanOptionItem.Create(RoleInfo, OptionName.SniperAimAssistOneshot, false, false, SniperAimAssist);
+        OptionCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.Cooldown, new(0f, 180f, 0.5f), 0f, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Seconds);
+        OptionDuration = FloatOptionItem.Create(RoleInfo, GeneralOption.Duration, new(0f, 180f, 0.5f), 0f, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Seconds);
+        OptionCanKill = BooleanOptionItem.Create(RoleInfo, OptionName.SniperCanKill, false, false);
+        OptionCanShapeshift = BooleanOptionItem.Create(RoleInfo, OptionName.SniperCanShapeshift, true, false);
+        OptionFriendlyFire = BooleanOptionItem.Create(RoleInfo, OptionName.SniperFriendlyFire, true, false);
     }
     public override void Add()
     {
@@ -91,12 +102,19 @@ public sealed class Sniper : RoleBase, IImpostor
     }
     public bool CanUseKillButton()
     {
-        return Player.IsAlive() && BulletCount <= 0;
+        return Player.IsAlive() && (BulletCount <= 0 || OptionCanKill.GetBool());
     }
     /// <summary>
     /// 狙撃の場合死因設定
     /// </summary>
     /// <param name="info"></param>
+    public override void ApplyGameOptions(AmongUs.GameOptions.IGameOptions opt)
+    {
+        if (OptionCooldown.GetFloat() > 0f) AURoleOptions.ShapeshifterCooldown = OptionCooldown.GetFloat();
+        if (OptionDuration.GetFloat() > 0f) AURoleOptions.ShapeshifterDuration = OptionDuration.GetFloat();
+        // 撃ち尽くした後は変身させない設定
+        if (BulletCount <= 0 && !OptionCanShapeshift.GetBool()) AURoleOptions.ShapeshifterCooldown = 255f;
+    }
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         //AttemptKillerは自分確定
@@ -123,6 +141,7 @@ public sealed class Sniper : RoleBase, IImpostor
         {
             //自分には当たらない
             if (target.PlayerId == Player.PlayerId) continue;
+            if (!OptionFriendlyFire.GetBool() && Player.IsTeammate(target)) continue;
             //死んでいない対象の方角ベクトル作成
             var target_pos = target.transform.position - snipePos;
             //自分より後ろの場合はあたらない
@@ -192,6 +211,7 @@ public sealed class Sniper : RoleBase, IImpostor
 
         //一発消費して
         BulletCount--;
+        if (BulletCount <= 0 && !OptionCanShapeshift.GetBool()) Player.RpcResetAbilityCooldown(sync: true);
 
         //命中判定はホストのみ行う
         if (!AmongUsClient.Instance.AmHost) return;

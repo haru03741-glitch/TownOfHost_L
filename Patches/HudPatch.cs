@@ -217,7 +217,7 @@ class HudManagerPatch
                     __instance.KillButton.SetDisabled();
                     __instance.KillButton.ToggleVisible(false);
                 }
-                if (player.GetCustomRole().HasRoleFlag(RoleFlags.FakeTasksLabel))
+                if (player.GetCustomRole().HasRoleFlag(RoleFlags.FakeTasksLabel) && (!player.Is(CustomRoles.Jester) || TownOfHostL.Roles.Neutral.Jester.TasksAreFake))
                     TaskTextPrefix += GetString(StringNames.FakeTasks);
 
                 bool CanUseVent = player.CanUseImpostorVentButton();

@@ -10,10 +10,10 @@ public sealed class Jester : RoleBase
             typeof(Jester),
             player => new Jester(player),
             CustomRoles.Jester,
-            () => RoleTypes.Crewmate,
+            () => OptionCanVent.GetBool() ? RoleTypes.Engineer : RoleTypes.Crewmate,
             CustomRoleTypes.Neutral,
             (int)Options.offsetId.NeuTOH + 0,
-            null,
+            SetupOptionItem,
             "ジェスター",
             "#ec62a5",
             flags: RoleFlags.FakeTasksLabel
@@ -25,9 +25,26 @@ public sealed class Jester : RoleBase
     )
     {
     }
+    private static OptionItem OptionCanVent, OptionRequireTask;
+    private static bool RequiresTasks => OptionRequireTask?.GetBool() ?? false;
+    enum OptionName { JesterRequireTask }
+    private static void SetupOptionItem()
+    {
+        OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
+        OptionRequireTask = BooleanOptionItem.Create(RoleInfo, OptionName.JesterRequireTask, false, false);
+        Options.OverrideTasksData.Create(RoleInfo, OptionRequireTask);
+    }
+    /// <summary>タスクの一覧の頭に「偽のタスク」と出すか</summary>
+    public static bool TasksAreFake => !RequiresTasks;
+    public override void ApplyGameOptions(AmongUs.GameOptions.IGameOptions opt)
+    {
+        AURoleOptions.EngineerCooldown = 0f;
+        AURoleOptions.EngineerInVentMaxTime = 0f;
+    }
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
         if (!AmongUsClient.Instance.AmHost || Player.PlayerId != exiled.PlayerId) return;
+        if (RequiresTasks && !IsTaskFinished) return;
 
         if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Jester, exiled.PlayerId)) DecidedWinner = true;
     }

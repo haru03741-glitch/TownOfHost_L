@@ -38,6 +38,22 @@ public abstract class VoteGuesser : RoleBase
 
     protected int NumOfGuess = 1;
     protected bool MultipleInMeeting = false;
+    // 1 会議で撃てる回数と、撃てない相手 (役職ごとの設定。持たない役職は null)
+    private OptionItem[] limits;
+    private int guessedInMeeting;
+    private static readonly System.Collections.Generic.Dictionary<CustomRoles, OptionItem[]> LimitsOf = new();
+    private static readonly string[] LimitNames = { "CanGuessVanilla", "CanGuessNakama", "CanGuessTaskDoneSnitch", "CanWhiteCrew" };
+    protected static void SetupLimits(SimpleRoleInfo info)
+    {
+        var made = new OptionItem[LimitNames.Length + 1];
+        made[0] = IntegerOptionItem.Create(info, "OwnCanGuessTime", new(0, 15, 1), 0, false).SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Times);
+        for (int i = 0; i < LimitNames.Length; i++) made[i + 1] = BooleanOptionItem.Create(info, LimitNames[i], true, false);
+        LimitsOf[info.RoleName] = made;
+    }
+    protected void UseLimits(CustomRoles role) => limits = LimitsOf.GetValueOrDefault(role);
+    /// <summary>この会議ではもう撃てないか</summary>
+    private bool UsedUpInMeeting => limits != null && limits[0].GetInt() > 0 ? guessedInMeeting >= limits[0].GetInt() : guessed && !MultipleInMeeting;
+
     protected bool HideMisfire = false;
     protected bool GuessAfterVote = false;
     // マッドに使用
@@ -48,7 +64,7 @@ public abstract class VoteGuesser : RoleBase
     public bool UsesVote => GuessMethod != 1;
     public bool UsesCommand => GuessMethod != 0;
     /// <summary>今 /bt で撃てるか</summary>
-    public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && (!guessed || MultipleInMeeting);
+    public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && !UsedUpInMeeting;
     /// <summary>まだ弾が残っているか (会議の名前の前に、ロビーと同じ ID を出す。撃ち方を問わない)</summary>
     public bool ShowsNumbers => Player != null && Player.IsAlive() && NumOfGuess > 0;
 
@@ -71,7 +87,7 @@ public abstract class VoteGuesser : RoleBase
         if (NumOfGuess <= 0) return true;
         // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では、ほかの自投票の役職と同じく普通の投票として扱う
         if (!TownOfHostL.Modules.SelfVoteManager.Canuseability()) return true;
-        if (guessed && !MultipleInMeeting) return true;
+        if (UsedUpInMeeting) return true;
         // 撃ち方がコマンドだけの時は、自分への投票も普通の投票
         if (!UsesVote) return true;
 
@@ -202,6 +218,7 @@ public abstract class VoteGuesser : RoleBase
     }
     private void UseGuesserAbility(CustomRoles role)
     {
+        if (limits != null && GuessCommand.Blocked(Player, Player.GetCustomRole().GetCustomRoleTypes(), targetGuess, role, limits[1], limits[2], limits[3], limits[4])) return;
         // 守られている人は撃てない (撃たれないなら撃っていない扱い・跳ね返すなら撃った人が死ぬ)
         bool hit = GuessCommand.Hits(targetGuess, role) && !AlwaysSuicide;
         if (hit && targetGuess.PlayerId != Player.PlayerId)
@@ -213,6 +230,7 @@ public abstract class VoteGuesser : RoleBase
                 if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.UsesCount)
                 {
                     guessed = true;
+                    guessedInMeeting++;
                     NumOfGuess--;
                 }
                 Logger.Info($"{targetGuess.GetNameWithRole().RemoveHtmlTags()} はマジックバリアでゲスが効かなかった", "Guesser");
@@ -229,6 +247,7 @@ public abstract class VoteGuesser : RoleBase
             if (shield is GuessShield.Mode.Reflect) hit = false;
         }
         guessed = true;
+        guessedInMeeting++;
         NumOfGuess--;
 
         PlayerControl target;
@@ -286,7 +305,7 @@ public abstract class VoteGuesser : RoleBase
     {
         string formatTag = $"<size=70%><line-height=1.96pic>";
 
-        if (NumOfGuess > 0 && (!guessed || MultipleInMeeting))
+        if (NumOfGuess > 0 && !UsedUpInMeeting)
         {
             var key = GuessMethod switch { 1 => "Message.GuesserCommandGuide", 2 => "Message.GuesserBothGuide", _ => "Message.SelfVoteForActivate" };
             Utils.SendMessageAutoSplit($"{formatTag}{GetString(key)}", true, "", Player.PlayerId, formatTag);
@@ -320,6 +339,7 @@ public abstract class VoteGuesser : RoleBase
     {
         selecting = false;
         guessed = false;
+        guessedInMeeting = 0;
         voted = false;
         targetGuess = null;
         targetForRole = null;

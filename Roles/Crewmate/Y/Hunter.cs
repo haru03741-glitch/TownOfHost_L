@@ -85,6 +85,8 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
         OptionIsClumsy = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsClumsy, false, false);
         KnowTargetIsImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.HunterKnowTargetIsImpostor, true, false);
         OpKnowTargetMadIsImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.HunterKnowTargetMadIsImpostor, true, false, KnowTargetIsImpostor);
+        OverrideKilldistance.Create(RoleInfo);
+        SaruWarningOption.AddTo(RoleInfo);
     }
     public override void Add()
     {
