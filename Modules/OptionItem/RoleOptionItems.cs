@@ -36,7 +36,7 @@ public class ObjectOptionitem : TextOptionItem
 }
 
 /// <summary>役職選択の設定。役職を順に切り替える</summary>
-public class FilterOptionItem : StringOptionItem
+public partial class FilterOptionItem : StringOptionItem
 {
     public List<CustomRoles> Sele;
     public Func<CustomRoles[]> NotAssin;
@@ -148,6 +148,15 @@ public class FilterOptionItem : StringOptionItem
         var role = GetRole();
         return role is CustomRoles.NotAssigned ? Translator.GetString("Unsettled") : Utils.GetRoleColorAndName(role);
     }
+    // ---- 保存 ----
+    // 番号は役職が増えるとずれるので、保存には役職の名前を添える
+
+    /// <summary>保存に添える役職の名前</summary>
+    public string NameAt(int index) => index >= 0 && index < Selections.Length ? Selections[index] : Selections[0];
+    /// <summary>保存した番号と名前から、今の番号を出す。名前が無い保存 (v1.0.8 まで) は、その頃の並びで引く。今は無い役職は「未設定」</summary>
+    public int Restore(int index, string name)
+        => System.Math.Max(0, Array.IndexOf(Selections, name ?? (index >= 0 && index < OrderV108.Length ? OrderV108[index] : "")));
+
     public CustomRoles GetRole()
     {
         var index = Rule.GetValueByIndex(CurrentValue);

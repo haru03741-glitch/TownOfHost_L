@@ -93,6 +93,16 @@ internal static class PresetStore
         return seen[parent] = lacks;
     }
 
+    // 役職を選ぶ設定の、役職の名前の行の頭。前のバージョンは # の行を飛ばし、番号の行を読む
+    private const string RoleKey = "#role.";
+
+    // 設定 1 つの行。番号は役職が増えるとずれるので、役職を選ぶ設定には名前の行も付ける
+    internal static void AppendValue(StringBuilder sb, string key, int value)
+    {
+        sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        if (value != 0 && OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f) sb.Append(RoleKey).Append(key).Append('=').Append(f.NameAt(value)).Append('\n');
+    }
+
     // 今の値を中身の文にする
     internal static string MakeText(string description = null)
     {
@@ -100,7 +110,7 @@ internal static class PresetStore
         sb.Append(Header).Append('\n');
         AppendDescription(sb, description);
         foreach (var o in Stored())
-            if (o.CurrentValue != o.DefaultValue) sb.Append(o.Key).Append('=').Append(o.CurrentValue.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            if (o.CurrentValue != o.DefaultValue) AppendValue(sb, o.Key, o.CurrentValue);
         var vanilla = VanillaLine();
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
         try
@@ -285,6 +295,7 @@ internal static class PresetStore
     {
         values = new Dictionary<string, int>();
         vanilla = null;
+        var roles = new Dictionary<string, string>();
         spawns = new Dictionary<int, List<SpawnPoint>>();
         if (string.IsNullOrEmpty(text)) return false;
         var lines = text.Split('\n');
@@ -292,6 +303,7 @@ internal static class PresetStore
         for (int i = 1; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
+            if (line.StartsWith(RoleKey, StringComparison.Ordinal) && line.LastIndexOf('=') is var at && at > RoleKey.Length) roles[line[RoleKey.Length..at]] = line[(at + 1)..];
             if (line.Length == 0 || line[0] == '#') continue;
             // 本編の設定の行は base64 の末尾に '=' が付くので、頭の鍵で見分ける
             if (line.StartsWith(VanillaKey + "=", StringComparison.Ordinal)) { vanilla = line[(VanillaKey.Length + 1)..]; continue; }
@@ -306,6 +318,8 @@ internal static class PresetStore
             if (eq <= 0) continue;
             if (int.TryParse(line[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v)) values[line[..eq]] = v;
         }
+        foreach (var key in values.Keys.ToList())
+            if (OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f) values[key] = f.Restore(values[key], roles.GetValueOrDefault(key));
         return true;
     }
 
@@ -413,7 +427,7 @@ internal static class PresetStore
             foreach (var (key, value) in values)
             {
                 if (!OptionItem.TryGetByKey(key, out var o) || o.IsSingleValue || o is PresetOptionItem || value == o.DefaultValue) continue;
-                sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+                AppendValue(sb, key, o is FilterOptionItem f ? f.Restore(value, null) : value);
                 lines++;
             }
             if (lines == 0) return null;
@@ -562,7 +576,7 @@ internal static class PresetStore
         AppendDescription(sb, DescriptionOf(text));
         if (foreign != null) sb.Append(ImportKey).Append(Uri.EscapeDataString(NoteOf(text, ImportKey))).Append('\n');
         foreach (var (key, value) in values)
-            sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            AppendValue(sb, key, value);
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
         AppendSpawns(sb, spawns);
         try
