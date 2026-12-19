@@ -319,8 +319,10 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - マッドメイトの設定 (光源・月・インポスターが見える)・化け狐の復讐の設定
   - エアシップの足場とアップロードのタスク・共通タスクの再配布・キルクールの一括設定
   - 投票結果を見る設定・結果画面の勝因・機器の制限の追加の設定
-- TownOfHost-Zero
+- [TownOfHost-Zero](https://github.com/botsu221211/TownOfHost_Zero)
   - 準備OK (ロビーで準備ができた人の名前に印を付ける) のアイデア
+- 設定画面の「プリセット」の「他の MOD から」で使う、設定の番号と名前の表 (`Resources/PresetTables`)
+  - TownOfHost-K・TownOfHost-Pko・TownOfHost-hamo・TownOfHost-Shell・TownOfHost-Zero・End K not の設定から作成
 - [Town Of Host For E](https://github.com/AsumuAkaguma/TownOfHost_ForE)
   - YouTube ライブのコメントの読み取り (TownOfHost-K が参考にした元)
 - [Unity Doorstop (Pietrodjaowjao 版)](https://github.com/Pietrodjaowjao/UnityDoorstop) (LGPL-2.1・元は [NeighTools/UnityDoorstop](https://github.com/NeighTools/UnityDoorstop))

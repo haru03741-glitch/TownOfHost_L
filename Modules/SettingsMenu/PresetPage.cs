@@ -11,7 +11,7 @@ namespace TownOfHostL.SettingsUI;
 //   上: 新しいプリセットの名前の欄と知らせの文
 //   中: 保存したプリセットの枠 (3 列・クルーの絵・保存した日時・読み込む / 書き出す / コード / 消す)。今の設定のままのプリセットは金の縁。
 //       最後の枠は「今の設定を保存」(名前の欄の名前で)
-//   下: 取り込む (受け渡しのフォルダから)・フォルダを開く・今の設定のコードをコピー・コードを今の設定に読む・コードをプリセットとして保存 (名前の欄の名前で)
+//   下: 取り込む (受け渡しのフォルダから)・他の MOD から (ForeignImport)・フォルダを開く・今の設定のコードをコピー・コードを今の設定に読む・コードをプリセットとして保存 (名前の欄の名前で)
 // 消すは 2 回押した時だけ消す。押すたびに頁を作り直す (スクロールの位置は残す)
 internal static class PresetPage
 {
@@ -22,6 +22,7 @@ internal static class PresetPage
     private const float W = 6.3f, H = 4.15f;
     private const float NameW = 1.9f, DescW = 2.6f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.3f, BarH = 0.4f;
     private const int Cols = 3;
+    private const int MaxNote = 60;   // 枠に出す取り込みの結果の長さ
 
     private static readonly Color SubText = new(0.78f, 0.8f, 0.86f, 1f);
     private static readonly Color Gold = new(1f, 0.82f, 0.2f, 1f);
@@ -122,9 +123,10 @@ internal static class PresetPage
         float listH = H - NameH - BarH - 0.24f;
         var list = new ScrollView(new Vector2(W, listH), grid) { Tag = "presets" };
 
-        float bw = (W - 0.2f - 0.1f * 4) / 5f;
+        float bw = (W - 0.2f - 0.1f * 5) / 6f;
         var bar = new Stack(true,
             BarButton(Tr("PresetPage.Import"), 1, bw, Blue),
+            BarButton(Tr("PresetPage.ImportMods"), 8, bw, Green),
             BarButton(Tr("PresetPage.OpenFolder"), 2, bw, Dim),
             BarButton(Tr("PresetPage.CopyCode"), 5, bw, Blue),
             BarButton(Tr("PresetPage.PasteCode"), 6, bw, Green),
@@ -149,6 +151,9 @@ internal static class PresetPage
         else if (at is DateTime t) text.Add(new Label(string.Format(Tr("PresetPage.SavedAt"), t.ToString("M/d HH:mm")), 1.0f) { Color = SubText, Width = textW, Align = Align.Start });
         var d = PresetStore.Description(name);
         if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.9f) { Color = SubText, Width = textW, MinFontSize = 0.6f, Align = Align.Start });
+        // 説明文の無い物は、他の MOD から取り込んだ時の結果 (無い役職など) を、絵に重ならない幅で出す。全文は読み込んだ時に出る
+        else if (PresetStore.ImportNote(name) is { Length: > 0 } note)
+            text.Add(new Label(note.Length > MaxNote ? note[..MaxNote] + "…" : note, 0.9f) { Color = SubText, Width = textW - 0.75f, MinFontSize = 0.6f, Align = Align.Start });
         slot.Add(text, 0.1f, 0.1f);
 
         int id = 100 + n * 4;
@@ -223,6 +228,9 @@ internal static class PresetPage
                 break;
             case 7:
                 Say(PresetStore.SaveCode(_nameText.Trim()));
+                break;
+            case 8:
+                Say(ForeignImport.ImportAll());
                 break;
             default:
             {

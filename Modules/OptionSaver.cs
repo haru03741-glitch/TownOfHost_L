@@ -33,6 +33,9 @@ public static class OptionSaver
     public static void Load()
     {
         OptionItem.FinalizeKeys();
+#if DEBUG
+        SettingsUI.ForeignImport.Verify();
+#endif
 
         SaveData data = null;
         try

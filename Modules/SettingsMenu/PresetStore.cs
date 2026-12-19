@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using AmongUs.GameOptions;
@@ -25,6 +26,8 @@ internal static class PresetStore
     private const string SpawnKey = "spawn.";
     // 説明文: 「#desc=<URL の形で包んだ文>」。# の行なので古い版は読み飛ばす (Modules/PresetDescription)
     private const string DescKey = "#desc=";
+    // 他の MOD から取り込んだ時の結果: 「#import=<URL の形で包んだ文>」。# の行なので古い版は読み飛ばす (ForeignImport)
+    private const string ImportKey = "#import=";
     private const int MaxPins = 40;
     private const string CodePrefix = "TOHL1.";
     private const int MaxCodeChars = 64 * 1024;   // 受け取るコードの上限 (大きな物でメモリを食わせない)
@@ -180,14 +183,16 @@ internal static class PresetStore
     }
 
     // 中身の文から説明文を読む (無ければ "")
-    private static string DescriptionOf(string text)
+    private static string DescriptionOf(string text) => NoteOf(text, DescKey);
+
+    private static string NoteOf(string text, string key)
     {
         if (string.IsNullOrEmpty(text)) return "";
         foreach (var raw in text.Split('\n'))
         {
             var line = raw.Trim();
-            if (!line.StartsWith(DescKey, StringComparison.Ordinal)) continue;
-            try { return Uri.UnescapeDataString(line[DescKey.Length..]); }
+            if (!line.StartsWith(key, StringComparison.Ordinal)) continue;
+            try { return Uri.UnescapeDataString(line[key.Length..]); }
             catch (Exception) { return ""; }
         }
         return "";
@@ -198,6 +203,43 @@ internal static class PresetStore
     {
         try { return Exists(name) ? DescriptionOf(File.ReadAllText(PathOf(name))) : ""; }
         catch (Exception) { return ""; }
+    }
+
+    /// <summary>他の MOD から取り込んだプリセットの、取り込んだ時の結果 (ほかのプリセットは "")</summary>
+    public static string ImportNote(string name)
+    {
+        try { return Exists(name) ? NoteOf(File.ReadAllText(PathOf(name)), ImportKey) : ""; }
+        catch (Exception) { return ""; }
+    }
+
+    // ---- 他の MOD から取り込む物 (ForeignImport) ----
+
+    internal static string ForeignText(string body, string note) => $"{Header}\n{ImportKey}{Uri.EscapeDataString(note)}\n{body}";
+
+    internal static void AppendVanilla(StringBuilder sb, string vanilla)
+    {
+        // base64 でない物は書かない (改行などを混ぜられないように)
+        if (!string.IsNullOrEmpty(vanilla) && Regex.IsMatch(vanilla, @"^[A-Za-z0-9+/]+={0,2}\z")) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
+    }
+
+    // 空いている名前で書く。同じ中身の物が同じ名前の並びに既にあれば書かない (exists)。書いた名前を返す (書けなければ null)
+    internal static string SaveForeign(string name, string text, out bool exists)
+    {
+        exists = false;
+        if (!ValidName(name)) name = "Import";
+        var free = name;
+        for (int n = 2; File.Exists(PathOf(free)); n++)
+        {
+            if (Settings(File.ReadAllText(PathOf(free))) == Settings(text)) { exists = true; return null; }
+            if (n > 99) return null;
+            free = $"{name}_{n}";
+        }
+        Directory.CreateDirectory(Dir);
+        File.WriteAllText(PathOf(free), text);
+        return free;
+
+        // 後から説明文を付けた物も同じ物とみなすよう、# の行を除いて比べる
+        static string Settings(string s) => string.Join('\n', s.Replace("\r", "").Split('\n').Where(l => l.Length > 0 && l[0] != '#'));
     }
 
     /// <summary>保存したプリセットの説明文を書き換える ("" で消す)。中身の設定はそのまま</summary>
@@ -395,7 +437,8 @@ internal static class PresetStore
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return string.Format(Tr("PresetStore.CouldntRead"), name);
         int changed = Apply(values, vanilla, spawns);
         TownOfHostL.Modules.PresetDescription.OnLoaded(name);
-        return string.Format(Tr("PresetStore.Loaded"), name, changed);
+        var note = NoteOf(text, ImportKey);
+        return string.Format(Tr("PresetStore.Loaded"), name, changed) + (note.Length > 0 ? " " + note : "");
     }
 
     public static string Delete(string name)
@@ -487,14 +530,12 @@ internal static class PresetStore
     // 名前が空なら「Code」「Code_2」… と空いている名前を付ける。同じ名前が既にあれば上書きしない
     public static string SaveCode(string name)
     {
-        string text;
-        try { text = Decode(GUIUtility.systemCopyBuffer); }
-        catch (Exception) { text = null; }
+        string text = Pasted(out var foreign, out var label);
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
         if (string.IsNullOrEmpty(name))
         {
-            name = "Code";
-            for (int n = 2; File.Exists(PathOf(name)) && n < 1000; n++) name = $"Code_{n}";
+            var auto = name = label ?? "Code";
+            for (int n = 2; File.Exists(PathOf(name)) && n < 1000; n++) name = $"{auto}_{n}";
         }
         if (!ValidName(name)) return Tr("PresetStore.BadName");
         if (File.Exists(PathOf(name))) return string.Format(Tr("PresetStore.AlreadyExists"), name);
@@ -502,6 +543,7 @@ internal static class PresetStore
         var sb = new StringBuilder();
         sb.Append(Header).Append('\n');
         AppendDescription(sb, DescriptionOf(text));
+        if (foreign != null) sb.Append(ImportKey).Append(Uri.EscapeDataString(NoteOf(text, ImportKey))).Append('\n');
         foreach (var (key, value) in values)
             sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
         if (vanilla != null) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
@@ -510,7 +552,7 @@ internal static class PresetStore
         {
             Directory.CreateDirectory(Dir);
             File.WriteAllText(PathOf(name), sb.ToString());
-            return string.Format(Tr("SettingCode.Saved"), name);
+            return string.Format(Tr("SettingCode.Saved"), name) + (foreign != null ? " " + foreign : "");
         }
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
     }
@@ -531,12 +573,22 @@ internal static class PresetStore
     public static string PasteCode()
     {
         if (!CanLoad) return Tr("PresetPage.OnlyHost");
-        string text;
-        try { text = Decode(GUIUtility.systemCopyBuffer); }
-        catch (Exception) { text = null; }
+        string text = Pasted(out var foreign, out _);
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
         int changed = Apply(values, vanilla, spawns);
-        return string.Format(Tr("SettingCode.Loaded"), changed);
+        return string.Format(Tr("SettingCode.Loaded"), changed) + (foreign != null ? " " + foreign : "");
+    }
+
+    // コピーしてある物を中身の文へ。TOHL のコードでなければ、他の MOD の書き出しの文字列として読む (foreign = 写した結果・label = どの MOD か)
+    private static string Pasted(out string foreign, out string label)
+    {
+        foreign = label = null;
+        try
+        {
+            var copied = GUIUtility.systemCopyBuffer;
+            return Decode(copied) ?? ForeignImport.FromString(copied, out foreign, out label);
+        }
+        catch (Exception) { return null; }
     }
 
     // コードを中身の文へ。コードでなければ null
