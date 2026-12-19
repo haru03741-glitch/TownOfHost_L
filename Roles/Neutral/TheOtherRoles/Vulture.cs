@@ -302,7 +302,7 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
 
 
-    public bool? CheckKillFlash(MurderInfo info)
+    public bool CheckKillFlash(MurderInfo info)
 
     {
 

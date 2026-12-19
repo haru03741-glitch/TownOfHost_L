@@ -159,7 +159,7 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     }
     #endregion
 
-    public bool? CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
+    public bool CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 

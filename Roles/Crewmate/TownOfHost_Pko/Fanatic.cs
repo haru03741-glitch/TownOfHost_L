@@ -115,7 +115,7 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         CustomRoles.MadSheriff,
     };
 
-    public bool? CheckKillFlash(MurderInfo info) => canSeeKillFlash;
+    public bool CheckKillFlash(MurderInfo info) => canSeeKillFlash;
     public bool CheckSeeDeathReason(PlayerControl seen) => canSeeDeathReason;
     CustomRoles BelievedRole => OptionOmoikomiRole.GetRole();
     public override CustomRoles TellResults(PlayerControl player) => BelievedRole == CustomRoles.NotAssigned ? CustomRoles.NotAssigned : BelievedRole;

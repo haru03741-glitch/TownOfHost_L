@@ -58,7 +58,7 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
     static bool kakumei;
     enum OptionName { TaskBattleVentCooldown, MadAvengerMeetingPlayerCount, MadAvengerReserveTimeCanVent, MadAvengerCanSeeImpCount }
 
-    public bool? CheckKillFlash(MurderInfo info) => canSeeKillFlash;
+    public bool CheckKillFlash(MurderInfo info) => canSeeKillFlash;
     public bool CheckSeeDeathReason(PlayerControl seen) => canSeeDeathReason;
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 

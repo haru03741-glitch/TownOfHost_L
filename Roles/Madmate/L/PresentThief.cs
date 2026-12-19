@@ -70,7 +70,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
 
-    public bool? CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
+    public bool CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 

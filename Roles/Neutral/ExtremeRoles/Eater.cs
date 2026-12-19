@@ -173,7 +173,7 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
         eatCooldownTimer = 0f;
     }
 
-    public bool? CheckKillFlash(MurderInfo info)
+    public bool CheckKillFlash(MurderInfo info)
     {
         var pos = info.AppearanceTarget.GetTruePosition();
         // 生き返った人がまた死んだ時は、前の死体の矢印を消してから足す

@@ -206,9 +206,9 @@ public static partial class Utils
         if (seer.Data.IsDead || TownOfHostL.Core.NativeObject.Same(killer, seer) || TownOfHostL.Core.NativeObject.Same(target, seer)) return false;
         if (SuddenDeath.SeesKillFlash(seer)) return true;
 
-        // 属性などの印は、役職ごとの条件より先に見る (役職の条件が偽でも属性の光は消さない)
-        if (PlayerTraits.SeesKillFlash(seer)) return true;
-        return seer.GetRoleClass() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
+        // 死体への矢印を足す役職があるので、属性の光が見える人でも役職の処理は必ず通す (役職の条件が偽でも属性の光は消さない)
+        bool byRole = seer.GetRoleClass() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
+        return byRole || PlayerTraits.SeesKillFlash(seer);
     }
     public static void KillFlash(this PlayerControl player)
     {

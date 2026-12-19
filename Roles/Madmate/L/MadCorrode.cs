@@ -95,7 +95,7 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
 
-    public bool? CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
+    public bool CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
     // 占いではインポスター
     public override CustomRoles TellResults(PlayerControl player) => CustomRoles.Impostor;

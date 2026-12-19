@@ -55,7 +55,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
     }
     static bool canSeeKillFlash;
     static bool canSeeDeathReason;
-    public bool? CheckKillFlash(MurderInfo info) => canSeeKillFlash;
+    public bool CheckKillFlash(MurderInfo info) => canSeeKillFlash;
     public bool CheckSeeDeathReason(PlayerControl seen) => canSeeDeathReason;
 
     readonly List<CustomRoles> choices = new();

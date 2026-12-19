@@ -1343,7 +1343,7 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
 
 
 
-    public bool? CheckKillFlash(MurderInfo info)
+    public bool CheckKillFlash(MurderInfo info)
 
     {
 

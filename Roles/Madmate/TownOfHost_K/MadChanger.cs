@@ -43,7 +43,7 @@ public sealed class MadChanger : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         MadChangerKillTargetCooldown
     }
     PlayerControl KillTarget;
-    public bool? CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
+    public bool CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
     private static void SetupOptionItem()

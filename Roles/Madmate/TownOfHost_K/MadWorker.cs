@@ -66,7 +66,7 @@ public sealed class MadWorker : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         }
         return true;
     }
-    public bool? CheckKillFlash(MurderInfo info) => canSeeKillFlash;
+    public bool CheckKillFlash(MurderInfo info) => canSeeKillFlash;
     public bool CheckSeeDeathReason(PlayerControl seen) => canSeeDeathReason;
     public override CustomRoles TellResults(PlayerControl player) => Options.MadTellOpt();
 }
