@@ -34,16 +34,24 @@ internal static class ForeignPreset
     {
         /// <summary>役職の一覧を持つ設定 (設定の番号 → 役職の設定の番号)。書き出しの文字列には入っていない</summary>
         public readonly Dictionary<int, int[]> Lists = new();
+        /// <summary>プリセットごとでなく、全部の枠で共通の値から入れた設定の番号</summary>
+        public HashSet<int> Shared = new();
     }
+
+    /// <summary>スポーンする場所 1 つ (名前は部屋の名前の鍵か、付けてあった名前)</summary>
+    internal readonly record struct Pin(string Name, double X, double Y);
 
     internal sealed class Row
     {
         public int Id, Parent, Default, Rate = -1;
-        public char Kind;                   // B 入り切り・I 数・S 選択肢・F 役職を 1 つ選ぶ・A 役職の一覧・ほかは見出しなど
+        public char Kind;                   // B 入り切り・I 数・S 選択肢・F 役職を 1 つ選ぶ・A 役職の一覧・W スポーンする場所・ほかは見出しなど
         public double Min, Max, Step;
         public string[] Selections;
         public string Target = "", Name = "";
         public string List = "";            // 役職の一覧の使い道 (addon 役職に付ける属性・list 役職を選ぶ設定を順に埋める・group 同時に出ない組)
+        public bool ZeroWhenOff;            // 元の親のスイッチが切れている時は 0 (無制限・切) を写す
+        public bool Told;                   // TOHL に無い部屋の設定。変えてあったら知らせる
+        public Row To(string target) { var r = (Row)MemberwiseClone(); r.Target = target; return r; }
         public bool IsRole, SameName, Renamed;  // SameName = TOHL にある同じ名前の役職とは別の物・Renamed = 名前の違う役職へ写し、動きも少し違う物
     }
 
@@ -51,6 +59,9 @@ internal static class ForeignPreset
     {
         public string Label, Version;
         public readonly Dictionary<int, Row> Rows = new();
+        /// <summary>1 つの設定を 2 つ以上の行き先へ写す時の、2 つ目からの行</summary>
+        public readonly List<Row> More = new();
+        public IEnumerable<Row> All => Rows.Values.Concat(More);
         private List<int> _roles;
         public List<int> Roles => _roles ??= Rows.Values.Where(r => r.IsRole).Select(r => r.Id).ToList();
     }
@@ -70,12 +81,23 @@ internal static class ForeignPreset
         public readonly List<(string key, double from, double to)> Rounded = new();
         /// <summary>写した役職ごとの、初期値から変えてあったのに TOHL に無い設定の数</summary>
         public readonly Dictionary<string, int> Dropped = new();
+        /// <summary>初期値から変えてあったのに TOHL に無い、部屋の設定の名前</summary>
+        public readonly List<string> DroppedRoom = new();
+        /// <summary>本編の設定 (名前 → 値)。元の枠で手を付けていなければ空</summary>
+        public readonly SortedDictionary<string, double> Vanilla = new(StringComparer.Ordinal);
+        /// <summary>選んであったスポーンの場所 (マップの番号 → 場所)</summary>
+        public readonly SortedDictionary<int, List<Pin>> Spawns = new();
         /// <summary>初期値から変えた設定があるか (無ければ手を付けていない枠)</summary>
         public bool Changed;
     }
 
     // 属性を付ける人を絞るスイッチの下の設定 (AddOnTeamAssign)
     private const string TeamSwitch = "/AssignByTeam/";
+    // 本編の設定・スポーンする場所の行き先の頭 (TOHL の設定の鍵ではない)
+    private const string VanillaPrefix = "vanilla.", SpawnPrefix = "spawn.";
+    /// <summary>行き先が TOHL の設定の鍵か</summary>
+    internal static bool IsOption(Row r) => r.Target.Length > 0 && !r.Target.StartsWith(VanillaPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(SpawnPrefix, StringComparison.Ordinal);
+    private static readonly (int id, string name)[] SpawnMaps = { (0, "Skeld"), (1, "MiraHQ"), (2, "Polus"), (4, "Airship"), (5, "Fungle") };
 
     private const string TableHeader = "#TOHL-import 1";
 
@@ -94,6 +116,11 @@ internal static class ForeignPreset
             var r = new Row { Id = id, Parent = int.TryParse(f[1], out int p) ? p : -1, Kind = f[2].Length > 0 ? f[2][0] : ' ', Default = def, Target = At(5), Name = At(7) };
             if (r.Kind is 'S' or 'F') r.Selections = At(4).Split('|');
             else if (r.Kind == 'A') r.List = At(4);
+            else if (r.Kind == 'W')
+            {
+                var n = At(4).Split(',');
+                r.Min = Num(n[0]); r.Max = Num(n[1]);
+            }
             else if (r.Kind == 'I')
             {
                 var n = At(4).Split(',');
@@ -104,9 +131,14 @@ internal static class ForeignPreset
             r.IsRole = mark.StartsWith('R');
             r.SameName = mark.Contains('N');
             r.Renamed = mark.Contains('=');
+            r.ZeroWhenOff = mark.Contains('z');
+            r.Told = mark.Contains('d');
             int at = mark.IndexOf('r');
             if (at >= 0 && int.TryParse(mark[(at + 1)..], out int rate)) r.Rate = rate;
+            var targets = r.Target.Split('|');
+            r.Target = targets[0];
             t.Rows[id] = r;
+            for (int i = 1; i < targets.Length; i++) t.More.Add(r.To(targets[i]));
         }
         return t;
 
@@ -148,6 +180,12 @@ internal static class ForeignPreset
                     if (int.TryParse(s.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int slot) && slot >= 0 && slot < slots.Count && s.Value.ValueKind == JsonValueKind.Array)
                         slots[slot].Lists[id] = s.Value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out _)).Select(v => v.GetInt32()).Distinct().ToArray();
             }
+        // 全部の枠で共通の値も、TOHL ではプリセットごとの設定へ写すことがある
+        if (doc.RootElement.TryGetProperty("SingleOptions", out var singles) && singles.ValueKind == JsonValueKind.Object)
+            foreach (var p in singles.EnumerateObject())
+                if (int.TryParse(p.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) && p.Value.ValueKind == JsonValueKind.Number && p.Value.TryGetInt32(out int n))
+                    foreach (var slot in slots)
+                        if (slot.TryAdd(id, n)) slot.Shared.Add(id);
         return slots;
 
         void Put(int slot, int id, JsonElement v)
@@ -158,6 +196,29 @@ internal static class ForeignPreset
     }
 
     private const int MaxSlots = 32;
+
+    /// <summary>自分で決めたスポーンの場所のファイル (CustomSpawns.txt) の、選んである組を読む (マップの番号 → 場所)</summary>
+    public static Dictionary<int, List<Pin>> ParseCustomSpawns(string json)
+    {
+        var result = new Dictionary<int, List<Pin>>();
+        if (string.IsNullOrWhiteSpace(json)) return result;
+        using var doc = JsonDocument.Parse(json.TrimStart('\uFEFF'));
+        if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("Presets", out var presets) || presets.ValueKind != JsonValueKind.Array) return result;
+        int current = doc.RootElement.TryGetProperty("CurrentPresetId", out var c) && c.ValueKind == JsonValueKind.Number && c.TryGetInt32(out int n) ? n : 0;
+        if (current < 0 || current >= presets.GetArrayLength() || presets[current].ValueKind != JsonValueKind.Object || !presets[current].TryGetProperty("SpawnMaps", out var maps) || maps.ValueKind != JsonValueKind.Object) return result;
+        foreach (var m in maps.EnumerateObject())
+        {
+            int id = Array.FindIndex(SpawnMaps, x => x.name == m.Name || x.id.ToString(CultureInfo.InvariantCulture) == m.Name);
+            if (id < 0 || m.Value.ValueKind != JsonValueKind.Object || !m.Value.TryGetProperty("Points", out var points) || points.ValueKind != JsonValueKind.Array) continue;
+            var list = new List<Pin>();
+            foreach (var p in points.EnumerateArray())
+                if (p.ValueKind == JsonValueKind.Object && p.TryGetProperty("Position", out var pos) && pos.ValueKind == JsonValueKind.Object
+                    && pos.TryGetProperty("x", out var x) && pos.TryGetProperty("y", out var y) && x.ValueKind == JsonValueKind.Number && y.ValueKind == JsonValueKind.Number)
+                    list.Add(new(p.TryGetProperty("Name", out var name) && name.ValueKind == JsonValueKind.String ? name.GetString() : "", x.GetDouble(), y.GetDouble()));
+            if (list.Count > 0) result[SpawnMaps[id].id] = list;
+        }
+        return result;
+    }
 
     /// <summary>
     /// 書き出しの文字列 (%TOH-KOptions% など) を読む。値が 0 の設定は文字列に書かれないので、表の残りは 0 で埋める。
@@ -209,7 +270,8 @@ internal static class ForeignPreset
     // ---- 変換 ----
 
     /// <param name="targetOf">TOHL の設定を鍵で引く (無ければ null)</param>
-    public static Result Convert(Table t, IReadOnlyDictionary<int, int> values, Func<string, ITarget> targetOf)
+    /// <param name="customSpawns">自分で決めたスポーンの場所 (設定とは別のファイルにある。無ければ null)</param>
+    public static Result Convert(Table t, IReadOnlyDictionary<int, int> values, Func<string, ITarget> targetOf, IReadOnlyDictionary<int, List<Pin>> customSpawns = null)
     {
         var result = new Result();
         // 効いている値を写した先 (親のスイッチを入れてよい物)
@@ -217,14 +279,17 @@ internal static class ForeignPreset
         // 中身の役職を写せなかったので、入れても空になるスイッチ
         var hollow = new List<string>();
         var lists = (values as Slot)?.Lists;
+        var shared = (values as Slot)?.Shared;
         // 保存に無い設定 (古いバージョンの保存) は、その MOD の初期値のままとみなす
         int Value(Row r) => values.TryGetValue(r.Id, out int v) ? v : r.Default;
 
-        foreach (var r in t.Rows.Values)
+        foreach (var r in t.All)
         {
             int v = Value(r);
             if (r.Target.Length > 0 && GateOpen(r, true)) live.Add(r.Target);
-            if (v != r.Default && values.ContainsKey(r.Id)) result.Changed = true;
+            if (v != r.Default && values.ContainsKey(r.Id) && shared?.Contains(r.Id) != true) result.Changed = true;
+            if (r.Told && v != r.Default && GateOpen(r, true)) result.DroppedRoom.Add(r.Name);
+            if (r.Target.Length > 0 && !IsOption(r)) continue;   // 下の Vanilla と Spawns で写す
             if (r.IsRole)
             {
                 double chance = Chance(r);
@@ -259,6 +324,11 @@ internal static class ForeignPreset
                     Set(r, to, Number(r, v));
                     OpenTeam(r.Target);
                     break;
+                case 'I' when r.ZeroWhenOff:
+                    double limit = GateOpen(r, true) ? Number(r, v) : 0;
+                    if (limit > 0) Set(r, to, limit);
+                    else result.Values[r.Target] = 0;
+                    break;
                 case 'I':
                     Set(r, to, Number(r, v));
                     break;
@@ -292,8 +362,82 @@ internal static class ForeignPreset
         }
         foreach (var key in hollow) result.Values[key] = 0;
         if (lists != null) CopyLists();
+        Vanilla();
+        Spawns();
+        Composition();
         OpenParents();
+        // 制限そのものを使わない時は、0 (無制限) を書いておかない (後で手で入れた時に初期値から始まるように)
+        foreach (var r in t.All)
+            if (r.ZeroWhenOff && result.Values.GetValueOrDefault(r.Target) == 0 && result.Values.GetValueOrDefault(r.Target[..r.Target.LastIndexOf('/')]) == 0) result.Values.Remove(r.Target);
+        result.Rounded.RemoveAll(x => !result.Values.ContainsKey(x.key));
         return result;
+
+        // 本編の設定。元の MOD は、全部が初期値の枠を「まだ決めていない」とみなして当てない
+        void Vanilla()
+        {
+            var rows = t.Rows.Values.Where(r => r.Target.StartsWith(VanillaPrefix, StringComparison.Ordinal)).ToList();
+            if (rows.All(r => Value(r) == r.Default)) return;
+            foreach (var r in rows) result.Vanilla[r.Target[VanillaPrefix.Length..]] = r.Kind == 'B' ? Value(r) != 0 ? 1 : 0 : Math.Round(Number(r, Value(r)), 4);
+        }
+
+        // ランダムスポーンの場所。元は「選んだ場所だけ (1 つも選んでいなければ全部)」なので、選んであればピンにして、ピンだけに出す
+        void Spawns()
+        {
+            var own = t.Rows.Values.FirstOrDefault(r => r.Target == SpawnPrefix + "on");
+            bool useOwn = own != null && Value(own) != 0 && GateOpen(own, true);
+            foreach (var (id, map) in SpawnMaps)
+            {
+                string key = $"MapOption_{map}/RandomSpawn", at = SpawnPrefix + id.ToString(CultureInfo.InvariantCulture);
+                var mine = useOwn && customSpawns != null && customSpawns.TryGetValue(id, out var c) ? c : null;
+                var picked = t.Rows.Values.Where(r => r.Target == at && Value(r) != 0 && GateOpen(r, true)).Select(r => new Pin(r.Name, r.Min, r.Max)).ToList();
+                if (mine != null)
+                {
+                    picked.AddRange(t.Rows.Values.Where(r => r.Target == SpawnPrefix + "custom" && Value(r) != 0 && GateOpen(r, true) && r.Min <= mine.Count).Select(r => mine[(int)r.Min - 1]));
+                    if (picked.Count == 0)
+                    {
+                        if (result.Values.GetValueOrDefault(key) != 0) picked.AddRange(t.Rows.Values.Where(r => r.Target == at).Select(r => new Pin(r.Name, r.Min, r.Max)));
+                        picked.AddRange(mine);
+                    }
+                }
+                if (picked.Count == 0 || targetOf(key + "/CustomSpawn/CustomSpawnOnly") == null) continue;
+                result.Spawns[id] = picked;
+                result.Values[key] = result.Values[key + "/CustomSpawn"] = result.Values[key + "/CustomSpawn/CustomSpawnOnly"] = 1;
+                live.Add(key);
+            }
+        }
+
+        // 人数ごとの構成。元は決めてある人数だけを上書きし、ほかの人数は全体の人数で配る。TOHL は全部の人数を決める作りなので、残りを全体の人数で埋める
+        void Composition()
+        {
+            const string at = "PlayerCountComposition";
+            var rows = t.All.Where(r => r.Target.StartsWith(at + "/", StringComparison.Ordinal)).ToList();
+            if (rows.Count == 0) return;
+            bool on = result.Values.GetValueOrDefault(at) != 0 && result.Values.GetValueOrDefault("AssignMode") != 0;
+            result.Values[at] = on ? 1 : 0;
+            foreach (var r in rows)
+                if (!on || !GateOpen(r, true)) result.Values.Remove(r.Target);
+            if (!on) return;
+            for (int n = 3; n <= 15; n++)
+                foreach (var type in new[] { "Impostor", "Madmate", "Crewmate", "Neutral" })
+                {
+                    string low = $"{at}/{at}.{n}.{type}.Min", high = $"{at}/{at}.{n}.{type}.Max";
+                    if (targetOf(low) is not { } lowTo || targetOf(high) is not { } highTo) continue;
+                    if (!result.Values.TryGetValue(low, out int min) || !result.Values.TryGetValue(high, out int max))
+                    {
+                        min = result.Values.GetValueOrDefault("AssignMode/RoleTypeMin." + type);
+                        max = result.Values.GetValueOrDefault("AssignMode/RoleTypeMax." + type);
+                        // インポスターの最多 0 は「本編のインポスター数」の意味なので、その人数にする (分からなければ TOHL の初期値)
+                        if (type == "Impostor" && max == 0)
+                        {
+                            if (!result.Vanilla.TryGetValue("NumImpostors", out double imps) || imps < 1) continue;
+                            min = max = (int)imps;
+                        }
+                    }
+                    if (min > max) (min, max) = (max, min);
+                    result.Values[low] = Math.Min(min, lowTo.Count - 1);
+                    result.Values[high] = Math.Min(max, highTo.Count - 1);
+                }
+        }
 
         // 出ない役職の設定は、知らせに数えない
         void Drop(Row owner)

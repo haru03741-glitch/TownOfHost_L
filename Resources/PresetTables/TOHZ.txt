@@ -2,6 +2,9 @@
 500		B	0		EnableGM
 510	500	B	0		EnableGM/GMAutoChat
 520	500	B	0		EnableGM/GMAutoPossess
+521	520	B	0			d	インポスターを優先して選ぶ
+530	500	B	0			d	タスク一覧を隠す
+531	500	B	1			d	全体のタスク進捗を表示
 540	500	B	1		EnableGM/GMCanSeeRoles
 541	500	B	1		EnableGM/GMCanSeeTaskProgress
 542	500	B	1		EnableGM/GMCanSeeVotes
@@ -37,7 +40,24 @@
 11912	11900	B	1		CustomImpostor/CanUseSabotage
 11913	11900	B	1		CustomImpostor/ImpostorVision
 11920	11900	B	0		CustomImpostor/AddOnBuffAssign
+11930	11920	B	0		CustomImpostor/AddOnBuffAssign/AddWatch
+11931	11920	B	0		CustomImpostor/AddOnBuffAssign/AddLight
+11932	11920	B	0		CustomImpostor/AddOnBuffAssign/AddSeer
+11933	11920	B	0		CustomImpostor/AddOnBuffAssign/Autopsy
+11934	11920	B	0		CustomImpostor/AddOnBuffAssign/Revenger
+11935	11920	B	0		CustomImpostor/AddOnBuffAssign/Management
+11936	11920	B	0		CustomImpostor/AddOnBuffAssign/Sending
+11937	11920	B	0		CustomImpostor/AddOnBuffAssign/TieBreaker
+11938	11920	B	0		CustomImpostor/AddOnBuffAssign/PlusVote
+11939	11920	B	0		CustomImpostor/AddOnBuffAssign/Guarding
+11940	11920	B	0		CustomImpostor/AddOnBuffAssign/AddBait
+11941	11920	B	0		CustomImpostor/AddOnBuffAssign/Refusing
+11942	11920	B	0		CustomImpostor/AddOnBuffAssign/Revealer
 11943	11900	B	0		CustomImpostor/AddOnDebuffAssign
+11953	11943	B	0		CustomImpostor/AddOnDebuffAssign/Sunglasses
+11954	11943	B	0		CustomImpostor/AddOnDebuffAssign/Clumsy
+11955	11943	B	0		CustomImpostor/AddOnDebuffAssign/InfoPoor
+11956	11943	B	0		CustomImpostor/AddOnDebuffAssign/NonReport
 12000		I	0	0,100,10	EvilWatcher	R	イビルウォッチャー
 12001	12000	I	0	1,3,1	EvilWatcher/Maximum
 12010	12000	I	12	0,180,2.5	EvilWatcher/KillCooldown
@@ -187,7 +207,25 @@
 28500		I	0	0,100,10	Madmate	R	マッドメイト
 28501	28500	I	0	1,15,1	Madmate/Maximum
 28510	28500	B	0		Madmate/AddOnBuffAssign
+28520	28510	B	0		Madmate/AddOnBuffAssign/AddWatch
+28521	28510	B	0		Madmate/AddOnBuffAssign/AddLight
+28522	28510	B	0		Madmate/AddOnBuffAssign/AddSeer
+28523	28510	B	0		Madmate/AddOnBuffAssign/Autopsy
+28524	28510	B	0		Madmate/AddOnBuffAssign/Revenger
+28525	28510	B	0		Madmate/AddOnBuffAssign/Management
+28526	28510	B	0		Madmate/AddOnBuffAssign/Sending
+28527	28510	B	0		Madmate/AddOnBuffAssign/TieBreaker
+28528	28510	B	0		Madmate/AddOnBuffAssign/Loyalty
+28529	28510	B	0		Madmate/AddOnBuffAssign/PlusVote
+28530	28510	B	0		Madmate/AddOnBuffAssign/Guarding
+28531	28510	B	0		Madmate/AddOnBuffAssign/AddBait
+28532	28510	B	0		Madmate/AddOnBuffAssign/Refusing
+28533	28510	B	0		Madmate/AddOnBuffAssign/Revealer
 28534	28500	B	0		Madmate/AddOnDebuffAssign
+28544	28534	B	0		Madmate/AddOnDebuffAssign/Sunglasses
+28545	28534	B	0		Madmate/AddOnDebuffAssign/Clumsy
+28546	28534	B	0		Madmate/AddOnDebuffAssign/InfoPoor
+28547	28534	B	0		Madmate/AddOnDebuffAssign/NonReport
 28600		I	0	0,100,10	MadGuardian	R	マッドガーディアン
 28601	28600	I	0	1,15,1	MadGuardian/Maximum
 28610	28600	B	0		MadGuardian/MadGuardianCanSeeWhoTriedToKill
@@ -196,7 +234,25 @@
 28622	28620	I	3	0,99,1	MadGuardian/doOverride/roleLongTasksNum
 28623	28620	I	3	0,99,1	MadGuardian/doOverride/roleShortTasksNum
 28630	28600	B	0		MadGuardian/AddOnBuffAssign
+28640	28630	B	0		MadGuardian/AddOnBuffAssign/AddWatch
+28641	28630	B	0		MadGuardian/AddOnBuffAssign/AddLight
+28642	28630	B	0		MadGuardian/AddOnBuffAssign/AddSeer
+28643	28630	B	0		MadGuardian/AddOnBuffAssign/Autopsy
+28644	28630	B	0		MadGuardian/AddOnBuffAssign/Revenger
+28645	28630	B	0		MadGuardian/AddOnBuffAssign/Management
+28646	28630	B	0		MadGuardian/AddOnBuffAssign/Sending
+28647	28630	B	0		MadGuardian/AddOnBuffAssign/TieBreaker
+28648	28630	B	0		MadGuardian/AddOnBuffAssign/Loyalty
+28649	28630	B	0		MadGuardian/AddOnBuffAssign/PlusVote
+28650	28630	B	0		MadGuardian/AddOnBuffAssign/Guarding
+28651	28630	B	0		MadGuardian/AddOnBuffAssign/AddBait
+28652	28630	B	0		MadGuardian/AddOnBuffAssign/Refusing
+28653	28630	B	0		MadGuardian/AddOnBuffAssign/Revealer
 28654	28600	B	0		MadGuardian/AddOnDebuffAssign
+28664	28654	B	0		MadGuardian/AddOnDebuffAssign/Sunglasses
+28665	28654	B	0		MadGuardian/AddOnDebuffAssign/Clumsy
+28666	28654	B	0		MadGuardian/AddOnDebuffAssign/InfoPoor
+28667	28654	B	0		MadGuardian/AddOnDebuffAssign/NonReport
 28700		I	0	0,100,10	MadSnitch	R	マッドスニッチ
 28701	28700	I	0	1,15,1	MadSnitch/Maximum
 28710	28700	B	0		MadSnitch/CanVent
@@ -207,24 +263,94 @@
 28722	28720	I	3	0,99,1	MadSnitch/doOverride/roleLongTasksNum
 28723	28720	I	3	0,99,1	MadSnitch/doOverride/roleShortTasksNum
 28730	28700	B	0		MadSnitch/AddOnBuffAssign
+28740	28730	B	0		MadSnitch/AddOnBuffAssign/AddWatch
+28741	28730	B	0		MadSnitch/AddOnBuffAssign/AddLight
+28742	28730	B	0		MadSnitch/AddOnBuffAssign/AddSeer
+28743	28730	B	0		MadSnitch/AddOnBuffAssign/Autopsy
+28744	28730	B	0		MadSnitch/AddOnBuffAssign/Revenger
+28745	28730	B	0		MadSnitch/AddOnBuffAssign/Management
+28746	28730	B	0		MadSnitch/AddOnBuffAssign/Sending
+28747	28730	B	0		MadSnitch/AddOnBuffAssign/TieBreaker
+28748	28730	B	0		MadSnitch/AddOnBuffAssign/PlusVote
+28749	28730	B	0		MadSnitch/AddOnBuffAssign/Guarding
+28750	28730	B	0		MadSnitch/AddOnBuffAssign/AddBait
+28751	28730	B	0		MadSnitch/AddOnBuffAssign/Refusing
+28752	28730	B	0		MadSnitch/AddOnBuffAssign/Revealer
 28753	28700	B	0		MadSnitch/AddOnDebuffAssign
+28763	28753	B	0		MadSnitch/AddOnDebuffAssign/Sunglasses
+28764	28753	B	0		MadSnitch/AddOnDebuffAssign/Clumsy
+28765	28753	B	0		MadSnitch/AddOnDebuffAssign/InfoPoor
+28766	28753	B	0		MadSnitch/AddOnDebuffAssign/NonReport
 29000		I	0	0,100,10	MadDictator	R	マッドディクテーター
 29001	29000	I	0	1,15,1	MadDictator/Maximum
 29010	29000	B	0		MadDictator/CanVent
 29020	29000	B	0		MadDictator/AddOnBuffAssign
+29030	29020	B	0		MadDictator/AddOnBuffAssign/AddWatch
+29031	29020	B	0		MadDictator/AddOnBuffAssign/AddLight
+29032	29020	B	0		MadDictator/AddOnBuffAssign/AddSeer
+29033	29020	B	0		MadDictator/AddOnBuffAssign/Autopsy
+29034	29020	B	0		MadDictator/AddOnBuffAssign/Revenger
+29035	29020	B	0		MadDictator/AddOnBuffAssign/Management
+29036	29020	B	0		MadDictator/AddOnBuffAssign/Sending
+29037	29020	B	0		MadDictator/AddOnBuffAssign/TieBreaker
+29038	29020	B	0		MadDictator/AddOnBuffAssign/Loyalty
+29039	29020	B	0		MadDictator/AddOnBuffAssign/PlusVote
+29040	29020	B	0		MadDictator/AddOnBuffAssign/Guarding
+29041	29020	B	0		MadDictator/AddOnBuffAssign/AddBait
+29042	29020	B	0		MadDictator/AddOnBuffAssign/Refusing
+29043	29020	B	0		MadDictator/AddOnBuffAssign/Revealer
 29044	29000	B	0		MadDictator/AddOnDebuffAssign
+29054	29044	B	0		MadDictator/AddOnDebuffAssign/Sunglasses
+29055	29044	B	0		MadDictator/AddOnDebuffAssign/Clumsy
+29056	29044	B	0		MadDictator/AddOnDebuffAssign/InfoPoor
+29057	29044	B	0		MadDictator/AddOnDebuffAssign/NonReport
 29200		I	0	0,100,10		R	マッドブラックアウター
 29400		I	0	0,100,10	MadNimrod	R	マッドニムロッド
 29401	29400	I	0	1,15,1	MadNimrod/Maximum
 29410	29400	B	0		MadNimrod/CanVent
 29420	29400	B	0		MadNimrod/AddOnBuffAssign
+29430	29420	B	0		MadNimrod/AddOnBuffAssign/AddWatch
+29431	29420	B	0		MadNimrod/AddOnBuffAssign/AddLight
+29432	29420	B	0		MadNimrod/AddOnBuffAssign/AddSeer
+29433	29420	B	0		MadNimrod/AddOnBuffAssign/Autopsy
+29434	29420	B	0		MadNimrod/AddOnBuffAssign/Management
+29435	29420	B	0		MadNimrod/AddOnBuffAssign/Sending
+29436	29420	B	0		MadNimrod/AddOnBuffAssign/TieBreaker
+29437	29420	B	0		MadNimrod/AddOnBuffAssign/Loyalty
+29438	29420	B	0		MadNimrod/AddOnBuffAssign/PlusVote
+29439	29420	B	0		MadNimrod/AddOnBuffAssign/Guarding
+29440	29420	B	0		MadNimrod/AddOnBuffAssign/AddBait
+29441	29420	B	0		MadNimrod/AddOnBuffAssign/Refusing
+29442	29420	B	0		MadNimrod/AddOnBuffAssign/Revealer
 29443	29400	B	0		MadNimrod/AddOnDebuffAssign
+29453	29443	B	0		MadNimrod/AddOnDebuffAssign/Sunglasses
+29454	29443	B	0		MadNimrod/AddOnDebuffAssign/Clumsy
+29455	29443	B	0		MadNimrod/AddOnDebuffAssign/InfoPoor
+29456	29443	B	0		MadNimrod/AddOnDebuffAssign/NonReport
 29500		I	0	0,100,10	MadScientist	R	マッド科学者
 29501	29500	I	0	1,15,1	MadScientist/Maximum
 29510	29500	I	3	0,180,5	MadScientist/VitalCooldown
 29511	29500	I	0	5,180,5	MadScientist/VitalBatteryDuration
 29520	29500	B	0		MadScientist/AddOnBuffAssign
+29530	29520	B	0		MadScientist/AddOnBuffAssign/AddWatch
+29531	29520	B	0		MadScientist/AddOnBuffAssign/AddLight
+29532	29520	B	0		MadScientist/AddOnBuffAssign/AddSeer
+29533	29520	B	0		MadScientist/AddOnBuffAssign/Autopsy
+29534	29520	B	0		MadScientist/AddOnBuffAssign/Revenger
+29535	29520	B	0		MadScientist/AddOnBuffAssign/Management
+29536	29520	B	0		MadScientist/AddOnBuffAssign/Sending
+29537	29520	B	0		MadScientist/AddOnBuffAssign/TieBreaker
+29538	29520	B	0		MadScientist/AddOnBuffAssign/Loyalty
+29539	29520	B	0		MadScientist/AddOnBuffAssign/PlusVote
+29540	29520	B	0		MadScientist/AddOnBuffAssign/Guarding
+29541	29520	B	0		MadScientist/AddOnBuffAssign/AddBait
+29542	29520	B	0		MadScientist/AddOnBuffAssign/Refusing
+29543	29520	B	0		MadScientist/AddOnBuffAssign/Revealer
 29544	29500	B	0		MadScientist/AddOnDebuffAssign
+29554	29544	B	0		MadScientist/AddOnDebuffAssign/Sunglasses
+29555	29544	B	0		MadScientist/AddOnDebuffAssign/Clumsy
+29556	29544	B	0		MadScientist/AddOnDebuffAssign/InfoPoor
+29557	29544	B	0		MadScientist/AddOnDebuffAssign/NonReport
 29700		I	0	0,100,10	MadGuesser	R	マッドゲッサー
 29701	29700	I	0	1,15,1	MadGuesser/Maximum
 29710	29700	B	0		MadGuesser/CanVent
@@ -234,7 +360,25 @@
 29715	29700	B	0		MadGuesser/GuesserHideMisfire
 29717	29700	B	0		MadGuesser/GuesserGuessAfterVote
 29730	29700	B	0		MadGuesser/AddOnBuffAssign
+29740	29730	B	0		MadGuesser/AddOnBuffAssign/AddWatch
+29741	29730	B	0		MadGuesser/AddOnBuffAssign/AddLight
+29742	29730	B	0		MadGuesser/AddOnBuffAssign/AddSeer
+29743	29730	B	0		MadGuesser/AddOnBuffAssign/Autopsy
+29744	29730	B	0		MadGuesser/AddOnBuffAssign/Revenger
+29745	29730	B	0		MadGuesser/AddOnBuffAssign/Management
+29746	29730	B	0		MadGuesser/AddOnBuffAssign/Sending
+29747	29730	B	0		MadGuesser/AddOnBuffAssign/TieBreaker
+29748	29730	B	0		MadGuesser/AddOnBuffAssign/Loyalty
+29749	29730	B	0		MadGuesser/AddOnBuffAssign/PlusVote
+29750	29730	B	0		MadGuesser/AddOnBuffAssign/Guarding
+29751	29730	B	0		MadGuesser/AddOnBuffAssign/AddBait
+29752	29730	B	0		MadGuesser/AddOnBuffAssign/Refusing
+29753	29730	B	0		MadGuesser/AddOnBuffAssign/Revealer
 29754	29700	B	0		MadGuesser/AddOnDebuffAssign
+29764	29754	B	0		MadGuesser/AddOnDebuffAssign/Sunglasses
+29765	29754	B	0		MadGuesser/AddOnDebuffAssign/Clumsy
+29766	29754	B	0		MadGuesser/AddOnDebuffAssign/InfoPoor
+29767	29754	B	0		MadGuesser/AddOnDebuffAssign/NonReport
 29800		I	0	0,100,10	MadConnecter	R	マッドコネクター
 29801	29800	I	0	1,15,1	MadConnecter/Maximum
 29810	29800	B	1		MadConnecter/CanVent
@@ -242,7 +386,24 @@
 29812	29811	I	4	0,30,1	MadConnecter/MadConnectorKnowImpostorsTasks/MadConnectorKnowImpostorRoleTasks
 29813	29800	I	0	0,30,1	MadConnecter/MadConnectorKnowDeadBodyArrowTasks
 29820	29800	B	0		MadConnecter/AddOnBuffAssign
+29830	29820	B	0		MadConnecter/AddOnBuffAssign/AddWatch
+29831	29820	B	0		MadConnecter/AddOnBuffAssign/AddLight
+29832	29820	B	0		MadConnecter/AddOnBuffAssign/AddSeer
+29833	29820	B	0		MadConnecter/AddOnBuffAssign/Autopsy
+29834	29820	B	0		MadConnecter/AddOnBuffAssign/Revenger
+29835	29820	B	0		MadConnecter/AddOnBuffAssign/Management
+29836	29820	B	0		MadConnecter/AddOnBuffAssign/Sending
+29837	29820	B	0		MadConnecter/AddOnBuffAssign/TieBreaker
+29838	29820	B	0		MadConnecter/AddOnBuffAssign/PlusVote
+29839	29820	B	0		MadConnecter/AddOnBuffAssign/Guarding
+29840	29820	B	0		MadConnecter/AddOnBuffAssign/AddBait
+29841	29820	B	0		MadConnecter/AddOnBuffAssign/Refusing
+29842	29820	B	0		MadConnecter/AddOnBuffAssign/Revealer
 29843	29800	B	0		MadConnecter/AddOnDebuffAssign
+29853	29843	B	0		MadConnecter/AddOnDebuffAssign/Sunglasses
+29854	29843	B	0		MadConnecter/AddOnDebuffAssign/Clumsy
+29855	29843	B	0		MadConnecter/AddOnDebuffAssign/InfoPoor
+29856	29843	B	0		MadConnecter/AddOnDebuffAssign/NonReport
 30000		I	0	0,100,10		R	マッドアンノウン
 30100		I	0	0,100,10		R	マッドフライドチキン
 30200		I	0	0,100,10		R	マッドレーザー
@@ -320,7 +481,24 @@
 31900		I	0	0,100,10	CustomCrewmate	R	カスタムクルーメイト
 31901	31900	I	0	1,15,1	CustomCrewmate/Maximum
 31910	31900	B	0		CustomCrewmate/AddOnBuffAssign
+31920	31910	B	0		CustomCrewmate/AddOnBuffAssign/AddWatch
+31921	31910	B	0		CustomCrewmate/AddOnBuffAssign/AddLight
+31922	31910	B	0		CustomCrewmate/AddOnBuffAssign/AddSeer
+31923	31910	B	0		CustomCrewmate/AddOnBuffAssign/Autopsy
+31924	31910	B	0		CustomCrewmate/AddOnBuffAssign/Revenger
+31925	31910	B	0		CustomCrewmate/AddOnBuffAssign/Management
+31926	31910	B	0		CustomCrewmate/AddOnBuffAssign/Sending
+31927	31910	B	0		CustomCrewmate/AddOnBuffAssign/TieBreaker
+31928	31910	B	0		CustomCrewmate/AddOnBuffAssign/PlusVote
+31929	31910	B	0		CustomCrewmate/AddOnBuffAssign/Guarding
+31930	31910	B	0		CustomCrewmate/AddOnBuffAssign/AddBait
+31931	31910	B	0		CustomCrewmate/AddOnBuffAssign/Refusing
+31932	31910	B	0		CustomCrewmate/AddOnBuffAssign/Revealer
 31933	31900	B	0		CustomCrewmate/AddOnDebuffAssign
+31943	31933	B	0		CustomCrewmate/AddOnDebuffAssign/Sunglasses
+31944	31933	B	0		CustomCrewmate/AddOnDebuffAssign/Clumsy
+31945	31933	B	0		CustomCrewmate/AddOnDebuffAssign/InfoPoor
+31946	31933	B	0		CustomCrewmate/AddOnDebuffAssign/NonReport
 31950	31900	B	0		CustomCrewmate/doOverride
 31951	31950	I	0	0,99,1	CustomCrewmate/doOverride/assignCommonTasks
 31952	31950	I	3	0,99,1	CustomCrewmate/doOverride/roleLongTasksNum
@@ -563,7 +741,24 @@
 51014	51000	B	1		Jackal/JackalCanSeeNameMushroomMixup
 51015	51000	B	1		Jackal/JackalCanCreateSidekick
 51020	51000	B	0		Jackal/AddOnBuffAssign
+51030	51020	B	0		Jackal/AddOnBuffAssign/AddWatch
+51031	51020	B	0		Jackal/AddOnBuffAssign/AddLight
+51032	51020	B	0		Jackal/AddOnBuffAssign/AddSeer
+51033	51020	B	0		Jackal/AddOnBuffAssign/Autopsy
+51034	51020	B	0		Jackal/AddOnBuffAssign/Revenger
+51035	51020	B	0		Jackal/AddOnBuffAssign/Management
+51036	51020	B	0		Jackal/AddOnBuffAssign/Sending
+51037	51020	B	0		Jackal/AddOnBuffAssign/TieBreaker
+51038	51020	B	0		Jackal/AddOnBuffAssign/PlusVote
+51039	51020	B	0		Jackal/AddOnBuffAssign/Guarding
+51040	51020	B	0		Jackal/AddOnBuffAssign/AddBait
+51041	51020	B	0		Jackal/AddOnBuffAssign/Refusing
+51042	51020	B	0		Jackal/AddOnBuffAssign/Revealer
 51043	51000	B	0		Jackal/AddOnDebuffAssign
+51053	51043	B	0		Jackal/AddOnDebuffAssign/Sunglasses
+51054	51043	B	0		Jackal/AddOnDebuffAssign/Clumsy
+51055	51043	B	0		Jackal/AddOnDebuffAssign/InfoPoor
+51056	51043	B	0		Jackal/AddOnDebuffAssign/NonReport
 51100		I	0	0,100,10	JClient	R	クライアント
 51101	51100	I	0	1,15,1	JClient/Maximum
 51110	51100	B	0		JClient/JClientCanVent
@@ -576,7 +771,24 @@
 51122	51120	I	3	0,99,1	JClient/doOverride/roleLongTasksNum
 51123	51120	I	3	0,99,1	JClient/doOverride/roleShortTasksNum
 51130	51100	B	0		JClient/AddOnBuffAssign
+51140	51130	B	0		JClient/AddOnBuffAssign/AddWatch
+51141	51130	B	0		JClient/AddOnBuffAssign/AddLight
+51142	51130	B	0		JClient/AddOnBuffAssign/AddSeer
+51143	51130	B	0		JClient/AddOnBuffAssign/Autopsy
+51144	51130	B	0		JClient/AddOnBuffAssign/Revenger
+51145	51130	B	0		JClient/AddOnBuffAssign/Management
+51146	51130	B	0		JClient/AddOnBuffAssign/Sending
+51147	51130	B	0		JClient/AddOnBuffAssign/TieBreaker
+51148	51130	B	0		JClient/AddOnBuffAssign/PlusVote
+51149	51130	B	0		JClient/AddOnBuffAssign/Guarding
+51150	51130	B	0		JClient/AddOnBuffAssign/AddBait
+51151	51130	B	0		JClient/AddOnBuffAssign/Refusing
+51152	51130	B	0		JClient/AddOnBuffAssign/Revealer
 51153	51100	B	0		JClient/AddOnDebuffAssign
+51163	51153	B	0		JClient/AddOnDebuffAssign/Sunglasses
+51164	51153	B	0		JClient/AddOnDebuffAssign/Clumsy
+51165	51153	B	0		JClient/AddOnDebuffAssign/InfoPoor
+51166	51153	B	0		JClient/AddOnDebuffAssign/NonReport
 51200		I	0	0,100,10	JSidekick	R	サイドキック
 51201	51200	I	0	1,15,1	JSidekick/Maximum
 51300		I	0	0,100,10	JackalHadouHo	R	波動砲ジャッカル
@@ -734,7 +946,24 @@
 72011	72000	B	1		LastImpostor/LastImpostorChangeKillCooldown
 72010	72011	I	30	0,60,0.5	LastImpostor/LastImpostorChangeKillCooldown/KillCooldown
 72020	72000	B	0		LastImpostor/AddOnBuffAssign
+72030	72020	B	0		LastImpostor/AddOnBuffAssign/AddWatch
+72031	72020	B	0		LastImpostor/AddOnBuffAssign/AddLight
+72032	72020	B	0		LastImpostor/AddOnBuffAssign/AddSeer
+72033	72020	B	0		LastImpostor/AddOnBuffAssign/Autopsy
+72034	72020	B	0		LastImpostor/AddOnBuffAssign/Revenger
+72035	72020	B	0		LastImpostor/AddOnBuffAssign/Management
+72036	72020	B	0		LastImpostor/AddOnBuffAssign/Sending
+72037	72020	B	0		LastImpostor/AddOnBuffAssign/TieBreaker
+72038	72020	B	0		LastImpostor/AddOnBuffAssign/PlusVote
+72039	72020	B	0		LastImpostor/AddOnBuffAssign/Guarding
+72040	72020	B	0		LastImpostor/AddOnBuffAssign/AddBait
+72041	72020	B	0		LastImpostor/AddOnBuffAssign/Refusing
+72042	72020	B	0		LastImpostor/AddOnBuffAssign/Revealer
 72043	72000	B	0		LastImpostor/AddOnDebuffAssign
+72053	72043	B	0		LastImpostor/AddOnDebuffAssign/Sunglasses
+72054	72043	B	0		LastImpostor/AddOnDebuffAssign/Clumsy
+72055	72043	B	0		LastImpostor/AddOnDebuffAssign/InfoPoor
+72056	72043	B	0		LastImpostor/AddOnDebuffAssign/NonReport
 76000		I	0	0,100,10	Workhorse	R	ワークホース
 76001	76000	I	0	1,15,1	Workhorse/Maximum
 76010	76000	B	1		Workhorse/AssignOnlyTo%role%
@@ -785,7 +1014,126 @@
 85300		I	0	0,100,10	NonReport	R	ノンレポート
 85301	85300	I	0	1,15,1	NonReport/Maximum
 85400		I	0	0,100,10		R	エクスプロード
+100110		B	0			d	同じ役職を連続して引かない
 100200		S	0	AssignAlgorithm.Fixed|AssignAlgorithm.Random	AssignMode
+100211	100200	I	0	0,3,1	AssignMode/RoleTypeMin.Impostor
+100212	100200	I	0	0,3,1	AssignMode/RoleTypeMax.Impostor
+100221	100200	I	0	0,15,1	AssignMode/RoleTypeMin.Madmate
+100222	100200	I	0	0,15,1	AssignMode/RoleTypeMax.Madmate
+100231	100200	I	0	0,15,1	AssignMode/RoleTypeMin.Crewmate
+100232	100200	I	0	0,15,1	AssignMode/RoleTypeMax.Crewmate
+100241	100200	I	0	0,15,1	AssignMode/RoleTypeMin.Neutral
+100242	100200	I	0	0,15,1	AssignMode/RoleTypeMax.Neutral
+101000	100200	B	0		PlayerCountComposition
+101001	101000	B	1			d	人数が変わってアサイン数が変わった時に全体通知
+101040	101000	B	0
+101041	101040	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.4.Impostor.Min
+101042	101040	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.4.Impostor.Max
+101043	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Madmate.Min
+101044	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Madmate.Max
+101045	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Crewmate.Min
+101046	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Crewmate.Max
+101047	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Neutral.Min
+101048	101040	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.4.Neutral.Max
+101050	101000	B	0
+101051	101050	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.5.Impostor.Min
+101052	101050	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.5.Impostor.Max
+101053	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Madmate.Min
+101054	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Madmate.Max
+101055	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Crewmate.Min
+101056	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Crewmate.Max
+101057	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Neutral.Min
+101058	101050	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.5.Neutral.Max
+101060	101000	B	0
+101061	101060	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.6.Impostor.Min
+101062	101060	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.6.Impostor.Max
+101063	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Madmate.Min
+101064	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Madmate.Max
+101065	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Crewmate.Min
+101066	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Crewmate.Max
+101067	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Neutral.Min
+101068	101060	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.6.Neutral.Max
+101070	101000	B	0
+101071	101070	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.7.Impostor.Min
+101072	101070	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.7.Impostor.Max
+101073	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Madmate.Min
+101074	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Madmate.Max
+101075	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Crewmate.Min
+101076	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Crewmate.Max
+101077	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Neutral.Min
+101078	101070	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.7.Neutral.Max
+101080	101000	B	0
+101081	101080	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.8.Impostor.Min
+101082	101080	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.8.Impostor.Max
+101083	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Madmate.Min
+101084	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Madmate.Max
+101085	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Crewmate.Min
+101086	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Crewmate.Max
+101087	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Neutral.Min
+101088	101080	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.8.Neutral.Max
+101090	101000	B	0
+101091	101090	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.9.Impostor.Min
+101092	101090	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.9.Impostor.Max
+101093	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Madmate.Min
+101094	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Madmate.Max
+101095	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Crewmate.Min
+101096	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Crewmate.Max
+101097	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Neutral.Min
+101098	101090	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.9.Neutral.Max
+101100	101000	B	0
+101101	101100	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.10.Impostor.Min
+101102	101100	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.10.Impostor.Max
+101103	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Madmate.Min
+101104	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Madmate.Max
+101105	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Crewmate.Min
+101106	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Crewmate.Max
+101107	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Neutral.Min
+101108	101100	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.10.Neutral.Max
+101110	101000	B	0
+101111	101110	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.11.Impostor.Min
+101112	101110	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.11.Impostor.Max
+101113	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Madmate.Min
+101114	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Madmate.Max
+101115	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Crewmate.Min
+101116	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Crewmate.Max
+101117	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Neutral.Min
+101118	101110	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.11.Neutral.Max
+101120	101000	B	0
+101121	101120	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.12.Impostor.Min
+101122	101120	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.12.Impostor.Max
+101123	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Madmate.Min
+101124	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Madmate.Max
+101125	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Crewmate.Min
+101126	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Crewmate.Max
+101127	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Neutral.Min
+101128	101120	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.12.Neutral.Max
+101130	101000	B	0
+101131	101130	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.13.Impostor.Min
+101132	101130	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.13.Impostor.Max
+101133	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Madmate.Min
+101134	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Madmate.Max
+101135	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Crewmate.Min
+101136	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Crewmate.Max
+101137	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Neutral.Min
+101138	101130	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.13.Neutral.Max
+101140	101000	B	0
+101141	101140	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.14.Impostor.Min
+101142	101140	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.14.Impostor.Max
+101143	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Madmate.Min
+101144	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Madmate.Max
+101145	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Crewmate.Min
+101146	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Crewmate.Max
+101147	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Neutral.Min
+101148	101140	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.14.Neutral.Max
+101150	101000	B	0
+101151	101150	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.15.Impostor.Min
+101152	101150	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.15.Impostor.Max
+101153	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Madmate.Min
+101154	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Madmate.Max
+101155	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Crewmate.Min
+101156	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Crewmate.Max
+101157	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Neutral.Min
+101158	101150	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Neutral.Max
 105010		B	0		MapOption_Skeld
 105100	105010	B	0		MapOption_Skeld/RandomSpawn
 105101	105100	B	0		MapOption_Skeld/RandomSpawn/AdditionalSpawn
@@ -818,6 +1166,7 @@
 105040		B	0		MapOption_Airship
 105400	105040	B	0		MapOption_Airship/RandomSpawn
 105401	105400	B	0		MapOption_Airship/RandomSpawn/AdditionalSpawn_AirshipTAKADA
+105402	105400	B	0			d	全てのスポーン位置を追加する
 105403	105400	B	0		MapOption_Airship/RandomSpawn/DisableNearButton
 105410	105040	B	0		MapOption_Airship/DisableDevices
 105411	105410	B	0		MapOption_Airship/DisableDevices/DisableAirshipCockpitAdmin
@@ -882,11 +1231,94 @@
 115601	115600	I	0	1,15,1	AdditionalEmergencyCooldown/AdditionalEmergencyCooldownThreshold
 115602	115600	I	0	1,60,1	AdditionalEmergencyCooldown/AdditionalEmergencyCooldownTime
 125100		B	0		DisableTasks
+125101	125100	B	0		DisableTasks/DisableCommonTasks/DisableTask.SwipeCard
+125102	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.SubmitScan
+125103	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.UnlockSafe
+125104	125100	B	0		DisableTasks/DisableOtherTasks/DisableTask.UploadData
+125105	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.StartReactor
+125106	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.ResetBreakers
+125107	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.RewindTapes
+125108	125100	B	0		DisableTasks/DisableShortTasks/DisableTask.VentCleaning
+125109	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.BuildSandcastle
+125110	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.TestFrisbee
+125111	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.WaterPlants
+125112	125100	B	0		DisableTasks/DisableCommonTasks/DisableTask.CatchFish
+125113	125100	B	0		DisableTasks/DisableCommonTasks/DisableTask.HelpCritter
+125114	125100	B	0		DisableTasks/DisableLongTasks/DisableTask.TuneRadio
+125115	125100	B	0		DisableTasks/DisableShortTasks/DisableTask.AssembleArtifact
+125200		S	0	ColoredOff|ColoredOn	DisableTaskWin
 135200		B	0		FixFirstKillCooldown
 135300		B	0		LadderDeath
 135301	135300	S	0	Rate5|Rate10|Rate20|Rate30|Rate40|Rate50|Rate60|Rate70|Rate80|Rate90|Rate100	LadderDeath/LadderDeathChance
 135600		B	0		AutoAbortOnDisconnect
 135601	135600	I	1	1,15,1	AutoAbortOnDisconnect/AutoAbortDisconnectCount
+135620		I	1	1,5,1		d	指定闇鍋で1人が入れられる役職の数
+135630		B	0			d	ネタ役を表示
+135631		B	1			d	バニラ役を表示する
+138001		B	1			d	/kick (キック)
+138002		B	1			d	/ban (BAN)
+138003		B	1			d	/say (全員への伝言)
+138004		B	1			d	/end (廃村)
+138005		B	1			d	/mf (会議を終わらせる)
+138006		B	1			d	/fm (強制会議)
+138007		B	1			d	/start (開始のカウントダウン)
+138008		B	1			d	/cs (カウントダウンを止める)
+138009		B	1			d	/bo (全員の画面を光らせる)
+138010		B	1			d	/kill (強制的に死亡させる)
+138011		B	1			d	霊界からの個人秘匿 (/c)
+138012		B	1			d	/ms (会議の強制スキップ)
+138100		B	0		TeamChat
+138102	138100	B	1		TeamChat/LoversHideChat
+138301		B	1			d	/rename(ロビーで自分の名前を変える)
+138302		B	1			d	/l(前の試合の結果)
+138303		B	1			d	/kl(キルの記録)
+138304		B	1			d	/a(全役職)
+138305		B	1			d	/n(今の設定)
+138306		B	1			d	/h(ヘルプ・役職の説明)
+138307		B	1			d	/m(自分の役職)
+138308		B	1			d	/t(テンプレート)
+138309		B	1			d	/vo(読み上げ)
+138310		B	1			d	/c(個人秘匿)
+138311		B	1			d	/tc /lc(陣営チャット・ラバーズチャット)
+138312		B	1			d	/timer(ロビーの残り時間)
+138313		B	1			d	/ready(準備OK・全員そろうと自動で開始)
+138314		B	1			d	/co /cl(CO)
+138315		B	1			d	/add(指定闇鍋)
+138316		B	1			d	/kf(キルフラッシュ)
+138317		B	1			d	/vote(ロビー投票)
+138318		B	1			d	/rc(役職図鑑)
+138319		B	1			d	/award(称号)
+138320		B	1			d	/stats(統計)
+138321		B	1			d	/hp(陣営の希望)
+138322		B	1			d	/guide(はじめての人への案内)
+138323		B	1			d	/ts(陣営ごとの勝率)
+138324		B	1			d	/oni(ロビーで鬼ごっこ・/oni 秒数 で開始、/oni stop で終了)
+138401		B	1
+138402	138401	B	1			d	初めての役職を本人に知らせる
+138403	138401	I	2	0,100,5		d	全員に知らせる図鑑の数(〇個ごと・0で知らせない)
+138404	138401	B	0			d	試合中も /rc を使える
+138405	138401	B	1
+138406	138405	B	1			d	称号の獲得を全員に知らせる
+138407		B	1			d	統計を記録する(/stats)
+138501		B	0			d	ラバーズは爆破でしか死なない
+138502		B	0			d	クリスマス役職がいる時通知(最初の会議)
+138600		B	0			d	人狼モード
+138601		S	0	WerewolfKillTeam|WerewolfKillEach		d	人狼モードのキル
 140100		S	0	None|Clone|fif_fif|ThreeCornered|Twin	SyncColorMode
 140110	140100	B	0		SyncColorMode/SCM_NothingMeetingNameColor
 140111	140100	B	0		SyncColorMode/SCM_RestoredDeadPlayer
+140200		B	0
+140201	140200	I	4	0,180,2.5		d	待機時間
+140300		B	0			d	大乱闘モード
+140301		S	0	BrawlRuleStock|BrawlRuleTime		d	ルール
+140302		I	2	1,10,1		d	ストック(残機)
+140303		I	8	0,600,15		d	矢印が出るまで(ストック制)
+140304		I	5	30,900,30		d	制限時間(タイム制)
+140305		I	3	2.5,60,2.5		d	キルクール
+140306		I	6	0,10,0.5		d	生き返った後の無敵時間
+140307		B	0			d	ノックアウターも混ぜる
+140308		B	0			d	波動砲も混ぜる
+140309		B	0			d	執行官も混ぜる
+140310		B	0			d	タンクも混ぜる
+140311		B	0			d	ブーメラン使いも混ぜる
+140312		B	0			d	ロケットランチャーも混ぜる

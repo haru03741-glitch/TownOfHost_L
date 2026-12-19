@@ -126,7 +126,7 @@ internal static class PresetStore
 
     private static readonly int[] SpawnMaps = [0, 1, 2, 4, 5];
 
-    private static void AppendSpawns(StringBuilder sb, Dictionary<int, List<SpawnPoint>> pins)
+    internal static void AppendSpawns(StringBuilder sb, Dictionary<int, List<SpawnPoint>> pins)
     {
         if (pins == null) return;
         foreach (var id in SpawnMaps)
@@ -242,7 +242,7 @@ internal static class PresetStore
     internal static void AppendVanilla(StringBuilder sb, string vanilla)
     {
         // base64 でない物は書かない (改行などを混ぜられないように)
-        if (!string.IsNullOrEmpty(vanilla) && Regex.IsMatch(vanilla, @"^[A-Za-z0-9+/]+={0,2}\z")) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
+        if (!string.IsNullOrEmpty(vanilla) && (Regex.IsMatch(vanilla, @"^[A-Za-z0-9+/]+={0,2}\z") || VanillaPatch.Read(vanilla) != null)) sb.Append(VanillaKey).Append('=').Append(vanilla).Append('\n');
     }
 
     // 空いている名前で書く。同じ中身の物が同じ名前の並びに既にあれば書かない (exists)。書いた名前を返す (書けなければ null)
@@ -396,8 +396,11 @@ internal static class PresetStore
             if (gm == null || string.IsNullOrEmpty(b64)) return;
             // 試合の間は今の設定が試合用の写しなので、部屋の設定は置き換えない (試合を出る時に入った時の値へ戻る)
             if (TownOfHostL.Modules.RoomOptions.Entered) { Logger.Warn("試合の間は本編の設定を読み込みません", "PresetStore"); return; }
-            var opts = gm.gameOptionsFactory.FromBytes(Convert.FromBase64String(b64));
+            var some = VanillaPatch.Read(b64);
+            // 書いてある項目だけを変える時は、今の部屋の設定を写した物に当てる
+            var opts = gm.gameOptionsFactory.FromBytes(some == null ? Convert.FromBase64String(b64) : gm.gameOptionsFactory.ToBytes(gm.GameHostOptions ?? gm.CurrentGameOptions, false));
             if (opts == null || gm.CurrentGameOptions == null || opts.GameMode != gm.CurrentGameOptions.GameMode) return;
+            if (some != null && !VanillaPatch.Apply(opts, some)) return;
             // 人が入った時に本編のおすすめの値で上書きされないように
             VanillaGame.MarkCustom(opts);
             VanillaGame.KeepRoomLanguage(opts, gm.CurrentGameOptions);

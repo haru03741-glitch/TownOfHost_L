@@ -1399,19 +1399,389 @@
 704429	704400	I	60	0,180,0.5	JackalHadouHo/Cooldown
 704430	704423	I	0	0,180,0.5	JackalHadouHo/TamaVentCooldown
 704431	704423	I	0	0,180,0.5	JackalHadouHo/EngineerInVentCooldown
+960000		B	0
+960001	960000	B	1			d	ホワイトリストに無い参加者をキックする
+960002	960000	B	1			d	モデレーターは対象外にする
+960020		B	0
+960021	960020	B	0			d	キックせず通知だけする
+960022	960020	B	1			d	モデレーターは対象外にする
+960023	960020	B	1			d	自動廃村/引き分けで終わった試合は記憶しない
+960024	960020	I	0	1,5,1		d	記憶しておく試合数
+960070		B	1
+960071	960070	B	0			d	矛盾した設定を自動で補正する (この試合限定、保存中の設定は変更しない)
+960072	960070	B	1			d	警告をホストのチャットにも流す
+960090		B	0
+960091	960090	I	7	1,30,1		d	他の会議開始メッセージが出てからの待機時間
+960092	960090	B	1			d	会議を始めた人の名前を出す
+960093	960090	B	1			d	誰の死体が見つかったかを出す
+960190		B	1
+960191	960190	B	1			d	何日目かを出す
+960192	960190	B	1			d	会議が始まった理由を出す
+960110		B	1			d	数値オプションの値を直接入力できるボタンを出す
+960250		B	0
+960251	960250	B	1			d	死亡後・観戦中は全員の現在地を表示する
+960270		B	0
+960271	960270	S	0	WordLimitRule.NoHiragana|WordLimitRule.NoKatakana|WordLimitRule.NoKanji|WordLimitRule.NoAlphabet|WordLimitRule.RequiredWord		d	縛りの内容
+960272	960270	S	0	WordLimitPunishment.Warning|WordLimitPunishment.Death		d	違反時の罰
+960273	960270	I	1	0,5,1		d	罰が始まるまでの見逃し回数
+960274	960270	I	2	1,20,1		d	この文字数未満の発言は判定しない
+960275	960270	B	1			d	会議中だけ取り締まる
+960276	960270	B	1			d	ホストだけは死亡させない (警告は入る)
+960180		B	0
+960181	960180	B	1			d	実際の役職と違う嘘のCOも許可する
+960182	960180	B	1			d	/co と /aco は会議中のみ許可する
+960183	960180	I	0	0,10,1		d	1人あたりのCO回数上限 (0で無制限)
+960184	960180	B	0			d	インポスター陣営の役職としてのCOを禁止する
+960185	960180	B	0			d	第三陣営の役職としてのCOを禁止する
+960186	960180	B	0			d	コーヴェン陣営の役職としてのCOを禁止する
+960187	960180	B	0			d	/aco によるCOを禁止する
+960188	960180	B	1			d	/colist を許可する
+66233001		I	30	30,600,5		d	ゲームの継続時間
+66223008		I	0	1,10,0.1		d	攻撃のクールダウン
+66233002		I	18	10,990,5		d	通常のHP
+66233003		I	7	1,100,1		d	通常の攻撃力
+66233005		I	2	0,180,1		d	秒ごとの回復量
+66233004		I	8	0,60,1		d	回復のクールダウン
+66233006		I	15	0,1000,1		d	復活の待機時間
+66233007		I	5	0,5,0.25		d	キルボーナスの乗数
+66233009		B	1			d	プレイヤーは ベントができる
+66233010		B	0			d	ゲーム中のチャット
+67223001		I	27	30,600,10		d	最大の ゲームの長さ
+67223002		I	9	1,60,1		d	キルクールダウン
+67223003		B	1			d	生存しているプレイヤーが 2プレイヤーのみのとき ベントの潜入を阻止する
+67223004		B	1			d	プレイヤーのキルクールダウンが起きているとき、ベントの潜入を阻止する
+67223005		B	1			d	ランダムイベントを有効にする
+67223006		I	6	1,70,1		d	シールドの持続時間
+67223007		I	14	0.1,5,0.1		d	増加時の速度
+67223008		I	9	0.1,5,0.1		d	低下時の速度
+67223009		I	9	1,60,1		d	変化した速度の継続時間
+67223010		I	10	0,1,0.05		d	低下時の視界
+67223011		I	4	1,70,1		d	低下した視界の継続時間
+67223012		B	1			d	時々 ランダムスワップを有効にする
+67223013		B	1			d	1回のキル攻撃でシールドが壊れる
+67223014		B	0			d	ゲーム中のチャット
+67223015		B	0
+67223016	67223015	I	0	2,8,1		d	チームの数
+68213001		I	87	30,3600,10		d	最大の ゲームの長さ
+68213017		I	1	1,10,1		d	プレイヤーの命
+68213002		I	4	1,100,1		d	右カウンターの緑時間の最小値
+68213003		I	4	1,100,1		d	右カウンターの赤時間の最小値
+68213004		I	29	1,100,1		d	右カウンターの緑時間の最大値
+68213005		I	29	1,100,1		d	右カウンターの赤時間の最大値
+68213006		I	4	1,100,1		d	左カウンターの緑時間の最小値
+68213007		I	4	1,100,1		d	左カウンターの赤時間の最小値
+68213008		I	29	1,100,1		d	左カウンターの緑時間の最大値
+68213009		I	29	1,100,1		d	左カウンターの赤時間の最大値
+68213010		I	4	1,100,1		d	中央カウンターの緑時間の最小値
+68213011		I	4	1,100,1		d	中央カウンターの赤時間の最小値
+68213012		I	29	1,100,1		d	中央カウンターの緑時間の最大値
+68213013		I	29	1,100,1		d	中央カウンターの赤時間の最大値
+68213014		I	20	0,50,1		d	Airshipでの緑の追加時間
+68213015		I	10	0,50,1		d	Fungleでの緑の追加時間
+68213016		B	1			d	チュートリアルを有効にする
+68213018		I	28	2,120,1		d	イベントの頻度
+68213019		I	6	0,100,5		d	隠しタイマーの確率
+68213020		I	4	0,100,5		d	2倍タイマーの確率
+68213021		I	10	0,100,5		d	半減タイマーの確率
+68213022		I	8	0,100,5		d	凍結タイマーの確率
+68213023		I	7	0,100,5		d	ベントアクセスの確率
+68213024		I	12	0,100,5		d	通信サボタージュの確率
+68213025		I	3	5,120,5		d	隠しタイマーの継続時間
+68213026		I	4	5,120,5		d	2倍タイマーの継続時間
+68213027		I	4	5,120,5		d	半減タイマーの継続時間
+68213028		I	1	5,120,5		d	凍結タイマーの継続時間
+68213029		I	1	5,120,5		d	ベントアクセスの継続時間
+68213030		I	5	5,120,5		d	通信サボタージュの継続時間
+69213001		I	19	1,90,1		d	ホットポテトの所有者が 毎回 殺害される時間
+69213002		I	19	0.1,5,0.1		d	ホットポテトを所有している プレイヤーの速度
+69213004		I	3	0.25,5,0.25		d	パスの距離
+69213003		B	1			d	ポテト保持者は 接近ではなくキル ボタンで譲渡する
+69213005		I	15	0,60,1		d	Airshipでの 追加時間
+69213006		I	10	0,60,1		d	Fungleでの 追加時間
+69213007		I	3	2,15,1		d	残り人数が少ない場合でも、保有者は最寄りのプレイヤーへの矢印を表示する
+69214001		B	0			d	最初にタスクを終えた人が すぐに勝利する (殺害フェーズをスキップ)
+69214002		B	1			d	次の制限時間に 残り時間を追加する (時間を累積)
+69214003		I	19	1,90,1		d	タスクまたは殺害を行う制限時間
+69214004		I	10	0,60,1		d	キルクールダウン
+69214005		B	1			d	キラーは、まだタスクを終えていないプレイヤーを殺害できる
+69211001		I	60	0,1200,10		d	最大の ゲームの長さ
+69211002		I	0	0,13,1		d	最小の ニュートラルの人数
+69211003		I	2	0,13,1		d	最大の ニュートラルの人数
+69211004		B	1			d	(カスタム) 危険メーターを表示
+69211005		B	1			d	プレイヤーは 各 他の役職を見られる
+69211006		B	0			d	ゲーム中のチャット
+69215001		B	1
+69215002	69215001	B	0			d	敵の旗の 運搬への矢印
+69215003		B	0
+69215004	69215003	B	0			d	味方の旗の 運搬への矢印
+69215005		S	2	CTF_TaggedPlayersGet.SentBackToBase|CTF_TaggedPlayersGet.Killed|CTF_TaggedPlayersGet.TemporarilyOut
+69215021	69215005	I	4	1,30,1		d	送り返す前の時間
+69215006		S	0	CTF_WhenFlagCarrierGetsTagged.FlagIsDropped|CTF_WhenFlagCarrierGetsTagged.FlagIsReturned		d	旗のキャリアーが干渉を受けたときの、旗の行方
+69215007		I	5	0,1,0.05		d	旗のキャリアーの速度低下
+69215008		I	9	0,30,0.5		d	干渉のクールダウン
+69215009		S	0	CTF_GameEndCriteria.PlayXRounds|CTF_GameEndCriteria.FirstToXPoints|CTF_GameEndCriteria.TimeLimit
+69215010	69215009	I	2	1,10,1		d	プレイするラウンドの数
+69215011	69215009	I	2	1,10,1		d	勝利するポイント
+69215012	69215009	I	29	10,900,10		d	制限時間
+69215013		I	5	0.25,5,0.25		d	旗を拾える範囲
+69215014		I	5	0,30,1		d	スポーン保護時間
+69216001		I	1	1,20,1		d	災害の頻度
+69216002		I	4	1,30,1		d	災害の警告時間
+69216003		B	0
+69216004	69216003	I	19	1,120,1		d	同時に有効な災害の最大数
+69216005	69216003	S	2	ND_LimitReachedOptions.OnlySpawnInstantDisasters|ND_LimitReachedOptions.RemoveRandom|ND_LimitReachedOptions.RemoveOldest
+69216006	69216005	B	1			d	雷雨の削除を選ぶ
+69216007		B	0			d	ゲーム中のチャット
+69216008		S	2	ND_DisasterSpawnModes.AllOnPlayers|ND_DisasterSpawnModes.AllOnRandomPlaces|ND_DisasterSpawnModes.OnPlayersAndRandomPlaces		d	災害の発生モード
+69216009		I	10	0,100,5		d	{disaster}の出現確率
+69216010		I	10	0,100,5		d	{disaster}の出現確率
+69216011		I	10	0,100,5		d	{disaster}の出現確率
+69216012		I	10	0,100,5		d	{disaster}の出現確率
+69216013		I	10	0,100,5		d	{disaster}の出現確率
+69216014		I	10	0,100,5		d	{disaster}の出現確率
+69216015		I	10	0,100,5		d	{disaster}の出現確率
+69216016		I	10	0,100,5		d	{disaster}の出現確率
+69216017		I	10	0,100,5		d	{disaster}の出現確率
+69216100		I	29	1,120,1		d	地震の継続時間
+69216101		I	3	0.05,2,0.05		d	地震付近のプレイヤーの速度
+69216200		I	1	0.5,5,0.5		d	溶岩が流れるまでの遅れ
+69216201		I	4	1,120,1		d	溶岩の流れが完了してから消滅するまでの時間
+69216300		I	19	1,120,1		d	竜巻の継続時間
+69216301		B	0			d	竜巻は 壁を通過する
+69216302		I	8	0,10,0.25		d	竜巻の移動速度
+69216303		I	4	1,30,1		d	竜巻の角度が 変化する頻度
+69216400		I	19	1,120,1		d	雷雨の継続時間
+69216401		I	2	1,20,1		d	落雷の頻度
+69216500		I	29	1,120,1		d	砂嵐の継続時間
+69216501		I	4	0,1,0.05		d	砂嵐の内側にいるプレイヤーの視界
+69216600		I	7	0.25,10,0.25		d	津波の移動速度
+69217001		I	19	0.05,3,0.05		d	全体の時間倍率 (難易度調整用)
+69217002		I	4	1,30,1		d	最初の2プレイヤーが正しい部屋に入ったときにセットされる制限時間(秒)
+69217003		I	1	0,90,1		d	各プレイヤーが ベントができる回数
+69217004		B	1			d	到達すべき部屋の名前を表示する
+69217005		B	0			d	到達すべき部屋への矢印を表示する
+69217006		B	0			d	正しい部屋に入った 最後のプレイヤーは 殺害されない
+69217007		B	1			d	最初の 2プレイヤーが 正しい部屋に入ったとき 制限時間を短くしない
+69217008		B	0			d	時間切れのとき 部屋の外側にいるプレイヤーを殺害しない
+69217009		B	0
+69217010	69217009	I	9	1,100,1		d	勝利に必要なポイント数
+69219001		B	1
+69219002	69219001	S	1	KOTZ.PNTO.Less|KOTZ.PNTO.More		d	優先
+69219003		I	0	2,7,1		d	チームの数
+69219004		I	0	1,4,1		d	ゾーンの数
+69219005		B	1
+69219006	69219005	I	4	10,120,5		d	ゾーン移動の間隔
+69219007	69219005	B	0			d	すべてのゾーンが一度に移動する (無効な場合、ゾーンの移動タイミングを均等にずらす)
+69219008	69219005	I	5	0,30,1		d	ゾーン移動後のダウンタイム (ダウンタイム中、ゾーンは 中立に留まる)
+69219009		I	4	1,30,1		d	リスポーン時間
+69219010		I	9	1,60,1		d	干渉のクールダウン
+69219011		B	1
+69219012	69219011	I	9	30,300,10		d	勝利に必要なポイント数
+69219013		B	1
+69219014	69219013	I	29	10,900,10		d	ゲーム時間の上限
+69219015		I	5	0,30,1		d	スポーン時の保護時間
+69220001		I	25	5,120,1		d	Free For All (FFA) イベントの最大時間
+69220002		I	2	1,50,1		d	イージー難易度のラウンド数
+69220003		I	2	1,50,1		d	イージーラウンドで出題する問題数
+69220004		I	2	1,50,1		d	イージーラウンドで生き延びるために必要な正解数
+69220005		I	10	5,120,1		d	イージーラウンドで各問題に回答する制限時間
+69220006		I	2	1,50,1		d	ミディアム難易度のラウンド数
+69220007		I	2	1,50,1		d	ミディアムラウンドで出題する問題数
+69220008		I	2	1,50,1		d	ミディアムラウンドで生き延びるために必要な正解数
+69220009		I	10	5,120,1		d	ミディアムラウンドで各問題に回答する制限時間
+69220010		I	2	1,50,1		d	Quiz.Settings.Rounds.Hard
+69220011		I	2	1,50,1		d	ハードラウンドで出題する問題数
+69220012		I	2	1,50,1		d	ハードラウンドで生き延びるために必要な正解数
+69220013		I	10	5,120,1		d	ハードラウンドで各問題に回答する制限時間
+69220014		B	0			d	ゲーム中のチャットを許可
+69221001		B	1			d	プレイヤーは他人のポイントを確認できる
+69221002		I	4	1,7,1		d	ラウンド1のグループ数
+69221003		I	7	1,60,1		d	ラウンド1で選択にかけられる時間
+69221004		I	9	1,100,1		d	ラウンド1で次へ進むために必要なポイント数
+69221005		I	9	1,15,1		d	ラウンド2の最小プレイヤー数
+69221006		I	2	1,10,1		d	スーパーポイントをノーマルポイントに変換する倍率
+69221007		I	24	1,60,1		d	ラウンド2で選択にかけられる時間
+69221008		I	39	1,60,1		d	ラウンド2でアイテムを購入できる時間
+69221009		I	4	1,100,1		d	「バカ」で失わせるポイント数
+69221010		I	19	1,60,1		d	ラウンド3で選択にかけられる時間
+69221011		I	4	1,15,1		d	ラウンド4の最大プレイヤー数
+69221012		I	5	0,100,1		d	精神探偵が失敗する確率
+69221013		I	4	1,100,1		d	ブラインドガスの価格
+69221014		I	1	1,100,1		d	マーチャントダイスの価格
+69221015		I	5	1,100,1		d	投げ縄の価格
+69221016		I	3	1,100,1		d	ポイント倍化の価格
+69221017		I	2	1,100,1		d	バカの価格
+69221018		I	1	1,100,1		d	精神探偵の価格
+69222001		I	8	1,12,1		d	イベントリースロットの数
+69222002		I	29	1,120,1		d	スピードポーションの持続時間
+69222003		I	19	1,120,1		d	透明化ポーションの持続時間
+69222004		I	14	1,120,1		d	復活の時間
+69222005		I	2	1,60,1		d	鉄の生成間隔
+69222006		I	9	1,60,1		d	金の生成間隔
+69222007		I	19	1,60,1		d	エメラルドの生成間隔
+69222008		I	24	1,60,1		d	ダイヤモンドの生成間隔
+69222009		I	17	5,300,5		d	猶予期間の持続
+69222010		I	4	1,60,1		d	ダメージ後の 癒しのクールダウン
+69222011		I	19	1,100,1		d	最大の体力
+69222012		I	9	1,60,1		d	トラップ効果の持続時間
+69222013		I	19	1,100,1		d	TNTのダメージ
+69222014		I	9	1,100,1		d	TNTのベッドへのダメージ
+69222015		I	11	0.25,10,0.25		d	TNTの範囲
+69222016		I	11	0.25,10,0.25		d	トラップの発動範囲
+69222017		I	9	0.25,10,0.25		d	癒しのプールの範囲
+69222018		I	3	0.25,10,0.25		d	ショップ および アイテム生成の 拾う範囲
+69222019		I	3	0.25,10,0.25		d	ベッドの破壊 および ベッドの保護 範囲
+69222020		I	5	1,10,0.05		d	鉄の防具の 被ダメージ
+69222021		I	20	1,10,0.05		d	ダイヤモンドの防具の 被ダメージ
+69222022		I	4	0.1,3,0.1		d	スピードポーションの速度増加
+69222023		I	4	0.1,1,0.1		d	罠にかかったプレイヤーの 速度の減少
+69222024		I	4	0,1,0.05		d	罠にかかったプレイヤーの 視界
+69222025		I	10	1,10,0.1		d	木製の剣の ダメージ乗算
+69222026		I	30	1,10,0.1		d	鉄の剣の ダメージ乗算
+69222027		I	60	1,10,0.1		d	ダイヤモンドの剣の ダメージ乗算
+69222028		B	0			d	サドン デス
+69222029		I	29	10,900,10		d	全ベッドが壊れるまでの時間
+69223001		B	1			d	オンにすると トラックの進行方向を反転
+69223002		I	9	1,100,1		d	勝利に必要な周回数
+69223003		B	0			d	各周回の最下位プレイヤーを脱落させる
+69223004		B	1
+69223005	69223004	I	9	1,60,1		d	パワーアップの出現頻度
+69223006	69223004	I	4	1,60,1		d	パワーアップ効果の持続時間
+69223007	69223004	I	19	0.25,10,0.25		d	パワーアップ効果の範囲
+69223008	69223004	I	4	0.05,1,0.05		d	スモークによるスピード低下量
+69223009	69223004	I	14	0.05,3,0.05		d	エナジードリンクのスピード上昇量
+69223010	69223004	I	9	0.1,5,0.1		d	パワーアップの取得範囲
+69224001		I	59	1,300,1		d	初期の制限時間
+69224002		I	10	0,60,1		d	誰も死ななかったときの制限時間短縮量
+69224003		I	10	0,300,1		d	Extra Time on Airship
+69224004		I	5	0,300,1		d	Extra Time on Fungle
+69224005		B	1			d	各部屋の現在の人数を表示する
+69224006		I	9	1,300,1		d	制限時間の下限
+69224007		I	9	1,30,1		d	各部屋に必要な最大人数
+69224008		I	0	1,10,1		d	勝者となれる最大人数
+69224009		B	0			d	ゲーム中のチャット
+69225001		I	15	0.25,10,0.25		d	雪玉の投擲速度
+69225002		I	4	1,30,1		d	初期の雪玉獲得頻度
+69225003		I	4	1,10,1		d	初期所持できる雪玉の上限
+69225004		I	9	1,20,1		d	初期所持できるコインの上限
+69225005		B	1
+69225006	69225005	I	19	15,1800,15		d	ゲーム終了までの時間
+69225007		B	1
+69225008	69225007	I	4	1,100,1		d	勝利に必要なポイント数
+69225009		I	2	1,20,1		d	{powerup} の価格 (コイン)
+69225010		I	0	1,20,1		d	{powerup} の価格 (コイン)
+69225011		I	1	1,20,1		d	{powerup} の価格 (コイン)
+69225012		I	9	0.1,2,0.1		d	雪玉の大きさ
+19800		S	2	ConfirmEjections.None|ConfirmEjections.Team|ConfirmEjections.Role		d	追放の確認 モード
+19810		B	1			d	追放時に 残り インポスター を表示する
+19811		B	1			d	追放時に 残り ニュートラル キラー を表示する
+19816		B	1			d	追放時に 残り カヴン を表示する
+44443		B	0			d	匿名の 邪悪 プレイヤー数
+19812		B	1			d	追放されたプレイヤーの役職が どの陣営にいるかを表示する
+19813		B	1			d	追放時に エゴイスト を確認する
+19815		B	1			d	追放時に ラバーズ を確認する
+19817		B	1			d	いくつかの役職の (ジェスター、処刑人、免罪士、など。) 異なる 追放メッセージを表示する
+707703		I	0	0,50,1		d	勝利優先順位をすべて一括設定
+707700		I	0	0,50,1		d	%role%の勝利優先順位
+707701		I	0	0,50,1		d	%role%の勝利優先順位
+707702		I	0	0,50,1		d	%role%の勝利優先順位
 19900		B	0		RandomMapsMode
+19910	19900	I	0	0,100,5		d	マップが The Skeldである確率
+19911	19900	I	0	0,100,5		d	マップが MIRA HQである確率
+19912	19900	I	0	0,100,5		d	マップが Polusである確率
+19914	19900	I	0	0,100,5		d	マップが dlekS ehTである確率
+19913	19900	I	0	0,100,5
+19922	19900	I	0	0,100,5
+19915	19913	I	9	1,15,1		d	Airship に必要な最低人数
+19923	19922	I	7	1,15,1		d	The Fungle に必要な最低人数
+20782		B	0
+20783	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+20784	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+20785	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+20786	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+20787	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+20788	20782	I	24	0.05,3,0.05		d	{map} でのプレイヤー速度
+22000		B	0		MapOption_Skeld/RandomSpawn|MapOption_MiraHQ/RandomSpawn|MapOption_Polus/RandomSpawn|MapOption_Airship/RandomSpawn|MapOption_Fungle/RandomSpawn
+22010	22000	B	0			d	追加のスポーン位置 (Airship)
+22011	22000	B	0
+22012	22011	S	0	CustomSpawnPointsMode.Mix|CustomSpawnPointsMode.Only		d	地点の使い方
+22100		B	0			d	電気室の構造変化 (Airship)
 22110		B	0		MapOption_Airship/DisableAirshipMovingPlatform
+22130		B	0			d	Fungleの胞子トリガーを無効化
+22305		B	0		MapOption_Fungle/FungleCanUseZipline
+22308	22305	B	0		MapOption_Fungle/FungleCanUseZipline/FungleCanUseZiplineFromTop
+22310	22305	B	0		MapOption_Fungle/FungleCanUseZipline/FungleCanUseZiplineFromUnder
+22316	22305	B	0			d	クルーメイトの ジップラインを無効化
+22318	22305	B	0			d	インポスターの ジップラインを無効化
+22320	22305	B	0			d	ニュートラルの ジップラインを無効化
+22322	22305	B	0			d	カヴンの ジップラインを無効化
+22120		B	0		MapOption_Polus/ResetDoorsEveryTurns|MapOption_Airship/ResetDoorsEveryTurns|MapOption_Fungle/ResetDoorsEveryTurns
+22122	22120	S	2	AllOpen|AllClosed|RandomByDoor	MapOption_Polus/ResetDoorsEveryTurns/DoorsResetMode|MapOption_Airship/ResetDoorsEveryTurns/DoorsResetMode|MapOption_Fungle/ResetDoorsEveryTurns/DoorsResetMode
+60503		B	0
+60504	60503	I	10	0.5,10,0.25		d	MIRA HQの 除染時間
+60509	60503	I	10	0.5,10,0.25		d	MIRA HQの 除染ドアが 開く時間
+60505	60503	I	10	0.5,10,0.25		d	Polusの 除染時間
+60510	60503	I	10	0.5,10,0.25		d	Polusの 除染ドアが 開く時間
+60506		I	0	0,60,0.5		d	Polusでの追加キルクールダウン
+60507		I	0	0,60,0.5		d	Airshipでの追加キルクールダウン
+60508		I	0	0,60,0.5		d	Fungleでの追加キルクールダウン
 22200		B	0		CommsCamouflage
+22202	22200	B	1			d	Fungleでは 無効化
+22201	22200	B	0			d	MIRA HQでは 無効化
+22203	22200	B	0
+22204	22203	B	0
+22205	22204	I	10	0,100,5		d	カモフラージュの確率
+22206	22203	B	0
+22207	22206	I	1	1,10,1		d	カモフラージュの頻度
+22208	22203	B	0
+22209	22208	I	2	1,30,1		d	ゲームごとのカモフラージュ回数の上限
+22210	22208	I	0	1,10,1		d	ラウンドごとのカモフラージュ回数の上限
+22211		B	1			d	すべてのプレイヤーが カモフラージュ中 同じ速度になる
+22212		B	1			d	1 ラウンド目はカモフラージュしない
+22300		B	0			d	カモフラージュの間 死体の通報を無効化
 22400		B	0
 22405	22400	I	29	1,60,1	ModifySabotageCooldown/SabotageCooldown
-22410		B	0
+22410		B	0		MapOption_Skeld/SabotageTimeControl|MapOption_MiraHQ/SabotageTimeControl|MapOption_Polus/SabotageTimeControl|MapOption_Airship/SabotageTimeControl|MapOption_Fungle/SabotageTimeControl
+22418	22410	I	25	5,90,1	MapOption_Skeld/SabotageTimeControl/ReactorTimeLimit
+22419	22410	I	25	5,90,1	MapOption_Skeld/SabotageTimeControl/O2TimeLimit
+22422	22410	I	40	5,90,1	MapOption_MiraHQ/SabotageTimeControl/ReactorTimeLimit
+22423	22410	I	40	5,90,1	MapOption_MiraHQ/SabotageTimeControl/O2TimeLimit
+22424	22410	I	55	5,90,1	MapOption_Polus/SabotageTimeControl/ReactorTimeLimit
+22425	22410	I	85	5,90,1	MapOption_Airship/SabotageTimeControl/ReactorTimeLimit
+22426	22410	I	55	5,90,1	MapOption_Fungle/SabotageTimeControl/ReactorTimeLimit
 22427	22410	I	5	5,90,1	MapOption_Fungle/SabotageTimeControl/FungleMushroomMixupDuration
 22500		B	0		LightsOutSpecialSettings
 60551	22500	B	0		BlockDisturbancesToSwitches
 22510	22500	B	0		MapOption_Airship/LightsOutSpecialSettings_Airship/DisableAirshipViewingDeckLightsPanel
 22511	22500	B	0		MapOption_Airship/LightsOutSpecialSettings_Airship/DisableAirshipGapRoomLightsPanel
 22512	22500	B	0		MapOption_Airship/LightsOutSpecialSettings_Airship/DisableAirshipCargoLightsPanel
+22520		S	0	SabotageTimeLimitWinners.Imps|SabotageTimeLimitWinners.NKs|SabotageTimeLimitWinners.Coven
+22521	22520	S	0	SabotageTimeLimitWinners.Imps|SabotageTimeLimitWinners.NKs|SabotageTimeLimitWinners.Coven		d	選択したチームが全滅した場合に勝利するチーム
+22530		B	0
+22531	22530	B	0			d	「酸素マスクを掴む」を有効にする (通信サボタージュから呼び出す。通常の通信妨害はボタンを2回押す)
+22601		B	1			d	不要なシールドアニメーションを無効化
+22602		B	1			d	推測のキルアニメーションを無効化
+22604		B	1
+22605	22604	B	0			d	すべての 変身アニメーションを無効化
+22650		S	0	ColoredOff|ColoredOn	DisableTaskWin
+22651		B	1			d	すべての クルーメイトが 死亡した場合 タスクの勝利を無効化
+22652		B	1			d	すべての 生存している クルーメイトが 変換された場合 タスクの勝利を無効化
+22700		B	0			d	会議を無効化
 22800		B	0		DisableSabotage
+22801	22800	B	0			d	リアクターのサボタージュを無効化 (The Skeld & MIRA HQ)
+22802	22800	B	0			d	耐震装置のサボタージュ リセットを無効化 (Polus)
+22803	22800	B	0			d	衝突回避コースのサボタージュを無効化 (Airship)
+22804	22800	B	0		DisableSabotage/DisableSabotage.O2
+22805	22800	B	0		DisableSabotage/DisableSabotage.Comms
+22806	22800	B	0		DisableSabotage/DisableSabotage.Lights
+22807	22800	B	0		DisableSabotage/DisableSabotage.Mushroom
+22810	22800	B	0		DisableSabotage/DisableSabotage.Doors
+22811		B	0			d	/whisper コマンドを無効化
+22812		B	0			d	/spectate コマンドを無効化
+22813		B	0			d	/8ball コマンドを無効化
+22814		B	0			d	/votestart コマンドを無効化
+22815		B	1			d	1v1 ではベントを無効化
+22816		B	0			d	1v1 ではサボタージュを無効化
 22900		B	0
 22905	22900	B	0		MapOption_Skeld/DisableDevices
 22906	22905	B	0		MapOption_Skeld/DisableDevices/DisableAdmin
@@ -1429,6 +1799,7 @@
 22918	22915	B	0		MapOption_Airship/DisableDevices/DisableCamera
 22919	22915	B	0		MapOption_Airship/DisableDevices/DisableVital
 22925	22900	B	0		MapOption_Fungle/DisableDevices
+22926	22925	B	0			d	双眼鏡を無効化
 22927	22925	B	0		MapOption_Fungle/DisableDevices/DisableVital
 22920	22900	B	0		IgnoreConditions
 22921	22920	B	0		IgnoreConditions/IgnoreImpostors
@@ -1436,17 +1807,165 @@
 22923	22920	B	0		IgnoreConditions/IgnoreCrewmates
 22928	22920	B	0		IgnoreConditions/IgnoreMadmates
 22924	22920	B	0		IgnoreConditions/IgnoreAfterAnyoneDied
+960130		B	0		DeviceTimeLimit
+960131	960130	S	0	DeviceTimeLimit.PerGame|DeviceTimeLimit.PerMeeting	DeviceTimeLimit/DeviceTimeLimitReset
+960132	960130	I	12	0,300,5	DeviceTimeLimit/DeviceTimeLimitAdmin
+960133	960130	I	12	0,300,5	DeviceTimeLimit/DeviceTimeLimitCamera
+960134	960130	I	12	0,300,5		d	ドアログの使用上限 (0=無制限)
+960135	960130	I	12	0,300,5	DeviceTimeLimit/DeviceTimeLimitVital
+960136	960130	B	1			d	使用時間が尽きたら本人に知らせる
+23850		B	0
+23854	23850	S	18	pet_Goose|pet_Bedcrab|pet_DancingSkeletonPet|pet_BredPet|pet_YuleGoatPet|pet_Bush|pet_Charles|pet_ChewiePet|pet_clank|pet_coaltonpet|pet_Creb|pet_Cube|pet_lny_dragon|pet_Doggy|pet_Ellie|pet_Strawb|pet_frankendog|pet_D2GhostPet|pet_test|pet_GuiltySpark|pet_Stickmin|pet_HamPet|pet_Hamster|pet_Alien|pet_poro|pet_HamPet|pet_Crow|pet_Lava|pet_Crewmate|pet_Mister|pet_nancy|pet_napstamate|pet_Pip|pet_pocketCircuitCar|pet_D2PoukaPet|pet_Pusheen|pet_Pate|pet_Rammy|pet_Robot|pet_Snow|pet_spaceCat|pet_Squig|pet_Stormy|pet_nuggetPet|pet_Charles_Red|pet_UFO|pet_D2WormPet|pet_RANDOM_FOR_EVERYONE		d	全員に割り当てる ペット
+23852		B	0			d	死体の匿名化
+23861		B	0			d	全員が 死んだプレイヤーの役職を見られる
+23851		B	1
+23864	23851	B	1			d	ニュートラル 殺害の (非同期) 役職も (実験的)
+23867		B	1			d	会議中の対象選択に 投票欄の木槌ボタンを使う (バニラクライアントでも使える)
+23865		B	1
+23866	23865	B	0			d	Even For Guessing (may disconnect the host on vanilla servers)
+24015		B	0			d	ゲーム中のチャット
+23853		B	0
+23855	23853	B	0			d	通常のクルー以外も含め クルー系役職をエンジニアに上書きする
+23856	23853	B	0			d	モグラたたき
+23857		B	0
+23858	23857	B	0			d	ニュートラル キラーが生きている場合でも 出現する
+23859	23857	I	6	1,14,1		d	出現に必要な生存プレイヤー数の最小値
+23860		B	0			d	エイプリルフール モード
 23000		B	0		DisableTasks/DisableShortTasks
+23001	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.VentCleaning
+23002	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.CalibrateDistributor
+23003	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.ChartCourse
+23004	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.StabilizeSteering
+23005	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.CleanO2Filter
+23006	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.UnlockManifolds
+23007	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.PrimeShields
+23008	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.MeasureWeather
+23009	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.BuyBeverage
+23010	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.AssembleArtifact
+23011	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.SortSamples
+23012	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.ProcessData
+23013	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.RunDiagnostics
+23014	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.RepairDrill
+23015	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.AlignTelescope
+23016	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.RecordTemperature
+23017	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.FillCanisters
+23018	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.MonitorOxygen
+23019	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.StoreArtifacts
+23020	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.PutAwayPistols
+23021	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.PutAwayRifles
+23022	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.MakeBurger
+23023	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.CleanToilet
+23024	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.Decontaminate
+23025	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.SortRecords
+23026	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.FixShower
+23027	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.PickUpTowels
+23028	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.PolishRuby
+23029	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.DressMannequin
+23030	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.RoastMarshmallow
+23031	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.CollectSamples
+23032	23000	B	0		DisableTasks/DisableShortTasks/DisableTask.ReplaceParts
 23100		B	0		DisableTasks/DisableCommonTasks
+23101	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.SwipeCard
+23102	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.FixWiring
+23103	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.EnterIdCode
+23104	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.InsertKeys
+23105	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.ScanBoardingPass
+23106	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.CollectVegetables
+23107	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.MineOres
+23108	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.ExtractFuel
+23109	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.CatchFish
+23110	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.PolishGem
+23111	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.HelpCritter
+23112	23100	B	0		DisableTasks/DisableCommonTasks/DisableTask.HoistSupplies
 23150		B	0		DisableTasks/DisableLongTasks
+23151	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.SubmitScan
+23152	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.UnlockSafe
+23153	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.StartReactor
+23154	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.ResetBreakers
+23155	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.AlignEngineOutput
+23156	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.InspectSample
+23157	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.EmptyChute
+23158	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.ClearAsteroids
+23159	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.WaterPlants
+23160	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.OpenWaterways
+23161	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.ReplaceWaterJug
+23162	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.RebootWifi
+23163	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.DevelopPhotos
+23164	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.RewindTapes
+23165	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.StartFans
+23166	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.FixAntenna
+23167	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.BuildSandcastle
+23168	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.CrankGenerator
+23169	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.MonitorMushroom
+23170	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.PlayVideogame
+23171	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.TuneRadio
+23172	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.TestFrisbee
+23173	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.LiftWeights
+23174	23150	B	0		DisableTasks/DisableLongTasks/DisableTask.CollectShells
 23200		B	0		DisableTasks/DisableOtherTasks
+23205	23200	B	0		DisableTasks/DisableOtherTasks/DisableTask.UploadData
+23206	23200	B	0		DisableTasks/DisableOtherTasks/DisableTask.EmptyGarbage
+23207	23200	B	0		DisableTasks/DisableOtherTasks/DisableTask.FuelEngines
+23208	23200	B	0		DisableTasks/DisableOtherTasks/DisableTask.DivertPower
+23209	23200	B	0		DisableTasks/DisableOtherTasks/DisableTask.FixWeatherNode
+19700		B	0
+19710	19700	B	0			d	クルーメイト を推測できる
+19711	19700	B	0			d	インポスター を推測できる
+19712	19700	B	0			d	ニュートラル キラー を推測できる
+19713	19700	B	0			d	受け身のニュートラル を推測できる
+19735	19700	B	0			d	カヴン を推測できる
+19719	19700	B	0			d	裏切りの属性のプレイヤーを推測できる
+19714	19700	B	1			d	アド-オン を推測できる
+19715	19700	B	1			d	クルーメイトが クルーメイトの役職を推測できる
+19716	19700	B	1			d	インポスターが インポスターの役職を推測できる
+19720	19700	I	14	1,15,1		d	1会議あたりの殺害回数の上限
+19721	19700	I	14	1,15,1		d	1ゲームあたりの殺害回数の上限
+19722	19700	B	0
+19723	19722	I	14	1,15,1		d	インポスター推測者の殺害回数の最小値
+19724	19722	I	14	1,15,1		d	インポスター推測者の殺害回数の最大値
+19725	19722	I	14	1,15,1		d	ニュートラル推測者の殺害回数の最小値
+19726	19722	I	14	1,15,1		d	ニュートラル推測者の殺害回数の最大値
+19727	19722	I	14	1,15,1		d	クルーメイト推測者の殺害回数の最小値
+19728	19722	I	14	1,15,1		d	クルーメイト推測者の殺害回数の最大値
+19729	19722	I	14	1,15,1		d	カヴン推測者の殺害回数の最小値
+19730	19722	I	14	1,15,1		d	カヴン推測者の殺害回数の最大値
+19718		B	0			d	推測者は 間違っても死亡しない
+19799		B	1			d	推測者は 議論タイム中に推測ができる
+44444		B	0			d	「誤推理」を死因として扱う
 23300		B	0		SyncButtonMode
 23310	23300	I	10	0,100,1	SyncButtonMode/SyncedButtonCount
 23400		B	0		AllAliveMeeting
 23410	23400	I	9	1,300,1	AllAliveMeeting/AllAliveMeetingTime
+44428		B	1
+44429	44428	B	1			d	生存しているインポスターの人数を表示する
+44430	44428	B	1			d	生存しているマッドメイトの人数を表示する
+44431	44428	B	1			d	生存している変換済みプレイヤーの人数を表示する (マッドメイトを除く)
+44432	44428	B	1			d	生存しているキルできないニュートラルの人数を表示する
+44433	44428	B	1			d	生存しているニュートラルキラーの人数を表示する
+44434	44428	B	1			d	生存しているカヴンの人数を表示する
+44435	44428	B	1			d	生存しているクルーメイトの人数を表示する
+44436	44428	B	1			d	ロマンチック ペアの状態を表示する
+44437	44428	B	1			d	ラバーズ ペアの状態を表示する
+44438	44428	B	1			d	完了したタスクの数を表示する
+44442	44428	I	0	1,15,1		d	このコマンドを使用するための 生存プレイヤーの最小数
+44439		B	1			d	会議で 追放された役職を見られる
+44440		B	0			d	全員が 死因を見られる
+44441		B	1			d	ホストは 他の人によって入力されたコマンドを見られる
+44451		B	0
+44452	44451	I	4	0.5,3.5,0.25		d	ロビーキルの距離
+44453		B	0
+44454	44453	I	4	1,30,1		d	┗ 死体の数
+44455	44453	I	5	0.5,10,0.5		d	┗ 死体の散らばり半径
+44445		B	0
+44446	44445	B	1			d	インポスター陣営の役職構成を通知する
+44447	44445	B	1			d	第三陣営 (ニュートラル) の役職構成を通知する
+44448	44445	B	1			d	コヴン陣営の役職構成を通知する
+44449	44445	B	0			d	クルーメイト陣営の役職構成を通知する
+44450	44445	B	1			d	会議画面の右上にも常時表示する (ホストのみ・インポスター/ニュートラル/コヴンに限る)
 23500		B	0		AdditionalEmergencyCooldown
 23510	23500	I	0	1,15,1	AdditionalEmergencyCooldown/AdditionalEmergencyCooldownThreshold
 23511	23500	I	0	1,60,1	AdditionalEmergencyCooldown/AdditionalEmergencyCooldownTime
+23512		B	1			d	会議で「Xが投票しました。残りY人。」メッセージを無効化
 23600		B	0		VoteMode
 23610	23600	S	0	Default|Suicide|SelfVote	VoteMode/WhenSkipVote
 23611	23610	B	0		VoteMode/WhenSkipVote/WhenSkipVoteIgnoreFirstMeeting
@@ -1456,7 +1975,39 @@
 23750	23600	S	0	TieMode.Default|TieMode.All|TieMode.Random	VoteMode/WhenTie
 23800		B	0		LadderDeath
 23810	23800	S	0	Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	LadderDeath/LadderDeathChance
+23820		I	19	1,100,1		d	/8ballコマンドの応答数（カスタム翻訳ファイルで応答を追加できます。定義していない番号は空の応答になります）
+23821		B	1			d	/anagramコマンドを使えるようにする
+23899		B	1			d	攻撃がまもりを上回った時だけキルが通るようにする
 23900		B	0		FixFirstKillCooldown
 23901		B	0		FirstTurnMeeting
 23902	23901	B	0		FirstTurnMeeting/FirstTurnMeetingCantability
+23903	23901	B	1			d	強制会議中は投票を無効にする
+23950		I	9	1,60,1		d	開始時のキルクールダウン
+23951		I	49	0.5,60,0.5		d	キルクールダウン
+24000		B	0			d	前回のゲームで 最初に殺された人を 保護する
+24100		I	4	0.1,0.45,0.05		d	キルフラッシュの間隔
+24450		B	0			d	各ニュートラル役職に 独自の公開画面を持たせる
+19431		I	4	1,30,1		d	ドラフトでプレイヤーごとに選択できる役職の最大数
+19435		B	0			d	ドラフト候補の抽選時に 役職生成確率を加味する
+19436		B	0			d	ドラフトに非クルー役職（インポスター・ニュートラル・コーヴン）を含める
+24451		B	0			d	役職テキストのサイズを大きくする
+24557		B	0			d	タスク数カウントの動的カラー
+24452		B	1			d	生存時に タスク数を表示する
+24453		B	1			d	死亡時に タスク数を表示する
+24454		B	0			d	現在のゲームモードの中に 自然災害 ゲームモードを 統合する
+24455		B	0
+24456	24455	I	44	20,3600,20		d	ゲーム制限時間
+24457	24455	B	0			d	会議中もゲーム制限時間を消費する
+19437		B	0
+19438	19437	I	10	0,1.3,0.05		d	{team} のベント内ビジョン
+19439	19437	I	10	0,1.3,0.05		d	{team} のベント内ビジョン
+19441	19437	I	0	0,1.3,0.05		d	{team} のベント内ビジョン
+19445	19437	I	10	0,1.3,0.05		d	{team} のベント内ビジョン
+24300		B	1			d	幽霊は他人の役職を確認できる
+24400		B	1			d	幽霊は他人の投票色を確認できる
+24500		B	1			d	幽霊は死因を確認できる
+90		B	1
+91	90	S	0	AFKConsequence.Nothing|AFKConsequence.Shield|AFKConsequence.Suicide|AFKConsequence.Kick		d	AFKプレイヤーへの対応
+92	90	I	0	1,15,1		d	AFK検出を有効にする 生存プレイヤー最小人数
+93	90	B	0			d	ゲーム開始時に AFK検出を有効にする
 -1001	9300	I	0	0,0,1	MeetingSheriff/cantaskcount

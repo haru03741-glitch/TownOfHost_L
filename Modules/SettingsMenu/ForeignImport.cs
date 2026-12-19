@@ -106,9 +106,10 @@ internal static class ForeignImport
                 // 枠を分けたファイルは、ファイル名の番号が枠の番号
                 int first = Regex.Match(Path.GetFileNameWithoutExtension(file), @"^Preset_(\d{1,2})\z") is { Success: true } m ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
                 var contents = new HashSet<string>();
+                var spawns = CustomSpawns(file);
                 for (int i = 0; i < slots.Count; i++)
                 {
-                    var result = ForeignPreset.Convert(table, slots[i], TargetOf);
+                    var result = ForeignPreset.Convert(table, slots[i], TargetOf, spawns);
                     // 手を付けていない枠・写せる役職が 1 つも無い枠・前の枠と同じ中身は作らない
                     if (!result.Changed || result.Roles == 0) continue;
                     var body = Body(result, null);
@@ -123,6 +124,22 @@ internal static class ForeignImport
             }
             catch (Exception e) { failed++; Logger.Warn($"{file} を読めません: {e.Message}", Tag); }
         }
+    }
+
+    // 自分で決めたスポーンの場所は、設定とは別のファイル (保存のフォルダの 1 つ上・受け渡しのフォルダなら隣) にある
+    private static Dictionary<int, List<ForeignPreset.Pin>> CustomSpawns(string file)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(file));
+            foreach (var d in new[] { dir, Path.GetDirectoryName(dir) })
+            {
+                var path = d == null ? null : Path.Combine(d, "CustomSpawns.txt");
+                if (path != null && File.Exists(path) && new FileInfo(path).Length <= MaxJson) return ForeignPreset.ParseCustomSpawns(File.ReadAllText(path));
+            }
+        }
+        catch (Exception e) { Logger.Info($"スポーンの場所を読めません: {e.Message}", Tag); }
+        return null;
     }
 
     private static IEnumerable<string> Roots()
@@ -185,9 +202,18 @@ internal static class ForeignImport
         var sb = new StringBuilder();
         foreach (var (key, value) in result.Values.OrderBy(v => v.Key, StringComparer.Ordinal))
             if (OptionItem.TryGetByKey(key, out var o) && value != o.DefaultValue) PresetStore.AppendValue(sb, key, value);
-        PresetStore.AppendVanilla(sb, vanilla);
+        // 書き出しの文字列には本編の設定が丸ごと入っているので、そちらを優先する
+        PresetStore.AppendVanilla(sb, string.IsNullOrEmpty(vanilla) ? VanillaPatch.Write(result.Vanilla) : vanilla);
+        PresetStore.AppendSpawns(sb, result.Spawns.ToDictionary(m => m.Key, m => m.Value.Select((p, i) => new SpawnEditorKit.SpawnPoint
+        {
+            Name = SpawnName(p.Name), Color = i, X = (float)p.X, Y = (float)p.Y,
+        }).ToList()));
         return sb.ToString();
     }
+
+    // 部屋の名前の鍵なら本編の訳に直す
+    private static string SpawnName(string name) =>
+        Enum.TryParse<StringNames>(name, out var s) && Enum.IsDefined(s) && TranslationController.InstanceExists ? TranslationController.Instance.GetString(s) : (name ?? "").RemoveHtmlTags();
 
     private static string Save(string name, ForeignPreset.Table table, ForeignPreset.Result result, string body, out bool exists)
     {
@@ -212,6 +238,7 @@ internal static class ForeignImport
         if (r.Renamed.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Renamed"), r.Renamed.Count, string.Join(", ", r.Renamed.Select(x => $"{x.from.RemoveHtmlTags()} → {Tr(x.to)}"))));
         int dropped = r.Dropped.Values.Sum();
         if (dropped > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Dropped"), dropped));
+        if (r.DroppedRoom.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.DroppedRoom"), r.DroppedRoom.Count, Some(r.DroppedRoom, 4)));
         if (r.Rounded.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Rounded"), r.Rounded.Count));
         return sb.ToString();
     }
@@ -224,6 +251,7 @@ internal static class ForeignImport
     {
         Logger.Info($"{t.Label} (表は {t.Version}): 役職 {r.Roles}・無い役職 [{string.Join(", ", r.MissingRoles)}]・名前は同じで別の役職 [{string.Join(", ", r.DifferentRoles)}]", Tag);
         if (r.Dropped.Count > 0) Logger.Info($"無い設定: {string.Join(", ", r.Dropped.Select(d => $"{d.Key} {d.Value}"))}", Tag);
+        if (r.DroppedRoom.Count > 0) Logger.Info($"無い部屋の設定: {string.Join(", ", r.DroppedRoom)}", Tag);
         if (r.Rounded.Count > 0) Logger.Info($"近い値にした設定: {string.Join(", ", r.Rounded.Select(x => string.Create(CultureInfo.InvariantCulture, $"{x.key} {x.from:0.###}→{x.to:0.###}")))}", Tag);
     }
 
@@ -235,7 +263,7 @@ internal static class ForeignImport
         {
             var t = TableOf(label);
             if (t == null) { Logger.Error($"{label} の表がありません", Tag); continue; }
-            var gone = t.Rows.Values.Where(r => r.Target.Length > 0 && TargetOf(r.Target) == null).Select(r => r.Target).ToList();
+            var gone = t.All.Where(r => ForeignPreset.IsOption(r) && TargetOf(r.Target) == null).Select(r => r.Target).ToList();
             if (gone.Count > 0) Logger.Error($"{label} の表の行き先が今の設定にありません ({gone.Count}): {string.Join(", ", gone.Take(20))}", Tag);
             else Logger.Info($"{label} の表 {t.Rows.Count} 行を確かめた", Tag);
         }

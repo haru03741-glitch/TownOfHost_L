@@ -1,6 +1,183 @@
 #TOHL-import 1	TOHhm	4.00.40.03
 100		B	0		EnableGM
+1300280	100	B	0		EnableGM/GMAutoChat
+1300290	100	B	0		EnableGM/GMAutoPossess
+1300292	100	B	1		EnableGM/GMCanSeeRoles
+1300293	100	B	1		EnableGM/GMCanSeeTaskProgress
+1300294	100	B	1		EnableGM/GMCanSeeVotes
+1300295	100	B	1		EnableGM/GMCanSeeDeathReason
+1300296	100	B	1		EnableGM/GMCanSeeOverallTaskProgress
+1300297	100	B	1		EnableGM/GMCanSeeEmergencyCount
+1300298	100	B	1		EnableGM/GMCanSeeKillFlash
 500		S	0	AssignAlgorithm.Fixed|AssignAlgorithm.Random	AssignMode
+511	500	I	0	0,15,1	AssignMode/RoleTypeMin.Impostor
+512	500	I	0	0,15,1	AssignMode/RoleTypeMax.Impostor
+521	500	I	0	0,15,1	AssignMode/RoleTypeMin.Madmate
+522	500	I	0	0,15,1	AssignMode/RoleTypeMax.Madmate
+531	500	I	0	0,15,1	AssignMode/RoleTypeMin.Crewmate
+532	500	I	0	0,15,1	AssignMode/RoleTypeMax.Crewmate
+541	500	I	0	0,15,1	AssignMode/RoleTypeMin.Neutral
+542	500	I	0	0,15,1	AssignMode/RoleTypeMax.Neutral
+550	500	B	0
+551	550	I	15	0,15,1		d	クルー枠からアサインするマッドの最大人数
+560	500	B	0		PlayerCountComposition
+561	560	B	1			d	参加・退出ごとに自動で変更
+562	560	I	7	3,15,1		d	編集する人数
+590000	560	B	0
+590001	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Impostor.Min
+590002	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Impostor.Max
+590003	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Madmate.Min
+590004	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Madmate.Max
+590005	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Crewmate.Min
+590006	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Crewmate.Max
+590007	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Neutral.Min
+590008	590000	I	0	0,3,1	PlayerCountComposition/PlayerCountComposition.3.Neutral.Max
+590009	590000	I	3	0,3,1		d	クルー枠からアサインするマッドの最大人数
+590020	560	B	0
+590021	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Impostor.Min
+590022	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Impostor.Max
+590023	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Madmate.Min
+590024	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Madmate.Max
+590025	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Crewmate.Min
+590026	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Crewmate.Max
+590027	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Neutral.Min
+590028	590020	I	0	0,4,1	PlayerCountComposition/PlayerCountComposition.4.Neutral.Max
+590029	590020	I	4	0,4,1		d	クルー枠からアサインするマッドの最大人数
+590040	560	B	0
+590041	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Impostor.Min
+590042	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Impostor.Max
+590043	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Madmate.Min
+590044	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Madmate.Max
+590045	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Crewmate.Min
+590046	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Crewmate.Max
+590047	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Neutral.Min
+590048	590040	I	0	0,5,1	PlayerCountComposition/PlayerCountComposition.5.Neutral.Max
+590049	590040	I	5	0,5,1		d	クルー枠からアサインするマッドの最大人数
+590060	560	B	0
+590061	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Impostor.Min
+590062	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Impostor.Max
+590063	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Madmate.Min
+590064	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Madmate.Max
+590065	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Crewmate.Min
+590066	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Crewmate.Max
+590067	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Neutral.Min
+590068	590060	I	0	0,6,1	PlayerCountComposition/PlayerCountComposition.6.Neutral.Max
+590069	590060	I	6	0,6,1		d	クルー枠からアサインするマッドの最大人数
+590080	560	B	0
+590081	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Impostor.Min
+590082	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Impostor.Max
+590083	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Madmate.Min
+590084	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Madmate.Max
+590085	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Crewmate.Min
+590086	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Crewmate.Max
+590087	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Neutral.Min
+590088	590080	I	0	0,7,1	PlayerCountComposition/PlayerCountComposition.7.Neutral.Max
+590089	590080	I	7	0,7,1		d	クルー枠からアサインするマッドの最大人数
+590100	560	B	0
+590101	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Impostor.Min
+590102	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Impostor.Max
+590103	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Madmate.Min
+590104	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Madmate.Max
+590105	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Crewmate.Min
+590106	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Crewmate.Max
+590107	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Neutral.Min
+590108	590100	I	0	0,8,1	PlayerCountComposition/PlayerCountComposition.8.Neutral.Max
+590109	590100	I	8	0,8,1		d	クルー枠からアサインするマッドの最大人数
+590120	560	B	0
+590121	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Impostor.Min
+590122	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Impostor.Max
+590123	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Madmate.Min
+590124	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Madmate.Max
+590125	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Crewmate.Min
+590126	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Crewmate.Max
+590127	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Neutral.Min
+590128	590120	I	0	0,9,1	PlayerCountComposition/PlayerCountComposition.9.Neutral.Max
+590129	590120	I	9	0,9,1		d	クルー枠からアサインするマッドの最大人数
+590140	560	B	0
+590141	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Impostor.Min
+590142	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Impostor.Max
+590143	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Madmate.Min
+590144	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Madmate.Max
+590145	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Crewmate.Min
+590146	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Crewmate.Max
+590147	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Neutral.Min
+590148	590140	I	0	0,10,1	PlayerCountComposition/PlayerCountComposition.10.Neutral.Max
+590149	590140	I	10	0,10,1		d	クルー枠からアサインするマッドの最大人数
+590160	560	B	0
+590161	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Impostor.Min
+590162	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Impostor.Max
+590163	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Madmate.Min
+590164	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Madmate.Max
+590165	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Crewmate.Min
+590166	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Crewmate.Max
+590167	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Neutral.Min
+590168	590160	I	0	0,11,1	PlayerCountComposition/PlayerCountComposition.11.Neutral.Max
+590169	590160	I	11	0,11,1		d	クルー枠からアサインするマッドの最大人数
+590180	560	B	0
+590181	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Impostor.Min
+590182	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Impostor.Max
+590183	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Madmate.Min
+590184	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Madmate.Max
+590185	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Crewmate.Min
+590186	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Crewmate.Max
+590187	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Neutral.Min
+590188	590180	I	0	0,12,1	PlayerCountComposition/PlayerCountComposition.12.Neutral.Max
+590189	590180	I	12	0,12,1		d	クルー枠からアサインするマッドの最大人数
+590200	560	B	0
+590201	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Impostor.Min
+590202	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Impostor.Max
+590203	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Madmate.Min
+590204	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Madmate.Max
+590205	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Crewmate.Min
+590206	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Crewmate.Max
+590207	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Neutral.Min
+590208	590200	I	0	0,13,1	PlayerCountComposition/PlayerCountComposition.13.Neutral.Max
+590209	590200	I	13	0,13,1		d	クルー枠からアサインするマッドの最大人数
+590220	560	B	0
+590221	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Impostor.Min
+590222	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Impostor.Max
+590223	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Madmate.Min
+590224	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Madmate.Max
+590225	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Crewmate.Min
+590226	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Crewmate.Max
+590227	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Neutral.Min
+590228	590220	I	0	0,14,1	PlayerCountComposition/PlayerCountComposition.14.Neutral.Max
+590229	590220	I	14	0,14,1		d	クルー枠からアサインするマッドの最大人数
+590240	560	B	0
+590241	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Impostor.Min
+590242	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Impostor.Max
+590243	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Madmate.Min
+590244	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Madmate.Max
+590245	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Crewmate.Min
+590246	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Crewmate.Max
+590247	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Neutral.Min
+590248	590240	I	0	0,15,1	PlayerCountComposition/PlayerCountComposition.15.Neutral.Max
+590249	590240	I	15	0,15,1		d	クルー枠からアサインするマッドの最大人数
+1010		I	0	0,50,1		d	%role%の勝利優先順位
+1011		I	0	0,50,1		d	%role%の勝利優先順位
+1012		I	0	0,50,1	Jackal/SoloWinOption
+112500		I	20	0,180,1
+112501	112500	I	30	0,180,1		d	解放クールダウン
+112502	112500	I	2	1,30,1		d	牢屋の数
+112503	112500	I	15	0,180,1		d	逃走者のベントクールダウン
+112504	112500	I	5	0,180,1		d	逃走者のベント最大時間
+112505	112500	I	0	30,1000,1		d	リアクターが発動するまでの時間
+112506	112500	I	1	0,1000,1		d	リアクター制限時間
+112507	112500	I	4	0,100,5		d	キルク減少までのタスク進捗率
+112508	112500	I	5	0,180,1		d	最小のキルク
+112509	112500	I	10	0,100,5		d	スピードアップまでのタスク進捗率
+112510	112500	I	8	1,5,0.25		d	最大のスピード倍率
+112511	112500	B	0			d	牢屋が開放された時に通知を送る
+112512	112500	I	15	0,180,1		d	タスク完了後の解放クールダウン
+112513	112500	I	2	1,5,0.25		d	解放後の解放した人のスピード倍率
+112514	112500	I	1	0,99,1		d	解放後の解放した人のシールド枚数
+112515	112500	I	10	0,180,1		d	解放した人のスピードの効果時間
+112516	112500	I	5	0,180,1		d	解放した人のシールドの効果時間
+112517	112500	I	1	1,5,0.25		d	解放後の解放された人のスピード倍率
+112518	112500	I	2	0,99,1		d	解放後の解放された人のシールド枚数
+112519	112500	I	15	0,180,1		d	解放された人のスピードの効果時間
+112521	112500	I	0	0,99,1		d	KedoroVentUses
+112520	112500	I	10	0,180,1		d	解放された人のシールドの効果時間
 200307		B	0		TaskBattleCanVent
 200308	200307	I	5	0,99,1	TaskBattleCanVent/TaskBattleVentCooldown
 200309		B	0		TaskBattelShowAllTask
@@ -11,10 +188,12 @@
 200315	200313	B	0		TaskBattleTeamMode/TaskBattleTeamGameTaskComp
 200316	200315	I	19	1,999,1	TaskBattleTeamMode/TaskBattleTeamGameTaskComp/TaskBattleTeamWinTaskc
 200318		B	0		TaskSoroeru
+200324		B	0			d	全マップ周遊モード(RTA専用)
 200319		B	0		TaskAddMode
 200320	200319	I	1	0,99,1	TaskAddMode/WorkhorseNumCommonTasks
 200321	200319	I	1	0,99,1	TaskAddMode/WorkhorseNumLongTasks
 200322	200319	I	1	0,99,1	TaskAddMode/WorkhorseNumShortTasks
+200323	200319	I	0	1,99,1	TaskAddMode/MaxAddCount
 101001		B	0		SuddenSharingRoles
 101012		B	0		SuddenCannotSeeName
 101013		B	1		SuddenRemainingPlayerCount
@@ -33,14 +212,33 @@
 101026	101022	B	0		SuddenTeam/SuddenTeamOption
 101027	101022	I	1	1,15,1	SuddenTeam/SuddenTeamMax
 101028	101022	B	0		SuddenTeam/SuddenTeamRole
+101029	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber|DoubleKiller|Chaser|Samurai|Rocket|EvilMoving|Teleporter|EvilTrapper|Minimalist|Evolver|Conjurer|Swooper|Spider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|UnFortuner|EvilGuesser|TimeSleeper|EvilBlender|Reverser|EvilSanta|EvilLinker|MassMurder|EvilStandMaster|BeginnerImpostor|PuppeteerHadouHo|SmokeMaker|Whiteshark|HateKiller|Experiencer|MadGuardian|Madmate|MadSnitch|MadAvenger|BlackCat|BlackSanta|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadSheriff|MadWare|MadPsycho|Hyde|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief|Santa|Rabbit|Nimrod|Sage|NiceTrapper|Moving|NiceTeleporter|NiceRedRidingHood|MagicalGirl|Walkure|SuspiciousTeller|Nekomata|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|NiceEraser|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|NiceGuesser|Pukupuku|Medium|SheriffHadouHo|Hitchhiker|NiceLinker|StepDancer|Apprentice|Milkman|Police|NiceWorkaholic|Jailer|BoostLighter|Jizo|Fanatic|Jekyll|JekyllandHyde|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|Cupid|Autocrat|Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|PoisonedBakery|Suicider|PokerFace|Ogre|Lawyer|Pursuer|Duelist|Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|Dancer|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|Chatter|BatGirl|Shyboy|StandMaster|Stand|Villain|Scratcher|HappyJester|UnHappyJester||Dracula|Mermaid|MMArcher|DummyHunterPlayer|Driver|Braid|Vega|Altair|Amateras|Ruler|Abuser|Victim|Professional|EvilCommander|VillainWolf|BlackVisioner|MadCount|AddLight|AntiTeleporter|VentBeginner|Ventoman|BlackMadMate|MadKaiser|Arcana|President|Guardian|Typewriter|Astel|SatsumatoImo|SatsumatoImoC|SatsumatoImoM|LegendStar|Nautilus|FakeJester|AntiHero|Pharaoh|DarkSheriff|RaccoonParent|RaccoonChild|Monika|LoversBreaker|Connector|Sleeper|Resulter|Corexis|Muter|MadScream|Maestro|Tomorrow|Repeater|MadParasite|Infect|Infected|Null|Bloodlust|EvilButtoner|Daoshi|Survivor|Mario|Obolus|HydeImp|DarkHide|Greedier|Administer|Trauma|Surmount|Messenger|Fugitive|MemoryRestorer|ArchVillain|LonelyWolf|Clockworker|Abductor|MadInvisible|MadMagic|Flatfish|Lupin|Catalyst|Conductor|Sender|MadSender|Parity|Slugger|Pusher|Cleaner|Destroyer|Gimlet|Informant|LifeSaver|HathorSekhmet|Surrogate|MadProxy|Reversal|Arsene|Jiangshi|StepBomber|Locksmith|Coroner|MadKind|Framer|NiceHacker|Romeo|Juliet|Nova	SuddenTeam/SuddenTeamRole/SuddenRedTeamRole
+101030	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber|DoubleKiller|Chaser|Samurai|Rocket|EvilMoving|Teleporter|EvilTrapper|Minimalist|Evolver|Conjurer|Swooper|Spider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|UnFortuner|EvilGuesser|TimeSleeper|EvilBlender|Reverser|EvilSanta|EvilLinker|MassMurder|EvilStandMaster|BeginnerImpostor|PuppeteerHadouHo|SmokeMaker|Whiteshark|HateKiller|Experiencer|MadGuardian|Madmate|MadSnitch|MadAvenger|BlackCat|BlackSanta|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadSheriff|MadWare|MadPsycho|Hyde|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief|Santa|Rabbit|Nimrod|Sage|NiceTrapper|Moving|NiceTeleporter|NiceRedRidingHood|MagicalGirl|Walkure|SuspiciousTeller|Nekomata|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|NiceEraser|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|NiceGuesser|Pukupuku|Medium|SheriffHadouHo|Hitchhiker|NiceLinker|StepDancer|Apprentice|Milkman|Police|NiceWorkaholic|Jailer|BoostLighter|Jizo|Fanatic|Jekyll|JekyllandHyde|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|Cupid|Autocrat|Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|PoisonedBakery|Suicider|PokerFace|Ogre|Lawyer|Pursuer|Duelist|Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|Dancer|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|Chatter|BatGirl|Shyboy|StandMaster|Stand|Villain|Scratcher|HappyJester|UnHappyJester||Dracula|Mermaid|MMArcher|DummyHunterPlayer|Driver|Braid|Vega|Altair|Amateras|Ruler|Abuser|Victim|Professional|EvilCommander|VillainWolf|BlackVisioner|MadCount|AddLight|AntiTeleporter|VentBeginner|Ventoman|BlackMadMate|MadKaiser|Arcana|President|Guardian|Typewriter|Astel|SatsumatoImo|SatsumatoImoC|SatsumatoImoM|LegendStar|Nautilus|FakeJester|AntiHero|Pharaoh|DarkSheriff|RaccoonParent|RaccoonChild|Monika|LoversBreaker|Connector|Sleeper|Resulter|Corexis|Muter|MadScream|Maestro|Tomorrow|Repeater|MadParasite|Infect|Infected|Null|Bloodlust|EvilButtoner|Daoshi|Survivor|Mario|Obolus|HydeImp|DarkHide|Greedier|Administer|Trauma|Surmount|Messenger|Fugitive|MemoryRestorer|ArchVillain|LonelyWolf|Clockworker|Abductor|MadInvisible|MadMagic|Flatfish|Lupin|Catalyst|Conductor|Sender|MadSender|Parity|Slugger|Pusher|Cleaner|Destroyer|Gimlet|Informant|LifeSaver|HathorSekhmet|Surrogate|MadProxy|Reversal|Arsene|Jiangshi|StepBomber|Locksmith|Coroner|MadKind|Framer|NiceHacker|Romeo|Juliet|Nova	SuddenTeam/SuddenTeamRole/SuddenBlueTeamRole
+101031	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber|DoubleKiller|Chaser|Samurai|Rocket|EvilMoving|Teleporter|EvilTrapper|Minimalist|Evolver|Conjurer|Swooper|Spider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|UnFortuner|EvilGuesser|TimeSleeper|EvilBlender|Reverser|EvilSanta|EvilLinker|MassMurder|EvilStandMaster|BeginnerImpostor|PuppeteerHadouHo|SmokeMaker|Whiteshark|HateKiller|Experiencer|MadGuardian|Madmate|MadSnitch|MadAvenger|BlackCat|BlackSanta|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadSheriff|MadWare|MadPsycho|Hyde|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief|Santa|Rabbit|Nimrod|Sage|NiceTrapper|Moving|NiceTeleporter|NiceRedRidingHood|MagicalGirl|Walkure|SuspiciousTeller|Nekomata|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|NiceEraser|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|NiceGuesser|Pukupuku|Medium|SheriffHadouHo|Hitchhiker|NiceLinker|StepDancer|Apprentice|Milkman|Police|NiceWorkaholic|Jailer|BoostLighter|Jizo|Fanatic|Jekyll|JekyllandHyde|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|Cupid|Autocrat|Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|PoisonedBakery|Suicider|PokerFace|Ogre|Lawyer|Pursuer|Duelist|Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|Dancer|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|Chatter|BatGirl|Shyboy|StandMaster|Stand|Villain|Scratcher|HappyJester|UnHappyJester||Dracula|Mermaid|MMArcher|DummyHunterPlayer|Driver|Braid|Vega|Altair|Amateras|Ruler|Abuser|Victim|Professional|EvilCommander|VillainWolf|BlackVisioner|MadCount|AddLight|AntiTeleporter|VentBeginner|Ventoman|BlackMadMate|MadKaiser|Arcana|President|Guardian|Typewriter|Astel|SatsumatoImo|SatsumatoImoC|SatsumatoImoM|LegendStar|Nautilus|FakeJester|AntiHero|Pharaoh|DarkSheriff|RaccoonParent|RaccoonChild|Monika|LoversBreaker|Connector|Sleeper|Resulter|Corexis|Muter|MadScream|Maestro|Tomorrow|Repeater|MadParasite|Infect|Infected|Null|Bloodlust|EvilButtoner|Daoshi|Survivor|Mario|Obolus|HydeImp|DarkHide|Greedier|Administer|Trauma|Surmount|Messenger|Fugitive|MemoryRestorer|ArchVillain|LonelyWolf|Clockworker|Abductor|MadInvisible|MadMagic|Flatfish|Lupin|Catalyst|Conductor|Sender|MadSender|Parity|Slugger|Pusher|Cleaner|Destroyer|Gimlet|Informant|LifeSaver|HathorSekhmet|Surrogate|MadProxy|Reversal|Arsene|Jiangshi|StepBomber|Locksmith|Coroner|MadKind|Framer|NiceHacker|Romeo|Juliet|Nova	SuddenTeam/SuddenTeamRole/SuddenYellowTeamRole
+101032	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber|DoubleKiller|Chaser|Samurai|Rocket|EvilMoving|Teleporter|EvilTrapper|Minimalist|Evolver|Conjurer|Swooper|Spider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|UnFortuner|EvilGuesser|TimeSleeper|EvilBlender|Reverser|EvilSanta|EvilLinker|MassMurder|EvilStandMaster|BeginnerImpostor|PuppeteerHadouHo|SmokeMaker|Whiteshark|HateKiller|Experiencer|MadGuardian|Madmate|MadSnitch|MadAvenger|BlackCat|BlackSanta|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadSheriff|MadWare|MadPsycho|Hyde|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief|Santa|Rabbit|Nimrod|Sage|NiceTrapper|Moving|NiceTeleporter|NiceRedRidingHood|MagicalGirl|Walkure|SuspiciousTeller|Nekomata|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|NiceEraser|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|NiceGuesser|Pukupuku|Medium|SheriffHadouHo|Hitchhiker|NiceLinker|StepDancer|Apprentice|Milkman|Police|NiceWorkaholic|Jailer|BoostLighter|Jizo|Fanatic|Jekyll|JekyllandHyde|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|Cupid|Autocrat|Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|PoisonedBakery|Suicider|PokerFace|Ogre|Lawyer|Pursuer|Duelist|Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|Dancer|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|Chatter|BatGirl|Shyboy|StandMaster|Stand|Villain|Scratcher|HappyJester|UnHappyJester||Dracula|Mermaid|MMArcher|DummyHunterPlayer|Driver|Braid|Vega|Altair|Amateras|Ruler|Abuser|Victim|Professional|EvilCommander|VillainWolf|BlackVisioner|MadCount|AddLight|AntiTeleporter|VentBeginner|Ventoman|BlackMadMate|MadKaiser|Arcana|President|Guardian|Typewriter|Astel|SatsumatoImo|SatsumatoImoC|SatsumatoImoM|LegendStar|Nautilus|FakeJester|AntiHero|Pharaoh|DarkSheriff|RaccoonParent|RaccoonChild|Monika|LoversBreaker|Connector|Sleeper|Resulter|Corexis|Muter|MadScream|Maestro|Tomorrow|Repeater|MadParasite|Infect|Infected|Null|Bloodlust|EvilButtoner|Daoshi|Survivor|Mario|Obolus|HydeImp|DarkHide|Greedier|Administer|Trauma|Surmount|Messenger|Fugitive|MemoryRestorer|ArchVillain|LonelyWolf|Clockworker|Abductor|MadInvisible|MadMagic|Flatfish|Lupin|Catalyst|Conductor|Sender|MadSender|Parity|Slugger|Pusher|Cleaner|Destroyer|Gimlet|Informant|LifeSaver|HathorSekhmet|Surrogate|MadProxy|Reversal|Arsene|Jiangshi|StepBomber|Locksmith|Coroner|MadKind|Framer|NiceHacker|Romeo|Juliet|Nova	SuddenTeam/SuddenTeamRole/SuddenGreenTeamRole
+101033	101028	S	0	NormalImpostor|NormalShapeshifter|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber|DoubleKiller|Chaser|Samurai|Rocket|EvilMoving|Teleporter|EvilTrapper|Minimalist|Evolver|Conjurer|Swooper|Spider|Bomber|TeleportKiller|AntiReporter|Tairou|Evilgambler|Notifier|Magician|Decrescendo|Curser|Alien|AlienHijack|SpeedStar|EvilTeller|Limiter|ProgressKiller|Mole|EvilAddoer|Reloader|Jumper|EarnestWolf|Amnesiac|Camouflager|ConnectSaver|EvilSatellite|ProBowler|EvilMaker|Eraser|QuickKiller|CharismaStar|Ballooner|BorderKiller|ShapeKiller|Archer|Assassin|UnFortuner|EvilGuesser|TimeSleeper|EvilBlender|Reverser|EvilSanta|EvilLinker|MassMurder|EvilStandMaster|BeginnerImpostor|PuppeteerHadouHo|SmokeMaker|Whiteshark|HateKiller|Experiencer|MadGuardian|Madmate|MadSnitch|MadAvenger|BlackCat|BlackSanta|MadJester|MadTeller|MadBait|MadReduced|MadWorker|MadTracker|MadChanger|MadSuicide|MadBetrayer|Nue|MadHacker|MadSheriff|MadWare|MadPsycho|Hyde|NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief|Santa|Rabbit|Nimrod|Sage|NiceTrapper|Moving|NiceTeleporter|NiceRedRidingHood|MagicalGirl|Walkure|SuspiciousTeller|Nekomata|Gasp|VentMaster|ToiletFan|Bakery|FortuneTeller|TaskStar|PonkotuTeller|UltraStar|MeetingSheriff|GuardMaster|Balancer|ShrineMaiden|Comebacker|WhiteHacker|WolfBoy|NiceAddoer|InSender|Staff|Efficient||SwitchSheriff|NiceLogger|NiceEraser|Android|King|AmateurTeller|Cakeshop|Snowman|Stolener|VentOpener|VentHunter|Walker|CandleLighter|Express|Inspector|Fortuner|AllArounder|Observer|Satellite|Merlin|NiceGuesser|Pukupuku|Medium|SheriffHadouHo|Hitchhiker|NiceLinker|StepDancer|Apprentice|Milkman|Police|NiceWorkaholic|Jailer|BoostLighter|Jizo|Fanatic|Jekyll|JekyllandHyde|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|Cupid|Autocrat|Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|PoisonedBakery|Suicider|PokerFace|Ogre|Lawyer|Pursuer|Duelist|Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|Dancer|Remotekiller|Chef|JackalMafia|CountKiller|GrimReaper|Madonna|Jackaldoll|Workaholic|Monochromer|DoppelGanger|MassMedia|Chameleon|Banker|BakeCat|JackalAlien|CurseMaker|PhantomThief|Fox|Turncoat|Vulture|SantaClaus|Missioneer|Strawdoll|Fool|JackalWolf|Chatter|BatGirl|Shyboy|StandMaster|Stand|Villain|Scratcher|HappyJester|UnHappyJester||Dracula|Mermaid|MMArcher|DummyHunterPlayer|Driver|Braid|Vega|Altair|Amateras|Ruler|Abuser|Victim|Professional|EvilCommander|VillainWolf|BlackVisioner|MadCount|AddLight|AntiTeleporter|VentBeginner|Ventoman|BlackMadMate|MadKaiser|Arcana|President|Guardian|Typewriter|Astel|SatsumatoImo|SatsumatoImoC|SatsumatoImoM|LegendStar|Nautilus|FakeJester|AntiHero|Pharaoh|DarkSheriff|RaccoonParent|RaccoonChild|Monika|LoversBreaker|Connector|Sleeper|Resulter|Corexis|Muter|MadScream|Maestro|Tomorrow|Repeater|MadParasite|Infect|Infected|Null|Bloodlust|EvilButtoner|Daoshi|Survivor|Mario|Obolus|HydeImp|DarkHide|Greedier|Administer|Trauma|Surmount|Messenger|Fugitive|MemoryRestorer|ArchVillain|LonelyWolf|Clockworker|Abductor|MadInvisible|MadMagic|Flatfish|Lupin|Catalyst|Conductor|Sender|MadSender|Parity|Slugger|Pusher|Cleaner|Destroyer|Gimlet|Informant|LifeSaver|HathorSekhmet|Surrogate|MadProxy|Reversal|Arsene|Jiangshi|StepBomber|Locksmith|Coroner|MadKind|Framer|NiceHacker|Romeo|Juliet|Nova	SuddenTeam/SuddenTeamRole/SuddenPurpleTeamRole
+115800		I	58	70,600,5		d	制限時間
+115802		I	6	0.1,1.5,0.05		d	残り1分のクルー視界
+115803		I	38	0.1,3,0.05		d	残り1分のインポスター視界
+210000		I	9	30,600,10		d	制限時間
+210001		I	6	0,60,0.5		d	ダミーキルクールダウン
+210002		I	7	1,50,1		d	マップに生成される最大ダミー数
+210003		B	1
+210004	210003	I	6	0,300,5		d	試合スタートから何秒で表示させるか
+210005		B	1			d	一番ダミーをキルしたプレイヤーを表示する
+100007		I	4	0,180,2.5		d	待機時間
 112000		I	0	0,100,10	HASFox	R	狐
 112001	112000	I	0	1,15,1	HASFox/Maximum
 112100		I	0	0,100,10	HASTroll	R	トロール
 112101	112100	I	0	1,15,1	HASTroll/Maximum
+112200		I	2	0,180,5		d	インポスターの待機時間(秒)
+112002		B	0			d	ベントの使用を禁止する
 100000		B	0		ONspecialMode
 100001	100000	B	0		ONspecialMode/InsiderMode
 200002	100001	B	0		ONspecialMode/InsiderMode/InsiderModeCanSeeTask
+100003	100000	B	0			d	色名前モード
 100004	100000	B	0		ONspecialMode/CanSeeImpostorRole
+100005	100000	B	0			d	プレイヤーのスキンをシャッフルする
 105000		B	0		ExperimentalMode
 105001	105000	B	0		ExperimentalMode/ExAftermeetingflash
 105002	105000	B	0
@@ -308,6 +506,9 @@
 95001	95000	I	0	1,15,1	Surrogate/Maximum
 95010	95000	I	40	0,180,1	Surrogate/KillCooldown
 95011	95000	I	35	0,255,1	Surrogate/SurrogatePhantomCooldown
+95012		T	0
+95013	95012	I	40	0,180,1		d	キルクール
+95014	95012	I	12	0,255,1		d	シェイプ持続時間
 8095000	95000	I	0	0,180,0.5
 6900		I	0	0,100,10	ShapeKiller	R	シェイプキラー
 6901	6900	I	0	1,15,1	ShapeKiller/Maximum
@@ -552,7 +753,9 @@
 992916	992900	I	6	5,40,2.5	Nova/NovaBeamLength
 992917	992900	B	1		Nova/NovaPierceWalls
 8992900	992900	I	0	0,180,0.5
+102500		I	2	0.3,1,0.1	DoubleTriggerThreshold
 102501		I	14	1,999,1	DefaultShapeshiftCooldown
+102502		I	9	1,300,1		d	デフォルトの変身持続時間
 92900		I	0	0,100,10		R	マッドインビジブル
 992400		I	0	0,100,10		R	マッドカインド
 93550		I	0	0,100,10		R	マッドセンダー
@@ -1079,6 +1282,13 @@
 38800		I	0	0,100,10		R	地蔵
 25100		I	0	0,100,10	NormalJudge	R	ジャッジ
 25101	25100	I	0	1,15,1	NormalJudge/Maximum
+25110		B	1
+25111	25110	I	0	1,99,1		d	ロングタスク
+25112	25110	I	0	1,99,1		d	通常タスク
+25113	25110	I	0	1,99,1		d	ショートタスク
+25114		B	1			d	マッド系役職をキルできる
+25115		B	1			d	ニュートラル系役職をキルできる
+25116		B	1			d	ラバーズをキルできる
 39400		I	0	0,100,10	Guardian	R	守護者
 39401	39400	I	0	1,15,1	Guardian/Maximum
 39410	39400	I	1	1,10,1	Guardian/GuardianGuardDurationMeetings
@@ -1409,6 +1619,8 @@
 38700		I	0	0,100,10		R	ブーストライター
 34900		I	0	0,100,10		R	ジキル
 34800		I	0	0,100,10		R	ジキルとハイド
+102503		I	15	0,180,1		d	デフォルトのエンジニアクールダウン
+102504		I	5	0,180,1		d	デフォルトのベント内での最大時間
 93400		I	0	0,100,10		R	カタリストとコンダクター
 50500		I	0	0,100,10		R	カメレオン
 93100		I	0	0,100,10		R	カレイ
@@ -2005,7 +2217,61 @@
 55422	55420	I	3	0,99,1	Workaholic/doOverride/roleLongTasksNum
 55423	55420	I	3	0,99,1	Workaholic/doOverride/roleShortTasksNum
 54700		I	0	0,100,10		R	藁人形
+102800		I	0	0,100,10
+102801	102800	I	0	1,1,1		d	最大数
+102810	102800	B	0
+102811	102810	B	0
+102812	102811	I	2	1,15,1		d	推測可能回数
+102813	102811	B	0			d	弾丸を補充する
+102814	102811	I	0	1,15,1		d	1会議での推測可能回数
+102815	102811	B	1			d	バニラ役職を推測できる
+102816	102811	B	1			d	同陣営を推測できる
+102817	102811	B	0			d	タスクが完了した状態のスニッチを推測できる
+102818	102811	B	0			d	確白役職を推測できる
+102819	102810	B	0			d	ウォッチングを付与する
+102820	102810	B	0
+102821	102820	I	0	1,99,1		d	追加投票の個数
+102822	102810	B	0			d	タイブレーカーを付与する
+102823	102810	B	0
+102824	102823	B	1			d	通信妨害中でも能力が発揮される
+102825	102810	B	0
+102826	102825	B	1			d	インポスターを道連れにする
+102827	102825	B	1			d	クルーを道連れにする
+102828	102825	B	1			d	マッドメイトを道連れにする
+102829	102825	B	1			d	ニュートラルを道連れにする
+102830	102810	B	0
+102831	102830	I	6	0.5,10,0.25		d	加速値(バニラの足の速さ + 設定値)
+102832	102810	B	0
+102833	102832	I	0	1,10,1		d	ガード可能回数
+102834	102810	B	0
+102835	102834	B	0
+102836	102835	B	0			d	大まかな値にする
+102837	102834	B	0			d	通信妨害中でも能力が発揮される
+102838	102834	B	0			d	タスク進捗を会議中のみ確認できる
+102839	102810	B	0
+102840	102839	B	1			d	通信妨害中でも能力が発揮される
+102841	102810	B	0			d	オープナーを付与する
+102842	102810	B	0			d	ライティングを付与する
+102843	102810	B	0			d	ムーンを付与する
+102844	102810	B	0			d	ノットヴォウターを付与する
+102845	102810	B	0			d	イレクターを付与する
+102846	102810	B	0			d	インフォプアーを付与する
+102847	102810	B	0
+102848	102847	S	0	NotButton|NotReport|NonReportModeAll		d	使用出来ない招集
+102849	102810	B	0			d	トランスパレントを付与する
+102850	102810	B	0			d	ウォーターを付与する
+102851	102810	B	0			d	クラムシーを付与する
+102852	102810	B	0			d	スラッカーを付与する
+102853	102810	B	0			d	スタミナを付与する
+102854	102810	B	0			d	ジャンボを付与する
+102855	102810	B	0
+102856	102855	I	74	1,100,1		d	視界の倍率
+102857	102810	B	0			d	セキュアラーを付与する
+102858	102810	B	0			d	シーラーを付与する
+102859	102810	B	0			d	シルバーブザーを付与する
 102000		I	0	0,15,1	CanMakeMadmateCount
+102001	102000	B	0			d	ベントを使える
+102020	102000	B	0			d	インポスターがサイドキックマッドメイトを識別できる
 102002		B	0
 102003	102002	B	0		CanMakeMadmateCount/MadmateCanFixLightsOut
 102004	102002	B	0		CanMakeMadmateCount/MadmateCanFixComms
@@ -2015,10 +2281,15 @@
 102008	102002	B	0		MadmateCanSeeOtherVotes
 102009	102002	B	0		CanMakeMadmateCount/MadmateCanSeeDeathReason
 102010	102002	B	0		CanMakeMadmateCount/MadmateExileCrewmate
+102011	102010	B	0		CanMakeMadmateCount/MadmateExileCrewmate/NekoKabochaImpostorsGetRevenged
+102012	102010	B	1		CanMakeMadmateCount/MadmateExileCrewmate/RevengeToCrewmate
+102013	102010	B	1		CanMakeMadmateCount/MadmateExileCrewmate/NekoKabochaMadmatesGetRevenged
+102014	102010	B	1		CanMakeMadmateCount/MadmateExileCrewmate/RevengeToNeutral
 102015	102002	B	0		MadmateCanSeeImpostor
 102016	102002	S	0	NoProcessing|Crewmate|Madmate|Impostor	MadmateTellOption
 102017	102002	I	0	0,180,0.5	MadmateVentCooldown
 102018	102002	I	0	0,180,0.5	MadmateVentMaxTime
+102019	102002	B	1			d	ベント移動ができる
 70700		I	0	0,100,10		R	徒党
 77900		I	0	0,100,10		R	双子
 77950		I	0	0,100,10		R	三つ子
@@ -2321,13 +2592,49 @@
 115200		A	0	group	RoleComboNotTogether		排他的設定 13
 115300		A	0	group	RoleComboNotTogether		排他的設定 14
 115400		A	0	group	RoleComboNotTogether		排他的設定 15
+106000		B	0
+106001	106000	B	0			d	他人の役職を見ることが出来る
+106002	106000	B	0			d	他人のタスク進捗を見ることが出来る
+106003	106000	B	0			d	他人の投票先を見ることが出来る
+106004	106000	B	0
+106005	106004	B	0			d	死因の色をキラーの色にする
+106006	106000	B	0			d	全体のタスク進捗を見ることが出来る
+106007	106000	B	0			d	他人の緊急ボタン残数を見ることが出来る
+106008	106000	B	0			d	キルフラッシュを見ることが出来る
+90000		I	4	0.1,0.45,0.05		d	キルフラッシュの長さ
 107000		B	0		MapModification
 107001	107000	B	0		MapOption_Airship/AirShipVariableElectrical
 107002	107000	S	0	ColoredOff|AssignAlgorithm.Random|PlatfromLeft|PlatfromRight	MapModification/AirShipPlatform
 107003	107000	B	0		MapOption_Airship/DisableAirshipMovingPlatform
+107004	107000	B	0		MapOption_Fungle/FungleCanSporeTrigger
+107005	107000	B	0		MapOption_Fungle/FungleCanUseZipline/FungleCanUseZiplineFromUnder
+107006	107000	B	0		MapOption_Fungle/FungleCanUseZipline/FungleCanUseZiplineFromTop
+107007	107000	B	0		MapOption_Polus/ResetDoorsEveryTurns|MapOption_Airship/ResetDoorsEveryTurns|MapOption_Fungle/ResetDoorsEveryTurns
+107008	107007	S	0	AllOpen|AllClosed|RandomByDoor	MapOption_Polus/ResetDoorsEveryTurns/DoorsResetMode|MapOption_Airship/ResetDoorsEveryTurns/DoorsResetMode|MapOption_Fungle/ResetDoorsEveryTurns/DoorsResetMode
+107009	107000	B	0
+107010	107009	I	4	1,15,1	VentLimit/VentBanAtAlive	z
+107011	107000	B	0
+107012	107011	I	54	3,300,0.5	VentLimit/VentMaxStay	z
 107199		B	0
 107200	107199	B	0		MapModification/UploadDataIsLongTask
 107201	107199	B	0		DisableTasks
+107202	107201	B	0		DisableTasks/DisableCommonTasks/DisableTask.SwipeCard
+107203	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.SubmitScan
+107204	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.UnlockSafe
+107205	107201	B	0		DisableTasks/DisableOtherTasks/DisableTask.UploadData
+107206	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.StartReactor
+107207	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.ResetBreakers
+107208	107201	B	0		DisableTasks/DisableCommonTasks/DisableTask.CatchFish
+107209	107201	B	0		DisableTasks/DisableOtherTasks/DisableTask.DivertPower
+107210	107201	B	0		DisableTasks/DisableOtherTasks/DisableTask.FuelEngines|DisableTasks/DisableCommonTasks/DisableTask.ExtractFuel
+107211	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.InspectSample
+107212	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.RebootWifi
+107213	107201	B	0		DisableTasks/DisableLongTasks/DisableTask.ClearAsteroids|DisableTasks/DisableLongTasks/DisableTask.PlayVideogame
+107214	107201	B	0		DisableTasks/DisableShortTasks/DisableTask.CalibrateDistributor
+107215	107201	B	0		DisableTasks/DisableShortTasks/DisableTask.VentCleaning
+107216	107201	B	0		DisableTasks/DisableCommonTasks/DisableTask.HelpCritter
+107217	107201	B	0		DisableTasks/DisableCommonTasks/DisableTask.FixWiring
+107218	107201	B	0		DisableTasks/DisableOtherTasks/DisableTask.FixWeatherNode
 104000		B	0
 104001	104000	B	0
 104002	104001	B	0		MapOption_Skeld/DisableDevices
@@ -2356,7 +2663,10 @@
 104105	104100	B	0		IgnoreConditions/IgnoreAfterAnyoneDied
 104107	104100	B	1		IgnoreConditions/DisableForceRecordsAdomin
 104200	104000	B	0
-104204	104200	B	0		DeviceTimeLimit/DeviceTimeLimitShowInMeeting/CanSeeTimeLimit
+104201	104200	I	21	-1,300,1	DeviceTimeLimit/DeviceTimeLimitAdmin	z
+104202	104200	I	21	-1,300,1	DeviceTimeLimit/DeviceTimeLimitCamera	z
+104203	104200	I	21	-1,300,1	DeviceTimeLimit/DeviceTimeLimitVital	z
+104204	104200	B	0		DeviceTimeLimit/DeviceTimeLimitShowInMeeting|DeviceTimeLimit/DeviceTimeLimitShowInMeeting/CanSeeTimeLimit
 104205	104204	B	0		DeviceTimeLimit/DeviceTimeLimitShowInMeeting/CanSeeTimeLimit/CanseeImpTimeLimit
 104206	104204	B	0		DeviceTimeLimit/DeviceTimeLimitShowInMeeting/CanSeeTimeLimit/CanseeMadTimeLimit
 104207	104204	B	0		DeviceTimeLimit/DeviceTimeLimitShowInMeeting/CanSeeTimeLimit/CanseeCrewTimeLimit
@@ -2366,8 +2676,18 @@
 104212	104210	I	120	-100,100,1	DeviceTimeLimit/ReviveTimelimitplayercount/ReviveAddCamAndLog
 104213	104210	I	120	-100,100,1	DeviceTimeLimit/ReviveTimelimitplayercount/ReviveAddVital
 104300	104000	B	0		DeviceTimeLimit/TurnTimeLimitDevice
+104301	104300	I	20	0,300,1	DeviceTimeLimit/TurnTimeLimitDevice/TurnTimeLimitAdmin
+104302	104300	I	20	0,300,1	DeviceTimeLimit/TurnTimeLimitDevice/TurnTimeLimitCamAndLog
+104303	104300	I	20	0,300,1	DeviceTimeLimit/TurnTimeLimitDevice/TurnTimeLimitVital
 108000		B	0
-108001	108000	B	0
+108001	108000	B	0		MapOption_Skeld/SabotageTimeControl|MapOption_MiraHQ/SabotageTimeControl|MapOption_Polus/SabotageTimeControl|MapOption_Airship/SabotageTimeControl|MapOption_Fungle/SabotageTimeControl
+108002	108001	I	29	1,90,1	MapOption_Skeld/SabotageTimeControl/ReactorTimeLimit
+108003	108001	I	29	1,90,1	MapOption_Skeld/SabotageTimeControl/O2TimeLimit
+108004	108001	I	29	1,90,1	MapOption_MiraHQ/SabotageTimeControl/ReactorTimeLimit
+108005	108001	I	29	1,90,1	MapOption_MiraHQ/SabotageTimeControl/O2TimeLimit
+108006	108001	I	29	1,90,1	MapOption_Polus/SabotageTimeControl/ReactorTimeLimit
+108007	108001	I	59	1,90,1	MapOption_Airship/SabotageTimeControl/ReactorTimeLimit
+108008	108001	I	59	1,90,1	MapOption_Fungle/SabotageTimeControl/ReactorTimeLimit
 108009	108001	I	9	1,20,1	MapOption_Fungle/SabotageTimeControl/FungleMushroomMixupDuration
 108100	108000	B	0		ChangeSabotageWinRole
 10815	108000	B	0		OptionSabotageFinAllKill
@@ -2384,12 +2704,199 @@
 108111	108107	B	0		MapOption_Airship/LightsOutSpecialSettings_Airship/DisableAirshipGapRoomLightsPanel
 108112	108107	B	0		MapOption_Airship/LightsOutSpecialSettings_Airship/DisableAirshipCargoLightsPanel
 108113	108107	B	0		BlockDisturbancesToSwitches
+108114	108000	B	0		DisableSabotage/DisableSabotage.Doors
 108700		B	0		RandomMapsMode
 108701	108700	B	0		RandomMapsMode/AddedTheSkeld
 108702	108700	B	0		RandomMapsMode/AddedMIRAHQ
 108703	108700	B	0		RandomMapsMode/AddedPolus
 108704	108700	B	0		RandomMapsMode/AddedTheAirship
 108705	108700	B	0		RandomMapsMode/AddedTheFungle
+101300		B	0
+101301	101300	B	0			d	次のスポーンポイントが通知される
+103000	101300	B	0		MapOption_Skeld/RandomSpawn
+103001	103000	W	0	-1,3	spawn.0		Cafeteria
+103002	103000	W	0	9.3,1	spawn.0		Weapons
+103003	103000	W	0	9.3,-12.3	spawn.0		Shields
+103004	103000	W	0	-1.5,-15.5	spawn.0		Storage
+103005	103000	W	0	-17,-13.5	spawn.0		LowerEngine
+103006	103000	W	0	-17,-1.3	spawn.0		UpperEngine
+103007	103000	W	0	6.5,-3.8	spawn.0		LifeSupp
+103008	103000	W	0	16.5,-4.8	spawn.0		Nav
+103009	103000	W	0	4,-15.5	spawn.0		Comms
+103010	103000	W	0	4.5,-7.9	spawn.0		Admin
+103011	103000	W	0	-7.5,-8.8	spawn.0		Electrical
+103012	103000	W	0	-13.5,-5.5	spawn.0		Security
+103013	103000	W	0	-20.5,-5.5	spawn.0		Reactor
+103014	103000	W	0	-9,-4	spawn.0		MedBay
+103100	101300	B	0		MapOption_MiraHQ/RandomSpawn
+103101	103100	W	0	25.5,2	spawn.1		Cafeteria
+103102	103100	W	0	15.3,3.8	spawn.1		Comms
+103103	103100	W	0	6.1,6	spawn.1		Decontamination
+103104	103100	W	0	2.5,10.5	spawn.1		Reactor
+103105	103100	W	0	-4.5,2	spawn.1		Launchpad
+103106	103100	W	0	21,17.5	spawn.1		Admin
+103107	103100	W	0	24,-2	spawn.1		Balcony
+103108	103100	W	0	19.5,4	spawn.1		Storage
+103109	103100	W	0	17.8,11.5	spawn.1		三叉路
+103110	103100	W	0	15.5,-0.5	spawn.1		MedBay
+103111	103100	W	0	9,1	spawn.1		LockerRoom
+103112	103100	W	0	9.5,12	spawn.1		Laboratory
+103113	103100	W	0	15,19	spawn.1		Office
+103114	103100	W	0	17.8,23	spawn.1		Greenhouse
+103200	101300	B	0		MapOption_Polus/RandomSpawn
+103201	103200	W	0	19.5,-18	spawn.2		オフィス左
+103202	103200	W	0	2.3,-24	spawn.2		BoilerRoom
+103203	103200	W	0	3,-12	spawn.2		Security
+103204	103200	W	0	16.7,-3	spawn.2		Dropship
+103205	103200	W	0	36.5,-7.5	spawn.2		Laboratory
+103206	103200	W	0	36.5,-22	spawn.2		Specimens
+103207	103200	W	0	26,-17	spawn.2		オフィス右
+103208	103200	W	0	24,-22.5	spawn.2		Admin
+103209	103200	W	0	12.5,-16	spawn.2		Comms
+103210	103200	W	0	12,-23.5	spawn.2		Weapons
+103211	103200	W	0	2,-17.5	spawn.2		LifeSupp
+103212	103200	W	0	9.5,-12.5	spawn.2		Electrical
+103213	103200	W	0	20.5,-12	spawn.2		Storage
+103214	103200	W	0	26.7,-8.5	spawn.2		ロケット
+103215	103200	W	0	34,-10	spawn.2		トイレ
+103400	101300	B	0		MapOption_Airship/RandomSpawn
+103401	103400	W	0	-0.7,8.5	spawn.4		Brig
+103402	103400	W	0	-0.7,-1	spawn.4		Engine
+103403	103400	W	0	-7,-11.5	spawn.4		Kitchen
+103404	103400	W	0	33.5,-1.5	spawn.4		CargoBay
+103405	103400	W	0	20,10.5	spawn.4		Records
+103406	103400	W	0	15.5,0	spawn.4		MainHall
+103407	103400	W	0	6.3,2.5	spawn.4		仮眠室
+103408	103400	W	0	17.1,14.9	spawn.4		MeetingRoom
+103409	103400	W	0	12,8.5	spawn.4		GapRoom
+103410	103400	W	0	-8.9,12.2	spawn.4		VaultRoom
+103411	103400	W	0	-13.3,1.3	spawn.4		Comms
+103412	103400	W	0	-23.5,-1.6	spawn.4		Cockpit
+103413	103400	W	0	-10.3,-5.9	spawn.4		Armory
+103414	103400	W	0	-13.7,-12.6	spawn.4		ViewingDeck
+103415	103400	W	0	5.8,-10.8	spawn.4		Security
+103416	103400	W	0	16.3,-8.8	spawn.4		Electrical
+103417	103400	W	0	29,-6.2	spawn.4		Medical
+103418	103400	W	0	30.9,6.8	spawn.4		トイレ
+103419	103400	W	0	21.2,-0.8	spawn.4		Showers
+103500	101300	B	0		MapOption_Fungle/RandomSpawn
+103501	103500	W	0	-17.8,-7.3	spawn.5		Kitchen
+103502	103500	W	0	-21.3,3	spawn.5		Beach
+103503	103500	W	0	-9.7,2.7	spawn.5		焚き火
+103504	103500	W	0	9.2,-11.8	spawn.5		Greenhouse
+103505	103500	W	0	20.9,13.4	spawn.5		Comms
+103506	103500	W	0	15.5,3.9	spawn.5		Highlands
+103507	103500	W	0	-16.9,5.5	spawn.5		Cafeteria
+103508	103500	W	0	-17.7,0	spawn.5		RecRoom
+103509	103500	W	0	-7.6,10.4	spawn.5		Dropship
+103510	103500	W	0	2.3,4.3	spawn.5		Storage
+103511	103500	W	0	-4.2,-2.2	spawn.5		MeetingRoom
+103512	103500	W	0	1.7,-1.4	spawn.5		SleepingQuarters
+103513	103500	W	0	-4.2,-7.9	spawn.5		Laboratory
+103514	103500	W	0	21.8,-7.2	spawn.5		Reactor
+103515	103500	W	0	4.2,-5.3	spawn.5		ジャングル上
+103516	103500	W	0	15.9,-14.8	spawn.5		ジャングル下
+103517	103500	W	0	6.4,3.1	spawn.5		Lookout
+103518	103500	W	0	12.5,9.6	spawn.5		MiningPit
+103519	103500	W	0	21.9,3.2	spawn.5		UpperEngine
+103520	103500	W	0	19.8,7.3	spawn.5		崖
+105900	101300	B	0		spawn.on
+105901	105900	W	0	1,0	spawn.custom		Custom
+105902	105900	W	0	2,0	spawn.custom		Custom
+105903	105900	W	0	3,0	spawn.custom		Custom
+105904	105900	W	0	4,0	spawn.custom		Custom
+105905	105900	W	0	5,0	spawn.custom		Custom
+105906	105900	W	0	6,0	spawn.custom		Custom
+105907	105900	W	0	7,0	spawn.custom		Custom
+105908	105900	W	0	8,0	spawn.custom		Custom
+108115	101300	I	0	0,300,1		d	ターン開始から一定時間ドア閉鎖ができない
+112600	112500	T	0
+112601	112600	B	0			d	KedoroJailSkeld1
+112602	112600	B	0			d	KedoroJailSkeld2
+112603	112600	B	0			d	KedoroJailSkeld3
+112604	112600	B	0			d	KedoroJailSkeld4
+112605	112600	B	0			d	KedoroJailSkeld5
+112606	112600	B	0			d	KedoroJailSkeld6
+112607	112600	B	0			d	KedoroJailSkeld7
+112608	112600	B	0			d	KedoroJailSkeld8
+112609	112600	B	0			d	KedoroJailSkeld9
+112610	112600	B	0			d	KedoroJailSkeld10
+112611	112600	B	0			d	KedoroJailSkeld11
+112612	112600	B	0			d	KedoroJailSkeld12
+112613	112600	B	0			d	KedoroJailSkeld13
+112614	112600	B	0			d	KedoroJailSkeld14
+112650	112500	T	0
+112651	112650	B	0			d	KedoroJailMiraHQ1
+112652	112650	B	0			d	KedoroJailMiraHQ2
+112653	112650	B	0			d	KedoroJailMiraHQ3
+112654	112650	B	0			d	KedoroJailMiraHQ4
+112655	112650	B	0			d	KedoroJailMiraHQ5
+112656	112650	B	0			d	KedoroJailMiraHQ6
+112657	112650	B	0			d	KedoroJailMiraHQ7
+112658	112650	B	0			d	KedoroJailMiraHQ8
+112659	112650	B	0			d	KedoroJailMiraHQ9
+112660	112650	B	0			d	KedoroJailMiraHQ10
+112661	112650	B	0			d	KedoroJailMiraHQ11
+112662	112650	B	0			d	KedoroJailMiraHQ12
+112663	112650	B	0			d	KedoroJailMiraHQ13
+112664	112650	B	0			d	KedoroJailMiraHQ14
+112700	112500	T	0
+112701	112700	B	0			d	KedoroJailPolus1
+112702	112700	B	0			d	KedoroJailPolus2
+112703	112700	B	0			d	KedoroJailPolus3
+112704	112700	B	0			d	KedoroJailPolus4
+112705	112700	B	0			d	KedoroJailPolus5
+112706	112700	B	0			d	KedoroJailPolus6
+112707	112700	B	0			d	KedoroJailPolus7
+112708	112700	B	0			d	KedoroJailPolus8
+112709	112700	B	0			d	KedoroJailPolus9
+112710	112700	B	0			d	KedoroJailPolus10
+112711	112700	B	0			d	KedoroJailPolus11
+112712	112700	B	0			d	KedoroJailPolus12
+112713	112700	B	0			d	KedoroJailPolus13
+112714	112700	B	0			d	KedoroJailPolus14
+112715	112700	B	0			d	KedoroJailPolus15
+112750	112500	T	0
+112751	112750	B	0			d	KedoroJailAirship1
+112752	112750	B	0			d	KedoroJailAirship2
+112753	112750	B	0			d	KedoroJailAirship3
+112754	112750	B	0			d	KedoroJailAirship4
+112755	112750	B	0			d	KedoroJailAirship5
+112756	112750	B	0			d	KedoroJailAirship6
+112757	112750	B	0			d	KedoroJailAirship7
+112758	112750	B	0			d	KedoroJailAirship8
+112759	112750	B	0			d	KedoroJailAirship9
+112760	112750	B	0			d	KedoroJailAirship10
+112761	112750	B	0			d	KedoroJailAirship11
+112762	112750	B	0			d	KedoroJailAirship12
+112763	112750	B	0			d	KedoroJailAirship13
+112764	112750	B	0			d	KedoroJailAirship14
+112765	112750	B	0			d	KedoroJailAirship15
+112766	112750	B	0			d	KedoroJailAirship16
+112767	112750	B	0			d	KedoroJailAirship17
+112768	112750	B	0			d	KedoroJailAirship18
+112769	112750	B	0			d	KedoroJailAirship19
+112800	112500	T	0
+112801	112800	B	0			d	KedoroJailFungle1
+112802	112800	B	0			d	KedoroJailFungle2
+112803	112800	B	0			d	KedoroJailFungle3
+112804	112800	B	0			d	KedoroJailFungle4
+112805	112800	B	0			d	KedoroJailFungle5
+112806	112800	B	0			d	KedoroJailFungle6
+112807	112800	B	0			d	KedoroJailFungle7
+112808	112800	B	0			d	KedoroJailFungle8
+112809	112800	B	0			d	KedoroJailFungle9
+112810	112800	B	0			d	KedoroJailFungle10
+112811	112800	B	0			d	KedoroJailFungle11
+112812	112800	B	0			d	KedoroJailFungle12
+112813	112800	B	0			d	KedoroJailFungle13
+112814	112800	B	0			d	KedoroJailFungle14
+112815	112800	B	0			d	KedoroJailFungle15
+112816	112800	B	0			d	KedoroJailFungle16
+112817	112800	B	0			d	KedoroJailFungle17
+112818	112800	B	0			d	KedoroJailFungle18
+112819	112800	B	0			d	KedoroJailFungle19
+112820	112800	B	0			d	KedoroJailFungle20
 109000		B	0		MeetingAndVoteOpt
 109001	109000	I	55	5,300,1	MeetingAndVoteOpt/LowerLimitVotingTime
 109002	109000	I	295	5,300,1	MeetingAndVoteOpt/LimitMeetingTime
@@ -2413,6 +2920,17 @@
 109901	109900	S	0	Rate5|Rate10|Rate20|Rate30|Rate40|Rate50|Rate60|Rate70|Rate80|Rate90|Rate100	LadderDeath/LadderDeathChance
 109902	109900	B	0		LadderDeath/LadderDeathNuuun
 109903	109900	B	0		LadderDeath/LadderDeathZipline
+110000		B	0
+110001	110000	B	1			d	他人の役職を見ることができる
+110002	110000	B	1			d	他人のタスク進捗を見ることができる
+110003	110000	B	1			d	他人の投票先を見ることができる
+110004	110000	B	1
+110005	110004	B	1			d	死因の色をキラーの色にする
+110006	110000	B	1			d	全体のタスク進捗を見ることができる
+110007	110000	B	1			d	他人の緊急ボタン残数を見ることができる
+110008	110000	B	1			d	キルフラッシュを見ることが出来る
+110009	110000	B	0
+110010	110009	I	5	1,15,1		d	設定数以上生存していると免除
 111000		B	1
 111001	111000	B	0		FirstTurnMeeting
 111002	111001	B	0		FirstTurnMeeting/FirstTurnMeetingCantability
@@ -2431,6 +2949,27 @@
 111207	111200	B	1		ClientEffects/ClientEffectsDeath
 111208	111200	B	1		ClientEffects/ClientEffectsShake
 111210	111200	B	1		ClientEffects/ClientEffectsTeleport
+1000200		S	0	ColoredOff|ColoredOn	DisableTaskWin
+1400170		T	0
+1400172	1400170	B	0		AfkDetect
+1400173	1400172	I	3	30,600,30	AfkDetect/AfkDetectSeconds
+1400174	1400172	B	0		AfkDetect/AfkKickInLobby
+1400175	1400170	B	0		SettingChangeNotice
+115600		I	60	0,180,0.5	vanilla.KillCooldown
+115601		I	5	0,5,0.25	vanilla.PlayerSpeedMod
+115602		I	1	0,15,1	vanilla.NumImpostors
+115603		I	15	0,60,1	vanilla.EmergencyCooldown
+115604		I	0	0,300,1	vanilla.DiscussionTime
+115605		I	180	0,300,1	vanilla.VotingTime
+115606		I	0	0,3,1	vanilla.KillDistance
+115607		I	100	0,5,0.01	vanilla.ImpostorLightMod
+115608		I	50	0,5,0.01	vanilla.CrewLightMod
+115609		I	2	0,99,1	vanilla.NumCommonTasks
+115610		I	2	0,99,1	vanilla.NumLongTasks
+115611		I	4	0,99,1	vanilla.NumShortTasks
+115612		I	1	0,15,1	vanilla.NumEmergencyMeetings
+115613		I	1	0,5,1	vanilla.MapId
+115614		B	1		vanilla.AnonymousVotes
 3097100	97100	A	0	addon	Pusher
 3097300	97300	A	0	addon	Destroyer
 3992500	992500	A	0	addon	Framer

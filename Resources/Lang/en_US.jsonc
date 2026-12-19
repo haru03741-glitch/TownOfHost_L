@@ -2235,6 +2235,7 @@
   "ForeignPreset.Different": "Skipped, same name but a different role: {0} ({1}).",
   "ForeignPreset.Renamed": "Copied to a similar role that plays a little differently: {0} ({1}).",
   "ForeignPreset.Dropped": "Settings not in TOHL: {0}.",
+  "ForeignPreset.DroppedRoom": "Room settings TOHL does not have: {0} ({1}).",
   "ForeignPreset.Rounded": "Settings set to the nearest value: {0}.",
   "ForeignPreset.Mod.TOHK": "TOH-K",
   "ForeignPreset.Mod.TOHP": "TOH-P",
