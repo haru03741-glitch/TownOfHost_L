@@ -50,6 +50,7 @@ internal static class ForeignPreset
         public string Target = "", Name = "";
         public string List = "";            // 役職の一覧の使い道 (addon 役職に付ける属性・list 役職を選ぶ設定を順に埋める・group 同時に出ない組)
         public bool ZeroWhenOff;            // 元の親のスイッチが切れている時は 0 (無制限・切) を写す
+        public char Team;                   // 役職の陣営 (i インポスター・m マッドメイト・c クルー・n ニュートラル・j ジャッカルの組。要る MOD の表だけ)
         public bool Told;                   // TOHL に無い部屋の設定。変えてあったら知らせる
         public Row To(string target) { var r = (Row)MemberwiseClone(); r.Target = target; return r; }
         public bool IsRole, SameName, Renamed;  // SameName = TOHL にある同じ名前の役職とは別の物・Renamed = 名前の違う役職へ写し、動きも少し違う物
@@ -93,10 +94,10 @@ internal static class ForeignPreset
 
     // 属性を付ける人を絞るスイッチの下の設定 (AddOnTeamAssign)
     private const string TeamSwitch = "/AssignByTeam/";
-    // 本編の設定・スポーンする場所の行き先の頭 (TOHL の設定の鍵ではない)
-    private const string VanillaPrefix = "vanilla.", SpawnPrefix = "spawn.";
+    // 本編の設定・スポーンする場所・陣営の人数の上下限の行き先の頭 (TOHL の設定の鍵ではない)
+    private const string VanillaPrefix = "vanilla.", SpawnPrefix = "spawn.", FactionPrefix = "faction.";
     /// <summary>行き先が TOHL の設定の鍵か</summary>
-    internal static bool IsOption(Row r) => r.Target.Length > 0 && !r.Target.StartsWith(VanillaPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(SpawnPrefix, StringComparison.Ordinal);
+    internal static bool IsOption(Row r) => r.Target.Length > 0 && !r.Target.StartsWith(VanillaPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(SpawnPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(FactionPrefix, StringComparison.Ordinal);
     private static readonly (int id, string name)[] SpawnMaps = { (0, "Skeld"), (1, "MiraHQ"), (2, "Polus"), (4, "Airship"), (5, "Fungle") };
 
     private const string TableHeader = "#TOHL-import 1";
@@ -133,6 +134,7 @@ internal static class ForeignPreset
             r.Renamed = mark.Contains('=');
             r.ZeroWhenOff = mark.Contains('z');
             r.Told = mark.Contains('d');
+            if (mark.IndexOf('t') is >= 0 and var team && team + 1 < mark.Length) r.Team = mark[team + 1];
             int at = mark.IndexOf('r');
             if (at >= 0 && int.TryParse(mark[(at + 1)..], out int rate)) r.Rate = rate;
             var targets = r.Target.Split('|');
@@ -383,6 +385,7 @@ internal static class ForeignPreset
         Vanilla();
         Spawns();
         Composition();
+        Factions();
         OpenParents();
         // 制限そのものを使わない時は、0 (無制限) を書いておかない (後で手で入れた時に初期値から始まるように)
         foreach (var r in t.All)
@@ -455,6 +458,49 @@ internal static class ForeignPreset
                     result.Values[low] = Math.Min(min, lowTo.Count - 1);
                     result.Values[high] = Math.Min(max, highTo.Count - 1);
                 }
+        }
+
+        // 陣営ごとの人数の上下限を、いつも守る MOD。クルーの役職は残りを埋める作りなので、TOHL では人数ごとの構成にする。
+        // 入れた役職の数より多い枠は、ただのクルーメイトになってしまうので、入れた役職の数までにする
+        void Factions()
+        {
+            const string at = "PlayerCountComposition";
+            var rows = t.Rows.Values.Where(r => r.Target.StartsWith(FactionPrefix, StringComparison.Ordinal)).ToDictionary(r => r.Target[FactionPrefix.Length..]);
+            if (rows.Count == 0 || targetOf(at) == null) return;
+            int Of(string key) => rows.TryGetValue(key, out var r) ? (int)Number(r, Value(r)) : 0;
+            int Roles(char team) => t.Rows.Values.Where(r => r.IsRole && r.Team == team && r.Target.Length > 0 && result.Values.GetValueOrDefault(r.Target) > 0)
+                .Sum(r => targetOf(r.Target + "/Maximum") is { Step: > 0 } max ? (int)(max.Min + max.Step * result.Values.GetValueOrDefault(r.Target + "/Maximum")) : 1);
+            int madmates = Roles('m'), neutrals = Roles('n'), jackals = Roles('j');
+            bool auto = rows.TryGetValue("auto", out var sw) && Value(sw) != 0;
+            for (int n = 3; n <= 15; n++)
+            {
+                // 人数に合わせて上下限を替える設定。決めてある人数のうち、今の人数以下で一番大きい物
+                string set = "";
+                if (auto)
+                    for (int i = 0, best = 0; rows.ContainsKey($"cap.{i}"); i++)
+                        if (Of($"cap.{i}") is > 0 and var cap && cap <= n && cap > best) { best = cap; set = $"{i}."; }
+                (int min, int max) Range(string team, int limit)
+                {
+                    int max = Math.Min(Of($"{set}{team}.Max"), limit);
+                    return (Math.Min(Of($"{set}{team}.Min"), max), max);
+                }
+                int impostors = Math.Clamp(Of($"{set}Impostor.Max"), 1, Math.Max(1, Math.Min(3, (n - 1) / 2))), others = n - impostors;
+                var neutral = Range("Neutral", neutrals);
+                // 別の陣営として数えているジャッカルの組も、TOHL ではニュートラル
+                neutral = (neutral.min + Math.Min(Of("Jackal.Min"), jackals), neutral.max + Math.Min(Of("Jackal.Max"), jackals));
+                var madmate = (min: Math.Min(Of("Madmate.Min"), madmates), max: Math.Min(Of("Madmate.Max"), madmates));
+                Put("Impostor", impostors, impostors);
+                Put("Neutral", neutral.min, neutral.max);
+                Put("Madmate", madmate.min, madmate.max);
+                Put("Crewmate", others - neutral.max - madmate.max, others - neutral.min - madmate.min);
+
+                void Put(string type, int min, int max)
+                {
+                    foreach (var (end, value) in new[] { ("Min", min), ("Max", max) })
+                        if (targetOf($"{at}/{at}.{n}.{type}.{end}") is { } to) result.Values[$"{at}/{at}.{n}.{type}.{end}"] = Math.Clamp(value, 0, to.Count - 1);
+                }
+            }
+            result.Values["AssignMode"] = result.Values[at] = 1;
         }
 
         // 出ない役職の設定は、知らせに数えない
