@@ -96,6 +96,7 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         }
         FilterOptionItem.LinkCollapsed(", ", null, OptionCantOmoikomiRoles.ToArray());
         Options.OverrideTasksData.Create(RoleInfo);
+        RoleAddAddons.Create(RoleInfo);
     }
     /// <summary>役職を選ぶ設定の、その役職の番号 (FilterOptionItem の並びと同じ数え方)</summary>
     static int SelectionIndex(CustomRoles role)

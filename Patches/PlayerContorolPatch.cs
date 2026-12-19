@@ -765,7 +765,7 @@ partial class ReportDeadBodyPatch
             Logger.Info("DisableButton InMushroomMixup", "ReportDeadBody");
             return false;
         }
-        if (target != null && TownOfHostL.Core.PlayerTraits.CannotReport(reporter.Object, target.Object))
+        if (target != null ? TownOfHostL.Core.PlayerTraits.CannotReport(reporter.Object, target.Object) : TownOfHostL.Core.PlayerTraits.CannotPressButton(reporter.Object))
         {
             // 印を外す 5 秒後には static の reporter が次の通報者に替わっているので、今の通報者を写して使う
             var marked = reporter;

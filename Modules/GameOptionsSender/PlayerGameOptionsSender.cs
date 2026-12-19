@@ -269,7 +269,7 @@ namespace TownOfHostL.Modules
                 pc.GetCustomRole().GetRoleTypes() == RoleTypes.Noisemaker);
             noisemaker?.GetRoleClass()?.ApplyGameOptions(opt);
             foreach (var subRole in player.GetCustomSubRoles())
-                AddOnList.Get(subRole)?.ApplyGameOptions?.Invoke(opt);
+                AddOnList.Get(subRole)?.ApplyGameOptions?.Invoke(player, opt);
             HamoMadmate.ApplyVision(player, opt);
             HamoModes.ApplyGameOptions(player, opt);
             Blinder.ApplyGameOptionsByOther(player.PlayerId, opt);

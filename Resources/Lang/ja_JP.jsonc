@@ -6605,6 +6605,8 @@
   "RoughPercentage": "大まかな値にする",
   "RevengeToNeutral": "<#cccccc>ニュートラル</color>を道連れにする",
   "RevengeToCrewmate": "<#8cffff>クルー</color>を道連れにする",
+  "RevengerOwnTargets": "道連れの相手をここで決める",
+  "RevengerOwnTargetsInfoLong": "ON にすると、この属性の道連れは下で選んだ陣営だけを対象にする。OFF なら全体の道連れの設定に従う。",
   "PercentGage": "パーセント表示にする",
   "Cremateset": "<#8cffff>クルー陣営</color>の設定",
   "Impset": "<#ff1919>インポスター陣営</color>の設定",

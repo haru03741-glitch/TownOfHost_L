@@ -63,7 +63,7 @@ public static class AddLight
         if (!playerIdList.Contains(playerId))
             playerIdList.Add(playerId);
     }
-    public static void ApplyGameOptions(IGameOptions opt)
+    public static void ApplyGameOptions(PlayerControl player, IGameOptions opt)
     {
         var crewLightMod = FloatOptionNames.CrewLightMod;
         var impostorLightMod = FloatOptionNames.ImpostorLightMod;

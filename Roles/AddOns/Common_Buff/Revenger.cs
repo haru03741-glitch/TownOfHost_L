@@ -24,6 +24,7 @@ public static class Revenger
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Revenger);
+        AddOnValues.SetupShared(CustomRoles.Revenger);
     }
     [GameModuleInitializer]
     public static void Init()

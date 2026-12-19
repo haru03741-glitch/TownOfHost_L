@@ -57,6 +57,7 @@ namespace TownOfHostL.Roles.AddOns.Crewmate
                     {
                         if (Options.AddOnRoleOptions.TryGetValue((CustomRoles.CompleteCrew, Addon), out var option) && option.GetBool())
                         {
+                            AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                             pc.RpcSetCustomRole(Addon);
                         }
                     }

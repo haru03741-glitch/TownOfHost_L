@@ -7,6 +7,7 @@ using UnityEngine;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Class;
+using TownOfHostL.Roles.AddOns;
 using TownOfHostL.Roles.AddOns.Common;
 using static TownOfHostL.Translator;
 
@@ -46,7 +47,17 @@ public static class GuessCommand
     /// <summary>属性のゲッサーで、まだ撃てるか (番号を見せるか)</summary>
     static bool AddonCanStillGuess(PlayerControl pc)
         => pc != null && pc.IsAlive() && pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole())
-            && Count(guessed, pc.PlayerId) < Guesser.CanGuessTime.GetInt();
+            && Count(guessed, pc.PlayerId) < GuessLimit(pc);
+
+    /// <summary>役職のスイッチで付いた人の値 (付いていなければ null)</summary>
+    static OptionItem Own(PlayerControl pc, string name) => AddOnValues.ForRole(pc, CustomRoles.Guesser, name);
+    /// <summary>1 試合で撃てる回数。「弾丸を補充する」なら、無作為に配られた分に足す</summary>
+    static int GuessLimit(PlayerControl pc)
+    {
+        if (Own(pc, AddOnValues.GuessTimes) is not { } own) return Guesser.CanGuessTime.GetInt();
+        bool add = AddOnValues.IsStacked(pc.PlayerId, CustomRoles.Guesser) && Own(pc, AddOnValues.AddShots).GetBool();
+        return own.GetInt() + (add ? Guesser.CanGuessTime.GetInt() : 0);
+    }
 
     /// <summary>番号 (ID) を名前の前に付けて見せる必要がある人か。属性のゲッサー・役職のゲッサー (撃ち方を問わない)・バウンティゲッサー</summary>
     public static bool NeedsNumbers(PlayerControl seer)
@@ -138,12 +149,12 @@ public static class GuessCommand
     /// <summary>属性のゲッサーの撃ち方 (hamo と同じ決まり)</summary>
     static void AddonGuess(PlayerControl pc, PlayerControl target, CustomRoles role)
     {
-        if (Count(guessed, pc.PlayerId) >= Guesser.CanGuessTime.GetInt())
+        if (Count(guessed, pc.PlayerId) >= GuessLimit(pc))
         {
             Tell(pc, GetString("GuessercountError"), Palette.AcceptedGreen, "GuessercountErrorT");
             return;
         }
-        if (Count(meetingGuessed, pc.PlayerId) >= Guesser.OwnCanGuessTime.GetInt())
+        if (Count(meetingGuessed, pc.PlayerId) >= (Own(pc, AddOnValues.GuessTimesInMeeting) ?? Guesser.OwnCanGuessTime).GetInt())
         {
             Tell(pc, GetString("GuesserMTGcountError"), Palette.AcceptedGreen, "GuesserMTGcountErrorT");
             return;
@@ -166,7 +177,7 @@ public static class GuessCommand
                 return;
             }
         }
-        if (pc.Is(CustomRoles.Egoist) && target.Is(CustomRoleTypes.Impostor) && Guesser.ICanGuessNakama.GetBool()) return;
+        if (pc.Is(CustomRoles.Egoist) && target.Is(CustomRoleTypes.Impostor) && (Own(pc, AddOnValues.GuessNakama) ?? Guesser.ICanGuessNakama).GetBool()) return;
 
         // 自分は Run で止めている
         if (pc.PlayerId == target.PlayerId) return;
@@ -257,6 +268,14 @@ public static class GuessCommand
                 optSnitch = Guesser.NCanGuessTaskDoneSnitch; optWhite = Guesser.NCanWhiteCrew; optVanilla = Guesser.NCanGuessVanilla;
                 teamKey = "Neutral"; teamColor = Palette.DisabledGrey;
                 break;
+        }
+        // 役職のスイッチで付いた人は、その役職の値
+        if (Own(pc, AddOnValues.GuessNakama) is { } own)
+        {
+            if (optNakama != null) optNakama = own;
+            if (optSnitch != null) optSnitch = Own(pc, AddOnValues.GuessSnitch);
+            optWhite = Own(pc, AddOnValues.GuessWhite);
+            optVanilla = Own(pc, AddOnValues.GuessVanilla);
         }
         if (snitch && optSnitch != null && !optSnitch.GetBool())
         {

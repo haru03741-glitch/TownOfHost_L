@@ -61,6 +61,7 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 20f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionCanCreateMadmate = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanCreateMadmate, false, false);
+        RoleAddAddons.Create(RoleInfo);
     }
     public override void Add()
     {

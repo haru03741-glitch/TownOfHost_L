@@ -5,6 +5,7 @@ using AmongUs.GameOptions;
 using HarmonyLib;
 using InnerNet;
 using TownOfHostL.Modules;
+using TownOfHostL.Roles.AddOns;
 using TownOfHostL.Roles.AddOns.Common;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
@@ -578,6 +579,21 @@ public static partial class MeetingHudPatch
                 if (HamoMadmate.RevengeTargetOk(candidate) && !PlayerTraits.NotRevengeTarget(candidate)) TargetList.Add(candidate);
                 continue;
             }
+
+            // 属性のリベンジャーが、道連れの相手を自分で決めている時
+            if (exiledplayer.Is(CustomRoles.Revenger) && Own(AddOnValues.OwnTargets))
+            {
+                var to = candidate.GetCustomRole().GetCustomRoleTypes() switch
+                {
+                    CustomRoleTypes.Impostor => AddOnValues.ToImpostor,
+                    CustomRoleTypes.Madmate => AddOnValues.ToMadmate,
+                    CustomRoleTypes.Neutral => AddOnValues.ToNeutral,
+                    _ => AddOnValues.ToCrewmate,
+                };
+                if (Own(to) && !PlayerTraits.NotRevengeTarget(candidate) && (exiledplayer.GetRoleClass()?.CanRevengeOn(candidate) ?? true)) TargetList.Add(candidate);
+                continue;
+            }
+            bool Own(string name) => AddOnValues.Bool(exiledplayer, CustomRoles.Revenger, name);
 
             ///対象とならない人を判定
             // インポスター陣営の場合

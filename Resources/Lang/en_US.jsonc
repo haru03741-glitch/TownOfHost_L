@@ -6367,6 +6367,8 @@
   "RoughPercentage": "RoughPercentage",
   "RevengeToNeutral": "Get Revenged Neutral",
   "RevengeToCrewmate": "Get Revenged CrewMate",
+  "RevengerOwnTargets": "Choose Revenge Targets Here",
+  "RevengerOwnTargetsInfoLong": "When ON, this add-on only takes down the teams chosen below. When OFF, the general revenge settings are used.",
   "PercentGage": "PercentGage",
   "Cremateset": "CrewMate GuessSet",
   "Impset": "Impostor GuessSet",

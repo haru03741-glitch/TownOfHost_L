@@ -253,6 +253,7 @@ public class RoleAddAddons
 
     static readonly (CustomRoles addon, string name, bool impostorOk)[] Addons =
     {
+        (CustomRoles.Guesser, "GiveGuesser", true),
         (CustomRoles.AddWatch, "GiveWatching", true),
         (CustomRoles.PlusVote, "GivePlusVote", true),
         (CustomRoles.TieBreaker, "GiveTiebreaker", true),
@@ -283,7 +284,9 @@ public class RoleAddAddons
                 CustomRoles.Clumsy => MadMate,
                 _ => false,
             };
-            grants.Add((addon, BooleanOptionItem.Create(name, defo, tab, false).SetParent(GiveAddons)));
+            var give = BooleanOptionItem.Create(name, defo, tab, false).SetParent(GiveAddons);
+            grants.Add((addon, give));
+            Roles.AddOns.AddOnValues.SetupForRole(role, addon, tab, give);
         }
         AllData.TryAdd(role, this);
     }
@@ -305,7 +308,9 @@ public class RoleAddAddons
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             foreach (var addon in data.GetGrantAddons())
             {
-                if (state.SubRoles.Contains(addon)) continue;
+                bool had = state.SubRoles.Contains(addon);
+                Roles.AddOns.AddOnValues.NoteGranted(pc.PlayerId, addon, had);
+                if (had) continue;
                 state.SetSubRole(addon);
                 Logger.Info($"{pc.GetNameWithRole()} に {addon} を付与 (役職の属性設定)", "RoleAddAddons");
             }

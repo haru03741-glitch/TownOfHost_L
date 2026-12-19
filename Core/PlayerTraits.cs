@@ -34,7 +34,10 @@ public static class PlayerTraits
     public static bool LearnsExiledTeam(PlayerControl pc) => Has(pc, RoleFlags.LearnsExiledTeam);
     /// <summary>死体を通報できない (target の死体が ReportableByAll なら通報できる)</summary>
     public static bool CannotReport(PlayerControl reporter, PlayerControl target)
-        => Has(reporter, RoleFlags.CannotReport) && !Has(target, RoleFlags.ReportableByAll);
+        => Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll);
+    /// <summary>緊急会議のボタンを押せない</summary>
+    public static bool CannotPressButton(PlayerControl pc)
+        => Has(pc, RoleFlags.CannotReport) && AddOnValues.NoReportMode(pc) != AddOnValues.NoReport.Report;
     /// <summary>死んでもタスクが免除されない</summary>
     public static bool KeepsTasksWhenDead(PlayerControl pc) => Has(pc, RoleFlags.KeepsTasksWhenDead);
     /// <summary>会議の始めに、自分の名前を送り直す</summary>
@@ -55,12 +58,16 @@ public static class PlayerTraits
 
     /// <summary>生きている間、他人のキルの光が見える (役職ごとの条件は IKillFlashSeeable で別に決める)</summary>
     public static bool SeesKillFlash(PlayerControl pc)
-        => Has(pc, RoleFlags.SeesKillFlash) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeKillFlash.GetBool());
+        => Has(pc, RoleFlags.SeesKillFlash) && WorksInComms(pc, CustomRoles.AddSeer) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeKillFlash.GetBool());
     /// <summary>この人がキルされた時は全員に光が見える</summary>
     public static bool KillFlashToAll(PlayerControl pc) => Has(pc, RoleFlags.KillFlashToAll);
     /// <summary>他人の死因が見える (役職ごとの条件は IDeathReasonSeeable で別に決める)</summary>
     public static bool SeesDeathReason(PlayerControl pc)
-        => Has(pc, RoleFlags.SeesDeathReason) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeDeathReason.GetBool());
+        => Has(pc, RoleFlags.SeesDeathReason) && WorksInComms(pc, CustomRoles.Autopsy) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeDeathReason.GetBool());
+
+    // 通信妨害の間は働かない設定の属性か
+    private static bool WorksInComms(PlayerControl pc, CustomRoles addon)
+        => !Utils.IsActive(SystemTypes.Comms) || AddOnValues.Bool(pc, addon, AddOnValues.ActiveComms);
 
     /// <summary>他人の名前を自分用に組み立て直す必要がある (役職は RoleBase.NeedsSeenNames で別に決める)</summary>
     public static bool NeedsSeenNames(PlayerControl pc) => Has(pc, RoleFlags.NeedsSeenNames);

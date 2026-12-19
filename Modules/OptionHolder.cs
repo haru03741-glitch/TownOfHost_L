@@ -1326,6 +1326,7 @@ public static partial class Options
             }
 
             AddOnRoleOptions[key] = newOption;
+            TownOfHostL.Roles.AddOns.AddOnValues.SetupForRole(PlayerRole, role, tab, newOption);
         }
 
         AddOnRoleOptions[key].ReplacementDictionary = replacementDic;

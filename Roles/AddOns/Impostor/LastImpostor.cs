@@ -80,6 +80,7 @@ namespace TownOfHostL.Roles.AddOns.Impostor
                         {
                             if (AddOnRoleOptions.TryGetValue((CustomRoles.LastImpostor, Addon), out var option) && option.GetBool())
                             {
+                                AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                                 pc.RpcSetCustomRole(Addon);
                             }
                         }

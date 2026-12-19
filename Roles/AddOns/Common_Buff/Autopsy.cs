@@ -24,6 +24,7 @@ public static class Autopsy
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Autopsy);
+        AddOnValues.SetupShared(CustomRoles.Autopsy);
     }
     [GameModuleInitializer]
     public static void Init()

@@ -66,6 +66,7 @@ public sealed class SilentKiller : RoleBase, IImpostor
         OptCanSabotage = BooleanOptionItem.Create(RoleInfo, OptionName.SilentKillerCanSabotage, false, false);
         OptCanReactor = BooleanOptionItem.Create(RoleInfo, OptionName.SilentKillerCanReactor, false, false, OptCanSabotage);
         OptCanElec = BooleanOptionItem.Create(RoleInfo, OptionName.SilentKillerCanElec, false, false, OptCanSabotage);
+        RoleAddAddons.Create(RoleInfo);
     }
 
     public float CalculateKillCooldown() => KillCoolDown.GetFloat();

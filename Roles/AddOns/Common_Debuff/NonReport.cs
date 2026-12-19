@@ -24,6 +24,7 @@ public static class NonReport
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.NonReport);
+        AddOnValues.SetupShared(CustomRoles.NonReport);
     }
     [GameModuleInitializer]
     public static void Init()

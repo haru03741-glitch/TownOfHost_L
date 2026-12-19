@@ -31,6 +31,7 @@ public static class Sunglasses
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Sunglasses);
+        AddOnValues.SetupShared(CustomRoles.Sunglasses);
         OptionSubCrewmateVision = FloatOptionItem.Create("SunglassesSubCrewmateVision", new(0f, 5f, 0.05f), 0.2f, TabGroup.Addons, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionSubImpostorVision = FloatOptionItem.Create("SunglassesSubImpostorVision", new(0f, 5f, 0.1f), 0.5f, TabGroup.Addons, false)
@@ -49,11 +50,19 @@ public static class Sunglasses
         if (!playerIdList.Contains(playerId))
             playerIdList.Add(playerId);
     }
-    public static void ApplyGameOptions(IGameOptions opt)
+    public static void ApplyGameOptions(PlayerControl player, IGameOptions opt)
     {
         var crewLightMod = FloatOptionNames.CrewLightMod;
         var impostorLightMod = FloatOptionNames.ImpostorLightMod;
 
+        // 倍率を決めてあれば、引く代わりに掛ける
+        float rate = AddOnValues.Of(player, CustomRoles.Sunglasses, AddOnValues.Vision)?.GetFloat() ?? 0f;
+        if (rate > 0f)
+        {
+            opt.SetFloat(crewLightMod, opt.GetFloat(crewLightMod) * rate / 100f);
+            opt.SetFloat(impostorLightMod, opt.GetFloat(impostorLightMod) * rate / 100f);
+            return;
+        }
         opt.SetFloat(crewLightMod, opt.GetFloat(crewLightMod) - SubCrewmateVision);
         opt.SetFloat(impostorLightMod, opt.GetFloat(impostorLightMod) - SubImpostorVision);
     }

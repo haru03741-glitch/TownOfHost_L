@@ -500,7 +500,10 @@ class SelectRolesPatch
                 foreach (var Addon in CustomRolesHelper.AllAddOnRoles)
                 {
                     if (Options.AddOnRoleOptions.TryGetValue((pc.GetCustomRole(), Addon), out var option) && option.GetBool())
+                    {
+                        TownOfHostL.Roles.AddOns.AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                         pc.RpcSetCustomRole(Addon);
+                    }
                 }
             }
 

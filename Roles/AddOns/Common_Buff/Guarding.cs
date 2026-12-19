@@ -21,29 +21,30 @@ public static class Guarding
 
     private static List<byte> playerIdList = new();
 
-    /// <summary>
-    /// ガード未使用の場合Listにいる
-    /// </summary>
-    public static List<byte> GuardingList = new();
+    // 使ったガードの数
+    private static readonly Dictionary<byte, int> used = new();
 
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Guarding);
+        AddOnValues.SetupShared(CustomRoles.Guarding);
     }
     [GameModuleInitializer]
     public static void Init()
     {
         playerIdList = new();
-        GuardingList = new();
+        used.Clear();
     }
     public static void Add(byte playerId)
     {
         if (!playerIdList.Contains(playerId))
             playerIdList.Add(playerId);
-        if (!GuardingList.Contains(playerId))
-            GuardingList.Add(playerId);
         CustomRoleManager.AddKillGuard(100, OnCheckMurder);
     }
+
+    /// <summary>残りのガードの回数</summary>
+    private static int Left(PlayerControl pc) => playerIdList.Contains(pc.PlayerId)
+        ? AddOnValues.Total(pc, CustomRoles.Guarding, AddOnValues.Guards) - used.GetValueOrDefault(pc.PlayerId) : 0;
 
     /// <summary>
     /// 使用する時true
@@ -51,15 +52,15 @@ public static class Guarding
     public static bool OnCheckMurder(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        if (!GuardingList.Contains(target.PlayerId)) return false;
+        if (Left(target) <= 0) return false;
         // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return false;
 
         killer.RpcProtectedMurderPlayer(target);
         info.CanKill = false;
 
-        GuardingList.Remove(target.PlayerId);
-        Logger.Info($"{killer.GetNameWithRole()}->{target.GetNameWithRole()}:ガード", "Guarding");
+        used[target.PlayerId] = used.GetValueOrDefault(target.PlayerId) + 1;
+        Logger.Info($"{killer.GetNameWithRole()}->{target.GetNameWithRole()}:ガード (残り {Left(target)})", "Guarding");
 
         return true;
     }

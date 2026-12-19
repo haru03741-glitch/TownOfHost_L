@@ -23,6 +23,7 @@ public static class PlusVote
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.PlusVote);
+        AddOnValues.SetupShared(CustomRoles.PlusVote);
     }
     [GameModuleInitializer]
     public static void Init()
@@ -36,7 +37,7 @@ public static class PlusVote
     }
     public static int OnVote(byte voter, int numVotes)
     {
-        if (playerIdList.Contains(voter)) numVotes += 1;
+        if (playerIdList.Contains(voter)) numVotes += AddOnValues.Total(Utils.GetPlayerById(voter), CustomRoles.PlusVote, AddOnValues.ExtraVotes);
 
         return numVotes;
     }

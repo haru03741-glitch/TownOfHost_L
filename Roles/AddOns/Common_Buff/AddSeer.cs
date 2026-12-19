@@ -24,6 +24,7 @@ public static class AddSeer
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.AddSeer);
+        AddOnValues.SetupShared(CustomRoles.AddSeer);
     }
     [GameModuleInitializer]
     public static void Init()

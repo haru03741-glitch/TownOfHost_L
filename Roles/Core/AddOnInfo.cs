@@ -33,7 +33,7 @@ public sealed class AddOnInfo
     /// <summary>試合の開始でプレイヤーに付いた時</summary>
     public readonly Action<byte> OnAdd;
     /// <summary>持ち主に送る設定を書き換える</summary>
-    public readonly Action<IGameOptions> ApplyGameOptions;
+    public readonly Action<PlayerControl, IGameOptions> ApplyGameOptions;
     /// <summary>勝ち方。持たない属性は null</summary>
     public readonly AddOnWin Win;
     /// <summary>/r などで引くチャットコマンドの名前。持たない属性は null</summary>
@@ -57,7 +57,7 @@ public sealed class AddOnInfo
         string markText = null,
         Action setupOptions = null,
         Action<byte> onAdd = null,
-        Action<IGameOptions> applyGameOptions = null,
+        Action<PlayerControl, IGameOptions> applyGameOptions = null,
         RoleFlags flags = RoleFlags.None,
         AddOnWin win = null,
         string chatCommand = null,

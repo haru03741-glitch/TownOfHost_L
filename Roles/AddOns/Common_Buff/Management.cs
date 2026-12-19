@@ -28,6 +28,7 @@ public static class Management
     public static void SetupCustomOption()
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Management);
+        AddOnValues.SetupShared(CustomRoles.Management);
         OptionSeeNowtask = BooleanOptionItem.Create("ManagementSeeNowtask", true, TabGroup.Addons, false);
     }
     [GameModuleInitializer]
@@ -53,7 +54,15 @@ public static class Management
         (int completetask, int alltask) = Utils.GetTasksState();
 
         // 全体タスク数が見えるか
-        bool canSee = (isForMeeting || !seer.IsAlive() || SeeNowtask) && !Utils.IsActive(SystemTypes.Comms);
+        bool Value(string name) => AddOnValues.Bool(seer, CustomRoles.Management, name);
+        bool canSee = (isForMeeting || !seer.IsAlive() || SeeNowtask && !Value(AddOnValues.MeetingOnly))
+            && (Value(AddOnValues.ActiveComms) || !Utils.IsActive(SystemTypes.Comms));
+        if (Value(AddOnValues.Percent))
+        {
+            int percent = alltask <= 0 ? 0 : Mathf.RoundToInt(completetask * 100f / alltask);
+            if (Value(AddOnValues.Rough)) percent = Mathf.RoundToInt(percent / 10f) * 10;
+            return Utils.ColorString(Color.cyan, $"({(canSee ? percent.ToString() : "?")}%)");
+        }
         // 表示する現在のタスク数
         string nowtask = canSee ? completetask.ToString() : "?";
 

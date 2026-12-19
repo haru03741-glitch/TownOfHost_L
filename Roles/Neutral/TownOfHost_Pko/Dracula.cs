@@ -98,6 +98,7 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
             .SetValueFormat(OptionFormat.Percent);
         OptionKenzokucount = IntegerOptionItem.Create(RoleInfo, OptionName.DraculaKenzokucount, new(0, 14, 1), 1, false)
             .SetValueFormat(OptionFormat.Players).SetZeroNotation(OptionZeroNotation.Off);
+        RoleAddAddons.Create(RoleInfo);
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
