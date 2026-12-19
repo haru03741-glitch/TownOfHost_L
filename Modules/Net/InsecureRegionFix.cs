@@ -65,7 +65,7 @@ public static class InsecureRegionFix
                     continue;
                 }
 
-                var fixedServers = new Il2CppReferenceArray<ServerInfo>(servers.Length);
+                var fixedServers = new Il2CppReferenceArray<ServerInfo>((long)servers.Length);
                 for (int i = 0; i < servers.Length; i++)
                 {
                     var s = servers[i];

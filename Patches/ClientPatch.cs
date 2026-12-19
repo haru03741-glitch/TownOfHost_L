@@ -24,17 +24,18 @@ namespace TownOfHostL
         }
     }
 
+#if DEBUG && !ANDROID
+    // Android の本編の IsAllowedOnline は this を使わず、呼び出し側が this を渡さない (パッチの入口がゴミの this を読んで落ちる)
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.IsAllowedOnline))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     class RunLoginPatch
     {
         public static void Prefix(ref bool canOnline)
         {
-#if DEBUG
             if (CultureInfo.CurrentCulture.Name != "ja-JP") canOnline = false;
-#endif
         }
     }
+#endif
 
     [HarmonyPatch(typeof(BanMenu), nameof(BanMenu.SetVisible))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]

@@ -103,7 +103,7 @@ using InnerNet;
                         Logger.Error("MessageWriter produced invalid length when serializing game options", nameof(GameOptionsSender));
                         return null;
                     }
-                    var byteArray = new Il2CppStructArray<byte>(writer.Length - 1);
+                    var byteArray = new Il2CppStructArray<byte>((long)(writer.Length - 1));
                     Buffer.BlockCopy(writer.Buffer.Cast<Array>(), 1, byteArray.Cast<Array>(), 0, writer.Length - 1);
                     return byteArray;
                 }

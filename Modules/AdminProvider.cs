@@ -19,7 +19,7 @@ public static class AdminProvider
         // これに追加しようとしたときにfalseが返ってきたらカウントしないようにすることで，各プレイヤーが1回しかカウントされないようになっている
         HashSet<int> countedPlayers = new(15);
         // 検出された当たり判定の格納用に使い回す配列 変換時の負荷を回避するためIl2CppReferenceArrayで扱う
-        Il2CppReferenceArray<Collider2D> colliders = new(45);
+        Il2CppReferenceArray<Collider2D> colliders = new((long)45);
         // ref: MapCountOverlay.Awake
         ContactFilter2D filter = new()
         {

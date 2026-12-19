@@ -68,7 +68,7 @@ namespace TownOfHostL
             // GM はタスクを持たない (一覧・矢印・全体のタスクの数に入れない)
             if (role == CustomRoles.GM)
             {
-                taskTypeIds = new Il2CppStructArray<byte>(0);
+                taskTypeIds = new Il2CppStructArray<byte>((long)0);
                 return;
             }
 
@@ -198,7 +198,7 @@ namespace TownOfHostL
             );
 
             TaskBattle.Align(TasksList);
-            taskTypeIds = new Il2CppStructArray<byte>(TasksList.Count);
+            taskTypeIds = new Il2CppStructArray<byte>((long)TasksList.Count);
             for (int i = 0; i < TasksList.Count; i++)
             {
                 taskTypeIds[i] = TasksList[i];

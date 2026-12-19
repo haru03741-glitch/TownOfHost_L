@@ -320,7 +320,7 @@ namespace TownOfHostL
                 vanillaStringsLang = lang;
             }
             if (vanillaStrings.TryGetValue(stringName, out var text)) return text;
-            text = tc.GetString(stringName, new Il2CppReferenceArray<Il2CppSystem.Object>(0));
+            text = tc.GetString(stringName, new Il2CppReferenceArray<Il2CppSystem.Object>((long)0));
             // 翻訳が引けなかった印 (STRMISS) は覚えず、次に引き直す
             if (text != null && !text.StartsWith("STRMISS", StringComparison.Ordinal)) vanillaStrings[stringName] = text;
             return text;
