@@ -382,6 +382,12 @@ internal static class PresetStore
             // 試合中の CurrentGameOptions はホスト自身の人ごとの設定 (暗転中は視界 0 など) に置き換わっているので、部屋の設定を書く
             var opts = gm?.GameHostOptions ?? gm?.CurrentGameOptions;
             if (opts == null) return null;
+            // 反転スケルドの部屋はロビーでは 0 番と印で持っているので、写しの方に 3 番と書く
+            if (DleksMap.Pending && opts.MapId == 0)
+            {
+                opts = gm.gameOptionsFactory.FromBytes(gm.gameOptionsFactory.ToBytes(opts, false));
+                opts.SetByte(ByteOptionNames.MapId, DleksMap.MapId);
+            }
             return Convert.ToBase64String(gm.gameOptionsFactory.ToBytes(opts, false));
         }
         catch (Exception e) { Logger.Warn($"本編の設定を書けません: {e.Message}", "PresetStore"); return null; }
@@ -401,6 +407,8 @@ internal static class PresetStore
             var opts = gm.gameOptionsFactory.FromBytes(some == null ? Convert.FromBase64String(b64) : gm.gameOptionsFactory.ToBytes(gm.GameHostOptions ?? gm.CurrentGameOptions, false));
             if (opts == null || gm.CurrentGameOptions == null || opts.GameMode != gm.CurrentGameOptions.GameMode) return;
             if (some != null && !VanillaPatch.Apply(opts, some)) return;
+            // マップは入口を通して書く (直に書くと、前に選んだ反転スケルドの印が残る)
+            if (some == null || some.TryGetValue("MapId", out double map) && map != DleksMap.MapId) DleksMap.SetLobbyMap(opts, opts.MapId);
             // 人が入った時に本編のおすすめの値で上書きされないように
             VanillaGame.MarkCustom(opts);
             VanillaGame.KeepRoomLanguage(opts, gm.CurrentGameOptions);
