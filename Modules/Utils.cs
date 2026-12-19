@@ -1223,9 +1223,9 @@ public static partial class Utils
             // ホスト宛ては手元に出すだけで鯖を通らないので、数で切らない
             if (sent > MaxMessagesPerReply && message.sendTo != PlayerControl.LocalPlayer?.PlayerId)
             {
-                // 切ったことの知らせは出さない (チャットが流れる中で読みにくいと言われた)。記録にだけ残す
-                if (sent == MaxMessagesPerReply + 1)
-                    Logger.Warn($"宛先 {message.sendTo} への 1 つの返事が {MaxMessagesPerReply} 通を超えたので、残りは送りません", "SendMessage");
+                // 残りは取っておき、返事の終わりに「/more で続き」と 1 通だけ添える (ReplyScope.Dispose)
+                if (!replyHeld.TryGetValue(message.sendTo, out var held)) replyHeld[message.sendTo] = held = new();
+                held.Add(message);
                 return;
             }
             Main.MessagesToSend.Add(message);
@@ -1243,6 +1243,10 @@ public static partial class Utils
     private static readonly HashSet<byte> replyAdmitted = new();
     private static readonly HashSet<byte> replyRejected = new();
     private static readonly Dictionary<byte, int> replySent = new();
+    // 今の返事で上限を超えて送らなかった分 (宛先ごと)
+    private static readonly Dictionary<byte, List<(string text, byte sendTo, string title, bool custom)>> replyHeld = new();
+    // /more で出す続き (宛先ごと)。同じ宛先へ次に続きが出た時に置き換わる
+    private static readonly Dictionary<byte, List<(string text, byte sendTo, string title, bool custom)>> replyRest = new();
     private sealed class ReplyScope : IDisposable
     {
         bool done;
@@ -1255,8 +1259,35 @@ public static partial class Utils
             replyAdmitted.Clear();
             replyRejected.Clear();
             replySent.Clear();
+            if (replyHeld.Count == 0) return;
+            foreach (var (to, held) in replyHeld)
+            {
+                replyRest[to] = held;
+                Logger.Info($"宛先 {to} への返事が {MaxMessagesPerReply} 通を超えたので、残り {held.Count} 通を /more まで取っておきます", "SendMessage");
+                // 返事の 60 通の後ろに並べる (送信待ちの上限で落ちないよう、数えずに足す)
+                Main.MessagesToSend.Add((string.Format(GetString("Reply.More"), held.Count), to, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", false));
+            }
+            replyHeld.Clear();
         }
     }
+    /// <summary>上限で切った返事の続きを、宛先 <paramref name="sendTo"/> へ出す (/more)。返事の文 (出したら null)</summary>
+    public static string SendReplyRest(byte sendTo)
+    {
+        bool own = replyRest.TryGetValue(sendTo, out var rest) && rest.Count > 0;
+        // 全員宛ての返事 (ホストの /n など) の続きは、打った人にだけコピーして出す (他の人の分は残す)
+        if (!own && (sendTo == byte.MaxValue || !replyRest.TryGetValue(byte.MaxValue, out rest) || rest.Count == 0)) return GetString("Reply.NoMore");
+        // 前の分がまだ送信待ちに残っている間は、続きを積むと上限で丸ごと落ちるので取っておく
+        if (Main.MessagesToSend.Count(x => x.Item2 == sendTo || x.Item2 == byte.MaxValue) >= MaxQueuedMessagesPerTarget) return GetString("Reply.StillSending");
+        if (own) replyRest.Remove(sendTo);
+        using (OneReply())
+            foreach (var m in rest) EnqueueMessage(m with { sendTo = sendTo });
+        return null;
+    }
+    /// <summary>試合の始まりに、取っておいた続きを捨てる (PlayerId は部屋の人が替わると別の人に使い回される)</summary>
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ClearReplyRest() => replyRest.Clear();
+    /// <summary>抜けた人に取っておいた続きを捨てる (同じ PlayerId で入った別の人へ出さない)</summary>
+    public static void ForgetReplyRest(byte playerId) => replyRest.Remove(playerId);
     /// <summary>
     /// この中で送るチャットを 1 つの返事として扱う (送信待ちの上限は頭の 1 通でだけ見る)。
     /// コマンド 1 回の返事を囲う。入れ子にしてよい

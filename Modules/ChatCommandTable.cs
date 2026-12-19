@@ -308,6 +308,12 @@ public static class ChatCommandTable
             Host = c => ShowNow(c, byte.MaxValue),
             Remote = c => ShowNow(c, c.Player.PlayerId),
         },
+        // 長くて途中で止めた返事の続き (/n などが上限の通数を超えた時に案内が出る)
+        new("/more", "/続き")
+        {
+            Host = _ => { if (Utils.SendReplyRest(byte.MaxValue) is { } note) Utils.SendRawChat(note, PlayerControl.LocalPlayer.PlayerId); },
+            Remote = c => { if (Utils.SendReplyRest(c.Player.PlayerId) is { } note) Utils.SendRawChat(note, c.Player.PlayerId); },
+        },
         new("/mode") { Usage = "CommandUsage.Mode", Host = c => Core.VanillaHideAndSeek.Command(c.Args) },
         new("/w") { Usage = "CommandUsage.ForceWin", Host = ForceWin },
         new("/dis") { Host = ForceDisconnectEnd },
@@ -914,7 +920,7 @@ public static class ChatCommandTable
     private static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         // 情報 (試合・設定・役職を見る)
-        "/h" or "/n" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
+        "/h" or "/n" or "/more" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
         // 役職の能力・会議
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
         // チャット

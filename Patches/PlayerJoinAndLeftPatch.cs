@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using AmongUs.Data;
 using AmongUs.GameOptions;
@@ -209,6 +209,11 @@ namespace TownOfHostL
         }
         public static void Postfix(AmongUsClient __instance, [HarmonyArgument(0)] ClientData data, [HarmonyArgument(1)] DisconnectReasons reason)
         {
+            try
+            {
+                if (data != null && ResolvePlayerId(data) is byte leftId) Utils.ForgetReplyRest(leftId);
+            }
+            catch (Exception ex) { Logger.Warn($"返事の続きを捨てられませんでした: {ex.Message}", "OnPlayerLeftPatch"); }
             // 変な抜け方 (公式鯖のアンチチート・時間切れ・エラーなど) を出来事の控えに残す (同じ接続の 2 回目は残さない)
             try
             {
