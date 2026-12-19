@@ -75,7 +75,7 @@ Thank you for finding and using TOH_L!<br>
 ## ★リリース
 **最新バージョンは[こちらからダウンロード](https://github.com/haru03741-glitch/TownOfHost_L/releases/latest)**<br>
 
-**Android (スマホ)**: 同じページにある `OpenHostGo-v….apk` を入れてアプリを開き、「Town Of Host L」を選んでダウンロードしてください。新しいバージョンが出ると、アプリを開いた時に自動で入れ替わります。公式サーバーでホストするには、アプリの「Google」の欄からログインしてください。<br>
+**Android (スマホ)**: 同じページにある `OpenHostGo-v….apk` を入れてアプリを開き、「Town Of Host L」を選んでダウンロードしてください。新しいバージョンが出ると、アプリを開いた時に自動で入れ替わります。公式サーバーでホストするには、アプリの「Google」の欄からログインしてください。アカウントを選んで Among Us のアカウント管理のページが出たら、ページの上の帯の「←」(ランチャーに戻る) を押すとログインが済みます。<br>
 
 ※[TownOfHost](https://github.com/tukasa0001/TownOfHost) Fork<br>
 ※[TownOfHost_Y](https://github.com/Yumenopai/TownOfHost_Y) Fork<br>
