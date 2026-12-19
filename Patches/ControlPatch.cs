@@ -175,7 +175,7 @@ namespace TownOfHostL
             //TOHオプションをデフォルトに設定
             if (ModHotkeys.ResetOptions.Down() && !(HudManager.InstanceExists && HudManager.Instance.Chat && HudManager.Instance.Chat.IsOpenOrOpening))
             {
-                OptionItem.AllOptions.ToArray().Where(x => x is not PresetOptionItem).Do(x => x.SetValue(x.DefaultValue));
+                OptionSerializer.ResetToDefault();
             }
             //自分自身の死体をレポート
             if (ModHotkeys.ReportSelf.Down() && GameStates.IsInTask)
