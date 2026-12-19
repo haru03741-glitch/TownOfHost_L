@@ -1201,7 +1201,11 @@
 33721	33720	I	3	0,99,1	NiceWorkaholic/doOverride/assignCommonTasks
 33722	33720	I	3	0,99,1	NiceWorkaholic/doOverride/roleLongTasksNum
 33723	33720	I	3	0,99,1	NiceWorkaholic/doOverride/roleShortTasksNum
-38000		I	0	0,100,10		R	ナイス猫又
+38000		I	0	0,100,10	Nekomata	R	ナイス猫又
+38001	38000	I	0	1,15,1	Nekomata/Maximum
+38010	38000	B	0
+38020	38000	B	0
+38030	38000	B	0
 33800		I	0	0,100,10	Nimrod	R	ニムロッド
 33801	33800	I	0	1,15,1	Nimrod/Maximum
 33810	33800	I	15	15,120,1
@@ -2474,6 +2478,7 @@
 3033200	33200	A	0
 3033400	33400	A	0
 3033700	33700	A	0
+3038000	38000	A	0
 3033800	33800	A	0
 3000350	350	A	0
 3260200	260200	A	0
