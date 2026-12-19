@@ -153,14 +153,15 @@ public static class InfoAlias
     /// 生成し直した PlayerInfo は役職の部品が無いまま試合に入る。そのままだとタスクの配り (CoSetTasks) が落ち、
     /// イントロが始まらずに暗転した (2026-12-18 実機)。客の CoSetRole は PlayerInfo が手元に来るまで待つので、生成と同じパケットでよい
     /// </summary>
-    public static void WriteRole(MessageWriter w, NetworkedPlayerInfo d)
+    public static void WriteRole(MessageWriter w, NetworkedPlayerInfo d, PlayerControl seer)
     {
         var pc = d?.Object;
-        if (pc == null) return;
+        if (pc == null || seer == null) return;
         w.StartMessage(2);
         w.WritePacked(pc.NetId);
-        w.Write((byte)RpcCalls.SetRole);
-        w.Write((ushort)d.RoleType);
+        w.Write((byte)RpcCalls.SetRole); // 画面の表は変わらない (作り直す前にその客の画面に出ていた役職を戻すだけ)
+        // ホストの手元の役職でなく、その客の画面に出ていた役職を送る (客ごとに見せ方を変えている人の本当の役職を漏らさない)
+        w.Write((ushort)RoleView.Screen(pc, seer));
         w.Write(true);
         w.EndMessage();
     }
@@ -205,7 +206,7 @@ public static class InfoAlias
         var w = Begin(cid);
         if (!WriteShow(w, cid, d)) { w.Recycle(); return false; }
         WriteScene(w);
-        WriteRole(w, d);
+        WriteRole(w, d, seer);
         Finish(w);
         return true;
     }
