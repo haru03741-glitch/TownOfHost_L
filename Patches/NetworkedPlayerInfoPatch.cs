@@ -40,7 +40,10 @@ class GameDataSerializePatch
             __result = false;
             return false;
         }
-        if (AmongUsClient.Instance == null || !GameStates.IsInGame)
+        // 試合が始まってからイントロまでと、試合が終わってから (InGame が立っていない間) も、ホストの手元の名前はホストから見た表示になっている。
+        // ここで本当の名前に戻さずに配ると、客の手元の PlayerInfo の名前 (試合の情報の人の一覧が出す欄) にホストの見え方が残る
+        if (AmongUsClient.Instance == null
+            || (!GameStates.IsInGame && AmongUsClient.Instance.GameState is not (InnerNet.InnerNetClient.GameStates.Started or InnerNet.InnerNetClient.GameStates.Ended)))
         {
             __result = true;
             return true;
