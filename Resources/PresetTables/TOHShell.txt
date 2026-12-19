@@ -70,6 +70,7 @@
 994000		I	0	0,100,10		R	スラッガー
 10		I	0	0,100,10	NormalImpostor	R	インポスター
 39900		I	0	0,100,10		R	ダモクレス
+76400		I	0	0,100,10		R	ドライバーとブレイド
 92500		I	0	0,100,10		R	ヴィラン(インポスター)
 92600		I	0	0,100,10		R	孤独な狼
 92700		I	0	0,100,10		R	クロックワーカー
@@ -103,6 +104,24 @@
 4113	4112	B	0
 4114	4100	B	1
 8000022	4100	I	0	0,180,0.5
+76100		I	0	0,100,10	Assassin	R	アサシンとマーリン
+76101	76100	I	0	1,3,1	Assassin/Maximum
+76111	76100	I	0	0,50,1	Assassin/SoloWinOption
+76110	76100	B	0		Assassin/AssasinCanCallMeetingKill
+76113	76100	B	0		Assassin/AssasinHasOtherRole
+76112	76113	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|Destroyer|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||||Chaser|Samurai||||||Evolver|||EvilCommander||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender||||EvilLinker||||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||MadSheriff|AddLight|||||||MadKaiser||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|||Guardian||SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic|||||Analyzer|Arsonist|Egoist|Jester||AntiHero||Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|||RaccoonParent|RaccoonChild|JackalHadouHo||Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|||||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig||||||||Workaholic|||||||||||||Vulture|||||JackalWolf||StandMaster|||||Stand||||||Null|||||||||||||||||||||||||MadMagic||||||||||||||||||Framer|NiceHacker||||Pusher|||||||||||||Busker||||||LighthouseKeeper|||||||||||Nova||Whiteshark|HateKiller|||||Fanatic||||Dracula||||Muter||Maestro||Repeater|||||Surrogate|MadProxy|||||DarkHide	Assassin/AssasinHasOtherRole/AssassinHaveRole
+76125	76100	I	25	10,180,1	Assassin/AssassinMeetingTime
+76124	76100	B	0		Assassin/MerlinHasTask
+76116	76124	B	1
+76117	76116	I	2	0,99,1
+76118	76116	I	0	0,99,1
+76119	76116	I	0	0,99,1
+76115	76100	I	6	0,99,1
+76120	76100	B	0		Assassin/MerlinCanSeeNeutral
+76121	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCanSeeMadmate
+76122	76120	B	0		Assassin/MerlinCanSeeNeutral/MerlinOnlyNeutralKiller
+76123	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCantSeeNeutralColor
+8000074	76100	I	0	0,180,0.5
 4000		I	0	0,100,10	EvilGuesser	R	イビルゲッサー
 4001	4000	I	0	1,3,1	EvilGuesser/Maximum
 4010	4000	I	2	1,15,1	EvilGuesser/GuesserNumOfGuess
@@ -241,9 +260,11 @@
 6710	6700	I	60	0,60,0.5	SelfBomber/SelfBomberBombCooldown
 6711	6700	I	5	0.5,10,0.5	SelfBomber/SelfBomberBombRadius
 8000025	6700	I	0	0,180,0.5
+78300		I	0	0,100,10		R	加虐者と被虐者
 2000000		I	0	0,100,10		R	歩爆魔
 77251		I	0	0,100,10		R	プロフェッショナル
 6100		I	0	0,100,10		R	プロボーラー
+87000		I	0	0,100,10		R	トラウマとサーマウント
 7600		I	0	0,100,10		R	テレポートキラー
 4800		I	0	0,100,10	FireWorks	R	花火職人
 4801	4800	I	0	1,3,1	FireWorks/Maximum
@@ -791,6 +812,7 @@
 23579	23530	B	0
 20800		I	0	0,100,10		R	マッドリデュース
 21100		I	0	0,100,10		R	マッドテラー
+76900		I	0	0,100,10		R	愚か者と鵺
 76950		I	0	0,100,10		R	マッドカウント
 20000		I	0	0,100,10	MadAvenger	R	マッドアベンジャー
 20001	20000	I	0	1,15,1	MadAvenger/Maximum
@@ -945,7 +967,7 @@
 33413	33400	B	1
 33414	33400	B	0
 900001	33400	B	0
-38000		I	0	0,100,10	Nekomata	R	ナイス猫又
+38000		I	0	0,100,10	Nekomata	R=	ナイス猫又
 38001	38000	I	0	1,15,1	Nekomata/Maximum
 38010	38000	B	0
 38020	38000	B	0
@@ -1249,12 +1271,12 @@
 38900		I	0	0,100,10	Fanatic	R	盲信者
 38901	38900	I	0	1,15,1	Fanatic/Maximum
 38910	38900	B	1		Fanatic/CanVent
-38911	38900	F	90
+38911	38900	F	90	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|Destroyer|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||||Chaser|Samurai||||||Evolver|||EvilCommander||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender||||EvilLinker||||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||MadSheriff|AddLight|||||||MadKaiser||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|||Guardian||SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic|||||Analyzer|Arsonist|Egoist|Jester||AntiHero||Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|||RaccoonParent|RaccoonChild|JackalHadouHo||Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|||||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig||||||||Workaholic|||||||||||||Vulture|||||JackalWolf||StandMaster|||||Stand||||||Null|||||||||||||||||||||||||MadMagic||||||||||||||||||Framer|NiceHacker||||Pusher|||||||||||||Busker||||||LighthouseKeeper|||||||||||Nova||Whiteshark|HateKiller|||||Fanatic||||Dracula||||Muter||Maestro||Repeater|||||Surrogate|MadProxy|||||DarkHide	Fanatic/FanaticOmoikomiRole
 38912	38900	B	1		Fanatic/FanaticOmoikomi
 38913	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick1
 38914	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick2
 38915	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick3
-38916	38912	A	0
+38916	38912	A	0	list	Fanatic/FanaticOmoikomi/FanaticCantOmoikomiroles0
 38920	38900	B	0		Fanatic/doOverride
 38921	38920	I	3	0,99,1	Fanatic/doOverride/assignCommonTasks
 38922	38920	I	3	0,99,1	Fanatic/doOverride/roleLongTasksNum
@@ -1503,7 +1525,7 @@
 52400		I	0	0,100,10		R	ジャッカルマフィア
 52500		I	0	0,100,10	JackalWolf	R	ジャッカルウルフ
 52501	52500	I	0	1,1,1	JackalWolf/Maximum
-52517	52500	F	0
+52517	52500	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|Destroyer|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||||Chaser|Samurai||||||Evolver|||EvilCommander||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender||||EvilLinker||||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||MadSheriff|AddLight|||||||MadKaiser||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|||Guardian||SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic|||||Analyzer|Arsonist|Egoist|Jester||AntiHero||Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|||RaccoonParent|RaccoonChild|JackalHadouHo||Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|||||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig||||||||Workaholic|||||||||||||Vulture|||||JackalWolf||StandMaster|||||Stand||||||Null|||||||||||||||||||||||||MadMagic||||||||||||||||||Framer|NiceHacker||||Pusher|||||||||||||Busker||||||LighthouseKeeper|||||||||||Nova||Whiteshark|HateKiller|||||Fanatic||||Dracula||||Muter||Maestro||Repeater|||||Surrogate|MadProxy|||||DarkHide	JackalWolf/AssassinHaveRole
 52511	52500	B	1		JackalWolf/CanVent
 52512	52500	B	0		JackalWolf/CanUseSabotage
 52513	52500	B	1		JackalWolf/ImpostorVision
@@ -1717,6 +1739,7 @@
 50113	50100	S	0	KDShort|KDMidium|KDLong
 50114	50100	B	0
 8000210	50100	I	0	0,180,0.5
+78005		I	0	0,100,10		R	織姫と彦星
 50700		I	0	0,100,10		R	シェフ
 53700		I	0	0,100,10	PlagueDoctor	R	ペスト医師
 53701	53700	I	0	1,15,1	PlagueDoctor/Maximum
@@ -1732,6 +1755,8 @@
 53717	53700	S	0	KDShort|KDMidium|KDLong	PlagueDoctor/Killdistance
 8000217	53700	I	0	0,180,0.5
 51000		I	0	0,100,10		R	カースメーカー
+93400		I	0	0,100,10		R	カタリストとコンダクター
+992700		I	0	0,100,10		R	ロミオとジュリエット
 52600		I	0	0,100,10	Jester	R	ジェスター
 52601	52600	I	1	0,15,1	Jester/Maximum
 52608	52600	I	1	0,50,1	Jester/SoloWinOption
@@ -2297,6 +2322,21 @@
 16400		I	0	0,100,10		R	ゴーストリセッター
 16500		I	0	0,100,10		R	ゴーストルーモア
 21500		I	0	0,100,10		R	守護天使
+114000		A	0	group	RoleComboNotTogether		排他的設定 1
+114100		A	0	group	RoleComboNotTogether		排他的設定 2
+114200		A	0	group	RoleComboNotTogether		排他的設定 3
+114300		A	0	group	RoleComboNotTogether		排他的設定 4
+114400		A	0	group	RoleComboNotTogether		排他的設定 5
+114500		A	0	group	RoleComboNotTogether		排他的設定 6
+114600		A	0	group	RoleComboNotTogether		排他的設定 7
+114700		A	0	group	RoleComboNotTogether		排他的設定 8
+114800		A	0	group	RoleComboNotTogether		排他的設定 9
+114900		A	0	group	RoleComboNotTogether		排他的設定 10
+115000		A	0	group	RoleComboNotTogether		排他的設定 11
+115100		A	0	group	RoleComboNotTogether		排他的設定 12
+115200		A	0	group	RoleComboNotTogether		排他的設定 13
+115300		A	0	group	RoleComboNotTogether		排他的設定 14
+115400		A	0	group	RoleComboNotTogether		排他的設定 15
 107000		B	0		MapModification
 107001	107000	B	0		MapOption_Airship/AirShipVariableElectrical
 107002	107000	S	0	ColoredOff|AssignAlgorithm.Random|PlatfromLeft|PlatfromRight	MapModification/AirShipPlatform

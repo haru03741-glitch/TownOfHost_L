@@ -2256,6 +2256,7 @@
   "ForeignPreset.Roles": "写した役職 {0}。",
   "ForeignPreset.Missing": "TOHL に無い役職 {0} ({1})。",
   "ForeignPreset.Different": "同じ名前で別の役職なので写していない物 {0} ({1})。",
+  "ForeignPreset.Renamed": "名前の違う近い役職に写し、動きも少し変わる物 {0} ({1})。",
   "ForeignPreset.Dropped": "TOHL に無い設定 {0}。",
   "ForeignPreset.Rounded": "近い値にした設定 {0}。",
   "ForeignPreset.Mod.TOHK": "TOH-K",

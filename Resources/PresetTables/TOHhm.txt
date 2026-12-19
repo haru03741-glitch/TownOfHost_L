@@ -74,6 +74,7 @@
 97313	97312	I	1	1,15,1	Destroyer/DestroyerLeaveTrace/DestroyerTraceTurns
 97314	97300	B	1		Destroyer/DestroyerAllKillFlash
 8097300	97300	I	0	0,180,0.5
+87000		I	0	0,100,10		R	トラウマとサーマウント
 27300		I	0	0,100,10		R	ブラッドラスト
 992500		I	0	0,100,10	Framer	R	フレーマー
 992501	992500	I	0	1,15,1	Framer/Maximum
@@ -86,6 +87,24 @@
 8992500	992500	I	0	0,180,0.5
 990000		I	0	0,100,10		R	歩爆魔
 41000		I	0	0,100,10		R	悪役の狼
+76100		I	0	0,100,10	Assassin	R	アサシンとマーリン
+76101	76100	I	0	1,15,1	Assassin/Maximum
+76111	76100	I	0	0,50,1	Assassin/SoloWinOption
+76110	76100	B	0		Assassin/AssasinCanCallMeetingKill
+76113	76100	B	0		Assassin/AssasinHasOtherRole
+76112	76113	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||Chaser|Samurai||||||Evolver||||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender|||EvilLinker||||||Whiteshark|HateKiller||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|||MadJester||||MadWorker||MadChanger|||||MadSheriff||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic||||Fanatic|||Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|||||||||Workaholic|||||||||||||Vulture|||||JackalWolf|||||StandMaster|Stand||||||Dracula||||||||||||||||EvilCommander||||AddLight|||||MadKaiser|||Guardian|||||||||AntiHero|||RaccoonParent|RaccoonChild|||||||Muter||Maestro||Repeater||||Null||||||||DarkHide|||||||||||||MadMagic|||||||||Pusher||Destroyer|||||Surrogate|MadProxy||||||||Framer|NiceHacker|||Nova	Assassin/AssasinHasOtherRole/AssassinHaveRole
+76125	76100	I	25	10,180,1	Assassin/AssassinMeetingTime
+76124	76100	B	0		Assassin/MerlinHasTask
+76116	76124	B	1
+76117	76116	I	2	0,99,1
+76118	76116	I	0	0,99,1
+76119	76116	I	0	0,99,1
+76115	76100	I	6	0,99,1
+76120	76100	B	0		Assassin/MerlinCanSeeNeutral
+76121	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCanSeeMadmate
+76122	76120	B	0		Assassin/MerlinCanSeeNeutral/MerlinOnlyNeutralKiller
+76123	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCantSeeNeutralColor
+8076100	76100	I	0	0,180,0.5
 2400		I	0	0,100,10		R	アーチャー
 77800		I	0	0,100,10		R	アドミニスター
 2300		I	0	0,100,10	AntiReporter	R	アンチレポーター
@@ -262,6 +281,7 @@
 4723	4700	I	5	0.5,30,0.5	Evolver/EvolverEatTime
 4724	4700	I	5	0,15,1	Evolver/EvolverMaxEvolveCount
 8004700	4700	I	0	0,180,0.5
+78300		I	0	0,100,10		R	加虐者と被虐者
 6600		I	0	0,100,10		R	カーサー
 127300		I	0	0,100,10		R	カモフラージャー
 2900		I	0	0,100,10	CharismaStar	R	カリスマスター
@@ -369,6 +389,7 @@
 3300		I	0	0,100,10		R	デクレッシェンド
 7500		I	0	0,100,10		R	テレポーター
 7600		I	0	0,100,10		R	テレポートキラー
+76400		I	0	0,100,10		R	ドライバーとブレイド
 5800		I	0	0,100,10	NekoKabocha	R	ネコカボチャ
 5801	5800	I	0	1,15,1	NekoKabocha/Maximum
 5810	5800	B	0
@@ -547,6 +568,7 @@
 93023	93020	I	3	0,99,1	MadMagic/doOverride/roleShortTasksNum
 96900		I	0	0,100,10		R	インフェクデッド
 22500		I	0	0,100,10		R	黒猫
+76900		I	0	0,100,10		R	愚か者と鵺
 22600		I	0	0,100,10		R	ブラックサンタ
 23000		I	0	0,100,10		R	ブラックマッドメイト
 20000		I	0	0,100,10	MadAvenger	R	マッドアベンジャー
@@ -1201,7 +1223,7 @@
 33721	33720	I	3	0,99,1	NiceWorkaholic/doOverride/assignCommonTasks
 33722	33720	I	3	0,99,1	NiceWorkaholic/doOverride/roleLongTasksNum
 33723	33720	I	3	0,99,1	NiceWorkaholic/doOverride/roleShortTasksNum
-38000		I	0	0,100,10	Nekomata	R	ナイス猫又
+38000		I	0	0,100,10	Nekomata	R=	ナイス猫又
 38001	38000	I	0	1,15,1	Nekomata/Maximum
 38010	38000	B	0
 38020	38000	B	0
@@ -1274,12 +1296,12 @@
 38900		I	0	0,100,10	Fanatic	R	盲信者
 38901	38900	I	0	1,15,1	Fanatic/Maximum
 38910	38900	B	1		Fanatic/CanVent
-38911	38900	F	87
+38911	38900	F	87	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||Chaser|Samurai||||||Evolver||||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender|||EvilLinker||||||Whiteshark|HateKiller||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|||MadJester||||MadWorker||MadChanger|||||MadSheriff||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic||||Fanatic|||Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|||||||||Workaholic|||||||||||||Vulture|||||JackalWolf|||||StandMaster|Stand||||||Dracula||||||||||||||||EvilCommander||||AddLight|||||MadKaiser|||Guardian|||||||||AntiHero|||RaccoonParent|RaccoonChild|||||||Muter||Maestro||Repeater||||Null||||||||DarkHide|||||||||||||MadMagic|||||||||Pusher||Destroyer|||||Surrogate|MadProxy||||||||Framer|NiceHacker|||Nova	Fanatic/FanaticOmoikomiRole
 38912	38900	B	1		Fanatic/FanaticOmoikomi
 38913	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick1
 38914	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick2
 38915	38912	S	1	Impostor|Crewmate|Neutral	Fanatic/FanaticOmoikomi/FanaticOmoikomiPick3
-38916	38912	A	0
+38916	38912	A	0	list	Fanatic/FanaticOmoikomi/FanaticCantOmoikomiroles0
 38920	38900	B	0		Fanatic/doOverride
 38921	38920	I	3	0,99,1	Fanatic/doOverride/assignCommonTasks
 38922	38920	I	3	0,99,1	Fanatic/doOverride/roleLongTasksNum
@@ -1387,6 +1409,7 @@
 38700		I	0	0,100,10		R	ブーストライター
 34900		I	0	0,100,10		R	ジキル
 34800		I	0	0,100,10		R	ジキルとハイド
+93400		I	0	0,100,10		R	カタリストとコンダクター
 50500		I	0	0,100,10		R	カメレオン
 93100		I	0	0,100,10		R	カレイ
 93305		I	0	0,100,10		R	ダオシー
@@ -1394,6 +1417,7 @@
 97500		I	0	0,100,10		R	密告者
 97600		I	0	0,100,10		R	ライフセーバー
 93200		I	0	0,100,10		R	ルパン
+992700		I	0	0,100,10		R	ロミオとジュリエット
 50100		I	0	0,100,10	Arsonist	R	アーソニスト
 50101	50100	I	0	1,15,1	Arsonist/Maximum
 50115	50100	I	1	0,50,1	Arsonist/SoloWinOption
@@ -1525,6 +1549,7 @@
 53411	53410	I	60	0,180,0.5
 8053400	53400	I	0	0,180,0.5
 553000		I	0	0,100,10		R	オボルス
+78005		I	0	0,100,10		R	織姫と彦星
 53300		I	0	0,100,10	Onmyoji	R	陰陽師
 53301	53300	I	0	1,15,1	Onmyoji/Maximum
 53308	53300	I	15	0,50,1	Onmyoji/SoloWinOption
@@ -1653,8 +1678,8 @@
 8051900	51900	I	0	0,180,0.5
 52500		I	0	0,100,10	JackalWolf	R	ジャッカルウルフ
 52501	52500	I	0	1,1,1	JackalWolf/Maximum
-52517	52500	F	0
-52518	52500	F	0
+52517	52500	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||Chaser|Samurai||||||Evolver||||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender|||EvilLinker||||||Whiteshark|HateKiller||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|||MadJester||||MadWorker||MadChanger|||||MadSheriff||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic||||Fanatic|||Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|||||||||Workaholic|||||||||||||Vulture|||||JackalWolf|||||StandMaster|Stand||||||Dracula||||||||||||||||EvilCommander||||AddLight|||||MadKaiser|||Guardian|||||||||AntiHero|||RaccoonParent|RaccoonChild|||||||Muter||Maestro||Repeater||||Null||||||||DarkHide|||||||||||||MadMagic|||||||||Pusher||Destroyer|||||Surrogate|MadProxy||||||||Framer|NiceHacker|||Nova	JackalWolf/AssassinHaveRole
+52518	52500	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||Chaser|Samurai||||||Evolver||||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender|||EvilLinker||||||Whiteshark|HateKiller||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|||MadJester||||MadWorker||MadChanger|||||MadSheriff||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic||||Fanatic|||Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|||||||||Workaholic|||||||||||||Vulture|||||JackalWolf|||||StandMaster|Stand||||||Dracula||||||||||||||||EvilCommander||||AddLight|||||MadKaiser|||Guardian|||||||||AntiHero|||RaccoonParent|RaccoonChild|||||||Muter||Maestro||Repeater||||Null||||||||DarkHide|||||||||||||MadMagic|||||||||Pusher||Destroyer|||||Surrogate|MadProxy||||||||Framer|NiceHacker|||Nova	JackalWolf/AssassinHaveRole2
 52511	52500	B	1		JackalWolf/CanVent
 52512	52500	B	0		JackalWolf/CanUseSabotage
 52513	52500	B	1		JackalWolf/ImpostorVision
@@ -2281,6 +2306,21 @@
 22100		I	0	0,100,10		R	デーモンサポーター
 21900		I	0	0,100,10		R	デーモントラッカー
 21600		I	0	0,100,10		R	デーモンベンター
+114000		A	0	group	RoleComboNotTogether		排他的設定 1
+114100		A	0	group	RoleComboNotTogether		排他的設定 2
+114200		A	0	group	RoleComboNotTogether		排他的設定 3
+114300		A	0	group	RoleComboNotTogether		排他的設定 4
+114400		A	0	group	RoleComboNotTogether		排他的設定 5
+114500		A	0	group	RoleComboNotTogether		排他的設定 6
+114600		A	0	group	RoleComboNotTogether		排他的設定 7
+114700		A	0	group	RoleComboNotTogether		排他的設定 8
+114800		A	0	group	RoleComboNotTogether		排他的設定 9
+114900		A	0	group	RoleComboNotTogether		排他的設定 10
+115000		A	0	group	RoleComboNotTogether		排他的設定 11
+115100		A	0	group	RoleComboNotTogether		排他的設定 12
+115200		A	0	group	RoleComboNotTogether		排他的設定 13
+115300		A	0	group	RoleComboNotTogether		排他的設定 14
+115400		A	0	group	RoleComboNotTogether		排他的設定 15
 107000		B	0		MapModification
 107001	107000	B	0		MapOption_Airship/AirShipVariableElectrical
 107002	107000	S	0	ColoredOff|AssignAlgorithm.Random|PlatfromLeft|PlatfromRight	MapModification/AirShipPlatform
@@ -2391,139 +2431,140 @@
 111207	111200	B	1		ClientEffects/ClientEffectsDeath
 111208	111200	B	1		ClientEffects/ClientEffectsShake
 111210	111200	B	1		ClientEffects/ClientEffectsTeleport
-3097100	97100	A	0
-3097300	97300	A	0
-3992500	992500	A	0
-3002300	2300	A	0
-3003700	3700	A	0
-3003900	3900	A	0
-3004000	4000	A	0
-3084100	84100	A	0
-3003200	3200	A	0
-3004100	4100	A	0
-3003800	3800	A	0
-3126700	126700	A	0
-3005000	5000	A	0
-3008000	8000	A	0
-3008200	8200	A	0
-3008100	8100	A	0
-3004700	4700	A	0
-3002900	2900	A	0
-3066000	66000	A	0
-3095000	95000	A	0
-3006900	6900	A	0
-3000030	30	A	0
-3007000	7000	A	0
-3006700	6700	A	0
-3006800	6800	A	0
-3007300	7300	A	0
-3007100	7100	A	0
-3007800	7800	A	0
-3007700	7700	A	0
-3007400	7400	A	0
-3003000	3000	A	0
-3005800	5800	A	0
-3023050	23050	A	0
-3002800	2800	A	0
-3002600	2600	A	0
-3004900	4900	A	0
-3004800	4800	A	0
-3006300	6300	A	0
-3002500	2500	A	0
-3023200	23200	A	0
-3127000	127000	A	0
-3006000	6000	A	0
-3126900	126900	A	0
-3096400	96400	A	0
-3005400	5400	A	0
-3005300	5300	A	0
-3005500	5500	A	0
-3005200	5200	A	0
-3006500	6500	A	0
-3992900	992900	A	0
-3093000	93000	A	0
-3020000	20000	A	0
-3023500	23500	A	0
-3020400	20400	A	0
-3020600	20600	A	0
-3021400	21400	A	0
-3020900	20900	A	0
-3020300	20300	A	0
-3020700	20700	A	0
-3021300	21300	A	0
-3992600	992600	A	0
-3030200	30200	A	0
-3031600	31600	A	0
-3036300	36300	A	0
-3031400	31400	A	0
-3000200	200	A	0
-3000250	250	A	0
-3032200	32200	A	0
-3034500	34500	A	0
-3034400	34400	A	0
-3035000	35000	A	0
-3035100	35100	A	0
-3025100	25100	A	0
-3039400	39400	A	0
-3035300	35300	A	0
-3035500	35500	A	0
-3036700	36700	A	0
-3036000	36000	A	0
-3023100	23100	A	0
-3031100	31100	A	0
-3030700	30700	A	0
-3031200	31200	A	0
-3000300	300	A	0
-3036200	36200	A	0
-3033200	33200	A	0
-3033400	33400	A	0
-3033700	33700	A	0
-3038000	38000	A	0
-3033800	33800	A	0
-3000350	350	A	0
-3260200	260200	A	0
-3030600	30600	A	0
-3034200	34200	A	0
-3030500	30500	A	0
-3032700	32700	A	0
-3032500	32500	A	0
-3038900	38900	A	0
-3032300	32300	A	0
-3034300	34300	A	0
-3096600	96600	A	0
-3036900	36900	A	0
-3050100	50100	A	0
-3077030	77030	A	0
-3077060	77060	A	0
-3085500	85500	A	0
-3055300	55300	A	0
-3014300	14300	A	0
-3051300	51300	A	0
-3053400	53400	A	0
-3053300	53300	A	0
-3051700	51700	A	0
-3052600	52600	A	0
-3054300	54300	A	0
-3051900	51900	A	0
-3052500	52500	A	0
-3054100	54100	A	0
-3054500	54500	A	0
-3054600	54600	A	0
-3054400	54400	A	0
-3055500	55500	A	0
-3077600	77600	A	0
-3054900	54900	A	0
-3055000	55000	A	0
-3056500	56500	A	0
-3052300	52300	A	0
-3077259	77259	A	0
-3053500	53500	A	0
-3051600	51600	A	0
-3053700	53700	A	0
-3055100	55100	A	0
-3096000	96000	A	0
-3055400	55400	A	0
-3076700	76700	A	0
+3097100	97100	A	0	addon	Pusher
+3097300	97300	A	0	addon	Destroyer
+3992500	992500	A	0	addon	Framer
+3076100	76100	A	0	addon	Assassin
+3002300	2300	A	0	addon	AntiReporter
+3003700	3700	A	0	addon	EvilAddoer
+3003900	3900	A	0	addon	Evilgambler
+3004000	4000	A	0	addon	EvilGuesser
+3084100	84100	A	0	addon	EvilCommander
+3003200	3200	A	0	addon	EvilTracker
+3004100	4100	A	0	addon	EvilHacker
+3003800	3800	A	0	addon	EvilBlender
+3126700	126700	A	0	addon	EvilLinker
+3005000	5000	A	0	addon	Insider
+3008000	8000	A	0	addon	Vampire
+3008200	8200	A	0	addon	Witch
+3008100	8100	A	0	addon	Warlock
+3004700	4700	A	0	addon	Evolver
+3002900	2900	A	0	addon	CharismaStar
+3066000	66000	A	0	addon	Samurai
+3095000	95000	A	0	addon	Surrogate
+3006900	6900	A	0	addon	ShapeKiller
+3000030	30	A	0	addon	NormalShapeshifter
+3007000	7000	A	0	addon	ShapeMaster
+3006700	6700	A	0	addon	SelfBomber
+3006800	6800	A	0	addon	SerialKiller
+3007300	7300	A	0	addon	Stealth
+3007100	7100	A	0	addon	Sniper
+3007800	7800	A	0	addon	TimeThief
+3007700	7700	A	0	addon	TimeSleeper
+3007400	7400	A	0	addon	Tairou
+3003000	3000	A	0	addon	Chaser
+3005800	5800	A	0	addon	NekoKabocha
+3023050	23050	A	0	addon	NormalViper
+3002800	2800	A	0	addon	BountyHunter
+3002600	2600	A	0	addon	Bomber
+3004900	4900	A	0	addon	HadouHo
+3004800	4800	A	0	addon	FireWorks
+3006300	6300	A	0	addon	Puppeteer
+3002500	2500	A	0	addon	Ballooner
+3023200	23200	A	0	addon	NormalPhantom
+3127000	127000	A	0	addon	HateKiller
+3006000	6000	A	0	addon	Penguin
+3126900	126900	A	0	addon	Whiteshark
+3096400	96400	A	0	addon	Maestro
+3005400	5400	A	0	addon	Magician
+3005300	5300	A	0	addon	Mafia
+3005500	5500	A	0	addon	Mare
+3005200	5200	A	0	addon	Limiter
+3006500	6500	A	0	addon	Reloader
+3992900	992900	A	0	addon	Nova
+3093000	93000	A	0	addon	MadMagic
+3020000	20000	A	0	addon	MadAvenger
+3023500	23500	A	0	addon	MadKaiser
+3020400	20400	A	0	addon	MadGuardian
+3020600	20600	A	0	addon	MadJester
+3021400	21400	A	0	addon	MadSheriff
+3020900	20900	A	0	addon	MadSnitch
+3020300	20300	A	0	addon	MadChanger
+3020700	20700	A	0	addon	Madmate
+3021300	21300	A	0	addon	MadWorker
+3992600	992600	A	0	addon	NiceHacker
+3030200	30200	A	0	addon	Analyzer
+3031600	31600	A	0	addon	FortuneTeller
+3036300	36300	A	0	addon	UltraStar
+3031400	31400	A	0	addon	Express
+3000200	200	A	0	addon	NormalEngineer
+3000250	250	A	0	addon	NormalScientist
+3032200	32200	A	0	addon	King
+3034500	34500	A	0	addon	Sage
+3034400	34400	A	0	addon	SabotageMaster
+3035000	35000	A	0	addon	Seer
+3035100	35100	A	0	addon	Sheriff
+3025100	25100	A	0	addon	NormalJudge
+3039400	39400	A	0	addon	Guardian
+3035300	35300	A	0	addon	Snitch
+3035500	35500	A	0	addon	SpeedBooster
+3036700	36700	A	0	addon	VillageChief
+3036000	36000	A	0	addon	TimeManager
+3023100	23100	A	0	addon	NormalDetective
+3031100	31100	A	0	addon	Dictator
+3030700	30700	A	0	addon	Balancer
+3031200	31200	A	0	addon	Doctor
+3000300	300	A	0	addon	NormalTracker
+3036200	36200	A	0	addon	Trapper
+3033200	33200	A	0	addon	NiceAddoer
+3033400	33400	A	0	addon	NiceGuesser
+3033700	33700	A	0	addon	NiceWorkaholic
+3038000	38000	A	0	addon	Nekomata
+3033800	33800	A	0	addon	Nimrod
+3000350	350	A	0	addon	NormalNoisemaker
+3260200	260200	A	0	addon	SheriffHadouHo
+3030600	30600	A	0	addon	Bakery
+3034200	34200	A	0	addon	Pukupuku
+3030500	30500	A	0	addon	Bait
+3032700	32700	A	0	addon	MeetingSheriff
+3032500	32500	A	0	addon	Mayor
+3038900	38900	A	0	addon	Fanatic
+3032300	32300	A	0	addon	Lighter
+3034300	34300	A	0	addon	Rabbit
+3096600	96600	A	0	addon	Repeater
+3036900	36900	A	0	addon	Walkure
+3050100	50100	A	0	addon	Arsonist
+3077030	77030	A	0	addon	RaccoonParent
+3077060	77060	A	0	addon	RaccoonChild
+3085500	85500	A	0	addon	AntiHero
+3055300	55300	A	0	addon	Vulture
+3014300	14300	A	0	addon	Executioner
+3051300	51300	A	0	addon	Egoist
+3053400	53400	A	0	addon	Opportunist
+3053300	53300	A	0	addon	Onmyoji
+3051700	51700	A	0	addon	God
+3052600	52600	A	0	addon	Jester
+3054300	54300	A	0	addon	Shikigami
+3051900	51900	A	0	addon	Jackal
+3052500	52500	A	0	addon	JackalWolf
+3054100	54100	A	0	addon	SchrodingerCat
+3054500	54500	A	0	addon	Stand
+3054600	54600	A	0	addon	StandMaster
+3054400	54400	A	0	addon	Spelunker
+3055500	55500	A	0	addon	Zombie
+3077600	77600	A	0	addon	DarkHide
+3054900	54900	A	0	addon	Tama
+3055000	55000	A	0	addon	Terrorist
+3056500	56500	A	0	addon	Null
+3052300	52300	A	0	addon	JackalHadouHo
+3077259	77259	A	0	addon	PavlovOwner
+3053500	53500	A	0	addon	PavlovDog
+3051600	51600	A	0	addon	Freeter
+3053700	53700	A	0	addon	PlagueDoctor
+3055100	55100	A	0	addon	Tuna
+3096000	96000	A	0	addon	Muter
+3055400	55400	A	0	addon	Workaholic
+3076700	76700	A	0	addon	Lovers
 -1001	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
 -1002	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
 -1003	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen

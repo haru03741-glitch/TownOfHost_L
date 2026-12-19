@@ -25,16 +25,26 @@ internal static class ForeignPreset
         double Min { get; }
         double Step { get; }
         int Count { get; }
+        /// <summary>この番号を選べるか (役職を選ぶ設定には、選べない役職がある)</summary>
+        bool CanSelect(int index);
+    }
+
+    /// <summary>プリセットの枠 1 つ分の値 (設定の番号 → 選択肢の番号)</summary>
+    internal sealed class Slot : Dictionary<int, int>
+    {
+        /// <summary>役職の一覧を持つ設定 (設定の番号 → 役職の設定の番号)。書き出しの文字列には入っていない</summary>
+        public readonly Dictionary<int, int[]> Lists = new();
     }
 
     internal sealed class Row
     {
         public int Id, Parent, Default, Rate = -1;
-        public char Kind;                   // B 入り切り・I 数・S 選択肢・ほかは見出しなど
+        public char Kind;                   // B 入り切り・I 数・S 選択肢・F 役職を 1 つ選ぶ・A 役職の一覧・ほかは見出しなど
         public double Min, Max, Step;
         public string[] Selections;
         public string Target = "", Name = "";
-        public bool IsRole, SameName;       // SameName = TOHL にある同じ名前の役職とは別の物
+        public string List = "";            // 役職の一覧の使い道 (addon 役職に付ける属性・list 役職を選ぶ設定を順に埋める・group 同時に出ない組)
+        public bool IsRole, SameName, Renamed;  // SameName = TOHL にある同じ名前の役職とは別の物・Renamed = 名前の違う役職へ写し、動きも少し違う物
     }
 
     internal sealed class Table
@@ -54,6 +64,8 @@ internal static class ForeignPreset
         public readonly List<string> MissingRoles = new();
         /// <summary>出る設定になっていて、名前は同じでも TOHL では別の役職なので写さなかった物</summary>
         public readonly List<string> DifferentRoles = new();
+        /// <summary>出る設定になっていて、名前の違う役職へ写した物 (元の名前・TOHL の役職の鍵)。動きは TOHL の役職の物になる</summary>
+        public readonly List<(string from, string to)> Renamed = new();
         /// <summary>写した値が元の値とぴったり同じにならなかった設定 (鍵・元の値・写した値)</summary>
         public readonly List<(string key, double from, double to)> Rounded = new();
         /// <summary>写した役職ごとの、初期値から変えてあったのに TOHL に無い設定の数</summary>
@@ -77,7 +89,8 @@ internal static class ForeignPreset
             string At(int i) => i < f.Length ? f[i] : "";
             int.TryParse(f[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int def);
             var r = new Row { Id = id, Parent = int.TryParse(f[1], out int p) ? p : -1, Kind = f[2].Length > 0 ? f[2][0] : ' ', Default = def, Target = At(5), Name = At(7) };
-            if (r.Kind == 'S') r.Selections = At(4).Split('|');
+            if (r.Kind is 'S' or 'F') r.Selections = At(4).Split('|');
+            else if (r.Kind == 'A') r.List = At(4);
             else if (r.Kind == 'I')
             {
                 var n = At(4).Split(',');
@@ -87,6 +100,7 @@ internal static class ForeignPreset
             var mark = At(6);
             r.IsRole = mark.StartsWith('R');
             r.SameName = mark.Contains('N');
+            r.Renamed = mark.Contains('=');
             int at = mark.IndexOf('r');
             if (at >= 0 && int.TryParse(mark[(at + 1)..], out int rate)) r.Rate = rate;
             t.Rows[id] = r;
@@ -103,9 +117,9 @@ internal static class ForeignPreset
     // ---- 保存の形 ----
 
     /// <summary>保存の JSON を枠ごとの値にする。読めなければ空</summary>
-    public static List<Dictionary<int, int>> ParseJson(string json)
+    public static List<Slot> ParseJson(string json)
     {
-        var slots = new List<Dictionary<int, int>>();
+        var slots = new List<Slot>();
         if (string.IsNullOrWhiteSpace(json)) return slots;
         using var doc = JsonDocument.Parse(json.TrimStart('\uFEFF'));
         if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("PresetOptions", out var options) || options.ValueKind != JsonValueKind.Object) return slots;
@@ -123,6 +137,14 @@ internal static class ForeignPreset
             }
             else Put(0, id, p.Value);   // 枠ごとにファイルを分ける MOD
         }
+        if (doc.RootElement.TryGetProperty("AssignOptions", out var lists) && lists.ValueKind == JsonValueKind.Object)
+            foreach (var p in lists.EnumerateObject())
+            {
+                if (!int.TryParse(p.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) || p.Value.ValueKind != JsonValueKind.Object) continue;
+                foreach (var s in p.Value.EnumerateObject())
+                    if (int.TryParse(s.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int slot) && slot >= 0 && slot < slots.Count && s.Value.ValueKind == JsonValueKind.Array)
+                        slots[slot].Lists[id] = s.Value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out _)).Select(v => v.GetInt32()).Distinct().ToArray();
+            }
         return slots;
 
         void Put(int slot, int id, JsonElement v)
@@ -189,6 +211,9 @@ internal static class ForeignPreset
         var result = new Result();
         // 効いている値を写した先 (親のスイッチを入れてよい物)
         var live = new HashSet<string>();
+        // 中身の役職を写せなかったので、入れても空になるスイッチ
+        var hollow = new List<string>();
+        var lists = (values as Slot)?.Lists;
         // 保存に無い設定 (古いバージョンの保存) は、その MOD の初期値のままとみなす
         int Value(Row r) => values.TryGetValue(r.Id, out int v) ? v : r.Default;
 
@@ -206,13 +231,17 @@ internal static class ForeignPreset
                     continue;
                 }
                 if (targetOf(r.Target) is { } role) Set(r, role, chance);
-                if (chance > 0 && result.Values.ContainsKey(r.Target)) result.Roles++;
+                if (chance > 0 && result.Values.ContainsKey(r.Target))
+                {
+                    result.Roles++;
+                    if (r.Renamed) result.Renamed.Add((r.Name, r.Target));
+                }
                 continue;
             }
+            if (r.Kind == 'A') continue;
             if (r.Target.Length == 0)
             {
-                if (v != r.Default && RoleOf(r) is { Target.Length: > 0 } owner && Chance(owner) > 0 && r.Kind is 'B' or 'I' or 'S' && !IsRate(r))
-                    result.Dropped[owner.Name] = result.Dropped.GetValueOrDefault(owner.Name) + 1;
+                if (v != r.Default && RoleOf(r) is { Target.Length: > 0 } owner && r.Kind is 'B' or 'I' or 'S' or 'F' && !IsRate(r)) Drop(owner);
                 continue;
             }
             if (targetOf(r.Target) is not { } to) continue;
@@ -230,20 +259,102 @@ internal static class ForeignPreset
                     {
                         int i = Array.FindIndex(to.Selections, s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
                         if (i >= 0) result.Values[r.Target] = i;
-                        else if (RoleOf(r) is { } o) result.Dropped[o.Name] = result.Dropped.GetValueOrDefault(o.Name) + 1;
+                        else if (RoleOf(r) is { } o) Drop(o);
                     }
                     // 向きが逆の入り切りは、表の側で「ColoredOn|ColoredOff」の順に書いてある
                     else if (to.IsSwitch)
                     {
                         if (name is "ColoredOn" or "ColoredOff") result.Values[r.Target] = name == "ColoredOn" ? 1 : 0;
-                        else if (RoleOf(r) is { } o) result.Dropped[o.Name] = result.Dropped.GetValueOrDefault(o.Name) + 1;
+                        else if (RoleOf(r) is { } o) Drop(o);
                     }
                     else if (Percent(name) is { } p) Set(r, to, p);
                     break;
+                case 'F' when v >= 0 && to.Selections != null:
+                    int pick = v < r.Selections.Length ? Pick(to, r.Selections[v]) : -1;
+                    if (pick >= 0) result.Values[r.Target] = pick;
+                    else
+                    {
+                        if (RoleOf(r) is { } o) Drop(o);
+                        // 「他の役職の能力も持つ」だけが入って、役職が空になるのを防ぐ
+                        if (t.Rows.TryGetValue(r.Parent, out var p) && p.Kind == 'B' && p.Target.Length > 0 && r.Target.StartsWith(p.Target + "/", StringComparison.Ordinal)) hollow.Add(p.Target);
+                    }
+                    break;
             }
         }
+        foreach (var key in hollow) result.Values[key] = 0;
+        if (lists != null) CopyLists();
         OpenParents();
         return result;
+
+        // 出ない役職の設定は、知らせに数えない
+        void Drop(Row owner)
+        {
+            if (owner != null && (!owner.IsRole || Chance(owner) > 0)) result.Dropped[owner.Name] = result.Dropped.GetValueOrDefault(owner.Name) + 1;
+        }
+
+        // 役職の名前 → 選ぶ番号 (無い役職・選べない役職は -1)
+        int Pick(ITarget to, string role)
+        {
+            int i = role.Length == 0 ? -1 : Array.IndexOf(to.Selections, role);
+            return i >= 0 && to.CanSelect(i) ? i : -1;
+        }
+
+        void CopyLists()
+        {
+            int groups = 0;
+            foreach (var r in t.Rows.Values)
+            {
+                if (r.Kind != 'A' || !lists.TryGetValue(r.Id, out var ids) || ids.Length == 0) continue;
+                result.Changed = true;
+                var owner = RoleOf(r);
+                // 一覧の役職・属性の、TOHL での名前 (無い物は飛ばす)
+                var names = ids.Select(id => t.Rows.TryGetValue(id, out var x) && x.IsRole ? x.Target : "").Where(n => n.Length > 0).ToList();
+                switch (r.List)
+                {
+                    case "addon":
+                        int given = names.Count(n => GiveAddon(r.Target, n));
+                        for (int i = given; i < ids.Length; i++) Drop(owner);
+                        break;
+                    case "list":
+                        // 行き先の番号は 0 から順
+                        int at = 0;
+                        var head = r.Target.TrimEnd('0');
+                        foreach (var n in names)
+                            if (targetOf(head + at) is { Selections: not null } to && Pick(to, n) is >= 0 and var i) { result.Values[head + at] = i; at++; }
+                        for (int i = at; i < ids.Length; i++) Drop(owner);
+                        break;
+                    case "group":
+                        // TOHL に無い役職は出ないので、残りが 1 つ以下の組は要らない
+                        if (names.Count < 2) break;
+                        string Key(int i) => $"{r.Target}/NotTogether{groups + 1}{(i == 0 ? "A" : i == 1 ? "B" : $"_{i + 1}")}";
+                        var picks = names.Select(n => targetOf(Key(0)) is { Selections: not null } to ? Pick(to, n) : -1).Where(i => i >= 0).ToList();
+                        if (picks.Count < 2 || targetOf(Key(picks.Count - 1)) == null) { Drop(r); break; }
+                        for (int i = 0; i < picks.Count; i++) result.Values[Key(i)] = picks[i];
+                        result.Values[r.Target] = 1;
+                        groups++;
+                        break;
+                    default:
+                        if (owner is { Target.Length: > 0 }) Drop(owner);
+                        break;
+                }
+            }
+        }
+
+        // 役職に属性を付けるスイッチを入れる。元で切ってあった親を入れる時は、ほかの属性が一緒に付かないようにする
+        bool GiveAddon(string role, string addon)
+        {
+            var give = addon switch { "AddWatch" => "Watching", "AddSeer" => "Seeing", "AddLight" => "Lighting", "TieBreaker" => "Tiebreaker", _ => addon };
+            foreach (var (parent, child) in new[] { ("AddOnBuffAssign", addon), ("AddOnDebuffAssign", addon), ("addaddons", "Give" + give) })
+            {
+                string at = $"{role}/{parent}", key = $"{at}/{child}";
+                if (targetOf(key) is not { IsSwitch: true }) continue;
+                if (result.Values.GetValueOrDefault(at, 1) == 0)
+                    foreach (var other in result.Values.Keys.Where(k => k.StartsWith(at + "/", StringComparison.Ordinal)).ToList()) result.Values[other] = 0;
+                result.Values[at] = result.Values[key] = 1;
+                return true;
+            }
+            return false;
+        }
 
         // 元の MOD には無いスイッチの下へ写した値は、そのスイッチが切れていると効かないので入れる
         void OpenParents()

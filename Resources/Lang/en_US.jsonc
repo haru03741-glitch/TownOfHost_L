@@ -2228,6 +2228,7 @@
   "ForeignPreset.Roles": "Roles copied: {0}.",
   "ForeignPreset.Missing": "Not in TOHL: {0} ({1}).",
   "ForeignPreset.Different": "Skipped, same name but a different role: {0} ({1}).",
+  "ForeignPreset.Renamed": "Copied to a similar role that plays a little differently: {0} ({1}).",
   "ForeignPreset.Dropped": "Settings not in TOHL: {0}.",
   "ForeignPreset.Rounded": "Settings set to the nearest value: {0}.",
   "ForeignPreset.Mod.TOHK": "TOH-K",

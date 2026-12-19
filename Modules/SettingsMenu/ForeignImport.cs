@@ -49,6 +49,8 @@ internal static class ForeignImport
         public double Min { get; init; }
         public double Step { get; init; }
         public int Count { get; init; }
+        public FilterOptionItem Roles { get; init; }
+        public bool CanSelect(int index) => Roles == null || (index < Roles.Sele.Count && Roles.IsSelectable(Roles.Sele[index]));
     }
 
     private static ForeignPreset.ITarget TargetOf(string key)
@@ -60,7 +62,7 @@ internal static class ForeignImport
             IntegerOptionItem i => new Target { Min = i.Rule.MinValue, Step = i.Rule.Step, Count = opt.Count },
             // float の 0.1 などは、そのまま double にすると端数が付く
             FloatOptionItem f => new Target { Min = (double)(decimal)f.Rule.MinValue, Step = (double)(decimal)f.Rule.Step, Count = opt.Count },
-            FilterOptionItem => null,
+            FilterOptionItem f => new Target { Selections = f.Selections, Count = f.Sele.Count, Roles = f },
             StringOptionItem s => new Target { Selections = s.Selections, IsSwitch = opt.IsToggle, Count = opt.Count },
             BooleanOptionItem => new Target { IsSwitch = true, Count = 2 },
             _ => null,
@@ -182,7 +184,7 @@ internal static class ForeignImport
     {
         var sb = new StringBuilder();
         foreach (var (key, value) in result.Values.OrderBy(v => v.Key, StringComparer.Ordinal))
-            if (OptionItem.TryGetByKey(key, out var o) && value != o.DefaultValue) sb.Append(key).Append('=').Append(value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            if (OptionItem.TryGetByKey(key, out var o) && value != o.DefaultValue) PresetStore.AppendValue(sb, key, value);
         PresetStore.AppendVanilla(sb, vanilla);
         return sb.ToString();
     }
@@ -207,6 +209,7 @@ internal static class ForeignImport
         var sb = new StringBuilder(string.Format(Tr("ForeignPreset.Roles"), r.Roles));
         if (r.MissingRoles.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Missing"), r.MissingRoles.Count, Some(r.MissingRoles)));
         if (r.DifferentRoles.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Different"), r.DifferentRoles.Count, Some(r.DifferentRoles)));
+        if (r.Renamed.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Renamed"), r.Renamed.Count, string.Join(", ", r.Renamed.Select(x => $"{x.from.RemoveHtmlTags()} → {Tr(x.to)}"))));
         int dropped = r.Dropped.Values.Sum();
         if (dropped > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Dropped"), dropped));
         if (r.Rounded.Count > 0) sb.Append(' ').Append(string.Format(Tr("ForeignPreset.Rounded"), r.Rounded.Count));
