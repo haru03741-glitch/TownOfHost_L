@@ -466,7 +466,7 @@
 31559	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Totocalcio
 31560	31506	B	1
 31561	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.God
-31562	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Spectre
+31562	31506	B	1
 31563	31506	B	1
 31564	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Ogre
 31565	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Pirate
@@ -544,7 +544,7 @@
 32059	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Totocalcio
 32060	32014	B	1
 32061	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.God
-32062	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spectre
+32062	32014	B	1
 32063	32014	B	1
 32064	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Ogre
 32065	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Pirate
@@ -570,18 +570,18 @@
 32215	32200	B	1		SillySheriff/SheriffCanKillAllAlive
 32213	32200	B	1		SillySheriff/SheriffCanKill.Madmate
 32214	32200	S	0	SheriffCanKillAll|SheriffCanKillSeparately	SillySheriff/SheriffCanKillNeutrals
-32230	32214	B	1
-32231	32214	B	1
-32232	32214	B	1
-32233	32214	B	1
-32234	32214	B	1
-32235	32214	B	1
-32236	32214	B	1
-32237	32214	B	1
-32238	32214	B	1
-32239	32214	B	1
-32240	32214	B	1
-32241	32214	B	1
+32230	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Arsonist
+32231	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Egoist
+32232	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Jester
+32233	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Opportunist
+32234	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCatKiller
+32235	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Terrorist
+32236	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Executioner
+32237	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Jackal
+32238	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.JSidekick
+32239	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.JClient
+32240	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalHadouHo
+32241	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 32242	32214	B	1
 32243	32214	B	1
 32244	32214	B	1
@@ -589,25 +589,25 @@
 32246	32214	B	1
 32247	32214	B	1
 32248	32214	B	1
-32249	32214	B	1
+32249	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Depraver
 32250	32214	B	1
 32251	32214	B	1
 32252	32214	B	1
 32253	32214	B	1
 32254	32214	B	1
 32255	32214	B	1
-32256	32214	B	1
-32257	32214	B	1
-32258	32214	B	1
-32259	32214	B	1
+32256	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide
+32257	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.LoveCutter
+32258	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.PlatonicLover
+32259	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Totocalcio
 32260	32214	B	1
-32261	32214	B	1
+32261	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.God
 32262	32214	B	1
 32263	32214	B	1
-32264	32214	B	1
-32265	32214	B	1
-32266	32214	B	1
-32267	32214	B	1
+32264	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Ogre
+32265	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Pirate
+32266	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.Gang
+32267	32214	B	1		SillySheriff/SheriffCanKillNeutrals/SheriffCanKill.ChainShifter
 32268	32214	B	1
 32269	32214	B	1
 32270	32214	B	1
@@ -680,7 +680,7 @@
 40300		I	0	0,100,10	Chairman	R	チェアマン
 40301	40300	I	0	1,15,1	Chairman/Maximum
 40310	40300	I	1	1,20,1	Chairman/MayorNumOfUseButton
-40311	40300	B	0
+40311	40300	S	0	ColoredOn|ColoredOff	Chairman/ChairmanIgnoreSkip
 40400		I	0	0,100,10	Express	R	エクスプレス
 40401	40400	I	0	1,15,1	Express/Maximum
 40410	40400	I	6	1.5,10,0.25	Express/ExpressSpeed
@@ -800,11 +800,7 @@
 51314	51300	I	7	2.5,180,2.5	JackalHadouHo/Cooldown
 51315	51300	I	5	0.5,15,0.5	JackalHadouHo/JackalHadouHoChargeTime
 51316	51300	B	1
-51800		I	0	0,100,10	Spectre	R	妖狐
-51801	51800	I	0	1,1,1	Spectre/Maximum
-51810	51800	I	9	1,50,1
-51811	51800	B	1
-51812	51800	B	1
+51800		I	0	0,100,10		R	妖狐
 51900		I	0	0,100,10		R	背徳者
 52000		I	0	0,100,10	Jester	R	ジェスター
 52001	52000	I	0	1,15,1	Jester/Maximum
@@ -1325,3 +1321,6 @@
 140310		B	0			d	タンクも混ぜる
 140311		B	0			d	ブーメラン使いも混ぜる
 140312		B	0			d	ロケットランチャーも混ぜる
+-1001	13200	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1002	32000	S	0	ColoredOff	Sheriff/SheriffStartInTaskMode
+-1003	34100	I	0	0,0,1	TimeManager/TimeManagerMeetingUses

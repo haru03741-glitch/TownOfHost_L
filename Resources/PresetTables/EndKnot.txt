@@ -2010,4 +2010,7 @@
 91	90	S	0	AFKConsequence.Nothing|AFKConsequence.Shield|AFKConsequence.Suicide|AFKConsequence.Kick		d	AFKプレイヤーへの対応
 92	90	I	0	1,15,1		d	AFK検出を有効にする 生存プレイヤー最小人数
 93	90	B	0			d	ゲーム開始時に AFK検出を有効にする
--1001	9300	I	0	0,0,1	MeetingSheriff/cantaskcount
+-1001	3300	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1002	8200	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1003	9300	I	0	0,0,1	MeetingSheriff/cantaskcount
+-1004	653000	S	0	ColoredOff	Sheriff/SheriffStartInTaskMode

@@ -3106,6 +3106,8 @@
 3096000	96000	A	0	addon	Muter
 3055400	55400	A	0	addon	Workaholic
 3076700	76700	A	0	addon	Lovers
--1001	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
--1002	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
--1003	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen
+-1001	7800	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1002	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1003	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1004	36000	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1005	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen

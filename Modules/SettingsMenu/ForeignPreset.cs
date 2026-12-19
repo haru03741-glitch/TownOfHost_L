@@ -181,11 +181,7 @@ internal static class ForeignPreset
                         slots[slot].Lists[id] = s.Value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out _)).Select(v => v.GetInt32()).Distinct().ToArray();
             }
         // 全部の枠で共通の値も、TOHL ではプリセットごとの設定へ写すことがある
-        if (doc.RootElement.TryGetProperty("SingleOptions", out var singles) && singles.ValueKind == JsonValueKind.Object)
-            foreach (var p in singles.EnumerateObject())
-                if (int.TryParse(p.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) && p.Value.ValueKind == JsonValueKind.Number && p.Value.TryGetInt32(out int n))
-                    foreach (var slot in slots)
-                        if (slot.TryAdd(id, n)) slot.Shared.Add(id);
+        AddShared(slots, doc.RootElement);
         return slots;
 
         void Put(int slot, int id, JsonElement v)
@@ -196,6 +192,23 @@ internal static class ForeignPreset
     }
 
     private const int MaxSlots = 32;
+
+    /// <summary>全部の枠で共通の値を、別のファイルから足す (プリセットごとにファイルを分ける MOD)</summary>
+    public static void AddShared(List<Slot> slots, string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return;
+        using var doc = JsonDocument.Parse(json.TrimStart('\uFEFF'));
+        if (doc.RootElement.ValueKind == JsonValueKind.Object) AddShared(slots, doc.RootElement);
+    }
+
+    private static void AddShared(List<Slot> slots, JsonElement root)
+    {
+        if (!root.TryGetProperty("SingleOptions", out var singles) || singles.ValueKind != JsonValueKind.Object) return;
+        foreach (var p in singles.EnumerateObject())
+            if (int.TryParse(p.Name, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) && p.Value.ValueKind == JsonValueKind.Number && p.Value.TryGetInt32(out int n))
+                foreach (var slot in slots)
+                    if (slot.TryAdd(id, n)) slot.Shared.Add(id);
+    }
 
     /// <summary>自分で決めたスポーンの場所のファイル (CustomSpawns.txt) の、選んである組を読む (マップの番号 → 場所)</summary>
     public static Dictionary<int, List<Pin>> ParseCustomSpawns(string json)
@@ -228,7 +241,7 @@ internal static class ForeignPreset
     {
         table = null; values = null; vanilla = null;
         if (string.IsNullOrEmpty(text)) return false;
-        foreach (var (header, label) in Headers)
+        foreach (var (header, labels) in Headers)
         {
             int at = text.IndexOf(header, StringComparison.Ordinal);
             if (at < 0) continue;
@@ -252,7 +265,8 @@ internal static class ForeignPreset
             }
             catch (ArgumentException) { return false; }
             if (found.Count == 0) return false;
-            table = tableOf(label);
+            // 見出しが同じ MOD は、番号の合い方で見分ける。初期値が 0 でない設定は、ほぼ必ず文字列に書いてある
+            table = labels.Select(tableOf).Where(t => t != null).MaxBy(t => found.Keys.Count(t.Rows.ContainsKey) - t.Rows.Values.Count(r => r.Default != 0 && r.Id >= 0 && !found.ContainsKey(r.Id)));
             if (table == null) return false;
             foreach (var row in table.Rows.Keys) found.TryAdd(row, 0);
             values = found;
@@ -262,9 +276,9 @@ internal static class ForeignPreset
         return false;
     }
 
-    private static readonly (string header, string label)[] Headers =
+    private static readonly (string header, string[] labels)[] Headers =
     {
-        ("%TOH-KOptions%", "TOHK"), ("%TOH-POptions%", "TOHP"), ("%TOH-hamoOptions%", "TOHhm"), ("%TOH-ShellOptions%", "TOHShell"), ("%TOHOptions%", "TOHZ"),
+        ("%TOH-KOptions%", new[] { "TOHK" }), ("%TOH-POptions%", new[] { "TOHP" }), ("%TOH-hamoOptions%", new[] { "TOHhm" }), ("%TOH-ShellOptions%", new[] { "TOHShell" }), ("%TOHOptions%", new[] { "TOHY", "TOHZ" }),
     };
 
     // ---- 変換 ----

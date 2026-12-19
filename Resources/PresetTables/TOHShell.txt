@@ -2896,6 +2896,8 @@
 115612		I	1	0,15,1	vanilla.NumEmergencyMeetings
 115613		I	1	0,5,1	vanilla.MapId
 115614		B	1		vanilla.AnonymousVotes
--1001	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
--1002	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
--1003	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen
+-1001	7800	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1002	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1003	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1004	36000	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1005	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen

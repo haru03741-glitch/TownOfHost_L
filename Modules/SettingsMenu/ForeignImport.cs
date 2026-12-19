@@ -26,11 +26,14 @@ internal static class ForeignImport
         ("TOHK_DATA/SaveData", "Options_TOHkv4.json", new[] { "TOHK" }, new[] { "com.kymario.townofhost-k.cfg" }),
         ("TOHP_DATA/SaveData", "Options_TOH*v4.json", new[] { "TOHP" }, new[] { "com.satokazoku.TownOfHost-Pko.cfg" }),
         ("TOHhm_DATA/SaveData", "Options_TOHhmv4.json", new[] { "TOHhm", "TOHShell" }, new[] { "com.rar006.TownOfHost-hamo.cfg", "com.rar006.TownOfHost-Shell.cfg" }),
+        ("TOHY_DATA/SaveData/Presets", "Preset_*.json", new[] { "TOHY" }, new[] { "com.yumenopai.townofhosty.cfg" }),
+        // 前のバージョンは、全部のプリセットが 1 つのファイル
+        ("TOHY_DATA/SaveData", "Options_TOHY.json", new[] { "TOHY" }, new[] { "com.yumenopai.townofhosty.cfg" }),
         ("TOHZ_DATA/SaveData/Presets", "Preset_*.json", new[] { "TOHZ" }, new[] { "com.botsu221211.townofhostzero.cfg" }),
         ("EndKnot_DATA/SaveData", "Options.json", new[] { "EndKnot" }, new[] { "EndKnot.cfg", "cf13a94a-1671-41f1-85a8-3e32770cf09e.cfg" }),
     };
 
-    private static readonly string[] AllLabels = { "TOHK", "TOHP", "TOHhm", "TOHShell", "TOHZ", "EndKnot" };
+    private static readonly string[] AllLabels = { "TOHK", "TOHP", "TOHhm", "TOHShell", "TOHY", "TOHZ", "EndKnot" };
     private static readonly Dictionary<string, ForeignPreset.Table> Tables = new();
 
     private static ForeignPreset.Table TableOf(string label)
@@ -103,6 +106,7 @@ internal static class ForeignImport
                 if (table == null || slots[0].Count == 0) return;
                 if (ForeignPreset.Score(table, slots[0]) < MinScore) { Logger.Info($"どの MOD の設定か分からないので読まない: {file}", Tag); failed++; return; }
                 from.Add(DisplayName(table));
+                AddShared(file, table, slots);
                 // 枠を分けたファイルは、ファイル名の番号が枠の番号
                 int first = Regex.Match(Path.GetFileNameWithoutExtension(file), @"^Preset_(\d{1,2})\z") is { Success: true } m ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
                 var contents = new HashSet<string>();
@@ -124,6 +128,20 @@ internal static class ForeignImport
             }
             catch (Exception e) { failed++; Logger.Warn($"{file} を読めません: {e.Message}", Tag); }
         }
+    }
+
+    // 枠ごとにファイルを分ける MOD は、全部の枠で共通の値を 1 つ上のフォルダの Options_….json に書く (受け渡しのフォルダなら隣)
+    private static void AddShared(string file, ForeignPreset.Table table, List<ForeignPreset.Slot> slots)
+    {
+        if (!Path.GetFileName(file).StartsWith("Preset_", StringComparison.OrdinalIgnoreCase)) return;
+        try
+        {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(file));
+            bool own = string.Equals(Path.GetFileName(dir), "Presets", StringComparison.OrdinalIgnoreCase);
+            foreach (var f in Find(own ? Path.GetDirectoryName(dir) : dir, own ? "Options*.json" : $"Options_{table.Label}.json"))
+                if (new FileInfo(f).Length <= MaxJson) { ForeignPreset.AddShared(slots, File.ReadAllText(f)); return; }
+        }
+        catch (Exception e) { Logger.Info($"共通の値を読めません: {e.Message}", Tag); }
     }
 
     // 自分で決めたスポーンの場所は、設定とは別のファイル (保存のフォルダの 1 つ上・受け渡しのフォルダなら隣) にある
