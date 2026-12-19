@@ -9577,7 +9577,8 @@
     "ブーストの時間・クールタイム・明るさと、停電の影響を受けるかを設定できる。",
     "(The Other Rolesより)"
   ],
-  "InitialKillCooldown": "試合開始時のキルクールダウン",
+  "InitialKillCooldown": "初期キルクール",
+  "InitialKillCooldownInfoLong": "試合が始まってから最初のキルまでのクールダウン。OFF なら「初期スポーン時のクールダウン修正」に従う。1 度キルした後と会議の後は、役職のキルクールになる。",
   "ChainBreakDistance": "鎖が切れる距離",
   "ChainSpeedPenalty": "鎖でつながっている間の速さ",
   "ChainVisionPenalty": "鎖でつながっている間の視界",

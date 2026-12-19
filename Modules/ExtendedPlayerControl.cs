@@ -279,6 +279,7 @@ static partial class ExtendedPlayerControl
         // ワンクリックのファントムのボタンの、クールの数え直し
         if (IUsePhantomButton.IPPlayerKillCooldown.ContainsKey(player.PlayerId))
             IUsePhantomButton.IPPlayerKillCooldown[player.PlayerId] = 0;
+        if (PlayerState.GetByPlayerId(player.PlayerId) is { } cooling) cooling.FirstKillCooldown = 0f;
         float newCooldown;
         if (time >= 0f)
         {

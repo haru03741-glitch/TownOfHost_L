@@ -280,6 +280,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - 配信のコメントでのマップ投票
   - OBS 用に手元で小さな HTTP サーバーを立ててページを出す形
   - 設定を名前で変えるコマンド
+  - 役職ごとの、試合の始まりだけのキルクール
   - 二つ名の交換 (/ti t)
   - 鯖との接続が少し止まっても切れないよう、切断までの待ちを延ばす仕組み
   - ロビーの投票とプリセットの投票
@@ -322,7 +323,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfHost-Zero](https://github.com/botsu221211/TownOfHost_Zero)
   - 準備OK (ロビーで準備ができた人の名前に印を付ける) のアイデア
 - 設定画面の「プリセット」の「他の MOD から」で使う、設定の番号と名前の表 (`Resources/PresetTables`)
-  - TownOfHost-K・TownOfHost-Pko・TownOfHost-hamo・TownOfHost-Shell・TownOfHost-Zero・End K not の設定から作成
+  - TownOfHost-K・TownOfHost-Pko・TownOfHost-hamo・TownOfHost-Shell・TownOfHost-Zero・TownOfHost_Y・End K not の設定から作成
 - [Town Of Host For E](https://github.com/AsumuAkaguma/TownOfHost_ForE)
   - YouTube ライブのコメントの読み取り (TownOfHost-K が参考にした元)
 - [Unity Doorstop (Pietrodjaowjao 版)](https://github.com/Pietrodjaowjao/UnityDoorstop) (LGPL-2.1・元は [NeighTools/UnityDoorstop](https://github.com/NeighTools/UnityDoorstop))

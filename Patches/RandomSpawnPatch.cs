@@ -42,8 +42,7 @@ namespace TownOfHostL
                         Modules.Revive.OnSpawnChosen();
                         Modules.TaskTurnChat.OnSpawned(player);
                         player.RpcResetAbilityCooldown();
-                        if (Options.FixFirstKillCooldown.GetBool() && MeetingStates.FirstMeeting)
-                            player.SetKillCooldown(Main.AllPlayerKillCooldown[player.PlayerId]);
+                        if (MeetingStates.FirstMeeting) Modules.InitialKillCooldown.Start(player);
                         if (Options.RandomSpawn_Airship.GetBool()) //ランダムスポーン
                             new AirshipSpawnMap().RandomTeleport(player);
                     }

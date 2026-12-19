@@ -44,7 +44,9 @@ public interface IUsePhantomButton
         IPPlayerKillCooldown.TryGetValue(player.PlayerId, out var turnTimer);
         Main.AllPlayerKillCooldown.TryGetValue(player.PlayerId, out var killCooldown);
 
-        if (MeetingStates.FirstMeeting
+        if (MeetingStates.FirstMeeting && PlayerState.GetByPlayerId(player.PlayerId) is { FirstKillCooldown: > 0f } first)
+            killCooldown = first.FirstKillCooldown;
+        else if (MeetingStates.FirstMeeting
             && !Options.FixFirstKillCooldown.GetBool()
             && killCooldown > 10f
             && PlayerState.GetByPlayerId(player.PlayerId)?.Is10secKillButton == true)
@@ -156,6 +158,7 @@ public static class PhantomButton
         {
             Main.AllPlayerKillCooldown[player.PlayerId] = cooldown;
             IUsePhantomButton.IPPlayerKillCooldown[player.PlayerId] = 0f;
+            if (PlayerState.GetByPlayerId(player.PlayerId) is { } state) state.FirstKillCooldown = 0f;
         }
         return false;
     }
@@ -168,7 +171,9 @@ public static class PhantomButton
     {
         if (killer == null) return;
         if (IUsePhantomButton.IPPlayerKillCooldown.ContainsKey(killer.PlayerId)) IUsePhantomButton.IPPlayerKillCooldown[killer.PlayerId] = 0f;
-        if (PlayerState.GetByPlayerId(killer.PlayerId) is { } state) state.Is10secKillButton = false;
+        if (PlayerState.GetByPlayerId(killer.PlayerId) is not { } state) return;
+        state.Is10secKillButton = false;
+        state.FirstKillCooldown = 0f;
     }
 
     /// <summary>
@@ -200,6 +205,7 @@ public static class PhantomButton
         {
             Main.AllPlayerKillCooldown[player.PlayerId] = cooldown;
             IUsePhantomButton.IPPlayerKillCooldown[player.PlayerId] = 0f;
+            if (PlayerState.GetByPlayerId(player.PlayerId) is { } state) state.FirstKillCooldown = 0f;
             player.SetKillTimer(cooldown);
             player.SyncSettings();
         }

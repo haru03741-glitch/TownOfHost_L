@@ -19,6 +19,8 @@ public partial class PlayerState
     public float NumberOfRemainingButtons = Main.NormalOptions?.NumEmergencyMeetings ?? 1;
     /// <summary>開始直後の 10 秒キルボタンか</summary>
     public bool Is10secKillButton = true;
+    /// <summary>試合の始まりのキルクールで数えている間の、その長さ (0 なら役職のキルクール)</summary>
+    public float FirstKillCooldown;
 }
 
 public static partial class StringHelper

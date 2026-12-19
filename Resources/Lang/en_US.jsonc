@@ -9146,7 +9146,8 @@
     "You can set the boost time, cooldown and brightness, and whether it is affected by Lights sabotage.",
     "(From The Other Roles)"
   ],
-  "InitialKillCooldown": "Kill Cooldown at Game Start",
+  "InitialKillCooldown": "Initial Kill Cooldown",
+  "InitialKillCooldownInfoLong": "Cooldown before the first kill of the match. OFF follows \"Fix First Kill Cooldown\". After a kill or a meeting, the role's own kill cooldown is used.",
   "ChainBreakDistance": "Distance at Which the Chain Breaks",
   "ChainSpeedPenalty": "Speed While Chained",
   "ChainVisionPenalty": "Vision While Chained",

@@ -15,11 +15,7 @@ public static class SpawnInMinigameSpawnAtPatch
         {
             PlayerControl.LocalPlayer.RpcResetAbilityCooldown();
             RoleHooks.OnAirshipSpawn(PlayerControl.LocalPlayer);
-            if (MeetingStates.FirstMeeting && Options.FixFirstKillCooldown.GetBool())
-            {
-                Logger.Info($"初手キルクール調整", "spawn");
-                PlayerControl.LocalPlayer.SetKillCooldown(Main.AllPlayerKillCooldown[PlayerControl.LocalPlayer.PlayerId]);
-            }
+            if (MeetingStates.FirstMeeting) Modules.InitialKillCooldown.Start(PlayerControl.LocalPlayer);
 
             if (Options.RandomSpawn_Airship.GetBool())
             {

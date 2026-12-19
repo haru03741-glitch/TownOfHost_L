@@ -265,7 +265,7 @@
 97101	97100	I	0	1,15,1	Pusher/Maximum
 97110	97100	I	60	0,180,0.5	Pusher/KillCooldown
 97111	97100	I	6	0,180,2.5	Pusher/PusherCooldown
-8097100	97100	I	0	0,180,0.5
+8097100	97100	I	0	0,180,0.5	Pusher/InitialKillCooldown
 97300		I	0	0,100,10	Destroyer	R	デストロイヤー
 97301	97300	I	0	1,15,1	Destroyer/Maximum
 97310	97300	I	70	0,180,0.5	Destroyer/KillCooldown
@@ -273,7 +273,7 @@
 97312	97300	B	1		Destroyer/DestroyerLeaveTrace
 97313	97312	I	1	1,15,1	Destroyer/DestroyerLeaveTrace/DestroyerTraceTurns
 97314	97300	B	1		Destroyer/DestroyerAllKillFlash
-8097300	97300	I	0	0,180,0.5
+8097300	97300	I	0	0,180,0.5	Destroyer/InitialKillCooldown
 87000		I	0	0,100,10		R	トラウマとサーマウント
 27300		I	0	0,100,10		R	ブラッドラスト
 992500		I	0	0,100,10	Framer	R	フレーマー
@@ -284,7 +284,7 @@
 992513	992500	I	3	0,999,1	Framer/OptionCount
 992514	992500	B	1		Framer/FramerMeetingNotice
 992515	992500	B	1		Framer/FramerImpostorAware
-8992500	992500	I	0	0,180,0.5
+8992500	992500	I	0	0,180,0.5	Framer/InitialKillCooldown
 990000		I	0	0,100,10		R	歩爆魔
 41000		I	0	0,100,10		R	悪役の狼
 76100		I	0	0,100,10	Assassin	R	アサシンとマーリン
@@ -304,7 +304,7 @@
 76121	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCanSeeMadmate
 76122	76120	B	0		Assassin/MerlinCanSeeNeutral/MerlinOnlyNeutralKiller
 76123	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCantSeeNeutralColor
-8076100	76100	I	0	0,180,0.5
+8076100	76100	I	0	0,180,0.5	Assassin/InitialKillCooldown
 2400		I	0	0,100,10		R	アーチャー
 77800		I	0	0,100,10		R	アドミニスター
 2300		I	0	0,100,10	AntiReporter	R	アンチレポーター
@@ -313,7 +313,7 @@
 2311	2300	I	2	1,1000,1	AntiReporter/AntiReporterMaximum
 2312	2300	B	1		AntiReporter/AntiReporterResetMeeting
 2313	2300	I	20	0,999,1	AntiReporter/AntiReporterResetse
-8002300	2300	I	0	0,180,0.5
+8002300	2300	I	0	0,180,0.5	AntiReporter/InitialKillCooldown
 7900		I	0	0,100,10		R	アンフォーチュナー
 3500		I	0	0,100,10		R	一途な狼
 3700		I	0	0,100,10	EvilAddoer	R	イビルアドナー
@@ -368,13 +368,13 @@
 3750	3705	B	0
 3751	3705	B	0
 3752	3705	B	0
-8003700	3700	I	0	0,180,0.5
+8003700	3700	I	0	0,180,0.5	EvilAddoer/InitialKillCooldown
 3900		I	0	0,100,10	Evilgambler	R	イビルギャンブラー
 3901	3900	I	0	1,15,1	Evilgambler/Maximum
 3910	3900	I	10	0,100,5	Evilgambler/Evillgamblergamblecollect
 3911	3900	I	5	0,180,0.5	Evilgambler/EvillgamblercollectkillCooldown
 3912	3900	I	100	0,180,0.5	Evilgambler/EvillgamblernotcollectkillCooldown
-8003900	3900	I	0	0,180,0.5
+8003900	3900	I	0	0,180,0.5	Evilgambler/InitialKillCooldown
 4000		I	0	0,100,10	EvilGuesser	R	イビルゲッサー
 4001	4000	I	0	1,15,1	EvilGuesser/Maximum
 4010	4000	I	2	1,15,1	EvilGuesser/GuesserNumOfGuess
@@ -383,14 +383,14 @@
 4013	4000	B	1
 4014	4000	B	0
 4015	4000	B	0
-8004000	4000	I	0	0,180,0.5
+8004000	4000	I	0	0,180,0.5	EvilGuesser/InitialKillCooldown
 84100		I	0	0,100,10	EvilCommander	R	イビルコマンダー
 84101	84100	I	0	1,15,1	EvilCommander/Maximum
 84110	84100	I	58	0.5,180,0.5	EvilCommander/EvilCommanderAbilityCooldown
 84111	84100	I	0	1,99,1	EvilCommander/EvilCommanderAbilityUseLimit
 84112	84100	I	29	0.5,180,0.5	EvilCommander/EvilCommanderOverrideKillCooldown
 84113	84100	B	0		EvilCommander/EvilCommanderApplyToMadmate
-8084100	84100	I	0	0,180,0.5
+8084100	84100	I	0	0,180,0.5	EvilCommander/InitialKillCooldown
 4400		I	0	0,100,10		R	イビルサテライト
 327000		I	0	0,100,10		R	イビルスタンドマスター
 4500		I	0	0,100,10		R	イビルテラー
@@ -404,7 +404,7 @@
 3218	3200	B	1
 3217	3200	B	0
 3216	3200	I	30	0,180,0.5
-8003200	3200	I	0	0,180,0.5
+8003200	3200	I	0	0,180,0.5	EvilTracker/InitialKillCooldown
 4100		I	0	0,100,10	EvilHacker	R	イビルハッカー
 4101	4100	I	0	1,15,1	EvilHacker/Maximum
 4110	4100	B	1
@@ -412,13 +412,13 @@
 4112	4100	B	0
 4113	4112	B	0
 4114	4100	B	1
-8004100	4100	I	0	0,180,0.5
+8004100	4100	I	0	0,180,0.5	EvilHacker/InitialKillCooldown
 3800		I	0	0,100,10	EvilBlender	R	イビルブレンダー
 3801	3800	I	0	1,15,1	EvilBlender/Maximum
 3810	3800	I	40	0,180,0.5	EvilBlender/KillCooldown
 3811	3800	I	60	0,180,0.5	EvilBlender/Cooldown
 3812	3800	I	35	10,90,1	EvilBlender/EvilBlenderSabotageLimittime
-8003800	3800	I	0	0,180,0.5
+8003800	3800	I	0	0,180,0.5	EvilBlender/InitialKillCooldown
 4300		I	0	0,100,10		R	イビルムービング
 4200		I	0	0,100,10		R	イビルメーカー
 126700		I	0	0,100,10	EvilLinker	R	イビルリンカー
@@ -426,7 +426,7 @@
 126710	126700	I	5	2.5,60,2.5	EvilLinker/EvilLinkerPlaceCooldown
 126711	126700	I	2	1,10,1	EvilLinker/EvilLinkerMaxPairs
 126712	126700	I	9	1,60,1	EvilLinker/EvilLinkerWarpCooldown
-8126700	126700	I	0	0,180,0.5
+8126700	126700	I	0	0,180,0.5	EvilLinker/InitialKillCooldown
 3600		I	0	0,100,10		R	イレイサー
 5000		I	0	0,100,10	Insider	R	インサイダー
 5001	5000	I	0	1,15,1	Insider/Maximum
@@ -436,7 +436,7 @@
 5013	5012	I	2	0,15,1	Insider/InsiderCanSeeMadmates/InsiderKillCountToSeeMadmates
 5014	5000	B	0
 5015	5014	A	0
-8005000	5000	I	0	0,180,0.5
+8005000	5000	I	0	0,180,0.5	Insider/InitialKillCooldown
 96800		I	0	0,100,10		R	インフェクト
 10		I	0	0,100,10	NormalImpostor	R	インポスター
 8000		I	0	0,100,10	Vampire	R	ヴァンパイア
@@ -447,12 +447,12 @@
 8012	8011	I	10	0,1000,1
 8013	8000	B	0
 8014	8013	I	14	1,300,1
-8008000	8000	I	0	0,180,0.5
+8008000	8000	I	0	0,180,0.5	Vampire/InitialKillCooldown
 8200		I	0	0,100,10	Witch	R	ウィッチ
 8201	8200	I	0	1,15,1	Witch/Maximum
 8210	8200	S	0	TriggerKill|TriggerVent|TriggerDouble|OnPhantom|WitchOcButton	Witch/WitchModeSwitchAction
 8211	8200	I	60	0,180,0.5
-8008200	8200	I	0	0,180,0.5
+8008200	8200	I	0	0,180,0.5	Witch/InitialKillCooldown
 8100		I	0	0,100,10	Warlock	R	ウォーロック
 8101	8100	I	0	1,15,1	Warlock/Maximum
 8110	8100	I	40	0,180,0.5
@@ -460,7 +460,7 @@
 8112	8111	I	10	0,180,0.5
 8113	8100	B	1
 8114	8100	B	1
-8008100	8100	I	0	0,180,0.5
+8008100	8100	I	0	0,180,0.5	Warlock/InitialKillCooldown
 2000		I	0	0,100,10		R	エイリアン
 95600		I	0	0,100,10		R	エクスペリンサー
 4700		I	0	0,100,10	Evolver	R	エボルバー
@@ -480,7 +480,7 @@
 4722	4700	I	20	0,120,1	Evolver/EvolverEvolveCooldown
 4723	4700	I	5	0.5,30,0.5	Evolver/EvolverEatTime
 4724	4700	I	5	0,15,1	Evolver/EvolverMaxEvolveCount
-8004700	4700	I	0	0,180,0.5
+8004700	4700	I	0	0,180,0.5	Evolver/InitialKillCooldown
 78300		I	0	0,100,10		R	加虐者と被虐者
 6600		I	0	0,100,10		R	カーサー
 127300		I	0	0,100,10		R	カモフラージャー
@@ -491,7 +491,7 @@
 2912	2900	I	2	1,10,1	CharismaStar/CharismaStarGatherMaxCount
 2913	2900	B	1		CharismaStar/CharismaStarNotGatherPlayerKill
 2914	2900	B	1		CharismaStar/CharismaStarCanAllPlayerGather
-8002900	2900	I	0	0,180,0.5
+8002900	2900	I	0	0,180,0.5	CharismaStar/InitialKillCooldown
 2200		I	0	0,100,10		R	記憶喪失者
 6400		I	0	0,100,10		R	クイックキラー
 3100		I	0	0,100,10		R	コネクトセーバー
@@ -503,7 +503,7 @@
 66012	66000	B	1		Samurai/CanVent
 66013	66000	B	1		Samurai/CanUseSabotage
 66014	66000	I	6	0.5,6,0.25	Samurai/SamuraiSlashRange
-8066000	66000	I	0	0,180,0.5
+8066000	66000	I	0	0,180,0.5	Samurai/InitialKillCooldown
 95000		I	0	0,100,10	Surrogate	R	サロゲート
 95001	95000	I	0	1,15,1	Surrogate/Maximum
 95010	95000	I	40	0,180,1	Surrogate/KillCooldown
@@ -511,33 +511,33 @@
 95012		T	0
 95013	95012	I	40	0,180,1		d	キルクール
 95014	95012	I	12	0,255,1		d	シェイプ持続時間
-8095000	95000	I	0	0,180,0.5
+8095000	95000	I	0	0,180,0.5	Surrogate/InitialKillCooldown
 6900		I	0	0,100,10	ShapeKiller	R	シェイプキラー
 6901	6900	I	0	1,15,1	ShapeKiller/Maximum
 6910	6900	B	1		ShapeKiller/ShapeKillerCanDeadReport
-8006900	6900	I	0	0,180,0.5
+8006900	6900	I	0	0,180,0.5	ShapeKiller/InitialKillCooldown
 30		I	0	0,100,10	NormalShapeshifter	R	シェイプシフター
 31	30	I	0	1,15,1	NormalShapeshifter/Maximum
 63	30	I	30	0,180,0.5
 64	30	I	10	0,180,0.5	NormalShapeshifter/ShapeshiftDuration
 65	30	B	0
-8000030	30	I	0	0,180,0.5
+8000030	30	I	0	0,180,0.5	NormalShapeshifter/InitialKillCooldown
 7000		I	0	0,100,10	ShapeMaster	R	シェイプマスター
 7001	7000	I	0	1,15,1	ShapeMaster/Maximum
 7010	7000	I	20	0,180,0.5	ShapeMaster/ShapeMasterShapeshiftDuration
 7011	7000	B	0
-8007000	7000	I	0	0,180,0.5
+8007000	7000	I	0	0,180,0.5	ShapeMaster/InitialKillCooldown
 6700		I	0	0,100,10	SelfBomber	R	自爆魔
 6701	6700	I	0	1,15,1	SelfBomber/Maximum
 6710	6700	I	60	0,60,0.5	SelfBomber/SelfBomberBombCooldown
 6711	6700	I	5	0.5,10,0.5	SelfBomber/SelfBomberBombRadius
-8006700	6700	I	0	0,180,0.5
+8006700	6700	I	0	0,180,0.5	SelfBomber/InitialKillCooldown
 5100		I	0	0,100,10		R	ジャンパー
 6800		I	0	0,100,10	SerialKiller	R	シリアルキラー
 6801	6800	I	0	1,15,1	SerialKiller/Maximum
 6810	6800	I	40	0,180,0.5	SerialKiller/KillCooldown
 6811	6800	I	55	5,900,1	SerialKiller/SerialKillerLimit
-8006800	6800	I	0	0,180,0.5
+8006800	6800	I	0	0,180,0.5	SerialKiller/InitialKillCooldown
 326500		I	0	0,100,10		R	スウーパー
 7300		I	0	0,100,10	Stealth	R	ステルス
 7301	7300	I	0	1,15,1	Stealth/Maximum
@@ -546,7 +546,7 @@
 7323	7300	B	0
 7324	7323	I	0	1,20,1
 7325	7323	I	50	0,180,0.5
-8007300	7300	I	0	0,180,0.5
+8007300	7300	I	0	0,180,0.5	Stealth/InitialKillCooldown
 7100		I	0	0,100,10	Sniper	R	スナイパー
 7101	7100	I	0	1,15,1	Sniper/Maximum
 7110	7100	I	1	1,99,1	Sniper/SniperBulletCount
@@ -559,26 +559,26 @@
 7117	7100	B	1
 7118	7100	I	10	0,60,1
 7119	7100	B	1
-8007100	7100	I	0	0,180,0.5
+8007100	7100	I	0	0,180,0.5	Sniper/InitialKillCooldown
 185000		I	0	0,100,10		R	スパイダー
 7800		I	0	0,100,10	TimeThief	R	タイムシーフ
 7801	7800	I	0	1,15,1	TimeThief/Maximum
 7810	7800	I	60	0,180,0.5	TimeThief/KillCooldown
 7811	7800	I	20	0,100,1	TimeThief/TimeThiefDecreaseMeetingTime
 7812	7800	B	1		TimeThief/TimeThiefReturnStolenTimeUponDeath
-8007800	7800	I	0	0,180,0.5
+8007800	7800	I	0	0,180,0.5	TimeThief/InitialKillCooldown
 7700		I	0	0,100,10	TimeSleeper	R	タイムリーパー
 7701	7700	I	0	1,15,1	TimeSleeper/Maximum
 7710	7700	I	60	0,180,0.5	TimeSleeper/Cooldown
 7711	7700	I	8	1,20,0.5	TimeSleeper/TimeSleeperRecordDuration
 7712	7700	I	1	0.5,5,0.5	TimeSleeper/TimeSleeperRewindSpeed
-8007700	7700	I	0	0,180,0.5
+8007700	7700	I	0	0,180,0.5	TimeSleeper/InitialKillCooldown
 7400		I	0	0,100,10	Tairou	R	大狼
 7401	7400	I	0	1,15,1	Tairou/Maximum
 7410	7400	B	1		Tairou/TairoDeathReason
 7411	7400	B	1		Tairou/TairouNotify
 7412	7400	S	0	TellResultCrewmate|TellResultRandomRole	Tairou/TairouTellResult
-8007400	7400	I	0	0,180,0.5
+8007400	7400	I	0	0,180,0.5	Tairou/InitialKillCooldown
 3400		I	0	0,100,10		R	ダブルキラー
 210100		I	0	0,100,10		R	ダミーハンター
 3000		I	0	0,100,10	Chaser	R	チェイサー
@@ -588,7 +588,7 @@
 3012	3000	I	2	1,50,1	Chaser/ChaserChaseMaxCount
 3013	3000	B	0		Chaser/ChaserReturnPosition
 3014	3013	I	9	1,99,1	Chaser/ChaserReturnPosition/ChaserPositionTime
-8003000	3000	I	0	0,180,0.5
+8003000	3000	I	0	0,180,0.5	Chaser/InitialKillCooldown
 3300		I	0	0,100,10		R	デクレッシェンド
 7500		I	0	0,100,10		R	テレポーター
 7600		I	0	0,100,10		R	テレポートキラー
@@ -599,27 +599,27 @@
 5820	5800	B	0
 5830	5800	B	0
 5840	5800	B	0		NekoKabocha/NekoKabochaRevengeOnExile
-8005800	5800	I	0	0,180,0.5
+8005800	5800	I	0	0,180,0.5	NekoKabocha/InitialKillCooldown
 5900		I	0	0,100,10		R	ノーティファー
 23050		I	0	0,100,10	NormalViper	R	バイパー
 23051	23050	I	0	1,15,1	NormalViper/Maximum
 23054	23050	I	60	0,180,0.5
 23053	23050	I	15	0,180,1	NormalViper/ViperDissolveTime
-8023050	23050	I	0	0,180,0.5
+8023050	23050	I	0	0,180,0.5	NormalViper/InitialKillCooldown
 2800		I	0	0,100,10	BountyHunter	R	バウンティハンター
 2801	2800	I	0	1,15,1	BountyHunter/Maximum
 2810	2800	I	55	5,900,1	BountyHunter/BountyTargetChangeTime
 2811	2800	I	5	0,180,0.5	BountyHunter/BountySuccessKillCooldown
 2812	2800	I	100	0,180,0.5	BountyHunter/BountyFailureKillCooldown
 2813	2800	B	0		BountyHunter/BountyShowTargetArrow
-8002800	2800	I	0	0,180,0.5
+8002800	2800	I	0	0,180,0.5	BountyHunter/InitialKillCooldown
 2600		I	0	0,100,10	Bomber	R	爆弾魔
 2601	2600	I	0	1,15,1	Bomber/Maximum
 2610	2600	I	9	1,1000,1	Bomber/BomberKillDelay
 2611	2600	I	1	0.5,30,0.5	Bomber/blastrange
 2612	2600	I	1	1,99,1	Bomber/BomberExplosion
 2613	2600	I	30	0,999,0.5	Bomber/Cooldown
-8002600	2600	I	0	0,180,0.5
+8002600	2600	I	0	0,180,0.5	Bomber/InitialKillCooldown
 4900		I	0	0,100,10	HadouHo	R	波動砲
 4901	4900	I	0	1,15,1	HadouHo/Maximum
 4910	4900	I	60	0,180,0.5	HadouHo/KillCooldown
@@ -628,7 +628,7 @@
 4913	4900	I	5	0.5,10,0.5	HadouHo/HadouHoBeamTime
 4914	4900	B	0		HadouHo/HadouHoSelfDestruct
 4915	4900	B	0		HadouHo/HadouHoKillImpostor
-8004900	4900	I	0	0,180,0.5
+8004900	4900	I	0	0,180,0.5	HadouHo/InitialKillCooldown
 4800		I	0	0,100,10	FireWorks	R	花火職人
 4801	4800	I	0	1,15,1	FireWorks/Maximum
 4810	4800	I	0	1,5,1	FireWorks/FireWorksMaxCount
@@ -636,14 +636,14 @@
 4813	4800	B	0
 4814	4800	I	60	0,180,0.5
 4815	4800	I	30	0,180,0.5
-8004800	4800	I	0	0,180,0.5
+8004800	4800	I	0	0,180,0.5	FireWorks/InitialKillCooldown
 6300		I	0	0,100,10	Puppeteer	R	パペッティア
 6301	6300	I	0	1,15,1	Puppeteer/Maximum
 6310	6300	I	50	0,180,0.5
 6311	6300	I	10	0,100,0.5
 6312	6300	S	0	KDShort|KDMidium|KDLong
 6313	6300	S	0	KDShort|KDMidium|KDLong
-8006300	6300	I	0	0,180,0.5
+8006300	6300	I	0	0,180,0.5	Puppeteer/InitialKillCooldown
 2500		I	0	0,100,10	Ballooner	R	バルーナー
 2501	2500	I	0	1,15,1	Ballooner/Maximum
 2510	2500	I	60	0,180,0.5	Ballooner/KillCooldown
@@ -655,7 +655,7 @@
 2516	2500	I	1	0,30,0.5	Ballooner/BalloonerAfterMeetingRemoveCharge
 2517	2500	B	0		Ballooner/BalloonerSuicide
 2518	2500	B	1		Ballooner/BalloonerTargetImpostor
-8002500	2500	I	0	0,180,0.5
+8002500	2500	I	0	0,180,0.5	Ballooner/InitialKillCooldown
 126800		I	0	0,100,10		R	ビギナーインポスター
 23200		I	0	0,100,10	NormalPhantom	R	ファントム
 23201	23200	I	0	1,15,1	NormalPhantom/Maximum
@@ -663,7 +663,7 @@
 23211	23200	I	2	0,180,2.5	NormalPhantom/PhantomDuration
 23212	23200	B	0
 23213	23200	B	1
-8023200	23200	I	0	0,180,0.5
+8023200	23200	I	0	0,180,0.5	NormalPhantom/InitialKillCooldown
 9500		I	0	0,100,10		R	ブラックビジョナー
 6200		I	0	0,100,10		R	プログレスキラー
 77251		I	0	0,100,10		R	プロフェッショナル
@@ -675,25 +675,25 @@
 127012	127000	I	29	0.5,180,0.5	HateKiller/HateKillerMinimumKillCool
 127013	127000	B	0		HateKiller/HateKillerCountImpostorVotes
 127014	127000	B	0		HateKiller/HateKillerCountSelfVotes
-8127000	127000	I	0	0,180,0.5
+8127000	127000	I	0	0,180,0.5	HateKiller/InitialKillCooldown
 6000		I	0	0,100,10	Penguin	R	ペンギン
 6001	6000	I	0	1,15,1	Penguin/Maximum
 6011	6000	I	5	5,100,1	Penguin/PenguinAbductTimerLimit
 6012	6000	B	0		Penguin/PenguinMeetingKill
-8006000	6000	I	0	0,180,0.5
+8006000	6000	I	0	0,180,0.5	Penguin/InitialKillCooldown
 126900		I	0	0,100,10	Whiteshark	R	ホオジロザメ
 126901	126900	I	0	1,15,1	Whiteshark/Maximum
 126910	126900	I	35	0,180,0.5	Whiteshark/KillCooldown
 126911	126900	B	0		Whiteshark/CanVent
 126912	126900	I	7	0.5,180,0.5	Whiteshark/TunaStopTime
-8126900	126900	I	0	0,180,0.5
+8126900	126900	I	0	0,180,0.5	Whiteshark/InitialKillCooldown
 2700		I	0	0,100,10		R	ボーダーキラー
 96400		I	0	0,100,10	Maestro	R	マエストロ
 96401	96400	I	0	1,15,1	Maestro/Maximum
 96410	96400	I	59	0.5,180,0.5	Maestro/MaestroKillCooldown
 96411	96400	I	9	0.5,180,0.5	Maestro/MaestroReductionPerSelfReport
 96412	96400	I	29	0.5,180,0.5	Maestro/MaestroMinKillCooldown
-8096400	96400	I	0	0,180,0.5
+8096400	96400	I	0	0,180,0.5	Maestro/InitialKillCooldown
 5400		I	0	0,100,10	Magician	R	マジシャン
 5401	5400	I	0	1,15,1	Magician/Maximum
 5410	5400	I	15	0,120,1	Magician/Cooldown
@@ -704,7 +704,7 @@
 5415	5400	B	1
 5416	5400	B	0
 5417	5400	B	0
-8005400	5400	I	0	0,180,0.5
+8005400	5400	I	0	0,180,0.5	Magician/InitialKillCooldown
 560100		I	0	0,100,10		R	魔術師
 15000		I	0	0,100,10		R	マスマーダー
 5300		I	0	0,100,10	Mafia	R	マフィア
@@ -713,7 +713,7 @@
 5312	5300	I	0	0,30,1
 5310	5300	I	60	0,180,0.5	Mafia/KillCooldown
 5311	5300	B	0
-8005300	5300	I	0	0,180,0.5
+8005300	5300	I	0	0,180,0.5	Mafia/InitialKillCooldown
 5600		I	0	0,100,10		R	ミニマリスト
 5500		I	0	0,100,10	Mare	R	メアー
 5501	5500	I	0	1,15,1	Mare/Maximum
@@ -723,7 +723,7 @@
 5513	5500	B	0
 5514	5513	I	80	0,180,0.5
 5515	5500	S	0	KDShort|KDMidium|KDLong
-8005500	5500	I	0	0,180,0.5
+8005500	5500	I	0	0,180,0.5	Mare/InitialKillCooldown
 5700		I	0	0,100,10		R	モグラ
 5200		I	0	0,100,10	Limiter	R	リミッター
 5201	5200	I	0	1,15,1	Limiter/Maximum
@@ -734,14 +734,14 @@
 5213	5200	I	36	0,300,5	Limiter/LimiterTimeLimit
 5214	5200	I	4	0,15,1	Limiter/LimiterKillLimit
 5212	5200	I	9	0.5,20,0.5	Limiter/LimiterBlastRange
-8005200	5200	I	0	0,180,0.5
+8005200	5200	I	0	0,180,0.5	Limiter/InitialKillCooldown
 6500		I	0	0,100,10	Reloader	R	リローダー
 6501	6500	I	0	1,15,1	Reloader/Maximum
 6509	6500	I	60	0,180,0.5	Reloader/KillCooldown
 6510	6500	I	20	0,180,0.5	Reloader/ReloaderKillCooldown
 6511	6500	I	60	0,180,0.5	Reloader/Cooldown
 6512	6500	I	1	1,15,1	Reloader/ReloaderCount
-8006500	6500	I	0	0,180,0.5
+8006500	6500	I	0	0,180,0.5	Reloader/InitialKillCooldown
 26350		I	0	0,100,10		R	ロケット
 70670		I	0	0,100,10		R	ハイド
 992900		I	0	0,100,10	Nova	R	ノヴァ
@@ -754,7 +754,7 @@
 992914	992900	I	60	0,180,0.5	Nova/KillCooldown
 992916	992900	I	6	5,40,2.5	Nova/NovaBeamLength
 992917	992900	B	1		Nova/NovaPierceWalls
-8992900	992900	I	0	0,180,0.5
+8992900	992900	I	0	0,180,0.5	Nova/InitialKillCooldown
 102500		I	2	0.3,1,0.1	DoubleTriggerThreshold
 102501		I	14	1,999,1	DefaultShapeshiftCooldown
 102502		I	9	1,300,1		d	デフォルトの変身持続時間
@@ -916,7 +916,7 @@
 21467	21420	B	0
 21468	21420	B	0
 21469	21420	B	0
-8021400	21400	I	0	0,180,0.5
+8021400	21400	I	0	0,180,0.5	MadSheriff/InitialKillCooldown
 96300		I	0	0,100,10		R	マッドスクリーム
 21000		I	0	0,100,10		R	マッドスーサイド
 20900		I	0	0,100,10	MadSnitch	R	マッドスニッチ
@@ -985,7 +985,7 @@
 20311	20300	B	1		MadChanger/PlayShapeAnimate
 20312	20300	I	20	0,180,0.5	MadChanger/MadChangerKillTargetCooldown
 20313	20300	I	30	0,180,0.5	MadChanger/Cooldown
-8020300	20300	I	0	0,180,0.5
+8020300	20300	I	0	0,180,0.5	MadChanger/InitialKillCooldown
 21100		I	0	0,100,10		R	マッドテラー
 21200		I	0	0,100,10		R	マッドトラッカー
 20500		I	0	0,100,10		R	マッドハッカー
@@ -1107,7 +1107,7 @@
 36313	36310	I	60	0,180,0.5	UltraStar/UltraStarCankill/KillCooldown
 36311	36310	B	0		UltraStar/UltraStarCankill/UltraStarcheckkill
 36312	36310	B	0		UltraStar/UltraStarCankill/UltraStarVentCanseekillcool
-8036300	36300	I	0	0,180,0.5
+8036300	36300	I	0	0,180,0.5	UltraStar/InitialKillCooldown
 31400		I	0	0,100,10	Express	R	エクスプレス
 31401	31400	I	0	1,15,1	Express/Maximum
 31410	31400	I	6	1.5,10,0.25	Express/ExpressSpeed
@@ -1280,7 +1280,7 @@
 35225	35114	B	1
 35116	35100	B	1
 900005	35100	B	0
-8035100	35100	I	0	0,180,0.5
+8035100	35100	I	0	0,180,0.5	Sheriff/InitialKillCooldown
 38800		I	0	0,100,10		R	地蔵
 25100		I	0	0,100,10	NormalJudge	R	ジャッジ
 25101	25100	I	0	1,15,1	NormalJudge/Maximum
@@ -1324,7 +1324,7 @@
 36717	36700	I	60	0,990,0.5	VillageChief/VillageChiefSheriffKillCooldown
 36718	36700	I	14	1,15,1	VillageChief/VillageChiefSheriffShotLimit
 36719	36700	B	1		VillageChief/VillageChiefSheriffCanKillAllAlive
-8036700	36700	I	0	0,180,0.5
+8036700	36700	I	0	0,180,0.5	VillageChief/InitialKillCooldown
 39200		I	0	0,100,10		R	大統領
 39500		I	0	0,100,10		R	タイプライター
 36000		I	0	0,100,10	TimeManager	R	タイムマネージャー
@@ -1617,7 +1617,7 @@
 36929	36928	I	5	1,15,1	Walkure/WalkureCanKillAfterReveal/WalkureKillRevealCount
 36930	36928	I	80	0,255,0.5	Walkure/WalkureCanKillAfterReveal/KillCooldown
 36931	36928	B	0		Walkure/WalkureCanKillAfterReveal/CanVent
-8036900	36900	I	0	0,180,0.5
+8036900	36900	I	0	0,180,0.5	Walkure/InitialKillCooldown
 38700		I	0	0,100,10		R	ブーストライター
 34900		I	0	0,100,10		R	ジキル
 34800		I	0	0,100,10		R	ジキルとハイド
@@ -1642,7 +1642,7 @@
 50112	50100	I	2	1.25,5,0.25
 50113	50100	S	0	KDShort|KDMidium|KDLong
 50114	50100	B	0
-8050100	50100	I	0	0,180,0.5
+8050100	50100	I	0	0,180,0.5	Arsonist/InitialKillCooldown
 56005		I	0	0,100,10		R	アマテラス
 77030		I	0	0,100,10	RaccoonParent	R	アライグマ
 77031	77030	I	0	1,15,1	RaccoonParent/Maximum
@@ -1653,10 +1653,10 @@
 77043	77030	T	0
 77044	77043	I	70	0,180,0.5	RaccoonParent/RaccoonChildKillCooldown
 77045	77043	B	0		RaccoonParent/RaccoonChildKillOnMeetingIfGrabbing
-8077030	77030	I	0	0,180,0.5
+8077030	77030	I	0	0,180,0.5	RaccoonParent/InitialKillCooldown
 77060		I	0	0,100,10	RaccoonChild	R	アライグマの子
 77061	77060	I	0	1,15,1	RaccoonChild/Maximum
-8077060	77060	I	0	0,180,0.5
+8077060	77060	I	0	0,180,0.5	RaccoonChild/InitialKillCooldown
 85500		I	0	0,100,10	AntiHero	R	アンチヒーロー
 85501	85500	I	0	1,15,1	AntiHero/Maximum
 85510	85500	I	40	0,180,1	AntiHero/AntiHeroKillCooldown
@@ -1665,7 +1665,7 @@
 85513	85500	B	1		AntiHero/AntiHeroMarkVisible
 85514	85500	B	1		AntiHero/AntiHeroMarkClearOnDeath
 85515	85500	B	1		AntiHero/AntiHeroNoKillCrewWin
-8085500	85500	I	0	0,180,0.5
+8085500	85500	I	0	0,180,0.5	AntiHero/InitialKillCooldown
 51200		I	0	0,100,10	Eater	R	イーター
 51201	51200	I	0	1,15,1	Eater/Maximum
 51210	51200	I	1	0,50,1	Eater/SoloWinOption
@@ -1677,7 +1677,7 @@
 51218	51200	I	9	0.5,60,0.5	Eater/EaterSwallowTime
 51219	51200	I	2	1.25,5,0.25	Eater/EaterSwallowRange
 51224	51200	B	1		Eater/EaterShowArrow
-8051200	51200	I	0	0,180,0.5
+8051200	51200	I	0	0,180,0.5	Eater/InitialKillCooldown
 55300		I	0	0,100,10	Vulture	R	ヴァルチャー
 55301	55300	I	0	1,15,1	Vulture/Maximum
 55308	55300	I	1	0,50,1	Vulture/SoloWinOption
@@ -1756,7 +1756,7 @@
 51360	51313	B	0
 51361	51313	B	0
 51362	51313	B	0
-8051300	51300	I	0	0,180,0.5
+8051300	51300	I	0	0,180,0.5	Egoist/InitialKillCooldown
 53400		I	0	0,100,10	Opportunist	R	オポチュニスト
 53401	53400	I	0	1,15,1	Opportunist/Maximum
 53410	53400	B	0
@@ -1784,7 +1784,7 @@
 53331	53330	I	3	0,99,1	Onmyoji/doOverride/assignCommonTasks
 53332	53330	I	3	0,99,1	Onmyoji/doOverride/roleLongTasksNum
 53333	53330	I	3	0,99,1	Onmyoji/doOverride/roleShortTasksNum
-8053300	53300	I	0	0,180,0.5
+8053300	53300	I	0	0,180,0.5	Onmyoji/InitialKillCooldown
 53600		I	0	0,100,10		R	怪盗
 50800		I	0	0,100,10		R	カウントキラー
 51000		I	0	0,100,10		R	カースメーカー
@@ -1889,7 +1889,7 @@
 51967	51920	B	0
 51968	51920	B	0
 51969	51920	B	0
-8051900	51900	I	0	0,180,0.5
+8051900	51900	I	0	0,180,0.5	Jackal/InitialKillCooldown
 52500		I	0	0,100,10	JackalWolf	R	ジャッカルウルフ
 52501	52500	I	0	1,1,1	JackalWolf/Maximum
 52517	52500	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||Chaser|Samurai||||||Evolver||||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender|||EvilLinker||||||Whiteshark|HateKiller||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|||MadJester||||MadWorker||MadChanger|||||MadSheriff||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic||||Fanatic|||Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|JackalHadouHo|Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig|||||||||Workaholic|||||||||||||Vulture|||||JackalWolf|||||StandMaster|Stand||||||Dracula||||||||||||||||EvilCommander||||AddLight|||||MadKaiser|||Guardian|||||||||AntiHero|||RaccoonParent|RaccoonChild|||||||Muter||Maestro||Repeater||||Null||||||||DarkHide|||||||||||||MadMagic|||||||||Pusher||Destroyer|||||Surrogate|MadProxy||||||||Framer|NiceHacker|||Nova	JackalWolf/AssassinHaveRole
@@ -1950,7 +1950,7 @@
 52572	52525	B	0
 52573	52525	B	0
 52574	52525	B	0
-8052500	52500	I	0	0,180,0.5
+8052500	52500	I	0	0,180,0.5	JackalWolf/InitialKillCooldown
 52000		I	0	0,100,10		R	ジャッカルエイリアン
 52200		I	0	0,100,10		R	ジャッカルドール
 52400		I	0	0,100,10		R	ジャッカルマフィア
@@ -1962,7 +1962,7 @@
 54200		I	0	0,100,10		R	スクラッチャー
 54500		I	0	0,100,10	Stand	R	スタンド
 54501	54500	I	0	1,15,1	Stand/Maximum
-8054500	54500	I	0	0,180,0.5
+8054500	54500	I	0	0,180,0.5	Stand/InitialKillCooldown
 54600		I	0	0,100,10	StandMaster	R	スタンドマスター
 54601	54600	I	0	1,1,1	StandMaster/Maximum
 54609	54600	I	1	0,50,1	StandMaster/SoloWinOption
@@ -1975,7 +1975,7 @@
 54615	54600	B	0		StandMaster/StandEnableTaskAddon
 54616	54615	B	0		StandMaster/StandEnableTaskAddon/StandAddonGiveToMaster
 54617	54615	B	0		StandMaster/StandEnableTaskAddon/StandAddonAllowDebuff
-8054600	54600	I	0	0,180,0.5
+8054600	54600	I	0	0,180,0.5	StandMaster/InitialKillCooldown
 54400		I	0	0,100,10	Spelunker	R	スペランカー
 54401	54400	I	0	1,15,1	Spelunker/Maximum
 54409	54400	I	50	0,50,1	Spelunker/SoloWinOption
@@ -1998,10 +1998,10 @@
 77610	77600	I	11	2.5,180,2.5	DarkHide/KillCooldown
 77611	77600	B	0		DarkHide/ImpostorVision
 77612	77600	B	0		DarkHide/DarkHideCanCountNeutralKiller
-8077600	77600	I	0	0,180,0.5
+8077600	77600	I	0	0,180,0.5	DarkHide/InitialKillCooldown
 54900		I	0	0,100,10	Tama	R	弾
 54901	54900	I	0	1,15,1	Tama/Maximum
-8054900	54900	I	0	0,180,0.5
+8054900	54900	I	0	0,180,0.5	Tama/InitialKillCooldown
 50600		I	0	0,100,10		R	チャッター
 55000		I	0	0,100,10	Terrorist	R	テロリスト
 55001	55000	I	0	1,15,1	Terrorist/Maximum
@@ -2093,11 +2093,11 @@
 52377	52330	B	0
 52378	52330	B	0
 52379	52330	B	0
-8052300	52300	I	0	0,180,0.5
+8052300	52300	I	0	0,180,0.5	JackalHadouHo/InitialKillCooldown
 95300		I	0	0,100,10		R	ハトホルとセクメト
 77259		I	0	0,100,10	PavlovOwner	R	パブロフのオーナー
 77260	77259	I	1	0,0,1	PavlovOwner/Maximum
-8077259	77259	I	0	0,180,0.5
+8077259	77259	I	0	0,180,0.5	PavlovOwner/InitialKillCooldown
 53500		I	0	0,100,10	PavlovDog	R	パブロフの犬
 53501	53500	I	0	1,1,1	PavlovDog/Maximum
 53508	53500	I	0	0,50,1	PavlovDog/SoloWinOption
@@ -2159,7 +2159,7 @@
 53577	53530	B	0
 53578	53530	B	0
 53579	53530	B	0
-8053500	53500	I	0	0,180,0.5
+8053500	53500	I	0	0,180,0.5	PavlovDog/InitialKillCooldown
 50300		I	0	0,100,10		R	バンカー
 85600		I	0	0,100,10		R	ファラオ
 85400		I	0	0,100,10		R	フェイクジェスター
@@ -2170,7 +2170,7 @@
 51612	51600	I	36	0,120,2.5	Freeter/FreeterFinalCooldown
 51613	51600	B	1		Freeter/FreeterSeeEmployerRole
 51614	51600	B	0		Freeter/FreeterSurvivalRequiredForWin
-8051600	51600	I	0	0,180,0.5
+8051600	51600	I	0	0,180,0.5	Freeter/InitialKillCooldown
 53700		I	0	0,100,10	PlagueDoctor	R	ペスト医師
 53701	53700	I	0	1,15,1	PlagueDoctor/Maximum
 53709	53700	I	1	0,50,1	PlagueDoctor/SoloWinOption
@@ -2183,7 +2183,7 @@
 53716	53700	B	0		PlagueDoctor/PlagueDoctorCanInfectVent
 53718	53700	B	0		PlagueDoctor/PlagueDoctorDestroyPlague
 53717	53700	S	0	KDShort|KDMidium|KDLong	PlagueDoctor/Killdistance
-8053700	53700	I	0	0,180,0.5
+8053700	53700	I	0	0,180,0.5	PlagueDoctor/InitialKillCooldown
 55100		I	0	0,100,10	Tuna	R	マグロ
 55101	55100	I	0	1,15,1	Tuna/Maximum
 55109	55100	I	15	0,50,1	Tuna/SoloWinOption

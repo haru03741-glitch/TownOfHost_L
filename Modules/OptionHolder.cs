@@ -486,6 +486,7 @@ public static partial class Options
             SetupRoleOptions(info);
             info.OptionCreator?.Invoke();
             WinPriority.EnsureOption(info);
+            InitialKillCooldown.CreateOption(info);
         });
         // 常設
         sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(info =>
@@ -493,6 +494,7 @@ public static partial class Options
             SetupRoleOptions(info);
             info.OptionCreator?.Invoke();
             WinPriority.EnsureOption(info);
+            InitialKillCooldown.CreateOption(info);
         });
 
         TextOptionItem.Create("Head.CommonImpostor", TabGroup.ImpostorRoles);
