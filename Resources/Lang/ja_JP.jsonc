@@ -1398,6 +1398,8 @@
     "「変更しない」なら役職どおり、他を選ぶとその陣営として出ます。"
   ],
   "CanMakeMadmateCountInfoLong": "インポスターが作れるサイドキックマッドメイトの人数の上限です。0 なら作れません。",
+  "AssignByTeamInfoLong": "ON にすると、この属性を付ける人数の上限を陣営ごとに決めたり、付ける役職を選んだりできます。全部の陣営を合わせた人数は「最大数」までです。",
+  "AddOnAssignRolesInfoLong": "この属性を付ける役職です。1 つでも選んだ陣営では、その役職の人だけに付きます。1 つも選んでいない陣営では、全員が対象です。",
   "MadmateCanFixLightsOutInfoLong": "ON にすると、マッドメイトが停電を直せます。",
   "MadmateCanFixCommsInfoLong": "ON にすると、マッドメイトが通信妨害を直せます。",
   "MadmateCanSeeKillFlashInfoLong": "ON にすると、誰かがキルされた時にマッドメイトの画面が光ります。",
@@ -1736,6 +1738,9 @@
   "PlayerCountComposition.Min": "【%n%人】%roleType%役職の最小人数",
   "PlayerCountComposition.Max": "【%n%人】%roleType%役職の最大人数",
   "%roleTypes%Maximum": "%roleTypes%の最大アサイン数",
+  "AssignByTeam": "付ける人を絞る",
+  "AddOnAssignRoles": "付ける役職",
+  "AddOnAssignRoles.Hint": "選んだ陣営は、選んだ役職の人だけに付く。1 つも選ばない陣営は全員が対象",
   "FixedRole": "役職を固定",
   "Role": "役職",
 

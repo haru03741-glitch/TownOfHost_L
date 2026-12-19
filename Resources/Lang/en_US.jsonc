@@ -1370,6 +1370,8 @@
     "'No change' shows the real result; other choices show that team instead."
   ],
   "CanMakeMadmateCountInfoLong": "How many sidekick madmates impostors can create. 0 disables it.",
+  "AssignByTeamInfoLong": "When on, you can cap how many players of each team get this attribute and pick which roles can get it. The total never goes over Maximum.",
+  "AddOnAssignRolesInfoLong": "Roles that can get this attribute. If you pick any role from a team, only those roles in that team can get it. Teams with no role picked include everyone.",
   "MadmateCanFixLightsOutInfoLong": "When ON, madmates can fix lights.",
   "MadmateCanFixCommsInfoLong": "When ON, madmates can fix comms.",
   "MadmateCanSeeKillFlashInfoLong": "When ON, madmates see a flash when someone is killed.",
@@ -1708,6 +1710,9 @@
   "PlayerCountComposition.Min": "[%n% players] Minimum %roleType% Roles",
   "PlayerCountComposition.Max": "[%n% players] Maximum %roleType% Roles",
   "%roleTypes%Maximum": "Max Players In %roleTypes%",
+  "AssignByTeam": "Limit who gets it",
+  "AddOnAssignRoles": "Roles that can get it",
+  "AddOnAssignRoles.Hint": "Teams with a role picked give it only to those roles. Teams with none picked include everyone",
   "FixedRole": "Fixed Role",
   "Role": "Role",
 
