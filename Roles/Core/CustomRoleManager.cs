@@ -223,6 +223,7 @@ public static partial class CustomRoleManager
         (var attemptKiller, var attemptTarget) = info.AttemptTuple;
 
         Logger.Info($"Real Killer={attemptKiller.GetNameWithRole()}", "MurderPlayer");
+        if (appearanceKiller != appearanceTarget) PhantomButton.OnKill(appearanceKiller);
 
         // 役職ごとの処理の例外で、下の死の記録 (SetDead) を飛ばさない。飛ぶと本編では死んでいるのに
         // 生存として数えられ、会議で全員の投票がそろわず、後追いや勝敗の判定も走らない

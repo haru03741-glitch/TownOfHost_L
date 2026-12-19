@@ -161,6 +161,17 @@ public static class PhantomButton
     }
 
     /// <summary>
+    /// キルした時。クライアントは本当のキルでキルクールを数え直すので、ボタンを押した時の残りの計算もそこから始める。
+    /// 始めないと、キルの直後にボタンを押した時の残りがほぼ 0 になり、続けてキルできてしまう
+    /// </summary>
+    public static void OnKill(PlayerControl killer)
+    {
+        if (killer == null) return;
+        if (IUsePhantomButton.IPPlayerKillCooldown.ContainsKey(killer.PlayerId)) IUsePhantomButton.IPPlayerKillCooldown[killer.PlayerId] = 0f;
+        if (PlayerState.GetByPlayerId(killer.PlayerId) is { } state) state.Is10secKillButton = false;
+    }
+
+    /// <summary>
     /// 会議の始まりに、ボタンを押した時の残りのキルクールを持ったままの人を、ふつうのクールへ戻す。
     /// 残したままだと会議明けにクライアントがその値 (数秒) から数え直し、明けてすぐキルできてしまう。役職の OnStartMeeting より先に呼ぶ
     /// </summary>
