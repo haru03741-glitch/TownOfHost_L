@@ -51,6 +51,7 @@ internal static class ForeignPreset
         public string List = "";            // 役職の一覧の使い道 (addon 役職に付ける属性・list 役職を選ぶ設定を順に埋める・group 同時に出ない組)
         public bool ZeroWhenOff;            // 元の親のスイッチが切れている時は 0 (無制限・切) を写す
         public char Team;                   // 役職の陣営 (i インポスター・m マッドメイト・c クルー・n ニュートラル・j ジャッカルの組。要る MOD の表だけ)
+        public bool Closed;                 // 元の親のスイッチが切れている時は、選択肢の 2 番目 (「個別に」) にする
         public bool Told;                   // TOHL に無い部屋の設定。変えてあったら知らせる
         public Row To(string target) { var r = (Row)MemberwiseClone(); r.Target = target; return r; }
         public bool IsRole, SameName, Renamed;  // SameName = TOHL にある同じ名前の役職とは別の物・Renamed = 名前の違う役職へ写し、動きも少し違う物
@@ -134,6 +135,7 @@ internal static class ForeignPreset
             r.Renamed = mark.Contains('=');
             r.ZeroWhenOff = mark.Contains('z');
             r.Told = mark.Contains('d');
+            r.Closed = mark.Contains('k');
             if (mark.IndexOf('t') is >= 0 and var team && team + 1 < mark.Length) r.Team = mark[team + 1];
             int at = mark.IndexOf('r');
             if (at >= 0 && int.TryParse(mark[(at + 1)..], out int rate)) r.Rate = rate;
@@ -333,6 +335,12 @@ internal static class ForeignPreset
             {
                 case 'B':
                     if (to.IsSwitch) result.Values[r.Target] = v != 0 && GateOpen(r) ? 1 : 0;
+                    // 「この陣営にも付く」の入り切りは、陣営ごとの上限へ。切ってある陣営だけを 0 人にする
+                    else if (v == 0 && r.Target.EndsWith("Maximum", StringComparison.Ordinal))
+                    {
+                        result.Values[r.Target] = 0;
+                        OpenTeam(r.Target);
+                    }
                     break;
                 case 'I' when r.Target.Contains(TeamSwitch):
                     // 陣営ごとの上限は、変えてある時だけスイッチごと入れる
@@ -351,6 +359,9 @@ internal static class ForeignPreset
                     break;
                 case 'I':
                     Set(r, to, Number(r, v));
+                    break;
+                case 'S' when r.Closed && !GateOpen(r, true):
+                    result.Values[r.Target] = 1;
                     break;
                 case 'S' when v >= 0 && v < r.Selections.Length:
                     var name = r.Selections[v];

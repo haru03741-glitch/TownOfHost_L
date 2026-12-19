@@ -21,9 +21,9 @@
 13701	13700	I	0	1,15,1	AddBait/Maximum
 13702	13700	I	13	0,100,5
 13703	13700	S	2	RoleOn|RoleOff|Untouched
-13704	13700	B	1
-13705	13700	B	1
-13706	13700	B	1
+13704	13700	B	1		AddBait/AssignByTeam/TeamImpostorMaximum
+13705	13700	B	1		AddBait/AssignByTeam/NeutralMaximum
+13706	13700	B	1		AddBait/AssignByTeam/TeamCrewmateMaximum
 13707	13700	B	1
 13713	13700	I	0	0,90,1
 13714	13700	I	0	0,90,1
@@ -69,9 +69,9 @@
 20241	20240	I	0	1,15,1	Opener/Maximum
 20242	20240	I	13	0,100,5
 20243	20240	S	2	RoleOn|RoleOff|Untouched
-20244	20240	B	1
-20245	20240	B	1
-20246	20240	B	1
+20244	20240	B	1		Opener/AssignByTeam/TeamImpostorMaximum
+20245	20240	B	1		Opener/AssignByTeam/NeutralMaximum
+20246	20240	B	1		Opener/AssignByTeam/TeamCrewmateMaximum
 20247	20240	B	1
 658900		S	0	RoleOff|RoleRate		Rr658902	リロール
 20500		S	0	RoleOff|RoleRate		Rr20502	スタック
@@ -79,9 +79,9 @@
 14901	14900	I	0	1,15,1	TieBreaker/Maximum
 14902	14900	I	13	0,100,5
 14903	14900	S	2	RoleOn|RoleOff|Untouched
-14904	14900	B	1
-14905	14900	B	1
-14906	14900	B	1
+14904	14900	B	1		TieBreaker/AssignByTeam/TeamImpostorMaximum
+14905	14900	B	1		TieBreaker/AssignByTeam/NeutralMaximum
+14906	14900	B	1		TieBreaker/AssignByTeam/TeamCrewmateMaximum
 14907	14900	B	1
 708600		S	0	RoleOff|RoleRate		Rr708602	乗り換え
 20440		S	0	RoleOff|RoleRate		Rr20442	双子
@@ -91,9 +91,9 @@
 13601	13600	I	0	1,15,1	Autopsy/Maximum
 13602	13600	I	13	0,100,5
 13603	13600	S	2	RoleOn|RoleOff|Untouched
-13604	13600	B	1
-13605	13600	B	1
-13606	13600	B	1
+13604	13600	B	1		Autopsy/AssignByTeam/TeamImpostorMaximum
+13605	13600	B	1		Autopsy/AssignByTeam/NeutralMaximum
+13606	13600	B	1		Autopsy/AssignByTeam/TeamCrewmateMaximum
 13607	13600	B	1
 657900		S	0	RoleOff|RoleRate		Rr657902	加護
 653600		S	0	RoleOff|RoleRate		Rr653602	コミッテッド
@@ -107,9 +107,9 @@
 19101	19100	I	0	1,15,1	Guesser/Maximum
 19102	19100	I	13	0,100,5
 19103	19100	S	2	RoleOn|RoleOff|Untouched
-19104	19100	B	1
-19105	19100	B	1
-19106	19100	B	1
+19104	19100	B	1		Guesser/TeamImpostorMaximum
+19105	19100	B	1		Guesser/NeutralMaximum
+19106	19100	B	1		Guesser/TeamCrewmateMaximum
 19107	19100	B	1
 19110	19100	B	0
 14550		S	0	RoleOff|RoleRate		Rr14552	加速
@@ -121,9 +121,9 @@
 20141	20140	I	0	1,15,1	Moon/Maximum
 20142	20140	I	13	0,100,5
 20143	20140	S	2	RoleOn|RoleOff|Untouched
-20144	20140	B	1
-20145	20140	B	1
-20146	20140	B	1
+20144	20140	B	1		Moon/AssignByTeam/TeamImpostorMaximum
+20145	20140	B	1		Moon/AssignByTeam/NeutralMaximum
+20146	20140	B	1		Moon/AssignByTeam/TeamCrewmateMaximum
 20147	20140	B	1
 14400		S	0	RoleOff|RoleRate		Rr14402	ネクロビュー
 15640		S	0	RoleOff|RoleRate		Rr15642	器用
@@ -133,9 +133,9 @@
 14801	14800	I	0	1,15,1	AddSeer/Maximum
 14802	14800	I	13	0,100,5
 14803	14800	S	2	RoleOn|RoleOff|Untouched
-14804	14800	B	1
-14805	14800	B	1
-14806	14800	B	1
+14804	14800	B	1		AddSeer/AssignByTeam/TeamImpostorMaximum
+14805	14800	B	1		AddSeer/AssignByTeam/NeutralMaximum
+14806	14800	B	1		AddSeer/AssignByTeam/TeamCrewmateMaximum
 14807	14800	B	1
 13642		S	0	RoleOff|RoleRate		Rr13644	ソナー
 18700		S	0	RoleOff|RoleRate		Rr18702	俊足
@@ -145,9 +145,9 @@
 14201	14200	I	0	1,15,1	AddLight/Maximum
 14202	14200	I	13	0,100,5
 14203	14200	S	2	RoleOn|RoleOff|Untouched
-14204	14200	B	1
-14205	14200	B	1
-14206	14200	B	1
+14204	14200	B	1		AddLight/AssignByTeam/TeamImpostorMaximum
+14205	14200	B	1		AddLight/AssignByTeam/NeutralMaximum
+14206	14200	B	1		AddLight/AssignByTeam/TeamCrewmateMaximum
 14207	14200	B	1
 14210	14200	I	20	0.25,5,0.05
 14220	14200	B	0
@@ -156,9 +156,9 @@
 15001	15000	I	0	1,15,1	AddWatch/Maximum
 15002	15000	I	13	0,100,5
 15003	15000	S	2	RoleOn|RoleOff|Untouched
-15004	15000	B	1
-15005	15000	B	1
-15006	15000	B	1
+15004	15000	B	1		AddWatch/AssignByTeam/TeamImpostorMaximum
+15005	15000	B	1		AddWatch/AssignByTeam/NeutralMaximum
+15006	15000	B	1		AddWatch/AssignByTeam/TeamCrewmateMaximum
 15007	15000	B	1
 646000		S	0	RoleOff|RoleRate		Rr646002	補佐
 14680		S	0	RoleOff|RoleRate		Rr14682	通気阻止
@@ -191,9 +191,9 @@
 19201	19200	I	0	1,15,1	Clumsy/Maximum
 19202	19200	I	13	0,100,5
 19203	19200	S	2	RoleOn|RoleOff|Untouched
-19204	19200	B	1
-19205	19200	B	1
-19206	19200	B	1
+19204	19200	B	1		Clumsy/AssignByTeam/TeamImpostorMaximum
+19205	19200	B	1		Clumsy/AssignByTeam/NeutralMaximum
+19206	19200	B	1		Clumsy/AssignByTeam/TeamCrewmateMaximum
 19207	19200	B	1
 654980		S	0	RoleOff|RoleRate		Rr654982	喜び
 649291		S	0	RoleOff|RoleRate		Rr649293	デッドライン
@@ -203,9 +203,9 @@
 20041	20040	I	0	1,15,1	Elector/Maximum
 20042	20040	I	13	0,100,5
 20043	20040	S	2	RoleOn|RoleOff|Untouched
-20044	20040	B	1
-20045	20040	B	1
-20046	20040	B	1
+20044	20040	B	1		Elector/AssignByTeam/TeamImpostorMaximum
+20045	20040	B	1		Elector/AssignByTeam/NeutralMaximum
+20046	20040	B	1		Elector/AssignByTeam/TeamCrewmateMaximum
 20047	20040	B	1
 658080		S	0	RoleOff|RoleRate		Rr658082	エントゥームド
 645332		S	0	RoleOff|RoleRate		Rr645334	フラジャイル
@@ -214,27 +214,27 @@
 20081	20080	I	0	1,15,1	InfoPoor/Maximum
 20082	20080	I	13	0,100,5
 20083	20080	S	2	RoleOn|RoleOff|Untouched
-20084	20080	B	1
-20085	20080	B	1
-20086	20080	B	1
+20084	20080	B	1		InfoPoor/AssignByTeam/TeamImpostorMaximum
+20085	20080	B	1		InfoPoor/AssignByTeam/NeutralMaximum
+20086	20080	B	1		InfoPoor/AssignByTeam/TeamCrewmateMaximum
 20087	20080	B	1
 15170		S	0	RoleOff|RoleRate		RNr15172	ドジ
 20180		S	0	RoleOff|RoleRate	NonReport	Rr20182	ノンレポート
 20181	20180	I	0	1,15,1	NonReport/Maximum
 20182	20180	I	13	0,100,5
 20183	20180	S	2	RoleOn|RoleOff|Untouched
-20184	20180	B	1
-20185	20180	B	1
-20186	20180	B	1
+20184	20180	B	1		NonReport/AssignByTeam/TeamImpostorMaximum
+20185	20180	B	1		NonReport/AssignByTeam/NeutralMaximum
+20186	20180	B	1		NonReport/AssignByTeam/TeamCrewmateMaximum
 20187	20180	B	1
 20190	20180	S	0	NonReportMode.NotButton|NonReportMode.NotReport|NonReportMode.Both
 20200		S	0	RoleOff|RoleRate	Notvoter	Rr20202	ノットヴォウター
 20201	20200	I	0	1,15,1	Notvoter/Maximum
 20202	20200	I	13	0,100,5
 20203	20200	S	2	RoleOn|RoleOff|Untouched
-20204	20200	B	1
-20205	20200	B	1
-20206	20200	B	1
+20204	20200	B	1		Notvoter/AssignByTeam/TeamImpostorMaximum
+20205	20200	B	1		Notvoter/AssignByTeam/NeutralMaximum
+20206	20200	B	1		Notvoter/AssignByTeam/TeamCrewmateMaximum
 20207	20200	B	1
 15600		S	0	RoleOff|RoleRate		Rr15602	ラスカル
 649592		S	0	RoleOff|RoleRate		Rr649594	ルーキー
@@ -247,9 +247,9 @@
 15451	15450	I	0	1,15,1	Sunglasses/Maximum
 15452	15450	I	13	0,100,5
 15453	15450	S	2	RoleOn|RoleOff|Untouched
-15454	15450	B	1
-15455	15450	B	1
-15456	15450	B	1
+15454	15450	B	1		Sunglasses/AssignByTeam/TeamImpostorMaximum
+15455	15450	B	1		Sunglasses/AssignByTeam/NeutralMaximum
+15456	15450	B	1		Sunglasses/AssignByTeam/TeamCrewmateMaximum
 15457	15450	B	1
 15460	15450	I	15	0,5,0.05
 658050		S	0	RoleOff|RoleRate		Rr658052	おしゃべり
@@ -262,9 +262,9 @@
 20361	20360	I	0	1,15,1	Water/Maximum
 20362	20360	I	13	0,100,5
 20363	20360	S	2	RoleOn|RoleOff|Untouched
-20364	20360	B	1
-20365	20360	B	1
-20366	20360	B	1
+20364	20360	B	1		Water/AssignByTeam/TeamImpostorMaximum
+20365	20360	B	1		Water/AssignByTeam/NeutralMaximum
+20366	20360	B	1		Water/AssignByTeam/TeamCrewmateMaximum
 20367	20360	B	1
 15700		S	0	RoleOff|RoleRate	Workhorse	R	ワークホース
 15701	15700	I	0	1,15,1	Workhorse/Maximum
@@ -395,7 +395,7 @@
 2801	2800	I	0	1,15,1	FireWorks/Maximum
 2810	2800	I	2	1,10,1	FireWorks/FireWorksMaxCount
 2811	2800	I	3	0.5,5,0.5	FireWorks/FireWorksRadius
-2812	2800	B	1
+2812	2800	B	1		FireWorks/FireWorksCanKillAlways
 2813	2800	I	60	0,180,0.5	FireWorks/KillCooldown
 2814	2800	B	0
 1300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	グリーディア
@@ -604,13 +604,13 @@
 654100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ヴェネラー
 4600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Warlock	Rti	ウォーロック
 4601	4600	I	0	1,15,1	Warlock/Maximum
-4610	4600	B	1
+4610	4600	B	1		Warlock/WarlockCanKillNakama
 4611	4600	B	0
 4613	4600	I	25	0,180,1
 4614	4600	I	15	0,180,1
 4612	4600	I	30	0,180,1
-4615	4600	B	1
-4616	4600	I	4	0,60,1
+4615	4600	B	1		Warlock/WarlockKoutyoku
+4616	4600	I	4	0,60,1	Warlock/WarlockKoutyoku/WarlockCantMovetime
 2300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	AntiAdminer	Rti	アンチアドミナー
 2301	2300	I	0	1,15,1	AntiAdminer/Maximum
 2310	2300	B	1		AntiAdminer/AntiAdminerCanCheckCamera
@@ -701,7 +701,7 @@
 6400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	検死官
 5600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Doctor	Rtc	ドクター
 5601	5600	I	0	1,15,1	Doctor/Maximum
-5610	5600	I	90	0,300,1
+5610	5600	I	90	0,300,1	Doctor/DoctorHasVital/DoctorTaskCompletedBatteryCharge
 5611	5600	B	0
 642800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドルイド
 8460		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	エニグマ
@@ -898,8 +898,8 @@
 653024	653000	B	0		Sheriff/SheriffCanKillLovers
 653023	653000	B	1
 653027	653000	B	1
-653016	653000	B	1
-653014	653016	S	0	SheriffCanKillAll|SheriffCanKillSeparately
+653016	653000	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Egoist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCatKiller|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JSidekick|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JClient|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.AntiComplete|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.LoveCutter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlatonicLover|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Ogre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Pirate|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Gang|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.ChainShifter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spelunker|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Tuna|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovDog|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovOwner|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Tama|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Onmyoji|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Shikigami|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Freeter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.AntiHero|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.StandMaster|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Stand|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Zombie|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalWolf|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Eater|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spectre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SpectreFollower|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SpectreImmoralist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlagueDoctor|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Muter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Dracula|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheFirstLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheSecondLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheThirdLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Yandere|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Depraver|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.ShiftApprove|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.KillMe|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Gambler|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Drifter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Null|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonParent|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonChild|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Jackal|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Egoist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.DarkHide|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Ogre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Pavlov
+653014	653016	S	0	SheriffCanKillAll|SheriffCanKillSeparately	Sheriff/SheriffCanKillNeutrals	k
 653030	653014	B	1
 653031	653014	B	1
 653032	653014	B	1
@@ -908,7 +908,7 @@
 653035	653014	B	1
 653036	653014	B	1
 653037	653014	B	1
-653038	653014	B	1
+653038	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Arsonist
 653039	653014	B	1
 653040	653014	B	1
 653041	653014	B	1
@@ -931,12 +931,12 @@
 653058	653014	B	1
 653059	653014	B	1
 653060	653014	B	1
-653061	653014	B	1
+653061	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Executioner
 653062	653014	B	1
-653063	653014	B	1
+653063	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Totocalcio
 653064	653014	B	1
 653065	653014	B	1
-653066	653014	B	1
+653066	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.God
 653067	653014	B	1
 653068	653014	B	1
 653069	653014	B	1
@@ -945,11 +945,11 @@
 653072	653014	B	1
 653073	653014	B	1
 653074	653014	B	1
-653075	653014	B	1
-653076	653014	B	1
+653075	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jackal
+653076	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jester
 653077	653014	B	1
 653078	653014	B	1
-653079	653014	B	1
+653079	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Lawyer
 653080	653014	B	1
 653081	653014	B	1
 653082	653014	B	1
@@ -959,7 +959,7 @@
 653086	653014	B	1
 653087	653014	B	1
 653088	653014	B	1
-653089	653014	B	1
+653089	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Opportunist
 653090	653014	B	1
 653091	653014	B	1
 653092	653014	B	1
@@ -971,7 +971,7 @@
 653098	653014	B	1
 653099	653014	B	1
 653100	653014	B	1
-653101	653014	B	1
+653101	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Pursuer
 653102	653014	B	1
 653103	653014	B	1
 653104	653014	B	1
@@ -1004,7 +1004,7 @@
 653131	653014	B	1
 653132	653014	B	1
 653133	653014	B	1
-653134	653014	B	1
+653134	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Terrorist
 653135	653014	B	1
 653136	653014	B	1
 653137	653014	B	1
@@ -1015,12 +1015,12 @@
 653142	653014	B	1
 653143	653014	B	1
 653144	653014	B	1
-653145	653014	B	1
+653145	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Vulture
 653146	653014	B	1
 653147	653014	B	1
 653148	653014	B	1
 653149	653014	B	1
-653150	653014	B	1
+653150	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 653151	653014	B	1
 653152	653014	B	1
 653153	653014	B	1
@@ -1028,7 +1028,7 @@
 653155	653014	B	1
 653156	653014	B	1
 653157	653014	B	1
-653158	653014	B	1
+653158	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalHadouHo
 653159	653014	B	1
 653160	653014	B	1
 653161	653014	B	1
@@ -1048,7 +1048,7 @@
 653175	653014	B	1
 653176	653014	B	1
 653177	653014	B	1
-653178	653014	B	1
+653178	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalBusker
 653179	653014	B	1
 653180	653014	B	1
 653028	653000	B	1

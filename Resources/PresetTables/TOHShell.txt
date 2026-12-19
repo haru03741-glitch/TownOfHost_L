@@ -1245,11 +1245,11 @@
 35151	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Zombie
 35152	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Shikigami
 35153	35114	B	1
-35154	35114	B	1
+35154	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Eater
 35155	35114	B	1
-35156	35114	B	1
-35157	35114	B	1
-35158	35114	B	1
+35156	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spelunker
+35157	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovDog
+35158	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovOwner
 35159	35114	B	1
 35160	35114	B	1
 35161	35114	B	1
@@ -1263,7 +1263,7 @@
 35169	35114	B	1
 35170	35114	B	1
 35171	35114	B	1
-35172	35114	B	1
+35172	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 35173	35114	B	1
 35174	35114	B	1
 35175	35114	B	1
@@ -1275,28 +1275,28 @@
 35181	35114	B	1
 35182	35114	B	1
 35183	35114	B	1
-35184	35114	B	1
+35184	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Vulture
 35185	35114	B	1
 35186	35114	B	1
 35187	35114	B	1
 35188	35114	B	1
-35189	35114	B	1
-35190	35114	B	1
+35189	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalWolf
+35190	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.StandMaster
 35191	35114	B	1
 35192	35114	B	1
-35193	35114	B	1
+35193	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Stand
 35194	35114	B	1
 35195	35114	B	1
 35196	35114	B	1
-35197	35114	B	1
+35197	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Null
 35198	35114	B	1
 35199	35114	B	1
 35200	35114	B	1
-35201	35114	B	1
+35201	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Muter
 35202	35114	B	1
 35203	35114	B	1
 35204	35114	B	1
-35205	35114	B	1
+35205	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide
 35206	35114	B	1
 35207	35114	B	1
 35208	35114	B	1

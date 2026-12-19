@@ -1204,8 +1204,8 @@
 35159	35114	B	1
 35160	35114	B	1
 35161	35114	B	1
-35162	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
-35163	35114	B	1
+35162	35114	B	1
+35163	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 35164	35114	B	1
 35165	35114	B	1
 35166	35114	B	1
@@ -1217,36 +1217,36 @@
 35172	35114	B	1
 35173	35114	B	1
 35174	35114	B	1
-35175	35114	B	1
+35175	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Vulture
 35176	35114	B	1
 35177	35114	B	1
 35178	35114	B	1
 35179	35114	B	1
-35180	35114	B	1
+35180	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalWolf
 35181	35114	B	1
 35182	35114	B	1
-35183	35114	B	1
-35184	35114	B	1
+35183	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.StandMaster
+35184	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Stand
 35185	35114	B	1
 35186	35114	B	1
 35187	35114	B	1
 35188	35114	B	1
 35189	35114	B	1
 35190	35114	B	1
-35191	35114	B	1
+35191	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.AntiHero
 35192	35114	B	1
 35193	35114	B	1
-35194	35114	B	1
-35195	35114	B	1
+35194	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonParent
+35195	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonChild
 35196	35114	B	1
 35197	35114	B	1
 35198	35114	B	1
 35199	35114	B	1
-35200	35114	B	1
-35201	35114	B	1
+35200	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Muter
+35201	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Null
 35202	35114	B	1
 35203	35114	B	1
-35204	35114	B	1
+35204	35114	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide
 35205	35114	B	1
 35206	35114	B	1
 35207	35114	B	1
