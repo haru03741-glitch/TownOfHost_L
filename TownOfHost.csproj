@@ -39,6 +39,18 @@
 		<Reference Include="$(AndroidBepInExPath)\interop\*.dll" Private="false" />
 	</ItemGroup>
 
+	<!-- Android 版は、端末の .NET (arm64) 向けに事前コンパイル (ReadyToRun) する。起動時と初回の JIT が要らなくなる。
+	     端末の .NET の部品を取り出した所を AndroidDotnetFrameworkPath (local.props) で渡す。無ければ IL のまま。 -->
+	<ItemGroup Condition="'$(Configuration)' == 'Android'">
+		<PackageDownload Include="Microsoft.NETCore.App.Crossgen2.win-x64" Version="[10.0.5]" />
+	</ItemGroup>
+	<Target Name="TohlAndroidReadyToRun" AfterTargets="Build" Condition="'$(Configuration)' == 'Android' And '$(DesignTimeBuild)' != 'true' And '$(AndroidDotnetFrameworkPath)' != '' And Exists('$(AndroidDotnetFrameworkPath)')">
+		<PropertyGroup>
+			<_TohlCrossgen>$(NuGetPackageRoot)microsoft.netcore.app.crossgen2.win-x64\10.0.5\tools\crossgen2.exe</_TohlCrossgen>
+		</PropertyGroup>
+		<Exec Command="&quot;$(_TohlCrossgen)&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot; -o &quot;$(OutDir)$(AssemblyName).dll&quot; --targetos:linux --targetarch:arm64 -O -r &quot;$(AndroidDotnetFrameworkPath)\*.dll&quot; -r &quot;$(AndroidBepInExPath)\core\*.dll&quot; -r &quot;$(AndroidBepInExPath)\interop\*.dll&quot;" StandardOutputImportance="low" />
+	</Target>
+
 	<!-- 手元では -p:AmongUs=<Among Us のフォルダ> を付けて、入っている BepInEx の DLL を参照する。
 	     付けない時 (CI など) は NuGet のゲーム DLL と BepInEx を参照する。 -->
 	<ItemGroup Condition="'$(Configuration)' != 'Android' And '$(AmongUs)' != ''">
