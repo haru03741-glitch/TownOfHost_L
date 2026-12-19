@@ -32,6 +32,10 @@ namespace TownOfHostL
             InfoPopup = UnityEngine.Object.Instantiate(Twitch.TwitchManager.Instance.TwitchPopup);
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
+#if ANDROID
+            // スマホではランチャーが目録から更新を配る。ここで落とすと PC 用の DLL でランチャーの置いた物を上書きしてしまう
+            isChecked = true;
+#endif
             // 問い合わせはメインスレッドで待たず、終わったらメニューの LateUpdate で読んでボタンへ反映する
             if (!isChecked && checkTask == null)
             {
@@ -256,7 +260,9 @@ namespace TownOfHostL
         // 更新の知らせの最中は重ねない
         public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
         // 運営からのお知らせ: 下のボタンを「閉じる」にして、押したら小窓を消す
-        public static void ShowNotice(string message)
+        public static void ShowNotice(string message) => ShowNotice(message, GetString("Notice.Close"), null);
+        // 下のボタンの字と押した時の動きを選べる知らせ (動きが無ければ閉じるだけ)
+        public static void ShowNotice(string message, string buttonText, Action onClick)
         {
             ShowPopup(message);
             var button = InfoPopup != null ? InfoPopup.transform.FindChild("ExitGame") : null;
@@ -267,11 +273,15 @@ namespace TownOfHostL
             {
                 tr.enabled = false;
                 var tmp = tr.GetComponent<TMPro.TMP_Text>();
-                if (tmp != null) tmp.text = GetString("Notice.Close");
+                if (tmp != null) tmp.text = buttonText;
             }
             var pb = button.GetComponent<PassiveButton>();
             pb.OnClick = new();
-            pb.OnClick.AddListener((Action)(() => { if (InfoPopup != null) InfoPopup.Close(); }));
+            pb.OnClick.AddListener(onClick ?? (Action)CloseNotice);
+        }
+        public static void CloseNotice()
+        {
+            if (InfoPopup != null) InfoPopup.Close();
         }
         private static void ShowPopup(string message, bool showButton = false)
         {

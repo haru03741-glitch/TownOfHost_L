@@ -682,6 +682,12 @@ class SelectRolesPatch
         int assigned = 0;
         var unassigned = allPlayersbySub.Where(pc => !pc.GetCustomSubRoles().Contains(role)).ToList();
 
+        if (Roles.AddOns.AddOnTeamAssign.TryChoose(role, unassigned, count, out var chosen))
+        {
+            Roles.AddOns.AddOnTeamAssign.Give(role, chosen);
+            return;
+        }
+
         while (assigned < count)
         {
 

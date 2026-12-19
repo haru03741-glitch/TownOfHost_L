@@ -75,6 +75,8 @@ Thank you for finding and using TOH_L!<br>
 ## ★リリース
 **最新バージョンは[こちらからダウンロード](https://github.com/haru03741-glitch/TownOfHost_L/releases/latest)**<br>
 
+**Android (スマホ)**: 同じページにある `OpenHostGo-v….apk` を入れてアプリを開き、「Town Of Host L」を選んでダウンロードしてください。新しいバージョンが出ると、アプリを開いた時に自動で入れ替わります。公式サーバーでホストするには、アプリの「Google」の欄からログインしてください。アカウントを選んで Among Us のアカウント管理のページが出たら、ページの上の帯の「←」(ランチャーに戻る) を押すとログインが済みます。<br>
+
 ※[TownOfHost](https://github.com/tukasa0001/TownOfHost) Fork<br>
 ※[TownOfHost_Y](https://github.com/Yumenopai/TownOfHost_Y) Fork<br>
 ※[TownOfHost_hamo](https://github.com/rar006/TownOfHost-hamo) Fork<br>
@@ -155,7 +157,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfPlus](https://github.com/tugaru1975/TownOfPlus)
   - MODクライアント視点霊界での視界ズーム
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
-  - オーバーキラー・自宅警備員・三匹の仔豚
+  - オーバーキラー・自宅警備員・三匹の仔豚 (三匹の仔豚は TownOfHost-hamo 経由)
   - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
   - 人形使いのアイデア (リモコン)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
@@ -242,6 +244,10 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - 会議中の陣営チャット
   - 起動直後のメニューでアカウント表示を止める処理と、ログインの途中でメニューを離れた時の続き
   - 「ゲームを探す」画面で Mod GUID を付ける処理と、中身の無い mod の検索条件を外す処理 (SuperNewRoles の Mod GUID の登録を More Roles Plus が広げた物)
+  - Android 版で、ランチャーが受け取った itch.io のトークンで Epic にログインする処理と、広告の初期化を止める処理 (More Roles Plus 経由)
+  - Android 版で、ランチャーが受け取った Google / itch.io のトークンで Epic にログインする処理と、広告の初期化を止める処理
+- [AndroidUtilities / AuthFix](https://github.com/All-Of-Us-Mods/AndroidUtilities)
+  - Android 版で itch.io のキーを使って Epic にログインする方法と、広告の初期化を止める方法のアイデア (End K not・More Roles Plus 経由)
 - [Town of Host: Enhanced](https://github.com/EnhancedNetwork/TownofHost-Enhanced)
   - 設定画面の検索欄 (Drakos のコードを Endless Host Roles と More Roles Plus 経由で参照)
   - 追放の画面に役職を出す表示 (Endless Host Roles 経由)
@@ -258,7 +264,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfHost-hamo](https://github.com/rar006/TownOfHost-hamo)
   - hamo から移した役職 (役職の From ごと):
     - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター・ヌル・アライグマ・バウンティゲッサー (属性)
-    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー・君臨者
+    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー・君臨者・マッドワーカー
     - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles): 天秤・ミーティングシェリフ・賢者・村長・イビルギャンブラー・波動砲・ペンギン・突き落とし師・侍・フリーター・波動砲ジャッカル・弾・陰陽師・式神・パブロフの犬・スペランカー・マグロ・ノヴァ (波動砲が元)
     - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko): ナイスワーカホリック・波動砲シェリフ・ワルキューレ・イビルリンカー・ヘイトキラー・タイムリーパー・スタンドマスター・スタンド・ゾンビ・ホオジロザメ・盲信者・プクプク
     - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles): アサシン・マーリン・エボルバー・イーター・マジシャン・スレイヴドライバー
@@ -313,8 +319,10 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - マッドメイトの設定 (光源・月・インポスターが見える)・化け狐の復讐の設定
   - エアシップの足場とアップロードのタスク・共通タスクの再配布・キルクールの一括設定
   - 投票結果を見る設定・結果画面の勝因・機器の制限の追加の設定
-- TownOfHost-Zero
+- [TownOfHost-Zero](https://github.com/botsu221211/TownOfHost_Zero)
   - 準備OK (ロビーで準備ができた人の名前に印を付ける) のアイデア
+- 設定画面の「プリセット」の「他の MOD から」で使う、設定の番号と名前の表 (`Resources/PresetTables`)
+  - TownOfHost-K・TownOfHost-Pko・TownOfHost-hamo・TownOfHost-Shell・TownOfHost-Zero・End K not の設定から作成
 - [Town Of Host For E](https://github.com/AsumuAkaguma/TownOfHost_ForE)
   - YouTube ライブのコメントの読み取り (TownOfHost-K が参考にした元)
 - [Unity Doorstop (Pietrodjaowjao 版)](https://github.com/Pietrodjaowjao/UnityDoorstop) (LGPL-2.1・元は [NeighTools/UnityDoorstop](https://github.com/NeighTools/UnityDoorstop))
@@ -323,6 +331,8 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - 配布物に入れる Il2CppInterop (フィールドの書き込みを write barrier に通す版。`tools/Il2CppInterop/il2cppinterop.patch` を当ててソースから作る)
 - [Mersenne Twister](http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html) (松本眞・西村拓士、BSD-3-Clause)
   - 乱数のメルセンヌ・ツイスタ (著作権表示と許諾文は `Modules/Random/MersenneTwister.cs` の先頭)
+- [Freesound](https://freesound.org) (CC0)
+  - 波動砲の発射音 (`Resources/Sounds/hadouho_fire.wav`) に重ねた録音 6 本: SamsterBirdies [580040](https://freesound.org/s/580040/)・CHallSmith [870746](https://freesound.org/s/870746/)・magnuswaker [528258](https://freesound.org/s/528258/)・The_Chemical_Workshop [403253](https://freesound.org/s/403253/)・el_boss [853286](https://freesound.org/s/853286/)・Robo9418 [841831](https://freesound.org/s/841831/)
 - (Skeld.net)
   - エスカレーショナー/Escalation Gamemode・シンクロカラーモード/twin,50-50,clone Gamemode
 - 中国語翻訳: fivefirex・ZeMingOH233

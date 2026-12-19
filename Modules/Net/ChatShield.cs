@@ -369,7 +369,7 @@ public static class ChatShield
             InfoAlias.WriteScene(writer);
             foreach (var d in shown)
             {
-                InfoAlias.WriteRole(writer, d);
+                InfoAlias.WriteRole(writer, d, seer);
                 if (cosmeticDirty.Remove((cid, d.PlayerId))) WriteRedraw(writer, d.Object, seer);
             }
             InfoAlias.Finish(writer);

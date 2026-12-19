@@ -9,6 +9,8 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
+// 役職の元: SuperNewRoles (TownOfHost-hamo 経由)
+
 /// <summary>
 /// 三匹の子豚。キルのできない 3 人 1 組の第三陣営 (一番目・二番目・三番目の子豚)。同じ組の子豚は互いに役職が見える。
 /// 勝ち方: 3 人とも生きて試合が終わると、その勝ちを横取りする (単独勝利の役職の勝ちは除く)。

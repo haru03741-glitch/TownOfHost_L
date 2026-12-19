@@ -419,6 +419,21 @@ public class HostPanel : MonoBehaviour
         Row(ref y, w,
             (GetString("HostPanel.ShowSettings"), sAction, () => { Main.isChatCommand = true; Utils.ShowActiveSettings(); }),
             (GetString("HostPanel.ShowLastResult"), sAction, () => Utils.ShowLastResult()));
+        // 画面の左の設定一覧は PC では Tab でめくる。キーの無いスマホではここからめくる
+        if (Platform.PlatformInfo.Touch && OptionShower.pages.Count > 0)
+            Row(ref y, w,
+                (string.Format(GetString("HostPanel.OptionPageNext"), OptionShower.currentPage + 1, OptionShower.pages.Count), sAction,
+                    () => { OptionShower.Hidden = false; OptionShower.Next(); }),
+                (GetString(OptionShower.Hidden ? "HostPanel.OptionListShow" : "HostPanel.OptionListHide"), sAction,
+                    () => OptionShower.Hidden = !OptionShower.Hidden));
+        // PC ではキー (Alt+O / Alt+P / Ctrl+Delete) で行う設定の書き出し・読み込み・初期化を、スマホではここから
+        if (Platform.PlatformInfo.Touch && AmongUsClient.Instance.AmHost)
+        {
+            Row(ref y, w,
+                (GetString("HostPanel.CopyOptions"), sAction, OptionSerializer.SaveToClipboard),
+                (Armed("optload", GetString("HostPanel.LoadOptions")), sDanger, () => Arm("optload", OptionSerializer.LoadFromClipboard)));
+            Button(ref y, w, Armed("optreset", GetString("HostPanel.ResetOptions")), sDanger, () => Arm("optreset", OptionSerializer.ResetToDefault));
+        }
         Button(ref y, w, GetString("HostPanel.PostStats"), sAction, PlayerStats.PostAll);
         if (GameStates.IsOnlineGame)
             Button(ref y, w, Armed("rehost", GetString("HostPanel.Rehost")), sDanger, () => Arm("rehost", () => AutoRehost.RehostNow("操作盤から")));

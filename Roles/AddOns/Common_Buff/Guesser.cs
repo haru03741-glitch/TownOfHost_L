@@ -30,11 +30,6 @@ public static class Guesser
 
     private static List<byte> playerIdList = new();
 
-    public static OptionItem ImpostorMaximum;
-    public static OptionItem MadmateMaximum;
-    public static OptionItem CrewmateMaximum;
-    public static OptionItem NeutralMaximum;
-
     public static OptionItem CanGuessTime;
     public static OptionItem OwnCanGuessTime;
     //crew
@@ -67,16 +62,6 @@ public static class Guesser
     public static bool IsBlockedTeller(CustomRoles role)
         => TellerCannotGuess?.GetBool() == true && System.Array.IndexOf(TellerRoles, role) >= 0;
 
-    static OptionItem TeamMaximum(string team, Color color, int max, OptionItem parent)
-    {
-        // 名前は 4 つとも同じなので、保存のキーは陣営で分ける
-        var o = IntegerOptionItem.Create("%roleTypes%Maximum", new(0, max, 1), max, TabGroup.Addons, false)
-            .SetParent(parent)
-            .SetKeyName($"{team}Maximum")
-            .SetValueFormat(OptionFormat.Players);
-        o.ReplacementDictionary = new() { { "%roleTypes%", Utils.ColorString(color, GetString(team)) } };
-        return o;
-    }
     // 陣営ごとに同じ名前の設定が並ぶので、保存のキーは陣営の頭文字 (C/I/M/N) を付けて分ける
     static OptionItem Bool(string team, string name, bool def, OptionItem parent, Color color)
         => BooleanOptionItem.Create(name, def, TabGroup.Addons, false).SetParent(parent).SetKeyName(team + name).SetColor(color);
@@ -86,10 +71,7 @@ public static class Guesser
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Guesser);
         var spawn = CustomRoleSpawnChances[CustomRoles.Guesser];
         // 陣営ごとに配る人数の上限 (hamo の AddOnsAssignData と同じ)
-        CrewmateMaximum = TeamMaximum("TeamCrewmate", Palette.CrewmateBlue, 15, spawn);
-        ImpostorMaximum = TeamMaximum("TeamImpostor", Palette.ImpostorRed, 3, spawn);
-        MadmateMaximum = TeamMaximum("Madmate", Palette.ImpostorRed, 15, spawn);
-        NeutralMaximum = TeamMaximum("Neutral", Palette.AcceptedGreen, 15, spawn);
+        AddOnTeamAssign.SetupAlways(CustomRoles.Guesser);
 
         //共通設定
         CanGuessTime = IntegerOptionItem.Create("CanGuessTime", new(1, 15, 1), 3, TabGroup.Addons, false).SetParent(spawn).SetValueFormat(OptionFormat.Players);
@@ -139,7 +121,6 @@ public static class Guesser
     {
         var count = CustomRoles.Guesser.GetRealCount();
         if (count <= 0 || players == null) return;
-        var rnd = IRandom.Instance;
         var valid = players.Where(pc =>
         {
             var role = pc.GetCustomRole();
@@ -148,29 +129,7 @@ public static class Guesser
             if (pc.Is(CustomRoles.Guesser)) return false;
             return true;
         }).ToList();
-        var candidates = new List<PlayerControl>();
-        void Pick(OptionItem max, CustomRoleTypes team)
-        {
-            var n = max?.GetInt() ?? 0;
-            var list = valid.Where(pc => pc.Is(team)).ToList();
-            for (var i = 0; i < n && list.Count > 0; i++)
-            {
-                var p = list[rnd.Next(list.Count)];
-                candidates.Add(p);
-                list.Remove(p);
-            }
-        }
-        Pick(CrewmateMaximum, CustomRoleTypes.Crewmate);
-        Pick(ImpostorMaximum, CustomRoleTypes.Impostor);
-        Pick(MadmateMaximum, CustomRoleTypes.Madmate);
-        Pick(NeutralMaximum, CustomRoleTypes.Neutral);
-        while (candidates.Count > count)
-            candidates.RemoveAt(rnd.Next(candidates.Count));
-        foreach (var pc in candidates)
-        {
-            PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(CustomRoles.Guesser);
-            Logger.Info("属性設定:" + pc?.Data?.PlayerName + " = " + pc.GetCustomRole() + " + " + CustomRoles.Guesser, "AssignSubRoles");
-        }
+        if (AddOnTeamAssign.TryChoose(CustomRoles.Guesser, valid, count, out var chosen)) AddOnTeamAssign.Give(CustomRoles.Guesser, chosen);
     }
 
     /// <summary>クルーメイトに付いた時、イントロに乱撃ちの注意を出すか</summary>

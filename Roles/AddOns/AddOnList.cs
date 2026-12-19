@@ -96,6 +96,10 @@ public static class AddOnList
     public static void SetupOptions(AddOnGroup group)
     {
         foreach (var info in All)
-            if (info.Group == group) info.SetupOptions?.Invoke();
+        {
+            if (info.Group != group || info.SetupOptions == null) continue;
+            info.SetupOptions();
+            if (info.AssignAtRandom) AddOnTeamAssign.Setup(info.Role);
+        }
     }
 }

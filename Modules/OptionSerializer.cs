@@ -34,7 +34,13 @@ public static class OptionSerializer
     }
     public static void LoadFromClipboard()
     {
-        LoadOptionsString(GUIUtility.systemCopyBuffer);
+        LoadOptionsString(Platform.GameApiCompat.ReadClipboard());
+    }
+    /// <summary>MOD の設定を全部初期値へ戻す (プリセットの選択はそのまま)</summary>
+    public static void ResetToDefault()
+    {
+        foreach (var x in OptionItem.AllOptions.ToArray())
+            if (x is not PresetOptionItem) x.SetValue(x.DefaultValue);
     }
     /// <summary>
     /// <see cref="GenerateModOptionsString"/>と<see cref="GenerateVanillaOptionsString"/>を合成し，<see cref="LoadOptionsString"/>で読み込める文字列データを生成します<br/>

@@ -35,6 +35,9 @@ public static class OptionSaver
     {
         OptionItem.RetimeSeconds();
         OptionItem.FinalizeKeys();
+#if DEBUG
+        SettingsUI.ForeignImport.Verify();
+#endif
 
         SaveData data = null;
         try
@@ -97,8 +100,12 @@ public static class OptionSaver
         if (data.Single != null)
         {
             foreach (var (key, value) in data.Single)
-                if (OptionItem.TryGetByKey(key, out var option) && option.IsSingleValue)
-                    option.SetValue(value, doSave: false);
+            {
+                if (!OptionItem.TryGetByKey(key, out var option)) continue;
+                if (option.IsSingleValue) option.SetValue(value, doSave: false);
+                // 前は全部のプリセットで 1 つの値だった設定 (役職に付ける属性)。その値から始める
+                else Array.Fill(option.AllValues, value);
+            }
         }
         if (data.Presets != null)
         {
@@ -107,7 +114,7 @@ public static class OptionSaver
                 if (data.Presets[i] == null) continue;
                 foreach (var (key, value) in data.Presets[i])
                     if (OptionItem.TryGetByKey(key, out var option) && !option.IsSingleValue)
-                        option.AllValues[i] = value;
+                        option.AllValues[i] = option is FilterOptionItem f ? f.Restore(value, i < data.Roles?.Length ? data.Roles[i]?.GetValueOrDefault(key) : null) : value;
             }
         }
         if (migrated || upgraded) WriteNow();
@@ -127,7 +134,8 @@ public static class OptionSaver
     {
         var single = new Dictionary<string, int>();
         var presets = new Dictionary<string, int>[OptionItem.NumPresets];
-        for (int i = 0; i < presets.Length; i++) presets[i] = new();
+        var roles = new Dictionary<string, string>[presets.Length];
+        for (int i = 0; i < presets.Length; i++) { presets[i] = new(); roles[i] = new(); }
 
         foreach (var option in OptionItem.AllOptions)
         {
@@ -135,9 +143,12 @@ public static class OptionSaver
                 single[option.Key] = option.SingleValue;
             else
                 for (int i = 0; i < presets.Length && i < option.AllValues.Length; i++)
+                {
                     presets[i][option.Key] = option.AllValues[i];
+                    if (option is FilterOptionItem f && option.AllValues[i] != 0) roles[i][option.Key] = f.NameAt(option.AllValues[i]);
+                }
         }
-        return new SaveData { Version = Version, Single = single, Presets = presets };
+        return new SaveData { Version = Version, Single = single, Presets = presets, Roles = roles };
     }
 
     /// <summary>読めなかったファイルを上書きする前に残しておく</summary>
@@ -229,5 +240,7 @@ public static class OptionSaver
         public Dictionary<string, int> Single { get; set; }
         /// <summary>プリセットごとの値 (キー → 値)</summary>
         public Dictionary<string, int>[] Presets { get; set; }
+        /// <summary>プリセットごとの、役職を選ぶ設定の役職の名前 (キー → 名前)。番号は役職が増えるとずれるので、読む時はこちらを使う</summary>
+        public Dictionary<string, string>[] Roles { get; set; }
     }
 }
