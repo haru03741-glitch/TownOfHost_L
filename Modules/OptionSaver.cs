@@ -19,6 +19,9 @@ public static class OptionSaver
     /// <summary>形式に互換性のない変更 (キーの付け方・プリセット数など) を加える時に上げる</summary>
     public const int Version = 1;
 
+    /// <summary>初期値を変えた回数。上げて <see cref="AdoptNewDefaults"/> に組を足すと、前の初期値のままの人にも届く</summary>
+    private const int DefaultsRevision = 1;
+
     public static void Initialize()
     {
         SaveDataDirectoryInfo.Refresh();
@@ -103,7 +106,38 @@ public static class OptionSaver
                         option.AllValues[i] = option is FilterOptionItem f ? f.Restore(value, i < data.Roles?.Length ? data.Roles[i]?.GetValueOrDefault(key) : null) : value;
             }
         }
+        if (data.DefaultsRevision < DefaultsRevision)
+        {
+            AdoptNewDefaults(data.DefaultsRevision);
+            migrated = true;
+        }
         if (migrated) WriteNow();
+    }
+
+    /// <summary>
+    /// 初期値を変えた設定を、前の初期値のまま保存していた人にも 1 回だけ届ける。保存には全部の値が入るので、初期値を変えただけでは届かない。
+    /// 組の値がどれか 1 つでも前の初期値と違う時は、ホストが決めた値なので触らない。
+    /// </summary>
+    private static void AdoptNewDefaults(int from)
+    {
+        if (from < 1)
+            AdoptGroup("ワーカホリックのタスク", ("Workaholic/doOverride", 0), ("Workaholic/doOverride/assignCommonTasks", 0),
+                ("Workaholic/doOverride/roleLongTasksNum", 3), ("Workaholic/doOverride/roleShortTasksNum", 3));
+    }
+
+    private static void AdoptGroup(string what, params (string key, int old)[] group)
+    {
+        var options = new OptionItem[group.Length];
+        for (int n = 0; n < group.Length; n++)
+            if (!OptionItem.TryGetByKey(group[n].key, out options[n])) { logger.Warn($"初期値の引き継ぎ先がありません: {group[n].key}"); return; }
+        for (int i = 0; i < OptionItem.NumPresets; i++)
+        {
+            bool untouched = true;
+            for (int n = 0; n < group.Length; n++) untouched &= options[n].AllValues[i] == group[n].old;
+            if (!untouched) continue;
+            foreach (var option in options) option.AllValues[i] = option.DefaultValue;
+            logger.Info($"{what}の設定を新しい初期値にしました");
+        }
     }
 
     // 5 つの枠を選んでいた設定の鍵 (枠を 1 つにする前の保存を読む時だけ使う)
@@ -127,7 +161,7 @@ public static class OptionSaver
                     if (option is FilterOptionItem f && option.AllValues[i] != 0) roles[i][option.Key] = f.NameAt(option.AllValues[i]);
                 }
         }
-        return new SaveData { Version = Version, Single = single, Presets = presets, Roles = roles };
+        return new SaveData { Version = Version, DefaultsRevision = DefaultsRevision, Single = single, Presets = presets, Roles = roles };
     }
 
     /// <summary>読めなかったファイルを上書きする前に残しておく</summary>
@@ -215,6 +249,8 @@ public static class OptionSaver
     public class SaveData
     {
         public int Version { get; set; }
+        /// <summary>保存した時の <see cref="OptionSaver.DefaultsRevision"/> (無い保存は 0)</summary>
+        public int DefaultsRevision { get; set; }
         /// <summary>シングルオプションの値 (キー → 値)</summary>
         public Dictionary<string, int> Single { get; set; }
         /// <summary>プリセットごとの値 (キー → 値)</summary>

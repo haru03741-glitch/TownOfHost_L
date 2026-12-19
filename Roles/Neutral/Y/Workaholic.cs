@@ -44,6 +44,7 @@ public sealed class Workaholic : RoleBase
     private float idleTime;
     private static bool anyRevealed;
     private static Options.OverrideTasksData Tasks;
+    private static readonly (bool defo, int common, int Long, int Short) DefaultTasks = (true, 2, 5, 10);
     private enum OptionName
     {
         WorkaholicSeen,
@@ -68,11 +69,11 @@ public sealed class Workaholic : RoleBase
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, true, false);
         OptionVentCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.VentCooldown, new(0f, 180f, 2.5f), 0f, false)
                 .SetValueFormat(OptionFormat.Seconds);
-        // 20-23を使用
         OptionRevealIfIdle = BooleanOptionItem.Create(RoleInfo, OptionName.WorkaholicRevealIfIdle, false, false);
         OptionRevealDelay = FloatOptionItem.Create(RoleInfo, OptionName.WorkaholicRevealDelay, new(5f, 60f, 5f), 20f, false, OptionRevealIfIdle)
                 .SetValueFormat(OptionFormat.Seconds);
-        Tasks = Options.OverrideTasksData.Create(RoleInfo);
+        // クルーより多いタスクを終えるのがこの役職の勝ち方なので、初めから専用の数にしておく
+        Tasks = Options.OverrideTasksData.Create(RoleInfo, CustomRoles.Workaholic, DefaultTasks);
     }
 
     public override void ApplyGameOptions(IGameOptions opt)

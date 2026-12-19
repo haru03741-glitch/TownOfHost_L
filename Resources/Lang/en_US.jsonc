@@ -606,7 +606,13 @@
     "When the Jackal dies, it becomes the Jackal."
   ],
   "AntiCompleteInfoLong": "During the meeting, you can choose a person only once in the entire game by voting for yourself and then for that person. If that person has already completed the task,，he or she wins alone. If you select someone who has no task or who has not completed a task，you die and lose. When the AntiComplete selects someone，the meeting is forced to end.",
-  "WorkaholicInfoLong": "When you complete a task，you win alone. The amount of tasks is very large. Even if you die，you win when you finish the task. Vent is possible.",
+  "WorkaholicInfoLong": [
+    "You win alone by finishing all of your tasks.",
+    "You have more tasks than Crewmates (the number is set in the options).",
+    "By default, everyone can see that you are the Workaholic and how many tasks you have finished.",
+    "Even after you die, you win if you finish all of your tasks (can be turned off).",
+    "You can use vents."
+  ],
   "DarkHideInfoLong": [
     "Can kill anyone. Unable to vent. Every time a kill is made, a power outage occurs. (If the power is already out, it remains as it is).",
     "When the Imposter team wins while you are alive, or when the Crewmate team wins (excluding task wins) by killing one or more Imposters (setting: + NeutralKiller) while you are alive. The victory is overwritten and becomes a single victory. "
