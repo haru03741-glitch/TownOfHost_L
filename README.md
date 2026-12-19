@@ -300,6 +300,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfNext](https://github.com/TownOfNext/TownOfNext)
   - チャットの入力欄の文字数の上限を広げる方法
 - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K)
+  - 属性のスピーディング・ムーン・オープナー・ノットヴォウター・イレクター・トランスパレント・ウォーター・スラッカーと、属性の細かい値の設定 (TownOfHost-hamo 経由)
   - プレイヤー情報 (NetworkedPlayerInfo) の同期
   - YouTube ライブのコメントの読み取り (配信のチャット欄のページから鍵と続きの値を取る方法・End K not 経由で参照)
   - 入室の確認 (フレンド以外・初期名・キック後の入り直し)

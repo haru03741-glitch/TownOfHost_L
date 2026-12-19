@@ -64,6 +64,13 @@ public static partial class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない！ => {suspectPlayerId}", nameof(CastVotePatch));
                 return false;
             }
+            // イレクターはスキップできない
+            if (AmongUsClient.Instance.AmHost && suspectPlayerId == MeetingVoteManager.Skip && voter.Is(CustomRoles.Elector))
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                Utils.SendMessage(GetString("ElectorCancelMessage"), voter.PlayerId);
+                return false;
+            }
             // 自分に投票して能力を使う役職
             if (voter.GetRoleClass() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
             {

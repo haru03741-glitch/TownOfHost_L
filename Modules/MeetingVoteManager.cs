@@ -157,6 +157,7 @@ public class MeetingVoteManager
         numVotes = Mistletoe.OnVote(voter, numVotes);
         // ミニマムは投票できない (0 票)
         numVotes = Minimum.OnVote(voter, numVotes);
+        if (voterPc.Is(CustomRoles.Notvoter)) numVotes = 0;
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)

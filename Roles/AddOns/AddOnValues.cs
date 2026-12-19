@@ -14,7 +14,7 @@ namespace TownOfHostL.Roles.AddOns;
 public static class AddOnValues
 {
     public const string ActiveComms = "CanUseActiveComms", ExtraVotes = "MayorAdditionalVote", Guards = "AddGuardCount",
-        Percent = "PercentGage", Rough = "RoughPercentage", MeetingOnly = "CanseeMeeting", ReportMode = "ConverMode", Vision = "SunglassesVisionmagnification",
+        Percent = "PercentGage", Rough = "RoughPercentage", MeetingOnly = "CanseeMeeting", ReportMode = "ConverMode", Vision = "SunglassesVisionmagnification", Speed = "AddSpeed",
         OwnTargets = "RevengerOwnTargets", ToImpostor = "NekoKabochaImpostorsGetRevenged", ToCrewmate = "RevengeToCrewmate", ToMadmate = "NekoKabochaMadmatesGetRevenged", ToNeutral = "RevengeToNeutral",
         GuessTimes = "CanGuessTime", GuessTimesInMeeting = "OwnCanGuessTime", AddShots = "AddShotLimit",
         GuessVanilla = "CanGuessVanilla", GuessNakama = "CanGuessNakama", GuessSnitch = "CanGuessTaskDoneSnitch", GuessWhite = "CanWhiteCrew";
@@ -79,6 +79,9 @@ public static class AddOnValues
                 break;
             case CustomRoles.Sunglasses:
                 made[Vision] = FloatOptionItem.Create(Vision, new(0f, 100f, 1f), 0f, tab, false).SetParent(parent).SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Percent);
+                break;
+            case CustomRoles.Speeding:
+                made[Speed] = FloatOptionItem.Create(Speed, new(0.25f, 10f, 0.25f), 0.5f, tab, false).SetParent(parent).SetValueFormat(OptionFormat.Multiplier);
                 break;
             case CustomRoles.Guesser:
                 Int(GuessTimes, 15, 3, OptionFormat.Players);

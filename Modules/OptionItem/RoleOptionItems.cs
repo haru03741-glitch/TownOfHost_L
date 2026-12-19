@@ -263,10 +263,18 @@ public class RoleAddAddons
         (CustomRoles.Management, "GiveManagement", true),
         (CustomRoles.AddSeer, "GiveSeeing", true),
         (CustomRoles.AddLight, "GiveLighting", false),
+        (CustomRoles.Speeding, "GiveSpeeding", true),
+        (CustomRoles.Opener, "GiveOpener", true),
+        (CustomRoles.Moon, "GiveMoon", false),
         (CustomRoles.InfoPoor, "GiveInfoPoor", true),
         (CustomRoles.NonReport, "GiveNonReport", true),
         (CustomRoles.Clumsy, "GiveClumsy", true),
         (CustomRoles.Sunglasses, "GiveSunglasses", true),
+        (CustomRoles.Notvoter, "GiveNotvoter", true),
+        (CustomRoles.Elector, "GiveElector", true),
+        (CustomRoles.Transparent, "GiveTransparent", true),
+        (CustomRoles.Water, "GiveWater", true),
+        (CustomRoles.Slacker, "GiveSlacker", true),
     };
 
     public RoleAddAddons(TabGroup tab, CustomRoles role, bool NeutralKiller = false, bool MadMate = false, bool DefaaultOn = false)

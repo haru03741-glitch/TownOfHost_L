@@ -57,7 +57,14 @@
 14300		S	0	RoleOff|RoleRate		Rr14302	ラッキー
 15800		S	0	RoleOff|RoleRate		RNr15802	マッドメイト
 20120		S	0	RoleOff|RoleRate		Rr20122	魔の手
-20240		S	0	RoleOff|RoleRate		Rr20242	オープナー
+20240		S	0	RoleOff|RoleRate	Opener	Rr20242	オープナー
+20241	20240	I	0	1,15,1	Opener/Maximum
+20242	20240	I	13	0,100,5
+20243	20240	S	2	RoleOn|RoleOff|Untouched
+20244	20240	B	1
+20245	20240	B	1
+20246	20240	B	1
+20247	20240	B	1
 658900		S	0	RoleOff|RoleRate		Rr658902	リロール
 20500		S	0	RoleOff|RoleRate		Rr20502	スタック
 14900		S	0	RoleOff|RoleRate	TieBreaker	Rr14902	タイブレイカー
@@ -102,7 +109,14 @@
 653800		S	0	RoleOff|RoleRate		Rr653802	リスナー
 19692		S	0	RoleOff|RoleRate		Rr19694	マグネット
 649392		S	0	RoleOff|RoleRate		Rr649394	メッセンジャー
-20140		S	0	RoleOff|RoleRate		Rr20142	月光
+20140		S	0	RoleOff|RoleRate	Moon	Rr20142	月光
+20141	20140	I	0	1,15,1	Moon/Maximum
+20142	20140	I	13	0,100,5
+20143	20140	S	2	RoleOn|RoleOff|Untouched
+20144	20140	B	1
+20145	20140	B	1
+20146	20140	B	1
+20147	20140	B	1
 14400		S	0	RoleOff|RoleRate		Rr14402	ネクロビュー
 15640		S	0	RoleOff|RoleRate		Rr15642	器用
 15670		S	0	RoleOff|RoleRate		Rr15672	ノイジー
@@ -177,7 +191,14 @@
 649291		S	0	RoleOff|RoleRate		Rr649293	デッドライン
 15300		S	0	RoleOff|RoleRate		Rr15302	トランスパレント
 658180		S	0	RoleOff|RoleRate		Rr658182	ディジー
-20040		S	0	RoleOff|RoleRate		Rr20042	イレクター
+20040		S	0	RoleOff|RoleRate	Elector	Rr20042	イレクター
+20041	20040	I	0	1,15,1	Elector/Maximum
+20042	20040	I	13	0,100,5
+20043	20040	S	2	RoleOn|RoleOff|Untouched
+20044	20040	B	1
+20045	20040	B	1
+20046	20040	B	1
+20047	20040	B	1
 658080		S	0	RoleOff|RoleRate		Rr658082	エントゥームド
 645332		S	0	RoleOff|RoleRate		Rr645334	フラジャイル
 656600		S	0	RoleOff|RoleRate		Rr656602	匿名
@@ -199,7 +220,14 @@
 20186	20180	B	1
 20187	20180	B	1
 20190	20180	S	0	NonReportMode.NotButton|NonReportMode.NotReport|NonReportMode.Both
-20200		S	0	RoleOff|RoleRate		Rr20202	ノットヴォウター
+20200		S	0	RoleOff|RoleRate	Notvoter	Rr20202	ノットヴォウター
+20201	20200	I	0	1,15,1	Notvoter/Maximum
+20202	20200	I	13	0,100,5
+20203	20200	S	2	RoleOn|RoleOff|Untouched
+20204	20200	B	1
+20205	20200	B	1
+20206	20200	B	1
+20207	20200	B	1
 15600		S	0	RoleOff|RoleRate		Rr15602	ラスカル
 649592		S	0	RoleOff|RoleRate		Rr649594	ルーキー
 645890		S	0	RoleOff|RoleRate		Rr645892	シャイ
@@ -222,7 +250,14 @@
 653900		S	0	RoleOff|RoleRate		Rr653902	アンバウンド
 14350		S	0	RoleOff|RoleRate		Rr14352	アンラッキー
 15200		S	0	RoleOff|RoleRate		Rr15202	視覚転移
-20360		S	0	RoleOff|RoleRate		Rr20362	水浸し
+20360		S	0	RoleOff|RoleRate	Water	Rr20362	水浸し
+20361	20360	I	0	1,15,1	Water/Maximum
+20362	20360	I	13	0,100,5
+20363	20360	S	2	RoleOn|RoleOff|Untouched
+20364	20360	B	1
+20365	20360	B	1
+20366	20360	B	1
+20367	20360	B	1
 15700		S	0	RoleOff|RoleRate	Workhorse	R	ワークホース
 15701	15700	I	0	1,15,1	Workhorse/Maximum
 15713	15700	I	13	0,100,5
