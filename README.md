@@ -155,7 +155,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfPlus](https://github.com/tugaru1975/TownOfPlus)
   - MODクライアント視点霊界での視界ズーム
 - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles)
-  - オーバーキラー・自宅警備員・三匹の仔豚
+  - オーバーキラー・自宅警備員・三匹の仔豚 (三匹の仔豚は TownOfHost-hamo 経由)
   - ジェミニの立ち止まりの判定 (マグロ・End K not 経由)
   - 人形使いのアイデア (リモコン)
   - 猫又系役職の道連れ・純愛者・神・自爆魔・マッドジェスター/マッドてるてる・パン屋レアコメント・にじいろスター/スター・ロビーBGMのミュート・波動砲・公式サーバーへの Mod GUID の登録 (オンラインの時だけ付け、ローカルの部屋では外す)・バスカーのアイデア
@@ -258,7 +258,7 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
 - [TownOfHost-hamo](https://github.com/rar006/TownOfHost-hamo)
   - hamo から移した役職 (役職の From ごと):
     - TownOfHost-hamo: 守護者・ナイスハッカー・リピーター・イビルコマンダー・フレーマー・マエストロ・サロゲート・マッドカイザー・アンチヒーロー・マッドマジック・ミューター・ヌル・アライグマ・バウンティゲッサー (属性)
-    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー・君臨者
+    - [TownOfHost-K](https://github.com/KYMario/TownOfHost-K): アナライザー・ナイスアドナー・ウルトラスター・アンチレポーター・バルーナー・爆弾魔・イビルアドナー・イビルブレンダー・大狼・マッドアベンジャー・ジャッカルウルフ・リミッター・マッドチェンジャー・君臨者・マッドワーカー
     - [SuperNewRoles](https://github.com/ykundesu/SuperNewRoles): 天秤・ミーティングシェリフ・賢者・村長・イビルギャンブラー・波動砲・ペンギン・突き落とし師・侍・フリーター・波動砲ジャッカル・弾・陰陽師・式神・パブロフの犬・スペランカー・マグロ・ノヴァ (波動砲が元)
     - [TownOfHost-Pko](https://github.com/satokazoku/TownOfHost-Pko): ナイスワーカホリック・波動砲シェリフ・ワルキューレ・イビルリンカー・ヘイトキラー・タイムリーパー・スタンドマスター・スタンド・ゾンビ・ホオジロザメ・盲信者・プクプク
     - [ExtremeRoles](https://github.com/yukieiji/ExtremeRoles): アサシン・マーリン・エボルバー・イーター・マジシャン・スレイヴドライバー
