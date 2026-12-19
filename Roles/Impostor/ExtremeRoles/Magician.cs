@@ -112,28 +112,46 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
             .Take((int)Math.Ceiling(validPlayer.Length * TeleportTargetRate)).ToList();
         if (teleportPlayer.Count == 0) return false;
 
+        // 行き先と、そこに今いる人 (スポーン地点は誰のでもない)
         var targetPos = validPlayer
-            .Select(pc => (Vector2)pc.transform.position)
-            .Where(pos => Vector2.Distance(pos, AirshipWaitPos) > 3f)
+            .Select(pc => (pos: (Vector2)pc.transform.position, owner: pc.PlayerId))
+            .Where(t => Vector2.Distance(t.pos, AirshipWaitPos) > 3f)
             .ToList();
 
         if (IncludeSpawnPoint)
         {
             var map = GetSpawnMap();
-            if (map != null) targetPos.AddRange(map.Positions.Values);
+            if (map != null) targetPos.AddRange(map.Positions.Values.Select(pos => (pos, byte.MaxValue)));
         }
         if (targetPos.Count == 0) return false;
 
         if (DupeTeleportTarget)
         {
             foreach (var pc in teleportPlayer)
-                pc.RpcSnapTo(targetPos[IRandom.Instance.Next(targetPos.Count)]);
+            {
+                // 今いる自分の場所は行き先にしない
+                var others = targetPos.Where(t => t.owner != pc.PlayerId).ToArray();
+                if (others.Length > 0) pc.RpcSnapTo(others[IRandom.Instance.Next(others.Length)].pos);
+            }
         }
         else
         {
             teleportPlayer = teleportPlayer.OrderBy(_ => IRandom.Instance.Next(int.MaxValue)).ToList();
-            for (int i = 0; i < targetPos.Count && i < teleportPlayer.Count; i++)
-                teleportPlayer[i].RpcSnapTo(targetPos[i]);
+            var count = Math.Min(targetPos.Count, teleportPlayer.Count);
+            for (int i = 0; i < count; i++)
+            {
+                if (targetPos[i].owner != teleportPlayer[i].PlayerId) continue;
+                // 自分の場所に当たったら、入れ替えてもどちらも自分の場所にならない行き先と替える
+                for (int j = 0; j < targetPos.Count; j++)
+                {
+                    if (j == i || targetPos[j].owner == teleportPlayer[i].PlayerId) continue;
+                    if (j < count && targetPos[i].owner == teleportPlayer[j].PlayerId) continue;
+                    (targetPos[i], targetPos[j]) = (targetPos[j], targetPos[i]);
+                    break;
+                }
+            }
+            for (int i = 0; i < count; i++)
+                if (targetPos[i].owner != teleportPlayer[i].PlayerId) teleportPlayer[i].RpcSnapTo(targetPos[i].pos);
         }
         return true;
     }
