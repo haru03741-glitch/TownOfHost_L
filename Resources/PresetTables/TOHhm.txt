@@ -2081,47 +2081,47 @@
 24900		I	0	0,100,10		R	アブソーブ
 73600		I	0	0,100,10	AddWatch	R	ウォッチング
 73601	73600	I	0	1,15,1	AddWatch/Maximum
-73610	73600	I	15	0,15,1
-73611	73610	A	0
-73612	73600	I	3	0,3,1
-73613	73612	A	0
-73614	73600	I	15	0,15,1
-73615	73614	A	0
-73616	73600	I	15	0,15,1
-73617	73616	A	0
+73610	73600	I	15	0,15,1	AddWatch/AssignByTeam/TeamCrewmateMaximum
+73611	73610	A	0	list	AddWatch/AssignByTeam/AssignRole0
+73612	73600	I	3	0,3,1	AddWatch/AssignByTeam/TeamImpostorMaximum
+73613	73612	A	0	list	AddWatch/AssignByTeam/AssignRole0
+73614	73600	I	15	0,15,1	AddWatch/AssignByTeam/MadmateMaximum
+73615	73614	A	0	list	AddWatch/AssignByTeam/AssignRole0
+73616	73600	I	15	0,15,1	AddWatch/AssignByTeam/NeutralMaximum
+73617	73616	A	0	list	AddWatch/AssignByTeam/AssignRole0
 70200		I	0	0,100,10	Autopsy	R	オートプシー
 70201	70200	I	0	1,15,1	Autopsy/Maximum
-70210	70200	I	15	0,15,1
-70211	70210	A	0
-70212	70200	I	3	0,3,1
-70213	70212	A	0
-70214	70200	I	15	0,15,1
-70215	70214	A	0
-70216	70200	I	15	0,15,1
-70217	70216	A	0
+70210	70200	I	15	0,15,1	Autopsy/AssignByTeam/TeamCrewmateMaximum
+70211	70210	A	0	list	Autopsy/AssignByTeam/AssignRole0
+70212	70200	I	3	0,3,1	Autopsy/AssignByTeam/TeamImpostorMaximum
+70213	70212	A	0	list	Autopsy/AssignByTeam/AssignRole0
+70214	70200	I	15	0,15,1	Autopsy/AssignByTeam/MadmateMaximum
+70215	70214	A	0	list	Autopsy/AssignByTeam/AssignRole0
+70216	70200	I	15	0,15,1	Autopsy/AssignByTeam/NeutralMaximum
+70217	70216	A	0	list	Autopsy/AssignByTeam/AssignRole0
 70250	70200	B	1
 72200		I	0	0,100,10		R	オープナー
 70800		I	0	0,100,10	Guarding	R	ガーディング
 70801	70800	I	0	1,15,1	Guarding/Maximum
-70810	70800	I	15	0,15,1
-70811	70810	A	0
-70812	70800	I	3	0,3,1
-70813	70812	A	0
-70814	70800	I	15	0,15,1
-70815	70814	A	0
-70816	70800	I	15	0,15,1
-70817	70816	A	0
+70810	70800	I	15	0,15,1	Guarding/AssignByTeam/TeamCrewmateMaximum
+70811	70810	A	0	list	Guarding/AssignByTeam/AssignRole0
+70812	70800	I	3	0,3,1	Guarding/AssignByTeam/TeamImpostorMaximum
+70813	70812	A	0	list	Guarding/AssignByTeam/AssignRole0
+70814	70800	I	15	0,15,1	Guarding/AssignByTeam/MadmateMaximum
+70815	70814	A	0	list	Guarding/AssignByTeam/AssignRole0
+70816	70800	I	15	0,15,1	Guarding/AssignByTeam/NeutralMaximum
+70817	70816	A	0	list	Guarding/AssignByTeam/AssignRole0
 70850	70800	I	0	1,10,1
 70900		I	0	0,100,10	Guesser	R	ゲッサー
 70901	70900	I	0	1,15,1	Guesser/Maximum
 70910	70900	I	15	0,15,1	Guesser/TeamCrewmateMaximum
-70911	70910	A	0
+70911	70910	A	0	list	Guesser/AssignRole0
 70912	70900	I	3	0,3,1	Guesser/TeamImpostorMaximum
-70913	70912	A	0
+70913	70912	A	0	list	Guesser/AssignRole0
 70914	70900	I	15	0,15,1	Guesser/MadmateMaximum
-70915	70914	A	0
+70915	70914	A	0	list	Guesser/AssignRole0
 70916	70900	I	15	0,15,1	Guesser/NeutralMaximum
-70917	70916	A	0
+70917	70916	A	0	list	Guesser/AssignRole0
 70949	70900	I	2	1,15,1	Guesser/CanGuessTime
 70950	70900	I	0	1,15,1	Guesser/OwnCanGuessTime
 70953	70900	B	1		Guesser/CCanGuessVanilla
@@ -2143,28 +2143,28 @@
 70400		I	0	0,100,10		R	コネクティング
 72600		I	0	0,100,10	AddSeer	R	シーイング
 72601	72600	I	0	1,15,1	AddSeer/Maximum
-72610	72600	I	15	0,15,1
-72611	72610	A	0
-72612	72600	I	3	0,3,1
-72613	72612	A	0
-72614	72600	I	15	0,15,1
-72615	72614	A	0
-72616	72600	I	15	0,15,1
-72617	72616	A	0
+72610	72600	I	15	0,15,1	AddSeer/AssignByTeam/TeamCrewmateMaximum
+72611	72610	A	0	list	AddSeer/AssignByTeam/AssignRole0
+72612	72600	I	3	0,3,1	AddSeer/AssignByTeam/TeamImpostorMaximum
+72613	72612	A	0	list	AddSeer/AssignByTeam/AssignRole0
+72614	72600	I	15	0,15,1	AddSeer/AssignByTeam/MadmateMaximum
+72615	72614	A	0	list	AddSeer/AssignByTeam/AssignRole0
+72616	72600	I	15	0,15,1	AddSeer/AssignByTeam/NeutralMaximum
+72617	72616	A	0	list	AddSeer/AssignByTeam/AssignRole0
 72650	72600	B	1
 72700		I	0	0,100,10		R	シリアル
 25200		I	0	0,100,10		R	シンボル
 73000		I	0	0,100,10		R	スピーディング
 73400		I	0	0,100,10	TieBreaker	R	タイブレーカー
 73401	73400	I	0	1,15,1	TieBreaker/Maximum
-73410	73400	I	15	0,15,1
-73411	73410	A	0
-73412	73400	I	3	0,3,1
-73413	73412	A	0
-73414	73400	I	15	0,15,1
-73415	73414	A	0
-73416	73400	I	15	0,15,1
-73417	73416	A	0
+73410	73400	I	15	0,15,1	TieBreaker/AssignByTeam/TeamCrewmateMaximum
+73411	73410	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+73412	73400	I	3	0,3,1	TieBreaker/AssignByTeam/TeamImpostorMaximum
+73413	73412	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+73414	73400	I	15	0,15,1	TieBreaker/AssignByTeam/MadmateMaximum
+73415	73414	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+73416	73400	I	15	0,15,1	TieBreaker/AssignByTeam/NeutralMaximum
+73417	73416	A	0	list	TieBreaker/AssignByTeam/AssignRole0
 74400		I	0	0,100,10	BountyGuesser	R	バウンティゲッサー
 74401	74400	I	0	1,15,1	BountyGuesser/Maximum
 74410	74400	I	15	0,15,1
@@ -2179,26 +2179,26 @@
 72400		I	0	0,100,10		R	パワフル
 72300		I	0	0,100,10	PlusVote	R	プラスポート
 72301	72300	I	0	1,15,1	PlusVote/Maximum
-72310	72300	I	15	0,15,1
-72311	72310	A	0
-72312	72300	I	3	0,3,1
-72313	72312	A	0
-72314	72300	I	15	0,15,1
-72315	72314	A	0
-72316	72300	I	15	0,15,1
-72317	72316	A	0
+72310	72300	I	15	0,15,1	PlusVote/AssignByTeam/TeamCrewmateMaximum
+72311	72310	A	0	list	PlusVote/AssignByTeam/AssignRole0
+72312	72300	I	3	0,3,1	PlusVote/AssignByTeam/TeamImpostorMaximum
+72313	72312	A	0	list	PlusVote/AssignByTeam/AssignRole0
+72314	72300	I	15	0,15,1	PlusVote/AssignByTeam/MadmateMaximum
+72315	72314	A	0	list	PlusVote/AssignByTeam/AssignRole0
+72316	72300	I	15	0,15,1	PlusVote/AssignByTeam/NeutralMaximum
+72317	72316	A	0	list	PlusVote/AssignByTeam/AssignRole0
 72350	72300	I	0	1,99,1
 71500		I	0	0,100,10		R	マジックハンド
 71600		I	0	0,100,10	Management	R	マネジメント
 71601	71600	I	0	1,15,1	Management/Maximum
-71610	71600	I	15	0,15,1
-71611	71610	A	0
-71612	71600	I	3	0,3,1
-71613	71612	A	0
-71614	71600	I	15	0,15,1
-71615	71614	A	0
-71616	71600	I	15	0,15,1
-71617	71616	A	0
+71610	71600	I	15	0,15,1	Management/AssignByTeam/TeamCrewmateMaximum
+71611	71610	A	0	list	Management/AssignByTeam/AssignRole0
+71612	71600	I	3	0,3,1	Management/AssignByTeam/TeamImpostorMaximum
+71613	71612	A	0	list	Management/AssignByTeam/AssignRole0
+71614	71600	I	15	0,15,1	Management/AssignByTeam/MadmateMaximum
+71615	71614	A	0	list	Management/AssignByTeam/AssignRole0
+71616	71600	I	15	0,15,1	Management/AssignByTeam/NeutralMaximum
+71617	71616	A	0	list	Management/AssignByTeam/AssignRole0
 71650	71600	B	1
 71651	71650	B	1
 71655	71600	B	1
@@ -2214,14 +2214,14 @@
 71415	71414	A	0
 72500		I	0	0,100,10	Revenger	R	リベンジャー
 72501	72500	I	0	1,15,1	Revenger/Maximum
-72510	72500	I	15	0,15,1
-72511	72510	A	0
-72512	72500	I	3	0,3,1
-72513	72512	A	0
-72514	72500	I	15	0,15,1
-72515	72514	A	0
-72516	72500	I	15	0,15,1
-72517	72516	A	0
+72510	72500	I	15	0,15,1	Revenger/AssignByTeam/TeamCrewmateMaximum
+72511	72510	A	0	list	Revenger/AssignByTeam/AssignRole0
+72512	72500	I	3	0,3,1	Revenger/AssignByTeam/TeamImpostorMaximum
+72513	72512	A	0	list	Revenger/AssignByTeam/AssignRole0
+72514	72500	I	15	0,15,1	Revenger/AssignByTeam/MadmateMaximum
+72515	72514	A	0	list	Revenger/AssignByTeam/AssignRole0
+72516	72500	I	15	0,15,1	Revenger/AssignByTeam/NeutralMaximum
+72517	72516	A	0	list	Revenger/AssignByTeam/AssignRole0
 72550	72500	B	1
 72551	72500	B	1
 72552	72500	B	1
@@ -2240,36 +2240,36 @@
 70600		I	0	0,100,10		R	イレクター
 71000		I	0	0,100,10	InfoPoor	R	インフォプアー
 71001	71000	I	0	1,15,1	InfoPoor/Maximum
-71010	71000	I	15	0,15,1
-71011	71010	A	0
-71012	71000	I	3	0,3,1
-71013	71012	A	0
-71014	71000	I	15	0,15,1
-71015	71014	A	0
-71016	71000	I	15	0,15,1
-71017	71016	A	0
+71010	71000	I	15	0,15,1	InfoPoor/AssignByTeam/TeamCrewmateMaximum
+71011	71010	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+71012	71000	I	3	0,3,1	InfoPoor/AssignByTeam/TeamImpostorMaximum
+71013	71012	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+71014	71000	I	15	0,15,1	InfoPoor/AssignByTeam/MadmateMaximum
+71015	71014	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+71016	71000	I	15	0,15,1	InfoPoor/AssignByTeam/NeutralMaximum
+71017	71016	A	0	list	InfoPoor/AssignByTeam/AssignRole0
 73700		I	0	0,100,10		R	ウォーター
 70300		I	0	0,100,10	Clumsy	R	クラムシー
 70301	70300	I	0	1,15,1	Clumsy/Maximum
-70310	70300	I	15	0,15,1
-70311	70310	A	0
-70312	70300	I	3	0,3,1
-70313	70312	A	0
-70314	70300	I	15	0,15,1
-70315	70314	A	0
-70316	70300	I	15	0,15,1
-70317	70316	A	0
+70310	70300	I	15	0,15,1	Clumsy/AssignByTeam/TeamCrewmateMaximum
+70311	70310	A	0	list	Clumsy/AssignByTeam/AssignRole0
+70312	70300	I	3	0,3,1	Clumsy/AssignByTeam/TeamImpostorMaximum
+70313	70312	A	0	list	Clumsy/AssignByTeam/AssignRole0
+70314	70300	I	15	0,15,1	Clumsy/AssignByTeam/MadmateMaximum
+70315	70314	A	0	list	Clumsy/AssignByTeam/AssignRole0
+70316	70300	I	15	0,15,1	Clumsy/AssignByTeam/NeutralMaximum
+70317	70316	A	0	list	Clumsy/AssignByTeam/AssignRole0
 74200		I	0	0,100,10		R	サレンダー
 73300		I	0	0,100,10	Sunglasses	R	サングラス
 73301	73300	I	0	1,15,1	Sunglasses/Maximum
-73310	73300	I	15	0,15,1
-73311	73310	A	0
-73312	73300	I	3	0,3,1
-73313	73312	A	0
-73314	73300	I	15	0,15,1
-73315	73314	A	0
-73316	73300	I	15	0,15,1
-73317	73316	A	0
+73310	73300	I	15	0,15,1	Sunglasses/AssignByTeam/TeamCrewmateMaximum
+73311	73310	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+73312	73300	I	3	0,3,1	Sunglasses/AssignByTeam/TeamImpostorMaximum
+73313	73312	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+73314	73300	I	15	0,15,1	Sunglasses/AssignByTeam/MadmateMaximum
+73315	73314	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+73316	73300	I	15	0,15,1	Sunglasses/AssignByTeam/NeutralMaximum
+73317	73316	A	0	list	Sunglasses/AssignByTeam/AssignRole0
 73350	73300	I	74	1,100,1
 71100		I	0	0,100,10		R	ジャンボ
 74000		I	0	0,100,10		R	シーラー
@@ -2283,14 +2283,14 @@
 72000		I	0	0,100,10		R	ノットヴォウター
 71900		I	0	0,100,10	NonReport	R	ノンレポート
 71901	71900	I	0	1,15,1	NonReport/Maximum
-71910	71900	I	15	0,15,1
-71911	71910	A	0
-71912	71900	I	3	0,3,1
-71913	71912	A	0
-71914	71900	I	15	0,15,1
-71915	71914	A	0
-71916	71900	I	15	0,15,1
-71917	71916	A	0
+71910	71900	I	15	0,15,1	NonReport/AssignByTeam/TeamCrewmateMaximum
+71911	71910	A	0	list	NonReport/AssignByTeam/AssignRole0
+71912	71900	I	3	0,3,1	NonReport/AssignByTeam/TeamImpostorMaximum
+71913	71912	A	0	list	NonReport/AssignByTeam/AssignRole0
+71914	71900	I	15	0,15,1	NonReport/AssignByTeam/MadmateMaximum
+71915	71914	A	0	list	NonReport/AssignByTeam/AssignRole0
+71916	71900	I	15	0,15,1	NonReport/AssignByTeam/NeutralMaximum
+71917	71916	A	0	list	NonReport/AssignByTeam/AssignRole0
 71950	71900	S	0	NotButton|NotReport|NonReportModeAll
 74300		I	0	0,100,10		R	レポーティング
 22000		I	0	0,100,10		R	アシスティングエンジェル

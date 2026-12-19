@@ -74,6 +74,9 @@ internal static class ForeignPreset
         public bool Changed;
     }
 
+    // 属性を付ける人を絞るスイッチの下の設定 (AddOnTeamAssign)
+    private const string TeamSwitch = "/AssignByTeam/";
+
     private const string TableHeader = "#TOHL-import 1";
 
     // ---- 表 ----
@@ -250,6 +253,12 @@ internal static class ForeignPreset
                 case 'B':
                     if (to.IsSwitch) result.Values[r.Target] = v != 0 && GateOpen(r) ? 1 : 0;
                     break;
+                case 'I' when r.Target.Contains(TeamSwitch):
+                    // 陣営ごとの上限は、変えてある時だけスイッチごと入れる
+                    if (v == r.Default) break;
+                    Set(r, to, Number(r, v));
+                    OpenTeam(r.Target);
+                    break;
                 case 'I':
                     Set(r, to, Number(r, v));
                     break;
@@ -292,6 +301,12 @@ internal static class ForeignPreset
             if (owner != null && (!owner.IsRole || Chance(owner) > 0)) result.Dropped[owner.Name] = result.Dropped.GetValueOrDefault(owner.Name) + 1;
         }
 
+        void OpenTeam(string key)
+        {
+            int at = key.IndexOf(TeamSwitch, StringComparison.Ordinal);
+            if (at >= 0) result.Values[key[..(at + TeamSwitch.Length - 1)]] = 1;
+        }
+
         // 役職の名前 → 選ぶ番号 (無い役職・選べない役職は -1)
         int Pick(ITarget to, string role)
         {
@@ -317,11 +332,15 @@ internal static class ForeignPreset
                         break;
                     case "list":
                         // 行き先の番号は 0 から順
-                        int at = 0;
+                        int at = 0, put = 0;
                         var head = r.Target.TrimEnd('0');
+                        while (result.Values.ContainsKey(head + at)) at++;
                         foreach (var n in names)
-                            if (targetOf(head + at) is { Selections: not null } to && Pick(to, n) is >= 0 and var i) { result.Values[head + at] = i; at++; }
-                        for (int i = at; i < ids.Length; i++) Drop(owner);
+                            if (targetOf(head + at) is { Selections: not null } to && Pick(to, n) is >= 0 and var i) { result.Values[head + at] = i; at++; put++; }
+                        for (int i = put; i < ids.Length; i++) Drop(owner);
+                        // 陣営ごとの一覧の役職が TOHL に 1 つも無い時は、その陣営の全員に付かないよう上限を 0 にする
+                        if (put == 0 && t.Rows.TryGetValue(r.Parent, out var limit) && limit.Target.EndsWith("Maximum", StringComparison.Ordinal)) { result.Values[limit.Target] = 0; OpenTeam(limit.Target); }
+                        else if (put > 0) OpenTeam(r.Target);
                         break;
                     case "group":
                         // TOHL に無い役職は出ないので、残りが 1 つ以下の組は要らない

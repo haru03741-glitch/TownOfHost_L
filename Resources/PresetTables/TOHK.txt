@@ -1098,13 +1098,13 @@
 16900		I	0	0,100,10	Guesser	R	ゲッサー
 16901	16900	I	0	1,15,1	Guesser/Maximum
 16910	16900	I	15	0,15,1	Guesser/TeamCrewmateMaximum
-16911	16910	A	0
+16911	16910	A	0	list	Guesser/AssignRole0
 16912	16900	I	3	0,3,1	Guesser/TeamImpostorMaximum
-16913	16912	A	0
+16913	16912	A	0	list	Guesser/AssignRole0
 16914	16900	I	15	0,15,1	Guesser/MadmateMaximum
-16915	16914	A	0
+16915	16914	A	0	list	Guesser/AssignRole0
 16916	16900	I	15	0,15,1	Guesser/NeutralMaximum
-16917	16916	A	0
+16917	16916	A	0	list	Guesser/AssignRole0
 16949	16900	I	2	1,15,1	Guesser/CanGuessTime
 16950	16900	I	0	1,15,1	Guesser/OwnCanGuessTime
 16953	16900	B	1		Guesser/CCanGuessVanilla
@@ -1127,56 +1127,56 @@
 16700		I	0	0,100,10		R	コネクティング
 18100		I	0	0,100,10	AddWatch	R	ウォッチング
 18101	18100	I	0	1,15,1	AddWatch/Maximum
-18110	18100	I	15	0,15,1
-18111	18110	A	0
-18112	18100	I	3	0,3,1
-18113	18112	A	0
-18114	18100	I	15	0,15,1
-18115	18114	A	0
-18116	18100	I	15	0,15,1
-18117	18116	A	0
+18110	18100	I	15	0,15,1	AddWatch/AssignByTeam/TeamCrewmateMaximum
+18111	18110	A	0	list	AddWatch/AssignByTeam/AssignRole0
+18112	18100	I	3	0,3,1	AddWatch/AssignByTeam/TeamImpostorMaximum
+18113	18112	A	0	list	AddWatch/AssignByTeam/AssignRole0
+18114	18100	I	15	0,15,1	AddWatch/AssignByTeam/MadmateMaximum
+18115	18114	A	0	list	AddWatch/AssignByTeam/AssignRole0
+18116	18100	I	15	0,15,1	AddWatch/AssignByTeam/NeutralMaximum
+18117	18116	A	0	list	AddWatch/AssignByTeam/AssignRole0
 17500		I	0	0,100,10	PlusVote	R	プラスポート
 17501	17500	I	0	1,15,1	PlusVote/Maximum
-17510	17500	I	15	0,15,1
-17511	17510	A	0
-17512	17500	I	3	0,3,1
-17513	17512	A	0
-17514	17500	I	15	0,15,1
-17515	17514	A	0
-17516	17500	I	15	0,15,1
-17517	17516	A	0
+17510	17500	I	15	0,15,1	PlusVote/AssignByTeam/TeamCrewmateMaximum
+17511	17510	A	0	list	PlusVote/AssignByTeam/AssignRole0
+17512	17500	I	3	0,3,1	PlusVote/AssignByTeam/TeamImpostorMaximum
+17513	17512	A	0	list	PlusVote/AssignByTeam/AssignRole0
+17514	17500	I	15	0,15,1	PlusVote/AssignByTeam/MadmateMaximum
+17515	17514	A	0	list	PlusVote/AssignByTeam/AssignRole0
+17516	17500	I	15	0,15,1	PlusVote/AssignByTeam/NeutralMaximum
+17517	17516	A	0	list	PlusVote/AssignByTeam/AssignRole0
 17550	17500	I	0	1,99,1
 18000		I	0	0,100,10	TieBreaker	R	タイブレーカー
 18001	18000	I	0	1,15,1	TieBreaker/Maximum
-18010	18000	I	15	0,15,1
-18011	18010	A	0
-18012	18000	I	3	0,3,1
-18013	18012	A	0
-18014	18000	I	15	0,15,1
-18015	18014	A	0
-18016	18000	I	15	0,15,1
-18017	18016	A	0
+18010	18000	I	15	0,15,1	TieBreaker/AssignByTeam/TeamCrewmateMaximum
+18011	18010	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+18012	18000	I	3	0,3,1	TieBreaker/AssignByTeam/TeamImpostorMaximum
+18013	18012	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+18014	18000	I	15	0,15,1	TieBreaker/AssignByTeam/MadmateMaximum
+18015	18014	A	0	list	TieBreaker/AssignByTeam/AssignRole0
+18016	18000	I	15	0,15,1	TieBreaker/AssignByTeam/NeutralMaximum
+18017	18016	A	0	list	TieBreaker/AssignByTeam/AssignRole0
 16600		I	0	0,100,10	Autopsy	R	オートプシー
 16601	16600	I	0	1,15,1	Autopsy/Maximum
-16610	16600	I	15	0,15,1
-16611	16610	A	0
-16612	16600	I	3	0,3,1
-16613	16612	A	0
-16614	16600	I	15	0,15,1
-16615	16614	A	0
-16616	16600	I	15	0,15,1
-16617	16616	A	0
+16610	16600	I	15	0,15,1	Autopsy/AssignByTeam/TeamCrewmateMaximum
+16611	16610	A	0	list	Autopsy/AssignByTeam/AssignRole0
+16612	16600	I	3	0,3,1	Autopsy/AssignByTeam/TeamImpostorMaximum
+16613	16612	A	0	list	Autopsy/AssignByTeam/AssignRole0
+16614	16600	I	15	0,15,1	Autopsy/AssignByTeam/MadmateMaximum
+16615	16614	A	0	list	Autopsy/AssignByTeam/AssignRole0
+16616	16600	I	15	0,15,1	Autopsy/AssignByTeam/NeutralMaximum
+16617	16616	A	0	list	Autopsy/AssignByTeam/AssignRole0
 16650	16600	B	1
 17600		I	0	0,100,10	Revenger	R	リベンジャー
 17601	17600	I	0	1,15,1	Revenger/Maximum
-17610	17600	I	15	0,15,1
-17611	17610	A	0
-17612	17600	I	3	0,3,1
-17613	17612	A	0
-17614	17600	I	15	0,15,1
-17615	17614	A	0
-17616	17600	I	15	0,15,1
-17617	17616	A	0
+17610	17600	I	15	0,15,1	Revenger/AssignByTeam/TeamCrewmateMaximum
+17611	17610	A	0	list	Revenger/AssignByTeam/AssignRole0
+17612	17600	I	3	0,3,1	Revenger/AssignByTeam/TeamImpostorMaximum
+17613	17612	A	0	list	Revenger/AssignByTeam/AssignRole0
+17614	17600	I	15	0,15,1	Revenger/AssignByTeam/MadmateMaximum
+17615	17614	A	0	list	Revenger/AssignByTeam/AssignRole0
+17616	17600	I	15	0,15,1	Revenger/AssignByTeam/NeutralMaximum
+17617	17616	A	0	list	Revenger/AssignByTeam/AssignRole0
 17650	17600	B	1
 17651	17600	B	1
 17652	17600	B	1
@@ -1184,40 +1184,40 @@
 17900		I	0	0,100,10		R	スピーディング
 16800		I	0	0,100,10	Guarding	R	ガーディング
 16801	16800	I	0	1,15,1	Guarding/Maximum
-16810	16800	I	15	0,15,1
-16811	16810	A	0
-16812	16800	I	3	0,3,1
-16813	16812	A	0
-16814	16800	I	15	0,15,1
-16815	16814	A	0
-16816	16800	I	15	0,15,1
-16817	16816	A	0
+16810	16800	I	15	0,15,1	Guarding/AssignByTeam/TeamCrewmateMaximum
+16811	16810	A	0	list	Guarding/AssignByTeam/AssignRole0
+16812	16800	I	3	0,3,1	Guarding/AssignByTeam/TeamImpostorMaximum
+16813	16812	A	0	list	Guarding/AssignByTeam/AssignRole0
+16814	16800	I	15	0,15,1	Guarding/AssignByTeam/MadmateMaximum
+16815	16814	A	0	list	Guarding/AssignByTeam/AssignRole0
+16816	16800	I	15	0,15,1	Guarding/AssignByTeam/NeutralMaximum
+16817	16816	A	0	list	Guarding/AssignByTeam/AssignRole0
 16850	16800	I	0	1,10,1
 24900		I	0	0,100,10		R	アブソーブ
 17200		I	0	0,100,10	Management	R	マネジメント
 17201	17200	I	0	1,15,1	Management/Maximum
-17210	17200	I	15	0,15,1
-17211	17210	A	0
-17212	17200	I	3	0,3,1
-17213	17212	A	0
-17214	17200	I	15	0,15,1
-17215	17214	A	0
-17216	17200	I	15	0,15,1
-17217	17216	A	0
+17210	17200	I	15	0,15,1	Management/AssignByTeam/TeamCrewmateMaximum
+17211	17210	A	0	list	Management/AssignByTeam/AssignRole0
+17212	17200	I	3	0,3,1	Management/AssignByTeam/TeamImpostorMaximum
+17213	17212	A	0	list	Management/AssignByTeam/AssignRole0
+17214	17200	I	15	0,15,1	Management/AssignByTeam/MadmateMaximum
+17215	17214	A	0	list	Management/AssignByTeam/AssignRole0
+17216	17200	I	15	0,15,1	Management/AssignByTeam/NeutralMaximum
+17217	17216	A	0	list	Management/AssignByTeam/AssignRole0
 17250	17200	B	1
 17251	17250	B	1
 17255	17200	B	1
 17256	17200	B	1
 17700		I	0	0,100,10	AddSeer	R	シーイング
 17701	17700	I	0	1,15,1	AddSeer/Maximum
-17710	17700	I	15	0,15,1
-17711	17710	A	0
-17712	17700	I	3	0,3,1
-17713	17712	A	0
-17714	17700	I	15	0,15,1
-17715	17714	A	0
-17716	17700	I	15	0,15,1
-17717	17716	A	0
+17710	17700	I	15	0,15,1	AddSeer/AssignByTeam/TeamCrewmateMaximum
+17711	17710	A	0	list	AddSeer/AssignByTeam/AssignRole0
+17712	17700	I	3	0,3,1	AddSeer/AssignByTeam/TeamImpostorMaximum
+17713	17712	A	0	list	AddSeer/AssignByTeam/AssignRole0
+17714	17700	I	15	0,15,1	AddSeer/AssignByTeam/MadmateMaximum
+17715	17714	A	0	list	AddSeer/AssignByTeam/AssignRole0
+17716	17700	I	15	0,15,1	AddSeer/AssignByTeam/NeutralMaximum
+17717	17716	A	0	list	AddSeer/AssignByTeam/AssignRole0
 17750	17700	B	1
 17400		I	0	0,100,10		R	オープナー
 25700		I	0	0,100,10		R	アンチテレポーター
@@ -1238,49 +1238,49 @@
 18400		I	0	0,100,10		R	イレクター
 18500		I	0	0,100,10	InfoPoor	R	インフォプアー
 18501	18500	I	0	1,15,1	InfoPoor/Maximum
-18510	18500	I	15	0,15,1
-18511	18510	A	0
-18512	18500	I	3	0,3,1
-18513	18512	A	0
-18514	18500	I	15	0,15,1
-18515	18514	A	0
-18516	18500	I	15	0,15,1
-18517	18516	A	0
+18510	18500	I	15	0,15,1	InfoPoor/AssignByTeam/TeamCrewmateMaximum
+18511	18510	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+18512	18500	I	3	0,3,1	InfoPoor/AssignByTeam/TeamImpostorMaximum
+18513	18512	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+18514	18500	I	15	0,15,1	InfoPoor/AssignByTeam/MadmateMaximum
+18515	18514	A	0	list	InfoPoor/AssignByTeam/AssignRole0
+18516	18500	I	15	0,15,1	InfoPoor/AssignByTeam/NeutralMaximum
+18517	18516	A	0	list	InfoPoor/AssignByTeam/AssignRole0
 18600		I	0	0,100,10	NonReport	R	ノンレポート
 18601	18600	I	0	1,15,1	NonReport/Maximum
-18610	18600	I	15	0,15,1
-18611	18610	A	0
-18612	18600	I	3	0,3,1
-18613	18612	A	0
-18614	18600	I	15	0,15,1
-18615	18614	A	0
-18616	18600	I	15	0,15,1
-18617	18616	A	0
+18610	18600	I	15	0,15,1	NonReport/AssignByTeam/TeamCrewmateMaximum
+18611	18610	A	0	list	NonReport/AssignByTeam/AssignRole0
+18612	18600	I	3	0,3,1	NonReport/AssignByTeam/TeamImpostorMaximum
+18613	18612	A	0	list	NonReport/AssignByTeam/AssignRole0
+18614	18600	I	15	0,15,1	NonReport/AssignByTeam/MadmateMaximum
+18615	18614	A	0	list	NonReport/AssignByTeam/AssignRole0
+18616	18600	I	15	0,15,1	NonReport/AssignByTeam/NeutralMaximum
+18617	18616	A	0	list	NonReport/AssignByTeam/AssignRole0
 18650	18600	S	0	NotButton|NotReport|NonReportModeAll
 24200		I	0	0,100,10	Sunglasses	R	サングラス
 24201	24200	I	0	1,15,1	Sunglasses/Maximum
-24210	24200	I	15	0,15,1
-24211	24210	A	0
-24212	24200	I	3	0,3,1
-24213	24212	A	0
-24214	24200	I	15	0,15,1
-24215	24214	A	0
-24216	24200	I	15	0,15,1
-24217	24216	A	0
+24210	24200	I	15	0,15,1	Sunglasses/AssignByTeam/TeamCrewmateMaximum
+24211	24210	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+24212	24200	I	3	0,3,1	Sunglasses/AssignByTeam/TeamImpostorMaximum
+24213	24212	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+24214	24200	I	15	0,15,1	Sunglasses/AssignByTeam/MadmateMaximum
+24215	24214	A	0	list	Sunglasses/AssignByTeam/AssignRole0
+24216	24200	I	15	0,15,1	Sunglasses/AssignByTeam/NeutralMaximum
+24217	24216	A	0	list	Sunglasses/AssignByTeam/AssignRole0
 24250	24200	I	74	1,100,1
 18900		I	0	0,100,10		R	トランスパレント
 25600		I	0	0,100,10		R	ノーティス
 19000		I	0	0,100,10		R	ウォーター
 18300		I	0	0,100,10	Clumsy	R	クラムシー
 18301	18300	I	0	1,15,1	Clumsy/Maximum
-18310	18300	I	15	0,15,1
-18311	18310	A	0
-18312	18300	I	3	0,3,1
-18313	18312	A	0
-18314	18300	I	15	0,15,1
-18315	18314	A	0
-18316	18300	I	15	0,15,1
-18317	18316	A	0
+18310	18300	I	15	0,15,1	Clumsy/AssignByTeam/TeamCrewmateMaximum
+18311	18310	A	0	list	Clumsy/AssignByTeam/AssignRole0
+18312	18300	I	3	0,3,1	Clumsy/AssignByTeam/TeamImpostorMaximum
+18313	18312	A	0	list	Clumsy/AssignByTeam/AssignRole0
+18314	18300	I	15	0,15,1	Clumsy/AssignByTeam/MadmateMaximum
+18315	18314	A	0	list	Clumsy/AssignByTeam/AssignRole0
+18316	18300	I	15	0,15,1	Clumsy/AssignByTeam/NeutralMaximum
+18317	18316	A	0	list	Clumsy/AssignByTeam/AssignRole0
 18800		I	0	0,100,10		R	スラッカー
 21900		I	0	0,100,10		R	デーモントラッカー
 21700		I	0	0,100,10		R	デーモンクラッシャー
