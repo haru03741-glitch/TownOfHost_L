@@ -55,6 +55,7 @@ public static class VanillaHideAndSeek
     {
         resident = new Harmony(Main.PluginGuid + ".resident");
         Modules.DelegateTypeCache.Install(resident);
+        Modes.PatchCoalescer.Install(resident);
         Patches.ConstantsPatch.Install(resident);
         resident.Patch(AccessTools.Method(typeof(ChatController), nameof(ChatController.SendChat)),
             prefix: new HarmonyMethod(typeof(VanillaHideAndSeek), nameof(SendChatPrefix)) { priority = Priority.First });

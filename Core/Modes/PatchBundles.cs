@@ -118,16 +118,22 @@ public static class PatchBundleSet
             // 足す束があれば、当たっている物も外して決まった順で当て直す
             foreach (var bundle in Order) if (Live.HasFlag(bundle)) harmonies[bundle].UnpatchSelf();
             Live = PatchBundles.None;
-            foreach (var bundle in Order)
+            // 同じ当て先への当て直しは終わりに 1 回だけ作る
+            PatchCoalescer.Begin();
+            try
             {
-                if (!target.HasFlag(bundle)) continue;
-                var harmony = harmonies[bundle];
-                foreach (var type in types[bundle])
+                foreach (var bundle in Order)
                 {
-                    if (DeferredPatches.TryDefer(harmony, type)) continue;
-                    harmony.CreateClassProcessor(type).Patch();
+                    if (!target.HasFlag(bundle)) continue;
+                    var harmony = harmonies[bundle];
+                    foreach (var type in types[bundle])
+                    {
+                        if (DeferredPatches.TryDefer(harmony, type)) continue;
+                        harmony.CreateClassProcessor(type).Patch();
+                    }
                 }
             }
+            finally { PatchCoalescer.End(); }
         }
         else
         {
@@ -164,23 +170,30 @@ public static class DeferredPatches
         "CanBan", "StartRpcImmediately", "FinishRpcImmediately", "SendAllStreamedObjects",
     };
 
-    static readonly Queue<(Harmony harmony, Type type)> pending = new();
+    // 当て先の型ごとにまとめて並べ、1 回の Tick で同じ当て先のパッチをまとめて当てる (作り直しを 1 回にする)
+    static readonly List<(Harmony harmony, Type type, string key)> pending = new();
+    static int next;
     static bool begun;
     static int total;
     static readonly Stopwatch totalWatch = new();
 
-    public static int PendingCount => pending.Count;
+    public static int PendingCount => pending.Count - next;
 
     public static bool TryDefer(Harmony harmony, Type type)
     {
-        if (!Enabled || !IsDeferred(type)) return false;
-        pending.Enqueue((harmony, type));
+        if (!Enabled || !IsDeferred(type, out var key)) return false;
+        // 同じ当て先の物を隣に置く (同じ当て先どうしの順は当てた順のまま)
+        int at = pending.Count;
+        for (int i = pending.Count - 1; i >= next; i--)
+            if (pending[i].key == key) { at = i + 1; break; }
+        pending.Insert(at, (harmony, type, key));
         total++;
         return true;
     }
 
-    static bool IsDeferred(Type type)
+    static bool IsDeferred(Type type, out string key)
     {
+        key = null;
         try
         {
             var attrs = HarmonyMethodExtensions.GetFromType(type);
@@ -188,6 +201,7 @@ public static class DeferredPatches
             var merged = HarmonyMethod.Merge(attrs);
             var target = merged?.declaringType;
             if (target == null) return false;
+            key = target.FullName + "." + merged.methodName;
             if (DeferredTargets.Contains(target.Name)) return true;
             return target.Name is "AmongUsClient" or "InnerNetClient" && merged.methodName != null && RoomOnlyClientMethods.Contains(merged.methodName);
         }
@@ -196,23 +210,41 @@ public static class DeferredPatches
 
     public static void Tick()
     {
-        if (pending.Count == 0) return;
+        if (PendingCount == 0) return;
         if (!begun) { begun = true; totalWatch.Start(); }
         var frame = Stopwatch.StartNew();
-        while (pending.Count > 0 && frame.ElapsedMilliseconds < 12) PatchOne(pending.Dequeue());
-        if (pending.Count == 0) Logger.Info($"後回しのパッチを当て終えました ({total} クラス・{totalWatch.ElapsedMilliseconds}ms)", "DeferredPatches");
+        while (PendingCount > 0 && frame.ElapsedMilliseconds < 12) PatchGroup();
+        if (PendingCount == 0)
+        {
+            pending.Clear();
+            next = 0;
+            Logger.Info($"後回しのパッチを当て終えました ({total} クラス・{totalWatch.ElapsedMilliseconds}ms・当て先の作り直し {PatchCoalescer.Built} 回・省いた {PatchCoalescer.Saved} 回)", "DeferredPatches");
+        }
     }
 
     public static void FinishNow()
     {
-        if (pending.Count == 0) return;
+        if (PendingCount == 0) return;
         var sw = Stopwatch.StartNew();
-        var count = pending.Count;
-        while (pending.Count > 0) PatchOne(pending.Dequeue());
+        var count = PendingCount;
+        PatchCoalescer.Begin();
+        try { while (next < pending.Count) PatchOne(pending[next++]); }
+        finally { PatchCoalescer.End(); }
+        pending.Clear();
+        next = 0;
         Logger.Info($"後回しのパッチを今すぐ当てました ({count} クラス・{sw.ElapsedMilliseconds}ms)", "DeferredPatches");
     }
 
-    static void PatchOne((Harmony harmony, Type type) item)
+    // 同じ当て先の続きを全部当ててから、当て先を 1 回だけ作る
+    static void PatchGroup()
+    {
+        var key = pending[next].key;
+        PatchCoalescer.Begin();
+        try { while (next < pending.Count && pending[next].key == key) PatchOne(pending[next++]); }
+        finally { PatchCoalescer.End(); }
+    }
+
+    static void PatchOne((Harmony harmony, Type type, string key) item)
     {
         try { item.harmony.CreateClassProcessor(item.type).Patch(); }
         catch (Exception e) { Logger.Error($"後回しのパッチを当てられませんでした: {item.type.FullName}\n{e}", "DeferredPatches"); }
