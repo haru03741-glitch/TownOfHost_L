@@ -19,7 +19,7 @@ public sealed class Warlock : RoleBase, IImpostor
             () => RoleTypes.Shapeshifter,
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpTOH + 500,
-            null,
+            SetupOptionItem,
             "ウォーロック"
         );
     public Warlock(PlayerControl player)
@@ -32,6 +32,32 @@ public sealed class Warlock : RoleBase, IImpostor
     public override void OnDestroy()
     {
         CursedPlayer = null;
+    }
+
+    private static OptionItem OptionStiff, OptionStiffTime, OptionKillImpostor;
+    enum OptionName
+    {
+        WarlockKoutyoku,
+        WarlockCantMovetime,
+        WarlockCanKillNakama,
+    }
+    private static void SetupOptionItem()
+    {
+        OptionStiff = BooleanOptionItem.Create(RoleInfo, OptionName.WarlockKoutyoku, false, false);
+        OptionStiffTime = FloatOptionItem.Create(RoleInfo, OptionName.WarlockCantMovetime, new(0f, 180f, 0.5f), 5f, false, OptionStiff).SetValueFormat(OptionFormat.Seconds);
+        OptionKillImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.WarlockCanKillNakama, true, false);
+    }
+    // 呪いで殺した後、しばらく動けない
+    void Stiffen()
+    {
+        if (!OptionStiff.GetBool() || !Player.IsAlive()) return;
+        Holdings.Freeze(Player.PlayerId, nameof(Warlock));
+        Player.MarkDirtySettings();
+        _ = After(() =>
+        {
+            Holdings.RemoveSpeed(Player.PlayerId, nameof(Warlock));
+            Player.MarkDirtySettings();
+        }, OptionStiffTime.GetFloat(), "Warlock.Stiff");
     }
 
     PlayerControl CursedPlayer;
@@ -95,7 +121,7 @@ public sealed class Warlock : RoleBase, IImpostor
                 float distance;
                 foreach (PlayerControl candidatePC in Main.AllAlivePlayerControls)
                 {
-                    if (candidatePC != CursedPlayer)
+                    if (candidatePC != CursedPlayer && (OptionKillImpostor.GetBool() || !candidatePC.Is(CustomRoleTypes.Impostor)))
                     {
                         distance = Vector2.Distance(cpPos, candidatePC.transform.position);
                         candidateList.Add(candidatePC, distance);
@@ -106,7 +132,10 @@ public sealed class Warlock : RoleBase, IImpostor
                 var killTarget = nearest.Key;
                 // 呪いのキルも、殺される人の守りを通す
                 if (killTarget != null && Kill.Attempt(CursedPlayer, killTarget, realKiller: Player))
+                {
                     Logger.Info($"{killTarget.GetNameWithRole()}was killed", "Warlock");
+                    Stiffen();
+                }
                 Player.ResetKillCooldown();
                 CursedPlayer = null;
             }

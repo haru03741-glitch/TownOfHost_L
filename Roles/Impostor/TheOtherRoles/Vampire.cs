@@ -34,10 +34,12 @@ namespace TownOfHostL.Roles.Impostor
             BittenPlayers.Clear();
         }
 
-        static OptionItem OptionKillDelay;
+        static OptionItem OptionKillDelay, OptionSpeedDown, OptionSpeedDownCount;
         enum OptionName
         {
-            VampireKillDelay
+            VampireKillDelay,
+            VampireSpeedDown,
+            VampireSpeedDownCount
         }
 
         static float KillDelay;
@@ -49,6 +51,9 @@ namespace TownOfHostL.Roles.Impostor
         private static void SetupOptionItem()
         {
             OptionKillDelay = FloatOptionItem.Create(RoleInfo, OptionName.VampireKillDelay, new(1f, 1000f, 1f), 10f, false)
+                .SetValueFormat(OptionFormat.Seconds);
+            OptionSpeedDown = BooleanOptionItem.Create(RoleInfo, OptionName.VampireSpeedDown, false, false);
+            OptionSpeedDownCount = FloatOptionItem.Create(RoleInfo, OptionName.VampireSpeedDownCount, new(0f, 1000f, 1f), 10f, false, OptionSpeedDown)
                 .SetValueFormat(OptionFormat.Seconds);
         }
         public void OnCheckMurderAsKiller(MurderInfo info)
@@ -94,6 +99,7 @@ namespace TownOfHostL.Roles.Impostor
                 else
                 {
                     BittenPlayers[targetId] += Time.fixedDeltaTime;
+                    SlowDown(targetId, timer);
                 }
             }
         }
@@ -144,11 +150,28 @@ namespace TownOfHostL.Roles.Impostor
             return true;
         }
 
+        string SpeedKey => $"Vampire{Player.PlayerId}";
+        // 噛まれてから決めた時間が過ぎたら、キルされる時に止まるまで少しずつ遅くする
+        void SlowDown(byte targetId, float timer)
+        {
+            float from = OptionSpeedDownCount.GetFloat();
+            if (!OptionSpeedDown.GetBool() || timer < from || KillDelay <= from) return;
+            // 設定の送り直しを増やさないよう、1 割ずつ変える
+            int step = Mathf.FloorToInt((timer - from) / (KillDelay - from) * 10f);
+            if (step == Mathf.FloorToInt((timer - Time.fixedDeltaTime - from) / (KillDelay - from) * 10f)) return;
+            Holdings.MultiplySpeed(targetId, SpeedKey, Mathf.Max(0.05f, 1f - step / 10f));
+            Utils.GetPlayerById(targetId)?.MarkDirtySettings();
+        }
         private void KillBitten(PlayerControl target, bool isButton = false)
         {
             var vampire = Player;
             // 噛まれた人が抜けた時は何もしない (null のまま下へ進むと、毎フレーム例外になる)
             if (target == null) return;
+            if (OptionSpeedDown.GetBool())
+            {
+                Holdings.RemoveSpeed(target.PlayerId, SpeedKey);
+                target.MarkDirtySettings();
+            }
             // 噛んだ時に止めた動く床を戻す (守りやベントでキルが通らず生き残った時も、試合の最後まで乗れないままにしない)
             PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = true;
             if (target.IsAlive())

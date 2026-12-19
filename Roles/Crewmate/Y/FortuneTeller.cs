@@ -72,6 +72,7 @@ public sealed class FortuneTeller : RoleBase
         OptionCanForecastNoDeadBody = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerCanForecastNoDeadBody, false, false);
         OptionConfirmCamp = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerConfirmCamp, true, false);
         OptionKillerOnly = BooleanOptionItem.Create(RoleInfo, OptionName.FortuneTellerKillerOnly, true, false);
+        Options.OverrideTasksData.Create(RoleInfo);
     }
 
     public override bool NeedsSeenNames => HasForecastResult();

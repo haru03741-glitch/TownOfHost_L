@@ -35,8 +35,14 @@ public sealed class NekoKabocha : RoleBase, IImpostor//, INekomata
     private static void SetupOptionItems()
     {
         optionRevengeOnExile = BooleanOptionItem.Create(RoleInfo, OptionName.NekoKabochaRevengeOnExile, false, false);
+        OptionOwnTargets = BooleanOptionItem.Create(RoleInfo, OptionName.RevengerOwnTargets, false, false);
+        OptionImpostors = BooleanOptionItem.Create(RoleInfo, OptionName.NekoKabochaImpostorsGetRevenged, false, false, OptionOwnTargets);
+        OptionMadmates = BooleanOptionItem.Create(RoleInfo, OptionName.NekoKabochaMadmatesGetRevenged, false, false, OptionOwnTargets);
+        OptionNeutrals = BooleanOptionItem.Create(RoleInfo, OptionName.NekoKabochaNeutralsGetRevenged, false, false, OptionOwnTargets);
     }
-    private enum OptionName { NekoKabochaRevengeOnExile }
+    private enum OptionName { NekoKabochaRevengeOnExile, RevengerOwnTargets, NekoKabochaImpostorsGetRevenged, NekoKabochaMadmatesGetRevenged, NekoKabochaNeutralsGetRevenged }
+    private static OptionItem OptionOwnTargets, OptionImpostors, OptionMadmates, OptionNeutrals;
+    public override bool? PicksRevengeTarget(PlayerControl candidate) => OptionOwnTargets.GetBool() ? IsCandidate(candidate) : null;
 
     private static bool impostorsGetRevenged;
     private static bool madmatesGetRevenged;
@@ -67,8 +73,9 @@ public sealed class NekoKabocha : RoleBase, IImpostor//, INekomata
     {
         return player.GetCustomRole().GetCustomRoleTypes() switch
         {
-            CustomRoleTypes.Impostor => impostorsGetRevenged,
-            CustomRoleTypes.Madmate => madmatesGetRevenged,
+            CustomRoleTypes.Impostor => OptionOwnTargets.GetBool() ? OptionImpostors.GetBool() : impostorsGetRevenged,
+            CustomRoleTypes.Madmate => OptionOwnTargets.GetBool() ? OptionMadmates.GetBool() : madmatesGetRevenged,
+            CustomRoleTypes.Neutral => !OptionOwnTargets.GetBool() || OptionNeutrals.GetBool(),
             _ => true,
         };
     }

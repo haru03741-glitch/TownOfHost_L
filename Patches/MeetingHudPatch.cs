@@ -587,6 +587,11 @@ public static partial class MeetingHudPatch
                 continue;
             }
 
+            if (exiledplayer.GetRoleClass()?.PicksRevengeTarget(candidate) is { } picked)
+            {
+                if (picked && !PlayerTraits.NotRevengeTarget(candidate)) TargetList.Add(candidate);
+                continue;
+            }
             // 属性のリベンジャーが、道連れの相手を自分で決めている時
             if (exiledplayer.Is(CustomRoles.Revenger) && Own(AddOnValues.OwnTargets))
             {

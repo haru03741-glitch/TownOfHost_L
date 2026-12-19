@@ -247,8 +247,8 @@
 4801	4800	I	0	1,3,1	Vampire/Maximum
 4809	4800	I	60	0,180,0.5
 4810	4800	I	90	1,1000,0.1	Vampire/VampireKillDelay
-4811	4800	B	1
-4812	4811	I	10	0,1000,1
+4811	4800	B	1		Vampire/VampireSpeedDown
+4812	4811	I	10	0,1000,1	Vampire/VampireSpeedDown/VampireSpeedDownCount
 4900		I	0	0,100,10	Puppeteer	R	パペッティア
 4901	4900	I	0	1,3,1	Puppeteer/Maximum
 4910	4900	I	50	0,180,0.5
@@ -261,10 +261,10 @@
 5201	5200	I	0	1,3,1	Mare/Maximum
 5210	5200	I	0	0,5,0.2	Mare/MareAddSpeedInLightsOut
 5211	5200	I	30	0,180,0.5	Mare/MareKillCooldownInLightsOut
-5212	5200	B	0
-5213	5200	B	0
-5214	5213	I	80	0,180,0.5
-5215	5200	S	0	KDShort|KDMidium|KDLong
+5212	5200	B	0		Mare/MareCanSeeNameColor
+5213	5200	B	0		Mare/MareAllCanKill
+5214	5213	I	80	0,180,0.5	Mare/MareAllCanKill/KillCooldown
+5215	5200	S	0	KDShort|KDMidium|KDLong	Mare/MareDarkKilldistance
 5300		I	0	0,100,10		R	プログレスキラー
 5400		I	0	0,100,10	Insider	R	インサイダー
 5401	5400	I	0	1,3,1	Insider/Maximum
@@ -298,14 +298,14 @@
 6125	6123	I	50	0,180,0.5
 6300		I	0	0,100,10	NekoKabocha	R	ネコカボチャ
 6301	6300	I	0	1,3,1	NekoKabocha/Maximum
-6310	6300	B	0
-6320	6300	B	0
-6330	6300	B	0
+6310	6300	B	0		NekoKabocha/RevengerOwnTargets/NekoKabochaImpostorsGetRevenged
+6320	6300	B	0		NekoKabocha/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
+6330	6300	B	0		NekoKabocha/RevengerOwnTargets/NekoKabochaNeutralsGetRevenged
 6340	6300	B	0		NekoKabocha/NekoKabochaRevengeOnExile
 6400		I	0	0,100,10	Mafia	R	マフィア
 6401	6400	I	0	1,3,1	Mafia/Maximum
 6409	6400	I	1	1,3,1	Mafia/MafiaCanKillImpostorCount
-6412	6400	I	0	0,30,1
+6412	6400	I	0	0,30,1	Mafia/MafiaCanKillDay
 6410	6400	I	60	0,180,0.5	Mafia/KillCooldown
 6411	6400	B	0
 22400		I	0	0,100,10	CharismaStar	R	カリスマスター
@@ -595,7 +595,7 @@
 8801	8800	I	0	1,15,1	Sheriff/Maximum
 8810	8800	I	60	0,990,0.5	Sheriff/KillCooldown
 8808	8800	S	0	KDShort|KDMidium|KDLong
-8811	8800	B	0
+8811	8800	B	0		Sheriff/SheriffMisfireKillsTarget
 8812	8800	I	14	1,15,1	Sheriff/SheriffShotLimit
 8815	8800	B	1		Sheriff/SheriffCanKillAllAlive
 8813	8800	B	1		Sheriff/SheriffCanKill.Madmate
@@ -640,7 +640,7 @@
 8867	8814	B	1
 8868	8814	B	1
 8869	8814	B	1
-8816	8800	B	1
+8816	8800	B	1		Sheriff/SheriffCanKillLovers
 8817	8800	B	0
 8818	8800	B	0
 8819	8800	B	0
@@ -669,16 +669,16 @@
 9500		I	0	0,100,10	Mayor	R	メイヤー
 9501	9500	I	0	1,15,1	Mayor/Maximum
 9510	9500	I	1	0,99,1	Mayor/MayorAdditionalVote
-9511	9500	B	0
-9512	9511	I	5	1,15,1
-9513	9511	I	0	1,99,1
+9511	9500	B	0		Mayor/MayorAwakening
+9512	9511	I	5	1,15,1	Mayor/MayorAwakening/MayorAwakeningPlayerCount
+9513	9511	I	0	1,99,1	Mayor/MayorAwakening/MayorAdditionalVote
 9514	9500	B	0		Mayor/MayorHasPortableButton
 9515	9514	I	0	1,99,1	Mayor/MayorHasPortableButton/MayorNumOfUseButton
 9600		I	0	0,100,10		R	巫女
 9700		I	0	0,100,10		R	捜査官
 9800		I	0	0,100,10	Dictator	R	ディクテーター
 9801	9800	I	0	1,15,1	Dictator/Maximum
-9810	9800	B	0
+9810	9800	B	0		Dictator/DictatorSelfVote
 10100		I	0	0,100,10		R	ホワイトハッカー
 10300		I	0	0,100,10	Balancer	R	天秤
 10301	10300	I	0	1,15,1	Balancer/Maximum
@@ -713,9 +713,9 @@
 10500		I	0	0,100,10		R	ストルナー
 10400		I	0	0,100,10	Bait	R	ベイト
 10401	10400	I	0	1,15,1	Bait/Maximum
-10409	10400	B	1
+10409	10400	B	1		Bait/CanUseActiveComms
 10412	10400	I	6	0,180,0.5	Bait/BaitWaitTime
-10413	10400	I	6	0,180,0.5
+10413	10400	I	6	0,180,0.5	Bait/BaitMaxDelay
 10410	10400	B	0
 10411	10410	I	4	1,255,1
 10600		I	0	0,100,10		R	インセンダー
@@ -747,22 +747,22 @@
 11100		I	0	0,100,10	Doctor	R	ドクター
 11101	11100	I	0	1,15,1	Doctor/Maximum
 11110	11100	I	5	0,10,1	Doctor/DoctorHasVital/DoctorTaskCompletedBatteryCharge
-11111	11100	B	0
+11111	11100	B	0		Doctor/CanUseActiveComms
 11000		I	0	0,100,10	Seer	R	シーア
 11001	11000	I	0	1,15,1	Seer/Maximum
-11010	11000	B	1
+11010	11000	B	1		Seer/CanUseActiveComms
 11016	11000	B	0
-11017	11000	I	0	0,255,1
-11011	11000	B	0
-11012	11011	I	10	0,60,0.5
-11013	11011	I	14	0,60,0.5
-11014	11011	I	0	0,60,0.5
-11015	11011	I	10	0,60,0.5
+11017	11000	I	0	0,255,1	Seer/cantaskcount
+11011	11000	B	0		Seer/SeerDelayMode
+11012	11011	I	10	0,60,0.5	Seer/SeerDelayMode/SeerFirstMindelay
+11013	11011	I	14	0,60,0.5	Seer/SeerDelayMode/SeerFirstMaxdelay
+11014	11011	I	0	0,60,0.5	Seer/SeerDelayMode/SeerLastMindelay
+11015	11011	I	10	0,60,0.5	Seer/SeerDelayMode/SeerLastMaxdelay
 11200		I	0	0,100,10		RN	サイキック
 11300		I	0	0,100,10		R	サテライト
 11400		I	0	0,100,10	Lighter	R	ライター
 11401	11400	I	0	1,15,1	Lighter/Maximum
-11414	11400	I	10	0,3,0.05
+11414	11400	I	10	0,3,0.05	Lighter/LighterStartVision
 11410	11400	I	20	0,3,0.05	Lighter/LighterMaxVision
 11411	11400	B	1		Lighter/LighterTaskCompletedDisableLightOut
 11412	11400	S	0	TaskProgressRate|TaskCount	Lighter/LighterTriggerType
@@ -919,7 +919,7 @@
 13709	13700	I	1	0,50,1	Egoist/SoloWinOption
 13710	13700	I	50	0,180,0.5	Egoist/KillCooldown
 13711	13700	B	0		Egoist/CanCreateMadmate
-13712	13700	B	0
+13712	13700	B	0		Egoist/EgoistNameColor
 13713	13700	B	0		Egoist/addaddons
 13714	13713	B	0		Egoist/addaddons/GiveGuesser
 13715	13714	I	2	1,15,1	Egoist/addaddons/GiveGuesser/CanGuessTime
@@ -968,13 +968,13 @@
 13800		I	0	0,100,10	Arsonist	R	アーソニスト
 13801	13800	I	0	1,15,1	Arsonist/Maximum
 13815	13800	I	1	0,50,1	Arsonist/SoloWinOption
-13808	13800	B	0
-13809	13800	B	0
+13808	13800	B	0		Arsonist/ArsonistCanSeeAllplayer
+13809	13800	B	0		Arsonist/CanVent
 13810	13800	I	5	0.5,10,0.5	Arsonist/ArsonistDouseTime
 13811	13800	I	10	0,180,1	Arsonist/Cooldown
-13812	13800	I	2	1.25,5,0.25
-13813	13800	S	0	KDShort|KDMidium|KDLong
-13814	13800	B	0
+13812	13800	I	2	1.25,5,0.25	Arsonist/ArsonistRange
+13813	13800	S	0	KDShort|KDMidium|KDLong	Arsonist/Killdistance
+13814	13800	B	0		Arsonist/ArsonistFireOnclick
 22100		I	0	0,100,10		R	織姫と彦星
 13900		I	0	0,100,10		R	シェフ
 14000		I	0	0,100,10	PlagueDoctor	R	ペスト医師
@@ -1738,8 +1738,9 @@
 115613		I	1	0,5,1	vanilla.MapId
 115614		B	1		vanilla.AnonymousVotes
 -1001	4700	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
--1002	8800	S	0	ColoredOff	Sheriff/SheriffStartInTaskMode
--1003	9200	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
--1004	9200	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
--1005	11600	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
--1006	14700	S	0	ColoredOff	Workaholic/WorkaholicSeen
+-1002	6300	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
+-1003	8800	S	0	ColoredOff	Sheriff/SheriffStartInTaskMode
+-1004	9200	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1005	9200	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1006	11600	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1007	14700	S	0	ColoredOff	Workaholic/WorkaholicSeen

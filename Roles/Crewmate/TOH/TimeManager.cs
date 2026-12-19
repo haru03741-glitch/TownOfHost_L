@@ -60,6 +60,7 @@ namespace TownOfHostL.Roles.Crewmate
                 .SetValueFormat(OptionFormat.Times);
             OptionMeetingAddTime = IntegerOptionItem.Create(RoleInfo, OptionName.TimeManagerMeetingAddTime, new(5, 120, 5), 30, false, OptionMeetingUses)
                 .SetValueFormat(OptionFormat.Seconds);
+            Options.OverrideTasksData.Create(RoleInfo);
         }
 
         // 会議中の延長: 自分への投票 (票は取り消して、改めて投票できる) か /time

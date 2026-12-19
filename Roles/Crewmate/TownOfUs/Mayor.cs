@@ -33,12 +33,15 @@ public sealed class Mayor : RoleBase
 
     private static OptionItem OptionAdditionalVote;
     private static OptionItem OptionHasPortableButton;
+    private static OptionItem OptionAwakening, OptionAwakeningCount, OptionAwakenedVote;
     private static OptionItem OptionNumOfUseButton;
     enum OptionName
     {
         MayorAdditionalVote,
         MayorHasPortableButton,
         MayorNumOfUseButton,
+        MayorAwakening,
+        MayorAwakeningPlayerCount,
     }
     public static int AdditionalVote;
     public static bool HasPortableButton;
@@ -52,6 +55,12 @@ public sealed class Mayor : RoleBase
         OptionHasPortableButton = BooleanOptionItem.Create(RoleInfo, OptionName.MayorHasPortableButton, false, false);
         OptionNumOfUseButton = IntegerOptionItem.Create(RoleInfo, OptionName.MayorNumOfUseButton, new(1, 99, 1), 1, false, OptionHasPortableButton)
             .SetValueFormat(OptionFormat.Times);
+        OptionAwakening = BooleanOptionItem.Create(RoleInfo, OptionName.MayorAwakening, false, false);
+        OptionAwakeningCount = IntegerOptionItem.Create(RoleInfo, OptionName.MayorAwakeningPlayerCount, new(1, 15, 1), 6, false, OptionAwakening)
+            .SetValueFormat(OptionFormat.Players);
+        OptionAwakenedVote = IntegerOptionItem.Create(RoleInfo, OptionName.MayorAdditionalVote, new(1, 99, 1), 1, false, OptionAwakening)
+            .SetValueFormat(OptionFormat.Votes);
+        Options.OverrideTasksData.Create(RoleInfo);
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
@@ -84,6 +93,7 @@ public sealed class Mayor : RoleBase
         if (voterId == Player.PlayerId)
         {
             numVotes = AdditionalVote + 1;
+            if (OptionAwakening.GetBool() && Utils.AllAlivePlayersCount <= OptionAwakeningCount.GetInt()) numVotes += OptionAwakenedVote.GetInt();
         }
         return (votedForId, numVotes, doVote);
     }

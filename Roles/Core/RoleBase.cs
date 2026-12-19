@@ -299,6 +299,8 @@ public abstract class RoleBase : IDisposable
     public virtual bool RevengesOnExile => false;
     /// <summary>追放の道連れで、candidate を道連れの相手に選べるか</summary>
     public virtual bool CanRevengeOn(PlayerControl candidate) => true;
+    /// <summary>追放の道連れの相手を役職の設定で決める時、candidate を選べるか。null なら全体の設定に従う</summary>
+    public virtual bool? PicksRevengeTarget(PlayerControl candidate) => null;
     /// <summary>この役職の人に、target の役職の色が見えるか</summary>
     public virtual bool KnowsRoleColorOf(PlayerControl target, bool isMeeting) => false;
     /// <summary>この役職の人に、seen の役職名が見えるか (相方・占った相手など)。字を書き換える時は OverrideDisplayRoleNameAsSeer を使う</summary>

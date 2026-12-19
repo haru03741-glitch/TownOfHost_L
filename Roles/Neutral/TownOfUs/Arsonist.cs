@@ -7,14 +7,14 @@ using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
-public sealed class Arsonist : RoleBase, IKiller
+public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(Arsonist),
             player => new Arsonist(player),
             CustomRoles.Arsonist,
-            () => RoleTypes.Impostor,
+            () => OptionFireByButton.GetBool() ? RoleTypes.Phantom : RoleTypes.Impostor,
             CustomRoleTypes.Neutral,
             (int)Options.offsetId.NeuTOH + 400,
             SetupOptionItem,
@@ -39,10 +39,14 @@ public sealed class Arsonist : RoleBase, IKiller
     }
     private static OptionItem OptionDouseTime;
     private static OptionItem OptionDouseCooldown;
+    private static OptionItem OptionRange, OptionCanVent, OptionSeesAlive, OptionFireByButton;
 
     enum OptionName
     {
-        ArsonistDouseTime
+        ArsonistDouseTime,
+        ArsonistRange,
+        ArsonistFireOnclick,
+        ArsonistCanSeeAllplayer
     }
     private static float DouseTime;
     private static float DouseCooldown;
@@ -67,6 +71,12 @@ public sealed class Arsonist : RoleBase, IKiller
             .SetValueFormat(OptionFormat.Seconds);
         OptionDouseCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.Cooldown, new(5f, 100f, 1f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        OptionRange = FloatOptionItem.Create(RoleInfo, OptionName.ArsonistRange, new(1.25f, 5f, 0.25f), 1.75f, false)
+            .SetValueFormat(OptionFormat.Multiplier);
+        OptionSeesAlive = BooleanOptionItem.Create(RoleInfo, OptionName.ArsonistCanSeeAllplayer, true, false);
+        OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
+        OptionFireByButton = BooleanOptionItem.Create(RoleInfo, OptionName.ArsonistFireOnclick, false, false);
+        OverrideKilldistance.Create(RoleInfo);
     }
     public override bool NeedsSeenNames => true;
 
@@ -80,11 +90,12 @@ public sealed class Arsonist : RoleBase, IKiller
     public override string GetProgressText(bool comms = false)
     {
         var doused = GetDousedPlayerCount();
-        return Utils.ColorString(RoleInfo.RoleColor.ShadeColor(0.25f), $"[{doused.Item1}/{doused.Item2}]");
+        return Utils.ColorString(RoleInfo.RoleColor.ShadeColor(0.25f), $"[{doused.Item1}/{(OptionSeesAlive.GetBool() || GameStates.IsMeeting ? doused.Item2.ToString() : "?")}]");
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
         opt.SetVision(false);
+        AURoleOptions.PhantomCooldown = IsDouseDone(Player) ? 1f : 255f;
     }
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
@@ -128,13 +139,14 @@ public sealed class Arsonist : RoleBase, IKiller
                     Player.SetKillCooldown();
                     TargetInfo = null;//塗が完了したのでTupleから削除
                     IsDoused[ar_target.PlayerId] = true;//塗り完了
+                    if (OptionFireByButton.GetBool() && IsDouseDone(Player)) Player.RpcResetAbilityCooldown(sync: true);
                     Utils.NotifyRoles();//名前変更
                 }
                 else
                 {
                     float dis;
                     dis = Vector2.Distance(Player.transform.position, ar_target.transform.position);//距離を出す
-                    if (dis <= 1.75f)//一定の距離にターゲットがいるならば時間をカウント
+                    if (dis <= OptionRange.GetFloat())//一定の距離にターゲットがいるならば時間をカウント
                     {
                         TargetInfo.Timer += Time.fixedDeltaTime;
                     }
@@ -151,14 +163,22 @@ public sealed class Arsonist : RoleBase, IKiller
     }
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        if (GameStates.IsInGame && IsDouseDone(Player))
+        if (GameStates.IsInGame && IsDouseDone(Player) && !OptionFireByButton.GetBool())
         {
             // 勝った時に全員を焼かない (勝利優先度で、同時に勝った陣営と比べられるように)
             RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
             CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Arsonist, Player.PlayerId);
             return true;
         }
-        return false;
+        return OptionCanVent.GetBool();
+    }
+    bool IUsePhantomButton.UseOneclickButton => OptionFireByButton.GetBool();
+    bool IUsePhantomButton.IsPhantomRole => OptionFireByButton.GetBool();
+    void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
+    {
+        if (!GameStates.IsInGame || !IsDouseDone(Player)) return;
+        RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
+        CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Arsonist, Player.PlayerId);
     }
     public bool OverrideKillButtonText(out string text)
     {
@@ -187,7 +207,7 @@ public sealed class Arsonist : RoleBase, IKiller
         //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
-        return IsDouseDone(Player) ? Utils.ColorString(RoleInfo.RoleColor, GetString("EnterVentToWin")) : "";
+        return IsDouseDone(Player) ? Utils.ColorString(RoleInfo.RoleColor, GetString(OptionFireByButton.GetBool() ? "UseOnclick" : "EnterVentToWin")) : "";
     }
     public bool IsDousedPlayer(byte targetId) => IsDoused.TryGetValue(targetId, out bool isDoused) && isDoused;
     public static bool IsDouseDone(PlayerControl player)

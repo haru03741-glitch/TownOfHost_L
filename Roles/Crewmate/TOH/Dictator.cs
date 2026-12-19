@@ -14,7 +14,7 @@ public sealed class Dictator : RoleBase
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewTOH + 900,
-            null,
+            SetupOptionItem,
             "ディクテーター",
             "#df9b00"
         );
@@ -24,12 +24,22 @@ public sealed class Dictator : RoleBase
         player
     )
     { }
+
+    private static OptionItem OptionSelfVote;
+    enum OptionName { DictatorSelfVote }
+    private static void SetupOptionItem() => OptionSelfVote = BooleanOptionItem.Create(RoleInfo, OptionName.DictatorSelfVote, true, false);
     // 自投票で能力のモードに入り、次に投票した相手に能力を使う (モードでない時の投票はふつうの投票)
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;
         abilityArmed = false;
+        // 自投票を使わない設定なら、ふつうの投票がそのまま能力になる
+        if (!OptionSelfVote.GetBool())
+        {
+            abilityArmed = Player.IsAlive() && SelfVoteManager.Canuseability();
+            return true;
+        }
         if (!(Player.IsAlive()) || !SelfVoteManager.Canuseability()) return true;
         var pick = SelfVoteManager.SelfVotePick(Player, votedForId, "Mode.Dictator", "Vote.Dictator");
         if (pick == SelfVoteManager.PickResult.Cancel) return false;
@@ -65,6 +75,6 @@ public sealed class Dictator : RoleBase
         //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
-        return Translator.GetString("DictatorVote").Color(RoleInfo.RoleColor);
+        return Translator.GetString(OptionSelfVote.GetBool() ? "DictatorVote" : "NomalVoteRoleInfoMeg").Color(RoleInfo.RoleColor);
     }
 }

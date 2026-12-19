@@ -72,6 +72,7 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         OptionFixesOxygens = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesOxygens, true, false);
         OptionFixesComms = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesCommunications, true, false);
         OptionFixesElectrical = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesElectrical, true, false);
+        Options.OverrideTasksData.Create(RoleInfo);
     }
     bool ISystemTypeUpdateHook.UpdateReactorSystem(ReactorSystemType reactorSystem, byte amount)
     {

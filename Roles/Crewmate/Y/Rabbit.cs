@@ -71,6 +71,7 @@ public sealed class Rabbit : RoleBase
             .SetValueFormat(OptionFormat.Pieces);
         OptionNumShortTasks = IntegerOptionItem.Create(RoleInfo, OptionName.RabbitRedistributionShortTasks, new(0, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Pieces);
+        Options.OverrideTasksData.Create(RoleInfo);
     }
 
     string showArrow = string.Empty;

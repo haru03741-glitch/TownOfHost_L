@@ -25,11 +25,13 @@ public sealed class Lighter : RoleBase
         MaxVision = OptionMaxVision.GetFloat();
         TaskCompletedDisableLightOut = OptionTaskCompletedDisableLightOut.GetBool();
         TaskTrigger = OptionLighterTaskTrigger.GetInt();
-        CurrentVision = Main.DefaultCrewmateVision;
+        CurrentVision = StartVision;
         LighterTriggerType = (TriggerType)OptionLighterTriggerType.GetValue();
     }
     /// <summary>最大視野</summary>
     private static OptionItem OptionMaxVision;
+    private static OptionItem OptionStartVision;
+    private static float StartVision => OptionStartVision.GetFloat() > 0f ? OptionStartVision.GetFloat() : Main.DefaultCrewmateVision;
     /// <summary>タスク完了時に停電の影響を受けなくする</summary>
     private static OptionItem OptionTaskCompletedDisableLightOut;
     /// <summary>効果発揮のタイプを変更する [タスク進捗率,一定数のタスク達成]</summary>
@@ -38,6 +40,7 @@ public sealed class Lighter : RoleBase
     private static OptionItem OptionLighterTaskTrigger;
     enum OptionName
     {
+        LighterStartVision,
         LighterMaxVision,
         LighterTaskCompletedDisableLightOut,
         LighterTriggerType,
@@ -59,17 +62,25 @@ public sealed class Lighter : RoleBase
 
     private static void SetupOptionItem()
     {
+        OptionStartVision = FloatOptionItem.Create(RoleInfo, OptionName.LighterStartVision, new(0f, 3f, 0.05f), 0f, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Multiplier);
         OptionMaxVision = FloatOptionItem.Create(RoleInfo, OptionName.LighterMaxVision, new(0.0f, 3.0f, 0.1f), 1.0f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionTaskCompletedDisableLightOut = BooleanOptionItem.Create(RoleInfo, OptionName.LighterTaskCompletedDisableLightOut, true, false);
         OptionLighterTriggerType = StringOptionItem.Create(RoleInfo, OptionName.LighterTriggerType, EnumHelper.GetAllNames<TriggerType>(), 0, false);
         OptionLighterTaskTrigger = IntegerOptionItem.Create(RoleInfo, OptionName.LighterTaskTrigger, new(1, 99, 1), 5, false, OptionLighterTriggerType)
             .SetValueFormat(OptionFormat.Pieces);
+        Options.OverrideTasksData.Create(RoleInfo);
     }
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        if (!Player.IsAlive() || MyTaskState.CompletedTasksCount == 0) return;//死んでる or タスク数0
+        if (!Player.IsAlive()) return;
+        if (MyTaskState.CompletedTasksCount == 0)
+        {
+            if (OptionStartVision.GetFloat() > 0f) opt.SetFloat(FloatOptionNames.CrewLightMod, StartVision);
+            return;
+        }
         //タスクトリガーの場合 トリガータスク数を下回っている or タスク完了していない
         if (LighterTriggerType == TriggerType.TaskCount && !MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger)) return;
         Logger.Info("ApplyGameOptions Trigger", "Lighter");
@@ -108,10 +119,10 @@ public sealed class Lighter : RoleBase
             //進捗率(%) = 完了タスク数 / 全タスク数   例:1/4 = 0.25=> 0.25*100 =>25%
             int progressRate = MyTaskState.CompletedTasksCount * 100 / MyTaskState.AllTasksCount;
             //視野差 = 最大視野 - デフォルト視野     例:(1.25 - 0.25)/100=> 1.00
-            float viewBetween = (MaxVision * 100 - Main.DefaultCrewmateVision * 100) / 100;
+            float viewBetween = MaxVision - StartVision;
             //例:1.00 * 25 / 100 => 0.25(上昇値)
             // 進捗率はそれまでの分を含むので、足さずに既定の視野からの値にする (足すと最大視野を超える)
-            CurrentVision = System.Math.Min(MaxVision, Main.DefaultCrewmateVision + viewBetween * progressRate / 100);
+            CurrentVision = System.Math.Min(MaxVision, StartVision + viewBetween * progressRate / 100);
             Logger.Info("viewBetween :" + viewBetween.ToString() + "*" + " progressRate:" + progressRate.ToString() + "%", "Lighter");
             Logger.Info("タスク進捗率で視野変更 タスク:" + MyTaskState.CompletedTasksCount + "/" + MyTaskState.AllTasksCount + " セットする視野:" + CurrentVision.ToString(), "Lighter");
         }

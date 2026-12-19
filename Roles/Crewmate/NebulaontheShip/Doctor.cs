@@ -29,6 +29,7 @@ public sealed class Doctor : RoleBase, IDeathReasonSeeable
     }
     private static OptionItem OptionHasVital;
     private static OptionItem OptionTaskCompletedBatteryCharge;
+    private static OptionItem OptionActiveComms;
     enum OptionName
     {
         DoctorTaskCompletedBatteryCharge,
@@ -42,7 +43,9 @@ public sealed class Doctor : RoleBase, IDeathReasonSeeable
         OptionHasVital = BooleanOptionItem.Create(RoleInfo, OptionName.DoctorHasVital, true, false);
         OptionTaskCompletedBatteryCharge = FloatOptionItem.Create(RoleInfo, OptionName.DoctorTaskCompletedBatteryCharge, new(0f, 10f, 1f), 5f, false, OptionHasVital)
             .SetValueFormat(OptionFormat.Seconds);
+        OptionActiveComms = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseActiveComms, true, false);
     }
+    public bool CheckSeeDeathReason(PlayerControl seen) => OptionActiveComms.GetBool() || !Utils.IsActive(SystemTypes.Comms);
     public override bool NeedsSeenNames => true;
 
     public override void ApplyGameOptions(IGameOptions opt)

@@ -39,10 +39,14 @@ public sealed class Mare : RoleBase, IImpostor
 
     private static OptionItem OptionKillCooldownInLightsOut;
     private static OptionItem OptionSpeedInLightsOut;
+    private static OptionItem OptionShowsName, OptionAlwaysKill, OptionKillCooldown, OptionDarkDistance;
     enum OptionName
     {
         MareAddSpeedInLightsOut,
         MareKillCooldownInLightsOut,
+        MareCanSeeNameColor,
+        MareAllCanKill,
+        MareDarkKilldistance,
     }
     private float KillCooldownInLightsOut;
     private float SpeedInLightsOut;
@@ -55,12 +59,18 @@ public sealed class Mare : RoleBase, IImpostor
         .SetValueFormat(OptionFormat.Multiplier);
             OptionKillCooldownInLightsOut = FloatOptionItem.Create(RoleInfo, OptionName.MareKillCooldownInLightsOut, new(2.5f, 180f, 2.5f), 15f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        OptionShowsName = BooleanOptionItem.Create(RoleInfo, OptionName.MareCanSeeNameColor, true, false);
+        OptionAlwaysKill = BooleanOptionItem.Create(RoleInfo, OptionName.MareAllCanKill, false, false);
+        OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 40f, false, OptionAlwaysKill)
+            .SetValueFormat(OptionFormat.Seconds);
+        OptionDarkDistance = StringOptionItem.Create(RoleInfo, OptionName.MareDarkKilldistance, EnumHelper.GetAllNames<OverrideKilldistance.KillDistance>(), (int)OverrideKilldistance.KillDistance.KDRoom, false);
     }
-    public bool CanUseKillButton() => IsActivateKill;
-    public float CalculateKillCooldown() => IsActivateKill ? KillCooldownInLightsOut : DefaultKillCooldown;
+    public bool CanUseKillButton() => IsActivateKill || OptionAlwaysKill.GetBool();
+    public float CalculateKillCooldown() => IsActivateKill ? KillCooldownInLightsOut : OptionAlwaysKill.GetBool() ? OptionKillCooldown.GetFloat() : DefaultKillCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
         // 停電中だけ加速する
+        if (IsActivateKill && OptionDarkDistance.GetValue() < (int)OverrideKilldistance.KillDistance.KDRoom) opt.SetInt(Int32OptionNames.KillDistance, OptionDarkDistance.GetValue());
         if (IsActivateKill) Holdings.AddSpeed(Player.PlayerId, "Mare", SpeedInLightsOut);
         else Holdings.RemoveSpeed(Player.PlayerId, "Mare");
     }
@@ -69,6 +79,8 @@ public sealed class Mare : RoleBase, IImpostor
         IsActivateKill = activate;
         if (AmongUsClient.Instance.AmHost)
         {
+            // いつもキルできる時は、停電の前後でクールの長さが変わる
+            if (OptionAlwaysKill.GetBool()) Player.SetKillCooldown();
             Player.MarkDirtySettings();
             Utils.NotifyRoles();
         }
@@ -100,5 +112,5 @@ public sealed class Mare : RoleBase, IImpostor
         }
         return true;
     }
-    public override bool ShowsRoleColorToAll(bool isMeeting) => !isMeeting && IsActivateKill;
+    public override bool ShowsRoleColorToAll(bool isMeeting) => !isMeeting && IsActivateKill && OptionShowsName.GetBool();
 }

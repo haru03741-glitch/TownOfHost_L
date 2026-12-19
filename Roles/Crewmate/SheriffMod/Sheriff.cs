@@ -49,6 +49,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public override bool IsInfoPoor => OptionIsInfoPoor.GetBool();
     public override bool IsClumsy => OptionIsClumsy.GetBool();
     private static OptionItem CanKillAllAlive;
+    private static OptionItem OptionMisfireKillsTarget;
+    private static OptionItem OptionCanKillLovers;
     public static OptionItem CanKillNeutrals;
     // TownOfHost-hamo のシェリフと同じ: タスクを必要とする時は、ペットを撫でてタスクモードとキルモードを切り替える
     private static OptionItem StartInTaskMode;
@@ -59,6 +61,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     enum OptionName
     {
         SheriffStartInTaskMode,
+        SheriffMisfireKillsTarget,
+        SheriffCanKillLovers,
         SheriffShootWithPet,
         SheriffShotLimit,
         SheriffIsInfoPoor,
@@ -96,6 +100,8 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         ShootWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffShootWithPet, false, false);
         StartInTaskMode = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffStartInTaskMode, true, false);
         Options.OverrideTasksData.Create(RoleInfo, StartInTaskMode);
+        OptionMisfireKillsTarget = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffMisfireKillsTarget, false, false);
+        OptionCanKillLovers = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffCanKillLovers, false, false);
         SetUpKillTargetOption(CustomRoles.Madmate);
         CanKillNeutrals = StringOptionItem.Create(RoleInfo, OptionName.SheriffCanKillNeutrals, KillOption, 0, false);
         SetUpNeutralOptions();
@@ -304,7 +310,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         AfterShot();
     }
     // 村長の設定で、任命されたシェリフの誤射は相手も道連れにする
-    bool MisfireKillsTarget() => IsAppointed && VillageChief.SheriffMisfireKillsTarget.GetBool();
+    bool MisfireKillsTarget() => (IsAppointed ? VillageChief.SheriffMisfireKillsTarget : OptionMisfireKillsTarget).GetBool();
     public override int? UsesRemaining => ShotLimit;
     public override bool StealOneUse()
     {
@@ -324,6 +330,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public static bool CanBeKilledBy(PlayerControl player)
     {
         var cRole = player.GetCustomRole();
+        if (OptionCanKillLovers.GetBool() && player.Is(CustomRoles.Lovers)) return true;
 
         if (player.GetRoleClass() is SchrodingerCat schrodingerCat)
         {

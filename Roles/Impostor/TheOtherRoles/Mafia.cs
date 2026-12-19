@@ -30,9 +30,11 @@ public sealed class Mafia : RoleBase, IImpostor
     }
     private static OptionItem OptionKillCooldown;
     private static OptionItem OptionCanKillImpostorCount;
+    private static OptionItem OptionCanKillDay;
     enum OptionName
     {
-        MafiaCanKillImpostorCount
+        MafiaCanKillImpostorCount,
+        MafiaCanKillDay
     }
     private static float KillCooldown;
     int CanKillImpostorCount;
@@ -42,12 +44,16 @@ public sealed class Mafia : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
         OptionCanKillImpostorCount = IntegerOptionItem.Create(RoleInfo, OptionName.MafiaCanKillImpostorCount, new(1, 2, 1), 1, false)
             .SetValueFormat(OptionFormat.Players);
+        OptionCanKillDay = IntegerOptionItem.Create(RoleInfo, OptionName.MafiaCanKillDay, new(0, 30, 1), 0, false)
+            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.day);
     }
 
     public float CalculateKillCooldown() => KillCooldown;
     public bool CanUseKillButton()
     {
         if (PlayerState.AllPlayerStates == null) return false;
+        // 決めた日数が過ぎたら、インポスターの数に関わらずキルできる
+        if (OptionCanKillDay.GetInt() > 0 && MeetingStates.Day >= OptionCanKillDay.GetInt()) return true;
         //マフィアを除いた生きているインポスターの人数  Number of Living Impostors excluding mafia
         int livingImpostorsNum = 0;
         foreach (var pc in Main.AllAlivePlayerControls)

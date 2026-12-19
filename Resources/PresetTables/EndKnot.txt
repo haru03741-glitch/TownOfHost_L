@@ -599,7 +599,7 @@
 4509	4500	I	29	1,120,1
 4510	4500	I	2	1,120,1	Vampire/VampireKillDelay
 4511	4500	B	1
-4512	4500	B	1
+4512	4500	B	1		Vampire/VampireSpeedDown
 4513	4512	I	2	0,120,0.5
 654100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ヴェネラー
 4600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Warlock	Rti	ウォーロック
@@ -716,10 +716,10 @@
 6716	6700	I	4	0,5,0.05
 6717	6700	I	4	1,10,1
 6711	6700	B	1
-6721	6700	B	0
+6721	6700	B	0		FortuneTeller/doOverride
 6722	6721	B	1
-6723	6721	I	3	0,90,1
-6724	6721	I	3	0,90,1
+6723	6721	I	3	0,90,1	FortuneTeller/doOverride/roleLongTasksNum
+6724	6721	I	3	0,90,1	FortuneTeller/doOverride/roleShortTasksNum
 702300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ガスプ
 641000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ハッカー
 5280		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イグナイター
@@ -754,10 +754,10 @@
 643330		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Rabbit	Rtc	うさぎ
 643331	643330	I	0	1,15,1	Rabbit/Maximum
 643332	643330	I	3	0,90,1	Rabbit/TaskTrigger
-643333	643330	B	0
+643333	643330	B	0		Rabbit/doOverride
 643334	643333	B	1
-643335	643333	I	3	0,90,1
-643336	643333	I	3	0,90,1
+643335	643333	I	3	0,90,1	Rabbit/doOverride/roleLongTasksNum
+643336	643333	I	3	0,90,1	Rabbit/doOverride/roleShortTasksNum
 659500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	レヴナント
 702100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サテライト
 8300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スカウト
@@ -851,10 +851,10 @@
 8210	8200	I	4	1,30,1	TimeManager/TimeManagerIncreaseMeetingTime
 8211	8200	I	5	100,500,10	TimeManager/TimeManagerLimitMeetingTime
 8212	8200	I	9	5,150,5
-8213	8200	B	0
+8213	8200	B	0		TimeManager/doOverride
 8214	8213	B	1
-8215	8213	I	3	0,90,1
-8216	8213	I	3	0,90,1
+8215	8213	I	3	0,90,1	TimeManager/doOverride/roleLongTasksNum
+8216	8213	I	3	0,90,1	TimeManager/doOverride/roleShortTasksNum
 652100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タイムマスター
 701500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トイレファン
 6200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トランスポーター
@@ -888,14 +888,14 @@
 653000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Sheriff	Rtc	シェリフ
 653001	653000	I	0	1,15,1	Sheriff/Maximum
 653010	653000	I	45	0,60,0.5	Sheriff/KillCooldown
-653011	653000	B	0
+653011	653000	B	0		Sheriff/SheriffMisfireKillsTarget
 653012	653000	I	4	1,15,1	Sheriff/SheriffShotLimit
 653013	653000	B	0
 653015	653000	B	0		Sheriff/SheriffCanKillAllAlive
 653025	653000	B	1
 653017	653000	B	1		Sheriff/SheriffCanKill.Madmate
 653022	653000	B	1
-653024	653000	B	0
+653024	653000	B	0		Sheriff/SheriffCanKillLovers
 653023	653000	B	1
 653027	653000	B	1
 653016	653000	B	1
@@ -1100,10 +1100,10 @@
 9520	9500	B	0
 9521	9520	I	10	0,5,0.1
 9522	9520	I	2	1,10,1
-9516	9500	B	0
+9516	9500	B	0		Mayor/doOverride
 9517	9516	B	1
-9518	9516	I	3	0,90,1
-9519	9516	I	3	0,90,1
+9518	9516	I	3	0,90,1	Mayor/doOverride/roleLongTasksNum
+9519	9516	I	3	0,90,1	Mayor/doOverride/roleShortTasksNum
 5580		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ナイスイレイサー
 647700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	オキシマン
 647850		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	プレジデント
@@ -1214,7 +1214,7 @@
 10414	10413	I	0	1,14,1
 10415	10413	I	2	1,14,1
 10412	10400	B	0
-10416	10400	B	0
+10416	10400	B	0		Arsonist/CanVent
 10417	10400	B	0
 11100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	コレクター
 27000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	終末預言者

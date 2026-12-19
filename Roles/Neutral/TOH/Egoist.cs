@@ -61,13 +61,16 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(2.5f, 180f, 2.5f), 20f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionCanCreateMadmate = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanCreateMadmate, false, false);
+        OptionShowsName = BooleanOptionItem.Create(RoleInfo, OptionName.EgoistNameColor, true, false);
         RoleAddAddons.Create(RoleInfo);
     }
+    private static OptionItem OptionShowsName;
+    enum OptionName { EgoistNameColor }
     public override void Add()
     {
         foreach (var impostor in Main.AllPlayerControls.Where(pc => pc.Is(CustomRoleTypes.Impostor)))
         {
-            Holdings.NameColor(impostor.PlayerId, Player.PlayerId);
+            Holdings.NameColor(impostor.PlayerId, Player.PlayerId, OptionShowsName.GetBool() ? "" : "#ff1919");
         }
         egoist = Player;
     }

@@ -28,16 +28,20 @@ public sealed class Bait : RoleBase
 
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
-    private static OptionItem OptionWaitTime;
+    private static OptionItem OptionWaitTime, OptionMaxDelay, OptionActiveComms;
     enum OptionName
     {
-        BaitWaitTime
+        BaitWaitTime,
+        BaitMaxDelay
     }
     private static float WaitTime;
     private static void SetUpOptionItem()
     {
         OptionWaitTime = FloatOptionItem.Create(RoleInfo, OptionName.BaitWaitTime, new(0f, 15f, 1f), 0f, false)
             .SetValueFormat(OptionFormat.Seconds);
+        OptionMaxDelay = FloatOptionItem.Create(RoleInfo, OptionName.BaitMaxDelay, new(0f, 180f, 0.5f), 0f, false)
+            .SetValueFormat(OptionFormat.Seconds);
+        OptionActiveComms = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseActiveComms, true, false);
     }
 
     public override void Add()
@@ -48,6 +52,7 @@ public sealed class Bait : RoleBase
     {
         // 自殺ではキラーの警告の印を立てない (立てると本人の名前に印が残る)
         if (info.IsMeeting || info.IsSuicide) return;
+        if (!OptionActiveComms.GetBool() && Utils.IsActive(SystemTypes.Comms)) return;
 
         var (killer, target) = info.AttemptTuple;
         BaitKillPlayer = killer;
@@ -57,7 +62,7 @@ public sealed class Bait : RoleBase
                 // 待つ間にキラーが抜けた時は通報させない (例外で印の後始末まで止めない)。印は自分が立てた分だけ外す
                 if (killer && killer.Data != null && !killer.Data.Disconnected && target && target.Data != null) killer.CmdReportDeadBody(target.Data);
                 if (BaitKillPlayer == killer) BaitKillPlayer = null;
-            }, 0.15f + WaitTime, "Bait Self Report");
+            }, 0.15f + WaitTime + OptionMaxDelay.GetFloat() * IRandom.Instance.Next(0, 101) / 100f, "Bait Self Report");
     }
 
     public static PlayerControl BaitKillPlayer;
