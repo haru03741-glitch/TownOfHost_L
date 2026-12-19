@@ -724,6 +724,9 @@ partial class ReportDeadBodyPatch
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] NetworkedPlayerInfo target)
     {
         if (GameStates.IsMeeting) return false;
+        // プラクティスで TOHL の役職を選んでいない間は、TOHL の試合の準備が走っていない。役職を選んだ時と同じ準備を先に済ませる
+        // (下の「試合の外」で捨てると、本編の緊急ボタンが「ホストを待っています」のまま止まる)
+        if (GameStates.IsFreePlay && !GameStates.IsInGame) FreePlayRole.Prepare();
         // 試合の外や、試合の終わりを送っている間の通報は会議にしない。
         // 通すと下で「会議中」と全員の暗転を立てたまま本編に捨てられ、戻す会議が来ないまま残る
         // (勝者の値だけでは見ない。役職が決めた勝ちを止める設定では、勝者が入ったまま試合が続く)

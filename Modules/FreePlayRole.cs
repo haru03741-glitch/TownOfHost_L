@@ -16,6 +16,12 @@ public static class FreePlayRole
     public static bool Available =>
         GameStates.IsFreePlay && PlayerControl.LocalPlayer && ShipStatus.Instance && !MeetingHud.Instance;
 
+    /// <summary>TOHL の役職を選ばずに会議などへ進む時の準備 (役職を選んだ時と同じ)</summary>
+    public static void Prepare()
+    {
+        if (Available) EnsureInit();
+    }
+
     private static void EnsureInit()
     {
         if (ready) return;
