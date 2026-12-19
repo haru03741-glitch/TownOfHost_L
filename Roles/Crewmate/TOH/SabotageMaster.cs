@@ -66,7 +66,7 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
     public static void SetupOptionItem()
     {
         OptionSkillLimit = IntegerOptionItem.Create(RoleInfo, OptionName.SabotageMasterSkillLimit, new(0, 99, 1), 2, false)
-            .SetValueFormat(OptionFormat.Times);
+            .SetValueFormat(OptionFormat.Times).SetZeroNotation(OptionZeroNotation.Infinity);
         OptionFixesDoors = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesDoors, true, false);
         OptionFixesReactors = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesReactors, true, false);
         OptionFixesOxygens = BooleanOptionItem.Create(RoleInfo, OptionName.SabotageMasterFixesOxygens, true, false);
@@ -159,7 +159,7 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
     }
     bool ISystemTypeUpdateHook.UpdateDoorsSystem(DoorsSystemType doorsSystem, byte amount)
     {
-        if (!IsSkillAvailable()) return true;
+        // ドアは回数を使わないので、回数を使い切った後も開けられる
         if (!FixesDoors) return true;
         Patches.ISystemType.DoorsSystemTypeUpdateSystemPatch.OpenWholeRoom(amount);
         return true;
