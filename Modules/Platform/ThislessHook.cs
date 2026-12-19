@@ -23,8 +23,20 @@ public static unsafe class ThislessHook
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     delegate nint Native8(nint a0, nint a1, nint a2, nint a3, nint a4, nint a5, nint a6, nint a7);
 
+    /// <summary>本編に渡したレジスタ x0〜x7 (this は当てにならない。int や bool は下位のビット)</summary>
+    public readonly struct Args
+    {
+        public readonly nint A0, A1, A2, A3, A4, A5, A6, A7;
+        public Args(nint a0, nint a1, nint a2, nint a3, nint a4, nint a5, nint a6, nint a7)
+        {
+            A0 = a0; A1 = a1; A2 = a2; A3 = a3; A4 = a4; A5 = a5; A6 = a6; A7 = a7;
+        }
+        public int Int(int i) => (int)(i switch { 0 => A0, 1 => A1, 2 => A2, 3 => A3, 4 => A4, 5 => A5, 6 => A6, _ => A7 });
+        public bool Bool(int i) => (Int(i) & 0xFF) != 0;
+    }
+
     /// <summary>本編の処理の後に呼ぶ。<paramref name="ret"/> は戻り値のレジスタ (bool は下位 1 バイト)</summary>
-    public delegate void Postfix(ref nint ret);
+    public delegate void Postfix(in Args args, ref nint ret);
 
     sealed class Site
     {
@@ -52,14 +64,19 @@ public static unsafe class ThislessHook
                 {
                     nint r = s.Original(a0, a1, a2, a3, a4, a5, a6, a7);
                     var posts = s.Posts;
+                    var args = new Args(a0, a1, a2, a3, a4, a5, a6, a7);
                     for (int i = 0; i < posts.Length; i++)
                     {
-                        try { posts[i](ref r); }
+                        try { posts[i](in args, ref r); }
                         catch (Exception e) { PlatformLog.Warn("フックの後の処理で例外: " + e); }
                     }
                     return r;
                 };
+                #if ANDROID
                 site.Detour = Il2CppInteropRuntime.Instance.DetourProvider.Create(fn, site.Entry, false);
+#else
+                site.Detour = Il2CppInteropRuntime.Instance.DetourProvider.Create(fn, site.Entry);
+#endif
                 site.Original = site.Detour.GenerateTrampoline<Native8>();
                 site.Detour.Apply();
                 sites[fn] = site;

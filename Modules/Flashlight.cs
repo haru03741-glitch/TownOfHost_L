@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using UnityEngine;
@@ -436,7 +436,7 @@ public static class Flashlight
     // Harmony の入口はその値をオブジェクトとして読んで落ちるので、this を読まないフックで当てる
     [PluginModuleInitializer]
     public static void HookHostEnabled()
-        => Platform.ThislessHook.AddPostfix(AccessTools.Method(typeof(PlayerControl), nameof(PlayerControl.IsFlashlightEnabled)), static (ref nint r) =>
+        => Platform.ThislessHook.AddPostfix(AccessTools.Method(typeof(PlayerControl), nameof(PlayerControl.IsFlashlightEnabled)), static (in Platform.ThislessHook.Args _, ref nint r) =>
         {
             if (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && (r & 0xFF) == 0 && HostHas) r = 1;
         });
