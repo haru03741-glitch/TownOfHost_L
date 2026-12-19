@@ -20,13 +20,14 @@ internal static class AccountSleep
     private static bool loginFailed; // ログインに失敗した (トークン更新を待たせ続けない)
     private static MainMenuManager menu;
     private static GameObject fill;
+    private static bool accountLogin; // ランチャーのアカウントでログイン中 (止めない)
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     private static void SleepOnMenu(MainMenuManager __instance)
     {
         // 前のメニューが起動処理を終える前に消えていたら、止めたままにしない
         if (asleep && !menu) Wake("previous menu gone");
-        if (asleep || !Main.SleepAccountMenu.Value) return;
+        if (asleep || accountLogin || !Main.SleepAccountMenu.Value) return;
         var eos = EOSManager.Instance;
         if (!eos || eos.loginFlowFinished) return; // ログイン済みでメニューへ戻った時は本編のまま
         if (!AccountManager.InstanceExists) return;
@@ -61,6 +62,15 @@ internal static class AccountSleep
         if (!sleptBeforeLogin || !__instance.finishStartup) return;
         sleptBeforeLogin = false; // ログインはメニューの上で終わった
         if (asleep && __instance == menu) Wake("startup finished");
+    }
+
+    // ランチャーのアカウントでのログインは、年齢確認やゲストの引き継ぎの画面を出すことがある。
+    // それらはアカウント表示が止まっている間は出てこず、見えない画面が入力を待ってログインが終わらないので、
+    // ログインを始めた時点で起こす
+    internal static void WakeForAccountLogin()
+    {
+        accountLogin = true;
+        Wake("account login");
     }
 
     private static void Wake(string why)

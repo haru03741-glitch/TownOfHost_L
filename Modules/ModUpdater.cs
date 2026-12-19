@@ -256,7 +256,9 @@ namespace TownOfHostL
         // 更新の知らせの最中は重ねない
         public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
         // 運営からのお知らせ: 下のボタンを「閉じる」にして、押したら小窓を消す
-        public static void ShowNotice(string message)
+        public static void ShowNotice(string message) => ShowNotice(message, GetString("Notice.Close"), null);
+        // 下のボタンの字と押した時の動きを選べる知らせ (動きが無ければ閉じるだけ)
+        public static void ShowNotice(string message, string buttonText, Action onClick)
         {
             ShowPopup(message);
             var button = InfoPopup != null ? InfoPopup.transform.FindChild("ExitGame") : null;
@@ -267,11 +269,15 @@ namespace TownOfHostL
             {
                 tr.enabled = false;
                 var tmp = tr.GetComponent<TMPro.TMP_Text>();
-                if (tmp != null) tmp.text = GetString("Notice.Close");
+                if (tmp != null) tmp.text = buttonText;
             }
             var pb = button.GetComponent<PassiveButton>();
             pb.OnClick = new();
-            pb.OnClick.AddListener((Action)(() => { if (InfoPopup != null) InfoPopup.Close(); }));
+            pb.OnClick.AddListener(onClick ?? (Action)CloseNotice);
+        }
+        public static void CloseNotice()
+        {
+            if (InfoPopup != null) InfoPopup.Close();
         }
         private static void ShowPopup(string message, bool showButton = false)
         {
