@@ -12,7 +12,7 @@ public static class RendererCompat
 {
 #if ANDROID
     static readonly Dictionary<IntPtr, Renderer> hiddenByUs = new();
-    static readonly HashSet<IntPtr> selfManaged = new();
+    static readonly Dictionary<IntPtr, Renderer> selfManaged = new();
 #endif
 
     /// <summary>
@@ -22,7 +22,7 @@ public static class RendererCompat
     public static void SelfManaged(Renderer r)
     {
 #if ANDROID
-        if (r != null) selfManaged.Add(r.Pointer);
+        if (r != null) selfManaged[r.Pointer] = r;
 #endif
     }
 
@@ -30,7 +30,7 @@ public static class RendererCompat
     {
 #if ANDROID
         var key = r.Pointer;
-        if (selfManaged.Contains(key)) return;
+        if (selfManaged.ContainsKey(key)) return;
         if (hide)
         {
             if (!r.enabled) return;
@@ -47,11 +47,12 @@ public static class RendererCompat
     public static void Prune()
     {
 #if ANDROID
-        if (hiddenByUs.Count == 0) return;
         List<IntPtr> dead = null;
         foreach (var (k, r) in hiddenByUs) if (r == null) (dead ??= new()).Add(k);
         if (dead != null) foreach (var k in dead) hiddenByUs.Remove(k);
-        if (selfManaged.Count > 4096) selfManaged.Clear();
+        dead?.Clear();
+        foreach (var (k, r) in selfManaged) if (r == null) (dead ??= new()).Add(k);
+        if (dead != null) foreach (var k in dead) selfManaged.Remove(k);
 #endif
     }
 }
