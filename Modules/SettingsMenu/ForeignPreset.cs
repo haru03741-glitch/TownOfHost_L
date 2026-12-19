@@ -324,6 +324,10 @@ internal static class ForeignPreset
                     Set(r, to, Number(r, v));
                     OpenTeam(r.Target);
                     break;
+                // 出る割合を持つ物を、入れるかどうかだけの設定へ
+                case 'I' when to.IsSwitch:
+                    result.Values[r.Target] = Number(r, v) > 0 && GateOpen(r) ? 1 : 0;
+                    break;
                 case 'I' when r.ZeroWhenOff:
                     double limit = GateOpen(r, true) ? Number(r, v) : 0;
                     if (limit > 0) Set(r, to, limit);

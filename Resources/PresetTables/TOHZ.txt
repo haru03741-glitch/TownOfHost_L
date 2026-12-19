@@ -4,7 +4,7 @@
 520	500	B	0		EnableGM/GMAutoPossess
 521	520	B	0			d	インポスターを優先して選ぶ
 530	500	B	0			d	タスク一覧を隠す
-531	500	B	1			d	全体のタスク進捗を表示
+531	500	B	1		EnableGM/GMCanSeeOverallTaskProgress
 540	500	B	1		EnableGM/GMCanSeeRoles
 541	500	B	1		EnableGM/GMCanSeeTaskProgress
 542	500	B	1		EnableGM/GMCanSeeVotes
@@ -1268,7 +1268,10 @@
 138011		B	1			d	霊界からの個人秘匿 (/c)
 138012		B	1			d	/ms (会議の強制スキップ)
 138100		B	0		TeamChat
+138101	138100	B	1		TeamChat/ImpostorHideChat
 138102	138100	B	1		TeamChat/LoversHideChat
+138103	138100	B	1		TeamChat/JackalHideChat
+138110	138100	B	0		TeamChat/GameDisplayHideChat
 138301		B	1			d	/rename(ロビーで自分の名前を変える)
 138302		B	1			d	/l(前の試合の結果)
 138303		B	1			d	/kl(キルの記録)

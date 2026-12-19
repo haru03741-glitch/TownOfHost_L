@@ -2,6 +2,8 @@
 100		B	0		EnableGM
 1300280	100	B	0		EnableGM/GMAutoChat
 1300290	100	B	0		EnableGM/GMAutoPossess
+1300285	1300290	B	1		EnableGM/GMAutoPossess/GMAutoPossessAliveOnly
+1300284	1300285	B	0		EnableGM/GMAutoPossess/GMAutoPossessAliveOnly/GMAutoPossessPreferImpostor
 1300292	100	B	1		EnableGM/GMCanSeeRoles
 1300293	100	B	1		EnableGM/GMCanSeeTaskProgress
 1300294	100	B	1		EnableGM/GMCanSeeVotes
@@ -318,11 +320,11 @@
 76112	76113	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|Destroyer|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|HadouHo|SelfBomber||||Chaser|Samurai||||||Evolver|||EvilCommander||Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin||EvilGuesser|TimeSleeper|EvilBlender||||EvilLinker||||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||MadSheriff|AddLight|||||||MadKaiser||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|||Guardian||SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager|VillageChief||Rabbit|Nimrod|Sage||||||||||Walkure||Nekomata||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff||Balancer|||||NiceAddoer|||||||||King|||||||||Express||||||Merlin|NiceGuesser|Pukupuku||SheriffHadouHo|||||||NiceWorkaholic|||||Analyzer|Arsonist|Egoist|Jester||AntiHero||Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal|||RaccoonParent|RaccoonChild|JackalHadouHo||Tama|Freeter|God|Tuna|Onmyoji|Zombie|Shikigami|||Eater||Spelunker|PavlovDog|PavlovOwner|PavlovDogImprint|||||||Ogre|Lawyer|Pursuer||Archenemy|Pirate|Gang|TheFirstLittlePig|TheSecondLittlePig|TheThirdLittlePig||||||||Workaholic|||||||||||||Vulture|||||JackalWolf||StandMaster|||||Stand||||||Null|||||||||||||||||||||||||MadMagic||||||||||||||||||Framer|NiceHacker||||Pusher|||||||||||||Busker||||||LighthouseKeeper|||||||||||Nova||Whiteshark|HateKiller|||||Fanatic||||Dracula||||Muter||Maestro||Repeater|||||Surrogate|MadProxy|||||DarkHide	Assassin/AssasinHasOtherRole/AssassinHaveRole
 76125	76100	I	25	10,180,1	Assassin/AssassinMeetingTime
 76124	76100	B	0		Assassin/MerlinHasTask
-76116	76124	B	1
-76117	76116	I	2	0,99,1
-76118	76116	I	0	0,99,1
-76119	76116	I	0	0,99,1
-76115	76100	I	6	0,99,1
+76116	76124	B	1		Assassin/MerlinHasTask/doOverride%role%
+76117	76116	I	2	0,99,1	Assassin/MerlinHasTask/doOverride%role%/assignCommonTasks
+76118	76116	I	0	0,99,1	Assassin/MerlinHasTask/doOverride%role%/roleLongTasksNum
+76119	76116	I	0	0,99,1	Assassin/MerlinHasTask/doOverride%role%/roleShortTasksNum
+76115	76100	I	6	0,99,1	Assassin/MerlinHasTask/WalkerWalkTaskCount
 76120	76100	B	0		Assassin/MerlinCanSeeNeutral
 76121	76120	B	1		Assassin/MerlinCanSeeNeutral/MerlinCanSeeMadmate
 76122	76120	B	0		Assassin/MerlinCanSeeNeutral/MerlinOnlyNeutralKiller

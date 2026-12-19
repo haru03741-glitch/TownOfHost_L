@@ -101,11 +101,11 @@
 15812	15813	F	0	NotAssigned|Crewmate|NormalImpostor|NormalShapeshifter|NormalPhantom|NormalViper|BountyHunter|FireWorks|Mafia|SerialKiller|ShapeMaster|Sniper|Vampire|Witch|Warlock|Mare|Penguin|Puppeteer|TimeThief|EvilTracker|Stealth|NekoKabocha|EvilHacker|Insider|Bomber||AntiReporter|Tairou|Evilgambler||Magician|||||||Limiter|||EvilAddoer|Reloader|||||||||||CharismaStar|Ballooner||ShapeKiller||Assassin|EvilBlender||||MadGuardian|Madmate|MadSnitch|MadAvenger|SKMadmate|MadJester||||MadWorker||MadChanger||||||NormalEngineer|NormalScientist|NormalTracker|NormalNoisemaker|NormalDetective|NormalJudge|Bait|Lighter|Mayor|SabotageMaster|Sheriff|Snitch|SpeedBooster|Trapper|Dictator|Doctor|Seer|TimeManager||||Bakery|FortuneTeller|||UltraStar|MeetingSheriff|||Balancer|||||NiceAddoer||||||||King|||||||||Express||||||Merlin|Analyzer|Arsonist|Egoist|Jester|Opportunist|PlagueDoctor|SchrodingerCat|Terrorist|Executioner|Jackal||||||||Workaholic|||||||||||||Vulture|||||JackalWolf	Assassin/AssasinHasOtherRole/AssassinHaveRole
 15825	15800	I	25	10,180,1	Assassin/AssassinMeetingTime
 15824	15800	B	0		Assassin/MerlinHasTask
-15816	15824	B	1
-15817	15816	I	2	0,99,1
-15818	15816	I	0	0,99,1
-15819	15816	I	0	0,99,1
-15815	15800	I	6	0,99,1
+15816	15824	B	1		Assassin/MerlinHasTask/doOverride%role%
+15817	15816	I	2	0,99,1	Assassin/MerlinHasTask/doOverride%role%/assignCommonTasks
+15818	15816	I	0	0,99,1	Assassin/MerlinHasTask/doOverride%role%/roleLongTasksNum
+15819	15816	I	0	0,99,1	Assassin/MerlinHasTask/doOverride%role%/roleShortTasksNum
+15815	15800	I	6	0,99,1	Assassin/MerlinHasTask/WalkerWalkTaskCount
 15820	15800	B	0		Assassin/MerlinCanSeeNeutral
 15821	15820	B	1		Assassin/MerlinCanSeeNeutral/MerlinCanSeeMadmate
 15822	15820	B	0		Assassin/MerlinCanSeeNeutral/MerlinOnlyNeutralKiller

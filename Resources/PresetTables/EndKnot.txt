@@ -1686,12 +1686,12 @@
 707701		I	0	0,50,1		d	%role%の勝利優先順位
 707702		I	0	0,50,1		d	%role%の勝利優先順位
 19900		B	0		RandomMapsMode
-19910	19900	I	0	0,100,5		d	マップが The Skeldである確率
-19911	19900	I	0	0,100,5		d	マップが MIRA HQである確率
-19912	19900	I	0	0,100,5		d	マップが Polusである確率
-19914	19900	I	0	0,100,5		d	マップが dlekS ehTである確率
-19913	19900	I	0	0,100,5
-19922	19900	I	0	0,100,5
+19910	19900	I	0	0,100,5	RandomMapsMode/AddedTheSkeld
+19911	19900	I	0	0,100,5	RandomMapsMode/AddedMIRAHQ
+19912	19900	I	0	0,100,5	RandomMapsMode/AddedPolus
+19914	19900	I	0	0,100,5	RandomMapsMode/AddedDleks
+19913	19900	I	0	0,100,5	RandomMapsMode/AddedTheAirship
+19922	19900	I	0	0,100,5	RandomMapsMode/AddedTheFungle
 19915	19913	I	9	1,15,1		d	Airship に必要な最低人数
 19923	19922	I	7	1,15,1		d	The Fungle に必要な最低人数
 20782		B	0
