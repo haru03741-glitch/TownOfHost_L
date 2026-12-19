@@ -187,12 +187,15 @@ internal static class ForeignPreset
     public static Result Convert(Table t, IReadOnlyDictionary<int, int> values, Func<string, ITarget> targetOf)
     {
         var result = new Result();
+        // 効いている値を写した先 (親のスイッチを入れてよい物)
+        var live = new HashSet<string>();
         // 保存に無い設定 (古いバージョンの保存) は、その MOD の初期値のままとみなす
         int Value(Row r) => values.TryGetValue(r.Id, out int v) ? v : r.Default;
 
         foreach (var r in t.Rows.Values)
         {
             int v = Value(r);
+            if (r.Target.Length > 0 && GateOpen(r, true)) live.Add(r.Target);
             if (v != r.Default && values.ContainsKey(r.Id)) result.Changed = true;
             if (r.IsRole)
             {
@@ -229,18 +232,36 @@ internal static class ForeignPreset
                         if (i >= 0) result.Values[r.Target] = i;
                         else if (RoleOf(r) is { } o) result.Dropped[o.Name] = result.Dropped.GetValueOrDefault(o.Name) + 1;
                     }
+                    // 向きが逆の入り切りは、表の側で「ColoredOn|ColoredOff」の順に書いてある
+                    else if (to.IsSwitch)
+                    {
+                        if (name is "ColoredOn" or "ColoredOff") result.Values[r.Target] = name == "ColoredOn" ? 1 : 0;
+                        else if (RoleOf(r) is { } o) result.Dropped[o.Name] = result.Dropped.GetValueOrDefault(o.Name) + 1;
+                    }
                     else if (Percent(name) is { } p) Set(r, to, p);
                     break;
             }
         }
+        OpenParents();
         return result;
+
+        // 元の MOD には無いスイッチの下へ写した値は、そのスイッチが切れていると効かないので入れる
+        void OpenParents()
+        {
+            foreach (var key in result.Values.Where(v => v.Value != 0 && live.Contains(v.Key)).Select(v => v.Key).ToList())
+                for (int at = key.LastIndexOf('/'); at > 0; at = key.LastIndexOf('/', at - 1))
+                {
+                    var parent = key[..at];
+                    if (!result.Values.ContainsKey(parent) && targetOf(parent) is { IsSwitch: true }) result.Values[parent] = 1;
+                }
+        }
 
         void Set(Row r, ITarget to, double want)
         {
             if (to.Selections != null || to.Count <= 0 || to.Step <= 0) return;
             int i = (int)Math.Clamp(Math.Round((want - to.Min) / to.Step, MidpointRounding.AwayFromZero), 0, to.Count - 1);
-            // 出る役職を 0% にしない (1〜4% などを 10% 刻みへ写す時)
-            if (r.IsRole && want > 0 && i == 0 && to.Min == 0 && to.Count > 1) i = 1;
+            // 0 でない値を 0 にしない。出現率の 0% は「出ない」、時間や回数の 0 は「無制限」「無し」のことがある
+            if (want > 0 && i == 0 && to.Min == 0 && to.Count > 1) i = 1;
             result.Values[r.Target] = i;
             double got = to.Min + to.Step * i;
             if (Math.Abs(got - want) > 0.001 && (!r.IsRole || want > 0) && (RoleOf(r) is not { } o || Chance(o) > 0)) result.Rounded.Add((r.Target, want, got));
@@ -271,8 +292,8 @@ internal static class ForeignPreset
 
         bool IsRate(Row r) => RoleOf(r)?.Rate == r.Id;
 
-        // 親のスイッチが TOHL では親でない時、親が切ってあれば子も切ってある扱いにする
-        bool GateOpen(Row r)
+        // 親のスイッチが TOHL では親でない時、親が切ってあれば子も切ってある扱いにする (all = TOHL でも親の物も見る)
+        bool GateOpen(Row r, bool all = false)
         {
             var key = r.Target;
             for (int n = 0; n < 16 && t.Rows.TryGetValue(r.Parent, out var p); n++, r = p)
@@ -280,7 +301,7 @@ internal static class ForeignPreset
                 if (p.IsRole) break;
                 if (p.Kind != 'B') continue;   // 数や選択肢の 0 番は「切」とは限らない
                 bool parentHere = p.Target.Length > 0 && key.StartsWith(p.Target + "/", StringComparison.Ordinal);
-                if (!parentHere && Value(p) == 0) return false;
+                if ((all || !parentHere) && Value(p) == 0) return false;
             }
             return true;
         }

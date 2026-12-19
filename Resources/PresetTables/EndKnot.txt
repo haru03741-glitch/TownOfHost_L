@@ -234,15 +234,15 @@
 5000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NormalEngineer	R	エンジニア
 5001	5000	I	0	1,15,1	NormalEngineer/Maximum
 5002	5000	I	30	0,250,1	NormalEngineer/VentCooldown
-5003	5000	I	15	0,250,1
+5003	5000	I	15	0,250,1	NormalEngineer/VentMaxTime
 5040		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NormalNoisemaker	R	ノイズメーカー
 5041	5040	I	0	1,15,1	NormalNoisemaker/Maximum
 5042	5040	B	0		NormalNoisemaker/NoisemakerImpostorAlert
 5043	5040	I	5	0,250,1	NormalNoisemaker/NoisemakerAlertDuration
 5100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NormalScientist	R	科学者
 5101	5100	I	0	1,15,1	NormalScientist/Maximum
-5102	5100	I	3	0,250,1
-5103	5100	I	15	0,250,1
+5102	5100	I	3	0,250,1	NormalScientist/VitalCooldown
+5103	5100	I	15	0,250,1	NormalScientist/VitalBatteryDuration
 5060		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NormalTracker	R	トラッカー
 5061	5060	I	0	1,15,1	NormalTracker/Maximum
 5062	5060	I	25	0,250,1	NormalTracker/TrackerCooldown
@@ -292,7 +292,7 @@
 614	600	I	0	0,100,5
 700600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	AntiReporter	R	アンチリポーター
 700601	700600	I	0	1,15,1	AntiReporter/Maximum
-700610	700600	I	19	1,120,1
+700610	700600	I	19	1,120,1	AntiReporter/Cooldown
 700611	700600	I	2	1,99,1	AntiReporter/AntiReporterMaximum
 700612	700600	B	1		AntiReporter/AntiReporterResetMeeting
 700613	700600	I	20	0,999,1	AntiReporter/AntiReporterResetse
@@ -304,7 +304,7 @@
 699500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Ballooner	R	バルーナー
 699501	699500	I	0	1,15,1	Ballooner/Maximum
 699510	699500	I	60	0,180,0.5	Ballooner/KillCooldown
-699511	699500	I	58	1,180,0.5
+699511	699500	I	58	1,180,0.5	Ballooner/Cooldown
 699512	699500	I	20	-5,10,0.25	Ballooner/BalloonerMinBoomDis
 699513	699500	I	11	0.25,15,0.25	Ballooner/BalloonerMaxBoomDis
 699514	699500	I	59	1,300,1	Ballooner/BalloonerChargeWalk
@@ -312,18 +312,7 @@
 699516	699500	I	1	0,30,0.5	Ballooner/BalloonerAfterMeetingRemoveCharge
 699517	699500	B	0		Ballooner/BalloonerSuicide
 699518	699500	B	1		Ballooner/BalloonerTargetImpostor
-2400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	SelfBomber	R	ボマー
-2401	2400	I	0	1,15,1	SelfBomber/Maximum
-2018	2400	I	5	0.5,5,0.5
-2015	2400	B	1
-2020	2015	I	80	0,180,0.5
-2021	2015	B	0
-2030	2400	I	70	5,180,0.5	SelfBomber/SelfBomberBombCooldown
-2031	2400	B	1
-2032	2400	B	0
-2033	2400	I	0	0,100,5
-2035	2033	I	110	5,180,0.5
-2034	2033	I	5	5,100,1
+2400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	ボマー
 800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	BountyHunter	R	バウンティハンター
 801	800	I	0	1,15,1	BountyHunter/Maximum
 810	800	I	80	10,180,0.5	BountyHunter/BountyTargetChangeTime
@@ -348,12 +337,12 @@
 700000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルボマー
 699700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Evilgambler	R	イビルギャンブラー
 699701	699700	I	0	1,15,1	Evilgambler/Maximum
-699710	699700	I	10	0,100,5
-699711	699700	I	5	0,180,0.5
-699712	699700	I	100	0,180,0.5
+699710	699700	I	10	0,100,5	Evilgambler/Evillgamblergamblecollect
+699711	699700	I	5	0,180,0.5	Evilgambler/EvillgamblercollectkillCooldown
+699712	699700	I	100	0,180,0.5	Evilgambler/EvillgamblernotcollectkillCooldown
 1200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilGuesser	R	イビルゲッサー
 1201	1200	I	0	1,15,1	EvilGuesser/Maximum
-1205	1200	I	14	1,15,1
+1205	1200	I	14	1,15,1	EvilGuesser/GuesserNumOfGuess
 1206	1200	B	1
 1207	1200	B	0
 699600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルジャンパー
@@ -411,13 +400,13 @@
 645350		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スズメバチ
 703500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	HadouHo	R	波動砲
 703501	703500	I	0	1,15,1	HadouHo/Maximum
-703502	703500	I	20	10,60,1
+703502	703500	I	20	10,60,1	HadouHo/Cooldown
 703503	703500	I	2	0,10,0.5
 703504	703500	I	2	1,10,1	HadouHo/HadouHoChargeTime
 703505	703500	I	0	1,5,1
-703506	703500	I	2	1,10,1
+703506	703500	I	2	1,10,1	HadouHo/HadouHoBeamTime
 703507	703500	I	1	1,8,1
-703508	703500	B	0
+703508	703500	B	0		HadouHo/HadouHoKillImpostor
 703509	703500	B	1
 703510	703509	S	0	SuperCannonTypeRandom|SuperCannonTypeClassic|SuperCannonTypeBlackHole|SuperCannonTypeTwin|SuperCannonTypeDynamic|SuperCannonTypeCertainKill
 703511	703509	I	4	1,15,1
@@ -448,7 +437,7 @@
 17000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ディスパーサー
 700800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilBlender	R	イビルブレンダー
 700801	700800	I	0	1,15,1	EvilBlender/Maximum
-700810	700800	I	29	1,120,1
+700810	700800	I	29	1,120,1	EvilBlender/Cooldown
 700811	700800	I	35	10,90,1	EvilBlender/EvilBlenderSabotageLimittime
 700812	700800	I	40	0,180,0.5	EvilBlender/KillCooldown
 16800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルイレイサー
@@ -507,9 +496,9 @@
 706600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilBusker	R	イビルバスカー
 706601	706600	I	0	1,15,1	EvilBusker/Maximum
 706602	706600	I	50	0,180,0.5	EvilBusker/KillCooldown
-706603	706600	I	15	0,120,1
-706604	706600	I	9	1,30,1
-706605	706600	I	40	0,20,0.05
+706603	706600	I	15	0,120,1	EvilBusker/Cooldown
+706604	706600	I	9	1,30,1	EvilBusker/BuskerGhostDuration
+706605	706600	I	40	0,20,0.05	EvilBusker/BuskerUseCount
 706606	706600	I	6	0,5,0.05
 656800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	エクスクルージョナリー
 655900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ファブリケーター
@@ -553,8 +542,8 @@
 649025		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ステーシス
 641900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Stealth	R	ステルス
 641901	641900	I	0	1,15,1	Stealth/Maximum
-641902	641900	B	1
-641903	641900	I	9	0.5,30,0.5
+641902	641900	B	1		Stealth/StealthExcludeImpostors
+641903	641900	I	9	0.5,30,0.5	Stealth/StealthDarkenDuration
 641904	641900	B	0
 641905	641900	I	19	0.25,10,0.25
 641906	641900	I	29	1,120,1
@@ -623,15 +612,15 @@
 705900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Gemini	R	ジェミニ
 705901	705900	I	0	1,15,1	Gemini/Maximum
 705902	705900	I	0	3,20,1	Gemini/GeminiStillTime
-705903	705900	I	5	0,60,1
-705904	705900	I	2	1,10,1
+705903	705900	I	5	0,60,1	Gemini/GeminiGraceTime
+705904	705900	I	2	1,10,1	Gemini/GeminiMaxClones
 708500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	しるべ
 647450		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジャーナリスト
 703400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	King	R	君臨者
 703401	703400	I	0	1,15,1	King/Maximum
 703410	703400	I	2	1,15,1	King/KingExileVoteCount
-703411	703400	I	5	0,15,1
-703412	703400	S	0	Kill|Suicide|FollowingSuicide
+703411	703400	I	5	0,15,1	King/KingExileCrewDies
+703412	703400	S	0	DeathReason.Kill|DeathReason.Suicide|DeathReason.FollowingSuicide	King/KingDeathReason
 703413	703400	I	1	0,15,1
 703414	703400	I	5	0,15,1	King/KingAddon
 703415	703400	I	5	0,15,1	King/KingRole
@@ -676,7 +665,7 @@
 6600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	法医学者
 6700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	FortuneTeller	R	占い師
 6701	6700	I	0	1,15,1	FortuneTeller/Maximum
-6710	6700	I	1	0,20,1
+6710	6700	I	1	0,20,1	FortuneTeller/FortuneTellerNumOfForecast
 6712	6700	B	0
 6713	6700	B	0
 6714	6700	B	0
@@ -721,7 +710,7 @@
 7900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	霊能者
 643330		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Rabbit	R	うさぎ
 643331	643330	I	0	1,15,1	Rabbit/Maximum
-643332	643330	I	3	0,90,1
+643332	643330	I	3	0,90,1	Rabbit/TaskTrigger
 643333	643330	B	0
 643334	643333	B	1
 643335	643333	I	3	0,90,1
@@ -834,10 +823,10 @@
 642500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドレイナー
 9300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	MeetingSheriff	R	ミーティングシェリフ
 9301	9300	I	0	1,15,1	MeetingSheriff/Maximum
-9310	9300	I	1	0,15,1
-9309	9300	I	3	0,30,1
+9310	9300	I	1	0,15,1	MeetingSheriff/MeetingMaxTime
+9309	9300	I	3	0,30,1	MeetingSheriff/SheriffShotLimit
 9318	9300	I	2	0,30,0.5
-9312	9300	B	1
+9312	9300	B	1		MeetingSheriff/MeetingSheriffCanKillMadMate
 9316	9300	B	1
 9313	9300	B	0
 9314	9300	B	0
@@ -848,7 +837,7 @@
 9320	9300	I	4	0,5,0.05
 8600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NiceGuesser	R	ナイスゲッサー
 8601	8600	I	0	1,15,1	NiceGuesser/Maximum
-8610	8600	I	15	0,15,1
+8610	8600	I	15	0,15,1	NiceGuesser/GuesserNumOfGuess
 8611	8600	B	1
 8612	8600	B	0
 653200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	報復者
@@ -861,7 +850,7 @@
 653013	653000	B	0
 653015	653000	B	0		Sheriff/SheriffCanKillAllAlive
 653025	653000	B	1
-653017	653000	B	1
+653017	653000	B	1		Sheriff/SheriffCanKill.Madmate
 653022	653000	B	1
 653024	653000	B	0
 653023	653000	B	1
@@ -1044,9 +1033,9 @@
 5250		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	錬金術師
 651400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Busker	R	バスカー
 651401	651400	I	0	1,15,1	Busker/Maximum
-651402	651400	I	15	0,120,1
-651403	651400	I	9	1,30,1
-651404	651400	I	20	0,20,0.05
+651402	651400	I	15	0,120,1	Busker/Cooldown
+651403	651400	I	9	1,30,1	Busker/BuskerGhostDuration
+651404	651400	I	20	0,20,0.05	Busker/BuskerUseCount
 651405	651400	I	6	0,5,0.05
 651406	651400	I	4	0,5,0.05
 666420		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	コピーキャット
@@ -1113,7 +1102,7 @@
 9913	9900	B	0
 9914	9900	B	0
 9915	9900	B	1		Lawyer/LawyerKnowTargetRole
-9916	9900	B	1
+9916	9900	B	1		Lawyer/LawyerTargetKnows
 9917	9900	S	2	<#00000000>Crewmate</color>|<#00000000>Jester</color>|<#00000000>Opportunist</color>|<#00000000>Convict</color>|<#00000000>Super Star</color>|<#00000000>Bodyguard</color>|<#00000000>Dictator</color>|<#00000000>Mayor</color>|<#00000000>Doctor</color>|<#00000000>Amnesiac</color>
 69211901		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ロケーター
 10000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	マーベリック
@@ -1145,7 +1134,7 @@
 704600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サンタクロース
 13840		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	SchrodingerCat	R	シュレディンガーの猫
 13841	13840	I	0	1,15,1	SchrodingerCat/Maximum
-13842	13840	B	1
+13842	13840	B	1		SchrodingerCat/CanBeforeSchrodingerCatWinTheCrewmate
 13843	13840	B	1
 13844	13840	B	0
 13845	13844	I	2	0,60,0.5
@@ -1159,7 +1148,7 @@
 69211401		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トロール
 705100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Tuna	R	マグロ
 705101	705100	I	0	1,15,1	Tuna/Maximum
-705102	705100	I	3	0,180,1
+705102	705100	I	3	0,180,1	Tuna/TunaStopTime
 705103	705100	I	5	0,60,1
 705110	705100	B	0
 705111	705110	B	1
@@ -1221,10 +1210,10 @@
 11600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Vulture	R	ヴァルチャー
 11601	11600	I	0	1,15,1	Vulture/Maximum
 11610	11600	B	1
-11611	11600	I	3	1,10,1
+11611	11600	I	3	1,10,1	Vulture/VultrueWinEatcount
 11612	11600	B	1		Vulture/CanVent
-11618	11612	I	30	0,60,0.5
-11619	11612	I	10	0,300,0.5
+11618	11612	I	30	0,60,0.5	Vulture/CanVent/EngineerCooldown
+11619	11612	I	10	0,300,0.5	Vulture/CanVent/EngineerInVentCooldown
 11613	11600	I	20	0,180,1
 11614	11600	I	1	1,10,1
 11615	11600	B	1
@@ -1234,7 +1223,7 @@
 11701	11700	I	0	1,15,1	Workaholic/Maximum
 11710	11700	B	1		Workaholic/WorkaholicCannotWinAtDeath
 11711	11700	I	60	0,180,0.5	Workaholic/VentCooldown
-11712	11700	B	0
+11712	11700	B	0		Workaholic/WorkaholicSeen
 11713	11712	B	0
 11714	11700	B	0		Workaholic/doOverride
 11715	11714	B	1
@@ -1349,7 +1338,7 @@
 12101	12100	I	0	1,15,1	Jackal/Maximum
 12102	12100	I	45	0,180,0.5	Jackal/KillCooldown
 12103	12100	B	1		Jackal/CanVent
-12104	12100	B	1
+12104	12100	B	1		Jackal/CanUseSabotage
 12106	12100	B	1		Jackal/ImpostorVision
 12107	12100	B	0
 12108	12107	I	30	0,180,0.5
@@ -1370,11 +1359,11 @@
 709801	709800	I	0	1,15,1	JackalBusker/Maximum
 709802	709800	I	45	0,180,0.5	JackalBusker/KillCooldown
 709803	709800	B	1		JackalBusker/CanVent
-709804	709800	B	1
+709804	709800	B	1		JackalBusker/CanUseSabotage
 709805	709800	B	1		JackalBusker/ImpostorVision
-709806	709800	I	15	0,120,1
-709807	709800	I	9	1,30,1
-709808	709800	I	40	0,20,0.05
+709806	709800	I	15	0,120,1	JackalBusker/Cooldown
+709807	709800	I	9	1,30,1	JackalBusker/BuskerGhostDuration
+709808	709800	I	40	0,20,0.05	JackalBusker/BuskerUseCount
 709809	709800	I	6	0,5,0.05
 710000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジャッカルポリス
 709700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ネクロジャッカル
@@ -1393,16 +1382,16 @@
 704418	704400	B	0		JackalHadouHo/JackalHadouHoKillJackal
 704419	704400	S	0	JackalHadouHoBeamColorRainbow|JackalHadouHoBeamColorSingle
 704420	704400	B	1		JackalHadouHo/CanVent
-704421	704400	B	0
+704421	704400	B	0		JackalHadouHo/CanUseSabotage
 704422	704400	B	1		JackalHadouHo/ImpostorVision
-704423	704400	B	1
-704424	704423	I	60	0,180,0.5
-704425	704423	B	1
-704426	704425	I	20	0,60,0.5
+704423	704400	B	1		JackalHadouHo/CanCreateSideKick
+704424	704423	I	60	0,180,0.5	JackalHadouHo/CanCreateSideKick/JackalHadouHoSidekickCooldown
+704425	704423	B	1		JackalHadouHo/TamaCanLoad
+704426	704425	I	20	0,60,0.5	JackalHadouHo/TamaLoadCooldown
 704428	704400	S	0	SuperCannonTypeRandom|SuperCannonTypeClassic|SuperCannonTypeBlackHole|SuperCannonTypeTwin|SuperCannonTypeDynamic|SuperCannonTypeCertainKill
-704429	704400	I	60	0,180,0.5
-704430	704423	I	0	0,180,0.5
-704431	704423	I	0	0,180,0.5
+704429	704400	I	60	0,180,0.5	JackalHadouHo/Cooldown
+704430	704423	I	0	0,180,0.5	JackalHadouHo/TamaVentCooldown
+704431	704423	I	0	0,180,0.5	JackalHadouHo/EngineerInVentCooldown
 19900		B	0		RandomMapsMode
 22110		B	0		MapOption_Airship/DisableAirshipMovingPlatform
 22200		B	0		CommsCamouflage
@@ -1463,3 +1452,4 @@
 23900		B	0		FixFirstKillCooldown
 23901		B	0		FirstTurnMeeting
 23902	23901	B	0		FirstTurnMeeting/FirstTurnMeetingCantability
+-1001	9300	I	0	0,0,1	MeetingSheriff/cantaskcount

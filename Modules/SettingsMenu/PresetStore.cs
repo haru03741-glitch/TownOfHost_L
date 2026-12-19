@@ -34,7 +34,8 @@ internal static class PresetStore
     private const int MaxText = 512 * 1024;       // 展開した後の上限
 
     public static string Dir => Path.GetFullPath("./TOHL_DATA/Presets/");
-    public static string ShareDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "TOHL_Presets");
+    // スマホにはデスクトップが無いので、ゲームのフォルダの中に置く
+    public static string ShareDir => OperatingSystem.IsAndroid() ? Path.GetFullPath("TOHL_Presets") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "TOHL_Presets");
 
     private static string PathOf(string name) => Path.Combine(Dir, name + ".txt");
 

@@ -53,7 +53,7 @@
 30		I	0	0,100,10	NormalShapeshifter	R	シェイプシフター
 31	30	I	0	1,3,1	NormalShapeshifter/Maximum
 63	30	I	30	0,180,0.5
-64	30	I	10	0,180,0.5
+64	30	I	10	0,180,0.5	NormalShapeshifter/ShapeshiftDuration
 23050		I	0	0,100,10	NormalViper	R	バイパー
 23051	23050	I	0	1,3,1	NormalViper/Maximum
 23054	23050	I	60	0,180,0.5
@@ -73,7 +73,7 @@
 3214	3210	B	0
 3211	3200	S	2	EvilTrackerTargetMode.Never|EvilTrackerTargetMode.OnceInGame|EvilTrackerTargetMode.EveryMeeting|EvilTrackerTargetMode.Always	EvilTracker/EvilTrackerTargetMode
 3215	3211	B	0
-3212	3211	B	0
+3212	3211	B	0		EvilTracker/EvilTrackerTargetMode/CanCreateMadmate
 3213	3200	B	0		EvilTracker/EvilTrackerCanSeeLastRoomInMeeting
 3300		I	0	0,100,10	Evilgambler	R	イビルギャンブラー
 3301	3300	I	0	1,3,1	Evilgambler/Maximum
@@ -241,7 +241,7 @@
 5700		I	0	0,100,10		R	イレイサー
 5900		I	0	0,100,10	ShapeMaster	R	シェイプマスター
 5901	5900	I	0	1,3,1	ShapeMaster/Maximum
-5910	5900	I	9	1,1000,1
+5910	5900	I	9	1,1000,1	ShapeMaster/ShapeMasterShapeshiftDuration
 5911	5900	B	0
 22500		I	0	0,100,10	ShapeKiller	R	シェイプキラー
 22501	22500	I	0	1,3,1	ShapeKiller/Maximum
@@ -268,8 +268,8 @@
 22400		I	0	0,100,10	CharismaStar	R	カリスマスター
 22401	22400	I	0	1,3,1	CharismaStar/Maximum
 22410	22400	I	55	2.5,180,0.5	CharismaStar/KillCooldown
-22411	22400	I	11	2.5,180,2.5
-22412	22400	I	2	1,10,1
+22411	22400	I	11	2.5,180,2.5	CharismaStar/CharismaStarGatherCooldown
+22412	22400	I	2	1,10,1	CharismaStar/CharismaStarGatherMaxCount
 22413	22400	B	1		CharismaStar/CharismaStarNotGatherPlayerKill
 22414	22400	B	1		CharismaStar/CharismaStarCanAllPlayerGather
 6000		I	0	0,100,10	Tairou	R	大狼
@@ -315,7 +315,7 @@
 7401	7400	I	1	0,15,1	Madmate/Maximum
 7410	7400	B	0
 7420	7400	B	0
-7421	7420	B	0
+7421	7420	B	0		Madmate/AddOnBuffAssign/Guesser
 7422	7421	I	2	1,15,1
 7423	7421	B	0
 7424	7421	I	0	1,15,1
@@ -323,41 +323,41 @@
 7426	7421	B	1
 7427	7421	B	0
 7428	7421	B	0
-7429	7420	B	0
-7430	7420	B	0
+7429	7420	B	0		Madmate/AddOnBuffAssign/AddWatch
+7430	7420	B	0		Madmate/AddOnBuffAssign/PlusVote
 7431	7430	I	0	1,99,1
-7432	7420	B	0
-7433	7420	B	0
+7432	7420	B	0		Madmate/AddOnBuffAssign/TieBreaker
+7433	7420	B	0		Madmate/AddOnBuffAssign/Autopsy
 7434	7433	B	1
-7435	7420	B	0
+7435	7420	B	0		Madmate/AddOnBuffAssign/Revenger
 7436	7435	B	1
 7437	7435	B	1
 7438	7435	B	1
 7439	7435	B	1
 7440	7420	B	0
 7441	7440	I	6	0.5,10,0.25
-7442	7420	B	0
+7442	7420	B	0		Madmate/AddOnBuffAssign/Guarding
 7443	7442	I	0	1,10,1
-7444	7420	B	0
+7444	7420	B	0		Madmate/AddOnBuffAssign/Management
 7445	7444	B	0
 7446	7445	B	0
 7447	7444	B	0
 7448	7444	B	0
-7449	7420	B	0
+7449	7420	B	0		Madmate/AddOnBuffAssign/AddSeer
 7450	7449	B	1
 7451	7420	B	0
-7452	7420	B	0
+7452	7420	B	0		Madmate/AddOnBuffAssign/AddLight
 7453	7420	B	0
 7454	7420	B	0
 7455	7420	B	0
-7456	7420	B	0
-7457	7420	B	0
+7456	7420	B	0		Madmate/AddOnDebuffAssign/InfoPoor
+7457	7420	B	0		Madmate/AddOnDebuffAssign/NonReport
 7458	7457	S	0	NotButton|NotReport|NonReportModeAll
 7459	7420	B	0
 7460	7420	B	0
-7461	7420	B	0
+7461	7420	B	0		Madmate/AddOnDebuffAssign/Clumsy
 7462	7420	B	0
-7463	7420	B	0
+7463	7420	B	0		Madmate/AddOnDebuffAssign/Sunglasses
 7464	7463	I	74	1,100,1
 7500		I	0	0,100,10	MadSnitch	R	マッドスニッチ
 7501	7500	I	0	1,15,1	MadSnitch/Maximum
@@ -366,11 +366,11 @@
 7513	7511	I	0	0,99,1
 7512	7500	I	1	0,99,1	MadSnitch/MadSnitchTaskTrigger
 7520	7500	B	0		MadSnitch/doOverride
-7521	7520	I	3	0,99,1
+7521	7520	I	3	0,99,1	MadSnitch/doOverride/assignCommonTasks
 7522	7520	I	3	0,99,1	MadSnitch/doOverride/roleLongTasksNum
 7523	7520	I	3	0,99,1	MadSnitch/doOverride/roleShortTasksNum
 7525	7500	B	0
-7526	7525	B	0
+7526	7525	B	0		MadSnitch/AddOnBuffAssign/Guesser
 7527	7526	I	2	1,15,1
 7528	7526	B	0
 7529	7526	I	0	1,15,1
@@ -378,41 +378,41 @@
 7531	7526	B	1
 7532	7526	B	0
 7533	7526	B	0
-7534	7525	B	0
-7535	7525	B	0
+7534	7525	B	0		MadSnitch/AddOnBuffAssign/AddWatch
+7535	7525	B	0		MadSnitch/AddOnBuffAssign/PlusVote
 7536	7535	I	0	1,99,1
-7537	7525	B	0
-7538	7525	B	0
+7537	7525	B	0		MadSnitch/AddOnBuffAssign/TieBreaker
+7538	7525	B	0		MadSnitch/AddOnBuffAssign/Autopsy
 7539	7538	B	1
-7540	7525	B	0
+7540	7525	B	0		MadSnitch/AddOnBuffAssign/Revenger
 7541	7540	B	1
 7542	7540	B	1
 7543	7540	B	1
 7544	7540	B	1
 7545	7525	B	0
 7546	7545	I	6	0.5,10,0.25
-7547	7525	B	0
+7547	7525	B	0		MadSnitch/AddOnBuffAssign/Guarding
 7548	7547	I	0	1,10,1
-7549	7525	B	0
+7549	7525	B	0		MadSnitch/AddOnBuffAssign/Management
 7550	7549	B	0
 7551	7550	B	0
 7552	7549	B	0
 7553	7549	B	0
-7554	7525	B	0
+7554	7525	B	0		MadSnitch/AddOnBuffAssign/AddSeer
 7555	7554	B	1
 7556	7525	B	0
-7557	7525	B	0
+7557	7525	B	0		MadSnitch/AddOnBuffAssign/AddLight
 7558	7525	B	0
 7559	7525	B	0
 7560	7525	B	0
-7561	7525	B	0
-7562	7525	B	0
+7561	7525	B	0		MadSnitch/AddOnDebuffAssign/InfoPoor
+7562	7525	B	0		MadSnitch/AddOnDebuffAssign/NonReport
 7563	7562	S	0	NotButton|NotReport|NonReportModeAll
 7564	7525	B	0
 7565	7525	B	0
-7566	7525	B	0
+7566	7525	B	0		MadSnitch/AddOnDebuffAssign/Clumsy
 7567	7525	B	0
-7568	7525	B	0
+7568	7525	B	0		MadSnitch/AddOnDebuffAssign/Sunglasses
 7569	7568	I	74	1,100,1
 7600		I	0	0,100,10	MadGuardian	R	マッドガーディアン
 7601	7600	I	0	1,15,1	MadGuardian/Maximum
@@ -420,7 +420,7 @@
 7613	7600	B	0
 7612	7600	I	1	0,99,1
 7620	7600	B	0		MadGuardian/doOverride
-7621	7620	I	3	0,99,1
+7621	7620	I	3	0,99,1	MadGuardian/doOverride/assignCommonTasks
 7622	7620	I	3	0,99,1	MadGuardian/doOverride/roleLongTasksNum
 7623	7620	I	3	0,99,1	MadGuardian/doOverride/roleShortTasksNum
 7700		I	0	0,100,10		R	マッドスーサイド
@@ -443,17 +443,17 @@
 8215	8200	B	1		MadAvenger/MadAvengerReserveTimeCanVent
 8216	8200	B	1		MadAvenger/MadAvengerCanSeeImpCount
 8220	8200	B	0		MadAvenger/doOverride
-8221	8220	I	3	0,99,1
+8221	8220	I	3	0,99,1	MadAvenger/doOverride/assignCommonTasks
 8222	8220	I	3	0,99,1	MadAvenger/doOverride/roleLongTasksNum
 8223	8220	I	3	0,99,1	MadAvenger/doOverride/roleShortTasksNum
 8300		I	0	0,100,10	MadJester	R	マッドジェスター
 8301	8300	I	0	1,15,1	MadJester/Maximum
 8309	8300	I	0	0,50,1
 8310	8300	B	0		MadJester/CanVent
-8311	8300	B	0
-8312	8311	I	3	0,99,1
-8313	8311	I	3	0,99,1
-8314	8311	I	3	0,99,1
+8311	8300	B	0		MadJester/MadJesterTaskCompWin/doOverride
+8312	8311	I	3	0,99,1	MadJester/MadJesterTaskCompWin/doOverride/assignCommonTasks
+8313	8311	I	3	0,99,1	MadJester/MadJesterTaskCompWin/doOverride/roleLongTasksNum
+8314	8311	I	3	0,99,1	MadJester/MadJesterTaskCompWin/doOverride/roleShortTasksNum
 22800		I	0	0,100,10		R	マッドベトレイヤー
 8400		I	0	0,100,10	MadWorker	R	マッドワーカー
 8401	8400	I	0	1,15,1	MadWorker/Maximum
@@ -461,7 +461,7 @@
 8410	8400	B	0		MadWorker/CanVent
 8412	8410	I	0	0,180,0.5	MadWorker/CanVent/VentCooldown
 8420	8400	B	0		MadWorker/doOverride
-8421	8420	I	3	0,99,1
+8421	8420	I	3	0,99,1	MadWorker/doOverride/assignCommonTasks
 8422	8420	I	3	0,99,1	MadWorker/doOverride/roleLongTasksNum
 8423	8420	I	3	0,99,1	MadWorker/doOverride/roleShortTasksNum
 25000		I	0	0,100,10		R	マッドウェア
@@ -469,12 +469,12 @@
 24000		I	0	0,100,10		R	保安官
 200		I	0	0,100,10	NormalEngineer	R	エンジニア
 201	200	I	0	1,15,1	NormalEngineer/Maximum
-403	200	I	30	0,180,0.5
-404	200	I	10	0,180,0.5
+403	200	I	30	0,180,0.5	NormalEngineer/VentCooldown
+404	200	I	10	0,180,0.5	NormalEngineer/VentMaxTime
 250		I	0	0,100,10	NormalScientist	R	科学者
 251	250	I	0	1,15,1	NormalScientist/Maximum
-503	250	I	30	0,180,0.5
-504	250	I	10	0,180,0.5
+503	250	I	30	0,180,0.5	NormalScientist/VitalCooldown
+504	250	I	10	0,180,0.5	NormalScientist/VitalBatteryDuration
 300		I	0	0,100,10	NormalTracker	R	トラッカー
 301	300	I	0	1,15,1	NormalTracker/Maximum
 603	300	I	30	0,180,0.5	NormalTracker/TrackerCooldown
@@ -490,8 +490,8 @@
 25100		I	0	0,100,10	NormalJudge	R	ジャッジ
 25101	25100	I	0	1,15,1	NormalJudge/Maximum
 50210	25100	I	1	0,99,1
-50211	25100	I	0	1,15,1
-50212	25100	B	1
+50211	25100	I	0	1,15,1	NormalJudge/JudgeAbilityCount
+50212	25100	B	1		NormalJudge/JudgeCanJudge.Madmate
 50213	25100	B	1
 50214	25100	B	1
 21200		I	0	0,100,10		R	ケーキ屋
@@ -554,14 +554,14 @@
 8815	8800	B	1		Sheriff/SheriffCanKillAllAlive
 8813	8800	B	1		Sheriff/SheriffCanKill.Madmate
 8814	8800	S	0	SheriffCanKillAll|SheriffCanKillSeparately	Sheriff/SheriffCanKillNeutrals
-8830	8814	B	1
-8831	8814	B	1
-8832	8814	B	1
-8833	8814	B	1
-8834	8814	B	1
-8835	8814	B	1
-8836	8814	B	1
-8837	8814	B	1
+8830	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Arsonist
+8831	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Egoist
+8832	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jester
+8833	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Opportunist
+8834	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlagueDoctor
+8835	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Terrorist
+8836	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Executioner
+8837	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jackal
 8838	8814	B	1
 8839	8814	B	1
 8840	8814	B	1
@@ -569,7 +569,7 @@
 8842	8814	B	1
 8843	8814	B	1
 8844	8814	B	1
-8845	8814	B	1
+8845	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 8846	8814	B	1
 8847	8814	B	1
 8848	8814	B	1
@@ -581,12 +581,12 @@
 8854	8814	B	1
 8855	8814	B	1
 8856	8814	B	1
-8857	8814	B	1
+8857	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Vulture
 8858	8814	B	1
 8859	8814	B	1
 8860	8814	B	1
 8861	8814	B	1
-8862	8814	B	1
+8862	8814	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalWolf
 8863	8814	B	1
 8864	8814	B	1
 8865	8814	B	1
@@ -610,12 +610,12 @@
 9100		I	0	0,100,10		R	狼少年
 9200		I	0	0,100,10	FortuneTeller	R	占い師
 9201	9200	I	0	1,15,1	FortuneTeller/Maximum
-9210	9200	I	0	1,99,1
+9210	9200	I	0	1,99,1	FortuneTeller/FortuneTellerNumOfForecast
 9211	9200	S	1	NomalVote|SelfVote
 9217	9200	B	0
 9212	9200	B	1
-9213	9200	B	1
-9214	9200	I	5	0,99,1
+9213	9200	S	1	ColoredOn|ColoredOff	FortuneTeller/FortuneTellerConfirmCamp
+9214	9200	I	5	0,99,1	FortuneTeller/TaskTrigger
 9215	9200	I	0	0,99,1
 9216	9200	B	0
 9300		I	0	0,100,10		R	ぽんこつ占い師
@@ -647,9 +647,9 @@
 24412	24400	I	60	0,180,0.5	Analyzer/Cooldown
 24413	24400	I	5	0,99,1	Analyzer/cantaskcount
 24414	24400	B	0		Analyzer/AbilityAwakening
-24415	24400	B	1
-24416	24400	B	1
-24417	24400	B	1
+24415	24400	B	1		Analyzer/AnalyzerUsetoImpostor
+24416	24400	B	1		Analyzer/AnalyzerUsetoCrewmate
+24417	24400	B	1		Analyzer/AnalyzerUsetoNeutral
 9900		I	0	0,100,10	UltraStar	R	ウルトラスター
 9901	9900	I	0	1,15,1	UltraStar/Maximum
 9909	9900	I	8	0,5,0.25	UltraStar/AddSpeed
@@ -668,7 +668,7 @@
 10400		I	0	0,100,10	Bait	R	ベイト
 10401	10400	I	0	1,15,1	Bait/Maximum
 10409	10400	B	1
-10412	10400	I	6	0,180,0.5
+10412	10400	I	6	0,180,0.5	Bait/BaitWaitTime
 10413	10400	I	6	0,180,0.5
 10410	10400	B	0
 10411	10410	I	4	1,255,1
@@ -679,7 +679,7 @@
 21101	21100	I	0	1,15,1	King/Maximum
 21110	21100	I	2	1,15,1	King/KingExileVoteCount
 21111	21100	I	5	0,15,1	King/KingExileCrewDies
-21112	21100	S	3	Kill|Suicide|Revenge|FollowingSuicide
+21112	21100	S	3	DeathReason.Kill|DeathReason.Suicide|DeathReason.Revenge|DeathReason.FollowingSuicide	King/KingDeathReason
 21113	21100	I	5	0,15,1	King/KingAddon
 21114	21100	I	5	0,15,1	King/KingRole
 21115	21100	B	1		King/KingCanGuesser
@@ -695,12 +695,12 @@
 10912	10900	B	0		Snitch/SnitchCanFindNeutralKiller
 10913	10900	I	1	0,10,1	Snitch/SnitchRemainingTaskFound
 10920	10900	B	0		Snitch/doOverride
-10921	10920	I	3	0,99,1
+10921	10920	I	3	0,99,1	Snitch/doOverride/assignCommonTasks
 10922	10920	I	3	0,99,1	Snitch/doOverride/roleLongTasksNum
 10923	10920	I	3	0,99,1	Snitch/doOverride/roleShortTasksNum
 11100		I	0	0,100,10	Doctor	R	ドクター
 11101	11100	I	0	1,15,1	Doctor/Maximum
-11110	11100	I	5	0,10,1
+11110	11100	I	5	0,10,1	Doctor/DoctorHasVital/DoctorTaskCompletedBatteryCharge
 11111	11100	B	0
 11000		I	0	0,100,10	Seer	R	シーア
 11001	11000	I	0	1,15,1	Seer/Maximum
@@ -761,7 +761,7 @@
 12918	12914	I	60	0,180,0.5
 12919	12914	B	0
 12920	12900	B	1
-12921	12920	B	0
+12921	12920	B	0		Jackal/AddOnBuffAssign/Guesser
 12922	12921	I	2	1,15,1
 12923	12921	B	0
 12924	12921	I	0	1,15,1
@@ -769,41 +769,41 @@
 12926	12921	B	1
 12927	12921	B	0
 12928	12921	B	0
-12929	12920	B	0
-12930	12920	B	0
+12929	12920	B	0		Jackal/AddOnBuffAssign/AddWatch
+12930	12920	B	0		Jackal/AddOnBuffAssign/PlusVote
 12931	12930	I	0	1,99,1
-12932	12920	B	0
-12933	12920	B	0
+12932	12920	B	0		Jackal/AddOnBuffAssign/TieBreaker
+12933	12920	B	0		Jackal/AddOnBuffAssign/Autopsy
 12934	12933	B	1
-12935	12920	B	0
+12935	12920	B	0		Jackal/AddOnBuffAssign/Revenger
 12936	12935	B	1
 12937	12935	B	1
 12938	12935	B	1
 12939	12935	B	1
 12940	12920	B	0
 12941	12940	I	6	0.5,10,0.25
-12942	12920	B	0
+12942	12920	B	0		Jackal/AddOnBuffAssign/Guarding
 12943	12942	I	0	1,10,1
-12944	12920	B	0
+12944	12920	B	0		Jackal/AddOnBuffAssign/Management
 12945	12944	B	0
 12946	12945	B	0
 12947	12944	B	0
 12948	12944	B	0
-12949	12920	B	0
+12949	12920	B	0		Jackal/AddOnBuffAssign/AddSeer
 12950	12949	B	1
 12951	12920	B	0
-12952	12920	B	1
+12952	12920	B	1		Jackal/AddOnBuffAssign/AddLight
 12953	12920	B	1
 12954	12920	B	0
 12955	12920	B	0
-12956	12920	B	0
-12957	12920	B	0
+12956	12920	B	0		Jackal/AddOnDebuffAssign/InfoPoor
+12957	12920	B	0		Jackal/AddOnDebuffAssign/NonReport
 12958	12957	S	0	NotButton|NotReport|NonReportModeAll
 12959	12920	B	0
 12960	12920	B	0
-12961	12920	B	0
+12961	12920	B	0		Jackal/AddOnDebuffAssign/Clumsy
 12962	12920	B	0
-12963	12920	B	0
+12963	12920	B	0		Jackal/AddOnDebuffAssign/Sunglasses
 12964	12963	I	74	1,100,1
 13000		I	0	0,100,10		R	ジャッカルエイリアン
 21400		I	0	0,100,10		R	ジャッカルマフィア
@@ -870,7 +870,7 @@
 13701	13700	I	0	1,1,1	Egoist/Maximum
 13709	13700	I	1	0,50,1	Egoist/SoloWinOption
 13710	13700	I	50	0,180,0.5	Egoist/KillCooldown
-13711	13700	B	0
+13711	13700	B	0		Egoist/CanCreateMadmate
 13712	13700	B	0
 13713	13700	B	0
 13714	13713	B	0
@@ -969,17 +969,17 @@
 14612	14600	I	3	0,255,1	Vulture/VultrueCanSeeKillFlushTaskCount
 14613	14600	I	5	0,255,1	Vulture/VultrueCanSeeOnikuArrowTaskCount
 14620	14600	B	0		Vulture/doOverride
-14621	14620	I	3	0,99,1
+14621	14620	I	3	0,99,1	Vulture/doOverride/assignCommonTasks
 14622	14620	I	3	0,99,1	Vulture/doOverride/roleLongTasksNum
 14623	14620	I	3	0,99,1	Vulture/doOverride/roleShortTasksNum
 14700		I	0	0,100,10	Workaholic	R	ワーカホリック
 14701	14700	I	0	1,15,1	Workaholic/Maximum
 14710	14700	I	1	0,50,1	Workaholic/SoloWinOption
 14711	14700	B	0
-14712	14711	I	0	0,180,2.5
-14713	14700	B	0
+14712	14711	I	0	0,180,2.5	Workaholic/VentCooldown
+14713	14700	S	0	ColoredOn|ColoredOff	Workaholic/WorkaholicCannotWinAtDeath
 14720	14700	B	0		Workaholic/doOverride
-14721	14720	I	3	0,99,1
+14721	14720	I	3	0,99,1	Workaholic/doOverride/assignCommonTasks
 14722	14720	I	3	0,99,1	Workaholic/doOverride/roleLongTasksNum
 14723	14720	I	3	0,99,1	Workaholic/doOverride/roleShortTasksNum
 14800		I	0	0,100,10		R	サンタクロース
@@ -995,7 +995,7 @@
 15409	15400	I	1	0,50,1	Terrorist/SoloWinOption
 15410	15400	B	0		Terrorist/CanTerroristSuicideWin
 15420	15400	B	0		Terrorist/doOverride
-15421	15420	I	3	0,99,1
+15421	15420	I	3	0,99,1	Terrorist/doOverride/assignCommonTasks
 15422	15420	I	3	0,99,1	Terrorist/doOverride/roleLongTasksNum
 15423	15420	I	3	0,99,1	Terrorist/doOverride/roleShortTasksNum
 15500		I	0	0,100,10		R	裏切者
@@ -1032,7 +1032,7 @@
 20109	20100	B	0
 20110	20109	A	0
 20105	20100	B	0
-20106	20100	B	0
+20106	20100	B	0		Lovers/LoversAddWin
 20107	20100	I	6	0,50,1
 20108	20100	B	0
 20200		I	0	0,100,10		R	レッドラバーズ
@@ -1044,10 +1044,10 @@
 19100		I	0	0,100,10		R	天邪鬼
 19400		I	0	0,100,10	LastImpostor	R	ラストインポスター
 19401	19400	I	0	1,1,1	LastImpostor/Maximum
-19407	19400	S	3	ColoredOff|GiveKillcoolShort|AllGiveKillCoolShort|ColoredOn
-19408	19407	I	15	0,180,1
+19407	19400	S	3	ColoredOff|GiveKillcoolShort|AllGiveKillCoolShort|ColoredOn	LastImpostor/LastImpostorChangeKillCooldown
+19408	19407	I	15	0,180,1	LastImpostor/LastImpostorChangeKillCooldown/KillCooldown
 19405	19400	S	0	KDShort|KDMidium|KDLong
-19411	19400	B	0
+19411	19400	B	0		LastImpostor/AddOnBuffAssign/Guesser
 19412	19411	I	2	1,15,1
 19409	19411	B	0
 19413	19411	I	0	1,15,1
@@ -1055,17 +1055,17 @@
 19416	19411	B	1
 19417	19411	B	0
 19418	19411	B	0
-19419	19400	B	0
+19419	19400	B	0		LastImpostor/AddOnBuffAssign/Management
 19420	19419	B	0
 19421	19420	B	0
 19422	19419	B	0
 19423	19419	B	0
-19424	19400	B	0
-19425	19400	B	0
+19424	19400	B	0		LastImpostor/AddOnBuffAssign/AddWatch
+19425	19400	B	0		LastImpostor/AddOnBuffAssign/AddSeer
 19426	19425	B	1
-19427	19400	B	0
+19427	19400	B	0		LastImpostor/AddOnBuffAssign/Autopsy
 19428	19427	B	1
-19429	19400	B	0
+19429	19400	B	0		LastImpostor/AddOnBuffAssign/TieBreaker
 19430	19400	B	0
 19800		I	0	0,100,10		R	ラストニュートラル
 19300		I	0	0,100,10	Workhorse	R	ワークホース
@@ -1077,30 +1077,30 @@
 23700		I	0	0,100,10		R	スタック
 16900		I	0	0,100,10	Guesser	R	ゲッサー
 16901	16900	I	0	1,15,1	Guesser/Maximum
-16910	16900	I	15	0,15,1
+16910	16900	I	15	0,15,1	Guesser/TeamCrewmateMaximum
 16911	16910	A	0
-16912	16900	I	3	0,3,1
+16912	16900	I	3	0,3,1	Guesser/TeamImpostorMaximum
 16913	16912	A	0
-16914	16900	I	15	0,15,1
+16914	16900	I	15	0,15,1	Guesser/MadmateMaximum
 16915	16914	A	0
-16916	16900	I	15	0,15,1
+16916	16900	I	15	0,15,1	Guesser/NeutralMaximum
 16917	16916	A	0
 16949	16900	I	2	1,15,1	Guesser/CanGuessTime
 16950	16900	I	0	1,15,1	Guesser/OwnCanGuessTime
-16953	16900	B	1
-16954	16900	B	1
-16955	16900	B	0
-16957	16900	B	1
-16958	16900	B	1
-16959	16900	B	0
-16960	16900	B	0
-16962	16900	B	1
-16963	16900	B	1
-16964	16900	B	1
-16965	16900	B	0
-16967	16900	B	1
-16968	16900	B	0
-16969	16900	B	0
+16953	16900	B	1		Guesser/CCanGuessVanilla
+16954	16900	B	1		Guesser/CCanGuessNakama
+16955	16900	B	0		Guesser/CCanWhiteCrew
+16957	16900	B	1		Guesser/ICanGuessVanilla
+16958	16900	B	1		Guesser/ICanGuessNakama
+16959	16900	B	0		Guesser/ICanGuessTaskDoneSnitch
+16960	16900	B	0		Guesser/ICanWhiteCrew
+16962	16900	B	1		Guesser/MCanGuessVanilla
+16963	16900	B	1		Guesser/MCanGuessNakama
+16964	16900	B	1		Guesser/MCanGuessTaskDoneSnitch
+16965	16900	B	0		Guesser/MCanWhiteCrew
+16967	16900	B	1		Guesser/NCanGuessVanilla
+16968	16900	B	0		Guesser/NCanGuessTaskDoneSnitch
+16969	16900	B	0		Guesser/NCanWhiteCrew
 17800		I	0	0,100,10		R	シリアル
 17100		I	0	0,100,10		R	マジックハンド
 24600		I	0	0,100,10		R	パワフル
@@ -1372,3 +1372,6 @@
 111004	111000	B	0		CommnTaskResetAssing
 111005	111000	B	0		CanseeVoteresult
 111006	111000	B	1		OutroCrewWinreasonchenge
+-1001	9200	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1002	9200	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1003	14700	S	0	ColoredOff	Workaholic/WorkaholicSeen

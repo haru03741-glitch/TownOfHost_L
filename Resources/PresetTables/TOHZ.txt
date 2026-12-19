@@ -2,7 +2,6 @@
 500		B	0		EnableGM
 510	500	B	0		EnableGM/GMAutoChat
 520	500	B	0		EnableGM/GMAutoPossess
-521	520	B	0		EnableGM/GMAutoPossess/GMAutoPossessAliveOnly/GMAutoPossessPreferImpostor
 540	500	B	1		EnableGM/GMCanSeeRoles
 541	500	B	1		EnableGM/GMCanSeeTaskProgress
 542	500	B	1		EnableGM/GMCanSeeVotes
@@ -274,18 +273,18 @@
 31504	31500	I	0	1,15,1	NormalJudge/JudgeAbilityCount
 31505	31500	B	1		NormalJudge/JudgeCanJudge.Madmate
 31506	31500	S	0	SheriffCanKillAll|SheriffCanKillSeparately	NormalJudge/JudgeCanJudgeNeutrals
-31530	31506	B	1
-31531	31506	B	1
-31532	31506	B	1
-31533	31506	B	1
-31534	31506	B	1
-31535	31506	B	1
-31536	31506	B	1
-31537	31506	B	1
-31538	31506	B	1
-31539	31506	B	1
-31540	31506	B	1
-31541	31506	B	1
+31530	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Arsonist
+31531	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Egoist
+31532	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Jester
+31533	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Opportunist
+31534	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.SchrodingerCatKiller
+31535	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Terrorist
+31536	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Executioner
+31537	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Jackal
+31538	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.JSidekick
+31539	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.JClient
+31540	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.JackalHadouHo
+31541	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Workaholic
 31542	31506	B	1
 31543	31506	B	1
 31544	31506	B	1
@@ -293,25 +292,25 @@
 31546	31506	B	1
 31547	31506	B	1
 31548	31506	B	1
-31549	31506	B	1
+31549	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Depraver
 31550	31506	B	1
 31551	31506	B	1
 31552	31506	B	1
 31553	31506	B	1
 31554	31506	B	1
 31555	31506	B	1
-31556	31506	B	1
-31557	31506	B	1
-31558	31506	B	1
-31559	31506	B	1
+31556	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.DarkHide
+31557	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.LoveCutter
+31558	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.PlatonicLover
+31559	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Totocalcio
 31560	31506	B	1
-31561	31506	B	1
-31562	31506	B	1
+31561	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.God
+31562	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Spectre
 31563	31506	B	1
-31564	31506	B	1
-31565	31506	B	1
-31566	31506	B	1
-31567	31506	B	1
+31564	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Ogre
+31565	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Pirate
+31566	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.Gang
+31567	31506	B	1		NormalJudge/JudgeCanJudgeNeutrals/JudgeCanJudge.ChainShifter
 31568	31506	B	1
 31569	31506	B	1
 31570	31506	B	1
@@ -335,18 +334,18 @@
 32015	32000	B	1		Sheriff/SheriffCanKillAllAlive
 32013	32000	B	1		Sheriff/SheriffCanKill.Madmate
 32014	32000	S	0	SheriffCanKillAll|SheriffCanKillSeparately	Sheriff/SheriffCanKillNeutrals
-32030	32014	B	1
-32031	32014	B	1
-32032	32014	B	1
-32033	32014	B	1
-32034	32014	B	1
-32035	32014	B	1
-32036	32014	B	1
-32037	32014	B	1
-32038	32014	B	1
-32039	32014	B	1
-32040	32014	B	1
-32041	32014	B	1
+32030	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Arsonist
+32031	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Egoist
+32032	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jester
+32033	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Opportunist
+32034	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCatKiller
+32035	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Terrorist
+32036	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Executioner
+32037	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Jackal
+32038	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JSidekick
+32039	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JClient
+32040	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalHadouHo
+32041	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Workaholic
 32042	32014	B	1
 32043	32014	B	1
 32044	32014	B	1
@@ -354,25 +353,25 @@
 32046	32014	B	1
 32047	32014	B	1
 32048	32014	B	1
-32049	32014	B	1
+32049	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Depraver
 32050	32014	B	1
 32051	32014	B	1
 32052	32014	B	1
 32053	32014	B	1
 32054	32014	B	1
 32055	32014	B	1
-32056	32014	B	1
-32057	32014	B	1
-32058	32014	B	1
-32059	32014	B	1
+32056	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide
+32057	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.LoveCutter
+32058	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlatonicLover
+32059	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Totocalcio
 32060	32014	B	1
-32061	32014	B	1
-32062	32014	B	1
+32061	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.God
+32062	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spectre
 32063	32014	B	1
-32064	32014	B	1
-32065	32014	B	1
-32066	32014	B	1
-32067	32014	B	1
+32064	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Ogre
+32065	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Pirate
+32066	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Gang
+32067	32014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.ChainShifter
 32068	32014	B	1
 32069	32014	B	1
 32070	32014	B	1
@@ -585,9 +584,9 @@
 51310	51300	I	11	2.5,180,2.5	JackalHadouHo/KillCooldown
 51311	51300	B	1		JackalHadouHo/CanVent
 51312	51300	B	1		JackalHadouHo/ImpostorVision
-51313	51300	B	1
-51314	51300	I	7	2.5,180,2.5
-51315	51300	I	5	0.5,15,0.5
+51313	51300	B	1		JackalHadouHo/CanCreateSideKick
+51314	51300	I	7	2.5,180,2.5	JackalHadouHo/Cooldown
+51315	51300	I	5	0.5,15,0.5	JackalHadouHo/JackalHadouHoChargeTime
 51316	51300	B	1
 51800		I	0	0,100,10	Spectre	R	妖狐
 51801	51800	I	0	1,1,1	Spectre/Maximum
@@ -712,7 +711,7 @@
 62500		I	0	0,100,10		R	ジンジャーマン
 62600		I	0	0,100,10	Depraver	R	デプラバー
 62601	62600	I	0	1,15,1	Depraver/Maximum
-62610	62600	S	0	Opportunist|Neet|Jester|Scarlet
+62610	62600	S	0	Opportunist|Neet|Jester|Scarlet	Depraver/DepraverFailRole
 62611	62600	B	1
 62800		I	0	0,100,10		RN	アーキビスト
 62900		I	0	0,100,10		R	ノックアウター
