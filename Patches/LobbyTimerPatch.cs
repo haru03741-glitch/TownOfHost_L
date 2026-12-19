@@ -1,5 +1,4 @@
 using HarmonyLib;
-using TownOfHostL.Attributes;
 
 namespace TownOfHostL.Patches;
 
@@ -24,14 +23,40 @@ internal static class LobbyTimerPatch
     }
 
 #if ANDROID
-    // Android の本編は RPC の受信処理からこの関数を this なしで (末尾呼び出しで) 呼ぶ。this を読まないフックで当て、
-    // this はロビーの本体から取る。引数は x1 = 残りの秒数・x2 = 延長できるか・x3 = ホスト・x4 = 延長の番号・x5 = 延長する秒数
-    [PluginModuleInitializer]
-    public static void HookAndroid()
-        => Platform.ThislessHook.AddPostfix(AccessTools.Method(typeof(LobbyBehaviour), nameof(LobbyBehaviour.HandleLobbyTimerExtensionRequest)), static (in Platform.ThislessHook.Args a, ref nint _) =>
+    // Android の本編の HandleLobbyTimerExtensionRequest は残りの秒数しか読まず、受信処理は延長の可否・番号・秒数を読み捨てる
+    // (しかも this を入れずに末尾呼び出しで呼ぶ)。延長に要る値は、this の渡る受信処理 (HandleRpc) で RPC を複製して読む。
+    // RPC 60 の中身: 残りの秒数 (packed int)・延長できるか (bool)・できる時だけ ホスト・延長の番号・延長する秒数 (packed int)
+    const byte LobbyTimerRpc = 60;
+
+    [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+    static class AndroidRpcPatch
+    {
+        public static void Postfix(LobbyBehaviour __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] Hazel.MessageReader reader)
         {
-            if (!TownOfHostL.Core.Modes.PatchBundleSet.Live.HasFlag(TownOfHostL.Core.Modes.PatchBundles.Core)) return;
-            Postfix(LobbyBehaviour.Instance, a.Int(1), a.Bool(2), a.Int(4), a.Int(5));
-        });
+            if (callId != LobbyTimerRpc || reader == null) return;
+            int remaining, extensionId = 0, extendedSeconds = 0;
+            bool available;
+            var r = Hazel.MessageReader.Get(reader);
+            try
+            {
+                remaining = r.ReadPackedInt32();
+                available = r.ReadBoolean();
+                if (available)
+                {
+                    r.ReadPackedInt32();
+                    extensionId = r.ReadPackedInt32();
+                    extendedSeconds = r.ReadPackedInt32();
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Logger.Warn($"ロビーの時間の RPC を読めない: {ex.Message}", "LobbyTimer");
+                return;
+            }
+            finally { r.Recycle(); }
+            LobbyTimerPatch.Postfix(__instance, remaining, available, extensionId, extendedSeconds);
+        }
+    }
 #endif
 }
