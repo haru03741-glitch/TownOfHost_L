@@ -71,6 +71,8 @@ public static class WebLink
         {
             if (!BugReport.SendsToDeveloper) { reply(GetString("WebLink.NoServer")); return; }
             if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
+            // 公式サーバー以外では、フレンドコードを客が名乗った値のまま使えることがあり、他人のフレンドコードを結べてしまう (最初の await より前なのでメインスレッド)
+            if (!Net.OfficialServer.IsConfirmed) { reply(GetString("WebLink.OfficialOnly")); return; }
             var key = RelayKey.Of(hostFc ?? fc);
             var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key });
             using var content = new StringContent(body, Encoding.UTF8, "application/json");

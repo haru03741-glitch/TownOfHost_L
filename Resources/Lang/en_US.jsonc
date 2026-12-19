@@ -10377,6 +10377,7 @@
   "WebLink.TooFast": "Please wait a moment before trying again.",
   "WebLink.Blocked": "This account can't be linked.",
   "WebLink.NoServer": "Account linking isn't available right now.",
+  "WebLink.OfficialOnly": "Account linking only works in rooms on the official servers.",
   "CommandUsage.Title": "[number|o(ff)|d(raw)|a(ttr)|al(l)|c(ode)|t(rade)]",
   "CmdHelp.title": "Show your titles and choose the one shown above your name",
   "Title.Header": "Title",

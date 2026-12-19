@@ -25,6 +25,25 @@ public static class OfficialServer
         }
     }
 
+    // 公式サーバーの部屋にいると確かめられた時だけ true (判定できない時は false)。
+    // フレンドコードはそれを公式サーバーが確かめた時だけ本人の物と言えるので、フレンドコードを本人確認に使う所で見る。
+    public static bool IsConfirmed
+    {
+        get
+        {
+            try
+            {
+                if (AmongUsClient.Instance == null || AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame || !AmongUsClient.Instance.AmConnected) return false;
+                var ping = ServerManager.Instance?.CurrentRegion?.PingServer;
+                return !string.IsNullOrEmpty(ping) && ping.EndsWith("among.us", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+
     // 選んでいるリージョンが公式かどうか。まだ接続していない画面 (部屋探しなど) でも使える。
     public static bool IsOfficialRegion
     {

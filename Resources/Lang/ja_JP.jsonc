@@ -10810,6 +10810,7 @@
   "WebLink.TooFast": "続けて打てません。少し待ってからもう一度打ってください。",
   "WebLink.Blocked": "このアカウントは結べません。",
   "WebLink.NoServer": "今はアカウントの連携を使えません。",
+  "WebLink.OfficialOnly": "アカウントの連携は、公式サーバーの部屋でだけ使えます。",
   "CommandUsage.Title": "[番号|o(ff)|d(raw)|a(ttr)|al(l)|c(ode)|t(rade)]",
   "CmdHelp.title": "自分の二つ名を見る・名前の上に出す二つ名を選ぶ",
   "Title.Header": "二つ名",
