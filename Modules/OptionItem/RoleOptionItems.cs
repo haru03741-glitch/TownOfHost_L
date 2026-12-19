@@ -207,10 +207,11 @@ public class OverrideKilldistance
 {
     public static Dictionary<CustomRoles, OverrideKilldistance> AllData = new();
     public OptionItem Killdistance;
-    public enum KillDistance { KDShort, KDMidium, KDLong }
+    /// <summary>KDRoom は本編の「キル可能距離」のまま</summary>
+    public enum KillDistance { KDShort, KDMidium, KDLong, KDRoom }
     public OverrideKilldistance(TabGroup tab, CustomRoles role)
     {
-        Killdistance = StringOptionItem.Create("Killdistance", EnumHelper.GetAllNames<KillDistance>(), 0, tab, false)
+        Killdistance = StringOptionItem.Create("Killdistance", EnumHelper.GetAllNames<KillDistance>(), (int)KillDistance.KDRoom, tab, false)
             .SetParent(CustomRoleSpawnChances[role]);
         AllData.TryAdd(role, this);
     }
@@ -222,7 +223,7 @@ public class OverrideKilldistance
         distance = 0;
         if (!AllData.TryGetValue(role, out var data)) return false;
         distance = data.Killdistance.GetValue();
-        return true;
+        return distance < (int)KillDistance.KDRoom;
     }
 }
 

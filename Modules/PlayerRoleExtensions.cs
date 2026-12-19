@@ -240,7 +240,8 @@ public static class PlayerRoleExtensions
     {
         // 鬼の体の差し替えの窓の間は GameManager が無い (キルも止めている)
         if (!GameManager.Instance) return null;
-        float killdis = NormalGameOptionsV12.KillDistances[Mathf.Clamp(GameManager.Instance.LogicOptions.currentGameOptions.GetInt(Int32OptionNames.KillDistance), 0, 2)];
+        if (!OverrideKilldistance.TryGet(pc.GetCustomRole(), out int distanceIndex)) distanceIndex = GameManager.Instance.LogicOptions.currentGameOptions.GetInt(Int32OptionNames.KillDistance);
+        float killdis = NormalGameOptionsV12.KillDistances[Mathf.Clamp(distanceIndex, 0, 2)];
         if (pc.Data.IsDead || pc.inVent) return null;
         var roletype = pc.GetCustomRole().GetCustomRoleTypes();
         Vector2 psi = pc.GetTruePosition();

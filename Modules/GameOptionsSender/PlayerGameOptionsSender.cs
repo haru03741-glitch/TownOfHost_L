@@ -263,6 +263,7 @@ namespace TownOfHostL.Modules
                 CatchCat.CatPlayer.ApplyGameOptions(player, opt);
             }
 
+            if (OverrideKilldistance.TryGet(role, out int killDistance)) opt.SetInt(Int32OptionNames.KillDistance, killDistance);
             var roleClass = player.GetRoleClass();
             roleClass?.ApplyGameOptions(opt);
             var noisemaker = Main.AllPlayerControls.FirstOrDefault(pc =>

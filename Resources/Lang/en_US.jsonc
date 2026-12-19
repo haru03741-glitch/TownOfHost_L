@@ -5437,6 +5437,7 @@
   "KDShort": "Short",
   "KDMidium": "Midium",
   "KDLong": "Long",
+  "KDRoom": "Game Setting",
   "ChKilldis": "Not Kill Role Chenge Killdistance",
   "TellerCanSeeRolename": "Check results during task turn",
   "TellRole": "Tell the role, not the team",
