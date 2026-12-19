@@ -323,6 +323,8 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - 配布物に入れる Il2CppInterop (フィールドの書き込みを write barrier に通す版。`tools/Il2CppInterop/il2cppinterop.patch` を当ててソースから作る)
 - [Mersenne Twister](http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html) (松本眞・西村拓士、BSD-3-Clause)
   - 乱数のメルセンヌ・ツイスタ (著作権表示と許諾文は `Modules/Random/MersenneTwister.cs` の先頭)
+- [Freesound](https://freesound.org) (CC0)
+  - 波動砲の発射音 (`Resources/Sounds/hadouho_fire.wav`) に重ねた録音 6 本: SamsterBirdies [580040](https://freesound.org/s/580040/)・CHallSmith [870746](https://freesound.org/s/870746/)・magnuswaker [528258](https://freesound.org/s/528258/)・The_Chemical_Workshop [403253](https://freesound.org/s/403253/)・el_boss [853286](https://freesound.org/s/853286/)・Robo9418 [841831](https://freesound.org/s/841831/)
 - (Skeld.net)
   - エスカレーショナー/Escalation Gamemode・シンクロカラーモード/twin,50-50,clone Gamemode
 - 中国語翻訳: fivefirex・ZeMingOH233

@@ -38,6 +38,16 @@ Mersenne Twister (MT19937) inside TownOfHost_L.dll
   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+Freesound recordings inside TownOfHost_L.dll
+  Resources/Sounds/hadouho_fire.wav mixes these recordings from Freesound (https://freesound.org), all CC0 1.0
+  (https://creativecommons.org/publicdomain/zero/1.0/), with synthesized sound:
+    580040 "Gun / Cannon / Explosion" by SamsterBirdies
+    870746 "Cannon Fires, Take 3, Quarter Speed, Debris" by CHallSmith
+    528258 "Missile Blast 1" by magnuswaker
+    403253 "Taser/High Voltage discharge in glass tube" by The_Chemical_Workshop
+    853286 "Tesla Tower Zap - Electric Zap Short - Game SFX" by el_boss
+    841831 "Deep Explosion with Falling Debris" by Robo9418
+
 Among Us artwork inside TownOfHost_L.dll
   Resources/SpawnMap_*.png (the game's map images) and Resources/Footage/*.jpg (frames recorded from the
   game) are Among Us artwork, copyright Innersloth LLC. They are not covered by the GPL-3.0 license of
