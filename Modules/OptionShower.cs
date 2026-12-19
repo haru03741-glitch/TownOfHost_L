@@ -72,7 +72,7 @@ namespace TownOfHostL
         static string ComposePage()
         {
             if (currentPage >= pages.Count) currentPage = pages.Count - 1; //現在のページが最大ページ数を超えていれば最後のページに修正
-            return $"{pages[currentPage]}{GetString("PressTabToNextPage")}({currentPage + 1}/{pages.Count})";
+            return $"{pages[currentPage]}{GetString(Platform.PlatformInfo.Touch ? "TapPanelToNextPage" : "PressTabToNextPage")}({currentPage + 1}/{pages.Count})";
         }
         static void BuildPages(string hudText)
         {
