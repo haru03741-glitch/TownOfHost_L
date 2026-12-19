@@ -1316,7 +1316,7 @@ public static partial class Options
 
         if (!AddOnRoleOptions.ContainsKey(key))
         {
-            var newOption = StringOptionItem.Create(role.ToString(), new[] { "ColoredOff", "ColoredOn" }, defaultValue ? 1 : 0, tab, true);
+            var newOption = StringOptionItem.Create(role.ToString(), new[] { "ColoredOff", "ColoredOn" }, defaultValue ? 1 : 0, tab, false);
             if (parent != null)
             {
                 newOption.SetParent(parent);

@@ -80,6 +80,18 @@ internal static class PresetStore
             if (!o.IsSingleValue && o is not PresetOptionItem) yield return o;
     }
 
+    // 役職に付ける属性の中身が入っていない頃のプリセットか (付けるスイッチだけが入っている)。読む時は今の中身を残す
+    private static bool LacksAddons(OptionItem o, Dictionary<string, int> values, Dictionary<OptionItem, bool> seen)
+    {
+        if (o.Parent is not { } parent || !(parent.Name.StartsWith("AddOnBuffAssign", StringComparison.Ordinal) || parent.Name.StartsWith("AddOnDebuffAssign", StringComparison.Ordinal))) return false;
+        if (seen.TryGetValue(parent, out bool lacks)) return lacks;
+        lacks = values.TryGetValue(parent.Key, out int on) && on != 0;
+        if (lacks)
+            foreach (var c in parent.Children)
+                if (values.ContainsKey(c.Key)) { lacks = false; break; }
+        return seen[parent] = lacks;
+    }
+
     // 今の値を中身の文にする
     internal static string MakeText(string description = null)
     {
@@ -308,8 +320,10 @@ internal static class PresetStore
             OptHistory.BeginGroup();
             try
             {
+                var seen = new Dictionary<OptionItem, bool>();
                 foreach (var o in Stored())
                 {
+                    if (LacksAddons(o, values, seen)) continue;
                     int target = values.TryGetValue(o.Key, out int v) ? v : o.DefaultValue;
                     int count = MenuOpt.Of(o).Count;
                     if (count > 0) target = Math.Clamp(target, 0, count - 1);
@@ -331,8 +345,10 @@ internal static class PresetStore
         try
         {
             if (!Exists(name) || !Parse(File.ReadAllText(PathOf(name)), out var values, out _)) return false;
+            var seen = new Dictionary<OptionItem, bool>();
             foreach (var o in Stored())
             {
+                if (LacksAddons(o, values, seen)) continue;
                 int want = values.TryGetValue(o.Key, out int v) ? v : o.DefaultValue;
                 if (o.CurrentValue != want) return false;
             }

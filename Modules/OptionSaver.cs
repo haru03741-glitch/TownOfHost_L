@@ -86,8 +86,12 @@ public static class OptionSaver
         if (data.Single != null)
         {
             foreach (var (key, value) in data.Single)
-                if (OptionItem.TryGetByKey(key, out var option) && option.IsSingleValue)
-                    option.SetValue(value, doSave: false);
+            {
+                if (!OptionItem.TryGetByKey(key, out var option)) continue;
+                if (option.IsSingleValue) option.SetValue(value, doSave: false);
+                // 前は全部のプリセットで 1 つの値だった設定 (役職に付ける属性)。その値から始める
+                else Array.Fill(option.AllValues, value);
+            }
         }
         if (data.Presets != null)
         {
