@@ -407,10 +407,10 @@
 8003200	3200	I	0	0,180,0.5	EvilTracker/InitialKillCooldown
 4100		I	0	0,100,10	EvilHacker	R	イビルハッカー
 4101	4100	I	0	1,15,1	EvilHacker/Maximum
-4110	4100	B	1
-4111	4100	B	1
-4112	4100	B	0
-4113	4112	B	0
+4110	4100	B	1		EvilHacker/EvilHackerMeetingAdmin/EvilHackerCanSeeDeadMark
+4111	4100	B	1		EvilHacker/EvilHackerMeetingAdmin/EvilHackerCanSeeImpostorMark
+4112	4100	B	0		EvilHacker/EvilHackerCanSeeKillFlash
+4113	4112	B	0		EvilHacker/EvilHackerCanSeeKillFlash/EvilHackerCanSeeMurderRoom
 4114	4100	B	1
 8004100	4100	I	0	0,180,0.5	EvilHacker/InitialKillCooldown
 3800		I	0	0,100,10	EvilBlender	R	イビルブレンダー
@@ -3166,10 +3166,11 @@
 3096000	96000	A	0	addon	Muter
 3055400	55400	A	0	addon	Workaholic
 3076700	76700	A	0	addon	Lovers
--1001	7800	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
--1002	5800	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
--1003	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
--1004	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
--1005	36000	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
--1006	38000	S	0	ColoredOn	Nekomata/RevengerOwnTargets
--1007	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen
+-1001	4100	S	0	ColoredOn	EvilHacker/EvilHackerMeetingAdmin
+-1002	7800	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1003	5800	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
+-1004	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1005	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1006	36000	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1007	38000	S	0	ColoredOn	Nekomata/RevengerOwnTargets
+-1008	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen

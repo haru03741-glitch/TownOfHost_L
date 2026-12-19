@@ -152,10 +152,10 @@
 3000		I	0	0,100,10		R	ジャンパー
 7400		I	0	0,100,10	EvilHacker	R	イビルハッカー
 7401	7400	I	0	1,3,1	EvilHacker/Maximum
-7410	7400	B	1
-7411	7400	B	1
-7412	7400	B	0
-7413	7412	B	0
+7410	7400	B	1		EvilHacker/EvilHackerMeetingAdmin/EvilHackerCanSeeDeadMark
+7411	7400	B	1		EvilHacker/EvilHackerMeetingAdmin/EvilHackerCanSeeImpostorMark
+7412	7400	B	0		EvilHacker/EvilHackerCanSeeKillFlash
+7413	7412	B	0		EvilHacker/EvilHackerCanSeeKillFlash/EvilHackerCanSeeMurderRoom
 7414	7400	B	1
 15800		I	0	0,100,10	Assassin	R	アサシンとマーリン
 15801	15800	I	0	1,3,1	Assassin/Maximum
@@ -2562,10 +2562,11 @@
 115612		I	1	0,15,1	vanilla.NumEmergencyMeetings
 115613		I	1	0,5,1	vanilla.MapId
 115614		B	1		vanilla.AnonymousVotes
--1001	4700	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
--1002	5800	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
--1003	38000	S	0	ColoredOn	Nekomata/RevengerOwnTargets
--1004	9200	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
--1005	9200	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
--1006	11600	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
--1007	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen
+-1001	7400	S	0	ColoredOn	EvilHacker/EvilHackerMeetingAdmin
+-1002	4700	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
+-1003	5800	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
+-1004	38000	S	0	ColoredOn	Nekomata/RevengerOwnTargets
+-1005	9200	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
+-1006	9200	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
+-1007	11600	I	0	0,0,1	TimeManager/TimeManagerMeetingUses
+-1008	55400	S	0	ColoredOff	Workaholic/WorkaholicSeen

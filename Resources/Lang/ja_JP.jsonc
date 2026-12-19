@@ -1876,6 +1876,7 @@
   "CharismaStarNotGatherPlayerKill": "集合出来ないプレイヤーは自爆する",
   "CharismaStarCanAllPlayerGather": "全員を一気に集合できる",
   "EvilHackerAdminCooldown": "アドミンワープのクールダウン",
+  "EvilHackerMeetingAdmin": "会議の始めに直前のアドミン情報が届く",
   "TelekineticChangeDeathReason": "死因が念殺になる",
 
   // ==== マッドメイト ====

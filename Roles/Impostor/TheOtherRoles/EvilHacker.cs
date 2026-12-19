@@ -1,11 +1,13 @@
 using UnityEngine;
 using AmongUs.GameOptions;
 
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
+using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
-public sealed class EvilHacker : RoleBase, IImpostor
+public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -35,6 +37,7 @@ public sealed class EvilHacker : RoleBase, IImpostor
     }
     private static OptionItem OptionKillCooldown;
     private static OptionItem OptionAdminCooldown;
+    private static OptionItem OptionMeetingAdmin, OptionSeesDead, OptionSeesImpostor, OptionSeesKillFlash, OptionSeesRoom;
     private static float KillCooldown;
     private static float AdminCooldown;
     // 切断の後も足止めを外せるよう、PlayerControl を経ずに引く
@@ -49,6 +52,11 @@ public sealed class EvilHacker : RoleBase, IImpostor
     enum OptionName
     {
         EvilHackerAdminCooldown,
+        EvilHackerMeetingAdmin,
+        EvilHackerCanSeeDeadMark,
+        EvilHackerCanSeeImpostorMark,
+        EvilHackerCanSeeKillFlash,
+        EvilHackerCanSeeMurderRoom,
     }
     private static void SetUpOptionItem()
     {
@@ -56,6 +64,11 @@ public sealed class EvilHacker : RoleBase, IImpostor
                 .SetValueFormat(OptionFormat.Seconds);
         OptionAdminCooldown = FloatOptionItem.Create(RoleInfo, OptionName.EvilHackerAdminCooldown, new(2.5f, 180f, 2.5f), 30f, false)
                 .SetValueFormat(OptionFormat.Seconds);
+        OptionMeetingAdmin = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerMeetingAdmin, false, false);
+        OptionSeesDead = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeDeadMark, true, false, OptionMeetingAdmin);
+        OptionSeesImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeImpostorMark, true, false, OptionMeetingAdmin);
+        OptionSeesKillFlash = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeKillFlash, false, false);
+        OptionSeesRoom = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeMurderRoom, false, false, OptionSeesKillFlash);
     }
     // アドミンの前の位置 (スケルドは反転前の船で測った位置を、反転スケルドでは鏡に映す)。
     // ファングルは IsInitiallyAssignableCallBack で配らない。
@@ -113,7 +126,50 @@ public sealed class EvilHacker : RoleBase, IImpostor
         }, WarpDelay, "EvilHacker.Warp");
         return true;
     }
-    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => CancelWarp();
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
+    {
+        CancelWarp();
+        if (OptionMeetingAdmin.GetBool() && Player.IsAlive()) TellAdmin();
+    }
+    // 会議が始まる直前のアドミンの情報を、本人にだけ送る
+    private void TellAdmin()
+    {
+        var text = new System.Text.StringBuilder(256);
+        foreach (var entry in AdminProvider.CalculateAdmin().Values)
+        {
+            if (entry.TotalPlayers <= 0) continue;
+            if (OptionSeesImpostor.GetBool() && entry.NumImpostors > 0) text.Append(Utils.ColorString(Palette.ImpostorRed, "★"));
+            text.Append(TranslationController.Instance.GetString(entry.Room)).Append(": ").Append(entry.TotalPlayers);
+            if (OptionSeesDead.GetBool() && entry.NumDeadBodies > 0) text.Append('(').Append(GetString("Deadbody")).Append('×').Append(entry.NumDeadBodies).Append(')');
+            text.Append('\n');
+        }
+        if (text.Length == 0) return;
+        var message = text.ToString();
+        _ = new LateTask(() => Utils.SendMessage(message, playerId, Utils.ColorString(Color.green, GetString("LastAdminInfo"))), 4f, "EvilHacker.Admin");
+    }
+
+    /// <summary>仲間がキルした時に、光と (設定で) 起きた部屋を知らせる</summary>
+    public bool CheckKillFlash(MurderInfo info)
+    {
+        if (!OptionSeesKillFlash.GetBool() || info.IsSuicide || info.IsAccident || !info.AttemptKiller.IsTeammate(Player)) return false;
+        if (OptionSeesRoom.GetBool() && Player.IsAlive())
+        {
+            murderRoom = info.AttemptTarget.GetPlainShipRoom()?.RoomId ?? SystemTypes.Hallway;
+            int id = ++murderRoomId;
+            Utils.NotifyRoles(SpecifySeer: Player);
+            _ = After(() =>
+            {
+                if (id != murderRoomId) return;
+                murderRoom = null;
+                Utils.NotifyRoles(SpecifySeer: Player);
+            }, 10f, "EvilHacker.MurderRoom");
+        }
+        return true;
+    }
+    private SystemTypes? murderRoom;
+    private int murderRoomId;
+    public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
+        => isForMeeting || murderRoom is not { } room || !Is(seer) || !Is(seen ?? seer) ? "" : Utils.ColorString(Color.green, $"{GetString("MurderNotify")}: {TranslationController.Instance.GetString(room)}");
     public override void OnStartMeeting() => CancelWarp();
     // 会議の後は全員が出現位置へ戻るので、元の位置へは戻さず足止めだけ外す
     private void CancelWarp()

@@ -1848,6 +1848,7 @@
   "CharismaStarNotGatherPlayerKill": "Not Gather Player Kill",
   "CharismaStarCanAllPlayerGather": "Can All Player Gather",
   "EvilHackerAdminCooldown": "Admin Warp Cooldown",
+  "EvilHackerMeetingAdmin": "Receive Last Admin Info at Meeting Start",
   "TelekineticChangeDeathReason": "Death Reason Becomes Telekinesis",
 
   // ==== マッドメイト ====
