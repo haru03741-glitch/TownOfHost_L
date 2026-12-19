@@ -28,6 +28,7 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
     public Framer(PlayerControl player)
     : base(RoleInfo, player)
     {
+        Holdings.Subscribe(CustomRoleManager.MarkOthers, GetFramedMark);
         killCooldown = OptionKillCooldown.GetFloat();
         abilityCooldown = OptionAbilityCooldown.GetFloat();
         duration = OptionDuration.GetFloat();
@@ -200,11 +201,14 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         // 選んでいる姿の元は自分にだけ見える
         if (seer == Player && seen.PlayerId == sourceId) mark += Utils.ColorString(RoleInfo.RoleColor, "◎");
 
-        // 姿を変えている人には、フレーマーとインポスターにだけ印を出す
-        if (framed.ContainsKey(seen.PlayerId) && (seer == Player || seer.GetCustomRole().IsImpostor()))
-            mark += Utils.ColorString(RoleInfo.RoleColor, "◇");
-
         return mark;
+    }
+
+    /// <summary>姿を変えている人の印。フレーマーとインポスターにだけ見える (GetMark は本人の画面でしか呼ばれないので、全員の分を見る側に置く)</summary>
+    private static string GetFramedMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
+    {
+        seen ??= seer;
+        return framed.ContainsKey(seen.PlayerId) && seer.GetCustomRole().IsImpostor() ? Utils.ColorString(RoleInfo.RoleColor, "◇") : "";
     }
 
     public override int? UsesRemaining => remaining;
