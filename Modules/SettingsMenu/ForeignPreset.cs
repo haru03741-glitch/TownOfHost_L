@@ -499,7 +499,9 @@ internal static class ForeignPreset
                 var neutral = Range("Neutral", neutrals);
                 // 別の陣営として数えているジャッカルの組も、TOHL ではニュートラル
                 neutral = (neutral.min + Math.Min(Of("Jackal.Min"), jackals), neutral.max + Math.Min(Of("Jackal.Max"), jackals));
-                var madmate = (min: Math.Min(Of("Madmate.Min"), madmates), max: Math.Min(Of("Madmate.Max"), madmates));
+                // 小さい部屋で、インポスター以外の人数を超えないようにする
+                neutral = (Math.Min(neutral.min, others), Math.Min(neutral.max, others));
+                var madmate = (min: Math.Min(Of("Madmate.Min"), Math.Min(madmates, others - neutral.min)), max: Math.Min(Of("Madmate.Max"), Math.Min(madmates, others - neutral.min)));
                 Put("Impostor", impostors, impostors);
                 Put("Neutral", neutral.min, neutral.max);
                 Put("Madmate", madmate.min, madmate.max);

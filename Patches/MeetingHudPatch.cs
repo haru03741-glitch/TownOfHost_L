@@ -37,6 +37,7 @@ public static partial class MeetingHudPatch
     [PatchBundle(PatchBundles.Standard)]
     public static class CastVotePatch
     {
+        private static readonly Dictionary<byte, int> electorToldAt = new();
         public static bool Prefix(MeetingHud __instance, [HarmonyArgument(0)] PlayerId srcPlayerId /* 投票した人 */ , [HarmonyArgument(1)] PlayerId suspectPlayerId /* 投票された人 */ )
         {
             var voter = Utils.GetPlayerById(srcPlayerId);
@@ -68,7 +69,12 @@ public static partial class MeetingHudPatch
             if (AmongUsClient.Instance.AmHost && suspectPlayerId == MeetingVoteManager.Skip && voter.Is(CustomRoles.Elector))
             {
                 __instance.RpcClearVote(voter.PlayerId);
-                Utils.SendMessage(GetString("ElectorCancelMessage"), voter.PlayerId);
+                // 連打されても、知らせは 1 つの会議で 1 回だけ
+                if (electorToldAt.GetValueOrDefault(voter.PlayerId) != MeetingStates.Serial)
+                {
+                    electorToldAt[voter.PlayerId] = MeetingStates.Serial;
+                    Utils.SendMessage(GetString("ElectorCancelMessage"), voter.PlayerId);
+                }
                 return false;
             }
             // 自分に投票して能力を使う役職
