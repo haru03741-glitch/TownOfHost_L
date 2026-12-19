@@ -27,7 +27,7 @@ public sealed class RoleDef
         Info = info;
         ColorCode = colorCode;
         // 読めない色コードでも、本編の TryParseHtmlString が返す色をそのまま持つ
-        HasColor = ColorUtility.TryParseHtmlString(colorCode, out Color);
+        HasColor = TownOfHostL.Platform.HtmlColor.TryParse(colorCode, out Color);
     }
     public bool Has(RoleFlags flags) => (Flags & flags) != 0;
 }

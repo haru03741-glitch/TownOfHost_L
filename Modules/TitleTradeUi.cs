@@ -254,7 +254,7 @@ public static partial class TitleSystem
                     ? (Color)Palette.PlayerColors[pc.Data.DefaultOutfit.ColorId] : Print.Paper;
                 var name = ChatPushOut.Escape(pc.GetPlainName() ?? "?");
                 var id = pc.PlayerId;
-                var hex = ColorUtility.ToHtmlStringRGB(color);
+                var hex = TownOfHostL.Platform.HtmlColor.ToRgb(color);
                 Button(center, new Vector2(3.15f, 0.58f), $"<color=#{hex}>■</color> {name}", false, () => PickPartner(id), TextAlignmentOptions.Left);
             }
         }

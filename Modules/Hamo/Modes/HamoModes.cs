@@ -90,10 +90,11 @@ public static class HamoModes
         }
     }
 
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     [PatchBundle(PatchBundles.Standard)]
     static class IntroEnd
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         static void Postfix()
         {
             IntroDone = true;

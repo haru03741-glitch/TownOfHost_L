@@ -161,10 +161,11 @@ public static class PetAbility
 
     // ===== ペットを持たせる・外す =====
 
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     [PatchBundle(PatchBundles.Standard)]
     private static class IntroPatch
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         // 試合開始の直後は PlayerInfo を送れないので、OutfitSync が送れるようになるまで持つ
         public static void Postfix()
         {

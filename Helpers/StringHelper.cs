@@ -15,7 +15,7 @@ public static partial class StringHelper
     public static string Mark(this string self, Color color, bool bright = true)
     {
         var markingColor = color.ToMarkingColor(bright);
-        var markingColorCode = ColorUtility.ToHtmlStringRGBA(markingColor);
+        var markingColorCode = TownOfHostL.Platform.HtmlColor.ToRgba(markingColor);
         return $"<mark=#{markingColorCode}>{self}</mark>";
     }
     /// <summary>

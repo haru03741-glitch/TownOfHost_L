@@ -230,9 +230,10 @@ public static class VanillaHnsIntroNotice
         }
     }
 
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     private static class EndPatch
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         public static void Postfix()
         {
             intro = null;

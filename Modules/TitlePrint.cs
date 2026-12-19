@@ -33,7 +33,7 @@ public static partial class TitleSystem
         /// <summary>二つ名の色をインクに寄せる (蛍光のような強すぎる色は彩度と明るさを落とす・暗すぎる色は朱に)</summary>
         public static Color InkOf(string hex, Color fallback)
         {
-            if (!ColorUtility.TryParseHtmlString(hex?.StartsWith("#") == true ? hex : "#" + hex, out var c)) return fallback;
+            if (!TownOfHostL.Platform.HtmlColor.TryParse(hex?.StartsWith("#") == true ? hex : "#" + hex, out var c)) return fallback;
             Color.RGBToHSV(c, out var h, out var s, out var v);
             if (v < 0.25f || s < 0.12f) return fallback;   // 黒・灰・白の二つ名は版の色にならない
             var o = Color.HSVToRGB(h, Mathf.Min(s, 0.78f), Mathf.Clamp(v, 0.45f, 0.86f));

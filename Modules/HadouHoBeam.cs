@@ -222,11 +222,11 @@ public sealed class HadouHoBeam
         float radius = self is CircleCollider2D circle ? circle.radius * Mathf.Abs(self.transform.lossyScale.x) : 0.2f;
         var back = facingLeft ? Vector2.right : Vector2.left;
         var center = owner.GetTruePosition();
-        int mask = Physics2D.GetLayerCollisionMask(self.gameObject.layer);
+        int mask = Platform.Physics2DCompat.LayerCollisionMask(self.gameObject.layer);
         foreach (var hit in Physics2D.OverlapCircleAll(center, radius + WallProbe, mask))
         {
             if (hit == null || hit.isTrigger || hit == self || hit.GetComponentInParent<PlayerControl>()) continue;
-            var toWall = hit.ClosestPoint(center) - center;
+            var toWall = Platform.Physics2DCompat.ClosestPoint(hit, center) - center;
             if (toWall.sqrMagnitude < 1e-6f) continue;
             if (Vector2.Dot(toWall.normalized, back) >= BackDot) return true;
         }
@@ -314,7 +314,7 @@ public sealed class HadouHoBeam
             Edge = Hex3(Color.HSVToRGB(h, Mathf.Min(1f, s + 0.25f), v * 0.85f));
             Spark = Hex3(Color.HSVToRGB(h, s * 0.15f, 1f));
         }
-        public static Tint From(string hex) => new(ColorUtility.TryParseHtmlString(hex, out var c) ? c : new Color(0.33f, 0.8f, 1f));
+        public static Tint From(string hex) => new(TownOfHostL.Platform.HtmlColor.TryParse(hex, out var c) ? c : new Color(0.33f, 0.8f, 1f));
         private static string Hex3(Color c)
         {
             static char D(float x) => "0123456789ABCDEF"[Mathf.Clamp(Mathf.RoundToInt(x * 15f), 0, 15)];

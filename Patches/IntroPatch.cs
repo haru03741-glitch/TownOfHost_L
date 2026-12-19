@@ -388,7 +388,7 @@ class BeginImpostorPatch
                 if (!pc.AmOwner) yourTeam.Add(pc);
             }
             __instance.BeginCrewmate(yourTeam);
-            __instance.overlayHandle.color = Palette.CrewmateBlue;
+            TownOfHostL.Platform.GameApiCompat.SetIntroOverlayColor(__instance, Palette.CrewmateBlue);
             return false;
         }
 
@@ -413,11 +413,12 @@ class BeginImpostorPatch
     }
 }
 
-[HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[HarmonyPatch]
 [PatchBundle(PatchBundles.Standard)]
 class IntroCutsceneDestroyPatch
 {
-    public static void Postfix(IntroCutscene __instance)
+    static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
+    public static void Postfix()
     {
         if (!GameStates.IsInGame) return;
 

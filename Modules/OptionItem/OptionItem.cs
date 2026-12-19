@@ -214,7 +214,7 @@ namespace TownOfHostL
         public OptionItem SetOptionName(Func<string> value) => Do(i => i.funcOptionName = value);
         public OptionItem SetTooltip(Func<string> value) => this;
         public OptionItem SetParentRole(CustomRoles parentrole) => this;
-        public OptionItem SetColorcode(string value) => Do(i => { if (ColorUtility.TryParseHtmlString(value, out var c)) i.NameColor = c; });
+        public OptionItem SetColorcode(string value) => Do(i => { if (TownOfHostL.Platform.HtmlColor.TryParse(value, out var c)) i.NameColor = c; });
         public OptionItem SetInfo(string value) => this;
         public OptionItem RegisterUpdateValueEvent(EventHandler<UpdateValueEventArgs> handler)
             => Do(i => UpdateValueEvent += handler);

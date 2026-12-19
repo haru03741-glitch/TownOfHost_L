@@ -139,7 +139,8 @@ internal static class TohlSpawnEditor
         return ok >= 2;
     }
 
-    private static readonly Collider2D[] wallBuffer = new Collider2D[16];
+    // トリガーも集まる (Android はトリガーを数えない設定にできない) ので、余裕を持たせる
+    private static readonly Collider2D[] wallBuffer = new Collider2D[32];
 
     internal static bool CanStand(Vector2 spawn)
     {
@@ -147,14 +148,7 @@ internal static class TohlSpawnEditor
         try
         {
             if (!TempGhost.IsStandable(feet)) return false;
-            bool triggers = Physics2D.queriesHitTriggers;
-            Physics2D.queriesHitTriggers = false;
-            int hits;
-            try { hits = Physics2D.OverlapCircleNonAlloc(feet, 0.22f, wallBuffer, Constants.ShipAndObjectsMask); }
-            finally { Physics2D.queriesHitTriggers = triggers; }
-            for (int i = 0; i < hits; i++)
-                if (wallBuffer[i] && !wallBuffer[i].isTrigger) return false;
-            return true;
+            return Platform.Physics2DCompat.OverlapCircleSolid(feet, 0.22f, wallBuffer, Constants.ShipAndObjectsMask) == 0;
         }
         catch { return true; }
     }

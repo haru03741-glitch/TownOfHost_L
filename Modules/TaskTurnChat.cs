@@ -178,10 +178,11 @@ public static class TaskTurnChat
     }
 
     // 試合の始め (イントロの後)
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class IntroEndPatch
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         public static void Postfix()
         {
             if (!IsOn || !AmongUsClient.Instance.AmHost) return;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using TownOfHostL.Platform;
 using UnityEngine;
 using static TownOfHostL.Translator;
 
@@ -429,14 +430,7 @@ public class HostPanel : MonoBehaviour
             (Armed("whclear", GetString("HostPanel.WebhookClear")), sDanger, () => Arm("whclear", () => { Main.WebhookURL.Value = "none"; Main.WebhookSendResult.Value = false; })));
     }
 
-    /// <summary>Unity の systemCopyBuffer はこの本編では空を返すことがあるので、本編の Windows のクリップボードの読み取りを先に使う</summary>
-    static string ReadClipboard()
-    {
-        string clip = null;
-        try { clip = ClipboardHelper.GetClipboardString(); } catch { }
-        if (string.IsNullOrWhiteSpace(clip)) clip = GUIUtility.systemCopyBuffer;
-        return clip;
-    }
+    static string ReadClipboard() => Platform.GameApiCompat.ReadClipboard();
 
     // 配信: コメントを読む YouTube の配信 (URL はクリップボードから貼る)・画面の表示・視聴者の干渉・マップ投票・OBS 用のページ
     string youtubeNote;
@@ -723,13 +717,13 @@ public class HostPanel : MonoBehaviour
         // 半径は 2 画素刻み (窓の大きさを変えている間に、少しずつ違う絵が溜まらないように)
         var winR = Mathf.RoundToInt(11f * k) * 2;
         var btnR = Mathf.RoundToInt(RowH * 0.15f) * 2;
-        sWindow = new GUIStyle { normal = { background = RoundTex(new Color(0.06f, 0.07f, 0.15f, 1f), winR) }, border = Border(winR) };
+        sWindow = new GUIStyle { normal = { background = RoundTex(new Color(0.06f, 0.07f, 0.15f, 1f), winR) } }.Border(winR);
         sTitle = Text(Font + 3, FontStyle.BoldAndItalic, TextAnchor.MiddleCenter, new Color(0.72f, 0.90f, 1f));
         sSection = Text(Font, FontStyle.BoldAndItalic, TextAnchor.MiddleLeft, new Color(0.58f, 0.82f, 1f));
         sLabel = Text(Font - 2, FontStyle.Normal, TextAnchor.UpperLeft, Color.white);
         sLabel.wordWrap = true;
         sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, Color.white);
-        sSmall.clipping = TextClipping.Clip;
+        sSmall.Clip();
         sAction = Btn(new Color(0.15f, 0.19f, 0.35f), new Color(0.24f, 0.30f, 0.52f), Font, btnR);
         sHost = Btn(new Color(0.07f, 0.22f, 0.40f), new Color(0.12f, 0.36f, 0.62f), Font, btnR);
         sOn = Btn(new Color(0.08f, 0.36f, 0.22f), new Color(0.12f, 0.50f, 0.32f), Font, btnR);
@@ -741,30 +735,19 @@ public class HostPanel : MonoBehaviour
         dirty = true;
     }
 
-    internal static RectOffset Border(int r)
-    {
-        // 4 つの値をとる作り方は interop に無いので、1 つずつ入れる
-        var o = new RectOffset();
-        o.left = o.right = o.top = o.bottom = r;
-        return o;
-    }
-
     static GUIStyle Text(int size, FontStyle fs, TextAnchor anchor, Color color)
-        => new() { fontSize = size, fontStyle = fs, alignment = anchor, richText = true, normal = { textColor = color } };
+        => new GUIStyle { fontSize = size, fontStyle = fs, alignment = anchor, normal = { textColor = color } }.Rich();
 
-    static GUIStyle Btn(Color normal, Color hover, int size, int r) => new()
+    static GUIStyle Btn(Color normal, Color hover, int size, int r) => new GUIStyle()
     {
         fontSize = size,
         fontStyle = FontStyle.Bold,
         alignment = TextAnchor.MiddleCenter,
-        richText = true,
         wordWrap = true,
-        border = Border(r),
-        padding = Border(Mathf.Max(2, r / 3)),
         normal = { background = RoundTex(normal, r), textColor = Color.white },
         hover = { background = RoundTex(hover, r), textColor = Color.white },
         active = { background = RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, normal.a), r), textColor = Color.white },
-    };
+    }.Rich().Border(r).Padding(Mathf.Max(2, r / 3));
 
     static readonly Dictionary<(Color, int), Texture2D> textures = new();
 

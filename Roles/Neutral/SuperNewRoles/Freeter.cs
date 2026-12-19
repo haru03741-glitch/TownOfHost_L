@@ -221,7 +221,7 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
         view.Enabled = true;
 
-        view.SetMainRole(ColorUtility.TryParseHtmlString(Utils.GetRoleColorCode(role), out var color) ? color : Utils.GetRoleColor(role), Utils.GetRoleName(role), showAddons: true);
+        view.SetMainRole(TownOfHostL.Platform.HtmlColor.TryParse(Utils.GetRoleColorCode(role), out var color) ? color : Utils.GetRoleColor(role), Utils.GetRoleName(role), showAddons: true);
 
 
     }
@@ -240,7 +240,7 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
         view.Enabled = true;
 
-        view.SetMainRole(ColorUtility.TryParseHtmlString(RoleInfo.RoleColorCode, out var c) ? c : Utils.GetRoleColor(CustomRoles.Freeter), Utils.GetRoleName(CustomRoles.Freeter));
+        view.SetMainRole(TownOfHostL.Platform.HtmlColor.TryParse(RoleInfo.RoleColorCode, out var c) ? c : Utils.GetRoleColor(CustomRoles.Freeter), Utils.GetRoleName(CustomRoles.Freeter));
 
 
     }

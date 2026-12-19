@@ -26,7 +26,7 @@ internal sealed class OptEditor
     private readonly List<(MenuOpt opt, Label name, Label value, CheckFace check, Button minus, Button plus, Button reset)> _rows = new();
 
     // 項目の名前の右の小さい点 (初期値から変えた項目・値の字は白のまま)
-    internal static readonly string ChangedMark = $"<size=60%> <color=#{ColorUtility.ToHtmlStringRGB(ChangeDot.Color)}>●</color></size>";
+    internal static readonly string ChangedMark = $"<size=60%> <color=#{TownOfHostL.Platform.HtmlColor.ToRgb(ChangeDot.Color)}>●</color></size>";
 
     private static string NameText(MenuOpt opt, string label = null) => (label ?? opt.Label) + (opt.Changed ? ChangedMark : "");
     // 名前の字を差し替えた行 (検索で当たった所に色を付けた名前)。名前の部品 → 字

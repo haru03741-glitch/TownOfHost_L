@@ -537,7 +537,7 @@ static partial class ExtendedPlayerControl
         (Color c, string t) = (Color.clear, "");
         //trueRoleNameでColor上書きあればそれになる
         player.GetRoleClass()?.ApplyShownMainRole(ref c, ref t);//colorのみ
-        if (c != Color.clear) return ColorUtility.ToHtmlStringRGB(c);
+        if (c != Color.clear) return TownOfHostL.Platform.HtmlColor.ToRgb(c);
         else return Utils.GetRoleColorCode(role);
     }
     public static Color GetRoleColor(this PlayerControl player, bool temporaryRole = false)

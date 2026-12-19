@@ -351,7 +351,7 @@ public static class DeadBodyEraser
         {
             PartitionCost(colors, r, segments[r], out var parts);
             foreach (var (start, end, color) in parts)
-                sb.Append("<alpha=#FF><mark=#").Append(ColorUtility.ToHtmlStringRGB(color)).Append("><alpha=#00>")
+                sb.Append("<alpha=#FF><mark=#").Append(TownOfHostL.Platform.HtmlColor.ToRgb(color)).Append("><alpha=#00>")
                   .Append('W', end - start).Append("</mark>");
             if (r < CoverRows - 1) sb.Append('\n');
         }

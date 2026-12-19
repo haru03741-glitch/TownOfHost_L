@@ -1096,7 +1096,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
         var progress = ColorString(
 
-            ShikigamiIds.Count < 1 ? ColorUtility.TryParseHtmlString(ready, out var c) ? c : Color.white : Color.gray,
+            ShikigamiIds.Count < 1 ? TownOfHostL.Platform.HtmlColor.TryParse(ready, out var c) ? c : Color.white : Color.gray,
 
             string.Format(TownOfHostL.Translator.GetString("OnmyojiShikigamiCount"), ShikigamiIds.Count));
 

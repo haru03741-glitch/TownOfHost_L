@@ -67,7 +67,7 @@ public static class FloorColorSampler
                     all.Add(c);
                 }
             if (all.Count < w * h / 4)
-                Logger.Info($"床の色を読めた画素が少ない: 不透明 {all.Count}・透明でない {seen}・透明度の最大 {maxAlpha:0.00}・中心 #{ColorUtility.ToHtmlStringRGBA(tex.GetPixel(w / 2, h / 2))}", "FloorColorSampler");
+                Logger.Info($"床の色を読めた画素が少ない: 不透明 {all.Count}・透明でない {seen}・透明度の最大 {maxAlpha:0.00}・中心 #{TownOfHostL.Platform.HtmlColor.ToRgba(tex.GetPixel(w / 2, h / 2))}", "FloorColorSampler");
             var overall = all.Count >= w * h / 4 ? Dominant(all) : MapFallback();
             for (int cx = 0; cx < cols; cx++)
                 for (int cy = 0; cy < rows; cy++)
@@ -75,7 +75,7 @@ public static class FloorColorSampler
                     var list = cells[cx, cy];
                     result[cx, cy] = list != null && list.Count >= CellPixels * CellPixels / 2 ? Dominant(list) : overall;
                 }
-            Logger.Info($"床の色 (マス {cols}×{rows}): 全体 #{ColorUtility.ToHtmlStringRGB(overall)} ({all.Count}点)", "FloorColorSampler");
+            Logger.Info($"床の色 (マス {cols}×{rows}): 全体 #{TownOfHostL.Platform.HtmlColor.ToRgb(overall)} ({all.Count}点)", "FloorColorSampler");
         }
         catch (System.Exception e)
         {
@@ -132,6 +132,6 @@ public static class FloorColorSampler
             5 => "#5F6A45",
             _ => "#808080",
         };
-        return ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.gray;
+        return TownOfHostL.Platform.HtmlColor.TryParse(hex, out var c) ? c : Color.gray;
     }
 }

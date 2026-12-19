@@ -113,7 +113,7 @@ public static class ReplayRecorder
         if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(role);
         return (name ?? "").RemoveHtmlTags();
     }
-    static string Hex(CustomRoles role) => "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role));
+    static string Hex(CustomRoles role) => "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Utils.GetRoleColor(role));
     /// <summary>名前の横に付く印 (恋人の ♥ など)。印の無い属性は空</summary>
     static string SubMark(CustomRoles sub) => sub switch
     {
@@ -288,9 +288,9 @@ public static class ReplayRecorder
                 {
                     ["id"] = (int)s.Id,
                     ["name"] = s.Name,
-                    ["color"] = "#" + ColorUtility.ToHtmlStringRGB(color),
+                    ["color"] = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(color),
                     ["role"] = roleName.RemoveHtmlTags(),
-                    ["roleColor"] = "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role)),
+                    ["roleColor"] = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Utils.GetRoleColor(role)),
                     ["subs"] = subs.Select(x => new Dictionary<string, object> { ["n"] = RoleLabel(x), ["c"] = Hex(x), ["m"] = SubMark(x) }).ToList(),
                     ["win"] = winners.Contains(s.Id),
                 });

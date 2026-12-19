@@ -103,7 +103,7 @@ public partial class SimpleRoleInfo
             };
         RoleColorCode = colorCode;
 
-        _ = ColorUtility.TryParseHtmlString(colorCode, out RoleColor);
+        _ = TownOfHostL.Platform.HtmlColor.TryParse(colorCode, out RoleColor);
 
         if (tab == TabGroup.ModMainSettings)
             tab = CustomRoleType switch

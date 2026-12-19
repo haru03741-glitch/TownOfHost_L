@@ -218,16 +218,10 @@ public static class PlayerWalker
         float dist = dir.magnitude;
         if (dist < 1e-4f) return from;
         int layer = pc.gameObject.layer;
-        int mask = Physics2D.GetLayerCollisionMask(layer) & ~(1 << layer);
-        bool queries = Physics2D.queriesHitTriggers;
-        Physics2D.queriesHitTriggers = false;
-        try
-        {
-            var hit = Physics2D.CircleCast(from, FootRadius, dir / dist, dist, mask);
-            if (!hit.collider) return target;
-            wallNormal = hit.normal;
-            return from + dir / dist * Mathf.Max(0f, hit.distance - WallMargin);
-        }
-        finally { Physics2D.queriesHitTriggers = queries; }
+        int mask = Platform.Physics2DCompat.LayerCollisionMask(layer) & ~(1 << layer);
+        var hit = Platform.Physics2DCompat.CircleCastSolid(from, FootRadius, dir / dist, dist, mask);
+        if (!hit.collider) return target;
+        wallNormal = hit.normal;
+        return from + dir / dist * Mathf.Max(0f, hit.distance - WallMargin);
     }
 }

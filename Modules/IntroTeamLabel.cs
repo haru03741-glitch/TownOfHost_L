@@ -113,7 +113,7 @@ public static class IntroTeamLabel
     // voffset は size の外に置き、大きさ 100% の 1 字を単位にする
     private static string Compose(PlayerControl pc, CustomRoles role)
     {
-        string color = "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role));
+        string color = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Utils.GetRoleColor(role));
         return PlainName(pc).RemoveHtmlTags()
             + $"<line-height=0><br><font=\"{FontName}\">"
             + Line(Translator.GetString("IntroTeamLabel.Not"), 140, 16.3f, "#fff")

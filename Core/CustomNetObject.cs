@@ -1299,9 +1299,10 @@ public sealed class CustomNetObject
     }
 
     // 開始直後の窓はイントロが終わった時から数える
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     private static class IntroEndPatch
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         public static void Postfix()
         {
             if (GameSession.Current != null) introEndedAt = Time.realtimeSinceStartup;

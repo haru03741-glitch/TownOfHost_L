@@ -1278,7 +1278,7 @@ public static class ClientEffects
         var band = CloneFullScreen("ClientFx_CutInBand");
         var stripe = CloneFullScreen("ClientFx_CutInStripe");
         if (band == null || stripe == null) return;
-        if (!ColorUtility.TryParseHtmlString(colorCode, out var color)) color = Color.white;
+        if (!TownOfHostL.Platform.HtmlColor.TryParse(colorCode, out var color)) color = Color.white;
         var bandSr = band.GetComponent<SpriteRenderer>();
         var stripeSr = stripe.GetComponent<SpriteRenderer>();
         var baseScale = hud.FullScreen.transform.localScale;
@@ -1656,7 +1656,7 @@ public static class ClientEffects
         var meeting = MeetingHud.Instance;
         var hud = HudManager.Instance;
         if (meeting == null || hud == null || hud.FullScreen == null) return;
-        if (!ColorUtility.TryParseHtmlString(colorCode, out var color)) color = Color.white;
+        if (!TownOfHostL.Platform.HtmlColor.TryParse(colorCode, out var color)) color = Color.white;
         var cam = Camera.main;
         var halfH = cam != null ? cam.orthographicSize : 3f;
         var halfW = cam != null ? halfH * cam.aspect : 5.33f;
@@ -1778,7 +1778,7 @@ public static class ClientEffects
     {
         var hud = HudManager.Instance;
         if (hud == null || hud.FullScreen == null) return;
-        if (!ColorUtility.TryParseHtmlString(colorCode, out var color)) color = Color.white;
+        if (!TownOfHostL.Platform.HtmlColor.TryParse(colorCode, out var color)) color = Color.white;
         var basePos = hud.FullScreen.transform.localPosition;
         var gold = new Color(1f, 0.82f, 0.3f);
         var pillar = HudSprite(Square, gold);

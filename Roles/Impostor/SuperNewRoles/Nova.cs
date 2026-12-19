@@ -394,7 +394,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         guideAngle = angle;
         ClientEffects.NovaGuide(Player, Player.transform.position, angle, style == NovaBeamTile.Style.Locked);
         if (tiles.Count == 0) return;
-        tiles[0].GuideColor = "#" + ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[Player.Data.DefaultOutfit.ColorId]);
+        tiles[0].GuideColor = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Palette.PlayerColors[Player.Data.DefaultOutfit.ColorId]);
         tiles[0].SetStyle(style);
         guideBody = Player.transform.position;
         tiles[0].MoveTo(guideBody + Dir * GuideDistance);

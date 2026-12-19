@@ -27,7 +27,7 @@ public static partial class StringHelper
     public static Color32 CodeColor(string code)
     {
         if (!code.StartsWith("#")) code = "#" + code;
-        return ColorUtility.TryParseHtmlString(code, out var c) ? c : UnityEngine.Color.white;
+        return TownOfHostL.Platform.HtmlColor.TryParse(code, out var c) ? c : UnityEngine.Color.white;
     }
     static readonly System.Text.RegularExpressions.Regex SizeTagRegex = new("</?size[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
     // 外したタグの前後が繋がって組み上がらないように、変わらなくなるまで外す

@@ -290,7 +290,7 @@ internal static class SettingsPages
             int colorId = client.Character.Data.DefaultOutfit.ColorId;
             var color = colorId >= 0 && colorId < Palette.PlayerColors.Length ? (Color)Palette.PlayerColors[colorId] : Color.white;
             var name = client.Character.Data.PlayerName.RemoveHtmlTags().Replace("\n", " ");
-            var label = new Label($"<color=#{ColorUtility.ToHtmlStringRGB(color)}>■</color> {name}", 1.2f)
+            var label = new Label($"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(color)}>■</color> {name}", 1.2f)
             { Width = w - 0.12f, NoWrap = true, Bold = on, MinFontSize = 0.6f, TextAlign = TMPro.TextAlignmentOptions.Center };
             line.Add(new Button(label, () =>
             {

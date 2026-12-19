@@ -633,8 +633,8 @@ public sealed class EvilLinkerDummy
         var colors = Palette.PlayerColors;
         var shadows = Palette.ShadowColors;
         int i = colorId >= 0 && colorId < colors.Length ? colorId : 7;
-        var frame = "#" + ColorUtility.ToHtmlStringRGB(shadows[i]);
-        var door = "#" + ColorUtility.ToHtmlStringRGB(colors[i]);
+        var frame = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(shadows[i]);
+        var door = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(colors[i]);
         string edge = $"<mark={frame}>WWWW</mark>";
         string mid = $"<mark={frame}>W</mark><mark={door}>WW</mark><mark={frame}>W</mark>";
         return $"<size=70%><line-height=97%><cspace=0.16em>{edge}\n{mid}\n{mid}\n{mid}\n{mid}\n{edge}";

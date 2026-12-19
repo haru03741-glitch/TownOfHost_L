@@ -69,8 +69,8 @@ namespace TownOfHostL
                     HideName.gameObject.SetActive(true);
                     HideName.name = "HideName";
                     HideName.color =
-                        ColorUtility.TryParseHtmlString(Main.HideColor.Value, out var color) ? color :
-                        ColorUtility.TryParseHtmlString(Main.ModColor, out var modColor) ? modColor : HideName.color;
+                        TownOfHostL.Platform.HtmlColor.TryParse(Main.HideColor.Value, out var color) ? color :
+                        TownOfHostL.Platform.HtmlColor.TryParse(Main.ModColor, out var modColor) ? modColor : HideName.color;
                     HideName.text = Main.HideName.Value;
 
                     warningText = Object.Instantiate(__instance.GameStartText, __instance.transform);

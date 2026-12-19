@@ -76,7 +76,7 @@ internal static class NewYearCountdown
                     // 色を少しずつ変える (金 → 赤 → 金)
                     var hue = Mathf.Repeat(since * 0.08f, 1f);
                     var c = Color.HSVToRGB(Mathf.Lerp(0.0f, 0.14f, Mathf.PingPong(hue * 2f, 1f)), 0.75f, 1f);
-                    text = $"<size=60%><color=#ffffff>HAPPY NEW YEAR</color></size>\n<color=#{ColorUtility.ToHtmlStringRGB(c)}>{now.Year}</color>\n<size=45%><color=#ffffff>{GetString("NewYear.Big")}</color></size>";
+                    text = $"<size=60%><color=#ffffff>HAPPY NEW YEAR</color></size>\n<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(c)}>{now.Year}</color>\n<size=45%><color=#ffffff>{GetString("NewYear.Big")}</color></size>";
                 }
             }
             if (text == null)

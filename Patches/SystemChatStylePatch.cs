@@ -113,8 +113,8 @@ static class SystemChatStylePatch
         return ColorTag.Replace(text, m =>
         {
             var spec = m.Groups[2].Value;
-            if (!ColorUtility.TryParseHtmlString(spec, out var c)) return m.Value;
-            return $"<#{ColorUtility.ToHtmlStringRGBA(Readable(c))}>";
+            if (!TownOfHostL.Platform.HtmlColor.TryParse(spec, out var c)) return m.Value;
+            return $"<#{TownOfHostL.Platform.HtmlColor.ToRgba(Readable(c))}>";
         });
     }
 

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Platform;
 using UnityEngine;
 using static TownOfHostL.Translator;
 
@@ -80,7 +81,7 @@ public class RoleDictionary : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.UpArrow)) MoveSelection(-1);
         var changed = false;
         var sb = new StringBuilder(search ?? "");
-        foreach (var c in Input.inputString ?? "")
+        foreach (var c in TextInput.Frame)
         {
             if (c == '\b') { if (sb.Length > 0) { sb.Length--; changed = true; } }
             else if (c == '\n' || c == '\r') SetTyping(false);
@@ -95,6 +96,8 @@ public class RoleDictionary : MonoBehaviour
     public static bool Typing => open && typing;
     static void SetTyping(bool value)
     {
+        if (value && !typing) TextInput.Begin(search ?? "");
+        else if (!value && typing) TextInput.End();
         typing = value;
         Input.imeCompositionMode = value ? IMECompositionMode.On : IMECompositionMode.Auto;
     }
@@ -222,7 +225,7 @@ public class RoleDictionary : MonoBehaviour
             Role = role,
             Name = name,
             Summary = summary,
-            Shown = $"<color=#{ColorUtility.ToHtmlStringRGB(Readable(color))}>{name}</color>",
+            Shown = $"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(Readable(color))}>{name}</color>",
             Team = TeamOf(role),
             Color = color,
         };
@@ -421,11 +424,11 @@ public class RoleDictionary : MonoBehaviour
         var name = $"{(t == Tab.Mine ? "★ " : "")}{TeamName(t)}";
         var key = $"{name}|{num}|{Font}";
         if (tabLabels.TryGetValue(t, out var c) && c.key == key && Mathf.Abs(c.width - width) < 0.5f) return c.label;
-        var color = ColorUtility.ToHtmlStringRGB(TeamColor(t));
+        var color = TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(t));
         string Make(float f) => $"<size={Mathf.Max(8, Mathf.RoundToInt(Font * f))}><color=#{color}>{name}</color></size> <size={Mathf.Max(7, Mathf.RoundToInt(Font * 0.75f * f))}><color=#8f9ab3>{num}</color></size>";
         var label = Make(1f);
         var room = width - style.padding.horizontal - 4f;
-        var need = style.CalcSize(new GUIContent(label)).x - style.padding.horizontal;
+        var need = ImguiCompat.CalcSize(style, new GUIContent(label)).x - style.padding.horizontal;
         if (room > 0f && need > room) label = Make(room / need);
         tabLabels[t] = (key, width, label);
         return label;
@@ -470,7 +473,7 @@ public class RoleDictionary : MonoBehaviour
         }
         else if (roles != null && roles.Count > 0)
         {
-            sb.Append($"<color=#{ColorUtility.ToHtmlStringRGB(TeamColor(Tab.Mine))}><b>★ {GetString("RoleDictionary.MineTitle")}</b></color>\n");
+            sb.Append($"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(Tab.Mine))}><b>★ {GetString("RoleDictionary.MineTitle")}</b></color>\n");
             for (var i = 0; i < roles.Count; i++)
             {
                 sb.Append(i == 0 ? "\n" : "\n<color=#3a4566>────────────────────────</color>\n\n");
@@ -489,9 +492,9 @@ public class RoleDictionary : MonoBehaviour
         var team = TeamOf(role);
         var isMine = MyRoles().Contains(role);
         var c = Readable(Utils.GetRoleColor(role));
-        sb.Append($"<size={Mathf.RoundToInt(BigFont)}><b><color=#{ColorUtility.ToHtmlStringRGB(c)}>{Plain(Utils.GetRoleName(role))}</color></b></size>\n");
-        if (isMine) sb.Append($"<color=#{ColorUtility.ToHtmlStringRGB(TeamColor(Tab.Mine))}>★ {GetString(role.IsAddOn() || role.IsOtherAddOn() || role == CustomRoles.Lovers ? "RoleDictionary.MyAddOn" : "RoleDictionary.MyRole")}</color>   ");
-        sb.Append($"<b><color=#{ColorUtility.ToHtmlStringRGB(TeamColor(team))}>■ {TeamName(team)}</color></b>");
+        sb.Append($"<size={Mathf.RoundToInt(BigFont)}><b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(c)}>{Plain(Utils.GetRoleName(role))}</color></b></size>\n");
+        if (isMine) sb.Append($"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(Tab.Mine))}>★ {GetString(role.IsAddOn() || role.IsOtherAddOn() || role == CustomRoles.Lovers ? "RoleDictionary.MyAddOn" : "RoleDictionary.MyRole")}</color>   ");
+        sb.Append($"<b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(team))}>■ {TeamName(team)}</color></b>");
         var from = RoleFrom.GetText(role);
         if (from.Length > 0) sb.Append("   ").Append(Rich(from));
         sb.Append('\n');
@@ -567,8 +570,8 @@ public class RoleDictionary : MonoBehaviour
 
     static string Lighten(string hex)
     {
-        if (!ColorUtility.TryParseHtmlString("#" + hex.Substring(0, 6), out var c)) return hex;
-        return ColorUtility.ToHtmlStringRGB(Readable(c));
+        if (!TownOfHostL.Platform.HtmlColor.TryParse("#" + hex.Substring(0, 6), out var c)) return hex;
+        return TownOfHostL.Platform.HtmlColor.ToRgb(Readable(c));
     }
 
     static Color Readable(Color c)
@@ -761,7 +764,7 @@ public class RoleDictionary : MonoBehaviour
                     }
                     var title = count < 0 ? GetString("RoleDictionary.SummaryHits") : TeamName(team);
                     GUI.Label(new Rect(hr.x + Pad, hr.y, hr.width - Pad * 2f, hr.height),
-                        $"<b><color=#{ColorUtility.ToHtmlStringRGB(hc)}>■ {title}</color></b>  <color=#8f9ab3>{Math.Abs(count)}</color>", sSmall);
+                        $"<b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(hc)}>■ {title}</color></b>  <color=#8f9ab3>{Math.Abs(count)}</color>", sSmall);
                 }
                 else
                 {
@@ -795,7 +798,7 @@ public class RoleDictionary : MonoBehaviour
         {
             var old = GUI.color;
             var rc = tab == Tab.Command
-                ? (ColorUtility.TryParseHtmlString("#" + SelectedCmd.AudienceColor, out var ac) ? ac : Color.white)
+                ? (TownOfHostL.Platform.HtmlColor.TryParse("#" + SelectedCmd.AudienceColor, out var ac) ? ac : Color.white)
                 : Readable(Utils.GetRoleColor(selected));
             GUI.color = new Color(rc.r, rc.g, rc.b, 0.9f);
             ImguiTex.Draw(new Rect(dx + Pad * 0.5f, top + Pad, 6f * Scale, bodyH - Pad * 2f), Bar);
@@ -825,7 +828,7 @@ public class RoleDictionary : MonoBehaviour
                 var hr = new Rect(lx + Pad * 0.5f, y + 2f * Scale, rw, h - 4f * Scale);
                 var first = cmds?.FirstOrDefault(x => x.Audience == audience);
                 var hex = first?.AudienceColor ?? "ffffff";
-                var hc = ColorUtility.TryParseHtmlString("#" + hex, out var parsed) ? parsed : Color.white;
+                var hc = TownOfHostL.Platform.HtmlColor.TryParse("#" + hex, out var parsed) ? parsed : Color.white;
                 if (type == EventType.Repaint)
                 {
                     var old = GUI.color;
@@ -849,7 +852,7 @@ public class RoleDictionary : MonoBehaviour
                     ? $"  {name}\n  <size={small}><color=#9aa6c0>{help}</color></size>"
                     : "  " + name;
                 if (GUI.Button(r, text, c.Name == selectedCmd ? sRowOn : sRow)) { selectedCmd = c.Name; detailDirty = true; }
-                if (type == EventType.Repaint && ColorUtility.TryParseHtmlString("#" + c.CategoryColor, out var cc))
+                if (type == EventType.Repaint && TownOfHostL.Platform.HtmlColor.TryParse("#" + c.CategoryColor, out var cc))
                 {
                     var old = GUI.color;
                     GUI.color = cc;
@@ -869,8 +872,8 @@ public class RoleDictionary : MonoBehaviour
         var k = Mathf.Max(0.5f, scale);
         var r = Mathf.RoundToInt(10f * k) * 2;
         var br = Mathf.RoundToInt(6f * k) * 2;
-        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) }, border = HostPanel.Border(r) };
-        sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.09f, 0.11f, 0.21f, 1f), br) }, border = HostPanel.Border(br) };
+        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) } }.Border(r);
+        sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.09f, 0.11f, 0.21f, 1f), br) } }.Border(br);
         sTitle = Text(Font + 6, FontStyle.Bold, TextAnchor.MiddleLeft, new Color(0.45f, 0.92f, 1f));
         sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(0.75f, 0.8f, 0.9f));
         sDetail = Text(Font + 1, FontStyle.Normal, TextAnchor.UpperLeft, new Color(0.93f, 0.95f, 1f));
@@ -887,29 +890,21 @@ public class RoleDictionary : MonoBehaviour
             alignment = TextAnchor.MiddleLeft,
             normal = { background = HostPanel.RoundTex(new Color(0.02f, 0.03f, 0.07f), br), textColor = Color.white },
             focused = { background = HostPanel.RoundTex(new Color(0.04f, 0.06f, 0.14f), br), textColor = Color.white },
-            border = HostPanel.Border(br),
-            padding = HostPanel.Border(Mathf.Max(4, br / 2)),
-            clipping = TextClipping.Clip,
-            richText = true,
-        };
+        }.Border(br).Padding(Mathf.Max(4, br / 2)).Clip().Rich();
         sFieldOn = new GUIStyle(sField) { normal = { background = HostPanel.RoundTex(new Color(0.06f, 0.10f, 0.22f), br), textColor = Color.white } };
         detailDirty = true;
     }
 
     static GUIStyle Text(int size, FontStyle fs, TextAnchor anchor, Color color)
-        => new() { fontSize = size, fontStyle = fs, alignment = anchor, richText = true, normal = { textColor = color } };
+        => new GUIStyle { fontSize = size, fontStyle = fs, alignment = anchor, normal = { textColor = color } }.Rich();
 
-    static GUIStyle Btn(Color normal, Color hover, int r, TextAnchor anchor) => new()
+    static GUIStyle Btn(Color normal, Color hover, int r, TextAnchor anchor) => new GUIStyle()
     {
         fontSize = Font - 1,
         fontStyle = FontStyle.Bold,
         alignment = anchor,
-        richText = true,
-        clipping = TextClipping.Clip,
-        border = HostPanel.Border(r),
-        padding = HostPanel.Border(Mathf.Max(4, r / 2)),
         normal = { background = HostPanel.RoundTex(normal, r), textColor = Color.white },
         hover = { background = HostPanel.RoundTex(hover, r), textColor = Color.white },
         active = { background = HostPanel.RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, Mathf.Max(normal.a, 0.5f)), r), textColor = Color.white },
-    };
+    }.Rich().Clip().Border(r).Padding(Mathf.Max(4, r / 2));
 }

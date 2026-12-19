@@ -308,7 +308,7 @@ public static class SuddenDeath
         return "";
     }
 
-    static Color ColorOf(string code) => ColorUtility.TryParseHtmlString(code, out var c) ? c : Color.white;
+    static Color ColorOf(string code) => TownOfHostL.Platform.HtmlColor.TryParse(code, out var c) ? c : Color.white;
 
     static void ArrowTick()
     {

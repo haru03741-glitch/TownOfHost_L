@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
+using TownOfHostL.Platform;
 using UnityEngine;
 using static TownOfHostL.Translator;
 
@@ -303,9 +304,9 @@ public static class ModHotkeys
             int f = Mathf.Max(11, Mathf.RoundToInt(19f * scale));
             sBox = new GUIStyle { normal = { background = bg } };
             sTitle = new GUIStyle { fontSize = Mathf.RoundToInt(f * 1.25f), fontStyle = FontStyle.Bold, normal = { textColor = new Color(1f, 0.85f, 0.3f) }, alignment = TextAnchor.MiddleLeft };
-            sRow = new GUIStyle { fontSize = f, normal = { textColor = Color.white }, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+            sRow = new GUIStyle { fontSize = f, normal = { textColor = Color.white }, alignment = TextAnchor.MiddleLeft, wordWrap = false }.Clip();
             sSmall = new GUIStyle { fontSize = Mathf.RoundToInt(f * 0.8f), normal = { textColor = new Color(0.72f, 0.76f, 0.82f) }, alignment = TextAnchor.MiddleLeft, wordWrap = true };
-            sKey = new GUIStyle { fontSize = Mathf.RoundToInt(f * 0.9f), alignment = TextAnchor.MiddleCenter, normal = { background = keyBg, textColor = Color.white }, hover = { background = keyBg, textColor = new Color(1f, 0.9f, 0.5f) }, clipping = TextClipping.Clip };
+            sKey = new GUIStyle { fontSize = Mathf.RoundToInt(f * 0.9f), alignment = TextAnchor.MiddleCenter, normal = { background = keyBg, textColor = Color.white }, hover = { background = keyBg, textColor = new Color(1f, 0.9f, 0.5f) } }.Clip();
             sKeyOn = new GUIStyle(sKey) { normal = { background = keyOnBg, textColor = Color.black }, hover = { background = keyOnBg, textColor = Color.black } };
             sBtn = new GUIStyle(sKey) { fontSize = Mathf.RoundToInt(f * 0.8f) };
         }
@@ -342,7 +343,7 @@ public static class ModHotkeys
                 var hk = All[i];
                 float ry = i * rowH;
                 var label = hk.HostOnly ? $"{hk.Name} <size={Mathf.RoundToInt(sSmall.fontSize * 0.9f)}><color=#9aa4b2>({GetString("Hotkey.HostOnly")})</color></size>" : hk.Name;
-                sRow.richText = true;
+                sRow.Rich();
                 GUI.Label(new Rect(pad, ry, nameW, rowH), label, sRow);
                 for (int slot = 0; slot < 2; slot++)
                 {
@@ -366,8 +367,9 @@ public static class ModHotkeys
                 }
             }
             GUI.EndScrollView();
-            if (!string.IsNullOrEmpty(GUI.tooltip))
-                GUI.Label(new Rect(x + pad, y + h - rowH, w - pad * 2f, rowH), GUI.tooltip, sSmall);
+            var tip = ImguiCompat.Tooltip;
+            if (!string.IsNullOrEmpty(tip))
+                GUI.Label(new Rect(x + pad, y + h - rowH, w - pad * 2f, rowH), tip, sSmall);
         }
     }
 }

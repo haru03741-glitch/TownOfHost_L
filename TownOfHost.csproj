@@ -1,6 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+	<!-- 手元だけの設定 (Android の BepInEx の置き場など) は local.props に書く (git に入れない) -->
+	<Import Project="local.props" Condition="Exists('local.props')" />
 	<PropertyGroup>
-		<TargetFramework>net6.0</TargetFramework>
+		<TargetFramework Condition="'$(Configuration)' == 'Android'">net10.0</TargetFramework>
+		<TargetFramework Condition="'$(Configuration)' != 'Android'">net6.0</TargetFramework>
+		<Configurations>Debug;Release;Android</Configurations>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
 		<GenerateAssemblyInformationalVersionAttribute>false</GenerateAssemblyInformationalVersionAttribute>
 		<Description>Town Of Host_L</Description>
@@ -22,13 +27,25 @@
 		<Optimize>true</Optimize>
 	</PropertyGroup>
 
+	<!-- Android 版は、端末のローダーが生成した core / interop を参照する (NuGet のゲーム DLL とは版も中身も違う)。
+	     置き場は local.props か -p:AndroidBepInExPath=<フォルダ> で渡す。 -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Android'">
+		<DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+		<Optimize>true</Optimize>
+		<DebugType>portable</DebugType>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Android'">
+		<Reference Include="$(AndroidBepInExPath)\core\*.dll" Exclude="$(AndroidBepInExPath)\core\Microsoft.*.dll;$(AndroidBepInExPath)\core\System.*.dll" Private="false" />
+		<Reference Include="$(AndroidBepInExPath)\interop\*.dll" Private="false" />
+	</ItemGroup>
+
 	<!-- 手元では -p:AmongUs=<Among Us のフォルダ> を付けて、入っている BepInEx の DLL を参照する。
 	     付けない時 (CI など) は NuGet のゲーム DLL と BepInEx を参照する。 -->
-	<ItemGroup Condition="'$(AmongUs)' != ''">
+	<ItemGroup Condition="'$(Configuration)' != 'Android' And '$(AmongUs)' != ''">
 		<Reference Include="$(AmongUs)\BepInEx\core\*.dll" />
 		<Reference Include="$(AmongUs)\BepInEx\interop\*.dll" />
 	</ItemGroup>
-	<ItemGroup Condition="'$(AmongUs)' == ''">
+	<ItemGroup Condition="'$(Configuration)' != 'Android' And '$(AmongUs)' == ''">
 		<PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.9.29" PrivateAssets="all" />
 		<PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" />
 		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />

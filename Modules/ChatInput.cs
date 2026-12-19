@@ -81,8 +81,9 @@ public static class ChatInput
         if (!field || !field.textArea || field.textArea.Pointer != box.Pointer) return;
         string text = box.text ?? "";
         // 日本語入力の変換中の文字を、本編は常に末尾に描く (確定すると本編がカーソルの所へ入れる)。カーソルの所に描き直す
-        if (!string.IsNullOrEmpty(compo) && box.caretPos >= 0 && box.caretPos < text.Length && box.outputText)
-            box.outputText.text = text.Insert(box.caretPos, compo);
+        int caret = Platform.GameApiCompat.GetCaret(box);
+        if (!string.IsNullOrEmpty(compo) && caret >= 0 && caret < text.Length && box.outputText)
+            box.outputText.text = text.Insert(caret, compo);
         if (field.charCountText) field.charCountText.text = $"{text.Length}/{Limit}";
         ShowSuggestion(box, text);
     }
@@ -175,7 +176,7 @@ public static class ChatInput
         clip = clip.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
         if (clip.Length > Limit) clip = clip[..Limit]; // 巨大な貼り付けで文字列を作り過ぎない (残りは上限で切る)
         string cur = area.text ?? "";
-        int at = Math.Clamp(area.caretPos, 0, cur.Length);
+        int at = Math.Clamp(Platform.GameApiCompat.GetCaret(area), 0, cur.Length);
         SetText(area, cur.Insert(at, clip), at + clip.Length);
     }
 
@@ -192,7 +193,7 @@ public static class ChatInput
             output.ForceMeshUpdate(true, true);
         }
         area.SetText(text, "");
-        area.caretPos = Math.Clamp(caret, 0, text.Length);
+        Platform.GameApiCompat.SetCaret(area, Math.Clamp(caret, 0, text.Length));
         try
         {
             area.MoveCaret();
@@ -266,7 +267,7 @@ internal static class ChatInputPatches
         if (!inSetText && !__result && inputFrame != Time.frameCount)
         {
             inputFrame = Time.frameCount;
-            pending = Input.inputString;
+            pending = Platform.TextInput.Frame;
             pendingAt = 0;
         }
         // 通した文字でも位置は進める (進めないと、後の文字を前の位置の文字と取り違える)

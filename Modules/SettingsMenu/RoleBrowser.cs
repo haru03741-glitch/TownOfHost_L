@@ -740,7 +740,7 @@ internal sealed class RoleBrowser
     {
         opt.Sync();
         if (opt.IsToggle)
-            return $"<color=#{ColorUtility.ToHtmlStringRGB(opt.Index != 0 ? OptEditor.OnColor : OptEditor.OffColor)}>{opt.Display()}</color>";
+            return $"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(opt.Index != 0 ? OptEditor.OnColor : OptEditor.OffColor)}>{opt.Display()}</color>";
         return opt.Display();
     }
 
@@ -1240,7 +1240,7 @@ internal sealed class RoleBrowser
 
     // 検索の結果の行の名前: 語に当たった所だけ色を付ける (名前全体を塗ると、どの行も同じ色になって目印にならない)。
     // 名前に当たらず、見出しや内部の名前で当たった行は、ふだんの名前のまま
-    private static readonly string HighlightHex = "#" + ColorUtility.ToHtmlStringRGB(Highlight);
+    private static readonly string HighlightHex = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Highlight);
 
     private string MarkedLabel(MenuOpt opt)
     {

@@ -108,6 +108,8 @@ internal sealed class TextField : Widget
         _focused = this;
         old?.Refresh();
         old?.OnBlur?.Invoke();
+        // 選んだ字は打つと消えるので、画面のキーボードは空から始める
+        Platform.TextInput.Begin(Selected ? "" : Value, Multiline);
         Input.imeCompositionMode = IMECompositionMode.On;
         Refresh();
     }
@@ -119,6 +121,7 @@ internal sealed class TextField : Widget
     {
         var old = _focused;
         _focused = null;
+        if (old != null) Platform.TextInput.End();
         Input.imeCompositionMode = IMECompositionMode.Auto;
         old?.Refresh();
         old?.OnBlur?.Invoke();
@@ -198,7 +201,7 @@ internal sealed class TextField : Widget
         if (f.Selected)
         {
             // Enter だけなら選んだまま (そのまま決める)
-            string typed = (Input.inputString ?? "").Replace("\r", "").Replace("\n", "");
+            string typed = Platform.TextInput.Frame.Replace("\r", "").Replace("\n", "");
             if ((ctrl && Input.GetKeyDown(KeyCode.V)) || typed.Length > 0 || !string.IsNullOrEmpty(Input.compositionString))
             {
                 f.Selected = false;
@@ -215,7 +218,7 @@ internal sealed class TextField : Widget
         else
         {
             var sb = new StringBuilder(v);
-            foreach (char c in Input.inputString ?? "")
+            foreach (char c in Platform.TextInput.Frame)
             {
                 if (c == '\b') { if (sb.Length > 0) sb.Length--; changed = true; }
                 else if (c == '\n' || c == '\r')

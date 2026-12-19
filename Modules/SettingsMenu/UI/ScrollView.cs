@@ -265,6 +265,7 @@ internal sealed class ScrollView : Widget
         {
             _renderers = Inner.Root.GetComponentsInChildren<Renderer>(true);
             _seenVersion = UiScreen.Version;
+            Platform.RendererCompat.Prune();
         }
         _lastY = y;
         _nextFull = now + 0.25f;
@@ -281,7 +282,7 @@ internal sealed class ScrollView : Widget
                 var b = r.bounds;
                 hide = b.min.y > top || b.max.y < bottom;
             }
-            if (r.forceRenderingOff != hide) r.forceRenderingOff = hide;
+            Platform.RendererCompat.SetHidden(r, hide);
         }
     }
 

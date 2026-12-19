@@ -210,7 +210,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     /// </summary>
     private void RevealNameColors(PlayerControl killer)
     {
-        var teamColorCode = "#" + UnityEngine.ColorUtility.ToHtmlStringRGB(GetCatColor(Team));
+        var teamColorCode = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(GetCatColor(Team));
         if (CanSeeKillableTeammate)
         {
             var killerRoleId = killer.GetCustomRole();

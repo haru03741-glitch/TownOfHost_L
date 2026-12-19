@@ -111,10 +111,11 @@ public static class FirstTurnMeeting
         }, waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
     }
 
-    [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+    [HarmonyPatch]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class IntroPatch
     {
+        static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
         public static void Postfix()
         {
             if (!GameStates.IsInGame || !AmongUsClient.Instance.AmHost || !Options.firstturnmeeting) return;

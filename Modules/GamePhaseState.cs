@@ -157,10 +157,11 @@ class IntroStatePatch
 {
     public static void Prefix() => GameStates.Intro = true;
 }
-[HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.OnDestroy))]
+[HarmonyPatch]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 class IntroEndStatePatch
 {
+    static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
     public static void Postfix()
     {
         GameStates.Intro = false;

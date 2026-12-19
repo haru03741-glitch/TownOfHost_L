@@ -352,7 +352,7 @@ public static class IntroRolePage
         const float min = 0.5f;
         float light = color.r * 0.3f + color.g * 0.59f + color.b * 0.11f;
         if (light < min && color.maxColorComponent < 0.9f) color = Color.Lerp(color, Color.white, (min - light) / (1f - light));
-        return "#" + ColorUtility.ToHtmlStringRGB(color);
+        return "#" + TownOfHostL.Platform.HtmlColor.ToRgb(color);
     }
 
     // 文字の大きさ 100% の 1 字の幅 (画面の高さを 180 とした時)

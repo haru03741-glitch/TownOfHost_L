@@ -242,7 +242,7 @@ public class GameSettingMenuPatch
     internal static Color CatColor(TabGroup? tab)
     {
         var hex = tab is TabGroup t && CategoryColors.TryGetValue(t, out var c) ? c : GameCategoryColor;
-        return ColorUtility.TryParseHtmlString(hex, out var col) ? col : Color.white;
+        return TownOfHostL.Platform.HtmlColor.TryParse(hex, out var col) ? col : Color.white;
     }
 
     static string CategoryLabel(TabGroup? tab)

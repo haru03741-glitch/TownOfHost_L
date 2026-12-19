@@ -57,7 +57,7 @@ public static class RoleOrder
     /// <summary>区分の見出し (区分の色の太字)</summary>
     public static string Header(TabGroup tab)
     {
-        var color = ColorUtility.ToHtmlStringRGB(GameSettingMenuPatch.CatColor(tab));
+        var color = TownOfHostL.Platform.HtmlColor.ToRgb(GameSettingMenuPatch.CatColor(tab));
         return $"<#{color}><b>■{Translator.GetString("MenuCat." + tab)}</b></color>";
     }
 }

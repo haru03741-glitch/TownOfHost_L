@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using SpawnEditorKit;
+using TownOfHostL.Platform;
 using UnityEngine;
 using static TownOfHostL.Translator;
 
@@ -341,8 +342,8 @@ public class SpawnPinEditor : MonoBehaviour
         var k = Mathf.Max(0.5f, scale);
         var r = Mathf.RoundToInt(10f * k) * 2;
         var br = Mathf.RoundToInt(6f * k) * 2;
-        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) }, border = HostPanel.Border(r) };
-        sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.93f, 0.94f, 0.97f, 1f), br) }, border = HostPanel.Border(br) };
+        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) } }.Border(r);
+        sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.93f, 0.94f, 0.97f, 1f), br) } }.Border(br);
         sTitle = Text(Font + 6, FontStyle.Bold, TextAnchor.MiddleLeft, new Color(0.45f, 0.92f, 1f));
         sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(0.82f, 0.86f, 0.95f));
         sPinText = Text(Mathf.Max(10, Font - 6), FontStyle.Bold, TextAnchor.MiddleCenter, new Color(0.08f, 0.08f, 0.12f));
@@ -375,19 +376,15 @@ public class SpawnPinEditor : MonoBehaviour
     }
 
     static GUIStyle Text(int size, FontStyle fs, TextAnchor anchor, Color color)
-        => new() { fontSize = size, fontStyle = fs, alignment = anchor, richText = true, normal = { textColor = color } };
+        => new GUIStyle { fontSize = size, fontStyle = fs, alignment = anchor, normal = { textColor = color } }.Rich();
 
-    static GUIStyle Btn(Color normal, Color hover, int r) => new()
+    static GUIStyle Btn(Color normal, Color hover, int r) => new GUIStyle()
     {
         fontSize = Font - 1,
         fontStyle = FontStyle.Bold,
         alignment = TextAnchor.MiddleCenter,
-        richText = true,
-        clipping = TextClipping.Clip,
-        border = HostPanel.Border(r),
-        padding = HostPanel.Border(Mathf.Max(4, r / 2)),
         normal = { background = HostPanel.RoundTex(normal, r), textColor = Color.white },
         hover = { background = HostPanel.RoundTex(hover, r), textColor = Color.white },
         active = { background = HostPanel.RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, 1f), r), textColor = Color.white },
-    };
+    }.Rich().Clip().Border(r).Padding(Mathf.Max(4, r / 2));
 }

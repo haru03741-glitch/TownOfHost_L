@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using TownOfHostL.Platform;
 using UnityEngine;
 using static TownOfHostL.Translator;
 
@@ -84,6 +85,8 @@ public class ReportWindow : MonoBehaviour
 
     static void SetFocus(bool v)
     {
+        if (v && !focused) TextInput.Begin(text, multiline: true);
+        else if (!v && focused) TextInput.End();
         focused = v;
         Input.imeCompositionMode = v ? IMECompositionMode.On : IMECompositionMode.Auto;
         if (v) blinkStart = Time.unscaledTime;
@@ -260,8 +263,11 @@ public class ReportWindow : MonoBehaviour
         }
         else
         {
-            foreach (var c in Input.inputString ?? "")
+            foreach (var c in TextInput.Frame)
             {
+                // 画面のキーボードは Backspace と「完了」を字で渡してくる
+                if (TextInput.CarriesEditKeys && c == '\b') { Delete(true); continue; }
+                if (TextInput.CarriesEditKeys && c == '\n') { if (chatMode) { Send(); return; } Insert("\n"); continue; }
                 if (c == '\b' || c == '\n' || c == '\r' || char.IsControl(c)) continue;
                 Insert(c.ToString());
             }
@@ -568,15 +574,7 @@ public class ReportWindow : MonoBehaviour
             if (!ImageConversion.LoadImage(big, File.ReadAllBytes(path), false)) throw new InvalidDataException();
             const int tw = 256;
             var th = Mathf.Clamp(Mathf.RoundToInt(tw * big.height / (float)Mathf.Max(1, big.width)), 16, 512);
-            var rt = RenderTexture.GetTemporary(tw, th, 0);
-            Graphics.Blit(big, rt);
-            var prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            var small = new Texture2D(tw, th, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            small.ReadPixels(new Rect(0, 0, tw, th), 0, 0);
-            small.Apply(false, true);
-            RenderTexture.active = prev;
-            RenderTexture.ReleaseTemporary(rt);
+            var small = TextureCompat.Downscale(big, tw, th);
             thumbs[path] = small;
         }
         catch { thumbFailed.Add(path); }
@@ -604,7 +602,7 @@ public class ReportWindow : MonoBehaviour
         var px = Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f)));
         if (!fills.TryGetValue((c, px), out var st) || st == null)
         {
-            st = new GUIStyle { normal = { background = HostPanel.RoundTex(c, px) }, border = HostPanel.Border(px) };
+            st = new GUIStyle { normal = { background = HostPanel.RoundTex(c, px) } }.Border(px);
             fills[(c, px)] = st;
         }
         GUI.Box(r, GUIContent.none, st);
@@ -618,7 +616,7 @@ public class ReportWindow : MonoBehaviour
     }
 
     static GUIStyle Style(int size, Color color, TextAnchor anchor, bool bold = false, bool wrap = false, bool rich = false)
-        => new() { fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = anchor, wordWrap = wrap, richText = rich, clipping = TextClipping.Clip, normal = { textColor = color } };
+        => new GUIStyle { fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = anchor, wordWrap = wrap, normal = { textColor = color } }.Rich(rich).Clip();
 
     static void BuildStyles()
     {
@@ -629,7 +627,7 @@ public class ReportWindow : MonoBehaviour
         sLabelSmall = Style(F(16), cSub, TextAnchor.MiddleLeft);
         sPlaceholder = Style(F(22), cSub, TextAnchor.UpperLeft);
         sText = Style(F(22), cText, TextAnchor.UpperLeft, wrap: true);
-        sText.padding = new RectOffset();
+        sText.Padding(0);
         sChip = Style(F(18), cText, TextAnchor.MiddleCenter, bold: true);
         sBtn = Style(F(18), cBlue, TextAnchor.MiddleCenter, bold: true);
         sBtnDark = Style(F(19), cDark, TextAnchor.MiddleCenter, bold: true);
@@ -650,7 +648,7 @@ public class ReportWindow : MonoBehaviour
         return true;
     }
 
-    static float Width(GUIStyle st, string s) => st.CalcSize(new GUIContent(s)).x;
+    static float Width(GUIStyle st, string s) => ImguiCompat.CalcSize(st, new GUIContent(s)).x;
 
     /// <summary>丸い押しボタン。kind 0: 枠の線 / 1: 青く塗る / 2: 字だけ</summary>
     static bool Button(Rect r, string label, int kind, bool enabled = true)
@@ -1096,7 +1094,7 @@ public class ReportWindow : MonoBehaviour
             if (m.From == "system") h = sSys.CalcHeight(new GUIContent(m.Text), view.width) + 4f * S;
             else
             {
-                var w = Mathf.Min(bubbleMax, sMsg.CalcSize(new GUIContent(m.Text)).x + padX * 2f);
+                var w = Mathf.Min(bubbleMax, ImguiCompat.CalcSize(sMsg, new GUIContent(m.Text)).x + padX * 2f);
                 h = sMsg.CalcHeight(new GUIContent(m.Text), w - padX * 2f) + padY * 2f + 20f * S;
             }
             heights[i] = h;
@@ -1129,10 +1127,10 @@ public class ReportWindow : MonoBehaviour
                 else
                 {
                     bool me = m.From == "me";
-                    var w = Mathf.Min(bubbleMax, sMsg.CalcSize(new GUIContent(m.Text)).x + padX * 2f);
+                    var w = Mathf.Min(bubbleMax, ImguiCompat.CalcSize(sMsg, new GUIContent(m.Text)).x + padX * 2f);
                     var bx = me ? view.width - w : 0f;
                     var label = me ? GetString("Report.ChatMe") : m.Name;
-                    GUI.Label(new Rect(bx + 4f * S, y, Mathf.Max(w, 200f * S), 18f * S), $"{label}  <color=#9aa0a6>{time}</color>", new GUIStyle(me ? sTime : sName) { richText = true, alignment = me ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, fixedWidth = 0 });
+                    GUI.Label(new Rect(bx + 4f * S, y, Mathf.Max(w, 200f * S), 18f * S), $"{label}  <color=#9aa0a6>{time}</color>", new GUIStyle(me ? sTime : sName) { alignment = me ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft }.Rich().FixedWidth(0));
                     var br = new Rect(bx, y + 20f * S, w, h - 20f * S);
                     Fill(br, me ? cChipOn : Hex(0x3c4043), 14f * S);
                     GUI.Label(new Rect(br.x + padX, br.y + padY, br.width - padX * 2f, br.height - padY * 2f), m.Text, sMsg);
@@ -1176,7 +1174,7 @@ public class ReportWindow : MonoBehaviour
             try
             {
                 var local = ev.mousePosition - new Vector2(inner.x, inner.y - fieldScroll);
-                var idx = sText.GetCursorStringIndex(new Rect(0, 0, inner.width, 100000f), new GUIContent(text), local);
+                if (!ImguiCompat.TryGetCursorStringIndex(sText, new Rect(0, 0, inner.width, 100000f), new GUIContent(text), local, out var idx)) idx = text.Length;
                 cursor = Mathf.Clamp(idx, 0, text.Length);
             }
             catch { cursor = text.Length; }
@@ -1189,12 +1187,12 @@ public class ReportWindow : MonoBehaviour
         if (caretFallback && caretOn) shown = shown.Insert(caretIdx, "|");
         var content = new GUIContent(shown);
         var contentH = sText.CalcHeight(content, inner.width);
-        var lineH = sText.lineHeight;
+        var lineH = ImguiCompat.LineHeight(sText);
 
         Vector2 caretPos = Vector2.zero;
         if (!caretFallback)
         {
-            try { caretPos = sText.GetCursorPixelPosition(new Rect(0, 0, inner.width, 100000f), content, caretIdx); }
+            try { if (!ImguiCompat.TryGetCursorPixelPosition(sText, new Rect(0, 0, inner.width, 100000f), content, caretIdx, out caretPos)) caretFallback = true; }
             catch { caretFallback = true; }
         }
         if (caretFallback) caretPos = new Vector2(0f, Mathf.Max(0f, sText.CalcHeight(new GUIContent(shown[..caretIdx] + "|"), inner.width) - lineH));
@@ -1218,8 +1216,7 @@ public class ReportWindow : MonoBehaviour
                 // 変換中の字に下線
                 try
                 {
-                    var a = sText.GetCursorPixelPosition(new Rect(0, 0, inner.width, 100000f), content, cursor);
-                    if (Mathf.Approximately(a.y, caretPos.y)) Fill(new Rect(a.x, caretPos.y - fieldScroll + lineH - 2f * S, caretPos.x - a.x, 2f * S), cBlue, 1f);
+                    if (ImguiCompat.TryGetCursorPixelPosition(sText, new Rect(0, 0, inner.width, 100000f), content, cursor, out var a) && Mathf.Approximately(a.y, caretPos.y)) Fill(new Rect(a.x, caretPos.y - fieldScroll + lineH - 2f * S, caretPos.x - a.x, 2f * S), cBlue, 1f);
                 }
                 catch { }
             }
@@ -1237,7 +1234,7 @@ public class ReportWindow : MonoBehaviour
         }
 
         // 日本語の変換の候補をカーソルのそばへ出す
-        if (focused) Input.compositionCursorPos = GUIUtility.GUIToScreenPoint(new Vector2(inner.x + caretPos.x, inner.y + caretPos.y - fieldScroll + lineH));
+        if (focused) ImguiCompat.SetCompositionCursor(new Vector2(inner.x + caretPos.x, inner.y + caretPos.y - fieldScroll + lineH));
     }
 
     // ---- 付けるファイル ----

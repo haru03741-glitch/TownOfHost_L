@@ -201,6 +201,10 @@ public static class DevCommands
                 Logger.Info(BuildStateDump(), "DevState", escapeCRLF: false);
                 Reply(c, "今の状態をログ (タグ DevState) に書きました");
                 break;
+            case "compat":
+                Logger.Info(Platform.CompatSelfTest.Run(), "DevCompat", escapeCRLF: false);
+                Reply(c, "機種ごとの代わりの部品の確かめをログ (タグ DevCompat) に書きました");
+                break;
             case "revive":
                 {
                     if (!byte.TryParse(c.Arg(2), out var reviveId) || Utils.GetPlayerById(reviveId) == null)
@@ -213,7 +217,7 @@ public static class DevCommands
                     break;
                 }
             default:
-                Reply(c, "/dev state : 全員の役職・生死・タスク・位置などをログへ書く\n/dev revive <PlayerId> : 死んだ人を生き返らせる");
+                Reply(c, "/dev state : 全員の役職・生死・タスク・位置などをログへ書く\n/dev revive <PlayerId> : 死んだ人を生き返らせる\n/dev compat : 機種ごとの代わりの部品を確かめてログへ書く");
                 break;
         }
     }

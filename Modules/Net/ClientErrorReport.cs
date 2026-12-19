@@ -66,7 +66,7 @@ public static class ClientErrorReport
         {
             callback = (Action<string, string, LogType>)OnUnityLog;
             // メインスレッドの分だけを受ける (ほかのスレッドから来る物で il2cpp の物を触らない)
-            Application.add_logMessageReceived(callback);
+            Platform.UnityLogHook.Add(callback, OnUnityLog);
         }
         catch (Exception ex) { Logger.Warn($"本編の例外を受けられない: {ex.Message}", Tag); }
     }
