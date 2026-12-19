@@ -35,8 +35,9 @@ public static class MovingPlatformBehaviourPatch
     [HarmonyPatch(nameof(MovingPlatformBehaviour.Use), typeof(PlayerControl)), HarmonyPrefix]
     public static bool UsePrefix([HarmonyArgument(0)] PlayerControl player)
     {
+        if (GameStates.IsFreePlay && !GameStates.IsInGame) TownOfHostL.Modules.FreePlayRole.Prepare();
         // プレイヤーがぬーん使用不可状態のときに使用をブロック
-        if (!PlayerState.GetByPlayerId(player.PlayerId).CanUseMovingPlatform)
+        if (PlayerState.GetByPlayerId(player.PlayerId) is { CanUseMovingPlatform: false })
         {
             return false;
         }

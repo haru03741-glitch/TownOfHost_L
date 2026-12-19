@@ -26,6 +26,8 @@ public static class SabotageSystemTypeUpdateSystemPatch
 
     public static bool Prefix([HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)
     {
+        // プラクティスで TOHL の役職を選ぶ前は、試合の準備が走っていない (役職を選んだ時と同じ準備を先に済ませる)
+        if (GameStates.IsFreePlay && !GameStates.IsInGame) FreePlayRole.Prepare();
         byte amount;
         {
             var newReader = MessageReader.Get(msgReader);

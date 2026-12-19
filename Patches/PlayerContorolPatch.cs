@@ -64,6 +64,8 @@ class CheckMurderPatch
     }
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] PlayerControl target)
     {
+        // プラクティスで TOHL の役職を選ぶ前は、試合の準備が走っていない (役職を選んだ時と同じ準備を先に済ませる)
+        if (GameStates.IsFreePlay && !GameStates.IsInGame) FreePlayRole.Prepare();
         if (!AmongUsClient.Instance.AmHost || AmongUsClient.Instance.IsGameOver) return false;
         // ロビーには役職も PlayerState も無いので、キルの判定をしない (客から届いたロビーのキルも通さない)
         if (GameStates.IsLobbyRoom) return false;
@@ -1096,6 +1098,8 @@ class PlayerControlCompleteTaskPatch
     public static bool Silent = false;
     public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] uint idx)
     {
+        // プラクティスで TOHL の役職を選ぶ前は、試合の準備が走っていない (役職を選んだ時と同じ準備を先に済ませる)
+        if (GameStates.IsFreePlay && !GameStates.IsInGame) FreePlayRole.Prepare();
         if (Silent) return true;
         var pc = __instance;
 

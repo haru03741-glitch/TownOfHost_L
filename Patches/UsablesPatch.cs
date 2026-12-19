@@ -35,6 +35,8 @@ namespace TownOfHostL
             [HarmonyArgument(2)] ref bool couldUse,
             ref float __result)
         {
+            // プラクティスで TOHL の役職を選ぶ前は、試合の準備が走っていない (役職を選んだ時と同じ準備を先に済ませる)
+            if (GameStates.IsFreePlay && !GameStates.IsInGame) TownOfHostL.Modules.FreePlayRole.Prepare();
             PlayerControl playerControl = pc.Object;
 
             // 前半，Mod独自の処理
