@@ -18,7 +18,8 @@ public sealed class Workaholic : RoleBase
             SetupOptionItem,
             "ワーカホリック",
             "#008b8b",
-            introSound: () => ShipStatus.Instance.CommonTasks.Where(task => task.TaskType == TaskTypes.FixWiring).FirstOrDefault().MinigamePrefab.OpenSound
+            introSound: () => ShipStatus.Instance.CommonTasks.Where(task => task.TaskType == TaskTypes.FixWiring).FirstOrDefault().MinigamePrefab.OpenSound,
+            flags: RoleFlags.KeepsTasksWhenDead
         );
     public Workaholic(PlayerControl player)
     : base(

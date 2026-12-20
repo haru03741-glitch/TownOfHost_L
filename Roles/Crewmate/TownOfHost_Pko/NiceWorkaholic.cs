@@ -20,7 +20,8 @@ public sealed class NiceWorkaholic : RoleBase
             "#008b8b",
             introSound: () => ShipStatus.Instance?.CommonTasks
                 .FirstOrDefault(t => t.TaskType == TaskTypes.FixWiring)
-                ?.MinigamePrefab.OpenSound
+                ?.MinigamePrefab.OpenSound,
+            flags: RoleFlags.KeepsTasksWhenDead
         );
 
     public NiceWorkaholic(PlayerControl player)
