@@ -28,7 +28,7 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
     public Framer(PlayerControl player)
     : base(RoleInfo, player)
     {
-        Holdings.Subscribe(CustomRoleManager.MarkOthers, GetFramedMark);
+        Holdings.SubscribeShared(CustomRoleManager.MarkOthers, GetFramedMark);
         killCooldown = OptionKillCooldown.GetFloat();
         abilityCooldown = OptionAbilityCooldown.GetFloat();
         duration = OptionDuration.GetFloat();
