@@ -26,8 +26,8 @@ public static class Suspect
     private static OptionItem OptionNeedsVote;
     private static readonly HashSet<byte> playerIdList = new();
 
-    /// <summary>決まった数の票で追放される役職。今のこの MOD には無いので空 (そういう役職を足したらここに入れる)</summary>
-    private static readonly HashSet<CustomRoles> ThresholdRoles = [];
+    /// <summary>決まった数の票で追放される役職 (そういう役職を足したらここに入れる)</summary>
+    private static readonly HashSet<CustomRoles> ThresholdRoles = [CustomRoles.King];
 
 
     public static void SetupCustomOption()
