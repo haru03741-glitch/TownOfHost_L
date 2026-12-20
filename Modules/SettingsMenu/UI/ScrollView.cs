@@ -266,6 +266,7 @@ internal sealed class ScrollView : Widget
             _renderers = Inner.Root.GetComponentsInChildren<Renderer>(true);
             _seenVersion = UiScreen.Version;
             Platform.RendererCompat.Prune();
+            Platform.RendererCompat.KeepTexts(Inner.Root);
         }
         _lastY = y;
         _nextFull = now + 0.25f;

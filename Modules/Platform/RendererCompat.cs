@@ -26,6 +26,19 @@ public static class RendererCompat
 #endif
     }
 
+    /// <summary>
+    /// root の中の字の本体 (TextMeshPro の Renderer) を、Android では間引かないようにする。
+    /// 日本語などの代わりのフォントの字は、TMP が初めて描く時に子 (TMP SubMesh) を作って載せる。
+    /// 本体の enabled を下ろしている間に作られた子は止まったまま生まれ、こちらが下ろした覚えも無いので、
+    /// 見える所へ来ても戻らない。子の方は今まで通り間引く
+    /// </summary>
+    public static void KeepTexts(Transform root)
+    {
+#if ANDROID
+        foreach (var t in root.GetComponentsInChildren<TMPro.TextMeshPro>(true)) SelfManaged(t.renderer);
+#endif
+    }
+
     public static void SetHidden(Renderer r, bool hide)
     {
 #if ANDROID
