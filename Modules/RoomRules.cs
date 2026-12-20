@@ -88,8 +88,9 @@ public static class RoomRules
             .Select(pc => pc.GetPlainName() ?? "?").ToList();
 
     // 開始のカウントダウンが始まったら、同意していない人をホストに知らせる (止めはしない)
+    // (開始ボタンの処理は、色やキルクールの検査で開始を断った時にも後置が呼ばれるので、秒読みに入る処理の方で受ける)
     [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
+    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ReallyBegin))]
     static class BeginGamePatch
     {
         public static void Postfix()

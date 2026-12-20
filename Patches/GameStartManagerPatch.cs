@@ -319,8 +319,10 @@ namespace TownOfHostL
         [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         class ResetStartStatePatch
         {
-            public static void Prefix()
+            public static void Prefix(bool __runOriginal)
             {
+                // 自動スタートの秒読みを続ける時 (AutoProgress が取り消しを止めた時) は、試合用の設定も投票の印もそのまま
+                if (!__runOriginal) return;
                 try
                 {
                     // 秒読みを取り消したら、自動スタートで決めたマップの投票の印も外す

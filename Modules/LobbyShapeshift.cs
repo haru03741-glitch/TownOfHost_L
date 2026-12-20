@@ -300,8 +300,9 @@ public static class LobbyShapeshift
     }
 
     // 開始の秒読みが始まったら戻す (試合の始まりに変身の見た目を持ち込まない)
+    // (開始ボタンの処理は、色やキルクールの検査で開始を断った時にも後置が呼ばれるので、秒読みに入る処理の方で受ける)
     [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
+    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ReallyBegin))]
     static class BeginPatch
     {
         public static void Postfix()

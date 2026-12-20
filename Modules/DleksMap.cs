@@ -202,8 +202,9 @@ public static class DleksMap
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ResetStartState))]
     static class ResetPatch
     {
-        static void Prefix(GameStartManager __instance)
+        static void Prefix(GameStartManager __instance, bool __runOriginal)
         {
+            if (!__runOriginal) return;
             if (__instance && __instance.startState == GameStartManager.StartingStates.Starting) return;
             NormalizeLobby();
         }

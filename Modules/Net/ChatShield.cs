@@ -765,8 +765,9 @@ public static class ChatShield
     }
 
     // 開始のカウントダウンが始まったら本物へ戻す (試合の始まりの画面・役職の配りが本物の生死で動くように)
+    // (開始ボタンの処理は、色やキルクールの検査で開始を断った時にも後置が呼ばれるので、秒読みに入る処理の方で受ける)
     [PatchBundle(PatchBundles.Core)]
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]
+    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ReallyBegin))]
     static class BeginPatch
     {
         public static void Postfix()
@@ -781,7 +782,8 @@ public static class ChatShield
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ResetStartState))]
     static class ResetPatch
     {
-        public static void Postfix() => starting = false;
+        // 自動スタートの秒読みを続ける時 (AutoProgress が取り消しを止めた時) は、開始の途中のまま
+        public static void Postfix(bool __runOriginal) { if (__runOriginal) starting = false; }
     }
 
     // カウントダウンを通らずに始める時 (コマンド・自動開始など) も、始める前に戻す
