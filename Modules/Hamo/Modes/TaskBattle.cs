@@ -130,6 +130,13 @@ public static class TaskBattle
             }
             TaskBattleTeams[(byte)(i + 1)] = playerlist;
         }
+        // 割り切れずに余った人は、1 人ずつ順にチームへ足す (どのチームにも入らない人を残さない)
+        for (var i = 0; ap.Count > 0; i++)
+        {
+            var player = ap[rand.Next(ap.Count)];
+            TaskBattleTeams[(byte)(i % teamc + 1)].Add(player.PlayerId);
+            ap.Remove(player);
+        }
         foreach (var (teamId, players) in SelectedTeams)
         {
             if (!TaskBattleTeams.TryGetValue(teamId, out var list)) list = new();
@@ -275,7 +282,9 @@ public static class TaskBattle
                     foreach (var t in TaskBattleTeams.Values)
                     {
                         if (!t.Contains(seer.PlayerId)) continue;
-                        all = Options.TaskBattleTeamWinTaskc.GetFloat();
+                        // 合計の数で勝つ設定の時だけ、その数を出す。それ以外はチームのタスクの合計
+                        all = Options.TaskBattleTeamWinType.GetBool() ? Options.TaskBattleTeamWinTaskc.GetFloat()
+                            : t.Sum(id => Utils.GetPlayerById(id) is { } member && member.IsAlive() ? member.GetPlayerTaskState().AllTasksCount : 0);
                         foreach (var id in t.Where(id => Utils.GetPlayerById(id)?.IsAlive() == true))
                             done += Utils.GetPlayerById(id).GetPlayerTaskState().CompletedTasksCount;
                     }
