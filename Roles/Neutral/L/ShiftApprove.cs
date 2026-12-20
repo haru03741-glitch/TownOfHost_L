@@ -57,6 +57,7 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
     private float ventCooldown;
     private Side side;
     private Side fixedSide;
+    private bool metOnce;
     private float tick;
     private bool killView;
 
@@ -129,7 +130,11 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
     }
 
     // 会議の時の陣営で固める
-    public override void OnStartMeeting() => fixedSide = side;
+    public override void OnStartMeeting()
+    {
+        fixedSide = side;
+        metOnce = true;
+    }
 
     public override void AfterMeetingTasks()
     {
@@ -139,10 +144,14 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
         Player.MarkDirtySettings();
     }
 
-    // 妨害での勝ちにも付く
+    // 妨害での勝ちにも付く。会議が 1 度も無いまま終わった時は、固まっていないので今の陣営で見る
     public bool CheckWin(ref CustomRoles winnerRole)
-        => (fixedSide == Side.Crew && CustomWinnerHolder.WinnerTeam == CustomWinner.Crewmate)
-            || (fixedSide == Side.Impostor && CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor);
+        => (metOnce ? fixedSide : side) switch
+        {
+            Side.Crew => CustomWinnerHolder.WinnerTeam == CustomWinner.Crewmate,
+            Side.Impostor => CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor,
+            _ => false,
+        };
 
     private string SideMark(Side s) => s switch
     {

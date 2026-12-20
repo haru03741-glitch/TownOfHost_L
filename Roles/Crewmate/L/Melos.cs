@@ -51,7 +51,7 @@ public sealed class Melos : RoleBase
     private static void SetupOptionItem()
     {
         OptionStopLimit = IntegerOptionItem.Create(RoleInfo, OptionName.MelosStopLimit, new(0, 255, 1), 3, false)
-            .SetValueFormat(OptionFormat.Seconds);
+            .SetValueFormat(OptionFormat.Seconds).SetZeroNotation(OptionZeroNotation.Infinity);
         OptionAnnounce = BooleanOptionItem.Create(RoleInfo, OptionName.MelosAnnounce, false, false);
     }
 

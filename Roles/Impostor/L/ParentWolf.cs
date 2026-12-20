@@ -74,7 +74,7 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
         OptionCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.Cooldown, new(0f, 255f, 1f), 35f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionDeathTurns = IntegerOptionItem.Create(RoleInfo, OptionName.ParentWolfDeathTurns, new(0, 99, 1), 3, false)
-            .SetValueFormat(OptionFormat.Turns);
+            .SetValueFormat(OptionFormat.Turns).SetZeroNotation(OptionZeroNotation.Infinity);
         OptionExtendTurns = IntegerOptionItem.Create(RoleInfo, OptionName.ParentWolfExtendTurns, new(0, 99, 1), 2, false)
             .SetValueFormat(OptionFormat.Turns);
         OptionRaisesNeeded = IntegerOptionItem.Create(RoleInfo, OptionName.ParentWolfRaisesNeeded, new(0, 99, 1), 4, false)

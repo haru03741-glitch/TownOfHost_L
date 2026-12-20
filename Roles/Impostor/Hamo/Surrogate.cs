@@ -263,7 +263,7 @@ public sealed class Surrogate : RoleBase, IImpostor, IKiller, IUsePhantomButton
         ResetCooldown = SurrogateSystem.CreateProxy(Player, target);
     }
 
-    public override string GetAbilityButtonText() => SurrogateSystem.TryGetProxy(Player.PlayerId, out _) ? GetString("SurrogateSwap") : "SK";
+    public override string GetAbilityButtonText() => SurrogateSystem.TryGetProxy(Player.PlayerId, out _) ? GetString("SurrogateSwap") : GetString("SurrogateCreateProxy");
 
 
 

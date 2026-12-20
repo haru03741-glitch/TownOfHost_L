@@ -84,7 +84,10 @@ public sealed class NiceWorkaholic : RoleBase
     {
         seer ??= Player;
         if (!Player.IsAlive() && !CanWinAtDeath)
+        {
             text = "";
+            return;
+        }
         if (Is(seer) || seer.Is(CustomRoles.GM)) return;
         text = $"(?/{MyTaskState.AllTasksCount})";
     }
