@@ -950,14 +950,6 @@ public enum CustomRoles
     Minimum,
     Mistletoe,
     BountyGuesser,
-    Speeding,
-    Moon,
-    Opener,
-    Notvoter,
-    Elector,
-    Transparent,
-    Water,
-    Slacker,
 
     MaxAddon,
 
@@ -966,10 +958,10 @@ public enum CustomRoles
 
     // 役職から名前だけ参照される、配られない役職
     HamoOnlyStart = 20000,
-    Alien, AlienHijack, Amanojaku, Amnesia, Amnesiac, Autocrat, ConnectSaver, CountKiller, DoppelGanger,
+    Alien, AlienHijack, Amanojaku, Amnesia, Amnesiac, Autocrat, ConnectSaver, CountKiller, DoppelGanger, Elector,
     EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, LastNeutral,
-    MagicHand, Powerful, Remotekiller, Serial, Stack, Stamina,
-    Strawdoll, SwitchSheriff, WolfBoy,
+    MagicHand, Moon, Opener, Powerful, Remotekiller, Serial, Speeding, Stack, Stamina,
+    Strawdoll, SwitchSheriff, Water, WolfBoy,
 }
 public enum CustomRoleTypes
 {

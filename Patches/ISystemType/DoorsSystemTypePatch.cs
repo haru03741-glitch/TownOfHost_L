@@ -23,7 +23,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
         {
             return false;
         }
-        if (AmongUsClient.Instance.AmHost && (amount & 64) != 0 && player.Is(CustomRoles.Opener)) OpenWholeRoom(amount);
         return true;
     }
 

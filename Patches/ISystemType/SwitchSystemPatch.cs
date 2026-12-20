@@ -36,7 +36,7 @@ public static class SwitchSystemUpdateSystemPatch
             return true;
         }
         var isMadmate = PlayerTraits.IsMadmateForSabotage(player, player.GetRoleClass());
-        if ((isMadmate && !Options.MadmateCanFixLightsOut.GetBool()) || PlayerTraits.CannotFixLights(player))
+        if ((isMadmate && !Options.MadmateCanFixLightsOut.GetBool()) || PlayerTraits.IsClumsy(player))
         {
             // 直せないならキャンセル
             return false;

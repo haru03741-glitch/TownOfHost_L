@@ -34,12 +34,7 @@ public static class PlayerTraits
     public static bool LearnsExiledTeam(PlayerControl pc) => Has(pc, RoleFlags.LearnsExiledTeam);
     /// <summary>死体を通報できない (target の死体が ReportableByAll なら通報できる)</summary>
     public static bool CannotReport(PlayerControl reporter, PlayerControl target)
-        => Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll)
-           || target != null && target.Is(CustomRoles.Transparent);
-    /// <summary>停電を直せない</summary>
-    public static bool CannotFixLights(PlayerControl pc) => IsClumsy(pc) || pc.Is(CustomRoles.Water);
-    /// <summary>放っておくと負けになるサボタージュ (リアクター・酸素) を直せない</summary>
-    public static bool CannotFixCritical(PlayerControl pc) => pc != null && pc.Is(CustomRoles.Slacker);
+        => Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll);
     /// <summary>緊急会議のボタンを押せない</summary>
     public static bool CannotPressButton(PlayerControl pc)
         => Has(pc, RoleFlags.CannotReport) && AddOnValues.NoReportMode(pc) != AddOnValues.NoReport.Report;

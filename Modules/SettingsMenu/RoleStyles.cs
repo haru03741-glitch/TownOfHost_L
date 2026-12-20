@@ -67,7 +67,7 @@ internal static class RoleStyles
             CustomRoles.EvilBusker, CustomRoles.Framer, CustomRoles.Tairou, CustomRoles.Pacemaker, CustomRoles.ShapeMaster, CustomRoles.ShapeKiller, CustomRoles.MadMagic,
             CustomRoles.Busker, CustomRoles.Gemini, CustomRoles.JackalBusker);
 
-        Put(RoleStyle.Move, CustomRoles.EvilLinker, CustomRoles.Chaser, CustomRoles.SpeedBooster, CustomRoles.Express, CustomRoles.Speeding, CustomRoles.Opener);
+        Put(RoleStyle.Move, CustomRoles.EvilLinker, CustomRoles.Chaser, CustomRoles.SpeedBooster, CustomRoles.Express);
 
         Put(RoleStyle.Control,
             CustomRoles.Thief, CustomRoles.Magician, CustomRoles.SlaveDriver, CustomRoles.Confiner, CustomRoles.Dollmaster, CustomRoles.Kamikakushi, CustomRoles.Puppeteer, CustomRoles.Warlock,
@@ -78,7 +78,7 @@ internal static class RoleStyles
             CustomRoles.MadSnitch, CustomRoles.MadConnecter, CustomRoles.MadScientist, CustomRoles.jO,
             CustomRoles.Merlin, CustomRoles.NiceHacker, CustomRoles.Doctor, CustomRoles.NiceWatcher, CustomRoles.Seer, CustomRoles.Snitch, CustomRoles.Analyzer, CustomRoles.Detector,
             CustomRoles.FortuneTeller, CustomRoles.Psychic, CustomRoles.Archivist, CustomRoles.Rabbit, CustomRoles.SeeingOff, CustomRoles.TaskManager, CustomRoles.LoyalDoggy, CustomRoles.Lighter,
-            CustomRoles.AddWatch, CustomRoles.AddLight, CustomRoles.Moon, CustomRoles.AddSeer, CustomRoles.Autopsy, CustomRoles.Management, CustomRoles.Sending, CustomRoles.Loyalty);
+            CustomRoles.AddWatch, CustomRoles.AddLight, CustomRoles.AddSeer, CustomRoles.Autopsy, CustomRoles.Management, CustomRoles.Sending, CustomRoles.Loyalty);
 
         Put(RoleStyle.Meeting,
             CustomRoles.Assassin, CustomRoles.Ruiner, CustomRoles.TimeThief, CustomRoles.EvilGuesser, CustomRoles.MadMayor, CustomRoles.PresentThief, CustomRoles.MadDictator, CustomRoles.MadGuesser,
@@ -117,8 +117,7 @@ internal static class RoleStyles
             CustomRoles.Rainbow, CustomRoles.ShiftApprove, CustomRoles.ChainShifter, CustomRoles.ChainShifterAddon, CustomRoles.LastImpostor);
 
         Put(RoleStyle.Drawback,
-            CustomRoles.Sunglasses, CustomRoles.Clumsy, CustomRoles.InfoPoor, CustomRoles.NonReport, CustomRoles.Locker, CustomRoles.MechanicalDeafness, CustomRoles.Suspect, CustomRoles.Minimum,
-            CustomRoles.Notvoter, CustomRoles.Elector, CustomRoles.Transparent, CustomRoles.Water, CustomRoles.Slacker);
+            CustomRoles.Sunglasses, CustomRoles.Clumsy, CustomRoles.InfoPoor, CustomRoles.NonReport, CustomRoles.Locker, CustomRoles.MechanicalDeafness, CustomRoles.Suspect, CustomRoles.Minimum);
 
         Draw(VanillaArt.Impostor, CustomRoles.NormalImpostor, CustomRoles.CustomImpostor, CustomRoles.EvilAddoer, CustomRoles.Madmate, CustomRoles.LastImpostor);
         Draw(VanillaArt.Shapeshifter, CustomRoles.NormalShapeshifter);

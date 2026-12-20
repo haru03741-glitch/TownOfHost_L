@@ -23,8 +23,6 @@ public static class LifeSuppSystemUpdateSystemPatch
         // 弾いた時や進行中のサボに、時間の書き換えを当てない
         __state = amount == StartCountdown && !__instance.IsActive;
 
-        // 直そうとする操作だけを止める (サボタージュの開始はホストの名前で届く)
-        if (AmongUsClient.Instance.AmHost && (amount & LifeSuppSystemType.AddUserOp) != 0 && TownOfHostL.Core.PlayerTraits.CannotFixCritical(player)) return false;
         if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateLifeSuppSystem(__instance, amount))
         {
             return false;

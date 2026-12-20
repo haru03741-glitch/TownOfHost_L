@@ -120,8 +120,8 @@
 19537	19535	B	1		SilentKiller/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 19538	19535	B	1		SilentKiller/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 19539	19535	B	1		SilentKiller/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-19540	19520	B	0		SilentKiller/addaddons/GiveSpeeding
-19541	19540	I	6	0.5,10,0.25	SilentKiller/addaddons/GiveSpeeding/AddSpeed
+19540	19520	B	0
+19541	19540	I	6	0.5,10,0.25
 19542	19520	B	0		SilentKiller/addaddons/GiveGuarding
 19543	19542	I	0	1,10,1	SilentKiller/addaddons/GiveGuarding/AddGuardCount
 19544	19520	B	0		SilentKiller/addaddons/GiveManagement
@@ -131,16 +131,16 @@
 19548	19544	B	0		SilentKiller/addaddons/GiveManagement/CanseeMeeting
 19549	19520	B	0		SilentKiller/addaddons/GiveSeeing
 19550	19549	B	1		SilentKiller/addaddons/GiveSeeing/CanUseActiveComms
-19551	19520	B	0		SilentKiller/addaddons/GiveOpener
-19552	19520	B	0		SilentKiller/addaddons/GiveNotvoter
-19553	19520	B	0		SilentKiller/addaddons/GiveElector
+19551	19520	B	0
+19552	19520	B	0
+19553	19520	B	0
 19554	19520	B	0		SilentKiller/addaddons/GiveInfoPoor
 19555	19520	B	0		SilentKiller/addaddons/GiveNonReport
 19556	19555	S	0	NotButton|NotReport|NonReportModeAll	SilentKiller/addaddons/GiveNonReport/ConverMode
-19557	19520	B	0		SilentKiller/addaddons/GiveTransparent
-19558	19520	B	0		SilentKiller/addaddons/GiveWater
+19557	19520	B	0
+19558	19520	B	0
 19559	19520	B	0		SilentKiller/addaddons/GiveClumsy
-19560	19520	B	0		SilentKiller/addaddons/GiveSlacker
+19560	19520	B	0
 19561	19520	B	0
 19562	19520	B	0
 19563	19520	B	0		SilentKiller/addaddons/GiveSunglasses
@@ -223,8 +223,8 @@
 3122	3120	B	1		EvilAddoer/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 3123	3120	B	1		EvilAddoer/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 3124	3120	B	1		EvilAddoer/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-3125	3105	B	0		EvilAddoer/addaddons/GiveSpeeding
-3126	3125	I	6	0.5,10,0.25	EvilAddoer/addaddons/GiveSpeeding/AddSpeed
+3125	3105	B	0
+3126	3125	I	6	0.5,10,0.25
 3127	3105	B	0		EvilAddoer/addaddons/GiveGuarding
 3128	3127	I	0	1,10,1	EvilAddoer/addaddons/GiveGuarding/AddGuardCount
 3129	3105	B	0		EvilAddoer/addaddons/GiveManagement
@@ -234,16 +234,16 @@
 3133	3129	B	0		EvilAddoer/addaddons/GiveManagement/CanseeMeeting
 3134	3105	B	0		EvilAddoer/addaddons/GiveSeeing
 3135	3134	B	1		EvilAddoer/addaddons/GiveSeeing/CanUseActiveComms
-3136	3105	B	0		EvilAddoer/addaddons/GiveOpener
-3137	3105	B	0		EvilAddoer/addaddons/GiveNotvoter
-3138	3105	B	0		EvilAddoer/addaddons/GiveElector
+3136	3105	B	0
+3137	3105	B	0
+3138	3105	B	0
 3139	3105	B	0		EvilAddoer/addaddons/GiveInfoPoor
 3140	3105	B	0		EvilAddoer/addaddons/GiveNonReport
 3141	3140	S	0	NotButton|NotReport|NonReportModeAll	EvilAddoer/addaddons/GiveNonReport/ConverMode
-3142	3105	B	0		EvilAddoer/addaddons/GiveTransparent
-3143	3105	B	0		EvilAddoer/addaddons/GiveWater
+3142	3105	B	0
+3143	3105	B	0
 3144	3105	B	0		EvilAddoer/addaddons/GiveClumsy
-3145	3105	B	0		EvilAddoer/addaddons/GiveSlacker
+3145	3105	B	0
 3146	3105	B	0
 3147	3105	B	0
 3148	3105	B	0		EvilAddoer/addaddons/GiveSunglasses
@@ -549,8 +549,8 @@
 20737	20735	B	1		Madmate/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToCrewmate
 20738	20735	B	1		Madmate/AddOnBuffAssign/Revenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 20739	20735	B	1		Madmate/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToNeutral
-20740	20720	B	0		Madmate/AddOnBuffAssign/Speeding
-20741	20740	I	6	0.5,10,0.25	Madmate/AddOnBuffAssign/Speeding/AddSpeed
+20740	20720	B	0
+20741	20740	I	6	0.5,10,0.25
 20742	20720	B	0		Madmate/AddOnBuffAssign/Guarding
 20743	20742	I	0	1,10,1	Madmate/AddOnBuffAssign/Guarding/AddGuardCount
 20744	20720	B	0		Madmate/AddOnBuffAssign/Management
@@ -560,18 +560,18 @@
 20748	20744	B	0		Madmate/AddOnBuffAssign/Management/CanseeMeeting
 20749	20720	B	0		Madmate/AddOnBuffAssign/AddSeer
 20750	20749	B	1		Madmate/AddOnBuffAssign/AddSeer/CanUseActiveComms
-20751	20720	B	0		Madmate/AddOnBuffAssign/Opener
+20751	20720	B	0
 20752	20720	B	0		Madmate/AddOnBuffAssign/AddLight
-20753	20720	B	0		Madmate/AddOnBuffAssign/Moon
-20754	20720	B	0		Madmate/AddOnDebuffAssign/Notvoter
-20755	20720	B	0		Madmate/AddOnDebuffAssign/Elector
+20753	20720	B	0
+20754	20720	B	0
+20755	20720	B	0
 20756	20720	B	0		Madmate/AddOnDebuffAssign/InfoPoor
 20757	20720	B	0		Madmate/AddOnDebuffAssign/NonReport
 20758	20757	S	0	NotButton|NotReport|NonReportModeAll	Madmate/AddOnDebuffAssign/NonReport/ConverMode
-20759	20720	B	0		Madmate/AddOnDebuffAssign/Transparent
-20760	20720	B	0		Madmate/AddOnDebuffAssign/Water
+20759	20720	B	0
+20760	20720	B	0
 20761	20720	B	0		Madmate/AddOnDebuffAssign/Clumsy
-20762	20720	B	0		Madmate/AddOnDebuffAssign/Slacker
+20762	20720	B	0
 20763	20720	B	0
 20764	20720	B	0
 20765	20720	B	0		Madmate/AddOnDebuffAssign/Sunglasses
@@ -608,8 +608,8 @@
 20942	20940	B	1		MadSnitch/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToCrewmate
 20943	20940	B	1		MadSnitch/AddOnBuffAssign/Revenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 20944	20940	B	1		MadSnitch/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToNeutral
-20945	20925	B	0		MadSnitch/AddOnBuffAssign/Speeding
-20946	20945	I	6	0.5,10,0.25	MadSnitch/AddOnBuffAssign/Speeding/AddSpeed
+20945	20925	B	0
+20946	20945	I	6	0.5,10,0.25
 20947	20925	B	0		MadSnitch/AddOnBuffAssign/Guarding
 20948	20947	I	0	1,10,1	MadSnitch/AddOnBuffAssign/Guarding/AddGuardCount
 20949	20925	B	0		MadSnitch/AddOnBuffAssign/Management
@@ -619,18 +619,18 @@
 20953	20949	B	0		MadSnitch/AddOnBuffAssign/Management/CanseeMeeting
 20954	20925	B	0		MadSnitch/AddOnBuffAssign/AddSeer
 20955	20954	B	1		MadSnitch/AddOnBuffAssign/AddSeer/CanUseActiveComms
-20956	20925	B	0		MadSnitch/AddOnBuffAssign/Opener
+20956	20925	B	0
 20957	20925	B	0		MadSnitch/AddOnBuffAssign/AddLight
-20958	20925	B	0		MadSnitch/AddOnBuffAssign/Moon
-20959	20925	B	0		MadSnitch/AddOnDebuffAssign/Notvoter
-20960	20925	B	0		MadSnitch/AddOnDebuffAssign/Elector
+20958	20925	B	0
+20959	20925	B	0
+20960	20925	B	0
 20961	20925	B	0		MadSnitch/AddOnDebuffAssign/InfoPoor
 20962	20925	B	0		MadSnitch/AddOnDebuffAssign/NonReport
 20963	20962	S	0	NotButton|NotReport|NonReportModeAll	MadSnitch/AddOnDebuffAssign/NonReport/ConverMode
-20964	20925	B	0		MadSnitch/AddOnDebuffAssign/Transparent
-20965	20925	B	0		MadSnitch/AddOnDebuffAssign/Water
+20964	20925	B	0
+20965	20925	B	0
 20966	20925	B	0		MadSnitch/AddOnDebuffAssign/Clumsy
-20967	20925	B	0		MadSnitch/AddOnDebuffAssign/Slacker
+20967	20925	B	0
 20968	20925	B	0
 20969	20925	B	0
 20970	20925	B	0		MadSnitch/AddOnDebuffAssign/Sunglasses
@@ -883,8 +883,8 @@
 33222	33220	B	1		NiceAddoer/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 33223	33220	B	1		NiceAddoer/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 33224	33220	B	1		NiceAddoer/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-33225	33205	B	0		NiceAddoer/addaddons/GiveSpeeding
-33226	33225	I	6	0.5,10,0.25	NiceAddoer/addaddons/GiveSpeeding/AddSpeed
+33225	33205	B	0
+33226	33225	I	6	0.5,10,0.25
 33227	33205	B	0		NiceAddoer/addaddons/GiveGuarding
 33228	33227	I	0	1,10,1	NiceAddoer/addaddons/GiveGuarding/AddGuardCount
 33229	33205	B	0		NiceAddoer/addaddons/GiveManagement
@@ -894,18 +894,18 @@
 33233	33229	B	0		NiceAddoer/addaddons/GiveManagement/CanseeMeeting
 33234	33205	B	0		NiceAddoer/addaddons/GiveSeeing
 33235	33234	B	1		NiceAddoer/addaddons/GiveSeeing/CanUseActiveComms
-33236	33205	B	0		NiceAddoer/addaddons/GiveOpener
+33236	33205	B	0
 33237	33205	B	0		NiceAddoer/addaddons/GiveLighting
-33238	33205	B	0		NiceAddoer/addaddons/GiveMoon
-33239	33205	B	0		NiceAddoer/addaddons/GiveNotvoter
-33240	33205	B	0		NiceAddoer/addaddons/GiveElector
+33238	33205	B	0
+33239	33205	B	0
+33240	33205	B	0
 33241	33205	B	0		NiceAddoer/addaddons/GiveInfoPoor
 33242	33205	B	0		NiceAddoer/addaddons/GiveNonReport
 33243	33242	S	0	NotButton|NotReport|NonReportModeAll	NiceAddoer/addaddons/GiveNonReport/ConverMode
-33244	33205	B	0		NiceAddoer/addaddons/GiveTransparent
-33245	33205	B	0		NiceAddoer/addaddons/GiveWater
+33244	33205	B	0
+33245	33205	B	0
 33246	33205	B	0		NiceAddoer/addaddons/GiveClumsy
-33247	33205	B	0		NiceAddoer/addaddons/GiveSlacker
+33247	33205	B	0
 33248	33205	B	0
 33249	33205	B	0
 33250	33205	B	0		NiceAddoer/addaddons/GiveSunglasses
@@ -1200,8 +1200,8 @@
 38947	38945	B	1		Fanatic/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 38948	38945	B	1		Fanatic/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 38949	38945	B	1		Fanatic/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-38950	38930	B	0		Fanatic/addaddons/GiveSpeeding
-38951	38950	I	6	0.5,10,0.25	Fanatic/addaddons/GiveSpeeding/AddSpeed
+38950	38930	B	0
+38951	38950	I	6	0.5,10,0.25
 38952	38930	B	0		Fanatic/addaddons/GiveGuarding
 38953	38952	I	0	1,10,1	Fanatic/addaddons/GiveGuarding/AddGuardCount
 38954	38930	B	0		Fanatic/addaddons/GiveManagement
@@ -1211,18 +1211,18 @@
 38958	38954	B	0		Fanatic/addaddons/GiveManagement/CanseeMeeting
 38959	38930	B	0		Fanatic/addaddons/GiveSeeing
 38960	38959	B	1		Fanatic/addaddons/GiveSeeing/CanUseActiveComms
-38961	38930	B	0		Fanatic/addaddons/GiveOpener
+38961	38930	B	0
 38962	38930	B	0		Fanatic/addaddons/GiveLighting
-38963	38930	B	0		Fanatic/addaddons/GiveMoon
-38964	38930	B	0		Fanatic/addaddons/GiveNotvoter
-38965	38930	B	0		Fanatic/addaddons/GiveElector
+38963	38930	B	0
+38964	38930	B	0
+38965	38930	B	0
 38966	38930	B	0		Fanatic/addaddons/GiveInfoPoor
 38967	38930	B	0		Fanatic/addaddons/GiveNonReport
 38968	38967	S	0	NotButton|NotReport|NonReportModeAll	Fanatic/addaddons/GiveNonReport/ConverMode
-38969	38930	B	0		Fanatic/addaddons/GiveTransparent
-38970	38930	B	0		Fanatic/addaddons/GiveWater
+38969	38930	B	0
+38970	38930	B	0
 38971	38930	B	0		Fanatic/addaddons/GiveClumsy
-38972	38930	B	0		Fanatic/addaddons/GiveSlacker
+38972	38930	B	0
 38973	38930	B	0
 38974	38930	B	0
 38975	38930	B	0		Fanatic/addaddons/GiveSunglasses
@@ -1273,8 +1273,8 @@
 12937	12935	B	1		Jackal/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToCrewmate
 12938	12935	B	1		Jackal/AddOnBuffAssign/Revenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 12939	12935	B	1		Jackal/AddOnBuffAssign/Revenger/RevengerOwnTargets/RevengeToNeutral
-12940	12920	B	0		Jackal/AddOnBuffAssign/Speeding
-12941	12940	I	6	0.5,10,0.25	Jackal/AddOnBuffAssign/Speeding/AddSpeed
+12940	12920	B	0
+12941	12940	I	6	0.5,10,0.25
 12942	12920	B	0		Jackal/AddOnBuffAssign/Guarding
 12943	12942	I	0	1,10,1	Jackal/AddOnBuffAssign/Guarding/AddGuardCount
 12944	12920	B	0		Jackal/AddOnBuffAssign/Management
@@ -1284,18 +1284,18 @@
 12948	12944	B	0		Jackal/AddOnBuffAssign/Management/CanseeMeeting
 12949	12920	B	0		Jackal/AddOnBuffAssign/AddSeer
 12950	12949	B	1		Jackal/AddOnBuffAssign/AddSeer/CanUseActiveComms
-12951	12920	B	0		Jackal/AddOnBuffAssign/Opener
+12951	12920	B	0
 12952	12920	B	1		Jackal/AddOnBuffAssign/AddLight
-12953	12920	B	1		Jackal/AddOnBuffAssign/Moon
-12954	12920	B	0		Jackal/AddOnDebuffAssign/Notvoter
-12955	12920	B	0		Jackal/AddOnDebuffAssign/Elector
+12953	12920	B	1
+12954	12920	B	0
+12955	12920	B	0
 12956	12920	B	0		Jackal/AddOnDebuffAssign/InfoPoor
 12957	12920	B	0		Jackal/AddOnDebuffAssign/NonReport
 12958	12957	S	0	NotButton|NotReport|NonReportModeAll	Jackal/AddOnDebuffAssign/NonReport/ConverMode
-12959	12920	B	0		Jackal/AddOnDebuffAssign/Transparent
-12960	12920	B	0		Jackal/AddOnDebuffAssign/Water
+12959	12920	B	0
+12960	12920	B	0
 12961	12920	B	0		Jackal/AddOnDebuffAssign/Clumsy
-12962	12920	B	0		Jackal/AddOnDebuffAssign/Slacker
+12962	12920	B	0
 12963	12920	B	0
 12964	12920	B	0
 12965	12920	B	0		Jackal/AddOnDebuffAssign/Sunglasses
@@ -1340,8 +1340,8 @@
 52547	52545	B	1		JackalWolf/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 52548	52545	B	1		JackalWolf/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 52549	52545	B	1		JackalWolf/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-52550	52530	B	0		JackalWolf/addaddons/GiveSpeeding
-52551	52550	I	6	0.5,10,0.25	JackalWolf/addaddons/GiveSpeeding/AddSpeed
+52550	52530	B	0
+52551	52550	I	6	0.5,10,0.25
 52552	52530	B	0		JackalWolf/addaddons/GiveGuarding
 52553	52552	I	0	1,10,1	JackalWolf/addaddons/GiveGuarding/AddGuardCount
 52554	52530	B	0		JackalWolf/addaddons/GiveManagement
@@ -1351,18 +1351,18 @@
 52558	52554	B	0		JackalWolf/addaddons/GiveManagement/CanseeMeeting
 52559	52530	B	0		JackalWolf/addaddons/GiveSeeing
 52560	52559	B	1		JackalWolf/addaddons/GiveSeeing/CanUseActiveComms
-52561	52530	B	0		JackalWolf/addaddons/GiveOpener
+52561	52530	B	0
 52562	52530	B	1		JackalWolf/addaddons/GiveLighting
-52563	52530	B	1		JackalWolf/addaddons/GiveMoon
-52564	52530	B	0		JackalWolf/addaddons/GiveNotvoter
-52565	52530	B	0		JackalWolf/addaddons/GiveElector
+52563	52530	B	1
+52564	52530	B	0
+52565	52530	B	0
 52566	52530	B	0		JackalWolf/addaddons/GiveInfoPoor
 52567	52530	B	0		JackalWolf/addaddons/GiveNonReport
 52568	52567	S	0	NotButton|NotReport|NonReportModeAll	JackalWolf/addaddons/GiveNonReport/ConverMode
-52569	52530	B	0		JackalWolf/addaddons/GiveTransparent
-52570	52530	B	0		JackalWolf/addaddons/GiveWater
+52569	52530	B	0
+52570	52530	B	0
 52571	52530	B	0		JackalWolf/addaddons/GiveClumsy
-52572	52530	B	0		JackalWolf/addaddons/GiveSlacker
+52572	52530	B	0
 52573	52530	B	0
 52574	52530	B	0
 52575	52530	B	0		JackalWolf/addaddons/GiveSunglasses
@@ -1420,8 +1420,8 @@
 57955	57953	B	1		JackalHadouHo/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 57956	57953	B	1		JackalHadouHo/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 57957	57953	B	1		JackalHadouHo/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-57958	57938	B	0		JackalHadouHo/addaddons/GiveSpeeding
-57959	57958	I	6	0.5,10,0.25	JackalHadouHo/addaddons/GiveSpeeding/AddSpeed
+57958	57938	B	0
+57959	57958	I	6	0.5,10,0.25
 57960	57938	B	0		JackalHadouHo/addaddons/GiveGuarding
 57961	57960	I	0	1,10,1	JackalHadouHo/addaddons/GiveGuarding/AddGuardCount
 57962	57938	B	0		JackalHadouHo/addaddons/GiveManagement
@@ -1431,18 +1431,18 @@
 57966	57962	B	0		JackalHadouHo/addaddons/GiveManagement/CanseeMeeting
 57967	57938	B	0		JackalHadouHo/addaddons/GiveSeeing
 57968	57967	B	1		JackalHadouHo/addaddons/GiveSeeing/CanUseActiveComms
-57969	57938	B	0		JackalHadouHo/addaddons/GiveOpener
+57969	57938	B	0
 57970	57938	B	1		JackalHadouHo/addaddons/GiveLighting
-57971	57938	B	1		JackalHadouHo/addaddons/GiveMoon
-57972	57938	B	0		JackalHadouHo/addaddons/GiveNotvoter
-57973	57938	B	0		JackalHadouHo/addaddons/GiveElector
+57971	57938	B	1
+57972	57938	B	0
+57973	57938	B	0
 57974	57938	B	0		JackalHadouHo/addaddons/GiveInfoPoor
 57975	57938	B	0		JackalHadouHo/addaddons/GiveNonReport
 57976	57975	S	0	NotButton|NotReport|NonReportModeAll	JackalHadouHo/addaddons/GiveNonReport/ConverMode
-57977	57938	B	0		JackalHadouHo/addaddons/GiveTransparent
-57978	57938	B	0		JackalHadouHo/addaddons/GiveWater
+57977	57938	B	0
+57978	57938	B	0
 57979	57938	B	0		JackalHadouHo/addaddons/GiveClumsy
-57980	57938	B	0		JackalHadouHo/addaddons/GiveSlacker
+57980	57938	B	0
 57981	57938	B	0
 57982	57938	B	0
 57983	57938	B	0		JackalHadouHo/addaddons/GiveSunglasses
@@ -1481,8 +1481,8 @@
 13730	13728	B	1		Egoist/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 13731	13728	B	1		Egoist/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 13732	13728	B	1		Egoist/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-13733	13713	B	0		Egoist/addaddons/GiveSpeeding
-13734	13733	I	6	0.5,10,0.25	Egoist/addaddons/GiveSpeeding/AddSpeed
+13733	13713	B	0
+13734	13733	I	6	0.5,10,0.25
 13735	13713	B	0		Egoist/addaddons/GiveGuarding
 13736	13735	I	0	1,10,1	Egoist/addaddons/GiveGuarding/AddGuardCount
 13737	13713	B	0		Egoist/addaddons/GiveManagement
@@ -1492,18 +1492,18 @@
 13741	13737	B	0		Egoist/addaddons/GiveManagement/CanseeMeeting
 13742	13713	B	0		Egoist/addaddons/GiveSeeing
 13743	13742	B	1		Egoist/addaddons/GiveSeeing/CanUseActiveComms
-13744	13713	B	0		Egoist/addaddons/GiveOpener
+13744	13713	B	0
 13745	13713	B	0		Egoist/addaddons/GiveLighting
-13746	13713	B	0		Egoist/addaddons/GiveMoon
-13747	13713	B	0		Egoist/addaddons/GiveNotvoter
-13748	13713	B	0		Egoist/addaddons/GiveElector
+13746	13713	B	0
+13747	13713	B	0
+13748	13713	B	0
 13749	13713	B	0		Egoist/addaddons/GiveInfoPoor
 13750	13713	B	0		Egoist/addaddons/GiveNonReport
 13751	13750	S	0	NotButton|NotReport|NonReportModeAll	Egoist/addaddons/GiveNonReport/ConverMode
-13752	13713	B	0		Egoist/addaddons/GiveTransparent
-13753	13713	B	0		Egoist/addaddons/GiveWater
+13752	13713	B	0
+13753	13713	B	0
 13754	13713	B	0		Egoist/addaddons/GiveClumsy
-13755	13713	B	0		Egoist/addaddons/GiveSlacker
+13755	13713	B	0
 13756	13713	B	0
 13757	13713	B	0
 13758	13713	B	0		Egoist/addaddons/GiveSunglasses
@@ -1544,8 +1544,8 @@
 56537	56535	B	1		Dracula/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 56538	56535	B	1		Dracula/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 56539	56535	B	1		Dracula/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-56540	56520	B	0		Dracula/addaddons/GiveSpeeding
-56541	56540	I	6	0.5,10,0.25	Dracula/addaddons/GiveSpeeding/AddSpeed
+56540	56520	B	0
+56541	56540	I	6	0.5,10,0.25
 56542	56520	B	0		Dracula/addaddons/GiveGuarding
 56543	56542	I	0	1,10,1	Dracula/addaddons/GiveGuarding/AddGuardCount
 56544	56520	B	0		Dracula/addaddons/GiveManagement
@@ -1555,18 +1555,18 @@
 56548	56544	B	0		Dracula/addaddons/GiveManagement/CanseeMeeting
 56549	56520	B	0		Dracula/addaddons/GiveSeeing
 56550	56549	B	1		Dracula/addaddons/GiveSeeing/CanUseActiveComms
-56551	56520	B	0		Dracula/addaddons/GiveOpener
+56551	56520	B	0
 56552	56520	B	0		Dracula/addaddons/GiveLighting
-56553	56520	B	0		Dracula/addaddons/GiveMoon
-56554	56520	B	0		Dracula/addaddons/GiveNotvoter
-56555	56520	B	0		Dracula/addaddons/GiveElector
+56553	56520	B	0
+56554	56520	B	0
+56555	56520	B	0
 56556	56520	B	0		Dracula/addaddons/GiveInfoPoor
 56557	56520	B	0		Dracula/addaddons/GiveNonReport
 56558	56557	S	0	NotButton|NotReport|NonReportModeAll	Dracula/addaddons/GiveNonReport/ConverMode
-56559	56520	B	0		Dracula/addaddons/GiveTransparent
-56560	56520	B	0		Dracula/addaddons/GiveWater
+56559	56520	B	0
+56560	56520	B	0
 56561	56520	B	0		Dracula/addaddons/GiveClumsy
-56562	56520	B	0		Dracula/addaddons/GiveSlacker
+56562	56520	B	0
 56563	56520	B	0
 56564	56520	B	0
 56565	56520	B	0		Dracula/addaddons/GiveSunglasses
@@ -1778,8 +1778,8 @@
 53547	53545	B	1		PavlovDog/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToCrewmate
 53548	53545	B	1		PavlovDog/addaddons/GiveRevenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 53549	53545	B	1		PavlovDog/addaddons/GiveRevenger/RevengerOwnTargets/RevengeToNeutral
-53550	53530	B	0		PavlovDog/addaddons/GiveSpeeding
-53551	53550	I	6	0.5,10,0.25	PavlovDog/addaddons/GiveSpeeding/AddSpeed
+53550	53530	B	0
+53551	53550	I	6	0.5,10,0.25
 53552	53530	B	0		PavlovDog/addaddons/GiveGuarding
 53553	53552	I	0	1,10,1	PavlovDog/addaddons/GiveGuarding/AddGuardCount
 53554	53530	B	0		PavlovDog/addaddons/GiveManagement
@@ -1789,18 +1789,18 @@
 53558	53554	B	0		PavlovDog/addaddons/GiveManagement/CanseeMeeting
 53559	53530	B	0		PavlovDog/addaddons/GiveSeeing
 53560	53559	B	1		PavlovDog/addaddons/GiveSeeing/CanUseActiveComms
-53561	53530	B	0		PavlovDog/addaddons/GiveOpener
+53561	53530	B	0
 53562	53530	B	1		PavlovDog/addaddons/GiveLighting
-53563	53530	B	1		PavlovDog/addaddons/GiveMoon
-53564	53530	B	0		PavlovDog/addaddons/GiveNotvoter
-53565	53530	B	0		PavlovDog/addaddons/GiveElector
+53563	53530	B	1
+53564	53530	B	0
+53565	53530	B	0
 53566	53530	B	0		PavlovDog/addaddons/GiveInfoPoor
 53567	53530	B	0		PavlovDog/addaddons/GiveNonReport
 53568	53567	S	0	NotButton|NotReport|NonReportModeAll	PavlovDog/addaddons/GiveNonReport/ConverMode
-53569	53530	B	0		PavlovDog/addaddons/GiveTransparent
-53570	53530	B	0		PavlovDog/addaddons/GiveWater
+53569	53530	B	0
+53570	53530	B	0
 53571	53530	B	0		PavlovDog/addaddons/GiveClumsy
-53572	53530	B	0		PavlovDog/addaddons/GiveSlacker
+53572	53530	B	0
 53573	53530	B	0
 53574	53530	B	0
 53575	53530	B	0		PavlovDog/addaddons/GiveSunglasses
@@ -2071,17 +2071,7 @@
 72551	72500	B	1		Revenger/RevengerOwnTargets/RevengeToCrewmate
 72552	72500	B	1		Revenger/RevengerOwnTargets/NekoKabochaMadmatesGetRevenged
 72553	72500	B	1		Revenger/RevengerOwnTargets/RevengeToNeutral
-73000		I	0	0,100,10	Speeding	R	スピーディング
-73001	73000	I	0	1,15,1	Speeding/Maximum
-73010	73000	I	15	0,15,1	Speeding/AssignByTeam/TeamCrewmateMaximum
-73011	73010	A	0	list	Speeding/AssignByTeam/AssignRole0
-73012	73000	I	3	0,3,1	Speeding/AssignByTeam/TeamImpostorMaximum
-73013	73012	A	0	list	Speeding/AssignByTeam/AssignRole0
-73014	73000	I	15	0,15,1	Speeding/AssignByTeam/MadmateMaximum
-73015	73014	A	0	list	Speeding/AssignByTeam/AssignRole0
-73016	73000	I	15	0,15,1	Speeding/AssignByTeam/NeutralMaximum
-73017	73016	A	0	list	Speeding/AssignByTeam/AssignRole0
-73050	73000	I	1	0.25,10,0.25	Speeding/AddSpeed
+73000		I	0	0,100,10		R	スピーディング
 70800		I	0	0,100,10	Guarding	R	ガーディング
 70801	70800	I	0	1,15,1	Guarding/Maximum
 70810	70800	I	15	0,15,1	Guarding/AssignByTeam/TeamCrewmateMaximum
@@ -2119,16 +2109,7 @@
 72616	72600	I	15	0,15,1	AddSeer/AssignByTeam/NeutralMaximum
 72617	72616	A	0	list	AddSeer/AssignByTeam/AssignRole0
 72650	72600	B	1		AddSeer/CanUseActiveComms
-72200		I	0	0,100,10	Opener	R	オープナー
-72201	72200	I	0	1,15,1	Opener/Maximum
-72210	72200	I	15	0,15,1	Opener/AssignByTeam/TeamCrewmateMaximum
-72211	72210	A	0	list	Opener/AssignByTeam/AssignRole0
-72212	72200	I	3	0,3,1	Opener/AssignByTeam/TeamImpostorMaximum
-72213	72212	A	0	list	Opener/AssignByTeam/AssignRole0
-72214	72200	I	15	0,15,1	Opener/AssignByTeam/MadmateMaximum
-72215	72214	A	0	list	Opener/AssignByTeam/AssignRole0
-72216	72200	I	15	0,15,1	Opener/AssignByTeam/NeutralMaximum
-72217	72216	A	0	list	Opener/AssignByTeam/AssignRole0
+72200		I	0	0,100,10		R	オープナー
 74300		I	0	0,100,10		R	カルテ
 71400		I	0	0,100,10	AddLight	R	ライティング
 71401	71400	I	0	1,15,1	AddLight/Maximum
@@ -2138,14 +2119,7 @@
 71413	71412	A	0
 71414	71400	I	15	0,15,1
 71415	71414	A	0
-71700		I	0	0,100,10	Moon	R	ムーン
-71701	71700	I	0	1,15,1	Moon/Maximum
-71710	71700	I	15	0,15,1
-71711	71710	A	0
-71712	71700	I	15	0,15,1
-71713	71712	A	0
-71714	71700	I	15	0,15,1
-71715	71714	A	0
+71700		I	0	0,100,10		R	ムーン
 70100		I	0	0,100,10		R	アムネシア
 71800		I	0	0,100,10		R	ニュース
 72100		I	0	0,100,10		R	一匹狼
@@ -2153,26 +2127,8 @@
 74000		I	0	0,100,10		R	シーラー
 74100		I	0	0,100,10		R	シルバーブザー
 72900		I	0	0,100,10		R	スロースターター
-72000		I	0	0,100,10	Notvoter	R	ノットヴォウター
-72001	72000	I	0	1,15,1	Notvoter/Maximum
-72010	72000	I	15	0,15,1	Notvoter/AssignByTeam/TeamCrewmateMaximum
-72011	72010	A	0	list	Notvoter/AssignByTeam/AssignRole0
-72012	72000	I	3	0,3,1	Notvoter/AssignByTeam/TeamImpostorMaximum
-72013	72012	A	0	list	Notvoter/AssignByTeam/AssignRole0
-72014	72000	I	15	0,15,1	Notvoter/AssignByTeam/MadmateMaximum
-72015	72014	A	0	list	Notvoter/AssignByTeam/AssignRole0
-72016	72000	I	15	0,15,1	Notvoter/AssignByTeam/NeutralMaximum
-72017	72016	A	0	list	Notvoter/AssignByTeam/AssignRole0
-70600		I	0	0,100,10	Elector	R	イレクター
-70601	70600	I	0	1,15,1	Elector/Maximum
-70610	70600	I	15	0,15,1	Elector/AssignByTeam/TeamCrewmateMaximum
-70611	70610	A	0	list	Elector/AssignByTeam/AssignRole0
-70612	70600	I	3	0,3,1	Elector/AssignByTeam/TeamImpostorMaximum
-70613	70612	A	0	list	Elector/AssignByTeam/AssignRole0
-70614	70600	I	15	0,15,1	Elector/AssignByTeam/MadmateMaximum
-70615	70614	A	0	list	Elector/AssignByTeam/AssignRole0
-70616	70600	I	15	0,15,1	Elector/AssignByTeam/NeutralMaximum
-70617	70616	A	0	list	Elector/AssignByTeam/AssignRole0
+72000		I	0	0,100,10		R	ノットヴォウター
+70600		I	0	0,100,10		R	イレクター
 71000		I	0	0,100,10	InfoPoor	R	インフォプアー
 71001	71000	I	0	1,15,1	InfoPoor/Maximum
 71010	71000	I	15	0,15,1	InfoPoor/AssignByTeam/TeamCrewmateMaximum
@@ -2205,26 +2161,8 @@
 73316	73300	I	15	0,15,1	Sunglasses/AssignByTeam/NeutralMaximum
 73317	73316	A	0	list	Sunglasses/AssignByTeam/AssignRole0
 73350	73300	I	74	1,100,1	Sunglasses/SunglassesVisionmagnification
-73500		I	0	0,100,10	Transparent	R	トランスパレント
-73501	73500	I	0	1,15,1	Transparent/Maximum
-73510	73500	I	15	0,15,1	Transparent/AssignByTeam/TeamCrewmateMaximum
-73511	73510	A	0	list	Transparent/AssignByTeam/AssignRole0
-73512	73500	I	3	0,3,1	Transparent/AssignByTeam/TeamImpostorMaximum
-73513	73512	A	0	list	Transparent/AssignByTeam/AssignRole0
-73514	73500	I	15	0,15,1	Transparent/AssignByTeam/MadmateMaximum
-73515	73514	A	0	list	Transparent/AssignByTeam/AssignRole0
-73516	73500	I	15	0,15,1	Transparent/AssignByTeam/NeutralMaximum
-73517	73516	A	0	list	Transparent/AssignByTeam/AssignRole0
-73700		I	0	0,100,10	Water	R	ウォーター
-73701	73700	I	0	1,15,1	Water/Maximum
-73710	73700	I	15	0,15,1	Water/AssignByTeam/TeamCrewmateMaximum
-73711	73710	A	0	list	Water/AssignByTeam/AssignRole0
-73712	73700	I	3	0,3,1	Water/AssignByTeam/TeamImpostorMaximum
-73713	73712	A	0	list	Water/AssignByTeam/AssignRole0
-73714	73700	I	15	0,15,1	Water/AssignByTeam/MadmateMaximum
-73715	73714	A	0	list	Water/AssignByTeam/AssignRole0
-73716	73700	I	15	0,15,1	Water/AssignByTeam/NeutralMaximum
-73717	73716	A	0	list	Water/AssignByTeam/AssignRole0
+73500		I	0	0,100,10		R	トランスパレント
+73700		I	0	0,100,10		R	ウォーター
 70300		I	0	0,100,10	Clumsy	R	クラムシー
 70301	70300	I	0	1,15,1	Clumsy/Maximum
 70310	70300	I	15	0,15,1	Clumsy/AssignByTeam/TeamCrewmateMaximum
@@ -2235,16 +2173,7 @@
 70315	70314	A	0	list	Clumsy/AssignByTeam/AssignRole0
 70316	70300	I	15	0,15,1	Clumsy/AssignByTeam/NeutralMaximum
 70317	70316	A	0	list	Clumsy/AssignByTeam/AssignRole0
-72800		I	0	0,100,10	Slacker	R	スラッカー
-72801	72800	I	0	1,15,1	Slacker/Maximum
-72810	72800	I	15	0,15,1	Slacker/AssignByTeam/TeamCrewmateMaximum
-72811	72810	A	0	list	Slacker/AssignByTeam/AssignRole0
-72812	72800	I	3	0,3,1	Slacker/AssignByTeam/TeamImpostorMaximum
-72813	72812	A	0	list	Slacker/AssignByTeam/AssignRole0
-72814	72800	I	15	0,15,1	Slacker/AssignByTeam/MadmateMaximum
-72815	72814	A	0	list	Slacker/AssignByTeam/AssignRole0
-72816	72800	I	15	0,15,1	Slacker/AssignByTeam/NeutralMaximum
-72817	72816	A	0	list	Slacker/AssignByTeam/AssignRole0
+72800		I	0	0,100,10		R	スラッカー
 73200		I	0	0,100,10		R	スタミナー
 74200		I	0	0,100,10		R	ボーダー
 71100		I	0	0,100,10		R	ジャンボ
@@ -2535,6 +2464,7 @@
 105006	105003	B	0		TeamChat/LoversHideChat
 155014	105003	B	0		TeamChat/PavlovHideChat
 155015	105003	B	0		TeamChat/StandHideChat
+155016	105003	B	0		TeamChat/FreeterHideChat
 111000		B	1
 111001	111000	B	0		FirstTurnMeeting
 111002	111001	B	0		FirstTurnMeeting/FirstTurnMeetingCantability

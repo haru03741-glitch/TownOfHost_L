@@ -18,8 +18,6 @@ public static class HeliSabotageSystemUpdateSystemPatch
             newReader.Recycle();
         }
 
-        // 直そうとする操作だけを止める (サボタージュの開始はホストの名前で届く)
-        if (AmongUsClient.Instance.AmHost && (amount & (byte)(HeliSabotageSystem.Tags.ActiveBit | HeliSabotageSystem.Tags.FixBit)) != 0 && TownOfHostL.Core.PlayerTraits.CannotFixCritical(player)) return false;
         if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateHeliSabotageSystem(__instance, amount))
         {
             return false;
