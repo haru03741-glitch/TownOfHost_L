@@ -1021,8 +1021,13 @@ public class GameSettingMenuPatch
         purged.Clear();
     }
 
+    // 後置は、前置きが本編の Close を止めた時 (字や数を打っている間の Esc) にも呼ばれる。
+    // その時に片付けると、開いたままの画面から頁と札だけが消えて空になる
     [HarmonyPatch(nameof(GameSettingMenu.Close)), HarmonyPostfix]
-    private static void ClosePostfix() => CloseMenu();
+    private static void ClosePostfix(bool __runOriginal)
+    {
+        if (__runOriginal) CloseMenu();
+    }
 
     private static void CloseMenu()
     {
