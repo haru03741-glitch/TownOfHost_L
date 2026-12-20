@@ -190,12 +190,13 @@ public sealed class Analyzer : RoleBase
             var neucount = 0;
             Main.AllAlivePlayerControls.Do(pc =>
             {
+                // 生存の人数に入らない役職は数えない
+                if (pc.GetCountTypes() is CountTypes.None or CountTypes.OutOfGame) return;
                 var role = pc.GetTellResults(null);
                 if (role.IsImpostor()) impcount++;
                 if (role.IsCrewmate() || role.IsMadmate()) crewcount++;
                 if (role.IsNeutral())
                 {
-                    if (role is CustomRoles.GrimReaper) return;
                     neucount++;
                 }
             });
@@ -233,12 +234,13 @@ public sealed class Analyzer : RoleBase
         var neucount = 0;
         Main.AllAlivePlayerControls.Do(pc =>
         {
+            // 生存の人数に入らない役職は数えない
+            if (pc.GetCountTypes() is CountTypes.None or CountTypes.OutOfGame) return;
             var role = pc.GetTellResults(null);
             if (role.IsImpostor()) impcount++;
             if (role.IsCrewmate() || role.IsMadmate()) crewcount++;
             if (role.IsNeutral())
             {
-                if (role is CustomRoles.GrimReaper) return;
                 neucount++;
             }
         });
