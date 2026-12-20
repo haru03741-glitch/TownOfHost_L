@@ -73,6 +73,8 @@ namespace TownOfHostL
             //ゲーム終了判定
             predicate.Check(out var reason);
             WinTakeOvers.RunOnGameEnd(ref reason);
+            // 公証人に公証された人が、その場で勝ちを決めた時は取り消して試合を続ける
+            if (TownOfHostL.Roles.Crewmate.Notary.TryCancelDirectWin()) return false;
             lastReason = reason;
 
             if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default) return false;

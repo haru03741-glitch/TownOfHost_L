@@ -17,7 +17,8 @@ public static class OptionSaver
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     /// <summary>形式に互換性のない変更 (キーの付け方・プリセット数など) を加える時に上げる</summary>
-    public const int Version = 1;
+    // 2: 秒の設定を 0.5 秒刻み・∞ の目盛りにした (1 の値は読む時に読み替える)
+    public const int Version = 2;
 
     /// <summary>初期値を変えた回数。上げて <see cref="AdoptNewDefaults"/> に組を足すと、前の初期値のままの人にも届く</summary>
     private const int DefaultsRevision = 1;
@@ -35,6 +36,7 @@ public static class OptionSaver
     /// <summary>すべての設定を読み込む。全部の設定が作られた後に 1 回呼ぶ。</summary>
     public static void Load()
     {
+        OptionItem.RetimeSeconds();
         OptionItem.FinalizeKeys();
 #if DEBUG
         SettingsUI.ForeignImport.Verify();
@@ -55,6 +57,18 @@ public static class OptionSaver
             logger.Warn($"設定の読み込みに失敗しました。前のファイルを .bak に残して既定値で始めます: {ex.Message}");
             Backup();
             data = null;
+        }
+
+        // 1 の形 (秒の目盛りを替える前): 値を今の目盛りへ読み替えて読む (5 つの枠の書き出しより先に)
+        bool upgraded = false;
+        if (data != null && data.Version == 1)
+        {
+            Backup();
+            Upgrade(data.Single, 1);
+            if (data.Presets != null) foreach (var p in data.Presets) Upgrade(p, 1);
+            data.Version = Version;
+            upgraded = true;
+            logger.Info("前の版の設定 (秒の目盛りが違う) を今の目盛りに読み替えました");
         }
 
         // 5 つの枠で保存していた頃のファイル: 枠ごとにプリセットのファイルへ書き出し、選んでいた枠を今の値にする
@@ -111,7 +125,14 @@ public static class OptionSaver
             AdoptNewDefaults(data.DefaultsRevision);
             migrated = true;
         }
-        if (migrated) WriteNow();
+        if (migrated || upgraded) WriteNow();
+    }
+
+    // 前の版の値を今の目盛りへ (その場で書き換える)
+    private static void Upgrade(Dictionary<string, int> values, int version)
+    {
+        if (values == null || version >= 2) return;
+        foreach (var key in new List<string>(values.Keys)) values[key] = OptionItem.UpgradeLegacy(key, values[key]);
     }
 
     /// <summary>

@@ -56,7 +56,7 @@ namespace TownOfHostL
         /// 同じ親の下に同じ Name が並ぶ設定に、言語に依らない名前を与える。
         /// </summary>
         public string KeyName { get; private set; }
-        public int DefaultValue { get; }
+        public int DefaultValue { get; private set; }
         public TabGroup Tab { get; }
         public bool IsSingleValue { get; }
 
@@ -192,6 +192,11 @@ namespace TownOfHostL
                 if (_allOptions[i].Topic == OptionTopic.None) _allOptions[i].Topic = value;
         }
         public Func<bool> EnabledCondition { get; private set; }
+        /// <summary>
+        /// 子の ON/OFF を下に並べず、選ぶ画面 (RolePickMenu) でまとめて選ぶ設定 (役職に付けるバフ・デバフ属性)。
+        /// この設定を ON にすると選ぶ画面が開き、ON の間は行の横の「選ぶ」でも開ける。並べる子は画面に出さない
+        /// </summary>
+        public Func<List<(CustomRoles role, OptionItem opt)>> PickToggles;
         public OptionItem SetEnabled(Func<bool> condition) => Do(i => i.EnabledCondition = condition);
         public OptionItem SetFixValue(bool value) => Do(i => i.IsFixValue = value);
         public OptionItem SetText(bool value) => Do(i => i.IsText = value);
@@ -390,6 +395,31 @@ namespace TownOfHostL
             KeyDuplicated = true;
 #endif
             Logger.Error($"設定のキー {path} が重なっています。KeyName で別の名前を付けてください", "OptionItem");
+        }
+
+        /// <summary>前の版の目盛りで保存した値を、今の目盛りの値にする (目盛りを替えていない設定はそのまま)</summary>
+        public virtual int FromLegacy(int raw) => raw;
+        /// <summary>前の版の保存のキーと値を、今の目盛りの値にする</summary>
+        public static int UpgradeLegacy(string key, int raw) => TryGetByKey(key, out var o) ? o.FromLegacy(raw) : raw;
+
+        /// <summary>
+        /// 秒の設定 (小数・秒の表示) の目盛りを 0〜560 秒・0.5 秒刻み・その上が ∞ にする。全部の設定を作った後、読み込みの前に 1 回。
+        /// 初期値は同じ秒数のまま (いちばん近い目盛り)
+        /// </summary>
+        public static void RetimeSeconds()
+        {
+            int n = 0;
+            foreach (var o in _allOptions)
+            {
+                if (o is FloatOptionItem f && f.CanRetime) f.Retime();
+                else if (o is IntegerOptionItem it && it.CanRetime) it.Retime();
+                else continue;
+                o.DefaultValue = o.FromLegacy(o.DefaultValue);
+                o.SingleValue = o.FromLegacy(o.SingleValue);
+                for (int i = 0; i < o.AllValues.Length; i++) o.AllValues[i] = o.FromLegacy(o.AllValues[i]);
+                n++;
+            }
+            Logger.Info($"数の設定 {n} 個を 0〜560・∞ の目盛りにしました", "OptionItem");
         }
 
         public static bool TryGetByKey(string key, out OptionItem option)

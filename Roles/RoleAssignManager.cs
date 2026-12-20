@@ -472,6 +472,45 @@ namespace TownOfHostL.Roles
             return o;
         }
 
+        // ===== 役職ごとの組み合わせ (役職の設定の中で選ぶ) =====
+        private const int RoleComboPicks = 8;
+        private static readonly Dictionary<CustomRoles, List<FilterOptionItem>> RoleWith = new();
+        private static readonly Dictionary<CustomRoles, List<FilterOptionItem>> RoleWithout = new();
+
+        /// <summary>役職の設定の中に「一緒に出る役職」「一緒に出ない役職」を作る (それぞれ 1 行・押すと役職の一覧が開く)</summary>
+        public static void SetupRoleCombo(CustomRoles role, OptionItem parent, TabGroup tab)
+        {
+            RoleWith[role] = RoleComboGroup(role, parent, tab, "RoleComboWith", "With", "RolePick.HintWith");
+            RoleWithout[role] = RoleComboGroup(role, parent, tab, "RoleComboWithout", "Without", "RolePick.HintWithout");
+        }
+
+        private static List<FilterOptionItem> RoleComboGroup(CustomRoles role, OptionItem parent, TabGroup tab, string name, string key, string hint)
+        {
+            var items = new List<FilterOptionItem>();
+            for (int k = 1; k <= RoleComboPicks; k++)
+            {
+                var o = new FilterOptionItem(name, 0, tab, false, true, true, true, true, false, () => new[] { role });
+                o.SetParent(parent);
+                o.SetKeyName($"{key}{k}");
+                o.SetGameMode(CustomGameMode.Standard);
+                items.Add(o);
+            }
+            FilterOptionItem.LinkCollapsed(", ", hint, items.ToArray());
+            return items;
+        }
+
+        // 役職ごとの組み合わせを 2 つずつの決まりに開く (その役職 → 選んだ役職)
+        private static IEnumerable<(CustomRoles a, CustomRoles b)> RoleRules(Dictionary<CustomRoles, List<FilterOptionItem>> rules)
+        {
+            if (Options.CurrentGameMode != CustomGameMode.Standard) yield break;
+            foreach (var (role, items) in rules)
+                foreach (var o in items)
+                {
+                    var r = o.GetRole();
+                    if (r != CustomRoles.NotAssigned && r != role) yield return (role, r);
+                }
+        }
+
         private static void SetupComboOptions()
         {
             NotTogetherRules.Clear();
@@ -537,6 +576,9 @@ namespace TownOfHostL.Roles
         {
             var notTogether = ActiveRules(OptionNotTogether, NotTogetherRules, false);
             var together = ActiveRules(OptionTogether, TogetherRules, true);
+            // 役職の設定の中で選んだ組み合わせも足す
+            foreach (var r in RoleRules(RoleWithout)) if (!notTogether.Contains(r)) notTogether.Add(r);
+            foreach (var r in RoleRules(RoleWith)) if (!together.Contains(r)) together.Add(r);
             if (notTogether.Count == 0 && together.Count == 0) return;
             var rand = IRandom.Instance;
             var removed = new HashSet<CustomRoles>();

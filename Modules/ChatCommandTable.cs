@@ -254,8 +254,12 @@ public static class ChatCommandTable
         },
         // 二つ名 (Modules/TitleSystem): 一覧・番号で付ける・off で外す。TOHL を入れていない人はホストが代わりに鯖へ送る
         new("/title", "/ti", "/二つ名") { AnyMode = true, Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
+        // 二つ名のコマンドの使い方 (/ti h と同じ)。/ti の一覧の下に並べていた使い方をここへまとめた
+        new("/tih", "/二つ名の使い方") { AnyMode = true, Local = Modules.TitleSystem.HelpLocal, Remote = Modules.TitleSystem.HelpRemote },
         // 運営のアンケート (Modules/Survey): 一覧・番号で中身・番号と選んだ番号か文で答える。TOHL を入れていない人はホストが代わりに鯖へ送る
         new("/survey", "/enq", "/アンケート") { Usage = "CommandUsage.Survey", Local = Modules.Survey.LocalCommand, Remote = Modules.Survey.RemoteCommand },
+        // 役職のレアリティのアンケート (Modules/RoleRarity): 試合の後に、付いた役職・属性を S・A・B・C で答える
+        new("/rr", "/rarity", "/レアリティ") { AnyMode = true, Usage = "CommandUsage.RoleRarity", Local = Modules.RoleRarity.LocalCommand, Remote = Modules.RoleRarity.RemoteCommand },
         // 役職アンケート (Modules/RolePoll): Discord の /poll roles で「ゲームでも答える」を ON にした物に、ほしい / いらない で答える
         new("/rolepoll", "/rpoll", "/役職アンケート") { Usage = "CommandUsage.RolePoll", Local = Modules.RolePoll.LocalCommand, Remote = Modules.RolePoll.RemoteCommand },
         // ウェルカムメッセージの見え方を見る (中身は運営が鯖で決める)
@@ -475,6 +479,13 @@ public static class ChatCommandTable
             Hidden = true,
             Host = Modules.TeamChat.PavlovCommand,
             Remote = Modules.TeamChat.PavlovCommand,
+        },
+        new("/fc", "/freeterchat")
+        {
+            Usage = "CommandUsage.TeamChat",
+            Hidden = true,
+            Host = Modules.TeamChat.FreeterCommand,
+            Remote = Modules.TeamChat.FreeterCommand,
         },
         new("/sc", "/standchat")
         {
@@ -926,7 +937,7 @@ public static class ChatCommandTable
         // チャット
         "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
         // 戦績・アカウント
-        "/me" or "/rw" or "/title" or "/link" or "/survey" or "/rolepoll" => 3,
+        "/me" or "/rw" or "/title" or "/tih" or "/link" or "/survey" or "/rolepoll" or "/rr" => 3,
         // 部屋・困った時
         "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" => 4,
         // ゲームの操作 (ホスト・モデレーター)

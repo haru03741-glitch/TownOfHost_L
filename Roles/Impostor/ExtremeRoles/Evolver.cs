@@ -615,6 +615,8 @@ public sealed class Evolver : RoleBase, IImpostor, IUsePhantomButton
         // 食べた死体そのものも消す (食べた印は、覆いの下の死体の通報を止めるために残す)
 
         if (EraseBody) DeadBodyEraser.Erase(bodyId);
+        // 毒見役の死体だったら、食べた自分に毒が回る
+        TownOfHostL.Roles.Crewmate.PoisonTaster.OnEaten(bodyId, Player);
 
 
 

@@ -1253,6 +1253,9 @@ public static partial class Options
 
         CustomRoleSpawnChances.Add(role, spawnOption);
         CustomRoleCounts.Add(role, countOption);
+        // 役職ごとの「一緒に出る役職」「一緒に出ない役職」(通常モードの役職だけ)
+        if (customGameMode == CustomGameMode.Standard && role < CustomRoles.StartAddon)
+            RoleAssignManager.SetupRoleCombo(role, spawnOption, tab);
     }
 
     //AddOn
@@ -1280,6 +1283,7 @@ public static partial class Options
 
             SetUpAddOnRoleOption(PlayerRole, tab, Addon, false, AddOnBuffAssign[PlayerRole]);
         }
+        PickAddOns(PlayerRole, AddOnBuffAssign[PlayerRole]);
 
         if (!addRoleName)
         {
@@ -1296,6 +1300,17 @@ public static partial class Options
         {
             SetUpAddOnRoleOption(PlayerRole, tab, Addon, false, AddOnDebuffAssign[PlayerRole]);
         }
+        PickAddOns(PlayerRole, AddOnDebuffAssign[PlayerRole]);
+    }
+
+    // 属性の ON/OFF は下にずらっと並べず、「付与する」を ON にした時に開く画面で選ぶ (設定の値と保存はこれまでどおり)
+    private static void PickAddOns(CustomRoles playerRole, OptionItem parent)
+    {
+        var list = new List<(CustomRoles role, OptionItem opt)>();
+        foreach (var addon in CustomRolesHelper.AllAddOnRoles)
+            if (AddOnRoleOptions.TryGetValue((playerRole, addon), out var opt) && opt.Parent == parent) list.Add((addon, opt));
+        foreach (var (_, opt) in list) opt.SetHidden(true);
+        parent.PickToggles = () => list;
     }
     public static void SetUpAddOnRoleOption(CustomRoles PlayerRole, TabGroup tab, CustomRoles role, bool defaultValue = false, OptionItem parent = null)
     {

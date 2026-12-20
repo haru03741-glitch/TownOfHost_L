@@ -29,6 +29,8 @@ public static class RolePoll
         public int Id, Voters;
         public string Title = "", Desc = "";
         public bool Neutral;
+        /// <summary>リストラの役職アンケート (残す / 消す)</summary>
+        public bool Cut;
         public long Until;
         public List<Role> Roles = new();
         public Dictionary<int, int> Mine = new();
@@ -45,6 +47,7 @@ public static class RolePoll
             Title = Str(e, "title"),
             Desc = Str(e, "desc"),
             Neutral = e.TryGetProperty("neutral", out var nt) && nt.ValueKind == JsonValueKind.True,
+            Cut = e.TryGetProperty("mode", out var md) && md.ValueKind == JsonValueKind.String && md.GetString() == "cut",
             Until = e.TryGetProperty("until", out var u) && u.ValueKind == JsonValueKind.Number ? u.GetInt64() : 0,
         };
         if (e.TryGetProperty("roles", out var rs) && rs.ValueKind == JsonValueKind.Array)
@@ -124,13 +127,13 @@ public static class RolePoll
         return $"<color=#ffd27c>{string.Format(GetString("RolePoll.Left"), left.Count, nums)}</color>";
     }
 
-    static string HowTo(Poll p) => string.Format(GetString("RolePoll.HowTo"), p.Id, p.Neutral ? GetString("RolePoll.HowToNeutral") : "");
+    static string HowTo(Poll p) => string.Format(GetString(p.Cut ? "RolePoll.CutHowTo" : "RolePoll.HowTo"), p.Id, p.Neutral ? GetString("RolePoll.HowToNeutral") : "");
 
     static string DetailText(Poll p)
     {
         var sb = new StringBuilder($"<b>#{p.Id} {p.Title}</b>\n");
         if (p.Desc.Length > 0) sb.Append("<size=80%>").Append(p.Desc).Append("</size>\n");
-        sb.Append("<size=75%>").Append(GetString(p.Neutral ? "RolePoll.LegendNeutral" : "RolePoll.Legend")).Append("</size>\n");
+        sb.Append("<size=75%>").Append(GetString((p.Cut ? "RolePoll.Cut" : "RolePoll.") + (p.Neutral ? "LegendNeutral" : "Legend"))).Append("</size>\n");
         for (int i = 0; i < p.Roles.Count; i++) sb.Append(RoleLine(p, i)).Append('\n');
         sb.Append("<b>").Append(string.Format(GetString("RolePoll.Progress"), p.Mine.Count, p.Roles.Count)).Append("</b>").Append(GetString("Survey.RuleSep"))
           .Append(string.Format(GetString("Survey.Voters"), p.Voters)).Append('\n');

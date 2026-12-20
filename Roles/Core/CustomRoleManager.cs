@@ -865,7 +865,8 @@ public enum CustomRoles
     MadCorrode, MadCharisma, MadMayor, MadDevote, PresentThief,
     Antithesis, Melos, Yandere, Depraver, ShiftApprove, KillMe,
     LighthouseKeeper, Gambler, Drifter,
-    Stargazer, Archivist, Thief, MadBanana,
+    Stargazer, Archivist, Thief, MadBanana, PoisonTaster,
+    Signaler, GoPlayer, RunningMate, Stamper, Waymarker, StrayCat, Notary, Witness,
 
     // TownOfHost-hamo から戻した役職
     Null, RaccoonParent, RaccoonChild,

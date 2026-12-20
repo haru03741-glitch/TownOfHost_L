@@ -20,7 +20,7 @@ public static class WinPriority
     private static readonly HashSet<CustomRoles> RideOnly =
     [
         CustomRoles.Opportunist, CustomRoles.Pursuer, CustomRoles.SchrodingerCat, CustomRoles.SchrodingerCatKiller,
-        CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.Ogre, CustomRoles.Totocalcio,
+        CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.Ogre, CustomRoles.Totocalcio, CustomRoles.StrayCat,
     ];
 
     public static bool IsRideOnly(CustomRoles role) => RideOnly.Contains(role);

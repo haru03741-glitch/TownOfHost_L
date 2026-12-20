@@ -24,7 +24,7 @@ namespace TownOfHostL.Modules.Net;
 /// </summary>
 public static class VcBotLink
 {
-    const string DefaultUrl = "https://vc.nkzk.win";
+    const string DefaultUrl = "https://amongusvc.nkzk.win";
     const float Interval = 0.25f;
     const float Heartbeat = 3f;
     static string FilePath => Path.Combine(Environment.CurrentDirectory, "TOHL_DATA", "vcbot.txt");
@@ -69,7 +69,7 @@ public static class VcBotLink
                 var key = line[..eq].Trim().ToLowerInvariant();
                 var value = line[(eq + 1)..].Trim();
                 if (key == "code") code = CleanCode(value);
-                else if (key == "url" && IsUrl(value)) url = value.TrimEnd('/');
+                else if (key == "url" && IsUrl(value) && !value.Contains("//vc.nkzk.win")) url = value.TrimEnd('/'); // 前の送り先 (vc.nkzk.win) は今の物に直す
             }
         }
         catch (Exception ex) { Logger.Warn($"vcbot.txt を読めません: {ex.Message}", nameof(VcBotLink)); }

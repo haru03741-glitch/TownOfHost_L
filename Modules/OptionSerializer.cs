@@ -13,6 +13,8 @@ public static class OptionSerializer
     private static LogHandler logger = Logger.Handler(nameof(OptionSerializer));
     // 中身の形が数値 ID の差の並びだった頃の文字列 (%TOHOptions%) とは別の見出しにして、取り違えて読まないようにする
     private const string Header = "%TOHLOptions%", Footer = "%End%";
+    // 秒の設定を 0.5 秒刻み・∞ の目盛りにした後の印 (ヘッダのすぐ後)。無ければ前の版の値として読み替える
+    private const string V2 = "v2;";
     private static readonly DirectoryInfo exportDir = new("./TOHL_DATA/OptionOutputs");
     public static void SaveToClipboard()
     {
@@ -49,6 +51,7 @@ public static class OptionSerializer
     public static string GenerateOptionsString()
     {
         var builder = new StringBuilder(Header, 1024);
+        builder.Append(V2);
         builder.Append(GenerateModOptionsString());
         builder.Append('&');
         builder.Append(GenerateVanillaOptionsString());
@@ -128,7 +131,8 @@ public static class OptionSerializer
         try
         {
             var entries = source.Split('&');
-            LoadModOptionsString(entries[0]);
+            bool legacy = !entries[0].StartsWith(V2, StringComparison.Ordinal);
+            LoadModOptionsString(legacy ? entries[0] : entries[0][V2.Length..], legacy);
             LoadVanillaOptionsString(entries[1]);
             Logger.SendInGame(Utils.ColorString(Color.green, Translator.GetString("Message.LoadedOptions")));
         }
@@ -147,7 +151,9 @@ public static class OptionSerializer
     /// 書かれていない設定は初期値に戻します。今の版に無いキーは読み飛ばします
     /// </summary>
     /// <param name="source">オプション情報の文字列</param>
-    public static void LoadModOptionsString(string source)
+    public static void LoadModOptionsString(string source) => LoadModOptionsString(source, false);
+    /// <param name="legacy">秒の目盛りを替える前の版の文字列 (値を今の目盛りへ読み替える)</param>
+    public static void LoadModOptionsString(string source, bool legacy)
     {
         var entries = source.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries);
         var parsed = new Dictionary<OptionItem, int>(entries.Length);
@@ -160,7 +166,7 @@ public static class OptionSerializer
                 logger.Info($"読めない項目を飛ばします: {entry}");
                 continue;
             }
-            if (OptionItem.TryGetByKey(entry[..at], out var option)) parsed[option] = value;
+            if (OptionItem.TryGetByKey(entry[..at], out var option)) parsed[option] = legacy ? option.FromLegacy(value) : value;
             else unknown++;
         }
         if (unknown > 0) logger.Info($"今の版に無い設定 {unknown} 個を読み飛ばしました");

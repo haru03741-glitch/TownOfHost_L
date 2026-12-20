@@ -550,7 +550,8 @@ public static partial class Utils
     public static string FromLine(CustomRoles role)
     {
         var from = TownOfHostL.Roles.Core.RoleFrom.GetText(role);
-        return from.Length == 0 ? "" : "\n" + from;
+        // 役職のレアリティ (試合の後のアンケートの集計・Modules/RoleRarity)
+        return (from.Length == 0 ? "" : "\n" + from) + TownOfHostL.Modules.RoleRarity.Line(role);
     }
 
     public static string GetRoleInfoLongWithColor(CustomRoles role)
@@ -2000,6 +2001,7 @@ public static partial class Utils
         {
             GameLog.OnNewDay();
             TownOfHostL.Modules.TaskTurnChat.AfterMeeting();
+            Roles.Crewmate.PoisonTaster.AfterMeeting();
             try { Roles.Madmate.MadMagic.AfterMeeting(endOfDay); }
             catch (Exception ex) { Logger.Exception(ex, "MadMagic.AfterMeeting"); }
         }

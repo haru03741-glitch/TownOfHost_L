@@ -49,6 +49,8 @@ public static class WinnerResolver
 
         // 役職が宣言した単独勝利・乗っ取り (WinTakeOverStage.AfterSoloWins)
         WinTakeOvers.RunAfterSoloWins(ref ctx.Reason, ctx.Original);
+        // 公証人に公証された人の単独勝利・乗っ取りは無効 (もとのクルー・インポスターの勝ちに戻す)
+        TownOfHostL.Roles.Crewmate.Notary.TryRestoreBaseWin(ctx.Original);
 
         return ResolveAdditional(ctx.Reason);
     }

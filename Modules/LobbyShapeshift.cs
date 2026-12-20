@@ -186,11 +186,33 @@ public static class LobbyShapeshift
     private static void Revert(PlayerControl pc, bool animate)
     {
         if (pc == null) return;
+        var shiftedAt = shifted.TryGetValue(pc.PlayerId, out var s) ? s.at : -1f;
         shifted.Remove(pc.PlayerId);
         if (pc.Data == null || pc.Data.Disconnected) return;
         Enqueue(pc.PlayerId, pc.PlayerId, animate, true);
         Logger.Info($"{pc.GetPlainName()} が元の姿に戻った", Tag);
+        // 変身の演出の途中で戻しが届くと、演出の終わりに本編が変身先の姿を着せ直し、本人の画面だけ変身したまま残る
+        // (2026-12-16 の報告: 変身の 0.55 秒後に秒読みで戻し、試合が始まっても本人の姿が戻らなかった)。演出が終わった後にもう一度戻す
+        if (shiftedAt >= 0f)
+        {
+            float left = ShiftAnimationTime - (Time.realtimeSinceStartup - shiftedAt);
+            if (left > 0f)
+            {
+                byte id = pc.PlayerId;
+                _ = new LateTask(() =>
+                {
+                    var p = Utils.GetPlayerById(id);
+                    if (p == null || p.Data == null || p.Data.Disconnected || shifted.ContainsKey(id)) return;
+                    if (!GameStates.IsLobby || !AmongUsClient.Instance || AmongUsClient.Instance.IsGameStarted) return;
+                    Enqueue(id, id, false, true);
+                    Logger.Info($"{p.GetPlainName()} の変身の演出が終わったので、もう一度戻す", Tag);
+                }, left + 0.2f, "LobbyShapeshiftRevertAgain");
+            }
+        }
     }
+
+    // 変身の演出の長さ (少し長めに見る)
+    private const float ShiftAnimationTime = 1.5f;
 
     /// <summary>全員を元の姿に戻す (開始の秒読み・設定を切った時)</summary>
     public static void RevertAll(string why)

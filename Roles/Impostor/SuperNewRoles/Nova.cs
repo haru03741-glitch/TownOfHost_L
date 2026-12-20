@@ -545,8 +545,9 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         var count = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * BarStep)) + 1;
         count = Mathf.Min(count, tiles.Count - 1);
         var first = BeamStart + bar * 0.5f;
-        // 数が足りない時は、間を空けずに届くところまで描く (間隔を広げて隙間を作らない)
-        var last = Mathf.Max(first, Mathf.Min(reach - bar * 0.5f, first + (count - 1) * bar * BarStep));
+        // いつも当たる所の端まで描く。棒の数が足りない時 (壁を抜ける長いビームなど) は間隔を広げて並べる
+        // (前は隙間を作らないよう届くところまでにしていたが、MOD の無い人にはビームが途中で切れて見え、当たる所と違って見えた。2026-12-16)
+        var last = Mathf.Max(first, reach - bar * 0.5f);
         var points = new List<Vector2>();
         for (var i = 0; i < count; i++)
         {

@@ -109,6 +109,8 @@ public static class PlayerStats
             changed = true;
         }
         if (changed) Save();
+        // 役職のレアリティのアンケート (Modules/RoleRarity): 付いた役職・属性を送り、ロビーで聞く
+        RoleRarity.OnGameEnd(keysAtStart);
         keysAtStart.Clear();
         RoleStatsUpload.Send(upload, ReplayRecorder.Build(upload));
     }

@@ -146,6 +146,9 @@ public static partial class TitleSystem
         int numbers = 0;
         if (parts.Length >= 5 && int.TryParse(parts[^4], out mine) && int.TryParse(parts[^3], out theirs) && int.TryParse(parts[^2], out giveN) && int.TryParse(parts[^1], out getN)) numbers = 4;
         else if (parts.Length >= 3 && int.TryParse(parts[^2], out mine) && int.TryParse(parts[^1], out theirs)) { numbers = 2; giveN = getN = 1; }
+        // 相手の持ち物を見る時のページ (/ti t 名前 p2)
+        int showPage = 0;
+        if (numbers == 0 && parts.Length >= 2 && PageArg(parts[^1]) > 0) { showPage = PageArg(parts[^1]); parts = parts[..^1]; }
         var name = string.Join(" ", parts[..^numbers]);
         var target = FindTradePartner(name);
         if (target == null || target.Data == null || target.Data.Disconnected)
@@ -156,9 +159,8 @@ public static partial class TitleSystem
         if (target.PlayerId == selfId) { reply(GetString("Title.TradeSelf")); return; }
         var targetFc = FriendCodeOf(target);
         if (targetFc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
-        if (hostFc != null && targetFc == hostFc) { reply(GetString("Title.TradeHostPartner")); return; }
         var targetName = ChatPushOut.Escape(target.GetPlainName() ?? "?");
-        if (numbers == 0) { TradeShowAsync(targetFc, targetName, reply); return; }
+        if (numbers == 0) { TradeShowAsync(targetFc, targetName, name, Math.Max(1, showPage), reply); return; }
         if (giveN < 1 || getN < 1) { reply(GetString("Title.TradeBadCount")); return; }
         TradeOfferByIndexAsync(fc, hostFc, key, selfId, target.PlayerId, targetFc, targetName, mine, theirs, giveN, getN, reply);
     }
@@ -210,16 +212,21 @@ public static partial class TitleSystem
         ? (t.Confirmed ? "Title.TradeStateConfirmed" : "Title.TradeStateConfirm")
         : t.Incoming ? "Title.TradeStateIncoming" : "Title.TradeStateWaiting";
 
-    static async void TradeShowAsync(string targetFc, string targetName, Action<string> reply)
+    static async void TradeShowAsync(string targetFc, string targetName, string typed, int page, Action<string> reply)
     {
         try
         {
             var theirs = await FetchMine(targetFc).ConfigureAwait(false);
             if (theirs == null) { reply(GetString("Title.ServerError")); return; }
             if (theirs.Titles.Count == 0) { reply(string.Format(GetString("Title.TradeTheyNone"), targetName)); return; }
-            var sb = new StringBuilder($"<b>{string.Format(GetString("Title.TradeTheirList"), targetName, theirs.Titles.Count)}</b>\n");
-            for (int i = 0; i < theirs.Titles.Count; i++)
+            int pages = (theirs.Titles.Count + ListPageSize - 1) / ListPageSize;
+            page = Math.Clamp(page, 1, pages);
+            var sb = new StringBuilder($"<b>{string.Format(GetString("Title.TradeTheirList"), targetName, theirs.Titles.Count)}</b>");
+            if (pages > 1) sb.Append($" <size=80%>({string.Format(GetString("Title.ListPage"), page, pages, theirs.Titles.Count)})</size>");
+            sb.Append('\n');
+            for (int i = (page - 1) * ListPageSize; i < Math.Min(theirs.Titles.Count, page * ListPageSize); i++)
                 sb.Append(i + 1).Append(". ").Append(Colored(theirs.Titles[i])).Append(CountMark(theirs.Titles[i])).Append('\n');
+            if (pages > 1) sb.Append(string.Format(GetString("Title.TradeListNext"), ChatPushOut.Escape(typed), page < pages ? page + 1 : 1)).Append('\n');
             sb.Append(string.Format(GetString("Title.TradeOfferHint"), targetName));
             reply(sb.ToString());
         }
@@ -256,7 +263,9 @@ public static partial class TitleSystem
         {
             Track(fc, hostFc, key, targetId, reply);
             var selfName = NameOf(selfId);
-            bool told = Tell(targetId, string.Format(GetString("Title.TradeOffered"), selfName, WithCount(trade.Get), WithCount(trade.Give)), TradeNoteOffer, trade.Get, trade.Give);
+            // TOHL を入れていない人とホストの交換も、相手はゲームの /ti t y で承諾できる (ホストが代わりに送る)
+            var offered = string.Format(GetString("Title.TradeOffered"), selfName, WithCount(trade.Get), WithCount(trade.Give));
+            bool told = Tell(targetId, offered, TradeNoteOffer, trade.Get, trade.Give);
             reply(string.Format(GetString("Title.TradeSent"), targetName, WithCount(trade.Give), WithCount(trade.Get))
                   + (told ? "" : "\n" + string.Format(GetString("Title.TradeTellPartner"), targetName)));
             if (hostFc == null) TradeUi.OnTrade(trade);

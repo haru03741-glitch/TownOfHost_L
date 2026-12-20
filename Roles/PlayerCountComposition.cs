@@ -90,6 +90,10 @@ public static class PlayerCountComposition
         }
     }
 
+    /// <summary>この人数・陣営の最少と最多の設定 (おまかせのプリセットが書き換える)</summary>
+    internal static (OptionItem min, OptionItem max)? OptionsOf(int players, CustomRoleTypes type) =>
+        table.TryGetValue((players, type), out var o) ? o : null;
+
     /// <summary>この人数の時の、その陣営の最少と最多 (最多が最少より小さい時は最少にそろえる)</summary>
     public static (int min, int max) Get(int players, CustomRoleTypes type)
     {

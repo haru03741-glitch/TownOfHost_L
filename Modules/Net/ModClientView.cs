@@ -36,6 +36,22 @@ public static class ModClientView
     }
 
     /// <summary>
+    /// ホストが「ベントを使えない」と送ってきた役職 (フリーター・シェリフなど、本編ではインポスターに見せている役職) は、
+    /// 客の画面でもベントに入れなくする。ボタンを隠すだけだと、V キーなど本編の決まりで入れてしまい、ホストに押し出されるまで中にいられる。
+    /// 本編でエンジニアの役職はボタンを使わずにベントに入るので、ここでは止めない。
+    /// </summary>
+    [HarmonyPatch(typeof(Vent), nameof(Vent.CanUse)), HarmonyPostfix]
+    public static void VentCanUsePostfix([HarmonyArgument(0)] NetworkedPlayerInfo pc, ref bool canUse, ref bool couldUse, ref float __result)
+    {
+        if (!TownOfHostL.Core.VanillaHideAndSeek.IsClientMode || !ModClientSync.ViewReady) return;
+        var me = PlayerControl.LocalPlayer;
+        if (me == null || pc == null || pc.PlayerId != me.PlayerId || me.inVent) return;
+        if (pc.Role == null || !pc.Role.IsImpostor || !ModClientSync.RemoteHud.HideVent) return;
+        canUse = couldUse = false;
+        __result = float.MaxValue;
+    }
+
+    /// <summary>
     /// ホストから届いたボタンの見え方を当てる。隠す・字を替える・数を出すだけで、本編が隠したボタンは出さない。
     /// 隠していた物を戻す時は、本編の決め方 (SetHudActive) に任せる
     /// </summary>

@@ -116,6 +116,8 @@ internal sealed class OptEditor
         var info = help ? InfoButton(opt) : null;
         const float gap = 0.06f;
         float controls = opt.IsToggle ? NarrowCheckW : NarrowStepW * 2f + NarrowValueW + gap * 2f;
+        bool choose = editable && opt.IsToggle && opt.Item?.PickToggles != null && opt.Index != 0;
+        if (choose) controls += ChooseW + gap;
         float infoW = info != null ? InfoW + gap : 0f;
         float nameW = width - indent - controls - gap - infoW;
         // 少しだけはみ出す名前は字を縮めて 1 行に収め、それでも入らない時だけ 2 段にする
@@ -139,6 +141,7 @@ internal sealed class OptEditor
 
         if (opt.IsToggle)
         {
+            if (choose) ctl.Add(ChooseButton(opt, ChooseW, NarrowRowH, NarrowFont * 0.85f));
             _rows.Add((opt, name, null, AddCheck(ctl, opt, editable, new Vector2(NarrowCheckW, NarrowRowH), Align.End), null, null, null));
             return row;
         }
@@ -192,8 +195,15 @@ internal sealed class OptEditor
             // 箱と「初期値」を、数値の行 (- 値 +) の値と「初期値」と同じ列に置く
             if (editable) row.Add(new Spacer(StepW, 0.1f));
             var check = AddCheck(row, opt, editable, new Vector2(ValueW, RowH), Align.Center);
-            Button treset = editable ? ResetButton(opt) : null;
-            if (treset != null) row.Add(new Spacer(StepW, 0.1f)).Add(treset);
+            Button treset = null;
+            // 子を選ぶ画面で選ぶ設定は、ON の間「初期値」の所に「選ぶ」を出す
+            if (editable && opt.Item?.PickToggles != null && opt.Index != 0)
+                row.Add(ChooseButton(opt, StepW + 0.08f + ResetW, RowH - 0.04f, FontSize * 0.8f));
+            else
+            {
+                treset = editable ? ResetButton(opt) : null;
+                if (treset != null) row.Add(new Spacer(StepW, 0.1f)).Add(treset);
+            }
             _rows.Add((opt, name, null, check, null, null, treset));
             return row;
         }
@@ -241,6 +251,17 @@ internal sealed class OptEditor
         { Size = new Vector2(w, h), Padding = new Vector2(0.06f, 0.02f), Color = PickColor };
         return b;
     }
+
+    private const float ChooseW = 0.75f;
+
+    // 子の ON/OFF を選ぶ画面を開くボタン
+    private Button ChooseButton(MenuOpt opt, float w, float h, float font)
+        => new(new Label(Translator.GetString("RolePick.Choose"), font) { Bold = true, Width = w - 0.1f, NoWrap = true, MinFontSize = 0.6f, TextAlign = TextAlignmentOptions.Center, Color = Color.white }, () =>
+        {
+            if (_canEdit != null && !_canEdit()) return;
+            RolePickMenu.OpenToggles(opt, Picked);
+        })
+        { Size = new Vector2(w, h), Padding = new Vector2(0.05f, 0.02f), Color = PickColor };
 
     // 一覧で選んだ値を書く (± で変えた時と同じ後始末)
     private void Picked(MenuOpt opt, int index)
@@ -440,6 +461,8 @@ internal sealed class OptEditor
         Step(opt, delta);
         if (opt.Index != before) OptHistory.Push(opt, before);
         Edited(opt);
+        // 子を選ぶ画面で選ぶ設定は、ON にしたらそのまま選ぶ画面を開く
+        if (opt.Item?.PickToggles != null && before == 0 && opt.Index != 0) RolePickMenu.OpenToggles(opt, Picked);
     }
 
     private void Edited(MenuOpt opt)

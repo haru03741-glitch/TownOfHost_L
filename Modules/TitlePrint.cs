@@ -346,10 +346,11 @@ public static partial class TitleSystem
         /// <summary>珍しさ: 0 = ふつう (5% 以上・割合不明)・1 = レア (1〜5%)・2 = 激レア (1% 未満)</summary>
         static int TierOf(double chance) => chance <= 0 ? 0 : chance < 1 ? 2 : chance < 5 ? 1 : 0;
 
-        public static void PlayDraw(Title got)
+        /// <summary>tierOf: 珍しさを直に決める (-1 は割合から)・note: 下の行の割合のかわりの文 (アドベントのマスなど)</summary>
+        public static void PlayDraw(Title got, int tierOf = -1, string note = null)
         {
             if (got == null || !GameStates.IsLobby) return;
-            int tier = TierOf(got.Chance);
+            int tier = tierOf >= 0 ? Math.Clamp(tierOf, 0, 2) : TierOf(got.Chance);
             var p = Begin(tier switch { 2 => 3.4f, 1 => 2.6f, _ => 2.0f }, "TohlTitleDrawFx");
             if (p == null) return;
             var sheet = Print.Node("Sheet", p).transform;
@@ -373,7 +374,7 @@ public static partial class TitleSystem
             Print.Fit(ghost, 3f, 9f);
             // 下の行: 何を引いたか・割合
             string tierWord = GetString(tier switch { 2 => "Title.FxEpic", 1 => "Title.FxRare", _ => "Title.FxDrew" });
-            var info = got.Chance > 0 ? string.Format(GetString("Title.FxChance"), got.Chance.ToString("0.##")) : "";
+            var info = note != null ? note : got.Chance > 0 ? string.Format(GetString("Title.FxChance"), got.Chance.ToString("0.##")) : "";
             var sub = Print.Text(sheet, $"{tierWord}　<size=80%>{info}</size>", new Vector2(-W / 2f + 0.6f, -0.85f), 3.2f, onInk, 8, TextAlignmentOptions.Left, W - 1.2f, 0.6f, true);
             // かぶり: ×2 の判
             TextMeshPro dup = null;
