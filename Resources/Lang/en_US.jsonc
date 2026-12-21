@@ -9898,8 +9898,8 @@
     "Optionally, the poison also takes effect on an Evolver who eats your body (only once if the killer and the eater are the same person).",
     "If a meeting starts before the poison takes effect, it takes effect after the meeting.",
     "[Settings]",
-    "- Time Until the Poison Takes Effect: 0-60 s (default 10 s)",
-    "- Time Frozen by the Poison: 1-60 s (default 10 s)",
+    "- Time Until the Poison Takes Effect (default 10 s)",
+    "- Time Frozen by the Poison (default 10 s)",
     "- Poison Also Affects Whoever Eats the Body: off means only the killer (default on)"
   ],
   "PoisonTasterDelay": "Time Until the Poison Takes Effect",
@@ -9911,8 +9911,8 @@
     "Pet to show an arrow (!→) pointing to you under the name of every living player for the set time. Call for help, or gather everyone at a suspicious place.",
     "Impostors see the arrow too. Petting has a cooldown.",
     "[Settings]",
-    "- Cooldown: 5-180 s (default 30 s)",
-    "- Arrow Duration: 1-30 s (default 5 s)"
+    "- Cooldown (default 30 s)",
+    "- Arrow Duration (default 5 s)"
   ],
   "SignalerCooldown": "Cooldown",
   "SignalerDuration": "Arrow Duration",
@@ -9924,7 +9924,7 @@
     "If both are alive at the start of the next meeting, your vote counts twice in that meeting. If either has died (including ejection), your vote counts zero in that meeting.",
     "Once per meeting.",
     "[Settings]",
-    "- Number of Uses: 1-15 (default 15)"
+    "- Number of Uses (default 15)"
   ],
   "GoPlayerNumOfUse": "Number of Uses",
   "GoPlayerMode": "<#c8c8b4>Go Player</color> mode",
@@ -9941,7 +9941,7 @@
     "During tasks, if your partner is about to be killed while you are near them, you stop the kill (the killer's cooldown restarts). You are told that you protected them (optionally with the killer's name).",
     "Limited number of protections per game. You yourself are not protected.",
     "[Settings]",
-    "- Number of Protections: 1-10 (default 2)",
+    "- Number of Protections (default 2)",
     "- Distance Counted as Near: 0.5-5x (default 2x)",
     "- Learn the Killer's Name When Protecting (default off)"
   ],
@@ -9962,7 +9962,7 @@
     "If a stamped person kills during tasks, at the start of the next meeting only you are told that they killed (and how many). If no stamped person killed, you are told that too.",
     "Once per meeting, up to the set number of times per game.",
     "[Settings]",
-    "- Number of Stamps: 1-15 (default 2)"
+    "- Number of Stamps (default 2)"
   ],
   "StamperNumOfUse": "Number of Stamps",
   "StamperMode": "<#d0453a>Stamper</color> mode",
@@ -9977,8 +9977,8 @@
     "Your power awakens after finishing the set number of tasks ([done/needed] next to your role becomes [✓]).",
     "After that, each time a meeting ends, an arrow pointing to whoever reported the body in that meeting appears under your name for the set time. It does not appear if you reported, or if the reporter is dead.",
     "[Settings]",
-    "- Tasks Needed to Awaken: 1-20 (default 4)",
-    "- Arrow Duration: 3-30 s (default 10 s)",
+    "- Tasks Needed to Awaken (default 4)",
+    "- Arrow Duration (default 10 s)",
     "- Also Point to Emergency Button Callers: off means body reports only (default off)",
     "- Show Name with the Arrow: off means arrow only (default on)",
     "- Number of Uses: 0 means unlimited (default unlimited)",
@@ -10024,8 +10024,8 @@
     "If a notarized person tries to win alone or hijack a win, that win is void. If they stole the crew's or impostors' win, it goes back to that team. If they won on the spot (such as winning by being ejected), the win is cancelled and the game goes on.",
     "The notarization lasts until the end of the game (even if you die). Riding another team's win (additional win) is not stopped. If the same win comes right back after cancelling (such as a killer who won by numbers), it is not stopped.",
     "[Settings]",
-    "- Tasks Needed to Awaken: 0-20 (0 means all; default all)",
-    "- Number of Notarizations: 1-5 (default 1; once per meeting)",
+    "- Tasks Needed to Awaken (0 means all; default all)",
+    "- Number of Notarizations (default 1; once per meeting)",
     "- Announce to Everyone When a Win Is Voided: off means it is only in the game log (default on)",
     "- Learn Whether the Notarized Person Is Neutral (default off)"
   ],
@@ -10047,10 +10047,10 @@
     "After that, next to the names of living neutral players you see their win progress (the numbers shown next to their role). A red \"!\" appears when their progress is within the set number of steps.",
     "Roles that do not show progress as numbers show neither numbers nor \"!\". Nothing is shown for non-neutral players.",
     "[Settings]",
-    "- Tasks Needed to Awaken: 1-20 (default 4)",
+    "- Tasks Needed to Awaken (default 4)",
     "- Show Progress Numbers (default on)",
     "- Mark Players Close to Winning with \"!\" (default on)",
-    "- Steps Left for \"!\": 1-5 (default 1; only when the setting above is on)",
+    "- Steps Left for \"!\" (default 1; only when the setting above is on)",
     "- Also Visible in Meetings (default on)",
     "- Notify When a \"!\" Appears: with a sound and under your name, once per player (default on; only when \"!\" is on)"
   ],
