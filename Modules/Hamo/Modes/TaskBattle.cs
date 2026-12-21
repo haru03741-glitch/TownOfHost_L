@@ -47,11 +47,11 @@ public static partial class Options
         TaskBattleTeamWinTaskc = IntegerOptionItem.Create("TaskBattleTeamWinTaskc", new(1, 999, 1), 20, TabGroup.ModMainSettings, false).SetParent(TaskBattleTeamWinType).SetGameMode(mode);
         TaskSoroeru = BooleanOptionItem.Create("TaskSoroeru", false, TabGroup.ModMainSettings, false).SetColorcode(color).SetGameMode(mode);
         TaskAddMode = BooleanOptionItem.Create("TaskAddMode", false, TabGroup.ModMainSettings, false).SetColorcode(color).SetGameMode(mode);
-        TaskBattleNumCommonTasks = IntegerOptionItem.Create("WorkhorseNumCommonTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).SetParent(TaskAddMode)
+        TaskBattleNumCommonTasks = IntegerOptionItem.Create("WorkhorseNumCommonTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).KeepRule().SetParent(TaskAddMode)
             .SetValueFormat(OptionFormat.Pieces).SetGameMode(mode);
-        TaskBattleNumLongTasks = IntegerOptionItem.Create("WorkhorseNumLongTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).SetParent(TaskAddMode)
+        TaskBattleNumLongTasks = IntegerOptionItem.Create("WorkhorseNumLongTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).KeepRule().SetParent(TaskAddMode)
             .SetValueFormat(OptionFormat.Pieces).SetGameMode(mode);
-        TaskBattleNumShortTasks = IntegerOptionItem.Create("WorkhorseNumShortTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).SetParent(TaskAddMode)
+        TaskBattleNumShortTasks = IntegerOptionItem.Create("WorkhorseNumShortTasks", new(0, 99, 1), 1, TabGroup.ModMainSettings, false).KeepRule().SetParent(TaskAddMode)
             .SetValueFormat(OptionFormat.Pieces).SetGameMode(mode);
         TaskBattleMaxAddCount = IntegerOptionItem.Create("MaxAddCount", new(1, 99, 1), 1, TabGroup.ModMainSettings, false).SetParent(TaskAddMode).SetGameMode(mode);
     }

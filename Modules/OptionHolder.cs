@@ -1374,11 +1374,11 @@ public static partial class Options
                 doOverride.ReplacementDictionary = replacementDic;
             }
 
-            assignCommonTasks = IntegerOptionItem.Create("assignCommonTasks", new(0, 99, 1), tasks?.common ?? 0, tab, false).SetParent(doOverride)
+            assignCommonTasks = IntegerOptionItem.Create("assignCommonTasks", new(0, 99, 1), tasks?.common ?? 0, tab, false).KeepRule().SetParent(doOverride)
                 .SetValueFormat(OptionFormat.Pieces);
-            numLongTasks = IntegerOptionItem.Create("roleLongTasksNum", new(0, 99, 1), tasks?.Long ?? 3, tab, false).SetParent(doOverride)
+            numLongTasks = IntegerOptionItem.Create("roleLongTasksNum", new(0, 99, 1), tasks?.Long ?? 3, tab, false).KeepRule().SetParent(doOverride)
                 .SetValueFormat(OptionFormat.Pieces);
-            numShortTasks = IntegerOptionItem.Create("roleShortTasksNum", new(0, 99, 1), tasks?.Short ?? 3, tab, false).SetParent(doOverride)
+            numShortTasks = IntegerOptionItem.Create("roleShortTasksNum", new(0, 99, 1), tasks?.Short ?? 3, tab, false).KeepRule().SetParent(doOverride)
                 .SetValueFormat(OptionFormat.Pieces);
 
             if (!AllData.ContainsKey(role)) AllData.Add(role, this);

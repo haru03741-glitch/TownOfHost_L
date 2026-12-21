@@ -67,9 +67,9 @@ public sealed class Rabbit : RoleBase
     {
         OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, GeneralOption.TaskTrigger, new(0, 20, 1), 10, false)
             .SetValueFormat(OptionFormat.Pieces);
-        OptionNumLongTasks = IntegerOptionItem.Create(RoleInfo, OptionName.RabbitRedistributionLongTasks, new(0, 15, 1), 1, false)
+        OptionNumLongTasks = IntegerOptionItem.Create(RoleInfo, OptionName.RabbitRedistributionLongTasks, new(0, 15, 1), 1, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
-        OptionNumShortTasks = IntegerOptionItem.Create(RoleInfo, OptionName.RabbitRedistributionShortTasks, new(0, 15, 1), 1, false)
+        OptionNumShortTasks = IntegerOptionItem.Create(RoleInfo, OptionName.RabbitRedistributionShortTasks, new(0, 15, 1), 1, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         Options.OverrideTasksData.Create(RoleInfo);
     }

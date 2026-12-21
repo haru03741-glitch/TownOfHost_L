@@ -12,7 +12,18 @@ namespace TownOfHostL
 
         /// <summary>数の設定 (秒・回数・個数・票・ターン・日) を 0〜560・∞ の目盛りにできるか (負の値・560 より大きい範囲の物はそのまま)</summary>
         internal bool CanRetime => ValueFormat is OptionFormat.Seconds or OptionFormat.Times or OptionFormat.Pieces or OptionFormat.Votes or OptionFormat.Turns or OptionFormat.day
-            && LegacyRule == null && Rule is not CountValueRule && Rule.MinValue >= 0 && Rule.MaxValue <= CountValueRule.Top;
+            && LegacyRule == null && !keepsRule && Rule is not CountValueRule && Rule.MinValue >= 0 && Rule.MaxValue <= CountValueRule.Top;
+
+        private bool keepsRule;
+        /// <summary>
+        /// 目盛りを 0〜560・∞ に広げず、作った時の範囲のままにする。配るタスクの数に付ける
+        /// (本編はタスクの数を 1 バイトで送るので、255 を超えるとクライアントが後ろの中身をずれて読む)
+        /// </summary>
+        internal IntegerOptionItem KeepRule()
+        {
+            keepsRule = true;
+            return this;
+        }
 
         internal void Retime()
         {

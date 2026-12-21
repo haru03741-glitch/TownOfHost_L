@@ -205,6 +205,9 @@ public class MeetingVoteManager
         _ = new LateTask(() => Instance?.CheckAndEndMeeting(), 3f, "CheckForEndVoting.AfterMeetingKill");
     }
 
+    /// <summary>1 人の票を画面に並べる数の上限</summary>
+    private const int MaxShownVotes = 99;
+
     /// 無条件で会議を終了します
     /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
     public void EndMeeting(bool applyVoteMode = true, byte antiCompId = byte.MaxValue)
@@ -247,7 +250,9 @@ public class MeetingVoteManager
                 continue;
             }
             if (voteData.VotedFor == NoVote || !CanBeVotedFor(voteData.VotedFor)) continue;
-            for (var i = 0; i < voteData.NumVotes; i++)
+            // 結果は数え終えていて、ここで送る票は画面に並べる絵だけ。票の数の設定は ∞ (9999) まであり、
+            // 全部並べるとパケットが大きくなりすぎるので、1 人の分を MaxShownVotes までにする
+            for (var i = 0; i < Math.Min(voteData.NumVotes, MaxShownVotes); i++)
             {
                 states.Add(new()
                 {

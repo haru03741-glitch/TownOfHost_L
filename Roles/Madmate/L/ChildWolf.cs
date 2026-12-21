@@ -68,7 +68,7 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     /// <summary>親狼の設定の中に、子狼の設定を作る</summary>
     public static void SetupChildOptions(SimpleRoleInfo roleInfo)
     {
-        OptionTasks = IntegerOptionItem.Create(roleInfo, OptionName.ChildWolfTasks, new(0, 99, 1), 6, false)
+        OptionTasks = IntegerOptionItem.Create(roleInfo, OptionName.ChildWolfTasks, new(0, 99, 1), 6, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         OptionKillCooldown = FloatOptionItem.Create(roleInfo, OptionName.ChildWolfKillCooldown, new(0f, 180f, 1f), 45f, false)
             .SetValueFormat(OptionFormat.Seconds);
