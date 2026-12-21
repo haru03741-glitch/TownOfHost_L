@@ -13,7 +13,8 @@ namespace TownOfHostL.Modules.Recording;
 /// ・音: ゲームの音の出口で受けた音を 16bit で渡す
 /// ・書き込み (符号化) は専用のスレッド。溜まりすぎたら画面を捨てる
 /// ・インスタントリプレイ: 同じ書き方で数秒ごとに別のファイル (区切り) に書き、古い区切りは消す。
-///   保存の頼みで今の区切りを閉じ、直前の区切りを符号のまま 1 本の MP4 につなぐ (別のスレッド)
+///   試合の始まり (<see cref="MarkStart"/>) で区切りを切り替え、それより前の区切りは消す (1 試合分だけ残る)。
+///   保存の頼みで今の区切りを閉じ、試合の始まりからの区切りを符号のまま 1 本の MP4 につなぐ (別のスレッド)
 /// </summary>
 internal sealed unsafe class MediaWriter
 {
@@ -63,9 +64,10 @@ internal sealed unsafe class MediaWriter
     readonly object segM = new();
     readonly List<Seg> segs = new();
     int segNo;
-    bool clipWant;
+    bool clipWant, markWant;
     string clipPath;
     long clipLen;
+    long mark = -1; // 試合の始まり (書き手の時計)。まだ無ければ -1
     volatile int clipState; // 0 = 無し / 1 = つないでいる / 2 = 書けた / 負 = 失敗
     Thread clipTh;
 
@@ -271,8 +273,16 @@ internal sealed unsafe class MediaWriter
 
     // ---- インスタントリプレイ ----
 
-    /// <summary>直前 seconds 秒を out へ保存するよう頼む。0 = 頼んだ / 1 = 前の保存がまだ / -1 = 区切って録っていない</summary>
-    public int Clip(string outPath, int seconds)
+    /// <summary>試合が始まった: ここで区切りを切り替え、これより前の区切りは消す</summary>
+    public void MarkStart()
+    {
+        if (!Segmented) return;
+        lock (m) markWant = true;
+    }
+
+    /// <summary>試合の始まりから今までを out へ保存するよう頼む (始まりがまだ無ければ残っている分を全部)。
+    /// 0 = 頼んだ / 1 = 前の保存がまだ / -1 = 区切って録っていない</summary>
+    public int Clip(string outPath, int seconds = 0)
     {
         if (!Segmented || state < 0) return -1;
         if (clipState == 1) return 1;
@@ -282,7 +292,7 @@ internal sealed unsafe class MediaWriter
             clipState = 1;
             clipWant = true;
             clipPath = outPath;
-            clipLen = (seconds > 0 ? seconds : 30) * 10000000L;
+            clipLen = seconds > 0 ? seconds * 10000000L : 0; // 0 = 試合の始まりから
         }
         return 0;
     }
@@ -363,7 +373,7 @@ internal sealed unsafe class MediaWriter
             while (true)
             {
                 Item it;
-                bool cut = false;
+                bool cut = false, newMark = false;
                 string cp = null;
                 long cl = 0;
                 lock (m)
@@ -379,14 +389,24 @@ internal sealed unsafe class MediaWriter
                         cp = clipPath;
                         cl = clipLen;
                     }
+                    if (it.Kind == 0 && markWant)
+                    {
+                        markWant = false;
+                        newMark = true;
+                    }
                 }
                 try
                 {
                     if (state < 0) continue;
-                    if (seg && it.Kind == 0 && (cut || writer == IntPtr.Zero || it.Time - segStart >= segLen))
+                    if (seg && it.Kind == 0 && (cut || newMark || writer == IntPtr.Zero || it.Time - segStart >= segLen))
                     {
                         Close(it.Time);
                         if (cut) StartClip(it.Time, cl, cp);
+                        if (newMark)
+                        {
+                            mark = it.Time;
+                            Prune();
+                        }
                         if (!Open(it.Time)) continue;
                         lastVideo = -1;
                     }
@@ -435,10 +455,12 @@ internal sealed unsafe class MediaWriter
     void StartClip(long now, long len, string outPath)
     {
         var list = new List<(string, long)>();
+        // 長さの指定が無ければ試合の始まりから (始まりがまだ無ければ残っている分を全部)
+        long from = len > 0 ? now - len : mark >= 0 ? mark : long.MinValue;
         lock (segM)
         {
             foreach (var s in segs)
-                if (s.End > now - len)
+                if (s.End > from)
                 {
                     s.Use++;
                     list.Add((s.Path, s.Start));
@@ -473,11 +495,16 @@ internal sealed unsafe class MediaWriter
         clipState = hr >= 0 ? 2 : (hr < 0 ? hr : -1);
     }
 
-    // keep より古い区切りを消す (つないでいる最中の物は残す)
+    // 試合の始まりより前の区切りと、keep より古い区切りを消す (つないでいる最中の物は残す)
     void Prune()
     {
         lock (segM)
         {
+            while (segs.Count > 0 && mark >= 0 && segs[0].End <= mark && segs[0].Use == 0)
+            {
+                TryDelete(segs[0].Path);
+                segs.RemoveAt(0);
+            }
             while (segs.Count > 1 && segs[^1].End - segs[1].Start >= keep && segs[0].Use == 0)
             {
                 TryDelete(segs[0].Path);

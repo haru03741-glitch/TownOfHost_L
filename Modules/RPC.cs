@@ -31,6 +31,8 @@ namespace TownOfHostL
         ModClientError = 97,
         // 客どうし: 二つ名の交換の知らせを、同じ版の TOHL の相手にだけ宛てる (TitleSystem の交換)
         TitleTradeNote = 98,
+        // 逆向き: 同じ版の TOHL の客が、自分の PC で AutoMuteUs・BetterCrewLink などを動かしているかをホストにだけ知らせる (VoiceChatTools)
+        VoiceToolNote = 99,
     }
     public enum Sounds
     {

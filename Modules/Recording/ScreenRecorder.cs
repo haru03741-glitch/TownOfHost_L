@@ -13,14 +13,15 @@ namespace TownOfHostL.Modules.Recording;
 /// 録画とインスタントリプレイ (Windows の PC だけ)。ゲームの画面とゲームの音だけを MP4 にする (ほかのアプリや Windows の音は入らない)。
 /// ・画面: 一番最後に描くカメラの最後に「描いた画面を RT へ縮めて写す」+「描画のスレッドで読み出す」を積む (<see cref="MediaWriter"/>)
 /// ・音: ゲームの音の出口 (AudioListener) に部品を付けて、鳴っている音をそのまま受け取る
-/// ・インスタントリプレイ: ON の間は録りためておき (8 秒ごとの区切りを一時フォルダーへ・古い物は消す)、キーで直前を 1 本の MP4 にする。
+/// ・インスタントリプレイ: ON の間は録りためておき (8 秒ごとの区切りを一時フォルダーへ)、キーで「今の試合 (終わった後なら前の試合) のイントロから今まで」を 1 本の MP4 にする。
+///   次の試合のイントロが始まると、前の試合の分は消す (一時フォルダーには 1 試合分だけ残る。長すぎる時は古い方から消す)。
 ///   録画を始めると録りためは止め、録画を止めたらまた録りためる
 /// 保存先はビデオのフォルダーの TownOfHost_L。キーは F9 (録画)・F8 (インスタントリプレイの保存)
 /// </summary>
 public static unsafe class ScreenRecorder
 {
     public static ConfigEntry<bool> ReplayOn { get; private set; }
-    static ConfigEntry<int> replaySeconds;
+    static ConfigEntry<int> replayMaxMinutes;
     static ConfigEntry<int> quality;
 
     static readonly (int H, int Fps, int Bitrate)[] Qualities =
@@ -36,7 +37,7 @@ public static unsafe class ScreenRecorder
     {
         ReplayOn = cfg.Bind("Client Options", "Instant Replay", false,
             "Keep recording the game in the background, and save the last moments as an MP4 with the Save Replay key (Windows only).");
-        replaySeconds = cfg.Bind("Recording", "Instant Replay Seconds", 30, "How many seconds the Save Replay key saves (5 - 600).");
+        replayMaxMinutes = cfg.Bind("Recording", "Instant Replay Max Minutes", 60, "Instant replay saves the match from its intro. If a match is longer than this, only the last minutes are kept (10 - 180).");
         quality = cfg.Bind("Recording", "Quality", 1, "0 = 720p 30fps / 1 = 1080p 30fps / 2 = 1080p 60fps");
     }
 
@@ -56,7 +57,13 @@ public static unsafe class ScreenRecorder
     public static bool Recording => writer != null && !buffer;
     public static bool Buffering => writer != null && buffer;
 
-    static int ReplayLength() => Math.Clamp(replaySeconds?.Value ?? 30, 5, 600);
+    static int ReplayKeepSeconds() => Math.Clamp(replayMaxMinutes?.Value ?? 60, 10, 180) * 60;
+
+    /// <summary>試合のイントロが始まった: ここからを 1 試合分として録りためる (前の試合の分は消す)</summary>
+    public static void MarkMatchStart()
+    {
+        if (Buffering) writer.MarkStart();
+    }
 
     static string folder;
     public static string Folder => folder ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "TownOfHost_L");
@@ -111,12 +118,11 @@ public static unsafe class ScreenRecorder
             p = Path.Combine(Folder, $"TOHL_Replay_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
         }
         catch (Exception e) { return Fail(e.Message); }
-        int sec = ReplayLength();
-        int r = writer.Clip(p, sec);
+        int r = writer.Clip(p);
         if (r == 1) { Notify(GetString("Recorder.ReplayBusy")); return "ERR busy"; }
         if (r != 0) return Fail($"clip {r}");
         clipPathPending = p;
-        Notify(GetString("Recorder.ReplaySaving").Replace("{sec}", sec.ToString()));
+        Notify(GetString("Recorder.ReplaySaving"));
         return "OK saving " + p;
     }
 
@@ -152,7 +158,7 @@ public static unsafe class ScreenRecorder
             rt = new RenderTexture(w, h, 0, RenderTextureFormat.BGRA32) { name = "TohlRecord", hideFlags = HideFlags.HideAndDontSave };
             rt.Create();
             writer = asBuffer
-                ? MediaWriter.StartBuffer(path, 8, ReplayLength() + 10, w, h, q.Fps, q.Bitrate, rate, 2)
+                ? MediaWriter.StartBuffer(path, 8, ReplayKeepSeconds(), w, h, q.Fps, q.Bitrate, rate, 2)
                 : MediaWriter.Start(path, w, h, q.Fps, q.Bitrate, rate, 2);
             if (writer == null) throw new Exception("start failed");
             buffer = asBuffer;
@@ -182,7 +188,7 @@ public static unsafe class ScreenRecorder
         Logger.Info($"start {(asBuffer ? "replay buffer " : "")}{w}x{h} {q.Fps}fps {rate}Hz {path}", "Recorder");
         if (asBuffer)
         {
-            if (announce) Notify(GetString("Recorder.ReplayStarted").Replace("{key}", ModHotkeys.SaveReplay.Label()).Replace("{sec}", ReplayLength().ToString()));
+            if (announce) Notify(GetString("Recorder.ReplayStarted").Replace("{key}", ModHotkeys.SaveReplay.Label()));
             return "OK buffer " + path;
         }
         Notify(GetString("Recorder.Started").Replace("{key}", ModHotkeys.Record.Label()));
@@ -425,15 +431,23 @@ public static unsafe class ScreenRecorder
             if (sub == "on" && !ReplayOn.Value) { ReplayOn.Value = true; OnReplayToggled(); }
             else if (sub == "off" && ReplayOn.Value) { ReplayOn.Value = false; OnReplayToggled(); }
             else if (sub == "clip") return SaveReplay();
-            else if (sub == "len" && a.Length > 2 && int.TryParse(a[2], out int len))
-            {
-                replaySeconds.Value = len;
-                if (Buffering) { StopBuffer(false); bufferRetry = 0f; }
-            }
-            return $"OK replay on={ReplayOn.Value} buffering={Buffering} len={ReplayLength()} saving={clipPathPending ?? "-"} boot={bootDone}";
+            else if (sub == "mark") MarkMatchStart();
+            return $"OK replay on={ReplayOn.Value} buffering={Buffering} keep={ReplayKeepSeconds()}s saving={clipPathPending ?? "-"} boot={bootDone}";
         }
         if (writer == null) return $"OK idle replay={ReplayOn.Value}";
         return $"OK {(buffer ? "buffer" : "rec")} state={writer.State} frames={writer.Frames} dropped={writer.Dropped} queuedMB={writer.QueuedBytes >> 20} hr=0x{writer.Error:X8} cam={(cam ? cam.name : "-")} size={(rt ? $"{rt.width}x{rt.height}" : "-")} time={(int)(Time.realtimeSinceStartup - since)}s path={path}";
+    }
+}
+
+/// <summary>試合のイントロの始まりで、インスタントリプレイの「試合の始まり」を付ける</summary>
+[HarmonyLib.HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
+static class RecorderIntroPatch
+{
+    public static void Prefix()
+    {
+        try { ScreenRecorder.MarkMatchStart(); }
+        catch (Exception ex) { Logger.Warn($"mark: {ex.Message}", "Recorder"); }
     }
 }
 
