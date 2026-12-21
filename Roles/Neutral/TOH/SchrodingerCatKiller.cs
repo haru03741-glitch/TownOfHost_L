@@ -75,7 +75,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         switch (Team)
         {
             case TeamType.Impostor: return true;
-            case TeamType.Jackal: return Jackal.OptionCanUseSabotage.GetBool();
+            case TeamType.Jackal: return Jackal.OptionCanUseSabotage.IsOn;
             case TeamType.Egoist: return true;
         }
         return false;
@@ -85,7 +85,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         switch (Team)
         {
             case TeamType.Impostor: return true;
-            case TeamType.Jackal: return Jackal.OptionCanVent.GetBool();
+            case TeamType.Jackal: return Jackal.OptionCanVent.IsOn;
             case TeamType.Egoist: return true;
         }
         return false;

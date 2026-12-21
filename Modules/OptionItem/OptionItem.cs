@@ -245,6 +245,11 @@ namespace TownOfHostL
                 Utils.ColorString(colorLighter ? NameColor.ShadeColor(-0.3f) : NameColor, Translator.GetString(Name, ReplacementDictionary));
         }
         public virtual bool GetBool() => CurrentValue != 0 && (Parent == null || Parent.GetBool());
+        /// <summary>
+        /// この設定だけの ON/OFF。親は見ない。ほかの役職の設定を借りる時に使う
+        /// (GetBool だと、持ち主の役職の出現率が 0% の部屋でいつもオフになる)
+        /// </summary>
+        public bool IsOn => CurrentValue != 0;
         public virtual int GetInt() => CurrentValue;
         public virtual float GetFloat() => CurrentValue;
         public virtual string GetString() => ApplyFormat(CurrentValue.ToString());
