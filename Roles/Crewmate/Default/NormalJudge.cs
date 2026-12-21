@@ -106,6 +106,9 @@ public sealed class NormalJudge : RoleBase
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
         => Vanilla.Judge.SetMisfireDeathReason(this, exiled, ref isMisfire);
 
+    public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
+        => isForMeeting && Is(seer) && Is(seen ?? seer) ? Vanilla.Judge.MeetingHint(this, limitAbility, judgeTaskRequirement) : "";
+
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(limitAbility > 0 ? Color.yellow : Color.gray, $"({limitAbility})");
 

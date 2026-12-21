@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 using AmongUs.GameOptions;
 using TownOfHostL.Roles.Core;
@@ -33,6 +34,27 @@ public sealed class Judge : RoleBase
 
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
         => SetMisfireDeathReason(this, exiled, ref isMisfire);
+
+    public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
+        => isForMeeting && Is(seer) && Is(seen ?? seer)
+            ? MeetingHint(this, limitAbility, Main.NormalOptions.GetFloat(FloatOptionNames.JudgeTaskRequirementPercentage)) : "";
+
+    /// <summary>
+    /// 会議中、本人の名前の下に出す案内。裁決できるなら押し方を、タスクが足りないなら残りの数を出す。<br/>
+    /// 木槌のボタンは他の人の欄を選ぶまで画面に出ないので、案内が無いと使えることに気づけない。
+    /// </summary>
+    /// <param name="requirement">裁決に必要なタスクの割合 (%)</param>
+    public static string MeetingHint(RoleBase role, int limitAbility, float requirement)
+    {
+        if (!role.Player.IsAlive() || limitAbility <= 0 || !Modules.SelfVoteManager.Canuseability()) return "";
+        // 本編の木槌のボタンが出る条件と同じ: 終えた数 / 全部の数 >= 割合
+        var tasks = role.MyTaskState;
+        int remaining = Mathf.CeilToInt(tasks.AllTasksCount * requirement / 100f) - tasks.CompletedTasksCount;
+        var text = remaining > 0
+            ? string.Format(Translator.GetString("JudgeMeetingTasksLeft"), remaining)
+            : Translator.GetString("JudgeMeetingReady");
+        return text.Color(role.Player.GetRoleColor());
+    }
 
     /// <summary>
     /// ジャッジの裁決の共通判定。<br/>

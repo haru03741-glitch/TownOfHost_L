@@ -25,9 +25,12 @@
   "NormalJudge": "Judge",
   "JudgeInfoLong": [
     "Once you finish the required proportion of tasks, you can pass judgment during a meeting.",
+    "Tap the player you want to judge, then press the gavel button that appears next to the check and cross.",
     "If the target can be judged they are ejected, otherwise you misfire and are ejected instead.",
     "Judgment takes priority over the voting result."
   ],
+  "JudgeMeetingReady": "Tap a player, then the gavel → Judge",
+  "JudgeMeetingTasksLeft": "{0} more task(s) to judge",
   "DetectiveInfoLong": [
     "When you find a body you can open your notes and record clues about the killer.",
     "You can narrow down suspects up to the configured limit for each case."

@@ -875,6 +875,8 @@ static partial class ExtendedPlayerControl
         if (role.IsVanilla())
         {
             if (!InfoLong) return GetString($"{text}Blurb");
+            // 役職辞典 (/h r) と同じく、この MOD の説明があればそちらを出す
+            if (Translator.HasString($"{text}InfoLong")) return GetString($"{text}InfoLong");
             // クルーメイトとインポスターは長い説明を持たないので、短い説明を出す
             return "\n" + GetString(role is CustomRoles.Crewmate or CustomRoles.Impostor ? $"{text}Blurb" : $"{text}BlurbLong");
         }
