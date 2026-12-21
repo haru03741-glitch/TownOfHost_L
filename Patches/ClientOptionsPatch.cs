@@ -24,6 +24,8 @@ namespace TownOfHostL
         private static ClientActionItem Record;
         private static ClientActionItem InstantReplay;
         private static ClientActionItem OpenRecordFolder;
+        private static ClientActionItem SaveCpuInBackground;
+        private static ClientActionItem TrimMemory;
 
         public static void Postfix(OptionsMenuBehaviour __instance)
         {
@@ -80,6 +82,14 @@ namespace TownOfHostL
             if (GuestReportHostLog == null || GuestReportHostLog.ToggleButton == null)
             {
                 GuestReportHostLog = ClientOptionItem.Create("GuestReportHostLog", Main.GuestReportHostLog, __instance);
+            }
+            if (SaveCpuInBackground == null || SaveCpuInBackground.ToggleButton == null)
+            {
+                SaveCpuInBackground = ClientOptionItem.Create("SaveCpuInBackground", Modules.BackgroundFps.On, __instance);
+            }
+            if (TrimMemory == null || TrimMemory.ToggleButton == null)
+            {
+                TrimMemory = ClientOptionItem.Create("TrimMemory", Modules.MemoryTrim.On, __instance);
             }
             // 録画 (F9)・インスタントリプレイ (F8 で直前を保存)・保存先 (Windows だけ)
             if (Modules.Recording.ScreenRecorder.IsSupported)

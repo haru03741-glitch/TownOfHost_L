@@ -10382,6 +10382,8 @@
   "Hotkey.SaveReplay": "Save instant replay (the whole match)",
   "RecordToggle": "Start / stop recording (F9)",
   "InstantReplay": "Instant replay (F8 saves the match from its intro)",
+  "SaveCpuInBackground": "Run lighter while another window is focused (30fps)",
+  "TrimMemory": "Give unused memory back in the menu and lobby",
   "OpenRecordFolder": "Open the recordings folder",
   "Recorder.Started": "Recording started (press {key} to stop)",
   "Recorder.Saved": "Recording saved: {name}",

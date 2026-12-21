@@ -43,6 +43,7 @@ public static class VoiceChatTools
     // AutoMuteUs (amonguscapture)・BetterCrewLink (CrewLink)・VC Plus (AUVoiceReader) の exe の名前
     static readonly string[] ToolProcesses = { "AmongUsCapture", "Better-CrewLink", "BetterCrewLink", "CrewLink", "VCPlus", "AUVoiceReader" };
 
+    static readonly HashSet<string> ToolNames = new(ToolProcesses, StringComparer.OrdinalIgnoreCase);
     static volatile bool localTool;
     static volatile bool checking;
     static float nextCheck, nextTick;
@@ -61,12 +62,13 @@ public static class VoiceChatTools
         {
             try
             {
+                // 名前ごとに探すと毎回全部のプロセスを数え直すので、1 回だけ数えて名前を見る
                 bool found = false;
-                foreach (var name in ToolProcesses)
+                foreach (var p in Process.GetProcesses())
                 {
-                    var ps = Process.GetProcessesByName(name);
-                    foreach (var p in ps) p.Dispose();
-                    if (ps.Length > 0) { found = true; break; }
+                    try { if (!found && ToolNames.Contains(p.ProcessName)) found = true; }
+                    catch { }
+                    p.Dispose();
                 }
                 localTool = found;
             }

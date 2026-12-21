@@ -10809,6 +10809,8 @@
   "Hotkey.SaveReplay": "インスタントリプレイを保存 (試合の始まりから)",
   "RecordToggle": "録画を始める・止める (F9)",
   "InstantReplay": "インスタントリプレイ (F8 で試合を始まりから保存)",
+  "SaveCpuInBackground": "ほかの窓を見ている時は軽くする (30fps)",
+  "TrimMemory": "ロビーやメニューで使っていないメモリを返す",
   "OpenRecordFolder": "録画の保存先を開く",
   "Recorder.Started": "録画を始めました ({key} で止める)",
   "Recorder.Saved": "録画を保存しました: {name}",
