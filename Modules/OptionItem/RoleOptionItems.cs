@@ -205,8 +205,6 @@ public class SoloWinOption
     }
     public static SoloWinOption Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned, Func<bool> show = null, int defo = 0)
         => new(roleInfo.Tab, roleInfo.RoleName, rolename, defo);
-    /// <summary>役職の単独勝利の優先度 (大きいほど優先)</summary>
-    public static int GetPriority(CustomRoles role) => AllData.TryGetValue(role, out var d) ? d.OptionWin.GetInt() : 0;
 }
 
 /// <summary>キル距離の上書き設定</summary>
