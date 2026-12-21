@@ -68,9 +68,7 @@
 		<Compile Remove="tools/**" />
 		<EmbeddedResource Include=".\Resources\*.png" />
 		<AssemblyMetadata Include="LangSourceDir" Value="$(MSBuildProjectDirectory)\Resources\Lang" Condition="'$(Configuration)' == 'Debug'" />
-		<EmbeddedResource Include=".\Resources\Lang\*.jsonc" LogicalName="TownOfHost_L.Resources.Lang.%(Filename)%(Extension)" />
 		<!-- 他の MOD の設定の番号から TOHL の設定を引く表 (Modules/SettingsMenu/ForeignImport.cs が読む) -->
-		<EmbeddedResource Include=".\Resources\PresetTables\*.txt" LogicalName="TownOfHost_L.Resources.PresetTables.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\Footage\*.jpg;.\Resources\Footage\*.txt" LogicalName="TownOfHost_L.Resources.Footage.%(Filename)%(Extension)" />
 		<EmbeddedResource Include=".\Resources\TOHLWatchdog.ps1" LogicalName="TownOfHostL.Resources.TOHLWatchdog.ps1" />
 		<!-- TOHL のために作った曲 (Modules/Music/MusicLibrary.cs が読む)。曲の一覧は music.json -->
@@ -85,6 +83,47 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 	</ItemGroup>
+
+	<!-- 訳 (Resources/Lang) と他の MOD の表 (Resources/PresetTables) は文字だけでよく縮むので、gzip にして埋める (DLL を軽くする)。
+	     名前は元の名前 + ".gz"。読む側は Modules/EmbeddedText.cs (.gz が無ければ元の名前を読む) -->
+	<UsingTask TaskName="TohlGzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<OutDir ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.IO" />
+			<Using Namespace="System.IO.Compression" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+Directory.CreateDirectory(OutDir);
+foreach (var f in Files)
+{
+    string src = f.GetMetadata("FullPath");
+    string dst = Path.Combine(OutDir, Path.GetFileName(src) + ".gz");
+    if (File.Exists(dst) && File.GetLastWriteTimeUtc(dst) >= File.GetLastWriteTimeUtc(src)) continue;
+    using (var o = File.Create(dst))
+    using (var gz = new GZipStream(o, CompressionLevel.Optimal))
+    using (var i = File.OpenRead(src))
+        i.CopyTo(gz);
+}
+]]></Code>
+		</Task>
+	</UsingTask>
+	<Target Name="TohlPackText" BeforeTargets="BeforeBuild">
+		<ItemGroup>
+			<_TohlLang Include=".\Resources\Lang\*.jsonc" />
+			<_TohlTable Include=".\Resources\PresetTables\*.txt" />
+		</ItemGroup>
+		<TohlGzipFiles Files="@(_TohlLang)" OutDir="$(IntermediateOutputPath)packed\Lang" />
+		<TohlGzipFiles Files="@(_TohlTable)" OutDir="$(IntermediateOutputPath)packed\PresetTables" />
+		<!-- 中で %(Filename) をそのまま書くと EmbeddedResource 全体で分けて回されるので、名前を付けた物を足す -->
+		<ItemGroup>
+			<_TohlLangGz Include="@(_TohlLang->'$(IntermediateOutputPath)packed\Lang\%(Filename)%(Extension).gz')" />
+			<_TohlTableGz Include="@(_TohlTable->'$(IntermediateOutputPath)packed\PresetTables\%(Filename)%(Extension).gz')" />
+			<EmbeddedResource Include="@(_TohlLangGz)" LogicalName="TownOfHost_L.Resources.Lang.%(_TohlLangGz.Filename)%(_TohlLangGz.Extension)" />
+			<EmbeddedResource Include="@(_TohlTableGz)" LogicalName="TownOfHost_L.Resources.PresetTables.%(_TohlTableGz.Filename)%(_TohlTableGz.Extension)" />
+		</ItemGroup>
+	</Target>
 
 	<Import Project="tools\Deploy.targets" />
 	<Target Name="Copy" AfterTargets="Build" Condition="'$(AmongUs)' != '' And '$(Configuration)' == 'Debug'" DependsOnTargets="DeployPluginToGames" />

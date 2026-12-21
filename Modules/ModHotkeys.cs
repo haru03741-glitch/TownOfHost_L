@@ -32,6 +32,9 @@ public static class ModHotkeys
 
         public string Name => GetString("Hotkey." + Id);
 
+        /// <summary>知らせに出す時の 1 つ目の組み合わせ (無ければ "-")</summary>
+        public string Label() => Combos.Length == 0 ? "-" : Display(Combos[0]);
+
         /// <summary>このフレームで組み合わせのどれかが押されたか</summary>
         public bool Down()
         {
@@ -63,11 +66,13 @@ public static class ModHotkeys
     public static readonly Hotkey LoadOptionsClipboard = new("LoadOptionsClipboard", "LeftAlt+P", false);
     public static readonly Hotkey DumpLog = new("DumpLog", "LeftControl+F1", false);
     public static readonly Hotkey OpenFolder = new("OpenFolder", "F10", false);
+    public static readonly Hotkey Record = new("Record", "F9", false);
+    public static readonly Hotkey SaveReplay = new("SaveReplay", "F8", false);
 
     public static readonly Hotkey[] All =
     {
         Abandon, EndMeeting, ReportSelf, ExileSelf, ShowChat, KillFlash, ShowSettings, ShowSettingsHelp, ResetOptions,
-        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder,
+        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay,
     };
 
     public static void Init(ConfigFile config)

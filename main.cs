@@ -264,6 +264,10 @@ public partial class Main : BasePlugin
 
         ClassInjector.RegisterTypeInIl2Cpp<ErrorText>();
         ClassInjector.RegisterTypeInIl2Cpp<BooleanOptionItem.BooleanGameSetting>();
+        // 録画とインスタントリプレイ
+        ClassInjector.RegisterTypeInIl2Cpp<TownOfHostL.Modules.Recording.RecordTap>();
+        TownOfHostL.Modules.Recording.ScreenRecorder.Init(Config);
+        AddComponent<TownOfHostL.Modules.Recording.ScreenRecorderHost>();
 
         // かくれんぼの間に休ませる仕組みと delegate 型のキャッシュは、TOHL の Harmony を外しても残る別の Harmony に置く
         TownOfHostL.Core.VanillaHideAndSeek.Init(this);

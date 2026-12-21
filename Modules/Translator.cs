@@ -109,7 +109,7 @@ namespace TownOfHostL
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
             var code = LangFile.CodeOf(id);
-            using (var stream = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream($"TownOfHost_L.Resources.Lang.{code}.jsonc"))
+            using (var stream = Modules.EmbeddedText.Open($"TownOfHost_L.Resources.Lang.{code}.jsonc"))
             {
                 if (stream != null)
                 {
