@@ -36,7 +36,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
         taskCountToUnlock = OptionTaskCountToUnlock.GetInt();
         maxUseCount = OptionUseCount.GetInt();
         extendMeetingSeconds = OptionExtendSeconds.GetInt();
-        additionalVotes = OptionAdditionalVotes.GetInt();
         revealJudgement = OptionRevealJudgement.GetBool();
 
         remainingUses = maxUseCount;
@@ -46,7 +45,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
     static OptionItem OptionTaskCountToUnlock;
     static OptionItem OptionUseCount;
     static OptionItem OptionExtendSeconds;
-    static OptionItem OptionAdditionalVotes;
     static OptionItem OptionRevealJudgement;
 
     enum OptionName
@@ -54,14 +52,12 @@ public sealed class Repeater : RoleBase, ISelfVoter
         RepeaterTaskCountToUnlock,
         RepeaterUseCount,
         RepeaterExtendSeconds,
-        RepeaterAdditionalVotes,
         RepeaterRevealJudgement,
     }
 
     private readonly int taskCountToUnlock;
     private readonly int maxUseCount;
     private readonly int extendMeetingSeconds;
-    private readonly int additionalVotes;
     private readonly bool revealJudgement;
 
     private int remainingUses;
@@ -78,9 +74,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
         OptionExtendSeconds = IntegerOptionItem.Create(RoleInfo, OptionName.RepeaterExtendSeconds,
             new(10, 300, 5), 30, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionAdditionalVotes = IntegerOptionItem.Create(RoleInfo, OptionName.RepeaterAdditionalVotes,
-            new(0, 999, 1), 1, false)
-            .SetValueFormat(OptionFormat.Times);
         OptionRevealJudgement = BooleanOptionItem.Create(RoleInfo, OptionName.RepeaterRevealJudgement, true, false);
     }
 
@@ -125,15 +118,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
     public override void OnStartMeeting()
     {
         isArmedThisMeeting = false;
-    }
-
-    /// <summary>能力を発動したターンのみ、自分の投票の重みを追加投票数分だけ増やす。</summary>
-    public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
-    {
-        if (voterId != Player.PlayerId || !isArmedThisMeeting || additionalVotes <= 0)
-            return (null, null, true);
-
-        return (null, 1 + additionalVotes, true);
     }
 
     /// <summary>

@@ -110,7 +110,7 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         ResetCooldown = false;
         if (!AmongUsClient.Instance.AmHost || remaining <= 0 || Camouflage.IsCamouflage) return;
         var source = Utils.GetPlayerById(sourceId);
-        var target = Player.GetKillTarget(true);
+        var target = Player.GetKillTarget(true, includeTeam: true);
         if (source == null || source.Data == null || target == null || target == source || !target.IsAlive()) return;
 
         ResetCooldown = true;

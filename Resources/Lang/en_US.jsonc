@@ -4047,7 +4047,7 @@
   ],
   "FramerInfoLong": [
     "An Impostor who can change how other players look.",
-    "Click the kill button once to choose whose look to use (shown by a mark only you can see), then use the Phantom button to change the nearest player into that look.",
+    "Click the kill button once to choose whose look to use (shown by a mark only you can see), then use the Phantom button to change the nearest player into that look. It also works on fellow Impostors.",
     "The changed player does not notice it themselves. Double-click to kill normally.",
     "Changed players have a mark that only you and the Impostors can see.",
     "Limited uses (default 3). After the last one, a single click of the kill button kills.",
@@ -8669,7 +8669,6 @@
   "RepeaterTaskCountToUnlock": "Tasks Needed To Unlock Ability",
   "RepeaterUseCount": "Ability Use Count",
   "RepeaterExtendSeconds": "Seconds Until The Next Meeting",
-  "RepeaterAdditionalVotes": "Additional Votes For Self",
   "RepeaterRevealJudgement": "Reveal Repeater On Use",
   "Repeater.Armed": "Ability activated. This meeting will be forced to skip, and a new meeting will start afterward.",
   "Repeater.JudgementRevealed": "{0} used Repeater's ability this meeting.",

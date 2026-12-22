@@ -236,7 +236,7 @@ public static class PlayerRoleExtensions
     }
 
     // ===== キルの相手 =====
-    public static PlayerControl TryGetKilltarget(this PlayerControl pc, bool IsOneclick = false)
+    public static PlayerControl TryGetKilltarget(this PlayerControl pc, bool IsOneclick = false, bool includeTeam = false)
     {
         // 鬼の体の差し替えの窓の間は GameManager が無い (キルも止めている)
         if (!GameManager.Instance) return null;
@@ -252,7 +252,7 @@ public static class PlayerRoleExtensions
             var tage = playerInfo.Object;
             // キルの判定が止める状態 (ベント・はしご・動く足場の途中、一時的な幽霊) の人は選ばない (少し遠い殺せる人を選ぶ)
             if (tage == null || tage.inVent || tage.walkingToVent || tage.onLadder || tage.inMovingPlat || TownOfHostL.Modules.TempGhost.IsGhost(tage) || !tage.IsAlive()) continue;
-            if (IsOneclick && tage.GetCustomRole().GetCustomRoleTypes() == roletype && roletype is CustomRoleTypes.Impostor) continue;
+            if (IsOneclick && !includeTeam && tage.GetCustomRole().GetCustomRoleTypes() == roletype && roletype is CustomRoleTypes.Impostor) continue;
             var vector = tage.GetTruePosition() - psi;
             float dis = vector.magnitude;
             if (IsOneclick) dis = Mathf.Clamp(dis - 2f, 0.01f, 99);
@@ -262,8 +262,10 @@ public static class PlayerRoleExtensions
         }
         return ta == pc ? null : ta;
     }
-    public static PlayerControl GetKillTarget(this PlayerControl player, bool IsOneclick)
+    /// <param name="includeTeam">仲間のインポスターも選ぶ (キルでない能力の相手を探す時)</param>
+    public static PlayerControl GetKillTarget(this PlayerControl player, bool IsOneclick, bool includeTeam = false)
     {
+        if (includeTeam) return player.TryGetKilltarget(IsOneclick, true);
         var playerrole = player.GetCustomRole();
         if (IsOneclick && !player.AmOwner) return player.TryGetKilltarget(true);
         if (player.AmOwner && GameStates.IsInTask && !GameStates.Intro && !(playerrole.IsImpostor() || playerrole.JoinsImpostorTeam())
