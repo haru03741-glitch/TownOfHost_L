@@ -244,7 +244,19 @@ namespace TownOfHostL
                 Translator.GetString(Name, ReplacementDictionary) :
                 Utils.ColorString(colorLighter ? NameColor.ShadeColor(-0.3f) : NameColor, Translator.GetString(Name, ReplacementDictionary));
         }
-        public virtual bool GetBool() => CurrentValue != 0 && (Parent == null || Parent.GetBool());
+        public virtual bool GetBool() => CurrentValue != 0 && ParentOn;
+        /// <summary>
+        /// 親が ON か。親が役職の出現率の時は、0% でもその役職が試合にいれば ON とみなす
+        /// (役職の予約や、試合の途中で役職が替わった時。0% のままだと、その役職の ON/OFF の設定が全部 OFF の扱いになる)
+        /// </summary>
+        protected bool ParentOn => Parent == null || Parent.GetBool() || rolesInGame.Contains(Parent);
+        private static readonly HashSet<OptionItem> rolesInGame = new();
+        /// <summary>試合にいる役職の出現率の設定を覚える (役職を作る直前・予約した役職は試合の始め)</summary>
+        public static void MarkRoleInGame(Roles.Core.CustomRoles role)
+        {
+            if (Options.CustomRoleSpawnChances != null && Options.CustomRoleSpawnChances.TryGetValue(role, out var spawn)) rolesInGame.Add(spawn);
+        }
+        public static void ClearRolesInGame() => rolesInGame.Clear();
         /// <summary>
         /// この設定だけの ON/OFF。親は見ない。ほかの役職の設定を借りる時に使う
         /// (GetBool だと、持ち主の役職の出現率が 0% の部屋でいつもオフになる)

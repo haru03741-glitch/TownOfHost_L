@@ -15,6 +15,13 @@ public static class SelectRoles
 
     public static void Set(byte playerId, CustomRoles role) => reserved[playerId] = role;
     public static void Clear() => reserved.Clear();
+    /// <summary>予約した役職の設定を、配役より前から読めるようにする (本編の役職の種類は配役の時に設定で決まる)</summary>
+    [Attributes.GameModuleInitializer(Attributes.InitializePriority.VeryHigh)]
+    public static void MarkReserved()
+    {
+        OptionItem.ClearRolesInGame();
+        foreach (var role in reserved.Values) OptionItem.MarkRoleInGame(role);
+    }
     /// <summary>抜けた人の予約を捨てる (空いた番号に後から入った別人に役職が付かないように)</summary>
     public static void OnPlayerLeft(byte playerId) => reserved.Remove(playerId);
 

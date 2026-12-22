@@ -80,7 +80,12 @@ public partial class SimpleRoleInfo
     )
     {
         ClassType = classType;
-        CreateInstance = createInstance;
+        // コンストラクタが設定を読むので、作る前に「試合にいる役職」にする
+        CreateInstance = player =>
+        {
+            OptionItem.MarkRoleInGame(RoleName);
+            return createInstance(player);
+        };
         RoleName = roleName;
         BaseRoleType = baseRoleType;
         CustomRoleType = customRoleType;

@@ -31,7 +31,7 @@ public class ObjectOptionitem : TextOptionItem
         opt.SetParent(parent ?? roleInfo.RoleOption);
         return opt;
     }
-    public override bool GetBool() => Parent == null || Parent.GetBool();
+    public override bool GetBool() => ParentOn;
     public override string GetString() => ValueOverride != null ? ValueOverride() : base.GetString();
 }
 
