@@ -220,22 +220,9 @@ public static class ScreenRescue
 
         // 本当の生死をそろえてから、演出の終わりの試合終了の判定用の頭数をそろえ、見えない会議を閉じる
         SendRealPlayers(pc);
-        var ghosts = new List<NetworkedPlayerInfo>();
-        bool ready = MeetingEscape.PrepareView(pc, new List<PlayerControl>());
-        if (!ready)
-        {
-            // 生きている人が少ない時は、死んだクルーを演出の間だけ本人の画面で生きていることにして、頭数を足す
-            var dead = Main.AllPlayerControls
-                .Where(t => t != null && t.PlayerId != pc.PlayerId && t.Data != null && !t.Data.Disconnected && t.Data.IsDead
-                            && !TownOfHostL.Core.CustomNetObject.Is(t) && LooksCrewGhost(t, pc))
-                .Select(t => t.Data).ToList();
-            for (int n = 1; n <= dead.Count && !ready; n++)
-            {
-                if (!MeetingEscape.PrepareView(pc, new List<PlayerControl>(), n)) continue;
-                ready = true;
-                ghosts = dead.Take(n).ToList();
-            }
-        }
+        // (生きている人が少ない時は、死んだクルーを演出の間だけ本人の画面で生きていることにして、頭数を足す)
+        var dummies = new List<PlayerControl>();
+        bool ready = SoloExile.Prepare(pc, dummies, out var ghosts);
         // それでもそろえられない (生きている人が 2 人以下など) 時は、演出を通さずに見え方だけ直す
         if (!ready)
         {
@@ -249,14 +236,8 @@ public static class ScreenRescue
             if (ghosts.Count > 0) SendRealPlayers(pc);
             Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
         }
+        else SoloExile.Begin(pc, dummies, ghosts, inMeeting: false);
         return true;
-    }
-
-    // 本人の画面で、クルーの幽霊に見えている (生きていることにした時にクルーとして数えられる)
-    private static bool LooksCrewGhost(PlayerControl t, PlayerControl seer)
-    {
-        var role = RoleView.Screen(t, seer);
-        return role != RoleTypes.ImpostorGhost && !RoleView.IsKillerRole(role) && !t.Is(CustomRoleTypes.Impostor);
     }
 
     // 見えない会議を出して閉じる。演出が終わってから会議を消し、見え方を戻す
@@ -313,6 +294,7 @@ public static class ScreenRescue
     private static void AfterCutscene(byte id, uint hudId, int gen)
     {
         if (gen != generation) return;
+        SoloExile.End(id);
         // エアシップで湧き位置をまだ選んでいない人は、選び終えるまで待たせたまま (OnSnapTo)
         if (!awaitingSpawn.ContainsKey(id)) cutsceneUntil.Remove(id);
         if (!GameStates.IsInGame) return;
@@ -381,7 +363,7 @@ public static class ScreenRescue
     }
 
     // PlayerInfo を本人へだけ送る。asAlive の時は生きていることにして送る (ホストの手元の値は変えない)
-    private static void SendPlayers(PlayerControl pc, IEnumerable<NetworkedPlayerInfo> players, bool asAlive)
+    internal static void SendPlayers(PlayerControl pc, IEnumerable<NetworkedPlayerInfo> players, bool asAlive)
     {
         int clientId = pc.GetClientId();
         if (clientId < 0) return;

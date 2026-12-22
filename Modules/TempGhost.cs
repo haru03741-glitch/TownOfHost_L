@@ -149,6 +149,7 @@ public static class TempGhost
             catch (Exception ex) { Logger.Exception(ex, "TempGhost"); }
         }
         Revive.BeginSettling();
+        Net.SoloExile.OnHeadcountChanged();
         if (hideFromSelf)
         {
             // ホストの手元で守護天使にすると、ホストの PlayerInfo の IsDead が立ち、次の PlayerInfo の送り (ペットを外すなど) で
@@ -196,6 +197,7 @@ public static class TempGhost
         ReplayLiving(pc, entry.HideFromSelf);
         RestoreHostView(pc);
         Revive.BeginSettling();
+        Net.SoloExile.OnHeadcountChanged();
         if (entry.HideFromSelf)
         {
             // 本人の画面の役職は替えていないので、クールの立て直しは要らない

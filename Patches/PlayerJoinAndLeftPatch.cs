@@ -265,6 +265,8 @@ namespace TownOfHostL
                         if (wasAlive) state.SetDead(CustomDeathReason.Disconnected);
                         if (GameData.Instance != null && GameData.Instance.GetPlayerById(playerId) is NetworkedPlayerInfo info)
                             AntiBlackout.OnDisconnect(info);
+                        // 死んでいた人が抜けた時は SetDead を通らない
+                        if (!wasAlive) Modules.Net.SoloExile.OnHeadcountChanged();
                         PlayerGameOptionsSender.RemoveSender(playerId);
                         if (wasAlive) Modules.AutoAbort.OnAliveDisconnected();
                         // 役職の OnPlayerLeft と OnPlayerDead はイントロの後だけ届く。開始の時に決めた相手 (処刑人・弁護士など) の

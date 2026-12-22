@@ -253,6 +253,7 @@ public static class Revive
         settlingUntil = Time.realtimeSinceStartup + SettleTime;
         // 手元の IsDead はすぐ戻す (この後すぐに会議が始まっても、AntiBlackout が生きている人として覚えるように)
         pc.Data.IsDead = false;
+        Net.SoloExile.OnHeadcountChanged();
         int gen = generation;
 
         // 残った死体はホストの手元で消す (死体を探す役職・アドミン・矢印に拾われないように)。

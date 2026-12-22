@@ -77,8 +77,11 @@ public static class MeetingEscape
         Logger.Info($"{pc.GetNameWithRole()} を会議から抜けさせる", nameof(MeetingEscape));
 
         byte id = pc.PlayerId;
+        // 演出の間に誰かが撃たれる・抜けると頭数が崩れるので、終わりまで見張る
+        SoloExile.Begin(pc, escaper.Dummies, new(), inMeeting: true);
         _ = new LateTask(() =>
         {
+            SoloExile.End(id);
             if (!escapers.ContainsKey(id) || !GameStates.IsMeeting) return;
             var p = Utils.GetPlayerById(id);
             if (p == null || !p.IsAlive()) return;
@@ -99,7 +102,8 @@ public static class MeetingEscape
     {
         var alive = new List<PlayerControl>();
         foreach (var t in Main.AllAlivePlayerControls)
-            if (t != null && t.Data != null && !t.Data.Disconnected) alive.Add(t);
+            // 一時の幽霊は、本編のクライアントの手元では死んだ人なので数えない (身代わりにもできない)
+            if (t != null && t.Data != null && !t.Data.Disconnected && !TempGhost.IsGhost(t)) alive.Add(t);
         var killers = alive.FindAll(t => RoleView.IsKillerRole(RoleView.Screen(t, pc)));
         int crew = alive.Count - killers.Count + extraCrew;
 
@@ -131,7 +135,7 @@ public static class MeetingEscape
         foreach (var (target, role) in plan)
         {
             sender.WriteSetRole(target, pc, role, transient: true);
-            dummies.Add(target);
+            if (!dummies.Contains(target)) dummies.Add(target);
         }
         sender.EndMessage();
         sender.SendMessage();

@@ -85,10 +85,13 @@ class GameDataSerializePatch
     }
     public static void Postfix(NetworkedPlayerInfo __instance)
     {
-        if (swappedInfo == null) return;
-        if (swappedInfo == __instance) __instance.DefaultOutfit.PlayerName = swappedName;
-        swappedInfo = null;
-        swappedName = null;
+        if (swappedInfo != null)
+        {
+            if (swappedInfo == __instance) __instance.DefaultOutfit.PlayerName = swappedName;
+            swappedInfo = null;
+            swappedName = null;
+        }
+        Modules.Net.SoloExile.OnSerialized(__instance);
     }
 
     // 試合中、ホストの手元の名前はホストから見た表示 (役職・タスク数など) に書き換わっている。

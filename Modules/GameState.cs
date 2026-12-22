@@ -127,6 +127,7 @@ public partial class PlayerState
             // 死に方によらない「誰かが死んだ」の知らせ。同じ人に 2 度呼ばれても 1 度だけ
             if (!wasDead) CustomRoleManager.NotifyPlayerDead(PlayerId, DeathReason);
             if (!wasDead) TownOfHostL.Modules.DeathBurst.OnDead(PlayerId);
+            if (!wasDead) TownOfHostL.Modules.Net.SoloExile.OnHeadcountChanged();
         }
     }
     /// <summary>

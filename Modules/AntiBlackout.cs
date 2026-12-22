@@ -303,6 +303,8 @@ public static partial class AntiBlackout
             Logger.Info($"SetDummyImpostor player: {pc?.name} ({count} rpc{(filledCrew.TryGetValue(clientId, out var f) ? $", 生きたクルーに見せた死者 {f.Count}" : "")})", "AntiBlackout");
         }
         ExiledPlayerId = -1;
+        // 1 人だけ追放の演出を見ている人の画面にも身代わりを送ったので、頭数をそろえ直す
+        if (!fillCrew) Modules.Net.SoloExile.OnHeadcountChanged();
     }
 
     /// <summary>
