@@ -26,7 +26,7 @@ namespace TownOfHostL.Roles.Crewmate;
 
 
 
-public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
+public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress
 
 {
 
@@ -107,6 +107,9 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
 
     bool appointMode;
+    public void OnInitialKillCooldown(float seconds) => nowcool = seconds;
+    public bool PressChangesRole => appointMode && !hasAppointed && nowcool <= 0f;
+    Walkure.RoleChangeSource IRoleChangePress.PressSource => Walkure.RoleChangeSource.Crewmate;
     private readonly RoleView.KillerMask killerMask = new();
 
     bool hasAppointed;

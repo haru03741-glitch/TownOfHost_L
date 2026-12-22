@@ -99,6 +99,7 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
     private static OptionItem ShootWithPet;
     public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     readonly PetKill petKill;
+    public void OnInitialKillCooldown(float seconds) => petKill.Restart(seconds);
     public override RoleTypes? CurrentSelfRole => ShootsWithPet ? RoleTypes.Crewmate : null;
     bool IUsePetButton.UsesPet => ShootsWithPet;
     string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("KillButtonText");

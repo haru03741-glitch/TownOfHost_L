@@ -38,6 +38,7 @@ public static class InitialKillCooldown
         }
         // 0 以下を渡すと役職のキルクールで始まってしまう
         float time = Mathf.Max(own - elapsed, 0.1f);
+        (pc.GetRoleClass() as IKiller)?.OnInitialKillCooldown(time);
         pc.SetKillCooldown(time, channel: channel);
         // 数え直しの後で覚える (SetKillCooldown が消すので)
         if (PlayerState.GetByPlayerId(pc.PlayerId) is { } state) state.FirstKillCooldown = time;

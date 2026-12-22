@@ -262,6 +262,12 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         });
     }
 
+    public void OnInitialKillCooldown(float seconds)
+    {
+        nowcool = seconds;
+        lastCooltime = (int)nowcool;
+    }
+
     // キルを撃った後 (当てても外しても) はタスクモードへ戻り、クールを始め直す
     void AfterShot()
     {

@@ -60,6 +60,7 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
     }
 
+    public void OnInitialKillCooldown(float seconds) => KillCool = seconds;
     private static OptionItem OptionSpeed;
 
     private static OptionItem Optioncankill;
@@ -193,8 +194,8 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
             {
 
-                KillCool = Optionkillcool.GetFloat();
-
+                // 0 だと、守られている相手が近くにいる間、毎フレーム判定と送信をくり返す
+                KillCool = Mathf.Max(Optionkillcool.GetFloat(), 0.5f);
                 // キルボタンは持たないので、自動のキルの判定の間だけキルを使える扱いにする
                 autoKilling = true;
                 try { CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2); }

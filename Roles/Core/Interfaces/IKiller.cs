@@ -27,6 +27,8 @@ public interface IKiller
     /// </summary>
     /// <returns>キルクールダウン(秒)</returns>
     public float CalculateKillCooldown() => Options.DefaultKillCooldown;
+    /// <summary>役職ごとの「初期キルクール」で始める時。本編のキルボタンでなく自分でクールを数える役職は、ここで残りを合わせる</summary>
+    public void OnInitialKillCooldown(float seconds) { }
     /// <summary>
     /// サボタージュボタンを使えるかどうか
     /// </summary>
