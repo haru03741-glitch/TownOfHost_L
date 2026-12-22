@@ -12,7 +12,8 @@ static class BackgroundFps
 {
     public const int Cap = 30;
     public static ConfigEntry<bool> On;
-    static int saved = -1;
+    static bool lowered;
+    static int saved; // 下げる前の上限 (-1 = 上限なし)
 
     [PluginModuleInitializer]
     public static void Init()
@@ -23,17 +24,19 @@ static class BackgroundFps
 
     static void Tick()
     {
-        bool want = On != null && On.Value && !Application.isFocused;
-        if (want && saved < 0)
+        bool want = On != null && On.Value && !Application.isFocused && !Recording.ScreenRecorder.Recording; // 録画中は下げない (録画がかくつく)
+        if (want && !lowered)
         {
-            saved = Application.targetFrameRate;
-            if (saved <= 0 || saved > Cap) Application.targetFrameRate = Cap;
-            else saved = -1; // もともと 30 以下なら何もしない
+            int now = Application.targetFrameRate;
+            if (now > 0 && now <= Cap) return; // もともと 30 以下なら何もしない
+            saved = now;
+            lowered = true;
+            Application.targetFrameRate = Cap;
         }
-        else if (!want && saved >= 0)
+        else if (!want && lowered)
         {
             if (Application.targetFrameRate == Cap) Application.targetFrameRate = saved;
-            saved = -1;
+            lowered = false;
         }
     }
 
