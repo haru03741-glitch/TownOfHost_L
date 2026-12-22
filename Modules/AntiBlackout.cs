@@ -562,8 +562,19 @@ public static partial class AntiBlackout
     }
     public static void OnDisconnect(NetworkedPlayerInfo player)
     {
-        // 実行条件: クライアントがホストである, IsDeadが上書きされている, playerが切断済み
-        if (!AmongUsClient.Instance.AmHost || !IsCached || !player.Disconnected) return;
+        if (!AmongUsClient.Instance.AmHost || !player.Disconnected) return;
+        // 追放の締めから戻しまでの間は、本編の客がまだ頭数の判定をしていないことがある。身代わりのインポスターなどが抜けて
+        // 頭数が崩れると暗転するので、キルの死と同じく、抜けたことも戻し (RevertFilledCrew) まで待たせる
+        if (InRevertWindow && CustomWinnerHolder.WinnerTeam == CustomWinner.Default)
+        {
+            deferredDead[player.PlayerId] = (true, true);
+            player.Disconnected = false;
+            player.SetDirtyBit(uint.MaxValue);
+            logger.Info($"{player.PlayerName}: 戻しの前に抜けたので、抜けたことを戻しの後で送る");
+            return;
+        }
+        // 退避中 (IsDead が上書きされている間)
+        if (!IsCached) return;
         isDeadCache[player.PlayerId] = (true, true);
         player.IsDead = player.Disconnected = false;
         SendGameData();

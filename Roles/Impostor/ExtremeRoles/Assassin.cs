@@ -405,7 +405,8 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                         // 控えを取った後に死んだ人 (待ちの間の遅延のキルなど) は、控えの「生きている」へ戻さない
                         info.IsDead = val.isDead
                             || (info.PlayerId != selfId && PlayerState.GetByPlayerId(info.PlayerId)?.IsDead == true);
-                        info.Disconnected = val.Disconnected;
+                        // 控えを取った後に抜けた人も、つながっているように戻さない
+                        info.Disconnected = val.Disconnected || PlayerState.GetByPlayerId(info.PlayerId)?.DeathReason == CustomDeathReason.Disconnected;
                     }
                 }
                 isDeadCache.Clear();
