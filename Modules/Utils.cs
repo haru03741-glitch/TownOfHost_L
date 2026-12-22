@@ -1442,6 +1442,7 @@ public static partial class Utils
     public static void SendMessageAutoSplit(string text, bool showTitle, string title = "", byte sendTo = byte.MaxValue, string formatTag = "<size=70%><line-height=1.96pic>")
     {
         if (!localOnly && !AmongUsClient.Instance.AmHost) return;
+        if (!localOnly && sendTo == byte.MaxValue) Modules.Net.VcBotLink.OnSystem(showTitle ? title : "", text);
 
         // 1 行が長すぎると下の分割では切れないので、バイト数でも割る。予算は戻す名前やホストの生死で変わる
         if (HamoExperimental.Monochrome) { text = text.RemoveColorTags(); title = title.RemoveColorTags(); }

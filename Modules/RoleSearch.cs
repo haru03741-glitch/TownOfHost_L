@@ -136,7 +136,7 @@ public static class RoleSearch
         [CustomRoles.Nekomata] = new[] { "ねこまた" },
         [CustomRoles.Chairman] = new[] { "チェア" },
         [CustomRoles.SeeingOff] = new[] { "みおくり", "みおくりにん", "見送り" },
-        [CustomRoles.Rainbow] = new[] { "にじいろ", "虹色", "虹", "レインボー" },
+        [CustomRoles.Rainbow] = new[] { "にじいろ", "虹色", "虹", "レインボー", "虹色スター", "虹いろスター", "虹スター", "レインボースター", "虹色星", "にじいろ星", "虹星" },
         [CustomRoles.Sympathizer] = new[] { "きょうめいしゃ", "共鳴" },
         [CustomRoles.FortuneTeller] = new[] { "占い", "うらないし", "占" },
         [CustomRoles.Psychic] = new[] { "霊媒", "れいばいし" },

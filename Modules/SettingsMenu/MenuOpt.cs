@@ -227,7 +227,9 @@ public class MenuOpt
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>").Append(DetailTitle).Append("</b>\n");
         var desc = Description;
-        sb.Append(string.IsNullOrEmpty(desc) ? "<#bbbbbb>" + Translator.GetString("SettingDetail.NoText") + "</color>" : desc);
+        sb.Append(string.IsNullOrEmpty(desc) ? Translator.GetString(IsToggle ? "SettingDetail.PlainToggle" : Numeric ? "SettingDetail.PlainNumber" : "SettingDetail.PlainChoice") : desc);
+        var words = PlainWords.Words(DetailTitle, desc);
+        if (words.Length > 0) sb.Append("\n<size=85%><#9fc8ff>").Append(Translator.GetString("SettingDetail.Words")).Append("</color>").Append(words).Append("</size>");
         sb.Append("\n<size=85%><#9fc8ff>").Append(Translator.GetString("SettingDetail.Values")).Append("</color>\n");
         Sync();
         string now = Display();

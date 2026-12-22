@@ -11,9 +11,9 @@ using static TownOfHostL.Translator;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// L (エル): 二つ名の鯖が持つ 1 人ずつの通貨。決まり (アドベントの中身・売値・LV・SHOP の品物) は鯖の relay/economy.js。
+/// L (エル): 二つ名の鯖が持つ 1 人ずつの通貨。決まり (アドベントの中身・売値・SHOP の品物) は鯖の relay/economy.js。
 ///   /ti l … 残高と最近の記録・使い方 / /ti ad … アドベントカレンダーを開ける (/ti ad ? で日ごとの中身・/ti ad 12/17 で開け忘れた日)
-///   /ti sell 番号 [数] … 売る (/ti sell で売値の一覧) / /ti up 番号 … LV 強化 (/ti up で一覧)
+///   /ti sell 番号 [数] … 売る (/ti sell で売値の一覧)
 ///   /ti shop … SHOP の一覧 / /ti buy 番号 … 買う
 ///   /ti boost … 強化 (ガチャの確率アップ・日替わりの棚の枠) の段階 / /ti boost 番号 … 1 段上げる (1 = 運・2 = 棚)
 ///   /ti shelf … 日替わりの棚 (自分だけ・毎日 0:00 に並べ直す) / /ti shelf 番号 … 買う
@@ -26,10 +26,8 @@ public static partial class TitleSystem
     static string LColor(string s) => $"<color=#ffd84d>{s}</color>";
     static string SafeColor(string c) => c != null && c.Length == 7 && c[0] == '#' && c.Skip(1).All(Uri.IsHexDigit) ? c : "#cccccc";
     static string RarityMark(Title t) => t.RarityName.Length > 0 ? $" <size=80%><color={SafeColor(t.RarityColor)}>[{t.RarityName.RemoveHtmlTags()}]</color></size>" : "";
-    /// <summary>LV が 2 以上なら「LV3★★」の印</summary>
-    static string LvMark(Title t) => t.Lv > 1 ? $" <size=80%><color=#ffd84d>LV{t.Lv}{t.Mark.RemoveHtmlTags()}</color></size>" : "";
 
-    static bool IsEcoWord(string w) => w.ToLowerInvariant() is "l" or "money" or "残高" or "ad" or "advent" or "アドベント" or "sell" or "売る" or "up" or "強化" or "shop" or "ショップ" or "buy" or "買う"
+    static bool IsEcoWord(string w) => w.ToLowerInvariant() is "l" or "money" or "残高" or "ad" or "advent" or "アドベント" or "sell" or "売る" or "shop" or "ショップ" or "buy" or "買う"
         or "boost" or "bo" or "ブースト" or "shelf" or "tana" or "棚" or "日替わり";
     static bool IsOk(string w) => w.ToLowerInvariant() is "ok" or "y" or "yes" or "はい";
 
@@ -87,7 +85,7 @@ public static partial class TitleSystem
             "not_owned" => GetString("Title.NotOwned"),
             "too_many" => GetString("Title.CodeTooMany"),
             "blocked" => GetString("Title.ServerError"),
-            "sold_out" or "limit" or "not_selling" or "no_item" or "cant_sell" or "worn" or "lv_max"
+            "sold_out" or "limit" or "not_selling" or "no_item" or "cant_sell" or "worn"
                 or "advent_done" or "advent_none" or "advent_opened" or "advent_future" or "advent_closed"
                 or "advent_not_yet" or "advent_over" or "no_advent" => GetString("Title.Eco_" + e),
             "too_many_sell" => string.Format(GetString("Title.Eco_too_many_sell"), Num(r, "most")),
@@ -107,7 +105,7 @@ public static partial class TitleSystem
         };
     }
 
-    /// <summary>/ti l・ad・sell・up・shop・buy・boost・shelf。扱った時は true</summary>
+    /// <summary>/ti l・ad・sell・shop・buy・boost・shelf。扱った時は true</summary>
     static async Task<bool> EcoCommand(string[] words, Mine mine, string fc, string hostFc, string key, Action<string> reply)
     {
         if (words.Length == 0 || !IsEcoWord(words[0])) return false;
@@ -214,44 +212,11 @@ public static partial class TitleSystem
             if (!ok)
             {
                 var msg = string.Format(GetString("Title.EcoSellPreview"), Colored(chosen), n, LColor(FmtL(Num(r, "price"))), Str(r, "rarityName").RemoveHtmlTags(), FmtL(Num(r, "each")));
-                if (Num(r, "lvLost") > 1) msg += "\n" + string.Format(GetString("Title.EcoSellLvLost"), Num(r, "lvLost"));
                 reply(msg + "\n" + string.Format(GetString("Title.EcoConfirm"), $"/ti sell {rest[0]}{(n > 1 ? " " + n : "")} ok"));
                 return true;
             }
             RefreshSoon();
             reply(string.Format(GetString("Title.EcoSold"), Colored(chosen), n, LColor("+" + FmtL(Num(r, "price"))), FmtL(Num(r, "balance"))));
-            return true;
-        }
-
-        // ---- LV 強化 ----
-        if (w0 is "up" or "強化")
-        {
-            var owned = mine.Titles;
-            if (rest.Length == 0)
-            {
-                var sb = new StringBuilder($"<b>{GetString("Title.EcoUpHeader")}</b>\n");
-                for (int i = 0; i < owned.Count; i++)
-                {
-                    var t = owned[i];
-                    sb.Append(WornMark(mine, t.Id)).Append(i + 1).Append(". ").Append(Colored(t)).Append($" <color=#ffd84d>LV{t.Lv}{t.Mark.RemoveHtmlTags()}</color>")
-                      .Append(t.UpCost >= 0 ? $" <size=80%>→ LV{t.Lv + 1} {LColor(FmtL(t.UpCost))}</size>" : $" <size=80%><color=#888888>{GetString("Title.EcoLvMaxShort")}</color></size>").Append('\n');
-                }
-                sb.Append(GetString("Title.EcoUpUsage"));
-                reply(sb.ToString());
-                return true;
-            }
-            var chosen = Pick(owned, rest[0]);
-            if (chosen == null) { reply(GetString("Title.NotOwned")); return true; }
-            var (c, r) = await PostEco(fc, hostFc, key, new() { ["act"] = "up", ["id"] = chosen.Id, ["dry"] = !ok }).ConfigureAwait(false);
-            if (c != 200) { reply(EcoError(c, r)); return true; }
-            if (!ok)
-            {
-                reply(string.Format(GetString("Title.EcoUpPreview"), Colored(chosen), Num(r, "from"), Num(r, "to"), LColor(FmtL(Num(r, "cost"))), FmtL(Num(r, "balance")))
-                      + "\n" + string.Format(GetString("Title.EcoConfirm"), $"/ti up {rest[0]} ok"));
-                return true;
-            }
-            RefreshSoon();
-            reply(string.Format(GetString("Title.EcoUpDone"), Colored(chosen), Num(r, "to"), FmtL(Num(r, "balance"))));
             return true;
         }
 

@@ -44,14 +44,10 @@ public static partial class TitleSystem
         public bool Web;
         /// <summary>イベント限定ガチャの物なら、そのガチャの名前 (鯖の title-schedule.js の GACHAS)</summary>
         public string Gacha = "";
-        /// <summary>LV (L で上げる・1〜鯖の economy.js の LEVEL.max) と、その LV の印 (★ など)</summary>
-        public int Lv = 1;
-        public string Mark = "";
-        /// <summary>レアリティ (鯖が決める・名前と色)・1 個の売値 (0 は売れない)・次の LV へ要る L (-1 は最高 LV)</summary>
+        /// <summary>レアリティ (鯖が決める・名前と色)・1 個の売値 (0 は売れない)</summary>
         public string RarityName = "";
         public string RarityColor = "";
         public long Sell;
-        public long UpCost = -1;
     }
 
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
@@ -138,12 +134,9 @@ public static partial class TitleSystem
         Attr = e.TryGetProperty("attr", out var a) && a.ValueKind == JsonValueKind.Object ? ReadTitle(a) : null,
         Web = e.TryGetProperty("web", out var w) && w.ValueKind == JsonValueKind.True,
         Gacha = e.TryGetProperty("gacha", out var g) && g.ValueKind == JsonValueKind.String ? g.GetString() ?? "" : "",
-        Lv = e.TryGetProperty("lv", out var lv) && lv.ValueKind == JsonValueKind.Number && lv.TryGetInt32(out var lvi) ? Math.Max(1, lvi) : 1,
-        Mark = e.TryGetProperty("mark", out var mk) && mk.ValueKind == JsonValueKind.String ? mk.GetString() ?? "" : "",
         RarityName = e.TryGetProperty("rarityName", out var rn) && rn.ValueKind == JsonValueKind.String ? rn.GetString() ?? "" : "",
         RarityColor = e.TryGetProperty("rarityColor", out var rc) && rc.ValueKind == JsonValueKind.String ? rc.GetString() ?? "" : "",
         Sell = e.TryGetProperty("sell", out var se) && se.ValueKind == JsonValueKind.Number ? (long)se.GetDouble() : 0,
-        UpCost = e.TryGetProperty("upCost", out var uc) && uc.ValueKind == JsonValueKind.Number ? (long)uc.GetDouble() : -1,
     };
 
     /// <summary>今引けるガチャ (通常ガチャとイベント限定ガチャ。期間と中身は鯖が決める)</summary>
@@ -543,7 +536,7 @@ public static partial class TitleSystem
             var owned = mine.Titles;
             var lower = arg.ToLowerInvariant();
 
-            // L: /ti l・ad・sell・up・shop・buy (TitleEco.cs)
+            // L: /ti l・ad・sell・shop・buy (TitleEco.cs)
             if (await EcoCommand(arg.Split(' ', StringSplitOptions.RemoveEmptyEntries), mine, fc, hostFc, key, reply).ConfigureAwait(false)) return;
 
             // 持ち物の一覧。チャット 1 通に収まるよう ListPageSize 個ずつのページに分ける (/ti p2・/ti page 2)。番号は通しのまま
@@ -557,7 +550,7 @@ public static partial class TitleSystem
                 if (pages > 1) sb.Append($" <size=80%>({string.Format(GetString("Title.ListPage"), pg, pages, owned.Count)})</size>");
                 sb.Append('\n');
                 for (int i = (pg - 1) * ListPageSize; i < Math.Min(owned.Count, pg * ListPageSize); i++)
-                    sb.Append(WornMark(mine, owned[i].Id)).Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append(LvMark(owned[i])).Append(RarityMark(owned[i])).Append(WebMark(owned[i])).Append('\n');
+                    sb.Append(WornMark(mine, owned[i].Id)).Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append(RarityMark(owned[i])).Append(WebMark(owned[i])).Append('\n');
                 if (pages > 1) sb.Append(string.Format(GetString(pg < pages ? "Title.ListNext" : "Title.ListFirst"), pg < pages ? pg + 1 : 1)).Append('\n');
                 sb.Append(GetString("Title.HelpHint"));
                 reply(sb.ToString());

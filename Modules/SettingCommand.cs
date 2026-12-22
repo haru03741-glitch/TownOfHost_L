@@ -134,6 +134,12 @@ public static class SettingCommand
     {
         var found = SearchOnce(by, nameWords);
         if (found.Empty && nameWords.Length > 1 && LeadWords.Contains(nameWords[0])) found = SearchOnce(by, nameWords[1..]);
+        // 前の名前の「クールタイム」「◯◯のクールダウン」
+        if (found.Empty || found.Fuzzy)
+        {
+            var same = nameWords.Select(PlainWords.SameWords).ToArray();
+            if (!same.SequenceEqual(nameWords) && SearchOnce(by, same) is { Empty: false, Fuzzy: false } f) found = f;
+        }
         return found;
     }
 
@@ -154,9 +160,10 @@ public static class SettingCommand
             // 親の名前も探す対象に入れる (役職の名前 + 設定の名前で指せるように)
             var path = Path(opt);
             all.Add((opt, path));
-            if (!SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(path))) continue;
+            if (!SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(path + "\n" + PlainWords.OldNames(path)))) continue;
             found.Hits.Add(opt);
-            if (SettingsSearch.Normalize(PlainName(opt)) == joined || SettingsSearch.Normalize(path.Replace(" > ", "")) == joined) exact.Add(opt);
+            if (SettingsSearch.Normalize(PlainName(opt)) == joined || SettingsSearch.Normalize(path.Replace(" > ", "")) == joined
+                || SettingsSearch.Normalize(PlainWords.OldNames(PlainName(opt))) == joined || SettingsSearch.Normalize(PlainWords.OldNames(path).Replace(" > ", "")) == joined) exact.Add(opt);
         }
         if (exact.Count == 1) found.Hits = exact;
 
@@ -170,7 +177,7 @@ public static class SettingCommand
         // 表記ゆれ (「時」と「とき」など) をそろえてもう一度
         var loose = tokens.Select(Loose).ToArray();
         foreach (var (opt, path) in all)
-            if (SettingsSearch.AllIn(loose, Loose(SettingsSearch.Haystack(path)))) found.Hits.Add(opt);
+            if (SettingsSearch.AllIn(loose, Loose(SettingsSearch.Haystack(path + "\n" + PlainWords.OldNames(path))))) found.Hits.Add(opt);
         if (found.Hits.Count > 0) { found.Fuzzy = true; return found; }
 
         // それでも無ければ、字の並びがはっきり一番近い設定 (打ち間違い・送り仮名の違い)

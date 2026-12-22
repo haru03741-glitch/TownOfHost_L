@@ -100,7 +100,7 @@ public static class SettingsSearch
     public static string Haystack(MenuOpt opt)
     {
         if (Cache.TryGetValue(opt, out var hay)) return hay;
-        hay = Haystack(opt.PlainLabel + "\n" + (opt.Item != null ? opt.Item.Name : ""));
+        hay = Haystack(opt.PlainLabel + "\n" + PlainWords.OldNames(opt.PlainLabel) + "\n" + (opt.Item != null ? opt.Item.Name : ""));
         Cache[opt] = hay;
         return hay;
     }

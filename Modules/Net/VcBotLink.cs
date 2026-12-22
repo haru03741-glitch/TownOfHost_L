@@ -19,6 +19,7 @@ namespace TownOfHostL.Modules.Net;
 /// ホストがロビーのチャットで /vc コード を打つと、bot がそのコードで開いたセッションへ
 ///   ・様子 (POST /vc/state): 場面 (ロビー・タスク・会議)・マップ・全員の名前・色・本当の生死・今いる部屋。変わった時と 3 秒ごと
 ///   ・結果 (POST /vc/result): 勝った陣営・決め手・全員の役職・勝ち負け・死因・タスク。結果の画面が出た時に 1 回
+///   ・チャット (POST /vc/chat): bot の設定で読み上げがオンの時だけ。全員に見える書き込みと、全員宛てのお知らせだけを送る (コマンド・耳打ち・仲間だけのチャットは送らない)
 /// を送る。bot はそれを見て Discord の VC の間で人を動かし、ミュートし、結果をフォーラムに出す。
 /// コードと送り先は TOHL_DATA/vcbot.txt に置く (次からは打ち直さなくてよい)。送るのはホストだけで、送信は別のスレッドで行う。
 /// </summary>
@@ -44,6 +45,11 @@ public static class VcBotLink
     static string lastBody = "";
     static float lastSent = -99f, nextAt;
     static bool warnedUnknown;
+
+    // 読み上げるチャット (bot が「要る」と返した時だけためる)
+    static volatile bool wantChat, wantSystem;
+    static readonly List<Dictionary<string, object>> chats = new();
+    static volatile bool chatBusy;
 
     // 試合の記録 (結果に使う)
     static DateTime? startedAt;
@@ -159,6 +165,7 @@ public static class VcBotLink
         }
         else if (GameStates.IsLobby && startedAt != null && !GameStates.IsEnded) startedAt = null;
 
+        SendChats();
         float now = Time.realtimeSinceStartup;
         if (now < nextAt || busy) return;
         nextAt = now + Interval;
@@ -175,6 +182,51 @@ public static class VcBotLink
         });
         // 失敗が続く間は間を空ける (鯖が止まっている時に毎フレーム送らない)
         if (fails > 0) nextAt = now + Math.Min(30f, (float)Math.Pow(2, Math.Min(fails, 5)));
+    }
+
+    // =====================================================================
+    //  チャットの読み上げ (bot が VC で読む)
+    // =====================================================================
+    /// <summary>全員に見える書き込み (コマンドは呼ぶ側で除いてある)</summary>
+    public static void OnChat(PlayerControl pc, string text)
+    {
+        if (!wantChat || pc == null || pc.Data == null || !Active) return;
+        bool lobby = Phase() is "lobby" or "menu";
+        Add(new()
+        {
+            ["kind"] = "player",
+            ["id"] = (int)pc.PlayerId,
+            ["name"] = NameOf(pc),
+            ["color"] = ColorIdOf(pc, lobby),
+            ["fc"] = pc.Data.FriendCode ?? "",
+            // 追放の画面の間は Data.IsDead が書き換わっているので、本当の生死も見る
+            ["dead"] = !lobby && (pc.Data.IsDead || !pc.IsAlive()),
+            ["text"] = text,
+        });
+    }
+
+    /// <summary>全員宛てのお知らせ (1 人だけに送る物は役職などの秘密が入るので、呼ぶ側で除いてある)</summary>
+    public static void OnSystem(string title, string text)
+    {
+        if (!wantSystem || !Active) return;
+        Add(new() { ["kind"] = "system", ["name"] = Utils.RemoveHtmlTags(title ?? ""), ["text"] = text });
+    }
+
+    static void Add(Dictionary<string, object> chat)
+    {
+        var text = Utils.RemoveHtmlTags((string)chat["text"] ?? "").Trim();
+        if (text.Length == 0) return;
+        chat["text"] = text.Length > 300 ? text[..300] : text;
+        if (chats.Count < 10) chats.Add(chat);
+    }
+
+    static void SendChats()
+    {
+        if (chats.Count == 0 || chatBusy) return;
+        var body = JsonSerializer.Serialize(new Dictionary<string, object> { ["code"] = code, ["source"] = "tohl", ["chats"] = chats }, json);
+        chats.Clear();
+        chatBusy = true;
+        Post("/vc/chat", body, _ => chatBusy = false, quiet: true);
     }
 
     static string LobbyCode()
@@ -340,7 +392,7 @@ public static class VcBotLink
     // =====================================================================
     //  送信 (別のスレッド)
     // =====================================================================
-    static void Post(string path, string body, Action<bool> done, bool retry = false)
+    static void Post(string path, string body, Action<bool> done, bool retry = false, bool quiet = false)
     {
         var to = url + path;
         Task.Run(async () =>
@@ -357,6 +409,7 @@ public static class VcBotLink
                     if (res.IsSuccessStatusCode)
                     {
                         ok = true;
+                        if (path == "/vc/state") { wantChat = text.Contains("\"chat\":true"); wantSystem = text.Contains("\"system\":true"); }
                         unknownCode = false;
                         lastStatus = GetString("VcBot.Connected");
                         break;
@@ -367,11 +420,12 @@ public static class VcBotLink
                         if (!warnedUnknown) { warnedUnknown = true; notes.Enqueue(GetString("VcBot.UnknownCode")); }
                         break; // コードが違うのは何度送っても同じ
                     }
-                    lastStatus = string.Format(GetString("VcBot.Failed"), (int)res.StatusCode);
+                    if (!quiet) lastStatus = string.Format(GetString("VcBot.Failed"), (int)res.StatusCode);
                 }
-                catch (Exception ex) { lastStatus = string.Format(GetString("VcBot.Failed"), ex.Message); }
+                catch (Exception ex) { if (!quiet) lastStatus = string.Format(GetString("VcBot.Failed"), ex.Message); }
             }
-            if (!ok)
+            // 読み上げが 1 つ届かなくても騒がない (bot が古い時もここ)
+            if (!ok && !quiet)
             {
                 if (fails == 0 && !unknownCode) notes.Enqueue(lastStatus);
                 fails++;
