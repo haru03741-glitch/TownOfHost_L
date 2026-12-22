@@ -4156,9 +4156,9 @@
   ],
   "MadKaiserInfoLong": [
     "A MadMate who mistakenly believes themself to be a Crewmate.",
-    "Crewmates always perceive you under the suspicious title of \"The Reigning One\".",
+    "Everyone except you always sees you under the suspicious title of \"King\".",
     "You have no kill guard and die normally if killed.",
-    "Once total task completion reaches a set percentage, Crewmates will see through the disguise and recognize you as the Mad Kaiser.",
+    "Once total task completion reaches a set percentage, everyone else will see through the disguise and recognize you as the Mad Kaiser.",
     "By default, you also get the Clumsy add-on."
   ],
   "InfectedInfoLong": [
