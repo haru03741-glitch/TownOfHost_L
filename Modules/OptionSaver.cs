@@ -144,8 +144,15 @@ public static class OptionSaver
         if (from < 1)
             AdoptGroup("ワーカホリックのタスク", ("Workaholic/doOverride", 0), ("Workaholic/doOverride/assignCommonTasks", 0),
                 ("Workaholic/doOverride/roleLongTasksNum", 3), ("Workaholic/doOverride/roleShortTasksNum", 3));
-        // 殺害までの時間と同じ 10 秒だと、遅くなる前に倒れて何も起きない
-        if (from < 2) AdoptGroup("ヴァンパイアの遅くなり始める時間", ("Vampire/VampireKillDelay", 9), ("Vampire/VampireSpeedDown/VampireSpeedDownCount", 10));
+        if (from < 2)
+        {
+            // 殺害までの時間と同じ 10 秒だと、遅くなる前に倒れて何も起きない
+            AdoptGroup("ヴァンパイアの遅くなり始める時間", ("Vampire/VampireKillDelay", 9), ("Vampire/VampireSpeedDown/VampireSpeedDownCount", 10));
+            // 1 倍だと、標準の部屋では視界が広がらない
+            AdoptGroup("ライターの最大視界", ("Lighter/LighterMaxVision", 10));
+            // 0% だと、普通のシェリフと同じ動きになる
+            AdoptGroup("バカシェリフの誤認の確率", ("SillySheriff/SillySheriffProbability", 0));
+        }
     }
 
     private static void AdoptGroup(string what, params (string key, int old)[] group)

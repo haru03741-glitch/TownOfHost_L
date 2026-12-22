@@ -100,7 +100,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
             .SetValueFormat(OptionFormat.Times);
         OptionIsInfoPoor = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsInfoPoor, false, false);
         OptionIsClumsy = BooleanOptionItem.Create(RoleInfo, OptionName.SheriffIsClumsy, false, false);
-        Probability = IntegerOptionItem.Create(RoleInfo, OptionName.SillySheriffProbability, new(0, 100, 5), 0, false)
+        Probability = IntegerOptionItem.Create(RoleInfo, OptionName.SillySheriffProbability, new(0, 100, 5), 30, false)
             .SetValueFormat(OptionFormat.Percent);
         OptionKillMotion = StringOptionItem.Create(RoleInfo, OptionName.SillySheriffKillMotion, EnumHelper.GetAllNames<KillMotionOption>(), 0, false);
         OptionSuicideMotion = StringOptionItem.Create(RoleInfo, OptionName.SillySheriffSuicideMotion, EnumHelper.GetAllNames<SuicideMotionOption>(), 0, false);

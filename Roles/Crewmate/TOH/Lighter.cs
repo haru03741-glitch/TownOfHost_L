@@ -65,7 +65,7 @@ public sealed class Lighter : RoleBase
     {
         OptionStartVision = FloatOptionItem.Create(RoleInfo, OptionName.LighterStartVision, new(0f, 3f, 0.05f), 0f, false)
             .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Multiplier);
-        OptionMaxVision = FloatOptionItem.Create(RoleInfo, OptionName.LighterMaxVision, new(0.0f, 3.0f, 0.1f), 1.0f, false)
+        OptionMaxVision = FloatOptionItem.Create(RoleInfo, OptionName.LighterMaxVision, new(0.0f, 3.0f, 0.1f), 1.5f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionTaskCompletedDisableLightOut = BooleanOptionItem.Create(RoleInfo, OptionName.LighterTaskCompletedDisableLightOut, true, false);
         OptionLighterTriggerType = StringOptionItem.Create(RoleInfo, OptionName.LighterTriggerType, EnumHelper.GetAllNames<TriggerType>(), 0, false);
