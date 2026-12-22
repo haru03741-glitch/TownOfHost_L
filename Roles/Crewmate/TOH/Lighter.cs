@@ -29,11 +29,9 @@ public sealed class Lighter : RoleBase
         CurrentVision = StartVision;
         LighterTriggerType = (TriggerType)OptionLighterTriggerType.GetValue();
     }
-    /// <summary>最大視野</summary>
     private static OptionItem OptionMaxVision;
     private static OptionItem OptionStartVision;
     private static float StartVision => OptionStartVision.GetFloat() > 0f ? OptionStartVision.GetFloat() : Main.DefaultCrewmateVision;
-    /// <summary>タスク完了時に停電の影響を受けなくする</summary>
     private static OptionItem OptionTaskCompletedDisableLightOut;
     /// <summary>効果発揮のタイプを変更する [タスク進捗率,一定数のタスク達成]</summary>
     private static OptionItem OptionLighterTriggerType;
@@ -47,7 +45,6 @@ public sealed class Lighter : RoleBase
         LighterTriggerType,
         LighterTaskTrigger
     }
-    /// <summary>効果を発揮するタイプ</summary>
     public enum TriggerType
     {
         TaskProgressRate,//タスク進捗率
@@ -131,9 +128,4 @@ public sealed class Lighter : RoleBase
         return true;
     }
 
-    ///Lighter以外から視野を変更する場合は以下メソッドを使用すること
-    public void AddCurrentVision(float addVision)
-    {
-        CurrentVision += addVision;
-    }
 }

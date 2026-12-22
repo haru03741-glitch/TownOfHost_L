@@ -50,7 +50,6 @@ public static class PatchBundleSet
     private static readonly Dictionary<PatchBundles, Harmony> harmonies = new();
     private static readonly Dictionary<PatchBundles, List<Type>> types = new();
 
-    /// <summary>いま当たっている束。</summary>
     public static PatchBundles Live { get; private set; }
 
     /// <summary>
@@ -115,7 +114,6 @@ public static class PatchBundleSet
         var sw = Stopwatch.StartNew();
         if ((target & ~Live) != 0)
         {
-            // 足す束があれば、当たっている物も外して決まった順で当て直す
             foreach (var bundle in Order) if (Live.HasFlag(bundle)) harmonies[bundle].UnpatchSelf();
             Live = PatchBundles.None;
             // 同じ当て先への当て直しは終わりに 1 回だけ作る

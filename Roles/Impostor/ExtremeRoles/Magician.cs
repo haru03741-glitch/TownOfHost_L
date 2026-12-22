@@ -66,7 +66,6 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
     static bool IncludeRolePlayer;
     int AbilityCount;
 
-    // エアシップの湧き場所を選ぶ前の待ち位置
     static readonly Vector2 AirshipWaitPos = new(-25f, 40f);
 
     private static void SetupOptionItem()

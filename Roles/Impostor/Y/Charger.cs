@@ -56,7 +56,6 @@ public sealed class Charger : RoleBase, IImpostor
 
     int killLimit;
     bool killThisTurn;
-    /// <summary> チャージ回数 </summary>
     int chargeCount;
     float phantomCooldownOverride = -1f;
     bool isChargeShot;

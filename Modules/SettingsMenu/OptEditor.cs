@@ -15,12 +15,10 @@ internal sealed class OptEditor
     public static readonly Color OnColor = new(0.35f, 1f, 0.45f, 1f);
     public static readonly Color OffColor = new(1f, 0.38f, 0.38f, 1f);
     public static readonly Color Dim = new(0.45f, 0.45f, 0.48f, 1f);
-    // 既定から変えた値の字
     public static readonly Color ChangedColor = new(1f, 0.72f, 0.3f, 1f);
     public const float NameW = 2.72f, ValueW = 1.25f, FontSize = 1.7f, StepW = 0.42f, RowH = 0.4f, ResetW = 0.6f;
     // ± を押し続けた時に 1 つ進める間隔 (秒)
     private const float RepeatSeconds = 0.12f;
-    // Shift を押しながら ± を押した時の幅
     private const int ShiftStep = 5;
 
     private readonly List<(MenuOpt opt, Label name, Label value, CheckFace check, Button minus, Button plus, Button reset)> _rows = new();
@@ -154,7 +152,6 @@ internal sealed class OptEditor
             _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
-        // 役職を選ぶ設定は ± でなく、押すと役職の一覧が開く
         if (opt.Item is FilterOptionItem)
         {
             val.Width = controls - 0.12f;
@@ -254,7 +251,6 @@ internal sealed class OptEditor
 
     private const float ChooseW = 0.75f;
 
-    // 子の ON/OFF を選ぶ画面を開くボタン
     private Button ChooseButton(MenuOpt opt, float w, float h, float font)
         => new(new Label(Translator.GetString("RolePick.Choose"), font) { Bold = true, Width = w - 0.1f, NoWrap = true, MinFontSize = 0.6f, TextAlign = TextAlignmentOptions.Center, Color = Color.white }, () =>
         {

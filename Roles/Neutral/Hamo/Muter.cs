@@ -48,7 +48,6 @@ public sealed class Muter : RoleBase
 
     private readonly int chatLimit;
     private readonly bool countSecretChat;
-    // 今の会議でのチャットの回数
     private int chatCountThisMeeting;
     // 1 回の会議で 2 度死なせない
     private bool hasDiedThisMeeting;
@@ -87,7 +86,6 @@ public sealed class Muter : RoleBase
         hasDiedThisMeeting = false;
     }
 
-    /// <summary>「/cmd mc」: 自分の残りチャット回数を見る</summary>
     public static void HandleRemainingChatCommand(PlayerControl sender)
     {
         if (!AmongUsClient.Instance.AmHost || sender == null) return;
@@ -106,7 +104,6 @@ public sealed class Muter : RoleBase
         {
             if (pc.GetRoleClass() is not Muter) continue;
             if (!CustomWinnerHolder.ResetAndSetAndChWinner((CustomWinner)CustomRoles.Muter, pc.PlayerId)) continue;
-            // 生き残ったミューターは全員勝つ
             foreach (var other in Main.AllAlivePlayerControls)
             {
                 if (other.GetRoleClass() is not Muter) continue;

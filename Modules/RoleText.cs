@@ -19,14 +19,12 @@ public static class RoleText
     public static string GetDisplayRoleName(bool isMeeting, PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;
-        //デフォルト値
         bool enabled = TownOfHostL.Core.NativeObject.Same(seer, seen)
             || seen.GetCustomRole().IsSpectator()
             || (Main.VisibleTasksCount && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()));
         //オーバーライドによる表示ではサブロールは見えないようにする/上記場合のみ表示
         var view = new RoleNameView(enabled);
 
-        //seen側による変更
         if (seen.GetRoleClass() is { } seenRole)
         {
             view.Enabled |= seenRole.ShowsRoleTo(seer, isMeeting);
@@ -35,7 +33,6 @@ public static class RoleText
         view.Enabled |= Revealer.ShowsRoleTo(seen);
         view.Enabled |= SpecialMode.KnowsRole(seer, seen);
 
-        //seer側による変更
         if (seer.GetRoleClass() is { } seerRole)
         {
             view.Enabled |= seerRole.KnowsRoleOf(seen, isMeeting);
@@ -73,7 +70,6 @@ public static class RoleText
         seen ??= seer;
         bool enabled = false;
 
-        // 陣営表示ONのとき
         if (Options.DisplayTeamMark.GetBool())
         {
             enabled = TownOfHostL.Core.NativeObject.Same(seer, seen) // 自分自身はtrue
@@ -96,12 +92,9 @@ public static class RoleText
     {
         StringBuilder roleText = new();
 
-        // 全表示の時、showSubRoleはオフにする
         if (allWrite) showSubRole = false;
-        // 属性表示時、本家TOH使用で書くか
         var isTOHDisplay = Options.GetAddonShowModes() == AddonShowMode.TOH;
 
-        // 属性リスト
         var subRolesList = PlayerState.GetByPlayerId(playerId)?.SubRoles;
         // Addonが先に表示されるので前に持ってくる
         if (subRolesList != null)
@@ -110,7 +103,6 @@ public static class RoleText
             // 必ず省略せずに先頭に表示させる属性
             foreach (var subRole in subRolesList.Where(role => role.IsFirstWriteAddOn()))
             {
-                // 先頭に表示する属性は、短い表示があればそれを使う
                 var str = AddOnList.Get(subRole)?.PrefixKey ?? subRole.ToString();
                 roleText.Append(Utils.ColorString(Utils.GetRoleColor(subRole), Translator.GetRoleString(str)));
                 count--;
@@ -139,7 +131,6 @@ public static class RoleText
             }
         }
 
-        // ●役職表示
         roleText.Append(allWrite ? GetAllMainRoleText(playerId) : mainRoleText ?? GetDisplayMainRole(playerId));
 
         // 属性表示(リザルト等、全テキスト表示)
@@ -169,11 +160,9 @@ public static class RoleText
 
         if (MainRoles == null || MainRoles.Count == 0) return "";
 
-        // 二つ表示
         if (Main.ShowChangeMainRole.Contains(playerId) && MainRoles.Count >= 2)
         {
             var PreviousRole = MainRoles[^2];
-            // ひとつ前の役職を表示
             if (disableColor)
             {
                 sb.Append(Utils.GetRoleName(PreviousRole));
@@ -185,15 +174,12 @@ public static class RoleText
                 sb.Append(Utils.ColorString(Color.white, " ⇒ "));
             }
         }
-        // 現在の役職
         var roleClass = CustomRoleManager.GetByPlayerId(playerId);
         var NowRole = roleClass?.DisplayedRole ?? MainRoles.Last();
         (Color color, string text) = (Utils.GetRoleColor(NowRole), Utils.GetRoleName(NowRole));
 
-        // 役職による役職表示名オーバーライド
         roleClass?.ApplyShownMainRole(ref color, ref text);
 
-        // 現在の役職を表示
         sb.Append(disableColor ? text : Utils.ColorString(color, text));
 
         return sb.ToString();
@@ -208,7 +194,6 @@ public static class RoleText
         bool first = true; // 矢印は初め付けない
         foreach (var role in MainRoles)
         {
-            // 色付けるか
             if (disableColor)
             {
                 if (!first) sb.Append("⇒");
@@ -224,21 +209,6 @@ public static class RoleText
         return sb.ToString();
     }
 
-    public static string GetSubRolesText(byte id, bool disableColor = false)
-    {
-        var SubRoles = PlayerState.GetByPlayerId(id)?.SubRoles;
-        if (SubRoles == null || SubRoles.Count == 0) return "";
-        var sb = new StringBuilder();
-        foreach (var role in SubRoles)
-        {
-            if (role == CustomRoles.NotAssigned || role.IsFirstWriteAddOn()) continue;
-
-            var RoleText = disableColor ? Utils.GetRoleName(role) : Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
-            sb.Append($"{Utils.ColorString(Color.gray, " + ")}{RoleText}");
-        }
-
-        return sb.ToString();
-    }
     public static string GetSubRoleMarks(List<CustomRoles> subRolesList)
     {
         var sb = new StringBuilder(100);

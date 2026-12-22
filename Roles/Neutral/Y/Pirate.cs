@@ -102,7 +102,6 @@ public sealed class Pirate : RoleBase, IKiller
 
         BuffAddonAssignTarget = StringOptionItem.Create(RoleInfo, OptionName.PirateBuffAddonAssignTarget, selectStringArray, 0, false);
 
-        // 20-23を使用
         Tasks = Options.OverrideTasksData.Create(RoleInfo, Options.CustomRoleSpawnChances[RoleInfo.RoleName], CustomRoles.Gang);
     }
 
@@ -177,7 +176,6 @@ public sealed class Pirate : RoleBase, IKiller
         isMadeGang = true;
     }
 
-    // 一味の対象海賊
     public static PlayerControl PirateOfGang(PlayerControl target)
     {
         foreach (var pirate in Pirates.ToArray())
@@ -187,7 +185,6 @@ public sealed class Pirate : RoleBase, IKiller
         return null;
     }
 
-    // Gang task
     public static bool TargetSetGhostAndTask(PlayerControl target)
     {
         foreach (var pirate in Pirates.ToArray())

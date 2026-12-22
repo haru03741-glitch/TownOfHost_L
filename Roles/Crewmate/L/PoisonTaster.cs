@@ -84,7 +84,6 @@ public sealed class PoisonTaster : RoleBase
         else _ = new LateTask(() => Take(tasterId, targetId), Delay, "PoisonTaster Delay");
     }
 
-    // 毒が回る: 毒と血しぶきを出し、しばらく止める
     private static void Take(byte tasterId, byte targetId)
     {
         var target = Utils.GetPlayerById(targetId);

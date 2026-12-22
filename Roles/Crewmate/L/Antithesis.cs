@@ -118,7 +118,6 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
         return (votedForId, numVotes, doVote);
     }
 
-    // 会議の結果で自分に入った票を数える
     public override bool VotingResults(ref NetworkedPlayerInfo exiled, ref bool isTie, System.Collections.Generic.Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool clearAndExile)
     {
         if (!Player.IsAlive() || !vote.TryGetValue(Player.PlayerId, out var n) || n <= 0) return false;
@@ -137,7 +136,6 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
         return false;
     }
 
-    // 撫でで切り替えるキルの回数。押すのはキルボタン
     public override int? UsesRemaining => killUnlocked ? killsLeft : null;
     public override bool UsesOnKillButton => true;
     public override string GetProgressText(bool comms = false)

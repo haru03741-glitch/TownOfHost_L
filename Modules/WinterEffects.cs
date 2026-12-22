@@ -195,7 +195,6 @@ internal static class WinterEffects
             else if (f.P.x < -w / 2f - 0.2f) f.P.x = w / 2f + 0.2f;
 
             var landed = false;
-            // ボタンの上の辺を上から通り過ぎたら積もる
             if (accumulate) foreach (var c in caps.Values)
             {
                 if (c.Tf == null || c.Sheltered || f.P.x < c.X0 || f.P.x > c.X1) continue;
@@ -207,7 +206,6 @@ internal static class WinterEffects
                     break;
                 }
             }
-            // 画面の下
             if (!landed && menu != null)
             {
                 var ci = Mathf.Clamp((int)((f.P.x + w / 2f) / colW), 0, Columns - 1);
@@ -279,7 +277,6 @@ internal static class WinterEffects
         nextScan = 0f;
     }
 
-    // 窓が閉じた後も、閉じる動きの間は少し待つ
     static float popupUntil;
     static float popupCheckAt;
     static bool popupCached;

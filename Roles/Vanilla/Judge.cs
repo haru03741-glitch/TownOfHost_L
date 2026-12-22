@@ -85,7 +85,6 @@ public sealed class Judge : RoleBase
         }
         else
         {
-            // 誤爆。ジャッジ自身が追放される
             isMisfire = true;
             ExilePlayerid = voter.PlayerId;
         }

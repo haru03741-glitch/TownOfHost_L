@@ -30,7 +30,6 @@ internal enum RoleStyle
 internal static class RoleStyles
 {
     private static readonly Dictionary<CustomRoles, RoleStyle> Map = new();
-    // 持ち味の絵でなく、その役職に合う絵を使う物
     private static readonly Dictionary<CustomRoles, string> OwnIcon = new();
 
     private static void Put(RoleStyle style, params CustomRoles[] roles)
@@ -217,7 +216,6 @@ internal static class RoleStyles
     private static string LongText(CustomRoles role)
     {
         string t = Utils.GetRoleInfoLongWithColor(role);
-        // 1 行目は役職の名前
         int nl = t.IndexOf('\n');
         return nl >= 0 ? t[(nl + 1)..] : "";
     }

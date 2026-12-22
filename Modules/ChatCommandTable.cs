@@ -9,7 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL;
 
-/// <summary>コマンドを打った人と引数</summary>
 public sealed class ChatCommandContext
 {
     public readonly string[] Args;
@@ -57,7 +56,6 @@ public sealed class ChatCommand
     public bool Restrictable;
     /// <summary>開発者の目印が付く人だけのコマンド。個別に止める設定は作らず、一覧にもその人にだけ見せる</summary>
     public bool DeveloperOnly;
-    /// <summary>Restrictable の時の「使わせない」設定</summary>
     public OptionItem RestrictOption;
     public ChatCommand(params string[] names) => Names = names;
     /// <summary>モデレーターに使わせない設定 (ForModerator のコマンドだけ)</summary>
@@ -224,7 +222,6 @@ public static class ChatCommandTable
         new("/mod", "/moderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
         // 設定を名前で探して変える (ロビーだけ)
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
-        // ロビーの投票: 自由な質問 / プリセット / 打ち切り
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
         new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Host = c => Modules.LobbyPoll.StartPresetVote(c.Player) },
@@ -330,7 +327,6 @@ public static class ChatCommandTable
         },
         // 自分の戦績 (ホストの手元に記録した分)
         new("/me", "/stats") { Restrictable = true, Host = Modules.PlayerStats.Command, Remote = Modules.PlayerStats.Command },
-        // 開発者の目印を、本人が隠す・出す
         new("/devtag") { DeveloperOnly = true, Host = Modules.DevTag.Command, Remote = Modules.DevTag.Command },
         new("/rw", "/rolewin") { Restrictable = true, Usage = "CommandUsage.RoleWin", Host = Modules.PlayerStats.RoleWinCommand, Remote = Modules.PlayerStats.RoleWinCommand },
         new("/m", "/myrole") { Restrictable = true, Host = ShowMyRole, Remote = ShowMyRole },
@@ -344,7 +340,6 @@ public static class ChatCommandTable
         },
         // 送っている途中のコマンドの返事を止める (長い一覧などを途中で切る)。ホストとモデレーターだけ
         new("/cstop") { AnyMode = true, ForModerator = true, Host = StopReplies },
-        // ミューターの残りチャット回数
         new("/mc")
         {
             Hidden = true,
@@ -398,7 +393,6 @@ public static class ChatCommandTable
             Host = c =>
             {
                 if (c.Args.Length <= 1) return;
-                // モデレーターが打った時は、その人の名前を題にする
                 var title = c.Player == null || c.Player.AmOwner
                     ? $"<color=#ff0000>{GetString("MessageFromTheHost")}</color>"
                     : $"<color=#ffaa00>{string.Format(GetString("MessageFromModerator"), c.Player.GetPlainName())}</color>";
@@ -877,7 +871,6 @@ public static class ChatCommandTable
     private static readonly string[] AudienceKeys = { "CmdCat.Everyone", "CmdCat.ModeratorOnly", "CmdCat.HostOnly" };
     private static readonly string[] AudienceColors = { "8cffff", "7ee0a0", "ffd84a" };
 
-    /// <summary>役職辞典のコマンドの欄に出す 1 つのコマンド</summary>
     public sealed class DictionaryCommand
     {
         public string Name;
@@ -933,17 +926,12 @@ public static class ChatCommandTable
     {
         // 情報 (試合・設定・役職を見る)
         "/h" or "/n" or "/more" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
-        // 役職の能力・会議
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
-        // チャット
         "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
-        // 戦績・アカウント
         "/me" or "/rw" or "/title" or "/tih" or "/link" or "/survey" or "/rolepoll" or "/rr" => 3,
-        // 部屋・困った時
         "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" => 4,
         // ゲームの操作 (ホスト・モデレーター)
         "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
-        // プレイヤーの管理
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
         "/poll" or "/pv" or "/pe" => 7,
         "/pdesc" => 5,
@@ -1049,7 +1037,6 @@ public static class ChatCommandTable
         else
             Utils.SendMessageAutoSplit(VoiceReader.GetVoiceIdxMsg(VoiceListPage(c)), true, sendTo: to);
     }
-    // /vo l <ページ> で一覧の続きを出す
     private static int VoiceListPage(ChatCommandContext c)
         => c.Arg(1) is "l" or "list" && int.TryParse(c.Arg(2), out int page) ? page : 1;
 }

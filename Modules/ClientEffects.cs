@@ -328,7 +328,6 @@ public static class ClientEffects
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Circle;
             sr.color = A(StainColor, 0f);
-            // 床の上・プレイヤーの後ろ
             go.transform.position = new Vector3(pos.x + offset.x, pos.y + offset.y, (pos.y + offset.y) / 1000f + 0.002f);
             go.transform.localScale = new Vector3(w, h, 1f);
             s.parts.Add(sr);
@@ -365,7 +364,6 @@ public static class ClientEffects
                 s.nextSee = Time.time + 0.15f;
                 s.visible = !meeting && CanSee(s.pos) ? 1f : 0f;
             }
-            // 出てくる時は広がりながら、見えなくなる時はすっと消える
             s.alpha = Mathf.MoveTowards(s.alpha, s.visible, Time.deltaTime * 3f);
             foreach (var sr in s.parts)
                 if (sr != null) sr.color = A(StainColor, StainColor.a * s.alpha);
@@ -1676,7 +1674,6 @@ public static class ClientEffects
             parts.Add(sr);
             return sr;
         }
-        // 画面のふち
         var edges = new SpriteRenderer[4];
         for (var i = 0; i < 4; i++) edges[i] = Hud(Square, color);
         // 札の光る枠(上下左右の 4 本)
@@ -1690,7 +1687,6 @@ public static class ClientEffects
             for (var i = 0; i < 4; i++) lines[i] = OnPlate(bg.transform, style == 1 ? gold : color);
             plates.Add((lines, size));
         }
-        // 紋章: 天秤会議は天秤、それ以外は回る星
         var emblem = new List<SpriteRenderer>();
         if (style == 1)
         {
@@ -1745,7 +1741,6 @@ public static class ClientEffects
                 Line(lines[2], new Vector2(-size.x * 0.5f, 0f), new Vector2(w, size.y + w));
                 Line(lines[3], new Vector2(size.x * 0.5f, 0f), new Vector2(w, size.y + w));
             }
-            // 紋章は左上
             var center = new Vector2(-halfW + 0.9f, halfH - 0.85f);
             if (style == 1)
             {
@@ -1873,8 +1868,6 @@ public static class ClientEffects
     // テレポート: 消えた所と現れた所に、光の渦が出る(テレポーター・テレポートキラーなど、遠くへ飛ばす能力すべて)
     static float quietUntil;
     static float soundlessUntil;
-    // 湧く時(会議の後のランダムスポーンなど)は、光の渦だけ出して音は鳴らさない
-    public static void SilentTeleport() => soundlessUntil = Mathf.Max(soundlessUntil, Time.time + 0.05f);
 
     public static void MuteTeleport() => quietUntil = Mathf.Max(quietUntil, Time.time + 0.05f);
     public static void Teleport(PlayerControl pc, Vector2 from, Vector2 to)
@@ -1929,7 +1922,6 @@ public static class ClientEffects
         }
     }
 
-    // 誤射: 銃が暴発して、灰色の煙と火花が上がる
     static void Backfire(Vector2 pos)
     {
         var flash = Make(Circle, new Color(1f, 0.85f, 0.5f));
@@ -2094,7 +2086,6 @@ public static class ClientEffects
                 Logger.Warn($"音 {file} が入っていません", "ClientEffects");
             }
             catch (Exception e) { Logger.Warn($"音 {file} を読めませんでした: {e.Message}", "ClientEffects"); }
-            // 読めない時は合成のビームの音で代える
             sound = SoundKind.BeamFire;
         }
         var length = sound switch
@@ -2158,7 +2149,6 @@ public static class ClientEffects
                     }
                 case SoundKind.Clank:
                     {
-                        // 鉄の鎖が巻きつく、にごった金属の響き
                         p1 += 520f / Rate;
                         p2 += 1340f / Rate;
                         p3 += 2210f / Rate;

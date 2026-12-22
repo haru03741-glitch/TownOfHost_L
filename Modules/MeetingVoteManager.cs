@@ -38,7 +38,6 @@ public class MeetingVoteManager
         TieBreaker.OnStartMeeting();
     }
 
-    /// 投票を初期状態にします
     public void ClearVotes()
     {
         foreach (var voteArea in meetingHud.playerStates)
@@ -77,7 +76,6 @@ public class MeetingVoteManager
         try { EndMeeting(false); }
         finally { RoleHooks.InClearAndExile = false; }
     }
-    /// <summary>投票を全部消して会議を終える</summary>
     public void ClearAndEndMeeting()
     {
         logger.Info("削除して会議を終了します");
@@ -175,7 +173,6 @@ public class MeetingVoteManager
             return;
         }
         PendingCheck = false;
-        // 役職がその場で決めた締めを待たせていれば、そちらで締める
         if (PendingEnd is { } end) { end(); return; }
         // 投票時間 0 は無制限 (時間切れで締めない)
         bool timeExpired = MeetingTimeManager.CurrentVotingTime > 0
@@ -187,9 +184,7 @@ public class MeetingVoteManager
             EndMeeting(Roles.Crewmate.Balancer.Id == byte.MaxValue);
         }
     }
-    /// <summary>出だしの演出や話し合いの間に締めの判定を見送った</summary>
     public bool PendingCheck { get; private set; }
-    /// <summary>出だしの演出や話し合いの間に待たせた締め</summary>
     public Action PendingEnd { get; private set; }
     private bool IsEarlyPhase => meetingHud != null && meetingHud.state is MeetingHud.MeetingStates.Animating or MeetingHud.MeetingStates.Discussion;
 
@@ -205,7 +200,6 @@ public class MeetingVoteManager
         _ = new LateTask(() => Instance?.CheckAndEndMeeting(), 3f, "CheckForEndVoting.AfterMeetingKill");
     }
 
-    /// <summary>1 人の票を画面に並べる数の上限</summary>
     private const int MaxShownVotes = 99;
 
     /// 無条件で会議を終了します
@@ -228,7 +222,6 @@ public class MeetingVoteManager
         }
         PendingEnd = null;
         var result = CountVotes(applyVoteMode, antiCompId != byte.MaxValue);
-        //Y-anti
         var exiled = (antiCompId == byte.MaxValue) ? result.Exiled : Utils.GetPlayerInfoById(antiCompId);
 
         var logName = exiled == null ? (result.IsTie ? "同数" : "スキップ") : exiled.Object?.GetNameWithRole() ?? exiled.PlayerName;
@@ -309,13 +302,11 @@ public class MeetingVoteManager
     /// <returns>([Key: 投票先,Value: 票数]の辞書, 追放される人, 同数投票かどうか)</returns>
     public VoteResult CountVotes(bool applyVoteMode, bool isAntiComp = false)
     {
-        // 投票モードに従って投票を変更
         if (applyVoteMode && Options.VoteMode.GetBool())
         {
             ApplySkipAndNoVoteMode();
         }
 
-        // GameMode
         if (ModeCatalog.IsCatchCat/* || (Options.IsONMode && !MeetingStates.FirstMeeting/*狩人投票ターン)*/)
         {
             ChangeSkipByGameMode();
@@ -330,7 +321,6 @@ public class MeetingVoteManager
         }
         votes[Skip] = 0;
 
-        // ジャッジの裁決
         byte overrideExiled = byte.MaxValue;
         ushort overruleNonce = 0;
 
@@ -409,7 +399,6 @@ public class MeetingVoteManager
             }
         }
     }
-    /// GameModeで投票を強制的にスキップ
     private void ChangeSkipByGameMode()
     {
         foreach (var voteData in AllVotes)
@@ -477,27 +466,14 @@ public class MeetingVoteManager
 
     public readonly struct VoteResult
     {
-        /// <summary>
-        /// Key: 投票された人<br/>
-        /// Value: 得票数
-        /// </summary>
         public IReadOnlyDictionary<byte, int> VotedCounts => votedCounts;
         private readonly Dictionary<byte, int> votedCounts;
-        /// <summary>
-        /// 追放されるプレイヤー
-        /// </summary>
         public readonly NetworkedPlayerInfo Exiled;
-        /// <summary>
-        /// 同数投票かどうか
-        /// </summary>
         public readonly bool IsTie;
         /// <summary>
         /// ジャッジの裁決で追放されるプレイヤー (byte.MaxValue なら裁決なし)
         /// </summary>
         public readonly byte OverrideExiled;
-        /// <summary>
-        /// ジャッジの裁決の Nonce 
-        /// </summary>
         public readonly ushort OverruleNonce;
 
         public VoteResult(Dictionary<byte, int> votedCounts, bool isAntiComp = false,
@@ -507,11 +483,8 @@ public class MeetingVoteManager
             OverrideExiled = overrideExiled;
             OverruleNonce = overruleNonce;
 
-            // 票数順に整列された投票
             var orderedVotes = votedCounts.OrderByDescending(vote => vote.Value);
-            // 最も票を得た人の票数
             var maxVoteNum = orderedVotes.FirstOrDefault().Value;
-            // 最多票数のプレイヤー全員
             var mostVotedPlayers = votedCounts.Where(vote => vote.Value == maxVoteNum).Select(vote => vote.Key).ToArray();
 
             // 最多票数のプレイヤーが複数人いる場合

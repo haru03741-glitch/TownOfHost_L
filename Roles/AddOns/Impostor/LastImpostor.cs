@@ -45,7 +45,6 @@ namespace TownOfHostL.Roles.AddOns.Impostor
             && pc.GetCustomRole()
             is not CustomRoles.CCRedLeader
             && ((pc.GetRoleClass() as TownOfHostL.Roles.Core.Interfaces.IImpostor)?.CanBeLastImpostor ?? true);
-            //and not CustomRoles.ONWerewolf
             //and not CustomRoles.ONBigWerewolf;
 
         public static bool CanChangeKillColldown(PlayerControl pc)
@@ -65,7 +64,6 @@ namespace TownOfHostL.Roles.AddOns.Impostor
 
         public static void SetSubRole()
         {
-            //ラストインポスターがすでにいれば処理不要
             if (currentId != byte.MaxValue) return;
             if (!CustomRoles.LastImpostor.IsPresent() || Main.AliveImpostorCount != 1)
                 return;

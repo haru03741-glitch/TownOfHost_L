@@ -503,7 +503,6 @@ public static class Audience
 
         public static void SaveIfDirty()
         {
-            // 試合の終わりは待たずに書く
             if (!dirty || (Time.realtimeSinceStartup - dirtySince < SaveDelay && !GameStates.IsLobby)) return;
             dirty = false;
             try

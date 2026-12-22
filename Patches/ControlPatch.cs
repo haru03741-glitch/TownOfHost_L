@@ -21,14 +21,12 @@ namespace TownOfHostL
             RoleDictionary.CheckHotkey();
             // 客の間はホストの設定が届いている (同じ版の TOHL のホストと握手できた) 時だけ。届いていなければ一覧も出ず、コピーは自分の設定になる
             if (TownOfHostL.Core.VanillaHideAndSeek.IsClientMode && OptionItem.HasRemoteValues) ControllerManagerUpdatePatch.OptionViewKeys();
-            //解像度変更
             if (Input.GetKeyDown(KeyCode.F11))
             {
                 resolutionIndex++;
                 if (resolutionIndex >= resolutions.Length) resolutionIndex = 0;
                 ResolutionManager.SetResolution(resolutions[resolutionIndex].Item1, resolutions[resolutionIndex].Item2, false);
             }
-            //カスタム翻訳のリロード
             if (ControllerManagerUpdatePatch.GetKeysDown(KeyCode.F5, KeyCode.T))
             {
                 Logger.Info("Reload Custom Translation File", "KeyCommand");
@@ -40,13 +38,11 @@ namespace TownOfHostL
                 Translator.ExportCustomTranslation();
                 Logger.SendInGame("Exported Custom Translation File");
             }
-            //ログファイルのダンプ
             if (ModHotkeys.DumpLog.Down())
             {
                 Logger.Info("Dump Logs", "KeyCommand");
                 Utils.DumpLog();
             }
-            //実行ファイルのフォルダを開く
             if (ModHotkeys.OpenFolder.Down())
             {
                 Utils.OpenDirectory(System.Environment.CurrentDirectory);
@@ -73,10 +69,8 @@ namespace TownOfHostL
             // チャットに数字や Tab を打っている時は、頁をめくらない
             if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
-                //カスタム設定切り替え
                 if (Input.GetKeyDown(KeyCode.Tab))
                 {
-                    // Shift + Tab で一覧を隠す・出す
                     if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) OptionShower.Hidden = !OptionShower.Hidden;
                     else
                     {
@@ -90,7 +84,6 @@ namespace TownOfHostL
                         OptionShower.currentPage = i;
                 }
             }
-            //現在の設定をテキストとしてコピー
             if (ModHotkeys.CopySettings.Down() && !GameStates.IsNotJoined)
             {
                 Utils.CopyCurrentSettings();
@@ -133,13 +126,11 @@ namespace TownOfHostL
             {
                 HudManager.Instance.Chat.SetVisible(true);
             }
-            //即スタート
             if (Input.GetKeyDown(KeyCode.LeftShift) && GameStates.IsCountDown && !ChatInput.IsTyping)
             {
                 Logger.Info("CountDownTimer set to 0", "KeyCommand");
                 GameStartManager.Instance.countDownTimer = 0;
             }
-            //カウントダウンキャンセル
             if (Input.GetKeyDown(KeyCode.C) && GameStates.IsCountDown && !ChatInput.IsTyping)
             {
                 Logger.Info("Reset CountDownTimer", "KeyCommand");
@@ -154,36 +145,30 @@ namespace TownOfHostL
                     Main.AllPlayerControls.Do(pc => pc.KillFlash());
 
             }
-            //廃村
             if (ModHotkeys.Abandon.Down() && GameStates.IsInGame && Main.IsSetRoleFinished) 
             {
                 Logger.Info("ホストのキー操作で廃村にする", "EndGame");
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
             }
-            //ミーティングを強制終了
             if (ModHotkeys.EndMeeting.Down() && GameStates.IsMeeting)
             {
                 MeetingHud.Instance.RpcClose();
             }
-            //現在の有効な設定の説明を表示
             if (ModHotkeys.ShowSettingsHelp.Down())
             {
                 Main.isChatCommand = true;
                 Utils.ShowActiveSettingsHelp();
             }
-            //現在の有効な設定を表示
             if (ModHotkeys.ShowSettings.Down())
             {
                 Main.isChatCommand = true;
                 Utils.ShowActiveSettings();
             }
-            //TOHオプションをデフォルトに設定
             if (ModHotkeys.ResetOptions.Down() && !(HudManager.InstanceExists && HudManager.Instance.Chat && HudManager.Instance.Chat.IsOpenOrOpening))
             {
                 OptionSerializer.ResetToDefault();
             }
-            //自分自身の死体をレポート
             if (ModHotkeys.ReportSelf.Down() && GameStates.IsInTask)
             {
                 var pc = PlayerControl.LocalPlayer;
@@ -191,7 +176,6 @@ namespace TownOfHostL
                 else pc.NoCheckStartMeeting(pc.Data);
 
             }
-            //自分自身を追放
             if (ModHotkeys.ExileSelf.Down() && GameStates.IsInGame)
             {
                 PlayerControl.LocalPlayer.RpcExile();
@@ -200,12 +184,10 @@ namespace TownOfHostL
             //--以下デバッグモード用コマンド--//
             if (!DebugModeManager.IsDebugMode) return;
 
-            //投票をクリア
             if (Input.GetKeyDown(KeyCode.V) && GameStates.IsMeeting && !GameStates.IsOnlineGame)
             {
                 MeetingHud.Instance.RpcClearVote(PlayerControl.LocalPlayer.PlayerId);
             }
-            //ログをゲーム内にも出力するかトグル
             if (GetKeysDown(KeyCode.F2, KeyCode.LeftControl))
             {
                 Logger.isAlsoInGame = !Logger.isAlsoInGame;
@@ -218,25 +200,21 @@ namespace TownOfHostL
             {
                 PlayerControl.LocalPlayer.Data.Object.SetKillTimer(0f);
             }
-            //自身のタスクをすべて完了
             if (Input.GetKeyDown(KeyCode.O))
             {
                 foreach (var task in PlayerControl.LocalPlayer.myTasks)
                     PlayerControl.LocalPlayer.RpcCompleteTask(task.Id);
             }
-            //イントロテスト
             if (Input.GetKeyDown(KeyCode.G))
             {
                 HudManager.Instance.StartCoroutine(HudManager.Instance.CoFadeFullScreen(Color.clear, Color.black));
                 HudManager.Instance.StartCoroutine(DestroyableSingleton<HudManager>.Instance.CoShowIntro());
             }
-            //タスクカウントの表示切替
             if (Input.GetKeyDown(KeyCode.Equals))
             {
                 Main.VisibleTasksCount = !Main.VisibleTasksCount;
                 DestroyableSingleton<HudManager>.Instance.Notifier.AddDisconnectMessage("VisibleTaskCountが" + Main.VisibleTasksCount.ToString() + "に変更されました。");
             }
-            //エアシップのトイレのドアを全て開ける
             if (Input.GetKeyDown(KeyCode.P))
             {
                 ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, 79);
@@ -244,7 +222,6 @@ namespace TownOfHostL
                 ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, 81);
                 ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, 82);
             }
-            //現在の座標を取得
             if (Input.GetKeyDown(KeyCode.I))
             {
                 var room = PlayerControl.LocalPlayer.GetPlainShipRoom();
@@ -263,33 +240,6 @@ namespace TownOfHostL
                 Logger.Info(pos, "GetLocalPlayerPos");
                 Logger.SendInGame($"position: {pos}/ [@{roomName}]");
             }//マスゲーム用コード
-            /*if (Input.GetKeyDown(KeyCode.C))
-            {
-                foreach(var pc in PlayerControl.AllPlayerControls) {
-                    if(!pc.AmOwner) pc.MyPhysics.RpcEnterVent(2);
-                }
-            }
-            if (Input.GetKeyDown(KeyCode.V))
-            {
-                Vector2 pos = PlayerControl.LocalPlayer.NetTransform.transform.position;
-                foreach(var pc in PlayerControl.AllPlayerControls) {
-                    if(!pc.AmOwner) {
-                        pc.RpcSnapTo(pos);
-                        pos.x += 0.5f;
-                    }
-                }
-            }
-            if (Input.GetKeyDown(KeyCode.B))
-            {
-                foreach(var pc in PlayerControl.AllPlayerControls) {
-                    if(!pc.AmOwner) pc.MyPhysics.RpcExitVent(2);
-                }
-            }
-            if (Input.GetKeyDown(KeyCode.N))
-            {
-                VentilationSystem.Update(VentilationSystem.Operation.StartCleaning, 0);
-            }*/
-            //マスゲーム用コード終わり
         }
         internal static bool GetKeysDown(params KeyCode[] keys)
         {

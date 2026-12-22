@@ -135,7 +135,6 @@ internal static class RolePage
     public static void RefreshFromOutside()
     {
         if (!Built) return;
-        // 自分の行を押して値を書き換えている最中は、その後始末が行う
         if (OptEditor.Busy > 0) return;
         Browser.RefreshFromOutside();
     }

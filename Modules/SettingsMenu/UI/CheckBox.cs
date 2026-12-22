@@ -59,7 +59,6 @@ internal sealed class CheckFace : Widget
         return go;
     }
 
-    // 入れる時は印が少し行き過ぎてから収まり、外す時は縮んで消える
     public void Set(bool on, bool animate, Color? frame = null)
     {
         bool turned = on != On;

@@ -89,7 +89,6 @@ public static class ModClientView
         RoleHud.ApplyUses(hud, state);
     }
 
-    // イントロの役職の名前・色・説明
     [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin)), HarmonyPostfix]
     public static void CoBeginPostfix(IntroCutscene __instance, ref Il2CppSystem.Collections.IEnumerator __result)
     {
@@ -125,7 +124,6 @@ public static class ModClientView
         if (ModClientSync.ViewReady) BeginImpostorPatch.Postfix(__instance, ref yourTeam);
     }
 
-    // タスクの欄の頭の、自分の役職の名前と説明
     [HarmonyPatch(typeof(TaskPanelBehaviour), nameof(TaskPanelBehaviour.SetTaskText)), HarmonyPostfix]
     public static void SetTaskTextPostfix(TaskPanelBehaviour __instance)
     {

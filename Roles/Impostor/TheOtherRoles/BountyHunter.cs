@@ -71,7 +71,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
         if (AmongUsClient.Instance.AmHost)
             ResetTarget();
     }
-    //public static void SetKillCooldown(byte id, float amount) => Main.AllPlayerKillCooldown[id] = amount;
     public override void ApplyGameOptions(IGameOptions opt) => AURoleOptions.ShapeshifterCooldown = TargetChangeTime;
 
     public void OnCheckMurderAsKiller(MurderInfo info)
@@ -128,7 +127,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
                 if (ChangeTimer >= 0)
                     ChangeTimer += Time.fixedDeltaTime;
 
-                //BountyHunterのターゲット更新
                 if (PlayerState.GetByPlayerId(targetId).IsDead)
                 {
                     ResetTarget();

@@ -27,7 +27,6 @@ internal static class ForeignImport
         ("TOHP_DATA/SaveData", "Options_TOH*v4.json", new[] { "TOHP" }, new[] { "com.satokazoku.TownOfHost-Pko.cfg" }),
         ("TOHhm_DATA/SaveData", "Options_TOHhmv4.json", new[] { "TOHhm", "TOHShell" }, new[] { "com.rar006.TownOfHost-hamo.cfg", "com.rar006.TownOfHost-Shell.cfg" }),
         ("TOHY_DATA/SaveData/Presets", "Preset_*.json", new[] { "TOHY" }, new[] { "com.yumenopai.townofhosty.cfg" }),
-        // 前のバージョンは、全部のプリセットが 1 つのファイル
         ("TOHY_DATA/SaveData", "Options_TOHY.json", new[] { "TOHY" }, new[] { "com.yumenopai.townofhosty.cfg" }),
         ("TOHZ_DATA/SaveData/Presets", "Preset_*.json", new[] { "TOHZ" }, new[] { "com.botsu221211.townofhostzero.cfg" }),
         ("EndKnot_DATA/SaveData", "Options.json", new[] { "EndKnot" }, new[] { "EndKnot.cfg", "cf13a94a-1671-41f1-85a8-3e32770cf09e.cfg" }),
@@ -102,7 +101,6 @@ internal static class ForeignImport
                 var slots = ForeignPreset.ParseJson(File.ReadAllText(file));
                 if (slots.Count == 0) return;
                 var table = labels.Select(TableOf).Where(t => t != null).MaxBy(t => ForeignPreset.Score(t, slots[0]));
-                // 枠ごとにファイルを分ける MOD の、まだ使っていない枠は空
                 if (table == null || slots[0].Count == 0) return;
                 if (ForeignPreset.Score(table, slots[0]) < MinScore) { Logger.Info($"どの MOD の設定か分からないので読まない: {file}", Tag); failed++; return; }
                 from.Add(DisplayName(table));
@@ -235,7 +233,6 @@ internal static class ForeignImport
 
     private static string Save(string name, ForeignPreset.Table table, ForeignPreset.Result result, string body, out bool exists)
     {
-        // 使えない字は _ に。長い時は縮める
         name = Regex.Replace(name.RemoveHtmlTags(), @"[^\w\-]+", "_").Trim('_');
         if (name.Length > 26) name = name[..26];
         var saved = PresetStore.SaveForeign(name, PresetStore.ForeignText(body, Note(table, result)), out exists);

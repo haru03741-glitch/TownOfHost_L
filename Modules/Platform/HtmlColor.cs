@@ -34,7 +34,6 @@ public static class HtmlColor
     /// <summary>読めなければ <paramref name="fallback"/></summary>
     public static Color Parse(string text, Color fallback) => TryParse(text, out var c) ? c : fallback;
 
-    /// <summary>0xRRGGBBAA の形で読む</summary>
     public static bool TryParseRgba(ReadOnlySpan<char> s, out uint rgba)
     {
         rgba = 0;
@@ -127,7 +126,6 @@ public static class HtmlColor
     /// <summary>"RRGGBBAA" ('#' なし・大文字)</summary>
     public static string ToRgba(Color c) => string.Create(8, Pack(c), static (dst, v) => WriteHex(dst, v, 4));
 
-    /// <summary>"RRGGBB" を文字列を作らずに足す</summary>
     public static StringBuilder AppendRgb(this StringBuilder sb, Color c)
     {
         Span<char> buf = stackalloc char[6];

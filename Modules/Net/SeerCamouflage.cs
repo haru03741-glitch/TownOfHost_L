@@ -37,7 +37,6 @@ public static class SeerCamouflage
         pending.Clear();
     }
 
-    /// <summary>seer の画面で、他の全員を見分けられなくする</summary>
     public static void Begin(PlayerControl seer)
     {
         if (seer == null || !AmongUsClient.Instance.AmHost || !seers.Add(seer.PlayerId)) return;

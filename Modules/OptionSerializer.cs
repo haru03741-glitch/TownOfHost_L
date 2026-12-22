@@ -91,7 +91,6 @@ public static class OptionSerializer
     /// <returns>生成された文字列</returns>
     public static string GenerateVanillaOptionsString()
     {
-        // 保存時はエイプリルフール無効
         byte[] bytes = GameOptionsManager.Instance.gameOptionsFactory.ToBytes(GameOptionsManager.Instance.CurrentGameOptions, false);
         return Convert.ToBase64String(bytes);
     }
@@ -125,7 +124,6 @@ public static class OptionSerializer
             logger.Info("フッタがありません");
             goto Failed;
         }
-        // ヘッダ以前とフッタ以降を削除
         source = source[(headerAt + Header.Length)..footerAt];
 
         try

@@ -51,19 +51,16 @@ public abstract class VoteGuesser : RoleBase
         LimitsOf[info.RoleName] = made;
     }
     protected void UseLimits(CustomRoles role) => limits = LimitsOf.GetValueOrDefault(role);
-    /// <summary>この会議ではもう撃てないか</summary>
     private bool UsedUpInMeeting => limits != null && limits[0].GetInt() > 0 ? guessedInMeeting >= limits[0].GetInt() : guessed && !MultipleInMeeting;
 
     protected bool HideMisfire = false;
     protected bool GuessAfterVote = false;
-    // マッドに使用
     protected bool AlwaysSuicide = false;
     /// <summary>撃ち方 (0: 自分に投票・1: チャットの /bt・2: どちらでも)</summary>
     protected int GuessMethod = 0;
     public static readonly string[] GuessMethodSelections = { "GuessMethodVote", "GuessMethodCommand", "GuessMethodBoth" };
     public bool UsesVote => GuessMethod != 1;
     public bool UsesCommand => GuessMethod != 0;
-    /// <summary>今 /bt で撃てるか</summary>
     public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && !UsedUpInMeeting;
     /// <summary>まだ弾が残っているか (会議の名前の前に、ロビーと同じ ID を出す。撃ち方を問わない)</summary>
     public bool ShowsNumbers => Player != null && Player.IsAlive() && NumOfGuess > 0;
@@ -100,7 +97,6 @@ public abstract class VoteGuesser : RoleBase
         {
             if (votedFor == null)
             {
-                //スキップでモード解除
                 selecting = false;
                 targetGuess = null;
                 targetForRole = null;
@@ -114,7 +110,6 @@ public abstract class VoteGuesser : RoleBase
             {
                 if (votedFor.PlayerId == Player.PlayerId)
                 {
-                    //対象選択での自投票は通常投票
                     selecting = false;
                     targetGuess = null;
                     targetForRole = null;
@@ -154,7 +149,6 @@ public abstract class VoteGuesser : RoleBase
             }
             if (role == CustomRoles.DummyNext)
             {
-                //ページ切り替え
                 Logger.Info($"NextPage pageNo: {guesserInfo.PageNo}", "Guesser.CheckVoteAsVoter");
                 guesserInfo.NextPage();
                 Utils.SendMessageAutoSplit($"{formatTag}{string.Format(GetString("Message.GuesserSelectionRole"), targetGuess.name, guesserInfo.PageNo, guesserInfo.GetRoleGuide())}", true, "", Player.PlayerId, formatTag);
@@ -163,7 +157,6 @@ public abstract class VoteGuesser : RoleBase
 
             if (targetGuess == null || !targetGuess.IsAlive() || targetGuess.Data == null || targetGuess.Data.Disconnected)
             {
-                //ターゲット存在なしは強制スキップ
                 selecting = false;
                 targetGuess = null;
                 targetForRole = null;
@@ -265,9 +258,6 @@ public abstract class VoteGuesser : RoleBase
         }
         SendGuessedMessage(target);
     }
-    /// <summary>
-    /// チャットの /bt で撃つ。撃てない時は理由を返す
-    /// </summary>
     public bool TryCommandGuess(PlayerControl target, CustomRoles role, out string error)
     {
         error = "";
@@ -291,7 +281,6 @@ public abstract class VoteGuesser : RoleBase
             error = GetString("GuessErrorCannotGuess");
             return false;
         }
-        // 自分への投票で選んでいる途中なら止める
         selecting = false;
         targetForRole = null;
         targetGuess = target;
@@ -453,12 +442,10 @@ public abstract class VoteGuesser : RoleBase
 
                 if (index >= targetList.Count - 1 && (PageNo > 1 || indexRole < roleList.Count - 1))
                 {
-                    //次ページ表示
                     role = CustomRoles.DummyNext;
                 }
                 else if (indexRole >= roleList.Count)
                 {
-                    //無効分
                     role = CustomRoles.NotAssigned;
                 }
                 else

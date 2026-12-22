@@ -870,7 +870,6 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRol
 
         if (reporter == null || reporter.PlayerId != Player.PlayerId) return false;
 
-        // 緊急会議ボタンは別の設定で止める
         if (target == null || !OptionDisableReport.GetBool()) return false;
 
         reason = DontReportReason.CantUseButton;

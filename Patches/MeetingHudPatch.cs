@@ -64,7 +64,6 @@ public static partial class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない！ => {suspectPlayerId}", nameof(CastVotePatch));
                 return false;
             }
-            // 自分に投票して能力を使う役職
             if (voter.GetRoleClass() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
             {
                 MeetingVoteManager.Instance?.SetVote(srcPlayerId, suspectPlayerId, isoverride: false);
@@ -167,7 +166,6 @@ public static partial class MeetingHudPatch
                 Sending.OnStartMeeting();
                 Modules.ExileScreenText.ClearReserved();
 
-                // 前の会議で追放されたリヴェラーの役職を次の会議(今)から公開
                 Revealer.OnStartMeeting();
             }
             catch (System.Exception ex) { Logger.Exception(ex, "MeetingHud.Start.Prefix"); }
@@ -226,7 +224,6 @@ public static partial class MeetingHudPatch
                 suffixTextMeeting.enabled = false;
                 suffixTextMeeting.text = "";
 
-                // シンクロカラーモード
                 if (Options.IsSyncColorMode && Options.SCM_NothingMeetingNameColor.GetBool()
                     && PlayerControl.LocalPlayer.IsAlive())
                 {
@@ -340,7 +337,6 @@ public static partial class MeetingHudPatch
                 }, 3f, "SetName To Chat");
             }
 
-            // MeetingDisplayText
             var topPlate = MeetingDisplayText.TopPlate();
 
             foreach (var pva in __instance.playerStates)
@@ -354,7 +350,6 @@ public static partial class MeetingHudPatch
 
                 pva.NameText.text = target.GetRealName(isMeeting: true);
 
-                // 役職説明表示
                 if (Main.ShowRoleInfoAtMeeting.Contains(target.PlayerId))
                 {
 
@@ -367,11 +362,6 @@ public static partial class MeetingHudPatch
                 //NameColorManager準拠の処理
                 if (target.AmOwner && AmongUsClient.Instance.IsGameStarted) //変更先が自分自身
                 {
-                    //if (Options.IsONMode && (Main.DefaultRole[pva.PlayerId] != CustomRoles.ONPhantomThief))
-                    //    pva.NameText.color = Utils.GetRoleColor(Main.DefaultRole[pva.PlayerId]);
-                    //else if (Options.IsONMode && (Main.DefaultRole[pva.PlayerId] == CustomRoles.ONPhantomThief))
-                    //    pva.NameText.color = Utils.GetRoleColor(seer.GetCustomRole());
-                    //else
                     pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + PlayerIdTag.Prefix(target.PlayerId) + pva.NameText.text.ApplyNameColorData(seer, target, true);
 
                     (Color c, string t) = (pva.NameText.color, "");
@@ -381,13 +371,6 @@ public static partial class MeetingHudPatch
                 }
                 else
                 {
-                    //if (Options.IsONMode && Main.DefaultRole[seer.PlayerId].IsONImpostor() && Main.DefaultRole[target.PlayerId].IsONImpostor())
-                    //    pva.NameText.color = Utils.GetRoleColor(CustomRoles.ONWerewolf);
-                    //else if (Options.IsONMode && Main.DefaultRole[seer.PlayerId] == CustomRoles.ONPhantomThief && Main.DefaultRole[target.PlayerId].IsONImpostor())
-                    //{ }
-                    //else if (Options.IsONMode && (Main.DefaultRole[target.PlayerId] == CustomRoles.ONPhantomThief))
-                    //{ }
-                    //else
                     pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + PlayerIdTag.Prefix(target.PlayerId) + pva.NameText.text.ApplyNameColorData(seer, target, true);
                 }
 
@@ -408,7 +391,6 @@ public static partial class MeetingHudPatch
                 if (AmongUsClient.Instance.AmHost && topPlate != null && target == topPlate)
                     pva.NameText.text = MeetingDisplayText.AddTo(pva.NameText.text);
             }
-            // 道連れ記載情報破棄
             RevengeTargetPlayer.Clear();
         }
     }
@@ -546,9 +528,7 @@ public static partial class MeetingHudPatch
     {
         foreach (var playerId in playerIds)
         {
-            // 役職による道連れ
             Lovers.VoteSuicide(playerId);
-            //道連れチェック
             RevengeOnExile(playerId, deathReason);
         }
     }
@@ -585,7 +565,6 @@ public static partial class MeetingHudPatch
                 if (picked && !PlayerTraits.NotRevengeTarget(candidate)) TargetList.Add(candidate);
                 continue;
             }
-            // 属性のリベンジャーが、道連れの相手を自分で決めている時
             if (exiledplayer.Is(CustomRoles.Revenger) && Own(AddOnValues.OwnTargets))
             {
                 var to = candidate.GetCustomRole().GetCustomRoleTypes() switch
@@ -600,7 +579,6 @@ public static partial class MeetingHudPatch
             }
             bool Own(string name) => AddOnValues.Bool(exiledplayer, CustomRoles.Revenger, name);
 
-            ///対象とならない人を判定
             // インポスター陣営の場合
             if (exiledplayer.Is(CustomRoleTypes.Madmate) || exiledplayer.Is(CustomRoleTypes.Impostor))
             {
@@ -610,7 +588,6 @@ public static partial class MeetingHudPatch
             // 役職ごとの除外 (背徳者は妖狐を道連れしない など)
             if (!(exiledplayer.GetRoleClass()?.CanRevengeOn(candidate) ?? true)) continue;
 
-            // 第三陣営を道連れするか（設定）
             if (candidate.Is(CustomRoleTypes.Neutral) && !Options.RevengeNeutral.GetBool()) continue;
 
             // 道連れされない印 (チェインシフターなど)
@@ -621,7 +598,6 @@ public static partial class MeetingHudPatch
         if (TargetList == null || TargetList.Count == 0) return null;
         var rand = IRandom.Instance;
         var target = TargetList[rand.Next(TargetList.Count)];
-        // 道連れする側とされる側をセットでリストに追加
         NetworkedPlayerInfo exiledInfo = exiledplayer.Data;
         NetworkedPlayerInfo targetInfo = target.Data;
         RevengeTargetPlayer.Add((exiledInfo, targetInfo));

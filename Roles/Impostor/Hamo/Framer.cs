@@ -59,7 +59,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
     private static bool impostorAware;
 
     private int remaining;
-    // 姿の元にする人
     private byte sourceId;
     // 姿を変えている人 → 元に戻す時刻
     public static readonly Dictionary<byte, float> framed = new();
@@ -117,7 +116,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         remaining--;
         usedSinceMeeting = true;
         framed[target.PlayerId] = Time.time + duration;
-        // インポスターが対象で、自覚できる設定なら本人にも見せる
         var targetSees = impostorAware && target.GetCustomRole().IsImpostor();
         SendOutfit(target, source, targetSees);
         Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} を {source.GetNameWithRole().RemoveHtmlTags()} の姿に変えました(残り{remaining}回)", "Framer");

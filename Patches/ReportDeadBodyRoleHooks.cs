@@ -7,9 +7,7 @@ namespace TownOfHostL;
 
 partial class ReportDeadBodyPatch
 {
-    /// <summary>次の通報を確認なしで通す</summary>
     public static bool ForceReport;
-    /// <summary>会議の始めに出す、会議の名前</summary>
     static (string info, string color)? meetingInfo;
     /// <summary>今の会議の名前 (初手強制会議など)。会議の頭の帯 (通報:〇〇の死体 の所) に出す。会議が終わったら消す</summary>
     public static (string info, string color)? BannerInfo;

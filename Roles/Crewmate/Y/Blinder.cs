@@ -39,9 +39,7 @@ public sealed class Blinder : RoleBase
     }
 
     public static float BlinderVision;
-    // ブラインダー全体で管理するリスト
     public static readonly HashSet<byte> BlindPlayerIdList = new();
-    // ブラインダー個人で見た斬られた対象
     PlayerControl blindPlayer;
 
     private static void SetupOptionItem()

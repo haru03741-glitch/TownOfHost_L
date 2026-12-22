@@ -20,7 +20,6 @@ public sealed class MusicTrack
     public MusicScene[] Scenes { get; init; }
     /// <summary>曲ごとの音量 (0〜1)。曲どうしの大きさの差を揃えるために使う</summary>
     public float Volume { get; init; }
-    /// <summary>どこから読んだか (<see cref="MusicLibrary.SelfMade"/> か <see cref="MusicLibrary.PackFileName"/>)</summary>
     public string Origin { get; init; }
     internal Assembly From { get; init; }
     internal string ResourceName { get; init; }
@@ -163,7 +162,7 @@ public static class WavDecoder
         if (new string(r.ReadChars(4)) != "RIFF") throw new InvalidDataException("RIFF ではありません");
         r.ReadInt32();
         if (new string(r.ReadChars(4)) != "WAVE") throw new InvalidDataException("WAVE ではありません");
-        int format = 0, channels = 0, rate = 0, bits = 0;
+        int format = 0, channels = 0, rate = 0, bits = 0, block = 0;
         while (true)
         {
             var id = new string(r.ReadChars(4));
@@ -174,7 +173,7 @@ public static class WavDecoder
                 channels = r.ReadInt16();
                 rate = r.ReadInt32();
                 r.ReadInt32();
-                r.ReadInt16();
+                block = r.ReadUInt16();
                 bits = r.ReadInt16();
                 // WAVE_FORMAT_EXTENSIBLE は中の形の番号を読む
                 if (format == 0xFFFE)
@@ -190,10 +189,51 @@ public static class WavDecoder
             {
                 if (channels <= 0 || rate <= 0) throw new InvalidDataException("fmt が data より後にあります");
                 var bytes = r.ReadBytes(size);
-                return new Pcm { Samples = ToFloat(bytes, format, bits), Channels = channels, Rate = rate };
+                return new Pcm { Samples = format == 0x11 ? FromAdpcm(bytes, channels, block) : ToFloat(bytes, format, bits), Channels = channels, Rate = rate };
             }
             else r.ReadBytes(size + (size & 1));
         }
+    }
+
+    private static readonly int[] AdpcmMove = { -1, -1, -1, -1, 2, 4, 6, 8 };
+    private static readonly int[] AdpcmStep =
+    {
+        7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143,
+        157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552,
+        1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487,
+        12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
+    };
+
+    // IMA ADPCM (4 ビット・大きさは 16 ビットの 1/4)。かたまりごとに、チャンネルの頭 (最初の値と刻み) の後へ 4 バイト (8 標本) ずつ交互に並ぶ
+    private static float[] FromAdpcm(byte[] b, int channels, int block)
+    {
+        if (block <= 4 * channels) throw new InvalidDataException("ADPCM のかたまりの大きさがおかしい");
+        int per = (block - 4 * channels) * 2 / channels + 1;
+        int full = b.Length / block, rest = b.Length % block;
+        int last = rest > 4 * channels ? (rest - 4 * channels) / (4 * channels) * 8 + 1 : 0;
+        var f = new float[(full * per + last) * channels];
+        for (int n = 0; n < full + (last > 0 ? 1 : 0); n++)
+        {
+            int at = n * block, start = n * per, count = n < full ? per : last;
+            for (int c = 0; c < channels; c++)
+            {
+                int head = at + 4 * c;
+                int value = (short)(b[head] | b[head + 1] << 8), step = Math.Min((int)b[head + 2], 88);
+                f[start * channels + c] = value / 32768f;
+                for (int i = 0; i < count - 1; i++)
+                {
+                    int code = b[at + 4 * channels + i / 8 * 4 * channels + 4 * c + i % 8 / 2] >> (i & 1) * 4 & 15;
+                    int size = AdpcmStep[step], diff = size >> 3;
+                    if ((code & 1) != 0) diff += size >> 2;
+                    if ((code & 2) != 0) diff += size >> 1;
+                    if ((code & 4) != 0) diff += size;
+                    value = Math.Clamp((code & 8) != 0 ? value - diff : value + diff, short.MinValue, short.MaxValue);
+                    step = Math.Clamp(step + AdpcmMove[code & 7], 0, 88);
+                    f[(start + 1 + i) * channels + c] = value / 32768f;
+                }
+            }
+        }
+        return f;
     }
 
     private static float[] ToFloat(byte[] b, int format, int bits)

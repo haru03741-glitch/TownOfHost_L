@@ -52,7 +52,6 @@ public sealed class Mafia : RoleBase, IImpostor
     public bool CanUseKillButton()
     {
         if (PlayerState.AllPlayerStates == null) return false;
-        // 決めた日数が過ぎたら、インポスターの数に関わらずキルできる
         if (OptionCanKillDay.GetInt() > 0 && MeetingStates.Day > OptionCanKillDay.GetInt()) return true;
         //マフィアを除いた生きているインポスターの人数  Number of Living Impostors excluding mafia
         int livingImpostorsNum = 0;

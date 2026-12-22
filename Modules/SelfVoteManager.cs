@@ -7,9 +7,6 @@ namespace TownOfHostL.Modules
 {
     public static class SelfVoteManager
     {
-        ///<summary>
-        ///MeetingVoteManagerのSkip
-        ///</summary>
         public static byte SkipId = Skip;
         public static Dictionary<byte, bool> CheckVote = new();
         [Attributes.GameModuleInitializer]

@@ -21,7 +21,6 @@ public static class Guarding
 
     private static List<byte> playerIdList = new();
 
-    // 使ったガードの数
     private static readonly Dictionary<byte, int> used = new();
 
     public static void SetupCustomOption()
@@ -42,7 +41,6 @@ public static class Guarding
         CustomRoleManager.AddKillGuard(100, OnCheckMurder);
     }
 
-    /// <summary>残りのガードの回数</summary>
     private static int Left(PlayerControl pc) => playerIdList.Contains(pc.PlayerId)
         ? AddOnValues.Total(pc, CustomRoles.Guarding, AddOnValues.Guards) - used.GetValueOrDefault(pc.PlayerId) : 0;
 
@@ -53,7 +51,6 @@ public static class Guarding
     {
         (var killer, var target) = info.AttemptTuple;
         if (Left(target) <= 0) return false;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return false;
 
         killer.RpcProtectedMurderPlayer(target);

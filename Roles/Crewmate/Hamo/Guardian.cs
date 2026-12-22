@@ -84,7 +84,6 @@ public sealed class Guardian : RoleBase, ISelfVoter
         return GuessShield.Mode.None;
     }
 
-    // 現在守護モード中かどうか
     private bool isGuardMode;
     // 現在守っている対象と、残り会議数のペア
     private readonly Dictionary<byte, int> guardedTargets = new();
@@ -104,7 +103,6 @@ public sealed class Guardian : RoleBase, ISelfVoter
         if (!Canuseability()) return true;
         if (!Is(voter)) return true;
 
-        // 自投票 => 守護モードのON/OFF切り替え
         if (CheckSelfVoteMode(Player, votedForId, out var status))
         {
             if (status is VoteStatus.Self)
@@ -180,7 +178,6 @@ public sealed class Guardian : RoleBase, ISelfVoter
         Utils.SendMessage(
             string.Format(GetString("Guardian.StartGuarding"), target.ColoredName()),
             Player.PlayerId);
-        // 守った対象には即座に通知する
         Utils.SendMessage(GetString("Guardian.YouAreGuarded"), targetId);
 
         Utils.AddGameLog("Guardian",

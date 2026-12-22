@@ -45,7 +45,6 @@ static class VentEnterTask
     }
     public static bool HaveTask(PlayerControl pc) => PlayerIdList.Contains(pc.PlayerId);
     public static int NowTaskCountNow(byte id) => taskCountNow[id];
-    public static Vent NowVentTaskData(byte id) => nowVTask[id];
 
     public static (int complete, int total) TaskWinCountData()
     {
@@ -92,7 +91,6 @@ static class VentEnterTask
 
             nowVTask[playerId] = SetTask(player);
 
-            // マッドのタスク完了
             MadConnecter.OnCompleteVentTask(player);
 
             NotifyRoles(SpecifySeer: player);

@@ -41,7 +41,6 @@ public static class StreamHub
         DockY = config.Bind("Stream", "DockY", -1f);
     }
 
-    /// <summary>大きさの選択肢 (%)。操作盤のボタンで順に回す</summary>
     public static readonly int[] Scales = { 80, 100, 125, 150 };
 
     static bool AmHost => AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
@@ -107,7 +106,6 @@ public static class StreamHub
         }
         while (YouTubeChat.TryDequeue(out var c))
         {
-            // 使う物が無い間に届いた分は溜めずに捨てる
             if (!wanted) continue;
             try { Deliver(c); }
             catch (Exception ex) { Logger.Exception(ex, nameof(StreamHub)); }
@@ -251,7 +249,6 @@ public readonly struct ViewerLook
         }
     }
 
-    /// <summary>3 人に 2 人くらいは帽子をかぶる</summary>
     public string HatId
     {
         get

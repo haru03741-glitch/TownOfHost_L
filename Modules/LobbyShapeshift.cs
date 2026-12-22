@@ -26,7 +26,6 @@ public static class LobbyShapeshift
     private const float PressCooldown = 1.5f;
     // ペットを付け直すまでの待ち。演出の終わりに本編が変身先の外見を着せ直すので、その後に送る
     private const float PetFixDelay = 1.3f;
-    // 全員分を合わせた送信の間隔
     private const float SendInterval = 0.2f;
     // 入ってきた人に変身中の人の分を送り直すまでの待ち (入室の直後はデータを受け取りきっていない)
     private const float JoinResendDelay = 3f;

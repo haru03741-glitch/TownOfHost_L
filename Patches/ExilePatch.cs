@@ -114,7 +114,6 @@ namespace TownOfHostL
             if (AmongUsClient.Instance.AmHost)
             {
                 if (CustomWinnerHolder.WinnerTeam is not CustomWinner.Default) return;
-                // ランダムスポーン
                 switch (GameMap.Base)
                 {
                     case MapNames.Skeld:

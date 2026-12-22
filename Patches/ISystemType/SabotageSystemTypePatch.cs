@@ -49,7 +49,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         bool allowed;
         if (roleClass is IKiller killer)
         {
-            //そもそもサボタージュボタン使用不可ならサボタージュ不可
             if (!killer.CanUseSabotageButton()) return false;
             //その他処理が必要であれば処理
             allowed = roleClass.OnInvokeSabotage(nextSabotage);
@@ -62,7 +61,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (allowed && TownOfHostL.Roles.AddOns.Common.MechanicalDeafness.TryReroll(player, nextSabotage, IsDisabledType)) return false;
         return allowed;
     }
-    /// <summary>設定で無効にした種類のサボタージュか</summary>
     private static bool IsDisabledType(SystemTypes type) => type switch
     {
         SystemTypes.Reactor or SystemTypes.Laboratory or SystemTypes.HeliSabotage => Options.DisableSabotageReactor.GetBool(),
@@ -87,7 +85,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         {
             return;
         }
-        // サボタージュクールダウンを変更
         __instance.Timer = modifiedCooldownSec;
         __instance.IsDirty = true;
     }

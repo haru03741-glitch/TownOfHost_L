@@ -12,7 +12,6 @@ public static class DoorsReset
     [GameModuleInitializer]
     public static void Initialize()
     {
-        // AirshipとPolusとFungle以外は非対応
         switch (GameMap.Base)
         {
             case MapNames.Skeld:
@@ -37,7 +36,6 @@ public static class DoorsReset
         logger.Info($"初期化: [ {isEnabled}, {mode} ]");
     }
 
-    /// <summary>設定に応じてドア状況をリセット</summary>
     public static void ResetDoors()
     {
         if (!isEnabled || DoorsSystem == null)
@@ -54,7 +52,6 @@ public static class DoorsReset
             default: logger.Warn($"無効なモード: {mode}"); break;
         }
     }
-    /// <summary>マップ上の全ドアを開放</summary>
     private static void OpenAllDoors()
     {
         foreach (var door in ShipStatus.Instance.AllDoors)
@@ -63,7 +60,6 @@ public static class DoorsReset
         }
         DoorsSystem.IsDirty = true;
     }
-    /// <summary>マップ上の全ドアを閉鎖</summary>
     private static void CloseAllDoors()
     {
         foreach (var door in ShipStatus.Instance.AllDoors)
@@ -72,7 +68,6 @@ public static class DoorsReset
         }
         DoorsSystem.IsDirty = true;
     }
-    /// <summary>マップ上の全ドアをランダムに開閉</summary>
     private static void OpenOrCloseAllDoorsRandomly()
     {
         foreach (var door in ShipStatus.Instance.AllDoors)
@@ -97,7 +92,6 @@ public static class DoorsReset
     /// <returns>リセット対象ならtrue</returns>
     private static bool IsValidDoor(OpenableDoor door)
     {
-        // エアシラウンジトイレとPolus除染室のドアは対象外
         if (door.Room is SystemTypes.Lounge or SystemTypes.Decontamination)
         {
             return false;

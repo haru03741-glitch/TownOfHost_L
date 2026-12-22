@@ -31,21 +31,18 @@ public static partial class TitleSystem
         static Page page;
         static bool open;
 
-        // 相手と持ち物
         static byte partnerId = byte.MaxValue;
         static string partnerFc = "", partnerName = "";
         static List<Title> mine, theirs;
         static bool loading;
         static int selMine = -1, selTheirs = -1, nMine = 1, nTheirs = 1, pageMine, pageTheirs;
 
-        // 今の交換
         static TradeView trade;
         static float confirmAt, expiresAt;
         static string status = "";
         static bool busy;   // 鯖へ送っている間 (ボタンを押せない)
         static TextMeshPro countdownText, expiresText;
 
-        // 見張り
         static float nextPoll;
         static string dismissedId = "";
 
@@ -54,7 +51,6 @@ public static partial class TitleSystem
         static string slipId = "";
         static readonly List<int> slipSlots = new();
 
-        // ロビーの左下の紙片
         static GameObject tab;
         static readonly List<int> tabSlots = new();
 
@@ -64,9 +60,6 @@ public static partial class TitleSystem
         static string LocalFcOrEmpty => PlayerControl.LocalPlayer ? FriendCodeOf(PlayerControl.LocalPlayer) : "";
         static bool Usable => IsConfigured && GameStates.IsLobby && PlayerControl.LocalPlayer && HudManager.Instance && LocalFcOrEmpty.Length > 0;
 
-        // =================================================================
-        //  開く・閉じる
-        // =================================================================
         public static bool Open()
         {
             if (!Usable) return false;
@@ -109,9 +102,7 @@ public static partial class TitleSystem
             expiresAt = Time.unscaledTime + t.ExpiresMs / 1000f;
         }
 
-        // =================================================================
         //  毎フレーム (HudManager.Update から)
-        // =================================================================
         internal static void Update()
         {
             if (!Usable)
@@ -173,9 +164,6 @@ public static partial class TitleSystem
             Rebuild();
         }
 
-        // =================================================================
-        //  作り直し
-        // =================================================================
         static void Clear()
         {
             if (slots.Count > 0) SettingsUI.UiActions.Release(slots);
@@ -311,7 +299,6 @@ public static partial class TitleSystem
         static void Column(float x, Color ink, string head, List<Title> list, int sel, int count, int pageNo,
             Action<int> pick, Action<int> setCount, Action<int> setPage)
         {
-            // 見出しの版
             var hb = Print.Block(content, new Vector2(x, 1.12f), new Vector2(ColW, 0.55f), ink, 6, x < 0 ? -0.8f : 0.8f);
             int pages = list == null || list.Count == 0 ? 1 : (list.Count + RowsPerPage - 1) / RowsPerPage;
             var ht = Print.Text(hb.transform, head, new Vector2(-ColW / 2f + 0.2f, 0f), 2.3f, Print.TextOn(ink), 7, TextAlignmentOptions.Left, ColW - (pages > 1 ? 2.1f : 0.4f), 0.5f, true);
@@ -424,7 +411,6 @@ public static partial class TitleSystem
                 Print.Fit(st, 1.1f, 1.6f);
             }
 
-            // ボタン
             string yes = null;
             if (t.Incoming) yes = GetString("Title.UiAccept");
             else if (t.Stage == "accepted" && !t.Confirmed) yes = GetString("Title.UiConfirm");
@@ -470,9 +456,7 @@ public static partial class TitleSystem
             UiCancel(Say);
         }
 
-        // =================================================================
         //  部品 (押せる所・刷ったボタン)
-        // =================================================================
         static void Hit(Transform parent, Vector2 c, Vector2 size, Action click, float z, Action<bool> hover = null, List<int> owner = null)
         {
             var ctx = new SettingsUI.BuildCtx(owner ?? slots, parent.gameObject.layer);
@@ -512,9 +496,7 @@ public static partial class TitleSystem
             }, owner);
         }
 
-        // =================================================================
         //  届いた申し込みの札 (画面を閉じている時・上の真ん中)
-        // =================================================================
         static void ShowSlip(TradeView t)
         {
             if (slip && slipId == t.Id) return;
@@ -549,9 +531,7 @@ public static partial class TitleSystem
             slipId = "";
         }
 
-        // =================================================================
         //  ロビーの左下の紙片 (押すと開く)
-        // =================================================================
         static float placedAspect;
         static void UpdateTab()
         {

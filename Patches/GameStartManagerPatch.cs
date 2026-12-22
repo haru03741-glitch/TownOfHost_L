@@ -56,13 +56,11 @@ namespace TownOfHostL
                 if (__instance == null) return;
                 // 本編の最低人数 (4 人) を外す。本編のかくれんぼでは、鬼の数の絞り (VanillaHnsRules) も合わせて外している
                 __instance.MinPlayers = 1;
-                // フリープレイではロビー用の表示が無い
                 if (__instance.GameRoomNameCode == null) return;
                 try
                 {
 
                     __instance.GameRoomNameCode.text = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
-                    // Reset lobby countdown timer
                     timer = 600f;
 
                     HideName = Object.Instantiate(__instance.GameRoomNameCode, __instance.GameRoomNameCode.transform);
@@ -133,7 +131,6 @@ namespace TownOfHostL
                     // フリープレイではロビー用の表示が無い (毎フレーム例外を出さない)
                     if (__instance == null || __instance.GameRoomNameCode == null) return;
 
-                    // Lobby code
                     if (DataManager.Settings.Gameplay.StreamerMode)
                     {
                         __instance.GameRoomNameCode.color = new(__instance.GameRoomNameCode.color.r, __instance.GameRoomNameCode.color.g, __instance.GameRoomNameCode.color.b, 0);
@@ -190,7 +187,6 @@ namespace TownOfHostL
                         }
                     }
 
-                    // Lobby timer
                     if (!AmongUsClient.Instance.AmHost || !GameData.Instance || AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
                     {
                         return;
@@ -201,7 +197,6 @@ namespace TownOfHostL
                     int seconds = (int)timer % 60;
                     string countDown = timer <= 60f ? $"(<color=#ff5050>{minutes:00}:{seconds:00}</color>)" : $"({minutes:00}:{seconds:00})";
 
-                    // タイマーテキスト
                     if (__instance.StartButton != null && __instance.StartButton.buttonText != null)
                     {
                         // 自動スタートが ON なら、時間の下に自動スタートまでの残りを小さく出す

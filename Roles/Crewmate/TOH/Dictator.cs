@@ -38,7 +38,6 @@ public sealed class Dictator : RoleBase
     {
         if (!Is(voter)) return true;
         abilityArmed = false;
-        // 自投票を使わない設定なら、ふつうの投票がそのまま能力になる
         if (!OptionSelfVote.GetBool())
         {
             abilityArmed = Player.IsAlive() && SelfVoteManager.Canuseability();

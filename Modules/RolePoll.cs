@@ -88,9 +88,6 @@ public static class RolePoll
         return ((int)res.StatusCode, error, poll);
     }
 
-    // =====================================================================
-    //  文を作る
-    // =====================================================================
     static string Mark(Poll p, int i) => p.Mine.TryGetValue(i, out var v)
         ? v switch { 1 => "<color=#7cff7c>◎</color>", -1 => "<color=#ff7c7c>×</color>", _ => "<color=#cccccc>△</color>" }
         : "<color=#ffd27c>□</color>";
@@ -142,9 +139,6 @@ public static class RolePoll
         return sb.ToString();
     }
 
-    // =====================================================================
-    //  /rolepoll
-    // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(PlayerControl.LocalPlayer)), null, msg => RunOnMain(() => HostNote.Post(msg)));

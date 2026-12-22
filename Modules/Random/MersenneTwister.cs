@@ -52,13 +52,11 @@ public class MersenneTwister : IRandom
     public MersenneTwister() : this((int)DateTime.UtcNow.Ticks) { }
     public MersenneTwister(int seed)
     {
-        // init_genrand
         mt[0] = (uint)seed;
         for (mti = 1; mti < N; mti++)
             mt[mti] = 1812433253U * (mt[mti - 1] ^ (mt[mti - 1] >> 30)) + (uint)mti;
     }
 
-    // genrand_int32
     public uint Next()
     {
         if (mti >= N) Twist();

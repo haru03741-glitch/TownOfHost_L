@@ -138,7 +138,6 @@ public class Watchdog : MonoBehaviour
             else if (GameStates.IsLobby) state = "Lobby";
             else if (GameStates.IsInGame) state = "Game";
             else state = "Other";
-            // ロビーで公開を切り替えた分も拾う
             if (wantHost && c != null && c.AmHost && GameStates.IsLobby) wantPublic = c.IsGamePublic;
             Directory.CreateDirectory(Dir);
             File.WriteAllText(HeartbeatPath, $"pid={Environment.ProcessId} state={state} want={(wantHost ? 1 : 0)} pub={(wantPublic ? 1 : 0)}");

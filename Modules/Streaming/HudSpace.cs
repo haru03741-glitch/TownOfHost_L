@@ -57,7 +57,6 @@ public sealed class HudSpace
         return true;
     }
 
-    /// <summary>画面の左下からの画素の座標を、根の中の座標にする</summary>
     public Vector3 Px(float x, float y, float z = 0f) => Fx.V3(x - ScreenW / 2f, y - ScreenH / 2f, z);
 
     public void Destroy()

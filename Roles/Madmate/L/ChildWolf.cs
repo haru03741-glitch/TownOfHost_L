@@ -65,7 +65,6 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     private bool cooldownOnSpawn;
     private int killsLeft;
 
-    /// <summary>親狼の設定の中に、子狼の設定を作る</summary>
     public static void SetupChildOptions(SimpleRoleInfo roleInfo)
     {
         OptionTasks = IntegerOptionItem.Create(roleInfo, OptionName.ChildWolfTasks, new(0, 99, 1), 6, false).KeepRule()
@@ -114,7 +113,6 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     {
         if (!AmongUsClient.Instance.AmHost || parentDied) return;
         parentDied = true;
-        // 子育てが足りないまま親がいなくなった
         noAbility = raised < ParentWolf.RaisesNeeded;
         Logger.Info($"{why} (子育て {raised}/{ParentWolf.RaisesNeeded})", nameof(ChildWolf));
     }

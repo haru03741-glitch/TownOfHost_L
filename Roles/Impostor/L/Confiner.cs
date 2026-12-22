@@ -48,7 +48,6 @@ public sealed class Confiner : RoleBase, IImpostor
     private SystemTypes targetRoom;
     // 閉めを解く時刻 (Time.time)
     private float releaseAt;
-    // 閉められなかった時に、名前の下へ出す知らせを消す時刻
     private float failNoticeUntil;
 
     private static void SetupOptionItem()

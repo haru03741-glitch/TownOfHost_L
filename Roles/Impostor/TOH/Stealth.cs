@@ -46,13 +46,11 @@ public sealed class Stealth : RoleBase, IImpostor
     private float darkenTimer;
     /// <summary>今暗転させているプレイヤー 暗転効果が発生してないときはnull</summary>
     private PlayerControl[] darkenedPlayers;
-    /// <summary>暗くしている部屋</summary>
     private SystemTypes? darkenedRoom = null;
 
     // 守りでキルが止められた時は暗くしない (キルが成立した時だけ)
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        // 普通のキルじゃないならreturn
         if (!AmongUsClient.Instance.AmHost || info.IsSuicide || info.IsAccident || info.IsFakeSuicide)
         {
             return;
@@ -114,7 +112,6 @@ public sealed class Stealth : RoleBase, IImpostor
         // 誰かを暗転させているとき
         if (darkenedPlayers != null)
         {
-            // タイマーを減らす
             darkenTimer -= Time.fixedDeltaTime;
             // タイマーが0になったらみんなの視界を戻してタイマーと暗転プレイヤーをリセットする
             if (darkenTimer <= 0)

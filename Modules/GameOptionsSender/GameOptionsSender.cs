@@ -44,10 +44,8 @@ using InnerNet;
             protected virtual bool ShouldSend(Il2CppStructArray<byte> optionArray) => true;
             /// <summary>送り終えた設定のバイト列 (送る途中で例外になった時は呼ばない)。</summary>
             protected virtual void OnSent(Il2CppStructArray<byte> optionArray) { }
-            /// <summary>記録に出す送り先の名前</summary>
             public virtual string Describe() => GetType().Name;
 
-            /// <summary>組み立て済みの設定を書き出して送る。</summary>
             protected void SendBuiltOptions(IGameOptions opt)
             {
                 var byteArray = Serialize(opt);

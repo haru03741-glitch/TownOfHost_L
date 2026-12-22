@@ -60,7 +60,6 @@ internal sealed unsafe class MediaWriter
     long nextFrame, lastStage = -1;
     readonly long frameDur;
 
-    // インスタントリプレイ
     readonly object segM = new();
     readonly List<Seg> segs = new();
     // 区切りの名前は書き手ごとに分ける (前の書き手が片付けている間に次が始まっても、同じ名前の物を消し合わない)
@@ -76,7 +75,6 @@ internal sealed unsafe class MediaWriter
 
     public bool Segmented => segLen > 0;
     public int State => state;
-    /// <summary>止めた後、書き終えて片付けも済んだか</summary>
     public bool Finished => !th.IsAlive;
     /// <summary>ファイルを閉じた結果 (負 = 閉じられず、再生できない。閉じるまでも負)</summary>
     public int CloseResult { get; private set; } = unchecked((int)0x80004005);

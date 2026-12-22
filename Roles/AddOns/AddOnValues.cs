@@ -33,7 +33,6 @@ public static class AddOnValues
     [Attributes.GameModuleInitializer]
     public static void Init() => Stacked.Clear();
 
-    /// <summary>属性の設定の下に、全体の値を作る</summary>
     public static void SetupShared(CustomRoles addon)
     {
         // ゲッサーの全体の値は、陣営ごとに分けて Guesser が持つ
@@ -41,7 +40,6 @@ public static class AddOnValues
         foreach (var (name, option) in Create(addon, TabGroup.Addons, spawn)) Shared[(addon, name)] = option;
     }
 
-    /// <summary>役職に付ける属性のスイッチの下に、その役職の値を作る</summary>
     public static void SetupForRole(CustomRoles role, CustomRoles addon, TabGroup tab, OptionItem give)
     {
         var values = Create(addon, tab, give);
@@ -93,7 +91,6 @@ public static class AddOnValues
         return made;
     }
 
-    /// <summary>もう付いている属性を、役職のスイッチでも付ける時に覚える</summary>
     public static void NoteGranted(byte playerId, CustomRoles addon, bool alreadyHad)
     {
         if (alreadyHad) Stacked.Add((playerId, addon));

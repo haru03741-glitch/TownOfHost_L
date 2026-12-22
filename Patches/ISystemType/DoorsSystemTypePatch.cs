@@ -40,7 +40,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
         {
             if (mapId == 2)
             {
-                //Polus
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 71, 72);
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 67, 68);
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 64, 66);
@@ -48,7 +47,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
             }
             else if (mapId == 4)
             {
-                //Airship
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 64, 67);
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 71, 73);
                 ShipStatusUpdateSystemPatch.CheckAndOpenDoorsRange(shipStatus, amount, 74, 75);
@@ -58,7 +56,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
             }
             else if (mapId == 5)
             {
-                // Fungle
                 var openedDoorId = amount & DoorsSystemType.IdMask;
                 var openedDoor = shipStatus.AllDoors.FirstOrDefault(door => door.Id == openedDoorId);
                 if (openedDoor == null)

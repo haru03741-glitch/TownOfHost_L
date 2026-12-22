@@ -28,13 +28,10 @@ public sealed class RoleHoldings
 
     // ---- 速さ (Modules.PlayerSpeed) ----
 
-    /// <summary>止める。役職が外れる時に外す</summary>
     public void Freeze(byte playerId, string key) => HoldSpeed(playerId, key, () => PlayerSpeed.Freeze(playerId, key));
     /// <summary>部屋の設定の代わりの速さにする。役職が外れる時に外す</summary>
     public void OverrideSpeed(byte playerId, string key, float speed) => HoldSpeed(playerId, key, () => PlayerSpeed.Override(playerId, key, speed));
-    /// <summary>速さに倍率を掛ける。役職が外れる時に外す</summary>
     public void MultiplySpeed(byte playerId, string key, float rate) => HoldSpeed(playerId, key, () => PlayerSpeed.Multiply(playerId, key, rate));
-    /// <summary>速さに足す。役職が外れる時に外す</summary>
     public void AddSpeed(byte playerId, string key, float amount) => HoldSpeed(playerId, key, () => PlayerSpeed.Add(playerId, key, amount));
 
     /// <summary>この役職が付けた速さの修飾を外す (設定の送り直しは呼び元が決める)</summary>
@@ -43,7 +40,6 @@ public sealed class RoleHoldings
         PlayerSpeed.Remove(playerId, key);
         speeds.Remove((playerId, key));
     }
-    /// <summary>この役職がこの鍵で付けた修飾を、全員から外す</summary>
     public void RemoveSpeedFromAll(string key)
     {
         PlayerSpeed.RemoveFromAll(key);
@@ -72,7 +68,6 @@ public sealed class RoleHoldings
         NameColorManager.Add(seerId, targetId, colorCode);
         nameColors[(seerId, targetId)] = colorCode;
     }
-    /// <summary>この役職が付けた名前の色を外す</summary>
     public void RemoveNameColor(byte seerId, byte targetId)
     {
         if (!nameColors.Remove((seerId, targetId))) return;

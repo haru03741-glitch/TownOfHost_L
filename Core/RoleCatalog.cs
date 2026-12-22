@@ -7,7 +7,6 @@ using TownOfHostL.Roles.AddOns;
 
 namespace TownOfHostL.Core;
 
-/// <summary>1 つの役職の分類・陣営・色。起動後は変わらない。</summary>
 public sealed class RoleDef
 {
     public readonly CustomRoles Role;
@@ -40,7 +39,6 @@ public static class RoleCatalog
 {
     private const CustomRoleTypes Crew = CustomRoleTypes.Crewmate;
 
-    /// <summary>役職クラスも属性の定義も持たない役職の陣営・色・分類</summary>
     private static readonly (CustomRoles role, CustomRoleTypes team, string color, RoleFlags flags)[] Unclassed =
     {
         (CustomRoles.NotAssigned, Crew, "#ffffff", RoleFlags.None),
@@ -52,7 +50,6 @@ public static class RoleCatalog
 
         (CustomRoles.Archenemy, Crew, "#ff6347", RoleFlags.FirstWriteAddOn | RoleFlags.TasksNotCountedForWin | RoleFlags.NoTeamWin),
 
-        // HideAndSeek
         (CustomRoles.HASFox, CustomRoleTypes.Neutral, "#e478ff", RoleFlags.NoTasks | RoleFlags.NotCounted),
         (CustomRoles.HASTroll, CustomRoleTypes.Neutral, "#00ff00", RoleFlags.NoTasks | RoleFlags.NotCounted),
         (CustomRoles.HASPortalMaker, CustomRoleTypes.Crewmate, "#9b5cff", RoleFlags.NoTasks | RoleFlags.NotCounted),
@@ -61,7 +58,6 @@ public static class RoleCatalog
         // タスクバトル (TownOfHost-K が元・TownOfHost-hamo 経由)
         (CustomRoles.TaskPlayerB, Crew, "#87cffa", RoleFlags.None),
 
-        // CatchCat
         (CustomRoles.CCRedLeader, CustomRoleTypes.Impostor, "#ff0000", RoleFlags.CCLeader),
         (CustomRoles.CCBlueLeader, Crew, "#00b4eb", RoleFlags.CCLeader),
         (CustomRoles.CCYellowLeader, Crew, "#f8cd46", RoleFlags.CCLeader),

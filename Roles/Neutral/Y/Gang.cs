@@ -29,7 +29,6 @@ public sealed class Gang : RoleBase, IAdditionalWinner
         () => HasTask.ForRecompute
     )
     {
-        //他視点用のMarkメソッド登録
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
     private static HashSet<Gang> Gangs = new(15);

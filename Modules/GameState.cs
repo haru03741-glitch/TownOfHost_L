@@ -240,7 +240,6 @@ public partial class TaskState
     {
         Logger.Info($"{player.GetNameWithRole()}: UpdateTask", "TaskState.Update");
 
-        //初期化出来ていなかったら初期化
         if (AllTasksCount == -1) Init(player);
 
         if (!hasTasks) return;

@@ -100,7 +100,6 @@ namespace TownOfHostL.Roles.Neutral
         public override bool OnCheckMurderAsTarget(MurderInfo info)
         {
             (var killer, var target) = info.AttemptTuple;
-            // 直接キル出来る役職チェック
             if (killer.GetCustomRole().IsDirectKillRole()) return true;
 
             int chance = IRandom.Instance.Next(1, 101);

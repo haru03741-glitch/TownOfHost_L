@@ -81,8 +81,6 @@ public static partial class Camouflage
 
         if (isCamouflage)
         {
-            //コミュサボ中
-
             //死んでいたら処理しない
             if (PlayerState.GetByPlayerId(id).IsDead) return;
         }

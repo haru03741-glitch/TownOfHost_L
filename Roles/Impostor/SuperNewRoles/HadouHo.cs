@@ -219,7 +219,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
 
         if (!IsCharging && !ShowBeamMark) beam?.TrackDirection();
         beam?.Tick();
-        // ビームが消えた後も、当たった人を順に倒し終える
         KillNextHit();
         if (ShowBeamMark && Player.IsAlive()) ApplyBeamHit();
         if (IsCharging)

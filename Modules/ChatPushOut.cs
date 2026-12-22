@@ -163,7 +163,6 @@ public static class ChatPushOut
         Utils.SendMessageAutoSplit(sb.ToString().TrimEnd('\n'), true, $"<color=#aaaaff><link=\"{Marker}\">{GetString("ChatPushOut.Title")}</link></color>", sendTo, formatTag: "");
     }
 
-    // 押し出しの送り直しの見出しの目印
     private const string Marker = "tohl-po";
 
     /// <summary>押し出しの空白か、送り直しのまとめか (名前の欄か本文のどちらかに入っている)</summary>

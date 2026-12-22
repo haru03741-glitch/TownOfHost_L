@@ -37,16 +37,12 @@ namespace TownOfHostL
         {
             PlayerControl playerControl = pc.Object;
 
-            // 前半，Mod独自の処理
-
             // カスタムロールを元にベントを使えるか判定
             // エンジニアベースの役職は常にtrue
             couldUse = playerControl.CanUseImpostorVentButton() || (pc.Role.Role == RoleTypes.Engineer && pc.Role.CanUse(__instance.Cast<IUsable>()));
-            // ベントのボタンを押せない役職
             if (playerControl.GetRoleClass()?.CanClickUseVentButton == false) couldUse = false;
 
             canUse = couldUse;
-            // カスタムロールが使えなかったら使用不可
             if (!canUse)
             {
                 return false;
@@ -56,7 +52,6 @@ namespace TownOfHostL
             // ここからバニラ処理の置き換え
 
             IUsable usableVent = __instance.Cast<IUsable>();
-            // ベントとプレイヤーの間の距離
             float actualDistance = float.MaxValue;
 
             couldUse =
@@ -68,7 +63,6 @@ namespace TownOfHostL
                 playerControl.IsAlive() &&
                 (playerControl.CanMove || playerControl.inVent);
 
-            // ベント掃除のチェック
             if (ShipStatus.Instance.Systems.TryGetValue(SystemTypes.Ventilation, out var systemType))
             {
                 VentilationSystem ventilationSystem = systemType.TryCast<VentilationSystem>();

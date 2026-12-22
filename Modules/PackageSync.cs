@@ -224,7 +224,6 @@ public static class PackageSync
                 if (!IsSafe(rel) || !entries.ContainsKey(rel)) throw new InvalidDataException($"bad manifest entry: {rel}");
                 if (!File.Exists(FullPath(rel)) || HashFile(FullPath(rel)) != hash) plan.Add(rel);
             }
-            // 前の配布物にあって今の配布物に無い物
             var stale = prev == null
                 ? new List<string>()
                 : prev.Files.Keys.Where(k => IsSafe(k) && !next.Files.ContainsKey(k) && File.Exists(FullPath(k))).ToList();

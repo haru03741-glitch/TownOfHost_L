@@ -358,7 +358,6 @@ internal sealed class SectionPage
 
     private static Color UndoColor => OptHistory.Any ? Color.white : OptEditor.Dim;
 
-    // 見出しを欄の上端へ
     private void Jump(int n)
     {
         if (n < 0 || n >= _entries.Count || _list == null) return;
@@ -454,7 +453,6 @@ internal sealed class SectionPage
     {
         if (!Built) return;
         _preview?.Refresh();
-        // 自分の行を押して値を書き換えている最中は、その後始末が行う
         if (OptEditor.Busy > 0) return;
         if (_topKey != null && _topKey() != _builtTopKey) { Rebuild(); return; }
         int k = 0;

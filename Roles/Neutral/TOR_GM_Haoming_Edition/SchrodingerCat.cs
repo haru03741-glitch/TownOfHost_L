@@ -70,9 +70,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     public static bool RevengeOnExile;
     static int taskTrigger;
 
-    /// <summary>
-    /// 自分をキルしてきた人のロール
-    /// </summary>
     private ISchrodingerCatOwner owner = null;
     private TeamType _team = TeamType.None;
     /// <summary>
@@ -130,9 +127,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     {
         owner?.ApplySchrodingerCatOptions(opt);
     }
-    /// <summary>
-    /// マッド猫用のオプション構築
-    /// </summary>
     public static void ApplyMadCatOptions(IGameOptions opt)
     {
         if (Options.MadmateHasImpostorVision.GetBool())
@@ -150,7 +144,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     {
         var killer = info.AttemptKiller;
 
-        //自殺ならスルー
         if (info.IsSuicide) return true;
 
         // 純愛者の押しはキルでなく恋人にする能力なので、陣営を決めずに純愛者へ任せる。
@@ -166,9 +159,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         }
         return true;
     }
-    /// <summary>
-    /// キルしてきた人に応じて陣営の状態を変える
-    /// </summary>
     private void ChangeTeamOnKill(PlayerControl killer)
     {
         killer.RpcProtectedMurderPlayer(Player);
@@ -205,9 +195,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     {
         SchrodingerCatKiller.FixedUpdate(player);
     }
-    /// <summary>
-    /// キルしてきた人とオプションに応じて名前の色を開示する
-    /// </summary>
     private void RevealNameColors(PlayerControl killer)
     {
         var teamColorCode = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(GetCatColor(Team));
@@ -251,7 +238,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             case TeamType.Pavlov: roleText = "(Pav)" + roleText; break;
         }
 
-        // 色を変更
         roleColor = DisplayRoleColor;
     }
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
@@ -268,7 +254,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     private void ChangeTeamRandomly()
     {
         var rand = IRandom.Instance;
-        // 追加時にキャパ数を変更
         List<TeamType> candidates = new(5)
         {
             TeamType.Crew,
@@ -322,33 +307,20 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     public bool CheckSeeDeathReason(PlayerControl seen) => AmMadmate && Options.MadmateCanSeeDeathReason.GetBool();
     public bool CheckKillFlash(MurderInfo info) => AmMadmate && Options.MadmateCanSeeKillFlash.GetBool();
 
-    /// <summary>
-    /// 陣営状態
-    /// </summary>
     public enum TeamType : byte
     {
-        /// どこの陣営にも属していない状態
         None = 0,
 
         // 10-49 シェリフキルオプションを作成しない変化先
 
-        /// インポスター陣営に所属する状態
         Mad = 10,
         Impostor,
-        /// クルー陣営に所属する状態
         Crew,
 
-        // 50- シェリフキルオプションを作成する変化先
-
-        /// ジャッカル陣営に所属する状態
         Jackal = 50,
-        /// エゴイスト陣営に所属する状態
         Egoist,
-        /// ダークハイド陣営に所属する状態
         DarkHide,
-        /// 鬼陣営に所属する状態
         Ogre,
-        /// パブロフ陣営に所属する状態
         Pavlov,
     }
     public static Color GetCatColor(TeamType catType)

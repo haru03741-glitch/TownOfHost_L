@@ -60,9 +60,6 @@ namespace TownOfHostL.Roles.Impostor
                 .SetValueFormat(OptionFormat.Times);
         }
 
-        ///<summary>
-        ///役職を見る前提条件
-        ///</summary>
         private bool IsAbilityAvailable(PlayerControl target)
         {
             if (Player == null || target == null) return false;
@@ -71,9 +68,6 @@ namespace TownOfHostL.Roles.Impostor
             if (!Player.IsAlive() && Options.GhostCantSeeOtherRoles.GetBool()) return false;
             return true;
         }
-        ///<summary>
-        ///Impostor, Madmateの内通能力
-        ///</summary>
         private bool KnowAllyRole(PlayerControl target)
             => IsAbilityAvailable(target)
             && target.GetCustomRole().GetCustomRoleTypes() switch
@@ -82,17 +76,11 @@ namespace TownOfHostL.Roles.Impostor
                 CustomRoleTypes.Madmate => canSeeMadmates && MyState.GetKillCount(true) >= killCountToSeeMadmates,
                 _ => false,
             };
-        ///<summary>
-        ///幽霊の役職が見えるケース
-        ///</summary>
         private bool KnowDeadRole(PlayerControl target)
             => IsAbilityAvailable(target)
             && !target.IsAlive()
             && (canSeeAllGhostsRoles //全員見える
             || target.GetRealKiller() == Player); //自分でキルした相手
-        ///<summary>
-        ///内通or幽霊
-        ///</summary>
         private bool KnowTargetRole(PlayerControl target)
             => KnowDeadRole(target) || KnowAllyRole(target);
 
@@ -115,7 +103,6 @@ namespace TownOfHostL.Roles.Impostor
             seen ??= seer;
             var mark = new StringBuilder(50);
 
-            // 死亡したLoversのマーク追加
             if (seen.Is(CustomRoles.Lovers) && !seer.Is(CustomRoles.Lovers) && KnowDeadRole(seen))
                 mark.Append(Utils.ColorString(Utils.GetRoleColor(CustomRoles.Lovers), "♡"));
 

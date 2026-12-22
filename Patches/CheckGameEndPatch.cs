@@ -63,14 +63,12 @@ namespace TownOfHostL
             // 役職の無い人を数えて勝ちを決め、ロビーで全員へ役職を送ってホストが切られる (2026-12-08 実機で確認)
             if (GameStates.IsLobby || !AmongUsClient.Instance.IsGameStarted) return false;
 
-            //ゲーム終了判定済みなら中断
             if (predicate == null) return false;
 
             // 役職などが決めた勝ち (廃村以外) を止める。人数・タスク・妨害は各ルールの中で止める
             if (Options.NoGameEndByRole.GetBool()
                 && CustomWinnerHolder.WinnerTeam is not (CustomWinner.Default or CustomWinner.Draw)) return false;
 
-            //ゲーム終了判定
             predicate.Check(out var reason);
             WinTakeOvers.RunOnGameEnd(ref reason);
             // 公証人に公証された人が、その場で勝ちを決めた時は取り消して試合を続ける
@@ -80,7 +78,6 @@ namespace TownOfHostL
             if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default) return false;
 
             Logger.Info($"GameEnd winner: {CustomWinnerHolder.WinnerTeam}, reason: {reason}", "GameEndChecker");
-            //カモフラージュ強制解除
             Main.AllPlayerControls.Do(pc =>
             {
                 Camouflage.RpcSetSkin(false, pc, ForceRevert: true);
@@ -142,8 +139,6 @@ namespace TownOfHostL
                     SetGhostRole(ToGhostImpostor: true);
                     return;
                 }
-                //if (Options.IsONMode && winner == CustomWinner.Crewmate)
-                //    reason = GameOverReason.CrewmatesByVote;
 
                 bool canWin = CustomWinnerHolder.WinnerIds.Contains(pc.PlayerId) ||
                     CustomWinnerHolder.WinnerRoles.Contains(pc.GetCustomRole());
@@ -203,9 +198,7 @@ namespace TownOfHostL
                     var playerInfo = GameData.Instance.GetPlayerById(playerId);
                     // 終了待ちの間に抜けた人は飛ばす (ここで止まると RpcEndGame が呼ばれず試合が終わらない)
                     if (playerInfo == null) continue;
-                    // 蘇生
                     playerInfo.IsDead = false;
-                    // 送信
                     playerInfo.SetDirtyBit(0b_1u << playerId);
                     AmongUsClient.Instance.SendAllStreamedObjects();
                 }
@@ -223,7 +216,6 @@ namespace TownOfHostL
             //}
             //yield return new WaitForSeconds(EndGameDelay);
 
-            // ゲーム終了
             GameManager.Instance.RpcEndGame(reason, false);
           
             //float delay = EndGameDelay;

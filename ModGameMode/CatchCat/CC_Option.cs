@@ -47,7 +47,6 @@ static class Option
     }
     private static void CreateOptions()
     {
-        // 共通設定
         TextOptionItem.Create("CCCommonSetting", TabGroup.ModMainSettings)
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.CatchCat);
@@ -55,7 +54,6 @@ static class Option
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.CatchCat);
 
-        // リーダー設定
         TextOptionItem.Create("CCLeaderSetting", TabGroup.ModMainSettings)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.CatchCat);
@@ -79,7 +77,6 @@ static class Option
             .SetParent(LeaderKilled)
             .SetGameMode(CustomGameMode.CatchCat);
 
-        // 猫設定
         TextOptionItem.Create("CCCatSetting", TabGroup.ModMainSettings)
             .SetColor(Color.gray)
             .SetGameMode(CustomGameMode.CatchCat);
@@ -120,7 +117,6 @@ static class Option
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.CatchCat);
 
-        // 会議表示
         TextOptionItem.Create("CCMeetingDisplay", TabGroup.ModMainSettings)
             .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.CatchCat);

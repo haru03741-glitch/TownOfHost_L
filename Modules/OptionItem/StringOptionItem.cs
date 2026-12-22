@@ -5,11 +5,9 @@ namespace TownOfHostL
 {
     public class StringOptionItem : OptionItem
     {
-        // 必須情報
         public IntegerValueRule Rule;
         public string[] Selections;
 
-        // コンストラクタ
         public StringOptionItem(string name, int defaultValue, TabGroup tab, bool isSingleValue, string[] selections)
         : base(name, defaultValue, tab, isSingleValue)
         {
@@ -53,7 +51,6 @@ namespace TownOfHostL
             return opt;
         }
 
-        // Getter
         public override int GetInt() => Rule.GetValueByIndex(CurrentValue);
         public override float GetFloat() => Rule.GetValueByIndex(CurrentValue);
         public override string GetString()
@@ -74,7 +71,6 @@ namespace TownOfHostL
         public override int GetValue()
             => Rule.RepeatIndex(base.GetValue());
 
-        // Setter
         public override void SetValue(int value, bool doSync = true)
         {
             base.SetValue(Rule.RepeatIndex(value), doSync);

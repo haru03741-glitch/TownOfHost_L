@@ -5,7 +5,6 @@ namespace TownOfHostL
 {
     public class FloatOptionItem : OptionItem
     {
-        // 必須情報
         public FloatValueRule Rule;
         /// <summary>秒の目盛り (0.5 秒刻み・∞) に替える前の目盛り。前の版の保存を読む時に、値を今の目盛りへ読み替える</summary>
         public FloatValueRule LegacyRule;
@@ -27,7 +26,6 @@ namespace TownOfHostL
         public override int FromLegacy(int raw)
             => LegacyRule == null ? raw : Rule.GetNearestIndex(LegacyRule.GetValueByIndex(raw));
 
-        // コンストラクタ
         public FloatOptionItem(string name, float defaultValue, TabGroup tab, bool isSingleValue, FloatValueRule rule)
         : base(name, rule.GetNearestIndex(defaultValue), tab, isSingleValue)
         {
@@ -70,7 +68,6 @@ namespace TownOfHostL
             return opt;
         }
 
-        // Getter
         public override int GetInt() => (int)Rule.GetValueByIndex(CurrentValue);
         public override float GetFloat() => Rule.GetValueByIndex(CurrentValue);
         public override string GetString()
@@ -81,7 +78,6 @@ namespace TownOfHostL
         public override int GetValue()
             => Rule.RepeatIndex(base.GetValue());
 
-        // Setter
         public override void SetValue(int value, bool doSync = true)
         {
             base.SetValue(Rule.RepeatIndex(value), doSync);

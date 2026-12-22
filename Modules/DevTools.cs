@@ -39,7 +39,6 @@ public static class LogFile
     /// <summary>読むログファイル (この起動のログ。作れなかった時は LogOutput.log)。</summary>
     public static string CurrentPath => LogStore.CurrentPath ?? BepInExPath;
 
-    /// <summary>溜まっている行を書き出して、読める状態にする。</summary>
     public static void Flush()
     {
         Logger.FlushSuppressedExceptions();
@@ -124,7 +123,6 @@ public static class DevCommands
         return false;
     }
 
-    /// <summary>/dump [game]</summary>
     public static void Dump(ChatCommandContext c)
     {
         if (c.Arg(1) is "game" or "g")
@@ -190,7 +188,6 @@ public static class DevCommands
         }
     }
 
-    /// <summary>/dev state</summary>
     public static void DevCommand(ChatCommandContext c)
     {
         if (!RequireDeveloper(c)) return;

@@ -138,17 +138,14 @@ class CheckMurderPatch
     {
         (var killer, var target) = info.AttemptTuple;
 
-        // Killerが既に死んでいないかどうか
         if (!killer.IsAlive())
         {
             Logger.Info($"{killer.GetNameWithRole()}は死亡しているためキャンセルされました。", "CheckMurder");
             return false;
         }
-        // targetがキル可能な状態か
         if (
             // PlayerDataがnullじゃないか確認
             target.Data == null ||
-            // targetの状態をチェック
             target.inVent ||
             target.MyPhysics.Animations.IsPlayingEnterVentAnimation() ||
             target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() ||
@@ -157,7 +154,6 @@ class CheckMurderPatch
             Logger.Info("targetは現在キルできない状態です。", "CheckMurder");
             return false;
         }
-        // targetが既に死んでいないか
         if (!target.IsAlive())
         {
             Logger.Info("targetは既に死んでいたため、キルをキャンセルしました。", "CheckMurder");
@@ -257,7 +253,6 @@ class MurderPlayerPatch
             {
                 if (Main.CheckShapeshift.TryGetValue(target.PlayerId, out var shapeshifting) && shapeshifting)
                 {
-                    //シェイプシフト強制解除
                     target.RpcShapeshift(target, false);
                 }
             }
@@ -278,7 +273,6 @@ class MurderPlayerPatch
         // ヴァイパーの死体が溶け切る頃に Data の無い CNO を出さない (出すと客の画面で溶け残る)。
         // 役職の処理が例外で止まっても覚えるよう、先に行う
         if (__instance.Is(RoleTypes.Viper)) DissolveKill.NoteDissolve(DissolveKill.ViperSeconds);
-        // 処理は全てCustomRoleManager側で行う
         CustomRoleManager.OnMurderPlayer(__instance, target);
         // 0.5 秒の間に続いたキルは 1 回の送り直しにまとめる
         AntiBlackout.SetRoleChangeAfterMurder(__instance);
@@ -318,7 +312,6 @@ public static class PlayerControlCheckShapeshiftPatch
         }
         var shapeshifter = __instance;
         var shapeshifting = shapeshifter.PlayerId != target.PlayerId;
-        // 変身したとき一番近い人をマッドメイトにする処理
         if (shapeshifter.CanMakeMadmate() && shapeshifting)
         {
             var sidekickable = shapeshifter.GetRoleClass() as ISidekickable;
@@ -365,7 +358,6 @@ public static class PlayerControlCheckShapeshiftPatch
             shapeshifter.RpcRejectShapeshift();
             return false;
         }
-        // 役職の処理
         var role = shapeshifter.GetRoleClass();
         if (role?.OnCheckShapeshift(target, ref shouldAnimate) == false)
         {
@@ -520,7 +512,6 @@ public static class PlayerControlCheckVanishPatch
             return false;
         }
 
-        // 役職の処理
         var role = phantom.GetRoleClass();
 
         /***************************** 
@@ -529,14 +520,12 @@ public static class PlayerControlCheckVanishPatch
          * 　　ホストは仕様上キルクールは強制されないが、バニラの仕様に合わせセットする
          * ・canResetAbilityCooldown : アビリティクールダウンをリセットするか設定する
          *****************************/
-        // 盗人に能力を盗まれていたら、このボタンは不発
         if (TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(phantom, "ファントムのボタン"))
         {
             if (phantom.PlayerId != PlayerControl.LocalPlayer.PlayerId) CancelVanishForSelf(phantom);
             else phantom.RpcResetAbilityCooldown();
             return false;
         }
-        // ファントムのボタンをワンクリックで使う役職
         if (role is IUsePhantomButton phantomButton && phantomButton.UseOneclickButton)
             return PhantomButton.CheckVanish(phantom, phantomButton);
 
@@ -558,10 +547,8 @@ public static class PlayerControlCheckVanishPatch
                 }
             }
 
-            // キルクールリセット           
             if (killCooldown >= 0f)
                 phantom.SetKillCooldown(killCooldown);
-            // アビリティクールリセット
             if (canResetAbilityCooldown)
             {
                 phantom.RpcResetAbilityCooldown();
@@ -691,23 +678,6 @@ public static class PhantomRoleUseAbilityPatch
         return true;
     }
 
-    private static float GetPhantomDuration()
-    {
-        float duration = 5f;
-        // 鬼の体の差し替えの窓の間は GameManager が無い
-        if (!GameManager.Instance) return duration;
-        var options = GameManager.Instance.LogicOptions;
-        try
-        {
-            var field = options.GetType().GetField("_phantomDuration", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (field != null)
-                duration = (float)field.GetValue(options);
-        }
-        catch
-        {
-        }
-        return duration;
-    }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
 [PatchBundle(PatchBundles.Standard)]
@@ -742,7 +712,6 @@ partial class ReportDeadBodyPatch
         if (target != null && !ForceReport && !SpecialMeeting && Revive.WasRevived(target.PlayerId) && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? true)) return false;
         // 動かした死体を、動かす前の所 (本編の客の画面では覆いの下に残っている) から通報したものは捨てる
         if (AmongUsClient.Instance.AmHost && !ForceReport && !SpecialMeeting && !DeadBodyMover.AllowsReport(__instance, target)) return false;
-        // 分身の死体の通報は捨てて、死体を消す
         if (AmongUsClient.Instance.AmHost && !ForceReport && !SpecialMeeting && !DecoyClone.AllowsReport(__instance, target)) return false;
         // 本人の画面だけ生きている幽霊の通報 (緊急ボタンも) は、会議を開かずに止め役へ回す
         if (AmongUsClient.Instance.AmHost && !ForceReport && TempGhost.TryInterrupt(__instance)) return false;
@@ -752,7 +721,6 @@ partial class ReportDeadBodyPatch
         if (AmongUsClient.Instance.AmHost) SeekerBody.ReleaseAllForMeeting();
         // 復活の SetRole が落ち着く前に会議を開くと、本編の客の会議の画面が壊れる。1 件だけ預かり、落ち着いてから通す
         if (AmongUsClient.Instance.AmHost && Revive.HoldReport(__instance, target)) return false;
-        // 役職の能力で確認なしに会議を開く
         if (ForceReport)
         {
             ForceReport = false;
@@ -778,7 +746,6 @@ partial class ReportDeadBodyPatch
             }, 5f, "Don't Report Mark Remove");
             return false;
         }
-        // Scavenger
         if (target != null && CannotReportByDeadBodyList.Contains(target.PlayerId))
         {
             // 印を外す 5 秒後には static の reporter が次の通報者に替わっているので、今の通報者を写して使う
@@ -834,7 +801,6 @@ partial class ReportDeadBodyPatch
             if (countedSyncButton) Options.UsedButtonCount--;
             return false;
         }
-        // 残りの緊急ボタンの数
         if (target == null)
         {
             var buttonState = PlayerState.GetByPlayerId(__instance.PlayerId);
@@ -883,17 +849,14 @@ partial class ReportDeadBodyPatch
         {
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
 
-            // ブラックアウト
             if (pc.IsAlive())
             {
                 state.IsBlackOut = true;
                 pc.MarkDirtySettings();
             }
 
-            // 最終位置の部屋の取得・記憶
             state.LastRoom = pc.GetPlainShipRoom();
 
-            // 変身解除処理
             if (Main.CheckShapeshift.ContainsKey(pc.PlayerId))
             {
                 Camouflage.RpcSetSkin(Camouflage.IsCamouflage, pc);
@@ -908,7 +871,6 @@ partial class ReportDeadBodyPatch
         try { RoleHooks.ForEachRole(role => role.OnReportDeadBody(__instance, target), "OnReportDeadBody"); }
         finally { CheckMurderPatch.InReportHooks = false; }
 
-        // 役職変更表示のリセット
         Main.ShowChangeMainRole.Clear();
 
         // 会議を開くと決めた後なので、付随の処理の例外で本編の通報まで止めない
@@ -937,11 +899,6 @@ public static class PlayerControlStartMeetingPatch
 {
     public static void Prefix()
     {
-        //foreach (var kvp in PlayerState.AllPlayerStates)
-        //{
-        //    var pc = Utils.GetPlayerById(kvp.Key);
-        //    kvp.Value.LastRoom = pc.GetPlainShipRoom();
-        //}
     }
 }
 
@@ -1012,7 +969,6 @@ class CoEnterVentPatch
     {
         var user = physics.myPlayer;
         if (user == null) return;
-        // 誰かがベントに入った時の処理・今いるベントの記録
         RoleHooks.NowVentId[user.PlayerId] = (byte)id;
         // 死んだ後や会議・追放の演出の間に届いたベントの要求では、役職の能力 (放火魔の焼殺・回数の消費・会議を開くベントなど) を起こさない
         if (!user.IsAlive() || GameStates.InMeetingUntilWrapUp)
@@ -1130,7 +1086,6 @@ class PlayerControlCompleteTaskPatch
     }
     public static void Postfix()
     {
-        //人外のタスクを排除して再計算
         GameData.Instance.RecomputeTaskCounts();
         Logger.Info($"TotalTaskCounts = {GameData.Instance.CompletedTasks}/{GameData.Instance.TotalTasks}", "TaskState.Update");
     }

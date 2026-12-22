@@ -281,7 +281,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         }
         if (NowState is AssassinMeeting.Collected or AssassinMeeting.CallMetting)
         {
-            //_ = new LateTask(() =>
             {
                 if (NowState is AssassinMeeting.Collected)
                 {

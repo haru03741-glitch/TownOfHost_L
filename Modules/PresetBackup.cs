@@ -53,7 +53,6 @@ public static class PresetBackup
         catch (Exception e) { Logger.Warn($"1 日 1 回のバックアップを作れません: {e.Message}", Tag); }
     }
 
-    /// <summary>バックアップを作る。作ったファイルの道を返す</summary>
     public static string Make(string reason)
     {
         Directory.CreateDirectory(Dir);
@@ -152,7 +151,6 @@ public static class PresetBackup
         }
     }
 
-    /// <summary>バックアップのフォルダをエクスプローラーで開く</summary>
     public static void OpenFolder()
     {
         try

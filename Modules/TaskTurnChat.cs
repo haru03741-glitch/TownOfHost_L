@@ -127,7 +127,6 @@ public static class TaskTurnChat
             writer.Write(client.GameId);
             writer.WritePacked(clientId);
 
-            // 見えない会議を出す
             uint hudId = client.NetIdCnt;
             client.NetIdCnt = hudId + 1U;
             writer.StartMessage(4);

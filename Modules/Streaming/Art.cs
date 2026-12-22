@@ -154,7 +154,6 @@ static class Fx
     public static Vector3 V3(float x, float y, float z) => new() { x = x, y = y, z = z };
     public static Vector2 V2(float x, float y) => new() { x = x, y = y };
     public static Color Rgba(float r, float g, float b, float a = 1f) => new() { r = r, g = g, b = b, a = a };
-    /// <summary>Z 軸まわりに deg 度</summary>
     public static Quaternion RotZ(float deg)
     {
         var h = deg * (PI / 360f);

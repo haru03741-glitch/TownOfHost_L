@@ -17,7 +17,6 @@ namespace TownOfHostL;
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Settings)]
 public class GameSettingMenuPatch
 {
-    // ゲーム設定メニュータブ
     public enum GameSettingMenuTab
     {
         GamePresets = 0,
@@ -65,7 +64,6 @@ public class GameSettingMenuPatch
     // 検索欄の今の語 (検索の結果の頁を出している間だけ頁に渡す)
     static string searchQuery = "";
     static GameSettingMenu OpenMenu;
-    // 検索を空にした時に戻るタブ
     static int ReturnTab = 1;
 
     // 左の列 (設定画面の座標・More Roles Plus と同じ寸法)。X は本編のタブのボタンと同じ所。
@@ -175,7 +173,6 @@ public class GameSettingMenuPatch
         OpenMenu.ChangeTab(tab, false);
     }
 
-    // 頁の中のボタンから別の頁を開く
     internal static void Open(int tab)
     {
         if (OpenMenu && Available(tab)) OpenMenu.ChangeTab(tab, false);
@@ -201,7 +198,6 @@ public class GameSettingMenuPatch
         return tabs.Contains(TabGroup.ImpostorRoles) ? ModGameOptionsMenu.FirstModTab + (int)TabGroup.ImpostorRoles : ModGameOptionsMenu.FirstModTab + (int)tabs.Min();
     }
 
-    // 今のモードで開ける頁か
     internal static bool Available(int tab)
     {
         if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab) return true;
@@ -214,7 +210,6 @@ public class GameSettingMenuPatch
         return group == TabGroup.ModMainSettings ? general : tabs.Contains(group);
     }
 
-    // 開く頁が別の札の中なら、左の列をその札の中身に組み直す
     static void EnsureSection(int tab)
     {
         if (tab == ModGameOptionsMenu.SearchTab) { SettingsUI.MenuRail.Select(null); return; }
@@ -229,7 +224,6 @@ public class GameSettingMenuPatch
         SettingsUI.MenuRail.Select(to);
     }
 
-    // 板の下の操作の案内
     static string HintOf(int tab)
     {
         if (tab == ModGameOptionsMenu.PresetTab) return null;
@@ -576,7 +570,6 @@ public class GameSettingMenuPatch
             : string.Format(Translator.GetString("MenuSearch.Result"), searchQuery, count);
     }
 
-    // ゲーム設定メニュー 初期関数
     [HarmonyPatch(nameof(GameSettingMenu.Start)), HarmonyPrefix]
     [HarmonyPriority(Priority.First)]
     public static void StartPostfix(GameSettingMenu __instance)
@@ -863,7 +856,6 @@ public class GameSettingMenuPatch
         if (!previewOnly)
         {
             __instance.transform.FindChild("What Is This?").gameObject.SetActive(false);
-            // 検索の結果の行など、頁の外で変えた値を頁へ写す
             SettingsUI.SettingsPages.RefreshFromOutside();
         }
         if (!ModGameOptionsMenu.IsModTab(tabNum))
@@ -926,7 +918,6 @@ public class GameSettingMenuPatch
                 if (!modPage) SettingsUI.RolePage.Prepare(active ? null : group, isSearch ? searchQuery : "", active);
                 shown.gameObject.SetActive(true);
                 if (!modPage) SettingsUI.RolePage.Apply();
-                // 検索の結果の行など、頁の外で変えた値を頁へ写す
                 SettingsUI.SettingsPages.RefreshFromOutside();
                 // 名前の「?」と打ち込みで操作するので、説明の操作の案内も頁用
                 if (isSearch) SetDescription(__instance, SearchDescription());

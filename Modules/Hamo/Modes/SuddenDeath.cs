@@ -222,7 +222,6 @@ public static class SuddenDeath
                 NameColorManager.Add(seer.PlayerId, id, TeamColors[team]);
     }
 
-    /// <summary>全員の画面の全員の役職を、サドンデスの規則で送る</summary>
     public static void SendAllViews()
     {
         foreach (var target in Main.AllPlayerControls)
@@ -247,7 +246,6 @@ public static class SuddenDeath
 
     // ---- キル ----
 
-    /// <summary>まだキルしていない人の、スポーン後のキルクール</summary>
     public static void OverrideKillCooldown(PlayerControl player)
     {
         if (!Active || killedOnce.Contains(player.PlayerId)) return;
@@ -476,7 +474,6 @@ public static class SuddenDeath
         return true;
     }
 
-    /// <summary>結果の画面のチームの勝ちの文言</summary>
     public static bool TryGetTeamWinText(out string text)
     {
         var index = System.Array.IndexOf(teamWinners, CustomWinnerHolder.WinnerTeam);

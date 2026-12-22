@@ -36,7 +36,6 @@ public abstract class InitializerAttributeBase : Attribute
 
 public abstract class InitializerAttribute<T> : InitializerAttributeBase
 {
-    /// <summary>全初期化メソッド</summary>
     private static MethodInfo[] allInitializers = null;
     private static readonly List<InitializerAttribute<T>> found = new(32);
 
@@ -47,7 +46,6 @@ public abstract class InitializerAttribute<T> : InitializerAttributeBase
     }
 
     private readonly InitializePriority priority = InitializePriority.Normal;
-    /// <summary>初期化時に呼び出されるメソッド</summary>
     private MethodInfo targetMethod;
 
     internal override void Bind(MethodInfo method)
@@ -64,7 +62,6 @@ public abstract class InitializerAttribute<T> : InitializerAttributeBase
     }
     public static void InitializeAll()
     {
-        // 初回の初期化時に初期化メソッドを探す
         if (allInitializers == null)
         {
             FindInitializers();
@@ -80,11 +77,9 @@ public abstract class InitializerAttribute<T> : InitializerAttributeBase
 
 public enum InitializePriority
 {
-    /// <summary>一番最初に実行される</summary>
     VeryHigh,
     /// <summary>既定値より前に実行される</summary>
     High,
-    /// <summary>既定値</summary>
     Normal,
     /// <summary>既定値より後に実行される</summary>
     Low,

@@ -27,9 +27,7 @@ public static class ReadyCheck
     private const string Mark = "<color=#58e07a>◯</color>";
     private const string MarkWithSpace = Mark + " ";
 
-    /// <summary>今 準備OK の人</summary>
     private static readonly HashSet<byte> ready = new();
-    /// <summary>/ready で準備OK にした人</summary>
     private static readonly HashSet<byte> byCommand = new();
     /// <summary>場所で準備OK になっている人 (境目で行ったり来たりしないよう、出る時は少し余分に離れるまで待つ)</summary>
     private static readonly HashSet<byte> inArea = new();
@@ -40,7 +38,6 @@ public static class ReadyCheck
     private static bool Enabled => Options.ReadyCheck != null && Options.ReadyCheck.GetBool()
         && GameStates.IsModHost
         && (TownOfHostL.Core.Modes.PatchBundleSet.Live & (TownOfHostL.Core.Modes.PatchBundles.Standard | TownOfHostL.Core.Modes.PatchBundles.VanillaHideAndSeek)) != 0;
-    /// <summary>今の部屋で準備OK が働いているか</summary>
     public static bool Active => Enabled;
     private static bool AreaOn => Enabled && Options.ReadyByArea.GetBool();
     private static bool CommandOn => Enabled && Options.ReadyByCommand.GetBool();
@@ -76,9 +73,6 @@ public static class ReadyCheck
         waitForChange = false;
     }
 
-    // =====================================================================
-    //  名前の印
-    // =====================================================================
     /// <summary>準備OK の人の名前に印を付ける (DevTag.Decorate から呼ぶ)</summary>
     public static string Decorate(PlayerControl pc, string name)
         => pc != null && name != null && ready.Contains(pc.PlayerId) && GameStates.IsLobby ? MarkWithSpace + name : name;
@@ -87,9 +81,6 @@ public static class ReadyCheck
     public static string Strip(string name)
         => name != null && name.Contains(Mark, StringComparison.Ordinal) ? name.Replace(MarkWithSpace, "").Replace(Mark, "") : name;
 
-    // =====================================================================
-    //  部屋の場所
-    // =====================================================================
     /// <summary>ロビーの部屋の広さ (壁の当たり判定を合わせた四角)</summary>
     private static Rect? roomRect;
     private static IntPtr roomOf;
@@ -149,9 +140,7 @@ public static class ReadyCheck
     private static float Depth(Rect area, Vector2 p)
         => Mathf.Min(Mathf.Min(p.x - area.xMin, area.xMax - p.x), Mathf.Min(p.y - area.yMin, area.yMax - p.y));
 
-    // =====================================================================
     //  ホスト: 0.5 秒ごとに数え直す (名前を送る DevTag.UpdateGuests の前に呼ぶ)
-    // =====================================================================
     public static void Update()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
@@ -197,9 +186,7 @@ public static class ReadyCheck
     public static int DebugCount;
 #endif
 
-    // =====================================================================
     //  全員が準備OK で開始 (ReadyAutoStart)
-    // =====================================================================
     /// <summary>準備OK で始めた秒読みの最中か</summary>
     private static bool readyCountdown;
     /// <summary>ホストが秒読みを取り消した。誰かが準備OK を外すまで、また始めない</summary>
@@ -249,9 +236,6 @@ public static class ReadyCheck
         Utils.SendMessage(string.Format(GetString("Ready.AutoStart"), count, delay), byte.MaxValue, Utils.ColorString(new Color32(88, 224, 122, 255), GetString("ReadyCheck")));
     }
 
-    // =====================================================================
-    //  /ready
-    // =====================================================================
     public static void Command(ChatCommandContext c)
     {
         var pc = c.Player;
@@ -275,9 +259,7 @@ public static class ReadyCheck
         Reply(GetString(want ? "Ready.On" : (inArea.Contains(pc.PlayerId) ? "Ready.OffButInArea" : "Ready.Off")));
     }
 
-    // =====================================================================
     //  場所を見せる (MOD を入れた人の画面だけ)
-    // =====================================================================
     private const string AreaObjectName = "TOHL_ReadyArea";
     private static Sprite square;
 
@@ -366,7 +348,6 @@ public static class ReadyCheck
         tr.localScale = new Vector3(a.width, a.height, 1f);
         if (edge != null)
         {
-            // 部屋の内側の境目に細い線を引く
             const float t = 0.05f;
             var side = Options.ReadyAreaSide.GetValue();
             bool horizontal = side is SideBottom or SideTop;

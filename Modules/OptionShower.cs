@@ -76,14 +76,11 @@ namespace TownOfHostL
         }
         static void BuildPages(string hudText)
         {
-            //初期化
             StringBuilder sb = new();
             pages = new()
             {
-                //1ページに基本ゲーム設定を格納
                 hudText + "\n\n"
             };
-            //ゲームモードの表示
             sb.Append($"{Options.GameMode.GetName()}: {Options.GameMode.GetString()}\n\n");
             sb.AppendFormat("{0}: {1}\n\n", RoleAssignManager.OptionAssignMode.GetName(), RoleAssignManager.OptionAssignMode.GetString());
             if (Options.HideGameSettings.GetBool() && !AmongUsClient.Instance.AmHost)
@@ -92,22 +89,8 @@ namespace TownOfHostL
             }
             else
             {
-                /*if (Options.IsONMode)
-                {
-                    //有効な役職一覧
-                    if (Options.EnableGM.GetBool())
-                        sb.Append($"<color={Utils.GetRoleColorCode(CustomRoles.GM)}>{Utils.GetRoleName(CustomRoles.GM)}:</color> {Options.EnableGM.GetString()}\n\n");
-                    sb.Append(GetString("ActiveRolesList")).Append("\n");
-                    foreach (var kvp in Options.CustomRoleSpawnChances)
-                        if (kvp.Value.GameMode is CustomGameMode.OneNight or CustomGameMode.All && kvp.Value.GetBool()) //ONか全てのゲームモードで表示する役職
-                            sb.Append($"{Utils.ColorString(Utils.GetRoleColor(kvp.Key), Utils.GetRoleName(kvp.Key))}: {kvp.Value.GetString()}×{kvp.Key.GetCount()}\n");
-                    pages.Add(sb.ToString() + "\n\n");
-                    sb.Clear();
-                }
-                else */
                 if (ModeCatalog.Current.UsesStandardRoles)
                 {
-                    //有効な役職一覧
                     if (Options.EnableGM.GetBool())
                         sb.Append($"<color={Utils.GetRoleColorCode(CustomRoles.GM)}>{Utils.GetRoleName(CustomRoles.GM)}:</color> {Options.EnableGM.GetString()}\n\n");
                     sb.Append(GetString("ActiveRolesList")).Append('\n');
@@ -128,7 +111,6 @@ namespace TownOfHostL
                     pages.Add(sb.ToString() + "\n\n");
                     sb.Clear();
                 }
-                //有効な役職と詳細設定一覧
                 pages.Add("");
                 if (RoleAssignManager.OptionAssignMode.GetBool())
                 {
@@ -150,13 +132,6 @@ namespace TownOfHostL
                         string ruleFooter = Utils.ColorString(Palette.ImpostorRed.ShadeColor(-0.5f), "┗ ");
                         if (kvp.Key.IsMadmate()) //マッドメイトの時に追加する詳細設定
                         {
-                            //sb.Append($"{rule}{Options.MadmateCanFixLightsOut.GetName()}: {Options.MadmateCanFixLightsOut.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateCanFixComms.GetName()}: {Options.MadmateCanFixComms.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateHasImpostorVision.GetName()}: {Options.MadmateHasImpostorVision.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateCanSeeKillFlash.GetName()}: {Options.MadmateCanSeeKillFlash.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateCanSeeOtherVotes.GetName()}: {Options.MadmateCanSeeOtherVotes.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateCanSeeDeathReason.GetName()}: {Options.MadmateCanSeeDeathReason.GetString()}\n");
-                            //sb.Append($"{rule}{Options.MadmateRevengeCrewmate.GetName()}: {Options.MadmateRevengeCrewmate.GetString()}\n");
                             sb.Append($"{rule}{Options.MadmateVentCooldown.GetName()}: {Options.MadmateVentCooldown.GetString()}\n");
                             sb.Append($"{ruleFooter}{Options.MadmateVentMaxTime.GetName()}: {Options.MadmateVentMaxTime.GetString()}\n");
                         }

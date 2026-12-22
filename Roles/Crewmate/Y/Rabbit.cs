@@ -21,7 +21,6 @@ public sealed class Rabbit : RoleBase
             SetupOptionItem,
             "ラビット",
             "#88d2ff",
-            // タスクを終えた後の配り直しは、ラビットの数にする
             taskCount: pc => IsFinish(pc) ? TaskData : null
         );
     public Rabbit(PlayerControl player)
@@ -108,12 +107,10 @@ public sealed class Rabbit : RoleBase
     }
     void ShowArrowTo(PlayerControl target)
     {
-        //対象の方角ベクトルを取る
         var dir = target.transform.position - Player.transform.position;
         int index;
         if (dir.magnitude < 2)
         {
-            //近い時はドット表示
             index = 8;
         }
         else

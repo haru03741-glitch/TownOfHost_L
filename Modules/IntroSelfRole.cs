@@ -155,7 +155,6 @@ public static class IntroSelfRole
         TaskTurnChat.Reopen(pc);
 
         cooled.Add(playerId);
-        // エアシップで湧く前の人のクールは、湧いた時に直る
         if (GameMap.IsAirship && PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned != true) return;
         pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);
         _ = new LateTask(() =>

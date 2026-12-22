@@ -90,7 +90,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
             .SetValueFormat(OptionFormat.Players);
         OptionUseResetsKillCooldown = BooleanOptionItem.Create(RoleInfo, OptionName.EvilChainerUseResetsKillCooldown, false, false);
         OptionKillChainedResetsCooldown = BooleanOptionItem.Create(RoleInfo, OptionName.EvilChainerKillChainedResetsCooldown, true, false);
-        // 0 は外れない (∞)
         OptionChainTurns = IntegerOptionItem.Create(RoleInfo, OptionName.EvilChainerChainTurns, new(0, 99, 1), 4, false)
             .SetValueFormat(OptionFormat.Turns).SetZeroNotation(OptionZeroNotation.Infinity);
         OptionTeammateSees = BooleanOptionItem.Create(RoleInfo, OptionName.EvilChainerTeammateSees, true, false);

@@ -246,7 +246,6 @@ internal sealed class RoleCard : Widget
         return Color.Lerp(basis, Entry.Color, sel ? 0.3f : _on && Entry.IsRole ? 0.17f : 0f);
     }
 
-    // 今の値に合わせる。animate = 変わった所を動かす
     public void Refresh(bool animate)
     {
         if (!_root) return;

@@ -21,7 +21,6 @@ namespace TownOfHostL.Modules;
 public static class ChatInput
 {
     public const int Limit = 300;
-    /// <summary>チャットの入力欄に字を打っている</summary>
     public static bool IsTyping
     {
         get

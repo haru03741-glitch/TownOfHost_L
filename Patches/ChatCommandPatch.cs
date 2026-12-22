@@ -385,7 +385,6 @@ namespace TownOfHostL
         /// </summary>
         internal static void KickCommand(string[] args, bool ban, PlayerControl by = null)
         {
-            // モデレーターが打った時は本人にも返す
             void Reply(string text)
             {
                 HostNote.Post(text);
@@ -469,43 +468,34 @@ namespace TownOfHostL
         }
         private static void InitRoleCommands()
         {
-            // 初回のみ処理
             if (roleCommands == null)
             {
 #pragma warning disable IDE0028  // Dictionary初期化の簡素化をしない
                 roleCommands = new Dictionary<CustomRoles, string>();
 
-                // GM
                 roleCommands.Add(CustomRoles.GM, "ゲームマスター");
 
-                // Impostor役職
                 roleCommands.Add((CustomRoles)(-1), $"== {GetString("Impostor")} ==");  // 区切り用
                 ConcatCommands(CustomRoleTypes.Impostor);
 
-                // Madmate役職
                 roleCommands.Add((CustomRoles)(-2), $"== {GetString("Madmate")} ==");  // 区切り用
                 ConcatCommands(CustomRoleTypes.Madmate);
                 roleCommands.Add(CustomRoles.SKMadmate, "サイドキックマッドメイト");
 
-                // Crewmate役職
                 roleCommands.Add((CustomRoles)(-3), $"== {GetString("Crewmate")} ==");  // 区切り用
                 ConcatCommands(CustomRoleTypes.Crewmate);
 
-                // Neutral役職
                 roleCommands.Add((CustomRoles)(-4), $"== {GetString("Neutral")} ==");  // 区切り用
                 ConcatCommands(CustomRoleTypes.Neutral);
 
-                // ユニット役職
                 roleCommands.Add((CustomRoles)(-7), $"== {GetString("UnitRoles")} ==");  // 区切り用
                 ConcatCommands(CustomRoleTypes.Unit);
 
-                // 属性
                 roleCommands.Add((CustomRoles)(-5), $"== {GetString("Addons")} ==");  // 区切り用
                 foreach (var info in TownOfHostL.Roles.AddOns.AddOnList.All)
                     if (info.Role.AliasOf() == CustomRoles.NotAssigned)
                     roleCommands.TryAdd(info.Role, info.ChatCommand ?? "");  // 短縮名の無い物も表示名で引けるように入れる
 
-                // HAS
                 roleCommands.Add((CustomRoles)(-6), $"== {GetString("HideAndSeek")} ==");  // 区切り用
                 roleCommands.Add(CustomRoles.HASFox, "hfo");
                 roleCommands.Add(CustomRoles.HASTroll, "htr");
@@ -660,7 +650,6 @@ namespace TownOfHostL
                 return;
             }
 
-            // ニムロッド会議中
             if (isNimrodMeeting)
             {
                 if (text.Length > 0)
@@ -977,7 +966,6 @@ namespace TownOfHostL
 
         public static bool Prefix(PlayerControl __instance, string chatText, ref bool __result)
         {
-            // Validate input
             if (string.IsNullOrWhiteSpace(chatText))
             {
                 __result = false;

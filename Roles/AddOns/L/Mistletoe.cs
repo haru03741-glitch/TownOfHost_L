@@ -176,7 +176,6 @@ public static class Mistletoe
         return numVotes;
     }
 
-    /// <summary>会議が終わったら約束を解く</summary>
     public static void AfterMeetingTasks()
     {
         if (partners.Count == 0 && !preview) return;
@@ -215,7 +214,6 @@ public static class Mistletoe
             var unlit = new string('♣', Steps - step);
             return $"<color={Leaf}>{lit}</color><color={Unlit}>{unlit}</color>";
         }
-        // 普段は、相手の名前の横に小さい葉の印
         if (!self && (OptionSeeEachOther.GetBool() || preview)) return $"<size=80%><color={Leaf}>♣</color></size>";
         return "";
     }

@@ -87,7 +87,6 @@ public sealed class Chairman : RoleBase
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
         // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)

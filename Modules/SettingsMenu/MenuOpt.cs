@@ -73,7 +73,6 @@ public class MenuOpt
         return 0.2126f * Lin(c.r) + 0.7152f * Lin(c.g) + 0.0722f * Lin(c.b);
     }
 
-    // 画面に出すか: 今のモードで出す項目で、親が全部 ON の時
     public virtual bool Shown => IsEnabled(Item);
 
     public static bool IsEnabled(OptionItem option)
@@ -182,7 +181,6 @@ public class MenuOpt
         : Translator.HasString(Item.Name + "Info") ? Translator.GetString(Item.Name + "Info", Item.ReplacementDictionary)
         : null;
 
-    // index 番目の目盛りの値を、画面に出す形で
     public virtual string DisplayAt(int index)
     {
         try

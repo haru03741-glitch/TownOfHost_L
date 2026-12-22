@@ -2,10 +2,8 @@ namespace TownOfHostL
 {
     public class PresetOptionItem : OptionItem
     {
-        // 必須情報
         public IntegerValueRule Rule;
 
-        // コンストラクタ
         public PresetOptionItem(int defaultValue, TabGroup tab)
         : base("Preset", defaultValue, tab, true)
         {
@@ -16,7 +14,6 @@ namespace TownOfHostL
             return new PresetOptionItem(defaultValue, tab);
         }
 
-        // Getter
         public override int GetInt() => Rule.GetValueByIndex(CurrentValue);
         public override float GetFloat() => Rule.GetValueByIndex(CurrentValue);
         public override string GetString()
@@ -34,7 +31,6 @@ namespace TownOfHostL
         public override int GetValue()
             => Rule.RepeatIndex(base.GetValue());
 
-        // Setter
         public override void SetValue(int value, bool doSync = true)
         {
             SetValue(value, true, doSync);

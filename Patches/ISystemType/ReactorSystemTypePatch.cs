@@ -28,7 +28,6 @@ public static class ReactorSystemTypeUpdateSystemPatch
     }
     public static void Postfix(ReactorSystemType __instance, bool __state, bool __runOriginal)
     {
-        // サボタージュ発動時
         if (__state && __runOriginal && __instance.IsActive)
         {
             var duration = GameMap.Base switch

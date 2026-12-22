@@ -32,13 +32,11 @@ public class HostPanel : MonoBehaviour
     bool dragging;
     float dragDx, dragDy;
     bool showLog;
-    // 試合中の「ベントへ出す」の名前の並びを開いているか
     bool showUnstick;
     float scrollY;
     // 中身を描く枠 (画面の座標)
     float vx, vy, vw, vh;
 
-    // 2 回押しの確かめ: 押した物の名前と時刻
     string armedKey;
     float armedAt;
     const float ArmSeconds = 3f;
@@ -225,7 +223,6 @@ public class HostPanel : MonoBehaviour
     {
         switch (type)
         {
-            // 題の帯のうち、右の閉じるボタンを除いた所
             case EventType.MouseDown when Inside(e.mousePosition, wx, wy, ww - RowH - Pad * 2f, RowH):
                 {
                     var p = e.mousePosition;
@@ -387,13 +384,11 @@ public class HostPanel : MonoBehaviour
         if (AmongUsClient.Instance.AmHost)
             Button(ref y, w, GetString("SpawnPin.Open"), sAction, () => { IsOpen = false; SpawnEditor.SpawnPinEditor.SetOpen(true); });
 
-        // 自動スタート
         var auto = AutoProgress.AutoStart.GetBool();
         var autoText = GetString("AutoStartGame") + ": " + GetString(auto ? "ColoredOn" : "ColoredOff");
         if (auto) autoText += $"  ({Mathf.Max(0, AutoProgress.AutoStartWait.GetInt() - (int)AutoProgress.LobbySeconds)}s)";
         Button(ref y, w, autoText, auto ? sOn : sAction, () => AutoProgress.AutoStart.SetValue(AutoProgress.AutoStart.GetBool() ? 0 : 1));
 
-        // 前の試合に居た人
         if (JoinGuard.PreviousPlayers.GetValue() != 0)
         {
             var detected = JoinGuard.Detected;
@@ -501,7 +496,6 @@ public class HostPanel : MonoBehaviour
                 (Streaming.Audience.YouTubeStatus(), sSmall, null),
                 (Armed("ytstop", GetString("HostPanel.YouTubeStop")), sDanger, () => Arm("ytstop", () => Streaming.YouTubeChat.Stop())));
 
-        // 画面の表示
         Row(ref y, w,
             Toggle("HostPanel.StreamBoard", Streaming.StreamHub.ShowBoard),
             Toggle("HostPanel.StreamSeats", Streaming.StreamHub.ShowSeats));
@@ -520,7 +514,6 @@ public class HostPanel : MonoBehaviour
         Button(ref y, w, GetString(Streaming.StreamOverlay.Editing ? "HostPanel.StreamLayoutDone" : "HostPanel.StreamLayout"), Streaming.StreamOverlay.Editing ? sOn : sAction,
             () => Streaming.StreamOverlay.Editing = !Streaming.StreamOverlay.Editing);
 
-        // 視聴者の干渉とマップ投票
         var on = Streaming.Audience.Enabled.GetBool();
         var text = GetString("HostPanel.StreamAudience") + ": " + GetString(on ? "ColoredOn" : "ColoredOff");
         if (on && Streaming.Audience.QueueCount > 0) text += $"  ({Streaming.Audience.QueueCount})";
@@ -528,7 +521,6 @@ public class HostPanel : MonoBehaviour
             (text, on ? sOn : sAction, () => Streaming.Audience.Enabled.SetValue(Streaming.Audience.Enabled.GetBool() ? 0 : 1)),
             Toggle("HostPanel.StreamMapVote", Streaming.StreamHub.MapVoteOn));
 
-        // OBS 用のページ
         var obs = Streaming.StreamHub.ObsOn.Value;
         if (!obs)
             Button(ref y, w, GetString("HostPanel.StreamObs") + ": " + GetString("ColoredOff"), sAction, () => Streaming.StreamHub.ObsOn.Value = true);

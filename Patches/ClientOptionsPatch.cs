@@ -115,7 +115,6 @@ namespace TownOfHostL
         }
     }
 
-    // 上の Start と対にする
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(OptionsMenuBehaviour), nameof(OptionsMenuBehaviour.Close))]
     public static class OptionsMenuBehaviourClosePatch

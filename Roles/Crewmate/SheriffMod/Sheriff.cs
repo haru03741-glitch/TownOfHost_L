@@ -152,7 +152,6 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         var playerId = Player.PlayerId;
         CurrentKillCooldown = IsAppointed ? VillageChief.SheriffKillCooldown.GetFloat() : KillCooldown.GetFloat();
         ShotLimit = IsAppointed ? VillageChief.SheriffShotLimit.GetInt() : ShotLimitOpt.GetInt();
-        // 任命されたシェリフはタスクを持たず、ずっとキルモード
         taskMode = EffectiveRequiresTasks;
         nowcool = CurrentKillCooldown;
         lastCooltime = (int)nowcool;
@@ -276,7 +275,6 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         lastCooltime = (int)nowcool;
         if (!EffectiveRequiresTasks) return;
         taskMode = true;
-        // キルの処理を終えてから役職を送り直す
         _ = After(() => { if (taskMode) SwitchMode(true); }, 0.3f, "Sheriff.BackToTaskMode", LateTaskUntil.Death | LateTaskUntil.Meeting);
     }
     // 弾切れの押しと、相手を殺さない誤射はキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
@@ -316,7 +314,6 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         killer.ResetKillCooldown();
         AfterShot();
     }
-    // 村長の設定で、任命されたシェリフの誤射は相手も道連れにする
     bool MisfireKillsTarget() => (IsAppointed ? VillageChief.SheriffMisfireKillsTarget : OptionMisfireKillsTarget).GetBool();
     public override int? UsesRemaining => ShotLimit;
     public override bool StealOneUse()

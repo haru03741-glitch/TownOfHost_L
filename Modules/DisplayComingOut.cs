@@ -6,7 +6,6 @@ namespace TownOfHostL;
 
 class DisplayComingOut
 {
-    // CO可否表示
     private static OptionItem Enable;
     private static Dictionary<CustomRoleTypes, OptionItem> EachTypes = [];
     private static Dictionary<CustomRoles, OptionItem> EachRoles = [];

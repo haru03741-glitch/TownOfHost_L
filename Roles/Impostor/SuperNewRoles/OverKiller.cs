@@ -67,7 +67,6 @@ public sealed class OverKiller : RoleBase, IImpostor
         int extra = Math.Max(0, OptionKillCount.GetInt() - 1);
         if (extra == 0) return;
         Vector2 origin = target.GetTruePosition();
-        // 倒れる演出が始まってから増やす
         _ = new LateTask(() => SpawnBodies(target, origin, extra, null, default), 0.6f, "OverKiller.Bodies");
     }
 
@@ -77,7 +76,6 @@ public sealed class OverKiller : RoleBase, IImpostor
         if (target == null || target.Data == null || target.Data.Disconnected) return;
         if (!GameStates.IsInTask || MeetingHud.Instance != null || AmongUsClient.Instance.IsGameOver) return;
         bool scatter = OptionScatterBodies.GetBool();
-        // 動かした先と違う所にいれば、本人が動いた
         Vector2 now = target.transform.position;
         if (ghost == null || Vector2.Distance(now, sentTo) > 0.1f) ghost = now;
         if (remaining <= 0)

@@ -179,7 +179,6 @@ public static class GuessCommand
         }
         if (pc.Is(CustomRoles.Egoist) && target.Is(CustomRoleTypes.Impostor) && (Own(pc, AddOnValues.GuessNakama) ?? Guesser.ICanGuessNakama).GetBool()) return;
 
-        // 自分は Run で止めている
         if (pc.PlayerId == target.PlayerId) return;
         bool suicide;
         if (role == CustomRoles.Lovers) suicide = !target.Is(CustomRoles.Lovers);
@@ -272,7 +271,6 @@ public static class GuessCommand
                 break;
         }
         if (ownVanilla != null) (optVanilla, optNakama, optSnitch, optWhite) = (ownVanilla, optNakama == null ? null : ownNakama, optSnitch == null ? null : ownSnitch, ownWhite);
-        // 役職のスイッチで付いた人は、その役職の値
         else if (Own(pc, AddOnValues.GuessNakama) is { } own)
         {
             if (optNakama != null) optNakama = own;
@@ -352,7 +350,6 @@ public static class GuessCommand
         CustomRoleManager.CheckMurderInfos[target.PlayerId] = new MurderInfo(killer, target, target, target);
         CustomRoleManager.OnMurderPlayer(target, target);
 
-        //キルフラッシュ表示
         Main.AllPlayerControls.Do(pc => pc.KillFlash());
 
         if (MeetingHud.Instance != null)

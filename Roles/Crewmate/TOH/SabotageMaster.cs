@@ -80,7 +80,6 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         if (!FixesReactors) return true;
         if (amount.HasAnyBit(ReactorSystemType.AddUserOp))
         {
-            //片方を直したタイミング
             ShipStatus.Instance.UpdateSystem(GameMap.Current == MapNames.Polus ? SystemTypes.Laboratory : SystemTypes.Reactor, Player, ReactorSystemType.ClearCountdown);
             UsedSkillCount++;
         }
@@ -93,17 +92,13 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         var tags = (HeliSabotageSystem.Tags)(amount & HeliSabotageSystem.TagMask);
         if (tags == HeliSabotageSystem.Tags.ActiveBit)
         {
-            //パネル開いたタイミング
             fixedSabotage = false;
         }
         if (!fixedSabotage && tags == HeliSabotageSystem.Tags.FixBit)
         {
-            //片方の入力が正解したタイミング
             fixedSabotage = true;
-            //ヘリサボは16,17がそろったとき完了。
             var consoleId = amount & HeliSabotageSystem.IdMask;
             var otherConsoleId = (consoleId + 1) % 2;
-            //もう一方のパネルの完了報告
             ShipStatus.Instance.UpdateSystem(SystemTypes.HeliSabotage, Player, (byte)(otherConsoleId | (int)HeliSabotageSystem.Tags.FixBit));
             UsedSkillCount++;
         }
@@ -115,7 +110,6 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         if (!FixesOxygens) return true;
         if (amount.HasAnyBit(LifeSuppSystemType.AddUserOp))
         {
-            //片方の入力が正解したタイミング
             ShipStatus.Instance.UpdateSystem(SystemTypes.LifeSupp, Player, LifeSuppSystemType.ClearCountdown);
             UsedSkillCount++;
         }
@@ -128,17 +122,13 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         var tags = (HqHudSystemType.Tags)(amount & HqHudSystemType.TagMask);
         if (tags == HqHudSystemType.Tags.ActiveBit)
         {
-            //パネル開いたタイミング
             fixedSabotage = false;
         }
         if (!fixedSabotage && tags == HqHudSystemType.Tags.FixBit)
         {
-            //片方の入力が正解したタイミング
             fixedSabotage = true;
-            //MiraHQのコミュは16,17がそろったとき完了。
             var consoleId = amount & HqHudSystemType.IdMask;
             var otherConsoleId = (consoleId + 1) % 2;
-            //もう一方のパネルの完了報告
             ShipStatus.Instance.UpdateSystem(SystemTypes.Comms, Player, (byte)(otherConsoleId | (int)HqHudSystemType.Tags.FixBit));
             UsedSkillCount++;
         }

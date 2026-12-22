@@ -88,7 +88,6 @@ public static class VentCage
         return true;
     }
 
-    /// <summary>閉じ込めを解き、ランダムな別のベントから出す</summary>
     public static void Release(PlayerControl pc)
     {
         if (pc == null || !caged.Remove(pc.PlayerId, out var entry)) return;
@@ -154,7 +153,6 @@ public static class VentCage
         var vents = ShipStatus.Instance?.AllVents;
         if (vents == null || vents.Length < 2) return entryId;
         int pick = IRandom.Instance.Next(vents.Length - 1);
-        // 入ったベントを飛ばして選ぶ
         foreach (var vent in vents)
         {
             if (vent.Id == entryId) continue;

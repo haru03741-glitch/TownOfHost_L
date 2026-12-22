@@ -31,7 +31,6 @@ internal static class Log
     public static void Exception(string tag, Exception ex, [CallerLineNumber] int line = 0, [CallerFilePath] string file = "", [CallerMemberName] string member = "") => TownOfHostL.Logger.Exception(ex, tag, line, file, member);
 }
 
-/// <summary>タグが無効なら何も組み立てない補間文字列。</summary>
 [InterpolatedStringHandler]
 internal ref struct LogText
 {

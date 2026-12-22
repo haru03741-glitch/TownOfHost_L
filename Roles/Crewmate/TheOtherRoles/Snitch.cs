@@ -32,7 +32,6 @@ public class Snitch : RoleBase
         RemainingTasksToBeFound = OptionRemainingTasks.GetInt();
         CannotConfirmKillRoles = OptionCannotConfirmKillRoles.GetBool();
 
-        //他視点用のMarkメソッド登録
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
     // 共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す (他のスニッチの露見まで消さない)
@@ -123,7 +122,6 @@ public class Snitch : RoleBase
 
         if (seer.PlayerId == seen.PlayerId)
         {
-            //キラー自身がseenのとき
             var mark = "★";
             if (!isForMeeting && EnableTargetArrow)
             {
@@ -133,11 +131,9 @@ public class Snitch : RoleBase
         }
         else if (seen.GetRoleClass() is Snitch snitch && snitch.IsExposed)
         {
-            //seenがタスク終わりそうなスニッチの時
             return Utils.ColorString(RoleInfo.RoleColor, "★");
 
         }
-        //その他seenなら無し
         return "";
     }
 
@@ -168,9 +164,6 @@ public class Snitch : RoleBase
         }
         return arrows;
     }
-    /// <summary>
-    /// タスクの進行状況の管理
-    /// </summary>
     // 試合の途中で就いた時も、もう条件を満たしていれば次のタスクを待たずに効かせる
     public override void OnAddedMidGame() => OnCompleteTask();
     public override bool OnCompleteTask()

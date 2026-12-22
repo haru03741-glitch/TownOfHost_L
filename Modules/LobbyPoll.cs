@@ -31,7 +31,6 @@ public static class LobbyPoll
     // 投票した人 → 選んだ番号 (0 から)
     static readonly Dictionary<byte, int> votes = new();
     static float endAt;
-    // 投票を始めた部屋。部屋を作り直したら、前の部屋の投票は捨てる
     static int gameId;
     static bool announcedTen;
 
@@ -59,7 +58,6 @@ public static class LobbyPoll
         Start(words[0], words.Skip(1).Take(MaxChoices).ToArray(), preset: false, c.Player);
     }
 
-    /// <summary>保存したプリセットの投票を始める</summary>
     public static void StartPresetVote() => StartPresetVote(null);
 
     public static void StartPresetVote(PlayerControl by)
@@ -108,7 +106,6 @@ public static class LobbyPoll
     {
         if (!Active || player == null || AmongUsClient.Instance.GameId != gameId) return false;
         var t = text.Trim();
-        // 全角の数字も受ける
         if (t.Length == 1 && t[0] >= '１' && t[0] <= '９') t = ((char)(t[0] - '１' + '1')).ToString();
         if (!int.TryParse(t, out var n) || n < 1 || n > choices.Count) return false;
         votes[player.PlayerId] = n - 1;
@@ -186,7 +183,6 @@ public static class LobbyPoll
         }
     }
 
-    // 試合が始まったら途中の投票は捨てる
     [GameModuleInitializer]
     public static void OnGameStart() => Cancel();
 }

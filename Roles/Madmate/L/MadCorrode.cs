@@ -73,7 +73,6 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
     private int usesLeft;
     // 腐敗中の人と、腐敗させた時刻
     private readonly Dictionary<byte, float> corroded = new();
-    // 腐敗中に死んだ人
     private readonly HashSet<byte> melted = new();
 
     private static void SetupOptionItem()
@@ -97,7 +96,6 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
 
     public bool CheckKillFlash(MurderInfo info) => Options.MadmateCanSeeKillFlash.GetBool();
     public bool CheckSeeDeathReason(PlayerControl seen) => Options.MadmateCanSeeDeathReason.GetBool();
-    // 占いではインポスター
     public override CustomRoles TellResults(PlayerControl player) => CustomRoles.Impostor;
 
     public float CalculateKillCooldown() => killCooldown;

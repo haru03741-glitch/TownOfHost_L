@@ -9,7 +9,6 @@ namespace TownOfHostL.CatchCat;
 
 static class CatPlayer
 {
-    // Cat Vent
     public static bool CanUseVent(PlayerControl pc)
         => pc.IsAlive()
         && CanVent[pc.PlayerId];
@@ -19,7 +18,6 @@ static class CatPlayer
         AURoleOptions.EngineerInVentMaxTime = T_VentMaxTime.GetFloat();
     }
 
-    // Cat Killed
     public static void OnCheckMurder(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
@@ -47,7 +45,6 @@ static class CatPlayer
             }
         }
 
-        // 互いにパリン
         killer.RpcProtectedMurderPlayer(target);
         target.RpcProtectedMurderPlayer(target);
         info.CanKill = false;
@@ -61,7 +58,6 @@ static class CatPlayer
             }
             if (NowColorCatKill == ColorCatKill.CCatAlwaysGuard) return;
 
-            // 元所属陣営の色を消す
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (IsSameCamp_LederCat(pc.GetCustomRole(), targetRole))
@@ -76,7 +72,6 @@ static class CatPlayer
             }
         }
 
-        // 役職変化
         switch (killer.GetCustomRole())
         {
             case CustomRoles.CCRedLeader:
@@ -93,7 +88,6 @@ static class CatPlayer
         NameColorManager.Add(target.PlayerId, killer.PlayerId);
 
         targetRole = target.GetCustomRole();    // 陣営が変化しているので上書き
-        // 同陣営の猫の色付け
         if (ColorCatShowSameCamp.GetBool())
         {
             foreach (var pc in Main.AllPlayerControls)
@@ -110,7 +104,6 @@ static class CatPlayer
         MarkEveryoneDirtySettings();
     }
 
-    // Task
     public static void OnCompleteTask(PlayerControl pc, TaskState ts)
     {
         int per = (int)(((float)ts.CompletedTasksCount / ts.AllTasksCount) * 100);

@@ -9,7 +9,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL;
 
-/// <summary>CatchCat の割り当て。</summary>
 static class CatchCatRoleAssign
 {
     public static void Assign()
@@ -47,7 +46,6 @@ static class CatchCatRoleAssign
         //バニラの役職割り当て
         SelectRolesPatch.AssignRolesNormal(roleTypesList, assignedNumImpostors);
 
-        //MODの役職割り当て
         RpcSetRoleReplacer.Release(); //保存していたSetRoleRpcを一気に書く
 
         var roleTypePlayers = SelectRolesPatch.GetRoleTypePlayers();
@@ -64,7 +62,6 @@ static class CatchCatRoleAssign
                 }
             }
         }
-        //残りを割り当て
         {
             if (roleTypePlayers.TryGetValue(CatchCat.Option.T_CanUseVent.GetBool() ? RoleTypes.Engineer : RoleTypes.Crewmate, out var list))
             {

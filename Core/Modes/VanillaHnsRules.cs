@@ -26,7 +26,6 @@ public static class VanillaHnsRules
         _ => RoleTypes.Impostor,
     };
 
-    /// <summary>開始時の鬼の役職が、能力のボタンを持つ役職か。</summary>
     internal static bool SeekerHasAbility => SeekerRole is RoleTypes.Shapeshifter or RoleTypes.Phantom;
 
     // 本編は鬼の数を人数ごとの上限 (かくれんぼは 1 人) で絞り、3 人以下だと 0 にする。
@@ -123,7 +122,6 @@ public static class VanillaHnsRules
         }
     }
 
-    // 変装・本気・よみがえりの時間を数える
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
     private static class TickPatch
     {

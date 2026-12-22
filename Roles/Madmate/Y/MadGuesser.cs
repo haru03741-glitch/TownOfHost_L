@@ -26,33 +26,24 @@ public sealed class MadGuesser : VoteGuesser
     : base(
         RoleInfo,
         player
-        //() => HasTask.ForRecompute
         )
     {
         AlwaysSuicide = OptionAlwaysSuicide.GetBool();
-        //CanAlsoBeExposedToImpostor = OptionCanAlsoBeExposedToImpostor.GetBool();
-        //TaskTrigger = OptionTaskTrigger.GetInt();
 
         NumOfGuess = OptionNumOfGuess.GetInt();
         MultipleInMeeting = OptionMultipleInMeeting.GetBool();
         HideMisfire = OptionHideMisfire.GetBool();
         GuessAfterVote = OptionGuessAfterVote.GetBool();
         GuessMethod = OptionGuessMethod.GetValue();
-
-        //Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
 
     private static OptionItem OptionCanVent;
     private static OptionItem OptionAlwaysSuicide;
-    //private static OptionItem OptionCanAlsoBeExposedToImpostor;
     private static OptionItem OptionNumOfGuess;
     private static OptionItem OptionMultipleInMeeting;
     private static OptionItem OptionHideMisfire;
     private static OptionItem OptionGuessAfterVote;
     private static OptionItem OptionGuessMethod;
-    /// <summary>能力発動タスク数</summary>
-    //private static OptionItem OptionTaskTrigger;
-    //private static Options.OverrideTasksData Tasks;
     enum OptionName
     {
         CanVent,
@@ -64,32 +55,19 @@ public sealed class MadGuesser : VoteGuesser
         GuesserHideMisfire,
         GuesserGuessAfterVote,
     }
-    //private static bool CanAlsoBeExposedToImpostor;
-    //private static int TaskTrigger;
 
     public static void SetupOptionItem()
     {
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, OptionName.CanVent, false, false);
         OptionAlwaysSuicide = BooleanOptionItem.Create(RoleInfo, OptionName.MadGuesserAlwaysSuicide, false, false);
-        //OptionCanAlsoBeExposedToImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.MadSnitchCanAlsoBeExposedToImpostor, false, false);
         OptionNumOfGuess = IntegerOptionItem.Create(RoleInfo, OptionName.GuesserNumOfGuess, new(1, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Times);
         OptionMultipleInMeeting = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserMultipleInMeeting, false, false);
         OptionHideMisfire = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserHideMisfire, false, false);
         OptionGuessAfterVote = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserGuessAfterVote, false, false);
         OptionGuessMethod = StringOptionItem.Create(RoleInfo, "GuesserGuessMethod", GuessMethodSelections, 0, false);
-        //OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, OptionName.MadSnitchTaskTrigger, new(0, 99, 1), 1, false).SetValueFormat(OptionFormat.Pieces);
-        //Tasks = Options.OverrideTasksData.Create(RoleInfo);
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
-
-    //private bool KnowsImpostor()
-    //{
-    //    return MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger);
-    //}
-    //private void CheckAndAddNameColorToImpostors()
-    //{
-    //    if (!KnowsImpostor()) return;
 
     //    foreach (var impostor in Main.AllPlayerControls.Where(player => player.Is(CustomRoleTypes.Impostor)))
     //    {
@@ -119,7 +97,4 @@ public sealed class MadGuesser : VoteGuesser
     //    {
     //        return string.Empty;
     //    }
-
-    //    return Utils.ColorString(Utils.GetRoleColor(CustomRoles.MadGuesser), "★");
-    //}
 }

@@ -47,12 +47,8 @@ public static class Blacklist
     {
         try { return EOSManager.Instance?.ProductUserId ?? ""; } catch { return ""; }
     }
-    /// <summary>自分が一覧に入っているか</summary>
     public static bool SelfListed => ContainsId(BugReport.LocalFriendCode()) || ContainsId(LocalPuid());
 
-    // =====================================================================
-    //  署名を確かめて使う
-    // =====================================================================
     static bool Verify(long v, string[] list, string sig)
     {
         try
@@ -139,9 +135,7 @@ public static class Blacklist
         finally { fetching = false; }
     }
 
-    // =====================================================================
     //  見回り (メニューでも部屋の中でも)
-    // =====================================================================
     static void Tick(bool inMenu)
     {
         if (!loadedCache) LoadCache();
@@ -150,7 +144,6 @@ public static class Blacklist
             nextPoll = Time.realtimeSinceStartup + PollSeconds;
             Fetch();
         }
-        // 自分が入っている時: メニューで 1 回知らせる
         if (inMenu && !selfNoticeShown && SelfListed && ModUpdater.CanShowNotice)
         {
             selfNoticeShown = true;

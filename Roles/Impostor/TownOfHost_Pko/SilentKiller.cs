@@ -78,24 +78,20 @@ public sealed class SilentKiller : RoleBase, IImpostor
     readonly Dictionary<byte, bool> LocalVisible = new();
     // サイレントキラーの画面で隠している人と、隠す前の見え方 (暗転対策の身代わりのこともある)
     readonly Dictionary<byte, RoleTypes> hidden = new();
-    // サイレントキラーの画面でペットを外したままの人
     readonly HashSet<byte> petless = new();
     // ペットを書き換えた人の、最後に送った通し番号 (受け手は手元より新しい番号しか受け付けない)
     readonly Dictionary<byte, byte> petSequence = new();
     // その人の見え方を送り直す時刻。PlayerInfo が届くと客の手元で生存に戻って見え、変身するとペットも着せ直されるので、
     // 隠している人は守護天使とペットなしを送り直す
     static readonly Dictionary<byte, float> redressAt = new();
-    // 送り直しを済ませた時刻
     readonly Dictionary<byte, float> redressed = new();
     // 変身の演出が終わって着せ直されるまで
     const float ShiftDelay = 1.5f;
     const float RehideDelay = 0.1f;
     int hideOffset;
     float hideFrom;
-    // 1 人宛てに続けて送る役職の本数を抑える
     const float SendsPerSecond = 8f;
     float tokens = SendsPerSecond;
-    // 会議明けは、役職の配り直しが済んでから隠し始める
     const float AfterMeetingDelay = 3f;
 
     public void OnMurderPlayerAsKiller(MurderInfo info)
@@ -168,7 +164,6 @@ public sealed class SilentKiller : RoleBase, IImpostor
                 if (isHidden) SendLook(new() { (p, RoleTypes.GuardianAngel, "") });
                 else if (petSequence.ContainsKey(id)) SendLook(new() { (p, null, PetOf(p)) });
             }
-            // ほかの処理が見せた人に、外したペットを付け直す
             if (visible && !isHidden && tokens >= 1f && petless.Contains(id)) SendLook(new() { (p, null, PetOf(p)) });
             if (!canHide || visible != isHidden || tokens < 1f) continue;
             if (visible)
@@ -184,7 +179,6 @@ public sealed class SilentKiller : RoleBase, IImpostor
         }
     }
 
-    // 変身中は、変身した見た目のペット
     static string PetOf(PlayerControl target)
         => (target.CurrentOutfitType == PlayerOutfitType.Shapeshifted ? target.CurrentOutfit : target.Data.DefaultOutfit)?.PetId ?? "";
 
@@ -194,7 +188,6 @@ public sealed class SilentKiller : RoleBase, IImpostor
         int clientId = Player.GetClientId();
         if (clientId < 0) return;
         bool petOnly = GameEndChecker.BlocksRoleSend;
-        // 懐中電灯の点け直しの最中は、終わってから送る
         if (!petOnly && Flashlight.IsHolding(Player.PlayerId))
         {
             Flashlight.RunAfterHold(Player.PlayerId, () => { if (Player != null) SendLook(looks); });

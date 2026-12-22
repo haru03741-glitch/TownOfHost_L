@@ -65,7 +65,6 @@ namespace TownOfHostL
             LangWatcher.Start();
             Logger.Info("Language Dictionary Initialize Finished", "Translator");
         }
-        /// <summary>訳を読み直す。読めなかったファイルの説明を返す</summary>
         public static List<string> LoadLangs()
         {
             if (!Directory.Exists(LANGUAGE_FOLDER_NAME)) Directory.CreateDirectory(LANGUAGE_FOLDER_NAME);
@@ -123,7 +122,6 @@ namespace TownOfHostL
             return map;
         }
 
-        // 遊ぶ人が置いた訳。.jsonc が .dat より優先
         static void LoadCustom(Tables t, Dictionary<string, string> map, int id)
         {
             LoadDat(t, map, (SupportedLangs)id);
@@ -151,7 +149,6 @@ namespace TownOfHostL
             try { file = LangFile.Parse(text); }
             catch (LangFile.FormatError ex)
             {
-                // 崩れたファイルは丸ごと使わず、残りの訳で続ける
                 t.Errors.Add($"{name} {ex.Message}");
                 Logger.Warn($"翻訳ファイル「{name}」を読めません。{ex.Message}", "Translator");
                 return;
@@ -172,7 +169,6 @@ namespace TownOfHostL
             if (unknown > 0) Logger.Warn($"翻訳ファイル「{name}」に有効でないキーが {unknown} 個あります (「{firstUnknown}」など)", "Translator");
         }
 
-        /// <summary>どの言語でも訳さずそのまま出す文字を登録する</summary>
         public static void AddLiteral(string text)
         {
             if (!HasString(text)) literals[text] = text;
@@ -203,7 +199,6 @@ namespace TownOfHostL
             if (!found)
             {
                 found = t.Keys.Contains(str);
-                // その言語の訳が無い時は英語を出す
                 if (found) res = $"*{(t.Langs[(int)SupportedLangs.English].TryGetValue(str, out var en) ? en : "")}";
                 else if (literals.TryGetValue(str, out res)) return res;
             }
@@ -419,7 +414,6 @@ namespace TownOfHostL
         }
     }
 
-    /// <summary>翻訳ファイルが保存されたら、ゲームを動かしたまま読み直す</summary>
     public static class LangWatcher
     {
         const int DelayMs = 300; // 保存の途中で読まないように待つ

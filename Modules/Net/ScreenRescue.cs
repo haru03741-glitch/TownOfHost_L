@@ -154,7 +154,6 @@ public static class ScreenRescue
         return list.Count;
     }
 
-    /// <summary>他の人: /bo で自分の画面を直す</summary>
     public static void SelfCommand(ChatCommandContext c) => Run(c.Player, new() { c.Player });
 
     private static void Run(PlayerControl by, List<PlayerControl> targets)
@@ -356,7 +355,6 @@ public static class ScreenRescue
         pc.MarkDirtySettings();
     }
 
-    // 全員の本当の PlayerInfo (生死) を本人へ送る
     private static void SendRealPlayers(PlayerControl pc)
     {
         if (GameData.Instance) SendPlayers(pc, GameData.Instance.AllPlayers.ToArray(), asAlive: false);

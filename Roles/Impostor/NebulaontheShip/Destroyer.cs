@@ -146,7 +146,6 @@ public sealed class Destroyer : RoleBase, IImpostor
             var pos = v.GetTruePosition();
             Release();
             DeadBodyEraser.KillWithoutBody(Player, v, CustomDeathReason.Compression);
-            // つぶされて死んだことを、全員の画面を光らせて知らせる
             if (allKillFlash && !v.IsAlive()) Utils.AllPlayerKillFlash();
             // 死体は残らないので、つぶした場所に痕跡を残す(設定したターン数だけ)
             if (leaveTrace && !v.IsAlive())

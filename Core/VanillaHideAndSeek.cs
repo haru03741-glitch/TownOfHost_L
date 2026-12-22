@@ -26,7 +26,6 @@ public static class VanillaHideAndSeek
     private static State state = State.Live;
     private static Harmony resident;
 
-    // ロビーでの切り替えの進み具合
     private static GameModes? requested;
     private static GameModes spawnMode;
     private static float spawnAt = -1f;

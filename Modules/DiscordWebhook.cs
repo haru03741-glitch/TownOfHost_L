@@ -18,7 +18,6 @@ namespace TownOfHostL.Modules;
 /// <remarks>試合結果を Discord の Webhook へ送る機能は TownOfHost-K (KYMario/TownOfHost-K@ca065c50 Modules/Debugger.cs Webhook.SendResult) を元にし、設定の画面は TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e WebhookSettingDialog.cs) を元にした。</remarks>
 public static class DiscordWebhook
 {
-    // Discord の 1 通の本文の上限は 2000 字
     const int MaxContent = 1900;
     static readonly Regex Tags = new("<[^>]*>", RegexOptions.Compiled);
     static readonly Regex ValidUrl = new(@"^https://((ptb|canary)\.)?discord(app)?\.com/api/webhooks/\d+/[\w-]+$", RegexOptions.Compiled);
@@ -104,15 +103,6 @@ public static class DiscordWebhook
 
     static string Plain(string s) => Tags.Replace(s ?? "", "").Replace("\r", "");
 
-    /// <summary>短い文だけを送る (バグ・要望の報告など)。送り先が無ければ何もしない</summary>
-    public static void PostText(string text)
-    {
-        if (!HasUrl) return;
-        var content = Plain(text);
-        if (content.Length > MaxContent) content = content[..MaxContent];
-        Post(content, null);
-    }
-
     /// <summary>短い文と、手元のファイル (画像・動画など) を送る (バグ・要望の報告)。送り先が無ければ何もしない</summary>
     public static void PostWithFiles(string text, IReadOnlyList<string> paths)
     {
@@ -120,15 +110,6 @@ public static class DiscordWebhook
         var content = Plain(text);
         if (content.Length > MaxContent) content = content[..MaxContent];
         Post(content, null, paths);
-    }
-
-    /// <summary>ホストの設定とは別の送り先 (開発者の報告用など) へ、文とファイルを送る</summary>
-    public static void PostTo(string url, string text, IReadOnlyList<string> paths)
-    {
-        if (!IsValidUrl(url)) return;
-        var content = Plain(text);
-        if (content.Length > MaxContent) content = content[..MaxContent];
-        Post(content, null, paths, url.Trim());
     }
 
     /// <summary>本文と、あればゲームログのファイルや手元のファイルを送る (別のスレッドで)</summary>

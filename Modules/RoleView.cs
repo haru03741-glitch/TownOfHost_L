@@ -143,7 +143,6 @@ public static class RoleView
 
     // ---- 規則 ----
 
-    /// <summary>本人の画面の本人の役職 (基底)</summary>
     public static RoleTypes SelfRole(PlayerControl pc)
     {
         if (pc.GetRoleClass()?.CurrentSelfRole is RoleTypes current) return current;
@@ -255,10 +254,8 @@ public static class RoleView
         return RoleTypes.Scientist;
     }
 
-    /// <summary>seer の画面でキル系の役職を隠している間か</summary>
     public static bool IsMasking(PlayerControl seer) => seer != null && seer.IsAlive() && masking.ContainsKey(seer.PlayerId);
 
-    // seer ごとの、いま隠している KillerMask
     private static readonly Dictionary<byte, KillerMask> masking = new();
 
     /// <summary>

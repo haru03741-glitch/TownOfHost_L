@@ -114,7 +114,6 @@ public static class CnoBurst
                 continue;
             }
             if (now < b.NextShakeAt || !SnapToBudget.HasHeadroom(ShakeReserve)) continue;
-            // 右・左と交互に、だんだん小さく
             float fade = 1f - age / ShakeFor;
             float side = (b.ShakeStep++ % 2 == 0) ? 1f : -1f;
             b.Cno.MoveTo(b.Position + new Vector2(side * b.Shake * fade, 0f));

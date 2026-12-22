@@ -30,7 +30,6 @@ public static class RoomRules
         return fc.Length > 0 ? fc : "name:" + (pc.GetPlainName() ?? pc.PlayerId.ToString());
     }
 
-    /// <summary>部屋に入った (作った) 時</summary>
     public static void OnGameJoined()
     {
         shown.Clear();
@@ -65,7 +64,6 @@ public static class RoomRules
         Logger.Info($"部屋のルールを見せた: {pc.GetPlainName()}", Tag);
     }
 
-    /// <summary>/agree (/同意): ルールに同意する</summary>
     public static void Agree(ChatCommandContext c)
     {
         var pc = c.Player ?? PlayerControl.LocalPlayer;

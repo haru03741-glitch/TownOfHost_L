@@ -166,7 +166,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
                     Phase = 3;
                     phaseChanged = true;
                     _isAdvancing = false;
-                    // 条件達成: 本人の見た目をふつうのクルーメイトにする
                     Player.RpcSetRoleDesync(RoleTypes.Crewmate, Player.GetClientId());
                     Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} は条件を達成し、クルーメイトになりました", "Null");
                 }
@@ -219,7 +218,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
     {
         if (Player?.IsAlive() != true || Phase != 3) return false;
         winnerRole = CustomRoles.Null;
-        // 単独勝利の優先度で、単独で勝つか追加で勝つかが決まる
         CustomWinnerHolder.ResetAndSetAndChWinner((CustomWinner)CustomRoles.Null, Player.PlayerId, hantrole: CustomRoles.Null);
         return true;
     }

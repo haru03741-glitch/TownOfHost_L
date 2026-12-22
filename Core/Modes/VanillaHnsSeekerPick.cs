@@ -20,7 +20,6 @@ public static class VanillaHnsSeekerPick
     private static readonly HashSet<string> picked = new();
     private static int pickedRoom;
 
-    // この配役で、まだ鬼になっていない指名された人
     private static readonly List<PlayerControl> pending = new();
     // くじで選ばれた人の代わりに鬼になった人 → 代わりに隠れる側になる人
     private static readonly Dictionary<byte, PlayerControl> swaps = new();

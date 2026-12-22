@@ -61,7 +61,6 @@ public static class VanillaHnsFreeze
     // 砕けるまでの残り。溶けても戻らない
     private static readonly Dictionary<byte, float> life = new();
     private static readonly Dictionary<byte, float> boostUntil = new();
-    // 溶かしている人に出している知らせ
     private static readonly Dictionary<byte, (string Text, float At)> helping = new();
     private static float allFrozenAt;
     private static bool over;
@@ -92,7 +91,6 @@ public static class VanillaHnsFreeze
         boostUntil.Remove(id);
         VanillaHnsSpeed.Clear(id, WhyRescue);
         VanillaHnsSpeed.Set(id, Why, 0f);
-        // 氷を頭上の名前の下に重ねる
         ice.Object = CustomNetObject.Create(Sprite(0), target.GetTruePosition(), ColorCyan);
         // 長く残る物なので、客の画面が止まった時に借りた人の姿のまま残らないよう送り直す
         ice.Object?.ResendSprite();
@@ -165,7 +163,6 @@ public static class VanillaHnsFreeze
             float guardRange = ice.Guarded ? GuardRange + GuardMargin : GuardRange;
             bool guarded = ice.Guarded = seekers.Any(s => Vector2.Distance(s.transform.position, ice.Position) <= guardRange);
             int hands = Math.Min(near.Count, guarded ? 1 : 2);
-            // 離れてもすぐには戻らず、ゆっくり凍り直す
             ice.Progress = Math.Max(0f, ice.Progress + (hands > 0 ? hands * dt / thaw : -dt / thaw / 2f));
             if (ice.Progress >= 1f)
             {

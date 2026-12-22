@@ -103,7 +103,6 @@ public sealed class Melos : RoleBase
         return Utils.ColorString(RoleInfo.RoleColor, GetString("MelosAnnounceText"));
     }
 
-    // インポスターの勝ちを、生きているメロスがクルーの勝ちに変える
     private static bool TakeOver(ref GameOverReason reason)
     {
         if (!Main.AllAlivePlayerControls.Any(pc => pc.GetRoleClass() is Melos)) return false;

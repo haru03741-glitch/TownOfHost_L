@@ -34,6 +34,5 @@ public static class Locker
         }
     }
 
-    /// <summary>ベントの中で隣へ移れない人か</summary>
     public static bool Has(PlayerControl pc) => pc != null && (playerIdList.Contains(pc.PlayerId) || pc.Is(CustomRoles.Locker));
 }

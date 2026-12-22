@@ -253,10 +253,6 @@ namespace TownOfHostL
             }
             return false;
         }
-        private static void DownloadCallBack(object sender, DownloadProgressChangedEventArgs e)
-        {
-            ShowPopup($"{GetString("updateInProgress")}\n{e.BytesReceived}/{e.TotalBytesToReceive}({e.ProgressPercentage}%)");
-        }
         // 更新の知らせの最中は重ねない
         public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
         // 運営からのお知らせ: 下のボタンを「閉じる」にして、押したら小窓を消す

@@ -19,7 +19,6 @@ namespace TownOfHostL
         public static void StartPostfix(MainMenuManager __instance)
         {
             SimpleButton.SetBase(__instance.quitButton);
-            //Discordボタンを生成
             if (SimpleButton.IsNullOrDestroyed(discordButton))
             {
                 discordButton = CreateButton(
@@ -33,7 +32,6 @@ namespace TownOfHostL
                     isActive: Main.ShowDiscordButton);
             }
 
-            // GitHubボタンを生成
             if (SimpleButton.IsNullOrDestroyed(gitHubButton))
             {
                 gitHubButton = CreateButton(
@@ -99,7 +97,6 @@ namespace TownOfHostL
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    // 角からの距離で縁をなめらかにする
                     float cx = Mathf.Clamp(x + 0.5f, r, size - r), cy = Mathf.Clamp(y + 0.5f, r, size - r);
                     float d = Vector2.Distance(new(x + 0.5f, y + 0.5f), new(cx, cy));
                     float a = Mathf.Clamp01(r - d + 0.5f);

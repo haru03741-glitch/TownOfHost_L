@@ -99,10 +99,6 @@ public class ReportWindow : MonoBehaviour
     static float closeAt = -1f;
     static void Snack(string s, bool bad = false) { snack = s; snackBad = bad; snackUntil = Time.unscaledTime + 3.5f; }
 
-    // =====================================================================
-    // 字の入力
-    // =====================================================================
-
     static void Snapshot(bool force = false)
     {
         var now = Time.unscaledTime;
@@ -226,7 +222,6 @@ public class ReportWindow : MonoBehaviour
         Changed();
     }
 
-    // 押しっぱなしで続けて動かす・消す
     static KeyCode repeatKey = KeyCode.None;
     static float repeatTimer;
     static void Repeat(KeyCode key, Action act)
@@ -336,10 +331,6 @@ public class ReportWindow : MonoBehaviour
         public static bool Prefix() => !open;
     }
 
-    // =====================================================================
-    // 送る
-    // =====================================================================
-
     static bool CanSend => text.Trim().Length > 0;
 
     static void Send()
@@ -380,10 +371,6 @@ public class ReportWindow : MonoBehaviour
         if (error == null) Sent(relayMessage);
         else Snack(BugReport.RelayMessage(error), true);
     }
-
-    // =====================================================================
-    // 付けるファイル
-    // =====================================================================
 
     static string ShotDir => Path.Combine(Environment.CurrentDirectory, "TOHL_DATA", "Reports", "Shots");
     static readonly HashSet<string> imageExt = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp" };
@@ -581,9 +568,7 @@ public class ReportWindow : MonoBehaviour
         finally { if (big != null) Destroy(big); }
     }
 
-    // =====================================================================
     // 描く (Google の暗い画面の色)
-    // =====================================================================
 
     static readonly Color cBg = Hex(0x202124), cSurface = Hex(0x2d2e31), cLine = Hex(0x5f6368), cLineHover = Hex(0x9aa0a6),
         cBlue = Hex(0x8ab4f8), cBlueHover = Hex(0xaecbfa), cText = Hex(0xe8eaed), cSub = Hex(0x9aa0a6), cRed = Hex(0xf28b82),
@@ -707,11 +692,9 @@ public class ReportWindow : MonoBehaviour
         wx = Mathf.Clamp(wx, 0f, Mathf.Max(0f, sw - ww));
         wy = Mathf.Clamp(wy, 0f, Mathf.Max(0f, sh - wh));
 
-        // 影と窓
         Fill(new Rect(wx - 6f * S, wy + 2f * S, ww + 12f * S, wh + 12f * S), new Color(0f, 0f, 0f, 0.35f), 30f * S);
         Fill(new Rect(wx, wy, ww, wh), cBg, 24f * S);
 
-        // 見出し
         var x0 = wx + pad; var cw = ww - pad * 2f;
         var y = wy + pad * 0.75f;
         GUI.Label(new Rect(x0, y, cw - 60f * S, titleH * 0.75f), GetString("Report.WinTitle"), sTitle);
@@ -784,7 +767,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(new Rect(cx + 8f * S, y, wx + ww - pad - cx - 8f * S, chipH), isBug ? GetString("Report.WinLog") : "", sLabelSmall);
         y += chipH + 30f * S;
 
-        // 下から: ボタンの列・付けるファイル・入力欄の下の案内
         var footH = 52f * S;
         var footY = wy + wh - pad * 0.8f - footH;
         var fileChipH = 64f * S;
@@ -807,7 +789,6 @@ public class ReportWindow : MonoBehaviour
 
         DrawFiles(new Rect(x0, filesY, cw, filesH), fileChipW, fileChipH);
 
-        // 一番下: フレンドコード・やめる・送る
         var fc = BugReport.LocalFriendCode();
         var fcText = fc.Length > 0 ? string.Format(GetString("Report.WinFc"), fc) : GetString("Report.NoFriendCode");
         var fs = sLabelSmall; var ofc = fs.normal.textColor;
@@ -820,7 +801,6 @@ public class ReportWindow : MonoBehaviour
         var cancelW = Width(sBtn, GetString("Report.FormCancel")) + 48f * S;
         if (Button(new Rect(sendR.x - 12f * S - cancelW, footY, cancelW, footH), GetString("Report.FormCancel"), 2)) { SetOpen(false); return; }
 
-        // 窓の中の何も無い所を押したら入力をやめる
         if (live && ev.type == EventType.MouseDown && ev.button == 0) SetFocus(false);
 
         if (pickerOpen) DrawPicker();
@@ -828,7 +808,6 @@ public class ReportWindow : MonoBehaviour
         DrawSnack(cw, footY);
     }
 
-    // お知らせ
     static void DrawSnack(float cw, float footY)
     {
         if (Time.unscaledTime >= snackUntil || snack.Length == 0) return;
@@ -838,18 +817,14 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(sr, snack, sSnack);
     }
 
-    // =====================================================================
     // やりとり (自分の報告の中で、運営と話す)
-    // =====================================================================
 
     // 0: 書く / 1: やりとり / 2: みんなの報告の一覧
     static int tab;
     static bool chatMode => tab == 1;
-    // 書く欄に今入っているのが、やりとりの欄の中身か
     static bool chatBuf;
     static int Limit => chatMode ? ChatMaxLen : MaxLen;
     const int ChatMaxLen = 500;
-    // 書く欄の中身は、書く / やりとり で別々に持つ
     static string otherText = "";
     static int otherCursor;
     static ReportChat.Report chatSel;
@@ -885,7 +860,6 @@ public class ReportWindow : MonoBehaviour
     static void DrawList(Rect area)
     {
         ReportChat.RefreshList(Time.unscaledTime);
-        // 絞り込み
         var chipH = 38f * S;
         var cx = area.x;
         for (int i = 0; i < 3; i++)
@@ -1084,7 +1058,6 @@ public class ReportWindow : MonoBehaviour
         var sTime = Style(F(12), cSub, TextAnchor.MiddleLeft);
         var padX = 14f * S; var padY = 10f * S; var gapY = 12f * S;
 
-        // 高さを測る
         var heights = new float[list.Count];
         float total = 0f;
         for (int i = 0; i < list.Count; i++)
@@ -1213,7 +1186,6 @@ public class ReportWindow : MonoBehaviour
         {
             if (comp.Length > 0)
             {
-                // 変換中の字に下線
                 try
                 {
                     if (ImguiCompat.TryGetCursorPixelPosition(sText, new Rect(0, 0, inner.width, 100000f), content, cursor, out var a) && Mathf.Approximately(a.y, caretPos.y)) Fill(new Rect(a.x, caretPos.y - fieldScroll + lineH - 2f * S, caretPos.x - a.x, 2f * S), cBlue, 1f);
@@ -1224,7 +1196,6 @@ public class ReportWindow : MonoBehaviour
         }
         GUI.EndGroup();
 
-        // 長い時の細いスクロールの棒
         if (contentH > inner.height + 1f)
         {
             var trackH = r.height - 24f * S;
@@ -1233,7 +1204,6 @@ public class ReportWindow : MonoBehaviour
             Fill(new Rect(r.xMax - 14f * S, barY, 6f * S, barH), cLine, 3f * S);
         }
 
-        // 日本語の変換の候補をカーソルのそばへ出す
         if (focused) ImguiCompat.SetCompositionCursor(new Vector2(inner.x + caretPos.x, inner.y + caretPos.y - fieldScroll + lineH));
     }
 
@@ -1287,7 +1257,6 @@ public class ReportWindow : MonoBehaviour
         var t = Thumb(path);
         if (t != null)
         {
-            // 縦横の比を保ったまま、枠いっぱいに収める
             Fill(r, Hex(0x17181a), radius);
             var k = Mathf.Min(r.width / t.width, r.height / t.height);
             var w = t.width * k; var h = t.height * k;

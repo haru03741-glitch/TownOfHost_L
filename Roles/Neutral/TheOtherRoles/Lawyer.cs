@@ -74,7 +74,6 @@ public sealed class Lawyer : RoleBase, ILateWinner
     }
     public override void Add()
     {
-        //ターゲット割り当て
         if (AmongUsClient.Instance.AmHost)
         {
             var rand = IRandom.Instance;
@@ -163,7 +162,6 @@ public sealed class Lawyer : RoleBase, ILateWinner
         foreach (var lawyer in winners)
         {
             CustomWinnerHolder.WinnerIds.Add(lawyer.Player.PlayerId);
-            // 弁護士が死んでいる時 勝者と共に追加勝利
             if (!solo || !lawyer.Player.IsAlive()) CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Lawyer);
         }
     }

@@ -102,8 +102,6 @@ public sealed class AntiAdminer : RoleBase, IImpostor
                             Vital |= Vector2.Distance(PlayerPos, DisableDevice.Pos("AirshipVital")) <= DisableDevice.UsableDistance();
                         break;
                     case 5:
-                        //if (!DisableFungleVital.GetBool())
-                        //    Vital |= Vector2.Distance(PlayerPos, DisableDevice.Pos("FungleVital")) <= DisableDevice.UsableDistance();
                         break;
                 }
             }

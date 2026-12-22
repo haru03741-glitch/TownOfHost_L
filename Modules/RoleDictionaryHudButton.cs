@@ -139,7 +139,6 @@ public static class RoleDictionaryHudButton
 
     private static void UpdateReportButtons(PassiveButton dict)
     {
-        // 試合中: 本のボタンの左隣
         var inGame = !InLobby && dict.gameObject.activeInHierarchy;
         if (inGame)
         {
@@ -157,7 +156,6 @@ public static class RoleDictionaryHudButton
         }
         else if (reportButton && reportButton.activeSelf) reportButton.SetActive(false);
 
-        // ロビー: ロビーの辞典のボタンの左隣
         if (InLobby && lobbyButton && lobbyButton.activeSelf)
         {
             if (!lobbyPassive) lobbyPassive = lobbyButton.GetComponent<PassiveButton>();
@@ -169,7 +167,6 @@ public static class RoleDictionaryHudButton
         else if (lobbyReportButton && lobbyReportButton.activeSelf) lobbyReportButton.SetActive(false);
     }
 
-    /// <summary>報告のボタンの絵: 白い吹き出しに「!」</summary>
     private static Sprite ReportIcon
     {
         get
@@ -208,7 +205,6 @@ public static class RoleDictionaryHudButton
                     Color32 c = new(0, 0, 0, 0);
                     if (body < 0.07f || tailOut) c = ink;
                     if (body < 0f || tailIn) c = paper;
-                    // 「!」
                     if (Mathf.Abs(fx) < 0.085f && fy > 0.02f && fy < 0.52f) c = mark;
                     if (fx * fx + (fy + 0.16f) * (fy + 0.16f) < 0.095f * 0.095f) c = mark;
                     px[y * size + x] = c;

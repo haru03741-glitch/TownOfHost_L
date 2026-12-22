@@ -18,9 +18,6 @@ namespace TownOfHostL;
 
 public static partial class AntiBlackout
 {
-    ///<summary>
-    ///追放処理を上書きするかどうか
-    ///</summary>
     public static bool OverrideExiledPlayer
         => Options.NoGameEndByCount.GetBool()
         || Jackal.RoleInfo.IsEnable || StrayWolf.RoleInfo.IsEnable
@@ -70,7 +67,6 @@ public static partial class AntiBlackout
         if (pc == null) return false;
         var customRole = pc.GetCustomRole();
         var countType = PlayerState.GetByPlayerId(pc.PlayerId).CountType;
-        //var countType = customRole.GetRoleInfo().CountType;
         Logger.Info($"RecognizeType {pc?.name}, {countType}, {customRole}({customRole.GetRoleInfo()?.CountType})", "AntiBlackout");
         return type switch
         {

@@ -23,8 +23,6 @@ public static class WinPriority
         CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.Ogre, CustomRoles.Totocalcio, CustomRoles.StrayCat,
     ];
 
-    public static bool IsRideOnly(CustomRoles role) => RideOnly.Contains(role);
-
     /// <summary>役職の設定を作った後に呼ぶ。第三陣営で、まだ優先度の設定が無ければ作る</summary>
     public static void EnsureOption(SimpleRoleInfo info)
     {

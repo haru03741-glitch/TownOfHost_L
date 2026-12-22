@@ -936,7 +936,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
             {
                 skSpawnWaitTimer += Time.fixedDeltaTime;
-                // 待機が明けた時に、名前の下の案内を「待機中」から切り替える
                 if (skSpawnWaitTimer >= 3f) Utils.NotifyRoles(SpecifySeer: Player);
             }
 
@@ -1028,7 +1027,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-        // 当たった人は、ビームが消えた後も順に倒す
         if (Player.IsAlive() && !GameStates.CalledMeeting) hits.Tick(KillHit); else hits.Cancel();
 
         if (!IsFiring && !IsCharging && !IsSuperCharging && !ShowBeamMark && Player.IsAlive())
@@ -1309,7 +1307,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-    // 1 発のビームでキルの判定を通した相手
     readonly BeamHits hits = new();
     // 順に倒すのはビームが消えた後も続くので、どちらの砲で当てたかを覚えておく
     bool hitBySuper;

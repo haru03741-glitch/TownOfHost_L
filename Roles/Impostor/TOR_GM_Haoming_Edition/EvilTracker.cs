@@ -38,7 +38,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
 
         TargetId = byte.MaxValue;
         CanSetTarget = CurrentTargetMode != TargetMode.Never;
-        //ImpostorsIdはEvilTracker内で共有
         ImpostorsId.Clear();
         var playerId = player.PlayerId;
         foreach (var target in Main.AllAlivePlayerControls)
@@ -101,7 +100,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
 
         PlayerControl killer = info.AppearanceKiller, target = info.AttemptTarget;
 
-        //インポスターによるキルかどうかの判別
         var realKiller = target.GetRealKiller() ?? killer;
         return realKiller.Is(CustomRoleTypes.Impostor) && realKiller != target;
     }
@@ -136,7 +134,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
     public override string GetAbilityButtonText() => GetString("EvilTrackerChangeButtonText");
     public override bool CanUseAbilityButton() => CanTarget();
 
-    // 値取得の関数
     private bool CanTarget() => Player.IsAlive() && CanSetTarget;
     private bool IsTrackTarget(PlayerControl target)
         => Player.IsAlive() && target.IsAlive() && !Is(target)
@@ -173,7 +170,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
         Player.RpcResetAbilityCooldown(sync: true);
     }
 
-    // 表示系の関数群
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

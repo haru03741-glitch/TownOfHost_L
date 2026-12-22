@@ -289,7 +289,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         {
             if (!GameStates.IsInTask || !Player.IsAlive() || !Place(pos))
             {
-                // 置けなかった時は返す
                 held++;
                 lastPlacedAt = -999f;
             }
@@ -371,7 +370,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
             if (now >= banana.EatEndsAt) StopEating(banana, finished: true);
             return;
         }
-        // 食べていない、そばのインポスターが食べ始める
         var pc = Main.AllAlivePlayerControls
             .Where(p => CanTouch(p) && p.Is(CustomRoleTypes.Impostor) && !All.Any(b => b.Eater == p.PlayerId))
             .Where(p => Vector2.Distance(p.GetTruePosition(), banana.Position) <= eatRange)
@@ -505,7 +503,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         float now = Time.time;
         foreach (var peel in All.Where(b => b.IsPeel && b.PeelEndsAt != float.MaxValue))
             peel.PeelEndsAt = now + peel.PeelRemainAtMeeting;
-        // 会議明けは置くクールを数え直す
         lastPlacedAt = now;
     }
     #endregion

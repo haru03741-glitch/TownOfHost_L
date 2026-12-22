@@ -51,7 +51,6 @@ public static class PatchCoalescer
         if (installed) depth++;
     }
 
-    /// <summary>保留した当て先を、全部のパッチを入れて 1 回ずつ作る</summary>
     public static void End()
     {
         if (!installed || depth == 0 || --depth > 0) return;

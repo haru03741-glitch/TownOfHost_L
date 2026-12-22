@@ -72,7 +72,6 @@ namespace TownOfHostL
                 return;
             }
 
-            // デフォルトのタスク数
             bool hasCommonTasks = true;
             int numCommonTasks = -1; 
             int NumLongTasks = Main.NormalOptions.NumLongTasks;

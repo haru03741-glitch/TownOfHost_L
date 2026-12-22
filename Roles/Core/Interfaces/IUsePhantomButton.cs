@@ -17,12 +17,10 @@ public interface IUsePhantomButton
         if (!IPPlayerKillCooldown.TryAdd(player.PlayerId, 0))
         {
             IPPlayerKillCooldown[player.PlayerId] = 0;
-            //Logger.Info($"{player.Data.PlayerName}ファントムワンクリに追加済みなのでリセット", "IusePhantomButton");
             return;
         }
         Logger.Info($"{player.Data?.PlayerName}:ファントムワンクリに追加", "IusePhantomButton");
     }
-    //キルクールを...
     public void FixedUpdate(PlayerControl player)
     {
         if (!player.IsAlive()) return;

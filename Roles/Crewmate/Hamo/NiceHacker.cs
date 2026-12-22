@@ -53,7 +53,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
 
     private bool hackMode;
     private int remaining;
-    // シェイプシフト画面で、その人の名前の下に出すアドミンの行
     private readonly Dictionary<byte, string> nameAdmin = new();
     private string lastText = "";
     // 過去のアドミン(時刻, 文)。会議の時に「何秒前」のものを出すために取っておく

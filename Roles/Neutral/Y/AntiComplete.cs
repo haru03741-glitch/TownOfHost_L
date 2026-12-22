@@ -67,7 +67,6 @@ public sealed class AntiComplete : RoleBase
         OptionKnowCompTask = BooleanOptionItem.Create(RoleInfo, OptionName.AntiCompKnowCompTask, false, false, OptionKnowOption);
         OptionAddGuardCount = IntegerOptionItem.Create(RoleInfo, OptionName.AntiCompAddGuardCount, new(0, 10, 1), 0, false, OptionKnowOption)
                 .SetValueFormat(OptionFormat.Times);
-        // 20-23を使用
         Tasks = Options.OverrideTasksData.Create(RoleInfo, OptionKnowOption);
     }
     public override bool NeedsSeenNames => true;
@@ -80,7 +79,6 @@ public sealed class AntiComplete : RoleBase
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
         if (GuardCount <= 0) return true;//普通にキル
 
@@ -143,7 +141,6 @@ public sealed class AntiComplete : RoleBase
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
         // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)
@@ -166,7 +163,6 @@ public sealed class AntiComplete : RoleBase
         // 投票者 = アンチコンプ自身  exiled = 投票先  アンチコンプ処理
         MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, sourceVotedForId, true);
 
-        // 投票先のタスクステートを取得
         var taskState = PlayerState.GetByPlayerId(sourceVotedForId).GetTaskState();
         if (taskState.IsTaskFinished)   // 投票先がタスク完了している
             MyState.DeathReason = CustomDeathReason.Win;

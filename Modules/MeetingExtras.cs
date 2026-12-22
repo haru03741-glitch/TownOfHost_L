@@ -97,7 +97,6 @@ public static class MeetingExtras
 
     // ===== MVP =====
 
-    // クルーがインポスター陣営か第三陣営に入れた票の数
     static readonly Dictionary<byte, int> correctVotes = new();
 
     [GameModuleInitializer]

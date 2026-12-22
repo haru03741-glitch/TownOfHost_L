@@ -23,7 +23,6 @@ public static class TargetDeadArrow
 
     private static bool UsesArrows(RoleBase role) => role is IDeadBodyArrowSeer seer && seer.UsesDeadBodyArrows;
 
-    //死体が生まれた時、発見される側の死体リストに追加
     /// <summary>
     /// 死体を数える。役職が変わって後から矢印を見る人が出ても、それまでの死体を指せるよう、役職の有無に関わらず毎回数える (キルの時だけなので軽い)
     /// </summary>
@@ -67,9 +66,6 @@ public static class TargetDeadArrow
         }
     }
 
-    /// <summary>
-    /// タスク終了プレイヤーから死体への矢印
-    /// </summary>
     public static string GetDeadBodiesArrow(PlayerControl seer, PlayerControl target)
     {
         if (seer != target || !UsesArrows(seer.GetRoleClass())) return string.Empty;
@@ -149,20 +145,6 @@ public static class TargetDeadArrow
         Logger.Info($"TargetArrowAdd({seer}, targetBody)", "TargetDeadArrow");
     }
     /// <summary>
-    /// ターゲットの削除
-    /// </summary>
-    /// <param name="seer"></param>
-    /// <param name="target"></param>
-    public static void TargetArrowRemove(byte seer, DeadBody target)
-    {
-        var arrowInfo = new ArrowInfo(seer, target);
-        var removeList = new List<ArrowInfo>(TargetArrows.Keys.Where(k => k.Equals(arrowInfo)));
-        foreach (var a in removeList)
-        {
-            TargetArrows.Remove(a);
-        }
-    }
-    /// <summary>
     /// タイプの同じターゲットの全削除
     /// </summary>
     /// <param name="seer"></param>
@@ -218,12 +200,10 @@ public static class TargetDeadArrow
                 update = true;
                 continue;
             }
-            //対象の方角ベクトルを取る
             var dir = target.transform.position - seer.transform.position;
             int index;
             if (dir.magnitude < 2)
             {
-                //近い時はドット表示
                 index = 8;
             }
             else

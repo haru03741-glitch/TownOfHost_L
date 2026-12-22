@@ -199,7 +199,6 @@ public static class AutoPreset
 
     static double Rate((int g, int w) v) => (v.w + 1.0) / (v.g + 2.0);
 
-    // 重さで、重ならずに k 個選ぶ
     static List<Cand> Pick(IEnumerable<Cand> from, int k, Random rnd)
     {
         var pool = from.ToList();
@@ -280,7 +279,6 @@ public static class AutoPreset
 
     static string Names(IEnumerable<Cand> cs) => string.Join("・", cs.Select(c => Translator.GetString(c.Role.ToString()).RemoveHtmlTags()));
 
-    /// <summary>おまかせで作って今の設定に当てる。知らせの文を返す</summary>
     public static string Generate(bool rolesOnly = false)
     {
         if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
@@ -343,7 +341,6 @@ public static class AutoPreset
                 on.Remove(c);
                 removed.Add(c);
             }
-            // 足りない陣営に足す
             if (on.Count < need)
             {
                 var more = Pick(inTeam.Where(c => !on.Contains(c)), need - on.Count, rnd);

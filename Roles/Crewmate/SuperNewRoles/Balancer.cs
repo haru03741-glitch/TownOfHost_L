@@ -88,8 +88,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     public static OptionItem OptionCanMeetingAbility;
 
-    //共有用
-
     public static byte target1 = 255, target2 = 255;
 
     public static byte Id = 255;
@@ -99,10 +97,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     static bool CanUseAllAlive; //誰かが死亡するまで、能力を使えない
 
-    //プレイヤーによって操作できる
-
     byte Target1, Target2;
-    // 天秤会議の演出で札を光らせる 2 人
     public static byte[] MeetingTargets = System.Array.Empty<byte>();
 
     bool used;
@@ -198,8 +193,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         if (Id is not 255 && Id != Player.PlayerId) return true;
 
-        //発動してるなら～
-
         if (Id is not 255)
 
         {
@@ -224,8 +217,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-        //天秤モードかチェック
-
         if (CheckSelfVoteMode(Player, votedForId, out var status))
 
         {
@@ -234,15 +225,11 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             {
 
-                //ターゲットの情報をリセット
-
                 Target1 = 255;
 
                 Target2 = 255;
 
                 Utils.SendMessage(string.Format(GetString("SkillMode"), GetString("Mode.Balancer"), GetString("Vote.Balancer")) + GetString("VoteSkillMode"), Player.PlayerId);
-
-                //正直前のメッセージの方が好きby ky
 
                 //↑ﾏｴﾉｯﾃﾅﾆ..._(:3 」∠)_ byʕ⓿ᴥ⓿ʔ
 
@@ -257,8 +244,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
                 Utils.SendMessage(GetString("VoteSkillFin"), Player.PlayerId);
 
             }
-
-            //選ぶ処理
 
             if (status is VoteStatus.Vote)
 
@@ -296,13 +281,9 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         {
 
-            //1一目が決まってないなら一人目を決める
-
             if (Target1 == 255)
 
                 Target1 = votedForId;
-
-            //二人目が決まってないなら二人目を決める
 
             else if (Target2 == 255)
 
@@ -317,8 +298,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
                 Target2 = 255;
 
 
-
-            //プレイヤーの状態を取得
 
             var p1 = Utils.GetPlayerById(Target1);
 
@@ -338,13 +317,9 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-            //どちらかの情報があるならチャットで伝える
-
             if (Target1 != 255 || Target2 != 255)
 
             {
-
-                //どちらかが決まっていなかったら一人目
 
                 var Nowtargetcount = (Target1 != 255 && Target2 != 255) ? GetString("TowPlayer") : GetString("OnePlayer");
 
@@ -355,8 +330,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             }
 
 
-
-            //二人決まったなら会議を終了
 
             if (Target1 != 255 && Target2 != 255)
 
@@ -391,8 +364,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
     public override bool VotingResults(ref NetworkedPlayerInfo Exiled, ref bool IsTie, Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool ClearAndExile)
 
     {
-
-        //天秤会議開始時は処理スキップ
 
         if (Id == 255 && Target1 != 255 && Target2 != 255) return true;
 
@@ -432,8 +403,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             IsTie = false;
 
-            //チェック
-
             if (!d1.IsAlive())
 
             {
@@ -468,8 +437,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         {
 
-            //セット
-
             { Target1, 0 },
 
             { Target2, 0 }
@@ -487,8 +454,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             var voted = voteData.Value;
 
 
-
-            //死んでたらスキップ
 
             if (!Utils.GetPlayerById(voted.Voter).IsAlive()) continue;
 
@@ -524,8 +489,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-        //ランダムで追放者を決める 同数ならどちらも追放
-
         var exileId = data.Where(kv => kv.Value == data.Values.Max())
 
                         .Select(kv => kv.Key)
@@ -537,8 +500,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
         Exiled = GameData.Instance.GetPlayerById(exileId);
 
         var ex = Utils.GetPlayerById(exileId);
-
-        //どちらも追放の時?
 
         if (data.Values.Distinct().Count() == 1)
 
@@ -601,13 +562,9 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         if (!AmongUsClient.Instance.AmHost) return;
 
-        //天秤会議になってない状態なら
-
         if (Id == 255 && Target1 != 255 && Target2 != 255)
 
         {
-
-            //天秤会議にする
 
             Id = Player.PlayerId;
             Scheduled = true;
@@ -640,8 +597,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             }, 2f, "BalanerMeeting");
 
 
-
-            //対象の名前を天秤の色に
 
             TownOfHostL.Modules.MeetingTimeManager.VotingOnly(meetingtime);
 
@@ -722,8 +677,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-        //リセット
-
         Id = 255;
 
         Target1 = 255;
@@ -756,7 +709,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
     static void CancelIfNotOpened(int tries, bool lastLooked = false)
     {
         if (!Scheduled || !GameStates.IsInGame) return;
-        // 会議が始まった後は開いた会議の側が予約を外す
         if (GameStates.IsMeeting || MeetingStates.MeetingCalled) return;
         // 追放の画面を待っている・通報を預かっている間は、もう少し待つ (追放の画面は最大 20 秒待つ)
         if ((ExileController.Instance != null || TownOfHostL.Modules.Revive.HasHeldReport) && tries < 25)

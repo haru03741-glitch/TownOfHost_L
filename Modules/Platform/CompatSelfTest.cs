@@ -65,7 +65,6 @@ public static class CompatSelfTest
             st.clipping = clip;
             n++;
             if (NativeLayout.ReadStyleBool(st, NativeLayout.StyleRichText) != rich || NativeLayout.ReadStyleInt(st, NativeLayout.StyleClipping) != (int)clip) bad++;
-            // 直接書いて本物の getter で読む
             NativeLayout.WriteStyleBool(st, NativeLayout.StyleRichText, !rich);
             NativeLayout.WriteStyleInt(st, NativeLayout.StyleClipping, (int)(clip == TextClipping.Clip ? TextClipping.Overflow : TextClipping.Clip));
             NativeLayout.WriteStyleFloat(st, NativeLayout.StyleFixedWidth, fw);
@@ -79,7 +78,6 @@ public static class CompatSelfTest
 #endif
     }
 
-    // 16 進の形・色名・崩れた物・乱数の文字列
     static IEnumerable<string> ColorInputs()
     {
         string[] fixedCases = { null, "", "#", "#f", "#ff", "#fff", "#ffff", "#fffff", "#ffffff", "#fffffff", "#ffffffff", "#fffffffff",

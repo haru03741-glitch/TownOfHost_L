@@ -23,9 +23,7 @@ public static class StartWindow
 {
     public enum Phase
     {
-        /// <summary>開始の待ちの外</summary>
         Idle,
-        /// <summary>全員を Disconnected にして配役を待っている</summary>
         Holding,
         /// <summary>起点を送り、残りの人を戻すのを待っている</summary>
         Restoring,
@@ -220,7 +218,6 @@ public static class StartWindow
         public void Dispose() => Flush();
     }
 
-    // ロビーへ戻った・部屋を作った時は、開始の待ちの途中でも捨てる
     [PatchBundle(PatchBundles.Core)]
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     static class LobbyPatch

@@ -55,7 +55,6 @@ public sealed class AddOnTeamAssign
         }
     }
 
-    /// <summary>無作為に配る属性の設定に、絞るスイッチとその中身を足す</summary>
     public static void Setup(CustomRoles addon)
     {
         var on = BooleanOptionItem.Create(SwitchKey, false, TabGroup.Addons, false).SetParent(CustomRoleSpawnChances[addon]);
@@ -88,7 +87,6 @@ public sealed class AddOnTeamAssign
         return true;
     }
 
-    /// <summary>選んだ人に付ける</summary>
     public static void Give(CustomRoles addon, List<PlayerControl> chosen)
     {
         foreach (var pc in chosen)

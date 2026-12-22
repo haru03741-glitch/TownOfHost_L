@@ -94,9 +94,6 @@ public static class VcBotLink
     static string CleanCode(string s) => new string((s ?? "").ToUpperInvariant().Where(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9').ToArray());
     static bool IsUrl(string s) => Uri.TryCreate(s, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || (u.Scheme == Uri.UriSchemeHttp && u.IsLoopback));
 
-    // =====================================================================
-    //  /vc コード | off | url URL
-    // =====================================================================
     public static void Command(ChatCommandContext c)
     {
         Load();
@@ -146,9 +143,7 @@ public static class VcBotLink
         return s;
     }
 
-    // =====================================================================
     //  様子を送る (ホストの画面の毎フレーム)
-    // =====================================================================
     static void Tick()
     {
         while (notes.TryDequeue(out var note)) HostNote.Post(note);
@@ -184,9 +179,7 @@ public static class VcBotLink
         if (fails > 0) nextAt = now + Math.Min(30f, (float)Math.Pow(2, Math.Min(fails, 5)));
     }
 
-    // =====================================================================
     //  チャットの読み上げ (bot が VC で読む)
-    // =====================================================================
     /// <summary>全員に見える書き込み (コマンドは呼ぶ側で除いてある)</summary>
     public static void OnChat(PlayerControl pc, string text)
     {
@@ -308,9 +301,6 @@ public static class VcBotLink
         }, json);
     }
 
-    // =====================================================================
-    //  試合の結果
-    // =====================================================================
     /// <summary>試合が終わった時 (EndGamePatch) に、決め手を覚えておく</summary>
     public static void OnGameEnd(GameOverReason reason) => endReason = reason;
 
@@ -389,9 +379,7 @@ public static class VcBotLink
         };
     }
 
-    // =====================================================================
     //  送信 (別のスレッド)
-    // =====================================================================
     static void Post(string path, string body, Action<bool> done, bool retry = false, bool quiet = false)
     {
         var to = url + path;

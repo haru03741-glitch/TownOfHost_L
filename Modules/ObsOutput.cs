@@ -52,9 +52,6 @@ public static class ObsOutput
     static float gameStartedAt = -1f;
     static bool warned;
 
-    // =====================================================================
-    //  項目
-    // =====================================================================
     static bool InRoom => AmongUsClient.Instance && AmongUsClient.Instance.AmConnected && AmongUsClient.Instance.GameState is InnerNetClient.GameStates.Joined or InnerNetClient.GameStates.Started;
     static bool InLobby => InRoom && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined;
     static bool InGame => InRoom && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Started;
@@ -143,9 +140,6 @@ public static class ObsOutput
         return ServerManager.Instance?.CurrentRegion?.Name ?? "";
     }
 
-    // =====================================================================
-    //  書く
-    // =====================================================================
     static void Tick()
     {
         // 試合の始まりを覚える (試合時間)

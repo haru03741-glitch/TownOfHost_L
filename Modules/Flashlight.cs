@@ -104,7 +104,6 @@ public static class Flashlight
 
     /// <summary>点け直しの最中か。最中は TOHL のふだんの設定の送信を止める (かくれんぼ型を上書きしない)。</summary>
     public static bool IsHolding(byte playerId) => holdUntil.ContainsKey(playerId);
-    /// <summary>誰かの点け直しの最中か</summary>
     public static bool AnyHolding => holdUntil.Count > 0;
 
     // 点け直しの最中の客へ送らずに待たせている電文。客はかくれんぼ型の設定のままだと、役職 (SetRole) や

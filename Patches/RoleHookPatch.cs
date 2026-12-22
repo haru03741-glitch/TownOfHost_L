@@ -49,7 +49,6 @@ public static class RoleHooks
         IUsePhantomButton.IPPlayerKillCooldown.Clear();
     }
 
-    /// <summary>イントロが終わった時</summary>
     public static void OnIntroEnd()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -69,7 +68,6 @@ public static class RoleHooks
         }, 0.5f, "RoleHooks.OnIntroEnd");
     }
 
-    /// <summary>追放の演出が終わった時</summary>
     public static void OnExileWrapUp(bool airship)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -107,14 +105,12 @@ public static class RoleHooks
         }
     }
 
-    /// <summary>エアシップで湧き位置を選んだ時</summary>
     public static void OnAirshipSpawn(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
         player.GetRoleClass()?.OnSpawn(MeetingStates.FirstMeeting);
     }
 
-    /// <summary>サボタージュが直り切った時</summary>
     public static void CompleteSabotage()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -127,7 +123,6 @@ public static class RoleHooks
         ForEachRole(r => r.AfterSabotage(Main.SabotageType), "AfterSabotage");
     }
 
-    /// <summary>サボタージュを直そうとした時</summary>
     public static void OnFixSabotage(PlayerControl player, byte amount)
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
@@ -141,7 +136,6 @@ public static class RoleHooks
         finally { r.Recycle(); }
     }
 
-    /// <summary>ベントの中で隣へ移れる役職か</summary>
     public static bool CanVentMoving(PlayerPhysics physics, int ventId)
         => !TownOfHostL.Roles.AddOns.Common.Locker.Has(physics?.myPlayer)
            && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true);

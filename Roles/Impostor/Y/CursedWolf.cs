@@ -60,17 +60,14 @@ public sealed class CursedWolf : RoleBase, IImpostor
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
         if (SpellCount <= 0) return true;
 
-        // ガード
         killer.RpcProtectedMurderPlayer(target);
         target.RpcProtectedMurderPlayer(target);
         SpellCount--;
         Logger.Info($"{target.GetNameWithRole()} : 残り{SpellCount}回", "CursedWolf");
 
-        //切り返す
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Spell;
         switch (nowKillMotion)
         {
@@ -81,7 +78,6 @@ public sealed class CursedWolf : RoleBase, IImpostor
                 Kill.Suicide(killer);
                 break;
         }
-        // 呪殺した後のキルクールは通常の半分
         target.ResetKillCooldown();
         target.SetKillCooldown(Main.AllPlayerKillCooldown[target.PlayerId] / 2f);
         // 自身は斬られない

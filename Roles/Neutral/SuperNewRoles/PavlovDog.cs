@@ -117,21 +117,6 @@ public sealed class PavlovDog : PavlovDogBase
             pc.IsAlive() &&
             (pc.Is(CustomRoles.PavlovDog) || pc.Is(CustomRoles.PavlovDogImprint)));
 
-    public static bool IsOwnerDogAndOneNonKillerAlive()
-    {
-        var alivePlayers = Main.AllAlivePlayerControls
-            .Where(pc => pc != null && pc.IsAlive())
-            .ToArray();
-
-        if (!alivePlayers.Any(pc => pc.Is(CustomRoles.PavlovOwner))) return false;
-        if (!alivePlayers.Any(pc => pc.Is(CustomRoles.PavlovDog) || pc.Is(CustomRoles.PavlovDogImprint))) return false;
-
-        var nonPavlovAlive = alivePlayers.Where(pc => !IsPavlovTeam(pc)).ToArray();
-        if (nonPavlovAlive.Length != 1) return false;
-
-        return IsNonKiller(nonPavlovAlive[0]);
-    }
-
     static bool IsNonKiller(PlayerControl player)
     {
         if (player == null || !player.IsAlive()) return false;
@@ -318,38 +303,6 @@ public sealed class PavlovOwner : RoleBase, IKiller, IAdditionalWinner, ISchrodi
 
 }
 
-/*public sealed class PavlovDogImprint : PavlovDogBase
-{
-    public static readonly SimpleRoleInfo RoleInfo =
-        SimpleRoleInfo.Create(
-            typeof(PavlovDogImprint),
-            player => new PavlovDogImprint(player),
-            CustomRoles.PavlovDogImprint,
-            () => RoleTypes.Shapeshifter,
-            CustomRoleTypes.Neutral,
-            (int)Options.offsetId.Hamo + 77270,
-            SetupOptionItem,
-            "pvi",
-            "#F4A96A",
-            isDesyncImpostor: true,
-            countType: CountTypes.Pavlov,
-            assignInfo: new RoleAssignInfo(CustomRoles.PavlovDogImprint, CustomRoleTypes.Neutral)
-            {
-                IsInitiallyAssignableCallBack = () => false,
-                AssignCountRule = new(0, 0, 1)
-            }
-        );
-
-    public PavlovDogImprint(PlayerControl player)
-        : base(RoleInfo, player)
-    {
-    }
-
-    private static void SetupOptionItem()
-    {
-        PavlovDog.HideRoleOptions(CustomRoles.PavlovDogImprint);
-    }
-}*/
 
 public abstract class PavlovDogBase : RoleBase, IKiller, IAdditionalWinner, ISchrodingerCatOwner
 {

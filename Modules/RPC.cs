@@ -89,7 +89,6 @@ namespace TownOfHostL
         {
             if ((RpcCalls)callId != RpcCalls.MurderPlayer || !GameStates.IsLobbyRoom || !Options.CheatLobbyKill.GetBool()) return true;
             if (!AmongUsClient.Instance.AmHost) return true;
-            //ロビーキルチート
             var client = __instance.GetClient();
             if (client == null) return false;
             // 自動 BAN はこの部屋の BAN と、次の部屋でも効く手元の BAN リストの両方
@@ -172,7 +171,6 @@ namespace TownOfHostL
                     // コマンドなどの処理は ChatReceivePatch (どのモードでも当たるホストの束) が行う
                     // リプレイに会議のチャットを控える (コマンドは控えない)
                     Modules.ReplayRecorder.OnChat(__instance, text);
-                    // 荒らしの通報 (/rp) に添える最近のチャット
                     Modules.TrollReport.OnChat(__instance, text);
                     break;
                 case RpcCalls.StartMeeting:

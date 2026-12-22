@@ -259,7 +259,6 @@ internal static class RolePickMenu
         }
         col.Add(grid);
 
-        // 下の段: 頁送り・全部 OFF・閉じる
         var foot = new Stack(true) { Gap = 0.1f, Width = innerW, Align = Align.Start };
         foot.Add(Small("◀", () => { if (_page > 0) { _page--; Build(false); } }, 0.6f, _page > 0 ? Line : Fill, Fill));
         foot.Add(new Label($"{_page + 1} / {pages}", 1.2f) { Width = 0.8f, TextAlign = TextAlignmentOptions.Center, Color = Ink });

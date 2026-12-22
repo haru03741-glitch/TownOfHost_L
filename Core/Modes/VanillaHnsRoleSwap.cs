@@ -32,10 +32,8 @@ public static class VanillaHnsRoleSwap
     private static readonly HashSet<byte> disguised = new();
     private static bool starting;
     private static bool writing;
-    // 試合の終わりに、全員の画面へ本当の役職を見せた後
     private static bool revealed;
 
-    /// <summary>この試合で役職を入れ替えられるか。</summary>
     public static bool Active { get; private set; }
 
     /// <summary>配役を分けて送った時に、名前を書き換えた PlayerInfo を送ってよくなるまでの遅れ。</summary>
@@ -56,7 +54,6 @@ public static class VanillaHnsRoleSwap
     public static bool IsSeeker(PlayerControl pc) => Here(pc) && pc.Data.Role.IsImpostor;
     public static bool IsLivingHider(PlayerControl pc) => Here(pc) && !pc.Data.IsDead && !pc.Data.Role.IsImpostor;
 
-    // 見る人の画面で、対象をどの役職に見せるか
     private static RoleTypes Desired(PlayerControl viewer, PlayerControl target)
     {
         var role = target.Data.RoleType;
@@ -101,7 +98,6 @@ public static class VanillaHnsRoleSwap
         foreach (var (data, tasks) in heldTasks)
             if (data && !data.Disconnected) data.RpcSetTasks(tasks);
         heldTasks.Clear();
-        // エアシップは湧く場所を本人が選ぶ
         if (!ShipStatus.Instance || ShipStatus.Instance.TryCast<AirshipStatus>() != null) return;
         foreach (var t in targets)
         {
@@ -322,7 +318,6 @@ public static class VanillaHnsRoleSwap
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSetRole))]
     private static class RpcSetRolePatch
     {
-        // 鬼の指名・役職の差し替え・鬼を隠す処理の後
         [HarmonyPriority(Priority.Last)]
         public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] RoleTypes roleType, bool __runOriginal)
         {
@@ -374,7 +369,6 @@ public static class VanillaHnsRoleSwap
                 if (!Active || revealed || !AmongUsClient.Instance.AmHost) return;
                 revealed = true;
                 disguised.Clear();
-                // 幽霊の役職は死んだ時に全員へ届いている
                 Sync(Players.All.Where(pc => Here(pc) && !pc.Data.IsDead).ToArray());
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRoleSwap)); }

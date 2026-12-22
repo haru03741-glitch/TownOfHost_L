@@ -232,7 +232,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
             MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Poisoning, PoisonPlayer.PlayerId);
         }
 
-        //次のターゲットを決めておく
         List<PlayerControl> targetList = new();
         var rand = IRandom.Instance;
         foreach (var pc in Main.AllAlivePlayerControls)

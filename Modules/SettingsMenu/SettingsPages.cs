@@ -353,7 +353,6 @@ internal static class SettingsPages
         return new Stack(true, line) { Width = rowW };
     }
 
-    // 選んでいるマップの名前
     internal static string MapName()
     {
         var o = GameOpts;

@@ -137,7 +137,6 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
             else continue;
             if (pool.Length == 0) continue;
 
-            // できれば今持っていない種類にする
             var candidates = pool.Where(t => !types.Contains((byte)t.Index)).ToArray();
             if (candidates.Length == 0) candidates = pool;
             var newType = (byte)candidates[IRandom.Instance.Next(candidates.Length)].Index;

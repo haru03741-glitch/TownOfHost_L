@@ -83,10 +83,8 @@ public sealed class Bait : RoleBase
         if (BaitKillPlayer == null) return "";
         if (BaitKillPlayer == seer && seen == seer)
         {
-            //キラー自身がseenのとき
             return Utils.ColorString(RoleInfo.RoleColor, "！");
         }
-        //その他seenなら無し
         return "";
     }
 }

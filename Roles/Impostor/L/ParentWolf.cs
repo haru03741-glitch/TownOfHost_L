@@ -84,7 +84,6 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
         ChildWolf.SetupChildOptions(RoleInfo);
     }
 
-    /// <summary>インポスターの秘匿チャットを使えない親狼か</summary>
     public static bool BlocksTeamChat(PlayerControl pc)
         => pc != null && pc.GetRoleClass() is ParentWolf && OptionCanUseTeamChat?.GetBool() != true;
 
@@ -109,7 +108,6 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
             Logger.Info($"{parent.GetNameWithRole()} の子狼は {child.GetNameWithRole()}", nameof(ParentWolf));
         }
     }
-    /// <summary>組の親狼と子狼か</summary>
     public static bool IsPair(PlayerControl parent, PlayerControl child)
     {
         if (parent == null || child == null) return false;
@@ -160,7 +158,6 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
     public override void OnStartMeeting()
     {
         if (!Player.IsAlive()) return;
-        // ターンの終わり
         if (!raisedThisTurn) turnsLeft--;
         raisedThisTurn = false;
         if (turnsLeft <= 0 && OptionDeathTurns.GetInt() > 0)
@@ -179,7 +176,6 @@ public sealed class ParentWolf : RoleBase, IImpostor, IUsePhantomButton
         return GetString("ParentWolfRaisedNotice");
     }
 
-    // 組の子狼が死ぬと後追い
     private void OnPlayerDeadOthers(byte deadId, CustomDeathReason reason)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;

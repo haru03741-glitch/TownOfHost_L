@@ -107,7 +107,6 @@ public sealed class SettingsSearchBox
                 rt.sizeDelta = new Vector2(w - 0.4f / s, rt.sizeDelta.y);
             }
 
-            // 文字数の表示の欄を、空の時の案内に使う
             TextMeshPro hintTmp = null;
             var counter = root.transform.Find("CharCounter (TMP)");
             if (counter != null)

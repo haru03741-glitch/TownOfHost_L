@@ -99,7 +99,6 @@ public sealed class King : RoleBase
     {
         info.GuardPower = 9;
         var (killer, target) = info.AppearanceTuple;
-        // バウンティハンターの狙いが君臨者なら、狙いを引き直す
         if (killer.GetRoleClass() is BountyHunter bountyHunter && bountyHunter.GetTarget() == Player)
             bountyHunter.ResetTarget();
         killer.SetKillCooldown(ForceProtect: true, target: target);
@@ -156,7 +155,6 @@ public sealed class King : RoleBase
             KillFollower(target, i);
         }
 
-        // バフ属性を失う
         for (var i = 0; i < OptRemoveAddonCount.GetInt(); i++)
         {
             var target = TakeRandom(crews, rand, remove: false);
@@ -170,7 +168,6 @@ public sealed class King : RoleBase
             }
         }
 
-        // 役職がクルーになる
         for (var i = 0; i < OptRemoveRoleCount.GetInt(); i++)
         {
             var target = TakeRandom(crews, rand, remove: false);
@@ -223,7 +220,6 @@ public sealed class King : RoleBase
         Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} が巻き込まれた", "King");
     }
 
-    // クルー陣営からは君臨者だと分かる
     public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref TownOfHostL.Core.RoleNameView view)
     {
         seer ??= Player;

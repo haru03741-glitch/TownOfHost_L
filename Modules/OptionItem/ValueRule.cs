@@ -95,7 +95,6 @@ namespace TownOfHostL
         public int InfiniteIndex => MaxValue - MinValue;
         public bool IsInfinite(int index) => RepeatIndex(index) == InfiniteIndex;
         public override int GetValueByIndex(int index) => IsInfinite(index) ? Infinite : base.GetValueByIndex(index);
-        // 560 より大きい値は ∞
         public override int GetNearestIndex(int num) => num > Top ? InfiniteIndex : base.GetNearestIndex(num);
     }
 

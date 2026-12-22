@@ -116,7 +116,6 @@ public static class ChatMute
         Utils.SendMessageAutoSplit(string.Format(GetString("Mute.Notice"), DefaultMinutes * 60), true, sendTo: target.PlayerId);
     }
 
-    /// <summary>/unmute 相手</summary>
     public static void UnmuteCommand(ChatCommandContext c)
     {
         void Reply(string text)

@@ -69,7 +69,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         }
     }
     public bool CanKill => true;
-    //public float CalculateKillCooldown() => KillCooldown; //キルクールダウンはdefault固定
     public bool CanUseSabotageButton()
     {
         switch (Team)
@@ -99,12 +98,8 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
             case TeamType.Impostor: roleText = "(Impo)" + roleText; break;
             case TeamType.Jackal: roleText = "(Jack)" + roleText; break;
             case TeamType.Egoist: roleText = "(Ego)" + roleText; break;
-            //case TeamType.DarkHide: roleText = "(Dark)" + roleText; break;
-            //case TeamType.Opportunist: roleText = "(Oppo)" + roleText; break;
-            //case TeamType.Ogre: roleText = "(Ogre)" + roleText; break;
         }
 
-        // 色を変更
         roleColor = DisplayRoleColor;
     }
     public bool CheckWin(ref CustomRoles winnerRole)

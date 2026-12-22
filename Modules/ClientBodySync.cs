@@ -67,7 +67,6 @@ public static class ClientBodySync
     private const int MaxKeep = 4;
     // 殺し手・通報者の CNO が出るまでの待ちの上限
     private const float RoundTimeout = 30f;
-    // 後始末で CNO が出し終わるのを待つ上限
     private const float RetireTimeout = 40f;
     // CNO を置く所 (地図の外)
     private static readonly Vector2 KillerPark = new(40f, 42f);
@@ -84,14 +83,12 @@ public static class ClientBodySync
 
     // SnapTo の財布に残しておく本数 (役職の TP の分)
     private const float BudgetReserve = 30f;
-    // CNO を 1 体出す時の SnapTo の本数
     private const int CnoSnapCost = 2;
     // 包みの長さの上限 (分割されない長さ) と、中身の長さの見積もり
     private const int MaxPacketBytes = 1000;
     private const int BaseBytes = 64;
     private const int SnapBytes = 13;
     private const int RebuildBytes = 28;
-    // 設定の更新 1 つの長さの見積もり
     private const int OptionsBytes = 170;
     // 能力のクールの残りがこれ以下なら、始め直さない (作り直した役職のクールは 0 から始まる)
     private const float MinAbilityCooldown = 0.3f;
@@ -99,7 +96,6 @@ public static class ClientBodySync
     // 残す死体が客の画面に入っているかを見る範囲 (画面の半分 + 動いている分の余り)
     private const float ViewHalfWidth = 8f;
     private const float ViewHalfHeight = 4.6f;
-    // これより近い死体は、壁越しでも見えるものとして扱う
     private const float AlwaysSeenRange = 2.5f;
     // 死体の絵の端まで見る時の、真ん中からの幅
     private const float BodyHalfWidth = 0.5f;
@@ -299,7 +295,6 @@ public static class ClientBodySync
         if (GameStates.InMeetingUntilRevert) return "meeting";
         // 役職の送り直しが落ち着く前は、本人の役職の送り直しを重ねない
         if (Revive.IsSettling) return "revive";
-        // 動かしている途中の死体は、作り直しが 2 つ重なる
         if (DeadBodyMover.IsBusy) return "moving body";
         // 変身を解いた人の PlayerInfo が届く前だと、その人の画面の CNO で会議の始まりの処理が止まる
         if (CustomNetObject.AwaitsShiftKeys) return "reverted shapeshift";
@@ -403,12 +398,10 @@ public static class ClientBodySync
             case RoleTypes.Engineer:
                 break;
             case RoleTypes.Shapeshifter:
-                // 変身の残り時間は役職の中にあり、作り直すと自動で戻らなくなる
                 if (pc.shapeshifting || pc.CurrentOutfitType == PlayerOutfitType.Shapeshifted
                     || (Main.CheckShapeshift.TryGetValue(pc.PlayerId, out bool shifted) && shifted)) return "shifted";
                 break;
             case RoleTypes.Phantom:
-                // 透明の残り時間も役職の中にある
                 if (pc.shouldAppearInvisible || pc.invisibilityAlpha < 1f) return "vanished";
                 break;
             default:
@@ -563,7 +556,6 @@ public static class ClientBodySync
     {
         if (GlobalBlock(now) != null || r.Reporter.NetId == 0) return 0;
         var keep = KeepList(now, out bool blocked);
-        // 殺し手を出している間に死体が増えた時は、次の回に回す
         if (blocked || keep.Count > r.Killers.Count) return 0;
         foreach (var k in r.Killers)
             if (!k.IsLive || k.NetId == 0) return 0;

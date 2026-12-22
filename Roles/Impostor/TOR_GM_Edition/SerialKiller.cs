@@ -56,9 +56,6 @@ namespace TownOfHostL.Roles.Impostor
             AURoleOptions.ShapeshifterCooldown = HasKilled() ? TimeLimit : 255f;
             AURoleOptions.ShapeshifterDuration = 1f;
         }
-        ///<summary>
-        ///シリアルキラー＋生存＋一人以上キルしている
-        ///</summary>
         public bool HasKilled()
             => Player != null && Player.IsAlive() && MyState.GetKillCount(true) > 0;
         // 守りでキルが止められた時は自爆までの時間を戻さない (キルが成立した時だけ)
@@ -89,17 +86,8 @@ namespace TownOfHostL.Roles.Impostor
                 }
                 else if (SuicideTimer >= TimeLimit)
                 {
-                    //自爆時間が来たとき
                     MyState.DeathReason = CustomDeathReason.Suicide;//死因：自殺
                     Kill.Suicide(Player);//自殺させる
-                    //ExileControllerWrapUpPatch.REIKAITENSOU(Player.PlayerId, CustomDeathReason.Suicide);
-                    //foreach (var target in Main.AllAlivePlayerControls)
-                    //{
-                    //    if (target != Player && target.Is(CustomRoleTypes.Impostor))
-                    //    {
-                    //        Utils.KillFlash(target);
-                    //    }
-                    //}
                     SuicideTimer = null;
                 }
                 else

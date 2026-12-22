@@ -34,7 +34,6 @@ public static class GameMap
         }
     }
 
-    /// <summary>形の上のマップ。反転スケルドはスケルドとして返す</summary>
     public static MapNames Base => ToBase(Current);
 
     public static MapNames ToBase(MapNames map) => map == MapNames.Dleks ? MapNames.Skeld : map;
@@ -42,16 +41,12 @@ public static class GameMap
     /// <summary>今のマップが左右に反転している (反転スケルド)</summary>
     public static bool IsMirrored => Current == MapNames.Dleks;
 
-    /// <summary>スケルドか反転スケルド</summary>
     public static bool IsSkeld => Base == MapNames.Skeld;
 
     public static bool IsAirship => Current == MapNames.Airship;
 
-    /// <summary>反転前の船で測った世界の座標を、今のマップの座標にする</summary>
     public static Vector2 Fix(Vector2 pos) => IsMirrored ? new Vector2(-pos.x, pos.y) : pos;
 
     public static Vector3 Fix(Vector3 pos) => IsMirrored ? new Vector3(-pos.x, pos.y, pos.z) : pos;
 
-    /// <summary>反転前の船で測った x を、今のマップの x にする (範囲の判定などに)</summary>
-    public static float FixX(float x) => IsMirrored ? -x : x;
 }

@@ -184,7 +184,6 @@ namespace TownOfHostL
             }
             if (currentRpcTarget != targetClientId)
             {
-                //StartMessage処理
                 if (currentState == State.InRootMessage) this.EndMessage();
                 this.StartMessage(targetClientId);
             }
@@ -236,7 +235,6 @@ namespace TownOfHostL
             stream.Recycle();
         }
 
-        // Write
         #region PublicWriteMethods
         public CustomRpcSender Write(float val) => Write(w => w.Write(val));
         public CustomRpcSender Write(string val) => Write(w => w.Write(val));

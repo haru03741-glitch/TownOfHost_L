@@ -94,7 +94,6 @@ public static class SettingCommand
         }
         option.SetValue(index);
         var who = by == null || by.AmOwner ? "" : $" ({by.GetPlainName()})";
-        // 変えたことは全員に知らせる
         Utils.SendMessageAutoSplit(string.Format(GetString("ChangeSetting.Done"), Path(option), Plain(option.GetString())) + who, true);
         Logger.Info($"{option.Key} = {option.GetString()}{who}{(found.Fuzzy ? " (表記ゆれで一致)" : "")}", "ChangeSetting");
     }
@@ -112,7 +111,6 @@ public static class SettingCommand
         return found.Hits.Any(o => TryParseValue(o, words[^1], out _));
     }
 
-    // 全角の空白でも区切る
     static string[] Words(string[] args)
         => args.SelectMany(a => a.Split(new[] { ' ', '　', '\t' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
 
@@ -122,7 +120,6 @@ public static class SettingCommand
         public List<VanillaSetting> VanillaHits = new();
         /// <summary>本編の設定に決まった時</summary>
         public VanillaSetting Vanilla;
-        /// <summary>表記ゆれ・近い名前で当てた</summary>
         public bool Fuzzy;
         public bool Empty => Hits.Count == 0 && VanillaHits.Count == 0;
     }
@@ -134,7 +131,6 @@ public static class SettingCommand
     {
         var found = SearchOnce(by, nameWords);
         if (found.Empty && nameWords.Length > 1 && LeadWords.Contains(nameWords[0])) found = SearchOnce(by, nameWords[1..]);
-        // 前の名前の「クールタイム」「◯◯のクールダウン」
         if (found.Empty || found.Fuzzy)
         {
             var same = nameWords.Select(PlainWords.SameWords).ToArray();

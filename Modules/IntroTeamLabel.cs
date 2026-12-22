@@ -48,7 +48,6 @@ public static class IntroTeamLabel
     {
         if (Options.CurrentGameMode != CustomGameMode.Standard || pc.AmOwner || pc.IsModClient()) return;
         if (!RoleView.IsKillerRole(shownRole)) return;
-        // ほかの役職として見せる役職は、見せている役職の陣営で決める
         var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
         if (!pc.GetCustomRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor()) return;
 

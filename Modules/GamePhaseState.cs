@@ -10,7 +10,6 @@ public static partial class GameStates
     public static bool CalledMeeting;
     /// <summary>追放の演出中 (ホストのみ)</summary>
     public static bool ExiledAnimate;
-    /// <summary>イントロ中</summary>
     public static bool Intro;
 
     /// <summary>
@@ -52,7 +51,6 @@ public partial class Main
 
 public static partial class CustomWinnerHolder
 {
-    /// <summary>単独勝利の優先度。今の勝者の優先度</summary>
     public static int WinPriority = -1;
 
     /// <summary>

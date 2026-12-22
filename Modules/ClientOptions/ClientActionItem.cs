@@ -22,7 +22,6 @@ public class ClientActionItem
         {
             var mouseMoveToggle = optionsMenuBehaviour.DisableMouseMovement;
 
-            // 1つ目のボタンの生成時に背景も生成
             if (CustomBackground == null)
             {
                 numItems = 0;
@@ -91,10 +90,8 @@ public class ClientActionItem
                 }
             }
 
-            // ボタン生成
             ToggleButton = Object.Instantiate(mouseMoveToggle, CustomBackground.transform);
             ToggleButton.transform.localPosition = new Vector3(
-                // 現在のオプション数を基に位置を計算
                 numItems % 2 == 0 ? -1.3f : 1.3f,
                 2.2f - (0.5f * (numItems / 2)),
                 -6f);

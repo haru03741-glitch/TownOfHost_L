@@ -80,7 +80,6 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
         }
     }
 
-    // 前の会議で選びかけたまま終わっても、次の会議は選び直す
     public override void OnStartMeeting() => choosing = false;
     // モードの切り替えの自投票を、本当の自分への票として数えない (ほかの自投票の役職と同じ)
     bool ISelfVoter.CanUseVoted() => Canuseability() && Player.IsAlive();

@@ -107,7 +107,6 @@ public static class SkinControle
         return PartNames(hat, skin, visor, pet);
     }
 
-    // /offhat <色> など
     public static void ClearCommand(ChatCommandContext c, bool hat, bool skin, bool visor, bool pet)
     {
         if (!GameStates.IsLobby) return;

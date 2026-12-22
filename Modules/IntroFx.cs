@@ -31,7 +31,6 @@ public static class IntroFx
             .SetColorcode("#e8c26a");
     }
 
-    /// <summary>TOH-L 式で見せる設定か</summary>
     public static bool UseMrp => Style?.GetValue() == 1;
 
     // ---- 時間 (役職の画面が始まってからの秒数) ----
@@ -59,7 +58,6 @@ public static class IntroFx
     static TextMeshPro label, nameText, nameGhost, blurb;
     // 網点の丸の真ん中 (自分の姿の所)。確かめ用で姿が無い時はこのまま
     static Vector2 dotsAt = new(3.5f, 0.05f);
-    // 網点の丸の奥行き。自分の姿より奥に置く
     static float dotsZ = 0.2f;
     static float startedAt, hold = -1f;
     static bool textsTaken;
@@ -197,7 +195,6 @@ public static class IntroFx
     {
         var roleColor = AsInk(Utils.GetRoleColor(role));
         blockColor = AsInk(TeamColor(role));
-        // 版の色が明るい時は墨で、暗い時は紙の白で刷る
         bool light = Luma(blockColor) > 0.55f;
         inkColor = light ? new Color32(0x1a, 0x18, 0x16, 0xff) : new Color32(0xf6, 0xf0, 0xe2, 0xff);
         // ずれた 2 版目は役職の色。版の色と近すぎて見えない時は、版の色を濃くした色
@@ -271,7 +268,6 @@ public static class IntroFx
         block.transform.localPosition = new Vector3(BlockLeft - drift * 0.04f, BlockY, 0f);
         block.transform.localScale = new Vector3(p, 1f, 1f);
 
-        // 網点の丸: 自分の姿の後ろで、小さい所から刷られる
         float d = (t - DotsAt) / DotsTime;
         dots.gameObject.SetActive(d > 0f);
         if (d > 0f)
@@ -293,7 +289,6 @@ public static class IntroFx
             nameGhost.alpha = Mathf.Clamp01(g / 0.06f);
         }
 
-        // 本刷り: 少し大きい所から版に押し付けられる
         float n = (t - InkAt) / InkPop;
         nameText.gameObject.SetActive(n >= 0f);
         if (n >= 0f)
@@ -303,13 +298,11 @@ public static class IntroFx
             nameText.transform.localPosition = new Vector3(NameX + drift * 0.02f, NameY, -0.5f);
         }
 
-        // 陣営: 版の左の余白に、上から差し込む
         float l = Ease((t - LabelAt) / LabelTime);
         label.gameObject.SetActive(t >= LabelAt);
         label.alpha = l * 0.9f;
         label.transform.localPosition = new Vector3(LabelX, LabelTop + (1f - l) * 0.25f, -0.5f);
 
-        // 目的: 名前の下に出る
         float b = Ease((t - BlurbAt) / BlurbTime);
         blurb.gameObject.SetActive(t >= BlurbAt);
         blurb.alpha = b;
@@ -466,9 +459,7 @@ public static class IntroFx
         float a = Mathf.Clamp01((top - y) / px) * Mathf.Clamp01((y - bottom) / px)
                 * Mathf.Clamp01((x - left) / px) * Mathf.Clamp01((right - x) / px);
         if (a <= 0f) return 0f;
-        // ローラーのむら: 横に流れる薄い筋
         a *= 0.93f + 0.07f * Noise(y * 9f + Noise(x * 0.6f, 8f) * 2f, 9f);
-        // かすれ: インクの乗らなかった小さい点。縁の近くほど多い
         float edge = Mathf.Min(Mathf.Min(top - y, y - bottom), Mathf.Min(x - left, right - x));
         float chance = 0.997f - 0.035f * Mathf.Clamp01(1f - edge / 0.25f);
         if (Hash2(Mathf.Floor(x / px / 2f), Mathf.Floor(y / px / 2f)) > chance) a *= 0.25f;
@@ -492,7 +483,6 @@ public static class IntroFx
         return Mathf.Clamp01((rad - dd) * 160f);
     });
 
-    // トンボ: 丸と十字の位置合わせの印
     const float MarkSize = 0.46f;
     static Sprite MarkSprite => markSprite ??= Make(96, 96, new Vector2(0.5f, 0.5f), 96f / MarkSize, (u, v) =>
     {

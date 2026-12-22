@@ -39,7 +39,6 @@ static class Common
         IsSet.Add(pc.PlayerId, new bool[] { false, false, false, false });
     }
 
-    // Common Mark
     public static string GetMark(PlayerControl pc)
     {
         string mark = string.Empty;

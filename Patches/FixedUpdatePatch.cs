@@ -68,7 +68,6 @@ namespace TownOfHostL
 
                     DoubleTrigger.OnFixedUpdate(player);
 
-                    // ターゲットのリセット
                     if (GameStates.IsInTask && player.IsAlive() && Options.LadderDeath.GetBool())
                     {
                         FallFromLadder.FixedUpdate(player);
@@ -81,10 +80,8 @@ namespace TownOfHostL
                     if (__instance.AmOwner) PeriodicSendDirtyGameOptions();
                 }
 
-                // LocalPlayer専用
                 if (__instance.AmOwner)
                 {
-                    // キルターゲットの上書き処理
                     if (GameStates.IsInTask && !((__instance.Is(CustomRoleTypes.Impostor) && !__instance.GetCustomRole().IsLoneImpostor()) || __instance.GetCustomRole().JoinsImpostorTeam()) && __instance.HasKillButtonOnScreen() && !__instance.Data.IsDead)
                     {
                         var players = __instance.GetPlayersInAbilityRangeSorted(false);
@@ -266,7 +263,6 @@ namespace TownOfHostL
                         Logger.Warn($"DeathReason 取得で例外: {ex.Message}", "FixedUpdatePatch");
                     }
 
-                    // 画面反映
                     try
                     {
                         // 書き込みは 1 回にまとめる (以前は書いた後に読み戻して足していた)

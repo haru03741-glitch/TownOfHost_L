@@ -52,7 +52,6 @@ public sealed class GoPlayer : RoleBase
     public override void OnStartMeeting()
     {
         first = byte.MaxValue;
-        // 前の会議で置いた石を見る
         if (stoneA == byte.MaxValue || placedDay == MeetingStates.Day || !Player.IsAlive()) return;
         var a = Utils.GetPlayerById(stoneA);
         var b = Utils.GetPlayerById(stoneB);

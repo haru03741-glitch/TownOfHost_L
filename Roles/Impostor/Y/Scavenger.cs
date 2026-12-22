@@ -53,7 +53,6 @@ public sealed class Scavenger : RoleBase, IImpostor, IDissolvingKiller
     private static bool EraseBody;
     private static bool DissolveBody;
 
-    // 1 人ごとに持つ
     int limitCount;
 
     private static void SetUpOptionItem()

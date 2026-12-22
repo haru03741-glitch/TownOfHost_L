@@ -32,7 +32,6 @@ internal static class Tooltip
 
         // 部品の真下に、左の端を部品に合わせて出す。画面の右の端からはみ出す時は左へずらす (部品の行は隠さない)
         var p = root.InverseTransformPoint(anchor.position);
-        // 下の端からはみ出す時は部品の真上へ
         float x = p.x - 0.2f, y = p.y - 0.22f;
         var cam = Camera.main;
         if (cam)

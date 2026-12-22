@@ -254,9 +254,6 @@ namespace TownOfHostL.Roles
                 AssignCount.Add(roleType, count);
             }
         }
-        ///<summary>
-        ///設定と実際の人数から各役職のアサイン数を決定
-        ///</summary>
         private static void SetRandomAssignCount(Func<CustomRoleTypes, (int min, int max)> range)
         {
             var rand = IRandom.Instance;
@@ -272,7 +269,6 @@ namespace TownOfHostL.Roles
             List<CustomRoleTypes> otherRoleTypesList = new();
             if (numOthers > 0) //マッド、クルー、ニュートラルの人数決定
             {
-                //一旦最少人数を設定
                 foreach (var roleType in otherTypes)
                     otherRoleTypesList.AddRange(Enumerable.Repeat(roleType, range(roleType).min).ToList());
 
@@ -302,7 +298,6 @@ namespace TownOfHostL.Roles
                 }
             }
 
-            //Dictionaryに変換
             foreach (var roleTypes in RandomAssignOptionsCollection.Keys)
             {
                 if (roleTypes == CustomRoleTypes.Impostor) AssignCount.Add(roleTypes, numImpostors);
@@ -361,7 +356,6 @@ namespace TownOfHostL.Roles
                 Logger.Info($"{selectedTicket.Item1}", "SetRandomAssignRoleList");
                 var targetRoles = selectedTicket.Item1.GetAssignUnitRolesArray();
                 Logger.Info($"{targetRoles}", "SetRandomAssignRoleList");
-                //アサイン枠が足りていれば追加
                 if (CustomRolesHelper.AllRoleTypes.Where(type => type != CustomRoleTypes.Unit).All(type => targetRoles.Count(role => role.GetAssignRoleType() == type) <= assignCount[type]))
                 {
                     foreach (var targetRole in targetRoles)
@@ -414,9 +408,6 @@ namespace TownOfHostL.Roles
             role.GetRoleAssignInfo()?.AssignRoleType ?? role.GetCustomRoleTypes();
         private static bool IsAssignable(this CustomRoles role)
             => role.GetRoleAssignInfo()?.IsInitiallyAssignable ?? true;
-        /// <summary>
-        /// アサインの抽選回数
-        /// </summary>
         private static int GetAssignCount(this CustomRoles role)
         {
             int maximumCount = role.GetCount();
@@ -576,7 +567,6 @@ namespace TownOfHostL.Roles
         {
             var notTogether = ActiveRules(OptionNotTogether, NotTogetherRules, false);
             var together = ActiveRules(OptionTogether, TogetherRules, true);
-            // 役職の設定の中で選んだ組み合わせも足す
             foreach (var r in RoleRules(RoleWithout)) if (!notTogether.Contains(r)) notTogether.Add(r);
             foreach (var r in RoleRules(RoleWith)) if (!together.Contains(r)) together.Add(r);
             if (notTogether.Count == 0 && together.Count == 0) return;
@@ -683,13 +673,7 @@ namespace TownOfHostL.Roles
             AssignUnitRoles =
                 Enumerable.Repeat(role, AssignCountRule.Step).ToArray();
         }
-        /// <summary>
-        /// どのアサイン枠を消費するか
-        /// </summary>
         public CustomRoleTypes AssignRoleType { get; init; }
-        /// <summary>
-        /// 試合開始時にアサインされるかどうかのデリゲート
-        /// </summary>
         public Func<bool> IsInitiallyAssignableCallBack { get; init; }
         public bool IsInitiallyAssignable => IsInitiallyAssignableCallBack.Invoke();
         /// <summary>
@@ -701,9 +685,6 @@ namespace TownOfHostL.Roles
         /// 役職の抽選回数 = 設定人数 / AssignUnitCount
         /// </summary>
         public int AssignUnitCount => AssignCountRule.Step;
-        /// <summary>
-        /// 実際にアサインされる役職の内訳
-        /// </summary>
         public CustomRoles[] AssignUnitRoles { get; init; }
         /// <summary>
         /// 配る役職の内訳を、配る時に決める (設定で組の相手が変わる役職)。あれば AssignUnitRoles より先に使う

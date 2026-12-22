@@ -18,7 +18,6 @@ public static class VitalsMask
 {
     // 嘘を出している死者 → 解く時刻 (Time.time・0 は会議まで)
     static readonly Dictionary<byte, float> masked = new();
-    // 嘘を送ってある見る人
     static readonly HashSet<byte> seers = new();
     // 本物の PlayerInfo が誰かへ書き出されたので、見る人へ嘘を送り直す
     static bool resendPending;
@@ -98,7 +97,6 @@ public static class VitalsMask
     // 鬼の体の差し替えの窓の間は GameManager が無いか、かくれんぼの物
     static bool CanSend() => !GameDataSerializePatch.DontTouch && !AntiBlackout.IsCached && !GameManagerWindow.InWindow;
 
-    // 嘘を受けてよい人。台の近くかどうかは別に見る
     static bool CanSee(PlayerControl pc)
         => pc != null && pc.Data != null && !pc.Data.Disconnected && pc.IsAlive()
         && !masked.ContainsKey(pc.PlayerId) && !pc.Is(RoleTypes.Scientist);
@@ -186,7 +184,6 @@ public static class VitalsMask
                     if (Utils.GetPlayerById(seerId) is { } seer) Send(seer, real, fake: false);
         }
 
-        // 見る人の出入り
         var enter = EnterDistance();
         var leave = enter + 1f;
         foreach (var pc in Main.AllPlayerControls)

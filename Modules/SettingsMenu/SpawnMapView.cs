@@ -68,7 +68,6 @@ internal sealed class SpawnMapView : Widget
             if (!SettingsPages.CanEdit()) return;
             if (_pending != name)
             {
-                // 1 回目: 確かめる
                 _pending = name;
                 btn.SetColor(ConfirmColor);
                 _info?.SetText(InfoText(Translator.GetString(name == Translator.GetString("SpawnPin.Clear") ? "SpawnPin.ClearConfirm" : "SpawnPin.ResetConfirm")));
@@ -81,7 +80,6 @@ internal sealed class SpawnMapView : Widget
         return new Stack(true, label, btn) { Gap = 0.08f, Align = Align.Start };
     }
 
-    // このマップのピンを全部外す
     private void Clear()
     {
         var points = Points(false);

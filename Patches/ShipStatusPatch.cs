@@ -49,10 +49,6 @@ namespace TownOfHostL
                 Logger.SendInGame("SystemType: " + systemType.ToString() + ", PlayerName: " + player.GetNameWithRole() + ", amount: " + amount);
             }
         }
-        //public static void Postfix()
-        //{
-        //    Camouflage.CheckCamouflage();
-        //}
         public static void CheckAndOpenDoorsRange(ShipStatus __instance, byte amount, byte min, byte max)
         {
             var Ids = new List<byte>();

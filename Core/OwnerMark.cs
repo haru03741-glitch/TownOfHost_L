@@ -23,7 +23,6 @@ public sealed class OwnerMark
         this.center = center;
     }
 
-    /// <summary>1 文字の印</summary>
     public static OwnerMark Letter(string letter, string color)
         => new($"<size=7><color={color}><b>{letter}</b></color></size>", 0.13f);
 

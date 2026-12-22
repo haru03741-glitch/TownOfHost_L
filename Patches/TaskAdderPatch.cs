@@ -35,7 +35,6 @@ namespace TownOfHostL
 
             if (CustomRolesFolder != null && CustomRolesFolder.FolderName == taskFolder.FolderName)
             {
-                // LINQなしでCrewmateを取得
                 RoleBehaviour crewBehaviour = null;
                 foreach (var role in DestroyableSingleton<RoleManager>.Instance.AllRoles)
                 {
@@ -49,13 +48,6 @@ namespace TownOfHostL
                 foreach (var cRole in CustomRolesHelper.AllRoles)
                 {
                     if (cRole.AliasOf() != CustomRoles.NotAssigned) continue;
-                    /*if(cRole == CustomRoles.Crewmate ||
-                        cRole == CustomRoles.Impostor ||
-                        cRole == CustomRoles.Scientist ||
-                        cRole == CustomRoles.Engineer ||
-                        cRole == CustomRoles.GuardianAngel ||
-                        cRole == CustomRoles.Shapeshifter
-                    ) continue;*/
 
                     TaskAddButton button = UnityEngine.Object.Instantiate<TaskAddButton>(__instance.RoleButton);
                     button.Text.text = Utils.GetRoleName(cRole);

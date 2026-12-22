@@ -16,7 +16,6 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
             typeof(Hunter),
             player => new Hunter(player),
             CustomRoles.Hunter,
-            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
             () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 100,

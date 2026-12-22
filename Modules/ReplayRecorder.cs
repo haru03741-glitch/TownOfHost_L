@@ -106,7 +106,6 @@ public static class ReplayRecorder
         if (now >= nextRoleCheck) { nextRoleCheck = now + 1f; CheckRoles(); }
     }
 
-    /// <summary>サイトに出す役職の名前 (日本語)</summary>
     static string RoleLabel(CustomRoles role)
     {
         var name = Translator.GetString(role.ToString(), SupportedLangs.Japanese);
@@ -189,7 +188,6 @@ public static class ReplayRecorder
         return (name ?? "").RemoveHtmlTags();
     }
 
-    // 死んだ場所の部屋の名前。通路なら一番近い部屋の「〜付近」
     static string RoomAt(Vector2 pos)
     {
         try

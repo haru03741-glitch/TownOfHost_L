@@ -167,7 +167,6 @@ public static partial class TitleSystem
             var args = new Dictionary<string, object> { ["act"] = "advent" };
             if (a0.Length > 0)
             {
-                // 12/17・12-17 の形で開け忘れた日を選ぶ
                 var p = a0.Replace('/', '-').Split('-');
                 if (p.Length != 2 || !int.TryParse(p[0], out var mo) || !int.TryParse(p[1], out var dd)) { reply(GetString("Title.EcoAdvUsage")); return true; }
                 args["day"] = $"{mo:00}-{dd:00}";
@@ -328,7 +327,6 @@ public static partial class TitleSystem
             reply(sb.ToString());
             return true;
         }
-        // 買う
         var num = GachaNumber(rest[0]);
         if (num == null || num < 1 || num > items.Count) { reply(GetString("Title.EcoNoItem")); return true; }
         var item = items[num.Value - 1];

@@ -80,7 +80,6 @@ public sealed class EvilDiviner : RoleBase, IImpostor
             Logger.Info($"{killer.GetNameWithRole()}：占った 占い先→{target.GetNameWithRole()} || 残り{divinationCount}回", "EvilDiviner");
             Utils.NotifyRoles(SpecifySeer: killer);
 
-            //キルクールの適正化
             killer.SetKillCooldown();
         }
     }

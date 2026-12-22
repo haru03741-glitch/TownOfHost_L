@@ -44,7 +44,6 @@ public sealed class Express : RoleBase
 
     public override void Add()
     {
-        // スピード設定
         Holdings.OverrideSpeed(Player.PlayerId, "Express", Speed);
     }
     // 役職が替わった時は速さを戻す

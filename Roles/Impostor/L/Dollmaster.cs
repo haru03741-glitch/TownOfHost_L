@@ -63,7 +63,6 @@ public sealed class Dollmaster : RoleBase, IImpostor
 
     // 行き先を出し直す間隔 (PlayerWalker の送る間隔の下限と同じ)
     private const float StepInterval = 0.25f;
-    // 人形使いがこれより動いたら、相手の行き先を出し直す
     private const float ResendDistance = 0.3f;
     // 1 回の見直しでこれより動いたら、歩きではなく飛び (ベント・テレポート) として相手には写さない
     private const float JumpDistance = 2f;
@@ -75,7 +74,6 @@ public sealed class Dollmaster : RoleBase, IImpostor
     // (相手が机の角などで止まった時。1.5 より短い移しは届かないことがある)
     private const float DriftDistance = 1.5f;
     private const float DriftHold = 0.5f;
-    // 移し直しの間隔の下限
     private const float ResyncInterval = 1.5f;
     // 幽霊の時間は人形使いの側で終わらせるので、TempGhost の時間切れは操る時間より後に置く
     private const float GhostSlack = 5f;
@@ -262,7 +260,6 @@ public sealed class Dollmaster : RoleBase, IImpostor
         var killer = puppet;
         Logger.Info($"{Player.GetNameWithRole()} → {killer.GetNameWithRole()} に {chosen.GetNameWithRole()} をキルさせる", nameof(Dollmaster));
         Release(send: true);
-        // 操った人のキルも、相手の守りを通す
         if (Kill.Attempt(killer, chosen, realKiller: Player))
             RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
         Utils.MarkEveryoneDirtySettings();
@@ -407,7 +404,6 @@ public sealed class Dollmaster : RoleBase, IImpostor
         return "";
     }
 
-    // 操られている人の画面に、自分が操られていることを出す
     private string GetLowerTextOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;

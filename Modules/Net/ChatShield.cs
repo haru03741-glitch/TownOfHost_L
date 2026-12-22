@@ -34,7 +34,6 @@ public static class ChatShield
 {
     const string Tag = "ChatShield";
     enum Phase { None, Lobby, Meeting }
-    // 嘘を送ってある場面
     static Phase phase;
     // 開始のカウントダウン中 (本物へ戻して、嘘を送らない)
     static bool starting;
@@ -227,7 +226,6 @@ public static class ChatShield
         Logger.Info($"コマンド隠し (Meeting): 会議を抜ける {pc.GetRealName()} の画面へ本物を送った", Tag);
     }
 
-    /// <summary>target の画面で死亡扱いにする人</summary>
     static bool Hides(NetworkedPlayerInfo data, PlayerControl target, Phase p)
         => data != null && !data.Disconnected && data.PlayerId != target.PlayerId && data.PlayerId != PlayerControl.LocalPlayer.PlayerId
             && data.Object && (p == Phase.Lobby ? Settled(data.Object) && Settled(target) : !data.IsDead);
@@ -594,7 +592,6 @@ public static class ChatShield
         return writer;
     }
 
-    /// <summary>閉じて送り、返す</summary>
     static void Finish(MessageWriter writer)
     {
         try
@@ -831,7 +828,6 @@ public static class ChatShield
         return wait + ShowStepGap * showQueue.Count + 0.3f;
     }
 
-    // ロビーへ戻った・部屋を作った時
     [PatchBundle(PatchBundles.Core)]
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     static class LobbyPatch
@@ -854,7 +850,6 @@ public static class ChatShield
         }
     }
 
-    // 会議: 投票欄ができるのを待ってから死亡扱いを送る
     [PatchBundle(PatchBundles.Core)]
     [HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
     static class MeetingStartPatch

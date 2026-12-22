@@ -76,7 +76,6 @@ public class RoleDictionary : MonoBehaviour
             else if (Input.GetKeyDown(KeyCode.Slash) || Input.GetKeyDown(KeyCode.KeypadDivide)) SetTyping(true);
             return;
         }
-        // 検索中も ↑↓ で選べる
         if (Input.GetKeyDown(KeyCode.DownArrow)) MoveSelection(1);
         else if (Input.GetKeyDown(KeyCode.UpArrow)) MoveSelection(-1);
         var changed = false;
@@ -711,7 +710,6 @@ public class RoleDictionary : MonoBehaviour
         var top = ty + th + Pad;
         var keysH = 30f * Scale;
         var bodyH = wy + wh - top - Pad - keysH;
-        // 窓の一番下に、操作の案内
         GUI.Label(new Rect(wx + Pad * 2f, wy + wh - keysH - Pad * 0.5f, ww - Pad * 4f, keysH), GetString("RoleDictionary.Keys"), sSmall);
         var lx = wx + Pad; var lw = ww * 0.32f;
         GUI.Box(new Rect(lx, top, lw, bodyH), GUIContent.none, sPanel);
@@ -728,7 +726,6 @@ public class RoleDictionary : MonoBehaviour
                     : rows[i].entry != null && rows[i].entry.Role == selected;
                 if (hit)
                 {
-                    // 一番上の役職の時は陣営の見出しも見せる
                     float want = i > 0 && IsHeadRow(i - 1) ? y0 - HeadRowH : y0;
                     if (want < listScroll) listScroll = want;
                     else if (y0 + RowH > listScroll + bodyH - Pad) listScroll = y0 + RowH - bodyH + Pad;
@@ -752,7 +749,6 @@ public class RoleDictionary : MonoBehaviour
                 var (en, team, count) = rows[i];
                 if (en == null)
                 {
-                    // 陣営の見出し: 陣営の色の薄い帯に、陣営の名前と数
                     var hr = new Rect(lx + Pad * 0.5f, y + 2f * Scale, rw, h - 4f * Scale);
                     var hc = count < 0 ? new Color(0.62f, 0.84f, 1f) : TeamColor(team);
                     if (type == EventType.Repaint)

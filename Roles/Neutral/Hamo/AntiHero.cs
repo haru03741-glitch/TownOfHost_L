@@ -18,17 +18,11 @@ namespace TownOfHostL.Roles.Neutral;
 
 // ===== アンチヒーロー (AntiHero) =====
 
-// イントロ：自分なりの正義を貫こう
-
 // 陣営：第三陣営(インポスター判定でキル可能)
-
-//
 
 // キルした対象の陣営によって勝利条件が変わり、最後にキルした陣営の勝利を乗っ取る。
 
 // どの陣営をキルしたかは(設定次第で)本人にも分からない。
-
-// キルされた対象には全員から見える印がつく。
 
 // キルせず試合が終了した場合はクルーメイト勝利に追加勝利する。
 
@@ -156,8 +150,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-    // 残りキル使用回数
-
     private int remainingKillCount;
 
     // 最後にキルした対象の勝利エントリ(=乗っ取る対象の勝利条件)
@@ -236,13 +228,9 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-    /// <summary>
-
     /// 対象の役職から、乗っ取り判定に使う勝利エントリ(CustomWinner)を推定する。
 
     /// 明確に対応するエントリが無い場合は、陣営全体の代表エントリにフォールバックする。
-
-    /// </summary>
 
     private static CustomWinner? ResolveWinnerFor(CustomRoles role)
 
@@ -340,15 +328,9 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-    /// <summary>
-
     /// 全プレイヤーの画面で共通表示される印。CustomRoleManager.MarkOthersに登録して使う。
 
     /// (RoleBase.GetMarkはseer自身の役職クラスでしか呼ばれないため、
-
-    ///  「他人から見た他人」への表示にはこの仕組みを使う)
-
-    /// </summary>
 
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
 

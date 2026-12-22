@@ -53,7 +53,6 @@ public sealed class Jack : RoleBase, IImpostor
 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // 使用回数がない時は通常キル
         if (!info.CanKill || removeKillLimit == 0) return;
         // 守りで止まるキルは 1 回押しにしない (遅れて走る特殊キルは守りを通らないので、相手が死んでしまう)
         if (info.CheckHasGuard()) return;
@@ -67,16 +66,13 @@ public sealed class Jack : RoleBase, IImpostor
 
             removeKillLimit--;
             Logger.Info($"{killer.GetNameWithRole()}：役職消去キル残り{removeKillLimit}回", "Jack");
-            // 表示更新
             Utils.NotifyRoles(SpecifySeer: killer);
 
-            // クルー陣営なら役職消去
             if (target.Is(CustomRoleTypes.Crewmate))
             {
                 Logger.Info($"{killer.GetNameWithRole()}：役職消去→{target.GetNameWithRole()}", "Jack");
                 target.RpcSetCustomRole(CustomRoles.Crewmate);
 
-                // 表示更新
                 Utils.NotifyRoles(SpecifySeer: target);
             }
         });

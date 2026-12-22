@@ -57,7 +57,6 @@ public static class VentLock
         return false;
     }
 
-    // マップの区切り (設定)
     static bool HasPairs() =>
         enabled != null && enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard
         && GameOptionsManager.Instance != null && GameOptionsManager.Instance.CurrentGameOptions.MapId == 1;

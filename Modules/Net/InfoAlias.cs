@@ -166,7 +166,6 @@ public static class InfoAlias
         w.EndMessage();
     }
 
-    /// <summary>seer 宛ての GameData 6 を開く</summary>
     public static MessageWriter Begin(int seer)
     {
         var w = MessageWriter.Get(SendOption.Reliable);
@@ -176,7 +175,6 @@ public static class InfoAlias
         return w;
     }
 
-    /// <summary>閉じて送り、返す</summary>
     public static void Finish(MessageWriter w)
     {
         try
@@ -477,7 +475,6 @@ public static class InfoAlias
         Flush();
     }
 
-    /// <summary>子を書く。seer の付け替え先がある子は書き換える</summary>
     static void WriteChildren(MessageWriter w, byte[] buf, int p, int end, int seer)
     {
         while (p + 3 <= end)

@@ -125,13 +125,11 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
 
     public override void OnStartMeeting()
     {
-        // 役職を調べ終えていれば、会議の間も結果を見せる。まだなら放す
         if (!investigateReady) ReleaseGrab();
     }
 
     public override void AfterMeetingTasks()
     {
-        // 調べた結果は 1 回の会議で見せ終わる
         if (investigateReady && GrabbedTargetId == byte.MaxValue)
         {
             investigateReady = false;
@@ -198,7 +196,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         return $"{size}<color={color}>{string.Format(GetString("RaccoonParentLowerTextGrabbing"), targetName)}</color>";
     }
 
-    // 誰も掴んでいない間のキルボタンは「掴む」
     public bool OverrideKillButtonText(out string text)
     {
         text = GetString("RaccoonGrabButton");
@@ -327,7 +324,6 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        // 親が死んだら、子も後を追う (弱体化)
         if (AmongUsClient.Instance.AmHost && !Player.IsAlive())
         {
             if (followed) return;

@@ -153,7 +153,6 @@ public class StreamOverlay : MonoBehaviour
         benchFloor = dockBottom + 53f * s;
         var top = seatsOn ? seats.Top : dockBottom;
 
-        // 板
         var gap = 12f * s;
         var bw = 400f * s;
         var stacked = false;
@@ -254,7 +253,6 @@ public class StreamOverlay : MonoBehaviour
         }
         else if (pressing && !Editing && (mx - pressX) * (mx - pressX) + (my - pressY) * (my - pressY) < 36f)
         {
-            // 札か板の見出しを押すと板を畳む・開く
             var header = new Area(board.X, board.YMax - HeaderH(s), board.W, HeaderH(s));
             if ((StreamHub.ShowSeats.Value && seats.SignRect.Contains(mx, my)) || (!board.Empty && header.Contains(mx, my)))
                 StreamHub.BoardCollapsed.Value = !StreamHub.BoardCollapsed.Value;
@@ -330,7 +328,6 @@ public class StreamOverlay : MonoBehaviour
         {
             nextMeta = now + 1f;
             metaText.text = BuildMeta(collapsed);
-            // 読めている間は LIVE の印を赤く、それ以外は灰色に
             livePill.color = YouTubeChat.Active && YouTubeChat.LastStatus == "Reading" ? LiveRed : Fx.Rgba(0.35f, 0.38f, 0.48f, 1f);
         }
     }
@@ -615,7 +612,6 @@ public class StreamOverlay : MonoBehaviour
         seats.SetVisible(on && StreamHub.ShowSeats.Value);
     }
 
-    /// <summary>Mod を外す時。絵を消して止める</summary>
     public static void Shutdown()
     {
         var self = Instance;

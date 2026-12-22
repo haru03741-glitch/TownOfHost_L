@@ -18,11 +18,9 @@ public static class WinnerResolver
 {
     public sealed class Context
     {
-        /// <summary>終了判定で決まった、上書き前の勝者</summary>
         public readonly CustomWinner Original;
         /// <summary>後から決める勝ち方 (妖狐など) が書き換えることがある</summary>
         public GameOverReason Reason;
-        /// <summary>単独勝利の上書きが 1 つでも起きたか</summary>
         public bool Overridden;
         public Context(CustomWinner original, GameOverReason reason)
         {
@@ -89,7 +87,6 @@ public static class WinnerResolver
             CustomWinnerHolder.CantWinPlayerIds.Add(pc.PlayerId);
         }
 
-        // 勝利処理がほぼ終わった後の役職ごとの処理
         foreach (var pc in Main.AllPlayerControls)
         {
             try { pc.GetRoleClass()?.CheckWinner(reason); }

@@ -21,18 +21,15 @@ public abstract class GameMode
 
     public virtual bool AllowsDoorSabotage => true;
     public virtual bool AllowsSabotage => true;
-    /// <summary>死体の通報と緊急会議を開けるか。</summary>
     public virtual bool AllowsReport(PlayerControl reporter, NetworkedPlayerInfo target) => true;
     /// <summary>会議が開くことがあるか。無いモードでは、会議と投票の設定を画面に出さない。</summary>
     public virtual bool HasMeetings => true;
     /// <summary>試合中に色を変えたプレイヤーを死なせるか (色で陣営を見分けるモード)。</summary>
     public virtual bool KillsOnColorChange => false;
 
-    /// <summary>この設定をメニューや設定の一覧に出すか。</summary>
     public virtual bool ShowsOption(OptionItem option)
         => option.GameMode == CustomGameMode.All || option.GameMode == Id;
 
-    /// <summary>設定が前提にする仕組み (<see cref="OptionItem.Topic"/>) が、このモードにあるか。</summary>
     public bool HasTopics(OptionTopic topics)
     {
         if (topics == OptionTopic.None) return true;

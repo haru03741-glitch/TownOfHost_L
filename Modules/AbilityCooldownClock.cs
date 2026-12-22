@@ -32,7 +32,6 @@ public static class AbilityCooldownClock
     public static bool Tracks(RoleTypes role)
         => role is RoleTypes.Engineer or RoleTypes.Shapeshifter or RoleTypes.Phantom;
 
-    /// <summary>その役職のクールの長さを決める設定</summary>
     public static FloatOptionNames OptionOf(RoleTypes role) => role switch
     {
         RoleTypes.Engineer => FloatOptionNames.EngineerCooldown,

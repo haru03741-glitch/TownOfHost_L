@@ -40,7 +40,6 @@ public static class NotifyRolesQueue
         bySeer[seer.PlayerId] = current | mode;
     }
 
-    /// <summary>溜まっている NotifyRoles を今すぐ走らせる。</summary>
     public static void Flush()
     {
         if (flushing || !HasPending) return;

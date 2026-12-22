@@ -46,7 +46,6 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
         VentMaxCount = OptionVentMaxCount.GetInt();
 
         VentCountLimit = VentMaxCount;
-        //ImpostorsIdはEvilTracker内で共有
         TelepathistersId.Clear();
         var playerId = player.PlayerId;
         foreach (var target in Main.AllAlivePlayerControls)
@@ -98,7 +97,6 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
         if (VentCountLimit <= 0 || !Player.IsAlive() || GameStates.IsMeeting) return false;
 
         VentCountLimit--;
-        //テレパシスターズのみ呼び出し
         TelepathistersId.Do(id => NotifyRoles(SpecifySeer: GetPlayerById(id)));
         return true;
     }
@@ -109,17 +107,14 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
 
         PlayerControl killer = info.AppearanceKiller, target = info.AttemptTarget;
 
-        //シスターズによるキルかどうかの判別
         var realKiller = target.GetRealKiller() ?? killer;
         return realKiller.Is(CustomRoles.Telepathisters) && realKiller != target;
     }
 
-    // 値取得の関数
     private bool IsTrackTarget(PlayerControl target)
         => Player.IsAlive() && target.IsAlive() && !Is(target)
         && target.Is(CustomRoles.Telepathisters);
 
-    // 表示系の関数群
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

@@ -117,8 +117,4 @@ public static class Flag
         if (!OneTimeList.Contains(type)) OneTimeList.Add(type);
     }
 
-    public static void DeleteFlag(string type)
-    {
-        if (OneTimeList.Contains(type)) OneTimeList.Remove(type);
-    }
 }

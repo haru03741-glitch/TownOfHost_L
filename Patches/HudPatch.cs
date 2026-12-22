@@ -22,13 +22,8 @@ class HudManagerPatch
     static string lastOptionText;
     static void SetButtonText(ActionButton button, string text) => RoleHud.SetButtonText(button, text);
 
-    public static bool ShowDebugText = false;
-    public static int LastCallNotifyRolesPerSecond = 0;
     public static int NowCallNotifyRolesCount = 0;
     public static int LastSetNameDesyncCount = 0;
-    public static int LastFPS = 0;
-    public static int NowFrameCount = 0;
-    public static float FrameRateTimer = 0.0f;
     public static TextMeshPro LowerInfoText;
 
     [HarmonyPatch(nameof(HudManager.Start)), HarmonyPostfix]
@@ -79,7 +74,6 @@ class HudManagerPatch
         var player = PlayerControl.LocalPlayer;
         if (player == null) return;
         var TaskTextPrefix = "";
-        //壁抜け
         if (Input.GetKeyDown(KeyCode.LeftControl))
         {
             if ((!AmongUsClient.Instance.IsGameStarted || !GameStates.IsOnlineGame)
@@ -88,7 +82,6 @@ class HudManagerPatch
                 player.Collider.offset = new Vector2(0f, 127f);
             }
         }
-        //壁抜け解除
         if (player.Collider.offset.y == 127f)
         {
             if (!Input.GetKey(KeyCode.LeftControl) || (AmongUsClient.Instance.IsGameStarted && GameStates.IsOnlineGame))
@@ -181,7 +174,6 @@ class HudManagerPatch
                 RoleHud.ApplyUses(__instance, hud);
                 RoleHud.ApplyPetLabel(__instance, hud.PetLabel);
 
-                //バウンティハンターのターゲットテキスト
                 if (LowerInfoText == null)
                 {
                     LowerInfoText = UnityEngine.Object.Instantiate(__instance.KillButton.buttonLabelText);
@@ -349,20 +341,17 @@ class TaskPanelBehaviourPatch
         if (!GameStates.IsModHost) return;
         PrependRoleInfo(__instance);
 
-        // RepairSenderの表示
         if (RepairSender.enabled && AmongUsClient.Instance.NetworkMode != NetworkModes.OnlineGame)
         {
             __instance.taskText.text = RepairSender.GetText();
         }
     }
 
-    /// <summary>タスクの欄の頭に、自分の役職の名前と説明を足す</summary>
     public static void PrependRoleInfo(TaskPanelBehaviour __instance)
     {
         PlayerControl player = PlayerControl.LocalPlayer;
         if (player == null || PlayerState.GetByPlayerId(player.PlayerId) == null) return;
 
-        // 役職説明表示
         if (!player.GetCustomRole().IsVanilla())
         {
             var RoleWithInfo = $"{RoleText.GetRoleNameText(player.PlayerId, showSubRole: false)}:\r\n";
@@ -408,13 +397,11 @@ class RepairSender
     {
         if (!TypingAmount)
         {
-            //SystemType入力中
             SystemType *= 10;
             SystemType += num;
         }
         else
         {
-            //Amount入力中
             amount *= 10;
             amount += num;
         }
@@ -423,12 +410,10 @@ class RepairSender
     {
         if (!TypingAmount)
         {
-            //SystemType入力中
             TypingAmount = true;
         }
         else
         {
-            //Amount入力中
             Send();
         }
     }

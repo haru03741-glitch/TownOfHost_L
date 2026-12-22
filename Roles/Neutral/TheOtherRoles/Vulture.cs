@@ -209,8 +209,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
 
 
-            //勝利の確認
-
             if (OptWinEatcount <= EatCount)
 
             {
@@ -228,8 +226,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
             }
 
 
-
-            //食べたときにシェイプを
 
             if (OptEatShape)
 
@@ -287,11 +283,7 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
     {
 
-        //矢印の削除
-
         DiePlayerPos.Do(oniku => GetArrow.Remove(Player.PlayerId, oniku.Value));
-
-        //保存データの削除
 
         DiePlayerPos.Clear();
 
@@ -316,8 +308,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
         GetArrow.Add(Player.PlayerId, pos);
 
-        //Viperの死体なら削除検知を
-
         // 見積もりは客へ送っている溶ける秒数と、キルの動きの分
         if (info.AppearanceKiller.Is(RoleTypes.Viper)) Viperkilledplayers[info.AppearanceTarget.PlayerId] = TownOfHostL.Modules.DissolveKill.ViperSeconds + TownOfHostL.Modules.DissolveKill.KillSettle;
         // 生き返った人が別の死に方でもう一度死んだ時は、前の溶ける時間を残さない (残すと新しい死体を早く消す)
@@ -326,17 +316,11 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
 
 
-        //キルフラッシュが見えるタスク数なら～
-
         return MyTaskState.HasCompletedEnoughCountOfTasks(OptKillflashTaskcount);
 
     }
 
-    //現在の食事状況を
-
     public override string GetProgressText(bool comms = false) => $" <color={RoleInfo.RoleColorCode}>({EatCount}/{OptWinEatcount})</color>";
-
-    //死体位置の矢印表示
 
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
 
@@ -351,8 +335,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
 
         var text = "";
-
-        //タスク数に達しているか
 
         if (MyTaskState.HasCompletedEnoughCountOfTasks(OptOnikuArrowtaskcount) && !isForMeeting)
 
@@ -424,13 +406,9 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
         if (OptAddWinEatcount is 0) return false;
 
-        //君勝ってるやないか
-
         if (CustomWinnerHolder.WinnerTeam is CustomWinner.Vulture && CustomWinnerHolder.WinnerIds.Contains(Player.PlayerId)) return false;
 
 
-
-        //生きてて小腹が満たせれば勝
 
         return OptAddWinEatcount <= EatCount && Player.IsAlive();
 

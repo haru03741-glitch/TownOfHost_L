@@ -48,7 +48,6 @@ public static class GameManagerWindow
     private static Phase phase;
     private static float nextAt;
     private static float idleSince;
-    // 失敗から戻そうとした回数 (窓ごと)
     private static int recoverTries;
     private static GameModes tempMode;
     private static Action onSend;
@@ -60,7 +59,6 @@ public static class GameManagerWindow
 
     /// <summary>窓の間の視界の倍率 (自分の周りだけが見える)</summary>
     public const float DimVision = 0.15f;
-    // 窓の暗さを掛けている人
     private static readonly System.Collections.Generic.HashSet<byte> dimmed = new();
 
     /// <summary>窓の最中か (GameManager を差し替えている間)。この間は GameManager.Instance が無いか、差し替えの物</summary>

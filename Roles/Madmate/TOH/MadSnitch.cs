@@ -38,7 +38,6 @@ public sealed class MadSnitch : RoleBase
 
     private static OptionItem OptionCanVent;
     private static OptionItem OptionCanAlsoBeExposedToImpostor;
-    /// <summary>能力発動タスク数</summary>
     private static OptionItem OptionTaskTrigger;
     /// <summary>能力発動タスク数 (盲信者がマッドスニッチと思い込んだ時も使う)</summary>
     public static int TaskTriggerCount => OptionTaskTrigger?.GetInt() ?? 1;
@@ -89,7 +88,6 @@ public sealed class MadSnitch : RoleBase
     {
         seen ??= seer;
         if (
-            // オプションが無効
             !canAlsoBeExposedToImpostor ||
             // インポスター→MadSnitchではない
             !seer.Is(CustomRoleTypes.Impostor) ||

@@ -73,21 +73,6 @@ public static class DeadBodyEraser
 
     public static bool IsErased(byte playerId) => erasedBodies.Contains(playerId);
 
-    public static DeadBody FindNearestBody(Vector2 from, float range)
-    {
-        DeadBody best = null;
-        var bestDist = range;
-        foreach (var body in Object.FindObjectsOfType<DeadBody>())
-        {
-            if (body == null || erasedBodies.Contains(body.ParentId)) continue;
-            var d = Vector2.Distance(from, body.TruePosition);
-            if (d > bestDist) continue;
-            bestDist = d;
-            best = body;
-        }
-        return best;
-    }
-
     public static void Erase(byte playerId)
     {
         var body = Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b != null && b.ParentId == playerId);

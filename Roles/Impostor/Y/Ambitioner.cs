@@ -46,7 +46,6 @@ public sealed class Ambitioner : RoleBase, IImpostor
     public override void Add()
     {
         var playerId = Player.PlayerId;
-        //Main.AllPlayerKillCooldown[playerId] = KillCooldown;
         KillCount = 0;
     }
     public float CalculateKillCooldown() => KillCooldown;

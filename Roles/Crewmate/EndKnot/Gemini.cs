@@ -53,7 +53,6 @@ public sealed class Gemini : RoleBase
 
     // 置いた所からこれだけ離れるまで、次を置かない
     private const float RePlaceRange = 2f;
-    // これより大きく動いたら歩いているとみなす
     private const float MoveThreshold = 0.01f;
     // 歩いた道を覚える点の間隔と数。1 点でこれより飛んだらテレポートなので、覚え直す
     private const float PathSpacing = 0.25f;

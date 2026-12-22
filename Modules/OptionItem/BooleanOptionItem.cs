@@ -11,7 +11,6 @@ namespace TownOfHostL
         public const string TEXT_true = "ColoredOn";
         public const string TEXT_false = "ColoredOff";
 
-        // Boolean 専用の設定クラス
         public class BooleanGameSetting : ScriptableObject
         {
             public bool Value
@@ -28,10 +27,8 @@ namespace TownOfHostL
             public Action<bool> OnValueChanged;
         }
 
-        // 内部の BooleanGameSetting インスタンス
         public BooleanGameSetting Setting { get; private set; }
 
-        // コンストラクタ
         public BooleanOptionItem(string name, bool defaultValue, TabGroup tab, bool isSingleValue)
             : base(name, defaultValue ? 1 : 0, tab, isSingleValue)
         {
@@ -77,13 +74,11 @@ namespace TownOfHostL
             return opt;
         }
 
-        // Getter
         public override string GetString()
         {
             return Translator.GetString(GetBool() ? TEXT_true : TEXT_false);
         }
 
-        // Setter
         public override void SetValue(int value, bool doSync = true)
         {
             int normalizedValue = value % 2 == 0 ? 0 : 1;

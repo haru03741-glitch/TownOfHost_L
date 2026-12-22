@@ -30,7 +30,6 @@ public static class WelcomeMessage
 
     /// <summary>起動してから送った人 (起動し直すと空になる)</summary>
     static readonly HashSet<string> greetedSinceLaunch = new();
-    /// <summary>この部屋で送った人</summary>
     static readonly HashSet<string> greetedThisRoom = new();
 
     /// <summary>部屋に入った (作った) 時に呼ぶ</summary>
@@ -46,9 +45,7 @@ public static class WelcomeMessage
         return fc.Length > 0 ? fc : "name:" + (pc.GetPlainName() ?? pc.PlayerId.ToString());
     }
 
-    // =====================================================================
     //  鯖の文 (運営が決める)
-    // =====================================================================
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(6) };
     /// <summary>鯖の文 (null = まだ引けていない・空 = 決まりの文)</summary>
     static volatile string serverText;
@@ -75,9 +72,6 @@ public static class WelcomeMessage
         finally { fetching = false; }
     }
 
-    // =====================================================================
-    //  送る
-    // =====================================================================
     /// <summary>人が入ってきた時 (ホストの CreatePlayer) に呼ぶ。設定の秒数の後に送る</summary>
     public static void OnPlayerJoined(ClientData client)
     {

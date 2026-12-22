@@ -5,7 +5,6 @@ namespace TownOfHostL
 {
     public class IntegerOptionItem : OptionItem
     {
-        // 必須情報
         public IntegerValueRule Rule;
         /// <summary>0〜560・∞ の目盛りに替える前の目盛り。前の版の保存を読む時に、値を今の目盛りへ読み替える</summary>
         public IntegerValueRule LegacyRule;
@@ -34,7 +33,6 @@ namespace TownOfHostL
         public override int FromLegacy(int raw)
             => LegacyRule == null ? raw : Rule.GetNearestIndex(LegacyRule.GetValueByIndex(raw));
 
-        // コンストラクタ
         public IntegerOptionItem(string name, int defaultValue, TabGroup tab, bool isSingleValue, IntegerValueRule rule)
         : base(name, rule.GetNearestIndex(defaultValue), tab, isSingleValue)
         {
@@ -77,7 +75,6 @@ namespace TownOfHostL
             return opt;
         }
 
-        // Getter
         public override int GetInt() => Rule.GetValueByIndex(CurrentValue);
         public override float GetFloat() => Rule.GetValueByIndex(CurrentValue);
         public override string GetString()
@@ -88,7 +85,6 @@ namespace TownOfHostL
         public override int GetValue()
             => Rule.RepeatIndex(base.GetValue());
 
-        // Setter
         public override void SetValue(int value, bool doSync = true)
         {
             base.SetValue(Rule.RepeatIndex(value), doSync);

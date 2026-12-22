@@ -95,7 +95,6 @@ public static unsafe class ScreenRecorder
         catch (Exception e) { Logger.Warn($"folder: {e.Message}", "Recorder"); }
     }
 
-    /// <summary>設定の「インスタントリプレイ」を切り替えた後</summary>
     public static void OnReplayToggled()
     {
         if (!ReplayOn.Value)
@@ -235,7 +234,6 @@ public static unsafe class ScreenRecorder
         return failed ? $"OK stopped res={res}" : $"OK {(wait ? "saved" : "saving")} {p}";
     }
 
-    // 止めた書き手が書き終えたら、保存できたかを知らせる
     static void TickFinishing()
     {
         for (int i = finishing.Count - 1; i >= 0; i--)

@@ -32,7 +32,6 @@ class SetUpRoleTextPatch
         Modules.IntroFx.OnShowRole(__instance);
         _ = new LateTask(() =>
         {
-            // 他の役職として見せる役職は、その役職のイントロにする
             CustomRoles role = PlayerControl.LocalPlayer.GetRoleClass()?.DisplayedRole ?? PlayerControl.LocalPlayer.GetCustomRole();
 
             if (!role.IsVanilla())
@@ -205,7 +204,6 @@ class BeginCrewmatePatch
             }
 
             var roleInfo = role.GetRoleInfo();
-            // 組で動く役職は、組の役職の名前と色の帯にする
             if (roleInfo?.IntroTeam is CustomRoles team)
             {
                 __instance.TeamTitle.text = Utils.GetRoleName(team);

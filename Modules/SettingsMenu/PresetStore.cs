@@ -106,7 +106,6 @@ internal static class PresetStore
         if (value != 0 && OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f) sb.Append(RoleKey).Append(key).Append('=').Append(f.NameAt(value)).Append('\n');
     }
 
-    // 今の値を中身の文にする
     internal static string MakeText(string description = null)
     {
         var sb = new StringBuilder();
@@ -378,8 +377,18 @@ internal static class PresetStore
         catch (Exception) { return null; }
     }
 
-    // 文がプリセットの形か
     internal static bool IsPresetText(string text) => Parse(text, out _, out _);
+
+    /// <summary>今の設定の値と保存先のフォルダの様子をまとめた数。同じなら、照らし合わせの結果も変わらない</summary>
+    public static int State()
+    {
+        var h = new HashCode();
+        foreach (var o in OptionItem.AllOptions)
+            if (!o.IsSingleValue) h.Add(o.CurrentValue);
+        try { h.Add(Directory.Exists(Dir) ? Directory.GetLastWriteTimeUtc(Dir).Ticks : 0L); }
+        catch (Exception) { }
+        return h.ToHashCode();
+    }
 
     // 今の値がこのプリセットと同じか (本編の設定は見ない)
     public static bool Matches(string name)
@@ -557,7 +566,6 @@ internal static class PresetStore
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntImport"), e.Message); }
     }
 
-    // 受け渡しのフォルダをエクスプローラーで開く
     public static string OpenShare()
     {
         try
@@ -571,7 +579,6 @@ internal static class PresetStore
 
     // ---- 設定のコード (中身を縮めて base64 にし、頭に版の印) ----
 
-    // 今の設定のコード
     public static string CopyCode()
     {
         try
@@ -629,7 +636,6 @@ internal static class PresetStore
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
     }
 
-    // 中身の文をコードへ
     private static string Encode(string text)
     {
         using var ms = new MemoryStream();

@@ -139,7 +139,6 @@ internal sealed class GamePreview : Widget
     public void Refresh()
     {
         float speed = Math.Max(Value(Find(StringNames.GamePlayerSpeed), 1f), 0.05f);
-        // 値が変わったら、その値の映像を始めから流す
         if (speed != _speed) { _speedClip = -1; _speedT = 0f; }
         _speed = speed;
         var crew = Find(StringNames.GameCrewLight);
@@ -174,7 +173,6 @@ internal sealed class GamePreview : Widget
         return sr;
     }
 
-    // 今の図に映像があれば出し、自前の図を隠す
     private void UseFootage()
     {
         Footage.KeepOnly(_scene switch { Scene.Speed => "speed", Scene.Vision => "vision", Scene.KillRange => "range", Scene.VisualTasks => "vtask", _ => "kill" });
@@ -257,7 +255,6 @@ internal sealed class GamePreview : Widget
         _refCrew = Figure(_speedDrawn.transform, crew, RefCrew, laneY, 3).transform;
         _curCrew = Figure(_speedDrawn.transform, crew, CrewColor, -laneY, 3).transform;
 
-        // 視界: 左 = クルー・右 = インポスター
         _visionRoot = Node("Vision", go.transform, layer);
         _visionFoot = FootagePart(_visionRoot.transform);
         _visionDrawn = Node("Drawn", _visionRoot.transform, layer);
@@ -420,7 +417,6 @@ internal sealed class GamePreview : Widget
         UseFootage();
     }
 
-    // 視界の図: 当てた方を明るく、もう片方を暗く
     private void ApplyFocusAlpha()
     {
         if (!_crewBody) return;
@@ -611,7 +607,6 @@ internal sealed class GamePreview : Widget
         int lit = (int)(p * Dots) + 1;
         for (int i = 0; i < Dots; i++)
             if (_dots[i]) _dots[i].color = i < lit ? ImpColor : DotOff;
-        // 1 周の終わりに、狙われたクルーが一瞬消える
         if (_victim)
         {
             var c = _victim.color;

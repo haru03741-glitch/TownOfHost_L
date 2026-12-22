@@ -19,7 +19,6 @@ namespace TownOfHostL
             if (!Options.LadderDeath.GetBool()) return;
             var sourcePos = source.transform.position;
             var targetPos = source.Destination.transform.position;
-            //降りているのかを検知
             if (sourcePos.y > targetPos.y)
             {
                 int chance = IRandom.Instance.Next(1, 101);

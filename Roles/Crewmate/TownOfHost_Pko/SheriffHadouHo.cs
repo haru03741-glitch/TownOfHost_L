@@ -276,7 +276,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
             return;
         }
 
-        // 当たった人は、ビームが消えた後も順に倒す
         if (Player.IsAlive()) hits.Tick(KillHit); else hits.Cancel();
 
         if (!IsFiring && Player.IsAlive() && GameStates.IsInTask)

@@ -58,7 +58,6 @@ public static class DoorSabotageHold
         {
             var finalAt = end - AutoOpenSeconds;
             if (now < System.Math.Min(lastClose[room] + ResendInterval, finalAt)) continue;
-            // 役職などで途中で開けられた部屋は、それで終わりにする
             if (!AnyOpen(ship, room)) auto.CloseDoorsOfType(room);
             else finalAt = now;
             lastClose[room] = now;

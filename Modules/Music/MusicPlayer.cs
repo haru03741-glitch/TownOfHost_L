@@ -175,7 +175,6 @@ public static class MusicPlayer
     private static void Play(MusicTrack track, AudioClip clip)
     {
         EnsureDecks();
-        // 今の曲は薄れさせ、空いている方で新しい曲を始める
         FadeOutAll();
         front = 1 - front;
         var d = decks[front];

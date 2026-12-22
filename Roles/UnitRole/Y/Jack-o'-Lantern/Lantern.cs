@@ -47,7 +47,6 @@ public sealed class Lantern : RoleBase
     {
         opt.SetFloat(FloatOptionNames.CrewLightMod, Main.DefaultCrewmateVision);
 
-        // 停電時視界の緩和
         if (Utils.IsActive(SystemTypes.Electrical))
             opt.SetFloat(FloatOptionNames.CrewLightMod, fixLightVision);
     }
@@ -57,26 +56,21 @@ public sealed class Lantern : RoleBase
         if (Player.IsAlive() && IsTaskFinished)
         {
             /* タスク完了で死亡プレイヤーが持つクルー役職を付与する */
-            // 死亡プレイヤーの役職をリストに一旦登録
             List<CustomRoles> roleList = new(15);
 
             foreach (var pc in Main.AllDeadPlayerControls)
             {
-                // クルー陣営じゃないなら除く
                 if (!pc.Is(CustomRoleTypes.Crewmate)) continue;
 
                 var role = pc.GetCustomRole();
                 // 観戦者 (GM) は役職を持たない
                 if (role.IsSpectator()) continue;
-                // 通常クルーを除くなら除く
                 if (roleReceivedExcludeNormalCrewmate && role == CustomRoles.Crewmate) continue;
 
-                // 登録
                 roleList.Add(role);
             }
             Logger.Info($"死亡者役職リスト：{string.Join(", ", roleList)}", "Lantern");
 
-            // 登録数が0なら通常クルーを割り当てる
             if (roleList.Count == 0)
             {
                 Player.RpcSetCustomRole(CustomRoles.Crewmate);
@@ -122,7 +116,6 @@ public sealed class Lantern : RoleBase
                 break;
         }
 
-        //色表示
         NameColorManager.RemoveAll(player.PlayerId);
 
         PlayerGameOptionsSender.SetDirty(player.PlayerId);

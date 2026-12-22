@@ -41,7 +41,6 @@ internal sealed class RoleEntry
     }
 }
 
-// 役職の出現率の行。名前は役職名ではなく「出現率」にする
 internal sealed class ChanceOpt : MenuOpt
 {
     public ChanceOpt(OptionItem item) : base(item) { }
@@ -61,8 +60,6 @@ internal static class RoleCatalog
     private static readonly Dictionary<TabGroup, List<RoleEntry>> Cache = new();
 
     public static void Clear() => Cache.Clear();
-
-    public static bool IsRoleTab(TabGroup tab) => Array.IndexOf(Tabs, tab) >= 0;
 
     public static List<RoleEntry> Of(TabGroup tab)
     {
@@ -197,7 +194,6 @@ internal sealed class RoleBrowser
     private string _query = "";
     private string[] _tokens = Array.Empty<string>();
 
-    // 検索の結果の件数
     public int HitCount { get; private set; }
 
     public RoleBrowser(float width, float height, string tag)
@@ -403,7 +399,6 @@ internal sealed class RoleBrowser
         var line = new Stack(true) { Gap = CardGap, Align = Align.Start };
         line.Add(MakeCard(list[i], half));
         if (i + 1 < end) line.Add(MakeCard(list[i + 1], half));
-        // 足す時も左に揃うよう、幅の決まった箱に入れる
         return new Stack(false, line) { Width = CardW };
     }
 
@@ -642,7 +637,6 @@ internal sealed class RoleBrowser
     {
         if (SideEdit)
         {
-            // もう一度押すと閉じる
             Select(_open == e ? null : e);
             return;
         }
@@ -984,7 +978,6 @@ internal sealed class RoleBrowser
         RefreshCards();
         SettingsPages.RefreshOtherPages();
         GameSettingMenuPatch.RefreshCategoryLabels();
-        // プリセットとゲームモードは出る設定がまるごと変わる
         if (opt?.Item is PresetOptionItem || opt?.Item == Options.GameMode) Rebuild();
     }
 
@@ -1060,7 +1053,6 @@ internal sealed class RoleBrowser
         _slider = null;
         bool edit = Editable;
         const float btn = 0.36f, gap = 0.05f;
-        // 見出しの左上: 前後の欄・閉じる
         var tools = new Stack(true) { Gap = gap };
         var order = Visible();
         int at = order.IndexOf(e);
@@ -1287,7 +1279,6 @@ internal sealed class RoleBrowser
             foreach (var e in RoleCatalog.Of(tab))
             {
                 if (!e.IsRole || !e.Listed) continue;
-                // 名前・説明・設定の名前のどれかに当たれば出す
                 string nameHay = SettingsSearch.Haystack(e.Title) + "\n" + SettingsSearch.Haystack(e.Root.Name);
                 var hay = new StringBuilder(nameHay).Append('\n').Append(SettingsSearch.Haystack(e.Blurb));
                 foreach (var opt in e.Opts) hay.Append('\n').Append(SettingsSearch.Haystack(opt));
@@ -1306,7 +1297,6 @@ internal sealed class RoleBrowser
                 card.Align = Align.Start;
                 to.Add(card);
                 watch.AddRange(e.Opts);
-                // 役職の設定の行は、カードの下に一段下げた地で並べる
                 const float under = 0.2f;
                 float subW = colW - under;
                 int k = 0;
@@ -1346,7 +1336,6 @@ internal sealed class RoleBrowser
             _sideDirty = false;
             if (_hover == null || _hover != _sideShown) RefreshSide();
         }
-        // つまみを離したら、出る行が変わっていた右の欄を作り直す
         if (_pendingSide && !Input.GetMouseButton(0) && Input.touchCount == 0)
         {
             _pendingSide = false;

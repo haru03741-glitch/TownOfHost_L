@@ -64,7 +64,6 @@ public static class ExileScreenText
         reservedId = byte.MaxValue;
         reservedText = null;
         var mode = (Mode)Options.ExileScreenMode.GetValue();
-        // リヴェラーは設定に関わらず役職を出す
         if (revealer) mode = Mode.Role;
         if (!showOnExileScreen)
         {

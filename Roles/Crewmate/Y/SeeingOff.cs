@@ -27,5 +27,4 @@ public sealed class SeeingOff : RoleBase
     )
     {
     }
-    //sendingに記載
 }

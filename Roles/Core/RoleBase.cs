@@ -318,7 +318,6 @@ public abstract class RoleBase : IDisposable
     /// <summary>色の統一モードの会議でも、自分の名前を白で塗りつぶさず役職付きで出す</summary>
     public virtual bool KeepsOwnNameInSyncColorMeeting => false;
 
-    // == Sabotage関連処理 ==
     /// <summary>
     /// 自身がサボタージュを発生させたときに発火する
     /// ドア閉めには関与できない
@@ -335,7 +334,6 @@ public abstract class RoleBase : IDisposable
     /// <returns>falseでサボタージュのキャンセル</returns>
     public virtual bool OnSabotage(PlayerControl player, SystemTypes systemType) => true;
 
-    // NameSystem
     /// <summary>
     /// 自分が見る他人の名前 (マーク・色・役職名など) を、NotifyRoles のたびに組み立て直す必要があるか。
     /// false の役職は、死んでいる・インポスターなどの他の条件に当たらない限り、他人の名前を送り直さない。

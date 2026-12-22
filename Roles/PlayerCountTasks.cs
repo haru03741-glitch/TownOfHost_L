@@ -43,7 +43,6 @@ public static class PlayerCountTasks
         }
     }
 
-    /// <summary>この人数の時のタスク数</summary>
     public static (int common, int longTasks, int shortTasks) Get(int players)
     {
         var n = Mathf.Clamp(players, PlayerCountComposition.MinPlayers, PlayerCountComposition.MaxPlayers);

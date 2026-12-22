@@ -50,14 +50,12 @@ public sealed class LoveCutter : RoleBase
         OptionVictoryCutCount = IntegerOptionItem.Create(RoleInfo, OptionName.LoveCutterVictoryCutCount, new(1, 20, 1), 2, false)
             .SetValueFormat(OptionFormat.Times);
         OptionKnowKiller = BooleanOptionItem.Create(RoleInfo, OptionName.LoveCutterKnowKiller, false, false);
-        // 20-23を使用
         Tasks = Options.OverrideTasksData.Create(RoleInfo, OptionKnowKiller);
     }
 
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
 
         killer.RpcProtectedMurderPlayer(target);

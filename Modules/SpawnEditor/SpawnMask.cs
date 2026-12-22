@@ -16,7 +16,6 @@ namespace TownOfHostL.Modules.SpawnEditor;
 /// </summary>
 internal static class SpawnMask
 {
-    // 地図の絵の何点ごとに調べるか
     const int Step = 2;
     // 1 フレームで調べる数 (重くしない)
     const int PerFrame = 800;
@@ -73,7 +72,6 @@ internal static class SpawnMask
     }
 
     public static bool Has(int id) => Get(id) != null;
-    /// <summary>今のマップの「歩いて行ける所」を覚えているか</summary>
     public static bool HasCurrent => Has(TohlSpawnEditor.ToStorageMapId((int)GameMap.Current));
 
     /// <summary>地図の絵の点 (左上から) が、覚えた立てる所に入っているか。まだ覚えていなければ true</summary>

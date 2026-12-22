@@ -30,7 +30,6 @@ public static partial class CustomRoleManager
     public static RoleBase GetRoleClass(this PlayerControl player) => GetByPlayerId(player.PlayerId);
     public static RoleBase GetByPlayerId(byte playerId) => AllActiveRoles.TryGetValue(playerId, out var roleBase) ? roleBase : null;
     public static void Do<T>(this List<T> list, Action<T> action) => list.ToArray().Do(action);
-    // == CheckMurder関連処理 ==
     public static Dictionary<byte, MurderInfo> CheckMurderInfos = new();
     /// <summary>
     ///
@@ -96,7 +95,6 @@ public static partial class CustomRoleManager
             return false;
         }
 
-        // キラーがキル能力持ちなら
         if (killerRole is IKiller killer)
         {
             var doubleTriggerHandled = false;
@@ -129,7 +127,6 @@ public static partial class CustomRoleManager
             {
                 killer.OnCheckMurderAsKiller(info);
             }
-            // ガードの力によるガード
             if (killer.IsKiller && ResolveGuard(info, guardianGuarded))
             {
                 killer.OnCheckMurderDontKill(info);
@@ -141,22 +138,15 @@ public static partial class CustomRoleManager
         {
             if (!CheckGuards(info, out guardianGuarded) || ResolveGuard(info, guardianGuarded)) return false;
         }
-        // CC
         if (ModeCatalog.IsCatchCat)
         {
             CatchCat.LeaderPlayer.OnCheckMurder(info);
             CatchCat.CatPlayer.OnCheckMurder(info);
         }
-        // ON
-        //if (Options.IsONMode && attemptTarget.Is(CustomRoles.ONPhantomThief))
-        //{
-        //    ONPhantomThief.OnCheckMurderTarget(info);
-        //}
 
         //キル可能だった場合のみMurderPlayerに進む
         if (info.CanKill && info.DoKill)
         {
-            //MurderPlayer用にinfoを保存
             CheckMurderInfos[appearanceKiller.PlayerId] = info;
             // キルを捨てた時 (会議の直後・連打・ガード) に見た目の役職の電文を出さないよう、通すと決めた後で送る。
             // 役職が起こす自滅に見せたキル (範囲のキルで同じフレームに何人も) では送らない (見る人ごとの電文が人数分重なる)
@@ -202,10 +192,8 @@ public static partial class CustomRoleManager
     /// <param name="appearanceTarget">見た目上でキルされるプレイヤー 可変</param>
     public static void OnMurderPlayer(PlayerControl appearanceKiller, PlayerControl appearanceTarget)
     {
-        //MurderInfoの取得
         if (CheckMurderInfos.TryGetValue(appearanceKiller.PlayerId, out var info))
         {
-            //参照出来たら削除
             CheckMurderInfos.Remove(appearanceKiller.PlayerId);
             // 積んだキルが死まで届かなかった時の残り。別の的の情報で役職の処理を回さない
             if (info.AppearanceTarget != appearanceTarget)
@@ -231,11 +219,9 @@ public static partial class CustomRoleManager
         try { (attemptKiller.GetRoleClass() as IKiller)?.OnMurderPlayerAsKiller(info); }
         catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsKiller"); }
 
-        //ターゲットの処理
         try { attemptTarget.GetRoleClass()?.OnMurderPlayerAsTarget(info); }
         catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsTarget"); }
 
-        //その他視点の処理があれば実行
         foreach (var onMurderPlayer in OnMurderPlayerOthers.ToArray())
         {
             try { onMurderPlayer(info); }
@@ -244,12 +230,9 @@ public static partial class CustomRoleManager
 
         // 恋人・ジャニターの後追いは、下の SetDead の「誰かが死んだ」の知らせで動く
 
-        //TargetDeadArrow
         if (!info.IsMeeting) TargetDeadArrow.UpdateDeadBody();
-        //WinTask
         VentEnterTask.TaskWinCountAllComplete(attemptTarget.PlayerId);
 
-        //以降共通処理
         var targetState = PlayerState.GetByPlayerId(attemptTarget.PlayerId);
         // 死の知らせの受け手が殺し手を読めるよう、死を確定する前に書く
         attemptTarget.SetRealKiller(attemptKiller, true);
@@ -368,7 +351,6 @@ public static partial class CustomRoleManager
         {
             var roleClass = roleInfo.CreateInstance(player);
             roleClass.Add();
-            // 試合の途中で付いた役職・自投票・部屋タスク
             if (Main.introDestroyed && GameStates.IsInGame && roleClass != null)
             {
                 roleClass.OnAddedMidGame();
@@ -386,7 +368,6 @@ public static partial class CustomRoleManager
     }
     public static void SubRoleAdd(byte playerId, CustomRoles subRole)
         => AddOnList.Get(subRole)?.OnAdd?.Invoke(playerId);
-    //NameSystem
     public static HashSet<Func<PlayerControl, PlayerControl, bool, string>> MarkOthers = new();
     public static HashSet<Func<PlayerControl, PlayerControl, bool, bool, string>> LowerOthers = new();
     public static HashSet<Func<PlayerControl, PlayerControl, bool, string>> SuffixOthers = new();
@@ -535,7 +516,6 @@ public static partial class CustomRoleManager
     }
     public static void NotifyPlayerDead(byte playerId, CustomDeathReason reason)
     {
-        // 中で役職が変わって登録が外れても回せるよう、写しを回す
         foreach (var onDead in OnPlayerDeadOthers.ToArray())
         {
             try { onDead(playerId, reason); }
@@ -676,7 +656,6 @@ public class MurderInfo
     ///会議中キルの場合
     /// </summary>
     public bool IsMeeting => GameStates.IsMeeting;
-    // キルの力・ガードの力
     public bool IsGuard = false;
     public int KillPower = 1;
     public int GuardPower = 0;
@@ -703,14 +682,12 @@ public enum CustomRoles
 {
     NotAssigned = -1,
 
-    //Default
     Crewmate = 0,
     //Impostor(Vanilla)
     Impostor,
     Shapeshifter,
     Phantom,
     Viper,
-    //Impostor
     NormalImpostor,
     NormalShapeshifter,
     NormalPhantom,
@@ -754,7 +731,6 @@ public enum CustomRoles
     EvilHacker,
     Telekinetic,
     Jack,
-    //Madmate
     Madmate,
     MadGuardian,
     MadSnitch,
@@ -776,7 +752,6 @@ public enum CustomRoles
     Noisemaker,
     Detective,
     Judge,
-    //Crewmate
     NormalEngineer,
     NormalScientist,
     NormalTracker,
@@ -818,7 +793,6 @@ public enum CustomRoles
     NiceGuesser,
     Elder,
     Lantern,
-    //Neutral
     Arsonist,
     Egoist,
     Jester,
@@ -854,12 +828,10 @@ public enum CustomRoles
     Spelunker, Tuna, Vulture, PavlovDog, PavlovOwner, PavlovDogImprint, JackalHadouHo, Tama, Onmyoji, Shikigami,
     Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor, Muter,
 
-    // 他の mod から移した役職
     EvilBusker, Busker, JackalBusker,
     Dracula, SilentKiller, Stray, Hero, Sinner, Mourner,
     OverKiller, HomeSecurityGuard, TheFirstLittlePig, TheSecondLittlePig, TheThirdLittlePig,
 
-    // TownOfHost_L の役職
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
     Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer, TimeBomber,
     MadCorrode, MadCharisma, MadMayor, MadDevote, PresentThief,
@@ -876,18 +848,15 @@ public enum CustomRoles
     MaxMain,
     /************/
 
-    //ON
     ONStart = 400,
 
     MaxON,
 
-    // TownOfHost-hamo のゲームモード
     HamoModeStart = 420,
     TaskPlayerB,
     MaxHamoMode,
     /************/
 
-    //CC
     CCStart = 480,
     CCRedLeader,
     CCBlueLeader,
@@ -900,7 +869,6 @@ public enum CustomRoles
     MaxCC,
     /************/
 
-    //HideAndSeek
     HASStart = 490,
     HASFox,
     HASTroll,
@@ -910,7 +878,6 @@ public enum CustomRoles
     MaxHAS,
     /************/
 
-    // Addon
     StartAddon = 500,
     LastImpostor,
     CompleteCrew,
@@ -953,7 +920,6 @@ public enum CustomRoles
 
     MaxAddon,
 
-    //dummy
     DummyNext = 10000,
 
     // 役職から名前だけ参照される、配られない役職

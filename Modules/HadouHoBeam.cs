@@ -147,7 +147,6 @@ public sealed class HadouHoBeam
         Step(ref facingLeft, ref extremeX, ref lastPos, ref reverseFrames, pos);
     }
 
-    // 届いた位置 1 つ分、向きの判定を進める
     private static void Step(ref bool left, ref float extreme, ref Vector2 last, ref int reverse, Vector2 pos)
     {
         if ((pos - last).sqrMagnitude > JumpDistance * JumpDistance)
@@ -283,7 +282,6 @@ public sealed class HadouHoBeam
         // 絵の切り替えは全 CNO で 0.2 秒に 1 回なので、予告の間は玉と予告を交互に替える
         if (warned && (gateFrame & 1) == 0)
         {
-            // 予告の ⚠ は黄と赤で点滅させる
             warnAlt = !warnAlt;
             line.ChangeSprite(WarningSprite());
             return;

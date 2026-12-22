@@ -7,7 +7,6 @@ namespace TownOfHostL.CatchCat;
 
 static class LeaderPlayer
 {
-    // Leader Kill Cooldown
     public static float CalculateKillCooldown(PlayerControl pc)
     {
         float decrease = 0;
@@ -31,7 +30,6 @@ static class LeaderPlayer
         return Options.DefaultKillCooldown - decrease;
     }
 
-    // Leader Killed
     public static void OnCheckMurder(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;

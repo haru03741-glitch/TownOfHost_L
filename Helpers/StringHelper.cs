@@ -18,8 +18,5 @@ public static partial class StringHelper
         var markingColorCode = TownOfHostL.Platform.HtmlColor.ToRgba(markingColor);
         return $"<mark=#{markingColorCode}>{self}</mark>";
     }
-    /// <summary>
-    /// SJISでのバイト数を計算する
-    /// </summary>
     public static int GetByteCount(this string self) => shiftJIS.GetByteCount(self);
 }

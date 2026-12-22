@@ -90,7 +90,6 @@ public sealed class Warlock : RoleBase, IImpostor
     // 呪いはキルでないので、守りより前に振り分ける (呪った人の守りを使わせない。守りは呪いで殺される人で通す)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
-        //自殺なら関係ない・変身中は通常キル
         if (info.IsSuicide || Shapeshifting) return true;
 
         var (killer, target) = info.AttemptTuple;
@@ -103,7 +102,6 @@ public sealed class Warlock : RoleBase, IImpostor
             // 変身のクールを 1 秒にした設定が届いてから数え直す
             killer.RpcResetAbilityCooldown(sync: true);
         }
-        //どちらにしてもキルは無効
         return false;
     }
     public override void OnShapeshift(PlayerControl target)
@@ -130,7 +128,6 @@ public sealed class Warlock : RoleBase, IImpostor
                 }
                 var nearest = candidateList.OrderBy(c => c.Value).FirstOrDefault();
                 var killTarget = nearest.Key;
-                // 呪いのキルも、殺される人の守りを通す
                 if (killTarget != null && Kill.Attempt(CursedPlayer, killTarget, realKiller: Player))
                 {
                     Logger.Info($"{killTarget.GetNameWithRole()}was killed", "Warlock");

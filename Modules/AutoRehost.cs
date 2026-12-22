@@ -382,7 +382,6 @@ public static class AutoRehost
 
     public static void DismissFailure() => FailureText = null;
 
-    /// <summary>メニューに出す今の様子</summary>
     public static string StatusText()
     {
         ClearIfStalled();

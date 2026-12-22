@@ -56,7 +56,6 @@ public sealed class MadDevote : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
 
     // 捧げ物で減ったキルクール (インポスターごと)
     private static readonly Dictionary<byte, float> Offerings = new();
-    // 次の会議で知らせる人
     private static readonly HashSet<byte> ToNotify = new();
     [GameModuleInitializer]
     public static void Init()

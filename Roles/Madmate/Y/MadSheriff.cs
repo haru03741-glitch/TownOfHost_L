@@ -85,7 +85,6 @@ public sealed class MadSheriff : RoleBase, IKiller
     }
     void Misfire(PlayerControl killer, PlayerControl target)
     {
-        //自殺処理
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Misfire;
         switch (nowSuicideMotion)
         {

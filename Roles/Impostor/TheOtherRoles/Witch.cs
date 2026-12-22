@@ -109,7 +109,6 @@ namespace TownOfHostL.Roles.Impostor
             if (!IsSpelled(target.PlayerId))
             {
                 SpelledPlayer.Add(target.PlayerId);
-                //キルクールの適正化
                 Player.SetKillCooldown();
             }
         }
@@ -132,7 +131,6 @@ namespace TownOfHostL.Roles.Impostor
                 }
                 SwitchSpellMode(true);
             }
-            //切れない相手ならキルキャンセル
             info.DoKill &= info.CanKill;
         }
         public override void AfterMeetingTasks()
@@ -152,7 +150,6 @@ namespace TownOfHostL.Roles.Impostor
                 }
                 MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Spell, spelledIdList.ToArray());
             }
-            //実行してもしなくても呪いはすべて解除
             SpelledPlayer.Clear();
         }
         public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)

@@ -87,7 +87,6 @@ namespace TownOfHostL
 
         static void Begin(PlayerControl killer, PlayerControl target, Action singleAction)
         {
-            //シングルアクション時はキル間隔を無視
             CheckMurderPatch.TimeSinceLastKill.Remove(killer.PlayerId);
             pending[killer.PlayerId] = new Pending { Target = target.PlayerId, Timer = Window, SingleAction = singleAction };
         }

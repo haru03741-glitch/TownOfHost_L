@@ -36,13 +36,11 @@ public static class TempGhost
     private const float AfterMeetingReplayDelay = 1f;
     // 会議明けから能力を使えるまでの間 (会議明けの配り直しと重ねない)
     private const float AfterMeetingGap = 1.5f;
-    // 幽霊の役職の能力 (守護) のボタンを止めておくクールダウン
     public const float LockedGuardianAngelCooldown = 900f;
 
     private static readonly Dictionary<byte, Entry> ghosts = new();
     // 会議に持ち越した人 (会議の間は送らず、会議明けに戻す)
     private static readonly List<byte> returnAfterMeeting = new();
-    // 会議に持ち越した人のうち、本人の画面は生きたままにしていた人
     private static readonly HashSet<byte> hiddenFromSelfAfterMeeting = new();
     private static readonly List<byte> scratch = new();
     private static bool wasInMeeting;
@@ -95,9 +93,6 @@ public static class TempGhost
         => ghosts.TryGetValue(playerId, out var e) ? Math.Max(0, CeilSeconds(e.EndAt - Time.realtimeSinceStartup)) : 0;
 
     private static int CeilSeconds(float seconds) => (int)Math.Ceiling(seconds);
-
-    /// <summary>今、幽霊になれるか (会議・追放・会議明けの配り直しの間と、復活や幽霊化の SetRole が落ち着く前は不可)</summary>
-    public static bool CanBegin(PlayerControl pc) => BlockReason(pc, true) == null;
 
     /// <summary>ベントの中かどうかを除いて <see cref="CanBegin"/> と同じ (ベントを能力のボタンにする役職が、ベントに入った時に見る)</summary>
     public static bool CanBeginIgnoringVent(PlayerControl pc) => BlockReason(pc, false) == null;

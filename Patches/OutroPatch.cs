@@ -37,7 +37,6 @@ class EndGamePatch
                 catch (Exception ex) { SummaryText[id] = $"{id}"; Logger.Exception(ex, "EndGamePatch.SummaryTexts"); }
             }
 
-            // 役職変更表示のリセット
             Main.ShowChangeMainRole.Clear();
 
             // 記録の例外で、下の勝者の組み立てと設定・送信器の戻しを飛ばさない (飛ぶとロビーに試合の設定が残る)
@@ -46,7 +45,6 @@ class EndGamePatch
                 try { action(); }
                 catch (Exception ex) { Logger.Exception(ex, tag); }
             }
-            // キルと試合の出来事を日ごとに並べた記録 (/l)
             Record(() => { Modules.GameLog.Finish(); KillLog = Modules.GameLog.LastText; }, "GameLog.Finish");
             if (AmongUsClient.Instance.AmHost) Record(Modules.JoinGuard.OnGameEnd, "JoinGuard.OnGameEnd");
             Record(Modules.MeetingExtras.OnGameEnd, "MeetingExtras.OnGameEnd");
@@ -54,7 +52,6 @@ class EndGamePatch
             var overReason = endGameResult.GameOverReason;
             Record(() => Modules.Net.VcBotLink.OnGameEnd(overReason), "VcBotLink.OnGameEnd");
 
-            //winnerListリセット
             EndGameResult.CachedWinners = new Il2CppSystem.Collections.Generic.List<CachedPlayerData>();
             Main.winnerList = new();
             foreach (var pc in ResolveWinners())
@@ -65,10 +62,8 @@ class EndGamePatch
 
             Main.VisibleTasksCount = false;
             if (AmongUsClient.Instance.AmHost) RoomOptions.Exit("試合の終わり");
-            //オブジェクト破棄
             CustomRoleManager.Dispose();
 
-            // ログ内にゲーム結果を出力
             Logger.Info("■■■■ゲーム結果■■■■", "EndGame");
             List<byte> cloneRoles = new(PlayerState.AllPlayerStates.Keys);
             foreach (var id in Main.winnerList)
@@ -129,11 +124,7 @@ class SetEverythingUpPatch
         {
             if (__instance == null) return;
             if (!Main.playerVersion.ContainsKey(0) && !Modules.Net.ModClientSync.EndReady) return;
-            //#######################################
-            //          ==勝利陣営表示==
-            //#######################################
 
-            //__instance.WinText.alignment = TMPro.TextAlignmentOptions.Right;
             var WinnerTextObject = UnityEngine.Object.Instantiate(__instance.WinText.gameObject);
             WinnerTextObject.transform.position = new(__instance.WinText.transform.position.x/* + 2.4f*/, __instance.WinText.transform.position.y - 0.5f, __instance.WinText.transform.position.z);
             WinnerTextObject.transform.localScale = new(0.6f, 0.6f, 0.6f);
@@ -163,18 +154,15 @@ class SetEverythingUpPatch
             }
             switch (CustomWinnerHolder.WinnerTeam)
             {
-                //通常勝利
                 case CustomWinner.Crewmate:
                     CustomWinnerColor = Utils.GetRoleColorCode(CustomRoles.Engineer);
                     break;
-                //特殊勝利
                 case CustomWinner.Terrorist:
                     __instance.Foreground.material.color = Color.red;
                     break;
                 case CustomWinner.Lovers:
                     __instance.BackgroundBar.material.color = Utils.GetRoleColor(CustomRoles.Lovers);
                     break;
-                //引き分け処理
                 case CustomWinner.Draw:
                     __instance.WinText.text = GetString("ForceEnd");
                     __instance.WinText.color = Color.white;
@@ -182,7 +170,6 @@ class SetEverythingUpPatch
                     WinnerText.text = GetString("ForceEndText");
                     WinnerText.color = Color.gray;
                     break;
-                //全滅
                 case CustomWinner.None:
                     __instance.WinText.text = "";
                     __instance.WinText.color = Color.black;
@@ -217,10 +204,6 @@ class SetEverythingUpPatch
 
             ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-            //#######################################
-            //           ==最終結果表示==
-            //#######################################
-
             var Pos = Camera.main?.ViewportToWorldPoint(new Vector3(0f, 1f, Camera.main.nearClipPlane)) ?? Vector3.zero;
 
             StringBuilder sb = new($"{GetString("RoleSummaryText")}");
@@ -244,11 +227,6 @@ class SetEverythingUpPatch
             if (RoleSummary != null && __instance.Navigation != null && __instance.Navigation.ExitButton != null)
                 RoleSummary.transform.position = new Vector3(__instance.Navigation.ExitButton.transform.position.x + -0.05f, Pos.y - 0.13f, -15f);
             if (RoleSummary != null) RoleSummary.transform.localScale = new Vector3(1f, 1f, 1f);
-
-            //var RoleSummaryRectTransform = RoleSummary.GetComponent<RectTransform>();
-            //RoleSummaryRectTransform.anchoredPosition = new Vector2(Pos.x + 3.5f, Pos.y - 0.1f);
-
-            //Utils.ApplySuffix();
         }
         catch (Exception ex)
         {

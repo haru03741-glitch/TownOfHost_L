@@ -107,7 +107,6 @@ public sealed class Depraver : RoleBase, IKiller
                 partner.SetRealKiller(partner);
                 MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Suicide, partner.PlayerId);
             }
-            // 生き残る相手には、ラバーズの勝ち方を失ったことを知らせる
             else if (partner.IsAlive())
                 Utils.SendMessage(GetString("DepraverPartnerLost"), partner.PlayerId, Utils.ColorString(Utils.GetRoleColor(CustomRoles.Lovers), GetString("Lovers")));
         }

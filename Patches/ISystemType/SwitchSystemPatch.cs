@@ -38,10 +38,8 @@ public static class SwitchSystemUpdateSystemPatch
         var isMadmate = PlayerTraits.IsMadmateForSabotage(player, player.GetRoleClass());
         if ((isMadmate && !Options.MadmateCanFixLightsOut.GetBool()) || PlayerTraits.IsClumsy(player))
         {
-            // 直せないならキャンセル
             return false;
         }
-        //Airshipの特定の停電を直せないならキャンセル
         if (GameMap.IsAirship)
         {
             var truePosition = player.GetTruePosition();
@@ -73,7 +71,6 @@ public static class SwitchSystemUpdateSystemPatch
             }
         }
 
-        // ロールの処理
         if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateSwitchSystem(__instance, amount))
         {
             return false;

@@ -22,7 +22,6 @@ public static partial class Options
     public static OptionItem MadmateTell;
     static readonly string[] Tellopt = { "NoProcessing", "Crewmate", "Madmate", "Impostor" };
 
-    /// <summary>マッドメイトを占った時の結果</summary>
     public static CustomRoles MadTellOpt()
     {
         switch (Tellopt[MadmateTell?.GetValue() ?? 0])

@@ -66,7 +66,6 @@ public static class VanillaHnsAbilities
         readyAt[id] = Now + Cooldown;
     }
 
-    /// <summary>変身・透明化の最中か。</summary>
     internal static bool InUse(byte id) => usedAt.ContainsKey(id);
 
     /// <summary>変身の最中なら、すぐ元の姿に戻す。</summary>
@@ -99,7 +98,6 @@ public static class VanillaHnsAbilities
         finally { hostCall = false; }
     }
 
-    /// <summary>守護天使に守られているか。</summary>
     internal static bool IsGuarded(byte id) => protectedUntil.TryGetValue(id, out var t) && Now < t;
 
     private static bool CanUse(byte id) => !usedAt.ContainsKey(id) && !(readyAt.TryGetValue(id, out var r) && Now < r);

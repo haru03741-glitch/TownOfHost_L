@@ -132,7 +132,6 @@ public static class PersonalDoors
             }
             else
             {
-                // ドアのボタンを押させない人には、どの部屋も待ち時間中と送る
                 Dictionary<SystemTypes, float> timers = new();
                 foreach (var kv in doors.timers) timers[kv.Key] = kv.Value;
                 if (DoorButtonLock.Locks(target))

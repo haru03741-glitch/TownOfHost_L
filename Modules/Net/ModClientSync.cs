@@ -125,8 +125,6 @@ public static class ModClientSync
         if (GameStates.IsInGame && rolesSent) EnqueueRoles(clientId, initial: true);
     }
 
-    // ── ボタンの見え方 ──
-
     private const float HudInterval = 0.2f;
     private static float nextHudAt;
 
@@ -232,8 +230,6 @@ public static class ModClientSync
         }
     }
 
-    // ── 演出 ──
-
     /// <summary>
     /// 送り先の客の手元に演出を出す。<paramref name="write"/> は演出 1 つ分を書く (1 本に複数まとめて送るので、
     /// 受ける側は 1 つずつ区切って読む)。<paramref name="key"/> が 0 でなければ、まだ送っていない同じ key の物を置き換える
@@ -277,8 +273,6 @@ public static class ModClientSync
         // 書いている途中で例外になった時も、同じ物を送り直し続けないよう取り出した扱いにする
         peer.Effects.RemoveRange(0, Math.Max(1, Math.Min(taken, peer.Effects.Count)));
     }
-
-    // ── 設定 ──
 
     public static void OnOptionChanged(OptionItem item)
     {
@@ -354,8 +348,6 @@ public static class ModClientSync
             start += count;
         } while (start < pairs.Count);
     }
-
-    // ── 役職 ──
 
     /// <summary>配役が終わった時 (本編のイントロを送る前) に、全員の役職を送る</summary>
     public static void SendRoles() => SendRoles(initial: true);
@@ -435,8 +427,6 @@ public static class ModClientSync
         for (int i = 0; i < subs; i++) w.WritePacked((int)state.SubRoles[i]);
     }
 
-    // ── 結果 ──
-
     /// <summary>UTF-8 で <paramref name="maxBytes"/> に収める。収まらない時は色の札を外してから後ろを切る (札の途中で切らない)</summary>
     private static string FitBytes(string text, int maxBytes)
     {
@@ -509,8 +499,6 @@ public static class ModClientSync
         }
     }
 
-    // ── 死体 ──
-
     /// <summary>
     /// ホストが死体を消した時。送り先の客の手元でも、その人の死体を消す。送った客 (clientId) を <paramref name="sentTo"/> に足す。
     /// 本編には死体を消す電文が無いので、本編の客の画面は覆いで隠す (<see cref="DeadBodyEraser"/>)。
@@ -556,7 +544,6 @@ public static class ModClientSync
     public static bool ViewReady => rolesReady && IsLinked;
     /// <summary>ホストから届いた、自分のボタンの見え方</summary>
     public static RoleHudState RemoteHud { get; private set; } = RoleHudState.None;
-    /// <summary>この試合の結果が届いている</summary>
     public static bool EndReady => endReady && IsLinked;
 
     /// <summary>客がホストの版を受けた時。同じ版なら、ホストにだけ版を返して握手する</summary>
@@ -719,7 +706,6 @@ public static class ModClientSync
         if (!initial && !rolesReady) return;
         if (initial)
         {
-            // 新しい試合の配役。前の試合の物を捨てる
             PlayerState.Clear();
             CustomRoleManager.AllActiveRoles.Clear();
             Main.ShowChangeMainRole.Clear();
@@ -786,7 +772,6 @@ public static class ModClientSync
         RemoteHud = RoleHudState.None;
     }
 
-    /// <summary>結果画面に出し終えた時</summary>
     public static void OnEndShown() => endReady = false;
 
     // 客がロビーに戻った時は、前の試合の役職を「届いている」扱いにしない。

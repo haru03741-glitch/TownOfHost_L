@@ -254,7 +254,6 @@ public static partial class TitleSystem
             return Mathf.Clamp01((rad - dd) * 160f);
         });
 
-        // トンボ: 丸と十字の位置合わせの印
         const float MarkSize = 0.42f;
         static Sprite MarkSprite => markSprite ??= Make(96, 96, new Vector2(0.5f, 0.5f), 96f / MarkSize, (u, v) =>
         {
@@ -292,13 +291,11 @@ public static partial class TitleSystem
         }
     }
 
-    // =====================================================================
     //  演出 (TOHL を入れた人の画面だけ・ロビー)
     //  引いた時: 二つ名の色の版がローラーで刷られ、名前が少しずれた 2 版目と重なって刷られる。
     //    珍しいほど版が増える (1 枚 → 網点の丸 → 青の版を斜めに重ねて「激レア」の判)。かぶりは ×2 の判を押す
     //  交換が成立した時: 自分の版 (青) と相手の版 (朱) が左右から寄って入れ替わり、「交換成立」の判が押される
     //  画面のどこかを押すと早めに閉じる
-    // =====================================================================
     internal static class Fx
     {
         static GameObject root;
@@ -372,11 +369,9 @@ public static partial class TitleSystem
             Print.Fit(nameText, 3f, 9f);
             var ghost = Print.Text(sheet, Print.Plain(got), new Vector2(-W / 2f + 0.55f, 0.35f), 9f, ghostInk, 7, TextAlignmentOptions.Left, W - 1.1f, 1.6f, true);
             Print.Fit(ghost, 3f, 9f);
-            // 下の行: 何を引いたか・割合
             string tierWord = GetString(tier switch { 2 => "Title.FxEpic", 1 => "Title.FxRare", _ => "Title.FxDrew" });
             var info = note != null ? note : got.Chance > 0 ? string.Format(GetString("Title.FxChance"), got.Chance.ToString("0.##")) : "";
             var sub = Print.Text(sheet, $"{tierWord}　<size=80%>{info}</size>", new Vector2(-W / 2f + 0.6f, -0.85f), 3.2f, onInk, 8, TextAlignmentOptions.Left, W - 1.2f, 0.6f, true);
-            // かぶり: ×2 の判
             TextMeshPro dup = null;
             SpriteRenderer dupBlock = null;
             if (got.Count > 1)
@@ -389,7 +384,6 @@ public static partial class TitleSystem
 
             animate = t =>
             {
-                // 1 版目: 左からローラーで刷られる
                 float pr = Print.Ease(t / 0.25f);
                 block.transform.localScale = new Vector3(Mathf.Max(0.001f, pr), 1f, 1f);
                 block.transform.localPosition = new Vector3(-W / 2f * (1f - pr), 0.15f, 0f);
@@ -412,7 +406,6 @@ public static partial class TitleSystem
                 ghost.gameObject.SetActive(g >= 0f);
                 var off = Vector2.Lerp(new Vector2(0.35f, -0.25f), new Vector2(0.08f, -0.06f), Print.Ease(g / 0.5f));
                 ghost.transform.localPosition = new Vector3(-W / 2f + 0.55f + off.x, 0.35f + off.y, -0.4f);
-                // 本刷り: 少し大きい所から押し付けられる
                 float n = (t - 0.3f) / 0.12f;
                 nameText.gameObject.SetActive(n >= 0f);
                 float nk = Mathf.Lerp(1.12f, 1f, Print.Back(n));

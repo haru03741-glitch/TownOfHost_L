@@ -47,7 +47,6 @@ public sealed class Archivist : RoleBase
     private float sampleTimer;
     // 覚えた位置 (時刻と、生きていた人の位置)
     private readonly Queue<(float time, Dictionary<byte, Vector2> pos)> history = new();
-    // 死んだ人ごとの、そばにいた人の数
     private readonly Dictionary<byte, int> nearby = new();
     private (byte victim, int count)? pending;
 

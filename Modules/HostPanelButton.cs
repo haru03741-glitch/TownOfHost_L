@@ -36,7 +36,6 @@ public class HostPanelButton : MonoBehaviour
     static HostPanelButton instance;
     public void Awake() => instance = this;
 
-    /// <summary>Mod を外す時。ボタンの絵を消し、操作盤ごと止める</summary>
     public static void Shutdown()
     {
         HostPanel.IsOpen = false;
@@ -181,7 +180,6 @@ public class HostPanelButton : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sharedMaterial = material;
-        // 会議の札などより手前
         sr.sortingOrder = short.MaxValue - 1 + order;
         return sr;
     }

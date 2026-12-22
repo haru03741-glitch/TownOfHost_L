@@ -24,60 +24,7 @@ namespace TownOfHostL
             SelectedAction = new();
             NowSelectNumber = new();
         }
-        public static void AddVentSelect(this PlayerControl killer)
-        {
-            PlayerIdList.Add(killer.PlayerId);
-        }
-        public static bool CanVentSelect(this PlayerControl killer)
-        {
-            return PlayerIdList.Contains(killer.PlayerId);
-        }
 
-        public static PlayerControl VentPlayerSelect(this PlayerControl ventedPlayer, Action firstAction)
-        {
-            var playerId = ventedPlayer.PlayerId;
-            if (StandbyTimer.ContainsKey(playerId)) //タイマーに名前がある＝既に処理を開始している時
-            {
-                StandbyTimer.Remove(playerId);
-            }
-            else //初めての時
-            {
-                NowSelectNumber.Add(playerId, 0);
-                SelectedAction.Add(playerId, firstAction);
-            }
-
-            int i = 0;
-            foreach (var target in Main.AllAlivePlayerControls)
-            {
-                if (target == ventedPlayer) continue;
-                if (i < NowSelectNumber[playerId])
-                {
-                    i++;
-                    Logger.Info($"{Main.AllPlayerNames[playerId]} {i} < {NowSelectNumber[playerId]}", "VentSelect");
-                    continue;
-                } //2人目以降、処理を飛ばす時
-
-                SelectTarget.Remove(playerId);
-                SelectTarget.Add(playerId, target.PlayerId);
-
-                Logger.Info($"{Main.AllPlayerNames[playerId]} GuardPlayerSelectNow:{target.name}", "VentSelect");
-
-                if (NowSelectNumber[playerId] + 2 >= Main.AllAlivePlayerControls.Count()) //もし最後のプレイヤーを設定した時、次が初めのプレイヤーになるようにセット
-                {
-                    NowSelectNumber[playerId] = 0;
-                    Logger.Info($"{Main.AllPlayerNames[playerId]} {NowSelectNumber[playerId] + 1} < {Main.AllAlivePlayerControls.Count()} ,{NowSelectNumber[playerId]}", "VentSelect");
-                }
-                else
-                {
-                    NowSelectNumber[playerId]++;
-                    Logger.Info($"{Main.AllPlayerNames[playerId]} {NowSelectNumber[playerId] + 1} < {Main.AllAlivePlayerControls.Count()} ,{NowSelectNumber[playerId]}", "VentSelect");
-                }
-                break;
-            }
-            StandbyTimer.Add(playerId, 3f);
-
-            return Utils.GetPlayerById(SelectTarget[playerId]);
-        }
         public static void OnFixedUpdate(PlayerControl player)
         {
             if (!GameStates.IsInTask)

@@ -79,7 +79,6 @@ public static class SettingsSearch
         return false;
     }
 
-    // 検索語を語ごとに分けてそろえる。空なら 0 個
     public static string[] Tokens(string query)
     {
         if (string.IsNullOrWhiteSpace(query)) return Array.Empty<string>();
@@ -105,7 +104,6 @@ public static class SettingsSearch
         return hay;
     }
 
-    // 語が全部入っているか
     public static bool AllIn(string[] tokens, string hay)
     {
         foreach (var t in tokens)
@@ -113,7 +111,6 @@ public static class SettingsSearch
         return true;
     }
 
-    // 語のどれかが入っているか
     public static bool AnyIn(string[] tokens, string hay)
     {
         foreach (var t in tokens)

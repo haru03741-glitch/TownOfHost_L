@@ -130,7 +130,6 @@ internal sealed class ScrollView : Widget
         return view;
     }
 
-    // 中身を作り直す。Tag があれば前の位置へ
     public void SetContent(Widget content)
     {
         if (Inner == null || !Inner.Alive) return;
@@ -143,7 +142,6 @@ internal sealed class ScrollView : Widget
         float h = Inner.LastSize.y;
         if (go)
         {
-            // 中身の上端を欄の上端に
             go.transform.localPosition = new Vector3(0f, Size.y / 2f - h / 2f, 0f);
             Masked(go.transform);
         }

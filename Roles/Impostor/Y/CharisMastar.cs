@@ -84,16 +84,13 @@ public sealed class CharismaStar : RoleBase, IImpostor
     // 1 回押しの指名はキルでないので、守りより前に振り分ける。2 回押しと回数切れの押しはキルとして守りを通す
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
-        // 集合回数がまだあるならダブルクリック有効
         if (GatherLimitCount > 0)
         {
             var (killer, target) = info.AttemptTuple;
             return killer.CheckDoubleTrigger(target, () =>
             {
-                // 集めるターゲット登録
                 GatherChoosePlayer.Add(target.PlayerId);
                 Logger.Info($"{killer.GetNameWithRole()} → {target.GetNameWithRole()}：ターゲット選択", "CharismaStar");
-                // 表示更新
                 Utils.NotifyRoles(SpecifySeer: killer);
             });
         }
@@ -130,7 +127,6 @@ public sealed class CharismaStar : RoleBase, IImpostor
             // 全員集合できるモードでないなら能力は使わない
             if (!CanAllPlayerGather) return false;
 
-            // 全員をリストに登録する
             Main.AllAlivePlayerControls.Do(target => GatherChoosePlayer.Add(target.PlayerId));
         }
         else
@@ -139,40 +135,33 @@ public sealed class CharismaStar : RoleBase, IImpostor
             GatherChoosePlayer.Add(Player.PlayerId);
         }
 
-        // リストに登録されている人たち
         foreach (var targetId in GatherChoosePlayer)
         {
             var target = Utils.GetPlayerById(targetId);
             // 死亡していたら関係ない
             if (!target.IsAlive()) continue;
 
-            // ターゲットが梯子またはヌーンを使っている
             if ((target.MyPhysics.Animations.IsPlayingAnyLadderAnimation()
                 || (GameMap.IsAirship && Vector2.Distance(target.GetTruePosition(), LiftPosition) <= 1.9f))
                 && !(SuddenDeath.Active ? Player.IsTeammate(target) : target.Is(CustomRoleTypes.Impostor)))
             {
-                // 集まらないプレイヤーをキルするがONの時
                 if (NotGatherPlayerKill)
                 {
                     target.SetRealKiller(Player);
                     PlayerState.GetByPlayerId(targetId).DeathReason = CustomDeathReason.NotGather;
                     Kill.Suicide(target);
-                    // キルフラッシュを自視点に鳴らす
                     Player.KillFlash();
                 }
                 Logger.Info($"{target.GetNameWithRole()} : ワープできませんでした。", "CharismaStar");
                 continue;
             }
 
-            // ベントに集合
             target.MyPhysics.RpcExitVent(GetNearestVent().Id);
         }
 
-        // 能力使用後のリセット
         GatherChoosePlayer.Clear();
         GatherLimitCount--;
         Logger.Info($"{Player.GetNameWithRole()} : 残り{GatherLimitCount}回", "CharismaStar");
-        // 表示更新
         Utils.NotifyRoles(SpecifySeer: Player);
         return false;
     }

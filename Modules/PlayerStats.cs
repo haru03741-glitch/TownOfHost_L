@@ -151,7 +151,6 @@ public static class PlayerStats
         return sb.ToString();
     }
 
-    /// <summary>/me: 自分の戦績</summary>
     public static void Command(ChatCommandContext c)
     {
         var text = Describe(c.Player, detail: true) ?? GetString("PlayerStats.None");
@@ -222,7 +221,6 @@ public static class PlayerStats
         else Utils.SendMessageAutoSplit(text, true, GetString("RoleWinStats.Title"), sendTo: c.Player.PlayerId);
     }
 
-    /// <summary>部屋にいる全員の戦績を全員へ出す</summary>
     public static void PostAll()
     {
         var lines = Main.AllPlayerControls.Select(pc => Describe(pc, detail: false)).Where(t => t != null).ToList();

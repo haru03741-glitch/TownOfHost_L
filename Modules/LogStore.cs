@@ -423,7 +423,6 @@ public sealed class LogStore : ILogListener
                     catch { }
                 }
             }
-            // ログの無くなった印
             foreach (var m in dir.EnumerateFiles("*" + IncidentMarkExt))
                 if (!File.Exists(Path.ChangeExtension(m.FullName, ".log"))) try { m.Delete(); } catch { }
         }

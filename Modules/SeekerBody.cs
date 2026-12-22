@@ -40,7 +40,6 @@ public static class SeekerBody
     private static bool selfSending;
 
     public static bool IsMasked(byte playerId) => masked.ContainsKey(playerId);
-    /// <summary>鬼の体を付けている人がいるか、窓の最中か</summary>
     public static bool Active => GameManagerWindow.InWindow || masked.Count > 0;
 
     [GameModuleInitializer]

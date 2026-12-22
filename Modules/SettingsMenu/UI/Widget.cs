@@ -43,7 +43,6 @@ internal abstract class Widget
     }
 }
 
-// 空き
 internal sealed class Spacer : Widget
 {
     private readonly Vector2 _size;
@@ -170,7 +169,6 @@ internal sealed class Label : Widget
     }
 }
 
-// 絵
 internal sealed class Picture : Widget
 {
     public Sprite Sprite;
@@ -250,7 +248,6 @@ internal sealed class Stack : Widget
         if (sizes.Length > 1) main += Gap * (sizes.Length - 1);
         if (!Horizontal && Width > 0f) cross = Width;
 
-        // 先頭 = 左 / 上
         float cursor = -main / 2f;
         for (int i = 0; i < objs.Length; i++)
         {
@@ -263,7 +260,6 @@ internal sealed class Stack : Widget
                 Align.End => (cross - extent) / 2f,
                 _ => 0f,
             };
-            // 横の箱の Start = 上
             objs[i].transform.localPosition = Horizontal ? new Vector3(c, -off, 0f) : new Vector3(off, -c, 0f);
             cursor += len + Gap;
         }

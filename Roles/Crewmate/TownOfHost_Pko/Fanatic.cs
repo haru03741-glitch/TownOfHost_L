@@ -128,7 +128,6 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
 
     public override void Add()
     {
-        // 配役が出そろってから選ぶ
         _ = After(() =>
         {
             if (!AmongUsClient.Instance.AmHost || Player == null) return;

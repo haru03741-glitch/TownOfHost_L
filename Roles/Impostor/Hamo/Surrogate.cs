@@ -104,7 +104,6 @@ public static class SurrogateSystem
 
         if (TryGetProxy(killer.PlayerId, out var proxy))
         {
-            // サロゲート自身のキルはサロゲート設定のキルクールを共有する。
             ShareKillCooldown(killer, proxy, Surrogate.KillCooldown);
             return;
         }

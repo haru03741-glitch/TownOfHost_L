@@ -104,7 +104,6 @@ public static class DataNotice
                 }
                 var next = Next();
                 if (next == null) return;
-                // 更新の知らせなど、ほかの小窓が出ている間は待つ
                 if (!ModUpdater.CanShowNotice) return;
                 Show(next);
             }

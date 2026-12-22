@@ -3,7 +3,6 @@ using AmongUs.GameOptions;
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>属性の設定のタブで、どの見出しの下に並ぶか</summary>
 public enum AddOnGroup
 {
     /// <summary>設定のタブに出ない</summary>
@@ -28,11 +27,8 @@ public sealed class AddOnInfo
     /// <summary>名前の役職表示に付ける印の文字。印を付けない属性は null</summary>
     private readonly string markText;
     private string mark;
-    /// <summary>設定のタブに項目を作る</summary>
     public readonly Action SetupOptions;
-    /// <summary>試合の開始でプレイヤーに付いた時</summary>
     public readonly Action<byte> OnAdd;
-    /// <summary>持ち主に送る設定を書き換える</summary>
     public readonly Action<PlayerControl, IGameOptions> ApplyGameOptions;
     /// <summary>勝ち方。持たない属性は null</summary>
     public readonly AddOnWin Win;

@@ -15,7 +15,6 @@ public partial class PlayerState
 {
     /// <summary>このゲームで一度でもスポーンしたか (会議後のスポーンも含む)</summary>
     public bool HasSpawned { get; set; } = false;
-    /// <summary>残りの緊急ボタンの数</summary>
     public float NumberOfRemainingButtons = Main.NormalOptions?.NumEmergencyMeetings ?? 1;
     /// <summary>開始直後の 10 秒キルボタンか</summary>
     public bool Is10secKillButton = true;
@@ -32,18 +31,6 @@ public static partial class StringHelper
         return TownOfHostL.Platform.HtmlColor.TryParse(code, out var c) ? c : UnityEngine.Color.white;
     }
     static readonly System.Text.RegularExpressions.Regex SizeTagRegex = new("</?size[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
-    // 外したタグの前後が繋がって組み上がらないように、変わらなくなるまで外す
-    public static string RemoveSizeTags(this string str)
-    {
-        if (str.IndexOf('<') < 0) return str;
-        for (int i = 0; i < 8; i++)
-        {
-            var next = SizeTagRegex.Replace(str, "");
-            if (next == str) return str;
-            str = next;
-        }
-        return str.Replace("<", "＜");
-    }
 }
 
 public static partial class Utils
@@ -56,7 +43,6 @@ public static partial class Utils
         if (title == "NonTitle") title = "";
         SendMessageAutoSplit(text, title != "", title, sendTo);
     }
-    /// <summary>役職の色を付けた役職名</summary>
     public static string GetRoleColorAndName(CustomRoles role) => role < 0 ? "" : ColorString(GetRoleColor(role), GetString($"{role}"));
     /// <summary>試合の記録 (/l で見られるゲームログ) に 1 件足す。type はログの見出し</summary>
     public static void AddGameLog(string type, string text) => Modules.GameLog.Add(type, text);
@@ -69,7 +55,6 @@ public static partial class Utils
             catch { return 15f; }
         }
     }
-    /// <summary>全員の画面をキルの閃光で光らせる</summary>
     public static void AllPlayerKillFlash()
     {
         foreach (var pc in Main.AllPlayerControls) pc.KillFlash();
@@ -79,7 +64,6 @@ public static partial class Utils
 /// <summary>役職の能力から使うプレイヤーの道具 (役職の変更・部屋・キルの相手・色付きの名前など)</summary>
 public static class PlayerRoleExtensions
 {
-    /// <summary>プレイヤーの色で塗った名前</summary>
     public static string ColoredName(this PlayerControl player)
     {
         if (player == null) return "";

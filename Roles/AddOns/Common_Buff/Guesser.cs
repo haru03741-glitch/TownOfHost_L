@@ -32,22 +32,18 @@ public static class Guesser
 
     public static OptionItem CanGuessTime;
     public static OptionItem OwnCanGuessTime;
-    //crew
     public static OptionItem CCanGuessVanilla;
     public static OptionItem CCanGuessNakama;
     public static OptionItem CCanWhiteCrew;
     public static OptionItem WarnIfCrewmate;
-    //imp
     public static OptionItem ICanGuessVanilla;
     public static OptionItem ICanGuessNakama;
     public static OptionItem ICanGuessTaskDoneSnitch;
     public static OptionItem ICanWhiteCrew;
-    //mad
     public static OptionItem MCanGuessVanilla;
     public static OptionItem MCanGuessNakama;
     public static OptionItem MCanGuessTaskDoneSnitch;
     public static OptionItem MCanWhiteCrew;
-    //Neutral
     public static OptionItem NCanGuessVanilla;
     public static OptionItem NCanGuessTaskDoneSnitch;
     public static OptionItem NCanWhiteCrew;
@@ -73,29 +69,24 @@ public static class Guesser
         // 陣営ごとに配る人数の上限 (hamo の AddOnsAssignData と同じ)
         AddOnTeamAssign.SetupAlways(CustomRoles.Guesser);
 
-        //共通設定
         CanGuessTime = IntegerOptionItem.Create("CanGuessTime", new(1, 15, 1), 3, TabGroup.Addons, false).SetParent(spawn).SetValueFormat(OptionFormat.Players);
         OwnCanGuessTime = IntegerOptionItem.Create("OwnCanGuessTime", new(1, 15, 1), 1, TabGroup.Addons, false).SetParent(spawn).SetValueFormat(OptionFormat.Players);
         var crew = Palette.CrewmateBlue;
         var imp = Palette.ImpostorRed;
         var mad = new Color32(255, 128, 0, 255);
         var neu = Palette.DisabledGrey;
-        //クルーメイト
         CCanGuessVanilla = Bool("C", "CanGuessVanilla", true, spawn, crew);
         CCanGuessNakama = Bool("C", "CanGuessNakama", true, spawn, crew);
         CCanWhiteCrew = Bool("C", "CanWhiteCrew", false, spawn, crew);
         WarnIfCrewmate = Bool("W", "GuesserWarnIfCrewmate", false, spawn, crew);
-        //imp
         ICanGuessVanilla = Bool("I", "CanGuessVanilla", true, spawn, imp);
         ICanGuessNakama = Bool("I", "CanGuessNakama", true, spawn, imp);
         ICanGuessTaskDoneSnitch = Bool("I", "CanGuessTaskDoneSnitch", false, spawn, imp);
         ICanWhiteCrew = Bool("I", "CanWhiteCrew", false, spawn, imp);
-        //mad
         MCanGuessVanilla = Bool("M", "CanGuessVanilla", true, spawn, mad);
         MCanGuessNakama = Bool("M", "CanGuessNakama", true, spawn, mad);
         MCanGuessTaskDoneSnitch = Bool("M", "CanGuessTaskDoneSnitch", true, spawn, mad);
         MCanWhiteCrew = Bool("M", "CanWhiteCrew", false, spawn, mad);
-        //Neu
         NCanGuessVanilla = Bool("N", "CanGuessVanilla", true, spawn, neu);
         NCanGuessTaskDoneSnitch = Bool("N", "CanGuessTaskDoneSnitch", false, spawn, neu);
         NCanWhiteCrew = Bool("N", "CanWhiteCrew", false, spawn, neu);

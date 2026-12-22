@@ -103,7 +103,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // ガード持ちに関わらず能力発動する直接キル役職
 
         var previous = betTargetId;
         betTargetId = target.PlayerId;

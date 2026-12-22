@@ -113,7 +113,6 @@ public static class ReportChat
 
     public static bool Busy(Report r) => r != null && busy.Contains(r.Id);
 
-    /// <summary>新しい返事と状態を取りに行く</summary>
     public static void Refresh(Report r)
     {
         var url = BugReport.RelayUrl;
@@ -248,7 +247,6 @@ public static class ReportChat
 
     public static bool ListBusy => listBusy;
 
-    /// <summary>運営の返事を見たことにする</summary>
     public static void MarkSeen(Report r)
     {
         if (r == null) return;
@@ -260,7 +258,6 @@ public static class ReportChat
 
     static float nextAllAt;
 
-    /// <summary>窓が開いている間、全部の報告の状態と返事を時々取りに行く</summary>
     public static void RefreshAllSometimes(float now, float every)
     {
         if (now < nextAllAt) return;

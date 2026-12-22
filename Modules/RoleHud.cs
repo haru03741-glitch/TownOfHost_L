@@ -7,7 +7,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>残り回数を出すボタン</summary>
 public enum UsesButton : byte { Ability, Kill, Pet }
 
 /// <summary>
@@ -92,7 +91,6 @@ public readonly struct RoleHudState : IEquatable<RoleHudState>
 
 public static class RoleHud
 {
-    // 1 つの字の上限 (文字数)。役職の字は長くても十数文字
     private const int MaxLabelLength = 40;
 
     private static readonly System.Collections.Generic.Dictionary<Type, bool> overridesAbilityText = new();
@@ -201,7 +199,6 @@ public static class RoleHud
         }
     }
 
-    /// <summary>画面が作り直された時など。書き換えの記録を捨てる</summary>
     public static void ForgetPetLabel()
     {
         petOverridden = false;

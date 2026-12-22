@@ -8,16 +8,13 @@ namespace TownOfHostL.Core;
 /// </summary>
 public struct RoleNameView
 {
-    /// <summary>役職名の欄を出すか</summary>
     public bool Enabled;
     /// <summary>属性を書くか (先頭に出す属性は除く)。SetMainRole で差し替えた時は、その指定に従う</summary>
     public bool ShowAddons { get; private set; }
     /// <summary>欄の前に足す字 (番号・印など)</summary>
     public string Prefix;
 
-    /// <summary>SetMainRole で差し替えた役職名の色</summary>
     public Color MainColor { get; private set; }
-    /// <summary>SetMainRole で差し替えた役職名</summary>
     public string MainText { get; private set; }
     public bool MainChanged { get; private set; }
     /// <summary>Replace で置き換えた欄の字 (null なら置き換えていない)</summary>

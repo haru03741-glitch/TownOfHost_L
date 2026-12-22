@@ -22,7 +22,6 @@ public enum CustomGameMode
 {
     Standard,
     CatchCat,
-    //OneNight,
     HideMenu,
     /// <summary>本編のかくれんぼ。設定では選ばず、ロビーの切り替え (/mode) で入る。</summary>
     VanillaHideAndSeek,
@@ -34,7 +33,6 @@ public enum CustomGameMode
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static partial class Options
 {
-    //static Task taskOptionsLoad;
     [HarmonyPatch(typeof(TranslationController), nameof(TranslationController.Initialize)), HarmonyPostfix]
     public static void OptionsLoadStart()
     {
@@ -47,11 +45,9 @@ public static partial class Options
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     public static void WaitOptionsLoad()
     {
-        //taskOptionsLoad.Wait();
         Logger.Info("Options.Load End", "Options");
     }
 
-    // ゲームモード
     public static OptionItem GameMode;
     public static CustomGameMode CurrentGameMode => GameMode == null ? CustomGameMode.Standard : gameModeIds[System.Math.Clamp(GameMode.GetValue(), 0, gameModeIds.Length - 1)];
     static readonly CustomGameMode[] gameModeIds =
@@ -72,7 +68,6 @@ public static partial class Options
     public static bool IsActiveAirship => AddedTheAirship?.GetValue() == 1 || Main.NormalOptions == null || GameMap.Current == MapNames.Airship;
     public static bool IsActiveFungle => AddedTheFungle?.GetValue() == 1 || Main.NormalOptions == null || GameMap.Current == MapNames.Fungle;
 
-    // 役職数・確率
     public static Dictionary<CustomRoles, OptionItem> CustomRoleCounts;
     public static Dictionary<CustomRoles, IntegerOptionItem> CustomRoleSpawnChances;
     public static readonly string[] rates =
@@ -81,12 +76,10 @@ public static partial class Options
         "Rate50", "Rate60", "Rate70", "Rate80", "Rate90", "Rate100",
     };
 
-    //役職直接属性付与
     public static Dictionary<(CustomRoles, CustomRoles), OptionItem> AddOnRoleOptions = new();
     public static Dictionary<CustomRoles, OptionItem> AddOnBuffAssign = new();
     public static Dictionary<CustomRoles, OptionItem> AddOnDebuffAssign = new();
 
-    // 各役職の詳細設定
     public static OptionItem EnableGM;
     public static float DefaultKillCooldown = Main.NormalOptions?.KillCooldown ?? 20;
     public static OptionItem DefaultShapeshiftCooldown;
@@ -141,17 +134,14 @@ public static partial class Options
     public static OptionItem FlashlightCrewSize;
     public static OptionItem FlashlightImpostorSize;
 
-    // タスク無効化
     public static OptionItem DisableTasks;
 
-    // マップ設定
     public static OptionItem MapOption_Skeld;
     public static OptionItem MapOption_MiraHQ;
     public static OptionItem MapOption_Polus;
     public static OptionItem MapOption_Airship;
     public static OptionItem MapOption_Fungle;
 
-    //デバイスブロック
     public static OptionItem DisableDevices_Skeld;
     public static OptionItem DisableAdmin_Skeld;
     public static OptionItem DisableCamera_Skeld;
@@ -176,7 +166,6 @@ public static partial class Options
     public static OptionItem DisableDevicesIgnoreCrewmates;
     public static OptionItem DisableDevicesIgnoreAfterAnyoneDied;
 
-    // ランダムマップ
     public static OptionItem RandomMapsMode;
     public static OptionItem AddedTheSkeld;
     public static OptionItem AddedMiraHQ;
@@ -185,7 +174,6 @@ public static partial class Options
     public static OptionItem AddedTheAirship;
     public static OptionItem AddedTheFungle;
 
-    // ランダムスポーン
     public static OptionItem RandomSpawn_Skeld;
     public static OptionItem RandomSpawn_MiraHQ;
     public static OptionItem RandomSpawn_Polus;
@@ -216,7 +204,6 @@ public static partial class Options
     public static OptionItem CustomSpawn_Fungle;
     public static OptionItem CustomSpawnOnly_Fungle;
 
-    // 投票モード
     public static OptionItem VoteMode;
     public static OptionItem WhenSkipVote;
     public static OptionItem WhenSkipVoteIgnoreFirstMeeting;
@@ -235,26 +222,21 @@ public static partial class Options
     public static VoteMode GetWhenSkipVote() => (VoteMode)WhenSkipVote.GetValue();
     public static VoteMode GetWhenNonVote() => (VoteMode)WhenNonVote.GetValue();
 
-    // ボタン回数
     public static OptionItem SyncButtonMode;
     public static OptionItem SyncedButtonCount;
     public static int UsedButtonCount = 0;
 
-    // 全員生存時の会議時間
     public static OptionItem AllAliveMeeting;
     public static OptionItem AllAliveMeetingTime;
 
-    // 追加の緊急ボタンクールダウン
     public static OptionItem AdditionalEmergencyCooldown;
     public static OptionItem AdditionalEmergencyCooldownThreshold;
     public static OptionItem AdditionalEmergencyCooldownTime;
 
-    //転落死
     public static OptionItem LadderDeath;
     public static OptionItem LadderDeathChance;
 
 
-    // リアクターの時間制御
     public static OptionItem SabotageTimeControl_Skeld;
     public static OptionItem SkeldReactorTimeLimit;
     public static OptionItem SkeldO2TimeLimit;
@@ -269,20 +251,16 @@ public static partial class Options
     public static OptionItem FungleReactorTimeLimit;
     public static OptionItem FungleMushroomMixupDuration;
 
-    // サボタージュのクールダウン変更
     public static OptionItem ModifySabotageCooldown;
     public static OptionItem SabotageCooldown;
 
-    // 停電の特殊設定
     public static OptionItem LightsOutSpecialSettings_Airship;
     public static OptionItem DisableAirshipViewingDeckLightsPanel;
     public static OptionItem DisableAirshipGapRoomLightsPanel;
     public static OptionItem DisableAirshipCargoLightsPanel;
     public static OptionItem BlockDisturbancesToSwitches;
-    // キノコカオスサボ時のボタン無効
     public static OptionItem DisableButtonInMushroomMixup;
 
-    // マップ改造
     public static OptionItem ResetDoorsEveryTurns_Polus;
     public static OptionItem ResetDoorsEveryTurns_Airship;
     public static OptionItem ResetDoorsEveryTurns_Fungle;
@@ -297,7 +275,6 @@ public static partial class Options
     public static OptionItem FungleCanUseZiplineFromUnder;
     public static OptionItem FungleCanSporeTrigger;
 
-    // その他
     public static OptionItem FixFirstKillCooldown;
     public static OptionItem DisableTaskWin;
     public static OptionItem GhostCantSeeOtherRoles;
@@ -326,7 +303,6 @@ public static partial class Options
     public static OptionItem NoDuplicateHat;
     public static OptionItem NoDuplicateSkin;
 
-    // プリセット対象外
     public static OptionItem NoGameEnd;
     public static OptionItem NoGameEndByCount;
     public static OptionItem NoGameEndByTask;
@@ -367,20 +343,13 @@ public static partial class Options
     public static OptionItem CheatLobbyKill;
     public static OptionItem CheatIllegalRpc;
 
-    // ModGameMode
-
-    //public static bool IsONMode => CurrentGameMode == CustomGameMode.OneNight;
-
     // TOH_Y機能
     // 会議収集理由表示
     public static OptionItem ShowReportReason;
     public static OptionItem ExileScreenMode;
     public static OptionItem ExileScreenShowKillers;
-    // 道連れ対象表示
     public static OptionItem ShowRevengeTarget;
-    // 初手会議に役職説明表示
     public static OptionItem ShowRoleInfoAtFirstMeeting;
-    // 道連れ設定
     public static OptionItem RevengeNeutral;
     public static OptionItem RevengeMadByImpostor;
     public static OptionItem RevengeImpostorByImpostor;
@@ -422,7 +391,6 @@ public static partial class Options
         return (SuffixModes)SuffixMode.GetValue();
     }
 
-    // シンクロカラーモード
     public static OptionItem SyncColorModeSelect;
     public static readonly string[] SelectSyncColorMode =
     {
@@ -431,11 +399,9 @@ public static partial class Options
     public static OptionItem SCM_NothingMeetingNameColor;
     public static OptionItem SCM_RestoredDeadPlayer;
 
-    // モード読み取り
     public static bool IsSyncColorMode => GetSyncColorMode() != SyncColorMode.None;
     public static SyncColorMode GetSyncColorMode() => (SyncColorMode)SyncColorModeSelect.GetValue();
 
-    // ======================
     public static bool IsLoaded = false;
     public static int GetRoleCount(CustomRoles role)
     {
@@ -467,7 +433,6 @@ public static partial class Options
         CustomRoleSpawnChances = new();
 
         var sortedRoleInfo = CustomRoleManager.AllRolesInfo.Values.OrderBy(role => role.ConfigId);
-        // GM
         EnableGM = StringOptionItem.Create("EnableGM", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new Color32(255, 91, 112, 255))
             .SetHeader(true, Translator.GetString("GM"))
@@ -480,7 +445,6 @@ public static partial class Options
             JackOLantern.RoleInfo.OptionCreator?.Invoke();
         }
 
-        // 常設 新役職
         sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(info =>
         {
             SetupRoleOptions(info);
@@ -488,7 +452,6 @@ public static partial class Options
             WinPriority.EnsureOption(info);
             InitialKillCooldown.CreateOption(info);
         });
-        // 常設
         sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(info =>
         {
             SetupRoleOptions(info);
@@ -502,7 +465,6 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds);
         ImpostorOperateVisibility = StringOptionItem.Create("ImpostorOperateVisibility", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ImpostorRoles, false);
 
-        // Madmate
         CanMakeMadmateCount = IntegerOptionItem.Create("CanMakeMadmateCount", new(0, 15, 1), 0, TabGroup.MadmateRoles, false)
             .SetColor(Palette.ImpostorRed)
             .SetHeader(true, Translator.GetString("SKMadmateInfo"))
@@ -526,7 +488,6 @@ public static partial class Options
         MadmateCanSeeDeathReason = StringOptionItem.Create("MadmateCanSeeDeathReason", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.MadmateRoles, false).SetKeyName("CanMakeMadmateCount/MadmateCanSeeDeathReason").SetGameMode(CustomGameMode.Standard);
         SetupHamoCommonMadmateOptions();
 
-        // Add-Ons
         //TextOptionItem.Create("Head.NewAddOn", TabGroup.Addons).SetColor(Color.green);
 
         TextOptionItem.Create("Head.ImpostorAddOn", TabGroup.Addons).SetColor(Palette.ImpostorRed);
@@ -663,7 +624,6 @@ public static partial class Options
         MapOption_Skeld = StringOptionItem.Create("MapOption_Skeld", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
-        // ランダムスポーン
         RandomSpawn_Skeld = StringOptionItem.Create("RandomSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Skeld)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         AdditionalSpawn_Skeld = StringOptionItem.Create("AdditionalSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Skeld)
@@ -676,12 +636,10 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Skeld = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Skeld)
             .SetGameMode(CustomGameMode.All);
-        // デバイス無効化
         DisableDevices_Skeld = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Skeld)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_Skeld = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Skeld).SetGameMode(CustomGameMode.All);
         DisableCamera_Skeld = StringOptionItem.Create("DisableCamera", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Skeld).SetGameMode(CustomGameMode.All);
-        // サボタージュの時間制御
         SabotageTimeControl_Skeld = StringOptionItem.Create("SabotageTimeControl", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Skeld)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
         SkeldReactorTimeLimit = FloatOptionItem.Create("ReactorTimeLimit", new(1f, 60f, 1f), 30f, TabGroup.ModMainSettings, false).SetParent(SabotageTimeControl_Skeld)
@@ -693,7 +651,6 @@ public static partial class Options
         MapOption_MiraHQ = StringOptionItem.Create("MapOption_MiraHQ", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
-        // ランダムスポーン
         RandomSpawn_MiraHQ = StringOptionItem.Create("RandomSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_MiraHQ)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         AdditionalSpawn_MiraHQ = StringOptionItem.Create("AdditionalSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_MiraHQ)
@@ -706,12 +663,10 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_MiraHQ = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_MiraHQ)
             .SetGameMode(CustomGameMode.All);
-        // デバイス無効化
         DisableDevices_MiraHQ = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_MiraHQ)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_MiraHQ = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_MiraHQ).SetGameMode(CustomGameMode.All);
         DisableDoorLog_MiraHQ = StringOptionItem.Create("DisableMiraHQDoorLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_MiraHQ).SetGameMode(CustomGameMode.All);
-        // サボタージュの時間制御
         SabotageTimeControl_MiraHQ = StringOptionItem.Create("SabotageTimeControl", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_MiraHQ)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
         MiraHQReactorTimeLimit = FloatOptionItem.Create("ReactorTimeLimit", new(1f, 60f, 1f), 45f, TabGroup.ModMainSettings, false).SetParent(SabotageTimeControl_MiraHQ)
@@ -723,7 +678,6 @@ public static partial class Options
         MapOption_Polus = StringOptionItem.Create("MapOption_Polus", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
-        // ランダムスポーン
         RandomSpawn_Polus = StringOptionItem.Create("RandomSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Polus)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         AdditionalSpawn_Polus = StringOptionItem.Create("AdditionalSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Polus)
@@ -736,17 +690,14 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Polus = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Polus)
             .SetGameMode(CustomGameMode.All);
-        // デバイス無効化
         DisableDevices_Polus = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Polus)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_Polus = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Polus).SetGameMode(CustomGameMode.All);
         DisableCamera_Polus = StringOptionItem.Create("DisableCamera", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Polus).SetGameMode(CustomGameMode.All);
         DisableVital_Polus = StringOptionItem.Create("DisableVital", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Polus).SetGameMode(CustomGameMode.All);
-        // ドアリセット
         ResetDoorsEveryTurns_Polus = StringOptionItem.Create("ResetDoorsEveryTurns", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Polus)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DoorsResetMode_Polus = StringOptionItem.Create("DoorsResetMode", EnumHelper.GetAllNames<DoorsReset.ResetMode>(), 0, TabGroup.ModMainSettings, false).SetParent(ResetDoorsEveryTurns_Polus).SetGameMode(CustomGameMode.All);
-        // リアクターの時間制御
         SabotageTimeControl_Polus = StringOptionItem.Create("SabotageTimeControl", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Polus)
             .SetColor(Color.magenta)
             .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
@@ -757,7 +708,6 @@ public static partial class Options
         MapOption_Airship = StringOptionItem.Create("MapOption_Airship", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
-        // ランダムスポーン
         RandomSpawn_Airship = StringOptionItem.Create("RandomSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         AdditionalSpawn_AirshipTAKADA = StringOptionItem.Create("AdditionalSpawn_AirshipTAKADA", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Airship)
@@ -768,30 +718,24 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         CustomSpawnOnly_Airship = StringOptionItem.Create("CustomSpawnOnly", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(CustomSpawn_Airship)
             .SetGameMode(CustomGameMode.All);
-        // デバイス無効化
         DisableDevices_Airship = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableCockpitAdmin_Airship = StringOptionItem.Create("DisableAirshipCockpitAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Airship).SetGameMode(CustomGameMode.All);
         DisableRecordsAdmin_Airship = StringOptionItem.Create("DisableAirshipRecordsAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Airship).SetGameMode(CustomGameMode.All);
         DisableCamera_Airship = StringOptionItem.Create("DisableCamera", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Airship).SetGameMode(CustomGameMode.All);
         DisableVital_Airship = StringOptionItem.Create("DisableVital", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Airship).SetGameMode(CustomGameMode.All);
-        // ドアリセット
         ResetDoorsEveryTurns_Airship = StringOptionItem.Create("ResetDoorsEveryTurns", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DoorsResetMode_Airship = StringOptionItem.Create("DoorsResetMode", EnumHelper.GetAllNames<DoorsReset.ResetMode>(), 0, TabGroup.ModMainSettings, false).SetParent(ResetDoorsEveryTurns_Airship).SetGameMode(CustomGameMode.All);
-        // エレキ構造の変化
         AirShipVariableElectrical = StringOptionItem.Create("AirShipVariableElectrical", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
-        // 昇降機使用制限
         DisableAirshipMovingPlatform = StringOptionItem.Create("DisableAirshipMovingPlatform", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
-        // リアクターの時間制御
         SabotageTimeControl_Airship = StringOptionItem.Create("SabotageTimeControl", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.magenta)
             .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
         AirshipReactorTimeLimit = FloatOptionItem.Create("ReactorTimeLimit", new(1f, 90f, 1f), 60f, TabGroup.ModMainSettings, false).SetParent(SabotageTimeControl_Airship)
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All);
-        // 停電解除場所の制限
         LightsOutSpecialSettings_Airship = StringOptionItem.Create("LightsOutSpecialSettings_Airship", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Airship)
             .SetColor(Color.magenta).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
         DisableAirshipViewingDeckLightsPanel = StringOptionItem.Create("DisableAirshipViewingDeckLightsPanel", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(LightsOutSpecialSettings_Airship).SetGameMode(CustomGameMode.All);
@@ -802,7 +746,6 @@ public static partial class Options
         MapOption_Fungle = StringOptionItem.Create("MapOption_Fungle", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
-        // ランダムスポーン
         RandomSpawn_Fungle = StringOptionItem.Create("RandomSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         AdditionalSpawn_Fungle = StringOptionItem.Create("AdditionalSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Fungle)
@@ -815,23 +758,18 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Fungle = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Fungle)
             .SetGameMode(CustomGameMode.All);
-        // デバイス無効化
         DisableDevices_Fungle = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableVital_Fungle = StringOptionItem.Create("DisableVital", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Fungle).SetGameMode(CustomGameMode.All);
-        // ドアリセット
         ResetDoorsEveryTurns_Fungle = StringOptionItem.Create("ResetDoorsEveryTurns", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DoorsResetMode_Fungle = StringOptionItem.Create("DoorsResetMode", EnumHelper.GetAllNames<DoorsReset.ResetMode>(), 0, TabGroup.ModMainSettings, false).SetParent(ResetDoorsEveryTurns_Fungle).SetGameMode(CustomGameMode.All);
-        // ジップラインの方向制限
         FungleCanUseZipline = StringOptionItem.Create("FungleCanUseZipline", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         FungleCanUseZiplineFromTop = StringOptionItem.Create("FungleCanUseZiplineFromTop", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(FungleCanUseZipline).SetGameMode(CustomGameMode.All);
         FungleCanUseZiplineFromUnder = StringOptionItem.Create("FungleCanUseZiplineFromUnder", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(FungleCanUseZipline).SetGameMode(CustomGameMode.All);
-        // キノコ胞子モヤの無効
         FungleCanSporeTrigger = StringOptionItem.Create("FungleCanSporeTrigger", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
-        // リアクターの時間制御
         SabotageTimeControl_Fungle = StringOptionItem.Create("SabotageTimeControl", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.magenta)
             .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
@@ -839,13 +777,10 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All);
         FungleMushroomMixupDuration = FloatOptionItem.Create("FungleMushroomMixupDuration", new(1f, 20f, 1f), 10f, TabGroup.ModMainSettings, false).SetParent(SabotageTimeControl_Fungle)
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All);
-        // キノコカオスサボ時のボタン無効
         DisableButtonInMushroomMixup = StringOptionItem.Create("DisableButtonInMushroomMixup", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.magenta).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
 
-        // マップ設定：マップ共通
         TextOptionItem.Create("Head.MapCommon", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
-        // デバイス無効 マップ共通除外条件
         DisableDevicesIgnoreConditions = StringOptionItem.Create("IgnoreConditions", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.yellow);
         DisableDevicesIgnoreImpostors = StringOptionItem.Create("IgnoreImpostors", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
@@ -854,7 +789,6 @@ public static partial class Options
         DisableDevicesIgnoreCrewmates = StringOptionItem.Create("IgnoreCrewmates", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
         DisableDevicesIgnoreAfterAnyoneDied = StringOptionItem.Create("IgnoreAfterAnyoneDied", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
         SetupHamoDeviceOptions();
-        // ランダムマップ
         RandomMapsMode = StringOptionItem.Create("RandomMapsMode", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetHeader(true)
             .SetColor(new Color32(255, 204, 102, 255))
@@ -869,15 +803,12 @@ public static partial class Options
         // サボタージュ：マップ共通 (サボタージュの無いモードでは出さない。ドアの分はドアのサボタージュがあれば出す)
         int sabotageStart = OptionItem.AllOptions.Count;
         TextOptionItem.Create("Head.Sabotage", TabGroup.ModMainSettings).SetColor(Color.magenta).SetGameMode(CustomGameMode.All);
-        // サボタージュのクールダウン変更
         ModifySabotageCooldown = StringOptionItem.Create("ModifySabotageCooldown", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.magenta).SetGameMode(CustomGameMode.All);
         SabotageCooldown = FloatOptionItem.Create("SabotageCooldown", new(1f, 60f, 1f), 30f, TabGroup.ModMainSettings, false).SetParent(ModifySabotageCooldown)
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All);
-        // 停電の配電盤妨害を無効化
         BlockDisturbancesToSwitches = StringOptionItem.Create("BlockDisturbancesToSwitches", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.magenta).SetGameMode(CustomGameMode.All);
-        // コミュサボカモフラージュ
         CommsCamouflage = StringOptionItem.Create("CommsCamouflage", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.magenta)
             .SetGameMode(CustomGameMode.All);
@@ -906,12 +837,10 @@ public static partial class Options
         int meetingStart = OptionItem.AllOptions.Count;
         TextOptionItem.Create("Head.Meeting", TabGroup.ModMainSettings).SetColor(Color.cyan).SetGameMode(CustomGameMode.All);
         SetupHamoMeetingOptions();
-        // 会議収集理由表示
         ShowReportReason = StringOptionItem.Create("ShowReportReason", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.All);
 
-        // 初手会議に役職名表示
         ShowRoleInfoAtFirstMeeting = StringOptionItem.Create("ShowRoleInfoAtFirstMeeting", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.cyan);
 
@@ -921,7 +850,6 @@ public static partial class Options
         SyncedButtonCount = IntegerOptionItem.Create("SyncedButtonCount", new(0, 100, 1), 10, TabGroup.ModMainSettings, false).SetParent(SyncButtonMode)
             .SetValueFormat(OptionFormat.Times);
 
-        // 投票モード
         VoteMode = StringOptionItem.Create("VoteMode", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.All);
@@ -933,13 +861,11 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         WhenTie = StringOptionItem.Create("WhenTie", tieModes, 0, TabGroup.ModMainSettings, false).SetParent(VoteMode);
 
-        // 全員生存時の会議時間
         AllAliveMeeting = StringOptionItem.Create("AllAliveMeeting", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan);
         AllAliveMeetingTime = FloatOptionItem.Create("AllAliveMeetingTime", new(1f, 300f, 1f), 10f, TabGroup.ModMainSettings, false).SetParent(AllAliveMeeting)
             .SetValueFormat(OptionFormat.Seconds);
 
-        // 生存人数ごとの緊急会議
         AdditionalEmergencyCooldown = StringOptionItem.Create("AdditionalEmergencyCooldown", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan);
         AdditionalEmergencyCooldownThreshold = IntegerOptionItem.Create("AdditionalEmergencyCooldownThreshold", new(1, 15, 1), 1, TabGroup.ModMainSettings, false).SetParent(AdditionalEmergencyCooldown)
@@ -954,7 +880,6 @@ public static partial class Options
         OptionItem.SetTopicFrom(meetingStart, OptionTopic.Meeting);
 
         TextOptionItem.Create("Head.Revenge", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.Standard);
-        // 道連れ人表記
         ShowRevengeTarget = StringOptionItem.Create("ShowRevengeTarget", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.cyan);
         RevengeImpostorByImpostor = StringOptionItem.Create("RevengeImpostorByImpostor", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
@@ -965,26 +890,22 @@ public static partial class Options
             .SetColor(Palette.Orange);
 
         TextOptionItem.Create("Head.Task", TabGroup.ModMainSettings).SetColor(Color.green).SetGameMode(CustomGameMode.All);
-        // タスク無効化
         DisableTasks = StringOptionItem.Create("DisableTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.green)
             .SetGameMode(CustomGameMode.All);
         TaskDisableOptions.Create(DisableTasks);
 
-        // タスク勝利無効化
         DisableTaskWin = StringOptionItem.Create("DisableTaskWin", new string[] { "ColoredOff", "ColoredOn", "DisableTaskWin.WhenCrewDead" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.green);
         //ホストの死後タスク免除
         HostGhostIgnoreTasks = StringOptionItem.Create("HostGhostIgnoreTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.green);
-        //タスク免除
         GhostIgnoreTasks = StringOptionItem.Create("GhostIgnoreTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.green);
 
         SetupHamoGhostIgnoreTasksOptions();
 
         TextOptionItem.Create("Head.Ghost", TabGroup.ModMainSettings).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
-        // 幽霊
         GhostCantSeeOtherRoles = StringOptionItem.Create("GhostCantSeeOtherRoles", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.All);
@@ -1013,24 +934,20 @@ public static partial class Options
             .SetColor(Palette.CrewmateBlue);
         // CO可否表示(id+499まで使用)
         DisplayComingOut.SetupCustomOption();
-        // 陣営マーク表示
         DisplayTeamMark = StringOptionItem.Create("DisplayTeamMark", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.CrewmateBlue);
-        // 初手キルクール調整
         FixFirstKillCooldown = StringOptionItem.Create("FixFirstKillCooldown", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue);
         IntroRolePage.SetupCustomOption();
         IntroFx.SetupCustomOption();
         SetupHamoMainOptions();
 
-        // 転落死
         LadderDeath = StringOptionItem.Create("LadderDeath", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
             .SetGameMode(CustomGameMode.All);
         LadderDeathChance = StringOptionItem.Create("LadderDeathChance", rates[1..], 0, TabGroup.ModMainSettings, false).SetParent(LadderDeath).SetGameMode(CustomGameMode.All);
         SetupHamoLadderOptions();
 
-        // スキン設定
         SkinControle = StringOptionItem.Create("SkinControle", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.CrewmateBlue)
             .SetGameMode(CustomGameMode.All)
@@ -1059,11 +976,9 @@ public static partial class Options
         Modules.TeamChat.SetupCustomOption();
         Modules.TaskTurnChat.SetupCustomOption();
         Modules.ChatGuard.SetupCustomOption();
-        // 他の人のコマンドを個別に止める
         ChatCommandTable.SetupCustomOption();
 
         TextOptionItem.Create("Head.GameMode", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.Standard);
-        // シンクロカラーモード
         SyncColorModeSelect = StringOptionItem.Create("SyncColorMode", SelectSyncColorMode, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.yellow)
             .SetGameMode(CustomGameMode.Standard);
@@ -1083,7 +998,6 @@ public static partial class Options
             .SetGameMode(CustomGameMode.Standard);
 
 
-        // その他
         TextOptionItem.Create("Head.System", TabGroup.ModMainSettings).SetColor(Color.blue).SetGameMode(CustomGameMode.All);
         // 終わり方ごとの子は通常モードの勝ち方の物なので、親だけをどのモードでも出す
         NoGameEnd = StringOptionItem.Create("NoGameEnd", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
@@ -1187,7 +1101,6 @@ public static partial class Options
         CheatIllegalRpc = StringOptionItem.Create("CheatIllegalRpc", new string[] { "ColoredOff", "CheatIllegalRpcNotify", "CheatIllegalRpcKick" }, 1, TabGroup.ModMainSettings, true).SetParent(AntiCheat)
             .SetGameMode(CustomGameMode.All);
 
-        // 役職の共通設定
         LoadRoleCommonOptions();
         OptionItem.CreatingFeatures = false;
 
@@ -1258,7 +1171,6 @@ public static partial class Options
             RoleAssignManager.SetupRoleCombo(role, spawnOption, tab);
     }
 
-    //AddOn
     public static void SetUpAddOnOptions(CustomRoles PlayerRole, TabGroup tab, CustomRoles parentRole = CustomRoles.NotAssigned, bool addRoleName = false)
     {
         if (parentRole == CustomRoles.NotAssigned) parentRole = PlayerRole;
@@ -1408,13 +1320,11 @@ public static partial class Options
     /// <summary>役職の帯 (SimpleRoleInfo の configId)。設定画面と設定一覧での役職の並び順にだけ使う</summary>
     public enum offsetId
     {
-        // Unit
         UnitSpecial = 1000,
         UnitImp = 2000,
         UnitCrew = 4000,
         UnitMix = 6000,
 
-        // Impostor
         ImpSpecial = 10000,
         ImpDefault = 11000,
         ImpTOH = 12000,
@@ -1422,12 +1332,10 @@ public static partial class Options
         ImpPorted = 24000,
         ImpL = 26000,
 
-        // Madmate
         MadTOH = 28000,
         MadY = 28500,
         MadL = 29500,
 
-        // Crewmate
         CrewSpecial = 30000,
         CrewDefault = 31000,
         CrewSheriff = 32000,
@@ -1436,7 +1344,6 @@ public static partial class Options
         CrewPorted = 44000,
         CrewL = 46000,
 
-        // Neutral
         NeuJackal = 51000,
         NeuFox = 51800,
         NeuTOH = 52000,

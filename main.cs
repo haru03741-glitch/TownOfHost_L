@@ -37,7 +37,6 @@ public partial class Main : BasePlugin
     public static readonly bool ShowDiscordButton = true;
     // Discordサーバーの招待リンク / Discord Server Invite URL (Default: https://discord.gg/W5ug6hXB9V)
     public static readonly string DiscordInviteUrl = "https://discord.gg/Bv8XRBvCXW";
-    // ==========
     // 本家の ForkId。古い版の本家は版の通信に ForkId を載せないので、その時はこの値として読む (本家の値と同じでないと見分けが狂う)
     public const string OriginalForkId = "OriginalTOH";
     // == 認証設定 / Authentication Config ==
@@ -50,13 +49,10 @@ public partial class Main : BasePlugin
     // デバッグキーのコンフィグ入力
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
-    // ==========
     //Sorry for many Japanese comments.
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
     public const string PluginVersion = "2.0.0";
-    // サポートされている最低のAmongUsバージョン
     public static readonly string LowestSupportedVersion = "2026.9.29";
-    // プレリリースかどうか
     public static bool IsPrerelease { get; } = false;
     public const string PluginSubVersion = "β";
     public const string PluginVersionName = "";
@@ -71,7 +67,6 @@ public partial class Main : BasePlugin
     public static NormalGameOptionsV12 NormalOptions => GameOptionsManager.Instance.currentNormalGameOptions;
     public static HideNSeekGameOptionsV12 HideNSeekOptions => GameOptionsManager.Instance.currentHideNSeekGameOptions;
 
-    //Client Options
     public static ConfigEntry<string> HideName { get; private set; }
     public static ConfigEntry<string> HideColor { get; private set; }
     public static ConfigEntry<bool> ForceJapanese { get; private set; }
@@ -92,15 +87,12 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> KillFlashAfterDeadByHost { get; private set; }
 
     public static Dictionary<byte, PlayerVersion> playerVersion = new();
-    //Preset Name Options
     public static ConfigEntry<string> Preset1 { get; private set; }
     public static ConfigEntry<string> Preset2 { get; private set; }
     public static ConfigEntry<string> Preset3 { get; private set; }
     public static ConfigEntry<string> Preset4 { get; private set; }
     public static ConfigEntry<string> Preset5 { get; private set; }
-    //Other Configs
     public static ConfigEntry<string> WebhookURL { get; private set; }
-    /// <summary>試合の結果を WebhookURL へ送るか</summary>
     public static ConfigEntry<bool> WebhookSendResult { get; private set; }
     /// <summary>コメントを読む YouTube の配信の URL (止めたら空)</summary>
     public static ConfigEntry<string> YouTubeStreamUrl { get; private set; }
@@ -136,10 +128,8 @@ public partial class Main : BasePlugin
     public const float RoleTextSize = 2f;
     public static HashSet<byte> ShowRoleInfoAtMeeting = new();
     public static HashSet<byte> ShowChangeMainRole = new();
-    public static bool isFirstTurn = false;
     public static bool IsSetRoleFinished = false;//廃村条件用
 
-    // 期間限定 月13は無効
     public static bool IsValentine = DateTime.Now.Month == 13 && DateTime.Now.Day is 9 or 10 or 11 or 12 or 13 or 14 or 15;
     public static bool IsWhiteDay = DateTime.Now.Month == 13 && (DateTime.Now.Day >= 13 && DateTime.Now.Day <= 16);
     public static bool IsAprilFool = DateTime.Now.Month == 13 && DateTime.Now.Day == 1;
@@ -162,7 +152,6 @@ public partial class Main : BasePlugin
         TownOfHostL.Modules.IncrementalGcGate.Apply();
         TownOfHostL.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
 
-        //Client Options
         HideName = Config.Bind("Client Options", "Hide Game Code Name", "TOH_L");
         HideColor = Config.Bind("Client Options", "Hide Game Code Color", $"{ModColor}");
         ForceJapanese = Config.Bind("Client Options", "Force Japanese", false);
@@ -196,10 +185,8 @@ public partial class Main : BasePlugin
         TownOfHostL.Logger.LoadDisabledTags(Config.Bind("Logging", "Disabled Tags", TownOfHostL.Logger.DefaultDisabledTags,
             "Log tags that are not written. Comma separated. Developers can change this in game with /log."));
 
-        // 認証関連-初期化
         DebugKeyAuth = new HashAuth(DebugKeyHash, DebugKeySalt);
 
-        // 認証関連-認証
         DebugModeManager.Auth(DebugKeyAuth, DebugKeyInput.Value);
 
         winnerList = new();
@@ -264,7 +251,6 @@ public partial class Main : BasePlugin
 
         ClassInjector.RegisterTypeInIl2Cpp<ErrorText>();
         ClassInjector.RegisterTypeInIl2Cpp<BooleanOptionItem.BooleanGameSetting>();
-        // 録画とインスタントリプレイ
         ClassInjector.RegisterTypeInIl2Cpp<TownOfHostL.Modules.Recording.RecordTap>();
         TownOfHostL.Modules.Recording.ScreenRecorder.Init(Config);
         AddComponent<TownOfHostL.Modules.Recording.ScreenRecorderHost>();
@@ -346,7 +332,6 @@ public enum CustomDeathReason
     Win,
     etc = -1
 }
-//WinData
 public enum CustomWinner
 {
     Draw = -1,
@@ -371,7 +356,6 @@ public enum CustomWinner
     God = CustomRoles.God,
     Pirate = CustomRoles.Pirate,
 
-    //CC
     RedL = CustomRoles.CCRedLeader,
     BlueL = CustomRoles.CCBlueLeader,
     YellowL = CustomRoles.CCYellowLeader,

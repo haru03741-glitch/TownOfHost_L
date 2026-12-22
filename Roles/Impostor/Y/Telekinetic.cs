@@ -54,7 +54,6 @@ public sealed class Telekinetic : RoleBase, IImpostor
         if (CustomRoleManager.OnCheckMurder(Player, target, target, target, true,
             deathReason: ChangeDeathReason ? CustomDeathReason.Telekinesis : CustomDeathReason.Kill))
         {
-            // キラーセット
             target.SetRealKiller(killer);
         }
 

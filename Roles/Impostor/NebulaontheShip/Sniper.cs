@@ -112,7 +112,6 @@ public sealed class Sniper : RoleBase, IImpostor
     {
         if (OptionCooldown.GetFloat() > 0f) AURoleOptions.ShapeshifterCooldown = OptionCooldown.GetFloat();
         if (OptionDuration.GetFloat() > 0f) AURoleOptions.ShapeshifterDuration = OptionDuration.GetFloat();
-        // 撃ち尽くした後は変身させない設定
         if (BulletCount <= 0 && !OptionCanShapeshift.GetBool()) AURoleOptions.ShapeshifterCooldown = 255f;
     }
     public void OnMurderPlayerAsKiller(MurderInfo info)
@@ -142,16 +141,12 @@ public sealed class Sniper : RoleBase, IImpostor
             //自分には当たらない
             if (target.PlayerId == Player.PlayerId) continue;
             if (!OptionFriendlyFire.GetBool() && Player.IsTeammate(target)) continue;
-            //死んでいない対象の方角ベクトル作成
             var target_pos = target.transform.position - snipePos;
             //自分より後ろの場合はあたらない
             if (target_pos.magnitude < 1) continue;
-            //正規化して
             var target_dir = target_pos.normalized;
-            //内積を取る
             var target_dot = Vector3.Dot(dir, target_dir);
 
-            //ある程度正確なら登録
             if (target_dot < 0.995) continue;
 
             if (PrecisionShooting)
@@ -161,13 +156,11 @@ public sealed class Sniper : RoleBase, IImpostor
                 var err = Vector3.Cross(dir, target_pos).magnitude;
                 if (err < 0.5)
                 {
-                    //ある程度正確なら登録
                     targets.Add(target, err);
                 }
             }
             else
             {
-                //近い順に判定する
                 var err = target_pos.magnitude;
                 targets.Add(target, err);
             }
@@ -181,13 +174,10 @@ public sealed class Sniper : RoleBase, IImpostor
 
         if (BulletCount <= 0) return;
 
-        //弾が残ってたら
         if (shapeshifting)
         {
-            //Aim開始
             MeetingReset = false;
 
-            //スナイプ地点の登録
             SnipeBasePosition = Player.transform.position;
 
             LastPosition = Player.transform.position;
@@ -197,7 +187,6 @@ public sealed class Sniper : RoleBase, IImpostor
             return;
         }
 
-        //エイム終了
         IsAim = false;
         AimTime = 0f;
         lastAimMarkVisible = false;
@@ -209,7 +198,6 @@ public sealed class Sniper : RoleBase, IImpostor
             return;
         }
 
-        //一発消費して
         BulletCount--;
         if (BulletCount <= 0 && !OptionCanShapeshift.GetBool()) Player.RpcResetAbilityCooldown(sync: true);
 
@@ -220,17 +208,14 @@ public sealed class Sniper : RoleBase, IImpostor
 
         if (targets.Count != 0)
         {
-            //一番正確な対象がターゲット
             var snipedTarget = targets.OrderBy(c => c.Value).First().Key;
             CustomRoleManager.OnCheckMurder(
                 Player, snipedTarget,       // sniperがsnipedTargetを打ち抜く
                 snipedTarget, snipedTarget  // 表示上はsnipedTargetの自爆
             );
 
-            //あたった通知
             Player.RpcProtectedMurderPlayer();
 
-            //スナイプが起きたことを聞こえそうな対象に通知したい
             targets.Remove(snipedTarget);
             var snList = ShotNotify;
             snList.Clear();
@@ -265,7 +250,6 @@ public sealed class Sniper : RoleBase, IImpostor
 
         if (!GameStates.IsInTask)
         {
-            //エイム終了
             IsAim = false;
             AimTime = 0f;
             lastAimMarkVisible = false;
@@ -315,7 +299,6 @@ public sealed class Sniper : RoleBase, IImpostor
 
         if (AimAssist)
         {
-            //エイムアシスト中のスナイパー
             if (lastAimMarkVisible)
                 return "<color=#FF3550>━<size=170%>◉</size>━</color>";
         }
@@ -326,7 +309,6 @@ public sealed class Sniper : RoleBase, IImpostor
         //各スナイパーから
         foreach (var sniper in Snipers)
         {
-            //射撃音が聞こえるプレイヤー
             var snList = sniper.ShotNotify;
             if (snList.Count > 0 && snList.Contains(seer.PlayerId))
             {

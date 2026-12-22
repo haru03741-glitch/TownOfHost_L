@@ -71,10 +71,6 @@ public static class DeadBodyMover
         inFlight.Clear();
     }
 
-    /// <summary>この人の死体を作り直している途中か (終わるまで次は動かせない)</summary>
-    public static bool IsMoving(byte parentId) => inFlight.ContainsKey(parentId);
-
-    /// <summary>作り直しの途中の死体があるか</summary>
     public static bool IsBusy => inFlight.Count > 0;
 
     /// <summary>画面の死体を合わせ直せた客から、元の所の覆いを外す (その客の画面には、元の所の死体がもう無い)</summary>
@@ -102,45 +98,6 @@ public static class DeadBodyMover
         m.WriteNetObject(parent);
         m.Write((int)MurderResultFlags.Succeeded);
         m.EndMessage();
-    }
-
-    /// <summary>
-    /// <paramref name="parentId"/> の死体を、<paramref name="standPos"/> に立っていた人が殺された時の場所へ動かす。
-    /// 持ち主が死んでいない・死体が無い・消された・作り直しの途中・CNO が出せない (試合の外) 時は false
-    /// </summary>
-    public static bool MoveBody(byte parentId, Vector2 standPos)
-    {
-        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || GameStates.IsMeeting) return false;
-        if (inFlight.ContainsKey(parentId) || DeadBodyEraser.IsErased(parentId)) return false;
-        var parent = Utils.GetPlayerById(parentId);
-        var body = FindBody(parentId);
-        // 作り直しは客の手元で持ち主を殺すので、生きている人 (生き返った人など) の死体は動かさない
-        if (parent == null || parent.Data == null || !parent.Data.IsDead || parent.Data.Disconnected || body == null) return false;
-
-        // 客の人数ぶんの SnapTo を払えない時は、ホストの手元も動かさずにやめる (動かすと客と位置がずれる)
-        if (!SnapToBudget.HasHeadroom(VanillaTargetCount(parentId) + CnoSnapCost)) return false;
-
-        var oldCenter = DeadBodyEraser.CenterOf(body);
-        var killer = CustomNetObject.Create(DeadBodyEraser.CoverSpriteAt(standPos), KillerPark, bodyAtSprite: true);
-        if (killer == null) return false;
-
-        // ホストの手元
-        PlaceLocal(body, standPos);
-        movedParents.Add(parentId);
-
-        // 同じ版の TOHL の客は手元で動かす。その客には覆いも作り直しも出さない
-        var modClients = new HashSet<int>();
-        Net.ModClientSync.SendBodyMove(parentId, standPos, modClients);
-        killer.HideFrom(p => p.AmOwner || modClients.Contains(p.OwnerId));
-
-        var cover = DeadBodyEraser.CoverAt(oldCenter, modClients);
-        if (cover != null) covers.Add(cover);
-
-        var move = new Move { ParentId = parentId, StandPos = standPos, Killer = killer, ModClients = modClients, Deadline = Time.realtimeSinceStartup + SpawnTimeout };
-        inFlight[parentId] = move;
-        WaitLive(move);
-        Logger.Info($"{parentId} の死体を ({standPos.x:0.00},{standPos.y:0.00}) へ動かします", Tag);
-        return true;
     }
 
     /// <summary>

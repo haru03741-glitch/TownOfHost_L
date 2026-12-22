@@ -39,9 +39,7 @@ public sealed class KillingFaction
     public readonly CustomWinner Winner;
     /// <summary>判定の順。人数が同じでも小さい陣営が先に勝つ。今の順: インポスター 0・ジャッカル 100・海賊 200・パブロフ 300・スタンド 400・ドラキュラ 500・アライグマ 600・イーター 700</summary>
     public readonly int Order;
-    /// <summary>勝った時に、役職ごと勝者にする役職</summary>
     public readonly CustomRoles[] WinnerRoles;
-    /// <summary>結果画面で追加勝利として並べる役職</summary>
     public readonly CustomRoles[] AdditionalWinnerRoles;
     /// <summary>人数の条件に加えて勝てるか (null なら人数だけ)</summary>
     public readonly Func<bool> CanWin;
@@ -104,7 +102,6 @@ public static class GameEndRules
         try { return hook(); }
         catch (Exception ex) { Logger.Exception(ex, tag); return false; }
     }
-    /// <summary>生きている人を陣営ごとに数え、役職の補正を通す</summary>
     private static void CountAlive(GameEndCounts c)
     {
         c.Clear();
@@ -147,7 +144,6 @@ public static class GameEndRules
         }
         foreach (var faction in KillingFactions)
         {
-            // 他のキルする側が全滅していて、クルー側の数がこの陣営以下
             var mine = c[faction.CountType];
             if (killers != mine || crew > mine) continue;
             if (faction.CanWin != null && !faction.CanWin()) continue;
@@ -185,7 +181,6 @@ public static class GameEndRules
     {
         reason = GameOverReason.ImpostorsByKill;
         if (Options.NoGameEndByTask.GetBool() || TaskState.InitialTotalTasks == 0) return false;
-        // 化け狐の「クルーのタスク完了で終わらない」など
         foreach (var block in CustomRoleManager.TaskWinBlockersOthers)
             if (SafeHook(block, "TaskWinBlocker")) return false;
         // タスク勝利の無効化: 1 = 常に、2 = 生きているクルーがいない時だけ (幽霊のタスクだけで勝たせない)
@@ -226,14 +221,12 @@ public static class GameEndRules
         // 終わらせない時も、時間切れになった妨害は片付ける (警報が鳴り続けないように)
         var blocked = Options.NoGameEndBySabotage.GetBool();
 
-        // TryGetValueは使用不可
         var systems = ShipStatus.Instance.Systems;
         LifeSuppSystemType lifeSupp;
         if (systems.ContainsKey(SystemTypes.LifeSupp) &&
             (lifeSupp = systems[SystemTypes.LifeSupp].TryCast<LifeSuppSystemType>()) != null &&
             lifeSupp.Countdown < 0f)
         {
-            // 酸素
             if (blocked)
             {
                 if (lifeSupp.TryCast<ICriticalSabotage>() is { } o2) o2.ClearSabotage();
@@ -258,7 +251,6 @@ public static class GameEndRules
             (critical = sys.TryCast<ICriticalSabotage>()) != null &&
             critical.Countdown < 0f)
         {
-            // リアクター
             if (blocked)
             {
                 critical.ClearSabotage();

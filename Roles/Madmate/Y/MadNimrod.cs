@@ -63,7 +63,6 @@ public sealed class MadNimrod : RoleBase
             // 待つ間に抜けた・別の会議が始まった・試合が終わった時は開かない (開くと、始まっている会議がニムロッド会議として振る舞う)
             var nimrod = Utils.GetPlayerById(Exiled.PlayerId);
             if (nimrod == null || !nimrod.IsAlive() || Exiled.IsDead || Exiled.Disconnected || !GameStates.IsInTask || MeetingStates.MeetingCalled) return;
-            // ニムロッド会議
             ExecutionMeetingPlayerId = Exiled.PlayerId;
             Logger.Info($"{nimrod.GetNameWithRole()} : ニムロッド会議", "Nimrod");
             // バニラ側の表示更新
@@ -73,7 +72,6 @@ public sealed class MadNimrod : RoleBase
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
         if (!isIntentional || ExecutionMeetingPlayerId != Player.PlayerId || voterId != Player.PlayerId)
@@ -81,14 +79,12 @@ public sealed class MadNimrod : RoleBase
             return baseVote;
         }
 
-        // 誰かに投票していたら、その人を追放する
         if (sourceVotedForId <= 15)
         {
             Utils.GetPlayerById(sourceVotedForId).SetRealKiller(Player);
             PlayerState.GetByPlayerId(sourceVotedForId).DeathReason = CustomDeathReason.Execution;
             Logger.Info($"{Utils.GetPlayerById(ExecutionMeetingPlayerId).GetNameWithRole()} : ニムロッド追放→{Utils.GetPlayerById(sourceVotedForId).GetNameWithRole()}", "Nimrod");
         }
-        // 会議の強制終了
         MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, sourceVotedForId);
         return (votedForId, numVotes, false);
     }
@@ -96,14 +92,11 @@ public sealed class MadNimrod : RoleBase
     {
         if (!IsExecutionMeeting()) return;
 
-        // ニムロッド会議終了の共通処理
         FinishNimrodMeeting();
     }
     private static void FinishNimrodMeeting()
     {
-        // 自身は死亡する
         MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Vote, ExecutionMeetingPlayerId);
-        // ニムロッド会議を解除する
         Logger.Info($"{Utils.GetPlayerById(ExecutionMeetingPlayerId).GetNameWithRole()} : ニムロッド会議の解除", "Nimrod");
         ExecutionMeetingPlayerId = byte.MaxValue;
     }

@@ -241,8 +241,6 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
 
 
-        // サボタージュ発生!!
-
         UseingId = Player.PlayerId;
 
         IsUsed = true;
@@ -376,8 +374,6 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
         if (AmongUsClient.Instance.AmHost is false) return;
 
 
-
-        //自視点が使用中
 
         if (UseingId != Player.PlayerId) return;
 

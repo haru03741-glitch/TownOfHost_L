@@ -16,7 +16,6 @@ namespace TownOfHostL.SettingsUI;
 /// </summary>
 internal static class ForeignPreset
 {
-    /// <summary>写す先の設定</summary>
     internal interface ITarget
     {
         bool IsSwitch { get; }
@@ -71,9 +70,7 @@ internal static class ForeignPreset
     internal sealed class Result
     {
         public readonly Dictionary<string, int> Values = new();
-        /// <summary>出る設定になっていて、写せた役職の数</summary>
         public int Roles;
-        /// <summary>出る設定になっていて、TOHL に無い役職</summary>
         public readonly List<string> MissingRoles = new();
         /// <summary>出る設定になっていて、名前は同じでも TOHL では別の役職なので写さなかった物</summary>
         public readonly List<string> DifferentRoles = new();
@@ -97,7 +94,6 @@ internal static class ForeignPreset
     private const string TeamSwitch = "/AssignByTeam/";
     // 本編の設定・スポーンする場所・陣営の人数の上下限の行き先の頭 (TOHL の設定の鍵ではない)
     private const string VanillaPrefix = "vanilla.", SpawnPrefix = "spawn.", FactionPrefix = "faction.";
-    /// <summary>行き先が TOHL の設定の鍵か</summary>
     internal static bool IsOption(Row r) => r.Target.Length > 0 && !r.Target.StartsWith(VanillaPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(SpawnPrefix, StringComparison.Ordinal) && !r.Target.StartsWith(FactionPrefix, StringComparison.Ordinal);
     private static readonly (int id, string name)[] SpawnMaps = { (0, "Skeld"), (1, "MiraHQ"), (2, "Polus"), (4, "Airship"), (5, "Fungle") };
 
@@ -618,7 +614,6 @@ internal static class ForeignPreset
             if (Math.Abs(got - want) > 0.001 && (!r.IsRole || want > 0) && (RoleOf(r) is not { } o || Chance(o) > 0)) result.Rounded.Add((r.Target, want, got));
         }
 
-        // 役職の出現率 (%)
         double Chance(Row r)
         {
             int v = Value(r);

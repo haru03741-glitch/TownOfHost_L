@@ -110,46 +110,36 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     // 死体の矢印を出すタスク数が設定されている時だけ使う
     public bool UsesDeadBodyArrows => KnowDeadBodyArrowTasks > 0;
 
-    // インポスターが誰か分かるタスク数に達しているか
     private bool KnowsImpostor()
         => KnowImpostorTasks != 0 &&
         VentEnterTask.NowTaskCountNow(Player.PlayerId) >= KnowImpostorTasks;
-    // インポスターの役職が分かるタスク数に達しているか
     private bool KnowsImpostorRole()
         => KnowImpostorRoleTasks != 0 &&
         VentEnterTask.NowTaskCountNow(Player.PlayerId) >= KnowImpostorRoleTasks;
-    // 死体への矢印が表示されるタスク数に達しているか
     private bool KnowDeadBodyArrow()
         => KnowDeadBodyArrowTasks != 0 &&
         VentEnterTask.NowTaskCountNow(Player.PlayerId) >= KnowDeadBodyArrowTasks;
 
-    // 互いにコネクトしたインポスターであるか
     private bool ConnectsImpostor(byte impostorId)
         => ConnectImpostorId.Contains(impostorId);
 
     // コネクトの押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
-        // ガード持ちに関わらず能力発動する直接キル役職
         (var killer, var target) = info.AttemptTuple;
 
         // 視認前、またはインポスターでない、または既に繋がっている場合は関係ない
         if (!KnowsImpostor() || !target.Is(CustomRoleTypes.Impostor) || ConnectsImpostor(target.PlayerId)) return false;
 
-        // インポスターとコネクト
         ConnectImpostorId.Add(target.PlayerId);
-        // マッドにはパリン
         killer.RpcProtectedMurderPlayer(target);
-        // 相方インポスターにはキルフラッシュ
         target.KillFlash();
 
         Logger.Info($"{killer.GetNameWithRole()} : {target.GetNameWithRole()}とコネクト", "MadConnecter");
 
-        // 互いに矢印追加
         TargetArrow.Add(killer.PlayerId, target.PlayerId);
         TargetArrow.Add(target.PlayerId, killer.PlayerId);
 
-        // 表示更新
         Utils.NotifyRoles();
         return false;
     }
@@ -157,23 +147,18 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     // タスク完了ごとに呼ばれる
     public static void OnCompleteVentTask(PlayerControl pc)
     {
-        // 全員通る
         if (pc.GetRoleClass() is not MadConnecter mad) return;
 
-        // インポスターが誰か分かる
         if (mad.KnowsImpostor() && !mad.IsSet[(int)SetNumber.knowImpostor])
         {
             mad.IsSet[(int)SetNumber.knowImpostor] = true;
             foreach (var impostor in Main.AllPlayerControls.Where(player => player.Is(CustomRoleTypes.Impostor)))
             {
-                // インポスターの名前を赤くする
                 NameColorManager.Add(pc.PlayerId, impostor.PlayerId, impostor.GetRoleColorCode());
             }
-            // 表示更新
             Utils.NotifyRoles(SpecifySeer: pc);
         }
 
-        // 死体への矢印が表示される
         if (mad.KnowDeadBodyArrow() && !mad.IsSet[(int)SetNumber.knowDeadBodyArrow])
         {
             mad.IsSet[(int)SetNumber.knowDeadBodyArrow] = true;
@@ -192,19 +177,15 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        //seerが自分でない、
         if (!Is(seer)) return string.Empty;
 
-        // コネクトしたインポスターへの丸印表示
         if (ConnectImpostorId.Contains(seen.PlayerId))
         {
-            // コネクト済みなら丸印を付ける
             return Utils.ColorString(Palette.ImpostorRed, "●");
         }
         // 相手につけるのはここまで
         if (!Is(seen)) return string.Empty;
 
-        // タスク完了による能力解放マーク
         var mark = new StringBuilder();
         if (KnowsImpostor()) mark.Append(Utils.ColorString(Palette.ImpostorRed, "Ｉ"));
         if (KnowsImpostorRole()) mark.Append(Utils.ColorString(Palette.Purple, "Ｒ"));
@@ -220,7 +201,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         {
             return string.Empty;
         }
-        // インポスターから見たマッドへの★
         return Utils.ColorString(Palette.ImpostorRed, "★");
     }
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
@@ -230,18 +210,14 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         if (!Is(seer) || !Is(seen) || isForMeeting) return string.Empty;
 
         string arrow = "";
-        // インポスターへの矢印表示
         if (ConnectImpostorId.Count > 0)
         {
             foreach (var targetId in ConnectImpostorId)
             {
-                // マッドからコネクトインポスターへの矢印
                 arrow += TargetArrow.GetArrows(Player, targetId);
             }
-            // 矢印表示があれば
             if (arrow.Length >= 0)
             {
-                // 色を付ける
                 arrow = Utils.ColorString(Palette.ImpostorRed, arrow);
             }
         }
@@ -251,7 +227,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     {
         seen ??= seer;
         if (seer != seen || isForMeeting) return string.Empty;
-        // インポスターから見たマッドへの矢印
         return GetImpostorArrows(seer.PlayerId);
     }
     private static string GetImpostorArrows(byte seerId)
@@ -266,7 +241,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
 
             targets.Add(mad.Player.PlayerId);
         }
-        // インポスターから見たマッドへの矢印
         arrow += TargetArrow.GetArrows(seerId, targets.ToArray());
 
         return arrow.Length > 0 ? Utils.ColorString(Palette.ImpostorRed, arrow) : "";

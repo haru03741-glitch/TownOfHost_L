@@ -132,12 +132,10 @@ namespace TownOfHostL
                 position.z = 0;
                 var seerpos = seer.transform.position;
                 seerpos.z = 0;
-                //対象の方角ベクトルを取る
                 var dir = position - seerpos;
                 int index;
                 if (dir.magnitude < 2)
                 {
-                    //近い時はドット表示
                     index = 8;
                 }
                 else

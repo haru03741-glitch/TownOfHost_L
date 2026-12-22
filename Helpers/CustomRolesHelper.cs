@@ -13,13 +13,9 @@ static partial class CustomRolesHelper
 
     /// <summary>すべてのメイン役職(ゲームモードも含む、属性は含まない)</summary>
     public static readonly CustomRoles[] AllMainRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
-    /// <summary>すべての属性</summary>
     public static readonly CustomRoles[] AllAddOnRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role > CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
-    /// <summary>スタンダードモードのメイン役職</summary>
     public static readonly CustomRoles[] AllStandardRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles()).ToArray();
-    /// <summary>HASモードのメイン役職</summary>
     public static readonly CustomRoles[] AllHASRoles = { CustomRoles.HASFox, CustomRoles.HASTroll, CustomRoles.HASPortalMaker, CustomRoles.HASMimic };
-    /// <summary>CCモードのメイン役職</summary>
     // static 初期化は RoleCatalog.Build より先に走る。ここで分類を引けるのは、表 (Unclassed) だけで決まる役職に限る
     public static readonly CustomRoles[] AllCCRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role.IsCCRole()).ToArray();
 
@@ -83,7 +79,6 @@ static partial class CustomRolesHelper
     public static bool IsNewRole(this CustomRoles role) => role.Def().Has(RoleFlags.NewRole);
     public static bool IsPairRole(this CustomRoles role) => role.Def().Has(RoleFlags.Pair);
     public static bool IsFixedCountRole(this CustomRoles role) => role.Def().Has(RoleFlags.Pair | RoleFlags.FixedCount);
-    /// <summary>試合に加わらない観戦者 (GM)</summary>
     public static bool IsSpectator(this CustomRoles role) => role.Def().Has(RoleFlags.Spectator);
     public static bool IsDontShowOptionRole(this CustomRoles role) => role.Def().Has(RoleFlags.DontShowOption);
     public static bool IsDontSelectLoyaltyRole(this CustomRoles role) => role.Def().Has(RoleFlags.DontSelectLoyalty);
@@ -106,7 +101,6 @@ static partial class CustomRolesHelper
     /// <summary>印のどれかを持つか (Enum.HasFlag と取り違えないよう名前を分けている)</summary>
     public static bool HasRoleFlag(this CustomRoles role, RoleFlags flags) => role.Def().Has(flags);
 
-    //CC
     /// <summary>Mod のかくれんぼだけで使う役職</summary>
     public static bool IsHASRole(this CustomRoles role) => System.Array.IndexOf(AllHASRoles, role) >= 0;
     public static bool IsCCRole(this CustomRoles role) => role.Def().Has(RoleFlags.CCLeader | RoleFlags.CCColorCat | RoleFlags.CCNoCat);

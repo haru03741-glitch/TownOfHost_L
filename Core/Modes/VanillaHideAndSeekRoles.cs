@@ -31,7 +31,6 @@ public static class VanillaHideAndSeekRoles
     private const float PetInterval = 0.2f;
     private const string PortalMakerPet = "pet_UFO";
 
-    // イントロが明けてから印を付ける
     private const float MarkDelay = 8f;
     // 客は結果画面から好きな時にロビーへ戻ってくるので、戻ってきた人ごとに知らせる。
     // 戻ってから画面が落ち着くのを待って送り、結果は試合の後しばらくだけ覚えておく
@@ -169,7 +168,6 @@ public static class VanillaHideAndSeekRoles
         }
         else if (troll.Value == CustomRoles.HASTroll)
         {
-            // 鬼にキルされたトロールの単独勝ち
             sb.Append(string.Format(GetString("VanillaHns.TrollWin"), Players.ById(troll.Key)?.Data?.PlayerName));
         }
         else

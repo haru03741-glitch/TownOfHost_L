@@ -38,7 +38,6 @@ public static class Survey
         public string MyText;
         /// <summary>自分の自由な答え (何個も書けるアンケートでは全部)</summary>
         public List<string> MyTexts = new();
-        /// <summary>1 人が書ける自由な答えの数</summary>
         public int FreeMax = 1;
         public bool Anon = true;
         public List<FreeAnswer> Frees = new();
@@ -163,9 +162,6 @@ public static class Survey
         return ((int)res.StatusCode, error, max, poll);
     }
 
-    // =====================================================================
-    //  文を作る
-    // =====================================================================
     /// <summary>
     /// 質問と選択肢の言葉。自分の画面なら自分の言語で、ほかの人へ送る時は (その人の言語が分からないので) 英語もあれば並べる
     /// </summary>
@@ -235,7 +231,6 @@ public static class Survey
         {
             foreach (var t in p.MyTexts) sb.Append(string.Format(GetString("Survey.MyText"), t)).Append('\n');
             sb.Append(GetString(p.Revote ? "Survey.AnsweredCanChange" : "Survey.Answered"));
-            // 何個も書けるアンケート: あと何個書けるか
             if (p.Free && p.FreeMax > 1 && p.MyTexts.Count < p.FreeMax)
                 sb.Append('\n').Append(string.Format(GetString("Survey.FreeLeft"), p.FreeMax - p.MyTexts.Count, p.Id));
         }
@@ -243,9 +238,6 @@ public static class Survey
         return sb.ToString();
     }
 
-    // =====================================================================
-    //  /survey
-    // =====================================================================
     /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(PlayerControl.LocalPlayer)), null, false, msg => RunOnMain(() => HostNote.Post(msg)));

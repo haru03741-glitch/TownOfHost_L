@@ -20,7 +20,6 @@ public sealed class VentManager : RoleBase
             {
                IsInitiallyAssignableCallBack = () => GameMap.Current is not MapNames.Polus and not MapNames.Fungle
             },
-            // ワークホースになった後は、ワークホースの数のまま
             taskCount: pc => pc.Is(CustomRoles.Workhorse) ? null : TaskData,
             onlyVentCleaningTask: true
         );

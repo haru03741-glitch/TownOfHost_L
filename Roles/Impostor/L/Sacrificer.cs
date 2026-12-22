@@ -46,7 +46,6 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
         SacrificerBlockSabotage,
     }
 
-    // 能力の使用回数は 1 回で決まり
     private const int MaxUses = 1;
     private bool used;
     private float selfExtend;

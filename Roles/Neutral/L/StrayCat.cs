@@ -44,7 +44,6 @@ public sealed class StrayCat : RoleBase, IAdditionalWinner
         OptionSelfVoteNotCount = BooleanOptionItem.Create(RoleInfo, OptionName.StrayCatSelfVoteNotCount, true, false);
     }
 
-    // 懐いている人
     private byte owner = byte.MaxValue;
     private byte newOwnerThisMeeting = byte.MaxValue;
 

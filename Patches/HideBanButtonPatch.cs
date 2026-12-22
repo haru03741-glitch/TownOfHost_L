@@ -11,7 +11,6 @@ namespace TownOfHostL
         {
             if (__instance.IsOpenOrOpening && !__instance.IsAnimating) // (IsOpen==true) == 今から閉じないといけない
             {
-                // BanButtonを非表示にする
                 __instance.banButton.SetVisible(false);
             }
         }

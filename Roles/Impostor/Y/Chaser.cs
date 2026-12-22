@@ -86,18 +86,14 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
         // 変身アニメーションを起こさない
         animate = false;
 
-        // 回数制限,自身以外の変身かどうか
         var shapeshifting = !Is(target);
         if (chaseLimitCount <= 0 || !shapeshifting) return false;
 
         // 変身前の位置を記録する (戻る前に続けて追った時は、最初の位置へ戻すので上書きしない)
         if (!ReturnPosition || !returnPending) lastTransformPosition = Player.transform.position;
-        // ベントの位置へ飛ばす。
         Player.MyPhysics.RpcExitVent(GetNearestVentId(target));
-        // 変身クールダウンのリセット
         Player.RpcResetAbilityCooldown();
 
-        // 回数消化
         chaseLimitCount--;
         Logger.Info($"{Player.GetNameWithRole()} : 残り{chaseLimitCount}発", "Chaser");
         Utils.NotifyRoles(SpecifySeer: Player);
@@ -134,7 +130,6 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
 
             // 元居た場所に近いベントの位置にプレイヤーを戻す
             Player.MyPhysics.RpcExitVent(GetReturnNearestVentId());
-            // 位置をリセットする
             lastTransformPosition = default;
             // 元通りぬーんを使えるようにする
             MyState.CanUseMovingPlatform = true;
@@ -143,13 +138,11 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
 
         return false;
     }
-    // ターゲットから一番近いベントを探す
     int GetNearestVentId(PlayerControl target)
     {
         var vents = ShipStatus.Instance.AllVents.OrderBy(v => (target.transform.position - v.transform.position).magnitude);
         return vents.First().Id;
     }
-    // 戻る時の一番近いベントを探す
     int GetReturnNearestVentId()
     {
         var vents = ShipStatus.Instance.AllVents.OrderBy(v => (lastTransformPosition - (Vector2)v.transform.position).magnitude);

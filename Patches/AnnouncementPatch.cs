@@ -100,7 +100,6 @@ public class ModNews
                         }
                         catch (Exception)
                         {
-                            // 通常の本文文字列として扱う
                         }
                     }
                 }

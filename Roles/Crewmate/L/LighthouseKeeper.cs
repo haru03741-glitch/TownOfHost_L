@@ -104,7 +104,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
     // ベントから押し出してからともすまでの間 (Busker と同じ考え)
     private const float AfterBootDelay = 0.6f;
 
-    /// <summary>今ともっている灯台守の光の中にいて、視界が広がっている人</summary>
     private static readonly HashSet<byte> NearLit = new();
     private static float nearVisionMul = 1f;
     [GameModuleInitializer]

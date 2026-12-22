@@ -79,7 +79,6 @@ public static class DeviceTimer
     static readonly float[] used = new float[3];
     // 人ごとの、前に見た位置と時刻
     static readonly Dictionary<byte, (Vector2 pos, float at)> lastSeen = new();
-    // 尽きたと知らせた種類
     static readonly bool[] announced = new bool[3];
 
     [GameModuleInitializer]
@@ -120,7 +119,6 @@ public static class DeviceTimer
         return limit > 0f && turnUsed[(int)kind] >= limit;
     }
 
-    /// <summary>上限が有り、使い切った</summary>
     public static bool IsExhausted(Kind kind)
     {
         if (!IsActive) return false;
@@ -210,7 +208,6 @@ public static class DeviceTimer
         if (map != devicesMap) BuildDevices(map);
     }
 
-    /// <summary>今のマップにその装置があるか</summary>
     static bool OnMap(Kind kind)
     {
         EnsureDevices();
@@ -223,7 +220,6 @@ public static class DeviceTimer
     {
         devicesMap = map;
         devices.Clear();
-        // 反転スケルドはスケルドの装置を鏡に映した位置で持つ
         var prefix = GameMap.ToBase((MapNames)map).ToString();
         foreach (var (name, _) in DisableDevice.DevicePos)
         {

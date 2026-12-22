@@ -18,16 +18,13 @@ public static class PlayerTraits
     public static bool IsInfoPoor(PlayerControl pc)
         => pc != null && ((pc.GetRoleClass()?.IsInfoPoor ?? false) || Has(pc, RoleFlags.InfoPoor));
 
-    /// <summary>投票で追放された時に誰かを道連れにする</summary>
     public static bool RevengesOnExile(PlayerControl pc)
         => HamoMadmate.RevengesOnExile(pc)
            || (pc.GetRoleClass()?.RevengesOnExile ?? false)
            || Has(pc, RoleFlags.RevengesOnExile);
 
-    /// <summary>妨害の修理の制限でマッドメイトとして扱う</summary>
     public static bool IsMadmateForSabotage(PlayerControl pc, RoleBase role)
         => pc.Is(CustomRoles.SKMadmate) ||
-           // マッド属性化時に削除
            (role is SchrodingerCat schrodingerCat && schrodingerCat.AmMadmate);
 
     /// <summary>追放された人がインポスターかどうかを、自分の名前の所で知る</summary>
@@ -40,7 +37,6 @@ public static class PlayerTraits
         => Has(pc, RoleFlags.CannotReport) && AddOnValues.NoReportMode(pc) != AddOnValues.NoReport.Report;
     /// <summary>死んでもタスクが免除されない</summary>
     public static bool KeepsTasksWhenDead(PlayerControl pc) => Has(pc, RoleFlags.KeepsTasksWhenDead);
-    /// <summary>会議の始めに、自分の名前を送り直す</summary>
     public static bool RefreshesNameOnMeetingStart(PlayerControl pc) => Has(pc, RoleFlags.RefreshesNameOnMeetingStart);
 
     /// <summary>元の陣営 (クルー・インポスター) が勝った時に、一緒に勝者に入る</summary>
@@ -59,13 +55,11 @@ public static class PlayerTraits
     /// <summary>生きている間、他人のキルの光が見える (役職ごとの条件は IKillFlashSeeable で別に決める)</summary>
     public static bool SeesKillFlash(PlayerControl pc)
         => Has(pc, RoleFlags.SeesKillFlash) && WorksInComms(pc, CustomRoles.AddSeer) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeKillFlash.GetBool());
-    /// <summary>この人がキルされた時は全員に光が見える</summary>
     public static bool KillFlashToAll(PlayerControl pc) => Has(pc, RoleFlags.KillFlashToAll);
     /// <summary>他人の死因が見える (役職ごとの条件は IDeathReasonSeeable で別に決める)</summary>
     public static bool SeesDeathReason(PlayerControl pc)
         => Has(pc, RoleFlags.SeesDeathReason) && WorksInComms(pc, CustomRoles.Autopsy) || (pc.Is(CustomRoles.SKMadmate) && Options.MadmateCanSeeDeathReason.GetBool());
 
-    // 通信妨害の間は働かない設定の属性か
     private static bool WorksInComms(PlayerControl pc, CustomRoles addon)
         => !Utils.IsActive(SystemTypes.Comms) || AddOnValues.Bool(pc, addon, AddOnValues.ActiveComms);
 
@@ -85,7 +79,6 @@ public static class PlayerTraits
         return CustomRoles.NotAssigned;
     }
 
-    /// <summary>役職か、付いている属性のどれかがその印を持つ</summary>
     public static bool Has(PlayerControl pc, RoleFlags flag)
     {
         if (pc == null) return false;

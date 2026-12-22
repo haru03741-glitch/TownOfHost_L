@@ -78,7 +78,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     // 変身の暗転の間 (と明けた少し後) か。バーサーカー以外の人の名前の下に「背筋が凍った」を出す
     private bool chilling;
     private float chillUntil = float.PositiveInfinity;
-    // 今の暴走でキルした数
     private int rampageKills;
     // 忘我か (仲間もキルできる)
     private bool trance;
@@ -189,7 +188,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         trance = true;
         tranceSendPending = true;
         Logger.Info($"忘我: {Player.GetNameWithRole()}", nameof(Berserker));
-        // 忘我の間は、周りの人を見た目で見分けられなくなる
         SeerCamouflage.Begin(Player);
         Utils.NotifyRoles(SpecifySeer: Player);
     }
@@ -240,7 +238,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
             if (tranceViews.Count > 0) RestoreTranceViews();
             return;
         }
-        // 鬼の体の付け直しの窓が来なかった時の予備
         if (tranceSendPending && !GameManagerWindow.InWindow && Time.realtimeSinceStartup - lastKillAt >= TranceSendDelay) SendTranceViews();
         if (!Player.IsAlive()) { EndRampage(release: true); return; }
         if (chilling && Time.realtimeSinceStartup >= chillUntil)
@@ -297,7 +294,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         tranceViews.Clear();
     }
 
-    // バーサーカー以外の人の画面で、自分の名前の下に出す
     private string GetLowerTextOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;

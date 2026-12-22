@@ -299,7 +299,6 @@ namespace TownOfHostL
                 TohLogo = logoObject.AddComponent<SpriteRenderer>();
                 logoTransform.parent = rightpanel;
                 logoTransform.localPosition = new(0f, 0.18f, 1f);
-                //logoTransform.localScale *= 1f;
                 TohLogo.sprite = Utils.LoadSprite("TownOfHost_L.Resources.TownOfHostL-Logo.png", 485f);
                 Modules.WinterEffects.OnMainMenu(__instance);
             }

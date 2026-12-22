@@ -113,7 +113,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     // 向きを決めてから、ビームが出るまでの待ち
     private bool waiting;
     private float fireAt;
-    // 発射を待つ間は、サボタージュの警報を何度も鳴らす
     private const float AlarmInterval = 0.3f;
     private float nextAlarmAt;
     private bool beaming;
@@ -143,7 +142,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private int lastShownSec = -1;
     private int lastShownAngle = int.MinValue;
 
-    // 0 番は照準、残りはビームの絵を貼るダミー
     private readonly List<NovaBeamTile> tiles = new();
     private bool tilesSpawned;
     // 大砲 (CNO 最大 3 体)。撃ち終わった後は少しの間、冷えた色で残す
@@ -271,7 +269,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         }
     }
 
-    // 発射モードに合わせて、向きをそろえる
     private static float Snap(float deg) => mode switch
     {
         FireMode.LeftRight => Mathf.Abs(Mathf.DeltaAngle(deg, 0f)) <= 90f ? 0f : 180f,
@@ -306,7 +303,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             if (charging || waiting || beaming) Stop();
             return;
         }
-        // 当たった人は、ビームが消えた後も順に倒す
         hits.Tick(KillHit);
         // ビーム用のダミーは、出すのに時間がかかるので、最初に作って見えない所へ置いておく
         // (出すのは CNO の側で 1 体ずつ、イントロ明けと会議明けの待ちの後)
@@ -318,7 +314,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             // 大砲はビームの後に作る (ノヴァのダミーは全員分で NovaDummies.Max 体まで。足りない時は大砲が欠ける)
             if (showCannon) cannon = new NovaCannon();
         }
-        // チャージ中・発射待ちに梯子などへ乗ったら、取り消す
         if ((charging || waiting) && OnLadder())
         {
             Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} が梯子などに乗ったので、ビームを取り消しました", "Nova");
@@ -392,7 +387,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private Vector2 Dir => new(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
     private int ShownAngle() => ((Mathf.RoundToInt(angle) % 360) + 360) % 360;
 
-    // 照準(★)を、今の向きに置く
     private void ShowGuide(NovaBeamTile.Style style)
     {
         guideAngle = angle;
@@ -837,14 +831,12 @@ public sealed class NovaBeamTile
                 if (ch == null) continue;
                 var m = ch.glyph.metrics;
                 var face = font.faceInfo;
-                // フォントの数値を、1em あたりの長さに直す
                 var unit = face.scale / face.pointSize;
                 var width = m.width * unit;
                 var height = m.height * unit;
                 if (width <= 0f || height <= 0f) continue;
                 barWidthEm = width;
                 barCenterEm = (m.horizontalBearingY - m.height * 0.5f) * unit;
-                // 「-」の高さがビームの太さになる大きさ
                 barSize = Mathf.Clamp(Mathf.RoundToInt(setupBeamSize / height / emAt100 * 100f), 50, 20000);
                 var em = emAt100 * barSize / 100f;
                 BarLength = width * em * BarLengthFix;
@@ -948,7 +940,6 @@ public sealed class NovaBeamTile
         return any ? sb.Append("</size>").ToString() : null;
     }
 
-    // 砲口の光: 白い芯と水色の光の筋の星
     private static readonly string[] FlashGrid =
     {
         "...c...",
@@ -962,7 +953,6 @@ public sealed class NovaBeamTile
     private static string flashName;
     private static string FlashName => flashName ??= TownOfHostL.Core.PixelArt.Build(FlashGrid, c => c == 'w' ? "#FFF" : "#7EF", GuidePixel, GuideLift);
 
-    // 砲口の光を point に出す
     public void ShowFlash(Vector2 point)
     {
         style = Style.Flash;
@@ -1008,7 +998,6 @@ public sealed class NovaBeamTile
         cno.MoveTo(wanted);
     }
 
-    // 次に棒の真ん中を point へ出す用意をする
     public void PrepareBar(Vector2 point) => cno?.PrepareAt(point - tileOffset - barShift);
 
     // マップの外へ置く (絵はそのまま。次に使う時に変える)

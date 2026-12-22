@@ -42,10 +42,8 @@ public static class MagicBarrier
 
     public static bool Has(PlayerControl pc) => pc != null && (playerIdList.Contains(pc.PlayerId) || pc.Is(CustomRoles.MagicBarrier));
 
-    /// <summary>防いだ時に撃った人が回数を使うか</summary>
     public static bool UsesCount => OptionUsesCount?.GetBool() ?? true;
 
-    /// <summary>撃った人への知らせ</summary>
     public static void TellShooter(PlayerControl shooter)
         => Utils.SendMessage(Translator.GetString("MagicBarrierBlocked"), shooter.PlayerId, Utils.ColorString(Utils.GetRoleColor(CustomRoles.MagicBarrier), Translator.GetString("MagicBarrier")));
 }

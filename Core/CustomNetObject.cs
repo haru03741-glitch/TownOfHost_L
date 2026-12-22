@@ -168,7 +168,6 @@ public sealed class CustomNetObject
     private HashSet<int> hideRequests;
     // spawn から可視化までの待ちに足す秒数
     private float visibilityHold;
-    // 出し終える時に見た目をもう一度送る
     private bool resendSprite;
 
     public Vector2 Position { get; private set; }
@@ -199,7 +198,6 @@ public sealed class CustomNetObject
 
     // 体を絵の所に置く (体そのものを使う物)
     private readonly bool bodyAtSprite;
-    // 体を Lift の何倍離しているか
     private int liftLevel = 2;
 
     // 距離を選び直す。変わったら true。地図の外へ置く物はそのまま
@@ -670,7 +668,6 @@ public sealed class CustomNetObject
         if (now >= seatFixAt)
         {
             seatFixAt = float.PositiveInfinity;
-            // 分身は DecoyClone が位置を受け持つ
             foreach (var obj in all)
             {
                 if (obj.state == State.Waiting || !obj.pc || obj.cloneOf is not null) continue;
@@ -689,7 +686,6 @@ public sealed class CustomNetObject
             group.RemoveAll(rest.Contains);
             if (group.Count > MaxShapeshiftsPerPacket)
             {
-                // 数が多い時も、残りは次の包みで送る
                 rest.InsertRange(0, group.GetRange(MaxShapeshiftsPerPacket, group.Count - MaxShapeshiftsPerPacket));
                 group = group.GetRange(0, MaxShapeshiftsPerPacket);
             }
@@ -1298,7 +1294,6 @@ public sealed class CustomNetObject
         }
     }
 
-    // 開始直後の窓はイントロが終わった時から数える
     [HarmonyPatch]
     private static class IntroEndPatch
     {
@@ -1309,7 +1304,6 @@ public sealed class CustomNetObject
         }
     }
 
-    // 試合が終わったら、まだつながっているうちに全部消す
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
     private static class GameEndPatch
     {

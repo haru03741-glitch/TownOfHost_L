@@ -94,7 +94,6 @@ namespace TownOfHostL
         }
         public int SingleValue { get; private set; }
 
-        // 親子情報
         public OptionItem Parent { get; private set; }
         public List<OptionItem> Children;
 
@@ -104,16 +103,13 @@ namespace TownOfHostL
         // - 直接的な呼び出し
         public event EventHandler<UpdateValueEventArgs> UpdateValueEvent;
 
-        // コンストラクタ
         public OptionItem(string name, int defaultValue, TabGroup tab, bool isSingleValue)
         {
-            // 必須情報の設定
             Name = name;
             DefaultValue = defaultValue;
             Tab = tab;
             IsSingleValue = isSingleValue;
 
-            // 任意情報の初期値設定
             NameColor = Color.white;
             ValueFormat = OptionFormat.None;
             GameMode = CustomGameMode.Standard;
@@ -124,10 +120,8 @@ namespace TownOfHostL
             IsText = false;
             IsFeatureOption = CreatingFeatures;
             Index = _allOptions.Count;
-            // オブジェクト初期化
             Children = new();
 
-            // デフォルト値に設定
             if (this is PresetOptionItem)
             {
                 SingleValue = DefaultValue;
@@ -146,7 +140,6 @@ namespace TownOfHostL
             _allOptions.Add(this);
         }
 
-        // Setter
         public OptionItem Do(Action<OptionItem> action)
         {
             action(this);
@@ -224,17 +217,13 @@ namespace TownOfHostL
         public OptionItem RegisterUpdateValueEvent(EventHandler<UpdateValueEventArgs> handler)
             => Do(i => UpdateValueEvent += handler);
 
-        // 置き換え辞書
         public OptionItem AddReplacement((string key, string value) kvp)
             => Do(i =>
             {
                 ReplacementDictionary ??= new();
                 ReplacementDictionary.Add(kvp.key, kvp.value);
             });
-        public OptionItem RemoveReplacement(string key)
-            => Do(i => ReplacementDictionary?.Remove(key));
 
-        // Getter
         public virtual string GetName(bool disableColor = false, bool colorLighter = false)
         {
             var funcName = funcOptionName?.Invoke();
@@ -331,7 +320,6 @@ namespace TownOfHostL
             Modules.Net.ModClientSync.OnOptionsReloaded();
         }
 
-        // 演算子オーバーロード
         public static OptionItem operator ++(OptionItem item)
             => item.Do(i => i.SetValue(i.CurrentValue + 1));
         public static OptionItem operator --(OptionItem item)
@@ -445,7 +433,6 @@ namespace TownOfHostL
             return byKey != null && byKey.TryGetValue(key, out option);
         }
 
-        // 全体操作用
         public static void SwitchPreset(int newPreset)
         {
             CurrentPreset = Math.Clamp(newPreset, 0, NumPresets - 1);
@@ -453,7 +440,6 @@ namespace TownOfHostL
             SettingsUI.SettingsPages.RefreshAllSafe();
         }
 
-        // EventArgs
         private void CallUpdateValueEvent(int beforeValue, int currentValue)
         {
             if (UpdateValueEvent == null) return;

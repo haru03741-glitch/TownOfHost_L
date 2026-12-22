@@ -43,32 +43,6 @@ namespace TownOfHostL
             CantWinPlayerIds = new();
             winners = new();
         }
-        public static void ClearWinners()
-        {
-            WinnerRoles.Clear();
-            WinnerIds.Clear();
-            NeutralWinnerIds.Clear();
-            CantWinPlayerIds.Clear();
-            winners.Clear();
-        }
-        /// <summary><para>WinnerTeamに値を代入します。</para><para>すでに代入されている場合、AdditionalWinnerRolesに追加します。</para></summary>
-        public static void SetWinnerOrAdditonalWinner(CustomWinner winner)
-        {
-            if (WinnerTeam == CustomWinner.Default)
-            {
-                WinnerTeam = winner;
-                winners.Add(winner);
-            }
-            else AdditionalWinnerRoles.Add((CustomRoles)winner);
-        }
-        /// <summary><para>WinnerTeamに値を代入します。</para><para>すでに代入されている場合、既存の値をAdditionalWinnerRolesに追加してから代入します。</para></summary>
-        public static void ShiftWinnerAndSetWinner(CustomWinner winner)
-        {
-            if (WinnerTeam != CustomWinner.Default)
-                AdditionalWinnerRoles.Add((CustomRoles)WinnerTeam);
-            WinnerTeam = winner;
-            winners.Add(winner);
-        }
         /// <summary><para>既存の値をすべて削除してから、WinnerTeamに値を代入します。</para></summary>
         public static void ResetAndSetWinner(CustomWinner winner)
         {

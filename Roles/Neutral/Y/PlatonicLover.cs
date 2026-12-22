@@ -86,7 +86,6 @@ public sealed class PlatonicLover : RoleBase, IKiller
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // ガード持ちに関わらず能力発動する直接キル役職
 
         isMadeLover = true;
         killer.RpcProtectedMurderPlayer(target);

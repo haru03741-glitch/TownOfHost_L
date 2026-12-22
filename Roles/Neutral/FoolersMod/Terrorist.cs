@@ -40,7 +40,6 @@ public sealed class Terrorist : RoleBase
     private static void SetupOptionItem()
     {
         OptionCanSuicideWin = BooleanOptionItem.Create(RoleInfo, OptionName.CanTerroristSuicideWin, false, false);
-        // 20-23を使用
         Tasks = Options.OverrideTasksData.Create(RoleInfo);
     }
 

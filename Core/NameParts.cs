@@ -21,7 +21,6 @@ namespace TownOfHostL.Core;
 /// </summary>
 public static class NameParts
 {
-    /// <summary>名前の後ろに付けるマーク</summary>
     public static StringBuilder AppendMark(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
         sb.Append(seer.GetRoleClass()?.GetMark(seer, seen, isMeeting));

@@ -39,7 +39,6 @@ public class SimpleButton
         HoverSprite = Button.activeSprites.GetComponent<SpriteRenderer>();
         buttonCollider = Button.GetComponent<BoxCollider2D>();
 
-        // ラベルをセンタリング
         var container = Label.transform.parent;
         Object.Destroy(Label.GetComponent<AspectPosition>());
         container.SetLocalX(0f);
@@ -98,20 +97,17 @@ public class SimpleButton
         {
             return;
         }
-        // 複製
         baseButton = Object.Instantiate(passiveButton);
         var label = baseButton.transform.Find("FontPlacer/Text_TMP").GetComponent<TextMeshPro>();
         baseButton.gameObject.SetActive(false);
         // シーン切替時に破棄されないようにする
         Object.DontDestroyOnLoad(baseButton);
         baseButton.name = "TOH_SimpleButtonBase";
-        // 不要なコンポーネントを無効化
         Object.Destroy(baseButton.GetComponent<AspectPosition>());
         label.DestroyTranslator();
         label.fontSize = label.fontSizeMax = label.fontSizeMin = 3.5f;
         label.enableWordWrapping = false;
         label.text = "TOH SIMPLE BUTTON BASE";
-        // 当たり判定がズレてるのを直す
         var buttonCollider = baseButton.GetComponent<BoxCollider2D>();
         buttonCollider.offset = new(0f, 0f);
         baseButton.OnClick = new();

@@ -96,7 +96,6 @@ public static class BugReport
         }, 1f, "");
     }
 
-    /// <summary>報告を残して送る。送った人の名前を返す</summary>
     static string Submit(PlayerControl pc, string text, IReadOnlyList<string> files, bool isBug, string fcOverride = null)
     {
         var name = pc?.GetPlainName() ?? "?";
@@ -372,7 +371,6 @@ public static class BugReport
         });
     }
 
-    /// <summary>Among Us のバージョン</summary>
     static string GameVersion
     {
         get
@@ -390,10 +388,8 @@ public static class BugReport
         }
     }
 
-    /// <summary>報告に書くバージョン: MOD と Among Us</summary>
     static string Versions => $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit}) / Among Us {GameVersion}{(Platform.Length > 0 ? $" {Platform}" : "")}";
 
-    /// <summary>中継が断った理由を、見せる文に</summary>
     public static string RelayMessage(string error) => error switch
     {
         "too_many" => string.Format(GetString("Report.TooMany"), PerDay),

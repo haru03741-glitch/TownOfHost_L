@@ -54,7 +54,6 @@ public static class Suspect
         }
     }
 
-    /// <summary>票を数える時に、サスペクトへの見えない票を足す</summary>
     public static void AddHiddenVotes(Dictionary<byte, int> votes)
     {
         if (playerIdList.Count == 0) return;

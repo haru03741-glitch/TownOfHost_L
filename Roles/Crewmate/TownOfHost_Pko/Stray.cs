@@ -21,7 +21,6 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
             typeof(Stray),
             player => new Stray(player),
             CustomRoles.Stray,
-            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
             () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 39200,
@@ -41,13 +40,10 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
     }
     static OptionItem OptionKillCool;
     static OptionItem OptionKillCount;
-    // 英雄の設定
     public static OptionItem OptHeroNeedTaskCount;
     public static OptionItem OptHeroFlash;
-    // 罪人の設定
     public static OptionItem OptionNeedToDead;
     public static OptionItem OptionDeathType;
-    // 弔人の設定
     static OptionItem OptionMournerDeadCount;
     public static OptionItem OptionCanSeeRoleCount;
     public static OptionItem OptNeedTaskCount;
@@ -80,14 +76,11 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
             .SetValueFormat(OptionFormat.Times);
         Options.OverrideTasksData.Create(RoleInfo);
 
-        // 英雄
         OptHeroNeedTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.HeroNeedTaskCount, new(1, 255, 1), 5, false)
             .SetValueFormat(OptionFormat.Pieces);
         OptHeroFlash = BooleanOptionItem.Create(RoleInfo, OptionName.HeroKillFlash, true, false);
-        // 罪人
         OptionNeedToDead = BooleanOptionItem.Create(RoleInfo, OptionName.SinnerNeedToDeath, true, false);
         OptionDeathType = StringOptionItem.Create(RoleInfo, OptionName.SinnerDeathType, Enum.GetNames(typeof(DeathType)), 0, false, OptionNeedToDead);
-        // 弔人
         OptionMournerDeadCount = IntegerOptionItem.Create(RoleInfo, OptionName.MournerDeadCount, new(1, 14, 1), 5, false)
             .SetValueFormat(OptionFormat.Players);
         OptNeedTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.MournerNeedTaskCount, new(1, 255, 1), 4, false)
@@ -152,7 +145,6 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
         --KillCount;
         if (KillCount > 0) return;
         var next = CanChangeHero ? CustomRoles.Hero : CustomRoles.Sinner;
-        // キルを済ませてから役職を替える
         _ = After(() =>
         {
             if (Player != null && Player.Is(CustomRoles.Stray)) Player.RpcChangeRole(next);
@@ -190,7 +182,6 @@ public sealed class Hero : RoleBase
     {
         if (Stray.OptHeroFlash.GetBool()) Utils.AllPlayerKillFlash();
     }
-    // 死んだら全員に役職が見える
     public override bool ShowsRoleTo(PlayerControl seer, bool isMeeting) => !Player.IsAlive();
 }
 

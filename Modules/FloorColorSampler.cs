@@ -8,7 +8,6 @@ public static class FloorColorSampler
     private const int Size = 16;
     private static readonly string[] SkipLayers = { "Players", "Ghost", "UI", "Shadow", "KillAnimation" };
 
-    // マスごとに読む画素の数 (1 辺)
     private const int CellPixels = 4;
     // 床として読む画素の透明度の下限。床の上に半透明の物が重なると 1 より小さくなる (2026-11-27 実機で 0.84〜0.89)
     private const float MinAlpha = 0.5f;

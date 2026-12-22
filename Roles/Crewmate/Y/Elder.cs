@@ -58,23 +58,18 @@ public sealed class Elder : RoleBase
         IsUseGuard = false;
     }
 
-    // キル時の処理
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
 
-        // タスク完了時の処理/ガード未使用に関わらず反撃を行う
         if (IsTaskFinished)
         {
-            // killer側も死亡する
             PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.CounterAttack; //死因：反撃
             Kill.Force(target, killer);
             return true;
         }
 
-        // キルガードする。        
         if (!IsUseGuard)
         {
             info.CanKill = false;
@@ -89,7 +84,6 @@ public sealed class Elder : RoleBase
         ChangeRole();
         return true;
     }
-    // 追放時の処理
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
         // 長老でない時は関係ない
@@ -108,7 +102,6 @@ public sealed class Elder : RoleBase
         ChangeRole();
     }
     bool senilityStarted;
-    // 寿命の処理
     public override void OnFixedUpdate(PlayerControl player)
     {
         // 老衰設定でない、または長老が死んでいる時は関係ない
@@ -118,13 +111,10 @@ public sealed class Elder : RoleBase
         // 動けないイントロの間は寿命を減らさない
         if (GameStates.Intro) return;
 
-        // 寿命のカウントダウン
         Lifetime -= Time.fixedDeltaTime;
 
-        // 寿命が尽きたかどうかをチェック
         if (Lifetime <= 0f)
         {
-            // プレイヤーを死亡させる
             MyState.DeathReason = CustomDeathReason.Senility; //死因：老衰
             // 死が届くまでの数フレームに、キルの予約と役職替えを重ねない (死を送れなかった時は次のフレームでもう一度)
             senilityStarted = Kill.Suicide(Player);
@@ -141,10 +131,8 @@ public sealed class Elder : RoleBase
         var crewPlayers = Main.AllAlivePlayerControls.Where(player => player.Is(CustomRoleTypes.Crewmate));
         foreach (var player in crewPlayers)
         {
-            // クルーメイトに変更
             player.RpcSetCustomRole(CustomRoles.Crewmate);
         }
-        // 役職変更を通知
         Utils.NotifyRoles(ForceLoop: true);
         Utils.MarkEveryoneDirtySettings();
     }

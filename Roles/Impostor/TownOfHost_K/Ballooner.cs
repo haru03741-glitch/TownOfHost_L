@@ -92,7 +92,6 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         var distance = Vector2.Distance(OldPosition, player.GetTruePosition());
         l1move += distance;
         OldPosition = player.GetTruePosition();
-        //歩数計の確認
         NowWalkCount += distance;
         if (chargewakl <= NowWalkCount)
         {

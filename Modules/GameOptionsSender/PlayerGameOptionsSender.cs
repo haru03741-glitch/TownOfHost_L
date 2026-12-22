@@ -21,7 +21,6 @@ namespace TownOfHostL.Modules
             AllSenders.OfType<PlayerGameOptionsSender>()
             .Where(sender => sender.player.PlayerId == playerId)
             .ToList().ForEach(sender => sender.SetDirty());
-        /// <summary>この人へまだ送っていない設定の変更があるか</summary>
         public static bool HasPending(byte playerId)
         {
             foreach (var sender in AllSenders)

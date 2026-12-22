@@ -90,16 +90,12 @@ public static class IntroRolePage
         generation++;
     }
 
-    /// <summary>この人の 3 枚目が予定されているか、出ている</summary>
     public static bool IsPlanned(byte playerId) => planned.Contains(playerId);
 
-    /// <summary>まだ終わっていない 3 枚目があるか</summary>
     public static bool AnyPlanned => planned.Count > 0;
 
-    /// <summary>この人の画面の名前を、3 枚目が使っている間か</summary>
     public static bool HoldsNames(byte seerId) => showing.Contains(seerId) && GameStates.IsInGame && !GameStates.IsMeeting;
 
-    /// <summary>全員宛ての着替えを待たせる間か</summary>
     public static bool HoldsOutfits
         => showing.Count > 0 && GameStates.IsInGame && !GameStates.IsMeeting && Time.realtimeSinceStartup < plannedAt + MaxOutfitHold;
 
@@ -128,7 +124,6 @@ public static class IntroRolePage
             || AntiBlackout.IsCached || AntiBlackout.IsRevertPending
             || Flashlight.IsHolding(pc.PlayerId) || GameManagerWindow.InWindow;
 
-    /// <summary>3 枚目を出している人の画面での、target の名前</summary>
     public static string PageName(PlayerControl seer, PlayerControl target)
     {
         ResendSoon(seer.PlayerId);
@@ -147,7 +142,6 @@ public static class IntroRolePage
         });
     }
 
-    /// <summary>全員に出す設定か</summary>
     public static bool ForEveryone => Enabled != null && Enabled.GetValue() == 2;
 
     /// <summary>3 枚目を予定する。出せない人 (MOD の客・エアシップなど) なら何もせず false</summary>
@@ -209,7 +203,6 @@ public static class IntroRolePage
         => pc.Data != null && !pc.Data.Disconnected && pc.IsAlive() && pc.GetClientId() >= 0
             && GameStates.IsInGame && !GameEndChecker.BlocksRoleSend && !IsBusy(pc);
 
-    // 影を消し、歩けなくする
     private static void Show(PlayerControl pc)
     {
         showing.Add(pc.PlayerId);
@@ -287,7 +280,6 @@ public static class IntroRolePage
         catch (Exception ex) { Logger.Exception(ex, Tag); }
     }
 
-    /// <summary>死んだ人の 3 枚目は、すぐにやめる</summary>
     public static void OnDied(PlayerControl pc)
     {
         if (showing.Contains(pc.PlayerId) || planned.Contains(pc.PlayerId)) Cancel(pc.PlayerId);
@@ -357,7 +349,6 @@ public static class IntroRolePage
 
     // 文字の大きさ 100% の 1 字の幅 (画面の高さを 180 とした時)
     private const float EmAt100 = 5.04f;
-    // 持ち上げない文の下端
     private const float BaseLine = 416f;
     // 1 行の幅の上限 (4:3 の画面でも収まる幅)
     private const float MaxLineWidth = 230f;

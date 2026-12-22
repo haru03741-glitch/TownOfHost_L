@@ -28,7 +28,6 @@ public static class VanillaHnsHiddenSeeker
     public static IEnumerable<string> SeekerNames
         => seekers.Select(id => Players.ById(id)?.Data?.PlayerName).Where(n => n != null);
 
-    /// <summary>試合中に鬼になった人・鬼をやめた人を覚え直す。</summary>
     internal static void OnTurned(PlayerControl pc)
     {
         if (!Enabled) return;

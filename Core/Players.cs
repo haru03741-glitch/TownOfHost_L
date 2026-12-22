@@ -43,10 +43,8 @@ public static class Players
             if (NativeObject.IsAlive(pc)) yield return pc;
     }
 
-    /// <summary>生きている人。生死は走査した時点で判定する。</summary>
     public static IEnumerable<PlayerControl> Alive => All.Where(isAlive);
 
-    /// <summary>死んでいる人。生死は走査した時点で判定する。</summary>
     public static IEnumerable<PlayerControl> Dead => All.Where(isDead);
 
     public static int Count => All.Count();

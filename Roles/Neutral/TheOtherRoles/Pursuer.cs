@@ -48,7 +48,6 @@ public sealed class Pursuer : RoleBase, IAdditionalWinner
 
         if (guardCount <= 0) return true;
 
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
 
         info.CanKill = false;

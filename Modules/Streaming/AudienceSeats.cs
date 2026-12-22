@@ -112,16 +112,6 @@ sealed class AudienceSeats
     /// <summary>前の札の範囲 (画面の画素・下から)。押すと板を畳む</summary>
     public Area SignRect => new(left + BenchWidth * 0.5f - 62f * s, floor - 51f * s, 124f * s, 30f * s);
 
-    public int Occupied
-    {
-        get
-        {
-            var n = 0;
-            foreach (var seat in seats) if (seat != null) n++;
-            return n;
-        }
-    }
-
     // ===== コメントを受ける =====
 
     public void OnArrived(StreamHub.Entry e, float now)
@@ -198,11 +188,9 @@ sealed class AudienceSeats
 
     static bool Walking(Seat seat, float now) => now - seat.WalkStart < seat.WalkSeconds;
 
-    /// <summary>頭の上の高さ</summary>
     float CrewTop(Seat seat, int i, float now)
     {
         var y = SeatFloor(i) + CrewHeight;
-        // 歩いている間は一歩ごとに上下する
         var w = now - seat.WalkStart;
         if (w < seat.WalkSeconds) y += Fx.Abs(Fx.Sin(w * Fx.PI * StepsPerSecond)) * 5f * s;
         var h = (now - seat.HopStart) / HopSeconds;
@@ -223,7 +211,6 @@ sealed class AudienceSeats
         return x;
     }
 
-    // 座っている間の仕草を時々選ぶ
     static void TickFidget(Seat seat, float now)
     {
         if (Walking(seat, now)) return;
@@ -256,7 +243,6 @@ sealed class AudienceSeats
         };
     }
 
-    // 向き: 歩いている間は進む方向、きょろきょろの間は反対を向く
     static bool FacesLeft(Seat seat, float now)
     {
         if (Walking(seat, now)) return seat.WalkFrom > 0f;
@@ -318,7 +304,6 @@ sealed class AudienceSeats
             var top = CrewTop(seat, i, now);
             var cx = CrewX(seat, i, now);
             var cy = top - CrewHeight * 0.5f;
-            // 後列は前列より奥
             var z = i < FrontSeats ? -0.2f : -0.1f;
             var tf = seat.Tf;
             tf.localPosition = space.Px(cx, cy, z);
@@ -541,7 +526,6 @@ sealed class AudienceSeats
         }
         if (n > MaxBubbles) n = MaxBubbles;
 
-        // 出さなくなった人の吹き出しを返す
         for (var i = 0; i < MaxSeats; i++)
         {
             var seat = seats[i];
@@ -554,7 +538,6 @@ sealed class AudienceSeats
 
         var dt = Fx.Min(Time.unscaledDeltaTime, 0.1f);
         var gap = 8f * s;
-        // 後列の頭の上から積む
         var cursor = floor + RowLift * s + CrewHeight + 24f * s;
         for (var j = 0; j < n; j++)
         {
@@ -573,7 +556,6 @@ sealed class AudienceSeats
 
             var t = now - seat.BubbleStart;
             var alpha = t > BubbleSeconds - BubbleFade ? (BubbleSeconds - t) / BubbleFade : Fx.Min(1f, t / 0.12f);
-            // 上限で押し出されかけている一番古い物は薄くする
             if (j == n - 1 && n == MaxBubbles) alpha *= 0.55f;
             Place(space, b, seat.BubbleY, CrewX(seat, i, now), CrewTop(seat, i, now), alpha, j);
         }

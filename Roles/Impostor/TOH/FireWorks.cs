@@ -144,7 +144,6 @@ public sealed class FireWorks : RoleBase, IImpostor
 
                             if (fireTarget == Player)
                             {
-                                //自分は後回し
                                 suicide = true;
                             }
                             else

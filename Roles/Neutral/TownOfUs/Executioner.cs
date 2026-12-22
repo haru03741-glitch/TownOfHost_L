@@ -71,7 +71,6 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
 
     public override void Add()
     {
-        //ターゲット割り当て
         if (!AmongUsClient.Instance.AmHost) return;
 
         var playerId = Player.PlayerId;

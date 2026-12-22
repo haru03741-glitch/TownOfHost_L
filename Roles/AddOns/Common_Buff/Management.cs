@@ -50,10 +50,8 @@ public static class Management
         seen ??= seer;
         if (seer != seen) return "";
 
-        // タスクステート取得
         (int completetask, int alltask) = Utils.GetTasksState();
 
-        // 全体タスク数が見えるか
         bool Value(string name) => AddOnValues.Bool(seer, CustomRoles.Management, name);
         bool canSee = (isForMeeting || !seer.IsAlive() || SeeNowtask && !Value(AddOnValues.MeetingOnly))
             && (Value(AddOnValues.ActiveComms) || !Utils.IsActive(SystemTypes.Comms));
@@ -63,7 +61,6 @@ public static class Management
             if (Value(AddOnValues.Rough)) percent = Mathf.RoundToInt(percent / 10f) * 10;
             return Utils.ColorString(Color.cyan, $"({(canSee ? percent.ToString() : "?")}%)");
         }
-        // 表示する現在のタスク数
         string nowtask = canSee ? completetask.ToString() : "?";
 
         return Utils.ColorString(Color.cyan, $"({nowtask}/{alltask})");

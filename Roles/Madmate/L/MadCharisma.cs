@@ -119,7 +119,6 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // 梯子・ジップライン・昇降機から降りるのを待つ長さ
     private const float WaitForLanding = 12f;
 
     // 梯子・ジップライン・昇降機の途中は飛ばせないので、降りてから飛ばす

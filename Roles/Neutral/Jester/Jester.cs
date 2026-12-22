@@ -34,7 +34,6 @@ public sealed class Jester : RoleBase
         OptionRequireTask = BooleanOptionItem.Create(RoleInfo, OptionName.JesterRequireTask, false, false);
         Options.OverrideTasksData.Create(RoleInfo, OptionRequireTask);
     }
-    /// <summary>タスクの一覧の頭に「偽のタスク」と出すか</summary>
     public static bool TasksAreFake => !RequiresTasks;
     public override void ApplyGameOptions(AmongUs.GameOptions.IGameOptions opt)
     {

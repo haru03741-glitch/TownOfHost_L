@@ -59,7 +59,6 @@ public static class BountyGuesser
     public static void Add(byte playerId)
     {
         if (!playerIdList.Contains(playerId)) playerIdList.Add(playerId);
-        // 付いた時に最初の標的を決めておく
         if (AmongUsClient.Instance.AmHost) ResetTarget(playerId);
     }
 
@@ -189,7 +188,6 @@ public static class BountyGuesser
 
         if (guessed.PlayerId == targetId)
         {
-            // 当たり: 会議の後のキルクールを短くする
             pendingCooldown[pc.PlayerId] = SuccessKillCooldown.GetFloat();
             Reply(pc, string.Format(GetString("BountyGuesserSuccess"), guessed.GetRealName()));
             Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()}: バウンティの推測が当たった ({guessed.GetNameWithRole().RemoveHtmlTags()})", "BountyGuesser");
@@ -200,7 +198,6 @@ public static class BountyGuesser
         }
         else
         {
-            // 外れ: 自分が死ぬ
             Reply(pc, GetString("BountyGuesserFail"));
             Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()}: バウンティの推測が外れて自害", "BountyGuesser");
             MeetingDeath(pc, pc, CustomDeathReason.Misfire);

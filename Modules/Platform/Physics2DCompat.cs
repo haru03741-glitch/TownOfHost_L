@@ -20,7 +20,6 @@ public static class Physics2DCompat
         4294967295, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295,
     };
 
-    /// <summary>その層とぶつかる層のビット</summary>
     public static int LayerCollisionMask(int layer)
     {
 #if ANDROID

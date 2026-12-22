@@ -142,7 +142,6 @@ public static class ChargeAura
                 (done ??= new()).Add(id);
                 continue;
             }
-            // 自前の演出で描く人の画面からは隠す
             if (Options.ClientEffects?.GetBool() == true)
             {
                 uint netId = a.Cno.NetId;
@@ -196,7 +195,6 @@ public static class ChargeAura
     };
     private const int CannonCells = 11;
 
-    // 星
     private static readonly string[] Star =
     {
         "....s....",

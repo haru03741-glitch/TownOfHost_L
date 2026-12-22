@@ -155,7 +155,6 @@ public static class PlayerWalker
         SendCancel(pc);
     }
 
-    // 電文に入れるペットの位置。受けた画面のペットはここへ移る
     private static Vector2 PetSpot(PlayerControl pc, Vector2 fallback)
     {
         try

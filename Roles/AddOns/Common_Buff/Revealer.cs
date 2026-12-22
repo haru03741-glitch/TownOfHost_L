@@ -45,14 +45,12 @@ public static class Revealer
             playerIdList.Add(playerId);
     }
 
-    /// <summary>追放された時。追放の画面に役職を出すのは <see cref="Modules.ExileScreenText"/> が受け持つ</summary>
     public static void OnExiled(PlayerControl pc)
     {
         if (pc == null || !pc.Is(CustomRoles.Revealer)) return;
         pendingRevealList.Add(pc.PlayerId);
     }
 
-    /// <summary>seen の役職名を、全員に見せるか</summary>
     public static bool ShowsRoleTo(PlayerControl seen)
         => seen.Is(CustomRoles.Revealer) && SeenIdList.Contains(seen.PlayerId);
 

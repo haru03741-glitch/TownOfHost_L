@@ -139,7 +139,6 @@ public partial class FilterOptionItem : StringOptionItem
     }
     public override string GetString()
     {
-        // まとめて 1 行で出す枠の 1 つ目は、全部の枠を並べる
         if (LinkJoiner != null && Linked != null && Linked.Count > 0 && Linked[0] == this)
         {
             if (Linked.TrueForAll(o => o.GetRole() is CustomRoles.NotAssigned)) return Translator.GetString("Unsettled");
@@ -169,7 +168,6 @@ public partial class FilterOptionItem : StringOptionItem
     }
     public override void SetValue(int value, bool doSync = true)
     {
-        // 選べない役職は飛ばして、押した向きに進める
         var current = GetValue();
         var step = value >= current ? 1 : -1;
         if (value == 0 && current == Sele.Count - 1) step = 1;

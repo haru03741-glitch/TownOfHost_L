@@ -51,25 +51,6 @@ internal static class MenuArt
         return sp;
     }
 
-    // 虫眼鏡 (幅 0.3 単位)
-    public static Sprite Glass()
-    {
-        if (_glass) return _glass;
-        _glassTex = Bake(32, (x, y) =>
-        {
-            // 輪 (中心 (13,19)・半径 9・太さ 3.2) と、右下へ伸びる柄
-            float dx = x - 13f, dy = y - 19f;
-            float ring = Math.Abs(MathF.Sqrt(dx * dx + dy * dy) - 9f) - 1.6f;
-            float t = Math.Clamp(((x - 19f) - (y - 13f)) / 16f, 0f, 1f);
-            float hx = x - (19f + 8f * t), hy = y - (13f - 8f * t);
-            float handle = MathF.Sqrt(hx * hx + hy * hy) - 2.2f;
-            return Math.Min(ring, handle);
-        });
-        _glass = Sprite.Create(_glassTex, new Rect(0, 0, 32, 32), new Vector2(0.5f, 0.5f), 32f / 0.3f);
-        _glass.hideFlags = HideFlags.DontUnloadUnusedAsset;
-        return _glass;
-    }
-
     // スクロールする欄の中に置く板のマテリアル。本編の行の背景 (層ごとに切り抜く) を 1 回だけ写して使い回す
     public static Material Masked(SpriteRenderer vanillaMasked)
     {
@@ -98,7 +79,6 @@ internal static class MenuArt
     private static Texture2D RoundTex()
     {
         if (_roundTex) return _roundTex;
-        // 中央 8 画素は平ら・四隅は半径 28 の四分円
         const float lo = Radius, hi = Size - Radius;
         _roundTex = Bake(Size, (x, y) =>
         {

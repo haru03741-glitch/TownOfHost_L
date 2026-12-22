@@ -52,7 +52,6 @@ public static class VanillaHnsMimic
             if (hiding && Now < t) continue;
             until.Remove(id);
             readyAt[id] = Now + Options.VanillaHnsMimicCooldown.GetInt();
-            // 鬼になった人・死んだ人の変装は、役職を替えた時に外れている
             if (hiding) VanillaHnsRoleSwap.Disguise(pc, false);
         }
     }

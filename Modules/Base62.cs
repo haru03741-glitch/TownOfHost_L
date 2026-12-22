@@ -5,51 +5,10 @@ using System.Text;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 62進数 整数を短縮して扱える
-/// </summary>
 public static class Base62
 {
     private const string Chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-    /// <summary>
-    /// 整数を62進文字列に変換します
-    /// </summary>
-    /// <param name="number">変換したい数</param>
-    /// <returns>変換された文字列</returns>
-    public static string ToBase62(int number)
-    {
-        if (number == 0)
-        {
-            return "0";
-        }
-
-        var isNegative = number < 0;
-        if (isNegative)
-        {
-            number *= -1;
-        }
-
-        var stack = new Stack<char>();
-        do
-        {
-            var remainder = number % 62;
-            stack.Push(Chars[remainder]);
-            number /= 62;
-        }
-        while (number > 0);
-        var resultBuilder = new StringBuilder(stack.Count);
-        if (isNegative)
-        {
-            resultBuilder.Append('-');
-        }
-        // 最後に入れたものから順に追加
-        foreach (var c in stack)
-        {
-            resultBuilder.Append(c);
-        }
-        return resultBuilder.ToString();
-    }
     /// <summary>
     /// 62進文字列を<see cref="int"/>に変換します
     /// </summary>

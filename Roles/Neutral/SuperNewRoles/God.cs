@@ -94,7 +94,6 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner, IDeathRe
                           (!taskCompleteToWin || (OptionTaskCount.GetInt() > 0 ? p.GetPlayerTaskState().HasCompletedEnoughCountOfTasks(OptionTaskCount.GetInt()) : p.GetPlayerTaskState().IsTaskFinished)));
     }
 
-    // コミュ
     bool ISystemTypeUpdateHook.UpdateHudOverrideSystem(HudOverrideSystemType switchSystem, byte amount)
     {
         if ((amount & HudOverrideSystemType.DamageBit) <= 0) return !OptionCantFixComms.GetBool();
@@ -106,17 +105,14 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner, IDeathRe
         if (tags == HqHudSystemType.Tags.FixBit) return !OptionCantFixComms.GetBool();
         return true;
     }
-    // 停電
     bool ISystemTypeUpdateHook.UpdateSwitchSystem(SwitchSystem switchSystem, byte amount)
     {
         return !OptionCantFixLights.GetBool();
     }
-    // O2
     bool ISystemTypeUpdateHook.UpdateLifeSuppSystem(LifeSuppSystemType switchSystem, byte amount)
     {
         return !OptionCantFixReactor.GetBool();
     }
-    // リアクター
     bool ISystemTypeUpdateHook.UpdateReactorSystem(ReactorSystemType switchSystem, byte amount)
     {
         return !OptionCantFixReactor.GetBool();

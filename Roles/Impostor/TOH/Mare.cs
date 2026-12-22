@@ -92,7 +92,6 @@ public sealed class Mare : RoleBase, IImpostor
         {
             if (!Utils.IsActive(SystemTypes.Electrical))
             {
-                //停電解除されたらキルモード解除
                 ActivateKill(false);
             }
         }

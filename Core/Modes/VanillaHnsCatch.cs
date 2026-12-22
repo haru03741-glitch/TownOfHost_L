@@ -36,7 +36,6 @@ public static class VanillaHnsCatch
         recoverUntil.Clear();
     }
 
-    /// <summary>試合中に鬼になった人への知らせと支度。</summary>
     internal static void OnBecameSeeker(PlayerControl pc, RoleTypes role)
     {
         lockedUntil[pc.PlayerId] = Now + Grace;
@@ -124,7 +123,6 @@ public static class VanillaHnsCatch
                 if (target.inVent || target.inMovingPlat || target.onLadder || __instance.inVent) return true;
                 if (VanillaHideAndSeekRoles.RoleOf(target.PlayerId) == CustomRoles.HASTroll) return true;
                 if (__instance.Data.RoleType == RoleTypes.Phantom && VanillaHnsAbilities.InUse(__instance.PlayerId)) return true;
-                // 増え鬼の最後の 1 人
                 if (Spread && Players.All.Count(VanillaHnsRoleSwap.IsLivingHider) <= 1) return true;
                 caught = true;
                 if (!Tag) Recover(__instance);

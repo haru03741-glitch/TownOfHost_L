@@ -283,7 +283,6 @@ class SelectRolesPatch
             AllPlayers.Add(pc);
         }
 
-        // GM割り当て
         if (Options.EnableGM.GetBool())
         {
             AllPlayers.RemoveAll(x => x == PlayerControl.LocalPlayer);
@@ -463,7 +462,6 @@ class SelectRolesPatch
             AssignCustomRolesFromList(role, baseRoleList);
         }
 
-        // Random-Addon
         List<PlayerControl> allPlayersbySub = new();
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -479,7 +477,6 @@ class SelectRolesPatch
             if (info.AssignAtRandom) AssignCustomSubRolesDuplicatable(info.Role, allPlayersbySub);
         }
 
-        // 役職ごとに付ける属性
         RoleAddAddons.GrantAll();
 
         SuddenDeath.BeforeCreateInstance();
@@ -1125,7 +1122,6 @@ public static class StandardIntroHelper
 
                 if (roleInfo?.IsDesyncImpostor ?? false) continue;
                 if (SuddenDeath.Active) continue;
-                // まだイントロの続きの人の本当の基底は、その終わりに送る
                 if (IntroSelfRole.IsPending(pc)) continue;
 
                 var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;

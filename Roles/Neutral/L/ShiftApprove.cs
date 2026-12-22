@@ -129,7 +129,6 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // 会議の時の陣営で固める
     public override void OnStartMeeting()
     {
         fixedSide = side;

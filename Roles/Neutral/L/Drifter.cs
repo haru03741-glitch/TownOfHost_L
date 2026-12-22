@@ -123,7 +123,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         timer -= dt;
         if (timer <= 0f)
         {
-            // ベントやはしごの中では流さず、出てくるのを少し待つ
             if (Player.inVent || Player.onLadder || Player.inMovingPlat) { timer = 1f; return; }
             Drift(GetString("DrifterDrifted"));
             timer = Mathf.Max(OptionInterval.GetFloat(), 5f); // 0 を選んでも、毎フレーム流して送信をあふれさせない
@@ -155,7 +154,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         if (Done && OptionWinMode.GetValue() == WinSolo) WinNow();
     }
 
-    /// <summary>ランダムなベントの所へ流す</summary>
     private bool Drift(string message)
     {
         var vents = ShipStatus.Instance?.AllVents;

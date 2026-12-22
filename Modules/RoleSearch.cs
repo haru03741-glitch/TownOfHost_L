@@ -220,7 +220,6 @@ public static class RoleSearch
 
     private static Dictionary<CustomRoles, string[]> normalizedAliases;
 
-    /// <summary>役職の別名を揃えた形で返す</summary>
     public static IEnumerable<string> NormalizedAliases(CustomRoles role)
     {
         normalizedAliases ??= Aliases.ToDictionary(kv => kv.Key, kv => kv.Value.Select(Normalize).Where(a => a.Length > 0).ToArray());

@@ -87,7 +87,6 @@ public sealed class StrayWolf : RoleBase, IImpostor
             }
         }
 
-        // ガード
         killer.RpcProtectedMurderPlayer(target);
         target.RpcProtectedMurderPlayer(target);
         NameColorManager.Add(killer.PlayerId, target.PlayerId);
@@ -104,7 +103,6 @@ public sealed class StrayWolf : RoleBase, IImpostor
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
         if (!killer.Is(CustomRoleTypes.Impostor)) return true;  //インポスターじゃないならそのままtrueで返す
         if (GetKillModes() == KillMode.Always) return true;  //ガードしないのでそのままtrueで返す
@@ -120,7 +118,6 @@ public sealed class StrayWolf : RoleBase, IImpostor
             }
         }
 
-        // ガード
         killer.RpcProtectedMurderPlayer(target);
         target.RpcProtectedMurderPlayer(target);
         NameColorManager.Add(killer.PlayerId, target.PlayerId);

@@ -159,7 +159,6 @@ public sealed class Pusher : RoleBase, IImpostor, IUsePhantomButton
         var pos = (Vector2)target.transform.position;
         foreach (var spot in spots)
         {
-            // スケルドの位置は反転前の船で測った物
             if (Vector2.Distance(GameMap.Fix(spot.Position), pos) > spot.Radius) continue;
             pushPos = GameMap.Fix(spot.PushPosition);
             return true;

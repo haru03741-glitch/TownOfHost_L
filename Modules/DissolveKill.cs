@@ -121,7 +121,6 @@ public static class DissolveKill
         var client = AmongUsClient.Instance;
         if (killer == null || target == null || client == null || !client.AmHost) return;
         if (!GameStates.IsInTask || GameStates.IsMeeting) return;
-        // 本物のヴァイパーは、見る人ごとのヴァイパー化を別の所で送る
         if (killer.Is(RoleTypes.Viper)) return;
 
         var seers = new List<(PlayerControl Seer, int ClientId, RoleTypes Was)>();

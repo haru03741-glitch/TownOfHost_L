@@ -56,9 +56,7 @@ public static class MeetingDisplayText
         Add(Revenge());
         return lines;
     }
-    // 日数の色 (水色)
     private const string DayColor = "#8fdcff";
-    /// <summary>会議の理由の頭の印。色は会議を開いた人などの色</summary>
     private static string Mark(UnityEngine.Color color) => Utils.ColorString(color, "■") + " ";
 
     private static string Reason()
@@ -80,7 +78,6 @@ public static class MeetingDisplayText
             UnityEngine.Color color = Main.PlayerColors.TryGetValue(dead.PlayerId, out var c) ? c : UnityEngine.Color.white;
             body = string.Format(GetString("MDisplay.ReportBody"), Utils.ColorString(color, name));
         }
-        // 印は会議を開いた人の色
         var reporter = ReportDeadBodyPatch.reporter;
         UnityEngine.Color star = reporter != null && Main.PlayerColors.TryGetValue(reporter.PlayerId, out var rc) ? rc : UnityEngine.Color.white;
         return $"{Mark(star)}<color=#ffffff>{body}</color>";

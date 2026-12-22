@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using HarmonyLib;
 using TownOfHostL.SettingsUI;
 
@@ -7,7 +6,7 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// ロビーの部屋情報の欄 (最大人数・プリセット・プライバシー) の「プリセット」に、本編の「カスタム」の代わりに TOHL のプリセットの名前を出す。
-///   今の値と同じ保存プリセット (設定画面の「プリセット」の頁で保存した物) があればその名前、無ければ選んでいる番号のプリセットの名前 (付けた名前か「プリセット1」など)。
+///   今の値と同じ保存プリセット (設定画面の「プリセット」の頁で保存した物) があればその名前を出し、無ければ本編の字のままにする。
 /// 保存プリセットとの照らし合わせはファイルを読むので、欄が見えている間だけ、間を空けて行う。
 /// </summary>
 public static class LobbyPresetLabel
@@ -15,24 +14,22 @@ public static class LobbyPresetLabel
     static string matched;      // 今の値と同じ保存プリセット (無ければ null)
     static float nextCheck, nextScan;
     static string shown;
-
-    static string SlotName()
-    {
-        var item = OptionItem.AllOptions.FirstOrDefault(o => o is PresetOptionItem);
-        return item?.GetString();
-    }
+    static int lastState;
 
     static void Recheck()
     {
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (now < nextCheck) return;
         nextCheck = now + 1.5f;
+        // 設定も保存したプリセットも前に照らした時のままなら、ファイルを読み直さない
+        int state = PresetStore.State();
+        if (state == lastState && nextScan > 0f) return;
         // 前に合っていた物がまだ合っているなら、それだけ見る
-        if (matched != null && PresetStore.Matches(matched)) return;
+        if (matched != null && PresetStore.Matches(matched)) { lastState = state; return; }
         matched = null;
-        // 全部を読むのは間を長く空ける
         if (now < nextScan) return;
         nextScan = now + 6f;
+        lastState = state;
         foreach (var n in PresetStore.Names())
             if (PresetStore.Matches(n)) { matched = n; break; }
     }
@@ -56,7 +53,7 @@ public static class LobbyPresetLabel
                 if (!text || !text.gameObject.activeInHierarchy) return;
                 if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
                 Recheck();
-                string name = matched ?? SlotName();
+                string name = matched;
                 if (string.IsNullOrEmpty(name)) return;
                 if (shown != name || text.text != name)
                 {

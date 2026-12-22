@@ -136,12 +136,10 @@ namespace TownOfHostL
                     update = true;
                     continue;
                 }
-                //対象の方角ベクトルを取る
                 var dir = target.transform.position - seer.transform.position;
                 int index;
                 if (dir.magnitude < 2)
                 {
-                    //近い時はドット表示
                     index = 8;
                 }
                 else

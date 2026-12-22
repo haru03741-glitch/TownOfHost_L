@@ -108,7 +108,6 @@ public static class NumberOptionPatch
     [HarmonyPatch(nameof(NumberOption.Increase)), HarmonyPrefix]
     public static bool IncreasePrefix(NumberOption __instance)
     {
-        // Shift押しながらの値更新
         if (Input.GetKey(KeyCode.LeftShift))
         {
             __instance.Value = __instance.Value + (__instance.Increment * 5);
@@ -134,7 +133,6 @@ public static class NumberOptionPatch
     [HarmonyPatch(nameof(NumberOption.Decrease)), HarmonyPrefix]
     public static bool DecreasePrefix(NumberOption __instance)
     {
-        // Shift押しながらの値更新
         if (Input.GetKey(KeyCode.LeftShift))
         {
             __instance.Value = __instance.Value - (__instance.Increment * 5);
@@ -170,7 +168,6 @@ public static class StringOptionPatch
     [HarmonyPatch(nameof(StringOption.Increase)), HarmonyPrefix]
     public static bool IncreasePrefix(StringOption __instance)
     {
-        // Shift押しながらの値更新
         if (Input.GetKey(KeyCode.LeftShift))
         {
             __instance.Value = __instance.Value + 5;
@@ -196,7 +193,6 @@ public static class StringOptionPatch
     [HarmonyPatch(nameof(StringOption.Decrease)), HarmonyPrefix]
     public static bool DecreasePrefix(StringOption __instance)
     {
-        // Shift押しながらの値更新
         if (Input.GetKey(KeyCode.LeftShift))
         {
             __instance.Value = __instance.Value - 5;

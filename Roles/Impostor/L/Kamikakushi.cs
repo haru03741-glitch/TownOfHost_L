@@ -40,7 +40,6 @@ public sealed class Kamikakushi : RoleBase, IImpostor
         KamikakushiDuration,
     }
 
-    // 吸い込めなかった時に、名前の下へ出す知らせを消す時刻
     private float failNoticeUntil;
 
     private static void SetupOptionItem()

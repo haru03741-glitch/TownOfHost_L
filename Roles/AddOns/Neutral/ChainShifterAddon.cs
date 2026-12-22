@@ -15,8 +15,6 @@ public static class ChainShifterAddon
         flags: RoleFlags.FirstWriteAddOn | RoleFlags.TasksNotCountedForWin | RoleFlags.NeverWins | RoleFlags.NotRevengeTarget,
         standsFor: CustomRoles.ChainShifter);
 
-    //public static Color RoleColor = Utils.GetRoleColor(CustomRoles.ChainShifter);
-
     private static Dictionary<byte, float> ShiftInfo = new();
 
     private static byte prePlayerId = byte.MaxValue;
@@ -52,7 +50,6 @@ public static class ChainShifterAddon
         postMeetingTime = 0f;
         shiftActive = false;
 
-        //他視点用のメソッド登録
         CustomRoleManager.OnFixedUpdateOthers.Add(OnFixedUpdateOthers);
         CustomRoleManager.OnMurderPlayerOthers.Add(OnMurderPlayerOthers);
     }
@@ -115,10 +112,8 @@ public static class ChainShifterAddon
             var distance = Vector3.Distance(player.transform.position, target.transform.position);
             if (distance > ChainShifter.ShiftDistance)
             {
-                //if (time > 0f) Logger.Info($"Chain targetOut time: {time:F2}, distance: {distance:F2}, {Player.name} => {target.name}", "ChainShifterAdd.OnFixedUpdateOthers");
                 continue;
             }
-            //if (time == 0f) Logger.Info($"Chain targetIn distance: {distance:F2}, {Player.name} => {target.name}", "ChainShifterAdd.OnFixedUpdateOthers");
 
             time += Time.fixedDeltaTime;
             if (time >= ChainShifter.ShiftTime)
@@ -193,7 +188,6 @@ public static class ChainShifterAddon
             return;
         }
 
-        //シフト確定
         PlayerState.GetByPlayerId(nowPlayer.PlayerId).RemoveSubRole(CustomRoles.ChainShifterAddon);
         next.RpcSetCustomRole(CustomRoles.ChainShifterAddon);
         Logger.Info($"shift {nowPlayer.name} => {next?.name}", "ChainShifterAdd.ChainShift");

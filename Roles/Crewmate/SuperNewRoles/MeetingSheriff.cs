@@ -272,8 +272,6 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter
 
 
 
-        //ゲッサーがいるなら～
-
         if (Main.AllPlayerControls.Any(pc => pc.Is(CustomRoles.Guesser)))
 
             ChatPushOut.PushOut();

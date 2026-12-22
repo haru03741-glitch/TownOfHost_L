@@ -92,7 +92,6 @@ public static class AddOnList
         }
     }
 
-    /// <summary>設定のタブの、ある見出しの下に並ぶ属性の項目を作る</summary>
     public static void SetupOptions(AddOnGroup group)
     {
         foreach (var info in All)

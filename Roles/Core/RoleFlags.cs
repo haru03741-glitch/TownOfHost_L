@@ -29,9 +29,7 @@ public enum RoleFlags : ulong
     OtherAddOn = 1UL << 8,
     /// <summary>役職名の表示で、省略せず先頭に書く属性</summary>
     FirstWriteAddOn = 1UL << 9,
-    /// <summary>キルボタンをキル以外の効果に使う役職</summary>
     DirectKill = 1UL << 10,
-    /// <summary>トップに載せる新役職</summary>
     NewRole = 1UL << 11,
     CCLeader = 1UL << 12,
     CCColorCat = 1UL << 13,
@@ -60,7 +58,6 @@ public enum RoleFlags : ulong
     ReportableByAll = 1UL << 20,
     /// <summary>死んでもタスクが免除されない</summary>
     KeepsTasksWhenDead = 1UL << 21,
-    /// <summary>タスクの一覧の頭に「偽のタスク」と出す</summary>
     FakeTasksLabel = 1UL << 22,
     /// <summary>会議の始めに、自分の名前を送り直す (タスクの進み具合などを会議の時点の値にする)</summary>
     RefreshesNameOnMeetingStart = 1UL << 23,
@@ -82,7 +79,6 @@ public enum RoleFlags : ulong
     SeesKillFlash = 1UL << 32,
     /// <summary>この人がキルされた時は、死んでいる人や殺した本人も含めて全員に光が見える</summary>
     KillFlashToAll = 1UL << 33,
-    /// <summary>名前の所に他人の死因が見える</summary>
     SeesDeathReason = 1UL << 34,
     /// <summary>追放された人の道連れの対象にならない</summary>
     NotRevengeTarget = 1UL << 35,

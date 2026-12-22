@@ -45,7 +45,6 @@ namespace TownOfHostL
             Text.outlineColor = Color.black;
             Text.alignment = TMPro.TextAlignmentOptions.Top;
 
-            // 背景
             var bgObject = new GameObject("Background") { layer = LayerMask.NameToLayer("UI") };
             var bgRenderer = instance.background = bgObject.AddComponent<SpriteRenderer>();
             // 1 画素の半透明の黒を、幅 Screen.width 画素・高さ 150 画素ぶん (100 画素 = 1) へ引き伸ばす
@@ -102,7 +101,6 @@ namespace TownOfHostL
 
             if (!AllErrors.Any(e => e.Code == code))
             {
-                //まだ出ていないエラー
                 AllErrors.Add(error);
             }
             UpdateText();
@@ -113,7 +111,6 @@ namespace TownOfHostL
             int maxLevel = 0;
             foreach (var err in AllErrors)
             {
-                //text += $"{err}: {err.Message}\n";
                 text += $"{err.Message}\n";
                 if (maxLevel < err.ErrorLevel) maxLevel = err.ErrorLevel;
             }
@@ -165,7 +162,6 @@ namespace TownOfHostL
             }
             public override string ToString()
             {
-                // ERR-xxx-yyy-z
                 return $"ERR-{ErrorType1:000}-{ErrorType2:000}-{ErrorLevel:0}";
             }
             public void IncreaseTimer() => Timer += Time.deltaTime;
@@ -186,19 +182,14 @@ namespace TownOfHostL
         //    1: 正常に動作しなければ廃村 (一定時間で非表示)
         //    2: 廃村を推奨 (廃村で非表示)
         //    3: ユーザー側では対処不能 (消さない)
-        // ==========
         // 001 Main
         Main_DictionaryError = 0010003, // 001-000-3 Main Dictionary Error
         OptionKeyDuplicate = 001_010_3, // 001-010-3 オプションの保存のキーが重複している
-        // 002 サポート関連
         UnsupportedVersion = 002_000_1,  // 002-000-1 AmongUsのバージョンが古い
 
-        // 010 参加/退出関連
         OnPlayerLeftPostfixFailedInGame = 010_000_2,  // 010-000-2 OnPlayerLeftPatch.Postfixがゲーム中に失敗
         OnPlayerLeftPostfixFailedInLobby = 010_001_2,  // 010-001-2 OnPlayerLeftPatch.Postfixがロビーで失敗
 
-        // ==========
-        // 000 Test
         NoError = 0000000, // 000-000-0 No Error
         TestError0 = 0009000, // 000-900-0 Test Error 0
         TestError1 = 0009101, // 000-910-1 Test Error 1

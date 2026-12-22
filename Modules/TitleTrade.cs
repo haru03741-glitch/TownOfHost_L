@@ -28,7 +28,6 @@ public static partial class TitleSystem
     const float TradeConfirmSeconds = 3f;
     const float TradeTimeoutSeconds = 120f;
 
-    /// <summary>/title の後の、交換の言葉</summary>
     static bool IsTradeWord(string word) => word?.ToLowerInvariant() is "t" or "trade" or "tr" or "交換";
     static bool IsYesWord(string w) => w.ToLowerInvariant() is "y" or "yes" or "ok" or "はい" or "承諾" or "accept";
     static bool IsNoWord(string w) => w.ToLowerInvariant() is "n" or "no" or "いいえ" or "キャンセル" or "cancel" or "断る";
@@ -207,7 +206,6 @@ public static partial class TitleSystem
         catch (Exception e) { Logger.Warn($"交換を引けない: {e.Message}", Tag); reply(GetString("Title.ServerError")); }
     }
 
-    /// <summary>今の交換の様子を言う文の名前</summary>
     static string TradeStateKey(TradeView t) => t.Stage == "accepted"
         ? (t.Confirmed ? "Title.TradeStateConfirmed" : "Title.TradeStateConfirm")
         : t.Incoming ? "Title.TradeStateIncoming" : "Title.TradeStateWaiting";
@@ -314,7 +312,6 @@ public static partial class TitleSystem
                         if (local) { TradeUi.OnTrade(null); Fx.PlayTrade(t.Give, t.Get, partnerName); }
                         break;
                     default:
-                        // まだ相手の承諾を待っている
                         reply(GetString("Title.TradeWaitPartner"));
                         if (local) TradeUi.OnTrade(t);
                         break;
@@ -367,9 +364,7 @@ public static partial class TitleSystem
 
     static string NameOf(byte id) => Utils.GetPlayerById(id) is { } pc ? ChatPushOut.Escape(pc.GetPlainName() ?? "?") : "?";
 
-    // =====================================================================
     //  交換の画面から使う (メインスレッドで呼ぶ。自分の分だけ)
-    // =====================================================================
     static string LocalFc => FriendCodeOf(PlayerControl.LocalPlayer);
 
     /// <summary>画面の操作の前の確かめ。だめなら言う文 (null なら通す)</summary>
@@ -455,9 +450,7 @@ public static partial class TitleSystem
         }
     }
 
-    // =====================================================================
     //  相手への知らせ (メインスレッド)
-    // =====================================================================
     const byte TradeNoteOffer = 1, TradeNoteBoth = 2, TradeNotePartnerConfirmed = 3, TradeNoteDone = 4, TradeNoteCancelled = 5, TradeNoteFailed = 6;
 
     /// <summary>
@@ -557,9 +550,7 @@ public static partial class TitleSystem
         TradeUi.Poke();
     }
 
-    // =====================================================================
     //  この PC から送った交換の見張り (Tick から呼ぶ)
-    // =====================================================================
     static void Track(string fc, string hostFc, string key, byte partnerId, Action<string> reply)
         => localTrades[fc] = new LocalTrade { Fc = fc, HostFc = hostFc, Key = key, PartnerId = partnerId, At = Time.realtimeSinceStartup, Reply = reply };
     static void Untrack(string fc) { if (!string.IsNullOrEmpty(fc)) localTrades.Remove(fc); }

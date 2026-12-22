@@ -254,7 +254,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
             0 => new[] { Streak(3.5f, -3.1f, 4, "#FFFFFF") },
             // 赤い太刀筋に白い芯を重ね、前に大きな「斬」
             1 => new[] { Streak(5.5f, -1.95f, 6, "#FF2020"), Streak(3.2f, -3.35f, 10, "#FFFFFF"), Kanji(7f, -0.85f, "#D00000") },
-            // 薄れていく
             _ => new[] { Streak(5.5f, -1.95f, 6, "#FF202050"), Kanji(7f, -0.85f, "#D0000080") },
         };
         // 名前は、字の行の並び (行の数・最後の行の大きさ) で上下の真ん中に置かれる。絵の行を足すと名前が動き、役職名などと重なるので、

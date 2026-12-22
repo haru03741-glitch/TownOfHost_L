@@ -62,7 +62,6 @@ internal sealed class CrewMeter : Widget
         !on || !hasCount ? 0 : count > MaxOf(compact) ? 1 : Math.Max(count, 0);
 
     public int Rows => _rows;
-    public int NeedRows => RowsFor(_compact, _on, _hasCount, _count);
 
     private float FigH => _compact ? (Slim ? 0.2f : BigH) : SlimTwo ? 0.095f : SmallH;
     private float FigW => FigH * 0.8f;

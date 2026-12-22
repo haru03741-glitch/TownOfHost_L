@@ -16,7 +16,6 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
             typeof(SillySheriff),
             player => new SillySheriff(player),
             CustomRoles.SillySheriff,
-            // ペットで撃つ設定の時は、本人の画面でもクルーのまま
             () => ShootsWithPet ? RoleTypes.Crewmate : RoleTypes.Impostor,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewSheriff + 200,
@@ -215,7 +214,6 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
     }
     void Misfire(PlayerControl killer, PlayerControl target)
     {
-        //自殺処理
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Misfire;
         switch (nowSuicideMotion)
         {

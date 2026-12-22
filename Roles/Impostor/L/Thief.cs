@@ -75,7 +75,6 @@ public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
 
     private static void SetupOptionItem()
     {
-        // ふつうのインポスターより長いキルのクール
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 2.5f), 45f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionStealCooldown = FloatOptionItem.Create(RoleInfo, OptionName.ThiefStealCooldown, new(0f, 180f, 2.5f), 25f, false)
@@ -184,7 +183,6 @@ public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
             return true;
         }
 
-        /// <summary>盗まれたことを本人に見せる時の、名前の下の字</summary>
         public static string LowerText(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
         {
             seen ??= seer;

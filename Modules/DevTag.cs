@@ -30,7 +30,6 @@ public static class DevTag
     private const string GuestTag =
         "<line-height=0><alpha=#00>I<alpha=#FF>\n<voffset=0.95em>" + Label + "</voffset>\n</line-height>";
 
-    // 入室した直後の名前のやり取りが済むのを待つ
     private const float JoinDelay = 2f;
 
     private static readonly Dictionary<string, bool> known = new();
@@ -78,7 +77,6 @@ public static class DevTag
     private static string TitleTag(string title, bool dev)
         => $"{TitleStart}{(dev ? "1.9em" : "0.95em")}><size=80%>{title}</size></voffset>\n</line-height>";
 
-    /// <summary>名前から二つ名の行を外す</summary>
     public static string StripTitle(string name)
         => name != null && name.Contains(TitleStart, StringComparison.Ordinal) ? TitleTagPattern.Replace(name, "") : name;
 

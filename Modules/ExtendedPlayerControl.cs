@@ -27,16 +27,13 @@ static partial class ExtendedPlayerControl
     {
         if (player.GetCustomRole() == role) return;
 
-        // 役職の変更・属性の追加タイミングの次回会議に説明が表示される
         Main.ShowRoleInfoAtMeeting.Add(player.PlayerId);
 
-        // MainRole/役職
         if (role < CustomRoles.StartAddon)
         {
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(role);
             Main.ShowChangeMainRole.Add(player.PlayerId);
         }
-        // SubRole/属性
         else if (role > CustomRoles.StartAddon)
         {
             PlayerState.GetByPlayerId(player.PlayerId).SetSubRole(role);
@@ -110,7 +107,6 @@ static partial class ExtendedPlayerControl
             Logger.Warn("CustomSubRoleを取得しようとしましたが、対象がnullでした。", "getCustomSubRole");
             return new() { CustomRoles.NotAssigned };
         }
-        // ロビーなど PlayerState の無い間は属性なし
         return PlayerState.GetByPlayerId(player.PlayerId)?.SubRoles ?? new();
     }
     public static CountTypes GetCountTypes(this PlayerControl player)
@@ -144,12 +140,10 @@ static partial class ExtendedPlayerControl
         if (!TownOfHostL.Core.NativeObject.IsAlive(seer)) seer = player;
         if (!force && Main.LastNotifyNames.TryGetValue((player.PlayerId, seer.PlayerId), out var lastName) && lastName == name)
         {
-            //Logger.info($"Cancel:{player.name}:{name} for {seer.name}", "RpcSetNamePrivate");
             return;
         }
         Main.LastNotifyNames[(player.PlayerId, seer.PlayerId)] = name;
         HudManagerPatch.LastSetNameDesyncCount++;
-        //Logger.Info($"Set:{player?.Data?.PlayerName}:{name.RemoveHtmlTags()} for {seer.GetNameWithRole()}", "RpcSetNamePrivate");
 
         var clientId = seer.GetClientId();
         if (AmongUsClient.Instance.ClientId == clientId)
@@ -276,7 +270,6 @@ static partial class ExtendedPlayerControl
         if (player == null) return;
         if (!ForceProtect && !player.CanUseKillButton()) return;
 
-        // ワンクリックのファントムのボタンの、クールの数え直し
         if (IUsePhantomButton.IPPlayerKillCooldown.ContainsKey(player.PlayerId))
             IUsePhantomButton.IPPlayerKillCooldown[player.PlayerId] = 0;
         if (PlayerState.GetByPlayerId(player.PlayerId) is { } cooling) cooling.FirstKillCooldown = 0f;
@@ -506,17 +499,11 @@ static partial class ExtendedPlayerControl
         return PlayerState.GetByPlayerId(player.PlayerId).GetTaskState();
     }
 
-    /*public static GameOptionsData DeepCopy(this GameOptionsData opt)
-    {
-        var optByte = opt.ToBytes(5);
-        return GameOptionsData.FromBytes(optByte);
-    }*/
 
     public static string GetAllRoleName(this PlayerControl player)
     {
         if (!player) return null;
         var text = Utils.GetRoleName(player.GetCustomRole());
-        //text += player.GetSubRoleName();
         text += RoleText.GetSubRoleMarks(player.GetCustomSubRoles());  //Markに変更
         // Logでしか使用していないのでここにRemoveTag
         return text.RemoveHtmlTags();
@@ -583,7 +570,6 @@ static partial class ExtendedPlayerControl
     public static void ReactorFlash(this PlayerControl pc, float delay = 0f)
     {
         if (pc == null) return;
-        // Logger.Info($"{pc}", "ReactorFlash");
         var systemtypes = Utils.GetCriticalSabotageSystemType();
         float FlashDuration = Options.KillFlashDuration.GetFloat();
 
@@ -633,7 +619,6 @@ static partial class ExtendedPlayerControl
     public static bool CanUseKillButton(this PlayerControl pc)
     {
         if (!pc.IsAlive() || pc.Data.Role.Role == RoleTypes.GuardianAngel) return false;
-        // CC
         if (pc.GetCustomRole().IsCCLeaderRoles()) return true;
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseKillButton();
@@ -650,7 +635,6 @@ static partial class ExtendedPlayerControl
     public static bool CanUseImpostorVentButton(this PlayerControl pc)
     {
         if (!pc.IsAlive()) return false;
-        // CC
         if (pc.GetCustomRole().IsCCLeaderRoles()) return !CatchCat.Option.LeaderIgnoreVent.GetBool();
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseImpostorVentButton();
@@ -713,12 +697,10 @@ static partial class ExtendedPlayerControl
         if (!killer.IsAlive()) return;
 
         if (target == null) target = killer;
-        // Host
         if (killer.AmOwner)
         {
             killer.MurderPlayer(target, MurderResultFlags.FailedProtected);
         }
-        // Other Clients
         if (killer.PlayerId != 0)
         {
             if (killer.LacksClient("MurderPlayer(FailedProtected)")) return;
@@ -790,7 +772,6 @@ static partial class ExtendedPlayerControl
                 return true;
             }
             noCheckMeetingSettleWaits = 0;
-            // 会議の見出しが使う通報者と対象
             ReportDeadBodyPatch.reporter = reporter.Data;
             ReportDeadBodyPatch.ReportTarget = target;
             ReportDeadBodyPatch.SpecialMeeting = reporter.Data?.PlayerId == target?.PlayerId;
@@ -857,7 +838,6 @@ static partial class ExtendedPlayerControl
             return true;
         }
         if (GmOptions.IsGM(seer)) return GmOptions.Get(GmOptions.CanSeeDeathReason);
-        // seerが死亡済で，霊界から死因が見える設定がON
         if (!seer.IsAlive() && Options.GhostCanSeeDeathReason.GetBool())
         {
             return true;
@@ -881,7 +861,6 @@ static partial class ExtendedPlayerControl
             return "\n" + GetString(role is CustomRoles.Crewmate or CustomRoles.Impostor ? $"{text}Blurb" : $"{text}BlurbLong");
         }
 
-        // 状態で説明が変わる役職は、翻訳キーの根を役職側が決める
         text = player.GetRoleClass()?.GetRoleKey(InfoLong) ?? text;
         var info = GetString($"{text}{(InfoLong ? "InfoLong" : "Info")}");
         return InfoLong && SaruWarningOption.ShouldWarn(role) ? $"{info}\n<color=#ff3333>{GetString("SaruWarningText")}</color>" : info;
@@ -979,7 +958,6 @@ static partial class ExtendedPlayerControl
     /// <summary>現在守護されているかどうか</summary>
     public static bool IsProtected(this PlayerControl self) => self.protectedByGuardianId > -1;
 
-    //汎用
     public static bool Is(this PlayerControl target, CustomRoles role) =>
         role > CustomRoles.StartAddon ? target.GetCustomSubRoles().Contains(role) : target.GetCustomRole() == role;
     public static bool Is(this PlayerControl target, CustomRoleTypes type) { return target.GetCustomRole().GetCustomRoleTypes() == type; }
@@ -987,7 +965,6 @@ static partial class ExtendedPlayerControl
     public static bool Is(this PlayerControl target, CountTypes type) { return target.GetCountTypes() == type; }
     public static bool IsAlive(this PlayerControl target)
     {
-        //ロビーなら生きている
         if (GameStates.IsLobbyRoom)
         {
             return true;
@@ -1186,7 +1163,6 @@ static class NameRpcBatcher
         senders.Clear();
         foreach (var sender in pending)
         {
-            // 1 つが投げても、残りの宛先へは送る
             try { sender.SendMessage(); }
             catch (Exception ex) { Logger.Exception(ex, "NameRpcBatcher.Flush"); }
         }

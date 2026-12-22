@@ -48,12 +48,9 @@ public sealed class TaskManager : RoleBase
         //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
-        // タスクステート取得
         (int completetask, int alltask) = GetTasksState();
 
-        // 全体タスク数が見えるか
         bool canSee = (isForMeeting || !Player.IsAlive() || SeeNowtask) && !IsActive(SystemTypes.Comms);
-        // 表示する現在のタスク数
         string nowtask = canSee ? completetask.ToString() : "?";
 
         return ColorString(RoleInfo.RoleColor, $"({nowtask}/{alltask})");

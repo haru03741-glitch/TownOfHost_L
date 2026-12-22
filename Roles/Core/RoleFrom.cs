@@ -258,7 +258,6 @@ public static class RoleFrom
         [CustomRoles.TheFirstLittlePig] = From.SuperNewRoles,
         [CustomRoles.TheSecondLittlePig] = From.SuperNewRoles,
         [CustomRoles.TheThirdLittlePig] = From.SuperNewRoles,
-        // 属性
         [CustomRoles.AddBait] = From.TownOfHost_Y,
         [CustomRoles.AddLight] = From.TownOfHost_Y,
         [CustomRoles.Clumsy] = From.TownOfHost_Y,
@@ -282,7 +281,6 @@ public static class RoleFrom
         [CustomRoles.TieBreaker] = From.TheOtherRoles,
         [CustomRoles.Sunglasses] = From.TheOtherRoles,
         [CustomRoles.VIP] = From.TheOtherRoles,
-        // かくれんぼ
         [CustomRoles.HASFox] = From.TownOfHost,
         [CustomRoles.HASTroll] = From.TownOfHost,
         [CustomRoles.HASPortalMaker] = From.EndlessHostRoles,

@@ -41,7 +41,6 @@ public static class WebLink
         return head is "/title" or "/ti" or "/二つ名" && words.Length > 1 && TitleSystem.IsCodeWord(words[1]);
     }
 
-    /// <summary>ログに書く時の文。/link は中身を伏せる</summary>
     public static string ForLog(string text) => IsSecret(text) ? "(非公開のコマンド)" : text;
 
     /// <summary>試合の履歴でアカウントを探すための、フレンドコードのハッシュ (鯖の linkHash と同じ)</summary>

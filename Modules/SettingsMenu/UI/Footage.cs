@@ -25,7 +25,6 @@ internal sealed class Footage
 
     public static Footage Get(string name)
     {
-        // シーンの移り変わりで絵が捨てられていたら読み直す
         if (Loaded.TryGetValue(name, out var f) && (f == null || f._tex)) return f;
         f?.Release();
         f = Load(name);

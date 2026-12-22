@@ -32,7 +32,6 @@ public sealed class JackOLantern : RoleBase
     )
     {
     }
-    // ジャック
     public static PlayerControl jack = null;
 
     public static OptionItem OptionJackKillCooldown;
@@ -56,7 +55,6 @@ public sealed class JackOLantern : RoleBase
         LanternVisionDuringFixLight,
         LanternRoleReceivedExcludeNormalCrewmate
     }
-    // 直接設置
     public static void SetupRoleOptions()
     {
         TextOptionItem.Create("Head.LimitedTimeRoleH", TabGroup.UnitRoles)
@@ -78,13 +76,11 @@ public sealed class JackOLantern : RoleBase
         Dictionary<string, string> joDic = new() { { "%jo%", Utils.ColorString(Palette.ImpostorRed, Utils.GetRoleName(CustomRoles.jO)) } };
         Dictionary<string, string> lanternDic = new() { { "%lantern%", Utils.ColorString(RoleInfo.RoleColor, Utils.GetRoleName(CustomRoles.Lantern)) } };
 
-        // ジャック
         OptionJackKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.JackKillCooldown, new(5.0f, 180f, 2.5f), 30f, false).SetReplacementDictionary(jackDic)
             .SetValueFormat(OptionFormat.Seconds);
         OptionJackRoleRemoveKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.JackRoleRemoveKillCount, new(0, 15, 1), 2, false).SetReplacementDictionary(jackDic)
             .SetValueFormat(OptionFormat.Pieces);
 
-        // オー
         OptionjORoleDetectCooldown = FloatOptionItem.Create(RoleInfo, OptionName.jORoleDetectCooldown, new(5.0f, 180f, 2.5f), 45f, false).SetReplacementDictionary(joDic)
             .SetValueFormat(OptionFormat.Seconds);
         OptionjOCanDetectNeutral = BooleanOptionItem.Create(RoleInfo, OptionName.jOCanDetectNeutral, false, false).SetReplacementDictionary(joDic);
@@ -93,7 +89,6 @@ public sealed class JackOLantern : RoleBase
         OptionjOCanVent = BooleanOptionItem.Create(RoleInfo, OptionName.jOCanVent, true, false).SetReplacementDictionary(joDic);
         Options.SetUpAddOnOptions(CustomRoles.jO, RoleInfo.Tab, RoleInfo.RoleName, true);
 
-        // ランタン
         OptionLanternVisionDuringFixLight = IntegerOptionItem.Create(RoleInfo, OptionName.LanternVisionDuringFixLight, new(20, 80, 10), 50, false).SetReplacementDictionary(lanternDic)
             .SetValueFormat(OptionFormat.Percent);
         OptionLanternRoleReceivedExcludeNormalCrewmate = BooleanOptionItem.Create(RoleInfo, OptionName.LanternRoleReceivedExcludeNormalCrewmate, false, false).SetReplacementDictionary(lanternDic);

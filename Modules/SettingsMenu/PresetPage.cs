@@ -135,7 +135,6 @@ internal static class PresetPage
             BarButton(Tr("PresetPage.CopyCode"), 5, bw, Blue),
             BarButton(Tr("PresetPage.PasteCode"), 6, bw, Green),
             BarButton(Tr("PresetPage.SaveCode"), 7, bw, Gold)) { Gap = 0.1f };
-        // おまかせとバックアップ
         float aw = (W - 0.2f - 0.08f * 6) / 7f;
         var style = TownOfHostL.Modules.AutoPreset.CurrentStyle;
         bool reroll = TownOfHostL.Modules.AutoPreset.RerollEachGame;
@@ -150,7 +149,6 @@ internal static class PresetPage
         return new Stack(false, top, list, bar, auto) { Gap = 0.12f, Width = W };
     }
 
-    // 保存したプリセット 1 つの枠
     private static Widget Slot(int n, float w)
     {
         string name = _names[n];
@@ -201,7 +199,6 @@ internal static class PresetPage
             Color = c,
         };
 
-    // 最後の枠: 今の設定を名前の欄の名前で保存する
     private static Widget SaveSlot(float w) =>
         new Button(new Label("＋ " + Tr("PresetPage.SaveCurrent"), 1.5f) { Width = w - 0.3f, MinFontSize = 1f, Color = SubText, TextAlign = TextAlignmentOptions.Center }, () => Click(0))
         {

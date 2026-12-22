@@ -231,7 +231,6 @@ public static class OptionSaver
         }
     }
 
-    /// <summary>現在の設定をすぐ書く</summary>
     public static void Save()
     {
         dirty = true;
@@ -247,7 +246,6 @@ public static class OptionSaver
     private static bool dirty;
     private static float saveAt = -1f;
 
-    /// <summary>保存を予約する</summary>
     public static void RequestSave()
     {
         // 接続済みで、ホストでなければ保存しない
@@ -263,7 +261,6 @@ public static class OptionSaver
         Flush();
     }
 
-    /// <summary>予約されている保存を今すぐ書く</summary>
     public static void Flush()
     {
         saveAt = -1f;

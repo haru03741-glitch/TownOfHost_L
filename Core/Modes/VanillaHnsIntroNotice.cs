@@ -136,7 +136,6 @@ public static class VanillaHnsIntroNotice
         }
     }
 
-    /// <summary>出している知らせを消す。</summary>
     internal static void ClearOwn(PlayerControl pc)
     {
         if (!pc || pc.Data == null || pc.Data.Disconnected) return;

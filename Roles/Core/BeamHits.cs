@@ -18,7 +18,6 @@ public sealed class BeamHits
 
     /// <summary>撃ち始めた時。前の 1 発で当たってまだ倒していない人は残す</summary>
     public void Begin() => judged.Clear();
-    /// <summary>会議や死亡で、まだ倒していない人を取り消す</summary>
     public void Cancel() => waiting.Clear();
 
     /// <summary>当たった人を列に入れる。キルできない状態 (ベントの中・はしご・動く床) の人は、次のフレームで見直す</summary>

@@ -79,7 +79,6 @@ namespace TownOfHostL
         }
         private const string PlaceholderName = "VOICEVOX";
         private const int PlaceholderCount = 256;
-        // 声の名前は訳さずそのまま出す
         private static void RegisterVoiceNames()
         {
             foreach (var voiceName in VoiceName.Values.Append(PlaceholderName))
@@ -452,7 +451,6 @@ namespace TownOfHostL
             try
             {
                 var result = await GetHttpInstance().GetAsync(send);
-                //Logger.Info($"send: {send}, result: {result}", $"VoiceHTTPRequest");
                 Logger.Info($"ChatRead voiceType: {voiceType}, text: {text}, volume: {volume}, speed: {speed}", $"VoiceHTTPRequest");
             }
             catch (Exception ex)

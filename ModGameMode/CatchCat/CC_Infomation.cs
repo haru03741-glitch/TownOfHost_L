@@ -13,7 +13,6 @@ namespace TownOfHostL.CatchCat;
 
 static class Infomation
 {
-    // Meeting
     public static void ShowMeeting()
     {
         int[] counts = CountLivingPlayersByPredicates(
@@ -76,7 +75,6 @@ static class Infomation
         Logger.Info("リーダー" + Leader + "人生存中。無陣営猫残り" + NoCat + "人", "MidwayResults");
     }
 
-    // /nコマンド
     public static void ShowSetting(StringBuilder sb)
     {
         sb.Append(GetString("Leader")).Append(':');
@@ -86,10 +84,8 @@ static class Infomation
         sb.Append("\n--------------------------------------------------------\n");
         sb.Append("<line-height=2.24pic>").Append(GetString("Settings")).Append(":\n<size=80%>");
 
-        // common
         sb.Append($" {IgnoreReport.GetName(true)}: {IgnoreReport.GetString()}\n");
 
-        // leader
         sb.Append($"\n {LeaderIgnoreVent.GetName(true)}: {LeaderIgnoreVent.GetString()}\n");
         sb.Append($" {LeaderKilled.GetName(true)}: {LeaderKilled.GetString()}\n");
         if (LeaderKilled.GetBool())
@@ -98,7 +94,6 @@ static class Infomation
             sb.Append($" ┗ {LK_OneGuard.GetName(true)}: {LK_OneGuard.GetString()}\n");
         }
 
-        // cat
         sb.Append($"\n {WhenColorCatKilled.GetName(true)}: {WhenColorCatKilled.GetString()}\n");
         sb.Append($" {GetString("CCTaskCompleteAbility")}: {TaskCompleteAbility.GetString()}\n");
         if (TaskCompleteAbility.GetBool())
@@ -116,7 +111,6 @@ static class Infomation
                     sb.Append($" ・{T_OwnLeaderKillcoolDecrease.GetName(true)}: <color=#000080>{T_OwnLeaderKillcoolDecrease.GetString()}</color>\n");
             }
 
-        // meeting
         sb.Append($"\n<size=90%>{GetString("CCMeetingDisplay")}：\n</size>");
         if (M_LeaderRemain.GetBool())
             sb.Append($" ・{M_LeaderRemain.GetName(true)}\n");
@@ -144,7 +138,6 @@ static class Infomation
         }
     }
 
-    // /h nコマンド
     public static void ShowSettingHelp(byte PlayerId)
     {
         SendMessageAutoSplit(GetString("CCInfoStart") + ":", true, sendTo: PlayerId);
@@ -191,7 +184,6 @@ static class Infomation
         if (TaskCompleteAbility.GetBool())
         {
             sb.Append(GetString("CCInfo2TaskCompleteAbility"));
-            //SettingName
             for (int i = 10; i <= 100; i += 10)
             {
                 if (i == T_CanUseVent.GetInt())
@@ -216,7 +208,6 @@ static class Infomation
 
         sb.Append(GetString("CCInfo3Meeting"));
         if (IgnoreReport.GetBool()) sb.Append("<color=#000080>").Append(GetString("CCInfo3DontReport")).Append("</color>");
-        //SettingName
         if (M_LeaderRemain.GetBool())
             sb.Append($"\n ▷{M_LeaderRemain.GetName(true)}");
         if (M_NeutralCatRemain.GetBool())

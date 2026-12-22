@@ -57,12 +57,10 @@ public sealed class JO : RoleBase, IKiller
         DetectPlayers = new(15);
         DidntDetectPlayers = new(15);
 
-        // インポスターからマッドを白に塗り替える
         foreach (var impostor in Main.AllPlayerControls.Where(pc=> pc.Is(CustomRoleTypes.Impostor)))
         {
             Holdings.NameColor(impostor.PlayerId, Player.PlayerId, "#ffffff");
         }
-        // インポスター視点マッドに★を付ける
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
     public float CalculateKillCooldown() => roleDetectCooldown;
@@ -72,9 +70,7 @@ public sealed class JO : RoleBase, IKiller
         AURoleOptions.ShapeshifterCooldown = 0.1f;
     }
 
-    // 検知済みのプレイヤーであるか
     bool DetectedPlayer(byte playerId) => DetectPlayers.Contains(playerId);
-    // 検知無効のプレイヤーであるか
     bool DidntDetectPlayer(byte playerId) => DidntDetectPlayers.Contains(playerId);
 
 
@@ -90,7 +86,6 @@ public sealed class JO : RoleBase, IKiller
 
         Logger.Info($"{killer.GetNameWithRole()}：役職検知→{target.GetNameWithRole()}", "jO");
 
-        // 検知できるかチェック
         if (target.Is(CustomRoles.Lantern))
         {
             Logger.Info($"{killer.GetNameWithRole()}：役職検知(ランタン)キャンセル", "jO");
@@ -104,23 +99,17 @@ public sealed class JO : RoleBase, IKiller
             return false;
         }
 
-        // 検知、リスト登録
         DetectPlayers.Add(target.PlayerId);
         Logger.Info($"{killer.GetNameWithRole()}：リスト登録", "jO");
-        // 表示更新
         Utils.NotifyRoles(SpecifySeer: Player);
 
-        // キルクールリセット
         killer.SetKillCooldown();
         return false;
     }
 
-    // 検知時、無効な対象の時
     void DidntDetect(byte targetId)
     {
-        // 検知無効、リスト登録
         DidntDetectPlayers.Add(targetId);
-        // 表示更新
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
@@ -129,17 +118,14 @@ public sealed class JO : RoleBase, IKiller
         // 変身アニメーションを起こさない
         animate = false;
 
-        // 回数制限,自身以外の変身かどうか
         var shapeshifting = !Is(target);
         if (sendRoleLimit <= 0 || !shapeshifting) return false;
 
-        // 対象が検知済みのプレイヤーであるか
         if (!DetectedPlayer(target.PlayerId))
         {
             Logger.Info($"{Player.GetNameWithRole()} : {target.GetNameWithRole()}はまだ検知していません", "jO");
             return false;
         }
-        // 対象が検知不可能なプレイヤーであるか
         if (DidntDetectPlayer(target.PlayerId))
         {
             Logger.Info($"{Player.GetNameWithRole()} : {target.GetNameWithRole()}は検知×対象です(送信キャンセル)", "jO");
@@ -152,7 +138,6 @@ public sealed class JO : RoleBase, IKiller
         sendRoleLimit--;
         Logger.Info($"{Player.GetNameWithRole()} : 役職送信→{target.GetNameWithRole()}/残り{sendRoleLimit}回", "jO");
 
-        // 表示更新
         Utils.NotifyRoles(SpecifySeer: Player);
         // ジャックが抜けた後は光らせない (null だと例外になる)
         if (jack != null)
@@ -166,15 +151,12 @@ public sealed class JO : RoleBase, IKiller
 
     public override void OverrideDisplayRoleNameAsSeer(PlayerControl seen, bool isMeeting, ref TownOfHostL.Core.RoleNameView view)
     {
-        // 検知無効マーク
         if (DidntDetectPlayer(seen.PlayerId))
         {
             view.Enabled = true;
             view.Replace(Utils.ColorString(Utils.GetRoleColor(CustomRoles.JackOLantern), "×"));
         }
-        // 検知済み役職表示
         if (DetectedPlayer(seen.PlayerId)) view.Enabled = true;
-        // 検知済みかつ送信済み
         if (SentPlayer.Contains(seen.PlayerId))
         {
             view.Prefix = Utils.ColorString(Utils.GetRoleColor(CustomRoles.JackOLantern), "◆") + view.Prefix;
@@ -188,7 +170,6 @@ public sealed class JO : RoleBase, IKiller
         {
             return string.Empty;
         }
-        // インポスターから見たマッドへの★
         return Utils.ColorString(Palette.ImpostorRed, "★");
     }
 

@@ -276,7 +276,6 @@ public sealed class LangFile
                 {
                     if (pending.Count == 0 || pending[^1].Length > 0) pending.Add("");
                 }
-                // 訳が 1 つも無かった見出しは捨てる
                 else
                 {
                     if (IsHeading(c)) pending.Clear();

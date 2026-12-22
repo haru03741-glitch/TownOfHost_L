@@ -97,7 +97,6 @@ public sealed class FortuneTeller : RoleBase
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var baseVote = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)
         if (isIntentional && voterId == Player.PlayerId)
@@ -154,8 +153,6 @@ public sealed class FortuneTeller : RoleBase
 
         ForecastResult[ForecastTarget.PlayerId] = ForecastTarget;
         var canSeeRole = ForecastTarget.GetRoleClass() is IKiller;
-        //if (canSeeRole && Player != null)
-        //    NameColorManager.Add(Player.PlayerId, ForecastTarget.PlayerId);
         Logger.Info($"SetForecastResult SetTarget player: {Player?.name}, target: {ForecastTarget.name}, canSeeRole: {canSeeRole}", "FortuneTeller");
 
         ForecastTarget = null;

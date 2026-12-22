@@ -52,7 +52,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
             DestroyPlague = OptionDestroyPlague.GetBool();
 
             InfectInfos = new(GameData.Instance.PlayerCount);
-            //他視点用のMarkメソッド登録
             Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
             Holdings.Subscribe(CustomRoleManager.LowerOthers, GetLowerTextOthers);
             Holdings.Subscribe(CustomRoleManager.OnFixedUpdateOthers, OnFixedUpdateOthers);
@@ -147,7 +146,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
     public static bool CanInfect(PlayerControl player)
     {
         var pd = PlagueDoctors.FirstOrDefault(x => x.Player == player);
-        //ペスト医師でないか、自己感染可能かつ感染者作成済み
         return pd == null || (CanInfectSelf && pd.InfectCount == 0);
     }
     public void OnCheckMurderAsKiller(MurderInfo info)
@@ -209,11 +207,9 @@ public sealed class PlagueDoctor : RoleBase, IKiller
             {
                 //ペスト医師は自身が感染できない場合は除外
                 if (!CanInfect(target)) continue;
-                //ベント内外であれば除外
                 if (!CanInfectVent && target.inVent != inVent) continue;
 
                 InfectInfos.TryGetValue(target.PlayerId, out var oldRate);
-                //感染者は除外
                 if (oldRate >= 100) continue;
 
                 //範囲外は除外
@@ -234,7 +230,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
             }
             if (changed)
             {
-                //誰かの感染が進行していたら
                 CheckWin();
                 Utils.NotifyRoles();
             }
@@ -310,7 +305,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
     public static void CheckWin()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        //だれかの勝利処理中なら無効
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
 
         bool comprete = Main.AllAlivePlayerControls.All(p => p.Is(CustomRoles.PlagueDoctor) || IsInfected(p.PlayerId));

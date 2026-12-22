@@ -219,7 +219,6 @@ internal static class ModePage
         Show(run, (int)(run.T * f.Fps) % f.Count);
     }
 
-    // 札の映像の置き場
     private sealed class Film : Widget
     {
         private readonly Vector2 _size;

@@ -75,7 +75,6 @@ public sealed class LoyalDoggy : RoleBase
 
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         if (Player == null || voterId != Player.PlayerId || !Player.IsAlive()) return (votedForId, numVotes, doVote);
 
@@ -143,7 +142,6 @@ public sealed class LoyalDoggy : RoleBase
         if (!Is(seer) || !Is(seen)) return "";
         if (isForMeeting && MeetingStates.FirstMeeting)
         {
-            // FirstMeeting Only
             return Translator.GetString("SelectMaster").Color(RoleInfo.RoleColor);
         }
 

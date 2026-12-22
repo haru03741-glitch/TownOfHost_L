@@ -98,7 +98,6 @@ public static class PresetDescription
                 Announce(name, byte.MaxValue);
                 return;
         }
-        // 「\n」と書いた所は改行にする
         var text = rest.Replace("\\n", "\n");
         if (text.Length > MaxLength) text = text[..MaxLength];
         if (!PresetStore.SetDescription(name, text)) { Reply(GetString("PresetDescription.Failed")); return; }

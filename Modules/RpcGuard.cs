@@ -51,7 +51,6 @@ public static class RpcGuard
 
         switch (call)
         {
-            // ── 頼み ──
             case RpcCalls.CheckName:
                 // 名前の申請は部屋に入った時だけ。試合の途中で通すと、名前の表示の仕組みが組んだ名前を上書きされる
                 Detected(pc, call, kickable: false);

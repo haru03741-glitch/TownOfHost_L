@@ -37,7 +37,6 @@ public sealed class DecoyClone
 
     // 殺し手が分身にこれより近づいたら入れ替える (本編のキルの距離は最長 2.5)
     private const float PinRange = 3.2f;
-    // 入れ替えても向きが変わって見えない時は、ここから入れ替える
     private const float EarlyPinRange = 5f;
     // これより離れたら戻す。向きが変わって見える時は、FarRange まで待つ
     private const float UnpinRange = 6f;
@@ -91,7 +90,6 @@ public sealed class DecoyClone
     private const float StuntRange = 6f;
     // 代わりに倒れる体が PlayerInfo を借りる人は、分身からこれより離れている人から選ぶ (キルの時に、その人の姿が一瞬消える)
     private const float StuntLenderRange = 11f;
-    // 貸している人がこれより近づいたら、別の人に替える
     private const float StuntKeepRange = 9f;
     private static readonly Vector2 StuntSpot = new(50f, 50f);
     // キルの演出の途中の死体は、客の画面から消さない
@@ -749,7 +747,6 @@ public sealed class DecoyClone
         bool isKill = (killer.GetRoleClass() as IKiller)?.IsKiller ?? true;
         if (isKill && owner != null)
         {
-            // 送れなくても、分身は片づける
             try { SendKill(killer, owner); }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             bodies.Add(new Body { Owner = OwnerId, Pos = pos, At = Time.realtimeSinceStartup, Local = MakeLocalBody(owner, pos) });
@@ -972,7 +969,6 @@ public sealed class DecoyClone
         if (float.IsPositiveInfinity(nearest)) return true;
         if (!Utils.GetPlayerById(target.PlayerId).IsAlive())
         {
-            // 持ち主が本当に死んだ後は、通報した人に近い方の死体として扱う
             var real = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b != null && b.gameObject.activeSelf && b.ParentId == target.PlayerId);
             if (real != null && Vector2.Distance(from, real.TruePosition) <= nearest) return true;
             if (nearest > reporter.MaxReportDistance + DecoyBodySlack) return true;

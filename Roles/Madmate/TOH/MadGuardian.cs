@@ -41,7 +41,6 @@ public sealed class MadGuardian : RoleBase
     private static void SetupOptionItem()
     {
         OptionCanSeeWhoTriedToKill = BooleanOptionItem.Create(RoleInfo, OptionName.MadGuardianCanSeeWhoTriedToKill, false, false);
-        //ID10120~10123を使用
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
         OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, GeneralOption.TaskTrigger, new(0, 99, 1), 99, false).SetValueFormat(OptionFormat.Pieces);
         Tasks = OverrideTasksData.Create(RoleInfo);
@@ -51,7 +50,6 @@ public sealed class MadGuardian : RoleBase
     {
         (var killer, var target) = info.AttemptTuple;
 
-        //MadGuardianを切れるかの判定処理
         if (!MyTaskState.HasCompletedEnoughCountOfTasks(OptionTaskTrigger.GetInt())) return true;
 
         info.CanKill = false;

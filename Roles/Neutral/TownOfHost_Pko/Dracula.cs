@@ -74,7 +74,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     // 眷属 (印と後追いに使う)
     readonly List<byte> Kenzokus = new(14);
     public static readonly List<byte> staticKenzokuid = new(14);
-    // 会議で自分が眷属だと知らされた人
     readonly HashSet<byte> toldKenzokus = new();
     readonly List<byte> tellNow = new();
     // 吸われた人ごとの、死ぬ確率の上乗せ (ホストだけ)
@@ -126,7 +125,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // ドラキュラが死んだら眷属も後を追う
         if (!Player.IsAlive())
         {
             if (atooi) return;
@@ -191,7 +189,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
         }
     }
 
-    /// <summary>ドラキュラが勝った時、生きている眷属も勝たせる</summary>
     static void AddKenzokuWinners()
     {
         foreach (var id in staticKenzokuid)

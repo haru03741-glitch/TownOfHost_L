@@ -207,7 +207,6 @@ public sealed class Psychic : RoleBase
     public override string GetAbilityButtonText() => GetString("ChangeButtonText");
 
 
-    //死人がターゲットの特別なセレクト
     public static class VentSelect
     {
         public static Dictionary<byte, PlayerControl> SelectPlayer = new();
@@ -292,7 +291,6 @@ public sealed class Psychic : RoleBase
             TergetFixTimer[playerId] -= Time.fixedDeltaTime;
             if (TergetFixTimer[playerId] > 0) return false;
 
-            //以下ターゲット確定
             SelectFix[playerId] = true;
             selectedId = SelectPlayer[playerId].PlayerId;
 

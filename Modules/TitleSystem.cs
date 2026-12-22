@@ -121,9 +121,7 @@ public static partial class TitleSystem
     // 一覧をまだ配っていない鯖には、しばらく聞かない
     static DateTime listRetryAt = DateTime.MinValue;
 
-    // =====================================================================
     //  鯖との通信
-    // =====================================================================
     static Title ReadTitle(JsonElement e) => new()
     {
         Id = e.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "",
@@ -149,7 +147,6 @@ public static partial class TitleSystem
         public bool Revival;
         /// <summary>終わる時刻 (ms・0 は終わりなし)</summary>
         public long Until;
-        /// <summary>1 回で限定の物が出る割合 (%)</summary>
         public double Rate;
     }
     static List<Gacha> ReadGachas(JsonElement root)
@@ -185,10 +182,8 @@ public static partial class TitleSystem
     }
     static string GachaMark(Title t) => t.Gacha.Length > 0 ? $" <size=80%><color=#ffb84d>[{t.Gacha}]</color></size>" : "";
 
-    /// <summary>部屋の人の付けている二つ名を引き直す</summary>
     static async void FetchRoom(List<string> fcs)
     {
-        // 引いている間に顔ぶれが変わった分は、終わってから引き直す
         if (fetching) { refetch = true; return; }
         if (!IsConfigured) return;
         fetching = true;
@@ -297,7 +292,6 @@ public static partial class TitleSystem
             if (r.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
             if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object) title = ReadTitle(t);
             if (title != null && r.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci)) title.Count = Math.Max(1, ci);
-            // 引いた時に出る割合 (%)。演出の珍しさに使う
             if (title != null && r.TryGetProperty("chance", out var chv) && chv.ValueKind == JsonValueKind.Number) title.Chance = chv.GetDouble();
             if (r.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.Number) next = n.GetInt64();
             // 鯖と PC の時計がずれていると next (鯖の時刻) では残りが合わない (ずっと「あと 1 秒」になっていた)。
@@ -340,9 +334,7 @@ public static partial class TitleSystem
         return string.Format(GetString("Title.Seconds"), (int)Math.Ceiling(left.TotalSeconds));
     }
 
-    // =====================================================================
     //  ロビーの間 (自分の FixedUpdate から毎フレーム呼ぶ)
-    // =====================================================================
     static float nextRosterCheck;
     static void Tick()
     {
@@ -397,9 +389,6 @@ public static partial class TitleSystem
     public static string ShownTitleOf(PlayerControl pc)
         => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
 
-    // =====================================================================
-    //  名前の上に出す
-    // =====================================================================
     const string ObjectName = "TOHL_TitleText";
 #if DEBUG
     /// <summary>DevBridge の titletest: 自分の名前の上に仮の二つ名を出す (見た目を試す)</summary>
@@ -474,11 +463,9 @@ public static partial class TitleSystem
         }
     }
 
-    // =====================================================================
     //  /title (/ti)  (d・c・o・al はそれぞれ draw・code・off・all の省略)
     //  (/title・/title 番号 (後ろに付ける)・/title 前 番号 (前に付ける)・/title off (両方外す)・
     //           /title 前 off・/title 後 off (片方だけ外す)・/title draw で引く・/title all で全部の一覧)
-    // =====================================================================
     // 一覧の 1 ページの数 (チャット 1 通の長さの上限で、多いと後ろが見えなくなる)
     const int ListPageSize = 15, AllPageSize = 25;
     /// <summary>"p2"・"page2"・"ページ2" → 2。ページの指定でなければ 0 (付ける番号の "2" とはぶつからない)</summary>
