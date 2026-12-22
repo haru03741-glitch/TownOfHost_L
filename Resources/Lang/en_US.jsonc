@@ -1083,7 +1083,7 @@
   "SuffixMode.RoomHost": "Room Host",
   "SuffixMode.OriginalName": "OriginalName",
   "VoiceChatToolSupport": "Use with voice chat tools",
-  "VoiceChatToolAuto": "AutoMuteUs / BetterCrewLink is running, so names are kept plain (same as the Use with voice chat tools option)",
+  "VoiceChatToolAuto": "AutoMuteUs / BetterCrewLink is running, so names are kept plain (same as the Use with voice chat tools option). Commands in meetings can't be hidden while this is on",
   "VoiceChatToolSupportInfoLong": "Turn on when using AutoMuteUs (amonguscapture) or BetterCrewLink. These tools tell players apart by name, so names in the lobby get no extra lines (TOHL version, mode, GM) or marks (titles, ready, moderator), and the host keeps the real names in its own player data during the game. The Suffix setting is not used while this is on. While on, commands typed in meetings cannot be hidden.",
   "ColorNameMode": "Color Name Mode",
   "ColorNameModeInfoLong": "Everyone's name is shown as the name of their color.",
