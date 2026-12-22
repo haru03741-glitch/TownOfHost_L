@@ -34,9 +34,10 @@ namespace TownOfHostL.Roles.Neutral;
 
 
 
-public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
+public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress
 
 {
+    public bool PressChangesRole => nominateMode && ShikigamiIds.Count < 1;
     public override bool NeedsSeenNames => Player.IsAlive();
 
     // 役職の元: SuperNewRoles (TownOfHost-hamo 経由)
@@ -1167,7 +1168,7 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton
 
             CustomRoles.Sheriff or CustomRoles.SwitchSheriff or
 
-            CustomRoles.WolfBoy or CustomRoles.JackalWolf or CustomRoles.JackalBusker or CustomRoles.Stand or CustomRoles.Ogre
+            CustomRoles.WolfBoy or CustomRoles.JackalWolf or CustomRoles.JackalBusker or CustomRoles.Stand or CustomRoles.Ogre or CustomRoles.Dracula
             || target.GetCustomRole().IsNeutralKiller() || target.GetCustomRole().IsCountedNeutralKiller() || target.GetCustomRole().IsCountedCrewKiller();
 
     }
@@ -1223,7 +1224,7 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
 
         isShifted = false;
 
-        suicideCooldownTimer = 0f;
+        suicideCooldownTimer = Onmyoji.GetShikigamiSuicideCooldown();
 
         unresolvedOwnerGraceTimer = 1.5f;
 
@@ -1247,7 +1248,7 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
 
             isShifted = false;
 
-            suicideCooldownTimer = 0f;
+            suicideCooldownTimer = Onmyoji.GetShikigamiSuicideCooldown();
 
             OwnerId = byte.MaxValue;
 

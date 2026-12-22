@@ -27,7 +27,7 @@ namespace TownOfHostL.Roles.Neutral;
 
 
 
-public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISelfVoter, IUsePetButton
+public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISelfVoter, IUsePetButton, IRoleChangePress
 
 {
 
@@ -178,6 +178,12 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
     bool skMode;
+    public bool PressChangesRole => skMode && CanSideKick;
+    public void OnInitialKillCooldown(float seconds)
+    {
+        nowcool = seconds;
+        LastCooltime = (int)seconds;
+    }
 
     float nowcool;
 
@@ -842,7 +848,8 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
     {
 
-        int count = (int)(SuperChargeTime / 0.1f);
+        // ∞ を選んだ時に予約を作りすぎないよう、1 分で止める
+        int count = (int)(Mathf.Min(SuperChargeTime, 60f) / 0.1f);
 
         for (int i = 1; i <= count; i++)
 
@@ -1021,6 +1028,9 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
+        // 当たった人は、ビームが消えた後も順に倒す
+        if (Player.IsAlive() && !GameStates.CalledMeeting) hits.Tick(KillHit); else hits.Cancel();
+
         if (!IsFiring && !IsCharging && !IsSuperCharging && !ShowBeamMark && Player.IsAlive())
 
         {
@@ -1132,7 +1142,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
         IsCharging = false; chargeTimer = 0f;
 
-        HasHit = false; ShowBeamMark = true; IsSuperBeam = false; beamJudged.Clear();
+        HasHit = false; ShowBeamMark = true; IsSuperBeam = hitBySuper = false; hits.Begin();
 
 
         _prevCharging = false; _prevBeamMark = true;
@@ -1159,7 +1169,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
         IsSuperCharging = false; superChargeTimer = 0f;
 
-        HasHit = false; ShowBeamMark = true; IsLoaded = false; IsSuperBeam = true; beamJudged.Clear();
+        HasHit = false; ShowBeamMark = true; IsLoaded = false; IsSuperBeam = hitBySuper = true; hits.Begin();
 
 
 
@@ -1300,7 +1310,14 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
     // 1 発のビームでキルの判定を通した相手
-    readonly System.Collections.Generic.HashSet<byte> beamJudged = new();
+    readonly BeamHits hits = new();
+    // 順に倒すのはビームが消えた後も続くので、どちらの砲で当てたかを覚えておく
+    bool hitBySuper;
+    void KillHit(PlayerControl target)
+    {
+        CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
+        Utils.AddGameLog("JackalHadouHo", $"{(hitBySuper ? "<color=#ff0000>【超波動砲】" : "<color=#00b4eb>【波動砲】")}</color> {Player.ColoredName()} ═> {target.ColoredName()}");
+    }
 
     void ApplyBeamHit()
 
@@ -1334,17 +1351,10 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
             HasHit = true;
 
-            // 1 発で判定を通すのは 1 人 1 回 (ビームの間は毎フレーム当たりを見るので、守りに止められた相手へ判定とログを重ねない)
-
-            // キルできない状態 (ベントの中・はしご・動く床) の相手は判定済みにせず、次のフレームで見直す
-            if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat) continue;
-            if (!beamJudged.Add(target.PlayerId)) continue;
-
-            CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
-
-            Utils.AddGameLog("JackalHadouHo", $"<color=#00b4eb>【波動砲】</color> {Player.ColoredName()} ═> {target.ColoredName()}");
+            hits.Hit(target);
 
         }
+        hits.Tick(KillHit);
 
     }
 
@@ -1382,17 +1392,10 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
             HasHit = true;
 
-            // 1 発で判定を通すのは 1 人 1 回 (ビームの間は毎フレーム当たりを見るので、守りに止められた相手へ判定とログを重ねない)
-
-            // キルできない状態 (ベントの中・はしご・動く床) の相手は判定済みにせず、次のフレームで見直す
-            if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat) continue;
-            if (!beamJudged.Add(target.PlayerId)) continue;
-
-            CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
-
-            Utils.AddGameLog("JackalHadouHo", $"<color=#ff0000>【超波動砲】</color> {Player.ColoredName()} ═> {target.ColoredName()}");
+            hits.Hit(target);
 
         }
+        hits.Tick(KillHit);
 
     }
 
@@ -1411,6 +1414,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
     public override void OnStartMeeting()
 
     {
+        hits.Cancel();
 
         ResetAllState();
 

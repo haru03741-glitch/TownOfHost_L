@@ -110,7 +110,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
             new string[] { "Cyan", "Yellow" }, 1, false);
         OptionBeamUnlockTask = IntegerOptionItem.Create(RoleInfo,
             OptionName.SheriffHadouHoBeamUnlockTask,
-            new(0, 10, 1), 0, false).SetValueFormat(OptionFormat.Times);
+            new(0, 10, 1), 0, false).SetValueFormat(OptionFormat.Pieces);
         SaruWarningOption.AddTo(RoleInfo);
     }
 
@@ -238,6 +238,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     {
         // 撃っている途中の後処理 (LateTask) を捨てる
         fireGeneration++;
+        hits.Cancel();
         IsCharging = false;
         ShowBeamMark = false;
         IsFiring = false;
@@ -274,6 +275,9 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
             Utils.NotifyRoles();
             return;
         }
+
+        // 当たった人は、ビームが消えた後も順に倒す
+        if (Player.IsAlive()) hits.Tick(KillHit); else hits.Cancel();
 
         if (!IsFiring && Player.IsAlive() && GameStates.IsInTask)
         {
@@ -325,7 +329,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         IsCharging = false;
         chargeTimer = 0f;
         HasHit = false;
-        beamJudged.Clear();
+        hits.Begin();
         ShowBeamMark = true;
         _prevCharging = false;
         _prevBeamMark = true;
@@ -381,8 +385,8 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         }, 3f, "SHHBeamEnd");
     }
 
-    // 1 発のビームでキルの判定を通した相手。ビームの間は毎フレーム当たりを見るので、守りに止められた相手へ判定 (守りの回数・演出) を重ねない
-    readonly HashSet<byte> beamJudged = new();
+    readonly BeamHits hits = new();
+    void KillHit(PlayerControl target) => CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Hit);
     void ApplyBeamHit()
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
@@ -403,13 +407,9 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
             var perp = toTarget - proj;
             if (perp.magnitude > 1.3f) continue;
             HasHit = true;
-            // キルできない状態 (ベントの中・はしご・動く床) の相手は判定済みにせず、次のフレームで見直す
-            if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat) continue;
-            if (!beamJudged.Add(target.PlayerId)) continue;
-
-            CustomRoleManager.OnCheckMurder(Player, target, target, target,
-                true, deathReason: CustomDeathReason.Hit);
+            hits.Hit(target);
         }
+        hits.Tick(KillHit);
     }
 
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)

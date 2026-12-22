@@ -294,6 +294,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         }
         if (!Player.IsAlive())
         {
+            hits.Cancel();
             if (charging || waiting || beaming) Stop();
             // 消したら作り直しの印も戻す (生き返った時に、会議を待たずダミーを作り直す)
             if (tilesSpawned) { RemoveTiles(); tilesSpawned = false; }
@@ -301,9 +302,12 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         }
         if (GameStates.IsMeeting || GameStates.CalledMeeting)
         {
+            hits.Cancel();
             if (charging || waiting || beaming) Stop();
             return;
         }
+        // 当たった人は、ビームが消えた後も順に倒す
+        hits.Tick(KillHit);
         // ビーム用のダミーは、出すのに時間がかかるので、最初に作って見えない所へ置いておく
         // (出すのは CNO の側で 1 体ずつ、イントロ明けと会議明けの待ちの後)
         if (!tilesSpawned && GameStates.IsInTask)
@@ -460,6 +464,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         charging = false;
         waiting = false;
         beaming = true;
+        hits.Begin();
         beamUntil = Time.time + BeamTime;
         SetSpeed(Main.MinSpeed);
         Utils.AllPlayerKillFlash();
@@ -572,9 +577,14 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
             if (along <= 0f || along > reach) continue;
             var side = (to - dir * along).magnitude;
             if (side > beamSize * 0.5f + 0.3f) continue;
-            CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
+            hits.Hit(target);
         }
+        hits.Tick(KillHit);
     }
+
+    private readonly BeamHits hits = new();
+    private void KillHit(PlayerControl target)
+        => CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
 
     private void RemoveTiles()
     {
