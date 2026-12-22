@@ -107,6 +107,14 @@ internal static unsafe class Attr
         return hr;
     }
 
+    public static int GetUInt64(IntPtr a, Guid key, out ulong v)
+    {
+        ulong r = 0;
+        int hr = ((delegate* unmanaged<IntPtr, Guid*, ulong*, int>)Com.V(a)[8])(a, &key, &r);
+        v = r;
+        return hr;
+    }
+
     public static int SetUInt32(IntPtr a, Guid key, uint v) => ((delegate* unmanaged<IntPtr, Guid*, uint, int>)Com.V(a)[21])(a, &key, v);
     public static int SetUInt64(IntPtr a, Guid key, ulong v) => ((delegate* unmanaged<IntPtr, Guid*, ulong, int>)Com.V(a)[22])(a, &key, v);
     public static int SetGuid(IntPtr a, Guid key, Guid v) => ((delegate* unmanaged<IntPtr, Guid*, Guid*, int>)Com.V(a)[24])(a, &key, &v);
@@ -222,6 +230,7 @@ internal static class Guids
     public static readonly Guid AudioAvgBytesPerSecond = new(0x1aab75c8, 0xcfef, 0x451c, 0xab, 0x95, 0xac, 0x03, 0x4b, 0x8e, 0x17, 0x31);
     public static readonly Guid AudioBlockAlignment = new(0x322de230, 0x9eeb, 0x43bd, 0xab, 0x7a, 0xff, 0x41, 0x22, 0x51, 0x54, 0x1d);
     public static readonly Guid CleanPoint = new(0x9cdf01d8, 0xa0f0, 0x43ba, 0xb0, 0x77, 0xea, 0xa0, 0x6c, 0xbd, 0x72, 0x8a);
+    public static readonly Guid DecodeTimestamp = new(0x73a954d4, 0x09e2, 0x4861, 0xbe, 0xfc, 0x94, 0xbd, 0x97, 0xc0, 0x8e, 0x6e);
     public static readonly Guid Video = new(0x73646976, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Audio = new(0x73647561, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     // 形式の GUID は {形式の番号}-0000-0010-8000-00AA00389B71

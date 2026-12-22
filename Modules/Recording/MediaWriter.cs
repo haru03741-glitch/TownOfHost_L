@@ -57,12 +57,15 @@ internal sealed unsafe class MediaWriter
     readonly long[] stageTime = new long[Ring];
     int head;
     bool swap, flip;
-    long nextFrame;
+    long nextFrame, lastStage = -1;
     readonly long frameDur;
 
     // インスタントリプレイ
     readonly object segM = new();
     readonly List<Seg> segs = new();
+    // 区切りの名前は書き手ごとに分ける (前の書き手が片付けている間に次が始まっても、同じ名前の物を消し合わない)
+    static int writerCount;
+    readonly int writerNo = Interlocked.Increment(ref writerCount);
     int segNo;
     bool clipWant, markWant;
     string clipPath;
@@ -73,6 +76,10 @@ internal sealed unsafe class MediaWriter
 
     public bool Segmented => segLen > 0;
     public int State => state;
+    /// <summary>止めた後、書き終えて片付けも済んだか</summary>
+    public bool Finished => !th.IsAlive;
+    /// <summary>ファイルを閉じた結果 (負 = 閉じられず、再生できない。閉じるまでも負)</summary>
+    public int CloseResult { get; private set; } = unchecked((int)0x80004005);
     public long QueuedBytes { get { lock (m) return bytes; } }
 
     MediaWriter(string path, string dir, int segSec, int keepSec, int w, int h, int fps, int videoBitrate, int rate, int channels)
@@ -208,7 +215,10 @@ internal sealed unsafe class MediaWriter
                 {
                     D3D.CopyResource(ctx, stage[i], src);
                     pending[i] = true;
-                    stageTime[i] = now / frameDur * frameDur; // 時刻はフレームの格子にそろえる
+                    // 時刻はフレームの格子にそろえる。描く間隔が揺れて同じ格子に 2 枚入った時は、次の格子へ送る (同じ時刻の 2 枚目は捨てられ、コマ数が減る)
+                    long t = now / frameDur * frameDur;
+                    if (t <= lastStage) t = lastStage + frameDur;
+                    stageTime[i] = lastStage = t;
                     head = (head + 1) % Ring;
                 }
                 else Dropped++;
@@ -336,11 +346,12 @@ internal sealed unsafe class MediaWriter
         int vs = 0, aus = 0;
         bool seg = Segmented;
         long segStart = 0, lastTime = 0, lastVideo = -1;
+        int writeFails = 0;
         string segPath = null;
 
         bool Open(long start)
         {
-            segPath = seg ? Path.Combine(dir, $"seg_{segNo++}.mp4") : path;
+            segPath = seg ? Path.Combine(dir, $"seg_{writerNo}_{segNo++}.mp4") : path;
             int hr = mf ? Setup(segPath, out writer, out vs, out aus) : -1;
             if (hr < 0)
             {
@@ -357,6 +368,7 @@ internal sealed unsafe class MediaWriter
             if (writer == IntPtr.Zero) return;
             int fhr = SinkWriter.Finalize(writer);
             if (fhr < 0 && Error >= 0) Error = fhr;
+            CloseResult = fhr;
             Com.Release(writer);
             writer = IntPtr.Zero;
             if (!seg) return;
@@ -420,6 +432,9 @@ internal sealed unsafe class MediaWriter
                     }
                     int whr = Write(writer, it.Kind == 0 ? vs : aus, it.Data, it.Length, t, it.Dur);
                     if (whr < 0 && Error >= 0) Error = whr;
+                    // 書けない状態が続く (ディスクがいっぱいなど) なら失敗にして、見回りに止めてもらう
+                    writeFails = whr < 0 ? writeFails + 1 : 0;
+                    if (writeFails >= 60) state = -1;
                     lastTime = it.Time + it.Dur;
                 }
                 finally
@@ -428,6 +443,14 @@ internal sealed unsafe class MediaWriter
                 }
             }
             Close(lastTime);
+            // 保存を頼まれた後、次の画面が来ないまま止められた分もここでつなぐ
+            bool lateClip;
+            lock (m)
+            {
+                lateClip = clipWant;
+                clipWant = false;
+            }
+            if (lateClip) StartClip(lastTime, clipLen, clipPath);
             if (state == 1) state = 2;
             clipTh?.Join();
             if (seg)
@@ -673,7 +696,7 @@ internal sealed unsafe class MediaWriter
                         {
                             try
                             {
-                                if (si >= 0 && si < 8 && map[si] >= 0 && Rewrap(smp, ts + off, out var n) >= 0)
+                                if (si >= 0 && si < 8 && map[si] >= 0 && Rewrap(smp, ts + off, off, out var n) >= 0)
                                 {
                                     if (SinkWriter.WriteSample(w, map[si], n) >= 0) written++;
                                     Com.Release(n);
@@ -699,8 +722,9 @@ internal sealed unsafe class MediaWriter
     }
 
     // 読み出した物をそのまま渡すと、2 本目の区切りからの音が捨てられる (区切りの頭の印などが付いている)。
-    // 中身だけを新しい物に入れ直し、時刻・長さ・切り替えられる所かだけを付ける
-    static int Rewrap(IntPtr smp, long time, out IntPtr n)
+    // 中身だけを新しい物に入れ直し、時刻・長さ・切り替えられる所か・復号の順の時刻だけを付ける。
+    // 復号の順の時刻が無いと、前後のコマを見て縮めたコマ (B フレーム) が書かれず、コマ数が半分になる
+    static int Rewrap(IntPtr smp, long time, long off, out IntPtr n)
     {
         n = IntPtr.Zero;
         int hr = Mf.MFCreateSample(out var s);
@@ -713,6 +737,7 @@ internal sealed unsafe class MediaWriter
             if (hr >= 0) hr = Sample.SetSampleTime(s, time);
             if (hr >= 0 && Sample.GetSampleDuration(smp, out long d) >= 0) Sample.SetSampleDuration(s, d);
             if (hr >= 0 && Attr.GetUInt32(smp, Guids.CleanPoint, out uint c) >= 0) Attr.SetUInt32(s, Guids.CleanPoint, c);
+            if (hr >= 0 && Attr.GetUInt64(smp, Guids.DecodeTimestamp, out ulong dt) >= 0) Attr.SetUInt64(s, Guids.DecodeTimestamp, (ulong)((long)dt + off));
         }
         finally { Com.Release(b); }
         if (hr < 0)

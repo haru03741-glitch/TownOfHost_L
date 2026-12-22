@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx.Configuration;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -49,8 +50,10 @@ public static unsafe class ScreenRecorder
     static Camera cam;
     static AudioListener listener;
     static float since, nextCheck, bufferRetry;
-    static bool bootDone, bufferAnnounce;
+    static bool bootDone, bufferAnnounce, bufferDirCleaned;
     static string clipPathPending;
+    // 止めたがまだ書き終えていない書き手。書き終えてから結果を知らせる
+    static readonly List<(MediaWriter W, string File, bool Clip, bool Discard)> finishing = new();
     static readonly object AudioLock = new();
     static short[] pcm = new short[8192];
 
@@ -226,14 +229,30 @@ public static unsafe class ScreenRecorder
         int res = w.Stop(wait);
         Cleanup();
         Logger.Info($"stop {p} res={res}", "Recorder");
+        finishing.Add((w, p, false, failed));
         bufferRetry = Time.realtimeSinceStartup + 1f;
-        if (failed)
+        TickFinishing();
+        return failed ? $"OK stopped res={res}" : $"OK {(wait ? "saved" : "saving")} {p}";
+    }
+
+    // 止めた書き手が書き終えたら、保存できたかを知らせる
+    static void TickFinishing()
+    {
+        for (int i = finishing.Count - 1; i >= 0; i--)
         {
-            try { File.Delete(p); } catch { }
-            return $"OK stopped res={res}";
+            var (w, file, clip, discard) = finishing[i];
+            if (!w.Finished) continue;
+            finishing.RemoveAt(i);
+            if (discard)
+            {
+                try { File.Delete(file); } catch { }
+                continue;
+            }
+            int res = w.CloseResult;
+            if (clip && (res = w.ClipState()) is 0 or 1) res = unchecked((int)0x80004005); // つなぎ終えずに止まった
+            if (res < 0) Fail($"0x{res:X8}");
+            else Notify(GetString(clip ? "Recorder.ReplaySaved" : "Recorder.Saved").Replace("{name}", Path.GetFileName(file)));
         }
-        Notify(GetString("Recorder.Saved").Replace("{name}", Path.GetFileName(p)));
-        return $"OK saved {p}";
     }
 
     static string StopBuffer(bool wait)
@@ -245,6 +264,8 @@ public static unsafe class ScreenRecorder
         buffer = false;
         int res = w.Stop(wait); // 録りためた区切りは書き手が消す
         Cleanup();
+        // 保存を頼んだ分は、書き手が止まる前につなぎ終える
+        if (clipPathPending != null) finishing.Add((w, clipPathPending, true, false));
         clipPathPending = null;
         Logger.Info($"replay buffer stop res={res}", "Recorder");
         return "OK buffer stopped";
@@ -277,8 +298,11 @@ public static unsafe class ScreenRecorder
                     try { Directory.Delete(d, true); } catch { }
                 }
             Directory.CreateDirectory(dir);
-            foreach (var f in Directory.GetFiles(dir, "seg_*.mp4"))
-                try { File.Delete(f); } catch { }
+            // 同じ番号の前のプロセスの残りを消すのは最初だけ (2 回目からは、前の書き手がまだつないでいる区切りがある)
+            if (!bufferDirCleaned)
+                foreach (var f in Directory.GetFiles(dir, "seg_*.mp4"))
+                    try { File.Delete(f); } catch { }
+            bufferDirCleaned = true;
         }
         catch (Exception e) { Logger.Warn($"replay dir: {e.Message}", "Recorder"); }
         return dir;
@@ -301,6 +325,7 @@ public static unsafe class ScreenRecorder
         if (!IsSupported) return;
         try
         {
+            if (finishing.Count > 0) TickFinishing();
             TickReplay();
             if (writer == null || Time.realtimeSinceStartup < nextCheck) return;
             nextCheck = Time.realtimeSinceStartup + 0.5f;
@@ -417,6 +442,8 @@ public static unsafe class ScreenRecorder
     {
         if (Recording) Stop(true);
         else if (Buffering) StopBuffer(true);
+        // 止めた直後に閉じた時、まだ書いている物も待つ
+        foreach (var f in finishing) f.W.Stop(true);
     }
 
     /// <summary>確かめ用 (DevBridge): rec [start | stop | info | replay [on | off | clip | len N]]</summary>
