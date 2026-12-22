@@ -117,8 +117,8 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     public static float KillCooldown_;
 
     public static bool EnableKillAbility;
-    /// <summary>キル能力 ON の間だけ、本人もスタンドの陣営として数える</summary>
-    public override bool CountsForGameEnd => EnableKillAbility;
+    /// <summary>キルできる間 (キル能力 ON か、スタンドの特殊死亡でキル能力を得た後) だけ、本人もスタンドの陣営として数える</summary>
+    public override bool CountsForGameEnd => EnableKillAbility || (standHadDied && StandDeathGrantsKill);
     private static void AddTeamWinners()
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -163,67 +163,17 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
 
 
+    // この MOD に中身のある属性だけを並べる (名前だけの属性を引くと、付いても何も起きない)
     public static readonly CustomRoles[] BuffAddons =
-
     [
-
-        CustomRoles.Autopsy,
-
-        CustomRoles.AddLight,
-
-        CustomRoles.Moon,
-
-        CustomRoles.Guesser,
-
-        CustomRoles.TieBreaker,
-
-        CustomRoles.Opener,
-
-        CustomRoles.Management,
-
-        CustomRoles.Speeding,
-
-        CustomRoles.MagicHand,
-
-        CustomRoles.Serial,
-
-        CustomRoles.Powerful,
-
-        CustomRoles.PlusVote,
-
-        CustomRoles.AddSeer,
-
-        CustomRoles.Sunglasses,
-
-        CustomRoles.Elector,
-
-        CustomRoles.Water,
-
+        CustomRoles.Autopsy, CustomRoles.AddLight, CustomRoles.Guesser, CustomRoles.TieBreaker,
+        CustomRoles.Management, CustomRoles.PlusVote, CustomRoles.AddSeer,
     ];
-
-
 
     public static readonly CustomRoles[] DebuffAddons =
-
     [
-
-        CustomRoles.Amnesia,
-
-        CustomRoles.Workhorse,
-
-        CustomRoles.LastImpostor,
-
-        CustomRoles.LastNeutral,
-
-        CustomRoles.Stack,
-
-        CustomRoles.Jumbo,
-
-        CustomRoles.Stamina
-
+        CustomRoles.Sunglasses, CustomRoles.Clumsy, CustomRoles.InfoPoor, CustomRoles.NonReport,
     ];
-
-
 
     public byte standPlayerId;
 
@@ -586,7 +536,8 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
         standSummoned = true;
 
-        currentStayTimer = StandStayTime;
+        // 0 秒を選んでも必ず戻るようにする (0 のままだと戻す判定に入らない)
+        currentStayTimer = Mathf.Max(StandStayTime, 0.1f);
 
 
 

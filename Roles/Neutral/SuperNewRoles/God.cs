@@ -7,7 +7,7 @@ using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner
+public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -61,7 +61,7 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner
     {
         OptionTaskCompleteToWin = BooleanOptionItem.Create(RoleInfo, OptionName.GodTaskCompleteToWin, true, false);
         OptionTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.GodTaskCount, new(0, 999, 1), 0, false)
-            .SetZeroNotation(OptionZeroNotation.Off).SetValueFormat(OptionFormat.Pieces);
+            .SetZeroNotation(OptionZeroNotation.Hyphen).SetValueFormat(OptionFormat.Pieces); // 0 は全部
         OptionSeesDeathReason = BooleanOptionItem.Create(RoleInfo, OptionName.GodCanSeeDeathReason, false, false);
         OptionCantFixReactor = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixReactor, true, false);
         OptionCantFixLights = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixLightsOut, true, false);

@@ -21,7 +21,7 @@ public static class OptionSaver
     public const int Version = 2;
 
     /// <summary>初期値を変えた回数。上げて <see cref="AdoptNewDefaults"/> に組を足すと、前の初期値のままの人にも届く</summary>
-    private const int DefaultsRevision = 1;
+    private const int DefaultsRevision = 2;
 
     public static void Initialize()
     {
@@ -144,6 +144,8 @@ public static class OptionSaver
         if (from < 1)
             AdoptGroup("ワーカホリックのタスク", ("Workaholic/doOverride", 0), ("Workaholic/doOverride/assignCommonTasks", 0),
                 ("Workaholic/doOverride/roleLongTasksNum", 3), ("Workaholic/doOverride/roleShortTasksNum", 3));
+        // 殺害までの時間と同じ 10 秒だと、遅くなる前に倒れて何も起きない
+        if (from < 2) AdoptGroup("ヴァンパイアの遅くなり始める時間", ("Vampire/VampireKillDelay", 9), ("Vampire/VampireSpeedDown/VampireSpeedDownCount", 10));
     }
 
     private static void AdoptGroup(string what, params (string key, int old)[] group)

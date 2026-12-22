@@ -54,7 +54,7 @@ namespace TownOfHostL.Roles.Impostor
                 .SetValueFormat(OptionFormat.Seconds);
             OptionKillCooldown = RoleKillCooldown.Create(RoleInfo);
             OptionSpeedDown = BooleanOptionItem.Create(RoleInfo, OptionName.VampireSpeedDown, false, false);
-            OptionSpeedDownCount = FloatOptionItem.Create(RoleInfo, OptionName.VampireSpeedDownCount, new(0f, 1000f, 1f), 10f, false, OptionSpeedDown)
+            OptionSpeedDownCount = FloatOptionItem.Create(RoleInfo, OptionName.VampireSpeedDownCount, new(0f, 1000f, 1f), 5f, false, OptionSpeedDown)
                 .SetValueFormat(OptionFormat.Seconds);
         }
         public void OnCheckMurderAsKiller(MurderInfo info)
@@ -78,7 +78,7 @@ namespace TownOfHostL.Roles.Impostor
             if (!BittenPlayers.ContainsKey(target.PlayerId))
             {
                 lastBiteAt = Time.time;
-                killer.SetKillCooldown(Main.LastKillCooldown.Value);
+                killer.SetKillCooldown();
                 BittenPlayers.Add(target.PlayerId, 0f);
                 // プレイヤーがプラットフォームに乗ることを防ぐ
                 PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = false;

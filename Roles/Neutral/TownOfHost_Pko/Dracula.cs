@@ -200,11 +200,11 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
             CustomWinnerHolder.CantWinPlayerIds.Remove(id);
         }
     }
-    // 眷属は元の勝ち方を失う
+    // 眷属は元の勝ち方を失う (ドラキュラが死んで後を追った眷属も。Kenzokus はその時に空になるので、試合を通した一覧で見る)
     public override void CheckWinner(GameOverReason reason)
     {
         if (CustomWinnerHolder.WinnerTeam == (CustomWinner)CustomRoles.Dracula) return;
-        foreach (var id in Kenzokus)
+        foreach (var id in staticKenzokuid)
         {
             CustomWinnerHolder.WinnerIds.Remove(id);
             CustomWinnerHolder.CantWinPlayerIds.Add(id);

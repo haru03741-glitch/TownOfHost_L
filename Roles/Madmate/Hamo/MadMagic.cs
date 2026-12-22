@@ -68,11 +68,13 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
     {
         choices.Clear();
         var pool = Candidates.ToList();
+        // 子狼は親狼と組でないと能力が手に入らないので、ランダムでは選ばない (設定の並びは変えない)
+        var lots = pool.Where(c => c is not CustomRoles.ChildWolf).ToList();
         foreach (var opt in OptionChoices)
         {
             var v = opt.GetValue();
             CustomRoles r;
-            if (v <= 0 || v - 1 >= pool.Count) r = pool.Count > 0 ? pool[IRandom.Instance.Next(pool.Count)] : CustomRoles.Madmate;
+            if (v <= 0 || v - 1 >= pool.Count) r = lots.Count > 0 ? lots[IRandom.Instance.Next(lots.Count)] : CustomRoles.Madmate;
             else r = pool[v - 1];
             choices.Add(r);
         }

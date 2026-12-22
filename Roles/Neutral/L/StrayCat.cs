@@ -55,7 +55,7 @@ public sealed class StrayCat : RoleBase, IAdditionalWinner
         if (sourceVotedForId != Player.PlayerId || !Player.IsAlive()) return (votedForId, numVotes, doVote);
         if (voterId == Player.PlayerId)
         {
-            if (OptionSelfVoteNotCount.GetBool()) return (votedForId, numVotes, doVote);
+            if (OptionSelfVoteNotCount.GetBool()) return (votedForId, OptionVotesDontCount.GetBool() ? 0 : numVotes, doVote);
         }
         else
         {

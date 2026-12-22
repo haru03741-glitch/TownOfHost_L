@@ -22,7 +22,8 @@ public sealed class Lighter : RoleBase
         player
     )
     {
-        MaxVision = OptionMaxVision.GetFloat();
+        // 部屋のクルーの視界より小さい時は、タスクを進めて狭くならないよう始めの視界に合わせる
+        MaxVision = System.Math.Max(OptionMaxVision.GetFloat(), StartVision);
         TaskCompletedDisableLightOut = OptionTaskCompletedDisableLightOut.GetBool();
         TaskTrigger = OptionLighterTaskTrigger.GetInt();
         CurrentVision = StartVision;

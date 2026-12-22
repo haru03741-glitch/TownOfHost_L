@@ -135,7 +135,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     private void TellAdmin()
     {
         var text = new System.Text.StringBuilder(256);
-        foreach (var entry in AdminProvider.CalculateAdmin().Values)
+        foreach (var entry in AdminProvider.CalculateAdmin(Player).Values)
         {
             if (entry.TotalPlayers <= 0) continue;
             if (OptionSeesImpostor.GetBool() && entry.NumImpostors > 0) text.Append(Utils.ColorString(Palette.ImpostorRed, "★"));

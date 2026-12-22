@@ -11,8 +11,9 @@ public static class AdminProvider
     /// <summary>
     /// 実行された時点でのアドミン情報を取得する
     /// </summary>
+    /// <param name="viewer">見る本人。インポスターの数に入れない (他のインポスターの位置を知るため)</param>
     /// <returns>Key: 部屋のSystemType, Value: <see cref="AdminEntry"/>で，Key順にソートされた辞書</returns>
-    public static SortedDictionary<SystemTypes, AdminEntry> CalculateAdmin()
+    public static SortedDictionary<SystemTypes, AdminEntry> CalculateAdmin(PlayerControl viewer = null)
     {
         SortedDictionary<SystemTypes, AdminEntry> allAdmins = new();
         // 既にカウントされた人のPlayerIdを格納する
@@ -73,7 +74,7 @@ public static class AdminProvider
                     {
                         totalPlayers++;
                         // インポスターだった場合
-                        if (playerControl.Is(CustomRoleTypes.Impostor))
+                        if (playerControl.PlayerId != viewer?.PlayerId && playerControl.Is(CustomRoleTypes.Impostor))
                         {
                             numImpostors++;
                         }
