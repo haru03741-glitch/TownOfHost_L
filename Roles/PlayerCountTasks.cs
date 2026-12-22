@@ -30,7 +30,7 @@ public static class PlayerCountTasks
             var count = n;
             OptionItem Make(string kind, int max, int def)
             {
-                var o = IntegerOptionItem.Create($"PlayerCountTasks.{kind}", new(0, max, 1), def, TabGroup.ModMainSettings, false)
+                var o = IntegerOptionItem.Create($"PlayerCountTasks.{kind}", new(0, max, 1), def, TabGroup.ModMainSettings, false).KeepRule()
                     .SetParent(Enabled)
                     .SetKeyName($"PlayerCountTasks.{count}.{kind}")
                     .SetValueFormat(OptionFormat.Pieces)

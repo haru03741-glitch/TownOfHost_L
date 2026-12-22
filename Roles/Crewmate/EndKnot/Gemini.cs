@@ -79,7 +79,7 @@ public sealed class Gemini : RoleBase
             .SetValueFormat(OptionFormat.Seconds);
         OptionGraceTime = FloatOptionItem.Create(RoleInfo, OptionName.GeminiGraceTime, new(0f, 60f, 1f), 5f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionMaxClones = IntegerOptionItem.Create(RoleInfo, OptionName.GeminiMaxClones, new(1, 5, 1), 3, false)
+        OptionMaxClones = IntegerOptionItem.Create(RoleInfo, OptionName.GeminiMaxClones, new(1, 5, 1), 3, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         OptionWalks = BooleanOptionItem.Create(RoleInfo, OptionName.GeminiWalks, false, false);
     }

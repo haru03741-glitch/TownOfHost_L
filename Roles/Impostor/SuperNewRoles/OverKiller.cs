@@ -47,7 +47,7 @@ public sealed class OverKiller : RoleBase, IImpostor
     {
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(2.5f, 120f, 2.5f), 45f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.OverKillerKillCount, new(1, 60, 1), 10, false)
+        OptionKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.OverKillerKillCount, new(1, 60, 1), 10, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         OptionScatterBodies = BooleanOptionItem.Create(RoleInfo, OptionName.OverKillerScatterBodies, true, false);
         OptionScatterRange = FloatOptionItem.Create(RoleInfo, OptionName.OverKillerScatterRange, new(0f, 5f, 0.1f), 1.5f, false, OptionScatterBodies);

@@ -73,7 +73,7 @@ public sealed class FireWorks : RoleBase, IImpostor
 
     public static void SetupCustomOption()
     {
-        OptionFireWorksCount = IntegerOptionItem.Create(RoleInfo, OptionName.FireWorksMaxCount, new(1, 99, 1), 1, false)
+        OptionFireWorksCount = IntegerOptionItem.Create(RoleInfo, OptionName.FireWorksMaxCount, new(1, 99, 1), 1, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         OptionFireWorksRadius = FloatOptionItem.Create(RoleInfo, OptionName.FireWorksRadius, new(0.5f, 3f, 0.5f), 1f, false)
             .SetValueFormat(OptionFormat.Multiplier);

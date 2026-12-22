@@ -100,6 +100,23 @@ namespace TownOfHostL
     }
 
     /// <summary>
+    /// 0 や ∞ では動かない数の目盛り。番号の意味は <see cref="CountValueRule"/> と同じ (番号 = 値) で、選べる範囲だけを絞る。
+    /// 番号の意味をそろえるのは、0〜560・∞ の目盛りで保存した設定・プリセット・共有コードをそのまま読むため (下限より小さい番号は下限として読む)
+    /// </summary>
+    public sealed class LimitedCountRule : IntegerValueRule
+    {
+        readonly int lowest;
+        public LimitedCountRule(int lowest, int highest) : base(0, highest, 1) => this.lowest = lowest;
+        public override int RepeatIndex(int value)
+        {
+            if (value < 0) return MaxValue;
+            if (value == MaxValue + 1) return lowest;   // 上端から 1 つ進めたら下端へ
+            return Math.Clamp(value, lowest, MaxValue); // 広い目盛りで保存した大きい値 (∞ など) は上端
+        }
+        public override int GetNearestIndex(int num) => Math.Clamp(num, lowest, MaxValue);
+    }
+
+    /// <summary>
     /// 小数の数の設定の目盛り: 0〜560 を秒は 0.5 刻み (<see cref="Instance"/>)・ほかの単位は 1 刻み (<see cref="Whole"/>)、
     /// その次 (いちばん上) が ∞。∞ の値は <see cref="Infinite"/> (試合の中では来ない長さ)。目盛りの数を合わせるため、MaxValue は 560 + 刻み にしてある
     /// </summary>

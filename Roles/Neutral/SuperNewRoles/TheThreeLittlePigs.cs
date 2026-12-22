@@ -178,7 +178,7 @@ public sealed class TheFirstLittlePig : LittlePigBase
         timer -= Time.fixedDeltaTime;
         if (timer > 0f) return;
         timer = LittlePigs.OptionFirstUseCustomTimer.GetBool()
-            ? LittlePigs.OptionFirstFlashTimer.GetFloat()
+            ? Math.Max(5f, LittlePigs.OptionFirstFlashTimer.GetFloat()) // 0 を選んでも、毎フレーム光らせて送信をあふれさせない
             : Math.Max(5f, Main.NormalOptions.KillCooldown);
         if (IsTaskConditionMet()) Player.KillFlash();
     }

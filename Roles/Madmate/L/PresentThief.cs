@@ -61,7 +61,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
 
     private static void SetupOptionItem()
     {
-        OptionTasks = IntegerOptionItem.Create(RoleInfo, OptionName.PresentThiefTasks, new(1, 5, 1), 2, false)
+        OptionTasks = IntegerOptionItem.Create(RoleInfo, OptionName.PresentThiefTasks, new(1, 5, 1), 2, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
         OptionUses = IntegerOptionItem.Create(RoleInfo, OptionName.PresentThiefUses, new(1, 3, 1), 2, false)
             .SetValueFormat(OptionFormat.Times);
@@ -178,6 +178,9 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         var types = tasks.Select(t => t.TypeId).ToList();
         var pool = ship.ShortTasks.Length > 0 ? ship.ShortTasks : ship.LongTasks;
         if (pool.Length == 0) return 0;
+        // 本編はタスクの数を 1 バイトで送るので、何度盗まれても 255 を超えないようにする
+        n = System.Math.Min(n, byte.MaxValue - types.Count);
+        if (n <= 0) return 0;
         for (int i = 0; i < n; i++)
         {
             var candidates = pool.Where(t => !types.Contains((byte)t.Index)).ToArray();

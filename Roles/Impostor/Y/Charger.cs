@@ -67,7 +67,7 @@ public sealed class Charger : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
         OptionChargeKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.GrudgeChargerChargeKillCooldown, new(0.5f, 180f, 0.5f), 2f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        OptionOneGaugeChargeCount = IntegerOptionItem.Create(RoleInfo, OptionName.GrudgeChargerOneGaugeChargeCount, new(1, 30, 1), 6, false)
+        OptionOneGaugeChargeCount = IntegerOptionItem.Create(RoleInfo, OptionName.GrudgeChargerOneGaugeChargeCount, new(1, 30, 1), 6, false).KeepRule()
             .SetValueFormat(OptionFormat.Times);
         OptionOneGaugeAddKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.GrudgeChargerOneGaugeAddKillCount, new(1, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Times);
