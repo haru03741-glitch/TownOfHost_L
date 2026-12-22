@@ -298,7 +298,9 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
     }
 
     // キルボタンでは、キル以外の能力の押し (サイドキック化・任命・指名など) も受けない
-    public override bool OnCheckPressAsTarget(MurderInfo info) => OnCheckMurderAsTarget(info);
+    // (役職を替える押しで、反射する設定の時は通す。替える所の TryRejectRoleChange が跳ね返す。2 回押しのキルは後の守りが止める)
+    public override bool OnCheckPressAsTarget(MurderInfo info)
+        => (info.AttemptKiller.GetRoleClass() is IRoleChangePress { PressChangesRole: true } press && CanReflect(press.PressSource)) || OnCheckMurderAsTarget(info);
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         info.GuardPower = 9;

@@ -10,8 +10,9 @@ using AmongUs.Data.Player;
 
 namespace TownOfHostL.Roles.Neutral
 {
-    public sealed class Jackal : RoleBase, IKiller, ISchrodingerCatOwner
+    public sealed class Jackal : RoleBase, IKiller, ISchrodingerCatOwner, IRoleChangePress
     {
+        public bool PressChangesRole => canSidekickCount > 0;
         public override bool SeesNamesInMushroomMixup => CanSeeNameMushroomMixup;
         public static readonly SimpleRoleInfo RoleInfo =
             SimpleRoleInfo.Create(
