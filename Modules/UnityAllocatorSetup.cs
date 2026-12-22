@@ -29,7 +29,10 @@ public static class UnityAllocatorSetup
     [
         ("memorysetup-bucket-allocator-block-count", "8"),
         ("memorysetup-main-allocator-block-size", "4194304"),
-        ("memorysetup-thread-allocator-block-size", "4194304")
+        ("memorysetup-thread-allocator-block-size", "4194304"),
+        // Unity は CPU のコアの数だけ作業用スレッドを立てて待たせ続ける (16 コアなら 15 本)。
+        // Among Us は作業用スレッドをほとんど使わないので 2 本に減らす (試合中の CPU が 4 割ほど減り、スレッドとメモリも減る)
+        ("job-worker-count", "2")
     ];
 
     private static readonly BepInEx.Logging.ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("TOH_L.UnityAllocator");
@@ -38,7 +41,7 @@ public static class UnityAllocatorSetup
 
     // 切ると次の起動から上書きのファイルを消し、ゲームの boot.config のままになる
     static bool Enabled() => Main.Instance?.Config.Bind("Client Options", "Unity Allocator Tuning", true,
-        "Give Unity a boot.config with smaller allocator blocks (BepInEx/config/TownOfHost_L.boot.config) so memory does not pile up over many matches. Takes effect from the next launch.").Value ?? true;
+        "Give Unity a boot.config with smaller allocator blocks and fewer job worker threads (BepInEx/config/TownOfHost_L.boot.config) so CPU and memory use stay low. Takes effect from the next launch.").Value ?? true;
 
     [PluginModuleInitializer]
     public static void Run()

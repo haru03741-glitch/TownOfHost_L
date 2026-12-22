@@ -39,7 +39,7 @@ internal static class ForeignImport
     private static ForeignPreset.Table TableOf(string label)
     {
         if (Tables.TryGetValue(label, out var t)) return t;
-        using var stream = typeof(ForeignImport).Assembly.GetManifestResourceStream($"TownOfHost_L.Resources.PresetTables.{label}.txt");
+        using var stream = TownOfHostL.Modules.EmbeddedText.Open($"TownOfHost_L.Resources.PresetTables.{label}.txt");
         if (stream == null) return Tables[label] = null;
         using var reader = new StreamReader(stream, Encoding.UTF8);
         return Tables[label] = ForeignPreset.ParseTable(reader.ReadToEnd());

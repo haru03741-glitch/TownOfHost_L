@@ -51,6 +51,12 @@ namespace TownOfHostL
             {
                 Utils.OpenDirectory(System.Environment.CurrentDirectory);
             }
+            // 録画・インスタントリプレイの保存 (Modules/Recording)
+            if (Modules.Recording.ScreenRecorder.IsSupported)
+            {
+                if (ModHotkeys.Record.Down()) Modules.Recording.ScreenRecorder.Toggle();
+                if (ModHotkeys.SaveReplay.Down()) Modules.Recording.ScreenRecorder.SaveReplay();
+            }
         }
     }
 

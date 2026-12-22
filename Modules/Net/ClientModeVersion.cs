@@ -27,6 +27,12 @@ public static class ClientModeVersion
             ClientErrorReport.Receive(__instance, reader);
             return false;
         }
+        // 客の PC でボイスチャットのツールが動いているかの知らせ (ホストが受ける)
+        if (callId == (byte)CustomRPC.VoiceToolNote)
+        {
+            VoiceChatTools.Receive(__instance, reader);
+            return false;
+        }
         // 二つ名の交換の知らせ (同じ版の TOHL の客から自分にだけ届く)。どのモードでも受けて、本編へ渡さない
         if (callId == (byte)CustomRPC.TitleTradeNote)
         {
