@@ -64,6 +64,8 @@ public sealed class NiceWorkaholic : RoleBase
 
         // 終わりを送り始めた後 (ほかの勝ちが先に決まった) は勝者を上書きしない
         if (GameEndChecker.EndingStarted) return true;
+        // ここは終了判定を通らないので、役職の勝ちで終わらせない設定を自分で見る
+        if (Options.NoGameEndByRole.GetBool()) return true;
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
         foreach (var pc in Main.AllPlayerControls)
         {

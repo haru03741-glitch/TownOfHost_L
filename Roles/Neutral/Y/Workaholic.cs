@@ -115,8 +115,12 @@ public sealed class Workaholic : RoleBase
             //    playerState.DeathReason = CustomDeathReason.Bombed;
             //    playerState.SetDead();
             //}
+            // ここは終了判定を通らないので、役職の勝ちで終わらせない設定を自分で見る
+            if (Options.NoGameEndByRole.GetBool()) return true;
             // 勝利優先度で、先に決まった勝者に負けている時は勝たない
             if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Workaholic, Player.PlayerId)) return true;
+            // 公証人に公証されていれば、勝ちを取り消して試合を続ける (ここは終了判定を通らないので、自分で見る)
+            if (TownOfHostL.Roles.Crewmate.Notary.TryCancelDirectWin()) return true;
             GameManager.Instance.enabled = false;
             if (!AmongUsClient.Instance.AmHost) return true;
             GameEndChecker.StartEndGame(TownOfHostL.Core.Win.WinnerResolver.ResolveAdditional(GameOverReason.CrewmatesByTask));

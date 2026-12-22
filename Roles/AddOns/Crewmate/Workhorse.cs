@@ -60,7 +60,9 @@ namespace TownOfHostL.Roles.AddOns.Crewmate
             if (!Utils.HasTasks(pc.Data)) return false;
             if (AssignOnlyToCrewmate) //クルーメイトのみ
                 return pc.Is(CustomRoles.Crewmate);
-            return !OverrideTasksData.AllData.ContainsKey(pc.GetCustomRole()); //タスク上書きオプションが無い
+            //タスク上書きオプションが無く、タスクを終えて能力が開く役職でもない (足すと「全部終えた」が取り消される)
+            return !OverrideTasksData.AllData.ContainsKey(pc.GetCustomRole())
+                && pc.GetCustomRole() is not (CustomRoles.Notary or CustomRoles.Waymarker or CustomRoles.Witness or CustomRoles.Repeater);
         }
         public static bool OnCompleteTask(PlayerControl pc)
         {
