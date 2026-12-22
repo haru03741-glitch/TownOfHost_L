@@ -1859,7 +1859,7 @@ public static partial class Utils
             //trueRoleNameでColor上書きあればそれにする
             seer.GetRoleClass()?.ApplyShownMainRole(ref SelfNameColor, ref t);//colorのみ
 
-            if (Options.IsSyncColorMode && isForMeeting && seer.IsAlive() &&
+            if (Options.IsSyncColorMode && Options.SCM_NothingMeetingNameColor.GetBool() && isForMeeting && seer.IsAlive() &&
                 !seer.Is(CustomRoleTypes.Impostor) &&
                 !keepsOwnNameInSyncColor)
             {
@@ -1928,9 +1928,10 @@ public static partial class Utils
                         }
 
                         //RealNameを取得 なければ現在の名前をRealNamesに書き込む
-                        string TargetPlayerName = isForMeeting ? target.GetRealName(true): (Main.AllPlayerNames.TryGetValue(target.PlayerId, out var realName) ? realName : target.GetRealName());
+                        // (名前変更モードの「クルー」も GetRealName が見る)
+                        string TargetPlayerName = target.GetRealName(isForMeeting);
                         // 変身中の人は本編が変身先の名前を出している。本名を送ると正体が見えるので、変身先の名前にする
-                        if (!isForMeeting && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var targetShifted) && targetShifted
+                        if (!isForMeeting && Options.GetNameChangeModes() != NameChange.Crew && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var targetShifted) && targetShifted
                             && Main.ShapeshiftTarget.TryGetValue(target.PlayerId, out var shiftTo) && shiftTo != target.PlayerId
                             && Main.AllPlayerNames.TryGetValue(shiftTo, out var shiftName))
                             TargetPlayerName = shiftName;

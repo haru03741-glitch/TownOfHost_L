@@ -112,7 +112,8 @@ public static class ChatPushOut
         // 設定「コマンドを打った時にチャットを押し出す」が切ってあれば、コマンド隠しが ON の場面でも押し出さない
         // (押し出しは Mod の無い人のチャット欄を流してしまうので、ホストが止められるように)
         if (!HamoExperimental.CommandPushOut) return;
-        bool visibleToAll = !InMatch || (GameStates.IsMeeting && sender != null && sender.IsAlive());
+        // タスクターンのチャットが ON なら、タスク中の生きた人の発言も全員に見える
+        bool visibleToAll = !InMatch || ((GameStates.IsMeeting || (TaskTurnChat.IsOn && GameStates.IsInTask)) && sender != null && sender.IsAlive());
         if (!visibleToAll) return;
         if (only != null && only.Count == 0) return;
         float now = UnityEngine.Time.realtimeSinceStartup;

@@ -519,7 +519,9 @@ public class RoleDictionary : MonoBehaviour
         catch { }
         if (Translator.HasString(role + "Info"))
             sb.Append('\n').Append(Heading("RoleDictionary.Summary")).Append("<b>").Append(Rich(GetString(role + "Info"))).Append("</b>\n");
-        var info = Translator.HasString(role + "InfoLong") ? GetString(role + "InfoLong") : "";
+        // 本編の役職を元にした役職 (ジャッジなど) の説明は、本編の役職名で入っている
+        var infoKey = (Translator.HasString(role + "InfoLong") ? role : role.VanillaRoleConversion()) + "InfoLong";
+        var info = Translator.HasString(infoKey) ? GetString(infoKey) : "";
         if (info.Length > 0) sb.Append('\n').Append(Heading("RoleDictionary.Detail")).Append(Rich(info)).Append('\n');
 
         try

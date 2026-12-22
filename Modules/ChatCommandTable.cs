@@ -354,6 +354,7 @@ public static class ChatCommandTable
         // マッドマジックの変身先を選ぶ (会議で自投票した後)
         new("/mm")
         {
+            Hidden = true,
             Host = c => (PlayerControl.LocalPlayer.GetRoleClass() as Roles.Madmate.MadMagic)?.HandleCommand(c.Args),
             Remote = c => (c.Player.GetRoleClass() as Roles.Madmate.MadMagic)?.HandleCommand(c.Args),
         },
