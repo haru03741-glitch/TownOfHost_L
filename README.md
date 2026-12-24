@@ -244,10 +244,10 @@ Mod を入れていない人の二つ名・アンケートなどのコマンド�
   - 会議中の陣営チャット
   - 起動直後のメニューでアカウント表示を止める処理と、ログインの途中でメニューを離れた時の続き
   - 「ゲームを探す」画面で Mod GUID を付ける処理と、中身の無い mod の検索条件を外す処理 (SuperNewRoles の Mod GUID の登録を More Roles Plus が広げた物)
-  - Android 版で、ランチャーが受け取った itch.io のトークンで Epic にログインする処理と、広告の初期化を止める処理 (More Roles Plus 経由)
-  - Android 版で、ランチャーが受け取った Google / itch.io のトークンで Epic にログインする処理と、広告の初期化を止める処理
+  - Android 版で、ランチャーが受け取ったトークンで Epic にログインする処理と、広告の初期化を止める処理 (More Roles Plus 経由)
+  - Android 版で、ランチャーが受け取った Google のトークンで Epic にログインする処理と、広告の初期化を止める処理
 - [AndroidUtilities / AuthFix](https://github.com/All-Of-Us-Mods/AndroidUtilities)
-  - Android 版で itch.io のキーを使って Epic にログインする方法と、広告の初期化を止める方法のアイデア (End K not・More Roles Plus 経由)
+  - Android 版で、ランチャーから渡したトークンを使って Epic にログインする方法と、広告の初期化を止める方法のアイデア (End K not・More Roles Plus 経由)
 - [Town of Host: Enhanced](https://github.com/EnhancedNetwork/TownofHost-Enhanced)
   - 設定画面の検索欄 (Drakos のコードを Endless Host Roles と More Roles Plus 経由で参照)
   - 追放の画面に役職を出す表示 (Endless Host Roles 経由)

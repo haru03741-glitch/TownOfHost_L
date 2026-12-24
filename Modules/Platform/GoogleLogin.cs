@@ -1,10 +1,9 @@
 // Based on https://github.com/haru03741-glitch/More-Roles-Plus (src/Platform/ItchLogin.cs, GPL-3.0)
 // その元は https://github.com/waffle-ful/Aeterna-End-K-not (Modules/Android/ItchLogin.cs, GPL-3.0)
-// Signing in to EOS with an itch.io key follows https://github.com/All-Of-Us-Mods/AndroidUtilities AuthFix
+// Signing in to EOS from the launcher's token follows https://github.com/All-Of-Us-Mods/AndroidUtilities AuthFix
 #if ANDROID
 using System;
 using System.IO;
-using BepInEx;
 using Epic.OnlineServices;
 using HarmonyLib;
 using Il2CppInterop.Runtime;
@@ -15,23 +14,17 @@ using Connect = Epic.OnlineServices.Connect;
 namespace TownOfHostL.Platform;
 
 // Android 版はランチャーの中で動くので、本編の Google ログインが使えずゲスト (フレンドコード無し) になる。
-// ランチャーが受け取った Google / itch.io のトークンで Epic にログインし、PC と同じ正式なアカウントにする。
+// ランチャーが受け取った Google のトークンで Epic にログインし、PC と同じ正式なアカウントにする。
 // ランチャーは MOD を選んで起動する共通の物なので、受け渡しの名前はランチャーの物 (MRP_*) をそのまま使う。
 [PatchBundle(PatchBundles.Core)]
-internal static class ItchLogin
+internal static class GoogleLogin
 {
-    // ランチャーとの約束の名前 (変えるとランチャー側と食い違う)
-    private const string TokenEnv = "MRP_ITCH_TOKEN";
-    private const string KeyFileName = "MoreRolesPlus.ItchApiKey.txt";
-    private const string FailedMarkerName = "MoreRolesPlus.ItchApiKey.failed";
-
     // 本編はログインに失敗するたびに LoginWithCorrectPlatformImpl を呼び直す → 3 回で本編の流れ (Google → ゲスト) に譲る
     private const int MaxAttempts = 3;
-    private static int attempts;
 
+    // ここから下のファイルと環境変数の名前は、ランチャーとの約束 (変えるとランチャー側と食い違う)
     // ランチャーが Among Us のアカウントのサイトの Google ログインで受け取った Google の ID トークン
-    // (1 時間で切れる)。公式サーバーは itch.io で本編を持っていない人の itch のログインを通さないので、
-    // こちらがあれば先に使う。失敗が続いたら itch → 本編の流れへ譲る。
+    // (1 時間で切れる)。失敗が続いたら本編の流れへ譲る。
     private const string GoogleTokenEnv = "MRP_GOOGLE_ID_TOKEN";
     // 試合中にログインし直した時の受け渡し (ランチャーの非公開の領域・1 時間で切れるトークンだけ)
     private const string GoogleLiveFileName = "MoreRolesPlus.GoogleIdToken.live";
@@ -119,7 +112,7 @@ internal static class ItchLogin
                 return;
             }
         }
-        if (googleExp == 0) return; // Google で入っていない (itch・ゲスト) 時は期限を知らせない
+        if (googleExp == 0) return; // Google で入っていない (ゲスト) 時は期限を知らせない
         long left = googleExp - NowSec;
         if (left > 300 || googlePrompted == googleExp || !menu || !ModUpdater.CanShowNotice) return;
         googlePrompted = googleExp;
@@ -151,64 +144,9 @@ internal static class ItchLogin
     {
         public static void Postfix() => Tick();
     }
-    private static bool keyFromEnvironment;
 
-    // ランチャーはトークンを暗号化して持ち、起動の直前に環境変数で渡す。平文のファイルは古いランチャーか
-    // 開発で手で置いた時だけ読む (ここからは書かない・複製しない)。
+    // ランチャーの非公開の領域
     private static string PrivateDir => Environment.GetEnvironmentVariable("FUSION_APP_DATA_DIR");
-
-    private static string ResolvePlaintextPath()
-    {
-        var privateDir = PrivateDir;
-        var privatePath = string.IsNullOrEmpty(privateDir) ? null : Path.Combine(privateDir, KeyFileName);
-        if (privatePath != null && File.Exists(privatePath)) return privatePath;
-        var legacyPath = Path.Combine(Paths.ConfigPath, KeyFileName);
-        return File.Exists(legacyPath) ? legacyPath : privatePath ?? legacyPath;
-    }
-
-    // 保存されたトークンが弾かれ続けたことをランチャーに知らせる (ランチャーはサインアウトして、ゲームへ直行しなくなる)
-    private static void MarkKeyFailed()
-    {
-        try
-        {
-            if (keyFromEnvironment)
-            {
-                var privateDir = PrivateDir;
-                if (string.IsNullOrEmpty(privateDir)) { Logger.Warn("itch: token rejected but FUSION_APP_DATA_DIR is unset", "Login"); return; }
-                Directory.CreateDirectory(privateDir);
-                File.WriteAllText(Path.Combine(privateDir, FailedMarkerName), "rejected" + Environment.NewLine);
-                Environment.SetEnvironmentVariable(TokenEnv, null);
-                Logger.Warn("itch: token rejected; failure marker written for the launcher", "Login");
-                return;
-            }
-            var path = ResolvePlaintextPath();
-            if (path == null || !File.Exists(path)) return;
-            var failed = path + ".failed";
-            if (File.Exists(failed)) File.Delete(failed);
-            File.Move(path, failed);
-            Logger.Warn("itch: key file set aside as " + Path.GetFileName(failed), "Login");
-        }
-        catch (Exception e) { Logger.Warn("itch: could not report the rejected key: " + e.Message, "Login"); }
-    }
-
-    private static string ReadKey()
-    {
-        try
-        {
-            var fromEnv = Environment.GetEnvironmentVariable(TokenEnv);
-            if (!string.IsNullOrWhiteSpace(fromEnv))
-            {
-                keyFromEnvironment = true;
-                return fromEnv.Trim();
-            }
-            keyFromEnvironment = false;
-            var path = ResolvePlaintextPath();
-            if (path == null || !File.Exists(path)) return null;
-            var key = File.ReadAllText(path).Trim().Trim((char)0xFEFF);
-            return key.Length == 0 ? null : key;
-        }
-        catch (Exception e) { Logger.Error("itch: key read failed: " + e.Message, "Login"); return null; }
-    }
 
     // interop の ConnectInterface.Login(ref LoginOptions) は箱詰めの構造体を開かずにヘッダのポインタを渡し、
     // 実機で落ちる。開いた値のポインタで直接呼ぶ。
@@ -233,56 +171,40 @@ internal static class ItchLogin
         public static bool Prefix(EOSManager __instance, [HarmonyArgument(0)] Connect.OnLoginCallback successCallbackIn)
         {
             var google = ReadGoogleToken(out var exp);
-            if (google != null && ++googleAttempts <= MaxAttempts)
-            {
-                try
-                {
-                    Login(__instance, successCallbackIn, google, ExternalCredentialType.GoogleIdToken);
-                    googleExp = exp;
-                    var live = LivePath;
-                    liveStamp = live != null && File.Exists(live) ? File.GetLastWriteTimeUtc(live) : default;
-                    Logger.Info($"google: Connect.Login issued ({exp - NowSec} s left)", "Login");
-                    return false;
-                }
-                catch (Exception e) { Logger.Error("google: Connect.Login threw, trying itch: " + e, "Login"); }
-            }
-            var key = ReadKey();
-            if (key == null) { Logger.Warn("itch: no token → vanilla login", "Login"); return true; }
-            if (++attempts > MaxAttempts) { Logger.Warn($"itch: login failed {MaxAttempts} times → vanilla login (guest)", "Login"); MarkKeyFailed(); return true; }
+            if (google == null) { Logger.Warn("google: no token → vanilla login", "Login"); return true; }
+            if (++googleAttempts > MaxAttempts) { Logger.Warn($"google: login failed {MaxAttempts} times → vanilla login (guest)", "Login"); return true; }
             try
             {
-                // Il2CppSystem.Nullable<T>(T) のコンストラクタは箱詰めの値型を参照として扱って中身を壊すので、
-                // value / hasValue を直接書く。value の getter も壊れた物を返すので読み戻さない。
-                Login(__instance, successCallbackIn, key, ExternalCredentialType.ItchioKey);
-                Logger.Info("itch: Connect.Login issued", "Login");
+                Login(__instance, successCallbackIn, google);
+                googleExp = exp;
+                var live = LivePath;
+                liveStamp = live != null && File.Exists(live) ? File.GetLastWriteTimeUtc(live) : default;
+                Logger.Info($"google: Connect.Login issued ({exp - NowSec} s left)", "Login");
                 return false;
             }
-            catch (Exception e) { Logger.Error("itch: Connect.Login threw, falling back: " + e, "Login"); return true; }
+            catch (Exception e) { Logger.Error("google: Connect.Login threw, falling back: " + e, "Login"); return true; }
         }
     }
 
-    private static void Login(EOSManager eos, Connect.OnLoginCallback callback, string token, ExternalCredentialType type)
+    private static void Login(EOSManager eos, Connect.OnLoginCallback callback, string token)
     {
         // Il2CppSystem.Nullable<T>(T) のコンストラクタは箱詰めの値型を参照として扱って中身を壊すので、
         // value / hasValue を直接書く。value の getter も壊れた物を返すので読み戻さない。
         var cred = new Connect.Credentials();
         cred._Token_k__BackingField = new Utf8String(token);
-        cred._Type_k__BackingField = type;
+        cred._Type_k__BackingField = ExternalCredentialType.GoogleIdToken;
         var nullable = new Il2CppSystem.Nullable<Connect.Credentials>();
         nullable.value = cred;
         nullable.hasValue = true;
         var opts = new Connect.LoginOptions();
         opts._Credentials_k__BackingField = nullable;
-        if (type == ExternalCredentialType.GoogleIdToken)
-        {
-            // Google の ID トークンでは表示名 (UserLoginInfo) が要る。中身はアカウントを作る時の仮の名前で、遊ぶ時の名前とは別。
-            var info = new Connect.UserLoginInfo();
-            info._DisplayName_k__BackingField = new Utf8String("Player");
-            var infoNullable = new Il2CppSystem.Nullable<Connect.UserLoginInfo>();
-            infoNullable.value = info;
-            infoNullable.hasValue = true;
-            opts._UserLoginInfo_k__BackingField = infoNullable;
-        }
+        // Google の ID トークンでは表示名 (UserLoginInfo) が要る。中身はアカウントを作る時の仮の名前で、遊ぶ時の名前とは別。
+        var info = new Connect.UserLoginInfo();
+        info._DisplayName_k__BackingField = new Utf8String("Player");
+        var infoNullable = new Il2CppSystem.Nullable<Connect.UserLoginInfo>();
+        infoNullable.value = info;
+        infoNullable.hasValue = true;
+        opts._UserLoginInfo_k__BackingField = infoNullable;
         InvokeConnectLogin(eos.PlatformInterface.GetConnectInterface(), opts, callback);
         Modules.AccountSleep.WakeForAccountLogin();
     }
@@ -290,7 +212,7 @@ internal static class ItchLogin
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.EndFinalPartsOfLoginFlowFullAccount))]
     private static class FullAccountPatch
     {
-        public static void Postfix() { attempts = 0; googleAttempts = 0; loginFinished = true; Logger.Info("login: full account", "Login"); }
+        public static void Postfix() { googleAttempts = 0; loginFinished = true; Logger.Info("login: full account", "Login"); }
     }
 
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.EndFinalPartsOfLoginFlowTempAccount))]
