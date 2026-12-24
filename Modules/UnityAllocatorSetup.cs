@@ -31,8 +31,15 @@ public static class UnityAllocatorSetup
         ("memorysetup-main-allocator-block-size", "4194304"),
         ("memorysetup-thread-allocator-block-size", "4194304"),
         // Unity は CPU のコアの数だけ作業用スレッドを立てて待たせ続ける (16 コアなら 15 本)。
-        // Among Us は作業用スレッドをほとんど使わないので 2 本に減らす (試合中の CPU が 4 割ほど減り、スレッドとメモリも減る)
-        ("job-worker-count", "2")
+        // Among Us は作業用スレッドをほとんど使わないので減らす (試合中の CPU が 4 割ほど減り、スレッドとメモリも減る)
+        ("job-worker-count", "2"),
+        // 裏の作業用スレッド (既定はコアの数だけ) も 1 本で足りる
+        ("background-job-worker-count", "1"),
+        // 描画と小物置き場のブロックも小さくする
+        ("memorysetup-gfx-main-allocator-block-size", "4194304"),
+        ("memorysetup-gfx-thread-allocator-block-size", "4194304"),
+        ("memorysetup-cache-allocator-block-size", "1048576"),
+        ("memorysetup-typetree-allocator-block-size", "1048576")
     ];
 
     private static readonly BepInEx.Logging.ManualLogSource Log = BepInEx.Logging.Logger.CreateLogSource("TOH_L.UnityAllocator");
@@ -75,11 +82,30 @@ public static class UnityAllocatorSetup
             }
 
             EnsureDoorstopPointsHere();
+            EnsureGcConserve();
         }
         catch (Exception e)
         {
             Log.LogWarning($"UNITYALLOC: failed ({e.GetType().Name}: {e.Message})");
         }
+    }
+
+    // MOD 側 (.NET) のヒープの隙間を詰めさせる行。配布 zip の doorstop_config.ini には入っているが、DLL だけ更新された環境には無いので足す。
+    // 同じ所に TOHL が置いた行 (GCgen0MaxBudget) がある時だけ、そのすぐ後ろに書く。効くのは次の起動から
+    private static void EnsureGcConserve()
+    {
+        string ini = Path.Combine(Paths.GameRootPath, "doorstop_config.ini");
+        if (!File.Exists(ini)) return;
+
+        string text = File.ReadAllText(ini);
+        if (text.Contains("DOTNET_GCConserveMemory")) return;
+        Match m = Regex.Match(text, @"^DOTNET_GCgen0MaxBudget=[^\r\n]*", RegexOptions.Multiline);
+        if (!m.Success) return;
+
+        string tmpPath = ini + ".tmp";
+        File.WriteAllText(tmpPath, text.Insert(m.Index + m.Length, (text.Contains("\r\n") ? "\r\n" : "\n") + "DOTNET_GCConserveMemory=5"));
+        File.Move(tmpPath, ini, true);
+        Log.LogInfo("UNITYALLOC: doorstop_config.ini now compacts the .NET heap (takes effect from the next launch)");
     }
 
     // ゲームの行を写し、こちらで設定する鍵の行だけ差し替える (既に写し済みの物を読んでも結果は同じ)。

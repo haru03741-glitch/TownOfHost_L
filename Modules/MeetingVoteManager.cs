@@ -30,10 +30,13 @@ public class MeetingVoteManager
 
     /// <summary>この会議で投票により追放された人 (いなければ byte.MaxValue)。会議の画面が消えた後 (追放の演出の前) も読める</summary>
     public static byte LastExiledId { get; private set; } = byte.MaxValue;
+    /// <summary>この会議が同数で終わったか (誰にも票が入らなかった時は違う)</summary>
+    public static bool LastWasTie { get; private set; }
 
     public static void Start()
     {
         LastExiledId = byte.MaxValue;
+        LastWasTie = false;
         _instance = new();
         TieBreaker.OnStartMeeting();
     }
@@ -221,6 +224,8 @@ public class MeetingVoteManager
             return;
         }
         PendingEnd = null;
+        // 役職がその場で決めた締め (ディクテーターなど) では、催眠で票を動かさない
+        if (!RoleHooks.InClearAndExile) Hypnosis.Apply(this);
         var result = CountVotes(applyVoteMode, antiCompId != byte.MaxValue);
         var exiled = (antiCompId == byte.MaxValue) ? result.Exiled : Utils.GetPlayerInfoById(antiCompId);
 
@@ -261,6 +266,7 @@ public class MeetingVoteManager
         catch (Exception ex) { Logger.Exception(ex, "ReplayRecorder.OnVotes"); }
         if (exiled != null) AntiBlackout.ExiledPlayerId = exiled.PlayerId;
         LastExiledId = exiled?.PlayerId ?? byte.MaxValue;
+        LastWasTie = exiled == null && result.IsTie && result.VotedCounts.Values.Any(n => n > 0);
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
         // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、
         // ここでは OverrideExiledPlayer の場合のみ即時呼び出しを維持する。

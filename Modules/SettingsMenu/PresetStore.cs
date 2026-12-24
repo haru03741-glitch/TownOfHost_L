@@ -321,16 +321,23 @@ internal static class PresetStore
             int eq = line.LastIndexOf('=');
             if (eq <= 0) continue;
             if (int.TryParse(line[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v))
-                values[line[..eq]] = legacy ? OptionItem.UpgradeLegacy(line[..eq], v) : v;
+                // 前に読めなかった設定 (~印) が、この版にはある
+                if (SettingCode.Unknown(line[..eq]) is { } hash && KeyOfHash(hash) is { } found) values[found] = v;
+                else values[line[..eq]] = legacy ? OptionItem.UpgradeLegacy(line[..eq], v) : v;
         }
         foreach (var key in values.Keys.ToList())
-            if (OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f) values[key] = f.Restore(values[key], roles.GetValueOrDefault(key));
+            if (OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f)
+            {
+                var name = roles.GetValueOrDefault(key);
+                values[key] = f.Restore(values[key], name != null && SettingCode.UnknownRole(name) is { } hash ? f.NameByHash(hash) ?? name : name);
+            }
         return true;
     }
 
     // 値を当てる。書かれていない設定は初期値・範囲の外の値は端に寄せる。変わった数を返す。
     // TOHL の設定は 1 回の「元に戻す」で戻る。本編の設定は丸ごと置き換えるので「元に戻す」には入らない
-    private static int Apply(Dictionary<string, int> values, string vanilla, Dictionary<int, List<SpawnPoint>> spawns = null)
+    // exact = 今の版が書いた控えをそのまま戻す時 (役職に付ける属性の中身が無ければ、古い版の物ではなく初期値だったという意味)
+    private static int Apply(Dictionary<string, int> values, string vanilla, Dictionary<int, List<SpawnPoint>> spawns = null, bool exact = false)
     {
         int changed = 0;
         if (vanilla != null) LoadVanilla(vanilla);
@@ -343,7 +350,7 @@ internal static class PresetStore
                 var seen = new Dictionary<OptionItem, bool>();
                 foreach (var o in Stored())
                 {
-                    if (LacksAddons(o, values, seen)) continue;
+                    if (!exact && LacksAddons(o, values, seen)) continue;
                     int target = values.TryGetValue(o.Key, out int v) ? v : o.DefaultValue;
                     int count = MenuOpt.Of(o).Count;
                     if (count > 0) target = Math.Clamp(target, 0, count - 1);
@@ -374,6 +381,27 @@ internal static class PresetStore
     internal static string ReadText(string name)
     {
         try { return Exists(name) ? File.ReadAllText(PathOf(name)) : null; }
+        catch (Exception) { return null; }
+    }
+
+    // 中身の文を今の設定に当てる (SettingShare)。読めなければ -1
+    internal static int ApplyText(string text) => Parse(text, out var values, out var vanilla, out var spawns) ? Apply(values, vanilla, spawns) : -1;
+
+    // この版が MakeText で書いた控えの通りに戻す (SettingRewind)。書いていないマップのピンは無かったので消す
+    internal static void ApplyExact(string text)
+    {
+        if (!Parse(text, out var values, out var vanilla, out var spawns)) return;
+        var maps = SpawnStore.Library.Current.Maps;
+        foreach (var id in SpawnMaps)
+            if (!spawns.ContainsKey(id) && maps.TryGetValue(id, out var m) && m?.Points is { Count: > 0 }) spawns[id] = new List<SpawnPoint>();
+        Apply(values, vanilla, spawns, true);
+    }
+
+    internal static string MakeCode() => Encode(MakeText());
+
+    internal static string TextOfCode(string code)
+    {
+        try { return Decode(code); }
         catch (Exception) { return null; }
     }
 
@@ -577,7 +605,7 @@ internal static class PresetStore
         catch (Exception e) { return e.Message; }
     }
 
-    // ---- 設定のコード (中身を縮めて base64 にし、頭に版の印) ----
+    // ---- 設定のコード (短い形 TOHL2. = SettingCode・前の形 TOHL1. = 中身を縮めて base64 にした物。どちらも読める) ----
 
     public static string CopyCode()
     {
@@ -636,7 +664,51 @@ internal static class PresetStore
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
     }
 
+    // 書くのは短い形 (SettingCode)。書けない物があった時だけ、前の形 (文を縮めた物) にする
     private static string Encode(string text)
+    {
+        try
+        {
+            var code = SettingCode.Pack(text, CodeTable, KeyOfHash);
+            // 自分で読み直して、設定が 1 つも変わっていない時だけ使う
+            if (SameSettings(text, SettingCode.Unpack(code, CodeTable, KeyOfHash, RoleOfHash))) return code;
+            Logger.Warn("短いコードにすると変わる設定があるので、長いコードにします", "SettingCode");
+        }
+        catch (Exception e) { Logger.Warn($"短いコードを作れません: {e.Message}", "SettingCode"); }
+        return EncodeLong(text);
+    }
+
+    private static bool SameSettings(string a, string b)
+        => Parse(a, out var va, out var la, out var sa) && Parse(b, out var vb, out var lb, out var sb)
+            && la == lb && va.Count == vb.Count && sa.Count == sb.Count && va.All(v => vb.TryGetValue(v.Key, out int x) && x == v.Value);
+
+    private static uint[] _codeTable;
+    private static uint[] CodeTable
+    {
+        get
+        {
+            if (_codeTable != null) return _codeTable;
+            using var s = TownOfHostL.Modules.EmbeddedText.Open("TownOfHost_L.Resources.CodeKeys.bin");
+            using var ms = new MemoryStream();
+            s.CopyTo(ms);
+            return _codeTable = SettingCode.ReadTable(ms.ToArray());
+        }
+    }
+
+    private static Dictionary<uint, string> _keyOfHash;
+    private static string KeyOfHash(uint hash)
+    {
+        if (_keyOfHash == null)
+        {
+            _keyOfHash = new Dictionary<uint, string>();
+            foreach (var o in Stored())
+                if (!_keyOfHash.TryAdd(SettingCode.Hash(o.Key), o.Key)) Logger.Warn($"コードの印が重なっています: {o.Key} と {_keyOfHash[SettingCode.Hash(o.Key)]}", "SettingCode");
+        }
+        return _keyOfHash.GetValueOrDefault(hash);
+    }
+    private static string RoleOfHash(string key, uint hash) => OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f ? f.NameByHash(hash) : null;
+
+    private static string EncodeLong(string text)
     {
         using var ms = new MemoryStream();
         using (var z = new DeflateStream(ms, System.IO.Compression.CompressionLevel.Optimal, true))
@@ -674,6 +746,7 @@ internal static class PresetStore
     {
         if (string.IsNullOrEmpty(code)) return null;
         code = code.Trim();
+        if (code.Length <= MaxCodeChars && code.StartsWith(SettingCode.Prefix, StringComparison.Ordinal)) return SettingCode.Unpack(code, CodeTable, KeyOfHash, RoleOfHash);
         if (code.Length > MaxCodeChars || !code.StartsWith(CodePrefix, StringComparison.Ordinal)) return null;
         var b64 = code[CodePrefix.Length..].Replace('-', '+').Replace('_', '/');
         b64 = b64.PadRight(b64.Length + (4 - b64.Length % 4) % 4, '=');

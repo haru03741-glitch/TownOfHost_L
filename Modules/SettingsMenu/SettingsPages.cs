@@ -27,7 +27,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => ModePage.Built || PresetPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
 
     // ゲームの頁を作った本編の画面 (マップの絵を借りる)
     public static GameOptionsMenu GameTab;
@@ -44,8 +44,10 @@ internal static class SettingsPages
         Mode.Forget();
         Assign.Forget();
         ModePage.Forget();
+        EasyPage.Forget();
         RolePage.Forget();
         PresetPage.Forget();
+        WordsPage.Forget();
         Footage.ReleaseAll();
         Tooltip.Hide();
         OptHistory.Clear();
@@ -79,6 +81,7 @@ internal static class SettingsPages
         Mode.RefreshFromOutside();
         Assign.RefreshFromOutside();
         ModePage.RefreshFromOutside();
+        EasyPage.RefreshFromOutside();
     }
 
     // 値をまとめて書き換える間 (設定の文字列の読み込みなど) は値ごとに頁を書き直さず、終わった後に 1 回だけ書き直す
@@ -119,7 +122,7 @@ internal static class SettingsPages
     // ---- TOHL の設定 (TabGroup.ModMainSettings) の節: 見出し (TextOptionItem か IsHeader の設定) から次の見出しまで ----
 
     // 「全般」の頁に置く節の見出し。ここに無い節は「ゲーム」の頁に置く
-    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation" };
+    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation", "Head.ArtStyle" };
 
     // 節と、その見出しの設定 (見出しより前の設定の節は null)
     internal static List<(SectionPage.Group group, OptionItem head)> TohlSections()
@@ -406,6 +409,7 @@ internal static class SettingsPagesTick
         SettingsPages.Mode.Tick();
         SettingsPages.Assign.Tick();
         ModePage.Tick();
+        EasyPage.Tick();
         RolePage.Tick();
         SettingsCover.Tick();
         JumpMenu.Tick();

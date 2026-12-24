@@ -30,17 +30,20 @@ public static class VanillaHnsFreeze
     private const string Why = "freeze";
     private const string WhyRescue = "rescue";
 
-    // 氷の塊 (4×6 マス)
     private const byte ColorCyan = 10;
-    private const string IceTags = "<size=85%><line-height=97%><cspace=0.16em>";
-    private const string IceSprite = "<mark=#e8fbff>WWWW</mark>\n<mark=#e8fbff>W</mark><mark=#ffffff>W</mark><mark=#9fe4fa>W</mark><mark=#6fc6ea>W</mark>\n<mark=#e8fbff>W</mark><mark=#9fe4fa>WW</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>W</mark><mark=#ffffff>W</mark><mark=#6fc6ea>W</mark>\n<mark=#c4f1ff>W</mark><mark=#9fe4fa>WW</mark><mark=#4aa6d2>W</mark>\n<mark=#6fc6ea>WWW</mark><mark=#4aa6d2>W</mark>\n<alpha=#00>W\nW";
 
-    // 氷の上に溶け具合の目盛りを 4 マス載せる。絵は縦の中央揃えなので、下にも透明な行を足して氷の位置を変えない
+    // 氷の塊 (中の人が少し透ける) と、その上に溶け具合の目盛り 4 つ
     private static string Sprite(int bars)
     {
-        string on = bars > 0 ? $"<mark=#ff9a1f>{new string('W', bars)}</mark>" : "";
-        string off = bars < 4 ? $"<mark=#1f3a4d>{new string('W', 4 - bars)}</mark>" : "";
-        return $"{IceTags}{on}{off}\n{IceSprite}\nW";
+        var art = new VectorArt()
+            .Bar(0f, 0f, 0.98f, 1.18f, "#DFFD")
+            .Bar(0f, 0f, 0.87f, 1.07f, "#5BE8")
+            .Glyph('/', -0.08f, 0.18f, 0.36f, 0.6f, "#FFF8")
+            .Glyph('/', 0.17f, -0.12f, 0.22f, 0.4f, "#FFF6")
+            .Dot(0f, 0.59f, 0.19f, "#FFF", 4.6f)
+            .Bar(0f, 0.84f, 0.86f, 0.15f, "#112");
+        for (int i = 0; i < 4; i++) art.Bar(-0.3f + 0.2f * i, 0.84f, 0.16f, 0.09f, i < bars ? "#FA2" : "#346");
+        return art.Build();
     }
 
     // 出し終えた後にも見た目を送り直す (画面が 0.5 秒ほど止まった客では、出す時の送り直しも間に合わない)

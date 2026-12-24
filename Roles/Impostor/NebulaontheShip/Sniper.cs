@@ -39,15 +39,11 @@ public sealed class Sniper : RoleBase, IImpostor
     // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init() => Snipers.Clear();
-    public override void OnDestroy()
-    {
-        Snipers.Remove(this);
-    }
     static OptionItem SniperBulletCount;
     static OptionItem SniperPrecisionShooting;
     static OptionItem SniperAimAssist;
     static OptionItem SniperAimAssistOnshot;
-    static OptionItem OptionCooldown, OptionDuration, OptionCanKill, OptionCanShapeshift, OptionFriendlyFire;
+    static OptionItem OptionCooldown, OptionDuration, OptionCanKill, OptionCanShapeshift, OptionFriendlyFire, OptionShowRifle;
     enum OptionName
     {
         SniperBulletCount,
@@ -56,7 +52,8 @@ public sealed class Sniper : RoleBase, IImpostor
         SniperAimAssistOneshot,
         SniperCanKill,
         SniperCanShapeshift,
-        SniperFriendlyFire
+        SniperFriendlyFire,
+        SniperShowRifle
     }
     Vector3 SnipeBasePosition;
     Vector3 LastPosition;
@@ -87,6 +84,7 @@ public sealed class Sniper : RoleBase, IImpostor
         OptionCanKill = BooleanOptionItem.Create(RoleInfo, OptionName.SniperCanKill, false, false);
         OptionCanShapeshift = BooleanOptionItem.Create(RoleInfo, OptionName.SniperCanShapeshift, true, false);
         OptionFriendlyFire = BooleanOptionItem.Create(RoleInfo, OptionName.SniperFriendlyFire, true, false);
+        OptionShowRifle = BooleanOptionItem.Create(RoleInfo, OptionName.SniperShowRifle, true, false);
     }
     public override void Add()
     {
@@ -204,6 +202,8 @@ public sealed class Sniper : RoleBase, IImpostor
         //命中判定はホストのみ行う
         if (!AmongUsClient.Instance.AmHost) return;
 
+        ShowTracer();
+
         var targets = GetSnipeTargets();
 
         if (targets.Count != 0)
@@ -240,8 +240,131 @@ public sealed class Sniper : RoleBase, IImpostor
                 );
         }
     }
+    // ===== 狙っている間、本人の画面にだけ出すライフルと照準線 (CNO)。組み方は Core.VectorArt =====
+    // 向きは射線と同じ、変身した所から今いる所へ。まだほとんど動いていない間は向きが決まらないので出さない
+    const float RifleMinMove = 0.3f;
+    // 絵の切り替えは全 CNO で 0.2 秒に 1 回なので、向きは 3 度ごとにまとめる
+    const float RifleGap = 0.1f, TracerTime = 0.45f;
+    const int RifleAngleStep = 3;
+    readonly TownOfHostL.Core.OwnerMark rifle = new(""), aimLine = new("");
+    float nextRifleAt, tracerUntil;
+    bool rifleMade;
+
+    void ClearRifle()
+    {
+        tracerUntil = 0f;
+        rifleMade = false;
+        rifle.Set(null, null);
+        aimLine.Set(null, null);
+    }
+
+    void UpdateRifle()
+    {
+        if (!AmongUsClient.Instance.AmHost || Time.time < tracerUntil || Time.time < nextRifleAt) return;
+        nextRifleAt = Time.time + RifleGap;
+        Vector2 at = Player.transform.position, move = at - (Vector2)SnipeBasePosition;
+        if (!OptionShowRifle.GetBool() || !IsAim || BulletCount <= 0 || !GameStates.IsInTask || !Player.IsAlive() || move.magnitude < RifleMinMove)
+        {
+            // 狙うたびに出し直すと通信が多いので、1 度出したら会議までしまっておいて使い回す
+            if (OptionShowRifle.GetBool() && GameStates.IsInTask && Player.IsAlive() && (IsAim || rifleMade) && (BulletCount > 0 || rifleMade))
+            {
+                rifleMade = true;
+                rifle.Park(Player);
+                aimLine.Park(Player);
+            }
+            else if (rifleMade) ClearRifle();
+            return;
+        }
+        rifleMade = true;
+        int angle = RifleAngle(move);
+        rifle.SetSprite(RifleArt(angle));
+        aimLine.SetSprite(AimArt(angle));
+        rifle.Set(Player, at + Vector2.up * 0.1f);
+        aimLine.Set(Player, at + Vector2.up * 0.12f);
+    }
+
+    static int RifleAngle(Vector2 dir) => Mathf.RoundToInt(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg / RifleAngleStep) * RifleAngleStep;
+
+    // 撃った弾の筋を少しだけ見せて、ライフルをしまう
+    void ShowTracer()
+    {
+        Vector2 move = Player.transform.position - SnipeBasePosition;
+        if (!AmongUsClient.Instance.AmHost || !OptionShowRifle.GetBool() || move.magnitude < RifleMinMove) return;
+        aimLine.SetSprite(TracerArt(RifleAngle(move)));
+        tracerUntil = Time.time + TracerTime;
+    }
+
+    // 左へ向ける時は、銃が上下逆さまにならないよう縦に裏返す
+    internal static string RifleArt(int angle)
+    {
+        switch (TownOfHostL.Modules.ArtStyles.Sniper)
+        {
+            case TownOfHostL.Modules.ArtStyles.SniperStyle.Star:
+                return new TownOfHostL.Core.VectorArt(angle).Star(0.35f, 0.02f, 0.34f, "#000").Star(0.35f, 0.02f, 0.25f, "#FD0")
+                    .Star(1f, 0.02f, 0.74f, "#000").Star(1f, 0.02f, 0.62f, "#F34").Star(1f, 0.02f, 0.3f, "#FFF").Build();
+            case TownOfHostL.Modules.ArtStyles.SniperStyle.Arrow:
+                return new TownOfHostL.Core.VectorArt(angle).RotatedBar(0.55f, 0.02f, 0.2f, "#000").Glyph('>', 1.12f, 0.02f, 0.61f, 0.7f, "#000")
+                    .RotatedBar(0.55f, 0.02f, 0.13f, "#F34").Glyph('>', 1.1f, 0.02f, 0.5f, 0.576f, "#F34").Build();
+        }
+        float up = Mathf.Cos(angle * Mathf.Deg2Rad) < 0f ? -1f : 1f;
+        return new TownOfHostL.Core.VectorArt(angle)
+            // 銃床・胴・銃身・銃口
+            .Dot(-0.45f, -0.07f * up, 0.3f, "#000")
+            .RotatedBar(0f, 0f, 0.19f, "#000")
+            .RotatedBar(0.65f, 0.02f * up, 0.09f, "#000")
+            .RotatedBar(0.98f, 0.02f * up, 0.09f, "#000")
+            .RotatedPost(1.2f, 0.02f * up, 0.2f, "#000")
+            // 弾倉とスコープ
+            .RotatedPost(0.12f, -0.17f * up, 0.24f, "#000")
+            .RotatedBar(0.1f, 0.2f * up, 0.12f, "#000")
+            .Dot(0.4f, 0.2f * up, 0.2f, "#000")
+            .Dot(-0.45f, -0.07f * up, 0.2f, "#853")
+            .RotatedBar(0.05f, 0f, 0.1f, "#444")
+            .Dot(0.42f, 0.2f * up, 0.11f, "#5CF")
+            .Build();
+    }
+
+    // 銃口から先へ、遠いほど薄い点線
+    internal static string AimArt(int angle)
+    {
+        var art = new TownOfHostL.Core.VectorArt(angle);
+        var look = TownOfHostL.Modules.ArtStyles.Sniper;
+        if (look != TownOfHostL.Modules.ArtStyles.SniperStyle.Rifle)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 1.75f + 0.68f * i;
+                var c = i < 2 ? "#F34" : i < 4 ? "#F34C" : i < 6 ? "#F348" : "#F344";
+                if (look == TownOfHostL.Modules.ArtStyles.SniperStyle.Star) art.Star(x, 0.02f, 0.26f, c);
+                else art.Glyph('>', x, 0.02f, 0.217f, 0.25f, c);
+            }
+            return art.Build();
+        }
+        for (int i = 0; i < 9; i++) art.RotatedBar(1.7f + 0.62f * i, 0.02f, 0.05f, i < 1 ? "#F34" : i < 4 ? "#F34C" : i < 7 ? "#F348" : "#F344");
+        return art.Build();
+    }
+
+    internal static string TracerArt(int angle) => TownOfHostL.Modules.ArtStyles.Sniper == TownOfHostL.Modules.ArtStyles.SniperStyle.Star ? StarTracer(angle) : new TownOfHostL.Core.VectorArt(angle)
+        .RotatedRow(1.3f, 7.1f, 0.02f, 0.42f, "#FA37")
+        .RotatedRow(1.3f, 7.1f, 0.02f, 0.24f, "#FFD")
+        .Dot(1.35f, 0.02f, 0.5f, "#FA3").Dot(1.35f, 0.02f, 0.3f, "#FFF")
+        .Build();
+
+    static string StarTracer(int angle)
+    {
+        var art = new TownOfHostL.Core.VectorArt(angle).RotatedRow(1.3f, 7.1f, 0.02f, 0.42f, "#FA37");
+        for (int i = 0; i < 7; i++) art.Star(1.5f + 0.85f * i, 0.02f, 0.55f - 0.04f * i, i % 2 == 0 ? "#FD0" : "#FFF");
+        return art.Build();
+    }
+
+    public override void OnDestroy()
+    {
+        ClearRifle();
+        Snipers.Remove(this);
+    }
     public override void OnFixedUpdate(PlayerControl player)
     {
+        UpdateRifle();
         if (!Player.IsAlive()) return;
 
         if (!AimAssist) return;
@@ -286,6 +409,7 @@ public sealed class Sniper : RoleBase, IImpostor
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         MeetingReset = true;
+        ClearRifle();
     }
     public override int? UsesRemaining => BulletCount;
     public override string GetProgressText(bool comms = false)

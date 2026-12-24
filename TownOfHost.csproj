@@ -70,11 +70,10 @@
 		<AssemblyMetadata Include="LangSourceDir" Value="$(MSBuildProjectDirectory)\Resources\Lang" Condition="'$(Configuration)' == 'Debug'" />
 		<!-- 他の MOD の設定の番号から TOHL の設定を引く表 (Modules/SettingsMenu/ForeignImport.cs が読む) -->
 		<EmbeddedResource Include=".\Resources\Footage\*.jpg;.\Resources\Footage\*.txt" LogicalName="TownOfHost_L.Resources.Footage.%(Filename)%(Extension)" />
+		<EmbeddedResource Include=".\Resources\CodeKeys.bin" LogicalName="TownOfHost_L.Resources.CodeKeys.bin" />
 		<EmbeddedResource Include=".\Resources\TOHLWatchdog.ps1" LogicalName="TownOfHostL.Resources.TOHLWatchdog.ps1" />
 		<!-- TOHL のために作った曲 (Modules/Music/MusicLibrary.cs が読む)。曲の一覧は music.json -->
 		<EmbeddedResource Include=".\Resources\Music\*.json;.\Resources\Music\*.wav" LogicalName="TownOfHost_L.Resources.Music.%(Filename)%(Extension)" />
-		<!-- 録音を組んだ効果音 (Modules/ClientEffects.cs が読む) -->
-		<EmbeddedResource Include=".\Resources\Sounds\*.wav" LogicalName="TownOfHost_L.Resources.Sounds.%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -84,7 +83,8 @@
 		</PackageReference>
 	</ItemGroup>
 
-	<!-- 訳 (Resources/Lang) と他の MOD の表 (Resources/PresetTables) は文字だけでよく縮むので、gzip にして埋める (DLL を軽くする)。
+	<!-- 訳 (Resources/Lang) と他の MOD の表 (Resources/PresetTables) と効果音は、gzip にして埋める (DLL を軽くする)。
+	     Brotli の方が縮むが、BepInEx に付く dotnet には Brotli の部品が無い物があり、訳が 1 つも読めなくなるので使わない。
 	     名前は元の名前 + ".gz"。読む側は Modules/EmbeddedText.cs (.gz が無ければ元の名前を読む) -->
 	<UsingTask TaskName="TohlGzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
 		<ParameterGroup>
@@ -102,7 +102,7 @@ foreach (var f in Files)
     string dst = Path.Combine(OutDir, Path.GetFileName(src) + ".gz");
     if (File.Exists(dst) && File.GetLastWriteTimeUtc(dst) >= File.GetLastWriteTimeUtc(src)) continue;
     using (var o = File.Create(dst))
-    using (var gz = new GZipStream(o, CompressionLevel.Optimal))
+    using (var gz = new GZipStream(o, (CompressionLevel)3)) // SmallestSize (.NET 6 から)
     using (var i = File.OpenRead(src))
         i.CopyTo(gz);
 }
@@ -113,13 +113,17 @@ foreach (var f in Files)
 		<ItemGroup>
 			<_TohlLang Include=".\Resources\Lang\*.jsonc" />
 			<_TohlTable Include=".\Resources\PresetTables\*.txt" />
+			<_TohlSound Include=".\Resources\Sounds\*.wav" />
 		</ItemGroup>
 		<TohlGzipFiles Files="@(_TohlLang)" OutDir="$(IntermediateOutputPath)packed\Lang" />
 		<TohlGzipFiles Files="@(_TohlTable)" OutDir="$(IntermediateOutputPath)packed\PresetTables" />
+		<TohlGzipFiles Files="@(_TohlSound)" OutDir="$(IntermediateOutputPath)packed\Sounds" />
 		<!-- 中で %(Filename) をそのまま書くと EmbeddedResource 全体で分けて回されるので、名前を付けた物を足す -->
 		<ItemGroup>
 			<_TohlLangGz Include="@(_TohlLang->'$(IntermediateOutputPath)packed\Lang\%(Filename)%(Extension).gz')" />
 			<_TohlTableGz Include="@(_TohlTable->'$(IntermediateOutputPath)packed\PresetTables\%(Filename)%(Extension).gz')" />
+			<_TohlSoundGz Include="@(_TohlSound->'$(IntermediateOutputPath)packed\Sounds\%(Filename)%(Extension).gz')" />
+			<EmbeddedResource Include="@(_TohlSoundGz)" LogicalName="TownOfHost_L.Resources.Sounds.%(_TohlSoundGz.Filename)%(_TohlSoundGz.Extension)" />
 			<EmbeddedResource Include="@(_TohlLangGz)" LogicalName="TownOfHost_L.Resources.Lang.%(_TohlLangGz.Filename)%(_TohlLangGz.Extension)" />
 			<EmbeddedResource Include="@(_TohlTableGz)" LogicalName="TownOfHost_L.Resources.PresetTables.%(_TohlTableGz.Filename)%(_TohlTableGz.Extension)" />
 		</ItemGroup>

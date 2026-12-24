@@ -57,10 +57,6 @@ public sealed class FireWorks : RoleBase, IImpostor
         FireWorksPaaaaaanCoolDown,
     }
 
-    // ●の半径 (ふちを含む) が 1 になる文字の大きさ
-    const float MarkSizePerRadius = 27.6f;
-    const int StarSize = 7;
-
     int FireWorksCount;
     // 何個でも置ける。インポスター最後の生き残りになったら、次の変身で起爆する
     bool Unlimited;
@@ -177,19 +173,20 @@ public sealed class FireWorks : RoleBase, IImpostor
         Utils.NotifyRoles();
     }
 
-    // 爆発する範囲の半透明の膜と、真ん中の★。文字の真ん中が花火の位置に来るように置く
+    // 爆発する範囲の半透明の丸と、真ん中の印
     void AddMark(Vector2 position)
     {
-        var size = FireWorksRadius * MarkSizePerRadius;
-        Add(FormattableString.Invariant($"<size={size:0.#}><color=#ff8a1a50>●</color></size>"), 0.15f - 0.00393f * size);
-        Add($"<size={StarSize}><color=#ffd54a>★</color></size>", 0.13f);
-
-        void Add(string sprite, float center)
-        {
-            var mark = new OwnerMark(sprite, center);
-            mark.Set(Player, position);
-            marks.Add(mark);
-        }
+        float size = FireWorksRadius * 2f;
+        var mark = new OwnerMark(new VectorArt()
+            .Dot(0f, 0f, size, "#F724")
+            .Dot(0f, 0f, size - 0.12f, "#F922")
+            .Dot(0f, 0f, 0.07f, "#FE8", 9f)
+            .Dot(0f, 0f, 0.63f, "#FE8", 0.11f)
+            .Dot(0f, 0f, 0.28f, "#112")
+            .Dot(0f, 0f, 0.2f, "#FD5")
+            .Build());
+        mark.Set(Player, position);
+        marks.Add(mark);
     }
     void ClearMarks()
     {

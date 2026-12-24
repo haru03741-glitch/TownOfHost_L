@@ -499,6 +499,10 @@ public static class ModClientSync
         }
     }
 
+    /// <summary>1 人の客の手元からだけ、この人の死体を消す</summary>
+    public static void SendBodyEraseTo(int clientId, byte parentId)
+        => Enqueue(clientId, CustomRPC.ModClientBodyErase, w => w.Write(parentId));
+
     /// <summary>
     /// ホストが死体を消した時。送り先の客の手元でも、その人の死体を消す。送った客 (clientId) を <paramref name="sentTo"/> に足す。
     /// 本編には死体を消す電文が無いので、本編の客の画面は覆いで隠す (<see cref="DeadBodyEraser"/>)。

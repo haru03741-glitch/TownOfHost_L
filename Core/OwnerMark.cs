@@ -10,21 +10,50 @@ public sealed class OwnerMark
     // 出している途中で消えた物を出し直す間隔 (消える原因が続く時に spawn を繰り返さない)
     private const float RecreateGap = 5f;
 
-    private readonly string sprite;
-    // 文字の真ん中が、CNO の位置からどれだけ上にあるか
-    private readonly float center;
+    private string sprite;
     private CustomNetObject cno;
     private Vector2 position;
     private float nextCreateAt;
 
-    public OwnerMark(string sprite, float center)
+    /// <summary>sprite は <see cref="VectorArt"/> で描いた絵 (真ん中が印の場所に来る)</summary>
+    public OwnerMark(string sprite) => this.sprite = sprite;
+
+    /// <summary>黒いふちの丸い札。letter ('I'・'C'・'N') を入れるか、0 なら的のような点にする</summary>
+    public static OwnerMark Badge(string color, char letter = '\0')
     {
-        this.sprite = sprite;
-        this.center = center;
+        if (Modules.ArtStyles.Mark == Modules.ArtStyles.MarkStyle.Star)
+        {
+            var star = new VectorArt().Star(0f, 0f, 0.86f, "#112").Star(0f, 0f, 0.7f, color);
+            if (letter == '\0') star.Star(0f, 0f, 0.3f, "#FFF");
+            else star.Glyph(letter, 0f, -0.02f, letter == 'I' ? 0.05f : 0.15f, 0.2f, "#112");
+            return new OwnerMark(star.Build());
+        }
+        var art = new VectorArt().Dot(0f, 0f, 0.62f, color + "4").Dot(0f, 0f, 0.46f, "#112").Dot(0f, 0f, 0.38f, color);
+        if (letter == '\0') art.Dot(0f, 0f, 0.24f, "#112").Dot(0f, 0f, 0.15f, "#FFF");
+        else art.Glyph(letter, 0f, 0f, letter == 'I' ? 0.06f : 0.18f, 0.23f, "#112");
+        return new OwnerMark(art.Build());
     }
 
-    public static OwnerMark Letter(string letter, string color)
-        => new($"<size=7><color={color}><b>{letter}</b></color></size>", 0.13f);
+    /// <summary>絵を替える (同じ絵なら何もしない)</summary>
+    public void SetSprite(string next)
+    {
+        if (next == sprite) return;
+        sprite = next;
+        if (cno is { IsGone: false }) cno.ChangeSprite(next);
+    }
+
+    // 使わない間の置き場 (マップの外)
+    private static readonly Vector2 Parked = new(50f, 48f);
+
+    /// <summary>
+    /// 消さずに、見えない所へしまう (まだ出ていなければ出しておく)。
+    /// 何度も出し入れする物は、出し直すたびに全員へ送る物が多いので、<see cref="Set"/> の null ではなくこちらを使う
+    /// </summary>
+    public void Park(PlayerControl owner)
+    {
+        SetSprite("");
+        Set(owner, Parked);
+    }
 
     /// <summary><paramref name="owner"/> の画面の <paramref name="at"/> に出す。null なら消す</summary>
     public void Set(PlayerControl owner, Vector2? at)
@@ -41,7 +70,7 @@ public sealed class OwnerMark
             if (Time.realtimeSinceStartup < nextCreateAt) return;
             nextCreateAt = Time.realtimeSinceStartup + RecreateGap;
             position = pos;
-            cno = CustomNetObject.Create(sprite, pos + Vector2.down * center);
+            cno = CustomNetObject.Create(sprite, pos);
             if (cno == null) return;
             cno.ShowOnlyTo(owner.PlayerId);
             // 長く残る物なので、相手の画面が止まった時に借りた人の姿のまま残らないよう送り直す
@@ -50,7 +79,7 @@ public sealed class OwnerMark
         else if (pos != position)
         {
             position = pos;
-            cno.MoveTo(pos + Vector2.down * center);
+            cno.MoveTo(pos);
         }
     }
 }

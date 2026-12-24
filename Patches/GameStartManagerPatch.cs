@@ -238,6 +238,7 @@ namespace TownOfHostL
             /// </summary>
             public static bool PrepareStart()
             {
+                TownOfHostL.Modules.SettingRewind.Take();
                 // 配信の視聴者のマップ投票で決めた時 (自動スタートの秒読みの頭で決める) は、ランダムマップで上書きしない
                 if (!TownOfHostL.Modules.Streaming.MapVote.Decided) SelectRandomMap();
 

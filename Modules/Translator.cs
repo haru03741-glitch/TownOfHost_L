@@ -48,6 +48,10 @@ namespace TownOfHostL
             public readonly Dictionary<string, string>[] Langs = new Dictionary<string, string>[LangFile.Languages.Max(l => l.Id) + 1];
             public readonly HashSet<string> Keys = new(StringComparer.Ordinal);
             public readonly List<string> Errors = new();
+            // 遊ぶ人が書き換えた文の、元の文 (言語 → キー → 元の文。元が無い言語なら null)
+            public readonly Dictionary<string, string>[] Originals = new Dictionary<string, string>[LangFile.Languages.Max(l => l.Id) + 1];
+            // 使えなかった文 (キー, 理由)
+            public readonly List<(string Key, Modules.LangGuard.Reason Why, SupportedLangs Lang)> Refused = new();
         }
         static volatile Tables tables;
         static readonly object loadLock = new();
@@ -84,6 +88,7 @@ namespace TownOfHostL
                         if (prev.Langs[id] != null) Lang(next, id);
                 tables = next;
                 Revision++;
+                LangWatcher.RefusedChanged = true;
                 return next.Errors;
             }
         }
@@ -97,7 +102,9 @@ namespace TownOfHostL
             {
                 if (t.Langs[id] != null) return t.Langs[id];
                 map = LoadBuiltin(t, id, false);
+                int before = t.Refused.Count;
                 LoadCustom(t, map, id);
+                if (t.Refused.Count > before) LangWatcher.RefusedChanged = true;
                 System.Threading.Volatile.Write(ref t.Langs[id], map);
                 return map;
             }
@@ -124,8 +131,113 @@ namespace TownOfHostL
 
         static void LoadCustom(Tables t, Dictionary<string, string> map, int id)
         {
-            LoadDat(t, map, (SupportedLangs)id);
-            MergeFile(t, map, $"./{LANGUAGE_FOLDER_NAME}/{LangFile.CodeOf(id)}.jsonc", false);
+            var custom = new Dictionary<string, string>(StringComparer.Ordinal);
+            LoadDat(t, custom, (SupportedLangs)id);
+            MergeFile(t, custom, CustomPath(id), false);
+            if (custom.Count == 0) return;
+            var originals = t.Originals[id] = new Dictionary<string, string>(StringComparer.Ordinal);
+            // 日本語と英語を読んでいる途中は、まだ表に入っていないので map が日本語・英語そのもの
+            var ja = t.Langs[(int)SupportedLangs.Japanese];
+            var en = t.Langs[(int)SupportedLangs.English];
+            foreach (var (key, value) in custom)
+            {
+                map.TryGetValue(key, out var own);
+                var olds = new List<string>();
+                if (own != null) olds.Add(own);
+                if (ja != null && ja != map && OriginalIn(t, ja, (int)SupportedLangs.Japanese, key) is { } j) olds.Add(j);
+                if (en != null && en != map && OriginalIn(t, en, (int)SupportedLangs.English, key) is { } e) olds.Add(e);
+                var text = value;
+                if (text == own) continue;
+                if (!LangGuard.Check(key, olds, ref text, out var why)) { t.Refused.Add((key, why, (SupportedLangs)id)); continue; }
+                originals[key] = own;
+                map[key] = text;
+            }
+        }
+        static string OriginalIn(Tables t, Dictionary<string, string> map, int id, string key)
+            => t.Originals[id] is { } o && o.TryGetValue(key, out var s) ? s : map.GetValueOrDefault(key);
+
+        static string CustomPath(int id) => $"./{LANGUAGE_FOLDER_NAME}/{LangFile.CodeOf(id)}.jsonc";
+
+        // 使わなかった文を記録し、部屋に入った時に出す知らせを返す (無ければ null)
+        internal static string RefusedNotice()
+        {
+            var t = tables;
+            if (t.Refused.Count == 0) return null;
+            foreach (var (key, why, _) in t.Refused.Take(20)) Logger.Warn($"書き換えた文「{key}」は使いません: {why}", "LangGuard");
+            Logger.Warn($"使わなかった文は {t.Refused.Count} 個です", "LangGuard");
+            return string.Format(GetString("LangGuard.Notice"), t.Refused.Count,
+                string.Join("\n", t.Refused.Take(5).Select(r => $"・{r.Key}: {r.Why}")) + (t.Refused.Count > 5 ? "\n…" : ""));
+        }
+
+        // ---- 設定画面の「文の書き換え」 ----
+
+        /// <summary>書き換える言語 (画面に出ている言語)</summary>
+        public static SupportedLangs EditLang => Main.ForceJapanese.Value ? SupportedLangs.Japanese : CurrentLangId();
+        public static IEnumerable<string> AllKeys => tables.Keys;
+        public static IReadOnlyList<(string Key, Modules.LangGuard.Reason Why, SupportedLangs Lang)> Refused => tables.Refused;
+        /// <summary>書き換えてあるキー</summary>
+        public static IEnumerable<string> ChangedKeys(SupportedLangs lang) { Lang(tables, (int)lang); return tables.Originals[(int)lang]?.Keys ?? Enumerable.Empty<string>(); }
+        public static bool IsChanged(string key, SupportedLangs lang) => tables.Originals[(int)lang]?.ContainsKey(key) == true;
+        /// <summary>元の文 (書き換える前)</summary>
+        public static string Original(string key, SupportedLangs lang)
+        {
+            var t = tables;
+            var map = Lang(t, (int)lang);
+            return (map == null ? null : OriginalIn(t, map, (int)lang, key))
+                ?? OriginalIn(t, t.Langs[(int)SupportedLangs.English], (int)SupportedLangs.English, key)
+                ?? OriginalIn(t, t.Langs[(int)SupportedLangs.Japanese], (int)SupportedLangs.Japanese, key) ?? "";
+        }
+
+        /// <summary>文を書き換えて Language/言語.jsonc へ保存する。text が null なら元に戻す。できなければ理由を返す</summary>
+        public static string SetCustom(string key, string text, SupportedLangs lang)
+        {
+            var original = Original(key, lang);
+            if (text != null)
+            {
+                if (string.IsNullOrWhiteSpace(text)) return GetString("LangGuard.Empty");
+                var olds = new[] { original, Original(key, SupportedLangs.Japanese), Original(key, SupportedLangs.English) }.Where(s => s.Length > 0).ToList();
+                if (!LangGuard.Check(key, olds, ref text, out var why)) return why.ToString();
+                if (text == original) text = null;
+            }
+            return Save(lang, new() { [key] = text });
+        }
+        /// <summary>使えなかった文を、まとめて元に戻す</summary>
+        public static string DropRefused()
+        {
+            string error = null;
+            foreach (var group in tables.Refused.GroupBy(r => r.Lang).ToList())
+                error ??= Save(group.Key, group.Select(r => r.Key).Distinct().ToDictionary(k => k, _ => (string)null));
+            return error;
+        }
+        // 文 (null は元に戻す) をファイルへ書いて読み直す
+        static string Save(SupportedLangs lang, Dictionary<string, string> texts)
+        {
+            try
+            {
+                Directory.CreateDirectory(LANGUAGE_FOLDER_NAME);
+                var path = CustomPath((int)lang);
+                var file = File.Exists(path) ? LangFile.Parse(File.ReadAllText(path, Encoding.UTF8)) : new LangFile();
+                file.Entries.RemoveAll(e => texts.ContainsKey(e.Key));
+                var dat = DatKeys(lang);
+                foreach (var (key, value) in texts)
+                {
+                    // 前からの形のファイル (.dat) に書いてある文は消さず、元の文で上書きする
+                    var text = value ?? (dat.Contains(key) ? Original(key, lang) : null);
+                    if (text != null) file.Entries.Add(new LangFile.Entry { Key = key, Value = text });
+                }
+                File.WriteAllText(path + ".tmp", file.Write(), new UTF8Encoding(false));
+                File.Move(path + ".tmp", path, true);
+            }
+            catch (LangFile.FormatError ex) { return $"{LangFile.CodeOf((int)lang)}.jsonc {ex.Message}"; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ex.Message; }
+            LangWatcher.SkipOwnSave();
+            LoadLangs();
+            return null;
+        }
+        static HashSet<string> DatKeys(SupportedLangs lang)
+        {
+            var path = $"./{LANGUAGE_FOLDER_NAME}/{lang}.dat";
+            return File.Exists(path) ? File.ReadLines(path, Encoding.UTF8).Where(l => l.IndexOf(':') > 0).Select(l => l[..l.IndexOf(':')]).ToHashSet() : new();
         }
 
         static void MergeFile(Tables t, Dictionary<string, string> map, string path, bool addKeys)
@@ -343,14 +455,17 @@ namespace TownOfHostL
 #endif
         public static string GetRoleString(string str)
         {
-            var CurrentLanguage = TranslationController.Instance.currentLanguage.languageID;
-            var lang = CurrentLanguage;
-            if (Main.ForceJapanese.Value && Main.JapaneseRoleName.Value)
-                lang = SupportedLangs.Japanese;
-            else if (CurrentLanguage == SupportedLangs.Japanese && !Main.JapaneseRoleName.Value)
-                lang = SupportedLangs.English;
-
-            return GetString(str, lang);
+            return GetString(str, RoleNameLang);
+        }
+        /// <summary>役職の名前を出す言語</summary>
+        public static SupportedLangs RoleNameLang
+        {
+            get
+            {
+                var lang = CurrentLangId();
+                if (Main.ForceJapanese.Value && Main.JapaneseRoleName.Value) return SupportedLangs.Japanese;
+                return lang == SupportedLangs.Japanese && !Main.JapaneseRoleName.Value ? SupportedLangs.English : lang;
+            }
         }
         // 以前からの形 (1 行に「キー:訳」) の翻訳ファイル
         static void LoadDat(Tables t, Dictionary<string, string> map, SupportedLangs lang)
@@ -358,6 +473,7 @@ namespace TownOfHostL
             string path = $"./{LANGUAGE_FOLDER_NAME}/{lang}.dat";
             if (!File.Exists(path)) return;
             Logger.Info($"カスタム翻訳ファイル「{lang}.dat」を読み込み", "LoadCustomTranslation");
+            int unknown = 0;
             try
             {
                 foreach (var text in File.ReadLines(path, Encoding.UTF8))
@@ -367,11 +483,12 @@ namespace TownOfHostL
                     var key = text.Substring(0, colon);
                     if (!t.Keys.Contains(key))
                     {
-                        Logger.Warn($"「{key}」は有効なキーではありません。", "LoadCustomTranslation");
+                        unknown++;
                         continue;
                     }
                     map[key] = text.Substring(colon + 1).Replace("\\n", "\n").Replace("\\r", "\r");
                 }
+                if (unknown > 0) Logger.Warn($"「{lang}.dat」に、今の版には無いキーが {unknown} 個あります", "LoadCustomTranslation");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -419,6 +536,12 @@ namespace TownOfHostL
         const int DelayMs = 300; // 保存の途中で読まないように待つ
         static readonly List<FileSystemWatcher> watchers = new();
         static long changedAt; // 0 = 変更なし
+        static long skipUntil; // 自分で保存した分では読み直さない
+
+        /// <summary>部屋に入った時にホストのチャットへ出す知らせ (使わなかった文がある時)</summary>
+        static string notice;
+        public static bool RefusedChanged;
+        public static void SkipOwnSave() => System.Threading.Interlocked.Exchange(ref skipUntil, Environment.TickCount64 + 1500);
 
 #if DEBUG
         // Debug ビルドは、ビルドした場所の翻訳ファイルをそのまま使う (訳を直すのにビルドが要らない)
@@ -461,12 +584,18 @@ namespace TownOfHostL
             var ext = Path.GetExtension(name ?? "");
             bool ours = ext == ".jsonc" ? LangFile.Languages.Any(l => l.Code == file)
                 : ext == ".dat" && Enum.TryParse<SupportedLangs>(file, true, out _);
-            if (ours) System.Threading.Interlocked.Exchange(ref changedAt, Environment.TickCount64);
+            if (ours && Environment.TickCount64 > System.Threading.Interlocked.Read(ref skipUntil)) System.Threading.Interlocked.Exchange(ref changedAt, Environment.TickCount64);
         }
 
         /// <summary>毎フレーム呼ぶ。変わっていなければ何もしない</summary>
         public static void Poll()
         {
+            if (RefusedChanged) { RefusedChanged = false; notice = Translator.RefusedNotice(); }
+            if (notice != null && LobbyBehaviour.Instance && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer)
+            {
+                HostNote.Post(notice);
+                notice = null;
+            }
             var at = System.Threading.Interlocked.Read(ref changedAt);
             if (at == 0 || Environment.TickCount64 - at < DelayMs) return;
             if (System.Threading.Interlocked.CompareExchange(ref changedAt, 0, at) != at) return;

@@ -4,11 +4,12 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// デストロイヤーがつぶした場所に残す痕跡。CNO の名前の絵で、血の飛び散りと印を出す。
+// デストロイヤーがつぶした場所に残す痕跡。CNO の名前の絵で、血の飛び散りを出す。
 // MOD を入れている人には床の血だまりを描いて、CNO は隠す
 public sealed class DestroyerTrace
 {
     private const byte BodyColor = 12; // マルーン (血の色)
+    private static readonly string StainSprite = TownOfHostL.Core.VectorArt.Splat("#700", "#A22").Build();
     private readonly TownOfHostL.Core.CustomNetObject cno;
     private int _turnsLeft;
 
@@ -17,7 +18,7 @@ public sealed class DestroyerTrace
     public DestroyerTrace(Vector2 spawnPos, int turns)
     {
         _turnsLeft = turns;
-        var sprite = "<line-height=150%><size=420%><color=#5c0000>●</color></size>\n<size=60%><color=#b00000>" + Translator.GetString("DestroyerTraceMark") + "</color></size>";
+        var sprite = StainSprite;
         cno = TownOfHostL.Core.CustomNetObject.Create(sprite, spawnPos, BodyColor);
         if (cno == null) { IsAlive = false; return; }
         cno.Spawned = c => ClientEffects.BloodStain(c.NetId, spawnPos);

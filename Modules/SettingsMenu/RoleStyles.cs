@@ -70,7 +70,7 @@ internal static class RoleStyles
 
         Put(RoleStyle.Control,
             CustomRoles.Thief, CustomRoles.Magician, CustomRoles.SlaveDriver, CustomRoles.Confiner, CustomRoles.Dollmaster, CustomRoles.Kamikakushi, CustomRoles.Puppeteer, CustomRoles.Warlock,
-            CustomRoles.AntiReporter, CustomRoles.EvilBlender, CustomRoles.Stealth, CustomRoles.TimeSleeper, CustomRoles.CharismaStar, CustomRoles.MadCharisma, CustomRoles.MadCorrode, CustomRoles.MadChanger);
+            CustomRoles.AntiReporter, CustomRoles.EvilBlender, CustomRoles.Stealth, CustomRoles.TimeSleeper, CustomRoles.CharismaStar, CustomRoles.MadCharisma, CustomRoles.MadCorrode, CustomRoles.MadChanger, CustomRoles.NiceHypnotist, CustomRoles.MadHypnotist);
 
         Put(RoleStyle.Info,
             CustomRoles.EvilWatcher, CustomRoles.Insider, CustomRoles.EvilTracker, CustomRoles.EvilHacker, CustomRoles.AntiAdminer, CustomRoles.EvilDiviner,
@@ -80,7 +80,7 @@ internal static class RoleStyles
             CustomRoles.AddWatch, CustomRoles.AddLight, CustomRoles.AddSeer, CustomRoles.Autopsy, CustomRoles.Management, CustomRoles.Sending, CustomRoles.Loyalty);
 
         Put(RoleStyle.Meeting,
-            CustomRoles.Assassin, CustomRoles.Ruiner, CustomRoles.TimeThief, CustomRoles.EvilGuesser, CustomRoles.MadMayor, CustomRoles.PresentThief, CustomRoles.MadDictator, CustomRoles.MadGuesser,
+            CustomRoles.Assassin, CustomRoles.Ruiner, CustomRoles.NgWorder, CustomRoles.TimeThief, CustomRoles.EvilGuesser, CustomRoles.MadMayor, CustomRoles.PresentThief, CustomRoles.MadDictator, CustomRoles.MadGuesser,
             CustomRoles.Repeater, CustomRoles.Antithesis, CustomRoles.Truant, CustomRoles.Stargazer, CustomRoles.PoisonTaster, CustomRoles.Signaler, CustomRoles.GoPlayer, CustomRoles.RunningMate, CustomRoles.Stamper, CustomRoles.Waymarker, CustomRoles.Notary, CustomRoles.Witness, CustomRoles.Balancer, CustomRoles.MeetingSheriff, CustomRoles.Dictator, CustomRoles.NiceGuesser,
             CustomRoles.TimeManager, CustomRoles.Walkure, CustomRoles.Mayor, CustomRoles.Chairman,
             CustomRoles.TieBreaker, CustomRoles.PlusVote, CustomRoles.Guesser);
@@ -98,7 +98,7 @@ internal static class RoleStyles
 
         Put(RoleStyle.Ally,
             CustomRoles.EvilCommander, CustomRoles.Surrogate, CustomRoles.ParentWolf, CustomRoles.Sacrificer, CustomRoles.BestieWolf, CustomRoles.Telepathisters,
-            CustomRoles.ChildWolf, CustomRoles.MadDevote, CustomRoles.MadBanana, CustomRoles.VillageChief, CustomRoles.Sympathizer, CustomRoles.JackOLantern,
+            CustomRoles.ChildWolf, CustomRoles.MadDevote, CustomRoles.MadBanana, CustomRoles.MadContractor, CustomRoles.VillageChief, CustomRoles.Sympathizer, CustomRoles.JackOLantern,
             CustomRoles.PavlovOwner, CustomRoles.PavlovDogImprint, CustomRoles.Tama, CustomRoles.JClient, CustomRoles.JSidekick, CustomRoles.Onmyoji, CustomRoles.Shikigami, CustomRoles.SpectreFollower,
             CustomRoles.SpectreImmoralist, CustomRoles.StandMaster, CustomRoles.Stand, CustomRoles.Gang, CustomRoles.Pirate, CustomRoles.PlatonicLover, CustomRoles.Freeter, CustomRoles.Zombie,
             CustomRoles.Lovers, CustomRoles.Exposure, CustomRoles.Mistletoe, CustomRoles.Bipolar);
@@ -109,7 +109,7 @@ internal static class RoleStyles
 
         Put(RoleStyle.Win,
             CustomRoles.MadJester, CustomRoles.Jester, CustomRoles.Depraver, CustomRoles.KillMe, CustomRoles.Yandere, CustomRoles.Egoist, CustomRoles.PlagueDoctor, CustomRoles.Lawyer,
-            CustomRoles.Vulture, CustomRoles.Arsonist, CustomRoles.Executioner, CustomRoles.AntiComplete, CustomRoles.LoveCutter, CustomRoles.Totocalcio, CustomRoles.Archenemy);
+            CustomRoles.Vulture, CustomRoles.Arsonist, CustomRoles.Executioner, CustomRoles.AntiComplete, CustomRoles.LoveCutter, CustomRoles.Totocalcio, CustomRoles.Archenemy, CustomRoles.MovieDirector, CustomRoles.TreasureHunter, CustomRoles.Pacifist);
 
         Put(RoleStyle.Quirk,
             CustomRoles.StrayWolf, CustomRoles.Whiteshark, CustomRoles.MadKaiser, CustomRoles.Melos, CustomRoles.UltraStar, CustomRoles.Fanatic, CustomRoles.Sinner, CustomRoles.Bakery,
@@ -137,7 +137,7 @@ internal static class RoleStyles
         Draw(VanillaArt.Report, CustomRoles.Bait, CustomRoles.AddBait, CustomRoles.Chairman, CustomRoles.ShapeKiller, CustomRoles.Maestro);
         Draw(VanillaArt.Block, CustomRoles.AntiReporter);
         Draw(VanillaArt.Heart, CustomRoles.Lovers, CustomRoles.PlatonicLover, CustomRoles.Yandere, CustomRoles.Depraver, CustomRoles.LoveCutter, CustomRoles.Mistletoe);
-        Draw(VanillaArt.Camera, CustomRoles.Seer, CustomRoles.AddSeer, CustomRoles.VIP);
+        Draw(VanillaArt.Camera, CustomRoles.Seer, CustomRoles.AddSeer, CustomRoles.VIP, CustomRoles.MovieDirector);
         Draw(VanillaArt.Crowd, CustomRoles.Gemini, CustomRoles.EvilLinker);
         Draw(VanillaArt.Star, CustomRoles.UltraStar, CustomRoles.Rainbow, CustomRoles.Hero);
     }

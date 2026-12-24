@@ -23,6 +23,10 @@ public static class ModGameOptionsMenu
     public static readonly int PlayTab = AssignTab + 1;
     // 出る役職 (全部の陣営から、今出る役職だけ) の一覧
     public static readonly int ActiveTab = PlayTab + 1;
+    // かんたん設定 (はじめての人向けに、よく使う物だけを 1 枚にまとめた頁)
+    public static readonly int EasyTab = ActiveTab + 1;
+    // 文の書き換え (役職の名前や説明などを自分の言葉に変える頁)
+    public static readonly int WordsTab = EasyTab + 1;
     public static int TabIndex = 0;
     public static bool IsModTab(int tabNum) => tabNum >= FirstModTab;
 }
@@ -75,6 +79,8 @@ public static class GameOptionsMenuPatch
             else if (GameSettingMenuPatch.IsModeHost(__instance)) SettingsUI.SettingsPages.Mode.Build(__instance);
             else if (GameSettingMenuPatch.IsAssignHost(__instance)) SettingsUI.SettingsPages.Assign.Build(__instance);
             else if (GameSettingMenuPatch.IsPlayHost(__instance)) SettingsUI.ModePage.Build(__instance);
+            else if (GameSettingMenuPatch.IsEasyHost(__instance)) SettingsUI.EasyPage.Build(__instance);
+            else if (GameSettingMenuPatch.IsWordsHost(__instance)) SettingsUI.WordsPage.Build(__instance);
             else return true;
         }
         catch (Exception e) { Logger.Exception(e, "GameOptionsMenuPatch.Page"); }

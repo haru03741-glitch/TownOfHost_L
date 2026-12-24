@@ -607,9 +607,8 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
 
-// イビルリンカーのポータル。CNO の名前の絵で、組の色の扉を描く。
+// イビルリンカーのポータル。CNO の名前の絵で、組の色のポータルを描く。
 // 組がそろうまでは置いた本人の画面にだけ出す。
-// 扉の形は Endless Host Roles (Gurge44, GPL-3.0) の CustomNetObject.Portal から (Gurge44/EndlessHostRoles@97aa6333)
 public sealed class EvilLinkerDummy
 {
     readonly TownOfHostL.Core.CustomNetObject cno;
@@ -633,10 +632,10 @@ public sealed class EvilLinkerDummy
         var colors = Palette.PlayerColors;
         var shadows = Palette.ShadowColors;
         int i = colorId >= 0 && colorId < colors.Length ? colorId : 7;
-        var frame = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(shadows[i]);
-        var door = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(colors[i]);
-        string edge = $"<mark={frame}>WWWW</mark>";
-        string mid = $"<mark={frame}>W</mark><mark={door}>WW</mark><mark={frame}>W</mark>";
-        return $"<size=70%><line-height=97%><cspace=0.16em>{edge}\n{mid}\n{mid}\n{mid}\n{mid}\n{edge}";
+        Color main = colors[i], shadow = shadows[i];
+        return TownOfHostL.Modules.ArtStyles.PortalArt(
+            TownOfHostL.Core.VectorArt.Hex3(Color.Lerp(shadow, Color.black, 0.35f)),
+            TownOfHostL.Core.VectorArt.Hex3(main),
+            TownOfHostL.Core.VectorArt.Hex3(Color.Lerp(main, Color.white, 0.7f)));
     }
 }

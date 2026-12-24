@@ -223,6 +223,9 @@ public static class ChatCommandTable
         // 設定を名前で探して変える (ロビーだけ)
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
+        // 設定を番号で渡す・もらう / 前の試合と同じ設定に戻す
+        new("/share") { AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
+        new("/again", "/lastsettings") { AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
         new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Host = c => Modules.LobbyPoll.StartPresetVote(c.Player) },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },
@@ -934,7 +937,7 @@ public static class ChatCommandTable
         "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
         "/poll" or "/pv" or "/pe" => 7,
-        "/pdesc" => 5,
+        "/pdesc" or "/share" or "/again" => 5,
         "/webhook" or "/vc" or "/yt" or "/audience" or "/obs" => 8,
         "/8ball" or "/dice" => 9,
         "/dump" or "/log" or "/dev" or "/devtag" => 11,

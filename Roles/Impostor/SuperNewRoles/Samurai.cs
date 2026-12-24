@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
@@ -239,22 +240,26 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
     static string Front(string visible, string pad, bool left)
         => left ? visible + "<alpha=#00>" + pad + "<alpha=#FF>" : "<alpha=#00>" + pad + "<alpha=#FF>" + visible;
 
-    // 太刀筋は「━」を詰めて並べた 1 本の線 (間を詰めないと点線になる)、文字は「斬」。体の高さまで下げて重ねる
+    // 太刀筋は、ふちの無いフォントの丸 (•) を横に引き伸ばした、両端が細くなる線。文字は「斬」。体の高さまで下げて重ねる
     static string SlashArt(int frame, bool left)
     {
-        string Streak(float size, float drop, int n, string color)
-            => $"<size={size}><voffset={drop}em><mspace=0.62em>"
-               + Front($"<color={color}>{new string('━', n)}</color>", new string('━', n), left)
-               + "</mspace></voffset></size>";
+        // thickness は線の太さ、length は長さ (マス)。文字の大きさ 1 の 1em は 0.07 マス、丸は 0.26em で真ん中は 0.276em 上
+        string Streak(float thickness, float length, string color)
+        {
+            float size = thickness / 0.26f / 0.07f;
+            string dot = FormattableString.Invariant($"<{color}>•"), pad = "•";
+            return FormattableString.Invariant($"<font=\"Barlow-Bold SDF\"><size={size:0.#}><voffset={-0.64f / (size * 0.07f) - 0.276f:0.##}em><scale={length / thickness:0.#}>")
+                + Front(dot, pad, left) + "</scale></voffset></size></font>";
+        }
         string Kanji(float size, float drop, string color)
             => $"<size={size}><voffset={drop}em>" + Front($"<color={color}>斬</color>", "斬", left) + "</voffset></size>";
         var layers = frame switch
         {
             // 抜いた瞬間の白い一閃 (細く・短く)
-            0 => new[] { Streak(3.5f, -3.1f, 4, "#FFFFFF") },
+            0 => new[] { Streak(0.06f, 1.2f, "#FFF") },
             // 赤い太刀筋に白い芯を重ね、前に大きな「斬」
-            1 => new[] { Streak(5.5f, -1.95f, 6, "#FF2020"), Streak(3.2f, -3.35f, 10, "#FFFFFF"), Kanji(7f, -0.85f, "#D00000") },
-            _ => new[] { Streak(5.5f, -1.95f, 6, "#FF202050"), Kanji(7f, -0.85f, "#D0000080") },
+            1 => new[] { Streak(0.13f, 1.7f, "#F22"), Streak(0.05f, 1.6f, "#FFF"), Kanji(7f, -0.85f, "#D00000") },
+            _ => new[] { Streak(0.11f, 1.7f, "#F225"), Kanji(7f, -0.85f, "#D0000080") },
         };
         // 名前は、字の行の並び (行の数・最後の行の大きさ) で上下の真ん中に置かれる。絵の行を足すと名前が動き、役職名などと重なるので、
         // ごく小さい透明な行の後で行の高さを 0 にして絵を同じ高さに重ね、最後も小さい透明な行で閉じる (名前はほとんど動かない)

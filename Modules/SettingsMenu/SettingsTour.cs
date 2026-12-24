@@ -28,7 +28,7 @@ internal static class SettingsTour
     // 手順: 翻訳のキー (SettingsTour.<Key>.Title / .Body) と、出す頁 (-1 = 今の頁のまま)
     private static readonly (string key, Func<int> tab)[] Steps =
     {
-        ("Welcome", () => 1),
+        ("Welcome", () => GameSettingMenuPatch.Available(ModGameOptionsMenu.EasyTab) ? ModGameOptionsMenu.EasyTab : 1),
         ("Preset", () => ModGameOptionsMenu.PresetTab),
         ("Game", () => 1),
         ("Values", () => 1),
@@ -60,6 +60,9 @@ internal static class SettingsTour
             return seen.Value;
         }
     }
+
+    /// <summary>この人がまだ使い方の案内を見ていない (= 初めて設定画面を開いた)</summary>
+    public static bool FirstTime => !Seen;
 
     private static void MarkSeen()
     {

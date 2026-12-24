@@ -9,8 +9,9 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// 波動砲系 (波動砲・シェリフ波動砲・ジャッカル波動砲) のためとビームを、CNO の名前の絵で描く。
-/// 一発ごとに 3 体を出す: 撃ち手の前に置く光の玉のゲート、ゲートの中心から伸びる線 (発射の 1 秒前から ⚠ の予告、撃つとビーム)、
-/// ビームのふちを走る稲妻 (撃つまでは何も描かない)。見た目は本家 (SuperNewRoles) の波動砲に寄せた: 砲口に育つ光の玉と、白い芯・水色の帯・青い稲妻のビーム。
+/// 一発ごとに 3 体を出す: 撃ち手の前に置く光の玉のゲート (撃っている間は砲台)、ゲートから伸びる線 (発射の 1 秒前から予告、撃つとビーム)、
+/// ビームを走る輪 (撃つまでは何も描かない)。見た目は本家 (SuperNewRoles) の波動砲に合わせた: 黒い砲台、砲口に育つ青いふちの白い玉と
+/// 吸い込まれる光の粒、先のとがった青いふちのビーム、ビームをくぐって遠ざかる輪。絵の組み方は <see cref="Core.VectorArt"/>。
 /// 撃ち終わり・会議・死亡で消す。ための間は撃ち手の足元に医務室のスキャンの輪を出す (本編の SetScanner の電文。素の客の画面にも、「タスクの見た目」が OFF の試合でも出る)。
 ///
 /// 撃つ向きは、ため始めまでにホストへ届いた位置の左右の動きで決め、ための間は変えない。客の体の向き (FlipX) は
@@ -19,10 +20,8 @@ namespace TownOfHostL.Modules;
 /// ただし <see cref="MaxWait"/> を過ぎても出ない時は、ためが終わらないまま固まらないよう撃たせる。
 /// 作るのはホストだけ。客の手元では何もしない。
 ///
-/// 置き場は End K not の波動砲に揃えた: ゲートは撃ち手の前 1.5・上 0.3 (ドット絵の光の玉。<see cref="Core.PixelArt"/>)、
-/// 線は ━ 20 文字分の長さの、ふちの無い帯を 3 つ重ねた物 (予告は ⚠) で、
-/// 名前の文字は中央寄せなので、透明な列と見える列を同じ長さで並べ、境目 (= 線の CNO の位置) から伸びるようにする。
-/// 大きさは % ではなく絶対値で書く (% は 600% 辺りで頭打ちになり、700% を超えると本編の描画が崩れる)。
+/// ゲートは撃ち手の前 1.5・上 0.3。ビームはゲートから <see cref="BeamLength"/> の長さで伸びる。
+/// 絵の前後は CNO の高さで決まる (低い方が手前) ので、線・輪の CNO は少し上に置き、絵をその分だけ下げて描く。
 /// CNO の体は画面の外にある (Core.CustomNetObject)。
 /// </summary>
 public sealed class HadouHoBeam
@@ -38,8 +37,6 @@ public sealed class HadouHoBeam
     public const int SuperSize = 120;
     /// <summary>波動砲 (インポスター) の予告の大きさ。シェリフとジャッカルはビームと同じ大きさ。</summary>
     public const int SmallWarningSize = 16;
-    private const int Chars = 20;
-    private static readonly string WarningRow = string.Join("   ", Enumerable.Repeat("⚠", Chars));
     // 撃つ何秒前から予告を出すか
     private const float WarningLead = 1f;
     // 会議明けの 10 秒と、ほかの CNO の順番待ちを見込んだ上限
@@ -64,11 +61,14 @@ public sealed class HadouHoBeam
     private readonly PlayerControl owner;
     // MOD を入れている人とホストが自前の演出 (ClientEffects) でビームを描く役職か
     private readonly bool drawnByClientEffects;
-    // gate: 砲口の光の玉、line: ビームの帯 (外の光・帯・白い芯)、bolt: 帯のふちを走る稲妻
-    private Cno gate, line, bolt;
+    // 選んだ見た目 (ため始めに決める)。元の見た目でない時は、MOD を入れている人にも CNO の絵を見せる
+    private ArtStyles.HadouHoStyle look;
+    private bool OwnDraw => drawnByClientEffects && look == ArtStyles.HadouHoStyle.Cannon;
+    // gate: 砲口の光の玉 (撃っている間は砲台)、line: 予告とビーム、ring: ビームを走る輪
+    private Cno gate, line, ring;
     private Tint tint = Tint.From(DefaultColor);
-    private int gateFrame, boltFrame, beamSize;
-    private uint hiddenBolt;
+    private int gateFrame, ringFrame, beamSize;
+    private uint hiddenRing;
     private bool facingLeft;
     private bool warned;
     // ための長さ (最初に Charging が呼ばれた時の残り)
@@ -239,6 +239,7 @@ public sealed class HadouHoBeam
     public void BeginCharge(int warningSize, string colorHex = DefaultColor)
     {
         End();
+        look = ArtStyles.HadouHo;
         // ため中は動けないが、撃ち終わった後の最初の動きを古い位置から測らないよう測り直す
         tracking = false;
         if (owner == null) return;
@@ -250,11 +251,14 @@ public sealed class HadouHoBeam
         warnAlt = false;
         tint = Tint.From(colorHex);
         nextPulseAt = Time.realtimeSinceStartup + PulseGap;
-        // CNO は 1 体ずつ、後に作った物から先に出る。稲妻は撃つまで何も描かないので最後に出るよう先に作り、玉を後に作る
-        // (出すのに時間がかかるので、稲妻もため始めに作っておく)
-        bolt = Cno.Create("", BoltPosition(), BodyColor);
+        // CNO は 1 体ずつ、後に作った物から先に出る。輪は撃つまで何も描かないので最後に出るよう先に作り、玉を後に作る
+        // (出すのに時間がかかるので、輪もため始めに作っておく)
+        // hamo の★は、★と線の 2 体だけ
+        ring = IsStar ? null : Cno.Create("", RingPosition(), BodyColor);
         line = Cno.Create("", LinePosition(), BodyColor);
-        gate = Cno.Create(GateArt(0f, 0, tint), GateDrawPosition(), BodyColor);
+        gate = Cno.Create(GateArtNow(0f, 0), GatePosition(), BodyColor);
+        // 自前の演出で描く役職は、ClientEffects.Charge が砲台も出す
+        if (!OwnDraw && !IsStar) Core.ChargeAura.Start(owner, 1f, Core.ChargeAura.Style.Cannon, facingLeft, hideFromModded: false);
         SetScanner(true);
     }
 
@@ -265,29 +269,30 @@ public sealed class HadouHoBeam
         if ((gate.IsGone || line == null || line.IsGone) && Time.realtimeSinceStartup >= nextRecreateAt)
         {
             nextRecreateAt = Time.realtimeSinceStartup + RecreateGap;
-            if (gate.IsGone) gate = Cno.Create(GateArt(Progress(remaining), gateFrame, tint), GateDrawPosition(), BodyColor);
-            if (line == null || line.IsGone) line = Cno.Create(warned ? WarningSprite() : "", LinePosition(), BodyColor);
-            if (bolt == null || bolt.IsGone) bolt = Cno.Create("", BoltPosition(), BodyColor);
+            if (gate.IsGone) gate = Cno.Create(GateArtNow(Progress(remaining), gateFrame), GatePosition(), BodyColor);
+            if (line == null || line.IsGone) line = Cno.Create(warned ? WarningArt() : "", LinePosition(), BodyColor);
+            if (!IsStar && (ring == null || ring.IsGone)) ring = Cno.Create("", RingPosition(), BodyColor);
         }
         if (gate == null || line == null || gate.IsGone || line.IsGone) return;
         if (remaining > chargeTotal) chargeTotal = remaining;
         if (!warned && warningSize > 0 && remaining <= WarningLead)
         {
             warned = true;
-            line.ChangeSprite(WarningSprite());
+            line.ChangeSprite(WarningArt());
         }
-        if (Time.realtimeSinceStartup < nextPulseAt) return;
+        // ★はためている間、変わらない
+        if (IsStar || Time.realtimeSinceStartup < nextPulseAt) return;
         nextPulseAt = Time.realtimeSinceStartup + PulseGap;
         gateFrame++;
         // 絵の切り替えは全 CNO で 0.2 秒に 1 回なので、予告の間は玉と予告を交互に替える
         if (warned && (gateFrame & 1) == 0)
         {
             warnAlt = !warnAlt;
-            line.ChangeSprite(WarningSprite());
+            line.ChangeSprite(WarningArt());
             return;
         }
         // 玉はため具合で大きくなり、まわりの光の粒が吸い込まれていく
-        gate.ChangeSprite(GateArt(Progress(remaining), gateFrame, tint));
+        gate.ChangeSprite(GateArtNow(Progress(remaining), gateFrame));
     }
 
     private float Progress(float remaining) => chargeTotal <= 0.01f ? 0f : Mathf.Clamp01(1f - remaining / chargeTotal);
@@ -297,151 +302,137 @@ public sealed class HadouHoBeam
     /// <summary>波動砲 (本家 SuperNewRoles の波動砲と同じ水色)。</summary>
     public const string DefaultColor = "#55CCFF";
 
-    // ビームの色から作る、絵の色 (3 桁の #RGB。外の光だけ 4 桁で半透明)。本家の波動砲の、白い芯・水色の帯・青い稲妻の並びにそろえる
+    // ビームの色から作る、絵の色 (3 桁の #RGB)。本家の波動砲の、白い芯・薄い帯・濃いふちの並びにそろえる
     private readonly struct Tint
     {
-        public readonly string Band, Glow, Bolt, Light, Mid, Edge, Spark;
+        public readonly string Edge, Band, Rim, Spark;
         private Tint(Color c)
         {
             Color.RGBToHSV(c, out float h, out float s, out float v);
-            Band = Hex3(Color.HSVToRGB(h, s * 0.5f, 1f));
-            Glow = Hex3(Color.HSVToRGB(h, s, v * 0.9f)) + "8";
-            Bolt = Hex3(Color.HSVToRGB(h, Mathf.Min(1f, s + 0.25f), v));
-            Light = Hex3(Color.HSVToRGB(h, s * 0.3f, 1f));
-            Mid = Hex3(Color.HSVToRGB(h, s * 0.7f, 1f));
-            Edge = Hex3(Color.HSVToRGB(h, Mathf.Min(1f, s + 0.25f), v * 0.85f));
-            Spark = Hex3(Color.HSVToRGB(h, s * 0.15f, 1f));
+            Edge = Core.VectorArt.Hex3(Color.HSVToRGB(h, Mathf.Min(1f, s + 0.35f), v));
+            Rim = Core.VectorArt.Hex3(Color.HSVToRGB(h, Mathf.Min(1f, s + 0.35f), v * 0.85f));
+            Band = Core.VectorArt.Hex3(Color.HSVToRGB(h, s * 0.38f, 1f));
+            Spark = Core.VectorArt.Hex3(Color.HSVToRGB(h, s * 0.6f, 1f));
         }
         public static Tint From(string hex) => new(TownOfHostL.Platform.HtmlColor.TryParse(hex, out var c) ? c : new Color(0.33f, 0.8f, 1f));
-        private static string Hex3(Color c)
-        {
-            static char D(float x) => "0123456789ABCDEF"[Mathf.Clamp(Mathf.RoundToInt(x * 15f), 0, 15)];
-            return $"#{D(c.r)}{D(c.g)}{D(c.b)}";
-        }
-        public string Paint(char c) => c switch { 'W' => "#FFF", 'L' => Light, 'C' => Mid, 'B' => Edge, _ => Spark };
     }
 
-    // ゲートの絵 (ドット絵の光の玉)。本家の波動砲のためのように、砲口に光の玉が育ち、まわりから光の粒が吸い込まれる。
-    // 玉は真ん中からの距離で塗り分ける (W 白・L 明るい水色・C 水色・B 青いふち)。粒 (S) は 8 方向から 3 コマで真ん中へ寄る。
-    // 撃っている間は玉がいちばん大きく、外まで明るい。p はため具合 (0〜1)、frame はコマ
-    private const int GateRadius = 3;
-    private const string GatePixel = "2.6";
-    private static readonly (int x, int y)[] GateDirs = { (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1) };
+    private float Dir => facingLeft ? -1f : 1f;
 
-    internal static string GateArt(float p, int frame) => GateArt(p, frame, Tint.From(DefaultColor));
-    internal static string GateFireArt(int frame) => GateArt(1f, frame, Tint.From(DefaultColor), true);
-
-    private static string GateArt(float p, int frame, Tint tint, bool firing = false)
+    // ゲートの絵: 青いふちの白い玉がためるほど大きくなり、前から光の粒が 3 コマで吸い込まれる。
+    // 同じ高さの粒は短く書けるので、粒は 5 段に並べる (段の高さ・最初の粒の x・粒の大きさ・そこからの x)
+    private static readonly (float y, float x, float size, float[] steps)[] Sparks =
     {
-        const int n = GateRadius;
-        float radius = firing ? 3.2f : 0.7f + 1.9f * p;
-        var grid = new char[n * 2 + 1, n * 2 + 1];
-        for (int y = -n; y <= n; y++)
-            for (int x = -n; x <= n; x++)
-            {
-                float d = Mathf.Sqrt(x * x + y * y);
-                float k = d / radius;
-                grid[n - y, x + n] = k < 0.4f ? 'W'
-                    : k < 0.7f ? (firing && (frame & 1) == 1 ? 'W' : 'L')
-                    : k <= 1f ? 'C'
-                    : d <= radius + 0.7f ? 'B'
-                    : '.';
-            }
-        if (!firing)
-        {
-            int r = 3 - frame % 3;
-            for (int i = 0; i < GateDirs.Length; i++)
-            {
-                if (((i + frame) & 1) == 1) continue;
-                var (dx, dy) = GateDirs[i];
-                int rr = dx == 0 || dy == 0 ? r : Mathf.Max(1, r - 1);
-                int x = dx * rr, y = dy * rr;
-                if (Mathf.Sqrt(x * x + y * y) > radius + 0.7f) grid[n - y, x + n] = 'S';
-            }
-        }
-        var rows = new string[n * 2 + 1];
-        var sb = new StringBuilder();
-        for (int r = 0; r < rows.Length; r++)
-        {
-            sb.Clear();
-            for (int c = 0; c < rows.Length; c++) sb.Append(grid[r, c]);
-            rows[r] = sb.ToString();
-        }
-        return Core.PixelArt.Build(rows, tint.Paint, GatePixel);
-    }
+        (0.62f, 0.1f, 0.075f, new[] { 0f, 0.34f, 0.62f }),
+        (0.34f, 0.52f, 0.055f, new[] { 0f, 0.3f }),
+        (-0.04f, 0.66f, 0.07f, new[] { 0f, 0.26f }),
+        (-0.36f, 0.4f, 0.055f, new[] { 0f, 0.36f }),
+        (-0.6f, 0.05f, 0.075f, new[] { 0f, 0.28f, 0.6f }),
+    };
+    private static readonly float[] SparkReach = { 1f, 0.74f, 0.52f };
 
-    // ビームの帯は、ふちの無いフォント (ノヴァのビームと同じ) の「-」を隙間なく並べた行を 3 つ重ねる:
-    // 半透明の外の光 (太い)・水色の帯・白い芯 (半分の太さ)。本家の波動砲のように、砲口では芯が先に出て、帯と外の光が少し遅れて太くなる。
-    // 名前の文字の ━ だと黒いふちが太く付いて重たく見える。「-」は 1 バイトなので、長くても CNO の上限に収まる。
-    // - 行は行の高さ 0 で重ね、行ごとの「<size=数><voffset=数em>」で上下をそろえる (CNO が絵を下げる分も、この組に足される)
-    // - 1 文字の幅は mspace で 0.3em (「-」の幅より少し狭い) に決める。━ 20 文字 (各 1em) と同じ長さ (帯の大きさの 20em) にする
-    // - 行は中央揃えなので、透明な列 (透明な「-」1 つと space) を同じ長さだけ反対側に置き、境目 (= 線の CNO の位置) から伸びるようにする
-    // - 「-」の真ん中は下の線から 0.3em 上にあるので、大きさの違う行は真ん中がそろうよう voffset で上げ下げする (2026-12-12 実機で測定)
-    private const string BeamFont = "Barlow-Black SDF";
-    private const float BeamStep = 0.3f;
-    private const float GlowScale = 1.45f;
+    internal static string GateArt(float p, int frame) => GateArt(p, frame, 1f, Tint.From(DefaultColor));
+    internal static string GateFireArt(int frame) => Core.ChargeAura.CannonArt(false, -Core.ChargeAura.CannonMuzzle);
 
-    private string BandRow(float baseSize, float size, string color, float start)
+    private string GateArtNow(float p, int frame) => IsStar ? StarArt() : GateArt(p, frame, Dir, tint);
+
+    // 撃っている間のゲート
+    private string GateFireNow() => IsStar ? StarArt() : Core.ChargeAura.CannonArt(facingLeft, -Core.ChargeAura.CannonMuzzle);
+
+    // ---- hamo の★ ----
+    // hamo の波動砲の名前の文字と同じ物: 撃ち手の色の★ (黒いふちつき) を体に重ね、撃つと水色の ━ を伸ばす。
+    // ふちは名前の文字のフォントで付くので、VectorArt (ふちの無いフォント) では描かない
+
+    // hamo の 800% (名前の文字の大きさ 2.3 の 8 倍)
+    private const float StarSize = 18.4f;
+    // ★と線の置き場 (撃ち手から前へ・上へ)。hamo の文字を実機で出して測った
+    private const float StarForward = 0.27f, StarFireForward = 0.59f, StarUp = 0.15f, StarLineForward = 0.88f;
+    private const int StarChars = 20;
+    private static readonly string StarRow = new('━', StarChars);
+    private static readonly string StarWarningRow = string.Join("   ", Enumerable.Repeat("⚠", 12));
+    private const string StarBeamColor = "#00CFFF";
+    private string fireColor = StarBeamColor;
+
+    private bool IsStar => look == ArtStyles.HadouHoStyle.Star;
+
+    private string StarArt()
     {
-        float half = Chars * baseSize / size;
-        float st = start * baseSize / size;
-        int count = Mathf.RoundToInt((half - st) / BeamStep);
-        float voff = 0.3f * baseSize / size - 0.3f;
-        string head = $"\n<size={Num(size)}><voffset={Num(voff)}em><mspace={Num(BeamStep)}em>";
-        string visible = $"<{color}>" + new string('-', count);
-        string pad = $"<space={Num(half + st - BeamStep)}em>";
-        return facingLeft ? $"{head}{visible}{pad}<#0000>-" : $"{head}<#0000>-{pad}{visible}";
+        var outfit = owner != null && owner.Data != null ? owner.Data.DefaultOutfit : null;
+        var color = outfit != null ? ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[outfit.ColorId]) : "FF7A00";
+        return $"<size={Num(StarSize)}><color=#{color}>★</color></size>";
     }
+
+    // 見える列と同じ長さの透明な列を後ろに並べ、境目が CNO の位置に来るようにする
+    private string StarPadded(string color, string row, int size)
+        => facingLeft ? $"<size={size}><color={color}>{row}</color><alpha=#00>{row}</size>" : $"<size={size}><alpha=#00>{row}<alpha=#FF><color={color}>{row}</color></size>";
+
+    private static string GateArt(float p, int frame, float dir, Tint tint)
+    {
+        float size = 0.3f + 0.32f * p, reach = SparkReach[frame % 3];
+        var art = new Core.VectorArt().Dot(0f, 0f, size + 0.09f, tint.Rim).Dot(0f, 0f, size, "#FFF");
+        foreach (var (y, x, spark, steps) in Sparks)
+            for (int i = 0; i < steps.Length; i++)
+                art.Dot(dir * (x + steps[i]) * reach, y * reach, spark * (0.55f + 0.45f * reach), i % 2 == 0 ? tint.Spark : "#FFF");
+        return art.Build();
+    }
+
+    // ビームは、とがった先 (横に長い楕円の左半分) とまっすぐな帯を、濃いふち・薄い帯・白い芯の 3 段に重ねる
+    private const float BeamLength = 80f, WarningLength = 40f;
+    private static float BeamHeight(int size) => 1.06f * size / NormalSize;
+    private static float NoseLength(int size) => 1f + 0.9f * size / NormalSize;
+    // 絵の前後のために、線・輪の CNO を上げる高さ (絵はその分下げて描く)。線は揺れる分 (太いビームで 0.2 ほど) も輪より上に保つ
+    private const float LineLift = 0.4f, RingLift = 0.15f;
 
     private string LineArt(int size)
-        => $"<font=\"{BeamFont}\"><line-height=0>"
-        + BandRow(size, size * GlowScale, tint.Glow, 0.06f)
-        + BandRow(size, size, tint.Band, 0.03f)
-        + BandRow(size, size / 2f, "#FFF", 0f);
-
-    // 稲妻: 帯の上下のふちを走るギザギザの線 (細い「/\」を続けて並べる)。砲口から BoltReach (帯の大きさの em) まで、
-    // 長さの違う切れ端を少しずつ間をあけて並べる。コマごとに並びを替えて、走っているように見せる。
-    // 帯とは別の CNO なので、帯と同じ高さに来るよう置き場を合わせる (<see cref="BoltPosition"/>)
-    private const float BoltReach = 2.2f;
-    private const float BoltStep = 0.35f;
-    private const int BoltBudget = 140;
-    // 稲妻の文字の大きさ (帯の大きさに対して) と、帯の真ん中から稲妻の真ん中までの高さ (帯の大きさの em)
-    private const float BoltScale = 2.5f / 60f;
-    private const float BoltHeight = 0.127f;
-
-    private string BoltRow(int size, float height, int frame, int seed)
     {
-        float z = size * BoltScale;
-        float half = Chars * size / z;
-        float k = size / z;
-        // 「/」の真ん中は下の線から 0.35em 上
-        float voff = height * k - 0.35f;
-        var rnd = new System.Random(seed);
-        var body = new StringBuilder();
-        float pos = 0f, p = 0.08f;
-        // 1 行の文字の数の上限 (2 行と前後のタグで CNO の上限 600 バイトに収める)
-        while (p < BoltReach && body.Length < BoltBudget)
-        {
-            int len = rnd.Next(8, 18);
-            float gap = 0.05f + (float)rnd.NextDouble() * 0.2f;
-            float st = p * k;
-            if (st > pos) body.Append("<space=").Append(Num(st - pos)).Append("em>");
-            for (int i = 0; i < len; i++) body.Append(((i + frame) & 1) == 0 ? '/' : '\\');
-            pos = st + BoltStep * len;
-            p += BoltStep * len / k + gap;
-        }
-        string head = $"\n<size={Num(z)}><voffset={Num(voff)}em><mspace={Num(BoltStep)}em><#0000>-";
-        string near = $"<space={Num(half - pos - BoltStep)}em>";
-        string far = $"<space={Num(half - BoltStep)}em>";
-        return facingLeft
-            ? $"{head}{near}<{tint.Bolt}>{body}{far}<#0000>-"
-            : $"{head}{far}<{tint.Bolt}>{body}{near}<#0000>-";
+        if (IsStar) return StarPadded(fireColor, StarRow, size);
+        float height = BeamHeight(size), nose = NoseLength(size);
+        var art = new Core.VectorArt();
+        void Layer(float start, float h, string color)
+            => art.Dot(Dir * nose, -LineLift, h, color, 2f * (nose - start) / h).LongBar(nose, -LineLift, BeamLength, h, color, Dir);
+        Layer(0f, height, tint.Edge);
+        Layer(0.1f, height * 0.86f, tint.Band);
+        Layer(0.12f, height * 0.13f, "#FFF");
+        return art.Build();
     }
 
-    private string BoltArt(int size, int frame)
-        => $"<font=\"{BeamFont}\"><line-height=0>"
-        + BoltRow(size, BoltHeight, frame & 1, frame * 2)
-        + BoltRow(size, -BoltHeight, (frame + 1) & 1, frame * 2 + 1);
+    // 輪: 手前の半分 (弓形) はビームの前を通り、奥の半分はビームに隠れる。
+    // 奥の半分をビームと同じ色の帯で覆って隠すので、ビームが細くなっている先の方では手前の半分だけを描く
+    private static readonly (float x, float scale)[] RingSteps = { (1.1f, 1.3f), (2.9f, 1.7f), (5f, 1.85f), (7.4f, 1.95f) };
+    private string RingArt(int size, int frame)
+    {
+        var (x, scale) = RingSteps[frame % RingSteps.Length];
+        float beam = BeamHeight(size), nose = NoseLength(size), height = beam * scale, w = 0.13f * height;
+        x = x < 2f ? nose * 0.6f : x - 1.9f + nose;
+        char far = facingLeft ? ')' : '(', near = facingLeft ? '(' : ')';
+        var art = new Core.VectorArt();
+        if (x > nose + 0.8f)
+        {
+            float at = Dir * (x - w * 0.45f);
+            art.Glyph(far, at, -RingLift, w, height, tint.Band)
+                .Bar(at, -RingLift, w * 1.2f, beam, tint.Edge)
+                .Bar(at, -RingLift, w * 1.2f, beam * 0.86f, tint.Band)
+                .Bar(at, -RingLift, w * 1.2f, beam * 0.13f, "#FFF");
+        }
+        return art.Glyph(near, Dir * (x + w * 0.62f), -RingLift, w * 1.15f, height, tint.Edge)
+            .Glyph(near, Dir * (x + w * 0.45f), -RingLift, w, height, tint.Band)
+            .Build();
+    }
+
+    // 予告: ビームが通る所を半透明の帯とふちの線で見せ、向きの矢印を並べる (黄色と赤を交互に)
+    private string WarningArt()
+    {
+        if (IsStar) return StarPadded("#FFFF00", StarWarningRow, warningSize);
+        float height = BeamHeight(warningSize);
+        var color = warnAlt ? "#F42" : "#FD0";
+        var art = new Core.VectorArt()
+            .LongBar(0f, -LineLift, WarningLength, height, color + "4", Dir)
+            .LongBar(0f, -LineLift + height / 2f, WarningLength, 0.05f, color, Dir)
+            .LongBar(0f, -LineLift - height / 2f, WarningLength, 0.05f, color, Dir);
+        for (int i = 0; i < 5; i++)
+            art.Glyph(facingLeft ? '<' : '>', Dir * (0.9f + 1.6f * i), -LineLift, height * 0.36f, height * 0.42f, color);
+        return art.Build();
+    }
 
     /// <summary>ゲートからビームを伸ばす。<paramref name="colorHex"/> は "#RRGGBB"、<paramref name="size"/> は太さ。</summary>
     public void Fire(string colorHex, int size)
@@ -449,18 +440,17 @@ public sealed class HadouHoBeam
         SetScanner(false);
         if (gate == null || line == null || owner == null) return;
         tint = Tint.From(colorHex);
+        fireColor = colorHex == DefaultColor ? StarBeamColor : colorHex;
         beamSize = size;
-        boltFrame = 0;
+        ringFrame = 0;
         nextPulseAt = Time.realtimeSinceStartup + PulseGap;
-        beamRaise = BeamRaisePerNormal * size / NormalSize;
         firing = true;
         line.ChangeSprite(LineArt(size));
-        gate.ChangeSprite(GateArt(1f, 0, tint, true));
-        if (bolt != null && !bolt.IsGone)
-        {
-            bolt.ChangeSprite(BoltArt(size, boltFrame));
-            bolt.MoveTo(BoltPosition());
-        }
+        if (IsStar) gate.MoveTo(GatePosition());
+        else gate.ChangeSprite(GateFireNow());
+        // 砲台はゲートの絵に替えたので、ための砲台はしまう
+        Core.ChargeAura.Stop(owner);
+        if (ring != null && !ring.IsGone) ring.ChangeSprite(RingArt(size, ringFrame));
         shakeOffset = UnityEngine.Random.Range(0f, 100f);
         shakeAmp = ShakePerThickness * size / 30f;
     }
@@ -470,7 +460,7 @@ public sealed class HadouHoBeam
         if (!firing || line == null || line.IsGone || owner == null) return;
         float t = Time.time + shakeOffset;
         float wave = Mathf.Sin(t * 47f) * 0.7f + Mathf.Sin(t * 113f + 1.3f) * 0.3f;
-        // 絵の前後は高さで決まる (低い方が手前)。★をまたいで揺れると前後が入れ替わってちらつくので、★より上だけで揺らす
+        // 絵の前後は高さで決まる (低い方が手前)。輪や砲台をまたいで揺れると前後が入れ替わってちらつくので、上だけで揺らす
         line.MoveTo(LinePosition() + Vector2.up * ((wave + 1f) * shakeAmp + 0.02f));
     }
 
@@ -479,12 +469,13 @@ public sealed class HadouHoBeam
         pendingStart = null;
         settleStart = null;
         firing = false;
+        if (!OwnDraw) Core.ChargeAura.Stop(owner);
         SetScanner(false);
         gate?.Despawn();
         line?.Despawn();
-        bolt?.Despawn();
-        gate = line = bolt = null;
-        hiddenGate = hiddenLine = hiddenBolt = 0;
+        ring?.Despawn();
+        gate = line = ring = null;
+        hiddenGate = hiddenLine = hiddenRing = 0;
     }
 
     /// <summary>
@@ -515,10 +506,10 @@ public sealed class HadouHoBeam
             wasShown = !wasShown;
             Utils.NotifyRoles(ForceLoop: true);
         }
-        if (!drawnByClientEffects || !ClientEffects.BeamOn) return;
+        if (!OwnDraw || !ClientEffects.BeamOn) return;
         Hide(gate, ref hiddenGate);
         Hide(line, ref hiddenLine);
-        Hide(bolt, ref hiddenBolt);
+        Hide(ring, ref hiddenRing);
     }
 
     private static void Hide(Cno cno, ref uint hidden)
@@ -537,41 +528,24 @@ public sealed class HadouHoBeam
         owner.RpcSetScannerForAll(on);
     }
 
-    private string WarningSprite() => Padded($"<color={(warnAlt ? "#FF4A2AFF" : "#FFE600FF")}>{WarningRow}</color>", WarningRow, warningSize);
-
-    // 撃っている間、稲妻の並びを替えて走らせ、3 回に 1 回は玉の明るさを替えて脈打たせる
-    // (絵の切り替えは全 CNO で 0.2 秒に 1 回なので、1 回に替えるのは 1 体だけ)
+    // 撃っている間、輪を遠くへ走らせる (絵の切り替えは全 CNO で 0.2 秒に 1 回)
     private void Pulse()
     {
-        if (!firing || line == null || line.IsGone || gate == null || gate.IsGone) return;
+        if (!firing || ring == null || ring.IsGone) return;
         if (Time.realtimeSinceStartup < nextPulseAt) return;
         nextPulseAt = Time.realtimeSinceStartup + PulseGap;
-        boltFrame++;
-        if (boltFrame % 3 == 0 || bolt == null || bolt.IsGone) gate.ChangeSprite(GateArt(1f, boltFrame / 3, tint, true));
-        else bolt.ChangeSprite(BoltArt(beamSize, boltFrame));
+        ring.ChangeSprite(RingArt(beamSize, ++ringFrame));
     }
-
-    // 見える列と同じ長さの透明な列を後ろ (左向きなら右) に並べ、境目が CNO の位置に来るようにする
-    private string Padded(string visible, string row, int size)
-        => facingLeft ? $"<size={size}>{visible}<alpha=#00>{row}</size>" : $"<size={size}><alpha=#00>{row}{visible}</size>";
 
     private Vector2 Direction => facingLeft ? Vector2.left : Vector2.right;
 
     private Vector2 GatePosition()
-        => (Vector2)owner.transform.position + new Vector2(Direction.x * GateForward, GateUp);
+        => (Vector2)owner.transform.position + (IsStar
+            ? new Vector2(Dir * (firing ? StarFireForward : StarForward), StarUp)
+            : new Vector2(Direction.x * GateForward, GateUp));
 
-    // 線はゲートの中心から伸ばす (End K not はゲートの前端から)
-    // 3 つ重ねた帯のビームは CNO の位置より上に出るので、撃っている間はその分下げる (太さに比例。2026-12-12 実機で測定)
-    private const float BeamRaisePerNormal = -1.13f;
-    private float beamRaise;
-    private Vector2 LinePosition() => GatePosition() + Vector2.up * (firing ? beamRaise : 0f);
-
-    // 稲妻の CNO の置き場。稲妻の絵は上下に釣り合っているので、絵の真ん中が帯の真ん中に来るよう、ゲートからの高さを合わせる
-    // (帯の太さに比例。2026-12-12 実機で測定)
-    private const float BoltRaisePerNormal = -0.29f;
-    private Vector2 BoltPosition() => GatePosition() + Vector2.up * (BoltRaisePerNormal * Mathf.Max(beamSize, NormalSize) / NormalSize);
-
-    // ドット絵の玉は CNO の位置より上に出るので、その分下げてビームの真ん中にそろえる (2026-12-12 実機で測定)
-    private const float GateArtDrop = 0.25f;
-    private Vector2 GateDrawPosition() => GatePosition() + Vector2.down * GateArtDrop;
+    private Vector2 LinePosition() => IsStar
+        ? (Vector2)owner.transform.position + new Vector2(Dir * StarLineForward, StarUp + 0.02f)
+        : GatePosition() + Vector2.up * LineLift;
+    private Vector2 RingPosition() => GatePosition() + Vector2.up * RingLift;
 }

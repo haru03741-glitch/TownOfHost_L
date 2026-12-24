@@ -186,10 +186,11 @@ public static class ClientEffects
 
 
     // ため: 体のまわりに光が集まり、輪が縮んでいく(波動砲・ノヴァ)
-    // MOD の無い客には、<paramref name="style"/> のドット絵 (砲台・星) を CNO で <paramref name="facingLeft"/> の側に見せる (自前の演出が出る人の画面からは隠す)
-    public static void Charge(PlayerControl owner, float duration, Color color, Core.ChargeAura.Style style, bool facingLeft)
+    // MOD の無い客には、<paramref name="style"/> の絵 (砲台・十字の光) を CNO で <paramref name="facingLeft"/> の側に見せる (自前の演出が出る人の画面からは隠す)
+    // <paramref name="aura"/> を切ると CNO の絵は出さない (ノヴァの大砲のように、自分で描く時)
+    public static void Charge(PlayerControl owner, float duration, Color color, Core.ChargeAura.Style style, bool facingLeft, bool aura = true)
     {
-        Core.ChargeAura.Start(owner, duration, style, facingLeft, color);
+        if (aura) Core.ChargeAura.Start(owner, duration, style, facingLeft);
         if (!CanSend || !On || owner == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         var id = owner.PlayerId;
@@ -2074,9 +2075,12 @@ public static class ClientEffects
         {
             try
             {
-                using var stream = typeof(ClientEffects).Assembly.GetManifestResourceStream("TownOfHost_L.Resources.Sounds." + file);
-                if (stream != null)
+                using var packed = EmbeddedText.Open("TownOfHost_L.Resources.Sounds." + file);
+                if (packed != null)
                 {
+                    using var stream = new System.IO.MemoryStream();
+                    packed.CopyTo(stream);
+                    stream.Position = 0;
                     var pcm = Music.WavDecoder.Decode(stream);
                     var recorded = AudioClip.Create("ClientFx_" + sound, pcm.Frames, pcm.Channels, pcm.Rate, false);
                     recorded.SetData(pcm.Samples, 0);

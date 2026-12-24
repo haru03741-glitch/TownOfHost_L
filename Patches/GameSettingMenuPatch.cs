@@ -60,6 +60,8 @@ public class GameSettingMenuPatch
     static GameOptionsMenu ModeHost;
     static GameOptionsMenu AssignHost;
     static GameOptionsMenu PlayHost;
+    static GameOptionsMenu EasyHost;
+    static GameOptionsMenu WordsHost;
     static SettingsSearchBox SearchBox;
     // 検索欄の今の語 (検索の結果の頁を出している間だけ頁に渡す)
     static string searchQuery = "";
@@ -82,8 +84,8 @@ public class GameSettingMenuPatch
     // チュートリアルの「使い方」ボタン (項目へ移動のボタンの右)
     const float TourButtonX = 0.82f;
 
-    // 左の列にその頁のボタンがあるか (今のモードに無い頁はボタンが無い)。チュートリアルが使う
-    internal static bool HasTab(int tabNum) => tabNum == 1 || Cats.Any(c => c.TabNum == tabNum);
+    // 今のモードで開ける頁か (ほかの札の中の頁も含む)。チュートリアルが使う
+    internal static bool HasTab(int tabNum) => Available(tabNum);
 
     // 左の列のボタンを押した時と同じように頁を替える
     internal static void OpenTab(int tabNum)
@@ -101,6 +103,8 @@ public class GameSettingMenuPatch
         public bool Mode; // 今のモードだけの設定の頁
         public bool Assign; // 配役設定の頁
         public bool Play; // あそび方の頁
+        public bool Easy; // かんたん設定の頁
+        public bool Words; // 文の書き換え
         public bool Active; // 出る役職の一覧
         public TextMeshPro Label;
         public string Shown; // 字に書いた今の文
@@ -131,6 +135,8 @@ public class GameSettingMenuPatch
         : cat.Mode ? ModeLabel()
         : cat.Assign ? Translator.GetString("MenuCat.Assign")
         : cat.Play ? Translator.GetString("MenuCat.Play")
+        : cat.Easy ? Translator.GetString("MenuCat.Easy")
+        : cat.Words ? Translator.GetString("MenuCat.Words")
         : cat.Active ? ActiveLabel()
         : CategoryLabel(cat.Tab);
 
@@ -149,8 +155,8 @@ public class GameSettingMenuPatch
     static SettingsUI.MenuSection SectionOf(int tab)
     {
         if (tab == ModGameOptionsMenu.PresetTab) return SettingsUI.MenuSection.Presets;
-        if (tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.ModeTab) return SettingsUI.MenuSection.Mode;
-        if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return SettingsUI.MenuSection.Rules;
+        if (tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.EasyTab) return SettingsUI.MenuSection.Mode;
+        if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return SettingsUI.MenuSection.Rules;
         return SettingsUI.MenuSection.Roles;
     }
 
@@ -200,8 +206,9 @@ public class GameSettingMenuPatch
 
     internal static bool Available(int tab)
     {
-        if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab) return true;
+        if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab) return true;
         if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.SearchTab) return false;
+        if (tab == ModGameOptionsMenu.EasyTab) return SettingsUI.EasyPage.Usable;
         var (mode, general, assign, tabs) = ShownCats();
         if (tab == ModGameOptionsMenu.ModeTab) return mode;
         if (tab == ModGameOptionsMenu.AssignTab) return assign;
@@ -226,8 +233,9 @@ public class GameSettingMenuPatch
 
     static string HintOf(int tab)
     {
-        if (tab == ModGameOptionsMenu.PresetTab) return null;
+        if (tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab) return null;
         if (tab == ModGameOptionsMenu.PlayTab) return "MenuHint.Play";
+        if (tab == ModGameOptionsMenu.EasyTab) return "MenuHint.Easy";
         if (tab == ModGameOptionsMenu.SearchTab || tab == 1 || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab
             || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings)
             // 行の案内はダブルクリック・Shift・マウスを重ねる、の PC の操作だけなので、スマホでは出さない
@@ -285,7 +293,9 @@ public class GameSettingMenuPatch
     internal static bool IsModeHost(GameOptionsMenu menu) => menu && ModeHost && menu.Pointer == ModeHost.Pointer;
     internal static bool IsAssignHost(GameOptionsMenu menu) => menu && AssignHost && menu.Pointer == AssignHost.Pointer;
     internal static bool IsPlayHost(GameOptionsMenu menu) => menu && PlayHost && menu.Pointer == PlayHost.Pointer;
-    internal static bool IsPageHost(GameOptionsMenu menu) => IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu) || IsPlayHost(menu);
+    internal static bool IsEasyHost(GameOptionsMenu menu) => menu && EasyHost && menu.Pointer == EasyHost.Pointer;
+    internal static bool IsWordsHost(GameOptionsMenu menu) => menu && WordsHost && menu.Pointer == WordsHost.Pointer;
+    internal static bool IsPageHost(GameOptionsMenu menu) => IsWordsHost(menu) || IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu) || IsPlayHost(menu) || IsEasyHost(menu);
 
     // 左の列の一番下のボタンのすぐ下 (世界座標の左上と幅)。役職の区分ではここに絞り込みの札を置く
     internal static bool CatFoot(out Vector3 topLeft, out float width)
@@ -307,7 +317,7 @@ public class GameSettingMenuPatch
     {
         var proto = templateGameSettingsButton;
         var btn = Object.Instantiate(proto, menu.GameSettingsButton.transform.parent);
-        string key = cat.Presets ? "Presets" : cat.Mode ? "Mode" : cat.Assign ? "Assign" : cat.Play ? "Play" : cat.Active ? "Active" : cat.Tab?.ToString() ?? "Game";
+        string key = cat.Presets ? "Presets" : cat.Mode ? "Mode" : cat.Assign ? "Assign" : cat.Play ? "Play" : cat.Easy ? "Easy" : cat.Active ? "Active" : cat.Words ? "Words" : cat.Tab?.ToString() ?? "Game";
         btn.name = "Cat_" + key;
         btn.gameObject.SetActive(true);
         var z = proto.transform.localPosition.z;
@@ -331,7 +341,7 @@ public class GameSettingMenuPatch
         label.text = LabelOf(cat);
 
         var c = cat.Presets ? SettingsUI.PresetPage.TabColor : cat.Mode ? SettingsUI.SettingsPages.ModeColor() : cat.Assign ? SettingsUI.SettingsPages.AssignColor
-            : cat.Play ? SettingsUI.ModePage.TabColor : cat.Active ? ActiveColor : CatColor(cat.Tab);
+            : cat.Play ? SettingsUI.ModePage.TabColor : cat.Easy ? SettingsUI.EasyPage.TabColor : cat.Active ? ActiveColor : cat.Words ? SettingsUI.WordsPage.TabColor : CatColor(cat.Tab);
         btn.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color(c.r * 0.55f, c.g * 0.55f, c.b * 0.55f, 1f);
         btn.activeSprites.GetComponent<SpriteRenderer>().color = c;
         btn.selectedSprites.GetComponent<SpriteRenderer>().color = c;
@@ -364,14 +374,15 @@ public class GameSettingMenuPatch
 
     // クルーの絵のある頁 (Resources/MenuCat_<名前>.png)。無い頁 (あそび方・今のモード・出る役職) は null
     static string CrewArtOf(Cat cat) =>
-        cat.Play || cat.Mode || cat.Active ? null
+        cat.Play || cat.Easy || cat.Mode || cat.Active || cat.Words ? null
         : cat.Presets ? "Presets"
         : cat.Assign ? "Assign"
         : cat.Tab?.ToString() ?? "Game";
 
     // クルーの絵の無い頁に置く、本編のアイコン
     static string IconOf(Cat cat) =>
-        cat.Play ? SettingsUI.VanillaArt.Runner
+        cat.Play || cat.Easy ? SettingsUI.VanillaArt.Runner
+        : cat.Words ? SettingsUI.VanillaArt.Copy
         : cat.Active ? SettingsUI.VanillaArt.Crowd
         : SettingsUI.VanillaArt.Cog;
 
@@ -622,7 +633,9 @@ public class GameSettingMenuPatch
         generalSet = SettingsUI.SettingsPages.GeneralGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
         modeSet = SettingsUI.SettingsPages.ModeGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
         assignSet = SettingsUI.SettingsPages.AssignGroups().SelectMany(g => g.Opts).Select(o => o.Item).ToHashSet();
-        int first = lastTab >= 0 && Available(lastTab) ? lastTab : ModGameOptionsMenu.PlayTab;
+        // はじめての人 (使い方をまだ見ていない) は、かんたん設定から始める
+        int start = SettingsUI.SettingsTour.FirstTime && Available(ModGameOptionsMenu.EasyTab) ? ModGameOptionsMenu.EasyTab : ModGameOptionsMenu.PlayTab;
+        int first = lastTab >= 0 && Available(lastTab) ? lastTab : start;
         section = SectionOf(first);
         BuildCats(__instance);
 
@@ -645,6 +658,12 @@ public class GameSettingMenuPatch
         PlayHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
         PlayHost.name = "PlayPage";
         PlayHost.gameObject.SetActive(false);
+        EasyHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
+        EasyHost.name = "EasyPage";
+        EasyHost.gameObject.SetActive(false);
+        WordsHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
+        WordsHost.name = "WordsPage";
+        WordsHost.gameObject.SetActive(false);
 
         // 前に開いていた頁から始める (初めて開いた時はあそび方)
         __instance.ChangeTab(first, false);
@@ -676,7 +695,7 @@ public class GameSettingMenuPatch
 
     static string KeyOf(bool mode, bool general, bool assign, HashSet<TabGroup> tabs)
     {
-        var sb = new System.Text.StringBuilder().Append((int)section).Append(mode ? 'M' : '-').Append(general ? 'G' : '-').Append(assign ? 'A' : '-');
+        var sb = new System.Text.StringBuilder().Append((int)section).Append(SettingsUI.EasyPage.Usable ? 'E' : '-').Append(mode ? 'M' : '-').Append(general ? 'G' : '-').Append(assign ? 'A' : '-');
         foreach (var tab in tabs.OrderBy(t => t)) sb.Append((int)tab).Append(',');
         return sb.ToString();
     }
@@ -713,6 +732,7 @@ public class GameSettingMenuPatch
         {
             case SettingsUI.MenuSection.Mode:
                 list.Add(new Cat { TabNum = ModGameOptionsMenu.PlayTab, Play = true });
+                if (SettingsUI.EasyPage.Usable) list.Add(new Cat { TabNum = ModGameOptionsMenu.EasyTab, Easy = true });
                 if (mode) list.Add(new Cat { TabNum = ModGameOptionsMenu.ModeTab, Mode = true });
                 break;
             case SettingsUI.MenuSection.Presets:
@@ -721,6 +741,7 @@ public class GameSettingMenuPatch
             case SettingsUI.MenuSection.Rules:
                 list.Add(new Cat { TabNum = 1 });
                 if (general) list.Add(new Cat { TabNum = ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings, Tab = TabGroup.ModMainSettings });
+                list.Add(new Cat { TabNum = ModGameOptionsMenu.WordsTab, Words = true });
                 break;
             default:
                 if (RoleTabsOf(tabs)) list.Add(new Cat { TabNum = ModGameOptionsMenu.ActiveTab, Active = true });
@@ -847,6 +868,8 @@ public class GameSettingMenuPatch
             if (ModeHost != null) ModeHost.gameObject.SetActive(false);
             if (AssignHost != null) AssignHost.gameObject.SetActive(false);
             if (PlayHost != null) PlayHost.gameObject.SetActive(false);
+            if (EasyHost != null) EasyHost.gameObject.SetActive(false);
+            if (WordsHost != null) WordsHost.gameObject.SetActive(false);
             // 本編が開いた直後に出すゲームの頁 (左の列をまだ作っていない) は、最後に開いた頁として覚えない
             if (PlayHost != null && !previewOnly) EnsureSection(tabNum);
             HighlightCat(isSearch ? -1 : tabNum);
@@ -900,6 +923,24 @@ public class GameSettingMenuPatch
                     PlayHost.gameObject.SetActive(true);
                     SettingsUI.ModePage.RefreshFromOutside();
                     SetDescription(__instance, Translator.GetString("MenuDescriptionText.Play"));
+                }
+            }
+            else if (tabNum == ModGameOptionsMenu.EasyTab)
+            {
+                if (EasyHost != null)
+                {
+                    EasyHost.gameObject.SetActive(true);
+                    SettingsUI.EasyPage.RefreshFromOutside();
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Easy"));
+                }
+            }
+            else if (tabNum == ModGameOptionsMenu.WordsTab)
+            {
+                if (WordsHost != null)
+                {
+                    WordsHost.gameObject.SetActive(true);
+                    SettingsUI.WordsPage.Show();
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Words"));
                 }
             }
             else if (tabNum == ModGameOptionsMenu.ModeTab)
@@ -1032,6 +1073,8 @@ public class GameSettingMenuPatch
         PurgeInstancedMaterials(ModeHost);
         PurgeInstancedMaterials(AssignHost);
         PurgeInstancedMaterials(PlayHost);
+        PurgeInstancedMaterials(EasyHost);
+        PurgeInstancedMaterials(WordsHost);
         // 頁 (自前の部品) を全部捨てる。ホストは本編のゲーム設定を変えていれば保存して全員へ送る
         SettingsUI.SettingsPages.Forget();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost) SettingsUI.VanillaGame.OnMenuClosed();
@@ -1048,12 +1091,16 @@ public class GameSettingMenuPatch
         if (ModeHost != null) UnityEngine.Object.Destroy(ModeHost);
         if (AssignHost != null) UnityEngine.Object.Destroy(AssignHost);
         if (PlayHost != null) UnityEngine.Object.Destroy(PlayHost);
+        if (EasyHost != null) UnityEngine.Object.Destroy(EasyHost);
+        if (WordsHost != null) UnityEngine.Object.Destroy(WordsHost);
         ModTab = null;
         RoleHost = null;
         PresetHost = null;
         ModeHost = null;
         AssignHost = null;
         PlayHost = null;
+        EasyHost = null;
+        WordsHost = null;
         SettingsUI.MenuRail.Forget();
         SettingsUI.MenuHints.Forget();
         builtCatsKey = null;

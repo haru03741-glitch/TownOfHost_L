@@ -48,7 +48,7 @@ public class RoleDictionary : MonoBehaviour
         open = value;
         if (!value && typing) SetTyping(false);
         if (Instance != null) Instance.enabled = value;
-        if (value) { listDirty = true; detailDirty = true; FocusMine(); }
+        if (value) { listDirty = true; detailDirty = true; FocusMine(); RoleDicText.Refresh(); }
     }
 
     public void Awake()
@@ -217,7 +217,7 @@ public class RoleDictionary : MonoBehaviour
         var name = Plain(Utils.GetRoleName(role));
         if (name.Length == 0) return null;
         var color = Utils.GetRoleColor(role);
-        var summary = Translator.HasString(role + "Info") ? Plain(GetString(role + "Info")) : "";
+        var summary = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : ""));
         if (summary.Length > 34) summary = summary[..33] + "…";
         return new Entry
         {
@@ -516,12 +516,15 @@ public class RoleDictionary : MonoBehaviour
             if (win != null) sb.Append($"<color=#9fd7ff>{GetString("RoleDictionary.WinRate")}</color> ").Append(Rich(win)).Append('\n');
         }
         catch { }
-        if (Translator.HasString(role + "Info"))
-            sb.Append('\n').Append(Heading("RoleDictionary.Summary")).Append("<b>").Append(Rich(GetString(role + "Info"))).Append("</b>\n");
+        // サイトの役職辞典で直した文があれば、そちらを出す
+        var intro = RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : "");
+        if (intro.Length > 0)
+            sb.Append('\n').Append(Heading("RoleDictionary.Summary")).Append("<b>").Append(Rich(intro)).Append("</b>\n");
         // 本編の役職を元にした役職 (ジャッジなど) の説明は、本編の役職名で入っている
         var infoKey = (Translator.HasString(role + "InfoLong") ? role : role.VanillaRoleConversion()) + "InfoLong";
-        var info = Translator.HasString(infoKey) ? GetString(infoKey) : "";
+        var info = RoleDicText.Detail(role, infoKey) ?? (Translator.HasString(infoKey) ? GetString(infoKey) : "");
         if (info.Length > 0) sb.Append('\n').Append(Heading("RoleDictionary.Detail")).Append(Rich(info)).Append('\n');
+        if (RoleDicText.Tips(role) is { } tips) sb.Append('\n').Append(Heading("RoleDictionary.Tips")).Append(Rich(tips)).Append('\n');
 
         try
         {
@@ -704,7 +707,7 @@ public class RoleDictionary : MonoBehaviour
             }
         }
 
-        if (all == null || builtLang != CurrentLang()) { all = null; listDirty = true; detailDirty = true; }
+        if (RoleDicText.TakeChanged() || all == null || builtLang != CurrentLang()) { all = null; listDirty = true; detailDirty = true; }
         if (listDirty) BuildList();
 
         var top = ty + th + Pad;

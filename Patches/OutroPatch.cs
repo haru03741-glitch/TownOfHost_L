@@ -199,8 +199,17 @@ class SetEverythingUpPatch
             }
             LastWinsText = WinnerText.text;
             LastWinsText = LastWinsText.RemoveHtmlTags();
-            Modules.DiscordWebhook.SendResult();
-            Modules.Net.VcBotLink.SendResult();
+            // 送る文は今のうちに作っておき、画像ができてから (作らない時はすぐ) 送る
+            if (AmongUsClient.Instance.AmHost)
+            {
+                var toWebhook = Modules.DiscordWebhook.PrepareResult();
+                var toVcBot = Modules.Net.VcBotLink.PrepareResult();
+                Modules.MatchCard.Make(image =>
+                {
+                    toWebhook?.Invoke(image);
+                    toVcBot?.Invoke(image);
+                });
+            }
 
             ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 

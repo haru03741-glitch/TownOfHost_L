@@ -97,18 +97,21 @@ public partial class FilterOptionItem : StringOptionItem
     public (bool impostor, bool madmate, bool crewmate, bool neutral, bool addon) roles;
 
     public FilterOptionItem(string name, int defaultValue, TabGroup tab, bool isSingleValue, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null)
-        : base(name, defaultValue, tab, isSingleValue, BuildSelections(out var list))
+        : base(name, defaultValue, tab, isSingleValue, SharedNames)
     {
-        Sele = list;
+        Sele = SharedRoles;
         NotAssin = notassing;
         roles = (imp, mad, crew, neu, addon);
     }
-    static string[] BuildSelections(out List<CustomRoles> list)
+    // 選べる役職の一覧はどの設定も同じなので、1 つだけ作って全部で使い回す (設定は 4000 個以上あり、別々に持つと 20MB ほどになる)。中身は変えない
+    static readonly List<CustomRoles> SharedRoles = BuildRoles();
+    static readonly string[] SharedNames = SharedRoles.Select(r => r.ToString()).ToArray();
+    static List<CustomRoles> BuildRoles()
     {
-        list = new() { CustomRoles.NotAssigned };
+        var list = new List<CustomRoles> { CustomRoles.NotAssigned };
         list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.NotAssigned && r < CustomRoles.MaxMain && r is not CustomRoles.GM));
         list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.StartAddon && r < CustomRoles.MaxAddon));
-        return list.Select(r => r.ToString()).ToArray();
+        return list;
     }
     public static FilterOptionItem Create(SimpleRoleInfo roleInfo, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null)
         => Create(roleInfo, name.ToString(), defaultIndex, isSingleValue, parent, imp, mad, crew, neu, addon, notassing);
@@ -152,6 +155,8 @@ public partial class FilterOptionItem : StringOptionItem
 
     /// <summary>保存に添える役職の名前</summary>
     public string NameAt(int index) => index >= 0 && index < Selections.Length ? Selections[index] : Selections[0];
+    /// <summary>設定のコード (SettingCode) の名前の印から、選べる役職の名前を引く。無ければ null</summary>
+    public string NameByHash(uint hash) => Array.Find(Selections, n => SettingsUI.SettingCode.NameHash(n) == hash);
     /// <summary>保存した番号と名前から、今の番号を出す。名前が無い保存 (v1.0.8 まで) は、その頃の並びで引く。今は無い役職は「未設定」</summary>
     public int Restore(int index, string name)
         => System.Math.Max(0, Array.IndexOf(Selections, name ?? (index >= 0 && index < OrderV108.Length ? OrderV108[index] : "")));

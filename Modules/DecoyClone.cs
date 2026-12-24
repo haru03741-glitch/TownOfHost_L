@@ -31,7 +31,7 @@ namespace TownOfHostL.Modules;
 /// 分身を消すのは演出が終わってから。終わる前に消すと、客の手元の演出が例外で止まり、殺し手が動けず姿も消える。
 /// </para>
 /// </summary>
-public sealed class DecoyClone
+public sealed partial class DecoyClone
 {
     private const string Tag = nameof(DecoyClone);
 
@@ -126,9 +126,11 @@ public sealed class DecoyClone
         public ushort? WalkingSid;
     }
 
-    private sealed class Body
+    internal sealed class Body
     {
         public byte Owner;
+        // DropBody で置いた物なら、その持ち物
+        public FallenBody Fallen;
         public Vector2 Pos;
         public float At;
         public GameObject Local;
@@ -188,6 +190,7 @@ public sealed class DecoyClone
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
         bodies.Clear();
+        falls.Clear();
         nextPinCheckAt = 0f;
         rides = null;
         busyAt.Clear();
@@ -240,6 +243,12 @@ public sealed class DecoyClone
         if (!GameStates.IsInTask || GameStates.InMeetingUntilRevert || AmongUsClient.Instance.IsGameOver) return;
         float now = Time.realtimeSinceStartup;
         try { SendRestores(now); }
+        catch (Exception ex) { Logger.Exception(ex, Tag); }
+        try
+        {
+            StepFalls(now);
+            LightHostButton(player);
+        }
         catch (Exception ex) { Logger.Exception(ex, Tag); }
         int walking = 0;
         for (int i = all.Count - 1; i >= 0; i--)
@@ -964,14 +973,33 @@ public sealed class DecoyClone
         if (bodies.Count == 0 || reporter == null || target == null) return true;
         var from = reporter.GetTruePosition();
         float nearest = float.PositiveInfinity;
+        FallenBody fallen = null;
+        // 同じ色の物が並んでいたら、この人の画面でまだ通報できる物を選ぶ
+        bool fresh = false;
         foreach (var b in bodies)
-            if (b.Owner == target.PlayerId) nearest = Mathf.Min(nearest, Vector2.Distance(from, b.Pos));
+        {
+            byte seen = b.Fallen != null && b.Owner == reporter.PlayerId ? b.Fallen.AltId : b.Owner;
+            float d = Vector2.Distance(from, b.Pos);
+            if (seen != target.PlayerId) continue;
+            bool can = b.Fallen == null || b.Fallen.CanReport(reporter.PlayerId);
+            if (can == fresh ? d >= nearest : fresh) continue;
+            nearest = d;
+            fresh = can;
+            fallen = b.Fallen;
+        }
         if (float.IsPositiveInfinity(nearest)) return true;
         if (!Utils.GetPlayerById(target.PlayerId).IsAlive())
         {
             var real = UnityEngine.Object.FindObjectsOfType<DeadBody>().FirstOrDefault(b => b != null && b.gameObject.activeSelf && b.ParentId == target.PlayerId);
             if (real != null && Vector2.Distance(from, real.TruePosition) <= nearest) return true;
             if (nearest > reporter.MaxReportDistance + DecoyBodySlack) return true;
+        }
+        if (fallen != null)
+        {
+            var reply = fallen.Answer(reporter);
+            Logger.Info($"{reporter.PlayerId} が {target.PlayerId} の死体に見える物を通報: {reply}", Tag);
+            if (reply == ReportReply.Erase) fallen.Remove();
+            return reply == ReportReply.Open;
         }
         Logger.Info($"{reporter.PlayerId} の通報は {target.PlayerId} の分身の死体なので捨てます", Tag);
         EraseBodies(target.PlayerId);
@@ -981,7 +1009,7 @@ public sealed class DecoyClone
     /// <summary>この人の分身の死体を画面から消す。本編の客の画面は、ホストの手元の死体に合わせ直すことで消える</summary>
     private static void EraseBodies(byte ownerId)
     {
-        foreach (var body in bodies.Where(b => b.Owner == ownerId).ToArray())
+        foreach (var body in bodies.Where(b => b.Owner == ownerId && b.Fallen == null).ToArray())
         {
             float wait = BodySettle - (Time.realtimeSinceStartup - body.At);
             if (wait > 0f) new LateTask(() => Erase(body), wait, "DecoyBodyErase");
@@ -994,6 +1022,7 @@ public sealed class DecoyClone
         // 記録は会議まで残す (画面の死体をまだ消せていない客の通報を捨てるため)
         if (!bodies.Contains(body) || GameStates.InMeetingUntilRevert) return;
         if (body.Local) UnityEngine.Object.Destroy(body.Local);
+        EraseOnPeers(body);
         ClientBodySync.Request();
     }
 
@@ -1003,6 +1032,7 @@ public sealed class DecoyClone
         ReleaseAll();
         SendRestores(float.PositiveInfinity);
         foreach (var clone in all.ToArray()) clone.Remove();
+        foreach (var fall in falls.ToArray()) fall.Remove();
         foreach (var body in bodies)
             if (body.Local) UnityEngine.Object.Destroy(body.Local);
         bodies.Clear();

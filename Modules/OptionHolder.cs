@@ -1077,6 +1077,8 @@ public static partial class Options
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
 
+        Modules.ArtStyles.SetupOptions();
+
         // 入室の確認 (BAN・禁止名・フレンドコード) とロビーキルの検出は本編のかくれんぼの間も動くので、かくれんぼの画面にも出す
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);
         ApplyDenyNameList = StringOptionItem.Create("ApplyDenyNameList", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)

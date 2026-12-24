@@ -1006,29 +1006,34 @@ public static partial class Utils
 
     public static void ShowChildrenSettings(OptionItem option, ref StringBuilder sb, int deep = 0)
     {
-        foreach (var opt in option.Children.Select((v, i) => new { Value = v, Index = i + 1 }))
+        var lines = option.Children.Where(ShownInSettings).ToList();
+        for (int i = 0; i < lines.Count; i++)
         {
-            if (opt.Value.Name == "Maximum") continue;//Maximumの項目は飛ばす
-            // 設定画面で隠れている項目 (他の項目の値で出したり隠したりする物) は出さない
-            if (!(opt.Value.EnabledCondition?.Invoke() ?? true)) continue;
-            if (opt.Value.Parent.Name == "displayComingOut%type%" && !opt.Value.GetBool()) continue;
-
-            if (opt.Value.Parent.Name == "AddOnBuffAssign" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "AddOnBuffAssign%role%" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "AddOnDebuffAssign" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "AddOnDebuffAssign%role%" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "SkinControle" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "DisableTasks" && !opt.Value.GetBool()) continue;
-            if (opt.Value.Parent.Name == "EvilHackerFixedRole" && !opt.Value.GetBool()) continue;
-
+            var opt = lines[i];
             if (deep > 0)
             {
                 sb.Append(string.Concat(Enumerable.Repeat("┃", Mathf.Max(deep - 1, 0))));
-                sb.Append(opt.Index == option.Children.Count ? "┗ " : "┣ ");
+                sb.Append(i == lines.Count - 1 ? "┗ " : "┣ ");
             }
-            sb.Append(SettingLine(opt.Value.GetName(true), opt.Value.GetString())).Append('\n');
-            if (opt.Value.GetBool()) ShowChildrenSettings(opt.Value, ref sb, deep + 1);
+            sb.Append(SettingLine(opt.GetName(true), opt.GetString())).Append('\n');
+            if (opt.GetBool()) ShowChildrenSettings(opt, ref sb, deep + 1);
         }
+    }
+    static bool ShownInSettings(OptionItem opt)
+    {
+        if (opt.Name == "Maximum") return false;//Maximumの項目は飛ばす
+        // 設定画面で隠れている項目 (他の項目の値で出したり隠したりする物) は出さない
+        if (!(opt.EnabledCondition?.Invoke() ?? true)) return false;
+        // 役職を選ぶ設定は、選んである時だけ出す (「一緒に出る役職：未設定」が枠の数だけ並ばないように)。
+        // 枠をまとめて 1 行で出す物は、1 つ目の行に全部の枠の役職が並ぶ
+        if (opt is FilterOptionItem pick)
+        {
+            if (pick.Linked == null) return pick.GetRole() != CustomRoles.NotAssigned;
+            if (pick.LinkJoiner != null && pick.Linked[0] != pick) return false;
+            return pick.Linked.Exists(o => o.GetRole() != CustomRoles.NotAssigned);
+        }
+        return opt.Parent.Name is not ("displayComingOut%type%" or "AddOnBuffAssign" or "AddOnBuffAssign%role%" or "AddOnDebuffAssign"
+            or "AddOnDebuffAssign%role%" or "SkinControle" or "DisableTasks" or "EvilHackerFixedRole") || opt.GetBool();
     }
     public static string SettingHead(string name) => $"<color=#ffe36e><b>■ {name}</b></color>";
     /// <summary>設定の 1 行 (/n): 名前は白、値は水色にして見分けやすくする</summary>
@@ -1382,6 +1387,9 @@ public static partial class Utils
         int MAX_LINE_BYTES = TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender());
 
         string titleText = (title == "") ? $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>" : title;
+        // 見出しが長いと、本文を分けても 1 通の大きさを超えて切断の元になる
+        if (Encoding.UTF8.GetByteCount(titleText) > MAX_LINE_BYTES / 2)
+            titleText = SplitLineByBytes(titleText.RemoveHtmlTags(), MAX_LINE_BYTES / 2)[0];
 
         string fullText;
         if (showTitle)
@@ -1403,7 +1411,9 @@ public static partial class Utils
         var lines = new List<string>();
         foreach (var line in text.Split("\n"))
         {
-            lines.AddRange(SplitLineByBytes(line, MAX_LINE_BYTES));
+            // 1 行目には見出しも付くので、その分を引く
+            int head = Encoding.UTF8.GetByteCount(FORMAT_TAG_START + formatTag) + (showTitle && lines.Count == 0 ? Encoding.UTF8.GetByteCount(titleText) + 1 : 0);
+            lines.AddRange(SplitLineByBytes(line, Math.Max(100, MAX_LINE_BYTES - head)));
         }
         var chunk = new List<string>();
 
@@ -1921,6 +1931,8 @@ public static partial class Utils
             GameLog.OnNewDay();
             TownOfHostL.Modules.TaskTurnChat.AfterMeeting();
             Roles.Crewmate.PoisonTaster.AfterMeeting();
+            Hypnosis.AfterMeeting();
+            Roles.Madmate.MadContractor.AfterMeeting();
             try { Roles.Madmate.MadMagic.AfterMeeting(endOfDay); }
             catch (Exception ex) { Logger.Exception(ex, "MadMagic.AfterMeeting"); }
         }

@@ -39,7 +39,7 @@ public class RoomTaskAssign
     public PlainShipRoom TaskPSR;
 
     public Vector2 RoomArrow;
-    private readonly Core.OwnerMark mark = Core.OwnerMark.Letter("◆", "#ffd54a");
+    private readonly Core.OwnerMark mark = Core.OwnerMark.Badge("#FD5");
 
 
 

@@ -75,10 +75,10 @@ public static class DiscordWebhook
         => !HasUrl ? GetString("Webhook.NoUrl")
             : string.Format(GetString("Webhook.Status"), GetString(Main.WebhookSendResult.Value ? "ColoredOn" : "ColoredOff"));
 
-    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)</summary>
-    public static void SendResult()
+    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)。返す処理に結果の画像の場所 (無ければ null) を渡すと送る</summary>
+    public static Action<string> PrepareResult()
     {
-        if (!Enabled || !AmongUsClient.Instance.AmHost) return;
+        if (!Enabled || !AmongUsClient.Instance.AmHost) return null;
         try
         {
             var sb = new StringBuilder();
@@ -86,6 +86,7 @@ public static class DiscordWebhook
               .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm")).Append("  ")
               .Append(Main.NormalOptions != null && (int)GameMap.Current < Constants.MapNames.Length ? Constants.MapNames[(int)GameMap.Current] : "").Append('\n');
             sb.Append(Plain(SetEverythingUpPatch.LastWinsText)).Append('\n');
+            var head = sb.ToString();
             var others = new List<byte>(PlayerState.AllPlayerStates.Keys);
             foreach (var id in Main.winnerList)
             {
@@ -96,9 +97,10 @@ public static class DiscordWebhook
             var content = sb.ToString();
             if (content.Length > MaxContent) content = content[..MaxContent] + "…";
             var log = Plain(GameLog.LastText ?? "");
-            Post(content, log.Length > 0 ? log : null);
+            // 画像に全員の結果が載っているので、画像がある時は見出しだけにする
+            return image => Post(image != null ? head : content, log.Length > 0 ? log : null, image != null ? new[] { image } : null);
         }
-        catch (Exception ex) { Logger.Exception(ex, nameof(DiscordWebhook)); }
+        catch (Exception ex) { Logger.Exception(ex, nameof(DiscordWebhook)); return null; }
     }
 
     static string Plain(string s) => Tags.Replace(s ?? "", "").Replace("\r", "");

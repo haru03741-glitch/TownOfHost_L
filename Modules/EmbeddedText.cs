@@ -5,7 +5,7 @@ using System.Reflection;
 namespace TownOfHostL.Modules;
 
 /// <summary>
-/// DLL に埋めた文字の資料を開く。ビルドで gzip にした物 (名前 + ".gz"・TownOfHost.csproj の TohlPackText) を先に見て、
+/// DLL に埋めた資料 (訳・表・効果音) を開く。ビルドで gzip にした物 (名前 + ".gz"・TownOfHost.csproj の TohlPackText) を先に見て、
 /// 無ければ元の名前を開く。無ければ null
 /// </summary>
 public static class EmbeddedText

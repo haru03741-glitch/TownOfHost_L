@@ -51,7 +51,7 @@ public partial class Main : BasePlugin
 
     //Sorry for many Japanese comments.
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
-    public const string PluginVersion = "2.0.0";
+    public const string PluginVersion = "2.1.0";
     public static readonly string LowestSupportedVersion = "2026.9.29";
     public static bool IsPrerelease { get; } = false;
     public const string PluginSubVersion = "β";
@@ -94,6 +94,8 @@ public partial class Main : BasePlugin
     public static ConfigEntry<string> Preset5 { get; private set; }
     public static ConfigEntry<string> WebhookURL { get; private set; }
     public static ConfigEntry<bool> WebhookSendResult { get; private set; }
+    /// <summary>試合の結果を 1 枚の画像にする (Modules/MatchCard)</summary>
+    public static ConfigEntry<bool> MatchCardImage { get; private set; }
     /// <summary>コメントを読む YouTube の配信の URL (止めたら空)</summary>
     public static ConfigEntry<string> YouTubeStreamUrl { get; private set; }
     public static ConfigEntry<string> BetaBuildURL { get; private set; }
@@ -200,6 +202,7 @@ public partial class Main : BasePlugin
         Preset5 = Config.Bind("Preset Name Options", "Preset5", "Preset_5");
         WebhookURL = Config.Bind("Other", "WebhookURL", "none");
         WebhookSendResult = Config.Bind("Other", "WebhookSendResult", false);
+        MatchCardImage = Config.Bind("Other", "MatchCardImage", true);
         YouTubeStreamUrl = Config.Bind("Other", "YouTubeStreamUrl", "");
         TownOfHostL.Modules.Streaming.StreamHub.BindConfig(Config);
         BetaBuildURL = Config.Bind("Other", "BetaBuildURL", "");
@@ -328,6 +331,8 @@ public enum CustomDeathReason
     MagicC,
     // 妖狐 (Nebula) の餓死
     Starved,
+    // NGワーダーの言葉を言った
+    NgWord,
 
     Win,
     etc = -1
@@ -376,6 +381,10 @@ public enum CustomWinner
     Zombie = CustomRoles.Zombie,
     PlagueDoctor = CustomRoles.PlagueDoctor,
     CountKiller = CustomRoles.CountKiller,
+
+    MovieDirector = CustomRoles.MovieDirector,
+    TreasureHunter = CustomRoles.TreasureHunter,
+    Pacifist = CustomRoles.Pacifist,
 }
 public enum SuffixModes
 {

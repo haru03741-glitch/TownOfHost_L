@@ -562,10 +562,13 @@ public static class SpectreDishes
     static float lastUpdate = -1f;
     static readonly float[] InitialRespawnCoeff = [1.0f, 0.6f, 0.2f, 0.5f, 0.8f, 0.3f, 0.7f, 0.4f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f];
 
-    const string Prefix = "<size=70%><line-height=97%><cspace=0.16em>";
-    static string Row(string hex) => $"<alpha=#FF><mark=#{hex}FF><alpha=#00>WWWW</mark>";
-    static readonly string FullSprite = Prefix + string.Join("\n", Row("7a4a1e"), Row("e3a33c"), Row("e3a33c"), Row("c9822a"), Row("f0f0f0"), Row("bdbdbd"));
-    static readonly string EmptySprite = Prefix + string.Join("\n", Row("7a4a1e"), Row("dcdcdc"), Row("dcdcdc"), Row("dcdcdc"), Row("f0f0f0"), Row("bdbdbd"));
+    // 絵の組み方は Core.VectorArt
+    static readonly string FullSprite = Plate()
+        .Bar(-0.08f, 0.03f, 0.5f, 0.22f, "#631").Bar(-0.08f, 0.04f, 0.44f, 0.16f, "#EA4")
+        .Bar(0.1f, 0.12f, 0.46f, 0.22f, "#631").Bar(0.1f, 0.13f, 0.4f, 0.16f, "#FB5").Bar(0.06f, 0.17f, 0.24f, 0.035f, "#FE9").Build();
+    static readonly string EmptySprite = Plate().Build();
+    static VectorArt Plate() => new VectorArt()
+        .Dot(0f, -0.1f, 0.46f, "#112", 2f).Dot(0f, -0.09f, 0.39f, "#BBC", 2.2f).Dot(0f, -0.07f, 0.36f, "#EEF", 2.2f).Dot(0f, -0.07f, 0.24f, "#CCD", 2.4f);
 
     public static void Init()
     {

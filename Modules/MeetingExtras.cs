@@ -100,12 +100,20 @@ public static class MeetingExtras
     static readonly Dictionary<byte, int> correctVotes = new();
 
     [GameModuleInitializer]
-    public static void Init() => correctVotes.Clear();
+    public static void Init()
+    {
+        correctVotes.Clear();
+        LastMvp = null;
+    }
+
+    static bool WantMvp => AnnounceMvp?.GetBool() == true || MatchCard.Enabled;
+    /// <summary>終わった試合の MVP (結果の画像にも出す)。無ければ null</summary>
+    public static (byte Id, List<string> Reasons)? LastMvp { get; private set; }
 
     /// <summary>会議の票が決まった時に呼ぶ</summary>
     public static void OnVotes(IEnumerable<MeetingHud.VoterState> votes)
     {
-        if (AnnounceMvp == null || !AnnounceMvp.GetBool()) return;
+        if (!WantMvp) return;
         foreach (var v in votes)
         {
             var voter = PlayerState.GetByPlayerId(v.VoterId)?.GetNowMainRole() ?? CustomRoles.NotAssigned;
@@ -123,7 +131,7 @@ public static class MeetingExtras
         if (!AmongUsClient.Instance.AmHost) return;
         if (Options.CurrentGameMode != CustomGameMode.Standard) return;
         CountStreak();
-        if (AnnounceMvp == null || !AnnounceMvp.GetBool()) return;
+        if (!WantMvp) return;
         if (CustomWinnerHolder.WinnerTeam is CustomWinner.Draw or CustomWinner.None) return;
         var stopper = StreakOn && stoppedThisGame;
         var winners = CustomWinnerHolder.WinnerIds;
@@ -151,10 +159,12 @@ public static class MeetingExtras
         if (best.win) reasons.Add(GetString("Mvp.Win"));
         if (best.win && stopper) reasons.Add(GetString("Mvp.StoppedStreak"));
         if (!best.state.IsDead) reasons.Add(GetString("Mvp.Alive"));
+        LastMvp = (best.id, reasons);
+        correctVotes.Clear();
+        if (AnnounceMvp?.GetBool() != true) return;
         var name = Main.AllPlayerNames.TryGetValue(best.id, out var n) ? n : "?";
         Utils.SendMessage($"{name} ({Utils.GetRoleColorAndName(best.state.GetNowMainRole())})\n{string.Join(" / ", reasons)}", byte.MaxValue,
             Utils.ColorString(new Color32(255, 211, 110, 255), GetString("Mvp.Title")));
         Logger.Info($"MVP: {name} score={best.score:0.0}", "MeetingExtras");
-        correctVotes.Clear();
     }
 }

@@ -51,7 +51,7 @@ public static class VoiceChatTools
     static int sentHost = -1;
     static readonly Dictionary<int, bool> peerTools = new();
 
-    /// <summary>この PC でツールが動いているか (5 秒ごとに別のスレッドで見る)</summary>
+    /// <summary>この PC でツールが動いているか (10 秒ごとに別のスレッドで見る)</summary>
     public static bool LocalToolRunning => localTool;
 
     static void CheckProcesses()
@@ -82,7 +82,7 @@ public static class VoiceChatTools
         float now = Time.realtimeSinceStartup;
         if (now >= nextCheck)
         {
-            nextCheck = now + 5f;
+            nextCheck = now + 10f;
             CheckProcesses();
         }
         var client = AmongUsClient.Instance;

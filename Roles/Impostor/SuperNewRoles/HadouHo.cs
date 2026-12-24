@@ -148,7 +148,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         chargeTimer = 0f;
         // CNO は後に作った物から先に出るので、いちばん先に見せたい砲台を後に作る
         beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.SmallWarningSize : 0);
-        TownOfHostL.Modules.ClientEffects.Charge(Player, ChargeTime, new Color(0.33f, 0.8f, 1f), TownOfHostL.Core.ChargeAura.Style.Cannon, beam?.FacingLeft ?? Player.cosmetics.FlipX);
+        TownOfHostL.Modules.ClientEffects.Charge(Player, ChargeTime, new Color(0.33f, 0.8f, 1f), TownOfHostL.Core.ChargeAura.Style.Cannon, beam?.FacingLeft ?? Player.cosmetics.FlipX,
+            aura: TownOfHostL.Modules.ArtStyles.HadouHo == TownOfHostL.Modules.ArtStyles.HadouHoStyle.Cannon);
         Holdings.Freeze(Player.PlayerId, nameof(HadouHo));
         Player.MarkDirtySettings();
         Utils.AllPlayerKillFlash();
@@ -236,7 +237,9 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         BeamFacingLeft = beam?.FacingLeft ?? Player.cosmetics.FlipX;
         TownOfHostL.Modules.ClientEffects.ChargeStop(Player);
         var beamFrom = Player.GetTruePosition() + (BeamFacingLeft ? Vector2.left : Vector2.right) * 0.5f;
-        TownOfHostL.Modules.ClientEffects.Beam(Player, beamFrom, BeamFacingLeft ? 180f : 0f, TownOfHostL.Modules.ClientEffects.MapReach(beamFrom, BeamFacingLeft ? Vector2.left : Vector2.right), 2.2f, BeamTime);
+        // ほかの見た目を選んでいる時は、MOD を入れている人にも CNO のビームを見せる
+        if (TownOfHostL.Modules.ArtStyles.HadouHo == TownOfHostL.Modules.ArtStyles.HadouHoStyle.Cannon)
+            TownOfHostL.Modules.ClientEffects.Beam(Player, beamFrom, BeamFacingLeft ? 180f : 0f, TownOfHostL.Modules.ClientEffects.MapReach(beamFrom, BeamFacingLeft ? Vector2.left : Vector2.right), 2.2f, BeamTime);
         TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.HadouHoFire);
         beam?.Fire(HadouHoBeam.DefaultColor, HadouHoBeam.NormalSize);
         Utils.AllPlayerKillFlash();

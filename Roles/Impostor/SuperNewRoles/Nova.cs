@@ -14,7 +14,7 @@ namespace TownOfHostL.Roles.Impostor;
 // ファントムのボタンでチャージを始める(チャージ中とビーム中はその場から動けない)。
 // チャージ中に歩こうとすると、照準(★)がその方向へ少しずつ回る。チャージが終わった後、もう一度ボタンを押すと向きが決まり、
 // 少し待ってからビームが出る。
-// ビームは、細かいマス目で描いた絵をダミーに貼って並べるので、どの角度でもなめらかに見え、MOD を入れていない人にも見える。
+// ビームは、なめらかな帯の絵をダミーに貼って並べるので、どの角度でもなめらかに見え、MOD を入れていない人にも見える。
 // ダミーを動かす通信(テレポート)は多すぎるとサーバーにキックされるので、照準はゆっくり・向きが変わった時だけ動かす。
 public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
 {
@@ -82,7 +82,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private float reach = 20f;
     // ビームが自分の体から少し前で始まるように
     // 大砲を出す時は、砲口からビームが出るように見せる (当たりは前と同じで、体の前から全部)
-    private static float BeamStart => showCannon ? CannonForward + NovaCannon.Length * 0.5f - 0.15f : 0.5f;
+    private static float BeamStart => showCannon ? CannonForward + NovaCannon.Muzzle : 0.5f;
     // チャージ中はほんの少しだけ歩けるようにして、歩こうとした向きを読む
     private const float AimSpeed = 0.15f;
     private const float AimDeadZone = 0.01f;
@@ -92,10 +92,11 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private const float AimTurnSpeed = 90f;
     // 大砲を出す時は、照準を砲口より先に置く (MOD を入れた人の照準も 2.3 先)
     private static float GuideDistance => showCannon ? 2.3f : 1.3f;
-    // 大砲の真ん中を、体からどれだけ前に置くか (筒の後ろが体に少し重なる)
-    private static float CannonForward => NovaCannon.Length * 0.5f - 0.2f;
-    // 大砲の真ん中 (体の前・胸の高さ。2026-12-14 実機で、そのままだと腰の高さに見えたので少し上げる)
-    private Vector2 CannonCenter => (Vector2)Player.transform.position + Dir * CannonForward + Vector2.up * 0.15f;
+    // 大砲の真ん中を、体からどれだけ前に置くか
+    private const float CannonForward = 0.85f;
+    // ビームと大砲の線が通る所 (体の胸の高さ。そのままだと腰の高さに見える)
+    private Vector2 BeamOrigin => (Vector2)Player.transform.position + Vector2.up * 0.15f;
+    private Vector2 CannonCenter => BeamOrigin + Dir * CannonForward;
     private const float GuideInterval = 0.1f;
     // 照準を動かし直すのは、向きがこれ以上変わった時だけ
     private const float GuideAngleStep = 1.5f;
@@ -103,10 +104,8 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private const float MaxHoldTime = 10f;
     // ビームの棒のダミーの数の上限。長い棒 (「—」) で少なく描く (2026-12-12。ノヴァのダミーは全員分で 14 体まで: NovaDummies)
     private const int MaxTiles = 5;
-    // 壁を貫通する時はビームが長いので、1 体だけ多く出す
-    private const int MaxTilesPierce = 6;
-    // 棒どうしの重なり (次の棒までの間隔 = 棒の長さ × この値)。重ねるほどつなぎ目が目立たないが、数が要る
-    private const float BarStep = 0.8f;
+    // 壁を貫通する時はビームが長いので、2 体多く出す
+    private const int MaxTilesPierce = 7;
     private static int TileLimit => pierceWalls ? MaxTilesPierce : MaxTiles;
 
     private bool charging;
@@ -144,7 +143,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
 
     private readonly List<NovaBeamTile> tiles = new();
     private bool tilesSpawned;
-    // 大砲 (CNO 最大 3 体)。撃ち終わった後は少しの間、冷えた色で残す
+    // 大砲 (CNO 2 体)。撃ち終わった後は少しの間、冷えた色で残す
     private NovaCannon cannon;
     private float cannonParkAt;
     private NovaCannon.Glow chargeGlow;
@@ -216,7 +215,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         shownGauge = -1;
         SetSpeed(AimSpeed);
         ShowGuide(NovaBeamTile.Style.Guide);
-        ClientEffects.Charge(Player, chargeTime + fireDelay, new Color(0.5f, 0.94f, 1f), TownOfHostL.Core.ChargeAura.Style.Star, Player.cosmetics.FlipX);
+        ClientEffects.Charge(Player, chargeTime + fireDelay, new Color(0.5f, 0.94f, 1f), TownOfHostL.Core.ChargeAura.Style.Star, Player.cosmetics.FlipX, aura: !showCannon && !NovaBeamTile.IsStar);
         Utils.NotifyRoles(ForceLoop: true);
     }
 
@@ -309,10 +308,10 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         if (!tilesSpawned && GameStates.IsInTask)
         {
             tilesSpawned = true;
-            NovaBeamTile.SetupPixel(beamSize);
+            NovaBeamTile.SetupBeam(beamSize, BeamLength - BeamStart, TileLimit);
             for (var i = 0; i < TileCount(); i++) tiles.Add(new NovaBeamTile());
             // 大砲はビームの後に作る (ノヴァのダミーは全員分で NovaDummies.Max 体まで。足りない時は大砲が欠ける)
-            if (showCannon) cannon = new NovaCannon();
+            if (showCannon && !NovaBeamTile.IsStar) cannon = new NovaCannon();
         }
         if ((charging || waiting) && OnLadder())
         {
@@ -364,25 +363,15 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         }
         else if (beaming)
         {
+            cannon?.TickRing(BeamOrigin + Dir * (BeamStart + NovaBeamTile.NoseLength), Dir, reach - BeamStart - NovaBeamTile.NoseLength);
             ApplyBeamHit();
             if (Time.time >= beamUntil) Stop();
         }
     }
 
-    // ビームを描くのに必要なダミーの数(マス目の絵 1 枚が受け持つ広さから決める)
+    // ビームを描くのに必要なダミーの数
     private static int TileCount()
-    {
-        if (NovaBeamTile.Smooth)
-        {
-            var bar = NovaBeamTile.BarLength;
-            var span = BeamLength - BeamStart;
-            var bars = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * BarStep)) + 1;
-            return Mathf.Clamp(bars, 1, TileLimit) + 1;
-        }
-        var tile = NovaBeamTile.TileWorldSize;
-        var need = Mathf.CeilToInt((BeamLength + beamSize) / tile * 1.42f) + 3;
-        return Mathf.Clamp(need, 4, TileLimit) + 1;
-    }
+        => Mathf.Clamp(Mathf.CeilToInt((BeamLength - BeamStart - NovaBeamTile.NoseLength) / NovaBeamTile.BarLength), 1, TileLimit) + 1;
 
     private Vector2 Dir => new(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
     private int ShownAngle() => ((Mathf.RoundToInt(angle) % 360) + 360) % 360;
@@ -390,7 +379,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     private void ShowGuide(NovaBeamTile.Style style)
     {
         guideAngle = angle;
-        ClientEffects.NovaGuide(Player, Player.transform.position, angle, style == NovaBeamTile.Style.Locked);
+        if (!NovaBeamTile.IsStar) ClientEffects.NovaGuide(Player, Player.transform.position, angle, style == NovaBeamTile.Style.Locked);
         if (tiles.Count == 0) return;
         tiles[0].GuideColor = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Palette.PlayerColors[Player.Data.DefaultOutfit.ColorId]);
         tiles[0].SetStyle(style);
@@ -419,12 +408,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         pulseAlt = false;
         SetSpeed(Main.MinSpeed);
         ShowGuide(NovaBeamTile.Style.Locked);
-        if (NovaBeamTile.Smooth && tiles.Count > 1)
+        if (tiles.Count > 1)
         {
             // 向きはもう変わらないので、棒を出す場所に合わせた見た目を待つ間に送っておく
-            var points = SmoothBeamPoints(BeamReach());
+            var points = BeamPoints(BeamReach());
+            var art = NovaBeamTile.BeamName(angle);
             for (var i = 0; i < points.Count; i++) tiles[i + 1].PrepareBar(points[i]);
-            NovaBeamTile.ShowBeamAll(tiles.Skip(1), NovaBeamTile.BarName(angle), true);
+            NovaBeamTile.ShowBeamAll(tiles.Skip(1), art);
         }
         Utils.NotifyRoles(SpecifySeer: Player);
         if (fireDelay <= 0f) Fire();
@@ -463,17 +453,13 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         SetSpeed(Main.MinSpeed);
         Utils.AllPlayerKillFlash();
         reach = BeamReach();
-        // 照準のダミーは、砲口の光 (星の形) にして撃っている間だけ出す
-        if (tiles.Count > 0)
-        {
-            if (showCannon) tiles[0].ShowFlash(Player.transform.position + (Vector3)(Dir * (CannonForward + NovaCannon.Length * 0.5f)));
-            else tiles[0].Park();
-        }
+        // 照準のダミーは、撃っている間はビームのとがった先にする
+        if (tiles.Count > 0) tiles[0].ShowNose(BeamOrigin + Dir * BeamStart, angle);
         ShowCannon(NovaCannon.Glow.Fire);
         if (nearMissOn) MarkNearMiss();
         ClientEffects.ChargeStop(Player);
         ClientEffects.NovaClear(Player);
-        ClientEffects.Beam(Player, anchor + Dir * BeamStart, angle, reach - BeamStart, beamSize + 0.9f, BeamTime);
+        if (!NovaBeamTile.IsStar) ClientEffects.Beam(Player, BeamOrigin + Dir * BeamStart, angle, reach - BeamStart, beamSize + 0.9f, BeamTime);
         ClientEffects.Sound(ClientEffects.SoundKind.BeamFire);
         DrawBeam();
         Utils.NotifyRoles(ForceLoop: true);
@@ -494,56 +480,26 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         return BeamLength;
     }
 
-    // ビームの帯を、マス目(1 マスはビームの太さの 1/4 くらい)で塗り、マス目の絵を何枚かのダミーに分けて貼る。
-    // 絵どうしは同じマス目の上に並ぶので、つなぎ目がずれず、角度があっても段差がマス目 1 つぶんだけになる。
+    // ビームの棒 (どれも同じ絵) を、向きに沿って並べる
     private void DrawBeam()
     {
-        if (NovaBeamTile.Smooth) { DrawSmoothBeam(); return; }
-        var dir = Dir;
-        var perp = new Vector2(-dir.y, dir.x);
-        var tile = NovaBeamTile.TileWorldSize;
-        var half = beamSize * 0.5f;
-        var used = new List<Vector2Int>();
-        for (var t = 0f; t <= reach + tile; t += tile * 0.25f)
-        {
-            for (var k = -1; k <= 1; k++)
-            {
-                var p = dir * Mathf.Min(t, reach) + perp * (half * k);
-                var cell = new Vector2Int(Mathf.FloorToInt(p.x / tile), Mathf.FloorToInt(p.y / tile));
-                if (!used.Contains(cell)) used.Add(cell);
-            }
-        }
-        var index = 1;
-        foreach (var cell in used.OrderBy(c => Vector2.Dot(((Vector2)c + Vector2.one * 0.5f) * tile, dir)))
-        {
-            if (index >= tiles.Count) break;
-            var art = NovaBeamTile.BuildTile(cell, tile, dir, perp, half, BeamStart, reach);
-            if (art == null) continue;
-            tiles[index].ShowBeam(art);
-            tiles[index].MoveTo(anchor + ((Vector2)cell + Vector2.one * 0.5f) * tile);
-            index++;
-        }
-        for (; index < tiles.Count; index++) tiles[index].Park();
-    }
-
-    // なめらかなビーム: ふちの無いフォントの「-」をビームの向きに回し、少しずつ重ねて並べる
-    private void DrawSmoothBeam()
-    {
-        var points = SmoothBeamPoints(reach);
+        var points = BeamPoints(reach);
         var count = points.Count;
-        NovaBeamTile.ShowBeamAll(tiles.Skip(1).Take(count), NovaBeamTile.BarName(angle), true);
+        NovaBeamTile.ShowBeamAll(tiles.Skip(1).Take(count), NovaBeamTile.BeamName(angle));
         for (var i = 0; i < count; i++) tiles[i + 1].MoveTo(points[i]);
         for (var i = count + 1; i < tiles.Count; i++) tiles[i].Park();
     }
 
-    private List<Vector2> SmoothBeamPoints(float reach)
+    private List<Vector2> BeamPoints(float reach)
     {
         var dir = Dir;
         var bar = NovaBeamTile.BarLength;
-        var span = reach - BeamStart;
-        var count = span <= bar ? 1 : Mathf.CeilToInt((span - bar) / (bar * BarStep)) + 1;
+        // 先のとがった所 (tiles[0]) の後ろから並べる
+        var start = BeamStart + NovaBeamTile.NoseLength;
+        var span = reach - start;
+        var count = span <= bar ? 1 : Mathf.CeilToInt(span / bar);
         count = Mathf.Min(count, tiles.Count - 1);
-        var first = BeamStart + bar * 0.5f;
+        var first = start + bar * 0.5f;
         // いつも当たる所の端まで描く。棒の数が足りない時 (壁を抜ける長いビームなど) は間隔を広げて並べる
         // (前は隙間を作らないよう届くところまでにしていたが、MOD の無い人にはビームが途中で切れて見え、当たる所と違って見えた。2026-12-16)
         var last = Mathf.Max(first, reach - bar * 0.5f);
@@ -551,7 +507,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         for (var i = 0; i < count; i++)
         {
             var t = count == 1 ? first : Mathf.Lerp(first, last, i / (float)(count - 1));
-            points.Add(anchor + dir * t);
+            points.Add(BeamOrigin + dir * t);
         }
         return points;
     }
@@ -670,9 +626,6 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
     public override string GetAbilityButtonText() => TownOfHostL.Translator.GetString("HadouHoFire");
 }
 
-// ノヴァのビームの絵を貼るダミー(0 番は照準の★)。使わない時は、マップの外へ置いておく。
-// 文字そのものは透明にして、後ろの塗り(mark)だけでマス目を塗る(文字だと黒いふちが付いて、つなぎ目が見えてしまうため)。
-// CNO (Core.CustomNetObject) の名前の絵で描く。なめらかなビームの棒はどれも同じ絵なので、まとめて 1 つの包みで送る。
 /// <summary>
 /// ノヴァ (全員分) が使うダミー (CNO)。全体の上限 (80 体) とは別に、ノヴァだけは全員分で <see cref="Max"/> 体までにする
 /// (2026-12-15 ユーザーの指示: 全体の上限を戻しても、ノヴァの見た目と負荷は 14 体までの時と同じにする)。
@@ -698,266 +651,131 @@ internal static class NovaDummies
     }
 }
 
+// ノヴァのビームの棒を貼るダミー (0 番は照準と、撃った時のビームのとがった先)。使わない時はマップの外へ置いておく。
+// 絵は CNO (Core.CustomNetObject) の名前の絵で、組み方は Core.VectorArt。棒はどれも同じ絵なので、まとめて 1 つの包みで送る。
 public sealed class NovaBeamTile
 {
-    public enum Style { Hidden, Guide, Locked, Beam, Flash }
+    public enum Style { Hidden, Guide, Locked, Beam, Nose }
 
-    // 絵 1 枚のマス目の数(縦横)。名前の長さの上限に収まる大きさにしている
-    public const int Grid = 10;
-    private const string BeamColor = "#7FEFFFFF";
-    private const string Cell = "■";
-    private const string TilePrefix = "<line-height=1em><mspace=1em><alpha=#00>";
-    // 塗りの濃さは、mark を始めた時の文字の濃さまでしか出ないので、mark の前だけ文字を不透明に戻す
-    private const string MarkOpen = "<alpha=#FF><mark=" + BeamColor + "><alpha=#00>";
     // 体の色 (ビームの水色に近いシアン)。体は画面の外にある
     private const byte BodyColor = 10;
-
     private static readonly Vector2 ParkPos = new(50f, 50f);
-
-    // 1 マスの大きさ(ワールドの長さ)と、それを出す文字の大きさ
-    private static float pixel = 0.3f;
-    private static int sizePercent = 125;
-    // 文字 1 文字(1em)が、100% の時にワールドでどれくらいの長さか。ホストの画面で測って決める(測れない時の目安)
-    private static float emAt100 = 0.25f;
-    // 絵の真ん中が CNO の位置からどれだけずれているか。ホストの手元では文字の形を測れない (名前の欄に置いても範囲が変わらない) ので、
-    // 本編の客の画面に CNO を 1 体置いて測った値 (2026-11-10 実機)。照準の 500% の★は CNO の位置が真ん中、
-    // ビームの太さ 1.25 の棒は真ん中が 0.86 下 (棒の文字のずれはフォントの数値から足すので、ここはそれを引いた分)
-    private static Vector2 tileOffset = new(0f, 0.07f);
-    private static Vector2 guideOffset = Vector2.zero;
-    private static bool measured;
-
-    public static float TileWorldSize => pixel * Grid;
 
     private readonly TownOfHostL.Core.CustomNetObject cno;
     private Style style = Style.Hidden;
-    private bool beamSmooth;
 
-    // ===== なめらかなビーム用 =====
-    // ゲームに入っている、ふち(黒い外枠)の無いフォントを探して、その「-」を回して使う。見つからない時はマス目で描く
-    // 横長の文字のうち、太さに対していちばん長い物を使う。長いほど少ないダミーでビームが届く。
-    // Barlow-Black (文字が決まったフォント) には「—」が無く、「_」が「-」の 1.7 倍ほど長い (2026-12-12 実機)
-    private static readonly char[] BarChars = { '\u2014', '_', '\u2013', '-' };
-    // 棒の文字の真ん中の、文字の並びの基準線からの高さ (em)。大きさの違う文字 (芯) の高さを揃えるのに使う
-    private static float barCenterEm = 0.3f;
-    private static string barText = "-";
-    private static readonly string[] SmoothFonts = { "Barlow-Black SDF", "Barlow-ExtraBold SDF", "Barlow-Bold SDF", "Barlow-Regular SDF" };
-    private static string smoothFont;
-    private static int barSize = 100;
-    // 名前の文字の大きさと、「-」の幅 (em)。棒の絵を絶対値の大きさで書くのに使う
-    private static float nameFontSize = 2.25f;
-    private static float barWidthEm = 0.45f;
-    private static Vector2 barShift;
-    // 重ねた棒は、向きに関係なく右へずれて見えた (左向き・右向きで撃って実測、2026-12-12。「-」で 0.9・「_」で 1.15)。行の並びは回らないので、横にだけ戻す
-    private const float BarFixX = 1.15f;
-    private static float setupBeamSize = 1.25f;
-    // 実際の画面で測った補正。棒は計算より 1.14 倍くらい長く見え、0.15 くらい下に出ていた (長さは 2026-11-10 実機で 3.23)
-    private const float BarLengthFix = 1.14f;
-    private const float BarRaise = 0.15f;
-    public static bool Smooth => smoothFont != null;
-    public static float BarLength { get; private set; } = 1f;
-
-    // 棒の絵: 本家 (SuperNewRoles) の波動砲のビームのように、青いふち・水色の帯・白い芯を重ねる。どれも同じフォントの「-」を回した物。
-    // - 1 行に並べ、space と voffset で 1 文字ずつ置き場をずらす。文字は自分の真ん中で回るので、真ん中を向きに合わせてずらせば回しても重なる
-    // - ふちは帯と同じ大きさの「-」2 つを、向きに直角に少しずらして帯の後ろに置く (長さは帯と同じで、帯より少し太く見える)
-    // - 芯は半分の大きさの「-」2 つを向きに沿って並べる (長さは帯と同じで、太さが半分)
-    // - 文字の升は mspace で 1em に決め、文字は升の真ん中に来る。mspace と space の em はその時の大きさで数えるので、大きさを変えた後に書く
-    // - 大きさは絶対値で書く。CNO が絵を下げる分は「<size=数><voffset=数em>」の組に足される
-    // 細いフォント (Barlow-Regular) を重ねると撃った後にゲームが 10 秒ほど止まって切断された (2026-12-12) ので、太いフォントだけを使う
-    private const float FringeShift = 0.035f;
-    private const string FringeColor = "#39F9";
-    private const string BandColor = "#8EF";
-    public static string BarName(float angle)
+    // ===== ビーム =====
+    // 波動砲のビームと同じ、濃いふち・薄い帯・白い芯の 3 段で、先はくさび形にとがる。
+    // 回す絵の帯は太さの 5 倍までしか長くできないので、1 本の棒に何枚かずつ並べて描く。帯は隣の棒へ少しだけはみ出させて、ふちの切れ目を隠す
+    internal const string EdgeColor = "#0AF", BandColor = "#BEF";
+    private const float BandScale = 0.84f, Overhang = 0.14f;
+    // 1 本の棒に使える帯の数 (絵は 600 バイトまで)
+    private const int MaxBars = 10;
+    private static float beamHeight = 1.25f;
+    private static int edgeBars = 1;
+    /// <summary>棒 1 本の長さ</summary>
+    public static float BarLength { get; private set; } = 6f;
+    /// <summary>とがった先の長さ</summary>
+    public static float NoseLength => TownOfHostL.Core.VectorArt.WedgeRatio * beamHeight;
+    internal static float BeamHeight => beamHeight;
+    // 芯の太さ。棒が長くて細い帯では足りない時は太くし、太すぎる時は描かない
+    private static float CoreHeight
     {
-        var rot = Mathf.RoundToInt(Mathf.DeltaAngle(0f, angle));
-        var rad = rot * Mathf.Deg2Rad;
-        float dx = Mathf.Cos(rad), dy = Mathf.Sin(rad);
-        float px = -dy * FringeShift, py = dx * FringeShift;
-        var size = Num(barSize / 100f * nameFontSize);
-        var half = Num(barSize / 200f * nameFontSize);
-        var sb = new StringBuilder($"<font=\"{smoothFont}\"><rotate={rot}>");
-        sb.Append($"<size={size}><voffset={Num(py)}em><mspace=1em><space={Num(px)}em><{FringeColor}>{barText}<space={Num(-1f - px)}em>");
-        sb.Append($"<size={size}><voffset={Num(-py)}em><space={Num(-px)}em>{barText}<space={Num(-1f + px)}em>");
-        sb.Append($"<size={size}><voffset=0em><{BandColor}>{barText}");
-        // 芯 2 つの升の左端 (帯の em。帯の升は 0〜1 で、真ん中は 0.5)。今のペンは 1
-        float pen = 1f;
-        for (var i = 0; i < 2; i++)
+        get
         {
-            float sgn = i == 0 ? -1f : 1f;
-            // 芯 2 つは少し重ねて、真ん中に切れ目を作らない
-            float qx = sgn * dx * barWidthEm * 0.22f, qy = sgn * dy * barWidthEm * 0.22f;
-            float left = 0.5f + qx - 0.25f;
-            sb.Append($"<size={half}><voffset={Num(barCenterEm + 2f * qy)}em>");
-            if (i == 0) sb.Append("<mspace=1em><#FFF>");
-            sb.Append($"<space={Num((left - pen) * 2f)}em>{barText}");
-            pen = left + 0.5f;
+            int left = MaxBars - edgeBars - (edgeBars + 1);
+            if (left <= 0) return 0f;
+            float height = Mathf.Max(0.16f * beamHeight, (BarLength + 0.5f) / (left * TownOfHostL.Core.VectorArt.BarRatio * 0.98f));
+            return height > 0.45f * beamHeight ? 0f : height;
         }
-        sb.Append($"<space={Num((1f - pen) * 2f)}em>");
-        return sb.ToString();
+    }
+    // 絵の前後は CNO の高さで決まる (低い方が手前)。棒を上げる高さで、絵はその分下げて描く
+    private static float beamLift;
+
+    /// <summary>ビームの太さと、描く長さ・使える棒の数に合わせて、棒の長さを決める</summary>
+    public static void SetupBeam(float beamSize, float length = 20f, int maxTiles = 5)
+    {
+        beamHeight = beamSize;
+        float one = TownOfHostL.Core.VectorArt.BarRatio * beamHeight * 0.97f;
+        edgeBars = Mathf.Clamp(Mathf.CeilToInt((length - NoseLength) / maxTiles / one), 1, 4);
+        BarLength = one * edgeBars;
     }
 
-    private static string Num(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
-
-    private static void FindSmoothFont()
+    // 向き (度) に回す絵の中で、上へ lift だけずらす座標 (回す前の向きで書く)
+    internal static Vector2 Up(float angle, float lift)
     {
-        var basePath = "Fonts & Materials/";
-        try
-        {
-            var path = TMPro.TMP_Settings.defaultFontAssetPath;
-            if (!string.IsNullOrEmpty(path)) basePath = path;
-        }
-        catch { }
-        foreach (var name in SmoothFonts)
-        {
-            try
-            {
-                var font = Resources.Load(basePath + name, Il2CppInterop.Runtime.Il2CppType.Of<TMPro.TMP_FontAsset>())?.TryCast<TMPro.TMP_FontAsset>();
-                if (font == null) continue;
-                var mat = font.material;
-                var outline = mat != null && mat.HasProperty("_OutlineWidth") ? mat.GetFloat("_OutlineWidth") : 0f;
-                if (outline > 0.01f) continue;
-                TMPro.TMP_Character ch = null;
-                var best = 0f;
-                foreach (var c in BarChars)
-                {
-                    // 後から文字を足すフォントでは、使われるまで表に無いことがあるので、無ければ足してみる
-                    if (!font.characterLookupTable.ContainsKey(c)) font.HasCharacter(c, false, true);
-                    if (!font.characterLookupTable.TryGetValue(c, out var found) || found?.glyph == null) continue;
-                    var gm = found.glyph.metrics;
-                    if (gm.width <= 0f || gm.height <= 0f || gm.width / gm.height <= best) continue;
-                    best = gm.width / gm.height;
-                    ch = found;
-                    barText = c.ToString();
-                }
-                if (ch == null) continue;
-                var m = ch.glyph.metrics;
-                var face = font.faceInfo;
-                var unit = face.scale / face.pointSize;
-                var width = m.width * unit;
-                var height = m.height * unit;
-                if (width <= 0f || height <= 0f) continue;
-                barWidthEm = width;
-                barCenterEm = (m.horizontalBearingY - m.height * 0.5f) * unit;
-                barSize = Mathf.Clamp(Mathf.RoundToInt(setupBeamSize / height / emAt100 * 100f), 50, 20000);
-                var em = emAt100 * barSize / 100f;
-                BarLength = width * em * BarLengthFix;
-                // 文字の真ん中が、名前の行の真ん中からどれだけずれるか(文字は自分の真ん中で回るので、回しても同じ)
-                var centerX = (m.horizontalBearingX + m.width * 0.5f - m.horizontalAdvance * 0.5f) * unit;
-                var centerY = (m.horizontalBearingY - m.height * 0.5f) * unit - (face.ascentLine + face.descentLine) * 0.5f * unit;
-                barShift = new Vector2(centerX, centerY) * em - new Vector2(0f, BarRaise) + new Vector2(BarFixX, 0f);
-                smoothFont = name;
-                Logger.Info($"なめらかなビーム: {name} 棒={barText} 高さ={barCenterEm:F2} 文字={barSize}% 長さ={BarLength:F2} 文字のずれ={barShift}", "Nova");
-                return;
-            }
-            catch (System.Exception e) { Logger.Warn($"{name} を使えませんでした: {e.Message}", "Nova"); }
-        }
-        Logger.Info("ふちの無いフォントが見つからないので、ビームはマス目で描きます", "Nova");
+        float rad = angle * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) * lift;
+    }
+
+    public static string BeamName(float angle)
+    {
+        // 下へ撃つ時も、棒が大砲より奥になるようにする
+        beamLift = Mathf.Max(0f, -Mathf.Sin(angle * Mathf.Deg2Rad)) * (BarLength * 0.5f + NoseLength + 0.6f) + 0.5f;
+        var at = Up(angle, -beamLift);
+        float half = BarLength / 2f, core = CoreHeight;
+        // hamo のビームは、水色 1 色の帯
+        if (IsStar) return new TownOfHostL.Core.VectorArt(angle).RotatedRow(at.x - half - 0.05f, at.x + half + 0.05f, at.y, beamHeight, StarBeamColor).Build();
+        var art = new TownOfHostL.Core.VectorArt(angle)
+            .RotatedRow(at.x - half, at.x + half, at.y, beamHeight, EdgeColor)
+            .RotatedRow(at.x - half - Overhang, at.x + half + Overhang, at.y, beamHeight * BandScale, BandColor);
+        if (core > 0f) art.RotatedRow(at.x - half - 0.24f, at.x + half + 0.24f, at.y, core, "#FFF");
+        return art.Build();
+    }
+
+    /// <summary>見た目に「hamo の★」を選んでいる: 照準は本人の色の★ (向きを決めると赤)、大砲は出さず、ビームは水色の帯</summary>
+    internal static bool IsStar => ArtStyles.Nova == ArtStyles.NovaStyle.Star;
+    private const string StarBeamColor = "#7EF";
+
+    // とがった先 (棒より奥に置き、つなぎ目を棒で隠す)
+    private static float NoseLift(float angle)
+        => beamLift + Mathf.Max(0f, Mathf.Sin(angle * Mathf.Deg2Rad)) * (BarLength * 0.5f + NoseLength) + 0.2f;
+    internal static string NoseName(float angle)
+    {
+        var at = Up(angle, -NoseLift(angle));
+        float core = CoreHeight;
+        if (IsStar) return new TownOfHostL.Core.VectorArt(angle).RotatedRow(at.x, at.x + BarLength, at.y, beamHeight, StarBeamColor).Build();
+        var art = new TownOfHostL.Core.VectorArt(angle)
+            .RotatedWedge(at.x, at.y, beamHeight, EdgeColor)
+            .RotatedWedge(at.x + 0.13f * beamHeight, at.y, beamHeight * 0.8f, BandColor);
+        // 芯は先の幅からはみ出さない所から、棒の芯に重なる所まで
+        if (core > 0f) art.RotatedRow(at.x + Mathf.Max(0.16f * beamHeight, core), at.x + NoseLength + 0.3f, at.y, core, "#FFF");
+        return art.Build();
     }
 
     public NovaBeamTile()
     {
         cno = NovaDummies.Create("", ParkPos, BodyColor);
         // MOD を入れている人とホストは自前の演出でビームを描くので、CNO は隠す
-        if (cno != null) cno.Spawned = c => { if (ClientEffects.BeamOn) ClientEffects.HideDummy(c.NetId); };
-    }
-
-    // ビームの太さに合わせて、1 マスの大きさを決め、ホストの画面で文字の大きさを測る
-    public static void SetupPixel(float beamSize)
-    {
-        setupBeamSize = beamSize;
-        pixel = Mathf.Max(0.12f, beamSize / 4f);
-        sizePercent = Mathf.Clamp(Mathf.RoundToInt(pixel / emAt100 * 100f), 20, 2000);
-        if (!measured) Measure();
+        if (cno != null) cno.Spawned = c => { if (ClientEffects.BeamOn && !IsStar) ClientEffects.HideDummy(c.NetId); };
     }
 
     public string GuideColor = "#FFFFFF";
-    // 照準はドット絵の丸い照準 (c 輪・w 真ん中の十字)。向きを決める前は自分の色、決めた後は赤くなって脈打つ。
-    // 前の★と同じ高さになるよう、絵全体を下げる (2026-12-12 実機で合わせた)
-    private static readonly string[] GuideGrid =
-    {
-        "..ccc..",
-        ".c...c.",
-        "c..w..c",
-        "c.www.c",
-        "c..w..c",
-        ".c...c.",
-        "..ccc..",
-    };
-    private const string GuidePixel = "2.4";
-    private const float GuideLift = -2.6f;
+    // 照準: 暗い丸の上に、弓形 2 つの輪と四方の目盛り。向きを決める前は自分の色、決めた後は赤くなって目盛りが閉じたり開いたりする
     internal static string GuideName(bool locked, string color, bool alt = false)
-        => TownOfHostL.Core.PixelArt.Build(GuideGrid, c => c == 'w'
-            ? (locked && !alt ? "#F68" : "#FFF")
-            : (locked ? (alt ? "#F6A" : "#F24") : color), GuidePixel, GuideLift);
-
-    // 文字の大きさは、ホストの名前の文字で測る (並べた時の幅は、文字の形を作らなくても出る)
-    private static void Measure()
     {
-        try
-        {
-            var source = PlayerControl.LocalPlayer?.cosmetics?.nameText;
-            if (source == null) return;
-            var scale = Mathf.Abs(source.transform.lossyScale.x);
-            if (source.fontSize > 0.01f) nameFontSize = source.fontSize;
-            var row = string.Concat(Enumerable.Repeat(Cell, Grid));
-            var width = source.GetPreferredValues($"{TilePrefix}{row}").x * scale;
-            if (width > 0.01f) emAt100 = width / Grid;
-            sizePercent = Mathf.Clamp(Mathf.RoundToInt(pixel / emAt100 * 100f), 20, 2000);
-            pixel = emAt100 * sizePercent / 100f;
-            measured = true;
-            FindSmoothFont();
-            Logger.Info($"ビームのマス目: 1em={emAt100:F3} 1マス={pixel:F3} 文字={sizePercent}%", "Nova");
-        }
-        catch (System.Exception e) { Logger.Warn($"ビームの大きさを測れませんでした: {e.Message}", "Nova"); }
+        var ring = locked ? (alt ? "#F6A" : "#F24") : color;
+        float r = alt ? 0.31f : 0.36f;
+        // hamo の 500% (名前の文字の大きさ 2.3 の 5 倍)。黒いふちは名前の文字のフォントで付く
+        if (IsStar) return $"<size=11.5><color={(locked ? "#FF2040" : color)}>★</color></size>";
+        return new TownOfHostL.Core.VectorArt()
+            .Dot(0f, 0f, 0.5f, "#0004")
+            .Glyph('(', -0.2f, 0f, 0.13f, 0.5f, ring)
+            .Glyph(')', 0.2f, 0f, 0.13f, 0.5f, ring)
+            .Bar(-r, 0f, 0.18f, 0.05f, "#FFF")
+            .Bar(r, 0f, 0.18f, 0.05f, "#FFF")
+            .Dot(0f, 0f, 0.09f, "#FFF")
+            .Glyph('I', 0f, r - 0.03f, 0.05f, 0.18f, "#FFF")
+            .Glyph('I', 0f, 0.03f - r, 0.05f, 0.18f, "#FFF")
+            .Build();
     }
 
-    // マス目の絵を作る。マスの真ん中がビームの帯の中にあれば塗る。何も塗らない絵は null
-    public static string BuildTile(Vector2Int cell, float tile, Vector2 dir, Vector2 perp, float half, float start, float length)
+    /// <summary>砲口 (point) から、ビームのとがった先を出す (<see cref="BeamName"/> の後に呼ぶ)</summary>
+    public void ShowNose(Vector2 point, float angle)
     {
-        var sb = new StringBuilder($"<size={sizePercent}%>{TilePrefix}");
-        var any = false;
-        for (var r = 0; r < Grid; r++)
-        {
-            int first = -1, last = -1;
-            for (var c = 0; c < Grid; c++)
-            {
-                var p = new Vector2(cell.x * tile + (c + 0.5f) * pixel, cell.y * tile + tile - (r + 0.5f) * pixel);
-                var along = Vector2.Dot(p, dir);
-                if (along < start || along > length) continue;
-                if (Mathf.Abs(Vector2.Dot(p, perp)) > half) continue;
-                if (first < 0) first = c;
-                last = c;
-            }
-            if (first < 0) sb.Append(string.Concat(Enumerable.Repeat(Cell, Grid)));
-            else
-            {
-                any = true;
-                sb.Append(string.Concat(Enumerable.Repeat(Cell, first)));
-                sb.Append(MarkOpen).Append(string.Concat(Enumerable.Repeat(Cell, last - first + 1))).Append("</mark>");
-                sb.Append(string.Concat(Enumerable.Repeat(Cell, Grid - 1 - last)));
-            }
-            if (r < Grid - 1) sb.Append('\n');
-        }
-        return any ? sb.Append("</size>").ToString() : null;
-    }
-
-    private static readonly string[] FlashGrid =
-    {
-        "...c...",
-        "c..c..c",
-        ".cwwwc.",
-        "ccwwwcc",
-        ".cwwwc.",
-        "c..c..c",
-        "...c...",
-    };
-    private static string flashName;
-    private static string FlashName => flashName ??= TownOfHostL.Core.PixelArt.Build(FlashGrid, c => c == 'w' ? "#FFF" : "#7EF", GuidePixel, GuideLift);
-
-    public void ShowFlash(Vector2 point)
-    {
-        style = Style.Flash;
-        cno?.ChangeSprite(FlashName);
-        MoveTo(point);
+        style = Style.Nose;
+        cno?.ChangeSprite(NoseName(angle));
+        MoveTo(point + Vector2.up * NoseLift(angle));
     }
 
     public void SetStyle(Style next, bool alt = false)
@@ -972,33 +790,25 @@ public sealed class NovaBeamTile
         if (name != null) cno?.ChangeSprite(name);
     }
 
-    // マス目のビーム (1 枚ずつ違う絵)
-    public void ShowBeam(string art, bool smooth = false)
-    {
-        beamSmooth = smooth;
-        style = Style.Beam;
-        cno?.ChangeSprite(art ?? "");
-    }
-
-    // なめらかなビームの棒 (どれも同じ絵) をまとめて変える
-    public static void ShowBeamAll(IEnumerable<NovaBeamTile> tiles, string art, bool smooth)
+    // ビームの棒 (どれも同じ絵) をまとめて変える
+    public static void ShowBeamAll(IEnumerable<NovaBeamTile> tiles, string art)
     {
         var list = tiles.ToList();
-        foreach (var t in list) { t.beamSmooth = smooth; t.style = Style.Beam; }
-        TownOfHostL.Core.CustomNetObject.ChangeSpriteAll(list.Where(t => t.cno != null).Select(t => t.cno), art ?? "");
+        foreach (var t in list) t.style = Style.Beam;
+        TownOfHostL.Core.CustomNetObject.ChangeSpriteAll(list.Where(t => t.cno != null).Select(t => t.cno), art);
     }
 
     // 絵の真ん中が、point に来るように置く
     public void MoveTo(Vector2 point)
     {
         if (cno == null) return;
-        var offset = style != Style.Beam ? guideOffset : beamSmooth ? tileOffset + barShift : tileOffset;
-        var wanted = point - offset;
+        var wanted = style == Style.Beam ? point + Vector2.up * beamLift : point;
         if (Vector2.Distance(cno.Position, wanted) < 0.01f) return;
         cno.MoveTo(wanted);
     }
 
-    public void PrepareBar(Vector2 point) => cno?.PrepareAt(point - tileOffset - barShift);
+    /// <summary>撃つ前に、棒を出す場所に合わせた見た目を送っておく (<see cref="BeamName"/> の後に呼ぶ)</summary>
+    public void PrepareBar(Vector2 point) => cno?.PrepareAt(point + Vector2.up * beamLift);
 
     // マップの外へ置く (絵はそのまま。次に使う時に変える)
     public void Park()
@@ -1011,176 +821,124 @@ public sealed class NovaBeamTile
     public void Remove() => cno?.Despawn();
 }
 
-// ノヴァの大砲 (本家 SuperNewRoles の星砲の見た目: 白い筒に黒い帯・水色のふち・砲口に十字の羽)。
-// CNO の名前のドット絵で描き、撃つ向きに合わせて絵ごと回す (回した絵をマス目に取り直す)。MOD を入れていない人にも見える。
-// 名前の絵は 600 バイトまでなので、回した絵を上から何行かずつに分けて最大 3 体の CNO に貼る。
-// 3 体は同じ場所に置き、行の高さだけ lift でずらして 1 枚の絵に見せる。
-// CNO の絵の包みは全体で 0.2 秒に 1 回しか送れないので、向きは 15 度ごとにまとめ、変わった時だけ描き直す。
+// ノヴァの大砲と、砲口の光の玉。波動砲と同じ黒い大砲を、撃つ向きへ絵ごと回す。組み方は Core.VectorArt。
+// MOD を入れていない人にも見える。撃っている間、玉のダミーはビームをくぐって遠ざかる輪にする。
+// CNO の絵の包みは全体で 0.2 秒に 1 回しか送れないので、狙っている間の向きは 5 度ごとにまとめ、変わった時だけ描き直す。
 public sealed class NovaCannon
 {
     public enum Glow { Dim, Charge, Ready, Locked, Fire, Cool }
 
-    // 右向き (撃つ向き = 右)。W 白い筒・K 黒い帯と羽・C 水色のふち・M 砲口の光
-    private static readonly string[] Shape =
-    {
-        "............K...",
-        "CCCCCCCCCCC.KK..",
-        "WWKWWWWWKWWWKK.K",
-        "WWKWWWWWKWWWWMKK",
-        "WWKWWWWWKWWWKK.K",
-        "CCCCCCCCCCC.KK..",
-        "............K...",
-    };
-    // 下げ方は照準で実機に合わせた値 (em なので、大きさを変えても同じ割合で下がる)
-    private const string Size = "1.6";
-    private const float Lift = -2.6f;
-    /// <summary>ドット 1 つのワールドでの長さ (大きさ 1 につき約 0.052。2026-12-14 実機で、大きさ 2.4 の 1 点が 0.125 だった)</summary>
-    public const float PixelWorld = 1.6f * 0.052f;
-    /// <summary>筒の長さ (ワールド)</summary>
-    public static float Length => Shape[0].Length * PixelWorld;
-    private const int MaxParts = 3;
-    // CNO が送る時に行ごとの下げる量を書き足すので、600 より少し小さくしておく
-    private const int PartBytes = 550;
-    private const int AngleStep = 15;
+    /// <summary>大砲の真ん中から砲口までの長さ</summary>
+    public const float Muzzle = 0.5f;
+    // 玉を大砲より手前に出すため、CNO をこれだけ下に置き、絵はその分上げて描く (前後は CNO の高さで決まる)
+    private const float FrontDrop = 0.6f;
+    private const int AngleStep = 5;
     private const byte BodyColor = 7;
+    private const float RingGap = 0.35f, RingStep = 2.6f;
     private static readonly Vector2 ParkPos = new(50f, 46f);
 
-    private readonly List<TownOfHostL.Core.CustomNetObject> parts = new();
-    private static readonly Dictionary<(int, Glow), string[]> cache = new();
+    private readonly TownOfHostL.Core.CustomNetObject body, orb;
     private int shownAngle = int.MinValue;
-    private Glow shownGlow;
+    private Glow? shownGlow;
     private Vector2 shownAt;
     private bool parked = true;
+    private float nextRingAt;
+    private int ringStep;
 
     public NovaCannon()
     {
-        for (var i = 0; i < MaxParts; i++)
-        {
-            var c = NovaDummies.Create("", ParkPos, BodyColor);
-            if (c != null) parts.Add(c);
-        }
+        body = NovaDummies.Create("", ParkPos, BodyColor);
+        orb = NovaDummies.Create("", ParkPos, BodyColor);
     }
 
-    public static int Quantize(float angle) => ((Mathf.RoundToInt(angle / AngleStep) * AngleStep) % 360 + 360) % 360;
-
-    /// <summary>筒の真ん中を center に置き、angle (度・0 が右) へ向ける</summary>
+    /// <summary>大砲の真ん中を center に置き、angle (度・0 が右) へ向ける</summary>
     public void Show(Vector2 center, float angle, Glow glow)
     {
-        if (parts.Count == 0) return;
-        var q = Quantize(angle);
-        if (parked || q != shownAngle || glow != shownGlow)
+        // 向きが決まった後は、ビームとずれないようそのままの角度で描く
+        int step = glow is Glow.Dim or Glow.Charge or Glow.Ready ? AngleStep : 1;
+        int q = ((Mathf.RoundToInt(angle / step) * step) % 360 + 360) % 360;
+        bool turned = parked || q != shownAngle, moved = parked || Vector2.Distance(shownAt, center) >= 0.01f;
+        if (turned) body?.ChangeSprite(BodyArt(q));
+        if (moved) body?.MoveTo(center);
+        if (glow != shownGlow) orb?.ChangeSprite(OrbArt(glow));
+        if (glow != Glow.Fire && (turned || moved))
+            orb?.MoveTo(center + new Vector2(Mathf.Cos(q * Mathf.Deg2Rad), Mathf.Sin(q * Mathf.Deg2Rad)) * Muzzle + Vector2.down * FrontDrop);
+        if (glow == Glow.Fire && shownGlow != Glow.Fire)
         {
-            var arts = Art(q, glow);
-            for (var i = 0; i < parts.Count; i++)
-                if (i < arts.Length) parts[i].ChangeSprite(arts[i]);
-            shownAngle = q;
-            shownGlow = glow;
-            if (parked || Vector2.Distance(shownAt, center) > 0.01f)
-                for (var i = 0; i < parts.Count; i++) parts[i].MoveTo(i < arts.Length ? center : ParkPos);
-            else
-                for (var i = arts.Length; i < parts.Count; i++) parts[i].MoveTo(ParkPos);
-            shownAt = center;
-            parked = false;
-            return;
+            ringStep = 0;
+            nextRingAt = Time.time + RingGap;
         }
-        if (Vector2.Distance(shownAt, center) < 0.01f) return;
-        var used = Art(q, glow).Length;
-        for (var i = 0; i < used && i < parts.Count; i++) parts[i].MoveTo(center);
+        shownAngle = q;
+        shownGlow = glow;
         shownAt = center;
+        parked = false;
+    }
+
+    /// <summary>撃っている間、ビームの start から dir の向きへ輪を走らせる</summary>
+    public void TickRing(Vector2 start, Vector2 dir, float length)
+    {
+        if (orb == null || parked || Time.time < nextRingAt) return;
+        nextRingAt = Time.time + RingGap;
+        // どの棒の上を通る時も手前になるだけ、CNO を下げる (絵はその分上げて描く)
+        float drop = Mathf.Abs(dir.y) * NovaBeamTile.BarLength * 0.5f + 0.4f, at = 0.4f + RingStep * ringStep;
+        if (at > length) return;
+        orb.MoveTo(start + dir * at + Vector2.down * drop);
+        if (ringStep++ == 0) orb.ChangeSprite(RingArt(shownAngle, drop));
     }
 
     public void Park()
     {
         if (parked) return;
         parked = true;
-        foreach (var p in parts) p.MoveTo(ParkPos);
+        body?.MoveTo(ParkPos);
+        orb?.MoveTo(ParkPos);
     }
 
     public void Remove()
     {
-        foreach (var p in parts) p.Despawn();
-        parts.Clear();
+        body?.Despawn();
+        orb?.Despawn();
     }
 
-    private static string Paint(char c, Glow glow) => c switch
-    {
-        'W' => glow == Glow.Cool ? "#BBB" : "#FFF",
-        'K' => "#234",
-        'C' => glow switch
-        {
-            Glow.Locked => "#F46",
-            Glow.Fire => "#FFF",
-            Glow.Cool => "#689",
-            _ => "#5EF",
-        },
-        _ => glow switch // 砲口の光
-        {
-            Glow.Dim => "#345",
-            Glow.Charge => "#5EF",
-            Glow.Ready => "#FFF",
-            Glow.Locked => "#F24",
-            Glow.Fire => "#FFF",
-            _ => "#555",
-        },
-    };
+    internal static string BodyArt(int angle) => new TownOfHostL.Core.VectorArt(angle)
+        // 車輪
+        .RotatedBar(-0.07f, 0.43f, 0.1f, "#000")
+        .RotatedBar(-0.07f, -0.43f, 0.1f, "#000")
+        // 砲身 (前ほど細い)。黒いふちの上に鉄の色を重ねる
+        .Dot(-0.32f, 0f, 0.6f, "#000").Dot(-0.1f, 0f, 0.58f, "#000").Dot(0.12f, 0f, 0.53f, "#000").Dot(0.31f, 0f, 0.46f, "#000")
+        .Dot(-0.31f, 0f, 0.49f, "#333").Dot(-0.09f, 0f, 0.48f, "#333").Dot(0.13f, 0f, 0.43f, "#333")
+        .RotatedPost(-0.07f, 0f, 0.9f, "#000")
+        .RotatedPost(0.5f, 0f, 0.5f, "#000")
+        .Build();
 
-    // 回した絵を、上から 550 バイトに収まる行ずつに分けて組む
-    private static string[] Art(int angle, Glow glow)
+    // 砲口の光の玉。ためるほど大きくなり、向きを決めると赤くなる
+    internal static string OrbArt(Glow glow)
     {
-        if (cache.TryGetValue((angle, glow), out var hit)) return hit;
-        var rows = Raster(angle);
-        var list = new List<string>();
-        var mid = (rows.Count - 1) / 2f;
-        var a = 0;
-        while (a < rows.Count && list.Count < MaxParts)
+        var (size, reach, rim, spark) = glow switch
         {
-            string best = null;
-            var bestEnd = a;
-            for (var b = a; b < rows.Count; b++)
-            {
-                var lift = Lift + (mid - (a + b) / 2f) * TownOfHostL.Core.PixelArt.Pixel;
-                var s = TownOfHostL.Core.PixelArt.Build(rows.GetRange(a, b - a + 1).ToArray(), c => Paint(c, glow), Size, lift);
-                if (Encoding.UTF8.GetByteCount(s) > PartBytes) break;
-                best = s;
-                bestEnd = b;
-            }
-            if (best == null) break;
-            list.Add(best);
-            a = bestEnd + 1;
+            Glow.Dim => (0.26f, 1f, "#08D", "#9DF"),
+            Glow.Charge => (0.42f, 0.8f, "#08D", "#9DF"),
+            Glow.Ready => (0.6f, 0.66f, "#08D", "#9DF"),
+            Glow.Locked => (0.6f, 0.66f, "#E12", "#F99"),
+            _ => (0f, 0f, "", ""),
+        };
+        if (size == 0f) return "";
+        var art = new TownOfHostL.Core.VectorArt().Dot(0f, FrontDrop, size + 0.09f, rim).Dot(0f, FrontDrop, size, "#FFF");
+        for (int i = 0; i < 8; i++)
+        {
+            float a = (20f + 45f * i) * Mathf.Deg2Rad, r = (i % 2 == 0 ? 0.68f : 0.52f) * reach;
+            art.Dot(Mathf.Cos(a) * r, FrontDrop + Mathf.Sin(a) * r, i % 2 == 0 ? 0.075f : 0.055f, i % 2 == 0 ? spark : "#FFF");
         }
-        var arts = list.ToArray();
-        cache[(angle, glow)] = arts;
-        return arts;
+        return art.Build();
     }
 
-    // 右向きの絵を angle 度回して、マス目に取り直す (マスの真ん中が元の絵のどの点に当たるかを見る)
-    private static List<string> Raster(int angle)
+    internal static string RingArt(int angle, float drop)
     {
-        int w = Shape[0].Length, h = Shape.Length;
-        float cx = (w - 1) / 2f, cy = (h - 1) / 2f;
-        float ox = w % 2 == 0 ? 0.5f : 0f, oy = h % 2 == 0 ? 0.5f : 0f;
-        float rad = angle * Mathf.Deg2Rad, ca = Mathf.Cos(rad), sa = Mathf.Sin(rad);
-        var r = Mathf.CeilToInt(Mathf.Sqrt(w * w + h * h) / 2f) + 1;
-        var rows = new List<string>();
-        var sb = new StringBuilder();
-        for (var y = r; y >= -r; y--)
-        {
-            sb.Clear();
-            for (var x = -r; x <= r; x++)
-            {
-                float px = x + ox, py = y - oy;
-                float u = px * ca + py * sa, v = -px * sa + py * ca;
-                int i = Mathf.FloorToInt(cx + u + 0.5f), j = Mathf.FloorToInt(cy - v + 0.5f);
-                sb.Append(i >= 0 && i < w && j >= 0 && j < h ? Shape[j][i] : '.');
-            }
-            rows.Add(sb.ToString());
-        }
-        // 上下の空の行は、上と下で同じ数だけ落とす (真ん中の行を変えない)
-        while (rows.Count > 2 && rows[0].Trim('.').Length == 0 && rows[^1].Trim('.').Length == 0)
-        {
-            rows.RemoveAt(rows.Count - 1);
-            rows.RemoveAt(0);
-        }
-        return rows;
+        float height = NovaBeamTile.BeamHeight * 1.5f, em = height / 0.85f;
+        var at = NovaBeamTile.Up(angle, drop);
+        return new TownOfHostL.Core.VectorArt(angle)
+            .RotatedArc(at.x + 0.05f * em, at.y, height, NovaBeamTile.EdgeColor)
+            .RotatedArc(at.x, at.y, height * 0.93f, NovaBeamTile.BandColor)
+            .Build();
     }
 }

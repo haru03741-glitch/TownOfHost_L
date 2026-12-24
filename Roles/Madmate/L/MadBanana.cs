@@ -166,55 +166,44 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     private int held;
     private float lastPlacedAt = -999f;
 
-    #region 絵 (CNO の名前の文字で描く 6×5 マス)
-    private const string Prefix = "<size=70%><line-height=97%><cspace=0.16em><alpha=#00>";
-    private static readonly Dictionary<char, string> Palette = new()
-    {
-        ['Y'] = "f7d83c", // 皮の黄色
-        ['L'] = "fff3a0", // 光っている所
-        ['D'] = "c99a1e", // 影
-        ['B'] = "5a3b1a", // へた・先
-        ['W'] = "f4ecd2", // 実
-    };
-    private static string Draw(params string[] rows)
-    {
-        var sb = new StringBuilder(Prefix);
-        for (int r = 0; r < rows.Length; r++)
-        {
-            if (r > 0) sb.Append('\n');
-            var row = rows[r];
-            int i = 0;
-            while (i < row.Length)
-            {
-                char c = row[i];
-                int j = i;
-                while (j < row.Length && row[j] == c) j++;
-                var cells = new string('W', j - i);
-                if (Palette.TryGetValue(c, out var hex)) sb.Append($"<mark=#{hex}>{cells}</mark>");
-                else sb.Append(cells);
-                i = j;
-            }
-        }
-        return sb.ToString();
-    }
-    private static readonly string BananaSprite = Draw(
-        ".....B",
-        "....YD",
-        "B..LYD",
-        ".YYYD.",
-        "..DD..");
-    private static readonly string EatingSprite = Draw(
-        "......",
-        "....WD",
-        "B..LYD",
-        ".YYYD.",
-        "..DD..");
-    private static readonly string PeelSprite = Draw(
-        "Y....Y",
-        ".Y..D.",
-        "..BB..",
-        ".YDDY.",
-        "Y....D");
+    #region 絵 (CNO の名前の絵。組み方は Core.VectorArt)
+    private const string Line = "#112", Skin = "#FD3", Shade = "#DB2", Tip = "#853";
+    // 弓形の文字を太らせて、黒いふちの三日月に見せる
+    private static VectorArt BananaShape() => new VectorArt()
+        .Glyph(')', 0f, 0f, 0.46f, 0.86f, Line)
+        .Glyph(')', 0f, 0f, 0.38f, 0.74f, Skin)
+        .Glyph(')', -0.03f, 0f, 0.27f, 0.66f, "#FF9")
+        .Dot(-0.17f, -0.36f, 0.14f, Line)
+        .Dot(-0.17f, -0.36f, 0.08f, Tip);
+    private static readonly string BananaSprite = BananaShape()
+        .Bar(-0.17f, 0.38f, 0.13f, 0.13f, Line)
+        .Bar(-0.17f, 0.38f, 0.08f, 0.08f, Tip)
+        .Build();
+    // 食べている間は、皮を両わきへめくって実を出す
+    private static readonly string EatingSprite = new VectorArt()
+        .Dot(0f, 0.2f, 0.72f, Line, 0.45f)
+        .Dot(0f, -0.2f, 0.74f, Line, 0.5f)
+        .Glyph('/', -0.2f, -0.02f, 0.34f, 0.36f, Line)
+        .Glyph('\\', 0.2f, -0.02f, 0.34f, 0.36f, Line)
+        .Dot(0f, 0.2f, 0.6f, "#FFD", 0.4f)
+        .Dot(0.04f, 0.22f, 0.44f, "#EDA", 0.12f)
+        .Dot(0f, -0.22f, 0.6f, Skin, 0.44f)
+        .Glyph('/', -0.19f, -0.02f, 0.24f, 0.26f, Skin)
+        .Glyph('\\', 0.19f, -0.02f, 0.24f, 0.26f, Shade)
+        .Dot(-0.05f, -0.2f, 0.38f, "#FF9", 0.18f)
+        .Build();
+    // 上に軸、左右と手前へ垂れた 3 枚の皮
+    private static readonly string PeelSprite = new VectorArt()
+        .Glyph('/', -0.2f, -0.08f, 0.56f, 0.5f, Line)
+        .Glyph('\\', 0.2f, -0.08f, 0.56f, 0.5f, Line)
+        .Dot(0f, -0.12f, 0.62f, Line, 0.42f)
+        .Bar(0f, 0.27f, 0.19f, 0.3f, Line)
+        .Glyph('/', -0.19f, -0.07f, 0.44f, 0.4f, Skin)
+        .Glyph('\\', 0.19f, -0.07f, 0.44f, 0.4f, Shade)
+        .Dot(0f, -0.12f, 0.5f, Skin, 0.34f)
+        .Bar(0f, 0.25f, 0.1f, 0.24f, Skin)
+        .Bar(0f, 0.37f, 0.1f, 0.07f, Tip)
+        .Build();
     #endregion
 
     #region バナナと皮 (ホストのみ)

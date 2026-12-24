@@ -64,9 +64,9 @@ public sealed class Analyzer : RoleBase
     (int id, Vector3 pos)? ImpVentId; (int id, Vector3 pos)? CrewmateVentId; (int id, Vector3 pos)? NeutralVentId;
     ICollection<CustomRoleTypes> sendtype;
     // ベントの上の印 (本人の画面にだけ出す)
-    readonly OwnerMark impMark = OwnerMark.Letter("Ⓘ", "#ff1919");
-    readonly OwnerMark crewMark = OwnerMark.Letter("Ⓒ", "#8cffff");
-    readonly OwnerMark neutralMark = OwnerMark.Letter("Ⓝ", "#cccccc");
+    readonly OwnerMark impMark = OwnerMark.Badge("#F33", 'I');
+    readonly OwnerMark crewMark = OwnerMark.Badge("#8FF", 'C');
+    readonly OwnerMark neutralMark = OwnerMark.Badge("#CCC", 'N');
     enum OptionName
     {
         AnalyzerUseto,

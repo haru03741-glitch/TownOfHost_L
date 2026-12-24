@@ -839,6 +839,8 @@ public enum CustomRoles
     LighthouseKeeper, Gambler, Drifter,
     Stargazer, Archivist, Thief, MadBanana, PoisonTaster,
     Signaler, GoPlayer, RunningMate, Stamper, Waymarker, StrayCat, Notary, Witness,
+    NiceHypnotist, MadHypnotist, MovieDirector,
+    MadContractor, TreasureHunter, Pacifist, NgWorder,
 
     // TownOfHost-hamo から戻した役職
     Null, RaccoonParent, RaccoonChild,

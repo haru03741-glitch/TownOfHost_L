@@ -47,7 +47,7 @@ public static class VcBotLink
     static bool warnedUnknown;
 
     // 読み上げるチャット (bot が「要る」と返した時だけためる)
-    static volatile bool wantChat, wantSystem;
+    static volatile bool wantChat, wantSystem, wantImage;
     static readonly List<Dictionary<string, object>> chats = new();
     static volatile bool chatBusy;
 
@@ -304,10 +304,10 @@ public static class VcBotLink
     /// <summary>試合が終わった時 (EndGamePatch) に、決め手を覚えておく</summary>
     public static void OnGameEnd(GameOverReason reason) => endReason = reason;
 
-    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)</summary>
-    public static void SendResult()
+    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)。返す処理に結果の画像の場所 (無ければ null) を渡すと送る</summary>
+    public static Action<string> PrepareResult()
     {
-        if (!Active || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return;
+        if (!Active || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return null;
         try
         {
             var players = new List<Dictionary<string, object>>();
@@ -333,7 +333,7 @@ public static class VcBotLink
                 });
             }
             var winner = Utils.RemoveHtmlTags(SetEverythingUpPatch.LastWinsText ?? "").Replace("\r", "").Replace("\n", " ").Trim();
-            var body = JsonSerializer.Serialize(new Dictionary<string, object>
+            var body = new Dictionary<string, object>
             {
                 ["code"] = code,
                 ["source"] = "tohl",
@@ -344,12 +344,21 @@ public static class VcBotLink
                 ["mode"] = ModeName(),
                 ["seconds"] = startedAt == null ? 0 : (int)(DateTime.UtcNow - startedAt.Value).TotalSeconds,
                 ["players"] = players,
-            }, json);
+            };
             startedAt = null;
             gameId = "";
-            Post("/vc/result", body, ok => { if (!ok) notes.Enqueue(GetString("VcBot.ResultFailed")); }, retry: true);
+            return image =>
+            {
+                // 古い bot は大きな知らせを受け取れないので、画像を受け取れると返してきた bot にだけ付ける
+                if (image != null && wantImage)
+                {
+                    try { body["image"] = Convert.ToBase64String(System.IO.File.ReadAllBytes(image)); }
+                    catch (Exception ex) { Logger.Warn($"結果の画像を読めません: {ex.Message}", nameof(VcBotLink)); }
+                }
+                Post("/vc/result", JsonSerializer.Serialize(body, json), ok => { if (!ok) notes.Enqueue(GetString("VcBot.ResultFailed")); }, retry: true);
+            };
         }
-        catch (Exception ex) { Logger.Exception(ex, nameof(VcBotLink)); }
+        catch (Exception ex) { Logger.Exception(ex, nameof(VcBotLink)); return null; }
     }
 
     static string ModeName()
@@ -397,7 +406,7 @@ public static class VcBotLink
                     if (res.IsSuccessStatusCode)
                     {
                         ok = true;
-                        if (path == "/vc/state") { wantChat = text.Contains("\"chat\":true"); wantSystem = text.Contains("\"system\":true"); }
+                        if (path == "/vc/state") { wantChat = text.Contains("\"chat\":true"); wantSystem = text.Contains("\"system\":true"); wantImage = text.Contains("\"image\":true"); }
                         unknownCode = false;
                         lastStatus = GetString("VcBot.Connected");
                         break;

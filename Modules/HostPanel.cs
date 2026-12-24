@@ -434,6 +434,10 @@ public class HostPanel : MonoBehaviour
             Button(ref y, w, Armed("rehost", GetString("HostPanel.Rehost")), sDanger, () => Arm("rehost", () => AutoRehost.RehostNow("操作盤から")));
         WatchdogRows(ref y, w);
         WebhookRows(ref y, w);
+        var card = Main.MatchCardImage.Value;
+        Row(ref y, w,
+            (GetString("HostPanel.MatchCard") + ": " + GetString(card ? "ColoredOn" : "ColoredOff"), card ? sOn : sAction, () => Main.MatchCardImage.Value = !Main.MatchCardImage.Value),
+            (GetString("HostPanel.MatchCardFolder"), sAction, MatchCard.OpenFolder));
     }
 
     /// <summary>押した時のロビーの開始の管理 (場面が替わって無ければ null。.Instance は無い時に空の物を作ってしまうので、在る時だけ読む)</summary>

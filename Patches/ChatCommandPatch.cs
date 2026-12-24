@@ -87,7 +87,11 @@ namespace TownOfHostL
             }
             if (AmongUsClient.Instance.AmHost && command == null) ChatPushOut.Record(PlayerControl.LocalPlayer, text);
             if (AmongUsClient.Instance.AmHost && command == null) Modules.LobbyPoll.TryVote(PlayerControl.LocalPlayer, text);
-            if (AmongUsClient.Instance.AmHost && command == null && !text.TrimStart().StartsWith('/')) Modules.Net.VcBotLink.OnChat(PlayerControl.LocalPlayer, text);
+            if (AmongUsClient.Instance.AmHost && command == null && !text.TrimStart().StartsWith('/'))
+            {
+                Modules.Net.VcBotLink.OnChat(PlayerControl.LocalPlayer, text);
+                TownOfHostL.Roles.Impostor.NgWorder.OnChat(PlayerControl.LocalPlayer, text);
+            }
 
             // 自分の画面だけで動くコマンド (ホストでなくても使える) と、ホストの処理
             return !RunTyped(__instance, command, args);
@@ -622,6 +626,7 @@ namespace TownOfHostL
             // 注意を受けた書き込み (禁止語など) は送り直さない
             if (command == null && guard == ChatGuard.Result.None && !pushedBlocked) ChatPushOut.Record(player, text);
             if (command == null && guard == ChatGuard.Result.None && !pushedBlocked && !viaCmd && !text.TrimStart().StartsWith('/')) Modules.Net.VcBotLink.OnChat(player, text);
+            if (command == null && !pushedBlocked && !viaCmd && !text.TrimStart().StartsWith('/')) TownOfHostL.Roles.Impostor.NgWorder.OnChat(player, text);
             // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか見えない。コマンドでない物だけ送り直す
             bool shielded = Modules.Net.ChatShield.Active;
             if (shielded && guard == ChatGuard.Result.None && !viaCmd && Modules.Net.ChatShield.ShouldRelay(text))

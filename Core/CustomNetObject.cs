@@ -443,8 +443,8 @@ public sealed class CustomNetObject
         sprite = ClampSprite(sprite);
         if (sprite == Sprite && pendingSprite == null) return;
         Sprite = sprite;
-        // 出す前なら、出す時の絵が変わるだけ
-        if (state == State.Live) pendingSprite = sprite;
+        // 出す前なら、出す時の絵が変わるだけ。最初の絵を送った後 (Sprited) は、出し終えてから送り直す
+        if (state is State.Sprited or State.Live) pendingSprite = sprite;
     }
 
     /// <summary>
