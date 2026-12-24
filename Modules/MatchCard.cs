@@ -241,7 +241,7 @@ public static class MatchCard
     }
 
     private static string BrightTags(string s) => Regex.Replace(s ?? "", "<color=(#[0-9a-fA-F]{6})[0-9a-fA-F]{0,2}>",
-        m => ColorUtility.TryParseHtmlString(m.Groups[1].Value, out var c) ? $"<color=#{ColorUtility.ToHtmlStringRGB(Bright(c))}>" : m.Value);
+        m => TownOfHostL.Platform.HtmlColor.TryParse(m.Groups[1].Value, out var c) ? $"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(Bright(c))}>" : m.Value);
 
     public static void OpenFolder()
     {

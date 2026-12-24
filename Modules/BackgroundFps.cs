@@ -18,7 +18,10 @@ static class BackgroundFps
     const float IdleAfter = 60f;
     public static ConfigEntry<bool> On;
     static int cap;                    // 今かけている上限 (0 = かけていない)
-    static int savedRate, savedVSync;  // かける前の値 (上限 -1 = なし)
+    static int savedRate;              // かける前の値 (上限 -1 = なし)
+#if !ANDROID
+    static int savedVSync;
+#endif
     static Vector3 lastMouse;
     static float touchedAt;
 
@@ -88,8 +91,10 @@ static class BackgroundFps
             {
                 // かけている間に本編が変えていたら、そちらを残す
                 if (Application.targetFrameRate == cap) Application.targetFrameRate = savedRate;
+#if !ANDROID
                 if (savedVSync > 0 && QualitySettings.vSyncCount == 0) QualitySettings.vSyncCount = savedVSync;
                 savedVSync = 0;
+#endif
             }
             cap = want;
             if (cap > 0) savedRate = Application.targetFrameRate;
@@ -103,13 +108,15 @@ static class BackgroundFps
             savedRate = rate;
             Application.targetFrameRate = cap;
         }
-        // VSync が ON だと上限の数は無視されるので、かけている間だけ外す
+#if !ANDROID
+        // VSync が ON だと上限の数は無視されるので、かけている間だけ外す (スマホの本編には VSync の値を読む口が無い)
         int vsync = QualitySettings.vSyncCount;
         if (vsync > 0)
         {
             savedVSync = vsync;
             QualitySettings.vSyncCount = 0;
         }
+#endif
     }
 
     [PatchBundle(PatchBundles.Core)]
