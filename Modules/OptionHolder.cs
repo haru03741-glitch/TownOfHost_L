@@ -981,6 +981,7 @@ public static partial class Options
         Modules.VentLimit.SetupCustomOption();
         Modules.VentLock.SetupCustomOption();
         Modules.Whisper.SetupCustomOption();
+        ChatCommandTable.SetupGuestOption();
         Modules.TeamChat.SetupCustomOption();
         Modules.TaskTurnChat.SetupCustomOption();
         Modules.ChatGuard.SetupCustomOption();

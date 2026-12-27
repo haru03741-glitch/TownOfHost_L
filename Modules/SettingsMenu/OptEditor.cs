@@ -141,6 +141,12 @@ internal sealed class OptEditor
             _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
+        if (opt.Commands != null)
+        {
+            ctl.Add(CommandButton(opt, val, controls, NarrowRowH));
+            _rows.Add((opt, name, val, null, null, null, null));
+            return row;
+        }
         if (RolePickMenu.HasChoices(opt))
         {
             ctl.Add(ChoiceButton(opt, val, controls, NarrowRowH));
@@ -204,6 +210,12 @@ internal sealed class OptEditor
             var preset = ResetButton(opt);
             if (preset != null) row.Add(preset);
             _rows.Add((opt, name, val, null, null, null, preset));
+            return row;
+        }
+        if (opt.Commands != null)
+        {
+            row.Add(CommandButton(opt, val, StepW * 2f + ValueW + 0.16f, RowH - 0.04f));
+            _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
         var minus = new Button("-", () => Changed(opt, -1), FontSize) { Size = new Vector2(StepW, RowH - 0.04f), Repeat = RepeatSeconds };
@@ -270,13 +282,19 @@ internal sealed class OptEditor
         var val = new Label(opt.Display(), 1.65f) { Width = look.ValueW - 0.12f, TextAlign = TextAlignmentOptions.Center, Bold = true, NoWrap = true, MinFontSize = 0.7f };
         bool picks = editable && opt.Item is FilterOptionItem, toggles = editable && opt.Item?.PickToggles != null && opt.Index != 0;
         if (editable && !picks) Typable(opt, val, RowLook.H);
-        Put(new Box(ChoiceButton(opt, val, look.ValueW - 0.02f, RowLook.ValueH - 0.02f, editable, true)) { Size = new Vector2(look.ValueW, RowLook.ValueH), Padding = new Vector2(0.01f, 0.01f), Color = Color.white, Fill = Color.black, Radius = 0.045f }, look.ValueX, RowLook.ValueH);
+        Put(new Box(editable && opt.Commands != null ? CommandButton(opt, val, look.ValueW - 0.02f, RowLook.ValueH - 0.02f, true) : ChoiceButton(opt, val, look.ValueW - 0.02f, RowLook.ValueH - 0.02f, editable, true)) { Size = new Vector2(look.ValueW, RowLook.ValueH), Padding = new Vector2(0.01f, 0.01f), Color = Color.white, Fill = Color.black, Radius = 0.045f }, look.ValueX, RowLook.ValueH);
         if (!editable)
         {
             _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
         const string pick = "<rotate=-20>ρ</rotate>";
+        if (opt.Commands != null)
+        {
+            Put(StyleSquare(pick, () => OpenCommands(opt)), look.PlusX, sq);
+            _rows.Add((opt, name, val, null, null, null, null));
+            return row;
+        }
         float repeat = opt.IsToggle ? 0f : RepeatSeconds;
         var minus = StyleSquare(picks ? "←" : "-", picks ? () => Picked(opt, 0) : () => Changed(opt, -1), picks ? 0f : repeat);
         var plus = picks ? StyleSquare(pick, () => { if (_canEdit == null || _canEdit()) RolePickMenu.Open(opt, Picked); })
@@ -307,6 +325,21 @@ internal sealed class OptEditor
         })
         { Size = new Vector2(w, h), Padding = new Vector2(0.06f, 0.02f), Color = PickColor };
         return b;
+    }
+
+    private void OpenCommands(MenuOpt opt)
+    {
+        if (_canEdit != null && !_canEdit()) return;
+        CommandPickMenu.Open(opt, Picked);
+    }
+
+    private Button CommandButton(MenuOpt opt, Label val, float w, float h, bool bare = false)
+    {
+        val.Width = w - 0.1f;
+        val.NoWrap = true;
+        val.MinFontSize = 0.6f;
+        return new Button(val, () => OpenCommands(opt))
+        { Size = new Vector2(w, h), Padding = new Vector2(0.04f, 0.01f), Color = bare ? Color.black : PickColor, Fill = bare ? Color.black : new Color(0.05f, 0.05f, 0.07f, 1f) };
     }
 
     private Widget ChoiceButton(MenuOpt opt, Label val, float w, float h, bool editable = true, bool bare = false)

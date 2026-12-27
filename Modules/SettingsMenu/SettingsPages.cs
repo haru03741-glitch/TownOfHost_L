@@ -194,6 +194,7 @@ internal static class SettingsPages
         ["AddonShowMode"] = "SettingsUI.Sec.Display",
         ["AntiCheat"] = "SettingsUI.Sec.Safety",
         ["TeamChat"] = "SettingsUI.Sec.TeamChat",
+        ["RestrictModeratorCommands"] = "SettingsUI.Sec.Moderators",
         ["RoleComboNotTogether"] = "SettingsUI.Sec.RoleCombo",
     };
 

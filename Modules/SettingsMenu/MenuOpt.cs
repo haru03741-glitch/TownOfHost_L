@@ -38,13 +38,15 @@ public class MenuOpt
         _ => 1,
     };
 
+    public CommandPick Commands => Item?.Commands;
+
     public virtual bool IsToggle => Item is BooleanOptionItem
-        || Item is StringOptionItem { Selections: { Length: 2 } sel } && sel[0] == BooleanOptionItem.TEXT_false && sel[1] == BooleanOptionItem.TEXT_true;
+        || Commands == null && Item is StringOptionItem { Selections: { Length: 2 } sel } && sel[0] == BooleanOptionItem.TEXT_false && sel[1] == BooleanOptionItem.TEXT_true;
     public virtual bool IsText => Item is TextOptionItem;
-    public virtual bool Fixed => Item.IsFixValue;
+    public virtual bool Fixed => Item.IsFixValue || OptionItem.HasRemoteValues && Modules.SettingCommand.HostOnly(Item.Key);
     public virtual bool WrapsAround => Item is BooleanOptionItem or StringOptionItem or PresetOptionItem;
 
-    public virtual string Display() => Item.GetString();
+    public virtual string Display() => Commands?.Summary ?? Item.GetString();
 
     public virtual Color NameColor => Item.NameColor;
 
@@ -97,8 +99,8 @@ public class MenuOpt
         }
     }
 
-    public virtual bool HasDefault => !IsText && Item is not PresetOptionItem && Item != Options.GameMode;
-    public bool Changed => HasDefault && Index != DefaultIndex;
+    public virtual bool HasDefault => !IsText && Commands == null && Item is not PresetOptionItem && Item != Options.GameMode;
+    public bool Changed => Commands?.Changed ?? (HasDefault && Index != DefaultIndex);
 
     public virtual void Sync() { }
 
@@ -106,7 +108,7 @@ public class MenuOpt
 
     public bool Step(int delta, bool clamp = false)
     {
-        if (Fixed || IsText) return false;
+        if (Fixed || IsText || Commands != null) return false;
         Sync();
         int n = Count, before = Index;
         int next = WrapsAround && !clamp ? ((before + delta) % n + n) % n : Math.Clamp(before + delta, 0, n - 1);
@@ -211,7 +213,7 @@ public class MenuOpt
             if (def != null) sb.Append("　").Append(Translator.GetString("SettingDetail.Default")).Append(": ").Append(def);
         }
         int n = Count;
-        if (!IsToggle && n > 1)
+        if (!IsToggle && Commands == null && n > 1)
         {
             if (Numeric)
             {

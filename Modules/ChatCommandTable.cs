@@ -41,13 +41,13 @@ public sealed class ChatCommand
     public ChatCommand(params string[] names) => Names = names;
     public OptionItem ModeratorRestrictOption;
     public OptionItem MiniRestrictOption;
-    public bool IsRestricted => RestrictOption != null && RestrictOption.GetBool();
+    public bool IsRestricted => RestrictOption != null && RestrictOption.IsOn;
     public bool StoppedFor(PlayerControl pc) => StoppedFor(Modules.Moderators.LevelOf(pc));
     public bool StoppedFor(Modules.Moderators.Level level) => level switch
     {
-        Modules.Moderators.Level.Full => ModeratorRestrictOption != null && ModeratorRestrictOption.GetBool(),
-        Modules.Moderators.Level.Mini when ChatCommandTable.MiniSame?.GetBool() == true => ModeratorRestrictOption != null && ModeratorRestrictOption.GetBool(),
-        Modules.Moderators.Level.Mini => MiniRestrictOption == null || (ChatCommandTable.MiniHead?.GetBool() == true ? MiniRestrictOption.IsOn : MiniRestrictOption.DefaultValue != 0),
+        Modules.Moderators.Level.Full => ModeratorRestrictOption != null && ModeratorRestrictOption.IsOn,
+        Modules.Moderators.Level.Mini when ChatCommandTable.MiniSame?.GetBool() == true => ModeratorRestrictOption != null && ModeratorRestrictOption.IsOn,
+        Modules.Moderators.Level.Mini => MiniRestrictOption == null || MiniRestrictOption.IsOn,
         _ => true,
     };
     public string UsageText => Usage == null ? "" : GetString(Usage);
@@ -58,6 +58,21 @@ public sealed class ChatCommand
             var key = "CmdHelp." + Names[0].TrimStart('/');
             return Translator.HasString(key) ? GetString(key) : "";
         }
+    }
+}
+
+public sealed class CommandPick
+{
+    public readonly List<(ChatCommand cmd, OptionItem opt)> Items = new();
+    public Func<string> Note;
+    public int CanCount => Items.Count(x => !x.opt.IsOn);
+    public bool Changed => Items.Any(x => x.opt.CurrentValue != x.opt.DefaultValue);
+    public string Summary => string.Format(GetString("CommandPick.Summary"), CanCount, Items.Count);
+    public void Sort()
+    {
+        var sorted = Items.OrderBy(x => ChatCommandTable.CategoryOf(x.cmd.Names[0])).ToArray();
+        Items.Clear();
+        Items.AddRange(sorted);
     }
 }
 
@@ -88,46 +103,47 @@ public static class ChatCommandTable
 
     public static ChatCommand Find(string name) => name != null && byName.TryGetValue(name, out var cmd) ? cmd : (HamoCommands.IsDice(name) ? byName.GetValueOrDefault("/dice") : null);
 
+    private static OptionItem PowerHead(string name) => StringOptionItem.Create(name, new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+        .SetColor(Palette.CrewmateBlue)
+        .SetGameMode(CustomGameMode.All)
+        .SetAnyMode(withChildren: false);
+
+    private static OptionItem Power(string prefix, ChatCommand cmd, OptionItem parent, bool can)
+    {
+        var label = string.Join(" ", cmd.Names);
+        var option = StringOptionItem.Create(prefix + cmd.Names[0].TrimStart('/'), new string[] { "ModeratorPower.Can", "ModeratorPower.Cannot" }, can ? 0 : 1, TabGroup.ModMainSettings, false)
+            .SetParent(parent)
+            .SetHidden(true)
+            .SetOptionName(() => cmd.HelpText is { Length: > 0 } help ? $"{help} <size=70%>{cmd.Names[0]}</size>" : label)
+            .SetGameMode(CustomGameMode.All);
+        if (cmd.AnyMode) option.SetAnyMode(withChildren: false);
+        parent.Commands ??= new();
+        parent.Commands.Items.Add((cmd, option));
+        return option;
+    }
+
+    public static void SetupGuestOption()
+    {
+        var head = PowerHead("RestrictGuestCommands");
+        foreach (var cmd in All)
+            if (cmd.Remote != null && !cmd.DeveloperOnly) cmd.RestrictOption = Power("RestrictCommand.", cmd, head, true);
+        head.Commands.Sort();
+    }
+
     public static void SetupCustomOption()
     {
-        var head = StringOptionItem.Create("RestrictGuestCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All)
-            .SetAnyMode(withChildren: false);
-        foreach (var cmd in All)
-        {
-            if (cmd.Remote == null || cmd.DeveloperOnly) continue;
-            var label = string.Join(" ", cmd.Names);
-            cmd.RestrictOption = StringOptionItem.Create("RestrictCommand." + cmd.Names[0].TrimStart('/'), new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-                .SetParent(head)
-                .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
-                .SetGameMode(CustomGameMode.All);
-            if (cmd.AnyMode) cmd.RestrictOption.SetAnyMode(withChildren: false);
-        }
-        OptionItem PowerHead(string name) => StringOptionItem.Create(name, new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetColor(Palette.CrewmateBlue)
-            .SetGameMode(CustomGameMode.All)
-            .SetAnyMode(withChildren: false);
-        OptionItem Power(string prefix, ChatCommand cmd, OptionItem parent, bool can)
-        {
-            var label = string.Join(" ", cmd.Names);
-            var option = StringOptionItem.Create(prefix + cmd.Names[0].TrimStart('/'), new string[] { "ModeratorPower.Can", "ModeratorPower.Cannot" }, can ? 0 : 1, TabGroup.ModMainSettings, false)
-                .SetParent(parent)
-                .SetOptionName(() => cmd.HelpText is { Length: > 0 } help ? $"{help} <size=70%>{cmd.Names[0]}</size>" : label)
-                .SetGameMode(CustomGameMode.All);
-            if (cmd.AnyMode) option.SetAnyMode(withChildren: false);
-            return option;
-        }
         var powers = All.Where(cmd => cmd.ForModerator && cmd.Host != null).ToArray();
         var modHead = PowerHead("RestrictModeratorCommands");
         foreach (var cmd in powers) cmd.ModeratorRestrictOption = Power("RestrictModCommand.", cmd, modHead, true);
+        modHead.Commands.Sort();
         MiniSame = PowerHead("MiniModeratorCommandsSame");
-        MiniHead = PowerHead("MiniModeratorCommands");
-        foreach (var cmd in powers) cmd.MiniRestrictOption = Power("MiniModCommand.", cmd, MiniHead, MiniCan(cmd.Names[0]));
+        var miniHead = PowerHead("MiniModeratorCommands");
+        foreach (var cmd in powers) cmd.MiniRestrictOption = Power("MiniModCommand.", cmd, miniHead, MiniCan(cmd.Names[0]));
+        miniHead.Commands.Sort();
+        miniHead.Commands.Note = () => MiniSame.GetBool() ? GetString("CommandPick.SameNow") : null;
     }
 
     public static OptionItem MiniSame { get; private set; }
-    public static OptionItem MiniHead { get; private set; }
 
     private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
 
@@ -847,7 +863,7 @@ public static class ChatCommandTable
 
     private static readonly string[] CategoryKeys = { "Info", "Role", "Chat", "Account", "Room", "Game", "Player", "Vote", "Stream", "Fun", "Other", "Dev" };
     private static readonly string[] CategoryColors = { "8cffff", "ffb0b0", "b7ff8c", "ffd27f", "a8c8ff", "ff8c8c", "ffb86c", "d9a3ff", "ff9ae8", "ffe08c", "cccccc", "9a9a9a" };
-    private static int CategoryOf(string name) => name.ToLowerInvariant() switch
+    internal static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         "/h" or "/n" or "/more" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,

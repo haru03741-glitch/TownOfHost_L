@@ -28,6 +28,8 @@ internal static class RolePickMenu
     private static readonly string[] TeamKeys = { "RolePick.Impostor", "RolePick.Madmate", "RolePick.Crewmate", "RolePick.Neutral", "RolePick.Addon" };
 
     public static bool IsOpen => _from != null;
+    public static bool Usable => _panel != null && _panel.Alive;
+    public static float Inner => PanelW - Pad * 2f;
 
     public static void Create(Transform parent, int layer, float z)
     {
@@ -134,8 +136,19 @@ internal static class RolePickMenu
         foot.Add(new Spacer(innerW - 1.7f - 0.1f - (pages > 1 ? 0.6f * 2f + 0.8f + 0.3f : 0f), 0.1f));
         foot.Add(Small(Translator.GetString("RolePick.Close"), Close, 1.7f, Line, Fill));
         col.Add(foot);
-        _panel.Set(new Box(col) { Padding = new Vector2(Pad, Pad), Color = Line, Fill = PanelFill });
+        Show(col);
     }
+
+    public static void Begin(MenuOpt opt, Action<MenuOpt, int> apply)
+    {
+        _from = opt;
+        _apply = apply;
+        _toggles = null;
+        BringToFront();
+        Shade();
+    }
+
+    public static void Show(Stack col) => _panel.Set(new Button(col, null) { Padding = new Vector2(Pad, Pad), Color = Line, Hover = Line, Fill = PanelFill });
 
     private static void Shade()
     {
@@ -306,7 +319,7 @@ internal static class RolePickMenu
         foot.Add(Small(Translator.GetString("RolePick.Close"), Close, 1.7f, Line, Fill));
         col.Add(foot);
 
-        _panel.Set(new Box(col) { Padding = new Vector2(Pad, Pad), Color = Line, Fill = PanelFill });
+        Show(col);
     }
 
     private static void Toggle(CustomRoles role)

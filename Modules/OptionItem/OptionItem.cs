@@ -196,6 +196,7 @@ namespace TownOfHostL
         }
         public Func<bool> EnabledCondition { get; private set; }
         public Func<List<(CustomRoles role, OptionItem opt)>> PickToggles;
+        public CommandPick Commands;
         public OptionItem SetEnabled(Func<bool> condition) => Do(i => i.EnabledCondition = condition);
         public OptionItem SetFixValue(bool value) => Do(i => i.IsFixValue = value);
         public OptionItem SetText(bool value) => Do(i => i.IsText = value);

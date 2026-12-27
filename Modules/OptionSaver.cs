@@ -14,7 +14,7 @@ public static class OptionSaver
 
     public const int Version = 2;
 
-    private const int DefaultsRevision = 2;
+    private const int DefaultsRevision = 3;
 
     public static void Initialize()
     {
@@ -135,6 +135,14 @@ public static class OptionSaver
             AdoptGroup("ライターの最大視界", ("Lighter/LighterMaxVision", 10));
             AdoptGroup("バカシェリフの誤認の確率", ("SillySheriff/SillySheriffProbability", 0));
         }
+        if (from < 3)
+            foreach (var head in OptionItem.AllOptions)
+            {
+                if (head.Commands == null) continue;
+                for (int i = 0; i < OptionItem.NumPresets; i++)
+                    if (head.AllValues[i] == 0)
+                        foreach (var (_, option) in head.Commands.Items) option.AllValues[i] = option.DefaultValue;
+            }
     }
 
     private static void AdoptGroup(string what, params (string key, int old)[] group)

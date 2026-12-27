@@ -130,10 +130,18 @@ public static class PackNotice
         if (waited < 2f) return;
         if (missing.Any(id => !PackShop.IsOfficial(id) && PackShop.Find(id) == null)) { PackShop.Refresh(); if (waited < ListWait) return; }
         var key = $"{AmongUsClient.Instance.GameId} {string.Join(",", missing)}";
-        if (key == shown || !CanShow()) return;
+        if (key == shown || !(warning && mine) && AlreadyShown(missing) || !CanShow()) return;
         shown = key;
         Warn(missing);
         warning = mine;
+    }
+
+    private static bool AlreadyShown(List<string> missing)
+    {
+        var room = $"{AmongUsClient.Instance.GameId} ";
+        if (!shown.StartsWith(room, StringComparison.Ordinal)) return false;
+        var before = shown[room.Length..].Split(',');
+        return missing.All(before.Contains);
     }
 
     private static bool CanShow()
