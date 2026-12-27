@@ -70,7 +70,22 @@ namespace TownOfHostL
             button.Label.lineSpacing = -22f;
             button.Label.color = Color.white;
             button.FontSize = 2.7f;
+            AddIcon(button, name.Replace("Button", ""), column < 0 ? -1.75f : -w / 2f + 0.36f);
+            button.Label.transform.parent.SetLocalX(column < 0 ? 0.1f : 0.24f);
             return button;
+        }
+
+        private static void AddIcon(SimpleButton button, string icon, float x)
+        {
+            var sprite = Utils.LoadSprite($"TownOfHost_L.Resources.Icon_{icon}.png", 300f, mipmaps: true);
+            if (sprite == null) return;
+            var go = new GameObject("Icon") { layer = button.Button.gameObject.layer };
+            go.transform.SetParent(button.Button.transform, false);
+            go.transform.localPosition = new(x, 0f, -0.1f);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingLayerID = button.NormalSprite.sortingLayerID;
+            renderer.sortingOrder = button.NormalSprite.sortingOrder + 1;
         }
 
         private static Sprite roundedSprite;
