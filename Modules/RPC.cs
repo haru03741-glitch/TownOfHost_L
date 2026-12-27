@@ -28,6 +28,7 @@ namespace TownOfHostL
         GuessSightShot = 100,
         SettingsEdit = 101,
         AbilityKey = 102,
+        PackNotice = 103,
     }
     public enum Sounds
     {

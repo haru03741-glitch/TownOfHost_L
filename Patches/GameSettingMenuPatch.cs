@@ -1205,9 +1205,24 @@ public class GameSettingMenuPatch
 
         return false;
     }
+    private static bool forced;
+
+    internal static void ForceClose(GameSettingMenu menu)
+    {
+        if (!menu) return;
+        SettingsUI.AskBox.Close();
+        if (SettingsUI.OptEditor.IsTyping) SettingsUI.OptEditor.EndInput(false);
+        if (SettingsUI.TextField.Typing) SettingsUI.TextField.Blur();
+        SettingsUI.VanillaGame.Dirty = false;
+        forced = true;
+        try { menu.Close(); }
+        finally { forced = false; }
+    }
+
     [HarmonyPatch(nameof(GameSettingMenu.Close)), HarmonyPrefix]
     private static bool ClosePrefix()
     {
+        if (forced) return true;
         if (SettingsUI.OptEditor.IsTyping)
         {
             SettingsUI.OptEditor.EndInput(false);

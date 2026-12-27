@@ -168,6 +168,7 @@ public static class SettingShare
         PresetBackup.Auto("share");
         SettingRewind.KeepBefore();
         int changed = PresetStore.ApplyText(text);
+        Net.PackNotice.PresetChanged();
         SettingsPages.RefreshAllSafe();
         Logger.Info($"番号 {num} の設定を読み込みました ({changed} 項目)", Tag);
         return string.Format(GetString("SettingShare.Loaded"), num, changed);

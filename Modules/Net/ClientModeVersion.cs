@@ -36,6 +36,11 @@ public static class ClientModeVersion
             RemoteSettings.Receive(__instance, reader);
             return false;
         }
+        if (callId == (byte)CustomRPC.PackNotice)
+        {
+            PackNotice.Receive(__instance, reader);
+            return false;
+        }
         if (callId == (byte)CustomRPC.TitleTradeNote)
         {
             TitleSystem.ReceiveTradeNote(__instance, reader);

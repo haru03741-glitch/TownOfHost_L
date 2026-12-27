@@ -33,6 +33,7 @@ namespace TownOfHostL
         {
             _allOptions.Clear();
             byKey = null;
+            byId = null;
             rolesInGame.Clear();
             signature = 0;
         }
@@ -53,6 +54,31 @@ namespace TownOfHostL
 
         public string Key => key ??= BuildKey();
         private string key;
+        private long id;
+        public long Id => id != 0 ? id : id = HashOf(Key);
+        private static Dictionary<long, OptionItem> byId;
+        private static long HashOf(string text)
+        {
+            ulong h = 14695981039346656037;
+            foreach (var c in text) h = (h ^ c) * 1099511628211;
+            return (long)((h ^ (h >> 48)) & 0xffffffffffff) | 1L << 48;
+        }
+        public static void WriteId(Hazel.MessageWriter w, long id)
+        {
+            w.Write((uint)id);
+            w.Write((ushort)(id >> 32));
+        }
+        public static long ReadId(Hazel.MessageReader r) => r.ReadUInt32() | (long)r.ReadUInt16() << 32 | 1L << 48;
+        public static OptionItem OfId(long id)
+        {
+            if (byId == null)
+            {
+                byId = new(_allOptions.Count);
+                foreach (var o in _allOptions)
+                    if (!byId.TryAdd(o.Id, o)) Logger.Error($"設定の番号が重なっています: {o.Key} と {byId[o.Id].Key}", "OptionItem");
+            }
+            return byId.GetValueOrDefault(id);
+        }
         public string Name { get; }
         public string KeyName { get; private set; }
         public int DefaultValue { get; private set; }
@@ -387,6 +413,7 @@ namespace TownOfHostL
         public static void SwitchPreset(int newPreset)
         {
             CurrentPreset = Math.Clamp(newPreset, 0, NumPresets - 1);
+            Modules.Net.PackNotice.PresetChanged();
             Modules.Net.ModClientSync.OnOptionsReloaded();
             SettingsUI.SettingsPages.RefreshAllSafe();
         }

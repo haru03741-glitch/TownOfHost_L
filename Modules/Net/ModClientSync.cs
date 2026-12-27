@@ -92,6 +92,8 @@ public static class ModClientSync
         }
         if (peers.ContainsKey(clientId)) return;
         peers[clientId] = new Peer();
+        RemoteSettings.Forget(clientId);
+        PackNotice.Forget(clientId);
         Logger.Info($"{pc.Data?.PlayerName} は同じ版の TOHL なので、TOHL の画面の情報を送ります", "ModClientSync");
         EnqueueFullOptions(clientId);
         if (GameStates.IsInGame && rolesSent) EnqueueRoles(clientId, initial: true);
@@ -268,8 +270,8 @@ public static class ModClientSync
             return;
         }
         if (dirtyOptions.Count == 0) return;
-        var pairs = new List<(int, int)>(dirtyOptions.Count);
-        foreach (var index in dirtyOptions) pairs.Add((index, OptionItem.AllOptions[index].StoredValue));
+        var pairs = new List<(long, int)>(dirtyOptions.Count);
+        foreach (var index in dirtyOptions) if (index < OptionItem.AllOptions.Count) pairs.Add((OptionItem.AllOptions[index].Id, OptionItem.AllOptions[index].StoredValue));
         dirtyOptions.Clear();
         foreach (var id in new List<int>(peers.Keys)) EnqueueOptionPairs(id, pairs, reset: false);
     }
@@ -278,17 +280,17 @@ public static class ModClientSync
 
     private static void EnqueueFullOptions(int clientId)
     {
-        var pairs = new List<(int, int)>();
+        var pairs = new List<(long, int)>();
         foreach (var o in OptionItem.AllOptions)
         {
             if (o is PresetOptionItem) continue;
             var v = o.StoredValue;
-            if (v != o.DefaultValue) pairs.Add((o.Index, v));
+            if (v != o.DefaultValue) pairs.Add((o.Id, v));
         }
         EnqueueOptionPairs(clientId, pairs, reset: true);
     }
 
-    private static void EnqueueOptionPairs(int clientId, List<(int index, int value)> pairs, bool reset)
+    private static void EnqueueOptionPairs(int clientId, List<(long id, int value)> pairs, bool reset)
     {
         int start = 0;
         do
@@ -302,7 +304,7 @@ public static class ModClientSync
                 w.WritePacked(count);
                 for (int i = from; i < from + count; i++)
                 {
-                    w.WritePacked(pairs[i].index);
+                    OptionItem.WriteId(w, pairs[i].id);
                     w.WritePacked(pairs[i].value);
                 }
             });
@@ -539,6 +541,7 @@ public static class ModClientSync
         RemoteHud = RoleHudState.None;
         ModClientView.ForgetHud();
         RemoteSettings.Reset();
+        PackNotice.Reset();
         OptionItem.EndRemoteValues();
         CustomRoleManager.AllActiveRoles.Clear();
         Main.ShowChangeMainRole.Clear();
@@ -587,21 +590,15 @@ public static class ModClientSync
     {
         if (reader.ReadBoolean())
         {
-            int total = reader.ReadPackedInt32();
-            if (total != OptionItem.Signature)
-            {
-                Logger.Warn("ホストと入れている役職パックが違うので、TOHL の画面をやめます", "ModClientSync");
-                Reset();
-                return;
-            }
+            if (reader.ReadPackedInt32() != OptionItem.Signature) Logger.Info("ホストと入れているパックが違うので、両方にある設定だけ合わせます", "ModClientSync");
             OptionItem.BeginRemoteValues();
         }
         int count = reader.ReadPackedInt32();
         for (int i = 0; i < count; i++)
         {
-            int index = reader.ReadPackedInt32();
+            long id = OptionItem.ReadId(reader);
             int value = reader.ReadPackedInt32();
-            if (!RemoteSettings.IsPending(index)) OptionItem.SetRemoteValue(index, value);
+            if (OptionItem.OfId(id) is { } item && !RemoteSettings.IsPending(id)) OptionItem.SetRemoteValue(item.Index, value);
         }
         SettingsUI.SettingsPages.RefreshAllSafe();
     }

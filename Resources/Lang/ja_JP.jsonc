@@ -13954,5 +13954,45 @@
   "SettingsUI.Sec.RoomFlow": "部屋の進行と投票",
   "SettingsUI.Sec.Entry": "放置と入室",
   "SettingsUI.Sec.Notices": "お知らせと制限",
-  "SettingsUI.Sec.ChatRules": "チャットとコマンド"
+  "SettingsUI.Sec.ChatRules": "チャットとコマンド",
+  "PackNotice.Body": [
+    "この部屋では、まだ入れていないパックが使われています。",
+    "入れないと、役職の説明や設定の一部が見られません。",
+    "",
+    "{0}"
+  ],
+  "PackNotice.NoWay": [
+    "この部屋では、まだ入れていないパックが使われています。",
+    "今はダウンロードできません。",
+    "",
+    "{0}"
+  ],
+  "PackNotice.Get": "ダウンロードする",
+  "PackNotice.Later": "あとで",
+  "PackNotice.Ok": "OK",
+  "PackNotice.Hide": "隠す",
+  "PackNotice.Hint": "足りないパックは、チャットに /getpacks と打つと入れられます。",
+  "PackNotice.Nothing": "足りないパックはありません。",
+  "PackNotice.Getting": [
+    "{0} を受け取っています… ({1}/{2})",
+    "",
+    "そのまま待っていてください。"
+  ],
+  "PackNotice.Added": [
+    "すぐに使えます。",
+    "",
+    "{0}"
+  ],
+  "PackNotice.Failed": [
+    "入れられませんでした。",
+    "",
+    "{0}",
+    "",
+    "{1}"
+  ],
+  "RemoteSettings.GrantedShort": "この部屋の設定を変えられるようになりました。「編集」から開けます。",
+  "CmdHelp.getpacks": "この部屋で使う、足りないパックを入れる",
+  "PackNotice.GettingTitle": "パックを受け取っています",
+  "PackNotice.AddedTitle": "パックを入れました",
+  "PackNotice.FailedTitle": "入れられないパックがあります"
 }

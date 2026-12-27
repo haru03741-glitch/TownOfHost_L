@@ -45,6 +45,8 @@ public static partial class Options
         if (!IsLoaded) return;
         var watch = System.Diagnostics.Stopwatch.StartNew();
         OptionSaver.Flush();
+        bool remote = OptionItem.HasRemoteValues;
+        OptionItem.EndRemoteValues();
         var had = new List<FieldInfo>();
         foreach (var type in Packs.AllTypes)
         {
@@ -64,6 +66,8 @@ public static partial class Options
         SettingsUI.PresetStore.ForgetKeys();
         IsLoaded = false;
         Load();
+        if (remote) { OptionItem.BeginRemoteValues(); Modules.Net.PackNotice.AskResend(); }
+        else Modules.Net.ModClientSync.OnOptionsReloaded();
         var lost = had.Where(f => f.GetValue(null) == null).Select(f => $"{f.DeclaringType.Name}.{f.Name}").ToArray();
         if (lost.Length > 0) Logger.Error($"作り直されなかった設定があります ({lost.Length}): {string.Join(", ", lost)}", "Options");
         Logger.Info($"設定を作り直しました {watch.ElapsedMilliseconds}ms ({OptionItem.AllOptions.Count} 個)", "Options");

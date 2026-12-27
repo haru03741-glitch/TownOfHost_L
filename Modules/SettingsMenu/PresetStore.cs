@@ -494,6 +494,7 @@ internal static class PresetStore
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return string.Format(Tr("PresetStore.CouldntRead"), name);
         if (TownOfHostL.Modules.PackNeeds.Refusal(text) is { } refused) return refused;
         int changed = Apply(values, vanilla, spawns);
+        TownOfHostL.Modules.Net.PackNotice.PresetChanged();
         TownOfHostL.Modules.PresetDescription.OnLoaded(name);
         var note = NoteOf(text, ImportKey);
         return string.Format(Tr("PresetStore.Loaded"), name, changed) + (note.Length > 0 ? " " + note : "") + TownOfHostL.Modules.PackNeeds.MissingNote(text);

@@ -20,6 +20,19 @@ internal static class AskBox
         var parent = menu.transform;
         float z = parent.position.z;
         foreach (var c in parent.GetComponentsInChildren<Collider2D>(false)) if (c) z = Mathf.Min(z, c.transform.position.z);
+        return Build(parent, z, title, body, onCancel, buttons);
+    }
+
+    public static bool OpenOnHud(string title, string body, Action onCancel, params (string text, Color color, Action click)[] buttons)
+    {
+        Close();
+        if (!HudManager.InstanceExists || !UiAssets.Box) return false;
+        var parent = HudManager.Instance.transform;
+        return Build(parent, parent.position.z - 200f, title, body, onCancel, buttons);
+    }
+
+    private static bool Build(Transform parent, float z, string title, string body, Action onCancel, (string text, Color color, Action click)[] buttons)
+    {
         shade = Layer("Tohl_AskShade", parent, z - 2f, 44, 20f);
         panel = Layer("Tohl_AskBox", parent, z - 3f, 45, W + 0.5f);
         cancel = onCancel;

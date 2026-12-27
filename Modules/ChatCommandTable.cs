@@ -196,6 +196,7 @@ public static class ChatCommandTable
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         new("/rs", "/roleset", "/役職設定") { Usage = "CommandUsage.RoleSetting", ForModerator = true, Host = Modules.RoleSettingCommand.Command },
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
+        new("/getpacks", "/getpack") { AnyMode = true, Local = Modules.Net.PackNotice.Command },
         new("/share") { AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
         new("/again", "/lastsettings") { AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
         new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },

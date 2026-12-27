@@ -13543,5 +13543,45 @@
   "SettingsUI.Sec.RoomFlow": "Room flow and votes",
   "SettingsUI.Sec.Entry": "AFK and joining",
   "SettingsUI.Sec.Notices": "Notices and limits",
-  "SettingsUI.Sec.ChatRules": "Chat and commands"
+  "SettingsUI.Sec.ChatRules": "Chat and commands",
+  "PackNotice.Body": [
+    "This room uses packs you don't have yet.",
+    "Without them, some role descriptions and settings are not shown.",
+    "",
+    "{0}"
+  ],
+  "PackNotice.NoWay": [
+    "This room uses packs you don't have.",
+    "They can't be downloaded right now.",
+    "",
+    "{0}"
+  ],
+  "PackNotice.Get": "Download",
+  "PackNotice.Later": "Later",
+  "PackNotice.Ok": "OK",
+  "PackNotice.Hide": "Hide",
+  "PackNotice.Hint": "Type /getpacks in chat to download the missing packs.",
+  "PackNotice.Nothing": "You have every pack this room uses.",
+  "PackNotice.Getting": [
+    "Downloading {0}… ({1}/{2})",
+    "",
+    "Please wait."
+  ],
+  "PackNotice.Added": [
+    "You can use them right away.",
+    "",
+    "{0}"
+  ],
+  "PackNotice.Failed": [
+    "Could not be added.",
+    "",
+    "{0}",
+    "",
+    "{1}"
+  ],
+  "RemoteSettings.GrantedShort": "You can now change this room's settings. Open them with \"Edit\".",
+  "CmdHelp.getpacks": "Download the packs this room uses that you don't have",
+  "PackNotice.GettingTitle": "Downloading packs",
+  "PackNotice.AddedTitle": "Packs added",
+  "PackNotice.FailedTitle": "Some packs could not be added"
 }

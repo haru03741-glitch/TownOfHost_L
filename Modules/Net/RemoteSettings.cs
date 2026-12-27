@@ -17,7 +17,7 @@ public static class RemoteSettings
     private const float SendEvery = 0.3f;
 
     private static bool granted;
-    private static readonly Dictionary<int, int> changes = new();
+    private static readonly Dictionary<long, int> changes = new();
     private static float nextSend;
 
     public static bool Allowed => granted && ModClientSync.IsLinked && OptionItem.HasRemoteValues && LobbyBehaviour.Instance && !GameStates.InMatch;
@@ -44,6 +44,7 @@ public static class RemoteSettings
 
     public static void Reset()
     {
+        CloseMenu();
         granted = MayPreset = MayVote = false;
         HostPresets.Clear();
         AskedPreset = null;
@@ -56,7 +57,7 @@ public static class RemoteSettings
     {
         if (!Allowed || item.GetValue() == value || SettingCommand.HostOnly(item.Key)) return;
         OptionItem.SetRemoteValue(item.Index, value);
-        changes[item.Index] = value;
+        changes[item.Id] = value;
         if (nextSend < Time.realtimeSinceStartup) nextSend = Time.realtimeSinceStartup + SendEvery;
         if (!SettingsPages.Batching) SettingsPages.RefreshAllSafe();
     }
@@ -98,23 +99,37 @@ public static class RemoteSettings
             if (!Allowed) { changes.Clear(); return; }
             nextSend = Time.realtimeSinceStartup + SendEvery;
             var part = changes.Take(PairsPerMessage).ToArray();
-            foreach (var (index, _) in part) changes.Remove(index);
+            foreach (var (id, _) in part) changes.Remove(id);
             Send(w =>
             {
                 w.Write((byte)0);
                 w.WritePacked(part.Length);
-                foreach (var (index, value) in part) { w.WritePacked(index); w.WritePacked(value); }
+                foreach (var (id, value) in part) { OptionItem.WriteId(w, id); w.WritePacked(value); }
             });
         }
         ShowEditButton();
     }
 
-    public static bool IsPending(int index) => changes.ContainsKey(index);
+    public static bool IsPending(long id) => changes.ContainsKey(id);
 
     private static IntPtr hooked;
+    private static bool opened;
+
+    private static void CloseMenu()
+    {
+        changes.Clear();
+        var menu = GameSettingMenu.Instance;
+        if (opened && menu)
+        {
+            GameSettingMenuPatch.ForceClose(menu);
+            Logger.Info("設定を変えられなくなったので、設定画面を閉じた", Tag);
+        }
+        opened = false;
+    }
 
     private static void ShowEditButton()
     {
+        if (opened && !Allowed) CloseMenu();
         var gsm = GameStartManager.InstanceExists ? GameStartManager.Instance : null;
         if (!gsm || !gsm.HostInfoPanelButtons || !gsm.ClientInfoPanelButtons || !gsm.EditButton) return;
         bool on = Allowed;
@@ -135,6 +150,7 @@ public static class RemoteSettings
         PlayerControl.LocalPlayer.NetTransform.Halt();
         var menu = UnityEngine.Object.Instantiate(gsm.PlayerOptionsMenu, Camera.main.transform);
         menu.transform.localPosition = gsm.GameOptionsPosition;
+        opened = true;
         if (gsm.LobbyInfoPane) gsm.LobbyInfoPane.DeactivatePane();
     }
 
@@ -156,8 +172,13 @@ public static class RemoteSettings
         if (now == granted) return;
         granted = now;
         Logger.Info($"部屋の設定を変え{(now ? "られるようになった" : "られなくなった")}", Tag);
+        if (!now)
+        {
+            if (changes.Count > 0) PackNotice.AskResend();
+            CloseMenu();
+        }
         HostNote.Post(GetString(now ? "RemoteSettings.Granted" : "RemoteSettings.Revoked"));
-        if (!now && GameSettingMenu.Instance) GameSettingMenu.Instance.Close();
+        Logger.SendInGame(GetString(now ? "RemoteSettings.GrantedShort" : "RemoteSettings.Revoked"));
     }
 
     private static readonly Dictionary<int, string> told = new();
@@ -176,8 +197,10 @@ public static class RemoteSettings
         return $"{(preset ? 1 : 0)}{(vote ? 1 : 0)}{(preset || vote ? string.Join("\n", names) : "")}";
     }
     private static float nextCheck;
+    public static void CheckSoon() => nextCheck = 0f;
+    public static void Forget(int clientId) => told.Remove(clientId);
 
-    private static bool May(PlayerControl pc)
+    internal static bool May(PlayerControl pc)
         => pc && !pc.AmOwner && Moderators.Is(pc) && ChatCommandTable.Find("/cs") is { } cs && !cs.StoppedFor(pc);
 
     private static void HostTick()
@@ -262,8 +285,9 @@ public static class RemoteSettings
         {
             for (int i = 0; i < count && i < PairsPerMessage; i++)
             {
-                int index = reader.ReadPackedInt32(), value = reader.ReadPackedInt32();
-                var item = (uint)index < (uint)OptionItem.AllOptions.Count ? OptionItem.AllOptions[index] : null;
+                long id = OptionItem.ReadId(reader);
+                int value = reader.ReadPackedInt32();
+                var item = OptionItem.OfId(id);
                 if (item == null || item is PresetOptionItem or TextOptionItem || SettingCommand.HostOnly(item.Key) || value < 0 || value >= MenuOpt.Of(item).Count) { refused = true; continue; }
                 if (item.StoredValue == value) continue;
                 item.SetValue(value);

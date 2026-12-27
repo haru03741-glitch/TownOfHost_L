@@ -84,6 +84,7 @@ public static class Moderators
         foreach (var k in keys) List.Remove(k);
         if (level != Level.None) List[keys[0]] = (Modules.DevTag.Strip(client.PlayerName) ?? "", level);
         Save();
+        Net.RemoteSettings.CheckSoon();
         var name = pc.GetPlainName() ?? client.PlayerName;
         Utils.SendMessageAutoSplit(string.Format(GetString(level switch
         {

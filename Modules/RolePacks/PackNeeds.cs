@@ -47,6 +47,36 @@ public static class PackNeeds
         void Add(string id) { if (!list.Contains(id) && list.Count < Max) list.Add(id); }
     }
 
+    public static string ForGuests(bool settings)
+    {
+        var list = new SortedSet<string>(StringComparer.Ordinal);
+        if (Options.CurrentGameMode != CustomGameMode.TaskBattle)
+            foreach (var (role, chance) in Options.CustomRoleSpawnChances ?? new())
+            {
+                if (chance.CurrentValue == 0 || !RoleSet.Has(role)) continue;
+                if (Packs.OwnerOf(role) is { } extra) { if (!extra.Test) list.Add(extra.Id); continue; }
+                if (Core.RoleCatalog.Get(role).Has(RoleFlags.Vanilla)) continue;
+                var from = RoleMods.Of(role) & RoleSet.On;
+                if (from != RoleMods.Mods.None) list.Add(string.Join("|", Officials.Where(o => (o.mod & from) != 0).Select(o => o.id)));
+            }
+        if (settings) foreach (var id in RoleSet.Switches) if (RoleSet.IsOn(id) && Packs.Get(id) is not { Test: true }) list.Add(id);
+        foreach (var p in Packs.Extras) if (p.Kind == Packs.Kind.Other && !p.Test && Packs.IsLoaded(p.Id)) list.Add(p.Id);
+        return string.Join(",", list);
+    }
+
+    public static List<string> MissingFrom(string needs)
+    {
+        var list = new List<string>();
+        foreach (var part in needs.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(Max).OrderBy(p => p.Contains('|')))
+        {
+            var ids = part.Split('|').Where(id => id.Length is > 0 and <= 24 && id.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '_'))).ToArray();
+            if (ids.Length > 0 && !ids.Any(id => Packs.IsLoaded(id) || list.Contains(id))) list.Add(ids[0]);
+        }
+        return list;
+    }
+
+    public static bool CanGetPack(string id) => CanGet(id);
+
     public static string LineOf(string text)
     {
         var list = Of(text);
