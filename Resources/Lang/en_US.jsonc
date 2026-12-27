@@ -1656,7 +1656,7 @@
   "AutoReturnToLobbyInfoLong": "When ON, everyone returns to the lobby automatically after the results screen.",
   "AutoReturnToLobbyDelayInfoLong": "Seconds to show the results screen.",
   "AutoStartGameInfoLong": "When ON, the game starts automatically once enough players are in the lobby.",
-  "AutoStartWaitInfoLong": "Seconds after entering the lobby before the game starts automatically. If there are not enough players yet, it waits for them.",
+  "AutoStartWaitInfoLong": "How many seconds after entering the lobby the game starts by itself. When the time is up it starts right away, with no countdown. If there are not enough players yet, it waits until there are.",
   "AutoStartMinPlayersInfoLong": "Players needed to auto-start.",
   "AutoStartFullWaitInfoLong": "When the room is full, the game starts once this many seconds have passed since entering the lobby.",
   "AutoRehostDelayInfoLong": "Seconds to wait before recreating the room.",

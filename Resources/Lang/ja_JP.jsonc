@@ -1671,7 +1671,7 @@
   "AutoReturnToLobbyInfoLong": "ON にすると、試合の結果の画面から自動でロビーへ戻ります。",
   "AutoReturnToLobbyDelayInfoLong": "結果の画面を出しておく秒数です。",
   "AutoStartGameInfoLong": "ON にすると、ロビーで人がそろったら自動で試合を始めます。",
-  "AutoStartWaitInfoLong": "ロビーに入ってから、自動で始めるまでの秒数です。この時に最少人数に足りなければ、そろうまで待ちます。",
+  "AutoStartWaitInfoLong": "ロビーに入ってから、自動で始めるまでの秒数です。時間になると、秒読みなしですぐに始まります。この時に最少人数に足りなければ、そろうまで待ちます。",
   "AutoStartMinPlayersInfoLong": "自動で始めるのに要る人数です。",
   "AutoStartFullWaitInfoLong": "満員の時は、ロビーに入ってからこの秒数がたっていれば始めます。",
   "AutoRehostDelayInfoLong": "切断されてから部屋を作り直すまで待つ秒数です。",

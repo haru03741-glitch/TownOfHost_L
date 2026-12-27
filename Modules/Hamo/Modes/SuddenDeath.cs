@@ -490,6 +490,9 @@ public static class SuddenDeath
         return null;
     }
 
+    public static bool MissingTeam => Active && Options.SuddenTeam.GetBool() && Options.SuddenTeamOption.GetBool()
+        && Main.AllPlayerControls.Any(pc => IsPlayer(pc) && !Teams.ContainsKey(pc.PlayerId));
+
     static void LobbyTick()
     {
         lobbyTimer += Time.fixedDeltaTime;

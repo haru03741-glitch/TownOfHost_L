@@ -356,7 +356,7 @@ public class HostPanel : MonoBehaviour
 
         var auto = AutoProgress.AutoStart.GetBool();
         var autoText = GetString("AutoStartGame") + ": " + GetString(auto ? "ColoredOn" : "ColoredOff");
-        if (auto) autoText += $"  ({Mathf.Max(0, AutoProgress.AutoStartWait.GetInt() - (int)AutoProgress.LobbySeconds)}s)";
+        if (auto && AutoProgress.AutoStartRemaining is { } autoLeft) autoText += $"  ({Mathf.CeilToInt(autoLeft)}s)";
         Button(ref y, w, autoText, auto ? sOn : sAction, () => AutoProgress.AutoStart.SetValue(AutoProgress.AutoStart.GetBool() ? 0 : 1));
 
         if (JoinGuard.PreviousPlayers.GetValue() != 0)

@@ -192,16 +192,27 @@ public static class PackShop
         var jobs = wanted.Where(w => Packs.Of(w) != Packs.State.Loaded || !File.Exists(Packs.FileOf(w)) || HasUpdate(w)).Select(w => (path: Packs.FileOf(w), url: UrlOf(w), sha: Find(w)?.Sha ?? "", stale: Packs.Of(w) == Packs.State.OldVersion)).ToArray();
         install = Task.Run(async () =>
         {
+            RemoteZip zip = null;
             try
             {
                 foreach (var (path, url, sha, stale) in jobs)
                 {
                     if (File.Exists(path) && (sha.Length == 0 ? !stale : Sha256(File.ReadAllBytes(path)) == sha)) continue;
                     if (url == null) return ("Packs.NotYet", false);
-                    using var res = await http.GetAsync(url).ConfigureAwait(false);
-                    if (!res.IsSuccessStatusCode) return ("Packs.NotYet", false);
-                    if (res.Content.Headers.ContentLength > MaxBytes) return ("Packs.Failed", false);
-                    var bytes = await res.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    byte[] bytes;
+                    if (url == ReleaseZip)
+                    {
+                        zip ??= RemoteZip.Open(http, url);
+                        bytes = zip?.Read($"TOHL_DATA/packs/{Path.GetFileName(path)}", MaxBytes);
+                        if (bytes == null) return ("Packs.NotYet", false);
+                    }
+                    else
+                    {
+                        using var res = await http.GetAsync(url).ConfigureAwait(false);
+                        if (!res.IsSuccessStatusCode) return ("Packs.NotYet", false);
+                        if (res.Content.Headers.ContentLength > MaxBytes) return ("Packs.Failed", false);
+                        bytes = await res.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    }
                     if (sha.Length > 0 && Sha256(bytes) != sha) { Logger.Error($"{Path.GetFileName(path)}: 中身が一覧の印と違うので入れません", Tag); return ("Packs.Failed", false); }
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     File.WriteAllBytes(path + ".download", bytes);
@@ -210,11 +221,14 @@ public static class PackShop
                 return ("", true);
             }
             catch (Exception e) { Logger.Warn($"役職パックを受け取れません: {e.Message}", Tag); return ("Packs.Failed", false); }
+            finally { zip?.Dispose(); }
         });
     }
 
+    private static readonly string ReleaseZip = $"https://github.com/haru03741-glitch/TownOfHost_L/releases/download/v{Main.PluginVersion}/TownOfHost_L_v{Main.PluginVersion}.zip";
+
     private static string UrlOf(string id) => Find(id) is { } item ? $"{Addons.Server}/packs/{id}.dll?v={item.Sha[..12]}"
-        : IsOfficial(id) && !Main.IsPrivateBuild ? $"https://github.com/haru03741-glitch/TownOfHost_L/releases/download/v{Main.PluginVersion}/TOHLPack.{id}.dll" : null;
+        : IsOfficial(id) && !Main.IsPrivateBuild ? ReleaseZip : null;
 
     private static void FinishInstall()
     {

@@ -22,7 +22,7 @@ public static class PresetAutoVote
 
     private static readonly string PicksPath = Path.GetFullPath("./TOHL_DATA/votepresets.txt");
     private static List<string> picks;
-    private static float timer, lastTick = -10f, heldUntil;
+    private static float startedAt, lastTick = -10f, heldUntil;
     private static bool lobbyDone, votedRoom, afterGame;
     private static int votedGame;
 
@@ -78,15 +78,17 @@ public static class PresetAutoVote
     private static bool Voting => LobbyPoll.Active && LobbyPoll.IsPresetVote;
     private static bool Pending => Enable != null && Enable.GetBool() && !Done && Time.time - lastTick < 1f;
     private static bool Done => lobbyDone || !EveryLobby.GetBool() && votedRoom && votedGame == AmongUsClient.Instance.GameId;
-    private static float Left => Mathf.Max(0f, Wait.GetFloat() * 60f - timer);
+    private static float Elapsed => Time.realtimeSinceStartup - startedAt;
+    private static float Left => Mathf.Max(0f, Wait.GetFloat() * 60f - Elapsed);
+    private static bool WillVote => Pending && PlayerControl.AllPlayerControls.Count >= MinPlayers.GetInt();
 
     public static bool VotingNow => Voting;
     public static bool HoldsStart()
     {
-        if (Voting || Pending && PlayerControl.AllPlayerControls.Count >= MinPlayers.GetInt()) heldUntil = Time.time + AfterVote;
+        if (Voting || WillVote) heldUntil = Time.time + AfterVote;
         return Time.time < heldUntil;
     }
-    public static float HoldLeft => Mathf.Max(0f, heldUntil - Time.time);
+    public static float HoldLeft => Voting ? LobbyPoll.Remaining + AfterVote : WillVote ? Left + Seconds + AfterVote : Mathf.Max(0f, heldUntil - Time.time);
 
     public static string Line()
     {
@@ -102,14 +104,13 @@ public static class PresetAutoVote
     {
         lastTick = Time.time;
         if (Voting) MarkDone();
-        if (!Enable.GetBool()) { timer = 0f; return; }
+        if (!Enable.GetBool()) { startedAt = Time.realtimeSinceStartup; return; }
         if (Done) return;
-        timer += Time.deltaTime;
         if (Left > 0f || LobbyPoll.Active || PlayerControl.AllPlayerControls.Count < MinPlayers.GetInt()) return;
         if (!GameStartManager.InstanceExists || GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) return;
         MarkDone();
         var chosen = Picks.Where(n => PackNeeds.MissingOf(n).Length == 0).ToList();
-        Logger.Info($"部屋で {timer:0} 秒たったので、プリセットの投票を始める", Tag);
+        Logger.Info($"部屋で {Elapsed:0} 秒たったので、プリセットの投票を始める", Tag);
         LobbyPoll.StartPresetVote(null, chosen.Count >= 2 ? chosen : null);
         PresetPage.RefreshFromOutside();
     }
@@ -135,7 +136,8 @@ public static class PresetAutoVote
         {
             if (!afterGame) votedRoom = false;
             afterGame = lobbyDone = false;
-            timer = heldUntil = 0f;
+            heldUntil = 0f;
+            startedAt = Time.realtimeSinceStartup;
         }
     }
 

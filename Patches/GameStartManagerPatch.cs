@@ -17,9 +17,16 @@ namespace TownOfHostL
 {
     public class GameStartManagerPatch
     {
-        private static float timer = 600f;
-        internal static void SyncTimer(float seconds) => timer = Mathf.Max(0f, seconds);
-        internal static float LobbyTimer => timer;
+        private static float closeAt = 600f;
+        internal static void SyncTimer(float seconds) => closeAt = Time.realtimeSinceStartup + Mathf.Max(0f, seconds);
+        internal static float LobbyTimer => WarningSeconds() ?? Mathf.Max(0f, closeAt - Time.realtimeSinceStartup);
+
+        private static float? WarningSeconds()
+        {
+            var ui = HudManager.InstanceExists ? HudManager.Instance.LobbyTimerExtensionUI : null;
+            var text = ui ? ui.timerText : null;
+            return text && text.isActiveAndEnabled ? Mathf.Max(0, text.GetSecondsRemaining()) : null;
+        }
         private static TextMeshPro warningText;
         public static TextMeshPro HideName;
         private static PassiveButton cancelButton;
@@ -34,7 +41,9 @@ namespace TownOfHostL
                 instance.MinPlayers = 1;
                 return;
             }
+            float keep = closeAt;
             GameStartManagerStartPatch.Postfix(instance);
+            closeAt = keep;
         }
 
         [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
@@ -53,7 +62,7 @@ namespace TownOfHostL
                 {
 
                     __instance.GameRoomNameCode.text = GameCode.IntToGameName(AmongUsClient.Instance.GameId);
-                    timer = 600f;
+                    SyncTimer(600f);
 
                     HideName = Object.Instantiate(__instance.GameRoomNameCode, __instance.GameRoomNameCode.transform);
                     HideName.gameObject.SetActive(true);
@@ -181,7 +190,7 @@ namespace TownOfHostL
                         return;
                     }
 
-                    timer = Mathf.Max(0f, timer -= Time.deltaTime);
+                    float timer = LobbyTimer;
                     int minutes = (int)timer / 60;
                     int seconds = (int)timer % 60;
                     string countDown = timer <= 60f ? $"(<color=#ff5050>{minutes:00}:{seconds:00}</color>)" : $"({minutes:00}:{seconds:00})";

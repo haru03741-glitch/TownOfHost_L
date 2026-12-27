@@ -115,13 +115,16 @@ public static class AutoProgress
     }
 
     const float JoinSettleSeconds = 5f;
-    static float lobbyTimer;
+    static float enteredAt;
     static int lastPlayerCount;
     static int lastGameId;
     static float countChangedAt;
-
-    public static float LobbySeconds => lobbyTimer;
+    static bool toldTeam;
     static float lastLimit = -1f;
+
+    static float Now => Time.realtimeSinceStartup;
+    static float StartLeft => Mathf.Max(0f, Mathf.Max(PresetAutoVote.HoldLeft, Mathf.Max(lastLimit - (Now - enteredAt), JoinSettleSeconds - (Now - countChangedAt))));
+    static int NeedPlayers => AutoStartMinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
 
     public static float? AutoStartRemaining
     {
@@ -130,7 +133,7 @@ public static class AutoProgress
             if (GameStartManager.InstanceExists && GameStartManager.Instance.startState == GameStartManager.StartingStates.Countdown)
                 return GameStartManager.Instance.countDownTimer;
             if (AutoStart == null || !AutoStart.GetBool() || lastLimit < 0f) return null;
-            return Mathf.Max(0f, lastLimit - lobbyTimer);
+            return NeedPlayers > 0 ? null : StartLeft;
         }
     }
 
@@ -138,9 +141,9 @@ public static class AutoProgress
     {
         if (AutoStart == null || !AutoStart.GetBool() || lastLimit < 0f) return null;
         if (GameStartManager.InstanceExists && GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) return null;
-        int need = AutoStartMinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
+        int need = NeedPlayers;
         if (need > 0) return string.Format(GetString("AutoStart.NeedPlayers"), need);
-        int left = Mathf.CeilToInt(Mathf.Max(PresetAutoVote.HoldLeft, lastLimit - lobbyTimer));
+        int left = Mathf.CeilToInt(StartLeft);
         return string.Format(GetString("AutoStart.Remaining"), $"{left / 60:00}:{left % 60:00}");
     }
 
@@ -149,10 +152,15 @@ public static class AutoProgress
     {
         public static void Postfix()
         {
-            lobbyTimer = 0f;
-            lastPlayerCount = 0;
-            countChangedAt = Time.time;
+            Restart();
         }
+    }
+
+    static void Restart()
+    {
+        enteredAt = countChangedAt = Now;
+        lastPlayerCount = 0;
+        toldTeam = false;
     }
 
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Update))]
@@ -165,88 +173,47 @@ public static class AutoProgress
             if (gameId != lastGameId)
             {
                 lastGameId = gameId;
-                lobbyTimer = 0f;
-                lastPlayerCount = 0;
-                countChangedAt = Time.time;
+                Restart();
             }
             if (!AutoStart.GetBool())
             {
-                lobbyTimer = 0f;
+                enteredAt = Now;
                 return;
             }
             var count = PlayerControl.AllPlayerControls.Count;
             if (count != lastPlayerCount)
             {
                 lastPlayerCount = count;
-                countChangedAt = Time.time;
+                countChangedAt = Now;
             }
-            lobbyTimer += Time.deltaTime;
 
             var hns = TownOfHostL.Core.VanillaHideAndSeek.IsSuspended;
             var max = hns ? GameOptionsManager.Instance?.currentHideNSeekGameOptions?.MaxPlayers : Main.NormalOptions?.MaxPlayers;
             var full = max != null && count >= max;
             var limit = full ? Mathf.Min(AutoStartFullWait.GetInt(), AutoStartWait.GetInt()) : AutoStartWait.GetInt();
             lastLimit = limit;
-            if (PresetAutoVote.HoldsStart() || lobbyTimer < limit || !IsReadyToStart(count)) return;
+            if (PresetAutoVote.HoldsStart() || StartLeft > 0f || !IsReadyToStart(count)) return;
+            if (!hns && SuddenDeath.MissingTeam)
+            {
+                if (!toldTeam) Utils.SendMessage(GetString("SuddendeathLobbyError"));
+                toldTeam = true;
+                return;
+            }
 
-            lobbyTimer = 0f;
+            enteredAt = Now;
             Logger.Info($"ロビーで {limit} 秒経ち {count} 人が揃ったので始める", "AutoStart");
             if (!GameStartManager.InstanceExists) return;
             var gsm = GameStartManager.Instance;
             if (!hns && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
-            gsm.countDownTimer = 5f;
+            gsm.countDownTimer = 0f;
             gsm.startState = GameStartManager.StartingStates.Countdown;
-            autoCountdown = true;
         }
     }
 
-
-    static bool autoCountdown;
-    static bool inLeaveOrUpdate;
-
-    [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnPlayerLeft))]
-    static class PlayerLeftGuardPatch
-    {
-        public static void Prefix() => inLeaveOrUpdate = true;
-        public static System.Exception Finalizer(System.Exception __exception) { inLeaveOrUpdate = false; return __exception; }
-    }
-
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]
-    static class StartManagerUpdateGuardPatch
-    {
-        public static void Prefix(GameStartManager __instance)
-        {
-            if (autoCountdown && __instance && __instance.startState == GameStartManager.StartingStates.NotStarting) autoCountdown = false;
-            inLeaveOrUpdate = true;
-        }
-        public static System.Exception Finalizer(System.Exception __exception) { inLeaveOrUpdate = false; return __exception; }
-    }
-
-    [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ResetStartState))]
-    static class KeepAutoCountdownPatch
-    {
-        [HarmonyPriority(Priority.First)]
-        public static bool Prefix(GameStartManager __instance)
-        {
-            if (!autoCountdown || !inLeaveOrUpdate || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return true;
-            if (!__instance || __instance.startState != GameStartManager.StartingStates.Countdown || !AutoStart.GetBool()) return true;
-            int alive = 0;
-            foreach (var pc in PlayerControl.AllPlayerControls)
-                if (pc && pc.Data != null && !pc.Data.Disconnected) alive++;
-            if (alive - 1 < AutoStartMinPlayers.GetInt())
-            {
-                autoCountdown = false;
-                return true;
-            }
-            Logger.Info($"自動スタートの秒読み中に人が抜けたが、{alive} 人いるので秒読みを続ける", "AutoStart");
-            return false;
-        }
-    }
 
     static bool IsReadyToStart(int count)
     {
         if (count < AutoStartMinPlayers.GetInt()) return false;
-        if (Time.time - countChangedAt < JoinSettleSeconds) return false;
         if (!GameStartManager.InstanceExists) return false;
         var gsm = GameStartManager.Instance;
         if (gsm == null || gsm.startState != GameStartManager.StartingStates.NotStarting) return false;
