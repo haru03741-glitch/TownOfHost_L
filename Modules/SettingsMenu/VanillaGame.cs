@@ -95,6 +95,7 @@ internal sealed class VanillaMenuOpt : MenuOpt
     private readonly StringNames[] _values;
     private readonly string _label;
     private readonly float _min, _step;
+    private readonly int _stride = 1;
     private int _count;
     private int _index;
 
@@ -119,7 +120,9 @@ internal sealed class VanillaMenuOpt : MenuOpt
         {
             var (lo, hi) = Range(s.Title, f.ValidRange.min, f.ValidRange.max);
             _min = lo;
-            _step = Step(s.Title, f.Increment > 0f ? f.Increment : 1f);
+            float own = f.Increment > 0f ? f.Increment : 1f;
+            _step = Step(s.Title, own);
+            if (IsMultiplier(s.Title)) _stride = Math.Max(1, (int)Math.Round(own / _step));
             _count = (int)Math.Round((hi - _min) / _step) + 1;
         }
         else if (i != null)
@@ -145,14 +148,27 @@ internal sealed class VanillaMenuOpt : MenuOpt
                 return (0f, 180f);
             case StringNames.GameNumImpostors:
                 return (0f, 15f);
+            case StringNames.GameNumMeetings:
+                return (0f, 99f);
+            case StringNames.GameEmergencyCooldown:
+                return (0f, 180f);
+            case StringNames.GameDiscussTime:
+            case StringNames.GameVotingTime:
+                return (0f, 600f);
+            case StringNames.GameCrewLight:
+            case StringNames.GameImpostorLight:
+                return (0f, 5f);
         }
         return (min, max);
     }
+
+    private static bool IsMultiplier(StringNames title) => title is StringNames.GamePlayerSpeed or StringNames.GameCrewLight or StringNames.GameImpostorLight;
 
     private static float Step(StringNames title, float step) => title switch
     {
         StringNames.GameKillCooldown => 0.5f,
         StringNames.GameVotingTime or StringNames.GameEmergencyCooldown or StringNames.GameDiscussTime => 1f,
+        _ when IsMultiplier(title) => 0.05f,
         _ => step,
     };
 
@@ -179,7 +195,7 @@ internal sealed class VanillaMenuOpt : MenuOpt
     public override bool IsToggle => _check != null;
     public override bool IsText => false;
     public override bool Fixed => false;
-    public override bool WrapsAround => _check != null || _string != null;
+    public override int Stride => _stride;
     public override Color NameColor => Color.white;
     public override bool Shown => !IsMeetingSetting || Core.Modes.ModeCatalog.Current.HasMeetings;
     private bool IsMeetingSetting => _setting != null && _setting.Title is StringNames.GameNumMeetings or StringNames.GameEmergencyCooldown

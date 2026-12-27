@@ -896,7 +896,6 @@ class CoEnterVentPatch
         bool isCat = user.GetCustomRole().IsCCCatRoles();
         bool catCanVent = isCat && CatchCat.CatPlayer.CanUseVent(user);
         bool boot = !roleAllowsVent
-            || RuleEffects.Has(user, "novent")
             || !ventTaskAllows
             || (isCat && !catCanVent)
             || (!catCanVent && !SeesSelfAsEngineer(user) && !user.CanUseImpostorVentButton());

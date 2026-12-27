@@ -1,3 +1,4 @@
+using TownOfHostL.Roles.Core;
 using UnityEngine;
 
 namespace TownOfHostL.Core;
@@ -13,9 +14,9 @@ public sealed class OwnerMark
 
     public OwnerMark(string sprite) => this.sprite = sprite;
 
-    public static OwnerMark Badge(string color, char letter = '\0')
+    public static OwnerMark Badge(string color, CustomRoles role, char letter = '\0')
     {
-        if (Modules.ArtStyles.Mark == Modules.ArtStyles.MarkStyle.Star)
+        if (Modules.ArtStyles.Mark(role) == Modules.ArtStyles.MarkStyle.Star)
         {
             var star = new VectorArt().Star(0f, 0f, 0.86f, "#112").Star(0f, 0f, 0.7f, color);
             if (letter == '\0') star.Star(0f, 0f, 0.3f, "#FFF");

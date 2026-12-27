@@ -37,6 +37,7 @@ public sealed class Walker : PortedRole, IRoomTasker
     static void SetupOptionItem()
     {
         WalkTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.WalkerWalkTaskCount, (1, 99, 1), 5, false);
+        TownOfHostL.Modules.ArtStyles.AddMark(RoleInfo);
         Options.OverrideTasksData.Create(RoleInfo, RoleInfo.RoleName, tasks: (true, 1, 0, 0));
     }
     int? IRoomTasker.GetMaxTaskCount() => WalkTaskCount.GetInt();

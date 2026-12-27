@@ -76,6 +76,7 @@ public sealed class PhantomThief : PortedRole, IKiller, IKillFlashSeeable, IRoom
         OptionNotice = BooleanOptionItem.Create(RoleInfo, OptionName.PhantomThiefNotice, true, false);
         OptionNoticetype = StringOptionItem.Create(RoleInfo, OptionName.PhantomThiefNoticeType, EnumHelper.GetAllNames<Notice>(), 1, false, OptionNotice);
         OptionRoomTask = BooleanOptionItem.Create(RoleInfo, OptionName.PhantomThiefRoomTask, true, false);
+        TownOfHostL.Modules.ArtStyles.AddMark(RoleInfo);
     }
     public float CalculateKillCooldown() => OptionKillCoolDown.GetFloat();
     public bool? CheckKillFlash(MurderInfo info)

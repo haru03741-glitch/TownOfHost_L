@@ -91,24 +91,17 @@ public class RoleDictionary : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.DownArrow)) MoveSelection(1);
         else if (Input.GetKeyDown(KeyCode.UpArrow)) MoveSelection(-1);
-        var changed = false;
-        var sb = new StringBuilder(search ?? "");
-        foreach (var c in TextInput.Frame)
-        {
-            if (c == '\b') { if (sb.Length > 0) { sb.Length--; changed = true; } }
-            else if (c == '\n' || c == '\r') SetTyping(false);
-            else if (!char.IsControl(c) && sb.Length < 30) { sb.Append(c); changed = true; }
-        }
-        var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-        if (ctrl && Input.GetKeyDown(KeyCode.V)) { sb.Append((GUIUtility.systemCopyBuffer ?? "").Replace("\n", " ")); if (sb.Length > 30) sb.Length = 30; changed = true; }
-        if (changed) { search = sb.ToString(); listDirty = true; cmdText = null; }
+        searchEdit.Sync(search ?? "");
+        if (searchEdit.Frame(false, out var done)) { search = searchEdit.Text; listDirty = true; cmdText = null; }
+        if (done) SetTyping(false);
     }
 
+    static readonly SettingsUI.TextEdit searchEdit = new() { MaxLength = 30 };
     static bool typing;
     public static bool Typing => open && typing;
     static void SetTyping(bool value)
     {
-        if (value && !typing) TextInput.Begin(search ?? "");
+        if (value && !typing) { TextInput.Begin(search ?? ""); searchEdit.Reset(search); }
         else if (!value && typing) TextInput.End();
         typing = value;
         Input.imeCompositionMode = value ? IMECompositionMode.On : IMECompositionMode.Auto;
@@ -173,6 +166,7 @@ public class RoleDictionary : MonoBehaviour
     static bool mineAddons;
     static bool onlyEnabled;
     static string search = "";
+    static float searchShift, searchClick = -1f;
     static CustomRoles selected = CustomRoles.NotAssigned;
     static bool InRoom => HudManager.InstanceExists && PlayerControl.LocalPlayer != null;
 
@@ -621,14 +615,37 @@ public class RoleDictionary : MonoBehaviour
         {
             var hit = box.Contains(ev.mousePosition);
             if (hit != typing) SetTyping(hit);
-            if (hit) ev.Use();
+            if (hit) { searchClick = ev.mousePosition.x; ev.Use(); }
         }
         var comp = typing ? Input.compositionString ?? "" : "";
-        var caret = typing && Time.unscaledTime % 1f < 0.5f ? "<color=#007f9e>|</color>" : "";
-        var text = (search ?? "") + comp + caret;
         var inner = new Rect(box.x + 0.07f * U, box.y, box.width - 0.1f * U, box.height);
+        var style = Font(1.15f, false, at: 3);
+        float WidthTo(int at) => at <= 0 ? 0f : ImguiCompat.CalcSize(style, new GUIContent(search[..Math.Min(at, search.Length)] + "\u200B")).x;
+        if (typing) searchEdit.Sync(search ?? "");
+        float bar = typing ? WidthTo(searchEdit.Caret) : 0f, compW = comp.Length > 0 ? ImguiCompat.CalcSize(style, new GUIContent(comp)).x : 0f;
+        searchShift = !typing ? 0f : Mathf.Clamp(searchShift, Mathf.Max(0f, bar + compW - inner.width + 0.04f * U), bar);
+        if (searchClick >= 0f)
+        {
+            if (!TextInput.CarriesEditKeys && typing)
+            {
+                float x = searchClick - inner.x + searchShift;
+                int at = 0;
+                while (at < search.Length && (WidthTo(at) + WidthTo(at + 1)) / 2f < x) at++;
+                searchEdit.Place(at, Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            }
+            searchClick = -1f;
+        }
         GUI.BeginGroup(inner);
-        Text(new Rect(0f, 0f, 4000f, inner.height), text.Length == 0 && !typing ? $"<color=#666666>{GetString("RoleDictionary.SearchHint")}</color>" : text, Font(1.15f, false, at: 3), Ink);
+        if (string.IsNullOrEmpty(search) && !typing) Text(new Rect(0f, 0f, 4000f, inner.height), $"<color=#666666>{GetString("RoleDictionary.SearchHint")}</color>", style, Ink);
+        else
+        {
+            var before = typing ? search[..searchEdit.Caret] : search;
+            var after = typing ? search[searchEdit.Caret..] : "";
+            float lineY = inner.height * 0.18f, lineH = inner.height * 0.64f;
+            if (typing && searchEdit.HasRange) Fill(new Rect(WidthTo(searchEdit.From) - searchShift, lineY, WidthTo(searchEdit.To) - WidthTo(searchEdit.From), lineH), new Color(0.62f, 0.86f, 0.94f));
+            Text(new Rect(-searchShift, 0f, 4000f, inner.height), before + comp + after, style, Ink);
+            if (typing && Time.unscaledTime % 1f < 0.5f) Fill(new Rect(bar + compW - searchShift, lineY, Mathf.Max(1.5f, 0.012f * U), lineH), new Color(0f, 0.5f, 0.62f));
+        }
         GUI.EndGroup();
         if (all > 0f && PaperButton(C(ListLeft + w + 0.02f + all / 2f, -0.42f, all - 0.02f, 0.38f), GetString(onlyEnabled ? "RoleDictionary.InUse" : "RoleDictionary.All"), 0.95f, onlyEnabled ? new Color(0.45f, 0.82f, 0.50f) : Red, true)) { onlyEnabled = !onlyEnabled; listDirty = true; scroll = scrollShown = 0f; }
     }

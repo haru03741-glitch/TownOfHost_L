@@ -247,7 +247,7 @@ public static class AutoPreset
 
     static void TurnOn(Dictionary<string, int> v, Cand c, int chance)
     {
-        v[c.Chance.Key] = chance;
+        v[c.Chance.Key] = c.Chance.Rule.GetNearestIndex(chance * 10);
         if (c.Count != null && !c.Role.IsFixedCountRole()) v[c.Count.Key] = 0;
     }
 

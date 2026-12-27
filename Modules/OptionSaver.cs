@@ -12,7 +12,7 @@ public static class OptionSaver
     private static readonly LogHandler logger = Logger.Handler(nameof(OptionSaver));
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public const int Version = 2;
+    public const int Version = 3;
 
     private const int DefaultsRevision = 3;
 
@@ -52,14 +52,14 @@ public static class OptionSaver
         }
 
         bool upgraded = false;
-        if (data != null && data.Version == 1)
+        if (data != null && data.Version is 1 or 2)
         {
             Backup();
-            Upgrade(data.Single, 1);
-            if (data.Presets != null) foreach (var p in data.Presets) Upgrade(p, 1);
+            Upgrade(data.Single, data.Version);
+            if (data.Presets != null) foreach (var p in data.Presets) Upgrade(p, data.Version);
             data.Version = Version;
             upgraded = true;
-            logger.Info("前の版の設定 (秒の目盛りが違う) を今の目盛りに読み替えました");
+            logger.Info("前の版の設定 (目盛りが違う) を今の目盛りに読み替えました");
         }
 
         bool migrated = false;
@@ -128,8 +128,9 @@ public static class OptionSaver
 
     private static void Upgrade(Dictionary<string, int> values, int version)
     {
-        if (values == null || version >= 2) return;
-        foreach (var key in new List<string>(values.Keys)) values[key] = OptionItem.UpgradeLegacy(key, values[key]);
+        if (values == null) return;
+        foreach (var key in new List<string>(values.Keys)) values[key] = OptionItem.UpgradeLegacy(key, values[key], version);
+        OptionItem.MoveOldKeys(values);
     }
 
     private static void AdoptNewDefaults(int from)

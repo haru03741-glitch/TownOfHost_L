@@ -142,7 +142,7 @@ internal static class StylePage
     {
         if (!Built || OptEditor.Busy > 0) return;
         if (_tab == PresetTab || _tools) return;
-        if (Editor.ShownChanged() || LitChanged() || (_tab == 1 && _topKey != SettingsPages.TopKey())) Rebuild();
+        if (Editor.ShownChanged() || LitChanged() || (_tab == 1 && _topKey != SettingsPages.TopKey())) HoldPress.Later(Rebuild);
         else Editor.Refresh();
     }
 
@@ -205,7 +205,7 @@ internal static class StylePage
 
     private static void Edited(MenuOpt opt)
     {
-        if (Lit.TryGetValue(opt, out var l) && l.entry.On != l.on) Rebuild();
+        if (Lit.TryGetValue(opt, out var l) && l.entry.On != l.on) HoldPress.Later(Rebuild);
     }
 
     private static bool LitChanged()
@@ -258,13 +258,13 @@ internal static class StylePage
             foreach (var g in SettingsPages.GameGroups()) AddGroup(g.Title, Color.white, g.Opts, edit, watch, null);
             return;
         }
-        var groups = _tab == ModGameOptionsMenu.ModeTab ? SettingsPages.ModeGroups() : _tab == ModGameOptionsMenu.AssignTab ? SettingsPages.AssignGroups() : _tab == ModGameOptionsMenu.FreeTab ? SettingsPages.FreeGroups() : SettingsPages.GeneralGroups();
+        var groups = _tab == ModGameOptionsMenu.ModeTab ? SettingsPages.ModeGroups() : _tab == ModGameOptionsMenu.AssignTab ? SettingsPages.AssignGroups() : SettingsPages.GeneralGroups();
         bool main = _tab == ModGameOptionsMenu.FirstModTab;
         if (main)
         {
             Queue.Add(() => Head(Look.TitleOf(TabGroup.ModMainSettings), new Color(0f, 0.757f, 1f), below: 0.1f));
             if (!Modules.Net.RemoteSettings.Allowed || Modules.Net.RemoteSettings.MayPreset) Queue.Add(() => PresetRow(edit));
-            if (Look.OneMainPage) groups = SettingsPages.ModeGroups().Concat(groups).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()).ToList();
+            if (Look.OneMainPage) groups = SettingsPages.ModeGroups().Concat(groups).Concat(SettingsPages.AssignGroups()).ToList();
         }
         if (_tab == ModGameOptionsMenu.ModeTab || main && Look.OneMainPage) Queue.Add(() => SettingsPages.SeekerTop(edit) ?? new Spacer(0.1f, 0.02f));
         foreach (var g in groups) AddGroup(g.Title, g.Color, g.Opts, edit, watch, null);
@@ -427,7 +427,7 @@ internal static class StylePage
         SettingsPages.Batch(() =>
         {
             foreach (var o in Options.CustomRoleSpawnChances.Values)
-                if (o.Tab != TabGroup.ModMainSettings && MenuOpt.IsEnabled(o) && MenuOpt.Of(o).Restore(on(o) ? 10 : 0)) changed++;
+                if (o.Tab != TabGroup.ModMainSettings && MenuOpt.IsEnabled(o) && MenuOpt.Of(o).Restore(on(o) ? MenuOpt.Of(o).Count - 1 : 0)) changed++;
         });
         return string.Format(Tr("MenuStyle.Changed"), changed);
     }
@@ -455,7 +455,6 @@ internal static class StylePage
         Page(VanillaArt.Runner, "Easy", ModGameOptionsMenu.EasyTab);
         Page(VanillaArt.Crowd, "Active", ModGameOptionsMenu.ActiveTab);
         Page(VanillaArt.Cog, "Assign", ModGameOptionsMenu.AssignTab);
-        Page(VanillaArt.Cog, "Free", ModGameOptionsMenu.FreeTab);
         Page(VanillaArt.Cog, "Addon", ModGameOptionsMenu.AddonTab);
         Page(VanillaArt.Crowd, "Moderator", ModGameOptionsMenu.ModeratorTab);
         Page(VanillaArt.Copy, "Words", ModGameOptionsMenu.WordsTab);
@@ -581,6 +580,7 @@ internal static class StylePage
             all.Add(Head(e.Title, e.Color, fill: Color.Lerp(HeadFill, team, 0.16f)), 0f, 0f);
             all.Add(MenuStyle.Text(Tr("MenuStyle.Back"), 0.9f, Teal, back, 0.3f), 1.35f, 0.13f, right: true);
             all.Add(MenuStyle.Text(Tr("MenuStyle.ResetRole"), 1.2f, new Color(0.45f, 0.3f, 0.1f), () => ResetRole(e), 0.3f), 0.1f, 0.13f, right: true);
+            if (edit && RoleBrowser.CanReword(e)) all.Add(MenuStyle.Text(Tr("SettingsUI.Reword"), 0.9f, new Color(0.35f, 0.24f, 0.1f), () => RoleBrowser.Reword(e), 0.3f), 2.3f, 0.13f, right: true);
             return all;
         });
         if (e.Blurb.Length > 0) Queue.Add(() => new Stack(true, new Spacer(0.15f, 0.1f), new Label(e.Blurb, 1.45f) { Width = ListW - 0.3f, Color = new Color(0.85f, 0.87f, 0.9f) }) { Gap = 0f, Align = Align.Start });
@@ -637,7 +637,7 @@ internal static class StylePage
             }
         }
         VanillaGame.Rebuild();
-        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()).Append(SettingsPages.ModeratorGroup()))
+        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()).Append(SettingsPages.ModeratorGroup()))
         {
             if (HitCount >= MaxHits) break;
             var hits = g.Opts.Where(o => !o.IsText && o.Shown && SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(o))).Take(MaxHits - HitCount).ToList();

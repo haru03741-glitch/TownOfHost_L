@@ -141,6 +141,7 @@ public sealed class Nova : RoleBase, IImpostor, IUsePhantomButton
         OptionBeamLength = FloatOptionItem.Create(RoleInfo, OptionName.NovaBeamLength, new(5f, 40f, 2.5f), 20f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionPierceWalls = BooleanOptionItem.Create(RoleInfo, OptionName.NovaPierceWalls, true, false);
+        ArtStyles.AddNova(RoleInfo);
         OptionShowCannon = BooleanOptionItem.Create(RoleInfo, OptionName.NovaShowCannon, true, false);
         OptionChargeSeenByAll = BooleanOptionItem.Create(RoleInfo, OptionName.NovaChargeSeenByAll, true, false);
         OptionNearMiss = BooleanOptionItem.Create(RoleInfo, OptionName.NovaNearMiss, true, false);

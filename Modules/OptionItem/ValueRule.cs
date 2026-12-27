@@ -18,6 +18,7 @@ namespace TownOfHostL
         : this(tuple.Item1, tuple.Item2, tuple.Item3)
         { }
 
+        public abstract int MaxIndex { get; }
         public abstract int RepeatIndex(int value);
         public abstract T GetValueByIndex(int index);
         public abstract int GetNearestIndex(T num);
@@ -33,9 +34,10 @@ namespace TownOfHostL
         public static implicit operator IntegerValueRule((int, int, int) tuple)
             => new(tuple);
 
+        public override int MaxIndex => (MaxValue - MinValue) / Step;
+
         public override int RepeatIndex(int value)
         {
-            int MaxIndex = (MaxValue - MinValue) / Step;
             value = value % (MaxIndex + 1);
             if (value < 0) value = MaxIndex;
             return value;
@@ -60,9 +62,10 @@ namespace TownOfHostL
         public static implicit operator FloatValueRule((float, float, float) tuple)
             => new(tuple);
 
+        public override int MaxIndex => (int)((MaxValue - MinValue) / Step + 0.01f);
+
         public override int RepeatIndex(int value)
         {
-            int MaxIndex = (int)((MaxValue - MinValue) / Step);
             value = value % (MaxIndex + 1);
             if (value < 0) value = MaxIndex;
             return value;
@@ -76,7 +79,7 @@ namespace TownOfHostL
 
         public override int GetNearestIndex(float num)
         {
-            return Math.Clamp((int)Math.Round((num - MinValue) / Step), 0, (int)((MaxValue - MinValue) / Step));
+            return Math.Clamp((int)Math.Round((num - MinValue) / Step), 0, MaxIndex);
         }
     }
 
@@ -94,6 +97,7 @@ namespace TownOfHostL
     public sealed class LimitedCountRule : IntegerValueRule
     {
         readonly int lowest;
+        public int Lowest => lowest;
         public LimitedCountRule(int lowest, int highest) : base(0, highest, 1) => this.lowest = lowest;
         public override int RepeatIndex(int value)
         {

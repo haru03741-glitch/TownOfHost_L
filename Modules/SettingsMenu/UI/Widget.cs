@@ -427,7 +427,8 @@ internal class Button : Box
         var unhover = OnUnhover;
         if (OnClick != null)
         {
-            pb.OnClick.AddListener(UiActions.Take(OnClick, ctx.Slots));
+            var act = OnClick;
+            pb.OnClick.AddListener(UiActions.Take(Repeat > 0f ? () => { if (HoldPress.Take()) act(); } : act, ctx.Slots));
             pb.ClickSound = UiAssets.ClickSound;
         }
         bool sound = OnClick != null;

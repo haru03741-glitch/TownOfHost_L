@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using TownOfHostL.Core;
+using TownOfHostL.Roles.Core;
 using UnityEngine;
 
 namespace TownOfHostL.Modules;
@@ -12,36 +14,45 @@ public static class ArtStyles
     public enum DeathStyle { Smooth, Star, Ripple }
     public enum MarkStyle { Badge, Star }
 
-    private static OptionItem hadouHo, nova, sniper, portal, death, mark;
+    private const string Color = "#ffd84d";
+    private static readonly string[] CannonLooks = { "ArtStyle.Cannon", "ArtStyle.Star" }, PortalLooks = { "ArtStyle.Swirl", "ArtStyle.Star", "ArtStyle.Ring" },
+        MarkLooks = { "ArtStyle.Badge", "ArtStyle.Star" };
+    private static readonly Dictionary<CustomRoles, OptionItem> looks = new();
+    private static OptionItem death;
 
-    public static HadouHoStyle HadouHo => (HadouHoStyle)(hadouHo?.GetValue() ?? 0);
-    public static NovaStyle Nova => (NovaStyle)(nova?.GetValue() ?? 0);
-    public static SniperStyle Sniper => (SniperStyle)(sniper?.GetValue() ?? 0);
-    public static PortalStyle Portal => (PortalStyle)(portal?.GetValue() ?? 0);
+    private static int LookOf(CustomRoles role) => looks.TryGetValue(role, out var o) ? o.GetValue() : 0;
+
+    public static HadouHoStyle HadouHo => HadouHoOf(CustomRoles.HadouHo);
+    public static HadouHoStyle HadouHoOf(CustomRoles role) => (HadouHoStyle)LookOf(role);
+    public static NovaStyle Nova => (NovaStyle)LookOf(CustomRoles.Nova);
+    public static SniperStyle Sniper => (SniperStyle)LookOf(CustomRoles.Sniper);
+    public static PortalStyle Portal(CustomRoles role) => (PortalStyle)LookOf(role);
+    public static MarkStyle Mark(CustomRoles role) => (MarkStyle)LookOf(role == CustomRoles.RaccoonChild ? CustomRoles.RaccoonParent : role);
     public static DeathStyle Death => (DeathStyle)(death?.GetValue() ?? 0);
-    public static MarkStyle Mark => (MarkStyle)(mark?.GetValue() ?? 0);
 
-    public static void SetupOptions()
-    {
-        TextOptionItem.Create("Head.ArtStyle", TabGroup.ModMainSettings).SetColorcode("#ffd84d").SetGameMode(CustomGameMode.All);
-        hadouHo = Make("ArtStyle.HadouHo", "HadouHo", "ArtStyle.HamoStar");
-        nova = Make("ArtStyle.Nova", "Nova", "ArtStyle.HamoStar");
-        sniper = Make("ArtStyle.Sniper", "ArtStyle.Rifle", "ArtStyle.Star", "ArtStyle.Arrow");
-        portal = Make("ArtStyle.Portal", "ArtStyle.Swirl", "ArtStyle.Star", "ArtStyle.Ring");
-        death = Make("ArtStyle.Death", "ArtStyle.Smooth", "ArtStyle.Star", "ArtStyle.Ripple");
-        mark = Make("ArtStyle.Mark", "ArtStyle.Badge", "ArtStyle.Star");
-        portal.SetGameMode(CustomGameMode.All);
-    }
+    public static void AddHadouHo(SimpleRoleInfo info) => Add(info, "ArtStyle.HadouHo", CannonLooks);
+    public static void AddNova(SimpleRoleInfo info) => Add(info, "ArtStyle.Nova", CannonLooks);
+    public static void AddSniper(SimpleRoleInfo info) => Add(info, "ArtStyle.Sniper", "ArtStyle.Rifle", "ArtStyle.Star", "ArtStyle.Arrow");
+    public static void AddPortal(SimpleRoleInfo info) => Add(info, "ArtStyle.Portal", PortalLooks);
+    public static void AddMark(SimpleRoleInfo info) => Add(info, "ArtStyle.Mark", MarkLooks);
 
-    private static OptionItem Make(string name, params string[] styles)
-        => StringOptionItem.Create(name, styles, 0, TabGroup.ModMainSettings, false).SetColorcode("#ffd84d");
+    private static void Add(SimpleRoleInfo info, string name, params string[] styles)
+        => looks[info.RoleName] = StringOptionItem.Create(info, name, styles, 0, false).SetOldKey(name).SetColorcode(Color);
+
+    public static void SetupHidePortal(CustomRoles role)
+        => looks[role] = StringOptionItem.Create("ArtStyle.Portal", PortalLooks, 0, TabGroup.ModMainSettings, false).SetParent(Options.CustomRoleSpawnChances[role])
+            .SetOldKey("ArtStyle.Portal").SetColorcode(Color).SetGameMode(CustomGameMode.VanillaHideAndSeek);
+
+    public static void SetupDeath(OptionItem parent)
+        => death = StringOptionItem.Create("ArtStyle.Death", new[] { "ArtStyle.Smooth", "ArtStyle.Star", "ArtStyle.Ripple" }, 0, TabGroup.ModMainSettings, false)
+            .SetParent(parent).SetOldKey("ArtStyle.Death").SetColorcode(Color);
 
     public static VectorArt BigStar(this VectorArt art, float x, float y, float size, string color, string inner = "#FFF")
         => art.Star(x, y, size, color).Star(x, y, size * 0.5f, inner);
 
     public static VectorArt Hoop(this VectorArt art, float width, float height, string color) => art.Glyph('°', 0f, 0f, width, height, color);
 
-    public static string PortalArt(string dark, string main, string light) => Portal switch
+    public static string PortalArt(string dark, string main, string light, CustomRoles role = CustomRoles.EvilLinker) => Portal(role) switch
     {
         PortalStyle.Star => new VectorArt().Dot(0f, 0f, 1.3f, main + "3", 0.8f).Star(0f, 0f, 1.15f, dark).Star(0f, 0f, 0.95f, main)
             .Star(0f, 0f, 0.55f, light).Star(0f, 0f, 0.22f, "#FFF")

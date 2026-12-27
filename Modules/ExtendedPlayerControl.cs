@@ -562,7 +562,6 @@ public static partial class ExtendedPlayerControl
     {
         if (!pc.IsAlive()) return false;
         if (pc.GetCustomRole().IsCCLeaderRoles()) return !CatchCat.Option.LeaderIgnoreVent.GetBool();
-        if (RuleEffects.Has(pc, "novent")) return false;
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseImpostorVentButton();
         if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksVent(pc) || HamoAddOns.NoVent(pc))) return false;
@@ -570,7 +569,6 @@ public static partial class ExtendedPlayerControl
     }
     public static bool CanUseSabotageButton(this PlayerControl pc)
     {
-        if (RuleEffects.Has(pc, "nosab")) return false;
         if (TownOfHostL.Roles.Ghost.DemonicSupporter.CanSabotage(pc)) return true;
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseSabotageButton();
         if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(pc) || HamoAddOns.NoSabotage(pc))) return false;
@@ -593,7 +591,6 @@ public static partial class ExtendedPlayerControl
         HamoAddOns.AdjustKillCooldown(player);
         TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);
-        RuleEffects.AdjustKillCooldown(player);
     }
     public static bool CanMakeMadmate(this PlayerControl player)
     {

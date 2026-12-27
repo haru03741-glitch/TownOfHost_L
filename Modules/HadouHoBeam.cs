@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using TownOfHostL.Roles.Core;
 using UnityEngine;
 using Cno = TownOfHostL.Core.CustomNetObject;
 
@@ -31,6 +32,7 @@ public sealed class HadouHoBeam
     private readonly PlayerControl owner;
     private readonly bool drawnByClientEffects;
     private ArtStyles.HadouHoStyle look;
+    private readonly CustomRoles role;
     private bool OwnDraw => drawnByClientEffects && look == ArtStyles.HadouHoStyle.Cannon;
     private Cno gate, line, ring;
     private Tint tint = Tint.From(DefaultColor);
@@ -68,8 +70,9 @@ public sealed class HadouHoBeam
 
     public bool FacingLeft => facingLeft;
 
-    public HadouHoBeam(PlayerControl owner, bool drawnByClientEffects)
+    public HadouHoBeam(PlayerControl owner, bool drawnByClientEffects, CustomRoles role = CustomRoles.HadouHo)
     {
+        this.role = role;
         this.owner = owner;
         this.drawnByClientEffects = drawnByClientEffects;
     }
@@ -174,7 +177,7 @@ public sealed class HadouHoBeam
     public void BeginCharge(int warningSize, string colorHex = DefaultColor)
     {
         End();
-        look = ArtStyles.HadouHo;
+        look = ArtStyles.HadouHoOf(role);
         tracking = false;
         if (owner == null) return;
         this.warningSize = warningSize;

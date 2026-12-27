@@ -84,6 +84,7 @@ public sealed class Sniper : RoleBase, IImpostor
         OptionCanShapeshift = BooleanOptionItem.Create(RoleInfo, OptionName.SniperCanShapeshift, true, false);
         OptionFriendlyFire = BooleanOptionItem.Create(RoleInfo, OptionName.SniperFriendlyFire, true, false);
         OptionShowRifle = BooleanOptionItem.Create(RoleInfo, OptionName.SniperShowRifle, true, false);
+        TownOfHostL.Modules.ArtStyles.AddSniper(RoleInfo);
     }
     public override void Add()
     {

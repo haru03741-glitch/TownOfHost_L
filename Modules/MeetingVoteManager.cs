@@ -141,7 +141,6 @@ public class MeetingVoteManager
         numVotes = Mistletoe.OnVote(voter, numVotes);
         numVotes = Minimum.OnVote(voter, numVotes);
         numVotes = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.VoteCount(voter, numVotes);
-        numVotes = RuleEffects.Votes(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)

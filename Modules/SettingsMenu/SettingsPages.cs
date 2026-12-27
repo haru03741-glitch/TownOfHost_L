@@ -23,10 +23,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    internal static readonly Color FreeColor = new(1f, 0.69f, 0.37f, 1f);
-    public static readonly SectionPage Free = new("freepage", () => Translator.GetString("MenuCat.Free"), () => FreeColor, FreeGroups);
-
-    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || Free.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built || ModeratorsPage.Built;
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built || ModeratorsPage.Built;
 
     public static GameOptionsMenu GameTab;
 
@@ -39,7 +36,6 @@ internal static class SettingsPages
         Game.Forget();
         Mode.Forget();
         Assign.Forget();
-        Free.Forget();
         ModePage.Forget();
         EasyPage.Forget();
         RolePage.Forget();
@@ -64,7 +60,6 @@ internal static class SettingsPages
         Game.RefreshMarks();
         Mode.RefreshMarks();
         Assign.RefreshMarks();
-        Free.RefreshMarks();
     }
 
     public static void RefreshFromOutside()
@@ -80,7 +75,6 @@ internal static class SettingsPages
         Game.RefreshFromOutside();
         Mode.RefreshFromOutside();
         Assign.RefreshFromOutside();
-        Free.RefreshFromOutside();
         ModePage.RefreshFromOutside();
         EasyPage.RefreshFromOutside();
         MenuStyle.Now?.RefreshFromOutside();
@@ -108,7 +102,7 @@ internal static class SettingsPages
             foreach (var opt in Options.CustomRoleSpawnChances.Values)
             {
                 if (opt.Tab == TabGroup.ModMainSettings || !MenuOpt.IsEnabled(opt)) continue;
-                if (MenuOpt.Of(opt).Restore((percent ?? IRandom.Instance.Next(0, 11) * 10) / 10)) changed++;
+                if (MenuOpt.Of(opt) is var o && o.Restore(o.IndexForInput((percent ?? IRandom.Instance.Next(0, 11) * 10).ToString()))) changed++;
             }
         });
         return string.Format(Translator.GetString("MenuStyle.Changed"), changed);
@@ -134,6 +128,7 @@ internal static class SettingsPages
     public static void RefreshAllSafe()
     {
         if (!AnyBuilt) return;
+        if (HoldPress.Down && OptEditor.Busy == 0) { HoldPress.Later(RefreshAllSafe); return; }
         try { RefreshAll(); }
         catch (Exception ex) { Logger.Exception(ex, "SettingsPages"); }
     }
@@ -145,7 +140,7 @@ internal static class SettingsPages
         if (item is PresetOptionItem) GameSettingMenuPatch.NotifyPresetChanged();
     }
 
-    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation", "Head.ArtStyle" };
+    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation", "Head.AbilityTrigger" };
 
     internal static List<(SectionPage.Group group, OptionItem head)> TohlSections()
     {
@@ -218,30 +213,6 @@ internal static class SettingsPages
         return list;
     }
 
-    private static bool IsFree(OptionItem head) => head != null && head.Name is "Head.FreeRules" or "Head.AbilityTrigger";
-
-    internal static List<SectionPage.Group> FreeGroups()
-    {
-        var list = new List<SectionPage.Group>();
-        int no = 0;
-        foreach (var (g, head) in TohlSections())
-        {
-            if (!IsFree(head)) continue;
-            var cur = new SectionPage.Group { Title = g.Title, Color = g.Color };
-            list.Add(cur);
-            foreach (var o in g.Opts)
-            {
-                if (o.Item.Name == "FreeRule")
-                {
-                    cur = new SectionPage.Group { Title = string.Format(Translator.GetString("FreeRule"), ++no), Color = g.Color };
-                    list.Add(cur);
-                }
-                cur.Opts.Add(o);
-            }
-        }
-        return list;
-    }
-
     private static bool IsModeOnly(OptionItem head)
         => head != null && head.GameMode != CustomGameMode.All && head.GameMode != CustomGameMode.Standard;
 
@@ -287,7 +258,7 @@ internal static class SettingsPages
         var rest = new List<SectionPage.Group>();
         foreach (var (g, head) in tohl)
         {
-            if (IsGeneral(head) || IsModeOnly(head) || IsAssign(head) || IsFree(head)) continue;
+            if (IsGeneral(head) || IsModeOnly(head) || IsAssign(head)) continue;
             if (head == Options.GameMode)
             {
                 g.Opts.RemoveAll(o => o.Item == Options.GameMode);
@@ -438,6 +409,7 @@ internal static class SettingsPagesTick
         if (!SettingsPages.AnyBuilt && !GameSettingMenuPatch.RestylePending) return;
         GameSettingMenuPatch.Tick();
         if (!SettingsPages.AnyBuilt) return;
+        HoldPress.Tick();
         TextField.Tick();
         UiFx.Tick();
         ScrollView.TickAll();
@@ -445,7 +417,6 @@ internal static class SettingsPagesTick
         SettingsPages.General.Tick();
         SettingsPages.Mode.Tick();
         SettingsPages.Assign.Tick();
-        SettingsPages.Free.Tick();
         ModePage.Tick();
         EasyPage.Tick();
         RolePage.Tick();

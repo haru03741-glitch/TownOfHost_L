@@ -39,7 +39,7 @@ internal sealed class KStyle : SharedStyle
     public override string LabelOf(int tab) => tab == StylePage.PresetTab ? Tr("MenuStyle.Preset") : tab == 1 ? Tr("MenuStyle.Game") : "TownOfHost-L";
 
     public override int CatOf(int tab) =>
-        tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab || tab == ModGameOptionsMenu.FreeTab || tab >= ModGameOptionsMenu.FirstModTab && tab < ModGameOptionsMenu.PresetTab ? General : tab;
+        tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab || tab >= ModGameOptionsMenu.FirstModTab && tab < ModGameOptionsMenu.PresetTab ? General : tab;
 
     private const int Hints = 8;
     public override string HelpOf(int tab) => tab == StylePage.PresetTab || tab == 1 ? null : Tr($"MenuStyle.KHint{UnityEngine.Random.Range(0, Hints)}");

@@ -20,6 +20,26 @@ namespace TownOfHostL
             Rule = NewRule;
         }
 
+        const float FineStep = 0.05f, FineTop = 5f;
+
+        internal bool CanWiden => LegacyRule == null && Rule.GetType() == typeof(FloatValueRule) && ValueFormat switch
+        {
+            OptionFormat.Percent => Rule.Step > 1f && OnGrid(1f),
+            OptionFormat.Multiplier => Rule.MinValue >= 0f && OnGrid(FineStep) && (Rule.Step > FineStep * 1.5f || Rule.MaxValue < FineTop),
+            _ => false,
+        };
+
+        bool OnGrid(float step) => Math.Abs(Rule.Step / step - Math.Round(Rule.Step / step)) < 0.01f;
+
+        internal void Widen()
+        {
+            LegacyRule = Rule;
+            bool percent = ValueFormat == OptionFormat.Percent;
+            float step = percent ? 1f : FineStep;
+            Stride = Math.Max(1, (int)Math.Round(LegacyRule.Step / step));
+            Rule = new FloatValueRule(LegacyRule.MinValue, percent ? LegacyRule.MaxValue : Math.Max(LegacyRule.MaxValue, FineTop), step);
+        }
+
         public override int FromLegacy(int raw)
             => LegacyRule == null ? raw : Rule.GetNearestIndex(LegacyRule.GetValueByIndex(raw));
 

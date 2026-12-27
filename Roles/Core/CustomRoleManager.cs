@@ -358,7 +358,6 @@ public static partial class CustomRoleManager
 
     private static bool IsKillBlocked(PlayerControl killer)
     {
-        if (Modules.RuleEffects.Has(killer, "nokill")) return true;
         foreach (var isBlocked in KillBlockersOthers)
         {
             try { if (isBlocked(killer)) return true; }
@@ -469,7 +468,6 @@ public static partial class CustomRoleManager
     }
     private static bool TryKillGuards(MurderInfo info)
     {
-        if (Modules.RuleEffects.Guard(info)) return true;
         foreach (var (_, tryGuard) in KillGuardsOthers)
         {
             bool guarded;

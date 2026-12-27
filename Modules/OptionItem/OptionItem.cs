@@ -387,7 +387,23 @@ namespace TownOfHostL
         }
 
         public virtual int FromLegacy(int raw) => raw;
-        public static int UpgradeLegacy(string key, int raw) => TryGetByKey(key, out var o) ? o.FromLegacy(raw) : raw;
+        public int Stride = 1;
+        internal bool Widened;
+        public int FromVersion(int raw, int version) => version <= 1 || version == 2 && Widened ? FromLegacy(raw) : raw;
+        private static readonly Dictionary<string, List<OptionItem>> oldKeys = new();
+        public static IEnumerable<string> OldKeys => oldKeys.Keys;
+        public OptionItem SetOldKey(string value) => Do(i =>
+        {
+            if (!oldKeys.TryGetValue(value, out var list)) oldKeys[value] = list = new();
+            list.Add(i);
+        });
+        public static void MoveOldKeys(Dictionary<string, int> values)
+        {
+            foreach (var (old, options) in oldKeys)
+                if (values.Remove(old, out var value))
+                    foreach (var o in options) if (o.Key != old) values.TryAdd(o.Key, value);
+        }
+        public static int UpgradeLegacy(string key, int raw, int version) => TryGetByKey(key, out var o) ? o.FromVersion(raw, version) : raw;
 
         public static void RetimeSeconds()
         {
@@ -396,6 +412,8 @@ namespace TownOfHostL
             {
                 if (o is FloatOptionItem f && f.CanRetime) f.Retime();
                 else if (o is IntegerOptionItem it && it.CanRetime) it.Retime();
+                else if (o is FloatOptionItem fw && fw.CanWiden) { fw.Widen(); o.Widened = true; }
+                else if (o is IntegerOptionItem iw && iw.CanWiden) { iw.Widen(); o.Widened = true; }
                 else continue;
                 o.DefaultValue = o.FromLegacy(o.DefaultValue);
                 o.SingleValue = o.FromLegacy(o.SingleValue);

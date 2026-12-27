@@ -1007,7 +1007,14 @@ internal sealed class RoleBrowser
         const float blurbH = 0.3f;
         string about = e.Role is CustomRoles cr ? RoleStyles.Short(cr) : e.Blurb;
         bool blurb = about.Length > 0;
-        if (blurb) col.Add(new Label(about, 1.2f) { Color = SubText, Width = SideW, MaxLines = 2, MinFontSize = 0.8f, Align = Align.Start });
+        bool words = edit && CanReword(e);
+        const float wordsW = 0.95f;
+        if (blurb)
+        {
+            var text = new Label(about, 1.2f) { Color = SubText, Width = SideW - (words ? wordsW + 0.06f : 0f), MaxLines = 2, MinFontSize = 0.8f, Align = Align.Start };
+            if (words) col.Add(new Stack(true, text, WordsButton(e, wordsW, blurbH, 1.1f)) { Gap = 0.06f, Align = Align.Start });
+            else col.Add(text);
+        }
 
         float rowW = SideW - 0.18f;
         var rows = new Stack(false) { Gap = 0.06f, Width = rowW };
@@ -1075,6 +1082,19 @@ internal sealed class RoleBrowser
 
     private static readonly Color ShareColor = new(0.25f, 0.5f, 0.85f, 1f);
 
+    internal static bool CanReword(RoleEntry e) => e?.Role is CustomRoles && GameSettingMenuPatch.Available(ModGameOptionsMenu.WordsTab);
+
+    private static Button WordsButton(RoleEntry e, float w, float h, float size)
+        => new(new Label(Tr("SettingsUI.Reword"), size) { TextAlign = TextAlignmentOptions.Center, Width = w - 0.12f, MinFontSize = 0.75f, NoWrap = true }, () => Reword(e))
+        { Size = new Vector2(w, h), Padding = new Vector2(0.04f, 0.02f), Color = WordsPage.TabColor };
+
+    internal static void Reword(RoleEntry e)
+    {
+        if (e?.Role is not CustomRoles role) return;
+        WordsPage.OpenRole(role.ToString());
+        GameSettingMenuPatch.Open(ModGameOptionsMenu.WordsTab);
+    }
+
     private static bool CanShare(RoleEntry e) => e?.Role is CustomRoles role && TownOfHostL.Modules.RoleShare.Available(role);
 
     private static Button ShareButton(RoleEntry e, float w, float h, float size)
@@ -1099,10 +1119,11 @@ internal sealed class RoleBrowser
         else if (e.Blurb.Length > 0) rows.Add(new Label(e.Blurb, 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
         if (edit)
         {
-            _resetBtn = new Button(Tr("SettingsUI.Reset"), () => ResetEntry(e), 1.35f) { Size = new Vector2(0f, 0.4f), MinSize = new Vector2(1.5f, 0.4f), Color = ResetColor(e) };
+            _resetBtn = new Button(Tr("SettingsUI.Reset"), () => ResetEntry(e), 1.35f) { Size = new Vector2(0f, 0.4f), MinSize = new Vector2(1.2f, 0.4f), Color = ResetColor(e) };
             _undoBtn = new Button(Tr("SettingsUI.Undo"), Undo, 1.35f) { Size = new Vector2(0f, 0.4f), MinSize = new Vector2(1.2f, 0.4f), Color = UndoColor };
             var btns = new Stack(true, _resetBtn, _undoBtn) { Gap = 0.1f, Align = Align.Start };
-            if (CanShare(e)) btns.Add(ShareButton(e, 2.2f, 0.4f, 1.35f));
+            if (CanShare(e)) btns.Add(ShareButton(e, 1.7f, 0.4f, 1.35f));
+            if (CanReword(e)) btns.Add(WordsButton(e, 1.2f, 0.4f, 1.35f));
             rows.Add(btns);
         }
         _editor.Watch(e.Opts);
@@ -1141,10 +1162,6 @@ internal sealed class RoleBrowser
         var modeColor = SettingsPages.ModeColor();
         foreach (var g in SettingsPages.ModeGroups())
             yield return (Join(mode, g.Title), g.Color == Color.white ? modeColor : g.Color, g.Opts);
-
-        string free = Tr("MenuCat.Free");
-        foreach (var g in SettingsPages.FreeGroups())
-            yield return (Join(free, g.Title), g.Color, g.Opts);
 
         var moderators = SettingsPages.ModeratorGroup();
         yield return (Join(Tr("MenuCat.Presets"), moderators.Title), moderators.Color, moderators.Opts);

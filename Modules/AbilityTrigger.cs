@@ -31,7 +31,7 @@ public static class AbilityTrigger
             var on = BooleanOptionItem.Create("AbilityTrigger" + k, k is Kind.Pet or Kind.Screen, Tab, false).SetColorcode("#8fd3ff").SetGameMode(CustomGameMode.Standard);
             if (k == Kind.Still)
                 optionStill = IntegerOptionItem.Create("AbilityTriggerStillTime", new(1, 60, 1), 5, Tab, false).KeepRule().SetValueFormat(OptionFormat.Seconds).SetParent(on).SetGameMode(CustomGameMode.Standard);
-            var team = StringOptionItem.Create("AbilityTriggerTeam", Teams.Select(t => "FreeRule.Team." + t).ToArray(), 0, Tab, false).SetParent(on).SetGameMode(CustomGameMode.Standard);
+            var team = StringOptionItem.Create("AbilityTriggerTeam", Teams.Select(t => "AbilityTrigger.Team." + t).ToArray(), 0, Tab, false).SetParent(on).SetGameMode(CustomGameMode.Standard);
             options[k] = (on, team);
         }
         optionButton = BooleanOptionItem.Create("AbilityTriggerButton", true, Tab, false).SetEnabled(AnyExtra).SetGameMode(CustomGameMode.Standard);
@@ -304,7 +304,7 @@ public static class AbilityTrigger
     public static string ListText()
     {
         if (options.Count == 0 || !AnyExtra() || Options.CurrentGameMode != CustomGameMode.Standard) return "";
-        var list = options.Where(o => o.Value.on.GetBool()).Select(o => o.Value.team.GetValue() == 0 ? Name(o.Key) : $"{Name(o.Key)} ({GetString("FreeRule.Team." + Teams[o.Value.team.GetValue()])})");
+        var list = options.Where(o => o.Value.on.GetBool()).Select(o => o.Value.team.GetValue() == 0 ? Name(o.Key) : $"{Name(o.Key)} ({GetString("AbilityTrigger.Team." + Teams[o.Value.team.GetValue()])})");
         return "・" + string.Format(GetString("AbilityTrigger.How"), string.Join(GetString("AbilityTrigger.Or"), list));
     }
 

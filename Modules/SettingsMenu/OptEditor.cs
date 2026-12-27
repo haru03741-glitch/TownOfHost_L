@@ -14,8 +14,8 @@ internal sealed class OptEditor
     public static readonly Color Dim = new(0.45f, 0.45f, 0.48f, 1f);
     public static readonly Color ChangedColor = new(1f, 0.72f, 0.3f, 1f);
     public const float NameW = 2.72f, ValueW = 1.25f, FontSize = 1.7f, StepW = 0.42f, RowH = 0.4f, ResetW = 0.6f;
-    private const float RepeatSeconds = 0.12f;
-    private const int ShiftStep = 5;
+    private const float RepeatSeconds = 0.08f;
+    private const int ShiftStep = 5, FastFrom = 60;
 
     private readonly List<(MenuOpt opt, Label name, Label value, CheckFace check, Button minus, Button plus, Button reset)> _rows = new();
 
@@ -56,10 +56,12 @@ internal sealed class OptEditor
     public static void Step(MenuOpt opt, int delta)
     {
         bool shift = !opt.IsToggle && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        bool fine = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        bool fast = shift || HoldPress.Fast && opt.Count / opt.Stride > FastFrom;
         Busy++;
         try
         {
-            if (opt.Step(shift ? delta * ShiftStep : delta, shift)) AfterStep(opt);
+            if (opt.Step(fast ? delta * ShiftStep : delta, shift || HoldPress.Repeating, fine)) AfterStep(opt);
         }
         finally { Busy--; }
     }
@@ -554,7 +556,11 @@ internal sealed class OptEditor
     private void Edited(MenuOpt opt)
     {
         _onChanged?.Invoke(opt);
-        if (ShownChanged()) { _onShownChanged?.Invoke(); return; }
+        if (ShownChanged() && _onShownChanged != null)
+        {
+            HoldPress.Later(_onShownChanged);
+            if (!HoldPress.Down) return;
+        }
         Refresh();
     }
 
@@ -587,8 +593,8 @@ internal sealed class OptEditor
                 continue;
             }
             value.SetText(opt.Display());
-            minus?.SetColor(opt.WrapsAround || opt.Index > 0 ? Color.white : Dim);
-            plus?.SetColor(opt.WrapsAround || opt.Index < opt.Count - 1 ? Color.white : Dim);
+            minus?.SetColor(opt.Count > 1 ? Color.white : Dim);
+            plus?.SetColor(opt.Count > 1 ? Color.white : Dim);
         }
     }
 }

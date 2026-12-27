@@ -49,6 +49,7 @@ public static partial class Options
             .SetColorcode("#f0d36a");
         DeathBurst = BooleanOptionItem.Create("DeathBurst", true, TabGroup.ModMainSettings, false)
             .SetColorcode("#f0d36a");
+        Modules.ArtStyles.SetupDeath(DeathBurst);
 
         ClientEffects = BooleanOptionItem.Create("ClientEffects", true, TabGroup.ModMainSettings, false)
             .SetColorcode("#7fefff")

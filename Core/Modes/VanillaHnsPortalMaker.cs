@@ -10,7 +10,7 @@ namespace TownOfHostL.Core.Modes;
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsPortalMaker
 {
-    private static string PortalSprite => TownOfHostL.Modules.ArtStyles.PortalArt("#206", "#B4F", "#FBF");
+    private static string PortalSprite => TownOfHostL.Modules.ArtStyles.PortalArt("#206", "#B4F", "#FBF", CustomRoles.HASPortalMaker);
     private const float MinPortalDistance = 4f;
     private const float EnterRange = 1f;
     private const float TeleportCooldown = 5f;

@@ -62,9 +62,9 @@ public sealed class Analyzer : RoleBase
 
     (int id, Vector3 pos)? ImpVentId; (int id, Vector3 pos)? CrewmateVentId; (int id, Vector3 pos)? NeutralVentId;
     ICollection<CustomRoleTypes> sendtype;
-    readonly OwnerMark impMark = OwnerMark.Badge("#F33", 'I');
-    readonly OwnerMark crewMark = OwnerMark.Badge("#8FF", 'C');
-    readonly OwnerMark neutralMark = OwnerMark.Badge("#CCC", 'N');
+    readonly OwnerMark impMark = OwnerMark.Badge("#F33", CustomRoles.Analyzer, 'I');
+    readonly OwnerMark crewMark = OwnerMark.Badge("#8FF", CustomRoles.Analyzer, 'C');
+    readonly OwnerMark neutralMark = OwnerMark.Badge("#CCC", CustomRoles.Analyzer, 'N');
     enum OptionName
     {
         AnalyzerUseto,
@@ -82,6 +82,7 @@ public sealed class Analyzer : RoleBase
         OptionUsetoImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoImpostor");
         OptionUsetoCrewmate = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoCrewmate");
         OptionUsetoNeutral = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoNeutral");
+        TownOfHostL.Modules.ArtStyles.AddMark(RoleInfo);
         OptionUsetoImpostor.ReplacementDictionary = new Dictionary<string, string> { { "%roleTypes%", Utils.GetRoleColorAndName(CustomRoles.Impostor) } };
         OptionUsetoCrewmate.ReplacementDictionary = new Dictionary<string, string> { { "%roleTypes%", Utils.GetRoleColorAndName(CustomRoles.Crewmate) } };
         OptionUsetoNeutral.ReplacementDictionary = new Dictionary<string, string> { { "%roleTypes%", $"<#cccccc>{GetString("Neutral")}</color>" } };

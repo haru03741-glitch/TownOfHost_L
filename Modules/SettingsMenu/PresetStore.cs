@@ -15,9 +15,10 @@ namespace TownOfHostL.SettingsUI;
 
 internal static class PresetStore
 {
-    private const string Header = "#TOHL-preset 2";
-    private const string HeaderV1 = "#TOHL-preset 1";
-    private static bool IsHeader(string line) => line.Trim() is Header or HeaderV1;
+    private const string Header = "#TOHL-preset 3";
+    private const string HeaderV1 = "#TOHL-preset 1", HeaderV2 = "#TOHL-preset 2";
+    private static bool IsHeader(string line) => line.Trim() is Header or HeaderV2 or HeaderV1;
+    private static int VersionOf(string line) => line.Trim() switch { HeaderV1 => 1, HeaderV2 => 2, _ => 3 };
     private const string VanillaKey = "vanilla.options";
     private const string SpawnKey = "spawn.";
     private const string DescKey = "#desc=";
@@ -278,7 +279,7 @@ internal static class PresetStore
         if (string.IsNullOrEmpty(text)) return false;
         var lines = text.Split('\n');
         if (!IsHeader(lines[0])) return false;
-        bool legacy = lines[0].Trim() == HeaderV1;
+        int version = VersionOf(lines[0]);
         for (int i = 1; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
@@ -294,9 +295,10 @@ internal static class PresetStore
             int eq = line.LastIndexOf('=');
             if (eq <= 0) continue;
             if (int.TryParse(line[(eq + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int v))
-                if (SettingCode.Unknown(line[..eq]) is { } hash && KeyOfHash(hash) is { } found) values[found] = v;
-                else values[line[..eq]] = legacy ? OptionItem.UpgradeLegacy(line[..eq], v) : v;
+                if (SettingCode.Unknown(line[..eq]) is { } hash && KeyOfHash(hash) is { } found) values[found] = OptionItem.UpgradeLegacy(found, v, version);
+                else values[line[..eq]] = OptionItem.UpgradeLegacy(line[..eq], v, version);
         }
+        OptionItem.MoveOldKeys(values);
         foreach (var key in values.Keys.ToList())
             if (OptionItem.TryGetByKey(key, out var o) && o is FilterOptionItem f)
             {
@@ -651,6 +653,7 @@ internal static class PresetStore
             _keyOfHash = new Dictionary<uint, string>();
             foreach (var o in Stored())
                 if (!_keyOfHash.TryAdd(SettingCode.Hash(o.Key), o.Key)) Logger.Warn($"コードの印が重なっています: {o.Key} と {_keyOfHash[SettingCode.Hash(o.Key)]}", "SettingCode");
+            foreach (var old in OptionItem.OldKeys) _keyOfHash.TryAdd(SettingCode.Hash(old), old);
         }
         return _keyOfHash.GetValueOrDefault(hash);
     }

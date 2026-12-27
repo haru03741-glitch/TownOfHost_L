@@ -21,14 +21,11 @@ public static class Addons
         public string Kind;
         public string Key = "";
         public string Value = "";
-        public int Index;
+        public int Index, Scale = 2;
         public string When = "", Who = "", IfRole = "", IfTeam = "";
         public float Seconds, Delay, Cooldown;
         public int Percent = 100, Uses, AliveMin, AliveMax = 99, DayMin, DayMax = 999;
         public readonly List<Step> Steps = new();
-        public bool Free;
-        public int Slot, TaskMin;
-        public string State = "", Notify = "";
     }
 
     public sealed class Step
@@ -165,7 +162,7 @@ public static class Addons
                     if (!Kinds.Contains(kind)) continue;
                     var part = new Part
                     {
-                        Kind = kind, Key = Str(p, "key"), Value = Str(p, "v"), Index = (int)Num(p, "i"),
+                        Kind = kind, Key = Str(p, "key"), Value = Str(p, "v"), Index = (int)Num(p, "i"), Scale = (int)Num(p, "s") is >= 2 and var scale ? scale : 2,
                         When = Str(p, "on"), Who = Str(p, "who"), Seconds = Mathf.Clamp((float)Num(p, "sec"), 0f, 600f),
                         Percent = Mathf.Clamp((int)Num(p, "pct", 100), 1, 100), Delay = Mathf.Clamp((float)Num(p, "delay"), 0f, 120f),
                         Cooldown = Mathf.Clamp((float)Num(p, "cool"), 0f, 600f), Uses = Mathf.Clamp((int)Num(p, "uses"), 0, 999),
@@ -297,8 +294,8 @@ public static class Addons
         bool any = false;
         foreach (var p in a.Parts.Where(p => p.Kind == "opt"))
         {
-            if (!values.ContainsKey(p.Key) || !OptionItem.TryGetByKey(p.Key, out var o) || MenuOpt.Of(o) is not { } m || p.Index < 0 || p.Index >= m.Count) { missing++; continue; }
-            values[p.Key] = p.Index;
+            if (!values.ContainsKey(p.Key) || !OptionItem.TryGetByKey(p.Key, out var o) || MenuOpt.Of(o) is not { } m || p.Index < 0 || o.FromVersion(p.Index, p.Scale) is var index && index >= m.Count) { missing++; continue; }
+            values[p.Key] = index;
             any = true;
         }
         if (any) changed += PresetStore.ApplyValues(values);

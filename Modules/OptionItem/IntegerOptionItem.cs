@@ -24,6 +24,15 @@ namespace TownOfHostL
             Rule = keepsRule ? new LimitedCountRule(LegacyRule.MinValue, LegacyRule.MaxValue) : CountValueRule.Instance;
         }
 
+        internal bool CanWiden => LegacyRule == null && !keepsRule && ValueFormat == OptionFormat.Percent && Rule.GetType() == typeof(IntegerValueRule) && Rule.Step > 1;
+
+        internal void Widen()
+        {
+            LegacyRule = Rule;
+            Stride = LegacyRule.Step;
+            Rule = new IntegerValueRule(LegacyRule.MinValue, LegacyRule.MaxValue, 1);
+        }
+
         public override int FromLegacy(int raw)
             => LegacyRule == null ? raw : Rule.GetNearestIndex(LegacyRule.GetValueByIndex(raw));
 

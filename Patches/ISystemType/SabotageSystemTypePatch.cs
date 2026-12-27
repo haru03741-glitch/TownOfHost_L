@@ -39,7 +39,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (!ModeCatalog.Current.AllowsSabotage) return false;
         if (FirstTurnMeeting.BeforeFirstMeeting) return false;
         if (IsDisabledType(nextSabotage)) return false;
-        if (Modules.RuleEffects.Has(player, "nosab")) return false;
         if (Options.DeadImpostorCannotSabotage.GetBool() && !player.IsAlive() && !Roles.Ghost.DemonicSupporter.CanSabotage(player)) return false;
         if (!CustomRoleManager.OnSabotage(player, nextSabotage))
         {

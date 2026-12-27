@@ -45,8 +45,8 @@ public static class HamoCommands
     {
         get
         {
-            var free = string.Join("\n", new[] { Modules.AbilityTrigger.ListText(), Modules.FreeRules.ListText() }.Where(t => t.Length > 0));
-            return free.Length == 0 ? RuleText : $"{(RuleText.Trim().Length > 0 ? RuleText + "\n\n" : "")}{GetString("FreeRule.Title")}\n{free}";
+            var free = Modules.AbilityTrigger.ListText();
+            return free.Length == 0 ? RuleText : $"{(RuleText.Trim().Length > 0 ? RuleText + "\n\n" : "")}<color=#8fd3ff>{GetString("Head.AbilityTrigger")}</color>\n{free}";
         }
     }
     static string RuleText

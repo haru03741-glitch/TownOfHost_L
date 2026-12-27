@@ -177,6 +177,9 @@ class BeginCrewmatePatch
         int? knownImpostors = TownOfHostL.Roles.RoleAssignManager.KnownImpostorCount(TownOfHostL.Roles.PlayerCountComposition.CountedPlayers);
         int numImpostors = knownImpostors ?? 0;
 
+        var crewTitle = role.GetCustomRoleTypes() switch { CustomRoleTypes.Crewmate => "Intro.CrewTitle", CustomRoleTypes.Impostor => "Intro.ImpostorTitle", _ => null };
+        if (crewTitle != null && IsChanged(crewTitle, EditLang)) __instance.TeamTitle.text = GetString(crewTitle, EditLang);
+
         if (!Options.ChangeIntro.GetBool())
         {
             switch (role.GetCustomRoleTypes())

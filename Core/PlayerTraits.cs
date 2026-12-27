@@ -23,9 +23,9 @@ public static class PlayerTraits
 
     public static bool LearnsExiledTeam(PlayerControl pc) => Has(pc, RoleFlags.LearnsExiledTeam);
     public static bool CannotReport(PlayerControl reporter, PlayerControl target)
-        => Modules.RuleEffects.Has(reporter, "noreport") || Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll);
+        => Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll);
     public static bool CannotPressButton(PlayerControl pc)
-        => Modules.RuleEffects.Has(pc, "nobutton") || Has(pc, RoleFlags.CannotReport) && AddOnValues.NoReportMode(pc) != AddOnValues.NoReport.Report;
+        => Has(pc, RoleFlags.CannotReport) && AddOnValues.NoReportMode(pc) != AddOnValues.NoReport.Report;
     public static bool KeepsTasksWhenDead(PlayerControl pc) => Has(pc, RoleFlags.KeepsTasksWhenDead);
     public static bool RefreshesNameOnMeetingStart(PlayerControl pc) => Has(pc, RoleFlags.RefreshesNameOnMeetingStart);
 

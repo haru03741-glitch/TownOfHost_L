@@ -39,7 +39,7 @@ public class RoomTaskAssign
     public PlainShipRoom TaskPSR;
 
     public Vector2 RoomArrow;
-    private readonly Core.OwnerMark mark = Core.OwnerMark.Badge("#FD5");
+    private readonly Core.OwnerMark mark;
 
 
 
@@ -60,6 +60,8 @@ public class RoomTaskAssign
         RoomArrow = new Vector2(50, 50);
 
         Mystate = PlayerState.GetByPlayerId(playerid);
+
+        mark = Core.OwnerMark.Badge("#FD5", Mystate?.GetNowMainRole() ?? CustomRoles.NotAssigned);
 
     }
 

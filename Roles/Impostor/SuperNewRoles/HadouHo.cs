@@ -82,6 +82,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         OptionSelfDestructOnMiss = BooleanOptionItem.Create(RoleInfo, OptionName.HadouHoSelfDestruct, false, false);
         OptionKillImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.HadouHoKillImpostor, false, false);
         OptionBeamWarning = BooleanOptionItem.Create(RoleInfo, OptionName.HadouHoBeamWarning, false, false);
+        TownOfHostL.Modules.ArtStyles.AddHadouHo(RoleInfo);
     }
 
     public override void Add()

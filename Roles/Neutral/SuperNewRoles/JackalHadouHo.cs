@@ -342,6 +342,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
         OptionKillJackal = BooleanOptionItem.Create(RoleInfo, OptionName.JackalHadouHoKillJackal, false, false);
         OptionBeamWarning = BooleanOptionItem.Create(RoleInfo, OptionName.JackalHadouHoBeamWarning, false, false);
+        TownOfHostL.Modules.ArtStyles.AddHadouHo(RoleInfo);
 
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, true, false);
 
@@ -445,7 +446,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-        beam = new HadouHoBeam(Player, drawnByClientEffects: false);
+        beam = new HadouHoBeam(Player, drawnByClientEffects: false, CustomRoles.JackalHadouHo);
     }
 
 

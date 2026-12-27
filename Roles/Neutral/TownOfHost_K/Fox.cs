@@ -79,6 +79,7 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
         OptionEngVentInmaxtime = FloatOptionItem.Create(RoleInfo, StringNames.EngineerInVentCooldown, new(0.5f, 30, 0.5f), 3, false).SetValueFormat(OptionFormat.Seconds);
         OptionTellDie = BooleanOptionItem.Create(RoleInfo, OptionName.FoxTellDie, false, false);
         OptionNoticeRoomTask = BooleanOptionItem.Create(RoleInfo, OptionName.FoxNoticeRoomTask, true, false);
+        TownOfHostL.Modules.ArtStyles.AddMark(RoleInfo);
         ObjectOptionitem.Create(RoleInfo, "FoxMeterSetting", true, null);
         OptionMeterCount = FloatOptionItem.Create(RoleInfo, OptionName.FoxMeterCount, new(5, 1200, 5), 60, false).SetValueFormat(OptionFormat.Seconds);
         OptionDistance = FloatOptionItem.Create(RoleInfo, OptionName.FoxMeterDistance, new(0.5f, 5f, 0.25f), 1.25f, false).SetValueFormat(OptionFormat.Multiplier);

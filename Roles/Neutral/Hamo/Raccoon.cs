@@ -241,6 +241,7 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
         OptionChildKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.RaccoonChildKillCooldown, new(0f, 180f, 0.5f), 35f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionChildKillOnMeetingIfGrabbing = BooleanOptionItem.Create(RoleInfo, OptionName.RaccoonChildKillOnMeetingIfGrabbing, false, false);
+        TownOfHostL.Modules.ArtStyles.AddMark(RoleInfo);
     }
 
     public static float ChildKillCooldown => OptionChildKillCooldown?.GetFloat() ?? 35f;

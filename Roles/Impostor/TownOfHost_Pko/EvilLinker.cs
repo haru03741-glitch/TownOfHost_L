@@ -114,6 +114,8 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
             new(1f, 60f, 1f), 10f, false).SetValueFormat(OptionFormat.Seconds);
 
+        TownOfHostL.Modules.ArtStyles.AddPortal(RoleInfo);
+
     }
 
 

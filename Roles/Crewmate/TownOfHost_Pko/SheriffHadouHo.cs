@@ -111,6 +111,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         OptionBeamUnlockTask = IntegerOptionItem.Create(RoleInfo,
             OptionName.SheriffHadouHoBeamUnlockTask,
             new(0, 10, 1), 0, false).SetValueFormat(OptionFormat.Pieces);
+        TownOfHostL.Modules.ArtStyles.AddHadouHo(RoleInfo);
         SaruWarningOption.AddTo(RoleInfo);
     }
 
@@ -125,7 +126,7 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         killerMask.Clear();
         nowcool = Cooldown;
         LastCooltime = (int)Cooldown;
-        beam = new HadouHoBeam(Player, drawnByClientEffects: false);
+        beam = new HadouHoBeam(Player, drawnByClientEffects: false, CustomRoles.SheriffHadouHo);
     }
 
     public override void OnDestroy()

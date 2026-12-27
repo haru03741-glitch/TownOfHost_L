@@ -31,8 +31,8 @@ public class MenuOpt
     public virtual int Count => Item switch
     {
         BooleanOptionItem => 2,
-        IntegerOptionItem i => (i.Rule.MaxValue - i.Rule.MinValue) / i.Rule.Step + 1,
-        FloatOptionItem f => (int)((f.Rule.MaxValue - f.Rule.MinValue) / f.Rule.Step) + 1,
+        IntegerOptionItem i => i.Rule.MaxIndex + 1,
+        FloatOptionItem f => f.Rule.MaxIndex + 1,
         StringOptionItem s => s.Selections.Length,
         PresetOptionItem => OptionItem.NumPresets,
         _ => 1,
@@ -44,7 +44,8 @@ public class MenuOpt
         || Commands == null && Item is StringOptionItem { Selections: { Length: 2 } sel } && sel[0] == BooleanOptionItem.TEXT_false && sel[1] == BooleanOptionItem.TEXT_true;
     public virtual bool IsText => Item is TextOptionItem;
     public virtual bool Fixed => Item.IsFixValue || OptionItem.HasRemoteValues && Modules.SettingCommand.HostOnly(Item.Key);
-    public virtual bool WrapsAround => Item is BooleanOptionItem or StringOptionItem or PresetOptionItem;
+    public virtual int Stride => Item?.Stride ?? 1;
+    private int Lowest => Item is IntegerOptionItem { Rule: LimitedCountRule r } ? r.Lowest : 0;
 
     public virtual string Display() => Commands?.Summary ?? Item.GetString();
 
@@ -106,12 +107,19 @@ public class MenuOpt
 
     protected virtual void Write(int index) => Item.SetValue(index);
 
-    public bool Step(int delta, bool clamp = false)
+    public bool Step(int delta, bool clamp = false, bool fine = false)
     {
         if (Fixed || IsText || Commands != null) return false;
         Sync();
-        int n = Count, before = Index;
-        int next = WrapsAround && !clamp ? ((before + delta) % n + n) % n : Math.Clamp(before + delta, 0, n - 1);
+        int top = Count - 1, low = Lowest, before = Index, next = before, stride = fine ? 1 : Stride;
+        for (int i = Math.Abs(delta); i > 0; i--)
+        {
+            next = delta > 0 ? (next / stride + 1) * stride : ((next + stride - 1) / stride - 1) * stride;
+            if (next > top) next = before < top || clamp ? top : low;
+            else if (next < low) next = before > low || clamp ? low : top;
+            else continue;
+            break;
+        }
         if (next == before) return false;
         Write(next);
         return true;

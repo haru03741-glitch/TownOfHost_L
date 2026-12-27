@@ -1,5 +1,6 @@
 // Based on https://github.com/haru03741-glitch/More-Roles-Plus src/UI/TextField.cs (GPL-3.0)
 using System;
+using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
 using TMPro;
@@ -24,6 +25,11 @@ internal sealed class TextField : Widget
 
     private static readonly Color Field = new(0.07f, 0.075f, 0.095f, 1f), Edge = new(0.24f, 0.26f, 0.32f, 1f), EdgeFocus = new(0f, 0.9f, 0.46f, 1f);
     private const float Pad = 0.12f;
+
+    private readonly TextEdit _edit = new();
+    private int _from;
+    private string _drawn;
+    private readonly List<(int shown, int value)> _map = new();
 
     private static TextField _focused;
     private static bool _clickedField;
@@ -98,14 +104,81 @@ internal sealed class TextField : Widget
     public void Focus()
     {
         _clickedField = true;
-        if (_focused == this) return;
+        if (_focused == this)
+        {
+            if (!Platform.TextInput.CarriesEditKeys) PlaceAtMouse(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            return;
+        }
         var old = _focused;
         _focused = this;
         old?.Refresh();
         old?.OnBlur?.Invoke();
         Platform.TextInput.Begin(Selected ? "" : Value, Multiline);
         Input.imeCompositionMode = IMECompositionMode.On;
+        _edit.MaxLength = MaxLength;
+        _edit.Multiline = Multiline;
+        if (!Selected && !Platform.TextInput.CarriesEditKeys && Value.Length > 0)
+        {
+            _edit.Reset(Value);
+            PlaceAtMouse(false);
+        }
+        else _edit.Reset(Value, Selected);
+        Selected = false;
         Refresh();
+    }
+
+    internal TextEdit Edit => _edit;
+
+    internal void Edited()
+    {
+        Value = _edit.Text;
+        OnChange?.Invoke(Value);
+        Refresh();
+    }
+
+    private void PlaceAtMouse(bool extend)
+    {
+        var cam = Camera.main;
+        if (!cam || !_text) return;
+        if (IndexAt(cam.ScreenToWorldPoint(Input.mousePosition)) is { } at) _edit.Place(at, extend);
+        _drawn = null;
+        Refresh();
+    }
+
+    internal int? IndexAt(Vector3 world)
+    {
+        if (_map.Count == 0) return null;
+        try
+        {
+            _text.ForceMeshUpdate();
+            var at = _text.transform.InverseTransformPoint(world);
+            var info = _text.textInfo;
+            int best = -1;
+            float bestLine = float.MaxValue, bestX = float.MaxValue;
+            bool right = false;
+            int m = 0;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var c = info.characterInfo[i];
+                while (m < _map.Count && _map[m].shown < c.index) m++;
+                if (m >= _map.Count) break;
+                if (_map[m].shown != c.index) continue;
+                var line = info.lineInfo[c.lineNumber];
+                float dy = at.y > line.ascender ? at.y - line.ascender : at.y < line.descender ? line.descender - at.y : 0f;
+                float mid = (c.origin + c.xAdvance) / 2f, dx = Math.Abs(at.x - mid);
+                if (dy > bestLine + 0.001f || Math.Abs(dy - bestLine) <= 0.001f && dx >= bestX) continue;
+                bestLine = dy;
+                bestX = dx;
+                best = _map[m].value;
+                right = at.x > mid && Value[best] != '\n';
+            }
+            return best < 0 ? null : best + (right ? 1 : 0);
+        }
+        catch (Exception e)
+        {
+            Logger.Warn($"押した字の場所が分かりません: {e.Message}", "TextField");
+            return null;
+        }
     }
 
     public static int CancelledFrame { get; private set; } = -1;
@@ -123,6 +196,8 @@ internal sealed class TextField : Widget
     public void Set(string v)
     {
         Value = Clip(v ?? "");
+        _edit.Sync(Value);
+        _drawn = null;
         Refresh();
         OnChange?.Invoke(Value);
     }
@@ -145,26 +220,83 @@ internal sealed class TextField : Widget
         if (Value.Length == 0 && comp.Length == 0 && !focused)
         {
             _text.text = $"<color=#7E8592>{Escape(Hint)}</color>";
+            _drawn = null;
+            _map.Clear();
             return;
         }
         bool caret = focused && (int)(Time.realtimeSinceStartup * 2f) % 2 == 0;
-        string tail = (comp.Length > 0 ? $"<u><color=#FFE082>{Escape(comp)}</color></u>" : "") + (caret ? "<color=#00E676>|</color>" : "<alpha=#00>|");
-        string body = Value;
+        string mark = !focused ? "" : caret ? "<color=#00E676>|</color>" : "<alpha=#00>|<alpha=#FF>";
+        string state = $"{focused}\n{_edit.Caret}\n{_edit.Mark}\n{comp}\n{mark}\n{Value}";
+        if (state == _drawn) return;
+        _drawn = state;
+        string tail = (comp.Length > 0 ? $"<u><color=#FFE082>{Escape(comp)}</color></u>" : "") + mark;
         float w = Size.x - Pad * 2f, h = Size.y - Pad * 1.2f;
-        if (Selected && focused && comp.Length == 0)
+        int at = focused ? Math.Min(_edit.Caret, Value.Length) : 0;
+        bool Fits(int from, int to) => !Overflow(Compose(from, at, to, tail, false), w, h);
+        if (Fits(0, Value.Length)) { _from = 0; Show(0, at, Value.Length, tail); return; }
+        if (!focused) { Show(0, 0, Last(0, 0, Value.Length, Fits), tail); return; }
+        if (Multiline)
         {
-            _text.text = $"<mark=#00E67666>{Escape(body)}</mark>" + tail;
-            return;
+            _from = 0;
+            while (_from < at && !Fits(_from, at))
+            {
+                int line = Value.IndexOf('\n', _from, at - _from);
+                _from = line >= 0 ? line + 1 : Math.Min(_from + 20, at);
+            }
         }
-        string shown = Escape(body) + tail;
-        _text.text = shown;
-        int cut = 0;
-        while (cut < body.Length && Overflow(shown, w, h))
+        else
         {
-            cut += Math.Max(1, (body.Length - cut) / 8);
-            shown = "…" + Escape(body.Substring(Math.Min(cut, body.Length))) + tail;
+            if (_from >= at) _from = Math.Max(0, at - 4);
+            _from = First(_from, at, i => Fits(i, at));
+            if (Fits(_from, Value.Length)) _from = First(0, _from, i => Fits(i, Value.Length));
         }
-        _text.text = shown;
+        Show(_from, at, Last(_from, at, Value.Length, Fits), tail);
+    }
+
+    private static int First(int low, int high, Func<int, bool> fits)
+    {
+        while (low < high)
+        {
+            int mid = (low + high) / 2;
+            if (fits(mid)) high = mid;
+            else low = mid + 1;
+        }
+        return low;
+    }
+
+    private static int Last(int from, int low, int high, Func<int, int, bool> fits)
+    {
+        while (low < high)
+        {
+            int mid = (low + high + 1) / 2;
+            if (fits(from, mid)) low = mid;
+            else high = mid - 1;
+        }
+        return low;
+    }
+
+    private void Show(int from, int at, int to, string tail) => _text.text = Compose(from, at, to, tail, true);
+
+    private string Compose(int from, int at, int to, string tail, bool map)
+    {
+        bool focused = tail.Length > 0, range = focused && _edit.HasRange;
+        int selFrom = range ? _edit.From : -1, selTo = range ? _edit.To : -1;
+        if (map) _map.Clear();
+        var sb = new StringBuilder();
+        if (from > 0) sb.Append('…');
+        for (int i = from; i <= to; i++)
+        {
+            if (i == selTo) sb.Append("</mark>");
+            if (i == at && focused) sb.Append(tail);
+            if (range && (i == selFrom || i == from && from > selFrom && from < selTo)) sb.Append("<mark=#00E67666>");
+            if (i == to) break;
+            if (map) _map.Add((sb.Length, i));
+            sb.Append(Value[i]);
+            if (Value[i] == '<') sb.Append('\u200B');
+        }
+        if (range && to < selTo) sb.Append("</mark>");
+        if (to < Value.Length) sb.Append('…');
+        return sb.ToString();
     }
 
     private bool Overflow(string s, float w, float h)
@@ -185,42 +317,10 @@ internal sealed class TextField : Widget
         if (Input.GetMouseButtonDown(0)) _clickedField = false;
 
         if (f.OnCancel != null && Input.GetKeyDown(KeyCode.Escape)) { CancelledFrame = Time.frameCount; f.OnCancel(); return; }
-        bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-        string v = f.Value;
-        bool changed = false, submit = false;
-        if (f.Selected)
+        f._edit.Sync(f.Value);
+        if (f._edit.Frame(f.Multiline, out bool submit))
         {
-            string typed = Platform.TextInput.Frame.Replace("\r", "").Replace("\n", "");
-            if ((ctrl && Input.GetKeyDown(KeyCode.V)) || typed.Length > 0 || !string.IsNullOrEmpty(Input.compositionString))
-            {
-                f.Selected = false;
-                v = "";
-                changed = true;
-            }
-        }
-        if (ctrl && Input.GetKeyDown(KeyCode.V))
-        {
-            v += GUIUtility.systemCopyBuffer ?? "";
-            changed = true;
-        }
-        else
-        {
-            var sb = new StringBuilder(v);
-            foreach (char c in Platform.TextInput.Frame)
-            {
-                if (c == '\b') { if (sb.Length > 0) sb.Length--; changed = true; }
-                else if (c == '\n' || c == '\r')
-                {
-                    if (f.Multiline && !ctrl) { sb.Append('\n'); changed = true; }
-                    else submit = true;
-                }
-                else if (!char.IsControl(c)) { sb.Append(c); changed = true; }
-            }
-            v = sb.ToString();
-        }
-        if (changed)
-        {
-            f.Value = f.Clip(v);
+            f.Value = f._edit.Text;
             f.OnChange?.Invoke(f.Value);
         }
         f.Refresh();

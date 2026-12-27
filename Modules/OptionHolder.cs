@@ -623,6 +623,7 @@ public static partial class Options
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASFox, customGameMode: CustomGameMode.VanillaHideAndSeek);
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASTroll, customGameMode: CustomGameMode.VanillaHideAndSeek);
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASPortalMaker, customGameMode: CustomGameMode.VanillaHideAndSeek);
+        Modules.ArtStyles.SetupHidePortal(CustomRoles.HASPortalMaker);
         SetupRoleOptions(TabGroup.ModMainSettings, CustomRoles.HASMimic, customGameMode: CustomGameMode.VanillaHideAndSeek);
         VanillaHnsMimicDuration = IntegerOptionItem.Create("VanillaHnsMimicDuration", new(3, 20, 1), 8, TabGroup.ModMainSettings, false).SetParent(CustomRoleSpawnChances[CustomRoles.HASMimic])
             .SetValueFormat(OptionFormat.Seconds)
@@ -638,7 +639,6 @@ public static partial class Options
         //CatchCat.Option.SetupCustomOption();
 
         AbilityTrigger.SetupCustomOption();
-        FreeRules.SetupCustomOption();
 
         TextOptionItem.Create("Head.Map", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.All);
         ShowNextSpawn = BooleanOptionItem.Create("ShowNextSpawn", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.All);
@@ -1078,8 +1078,6 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
-
-        Modules.ArtStyles.SetupOptions();
 
         // 入室の確認 (BAN・禁止名・フレンドコード) とロビーキルの検出は本編のかくれんぼの間も動くので、かくれんぼの画面にも出す
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);

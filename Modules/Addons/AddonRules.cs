@@ -8,10 +8,10 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-public static partial class AddonRules
+public static class AddonRules
 {
     private const string Tag = "AddonRules";
-    private const float MinTimer = 10f, MinGap = 1f;
+    private const float MinTimer = 10f, MinGap = 1f, SettleSeconds = 1.2f;
     private static readonly HashSet<string> Personal = new() { "task", "kill", "vent", "pet", "alltask", "sabotage", "shake", "still", "touch", "key", "exitvent" };
     private static List<Addons.Part> rules = new();
     private static readonly Dictionary<(Addons.Part, byte), float> firedAt = new();
@@ -28,9 +28,7 @@ public static partial class AddonRules
         used.Clear();
         speedAt.Clear();
         rules = Addons.Active.SelectMany(a => a.Parts).Where(p => p.Kind == "rule" && p.Steps.Count > 0).ToList();
-        rules.AddRange(FreeRules.Build());
-        InitFree();
-        if (rules.Count > 0) Logger.Info($"アドオンの仕掛け: {rules.Count} 個 (うち自由ルール {rules.Count(r => r.Free)} 個)", Tag);
+        if (rules.Count > 0) Logger.Info($"アドオンの仕掛け: {rules.Count} 個", Tag);
     }
 
     private static bool Ready => rules.Count > 0 && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && Options.CurrentGameMode == CustomGameMode.Standard;
@@ -38,7 +36,6 @@ public static partial class AddonRules
     public static void OnGameStart()
     {
         if (!Ready) return;
-        StartFree();
         Fire("start", null);
         foreach (var r in rules.Where(r => r.When == "timer" && r.Seconds < 9999f)) Arm(r, game);
     }
@@ -63,7 +60,6 @@ public static partial class AddonRules
         ventNow = vent;
         foreach (var r in rules)
             if (r.When == when) Try(r, self, other);
-        AfterFire(when);
     }
 
     private static void WaitRound(int id, int left) => _ = new LateTask(() =>
@@ -82,7 +78,7 @@ public static partial class AddonRules
         {
             if (!Meets(r, self)) return;
             var key = (r, Personal.Contains(r.When) && self ? self.PlayerId : byte.MaxValue);
-            if (firedAt.TryGetValue(key, out var at) && Time.time - at < (r.Free && !Personal.Contains(r.When) ? r.Cooldown : Math.Max(r.Cooldown, MinGap))) return;
+            if (firedAt.TryGetValue(key, out var at) && Time.time - at < Math.Max(r.Cooldown, MinGap)) return;
             if (r.Uses > 0 && used.GetValueOrDefault(key) >= r.Uses) return;
             if (r.Percent < 100 && rnd.Next(100) >= r.Percent) return;
             firedAt[key] = Time.time;
@@ -115,7 +111,7 @@ public static partial class AddonRules
         if (r.IfRole.Length > 0 && !(self && HasRole(self, r.IfRole))) return false;
         if (r.IfTeam.Length > 0 && !(self && InTeam(self, r.IfTeam))) return false;
         int alive = Main.AllAlivePlayerControls.Count(), day = MeetingStates.Day;
-        return alive >= r.AliveMin && alive <= r.AliveMax && day >= r.DayMin && day <= r.DayMax && (!r.Free || MeetsFree(r));
+        return alive >= r.AliveMin && alive <= r.AliveMax && day >= r.DayMin && day <= r.DayMax;
     }
 
     private static bool HasRole(PlayerControl pc, string key) => Addons.TryRole(key, out var role) && pc.Is(role);
@@ -129,7 +125,6 @@ public static partial class AddonRules
 
     private static void Run(Addons.Part r, PlayerControl self, PlayerControl other)
     {
-        if (r.Free) { RunFree(r, self, other); return; }
         for (int i = 0; i < r.Steps.Count; i++)
         {
             var s = r.Steps[i];
@@ -140,12 +135,12 @@ public static partial class AddonRules
 
     private static void Do(Addons.Part r, int index, Addons.Step s, PlayerControl self, PlayerControl other)
     {
-        var targets = picked ?? Targets(s.Who.Length > 0 ? s.Who : r.Who, self, other);
-        if (picked == null && s.OnlyRole.Length > 0) targets = targets.Where(p => HasRole(p, s.OnlyRole)).ToList();
+        var targets = Targets(s.Who.Length > 0 ? s.Who : r.Who, self, other);
+        if (s.OnlyRole.Length > 0) targets = targets.Where(p => HasRole(p, s.OnlyRole)).ToList();
         if (s.OnlyTeam.Length > 0) targets = targets.Where(p => InTeam(p, s.OnlyTeam)).ToList();
         bool noTarget = s.Do is "lights" or "sabotage" or "fix";
         if (!noTarget && targets.Count == 0) return;
-        if (r != null) Logger.Info($"仕掛け: {r.When} → {s.Do} ({targets.Count} 人)", Tag);
+        Logger.Info($"仕掛け: {r.When} → {s.Do} ({targets.Count} 人)", Tag);
         if (s.Do == "say") { Say(s, targets, self, other, s.Who.Length > 0 ? s.Who : r.Who); return; }
         if (s.Do == "kcd") { foreach (var pc in targets) if (pc.IsAlive()) pc.SetKillCooldown(Math.Max(s.Number, 1f)); return; }
         if (!GameStates.IsInTask || GameStates.IsMeeting || GameStates.InMeetingWindow) return;
