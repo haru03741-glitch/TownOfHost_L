@@ -192,7 +192,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
     public bool CanUseKillButton() => Player.IsAlive() && appointMode && !hasAppointed;
 
-    // タスクはクルーの勝ちに数えるので、任命モード (本人の画面で Impostor) のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
     bool IKiller.GhostDoesTasks => true;
 
     public bool CanUseSabotageButton() => false;
@@ -362,7 +361,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
 
 
-    // 任命の押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (!Is(info.AttemptKiller) || info.IsSuicide) return true;
@@ -392,8 +390,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
         {
 
             appointMode = false;
-            // 本人の画面で Impostor のままキルされると、本編が本人の画面でインポスターの幽霊にしてタスクが消える。
-            // ApplyModeDesync は死者には送らないので、ここでクルーの幽霊を送り直す
             killerMask.Clear();
             if (!Player.Data.Disconnected) RoleView.SendIfChanged(Player, Player, RoleTypes.CrewmateGhost);
             return;
@@ -450,7 +446,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
         {
             spawnWaitTimer += Time.fixedDeltaTime;
-            // 待機が明けた時に、名前の下の案内を「待機」から切り替える (任命の待ち時間が短い設定では、ほかに出し直す所が無い)
             if (spawnWaitTimer >= 3f) Utils.NotifyRoles(SpecifySeer: player);
         }
 
@@ -599,7 +594,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
 
 
-    // 任命を設定の送信先へチャットで知らせる (前の役職は書かない)
     private void SendAppointNotice(PlayerControl target)
     {
         var to = NotifyTargetOptions[NotifyTarget.GetValue()];
@@ -622,8 +616,6 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
 
 
-        // 任命モードの間は本人の画面で本人が Impostor になるので、本人の画面でキル系の役職に見える人を科学者に見せる
-        // (仲間に見えるとキルのボタンで任命できない)
         if (toAppointMode) killerMask.Hide(Player, includeHost: true);
         RoleView.SendIfChanged(Player, Player, toAppointMode ? RoleTypes.Impostor : RoleTypes.Engineer);
         if (!toAppointMode) killerMask.Restore(Player);

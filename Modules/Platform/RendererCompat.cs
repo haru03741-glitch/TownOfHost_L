@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Platform;
 
-/// <summary>
-/// 描かないだけの印 (<c>Renderer.forceRenderingOff</c>) の代わり。Android の本編の Unity にはこの口が無い。
-/// Android では <c>enabled</c> を下ろし、自分で下ろした物だけを覚えて戻す (ほかの処理が下ろした物は戻さない)。
-/// </summary>
 public static class RendererCompat
 {
 #if ANDROID
@@ -15,10 +11,6 @@ public static class RendererCompat
     static readonly Dictionary<IntPtr, Renderer> selfManaged = new();
 #endif
 
-    /// <summary>
-    /// 自分で enabled を切り替える Renderer (チェックの印など)。Android では間引かない
-    /// (隠している間に持ち主が表示を変えると、戻した時に古い表示が出るため)
-    /// </summary>
     public static void SelfManaged(Renderer r)
     {
 #if ANDROID
@@ -26,12 +18,6 @@ public static class RendererCompat
 #endif
     }
 
-    /// <summary>
-    /// root の中の字の本体 (TextMeshPro の Renderer) を、Android では間引かないようにする。
-    /// 日本語などの代わりのフォントの字は、TMP が初めて描く時に子 (TMP SubMesh) を作って載せる。
-    /// 本体の enabled を下ろしている間に作られた子は止まったまま生まれ、こちらが下ろした覚えも無いので、
-    /// 見える所へ来ても戻らない。子の方は今まで通り間引く
-    /// </summary>
     public static void KeepTexts(Transform root)
     {
 #if ANDROID
@@ -56,7 +42,6 @@ public static class RendererCompat
 #endif
     }
 
-    /// <summary>壊された Renderer の覚えを捨てる (中身を作り直した時に呼ぶ)</summary>
     public static void Prune()
     {
 #if ANDROID

@@ -22,24 +22,16 @@ namespace TownOfHostL
         {
             try
             {
-                // 設定は起動時にメインスレッドで読み込み終わっている。ここで待っても (メインスレッドを止めるだけで)
-                // 読み込みは進まないので、終わっていなければ記録だけ残す
                 if (!Options.IsLoaded) Logger.Warn("設定の読み込みが完了していない状態で部屋に入りました", "OnGameJoined");
 
                 Logger.Info($"{__instance?.GameId}に参加 (公式サーバー: {Modules.Net.OfficialServer.IsActive})", "OnGameJoined");
                 Main.playerVersion = new Dictionary<byte, PlayerVersion>();
-                // 試合の途中で部屋を抜けた時に残った、人ごとの設定の送り手を捨てる
-                // (試合の終わりを通らないので、ロビーの設定を全員へ送る送り手が無いままになる)
                 GameOptionsSender.AllSenders.Clear();
                 GameOptionsSender.AllSenders.Add(new NormalGameOptionsSender());
-                // 試合の後のロビー戻りでも OnGameJoined は来る。部屋に入り直すまで覚える物は、別の部屋の時だけ消す
                 bool newRoom = Modules.RoomChange.IsNew;
                 Modules.WelcomeMessage.OnGameJoined(newRoom);
                 if (newRoom) Modules.RoomRules.OnGameJoined();
                 OnPlayerLeftPatch.ResetHandled();
-                // 客の版は送らない (客の間は本編の客のまま動くので、ホストが知る必要が無い。
-                // 古い版の TOHL のホストは版の違う客がいると開始を止めるため)
-                // 本編のかくれんぼの間は送らない (TOHL を入れた客に、役職の届かない TOHL の画面を出させない)
                 if (__instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) { try { RPC.RpcVersionCheck(); } catch { } }
                 try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch { }
 
@@ -56,8 +48,7 @@ namespace TownOfHostL
                 Modules.LobbyShapeshift.OnGameJoined();
                 Modules.Blacklist.OnGameJoined();
                 try { ErrorText.Instance.Clear(); } catch { }
-                // 通常モードの設定の書き戻し (本編のかくれんぼの部屋では通常モードの設定に触らない)
-                if (AmongUsClient.Instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) //以下、ホストのみ実行
+                if (AmongUsClient.Instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
                 {
                     if (Main.NormalOptions != null && Main.NormalOptions.KillCooldown == 0f)
                         Main.NormalOptions.KillCooldown = Main.LastKillCooldown.Value;
@@ -95,12 +86,10 @@ namespace TownOfHostL
             try
             {
                 Logger.Info($"切断(理由:{reason}:{stringReason}, ping:{__instance?.Ping})", "Session");
-                // ホスト自身が部屋から切れた (自分で抜けた時以外)。公式鯖の送りすぎ (Hacking) などはここに出る
                 if (reason is not DisconnectReasons.ExitGame and not DisconnectReasons.Destroy)
                     Incidents.Add(reason == DisconnectReasons.Hacking ? Incidents.Kind.AntiCheat : Incidents.Kind.Server,
                         string.Format(Translator.GetString("Incident.HostDisconnected"), reason), $"{stringReason}・ping {__instance?.Ping}");
 
-                // 終了の送信が失敗しても役職の後始末は必ず行う。本編のかくれんぼの試合は本編に任せる
                 try
                 {
                     if (AmongUsClient.Instance.AmHost && GameStates.InGame && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
@@ -117,7 +106,6 @@ namespace TownOfHostL
             {
                 Logger.Warn($"DisconnectInternalPatch.Prefix failed: {ex.Message}", "DisconnectInternalPatch");
             }
-            // 試合の途中で抜けると試合の終わりを通らない。ホスト用に組んだ設定を部屋の設定として残さない
             try { RoomOptions.Exit("切断"); }
             catch (Exception ex)
             {
@@ -138,11 +126,8 @@ namespace TownOfHostL
                 Modules.Net.NetTrace.OnJoined(client);
                 CheckJoiner(client);
                 Modules.LobbyShapeshift.OnPlayerJoined();
-                // 版の確認は通常モードの間だけ (本編のかくれんぼの間は送らない。部屋に入った時と同じ)
                 if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 try { RPC.RpcVersionCheck(); } catch { }
-                // 入った直後の版は、入った人の側でホストの PlayerControl がまだ出来ておらず捨てられることがある。
-                // TOHL を入れた客は客の間は電文を送らないので、ホストから出来た頃にもう一度送る
                 if (AmongUsClient.Instance.AmHost)
                     _ = new LateTask(() => { try { if (GameStates.IsLobby) RPC.RpcVersionCheck(); } catch { } }, 2f, "VersionCheckAfterJoin");
             }
@@ -175,13 +160,10 @@ namespace TownOfHostL
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class OnPlayerLeftPatch
     {
-        // 試合開始の読み込み待ちで本編が客を ClientTimeout で切ると、同じ接続の OnPlayerLeft が 2 回来る。
-        // 2 回目は Character が外れた後なので、処理済みの接続は飛ばす。接続 ID は部屋の中で使い回されない。
         static readonly HashSet<int> handledClientIds = new();
 
         public static void ResetHandled() => handledClientIds.Clear();
 
-        /// <summary>抜けた接続の PlayerId。Character が外れていても GameData の ClientId から引く。見つからなければ null。</summary>
         static byte? ResolvePlayerId(ClientData data)
         {
             if (data.Character != null) return data.Character.PlayerId;
@@ -214,7 +196,6 @@ namespace TownOfHostL
                 if (data != null && ResolvePlayerId(data) is byte leftId) Utils.ForgetReplyRest(leftId);
             }
             catch (Exception ex) { Logger.Warn($"返事の続きを捨てられませんでした: {ex.Message}", "OnPlayerLeftPatch"); }
-            // 変な抜け方 (公式鯖のアンチチート・時間切れ・エラーなど) を出来事の控えに残す (同じ接続の 2 回目は残さない)
             try
             {
                 if (data != null && __instance.AmHost && !handledClientIds.Contains(data.Id))
@@ -238,14 +219,11 @@ namespace TownOfHostL
                 }
                 else if (ResolvePlayerId(data) is not byte playerId)
                 {
-                    // ロビーで、キャラクターが割り当たる前に抜けた接続。記録する状態が無い
                     if (AmongUsClient.Instance.IsGameStarted) isFailure = true;
                     Logger.Warn($"退出者のプレイヤーが見つからない(ClientID:{data.Id})", nameof(OnPlayerLeftPatch));
                 }
                 else
                 {
-                    // 試合の開始からイントロまでの間 (IsInGame がまだ false) に抜けた人も、試合中の離脱として扱う。
-                    // 本編のかくれんぼの試合には TOHL の役職が無い (前の通常モードの試合の状態が残っているだけ) ので見ない
                     if (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive
                         && (GameStates.IsInGame || AmongUsClient.Instance.IsGameStarted)
                         && PlayerState.GetByPlayerId(playerId) is PlayerState state)
@@ -261,17 +239,12 @@ namespace TownOfHostL
                         }
                         if (wasAlive) LoverPair.OnDisconnected(playerId);
                         if (wasAlive) GameLog.OnDisconnected(playerId);
-                        // 生きていた人は死因を「切断」にして死なせる (止められたキルの前書きなどで死因が残っていても、生存者に数え続けない)。
-                        // 死んでいた人の死因はそのまま
                         if (wasAlive) state.SetDead(CustomDeathReason.Disconnected);
                         if (GameData.Instance != null && GameData.Instance.GetPlayerById(playerId) is NetworkedPlayerInfo info)
                             AntiBlackout.OnDisconnect(info);
-                        // 死んでいた人が抜けた時は SetDead を通らない
                         if (!wasAlive) Modules.Net.SoloExile.OnHeadcountChanged();
                         PlayerGameOptionsSender.RemoveSender(playerId);
                         if (wasAlive) Modules.AutoAbort.OnAliveDisconnected();
-                        // 役職の OnPlayerLeft と OnPlayerDead はイントロの後だけ届く。開始の時に決めた相手 (処刑人・弁護士など) の
-                        // 抜けは、上の SetDead が送る OnPlayerDeadOthers で拾う
                         if (AmongUsClient.Instance.AmHost && GameStates.IsInGame)
                         {
                             CustomRoleManager.NotifyPlayerLeft(playerId);
@@ -281,7 +254,6 @@ namespace TownOfHostL
                             if (GameStates.IsInTask && !ExileController.Instance && CustomWinnerHolder.WinnerTeam is CustomWinner.Default)
                                 AntiBlackout.RunAfterRevert(() => { if (GameStates.IsInTask && CustomWinnerHolder.WinnerTeam is CustomWinner.Default) Utils.NotifyRoles(); });
                         }
-                        // 会議中に最後の未投票の人が抜けた時、残りの全員が票済みなら締める (票が来ないので締めの判定が走らない)
                         if (AmongUsClient.Instance.AmHost && wasAlive && MeetingHud.Instance) MeetingVoteManager.Instance?.CheckAndEndMeeting();
                     }
                     Main.playerVersion.Remove(playerId);
@@ -319,7 +291,6 @@ namespace TownOfHostL
                 if (client == null) return;
                 Modules.WelcomeMessage.OnPlayerJoined(client);
                 Modules.RoomRules.OnPlayerJoined(client);
-                // TOHL の案内と前の試合の結果・死因の一覧は、通常モードの試合の物。本編のかくれんぼの間は出さない
                 if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 _ = new LateTask(() =>
                 {

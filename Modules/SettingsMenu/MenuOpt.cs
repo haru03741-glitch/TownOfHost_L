@@ -8,8 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の行から見た設定項目 1 つ。値も保存も持ち主 (OptionItem・本編の設定) が持ち、ここは読み書きの窓口だけ。
-// 値は「何番目の目盛りか」(Index) で扱う。OptionItem の窓口が本体で、本編のゲーム設定の窓口は VanillaMenuOpt。
 public class MenuOpt
 {
     private static readonly Dictionary<OptionItem, MenuOpt> Cache = new();
@@ -20,13 +18,11 @@ public class MenuOpt
         return opt;
     }
 
-    // 本編の設定の窓口では null
     public readonly OptionItem Item;
 
     protected MenuOpt(OptionItem item) { Item = item; }
 
     public virtual string Key => Item.Key;
-    // 名前 (役職名などは色付き)。暗い色は地の上で読める明るさまで上げる
     public virtual string Label => Utils.ColorString(Readable(NameColor), Item.GetName(disableColor: true));
     public virtual string PlainLabel => Item.GetName(disableColor: true).RemoveHtmlTags();
     public virtual int Index => Item.CurrentValue;
@@ -42,22 +38,16 @@ public class MenuOpt
         _ => 1,
     };
 
-    // ON/OFF の項目。TOHL は「ColoredOff / ColoredOn」の 2 択の文字の選択肢も ON/OFF として使う
     public virtual bool IsToggle => Item is BooleanOptionItem
         || Item is StringOptionItem { Selections: { Length: 2 } sel } && sel[0] == BooleanOptionItem.TEXT_false && sel[1] == BooleanOptionItem.TEXT_true;
-    // 見出しだけの項目 (値を持たない)
     public virtual bool IsText => Item is TextOptionItem;
-    // 値を変えられない項目 (表示だけ)
     public virtual bool Fixed => Item.IsFixValue;
-    // ON/OFF と文字の選択肢は回る。数は端で止まる (押しすぎて反対の端へ飛ばないように)
     public virtual bool WrapsAround => Item is BooleanOptionItem or StringOptionItem or PresetOptionItem;
 
     public virtual string Display() => Item.GetString();
 
-    // 名前の色 (見出しの帯の色にも使う)
     public virtual Color NameColor => Item.NameColor;
 
-    // 行の地 (いちばん明るい縞) の上で、字とのコントラスト比が 4.5 以上になるまで白へ寄せる
     private const float MinLuminance = 0.39f;
 
     public static Color Readable(Color c)
@@ -97,7 +87,6 @@ public class MenuOpt
         return RoleRoots.Contains(option);
     }
 
-    // 親の深さ (行の字下げ)
     public virtual int Depth
     {
         get
@@ -108,17 +97,13 @@ public class MenuOpt
         }
     }
 
-    // 既定へ戻せるか。プリセットとゲームモードは「戻す」で切り替わってしまうので持たない
     public virtual bool HasDefault => !IsText && Item is not PresetOptionItem && Item != Options.GameMode;
     public bool Changed => HasDefault && Index != DefaultIndex;
 
-    // 外 (本編の設定) に値がある項目が、番号を読み直す。Index を画面に出す前に呼ぶ
     public virtual void Sync() { }
 
-    // 番号を書く
     protected virtual void Write(int index) => Item.SetValue(index);
 
-    // ± を押した。clamp = 端で止める (Shift の 5 倍幅は回らない)。変わったら true
     public bool Step(int delta, bool clamp = false)
     {
         if (Fixed || IsText) return false;
@@ -130,7 +115,6 @@ public class MenuOpt
         return true;
     }
 
-    // 番号を書く (既定へ戻す・取り消し)。変わったら true
     public bool Restore(int index)
     {
         Sync();
@@ -141,7 +125,6 @@ public class MenuOpt
 
     public bool ResetToDefault() => HasDefault && Restore(DefaultIndex);
 
-    // 数の項目の、番号 index の値 (数でない項目は null)
     public virtual double? ValueAt(int index) => Item switch
     {
         IntegerOptionItem i => i.Rule.GetValueByIndex(index),
@@ -151,11 +134,9 @@ public class MenuOpt
 
     public bool Numeric => ValueAt(0) != null;
 
-    // 打ち込んだ字 (全角・単位付きでもよい) を、範囲の中のいちばん近い番号に。数が読めなければ -1
     public int IndexForInput(string input)
     {
         if (!Numeric || !NumberInput.TryParse(input, out double v)) return -1;
-        // いちばん上が ∞ (9999) の目盛りは等間隔ではないので、目盛りの側に探させる
         if (Item is IntegerOptionItem i1) return i1.Rule.GetNearestIndex((int)Math.Round(Math.Clamp(v, -99999, 99999), MidpointRounding.AwayFromZero));
         if (Item is FloatOptionItem f1) return f1.Rule.GetNearestIndex((float)Math.Clamp(v, -99999, 99999));
         int n = Count;
@@ -165,7 +146,6 @@ public class MenuOpt
         return Math.Clamp((int)Math.Round(i, MidpointRounding.AwayFromZero), 0, n - 1);
     }
 
-    // 打ち込む欄に最初に出す字 (今の値の数だけ)
     public string InputText()
     {
         Sync();
@@ -173,12 +153,8 @@ public class MenuOpt
         return v == null ? "" : v.Value.ToString("0.###", CultureInfo.InvariantCulture);
     }
 
-    // ---- 項目の説明 (名前の右の「?」) ----
-
-    // 説明を出す項目か。見出しと値の無い項目を除いて全部 (説明文が無くても、値の範囲・初期値・効く条件は出せる)
     public virtual bool HasDetail => !IsText && Item is not PresetOptionItem;
 
-    // 説明文 (<名前>InfoLong の翻訳、無ければ短い <名前>Info。どちらも無ければ null)
     public virtual string Description
         => Translator.HasString(Item.Name + "InfoLong") ? Translator.GetString(Item.Name + "InfoLong", Item.ReplacementDictionary)
         : Translator.HasString(Item.Name + "Info") ? Translator.GetString(Item.Name + "Info", Item.ReplacementDictionary)
@@ -200,10 +176,8 @@ public class MenuOpt
         catch (Exception) { return null; }
     }
 
-    // 名前 (説明の見出し)
     protected virtual string DetailTitle => Item.GetName(colorLighter: true);
 
-    // この項目が効く条件 (親の項目)。親が無ければ null
     protected virtual string ParentLine()
     {
         var p = Item.Parent;
@@ -214,12 +188,8 @@ public class MenuOpt
         return string.Format(Translator.GetString(po.IsToggle ? "SettingDetail.OnlyWhenOn" : "SettingDetail.Under"), name);
     }
 
-    // ON にすると出る子の数 (ON/OFF の項目だけ)
     protected virtual int ChildCount => IsToggle && Item.Children != null ? Item.Children.Count : 0;
 
-    // 説明の字。出す時にだけ組む。
-    //   役職の出現率の項目: 役職の説明
-    //   ほか: 名前・説明文 (無ければその旨)・今の値と初期値・範囲か選択肢・効く条件・ON にすると出る設定の数
     public virtual string Detail()
     {
         if (!HasDetail) return null;
@@ -275,7 +245,6 @@ public class MenuOpt
     }
 }
 
-// 打ち込んだ数を読む。全角の数字・小数点・負の印、後ろの単位 (秒・%・x など) を許す
 public static class NumberInput
 {
     private static readonly System.Text.RegularExpressions.Regex Num = new(@"-?(?:\d+(?:\.\d*)?|\.\d+)");

@@ -56,9 +56,7 @@ namespace TownOfHostL.Roles.Neutral
         private static OptionItem OptionJJackalMafiaCanAlsoBeExposedToJackal;
         private static OptionItem OptionJJackalCanKillMafia;
         static OptionItem OptionImpostorCanSidekick;
-        //サイドキックが元仲間の色を見える
         public static OptionItem OptionSidekickCanSeeOldImpostorTeammates;
-        //元仲間impがサイドキック相手の名前の色を見える
         public static OptionItem OptionImpostorCanSeeNameColor;
         public static OptionItem OptionCanMakeSidekick;
         public static OptionItem OptionSidekickPromotion;
@@ -98,7 +96,7 @@ namespace TownOfHostL.Roles.Neutral
             .SetValueFormat(OptionFormat.Seconds);
             OptionSidekickPromotion = BooleanOptionItem.Create(RoleInfo, JackalOption.JackalSidekickPromotion, false, false, OptionCanMakeSidekick);
             RoleAddAddons.Create(RoleInfo, NeutralKiller: true);
-        }   //↑あってるかは知らない、
+        }
         public SchrodingerCat.TeamType SchrodingerCatChangeTo => SchrodingerCat.TeamType.Jackal;
         public float CalculateKillCooldown() => KillCooldown;
         public bool CanUseSabotageButton() => CanUseSabotage;

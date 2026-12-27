@@ -4,12 +4,6 @@ using HarmonyLib;
 
 namespace TownOfHostL.Patches;
 
-/// <summary>
-/// チャット欄を閉じている時に画面の上に出る知らせ (本編の ChatNotification) の名前を直す。
-/// 本編は名前の 1 行目だけを色を付けて出す。ロビーのホストの名前には部屋の行や開発者の印の行が付くので、
-/// 本当の名前が隠れることがあった。ロビーでは 1 行の名前 (Utils.LobbyChatName)、試合中は本当の名前にする。
-/// 本編は SetUp の後に名前を入れ直すので、出ている間は Update の後で合わせる
-/// </summary>
 static class ChatNotificationPatch
 {
     static string wantName;
@@ -46,8 +40,6 @@ static class ChatNotificationPatch
     {
         if (sender == null || sender.Data == null) return null;
         if (!GameStates.IsInGame) return Utils.LobbyChatName(sender.Data.PlayerName);
-        // 試合中は、今の名前が本当の名前に行を足した物の時だけ本当の名前にする。
-        // ホストが見出しへ名前を替えて送る知らせや、変身・迷彩の名前はそのまま出す (本当の名前を出すと見出しが消え、変身も見抜ける)
         var now = sender.Data.PlayerName;
         return Main.AllPlayerNames.TryGetValue(sender.PlayerId, out var real) && !string.IsNullOrEmpty(real)
             && now != null && now.Contains(real, StringComparison.Ordinal) ? real : null;

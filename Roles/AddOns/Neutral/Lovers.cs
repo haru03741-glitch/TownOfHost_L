@@ -45,12 +45,10 @@ public static class Lovers
         CustomRoleManager.OnPlayerDeadOthers.Add(OnPlayerDead);
         CustomRoleManager.OnPlayerRevivedOthers.Add(OnPlayerRevived);
     }
-    /// <summary>恋人が全員生き返ったら、また後を追うようにする</summary>
     private static void OnPlayerRevived(byte playerId)
     {
         if (playersList.Count > 0 && playersList.TrueForAll(p => p != null && p.IsAlive())) isLoversDead = false;
     }
-    /// <summary>恋人が死んだら (死に方によらず) 相方が後を追う。会議中なら会議の後に死ぬ</summary>
     private static void OnPlayerDead(byte playerId, CustomDeathReason _)
     {
         if (GameStates.IsMeeting) VoteSuicide(playerId);
@@ -58,7 +56,6 @@ public static class Lovers
     }
     public static bool IsEnable => playersList.Count > 0;
 
-    /// <summary>追加勝利の設定 (恋人・純愛者のどちらか) が入っていれば、単独勝利せずに追加勝利する</summary>
     private static bool WinsAdditionally => LoversAddWin.GetBool() || (CustomRoles.PlatonicLover.IsPresent() && PlatonicLover.AddWin);
     private static bool CheckSoloWin(WinnerResolver.Context ctx, PlayerControl pc)
         => pc.IsAlive() && playersList.Count > 0 && playersList.TrueForAll(p => p.IsAlive())
@@ -106,7 +103,6 @@ public static class Lovers
 
     public static string GetMark(PlayerControl seer, PlayerControl seen = null)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
         if (seer.Is(CustomRoles.Lovers) && seen.Is(CustomRoles.Lovers))

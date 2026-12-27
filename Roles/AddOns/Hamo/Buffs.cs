@@ -21,7 +21,6 @@ public sealed class SpeedingAddOn : HamoAddOn
     }
 }
 
-/// <summary>ドアを開けると、その部屋のドアを全部開ける (DoorsSystemTypePatch から)</summary>
 public sealed class OpenerAddOn : HamoAddOn
 {
     public OpenerAddOn() : base(CustomRoles.Opener, AddOnGroup.Buff, "#007bbb", "п") { }
@@ -33,13 +32,11 @@ public sealed class MoonAddOn : HamoAddOn
     protected override bool CanHave(PlayerControl pc) => !pc.Is(CustomRoleTypes.Impostor);
     protected override void ApplyOptions(PlayerControl pc, IGameOptions opt)
     {
-        // 停電の間、本編の客は視界を 1/5 にする。ライティングが同じ事をする人には重ねない
         if (!Utils.IsActive(SystemTypes.Electrical) || (pc.Is(CustomRoles.AddLight) && AddLight.DisableLightOut)) return;
         opt.SetFloat(FloatOptionNames.CrewLightMod, opt.GetFloat(FloatOptionNames.CrewLightMod) * 5f);
     }
 }
 
-/// <summary>キルの力が 2 になり、ふつうの守りを破る (CustomRoleManager.OnCheckMurder から)</summary>
 public sealed class PowerfulAddOn : HamoAddOn
 {
     public PowerfulAddOn() : base(CustomRoles.Powerful, AddOnGroup.Buff, "#f08e39", "∠") { }
@@ -56,7 +53,6 @@ public sealed class MagicHandAddOn : HamoAddOn
     protected override void ApplyOptions(PlayerControl pc, IGameOptions opt) => opt.SetInt(Int32OptionNames.KillDistance, optionDistance.GetValue());
 }
 
-/// <summary>死ぬと、死因が全員に見える (KnowDeathReason から)</summary>
 public sealed class MedicalrecordAddOn : HamoAddOn
 {
     public MedicalrecordAddOn() : base(CustomRoles.Medicalrecord, AddOnGroup.Buff, "#8D9BA6", "Ｍ") { }
@@ -74,7 +70,6 @@ public sealed class SerialAddOn : HamoAddOn
     }
 }
 
-/// <summary>キルクールが短い代わりに、キルできる時に誰かと一緒にいすぎると勝手にキルする</summary>
 public sealed class BerserkerAddOn : HamoAddOn
 {
     private const float Interval = 0.2f;
@@ -148,7 +143,6 @@ public sealed class BerserkerAddOn : HamoAddOn
     }
 }
 
-/// <summary>人が多いか日が浅いうちは、キルを守る</summary>
 public sealed class AbsorbAddOn : HamoAddOn
 {
     private OptionItem optionGuards, optionDay, optionPlayers;
@@ -179,7 +173,6 @@ public sealed class AbsorbAddOn : HamoAddOn
     }
 }
 
-/// <summary>1 度だけキルを耐え、決めたターンの会議の後に死ぬ。ほかの守りを使い切ってから働く</summary>
 public sealed class ToughGuyAddOn : HamoAddOn
 {
     private OptionItem optionTurns, optionNotify;
@@ -220,7 +213,6 @@ public sealed class ToughGuyAddOn : HamoAddOn
     }
 }
 
-/// <summary>キルされても死なずに、別の役職に変わる。気付くまで本人には知らせない</summary>
 public sealed class DamudoAddOn : HamoAddOn
 {
     private OptionItem optionAction, optionKillKiller, optionKillDelay, optionAware, optionAwareTask, optionAwareKill, optionAwareTurn;
@@ -252,13 +244,11 @@ public sealed class DamudoAddOn : HamoAddOn
     }
     private bool AnyRevealed() => revealed.Count > 0;
     private string Mark(PlayerControl seer, PlayerControl seen, bool isMeeting) => revealed.Contains((seen ?? seer).PlayerId) ? Colored("◈") : "";
-    /// <summary>キルした人には、変わった後の役職が見える</summary>
     public bool ShowsRole(PlayerControl seer, PlayerControl seen) => InUse && knows.Contains((seer.PlayerId, seen.PlayerId)) && seer.GetCountTypes() == seen.GetCountTypes();
 
     private CustomRoles NewRole(PlayerControl killer) => optionAction.GetValue() switch
     {
         1 => CustomRoles.Madmate,
-        // 1 人しかいない前提の役職や、途中から始められない役職は写さない (そのままキルを通す)
         2 => killer.GetCustomRole() switch
         {
             CustomRoles.CountKiller or CustomRoles.DoppelGanger or CustomRoles.GrimReaper or CustomRoles.Egoist or CustomRoles.Arsonist
@@ -282,7 +272,6 @@ public sealed class DamudoAddOn : HamoAddOn
         knows.Add((killer.PlayerId, target.PlayerId));
         killer.RpcProtectedMurderPlayer(target);
         Utils.AddGameLog("Damudo", string.Format(Translator.GetString("DamudoLog"), target.ColoredName(), Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role))));
-        // キルの処理が終わってから役職を替える
         _ = new LateTask(() => { if (target.IsAlive()) target.RpcChangeRole(role); }, 0.2f, "Damudo.Change");
         if (optionKillKiller.GetBool())
             _ = new LateTask(() => { if (GameStates.IsInTask && !MeetingStates.MeetingCalled && killer.IsAlive()) Kill.Suicide(killer); }, 0.3f + optionKillDelay.GetFloat(), "Damudo.Curse");
@@ -306,7 +295,6 @@ public sealed class DamudoAddOn : HamoAddOn
     }
 }
 
-/// <summary>会議の後、会議の前にいた所から始まる</summary>
 public sealed class AntiTeleporterAddOn : HamoAddOn
 {
     private readonly Dictionary<byte, Vector2> positions = new();
@@ -323,7 +311,6 @@ public sealed class AntiTeleporterAddOn : HamoAddOn
     }
     public override void AfterMeeting(int endedDay)
     {
-        // エアシップは、湧く所を選んだ後に戻す。選ばない人のために、後でもう一度見る
         if (positions.Count > 0) _ = new LateTask(() => { foreach (var id in positions.Keys.ToArray()) Return(id); }, GameMap.IsAirship ? 15f : 2.5f, "AntiTeleporter");
     }
     public void Return(byte playerId)
@@ -332,7 +319,6 @@ public sealed class AntiTeleporterAddOn : HamoAddOn
         var pc = Utils.GetPlayerById(playerId);
         if (pc.IsAlive()) pc.RpcSnapTo(FindFree(position), force: true);
     }
-    /// <summary>しまったドアの中などを避ける</summary>
     private static Vector2 FindFree(Vector2 at)
     {
         at += new Vector2(0f, 0.36f);
@@ -348,7 +334,6 @@ public sealed class AntiTeleporterAddOn : HamoAddOn
     private static bool IsFree(Vector2 p) => Physics2D.OverlapCircle(p, 0.18f, Constants.ShipAndAllObjectsMask) == null;
 }
 
-/// <summary>インポスターとマッドメイトに 2 人以上で付き、互いに仲間だと分かる</summary>
 public sealed class ConnectingAddOn : HamoAddOn
 {
     public ConnectingAddOn() : base(CustomRoles.Connecting, AddOnGroup.Buff, "#96514d", "Ψ", RoleFlags.NeedsSeenNames) { }
@@ -360,7 +345,6 @@ public sealed class ConnectingAddOn : HamoAddOn
     {
         if (seen == null || seen.PlayerId == seer.PlayerId || !seen.Is(Role)) return "";
         if (!seer.IsAlive()) return Colored("Ψ");
-        // 狼少年は仲間ではないので、本人からも相手からも見えない
         return seer.Is(Role) && !seer.Is(CustomRoles.WolfBoy) && !seen.Is(CustomRoles.WolfBoy) ? Colored("Ψ") : "";
     }
 }
@@ -377,7 +361,6 @@ public sealed class ComorbidityAddOn : HamoAddOn
     }
 }
 
-/// <summary>決めた属性をまとめて付ける</summary>
 public sealed class StackAddOn : HamoAddOn
 {
     private const int Slots = 10;

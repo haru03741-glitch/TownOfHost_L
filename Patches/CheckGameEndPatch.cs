@@ -26,15 +26,12 @@ namespace TownOfHostL
             }
             catch (System.Exception ex)
             {
-                // ここで例外を外へ出すと毎フレーム同じ例外になり、試合が終わらなくなる
                 if (errorLogCount++ < 5) Logger.Exception(ex, "GameEndChecker");
                 if (predicate != null && CustomWinnerHolder.WinnerTeam != CustomWinner.Default)
                 {
-                    // 勝者は決まっているので、後の処理が失敗しても試合は終わらせる
                     predicate = null;
                     try { ShipStatus.Instance.enabled = false; } catch { }
                     var reason = lastReason;
-                    // 勝者の決め方の途中で落ちた時は、勝者の名簿が空のまま終わらないよう、決め方をもう 1 度だけ通す
                     if (CustomWinnerHolder.WinnerIds.Count == 0)
                     {
                         try { reason = WinnerResolver.Resolve(reason); }
@@ -45,7 +42,6 @@ namespace TownOfHostL
                 return false;
             }
         }
-        /// <summary>本編の終わりの画面に渡す理由。クルーの勝ち以外 (と勝因を変える設定の時) は、クルーの勝ちの理由をインポスターの投票勝ちに替える</summary>
         private static GameOverReason OutroReason(GameOverReason reason)
         {
             bool crewReason = reason is GameOverReason.CrewmatesByTask or GameOverReason.CrewmatesByVote;
@@ -57,21 +53,16 @@ namespace TownOfHostL
         {
             if (GameStates.IsFreePlay) return false;
             if (!AmongUsClient.Instance.AmHost) return true;
-            // GameManager を差し替えている窓の間は、試合を終わらせる電文を出せない
             if (Modules.GameManagerWindow.InWindow) return false;
-            // ロビーでは判定しない。試合の決め方は廃村などで終えた後も残るので、ロビーで本編から呼ばれると、
-            // 役職の無い人を数えて勝ちを決め、ロビーで全員へ役職を送ってホストが切られる (2026-12-08 実機で確認)
             if (GameStates.IsLobby || !AmongUsClient.Instance.IsGameStarted) return false;
 
             if (predicate == null) return false;
 
-            // 役職などが決めた勝ち (廃村以外) を止める。人数・タスク・妨害は各ルールの中で止める
             if (Options.NoGameEndByRole.GetBool()
                 && CustomWinnerHolder.WinnerTeam is not (CustomWinner.Default or CustomWinner.Draw)) return false;
 
             predicate.Check(out var reason);
             WinTakeOvers.RunOnGameEnd(ref reason);
-            // 公証人に公証された人が、その場で勝ちを決めた時は取り消して試合を続ける
             if (TownOfHostL.Roles.Crewmate.Notary.TryCancelDirectWin()) return false;
             lastReason = reason;
 
@@ -95,17 +86,13 @@ namespace TownOfHostL
             predicate = null;
             return false;
         }
-        /// <summary>この試合の終わりの送信 (CoEndGame) を始めたか。始めた後の通報などは受けない</summary>
         public static bool EndingStarted { get; private set; }
-        /// <summary>終わりの送信の後の試合中か。勝ち負けを決める幽霊の役職を上書きしないよう、役職と死の送信を止める</summary>
         public static bool BlocksRoleSend => EndingStarted && GameStates.IsInGame && AmongUsClient.Instance.AmHost && !SendingOutcome;
-        /// <summary>勝ち負けを決める幽霊の役職を送っている間 (この送信だけは通す)</summary>
         public static bool SendingOutcome { get; private set; }
         [Attributes.GameModuleInitializer]
         public static void ResetEnding() => EndingStarted = false;
         public static void StartEndGame(GameOverReason reason)
         {
-            // 終わりの送信は 1 試合に 1 度 (重ねると、全員への幽霊の役職と終わりの電文が二重に出る)
             if (EndingStarted)
             {
                 Logger.Info($"終わりの送信は始まっているので、{reason} の終わりは重ねない", "GameEndChecker");
@@ -116,10 +103,6 @@ namespace TownOfHostL
         }
         private static IEnumerator CoEndGame(AmongUsClient self, GameOverReason reason)
         {
-            // サーバー側のパケットサイズ制限によりCustomRpcSenderが利用できないため，遅延を挟むことで順番の整合性を保つ．
-
-            // バニラ画面でのアウトロを正しくするためのゴーストロール化
-            // バイタルの嘘を本物へ戻してから終わりの送信を始める
             try { Modules.Net.VitalsMask.EndAll(); }
             catch (System.Exception ex) { Logger.Exception(ex, "CoEndGame.VitalsMask"); }
             try { Modules.Net.HeadcountFiller.ClearAll(); }
@@ -128,7 +111,6 @@ namespace TownOfHostL
             var winner = CustomWinnerHolder.WinnerTeam;
             foreach (var pc in Main.AllPlayerControls)
             {
-                // 1 人分の例外でコルーチンが止まると RpcEndGame が出ず、試合が終わらない
                 SendingOutcome = true;
                 try { SetGhostRoleFor(pc); }
                 catch (System.Exception ex) { Logger.Exception(ex, "CoEndGame.SetGhostRole"); }
@@ -151,7 +133,6 @@ namespace TownOfHostL
                 void SetGhostRole(bool ToGhostImpostor)
                 {
                     var isDead = pc.Data.IsDead;
-                    // 追放の画面の間は Data.IsDead が全員生存に書き換わっている。本当に死んでいる人は蘇生しない
                     if (!isDead && pc.IsAlive()) ReviveRequiredPlayerIds.Add(pc.PlayerId);
                     if (ToGhostImpostor)
                     {
@@ -163,26 +144,18 @@ namespace TownOfHostL
                         Logger.Info($"{pc.GetNameWithRole()}: CrewmateGhostに変更", "ResetRoleAndEndGame");
                         pc.RpcSetRoleNormal(RoleTypes.CrewmateGhost);
                     }
-                    // 蘇生までの遅延の間にオートミュートをかけられないように元に戻しておく。
-                    // 本当に死んでいる人は蘇生しないので、ホストの手元も死亡にして、結果の画面の生死をクライアントと合わせる
                     pc.Data.IsDead = isDead || !pc.IsAlive();
                 }
             }
 
-            // 追放の画面の文などの一時の名前が残っていても、終わりの送信には素の名前を載せる
             GameDataSerializePatch.SharedNameOverride.Clear();
 
-            // 蘇生を確実にゴーストロール設定の後に届けるための遅延
             yield return new WaitForSeconds(EndGameDelay);
 
-            // 死んでいる人の画面には役職の行や印の付いた名前が配られていて、そのまま結果画面に出る。
-            // 蘇生で情報を送らない人の名前を素の名前に戻す
-            // (待ちは足さない。終わりの送信が遅れるほど、待たせていた死の処理などと重なりやすくなる)
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (pc == null || pc.Data == null || pc.Data.Disconnected || ReviveRequiredPlayerIds.Contains(pc.PlayerId)) continue;
                 if (!Main.AllPlayerNames.TryGetValue(pc.PlayerId, out var plainName) || string.IsNullOrEmpty(plainName)) continue;
-                // 素の名前と違う名前を見せている相手にだけ、相手ごとに束ねて送る
                 foreach (var seer in Main.AllPlayerControls)
                 {
                     if (seer == null || seer.AmOwner || seer.Data == null || seer.Data.Disconnected) continue;
@@ -193,47 +166,21 @@ namespace TownOfHostL
 
             if (ReviveRequiredPlayerIds.Count > 0)
             {
-                // 蘇生 パケットが膨れ上がって死ぬのを防ぐため，1送信につき1人ずつ蘇生する
                 for (int i = 0; i < ReviveRequiredPlayerIds.Count; i++)
                 {
                     var playerId = ReviveRequiredPlayerIds[i];
                     var playerInfo = GameData.Instance.GetPlayerById(playerId);
-                    // 終了待ちの間に抜けた人は飛ばす (ここで止まると RpcEndGame が呼ばれず試合が終わらない)
                     if (playerInfo == null) continue;
                     playerInfo.IsDead = false;
                     playerInfo.SetDirtyBit(0b_1u << playerId);
                     AmongUsClient.Instance.SendAllStreamedObjects();
                 }
-                // ゲーム終了を確実に最後に届けるための遅延
                 yield return new WaitForSeconds(EndGameDelay);
             }
 
-            //try
-            //{
-            //    SetRoleSummaryText();
-            //}
-            //catch (System.Exception ex)
-            //{
-            //    Logger.Exception(ex, "SetRoleSummaryText");
-            //}
-            //yield return new WaitForSeconds(EndGameDelay);
 
             GameManager.Instance.RpcEndGame(reason, false);
           
-            //float delay = EndGameDelay;
-            //for (int i = 0; i < PostEndGameResendCount; i++)
-            //{
-            //    yield return new WaitForSeconds(delay);
-            //    try
-            //    {
-            //        SetRoleSummaryText();
-            //    }
-            //    catch (System.Exception ex)
-            //    {
-            //        Logger.Exception(ex, $"SetRoleSummaryText(post RpcEndGame #{i + 1})");
-            //    }
-            //    delay += EndGameDelay; 
-            //}
         }
         private static void SetRoleSummaryText(CustomRpcSender sender = null)
         {
@@ -269,11 +216,11 @@ namespace TownOfHostL
             {
                 case CustomWinner.Draw:
                     CustomWinnerText = Translator.GetString("ForceEndText");
-                    CustomWinnerColor = "#AAAAAAFF"; // gray
+                    CustomWinnerColor = "#AAAAAAFF";
                     break;
                 case CustomWinner.None:
                     CustomWinnerText = Translator.GetString("EveryoneDied");
-                    CustomWinnerColor = "#AAAAAAFF"; // gray
+                    CustomWinnerColor = "#AAAAAAFF";
                     break;
                 default:
                     var winnerRole = (CustomRoles)CustomWinnerHolder.WinnerTeam;

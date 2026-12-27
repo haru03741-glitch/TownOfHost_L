@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Ghost;
 
-/// <summary>デーモントラッカー: 選んだ人の方向を、インポスター全員に矢印で教える</summary>
 public sealed class DemonicTracker : GhostRole
 {
     private readonly Dictionary<byte, byte> marked = new();
@@ -44,11 +43,9 @@ public sealed class DemonicTracker : GhostRole
     }
 }
 
-/// <summary>デーモンクラッシャー: 決めた秒数の間、全員が情報機器を使えない</summary>
 public sealed class DemonicCrusher : GhostRole
 {
     private OptionItem optionTime;
-    /// <summary>今、全員の情報機器を止めているか</summary>
     public static bool Active { get; private set; }
     public DemonicCrusher() : base(CustomRoles.DemonicCrusher, "#522886", CustomRoleTypes.Madmate, false) { }
     protected override void SetupOwnOptions() => optionTime = Float("DemonicCrusherAbilityTime", new(1f, 30f, 1f), 10f, OptionFormat.Seconds);
@@ -76,7 +73,6 @@ public sealed class DemonicCrusher : GhostRole
     }
 }
 
-/// <summary>デーモンベンター: 相手に一番近いベントを開いて見せる</summary>
 public sealed class DemonicVenter : GhostRole
 {
     public DemonicVenter() : base(CustomRoles.DemonicVenter, "#635963", CustomRoleTypes.Madmate, false) { }
@@ -93,7 +89,6 @@ public sealed class DemonicVenter : GhostRole
     }
 }
 
-/// <summary>デーモンサポーター: 死んだ後にサボタージュを起こせる</summary>
 public sealed class DemonicSupporter : GhostRole
 {
     public DemonicSupporter() : base(CustomRoles.DemonicSupporter, "#351f1f", CustomRoleTypes.Madmate, false) { }

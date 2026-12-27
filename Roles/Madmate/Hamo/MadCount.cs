@@ -56,11 +56,9 @@ public sealed class MadCount : PortedRole
 
     public override void OnStartMeeting()
     {
-        // 会議開始時に、マッドカウント本人だけへ近接していた秒数を通知する。
         if (AmongUsClient.Instance.AmHost)
             Utils.SendMessage(string.Format(GetString("MadCountMeetingMessage"), (int)count), Player.PlayerId);
 
-        // 通知後は次の会議に向けてリセットする。
         count = 0f;
     }
 
@@ -71,7 +69,6 @@ public sealed class MadCount : PortedRole
     {
         seen ??= seer;
         if (!Is(seer) || seer.PlayerId != seen.PlayerId || !Player.IsAlive()) return "";
-        // 会議中の下部表示ではなく、会議開始時の本人限定チャットでのみ通知する。
         return "";
     }
 

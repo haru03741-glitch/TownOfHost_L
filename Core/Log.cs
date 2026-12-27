@@ -6,11 +6,6 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Core;
 
-/// <summary>
-/// タグを先に受け取るログ。
-/// 補間文字列 ($"...") を渡すと、タグが無効なら文字列を組み立てず、埋め込んだ式も評価しない。
-/// 止めてあるタグ (NotifyRoles・SendRPC など) を毎フレームの処理から呼んでも、費用は判定 1 回だけになる。
-/// </summary>
 internal static class Log
 {
     public static bool IsEnabled(string tag) => TownOfHostL.Logger.IsTagEnabled(tag);

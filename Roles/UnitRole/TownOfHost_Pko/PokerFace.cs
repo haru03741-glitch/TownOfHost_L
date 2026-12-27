@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>3 人 1 組。最後の 1 人になって生き残ると勝つ</summary>
 public sealed class PokerFace : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -57,7 +56,6 @@ public sealed class PokerFace : PortedRole
     }
     public override void CheckWinner(GameOverReason reason)
     {
-        // 3 人そろって始まり、ほかの 2 人が死んでいる時だけ
         if (!Player.IsAlive() || Faces.Count() < 3 || AliveMates > 0) return;
         if (OptionAdditionalWin.GetBool())
         {

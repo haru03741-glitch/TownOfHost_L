@@ -5,11 +5,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns;
 
-/// <summary>
-/// 属性の細かい値 (増える票の数・ガードの回数・道連れにする相手など)。
-/// 同じ項目を、属性の設定の下 (全体の値) と、役職に付ける属性のスイッチの下 (その役職の値) に作る。
-/// 役職のスイッチで付いた人はその役職の値、それ以外は全体の値を使う。
-/// </summary>
 /// <remarks>項目の元: TownOfHost-K の RoleAddAddons と、その属性の設定 (TownOfHost-hamo 経由)</remarks>
 public static class AddOnValues
 {
@@ -19,13 +14,11 @@ public static class AddOnValues
         GuessTimes = "CanGuessTime", GuessTimesInMeeting = "OwnCanGuessTime", AddShots = "AddShotLimit",
         GuessVanilla = "CanGuessVanilla", GuessNakama = "CanGuessNakama", GuessSnitch = "CanGuessTaskDoneSnitch", GuessWhite = "CanWhiteCrew", Speed = "AddSpeed";
 
-    /// <summary>使えない招集 (ConverMode の選択肢の順)</summary>
     public enum NoReport { Button, Report, All }
     private static readonly string[] ReportModes = { "NotButton", "NotReport", "NonReportModeAll" };
 
     private static readonly Dictionary<(CustomRoles addon, string name), OptionItem> Shared = new();
     private static readonly Dictionary<(CustomRoles role, CustomRoles addon), (OptionItem give, Dictionary<string, OptionItem> values)> OfRole = new();
-    // 無作為に配られた上に、役職のスイッチでも付いた人 (回数を足し合わせる設定で使う)
     private static readonly HashSet<(byte id, CustomRoles addon)> Stacked = new();
 
     private static readonly CustomRoles[] Givers = { CustomRoles.LastImpostor, CustomRoles.CompleteCrew, CustomRoles.LastNeutral };
@@ -35,7 +28,6 @@ public static class AddOnValues
 
     public static void SetupShared(CustomRoles addon)
     {
-        // ゲッサーの全体の値は、陣営ごとに分けて Guesser が持つ
         if (addon is CustomRoles.Guesser || !CustomRoleSpawnChances.TryGetValue(addon, out var spawn)) return;
         foreach (var (name, option) in Create(addon, TabGroup.Addons, spawn)) Shared[(addon, name)] = option;
     }
@@ -100,11 +92,9 @@ public static class AddOnValues
     }
     public static bool IsStacked(byte playerId, CustomRoles addon) => Stacked.Contains((playerId, addon));
 
-    /// <summary>その人の役職のスイッチで付いた属性の値 (スイッチで付いていなければ null)</summary>
     public static OptionItem ForRole(PlayerControl pc, CustomRoles addon, string name)
     {
         if (pc == null) return null;
-        // 途中で付く属性 (ラストインポスターなど) が配る物は、その属性の下の値
         foreach (var giver in Givers)
             if (pc.Is(giver) && Pick(giver) is { } later) return later;
         return Pick(pc.GetCustomRole());
@@ -112,14 +102,12 @@ public static class AddOnValues
         OptionItem Pick(CustomRoles role) => OfRole.TryGetValue((role, addon), out var own) && own.give.GetBool() && (own.give.Parent?.GetBool() ?? true) ? own.values.GetValueOrDefault(name) : null;
     }
 
-    /// <summary>その人に効く値。役職の値が無ければ全体の値</summary>
     public static OptionItem Of(PlayerControl pc, CustomRoles addon, string name) => ForRole(pc, addon, name) ?? Global(addon, name);
     public static OptionItem Global(CustomRoles addon, string name) => Shared.GetValueOrDefault((addon, name));
 
     public static bool Bool(PlayerControl pc, CustomRoles addon, string name) => Of(pc, addon, name)?.GetBool() ?? false;
     public static int Int(PlayerControl pc, CustomRoles addon, string name, int fallback) => Of(pc, addon, name)?.GetInt() ?? fallback;
 
-    /// <summary>回数の値。無作為の分と役職の分の両方で付いた人は足し合わせる</summary>
     public static int Total(PlayerControl pc, CustomRoles addon, string name)
     {
         int n = Int(pc, addon, name, 1);

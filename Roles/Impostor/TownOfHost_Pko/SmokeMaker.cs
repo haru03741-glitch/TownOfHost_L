@@ -9,7 +9,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>煙の玉を置いておき、好きな時にまとめて煙を上げる</summary>
 public sealed class SmokeMaker : PortedRole, IImpostor, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -48,7 +47,6 @@ public sealed class SmokeMaker : PortedRole, IImpostor, IUsePhantomButton
         OptionSwapControls = BooleanOptionItem.Create(RoleInfo, OptionName.SmokeMakerSwapControls, false, false);
     }
 
-    /// <summary>置いた煙の玉。置いた人にだけ見え、上げると全員に見える煙になる</summary>
     sealed class Smoke : PortedObject
     {
         public float? Left { get; private set; }
@@ -68,7 +66,6 @@ public sealed class SmokeMaker : PortedRole, IImpostor, IUsePhantomButton
     }
 
     static readonly string Ball = new VectorArt().Dot(0f, 0f, 0.42f, "#333").Dot(0f, 0f, 0.34f, "#777").Bar(0.12f, 0.22f, 0.07f, 0.12f, "#333").Build();
-    // もくもくの煙。濃さの違う丸を重ねる
     static string Cloud(float width)
     {
         float r = width;
@@ -108,7 +105,6 @@ public sealed class SmokeMaker : PortedRole, IImpostor, IUsePhantomButton
         ResetCooldown = true;
         Utils.NotifyRoles(SpecifySeer: Player);
     }
-    // 上がっている煙も数に入れる (次々に足して、絵が増えすぎないように)
     bool PlaceBall()
     {
         if (balls.Count + clouds.Count >= OptionMaxCount.GetInt()) return false;

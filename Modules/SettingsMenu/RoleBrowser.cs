@@ -9,27 +9,23 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 役職の欄 1 つ分。役職 (出現率の項目と、その下に連なる項目) か、役職でない設定のまとまり (見出しから次の見出しまで)。
 internal sealed class RoleEntry
 {
     public TabGroup Tab;
     public CustomRoles? Role;
-    public OptionItem Root;          // 役職の出現率の項目 (役職でなければ null)
+    public OptionItem Root;
     public string Title = "";
-    public string Blurb = "";        // 1 行の説明
+    public string Blurb = "";
     public Color Color = Color.white;
-    public readonly List<MenuOpt> Opts = new();   // 先頭から順に行になる項目 (役職の欄では先頭が出現率)
+    public readonly List<MenuOpt> Opts = new();
     public MenuOpt Chance, Count;
 
     public bool IsRole => Chance != null;
 
-    // 一覧に出すか。役職は今のモードで出す物、まとまりは出る行が 1 つでもある物
     public bool Listed => IsRole ? MenuOpt.IsEnabled(Root) : Opts.Exists(o => !o.IsText && o.Shown);
 
-    // 出る役職か (出現率が 0 でなく、人数も 0 でない)
     public bool On => Chance != null && Chance.Item.GetInt() > 0 && (Count == null || Count.Item.GetInt() > 0);
 
-    // 出ない役職は OFF だけ。出る役職は出現率と人数 (人数は項目の書式のまま「1人」など)
     public string Values
     {
         get
@@ -48,7 +44,6 @@ internal sealed class ChanceOpt : MenuOpt
     public override string PlainLabel => Label;
 }
 
-// 区分 (TabGroup) ごとの役職の欄の一覧。構造は変わらないので 1 度だけ組む (画面を閉じる時に捨てる)
 internal static class RoleCatalog
 {
     public static readonly TabGroup[] Tabs =
@@ -84,15 +79,12 @@ internal static class RoleCatalog
                 list.Add(lastRole = RoleOf(o, role, tab));
                 continue;
             }
-            // 役職のすぐ後ろの、親の付いていない設定 (ライトの視界・サングラスの視界など) は、その役職のカードに入れる。
-            // 見出しの無い「属性 N 件」のカードを、役職の間にばらばらに作らない
             if (group == null && lastRole != null && o is not TextOptionItem && !o.IsHeader)
             {
                 AddTree(lastRole, o);
                 continue;
             }
             lastRole = null;
-            // 役職でない親の無い項目: 見出し (文字の項目・IsHeader の項目) で新しいまとまりを始める
             if (group == null || o is TextOptionItem || o.IsHeader)
             {
                 var color = o.NameColor;
@@ -141,11 +133,6 @@ internal static class RoleCatalog
     }
 }
 
-// 役職の一覧と細かい欄。設定画面の役職の区分 (インポスター・マッドメイト・クルー・第三陣営・ユニット・属性) と検索の結果が 1 つずつ持つ。
-// 一覧 = 左に役職のカード (持ち味ごとの見出しで分けて 2 列)・右にカードの要約か編集の欄。カードを押すと右の欄で編集し、カードの左の帯を押すと出す/止める。
-// 上の絵の札で持ち味を 1 つに絞れる。「出る役職」の一覧では、陣営ごとの見出しで今出る役職だけを並べる。
-// 検索の間 = 語に当たる設定を、まとまりごとの行と役職のカードで並べる (カードを押すと細かい頁)。
-// 値を変えられるのは CanEdit が真の間だけ (それ以外は値の文だけ出す)。
 internal sealed class RoleBrowser
 {
     private static readonly Color Gray = new(0.42f, 0.42f, 0.45f, 1f);
@@ -153,44 +140,41 @@ internal sealed class RoleBrowser
     private static readonly Color Highlight = new(1f, 0.88f, 0.4f, 1f);
     private const float ChipH = 0.36f;
     private const float CardGap = 0.07f, HeadH = 0.27f, StyleH = 0.34f;
-    private const int SortCount = 3;   // 0 = 持ち味ごと・1 = 出現率の高い順・2 = 名前
+    private const int SortCount = 3;
     private const int SummaryLines = 10;
 
     private readonly float W, H, ListW, SideW, CardW;
     private readonly string _tag;
     private readonly OptEditor _editor;
 
-    // 絞り込みと並べ替えの札を一覧の外 (設定画面の左の列の下) に出す置き場 (null = 一覧の上)
     public UiScreen ChipScreen;
 
-    // 開き直しても残す
     private TabGroup _team = TabGroup.ImpostorRoles;
-    private bool _active;        // 「出る役職」の一覧 (全部の陣営から、今出る役職だけ)
-    private readonly HashSet<RoleEntry> _kept = new();   // 「出る役職」を開いた後に止めた物 (押し間違えを戻せるよう、開き直すまで並べておく)
-    private RoleStyle? _style;   // 絞り込んでいる持ち味 (null = 全部)
-    private static readonly Dictionary<CustomRoles, int> LastChance = new();   // 止める前の出現率 (もう一度出す時に戻す)
+    private bool _active;
+    private readonly HashSet<RoleEntry> _kept = new();
+    private RoleStyle? _style;
+    private static readonly Dictionary<CustomRoles, int> LastChance = new();
     private int _sort;
     private int _bulkChance = 50, _bulkCount = 1;
 
     private UiScreen _screen;
-    // 開いている物 (null = 無し)。一覧では右の欄で編集している物 (一覧はそのまま)、検索の結果から開いた時は細かい頁
     private RoleEntry _open;
-    private RoleEntry _hover;  // 右に要約を出している物
+    private RoleEntry _hover;
     private Holder _side;
     private float _sideH;
     private ScrollView _list, _sideList;
     private readonly List<RoleCard> _cards = new();
-    private readonly List<(Label label, Func<string> text)> _heads = new();   // 見出しの字 (出す役職の数が入る)
-    private readonly List<(RoleEntry e, Button card, Label values, Label name)> _hits = new();   // 検索の結果のカード
-    private bool _growIn;   // 次に組んだ一覧のカードを下から上げ、出現率の棒を 0 から伸ばす (区分を開いた時)
-    private readonly List<RoleEntry> _listed = new();   // 一覧に並べている役職の欄 (外で値が変わった時に並びが変わったかを比べる)
+    private readonly List<(Label label, Func<string> text)> _heads = new();
+    private readonly List<(RoleEntry e, Button card, Label values, Label name)> _hits = new();
+    private bool _growIn;
+    private readonly List<RoleEntry> _listed = new();
     private Button _resetBtn, _undoBtn;
     private Slider _slider;
     private MenuOpt _slideOpt;
     private float _slideAt;
-    private bool _pendingSide;   // つまみを引いている間に出る行が変わった (離したら右の欄を作り直す)
-    private bool _sideDirty;     // 当てた物が変わった (次の Tick で右の欄を書き直す)
-    private RoleEntry _sideShown;   // 右の欄に今出している要約の役職 (同じ物なら書き直さない)
+    private bool _pendingSide;
+    private bool _sideDirty;
+    private RoleEntry _sideShown;
     private string _query = "";
     private string[] _tokens = Array.Empty<string>();
 
@@ -212,7 +196,6 @@ internal sealed class RoleBrowser
     public bool Editable => CanEdit();
     public bool Searching => _tokens.Length > 0;
 
-    // 画面に付ける (前の画面の物は捨てる)。新しく開いた時は 1 枚目から
     public void Attach(UiScreen screen, TabGroup team, bool active, string query)
     {
         _screen = screen;
@@ -262,7 +245,6 @@ internal sealed class RoleBrowser
         _tokens = SettingsSearch.Tokens(_query);
     }
 
-    // 区分と検索の語を決めて組み直す (検索の語を打ち進めた時は開いている細かい頁を閉じない)
     public void Show(TabGroup team, bool active, string query)
     {
         bool was = Searching;
@@ -284,8 +266,6 @@ internal sealed class RoleBrowser
         Rebuild();
     }
 
-    // ---- 組み立て ----
-
     public void Rebuild()
     {
         if (_screen == null || !_screen.Alive) return;
@@ -302,7 +282,6 @@ internal sealed class RoleBrowser
         _slider = null;
         _resetBtn = _undoBtn = null;
         _pendingSide = false;
-        // カードを作り直すと「外れた」が届かないので、当てている物は忘れる (カーソルが乗っていれば、新しいカードに当て直しが来る)
         _hover = null;
         ChipScreen?.Clear();
         _parts.Clear();
@@ -311,7 +290,6 @@ internal sealed class RoleBrowser
         if (_growIn)
         {
             _growIn = false;
-            // 上から順に少しずつ遅らせる (見えている所だけ・全部で 0.3 秒ほど・操作は待たせない)
             for (int i = 0; i < _cards.Count && i < 16; i++)
             {
                 float delay = i / 2 * 0.025f;
@@ -321,10 +299,8 @@ internal sealed class RoleBrowser
         }
     }
 
-    // 一覧 = 役職を押すと右の欄で編集する (頁を切り替えない)。検索の結果から開いた時は細かい頁
     private bool SideEdit => !Searching;
 
-    // 項目の出入り (ほかの項目の値で出る行) が変わった: 右の欄で編集中なら右の欄だけ作り直す
     private void OnShownChanged()
     {
         if (SideEdit && _open != null && _side != null) RefreshSide();
@@ -340,7 +316,6 @@ internal sealed class RoleBrowser
         _listed.AddRange(visible);
         _parts.Clear();
         _nextPart = 0;
-        // 見出しごとのまとまり (持ち味か陣営)。並べ替えている時・1 つに絞っている時は見出しを置かない
         bool heads = _active || _sort == 0 && _style == null;
         int at = 0;
         while (at < visible.Count)
@@ -364,12 +339,11 @@ internal sealed class RoleBrowser
             }
             at = end;
         }
-        // 見える所だけ先に作り、残りは次のフレームから少しずつ足す (役職の多い陣営でも、押した時に引っ掛からない)。
-        // 前に下の方までスクロールしていた時は、その位置を出せるよう全部作る
         _listTag = $"{_tag}:{(_active ? "active" : _team)}:{_sort}:{_style}:{Compact}";
         int firstParts = ScrollView.RememberedY(_listTag) > 0.01f ? int.MaxValue : Compact ? 13 : 8;
         while (_nextPart < _parts.Count && _nextPart < firstParts) cards.Add(_parts[_nextPart++]());
-        if (visible.Count == 0)
+        if (RoleSet.NoneOn) cards.Add(AddonsPage.NoPackNote(CardW));
+        else if (visible.Count == 0)
             cards.Add(new Label(Tr(_active ? "RoleBrowser.NoActive" : "RoleBrowser.NoMatch"), 1.6f) { Color = SubText, Width = CardW, TextAlign = TextAlignmentOptions.Center });
 
         bool outside = ChipScreen != null && ChipScreen.Alive;
@@ -387,7 +361,6 @@ internal sealed class RoleBrowser
 
     private static bool Compact => Main.CompactRoleCards.Value;
 
-    // 一覧の行 (見出しか、横に並ぶ 2 枚のカード) の作り方。_nextPart から先はまだ作っていない
     private readonly List<Func<Widget>> _parts = new();
     private int _nextPart;
     private string _listTag;
@@ -402,7 +375,6 @@ internal sealed class RoleBrowser
         return new Stack(false, line) { Width = CardW };
     }
 
-    // まだ作っていない行を足す。1 フレームに 1 回だけ、前の回に掛かった時間から行の数を決める
     private int _pumpRows = 3;
 
     private void Pump()
@@ -430,8 +402,6 @@ internal sealed class RoleBrowser
         _cards.Add(card);
         return card;
     }
-
-    // ---- 見出し (持ち味・陣営) ----
 
     private int GroupOf(RoleEntry e) => _active ? Array.IndexOf(RoleCatalog.Tabs, e.Tab) : e.IsRole ? (int)StyleOf(e) : -1;
 
@@ -471,7 +441,6 @@ internal sealed class RoleBrowser
         _ => VanillaArt.Cog,
     };
 
-    // 持ち味の絵の札 (1 列)。押すとその持ち味だけを並べ、もう一度押すと全部へ戻る。種類が少ない陣営では出さない
     private Widget StyleBar()
     {
         if (_active) return null;
@@ -503,7 +472,6 @@ internal sealed class RoleBrowser
         { Tip = style is RoleStyle s ? $"<b>{RoleStyles.Name(s)}</b>\n{Tr("RoleStyle." + s + ".Info")}" : null };
     }
 
-    // 並べ替えと、カードの詳しさの札 (幅いっぱいの札を縦に並べる)
     private Widget Chips(float width)
     {
         const float gap = 0.06f;
@@ -544,7 +512,6 @@ internal sealed class RoleBrowser
         list.Sort((x, y) =>
         {
             int c = 0;
-            // 持ち味ごと: 役職でない共通の設定は最後へ。同じ持ち味の中は登録の順
             if (_sort == 0) c = (x.IsRole ? (int)StyleOf(x) : int.MaxValue).CompareTo(y.IsRole ? (int)StyleOf(y) : int.MaxValue);
             else if (_sort == 1) c = (y.IsRole ? y.Chance.Item.GetInt() : -1).CompareTo(x.IsRole ? x.Chance.Item.GetInt() : -1);
             else if (_sort == 2) c = string.CompareOrdinal(SettingsSearch.Normalize(x.Title), SettingsSearch.Normalize(y.Title));
@@ -553,7 +520,6 @@ internal sealed class RoleBrowser
         return list;
     }
 
-    // 出ない役職は縁も名前もほぼ灰色にする (陣営の色が残ると、出る役職と見分けにくい)
     private static Color CardColor(RoleEntry e) => e.IsRole && !e.On ? Color.Lerp(e.Color, Gray, 0.9f) : e.Color;
     private static Color NameColor(RoleEntry e) => e.IsRole && !e.On ? Color.Lerp(e.Color, Gray, 0.7f) : Color.Lerp(e.Color, Color.white, 0.2f);
 
@@ -568,7 +534,6 @@ internal sealed class RoleBrowser
         return n;
     }
 
-    // カードの右上の点: 初期値から変えた項目があるか (出現率は初期値が 0 = 出ないので縁の色で分かる → 数えない)
     private static bool DetailChanged(RoleEntry e)
     {
         foreach (var o in e.Opts)
@@ -576,10 +541,8 @@ internal sealed class RoleBrowser
         return false;
     }
 
-    // 人数の人形を小さく 15 人まで並べるか、大きく 3 人まで並べて残りは数字にするか (手元の設定)
     private static bool CompactMeter => Main.CompactCrewMeter.Value;
 
-    // 検索の結果のカード (幅いっぱい・説明つき)
     private Widget HitCard(RoleEntry e, float width)
     {
         bool on = !e.IsRole || e.On;
@@ -603,7 +566,6 @@ internal sealed class RoleBrowser
         return card;
     }
 
-    // 出す/止めるを切り替える。止める前の出現率を覚えておき、もう一度出す時はそこへ戻す (覚えが無ければ最大)
     private void Toggle(RoleEntry e)
     {
         var c = e.Chance;
@@ -625,7 +587,6 @@ internal sealed class RoleBrowser
         try
         {
             any = next != c.Index && SetIndex(c, next);
-            // 出現率があっても人数が 0 なら出ない → 1 人にする
             if (countUp) any |= SetIndex(e.Count, e.Count.IndexForInput("1"));
         }
         finally { OptHistory.EndGroup(); }
@@ -651,10 +612,6 @@ internal sealed class RoleBrowser
         Rebuild();
     }
 
-    // ---- 右の欄 ----
-
-    // 当てた物の要約を右に出す (右の欄で編集している間は編集のまま)
-    // 当てた/外れた時の本編の通知の中で画面を作り直さない: 右の欄は次の Tick で書き直す
     private void ShowSide(RoleEntry e)
     {
         _hover = e;
@@ -675,7 +632,6 @@ internal sealed class RoleBrowser
         _side.Screen.Set(SideContent());
     }
 
-    // 右の欄で編集する物を選ぶ (null = 選びを外して、まとめて変える札へ)
     private void Select(RoleEntry e)
     {
         _open = e;
@@ -714,7 +670,6 @@ internal sealed class RoleBrowser
         var col = new Stack(false) { Gap = 0.03f, Width = SideW };
         col.Add(Hero(SideW, e));
         col.Add(new Spacer(0.1f, 0.03f));
-        // 何をする役職かを先に、今の設定を後に
         string about = e.Role is CustomRoles role ? RoleStyles.Short(role) : e.Blurb;
         if (about.Length > 0) col.Add(new Label(about, 1.3f) { Color = Color.white, Width = SideW, Align = Align.Start });
         col.Add(new Spacer(0.1f, 0.07f));
@@ -738,8 +693,6 @@ internal sealed class RoleBrowser
             return $"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(opt.Index != 0 ? OptEditor.OnColor : OptEditor.OffColor)}>{opt.Display()}</color>";
         return opt.Display();
     }
-
-    // ---- 今の配役の内訳 (「出る役職」で何も選んでいない時の右の欄) ----
 
     private Widget Lineup()
     {
@@ -774,8 +727,6 @@ internal sealed class RoleBrowser
         col.Add(new Label(Tr(all == 0 ? "RoleBrowser.ActiveEmptyHint" : "RoleBrowser.ActiveHint"), 1.15f) { Color = SubText, Width = SideW, Align = Align.Start });
         return col;
     }
-
-    // ---- 区分ぜんぶを一度に変える (何も選んでいない時の右の欄) ----
 
     private Widget Bulk()
     {
@@ -839,7 +790,6 @@ internal sealed class RoleBrowser
         return max;
     }
 
-    // まとめて変える: 今の区分の札で見えている役職を全部 (変える前を 1 回分覚える)
     private void ApplyBulk(bool chance, int value)
     {
         if (!Editable) return;
@@ -870,7 +820,6 @@ internal sealed class RoleBrowser
         RefreshView();
     }
 
-    // 最後の 1 回の操作を戻す (行の 1 押し・まとめて変える・既定に戻す。ほかの頁と共通)
     private void Undo()
     {
         if (!OptHistory.Any || !Editable) return;
@@ -881,7 +830,6 @@ internal sealed class RoleBrowser
         RefreshView();
     }
 
-    // 開いている欄の項目を全部既定へ (1 回の取り消しで戻る)
     private void ResetEntry(RoleEntry e)
     {
         if (!Editable) return;
@@ -909,7 +857,6 @@ internal sealed class RoleBrowser
         RefreshView();
     }
 
-    // 右の欄の 0% / 100% (1 回の取り消しで戻る)
     private void SetChance(RoleEntry e, int value)
     {
         var opt = e.Chance;
@@ -920,7 +867,6 @@ internal sealed class RoleBrowser
         RefreshView();
     }
 
-    // 番号を書いて取り消しの履歴に積む。変わったら true
     private static bool SetIndex(MenuOpt opt, int index)
     {
         int before = opt.Index;
@@ -937,13 +883,11 @@ internal sealed class RoleBrowser
 
     private static float Frac(MenuOpt opt) => opt.Count > 1 ? opt.Index / (float)(opt.Count - 1) : 0f;
 
-    // 出現率のつまみ (右の欄で役職を編集している間だけ)。引いて変えた値は ± と同じ道で後始末する
     private float SlideChance(RoleEntry e, float v)
     {
         var opt = e.Chance;
         if (opt == null) return v;
         if (!Editable) return Frac(opt);
-        // 引いている間は毎フレーム来る。1 回引く間の変更は取り消し 1 段にまとめる (離して間が空いたら次の段)
         float now = Time.unscaledTime;
         bool sameDrag = _slideOpt == opt && now - _slideAt < 0.5f;
         _slideOpt = opt;
@@ -959,7 +903,6 @@ internal sealed class RoleBrowser
         if (!sameDrag) OptHistory.Push(opt, before);
         AfterEdit(opt);
         _editor.Refresh();
-        // 出る行が変わった (出現率が 0 をまたいだ): つまみを引いている間は作り直さず、離してから
         if (_editor.ShownChanged()) _pendingSide = true;
         return Frac(opt);
     }
@@ -982,7 +925,6 @@ internal sealed class RoleBrowser
         if (opt?.Item is PresetOptionItem || opt?.Item == Options.GameMode) Rebuild();
     }
 
-    // 編集の欄の「初期値」「元に戻す」の色と、出現率のつまみを今の値に
     private void RefreshSideControls()
     {
         if (_open == null) return;
@@ -991,7 +933,6 @@ internal sealed class RoleBrowser
         if (_slider != null && _open.Chance != null) _slider.Show(Frac(_open.Chance));
     }
 
-    // カードの値と縁の色だけを今の値に (作り直さない)
     public void RefreshCards()
     {
         foreach (var card in _cards) card.Refresh(true);
@@ -1007,7 +948,6 @@ internal sealed class RoleBrowser
             bool on = !e.IsRole || e.On;
             card.SetColor(CardColor(e));
             card.SetBadge(DetailChanged(e));
-            // 字はゲーム側へ写すたびに費用が掛かるので、変わったカードだけ書く
             if (values.Built)
             {
                 string v = CardValues(e);
@@ -1018,7 +958,6 @@ internal sealed class RoleBrowser
         }
     }
 
-    // 外 (ほかの頁・プリセット・コマンド・取り消し) で値を変えた後。並びが変わっていれば組み直し、そうでなければ値だけ書き直す
     public void RefreshFromOutside()
     {
         if (_screen == null || !_screen.Alive) return;
@@ -1037,7 +976,6 @@ internal sealed class RoleBrowser
         RefreshCards();
         if (_open != null || _hover != null || _side != null)
         {
-            // 右の欄は出る行が変わっていれば作り直し、そうでなければ行の字とボタンとつまみだけ
             if (_open != null && _side != null && !_editor.ShownChanged())
             {
                 _editor.Refresh();
@@ -1046,8 +984,6 @@ internal sealed class RoleBrowser
             else RefreshSide();
         }
     }
-
-    // ---- 右の欄で編集 ----
 
     private Widget SideEditor(RoleEntry e)
     {
@@ -1068,13 +1004,11 @@ internal sealed class RoleBrowser
 
         var col = new Stack(false) { Gap = 0.05f, Width = SideW };
         col.Add(Hero(SideW, e, tools, false));
-        // 何をする役職かの 1 行を見出しのすぐ下に (長い説明は設定の行の後ろ)。1 行に収まるよう縮める
         const float blurbH = 0.3f;
         string about = e.Role is CustomRoles cr ? RoleStyles.Short(cr) : e.Blurb;
         bool blurb = about.Length > 0;
         if (blurb) col.Add(new Label(about, 1.2f) { Color = SubText, Width = SideW, MaxLines = 2, MinFontSize = 0.8f, Align = Align.Start });
 
-        // 項目の行 (多い時はこの中だけスクロール)。出現率と人数は役職の色の枠にまとめ、0% / 100% のボタンを添える
         float rowW = SideW - 0.18f;
         var rows = new Stack(false) { Gap = 0.06f, Width = rowW };
         _editor.Watch(e.Opts);
@@ -1112,7 +1046,6 @@ internal sealed class RoleBrowser
                 new Button("0%", () => SetChance(e, 0), 1.3f) { Size = new Vector2(qw, 0.32f) },
                 new Button("100%", () => SetChance(e, 100), 1.3f) { Size = new Vector2(qw, 0.32f) }) { Gap = 0.08f });
         }
-        // 役職の説明は設定の行の後 (先に置くと、出現率と設定がスクロールの下へ押し出される)
         string detail = e.IsRole ? e.Chance.Detail() : null;
         if (!string.IsNullOrEmpty(detail))
         {
@@ -1121,7 +1054,6 @@ internal sealed class RoleBrowser
         }
         _editor.Refresh();
 
-        // 下の段: 初期値に戻す・元に戻す
         const float barH = 0.38f;
         var bar = new Stack(true) { Gap = gap, Align = Align.Start };
         bool share = CanShare(e);
@@ -1135,14 +1067,11 @@ internal sealed class RoleBrowser
         }
 
         float used = RoleHero.H + 0.05f + (edit ? barH + 0.1f : 0f) + (blurb ? blurbH + 0.05f : 0f);
-        // 値を変えて作り直しても同じ所を見せる (欄ごとの位置)
         _sideList = new ScrollView(new Vector2(SideW, Math.Max(_sideH - used, 1f)), rows) { Tag = _tag + ":side:" + (e.Root?.Name ?? e.Title) };
         col.Add(_sideList);
         if (edit) col.Add(bar);
         return col;
     }
-
-    // ---- 役職の説明をロビーに送る (ホストだけ・/r 役職名 と同じ物を全員へ) ----
 
     private static readonly Color ShareColor = new(0.25f, 0.5f, 0.85f, 1f);
 
@@ -1156,8 +1085,6 @@ internal sealed class RoleBrowser
     {
         if (e?.Role is CustomRoles role) TownOfHostL.Modules.RoleShare.Send(role);
     }
-
-    // ---- 細かい頁 (検索の結果から開く) ----
 
     private Widget DetailPage(RoleEntry e)
     {
@@ -1200,11 +1127,8 @@ internal sealed class RoleBrowser
         return new Stack(false, head, _list) { Gap = 0.1f, Width = W };
     }
 
-    // ---- 検索 ----
-
     private static string Join(string a, string b) => $"{a} › {b}";
 
-    // 役職でない設定のまとまり (見出し・色・項目): ゲームの頁・全般の頁・役職の区分の共通の設定
     private static IEnumerable<(string title, Color color, IEnumerable<MenuOpt> opts)> PlainGroups()
     {
         if (VanillaGame.All.Count == 0) VanillaGame.Rebuild();
@@ -1217,6 +1141,10 @@ internal sealed class RoleBrowser
         var modeColor = SettingsPages.ModeColor();
         foreach (var g in SettingsPages.ModeGroups())
             yield return (Join(mode, g.Title), g.Color == Color.white ? modeColor : g.Color, g.Opts);
+
+        string free = Tr("MenuCat.Free");
+        foreach (var g in SettingsPages.FreeGroups())
+            yield return (Join(free, g.Title), g.Color, g.Opts);
 
         string general = Tr("MenuCat.ModMainSettings");
         var generalColor = GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings);
@@ -1231,8 +1159,6 @@ internal sealed class RoleBrowser
         }
     }
 
-    // 検索の結果の行の名前: 語に当たった所だけ色を付ける (名前全体を塗ると、どの行も同じ色になって目印にならない)。
-    // 名前に当たらず、見出しや内部の名前で当たった行は、ふだんの名前のまま
     private static readonly string HighlightHex = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Highlight);
 
     private string MarkedLabel(MenuOpt opt)
@@ -1248,7 +1174,6 @@ internal sealed class RoleBrowser
         float colW = W - 0.3f;
         var col = new Stack(false) { Gap = 0.08f, Width = colW };
         var watch = new List<MenuOpt>();
-        // 名前に当たった役職をいちばん上に、次に役職でない設定、最後に説明や設定の名前で当たった役職
         var named = new List<(int rank, List<Widget> rows)>();
         var others = new List<Widget>();
         string asked = SettingsSearch.Normalize(_query);
@@ -1285,12 +1210,10 @@ internal sealed class RoleBrowser
                 foreach (var opt in e.Opts) hay.Append('\n').Append(SettingsSearch.Haystack(opt));
                 if (!SettingsSearch.AllIn(_tokens, hay.ToString())) continue;
                 HitCount++;
-                // 役職の名前に当たった時はその設定を全部、そうでなければ当たった設定だけ
                 bool nameHit = SettingsSearch.AnyIn(_tokens, nameHay);
                 var to = others;
                 if (nameHit)
                 {
-                    // 名前がぴったり → 頭から合う → 途中で合う、の順
                     string title = SettingsSearch.Normalize(e.Title);
                     named.Add((title == asked ? 0 : title.StartsWith(asked, StringComparison.Ordinal) ? 1 : 2, to = new List<Widget>()));
                 }
@@ -1322,16 +1245,13 @@ internal sealed class RoleBrowser
             col.Children.Insert(0, new Label(string.Format(Tr("MenuSearch.Result"), _query, HitCount), 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
         _editor.Watch(watch);
         _editor.Refresh();
-        _list = new ScrollView(new Vector2(W, H), col);
+        _list = new ScrollView(new Vector2(W, H), col) { Tag = $"{_tag}:search:{_query}" };
         return _list;
     }
-
-    // ---- 毎フレーム (開いている間だけ) ----
 
     public void Tick()
     {
         Pump();
-        // 1 枚のカードの中で左の帯と右側をまたぐと「外れた → 当たった」が続けて来る。当てている役職が同じなら書き直さない
         if (_sideDirty)
         {
             _sideDirty = false;
@@ -1342,7 +1262,6 @@ internal sealed class RoleBrowser
             _pendingSide = false;
             RefreshSide();
         }
-        // カードに当てている間の右クリック = 左の帯を押すのと同じ (出す/止める) (値を変えられる時だけ)
         if (!SideEdit || _hover?.Chance == null || !Input.GetMouseButtonDown(1) || !Editable || !_screen.Root.gameObject.activeInHierarchy) return;
         Toggle(_hover);
     }

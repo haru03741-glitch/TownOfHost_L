@@ -7,10 +7,6 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ランダムプリセット: 試合が終わってロビーに戻るたびに、保存したプリセットの中からくじ引きで 1 つ読み込む。
-/// くじに入れない物は名前で覚える (後から保存した物は、何もしなくてもくじに入る)。TOHL_DATA/randompreset.txt に残す
-/// </summary>
 public static class RandomPreset
 {
     private const string Tag = "RandomPreset";
@@ -54,12 +50,12 @@ public static class RandomPreset
         catch (Exception e) { Logger.Warn($"ランダムプリセットの設定を残せません: {e.Message}", Tag); }
     }
 
-    /// <summary>くじ引きで 1 つ読み込む。結果の文を返す</summary>
     public static string Draw()
     {
         var names = PresetStore.Names().Where(Includes).ToList();
         if (names.Count == 0) return Translator.GetString("RandomPreset.None");
-        // 2 つ以上あれば、今と同じ物は続けて選ばない
+        names.RemoveAll(n => PackNeeds.MissingOf(n).Length > 0);
+        if (names.Count == 0) return Translator.GetString("RandomPreset.NeedPacks");
         if (names.Count > 1) names.RemoveAll(PresetStore.Matches);
         if (names.Count == 0) return Translator.GetString("RandomPreset.None");
         return PresetStore.Load(names[IRandom.Instance.Next(names.Count)]);
@@ -83,7 +79,6 @@ public static class RandomPreset
         {
             if (!pending) return;
             pending = false;
-            // おまかせの「毎試合選び直す」(2.5 秒後) より先に読み込む。両方 ON なら、くじのプリセットの上で役職だけ選び直す
             _ = new LateTask(() =>
             {
                 try

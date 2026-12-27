@@ -13,12 +13,9 @@ namespace TownOfHostL;
 
 public partial class PlayerState
 {
-    /// <summary>このゲームで一度でもスポーンしたか (会議後のスポーンも含む)</summary>
     public bool HasSpawned { get; set; } = false;
     public float NumberOfRemainingButtons = Main.NormalOptions?.NumEmergencyMeetings ?? 1;
-    /// <summary>開始直後の 10 秒キルボタンか</summary>
     public bool Is10secKillButton = true;
-    /// <summary>試合の始まりのキルクールで数えている間の、その長さ (0 なら役職のキルクール)</summary>
     public float FirstKillCooldown;
 }
 
@@ -36,10 +33,8 @@ public static partial class StringHelper
 
 public static partial class Utils
 {
-    /// <summary>追加勝利が決まった印。生きていないと勝てない時は AdditionalAliveWinnerMark</summary>
     public const string AdditionalWinnerMark = "<#dddd00>★</color>";
     public const string AdditionalAliveWinnerMark = "<#349121>★</color>";
-    /// <summary>チャットに文を送る (ホストのみ)。sendTo を省くと全員へ。title が空なら題を付けない ("NonTitle" も空と同じ)</summary>
     public static void SendMessage(string text, byte sendTo = byte.MaxValue, string title = "")
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -48,9 +43,7 @@ public static partial class Utils
         SendMessageAutoSplit(text, title != "", title, sendTo);
     }
     public static string GetRoleColorAndName(CustomRoles role) => role < 0 ? "" : ColorString(GetRoleColor(role), GetString($"{role}"));
-    /// <summary>試合の記録 (/l で見られるゲームログ) に 1 件足す。type はログの見出し</summary>
     public static void AddGameLog(string type, string text) => Modules.GameLog.Add(type, text);
-    /// <summary>ヴァイパーにキルされた死体が溶けるまでの秒数 (本編の設定)</summary>
     public static float ViperDissolveTime
     {
         get
@@ -65,7 +58,6 @@ public static partial class Utils
     }
 }
 
-/// <summary>役職の能力から使うプレイヤーの道具 (役職の変更・部屋・キルの相手・色付きの名前など)</summary>
 public static class PlayerRoleExtensions
 {
     public static string ColoredName(this PlayerControl player)
@@ -75,7 +67,6 @@ public static class PlayerRoleExtensions
         return Utils.ColorString(Main.PlayerColors.TryGetValue(player.PlayerId, out var c) ? (Color)c : Color.white, $"{name}");
     }
     public static string ColoredName(this byte playerId) => Utils.GetPlayerById(playerId)?.ColoredName() ?? "";
-    /// <summary>本当の名前。試合中のホストの手元の PlayerName は役職などの付いた表示なので、文にはこれを使う</summary>
     public static string PlainName(this NetworkedPlayerInfo player)
         => GameStates.IsInGame && Main.AllPlayerNames != null && Main.AllPlayerNames.TryGetValue(player.PlayerId, out var name) ? name : player.PlayerName;
     public static string ColoredName(this NetworkedPlayerInfo player)
@@ -84,10 +75,6 @@ public static class PlayerRoleExtensions
         return Utils.ColorString(Main.PlayerColors.TryGetValue(player.PlayerId, out var c) ? (Color)c : Color.white, player.PlainName());
     }
 
-    /// <summary>
-    /// 試合の途中で役職を替える (ホストのみ)。setRole が true なら本編の役職も見る人ごとに配り直す (規則は Modules.RoleView)。
-    /// 替えた後、名前の色・キルクール・アビリティクールを戻し、全員の設定と名前を送り直す
-    /// </summary>
     public static void RpcChangeRole(this PlayerControl player, CustomRoles role, bool setRole = true)
     {
         if (player == null) return;
@@ -113,7 +100,6 @@ public static class PlayerRoleExtensions
         Utils.NotifyRoles(ForceLoop: true);
     }
 
-    /// <summary>会議や追放の演出の間に替えた時は、タスクの時間に戻るまで待ってから配り直す</summary>
     static void ApplyVanillaRoleWhenInTask(PlayerControl player, CustomRoles role, bool waited = false)
     {
         if (player == null || !GameStates.IsInGame || player.GetCustomRole() != role) return;
@@ -121,7 +107,6 @@ public static class PlayerRoleExtensions
         if (GameStates.IsInTask && !GameStates.InMeetingWindow) 
         {
             ApplyVanillaRole(player, role);
-            // 待った時は、替えた時に入れたキルクールがこの送りより先に届いている。キルを持たない役職から替わった客はすぐキルできてしまうので入れ直す
             if (waited && player.IsAlive() && Modules.RoleView.IsKillerRole(Modules.RoleView.SelfRole(player)))
             {
                 player.ResetKillCooldown();
@@ -132,15 +117,12 @@ public static class PlayerRoleExtensions
         _ = new LateTask(() => ApplyVanillaRoleWhenInTask(player, role, true), 1f, "");
     }
 
-    /// <summary>役職が変わった人の本編の役職を、見る人ごとに配り直す (規則は Modules.RoleView)</summary>
     static void ApplyVanillaRole(PlayerControl player, CustomRoles role)
     {
         if (player == null || !player.IsAlive()) return;
-        // 本人の画面は試合開始の配役と同じく基底の役職にする (デシンクで基底がファントム・シェイプシフターの役職は、そのボタンで能力を使う)
         Modules.RoleView.ApplyBasisChange(player);
     }
 
-    // ===== 占い =====
     public static CustomRoles GetTellResults(this PlayerControl target, PlayerControl pc)
     {
         var role = CustomRoles.NotAssigned;
@@ -149,7 +131,6 @@ public static class PlayerRoleExtensions
         return role;
     }
 
-    // ===== 部屋 =====
     public static PlainShipRoom GetPlainShipRoom(this PlayerControl pc, bool IsDead)
     {
         if (ShipStatus.Instance == null) return null;
@@ -204,10 +185,8 @@ public static class PlayerRoleExtensions
         return GetShipRoomName((Vector2)pc.transform.position, Room);
     }
 
-    // ===== 陣営 =====
     public static bool IsTeammate(this PlayerControl player, PlayerControl target)
     {
-        // サドンデスは自分以外がみな敵。チーム戦なら同じチームだけが仲間
         if (SuddenDeath.Active) return player.PlayerId == target.PlayerId || SuddenDeath.SameTeam(player.PlayerId, target.PlayerId);
         var plrole = player.GetCustomRole();
         var tgrole = target.GetCustomRole();
@@ -223,10 +202,8 @@ public static class PlayerRoleExtensions
         return false;
     }
 
-    // ===== キルの相手 =====
     public static PlayerControl TryGetKilltarget(this PlayerControl pc, bool IsOneclick = false, bool includeTeam = false)
     {
-        // 鬼の体の差し替えの窓の間は GameManager が無い (キルも止めている)
         if (!GameManager.Instance) return null;
         if (!OverrideKilldistance.TryGet(pc.GetCustomRole(), out int distanceIndex)) distanceIndex = GameManager.Instance.LogicOptions.currentGameOptions.GetInt(Int32OptionNames.KillDistance);
         float killdis = NormalGameOptionsV12.KillDistances[Mathf.Clamp(distanceIndex, 0, 2)];
@@ -238,7 +215,6 @@ public static class PlayerRoleExtensions
         {
             if (playerInfo.Disconnected || playerInfo.PlayerId == pc.PlayerId || playerInfo.IsDead) continue;
             var tage = playerInfo.Object;
-            // キルの判定が止める状態 (ベント・はしご・動く足場の途中、一時的な幽霊) の人は選ばない (少し遠い殺せる人を選ぶ)
             if (tage == null || tage.inVent || tage.walkingToVent || tage.onLadder || tage.inMovingPlat || TownOfHostL.Modules.TempGhost.IsGhost(tage) || !tage.IsAlive()) continue;
             if (IsOneclick && !includeTeam && tage.GetCustomRole().GetCustomRoleTypes() == roletype && roletype is CustomRoleTypes.Impostor) continue;
             var vector = tage.GetTruePosition() - psi;
@@ -250,7 +226,6 @@ public static class PlayerRoleExtensions
         }
         return ta == pc ? null : ta;
     }
-    /// <param name="includeTeam">仲間のインポスターも選ぶ (キルでない能力の相手を探す時)</param>
     public static PlayerControl GetKillTarget(this PlayerControl player, bool IsOneclick, bool includeTeam = false)
     {
         if (includeTeam) return player.TryGetKilltarget(IsOneclick, true);
@@ -263,12 +238,10 @@ public static class PlayerRoleExtensions
         return players.Count <= 0 ? null : players[0];
     }
 
-    // ===== 会議中キル =====
     public static void RpcMeetingKill(this PlayerControl killer, PlayerControl target = null)
     {
         if (!GameStates.InGame) return;
         if (target == null) target = killer;
-        // ホスト自身の画面は送らずに済む。TOHL を入れた客も客の間は本編のまま動くので、本編の客と同じく送る
         if (target.AmOwner) return;
         if (target.LacksClient("MeetingKill")) return;
         var messageWriter = AmongUsClient.Instance.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, target.GetClientId());

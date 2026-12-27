@@ -9,26 +9,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Net;
 
-/// <summary>
 /// 暗転しないだけの人数を、1 人の客の画面にだけ一時的に足す (本編の客にも効く)。
-///
-/// 本編は追放の演出の終わりに、手元の PlayerInfo を数えて「生きたキル役が 1 人以上いて、生きたクルーがそれより多い」時だけ画面を戻す
-/// (LogicGameFlowNormal.IsGameOverDueToDeath。役職の部品が無い PlayerInfo と Disconnected は数えない。2026.12.1 の機械語で確かめた)。
-/// 残りの人が 2 人の時などは、役職の見せ方をどう変えてもこの形にできない。
-///
-/// そこで、本人の画面にだけ PlayerInfo を増やす。役職の部品は体への SetRole で付き、体は最初に引いた PlayerInfo を覚えて放さない
-/// (PlayerControl.CachedPlayerData) ので、使っていない番号の PlayerInfo と一緒に、同じ番号の体も地図の外に作って SetRole を送る。
-/// 演出の後で両方を消し、並びからも抜く (残すと次の会議に見えない人の欄が出る)
-/// </summary>
 public static class HeadcountFiller
 {
     private const string Tag = nameof(HeadcountFiller);
-    /// <summary>
-    /// 会議を閉じる電文から、足すまでの秒数。閉じてから約 1 秒で追放の演出が始まり、その始まりで全員の役職を数えるので、それより後で、
-    /// 演出の終わり (約 7 秒) より前に届くようにする
-    /// </summary>
     public const float AfterClose = 2.5f;
-    // 客の手元で消去が終わるまでの待ち
     private const float SpawnSeconds = 0.5f;
     private const byte SpareId = 120;
     private const int Max = 4;
@@ -37,7 +22,6 @@ public static class HeadcountFiller
     private sealed class Fill
     {
         public PlayerControl Seer;
-        // 足した PlayerInfo と体の netId
         public readonly List<uint> Added = new();
         public int Crew;
         public bool Impostor;
@@ -53,11 +37,9 @@ public static class HeadcountFiller
         cleaningUntil = 0f;
     }
 
-    /// <summary>その客の画面に足してある (足している途中の) クルーの数</summary>
     public static int CrewOf(int clientId) => fills.TryGetValue(clientId, out var f) ? f.Crew : 0;
     public static bool HasImpostor(int clientId) => fills.TryGetValue(clientId, out var f) && f.Impostor;
 
-    /// <summary>seer の画面に、生きたクルーを crew 人 (と、impostor なら生きたインポスターを 1 人) 足す。<see cref="Clear"/> で消す</summary>
     public static bool Add(PlayerControl seer, int crew, bool impostor = false)
     {
         int clientId = seer != null ? seer.GetClientId() : -1;
@@ -76,22 +58,18 @@ public static class HeadcountFiller
                 fill.Added.Add(body);
                 bodies.Add((body, i < crew ? RoleTypes.Crewmate : RoleTypes.Impostor));
             }
-            // 役職の無い PlayerInfo がある間に追放の演出が始まると、残りのインポスターの数え上げが例外で止まり、黒いまま進まなくなる。
-            // 役職も必ず同じ電文で送る
             foreach (var (body, role) in bodies) WriteRole(w, body, role);
         });
         Logger.Info($"{seer.GetNameWithRole().RemoveHtmlTags()} の画面に人数を足す (クルー {crew}{(impostor ? "・インポスター 1" : "")})", Tag);
         return true;
     }
 
-    /// <summary>足した人数を消す</summary>
     public static void Clear(int clientId)
     {
         if (!fills.Remove(clientId, out var fill)) return;
         fill.Closed = true;
         if (Gone(fill)) return;
         Send(clientId, w => { foreach (var id in fill.Added) InfoAlias.WriteDespawn(w, id); });
-        // 消した物が PlayerInfo の並びに壊れたまま残るので、並びから抜かせる (客の手元で消え終わってから)
         _ = new LateTask(() =>
         {
             if (!Gone(fill) && !fills.ContainsKey(clientId)) Send(clientId, InfoAlias.WriteScene);
@@ -108,10 +86,6 @@ public static class HeadcountFiller
 
     private static float cleaningUntil;
 
-    /// <summary>
-    /// 会議を開く前に呼ぶ。足した人数が残っていれば消し、客の手元で消え終わるまでは true を返す (その間は会議を待たせる。
-    /// 残ったまま会議を開くと、見えない人の欄が会議の画面に出る)
-    /// </summary>
     public static bool FlushForMeeting()
     {
         if (fills.Count > 0)
@@ -130,7 +104,6 @@ public static class HeadcountFiller
         finally { GameDataSerializePatch.SerializeMessageCount--; }
     }
 
-    // ホストと同じ見た目の PlayerInfo を、使っていない番号で作る
     private static uint WriteInfo(MessageWriter w, byte playerId)
     {
         var info = PlayerControl.LocalPlayer.Data;
@@ -144,7 +117,6 @@ public static class HeadcountFiller
         finally { (info.PlayerId, info.IsDead, info.DirtyBits) = (id, dead, dirty); }
     }
 
-    // その番号の体を地図の外に作る (部品は PlayerControl・PlayerPhysics・CustomNetworkTransform の順)
     private static uint WriteBody(MessageWriter w, byte playerId)
     {
         var client = AmongUsClient.Instance;
@@ -157,7 +129,7 @@ public static class HeadcountFiller
         w.WritePacked(3);
         w.WritePacked(first);
         w.StartMessage(1);
-        w.Write(false); // isNew
+        w.Write(false);
         w.Write(playerId);
         w.EndMessage();
         w.WritePacked(first + 1U);

@@ -9,11 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// /cs 語… 値: Mod の設定を名前で探して値を変える (ロビーだけ)。
-/// 名前は設定画面の検索と同じそろえ方 (全角・カタカナ・大文字を区別しない) で、親の設定の名前も含めて探す (「シェリフ キル 20」)。
-/// 当たりが複数なら、名前が語とちょうど同じ物を選び、それも無ければ候補を出して語を足してもらう。
-/// </summary>
 /// <remarks>設定を名前で変えるコマンドは EndlessHostRoles (Patches/ChatCommandPatch.cs ChangeSettingCommand) と TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/ModeratorSettingCommand.cs) を元にした。</remarks>
 public static class SettingCommand
 {
@@ -22,9 +17,6 @@ public static class SettingCommand
 
     public static void Command(ChatCommandContext c) => Run(c.Player, c.Args.Skip(1).ToArray());
 
-    /// <summary>
-    /// 語… 値 で設定を変える (/cs と /s から)。by はホストなら null か自分、モデレーターならその人。返事は打った人へ
-    /// </summary>
     public static void Run(PlayerControl by, string[] args)
     {
         void Reply(string text)
@@ -47,7 +39,6 @@ public static class SettingCommand
         var value = words[^1];
         var found = Search(by, words[..^1]);
 
-        // 本編 (バニラ) の設定 (キルクール・タスク数など)
         if (found.Vanilla is { } v)
         {
             if (Main.NormalOptions == null || !v.Set(SettingsSearch.Normalize(value)))
@@ -74,7 +65,6 @@ public static class SettingCommand
         }
         if (hits.Count > 1)
         {
-            // 値がそのまま入る物が 1 つだけなら、それに決める (「ワーカホリック 死亡 オン」で ON/OFF の設定が 1 つだけの時など)
             var settable = hits.Where(o => TryParseValue(o, value, out _)).ToList();
             if (settable.Count == 1) hits = settable;
             else
@@ -98,10 +88,6 @@ public static class SettingCommand
         Logger.Info($"{option.Key} = {option.GetString()}{who}{(found.Fuzzy ? " (表記ゆれで一致)" : "")}", "ChangeSetting");
     }
 
-    /// <summary>
-    /// 語… 値 が設定の変更として読めるか (/s r … を部屋のルールと設定のどちらとして扱うかに使う)。
-    /// 名前で設定が見つかり、値がその設定に入る時だけ true
-    /// </summary>
     public static bool LooksLikeChange(PlayerControl by, string[] args)
     {
         var words = Words(args);
@@ -118,13 +104,11 @@ public static class SettingCommand
     {
         public List<OptionItem> Hits = new();
         public List<VanillaSetting> VanillaHits = new();
-        /// <summary>本編の設定に決まった時</summary>
         public VanillaSetting Vanilla;
         public bool Fuzzy;
         public bool Empty => Hits.Count == 0 && VanillaHits.Count == 0;
     }
 
-    // 名前の前に付けがちな語 (「r ワーカホリック …」「役職 シェリフ …」)。そのままで当たらなければ外して探し直す
     static readonly HashSet<string> LeadWords = new(StringComparer.OrdinalIgnoreCase) { "r", "role", "役職", "s", "set", "setting", "設定" };
 
     static Found Search(PlayerControl by, string[] nameWords)
@@ -144,16 +128,13 @@ public static class SettingCommand
         var found = new Found();
         var tokens = SettingsSearch.Tokens(string.Join(" ", nameWords));
         if (tokens.Length == 0) return found;
-        // 名前ちょうど (または「親 子」の名前をつないだ物ちょうど) の指定は、カナをそろえた形で比べる
         var joined = SettingsSearch.Normalize(string.Concat(nameWords));
         var exact = new List<OptionItem>();
         var all = new List<(OptionItem opt, string path)>();
         foreach (var opt in OptionItem.AllOptions)
         {
             if (!Settable(opt)) continue;
-            // プレイヤーとモデレーターのコマンドの制限 (親と、コマンドごとの子) はホストだけが変える
             if (by != null && !by.AmOwner && HostOnly(opt.Key)) continue;
-            // 親の名前も探す対象に入れる (役職の名前 + 設定の名前で指せるように)
             var path = Path(opt);
             all.Add((opt, path));
             if (!SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(path + "\n" + PlainWords.OldNames(path)))) continue;
@@ -163,20 +144,17 @@ public static class SettingCommand
         }
         if (exact.Count == 1) found.Hits = exact;
 
-        // 本編 (バニラ) の設定。MOD の設定に当たりが無い時か、名前がちょうど同じ時に使う
         found.VanillaHits = Vanilla.Where(v => SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(v.Ja + " " + v.En))).ToList();
         var vanillaExact = found.VanillaHits.Where(v => SettingsSearch.Normalize(v.Ja) == joined || SettingsSearch.Normalize(v.En.Replace(" ", "")) == joined).ToList();
         if (vanillaExact.Count == 1 && exact.Count == 0 || found.Hits.Count == 0 && found.VanillaHits.Count == 1)
             found.Vanilla = vanillaExact.Count == 1 ? vanillaExact[0] : found.VanillaHits[0];
         if (!found.Empty) return found;
 
-        // 表記ゆれ (「時」と「とき」など) をそろえてもう一度
         var loose = tokens.Select(Loose).ToArray();
         foreach (var (opt, path) in all)
             if (SettingsSearch.AllIn(loose, Loose(SettingsSearch.Haystack(path + "\n" + PlainWords.OldNames(path))))) found.Hits.Add(opt);
         if (found.Hits.Count > 0) { found.Fuzzy = true; return found; }
 
-        // それでも無ければ、字の並びがはっきり一番近い設定 (打ち間違い・送り仮名の違い)
         var query = Bigrams(Loose(joined));
         if (query.Count < 2) return found;
         OptionItem best = null;
@@ -196,7 +174,6 @@ public static class SettingCommand
         return found;
     }
 
-    // 漢字とかなの書き分けをそろえる (設定の名前は「死亡した時」、打つ人は「死亡したとき」など)
     static readonly (string from, string to)[] Spellings =
     {
         ("時", "とき"), ("事", "こと"), ("出来", "でき"), ("無し", "なし"), ("無い", "ない"), ("無く", "なく"), ("全て", "すべて"),
@@ -223,8 +200,6 @@ public static class SettingCommand
         foreach (var x in a) if (b.Contains(x)) both++;
         return 2.0 * both / (a.Count + b.Count);
     }
-
-    // ---- 本編 (バニラ) の設定 ----
 
     sealed class VanillaSetting
     {
@@ -287,7 +262,6 @@ public static class SettingCommand
         BoolSetting("視認タスク", "Visual Tasks", () => Main.NormalOptions.VisualTasks, v => Main.NormalOptions.VisualTasks = v),
     };
 
-    /// <summary>変えた本編の設定を全員へ送る</summary>
     static void SyncVanilla()
     {
         if (PlayerControl.LocalPlayer == null || GameOptionsManager.Instance == null || Main.NormalOptions == null) return;
@@ -295,11 +269,10 @@ public static class SettingCommand
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }
 
-    /// <summary>ホストだけが変えられる設定 (人に使わせるコマンドの選び方)</summary>
     internal static bool HostOnly(string key) =>
-        key.StartsWith("RestrictGuestCommands") || key.StartsWith("RestrictCommand.")
-        || key.StartsWith("RestrictModeratorCommands") || key.StartsWith("RestrictModCommand.")
-        || key.StartsWith("MiniModeratorCommands") || key.StartsWith("MiniModCommand.");
+        key.StartsWith("RestrictGuestCommands", StringComparison.Ordinal) || key.StartsWith("RestrictCommand.", StringComparison.Ordinal)
+        || key.StartsWith("RestrictModeratorCommands", StringComparison.Ordinal) || key.StartsWith("RestrictModCommand.", StringComparison.Ordinal)
+        || key.StartsWith("MiniModeratorCommands", StringComparison.Ordinal) || key.StartsWith("MiniModCommand.", StringComparison.Ordinal);
 
     static bool Settable(OptionItem opt)
         => opt is not TextOptionItem and not PresetOptionItem && !opt.IsFixValue && opt.IsShown()
@@ -308,7 +281,6 @@ public static class SettingCommand
     internal static string Plain(string s) => Tags.Replace(s ?? "", "").Trim();
     internal static string PlainName(OptionItem opt) => Plain(opt.GetName(disableColor: true));
 
-    // 「親 > 子」の名前 (見出しは含めない)
     internal static string Path(OptionItem opt)
     {
         var names = new List<string>();
@@ -321,9 +293,7 @@ public static class SettingCommand
     {
         index = 0;
         var raw = SettingsSearch.Normalize(text).TrimEnd('%');
-        // 数の後ろの単位は外して読む (20s・20秒・3人)
         var t = raw.TrimEnd('s', '秒', '人', 'x', '倍');
-        // 秒の設定の ∞ (inf・∞・むげん)
         if (raw is "∞" or "inf" or "infinity" or "むげん" or "無限")
         {
             if (opt is FloatOptionItem { Rule: SecondsValueRule sr }) { index = sr.InfiniteIndex; return true; }

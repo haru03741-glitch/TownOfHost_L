@@ -6,10 +6,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>
-/// エクスポージャー: 君の情報を握っている...。2 人に付く。片方が死ぬと、生きている方が死んだ方の役職を知る (名前の下に出る)。
-/// お互いに見える (印)・発動する死 (キル・追放)・付いていることを自覚できるかは設定
-/// </summary>
 public static class Exposure
 {
     public static readonly AddOnInfo Info = new(
@@ -27,7 +23,6 @@ public static class Exposure
     private static OptionItem OptionOnExile;
     private static OptionItem OptionAware;
     private static readonly Dictionary<byte, byte> partners = new();
-    // 知った人と、知った役職
     private static readonly Dictionary<byte, CustomRoles> learned = new();
     private static bool subscribed;
 

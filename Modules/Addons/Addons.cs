@@ -11,12 +11,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// アドオン: 誰でも Discord の bot との DM (/addon) で作れて、管理者が許可した物だけが鯖 (GET /addons) から届く小さな拡張。
-/// ・入れられるのは決まった種類の「中身」だけ (役職の名前と色・文・設定・プリセット・知らせ・仕掛け)。プログラムは届かない
-/// ・使うかどうかは部屋を立てる人が設定画面の「アドオン」か /addon で決める。設定とプリセットは、ボタンを押した時だけ当てはめる
-/// ・前に受け取った物は TOHL_DATA/addons.json、選んだ ON/OFF は TOHL_DATA/addons_on.txt に置く
-/// </summary>
 public static class Addons
 {
     private const string Tag = "Addons";
@@ -24,18 +18,19 @@ public static class Addons
 
     public sealed class Part
     {
-        public string Kind;             // name・color・text・opt・preset・say・rule
-        public string Key = "";         // 役職・文のキー・設定のキー
+        public string Kind;
+        public string Key = "";
         public string Value = "";
         public int Index;
-        // 仕掛け
         public string When = "", Who = "", IfRole = "", IfTeam = "";
         public float Seconds, Delay, Cooldown;
         public int Percent = 100, Uses, AliveMin, AliveMax = 99, DayMin, DayMax = 999;
         public readonly List<Step> Steps = new();
+        public bool Free;
+        public int Slot, TaskMin;
+        public string State = "", Notify = "";
     }
 
-    /// <summary>仕掛けの「なに」を 1 つ。Who が空なら、仕掛けの Who と同じ</summary>
     public sealed class Step
     {
         public string Do = "", Who = "", Value = "", Role = "", OnlyRole = "", OnlyTeam = "";
@@ -76,7 +71,7 @@ public static class Addons
     static string appliedKey = "";
     static volatile string rev = "";
     internal static string Server = BugReport.RelayUrl;
-    static string trial = "";   // 公開前のアドオンを試すコード (/addon try コード)。ゲームを閉じるまで
+    static string trial = "";
 
     static Dictionary<CustomRoles, (Color color, string code)> colors;
 
@@ -85,9 +80,6 @@ public static class Addons
     public static IReadOnlyList<Addon> All { get { LoadCache(); return list; } }
     public static IEnumerable<Addon> Active => All.Where(a => a.On);
 
-    // ---- 受け取り ----
-
-    /// <summary>鯖から読み直す (1 分に 1 回まで)。届いた物は Poll が取り込む</summary>
     public static void Refresh()
     {
         if (!BugReport.SendsToDeveloper || loading || DateTime.UtcNow < nextLoad) return;
@@ -95,7 +87,6 @@ public static class Addons
         nextLoad = DateTime.UtcNow.AddMinutes(1);
         Task.Run(async () =>
         {
-            // 前に受け取った物の印を付けて聞き、変わっていなければ中身は送られてこない
             try
             {
                 var json = await http.GetStringAsync($"{Server}/addons?have={rev}{(trial.Length > 0 ? "&try=" + trial : "")}").ConfigureAwait(false);
@@ -106,7 +97,6 @@ public static class Addons
         });
     }
 
-    /// <summary>毎フレーム。試合中は替えない (途中で名前や決まりが変わらないように)</summary>
     public static void Poll()
     {
         if (GameStates.IsInGame) return;
@@ -115,7 +105,7 @@ public static class Addons
             arrived = null;
             Take(json);
         }
-        if (Time.frameCount % 120 == 0) Sync();   // 期間の始まりと終わり
+        if (Time.frameCount % 120 == 0) Sync();
     }
 
     static void Take(string json)
@@ -172,7 +162,7 @@ public static class Addons
                 foreach (var p in ps.EnumerateArray().Take(MaxParts))
                 {
                     var kind = Str(p, "k");
-                    if (!Kinds.Contains(kind)) continue;   // 新しい版の MOD の中身
+                    if (!Kinds.Contains(kind)) continue;
                     var part = new Part
                     {
                         Kind = kind, Key = Str(p, "key"), Value = Str(p, "v"), Index = (int)Num(p, "i"),
@@ -188,7 +178,6 @@ public static class Addons
                             (part.AliveMin, part.AliveMax) = ((int)Num(c, "min"), (int)Num(c, "max", 99));
                             (part.DayMin, part.DayMax) = ((int)Num(c, "day"), (int)Num(c, "dayto", 999));
                         }
-                        // する事が 1 つだけの短い書き方では、仕掛けの中にそのまま書いてある
                         if (p.TryGetProperty("then", out var then) && then.ValueKind == JsonValueKind.Array)
                             foreach (var s in then.EnumerateArray().Take(MaxSteps)) part.Steps.Add(ReadStep(s, Str(s, "who")));
                         else part.Steps.Add(ReadStep(p, ""));
@@ -214,11 +203,7 @@ public static class Addons
         return s.Length > max ? s[..max] : s;
     }
 
-    // ---- ON/OFF ----
-
-    /// <summary>自分で入れた (ON にした事がある) か、最初から ON の物か</summary>
     public static bool IsInstalled(Addon a) => Choices.TryGetValue(a.Id, out bool c) ? c || !Removed.Contains(a.Id) : a.Default;
-    // アンインストールした物。OFF と違い、一覧で「まだ入れていない物」に戻る
     static readonly HashSet<string> Removed = new(StringComparer.Ordinal);
 
     public static void Uninstall(Addon a)
@@ -244,7 +229,6 @@ public static class Addons
 
     static string KeyNow() => string.Join("|", list.Where(a => a.On).SelectMany(a => a.Parts.Where(p => p.Kind is "name" or "color" or "text").Select(p => $"{a.Id}/{p.Kind}/{p.Key}={p.Value}")));
 
-    // 今 ON の物の名前・色・文を、ゲームの表に合わせる
     static void Sync()
     {
         LoadCache();
@@ -280,7 +264,6 @@ public static class Addons
         return true;
     }
 
-    /// <summary>名前と文の書き換えを内蔵の訳に重ねる (日本語だけ)。遊ぶ人が自分で書き換えた文は、この後に重なるのでそちらが勝つ</summary>
     public static void ApplyTexts(Dictionary<string, string> map)
     {
         LoadCache();
@@ -294,15 +277,13 @@ public static class Addons
         }
     }
 
-    /// <summary>部屋の知らせ (ウェルカムメッセージの後に出す)</summary>
     public static string LobbyText() => string.Join("\n", Active.SelectMany(a => a.Parts).Where(p => p.Kind == "say").Select(p => Clean(p.Value, 400)).Where(s => s.Length > 0));
 
-    // ---- 設定とプリセット ----
-
-    /// <summary>設定とプリセットを今の部屋に当てはめる。知らせの文を返す</summary>
     public static string ApplySettings(Addon a)
     {
         if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        foreach (var p in a.Parts.Where(p => p.Kind == "preset"))
+            if (PackNeeds.Refusal(PresetStore.TextOfCode(p.Value)) is { } refused) return refused;
         PresetBackup.Auto("auto");
         int changed = 0, missing = 0;
         foreach (var p in a.Parts.Where(p => p.Kind == "preset"))
@@ -325,8 +306,6 @@ public static class Addons
         return string.Format(Translator.GetString(missing > 0 ? "Addons.AppliedSome" : "Addons.Applied"), changed, missing);
     }
 
-    // ---- チャットの /addon ----
-
     public static void Command(ChatCommandContext c)
     {
         bool mine = c.Player == null || c.Player.AmOwner;
@@ -335,7 +314,6 @@ public static class Addons
             if (mine) HostNote.PostSystem(Translator.GetString("MenuCat.Addon"), text);
             else Utils.SendMessageAutoSplit(text, true, Translator.GetString("MenuCat.Addon"), sendTo: c.Player.PlayerId);
         }
-        // 公開前のアドオンを試すコードは、部屋主だけ
         if (mine && c.Arg(1).Equals("try", StringComparison.OrdinalIgnoreCase))
         {
             trial = new string(c.Arg(2).Where(ch => ch < 128 && char.IsLetterOrDigit(ch)).Take(12).ToArray()).ToUpperInvariant();
@@ -346,7 +324,6 @@ public static class Addons
         }
         Refresh();
         var all = All.Where(a => a.InPeriod).ToList();
-        // 役職パックは P1・P2…、小さなアドオンは 1・2…
         var packs = RoleSet.Switches.Where(Packs.IsLoaded).ToList();
         string note = "";
         string arg = SettingsSearch.Normalize(c.Arg(1));

@@ -161,7 +161,6 @@ public sealed class Experiencer : PortedRole, IImpostor
     }
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reportreson)
     {
-        // 緊急会議ボタンの時は死体が無い(target が null)。以前はここで落ちて、会議もキルも止まっていた
         if (target != null && CantReportPlayers.Contains(target.PlayerId))
         {
             reportreson = DontReportReason.Impostor;

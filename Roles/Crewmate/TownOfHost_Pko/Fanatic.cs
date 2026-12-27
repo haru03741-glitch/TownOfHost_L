@@ -8,12 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>
-/// 盲信者。本当はクルーメイトだが、設定の役職 (マッドメイトなど) だと思い込んでいる。
-/// 試合の始めに 3 人を選び (陣営は設定の順に選び、いなければ第三陣営→誰でも)、そのうちインポスターの人数分を
-/// インポスターだと思い込んで赤く見る。思い込みの役職がマッドスニッチの時は、タスクを決めた数終えてから赤く見る。
-/// 自覚の設定が ON なら、3 人が全員死ぬと本当の役職が分かる。
-/// </summary>
 public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
 {
     // 役職の元: TownOfHost-Pko (TownOfHost-hamo 経由)
@@ -55,7 +49,6 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     static readonly List<FilterOptionItem> OptionCantOmoikomiRoles = new();
     private static bool canSeeKillFlash;
     private static bool canSeeDeathReason;
-    // 赤く見せた人数と、思い込む 3 人
     int shownCount;
     readonly byte[] targets;
 
@@ -79,14 +72,12 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     {
         var pickStrings = PickTypes.Select(x => x.ToString()).ToArray();
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, true, false);
-        // 既定はマッドスニッチ (hamo と同じ)
         OptionOmoikomiRole = FilterOptionItem.Create(RoleInfo, OptionName.FanaticOmoikomiRole, SelectionIndex(CustomRoles.MadSnitch), false, null, false, true, false, false, false, InvalidRoles);
         OptionOmoikomi = BooleanOptionItem.Create(RoleInfo, OptionName.FanaticOmoikomi, true, false);
         OptionOmoikomiPick1 = StringOptionItem.Create(RoleInfo, OptionName.FanaticOmoikomiPick1, pickStrings, 1, false, OptionOmoikomi);
         OptionOmoikomiPick2 = StringOptionItem.Create(RoleInfo, OptionName.FanaticOmoikomiPick2, pickStrings, 1, false, OptionOmoikomi);
         OptionOmoikomiPick3 = StringOptionItem.Create(RoleInfo, OptionName.FanaticOmoikomiPick3, pickStrings, 1, false, OptionOmoikomi);
         OptionCanJikaku = BooleanOptionItem.Create(RoleInfo, OptionName.FanaticCanJikaku, false, false);
-        // 思い込みの相手に選ばない役職 (1 行・1 つの一覧で何個でも選ぶ)
         OptionCantOmoikomiRoles.Clear();
         for (int i = 0; i < CantSlots; i++)
         {
@@ -98,7 +89,6 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         Options.OverrideTasksData.Create(RoleInfo);
         RoleAddAddons.Create(RoleInfo);
     }
-    /// <summary>役職を選ぶ設定の、その役職の番号 (FilterOptionItem の並びと同じ数え方)</summary>
     static int SelectionIndex(CustomRoles role)
     {
         var list = new List<CustomRoles> { CustomRoles.NotAssigned };
@@ -107,7 +97,6 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         var i = list.IndexOf(role);
         return i < 0 ? 0 : i;
     }
-    // 思い込んでも働きの無い (キルやインポスターとのつながりが要る) マッドメイトは選べない
     static CustomRoles[] InvalidRoles() => new[]
     {
         CustomRoles.MadAvenger,
@@ -154,19 +143,16 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         for (int slot = 0; slot < 3; slot++)
         {
             var type = PickTypes[picks[slot].GetValue()];
-            // 設定の陣営 → いなければ第三陣営 → いなければ誰でも
             var pool = Main.AllAlivePlayerControls.Where(pc => CanPick(pc, slot) && pc.Is(type)).ToList();
             if (pool.Count == 0) pool = Main.AllAlivePlayerControls.Where(pc => CanPick(pc, slot) && pc.Is(CustomRoleTypes.Neutral)).ToList();
             if (pool.Count == 0) pool = Main.AllAlivePlayerControls.Where(pc => CanPick(pc, slot)).ToList();
             if (pool.Count > 0) targets[slot] = pool[IRandom.Instance.Next(pool.Count)].PlayerId;
         }
         Logger.Info($"思い込む相手: {string.Join(", ", targets.Select(t => Utils.GetPlayerById(t)?.GetNameWithRole() ?? "-"))}", "Fanatic");
-        // マッドスニッチと思い込んだ時は、タスクを終えてから赤く見る (相手だけは決めておく)
         if (BelievedRole == CustomRoles.MadSnitch && !KnowsImpostor()) return;
         ShowImpostors();
     }
 
-    /// <summary>3 人のうち、インポスターの人数分 (1〜3 人) をランダムに赤く見せる</summary>
     private void ShowImpostors()
     {
         if (shownCount > 0) return;
@@ -188,7 +174,6 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         return true;
     }
 
-    // 死んだ人には、思い込みの役職の横に本当の役職 (盲信者) を書き足して見せる
     public override void OverrideDisplayRoleNameAsSeen(PlayerControl seer, bool isMeeting, ref TownOfHostL.Core.RoleNameView view)
     {
         seer ??= Player;

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// HUD のカメラに絵を置くための下地。根の GameObject をカメラの子に置き、大きさを「1 = 画面の 1 画素」に合わせる。
-/// 子は画面の左下を (0,0)・上を +y とした画素の座標で置ける (<see cref="Px"/>)。ズームでカメラの写す広さが変わっても、根の大きさを合わせ直すので画面上の大きさは変わらない。
-/// </summary>
 public sealed class HudSpace
 {
     public GameObject Root { get; private set; }
@@ -15,10 +11,8 @@ public sealed class HudSpace
     public float ScreenW { get; private set; }
     public float ScreenH { get; private set; }
 
-    /// <summary>HUD を描くカメラ (HUD が無い場面では null)</summary>
     public static Camera FindCamera() => HudManager.InstanceExists ? HudManager.Instance.UICamera : null;
 
-    /// <summary>HUD と同じ奥行き (カメラからの距離)</summary>
     public static float Depth(Camera cam)
     {
         float near = cam.nearClipPlane, far = cam.farClipPlane;
@@ -28,10 +22,8 @@ public sealed class HudSpace
 
     public bool Alive => Root != null;
 
-    /// <summary>根を用意して、画面の大きさとズームに合わせる。カメラが無ければ false (根は消す)</summary>
     public bool Ensure(string name, float towardCamera)
     {
-        // カメラと画面の大きさを読むと本編を呼ぶので、根がある間は 0.25 秒ごとに確かめる (根が壊れたらすぐ作り直す)
         var now = Time.unscaledTime;
         if (Root is not null && now < nextCheck && Root != null) return true;
         nextCheck = now + 0.25f;

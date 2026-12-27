@@ -81,22 +81,20 @@ public sealed class BountyHunter : RoleBase, IImpostor
             cooldownDecided = true;
 
             if (GetTarget() == target)
-            {//ターゲットをキルした場合
+            {
                 Logger.Info($"{killer?.Data?.PlayerName}:ターゲットをキル", "BountyHunter");
                 Main.AllPlayerKillCooldown[killer.PlayerId] = SuccessKillCooldown;
-                killer.SyncSettings();//キルクール処理を同期
+                killer.SyncSettings();
             }
             else
             {
                 Logger.Info($"{killer?.Data?.PlayerName}:ターゲット以外をキル", "BountyHunter");
                 Main.AllPlayerKillCooldown[killer.PlayerId] = FailureKillCooldown;
-                killer.SyncSettings();//キルクール処理を同期
+                killer.SyncSettings();
             }
         }
         return;
     }
-    // 守りでキルが止められた時は、当たり外れのクールを効かせず、ふつうのクールで数え直させる
-    // (守りの演出で客のキルの待ちは当たり外れの値で数え始めている)
     bool cooldownDecided;
     public void OnCheckMurderDontKill(MurderInfo info)
     {
@@ -104,7 +102,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
         cooldownDecided = false;
         Player.SetKillCooldown();
     }
-    // 守りでキルが止められた時は狙いを引き直さない (倒した時だけ次の狙いへ)
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         cooldownDecided = false;
@@ -119,9 +116,9 @@ public sealed class BountyHunter : RoleBase, IImpostor
             {
                 if (GetTarget() == null) return;
                 var targetId = GetTarget().PlayerId;
-                if (ChangeTimer >= TargetChangeTime)//時間経過でターゲットをリセットする処理
+                if (ChangeTimer >= TargetChangeTime)
                 {
-                    ResetTarget();//ターゲットの選びなおし
+                    ResetTarget();
                     Utils.NotifyRoles(SpecifySeer: Player);
                 }
                 if (ChangeTimer >= 0)
@@ -152,12 +149,12 @@ public sealed class BountyHunter : RoleBase, IImpostor
         ChangeTimer = 0f;
 
         Logger.Info($"{Player.GetNameWithRole()}:ターゲットリセット", "BountyHunter");
-        Player.RpcResetAbilityCooldown(); ;//タイマー（変身クールダウン）のリセットと
+        Player.RpcResetAbilityCooldown(); ;
 
         var cTargets = new List<PlayerControl>(Main.AllAlivePlayerControls.Where(pc => !Player.IsTeammate(pc)));
 
         if (cTargets.Count >= 2)
-            cTargets.RemoveAll(x => x == Target); //前回のターゲットは除外
+            cTargets.RemoveAll(x => x == Target);
 
         if (cTargets.Count <= 0)
         {
@@ -168,7 +165,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
         var rand = IRandom.Instance;
         var target = cTargets[rand.Next(0, cTargets.Count)];
         var targetId = target.PlayerId;
-        // 前のターゲットの矢印は外す (残すと、使わない矢印を試合の終わりまで回し続ける)
         if (ShowTargetArrow && Target != null) TargetArrow.Remove(playerId, Target.PlayerId);
         Target = target;
         if (ShowTargetArrow) TargetArrow.Add(playerId, targetId);
@@ -177,7 +173,6 @@ public sealed class BountyHunter : RoleBase, IImpostor
         return target;
     }
     public override string GetAbilityButtonText() => GetString("BountyHunterChangeButtonText");
-    // 当たり外れのクールは次のキルまでの物。会議明けは本編と同じくふつうのクールで数え直させる
     public override void OnStartMeeting()
     {
         if (!Player.IsAlive()) return;
@@ -195,9 +190,7 @@ public sealed class BountyHunter : RoleBase, IImpostor
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         if (!Player.IsAlive()) return "";
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         var target = GetTarget();
@@ -209,24 +202,20 @@ public sealed class BountyHunter : RoleBase, IImpostor
     }
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         if (!ShowTargetArrow || isForMeeting) return "";
 
         var target = GetTarget();
         if (target == null) return "";
-        //seerがtarget自身でBountyHunterのとき、
-        //矢印オプションがありミーティング以外で矢印表示
         return TargetArrow.GetArrows(Player, target.PlayerId);
     }
     public void OnSchrodingerCatKill(SchrodingerCat schrodingerCat)
     {
         if (GetTarget() == schrodingerCat.Player)
         {
-            ResetTarget();  // ターゲットの選びなおし
+            ResetTarget();
         }
     }
 }

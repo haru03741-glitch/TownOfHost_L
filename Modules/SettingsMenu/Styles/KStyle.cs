@@ -10,7 +10,6 @@ namespace TownOfHostL.SettingsUI;
 /// <summary>TOH-K の設定画面: 左は本編のままの 3 つのボタン・上に四角い絵の札で区分を選び、下に色の付いた行をそのまま並べる</summary>
 internal sealed class KStyle : SharedStyle
 {
-    // 字下げの段ごとの札の色
     private static readonly Color[] Depth = { new Color32(40, 50, 80, 255), new Color32(20, 60, 40, 255), new Color32(60, 20, 40, 255), new Color32(60, 40, 10, 255) };
 
     public override string Pack => Packs.UIK;
@@ -39,9 +38,8 @@ internal sealed class KStyle : SharedStyle
 
     public override string LabelOf(int tab) => tab == StylePage.PresetTab ? Tr("MenuStyle.Preset") : tab == 1 ? Tr("MenuStyle.Game") : "TownOfHost-L";
 
-    // 役職の区分は上の札で選ぶので、左の列は「TownOfHost-L」を光らせる
     public override int CatOf(int tab) =>
-        tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab || tab >= ModGameOptionsMenu.FirstModTab && tab < ModGameOptionsMenu.PresetTab ? General : tab;
+        tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab || tab == ModGameOptionsMenu.FreeTab || tab >= ModGameOptionsMenu.FirstModTab && tab < ModGameOptionsMenu.PresetTab ? General : tab;
 
     private const int Hints = 8;
     public override string HelpOf(int tab) => tab == StylePage.PresetTab || tab == 1 ? null : Tr($"MenuStyle.KHint{UnityEngine.Random.Range(0, Hints)}");

@@ -29,7 +29,6 @@ public sealed class Staff : PortedRole
     }
 
     public bool EndedTaskInAlive = false;
-    /// <summary>生きている間に仕事を終えないと、クルーが勝っても勝てない</summary>
     public override bool WinsWithBaseTeam => EndedTaskInAlive;
     static OptionItem CanUseVent;
     static OptionItem OptAwakening;
@@ -50,7 +49,6 @@ public sealed class Staff : PortedRole
         {
             EndedTaskInAlive = true;
         }
-        //これはFinの外にしないとタスク数での覚醒上手くいないゼ。
         if (MyTaskState.HasCompletedEnoughCountOfTasks(OptAwakeningTask.GetInt()))
         {
             if (Awakened == false)

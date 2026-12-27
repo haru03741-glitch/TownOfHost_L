@@ -3,16 +3,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 操作盤を開け閉めする左下のボタン。IMGUI ではなく、カメラに付けた絵 (SpriteRenderer) で出し、押しは Input から読む。
-/// こうすると操作盤を閉じている間は <see cref="HostPanel"/> の OnGUI を止められる (OnGUI を持つ部品が 1 つでも動いていると、描く物が無くても毎フレーム IMGUI の処理が回る)。
-/// </summary>
 /// <remarks>閉じた時のボタンを IMGUI から絵に替える作りは End K not (waffle-ful/Aeterna-End-K-not Modules/ClientControlGUI.cs) を元にした。</remarks>
 public class HostPanelButton : MonoBehaviour
 {
     public HostPanelButton(IntPtr ptr) : base(ptr) { }
 
-    /// <summary>部屋の中 (ロビー・試合・結果) にいるか。メインメニューでは操作盤を出さない</summary>
     public static bool InRoom { get; private set; }
 
     GameObject root;
@@ -27,7 +22,6 @@ public class HostPanelButton : MonoBehaviour
 
     static Sprite backSprite, menuSprite, closeSprite;
     static Material material;
-    /// <summary>絵が作れなかった (以後はボタンを出さない。毎フレーム同じ失敗を記録しない)</summary>
     static bool failed;
 
     static readonly Color BackNormal = new(0.10f, 0.10f, 0.28f, 0.95f);
@@ -54,8 +48,6 @@ public class HostPanelButton : MonoBehaviour
 
     void Tick()
     {
-        // 部屋の出入りの途中は IsNotJoined が外れることがあるので、場面の名前でも見る。
-        // 名前やカメラを引くと本編の側に物が作られるので、どちらも 0.25 秒ごと
         var now = Time.unscaledTime;
         var recheck = now >= nextSceneCheck;
         if (recheck)
@@ -89,12 +81,10 @@ public class HostPanelButton : MonoBehaviour
         }
         if (!root.activeSelf) root.SetActive(true);
 
-        // 置き場所 (左下の隅・ロビーで左に出る設定の一覧より下)。画面の大きさかカメラの寄りが変わった時だけ置き直す
         float sw = Screen.width, sh = Screen.height;
         var ortho = cam.orthographicSize;
         var scale = sw / 1920f * Platform.PlatformInfo.UiScale;
         var size = 56f * scale;
-        // スマホは左下にジョイスティックがあるので、画面の左から 3 割・下の端に置く
         var left = Platform.PlatformInfo.Touch ? sw * 0.30f : 16f * scale;
         var bottom = Platform.PlatformInfo.Touch ? 10f * scale : sh * 0.10f;
         if (!Mathf.Approximately(placedW, sw) || !Mathf.Approximately(placedH, sh) || !Mathf.Approximately(placedOrtho, ortho))
@@ -105,12 +95,10 @@ public class HostPanelButton : MonoBehaviour
             var cy = bottom + size / 2f - sh / 2f;
             var t = root.transform;
             t.localPosition = new Vector3(cx * perPx, cy * perPx, Depth(cam));
-            // 絵は 1 枚 1.28 (128 画素・100 画素で 1)
             var s = size * perPx / 1.28f;
             t.localScale = new Vector3(s, s, 1f);
         }
 
-        // 押し: 押し下げと離しの両方がボタンの上の時だけ開け閉めする
         var m = Input.mousePosition;
         var over = m.x >= left && m.x <= left + size && m.y >= bottom && m.y <= bottom + size;
         if (Input.GetMouseButtonDown(0)) pressing = over;
@@ -131,15 +119,10 @@ public class HostPanelButton : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// HUD を描くカメラ (ズームはこれと本編のカメラの両方の寄りを変える)。
-    /// 結果の画面には HUD が無く、左下に本編の「終了」ボタンがあって重なるので、ボタンを出さない (開いた操作盤はそのまま出る)
-    /// </summary>
     static Camera FindCamera() => HudManager.InstanceExists ? HudManager.Instance.UICamera : null;
 
     static float Depth(Camera cam)
     {
-        // HUD と同じ奥行き。手前に出すのは描く順 (renderQueue・sortingOrder) で決める
         float near = cam.nearClipPlane, far = cam.farClipPlane;
         var d = HudManager.InstanceExists ? HudManager.Instance.transform.position.z - cam.transform.position.z : float.NaN;
         return d > near && d < far ? d : (near + far) / 2f;
@@ -161,7 +144,6 @@ public class HostPanelButton : MonoBehaviour
         }
         catch (Exception ex)
         {
-            // 絵の作り方が本編で使えない時は、ボタンを出さずに諦める (同じ失敗を毎フレーム記録しない)
             failed = true;
             if (root != null) Destroy(root);
             root = null;
@@ -183,8 +165,6 @@ public class HostPanelButton : MonoBehaviour
         sr.sortingOrder = short.MaxValue - 1 + order;
         return sr;
     }
-
-    // ===== 絵 (起動して最初に出す時に 1 回だけ作る) =====
 
     const int N = 128;
 
@@ -212,7 +192,6 @@ public class HostPanelButton : MonoBehaviour
         return sprite;
     }
 
-    /// <summary>角を丸めた四角 (r は角の半径)。縁は 1 画素ぼかす</summary>
     static float RoundedSquare(float x, float y, float r)
     {
         var dx = Mathf.Max(0f, Mathf.Abs(x - N / 2f) - (N / 2f - r));
@@ -220,7 +199,6 @@ public class HostPanelButton : MonoBehaviour
         return r - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f;
     }
 
-    /// <summary>≡ (横棒 3 本・端は丸い)</summary>
     static float Bars(float x, float y)
     {
         const float half = 30f, thick = 6f, gap = 20f;
@@ -230,7 +208,6 @@ public class HostPanelButton : MonoBehaviour
         return best;
     }
 
-    /// <summary>× (斜めの棒 2 本)</summary>
     static float Cross(float x, float y)
     {
         const float d = 26f, thick = 6.5f;
@@ -238,7 +215,6 @@ public class HostPanelButton : MonoBehaviour
         return Mathf.Max(Capsule(x, y, c - d, c - d, c + d, c + d, thick), Capsule(x, y, c - d, c + d, c + d, c - d, thick));
     }
 
-    /// <summary>線分 (ax,ay)-(bx,by) から半径 r の太さの棒</summary>
     static float Capsule(float x, float y, float ax, float ay, float bx, float by, float r)
     {
         float vx = bx - ax, vy = by - ay;

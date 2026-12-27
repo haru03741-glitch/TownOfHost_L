@@ -234,7 +234,6 @@ public static class GmHideTaskPanelPatch
     public static void Postfix(HudManager __instance)
     {
         if (!GameStates.InMatch || GameStates.IsLobby) return;
-        // GM にはタスクを配らないので、タスクの一覧もいつも隠す
         if (!GmOptions.IsGM(PlayerControl.LocalPlayer)) return;
         var panel = __instance.TaskPanel;
         if (panel != null && panel.gameObject.activeSelf) panel.gameObject.SetActive(false);

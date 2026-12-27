@@ -14,7 +14,6 @@ public sealed class JackOLantern : RoleBase
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Unit,
             (int)Options.offsetId.UnitSpecial + 0,
-            //(int)Options.offsetId.UnitMix + 100,
             null,
             "ジャック・オー・ランタン",
             "#e5a323",
@@ -23,7 +22,7 @@ public sealed class JackOLantern : RoleBase
                 AssignCountRule = new(1, 1, 1),
                 AssignUnitRoles = new CustomRoles[3] { CustomRoles.Jack, CustomRoles.jO, CustomRoles.Lantern }
             },
-            flags: RoleFlags.Pair | RoleFlags.DontShowOption  // 期間限定
+            flags: RoleFlags.Pair | RoleFlags.DontShowOption
         );
     public JackOLantern(PlayerControl player)
     : base(
@@ -43,7 +42,7 @@ public sealed class JackOLantern : RoleBase
     public static OptionItem OptionLanternVisionDuringFixLight;
     public static OptionItem OptionLanternRoleReceivedExcludeNormalCrewmate;
 
-    public static HashSet<byte> SentPlayer = new(15); //ジャック側で初期化
+    public static HashSet<byte> SentPlayer = new(15);
     enum OptionName
     {
         JackKillCooldown,

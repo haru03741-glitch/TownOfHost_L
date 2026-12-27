@@ -68,7 +68,6 @@ public sealed class Monochromer : PortedRole
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (Options.firstturnmeeting && MeetingStates.FirstMeeting) return "";
         if (!CanseeKiller || GameStates.CalledMeeting) return "";

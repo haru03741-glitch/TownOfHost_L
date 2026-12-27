@@ -9,9 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドコロード: キルボタンで相手を【腐敗】させる (決めた秒数で消える)。腐敗中の人の名前の横には、本人とインポスターにだけ ⚠ が見える。
-// 腐敗中にキルされると、死体が決めた秒数で溶けて消える。腐敗してから時間が経つほど溶けるまでの秒数が減る。
-// 腐敗中に死んだ人には、会議で全員に見える ⚠ が付く (設定)。占いではインポスター、数はクルー。
 public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -71,7 +68,6 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
     private static bool markInMeeting;
 
     private int usesLeft;
-    // 腐敗中の人と、腐敗させた時刻
     private readonly Dictionary<byte, float> corroded = new();
     private readonly HashSet<byte> melted = new();
 
@@ -108,7 +104,6 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         return true;
     }
 
-    // キルボタンは腐敗させるだけ
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -145,7 +140,6 @@ public sealed class MadCorrode : RoleBase, IKiller, IKillFlashSeeable, IDeathRea
         Logger.Info($"{target.GetNameWithRole()} の死体は {wait} 秒で溶ける", nameof(MadCorrode));
         _ = new LateTask(() =>
         {
-            // 会議をまたいだ・生き返った時は消さない。すぐ溶ける時は、死体が出るのを待って消す
             if (!GameStates.IsInTask || MeetingStates.Day != day) return;
             DeadBodyEraser.EraseAfterKill(id);
         }, wait, "MadCorrode Melt");

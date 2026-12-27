@@ -151,11 +151,11 @@ public sealed class Madonna : PortedRole, ISelfVoter
     {
         if (Player.Is(CustomRoles.MadonnaLovers))
         {
-            Breakup = true;//リア充ならバクハフラグを立てる
+            Breakup = true;
         }
         else
             if (Player.IsAlive() && !Player.Is(CustomRoles.MadonnaLovers) && Breakup)
-            {//生きててラバーズ状態が解消されててる状態なら実行
+            {
                 Utils.SendMessage(string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge}")), Player.PlayerId);
                 Breakup = false;
                 SendRoleInfoNextMeeting(Player.PlayerId);

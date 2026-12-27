@@ -15,19 +15,16 @@ public static class SelectRoles
 
     public static void Set(byte playerId, CustomRoles role) => reserved[playerId] = role;
     public static void Clear() => reserved.Clear();
-    /// <summary>予約した役職の設定を、配役より前から読めるようにする (本編の役職の種類は配役の時に設定で決まる)</summary>
     [Attributes.GameModuleInitializer(Attributes.InitializePriority.VeryHigh)]
     public static void MarkReserved()
     {
         OptionItem.ClearRolesInGame();
         foreach (var role in reserved.Values) OptionItem.MarkRoleInGame(role);
     }
-    /// <summary>抜けた人の予約を捨てる (空いた番号に後から入った別人に役職が付かないように)</summary>
     public static void OnPlayerLeft(byte playerId) => reserved.Remove(playerId);
 
     public static void AddToAssignRoleList(List<CustomRoles> assignRoleList)
     {
-        // 同じ役職を 2 人以上に予約した時も、その人数ぶんを一覧の先頭に置く (元の一覧の方が多ければそちらの数を保つ)
         foreach (var group in reserved.Values.GroupBy(r => r))
         {
             int had = assignRoleList.RemoveAll(r => r == group.Key);
@@ -52,11 +49,6 @@ public static class SelectRoles
         return candidates.First(pc => pc.PlayerId == playerId);
     }
 
-    /// <summary>
-    /// 役職を渡す人を選ぶ。その役職の予約があればその人、無ければ他の役職を予約していない人から無作為に選ぶ
-    /// (後の周で配るデシンクの役職の予約を、先に配る役職が取らないように)。
-    /// 予約していない人が残っていなければ null (この役職は配らない。人数を超えた役職が配られないのと同じ扱い)
-    /// </summary>
     public static PlayerControl PickPlayer(CustomRoles role, List<PlayerControl> candidates, IRandom rand)
     {
         var picked = TakePlayer(role, candidates);

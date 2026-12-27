@@ -5,9 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 星読み: 会議中に自投票で星読みのモードに入り、2 人に続けて投票すると、2 人が同じ陣営 (同じ星) かどうかが分かる。
-// 陣営はクルー / インポスター (マッドメイトを含む) / 第三陣営で分け、第三陣営は同じ役職どうしだけを同じとみなす。
-// 1 回の会議で 1 度まで。選んでいる間の票は数えない。
 public sealed class Stargazer : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -102,7 +99,6 @@ public sealed class Stargazer : RoleBase
         var rb = b.GetCustomRole();
         var sa = StarOf(ra);
         if (sa != StarOf(rb)) return false;
-        // 第三陣営は勝ち方がばらばらなので、同じ役職どうしだけを同じ星とみなす
         return sa != Star.Neutral || ra == rb;
     }
 

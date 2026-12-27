@@ -8,9 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// 漂流者: 決まった間隔で、マップのどこかのベントの所へ流される (少し前に名前の下で知らせる)。
-// 違う部屋を決めた数だけまわると、勝ちの条件がそろう (生き残って勝った陣営に相乗り / その場で単独勝利)。
-// 設定で、キルされそうになった時に流されて逃げられる。
 public sealed class Drifter : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -82,7 +79,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         OptionResetAfterMeeting = BooleanOptionItem.Create(RoleInfo, OptionName.DrifterResetAfterMeeting, true, false);
         OptionWinMode = StringOptionItem.Create(RoleInfo, OptionName.DrifterWinMode, WinModes, WinShare, false);
         OptionLooksCrew = BooleanOptionItem.Create(RoleInfo, OptionName.DrifterLooksCrew, true, false);
-        // 流された所と流れ着いた所に水しぶきのドット絵を出す (みんなに見える)
         OptionSplash = BooleanOptionItem.Create(RoleInfo, OptionName.DrifterSplash, true, false);
         SoloWinOption.Create(RoleInfo, defo: 25);
     }
@@ -92,7 +88,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
     private int shownSecond = -1;
     private float roomScan;
     private readonly HashSet<SystemTypes> visited = new();
-    /// <summary>流された先の部屋 (数えない設定の時、そこを出るまで数えない)。null = 無し</summary>
     private SystemTypes? blockedRoom;
     private bool justDrifted;
 
@@ -125,7 +120,7 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         {
             if (Player.inVent || Player.onLadder || Player.inMovingPlat) { timer = 1f; return; }
             Drift(GetString("DrifterDrifted"));
-            timer = Mathf.Max(OptionInterval.GetFloat(), 5f); // 0 を選んでも、毎フレーム流して送信をあふれさせない
+            timer = Mathf.Max(OptionInterval.GetFloat(), 5f);
             shownSecond = -1;
             return;
         }
@@ -160,7 +155,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         if (vents == null || vents.Length == 0) return false;
         var here = (Vector2)Player.transform.position;
         Vector2 dest = here;
-        // 今いる所のすぐ近くには流さない
         for (int i = 0; i < 8; i++)
         {
             var v = vents[IRandom.Instance.Next(vents.Length)];
@@ -170,7 +164,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
         if (!Player.RpcSnapTo(dest)) return false;
         if (OptionSplash.GetBool())
         {
-            // 一発物は 1 秒に 1 つまでなので、流れ着いた所のしぶきは少し後に出す
             TownOfHostL.Core.RoleFx.Splash(here);
             var at = dest;
             _ = new LateTask(() => { if (GameStates.IsInTask) TownOfHostL.Core.RoleFx.Splash(at); }, 1.1f, "Drifter_Splash");
@@ -220,7 +213,6 @@ public sealed class Drifter : RoleBase, IAdditionalWinner
     {
         seen ??= seer;
         if (isForMeeting || !Is(seer) || !Is(seen) || !Player.IsAlive() || shownSecond < 0) return "";
-        // 波の印を秒ごとに入れ替えて、揺れて見せる
         var wave = shownSecond % 2 == 0 ? "〜～〜" : "～〜～";
         var text = $"{wave} {string.Format(GetString("DrifterWarnText"), shownSecond)} {wave}";
         return isForHud ? $"<color={RoleInfo.RoleColorCode}>{text}</color>" : $"<size=60%><color={RoleInfo.RoleColorCode}>{text}</color></size>";

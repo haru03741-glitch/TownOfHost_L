@@ -8,12 +8,6 @@ using TownOfHostL;
 
 namespace TownOfHostL.Core;
 
-/// <summary>
-/// 部屋にいるプレイヤーの一覧。
-/// 本編の PlayerControl.AllPlayerControls は Il2Cpp のリストで、配列へ写すたびに要素ごとに interop を通る。
-/// ここでは写しを 1 フレームに 1 回だけ作り、同じフレームの中では使い回す。
-/// 写しは作り直すたびに新しい配列にするので、走査の途中で作り直されても走査中の配列は変わらない。
-/// </summary>
 [Modes.PatchBundle(Modes.PatchBundles.Core)]
 public static class Players
 {
@@ -26,7 +20,6 @@ public static class Players
     private static readonly Func<PlayerControl, bool> isAlive = static pc => pc.IsAlive();
     private static readonly Func<PlayerControl, bool> isDead = static pc => !pc.IsAlive();
 
-    /// <summary>部屋にいる全員 (破棄済みを除く)。破棄されたかは走査した時点で判定する。</summary>
     public static IEnumerable<PlayerControl> All
     {
         get
@@ -36,7 +29,6 @@ public static class Players
         }
     }
 
-    // 破棄済みかは Unity の == null と同じ判定 (本体の場所が空か) を、ゲーム側を呼ばずに見る
     private static IEnumerable<PlayerControl> NotDestroyed(PlayerControl[] players)
     {
         foreach (var pc in players)
@@ -49,7 +41,6 @@ public static class Players
 
     public static int Count => All.Count();
 
-    /// <summary>playerId から引く。いなければ null (破棄済みの Unity オブジェクトではなく本当の null)。</summary>
     public static PlayerControl ById(byte playerId)
     {
         Refresh();
@@ -57,25 +48,18 @@ public static class Players
         return NativeObject.IsAlive(pc) ? pc : null;
     }
 
-    /// <summary>次に読んだ時に作り直させる。プレイヤーの出入りで呼ぶ。</summary>
     public static void Invalidate()
     {
         dirty = true;
         clientsDirty = true;
     }
 
-    // ---- クライアント (接続) ----
     private static readonly InnerNet.ClientData[] clientByPlayerId = new InnerNet.ClientData[256];
     private static int clientsBuiltFrame = -1;
     private static int clientsBuiltSourceCount = -1;
     private static bool clientsDirty = true;
     private static readonly int[] missRetriedFrame = new int[256];
 
-    /// <summary>
-    /// playerId のプレイヤーを操作している接続。いなければ null。
-    /// 接続にキャラクターが割り当たるのは接続より後なので、見つからない時は作り直して引き直す。
-    /// 引き直しは同じ id につき 1 フレームに 1 回まで。接続の無い人 (Bot・切断済み) を毎回引いても全走査を繰り返さない。
-    /// </summary>
     public static InnerNet.ClientData ClientOf(byte playerId)
     {
         RefreshClients(force: false);
@@ -84,7 +68,7 @@ public static class Players
 
         int frame = Time.frameCount;
         if (missRetriedFrame[playerId] == frame + 1) return null;
-        missRetriedFrame[playerId] = frame + 1; // 0 埋めの初期値と区別するため +1 で持つ
+        missRetriedFrame[playerId] = frame + 1;
         RefreshClients(force: true);
         client = clientByPlayerId[playerId];
         return IsClientOf(client, playerId) ? client : null;
@@ -95,7 +79,6 @@ public static class Players
 
     private static void RefreshClients(bool force)
     {
-        // 破棄済みの Unity オブジェクトは ?. では null にならないので、== で確かめる
         var amongUsClient = AmongUsClient.Instance;
         var source = amongUsClient != null ? amongUsClient.allClients : null;
         if (source == null)
@@ -122,7 +105,6 @@ public static class Players
         clientsDirty = false;
     }
 
-    // 本編のリストの包み (読むたびに作られる) と、要素数の欄の位置。同じフレームの中では包みを使い回し、要素数は欄を直に読む
     private static Il2CppSystem.Collections.Generic.List<PlayerControl> sourceList;
     private static int sourceListFrame = -1;
     private static int sizeOffset = -1;
@@ -170,7 +152,6 @@ public static class Players
         all = buffer.ToArray();
 
         Array.Clear(byId, 0, byId.Length);
-        // 同じ id が 2 つある時は先の方を返す (以前の FirstOrDefault と同じ)
         foreach (var pc in all)
             byId[pc.PlayerId] ??= pc;
 
@@ -187,8 +168,6 @@ public static class Players
         dirty = true;
     }
 
-    // 出入りは AllPlayerControls の要素数でも気づけるが、同じフレームで 1 人抜けて 1 人入ると数が変わらない。
-    // 生成と破棄の両方で印を付けておく。
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.Start))]
     private static class StartPatch
     {

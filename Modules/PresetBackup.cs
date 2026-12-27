@@ -8,14 +8,6 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// プリセットのバックアップ。TOHL_DATA/PresetBackups/<日時>_<わけ>.zip に、保存したプリセット (TOHL_DATA/Presets/*.txt) を全部と、
-/// その時の今の設定 (_current.txt) をまとめて入れる。新しい 10 個だけ残す。★ を付けた物 (名前の終わりが _star) は数に入れず、消さない。
-/// ・自動: 1 日 1 回 (プリセットの頁を開いた時)・プリセットを上書きする前・消す前・設定を丸ごと替える前・戻す前。
-///   いちばん新しい物と中身が同じなら作らない (同じ物で 10 個が埋まらないように)
-/// ・手で: プリセットの頁の「今すぐバックアップ」
-/// ・戻す: 一覧から選ぶ。設定だけ (RestoreSettings) か、プリセットも全部 (Restore)
-/// </summary>
 public static class PresetBackup
 {
     private const string Tag = "PresetBackup";
@@ -28,8 +20,6 @@ public static class PresetBackup
     static DateTime lastAuto = DateTime.MinValue;
     static string lastAutoReason = "";
 
-    /// <summary>自動のバックアップ。同じわけで 5 秒以内に続いた物はまとめる</summary>
-    /// <param name="protect">これから戻すバックアップ (数の上限で消さない)</param>
     public static void Auto(string reason, string protect = null)
     {
         try
@@ -43,7 +33,6 @@ public static class PresetBackup
         catch (Exception e) { Logger.Warn($"自動のバックアップを作れません: {e.Message}", Tag); }
     }
 
-    /// <summary>今日まだ作っていなければ作る (プリセットの頁を開いた時)</summary>
     public static void Daily()
     {
         try
@@ -79,7 +68,6 @@ public static class PresetBackup
         return file;
     }
 
-    /// <summary>いちばん新しいバックアップと、今のプリセット・設定が全部同じか</summary>
     static bool SameAsNewest()
     {
         try
@@ -108,7 +96,6 @@ public static class PresetBackup
         s.Write(b, 0, b.Length);
     }
 
-    /// <summary>バックアップのファイル (新しい順)</summary>
     public static List<string> List()
     {
         try
@@ -126,12 +113,8 @@ public static class PresetBackup
                 try { File.Delete(old); } catch (Exception) { }
     }
 
-    // ---- 一覧に出す物 ----
-
-    /// <summary>★ が付いているか (付いている物は消さない)</summary>
     public static bool IsStarred(string file) => Path.GetFileNameWithoutExtension(file).EndsWith(StarMark, StringComparison.Ordinal);
 
-    /// <summary>★ を付ける・外す (ファイルの名前を変える)。今 ★ が付いているかを返す</summary>
     public static bool ToggleStar(string file)
     {
         bool on = !IsStarred(file);
@@ -141,7 +124,6 @@ public static class PresetBackup
         return on;
     }
 
-    /// <summary>作った日時</summary>
     public static string When(string file)
     {
         var name = Path.GetFileNameWithoutExtension(file);
@@ -149,13 +131,10 @@ public static class PresetBackup
             ? t.ToString("M/d HH:mm") : name;
     }
 
-    // 作ったわけと入っているプリセットの数 (★ の付け外しで名前が変わっても、日時の部分は同じ)
     static readonly Dictionary<string, int> counts = new();
 
-    /// <summary>何の時に作ったか・プリセットがいくつ入っているか</summary>
     public static string About(string file)
     {
-        // <日時 19 字>_<わけ>[_番号][_star]
         var name = Path.GetFileNameWithoutExtension(file);
         var reason = name.Length > 20 ? name[20..].Split('_')[0] : "";
         var key = "PresetBackup.Reason." + reason;
@@ -173,9 +152,6 @@ public static class PresetBackup
         return string.Format(Translator.GetString("PresetBackup.About"), Translator.HasString(key) ? Translator.GetString(key) : reason, n);
     }
 
-    // ---- 戻す ----
-
-    /// <summary>その時の設定だけを今の設定に当てる (プリセットはそのまま)。やめる時は SettingRewind.Undo</summary>
     public static string RestoreSettings(string file)
     {
         if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
@@ -203,7 +179,6 @@ public static class PresetBackup
         }
     }
 
-    /// <summary>バックアップのプリセットを書き戻す。書き戻した数 (読めなければ -1)</summary>
     public static int Restore(string file)
     {
         try

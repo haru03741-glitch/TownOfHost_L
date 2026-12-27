@@ -20,7 +20,6 @@ namespace TownOfHostL
         private static bool InitFinished = false;
 
         private static string UrlBoyomi = "http://localhost:50080";
-        // VOICEVOX のエンジンは既定で 127.0.0.1 で待つ
         private static string UrlVoiceVox = "http://127.0.0.1:50021";
         private static bool ModeSpecified;
         private static Dictionary<int, int> VoiceType = new();
@@ -30,9 +29,7 @@ namespace TownOfHostL
 
         public static OptionItem VoiceReaderMode;
         public static OptionItem VoiceReaderHost;
-        /// <summary>読み上げを使える (声の一覧があり、設定で ON)</summary>
         public static bool Enabled => InitFinished && VoiceReaderMode != null && VoiceReaderMode.GetBool();
-        // 本編の ColorId の順。設定の鍵は "VoiceReader" + この名前
         private static readonly string[] ColorKeys =
         {
             "Red", "Blue", "Green", "Pink", "Orange", "Yellow", "Black", "White", "Purple",
@@ -44,12 +41,9 @@ namespace TownOfHostL
         public static void Init()
         {
             LoadVoiceList();
-            // スマホには手元の VOICEVOX のエンジンが無いので、探しに行かない
             if (VoiceType.Count == 0 && (!ModeSpecified || ReadMode == Mode.VoiceVox) && !Platform.PlatformInfo.Touch)
             {
-                // VoiceList.txt に声の行が無い時は、VOICEVOX の声の一覧を取って使う
                 ReadMode = Mode.VoiceVox;
-                // 前回取った一覧で先に設定を作る (保存した声の番号が、読み込みの時に選択肢の数で切られないように)
                 var cached = LoadSpeakerCache();
                 if (cached.Count > 0) SetVoices(cached);
                 Task.Run(FetchSpeakersLoop);
@@ -57,10 +51,7 @@ namespace TownOfHostL
         }
         public static void SetupCustomOption()
         {
-            // 声が無くても設定は必ず作る。設定の数がホストと TOHL の客で違うと、客は TOHL の画面をやめてしまう
             RegisterVoiceNames();
-            // 一覧がまだ無い時は仮の選択肢で作って隠し、VOICEVOX から一覧が届いたら差し替えて出す
-            // 仮の選択肢は数を多めに取る。保存した声の番号は読み込みの時に選択肢の数で折り返されるので、1 個だと全員 0 番に潰れる
             var names = VoiceType.Count > 0 ? VoiceName.Values.ToArray() : Enumerable.Repeat(PlaceholderName, PlaceholderCount).ToArray();
             bool hidden = VoiceType.Count == 0;
             VoiceReaderMode = BooleanOptionItem.Create("VoiceReaderMode", false, TabGroup.ModMainSettings, true)
@@ -68,7 +59,6 @@ namespace TownOfHostL
                 .SetGameMode(CustomGameMode.All)
                 .SetAnyMode()
                 .SetHidden(hidden);
-            // 既定では色ごとに別の声にする。自動の一覧はキャラごとに散らして並べてあるので、隣の色が同じキャラになりにくい
             VoiceReaderHost = StringOptionItem.Create("VoiceReaderHost", names, ColorKeys.Length, TabGroup.ModMainSettings, true).SetParent(VoiceReaderMode)
                 .SetGameMode(CustomGameMode.All)
                 .SetHidden(hidden);
@@ -96,11 +86,9 @@ namespace TownOfHostL
             InitFinished = voices.Count > 0;
         }
 
-        // ---- VOICEVOX の声の一覧 ----
         private static readonly string SPEAKER_CACHE_PATH = @"./TOHL_DATA/VoiceVoxSpeakers.txt";
         private static readonly HttpClient speakerClient = new() { Timeout = TimeSpan.FromSeconds(5) };
         private const int RetrySeconds = 60;
-        // 裏の作業が取った一覧。設定とゲームの物はメインスレッドで触るので、受け渡しだけをここでする
         private static volatile List<(int id, string label)> fetchedSpeakers;
 
         private static async Task FetchSpeakersLoop()
@@ -115,12 +103,10 @@ namespace TownOfHostL
                     Logger.Info($"VOICEVOX voices: {list.Count} ({UrlVoiceVox})", "VoiceReader");
                     return;
                 }
-                // VOICEVOX を後から立ち上げても拾えるよう、見つかるまで間を空けて取り直す
                 if (attempt == 0) Logger.Info($"VOICEVOX not found ({UrlVoiceVox}), retry every {RetrySeconds}s", "VoiceReader");
                 await Task.Delay(TimeSpan.FromSeconds(RetrySeconds));
             }
         }
-        /// <summary>GET /speakers から話し声の型だけを取り、キャラごとの 1 番目の型・2 番目の型…の順に並べる</summary>
         private static async Task<List<(int id, string label)>> FetchSpeakers()
         {
             var result = new List<(int, string)>();
@@ -140,7 +126,6 @@ namespace TownOfHostL
                     var list = new List<(int, string)>();
                     foreach (var style in styles)
                     {
-                        // 歌の型は読み上げに使えない。古いエンジンは type を持たないので話し声として扱う
                         string type = style?["type"]?.GetValue<string>() ?? "talk";
                         if (type != "talk") continue;
                         int id = style?["id"]?.GetValue<int>() ?? -1;
@@ -180,7 +165,6 @@ namespace TownOfHostL
             catch (Exception ex) { Logger.Exception(ex, "VoiceReader"); }
             return result;
         }
-        // 次の起動で先に使う控え。VoiceList.txt に書く声の番号を調べるのにも使える
         private static void SaveSpeakerCache(List<(int id, string label)> list)
         {
             try
@@ -190,7 +174,6 @@ namespace TownOfHostL
             }
             catch (Exception ex) { Logger.Exception(ex, "VoiceReader"); }
         }
-        /// <summary>届いた一覧を設定の選択肢へ入れる。保存してある声の番号はそのまま残す</summary>
         private static void ApplyFetchedSpeakers()
         {
             var list = fetchedSpeakers;
@@ -202,7 +185,7 @@ namespace TownOfHostL
             if (same) return;
 
             SetVoices(list);
-            if (VoiceReaderMode == null) return;   // 設定はまだ作られていない。作る時にこの一覧を使う
+            if (VoiceReaderMode == null) return;
             RegisterVoiceNames();
             var names = VoiceName.Values.ToArray();
             VoiceReaderMode.SetHidden(false);
@@ -263,7 +246,7 @@ namespace TownOfHostL
                         if (lines.Length < 2) continue;
                         if (!int.TryParse(lines[0], out int voiceType)) continue;
                         {
-                            var voiceNo = VoiceType.Count;          //voiceNoは0始まりインデックス
+                            var voiceNo = VoiceType.Count;
                             var voiceName = lines[1];
                             VoiceType.TryAdd(voiceNo, voiceType);
                             VoiceName.TryAdd(voiceNo, lines[1]);
@@ -344,7 +327,7 @@ namespace TownOfHostL
             if (!InitFinished) return;
             if (VoiceReaderMode == null || !VoiceReaderMode.GetBool()) return;
             List<int> list = new(VoiceType.Keys);
-            var exclusive = list.Count >= ColorVoices.Length;       //色の数だけ声があるなら重複なし
+            var exclusive = list.Count >= ColorVoices.Length;
             foreach (var item in ColorVoices) item?.SetValue(GetRandIndex(list, exclusive));
         }
         private static int GetRandIndex(List<int> list, bool exclusive = false)
@@ -355,7 +338,6 @@ namespace TownOfHostL
             if (exclusive) list.RemoveAt(rIdx);
             return voiceNo;
         }
-        // VOICEVOX の一覧は 100 を超えるので、一度に送るとチャットが長く埋まる。ページに分けて送る
         private const int VoicesPerPage = 30;
         public static string GetVoiceIdxMsg(int page = 1)
         {
@@ -374,16 +356,13 @@ namespace TownOfHostL
         }
         private static OptionItem GetOptionItem(int colorId)
             => colorId >= 0 && colorId < ColorVoices.Length ? ColorVoices[colorId] : null;
-        // 声は人ではなく見た目に付ける。変身・迷彩・見た目の入れ替えの間は、その見た目の持ち主の声で読み、声で正体が分からないようにする
         private static int ResolveVoiceIdx(PlayerControl speaker)
         {
             var owner = ApparentOwner(speaker, out int apparentColor);
-            // 誰の物でもない見た目 (持ち主のいない迷彩の色など) は、その色の声。着ている人が誰でも同じ声になる
             if (owner == null) return GetVoiceIdx(apparentColor);
             if (owner.AmOwner) return VoiceReaderHost.GetInt();
             return GetVoiceIdx(OwnColor(owner));
         }
-        /// <summary>その人の本来の色。試合中は開始時に控えた外見の色 (迷彩などは既定の外見も書き換えるため)</summary>
         public static int OwnColor(PlayerControl pc)
             => GameStates.IsInGame && Camouflage.PlayerSkins.TryGetValue(pc.PlayerId, out var outfit) ? outfit.ColorId : pc.Data.DefaultOutfit.ColorId;
         private static PlayerControl ApparentOwner(PlayerControl speaker, out int apparentColor)
@@ -397,7 +376,6 @@ namespace TownOfHostL
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (pc == null || pc.Data == null || OwnColor(pc) != current) continue;
-                // 本来の色が重なる時 (色をそろえる遊び方など) は持ち主を決められないので、本人の声のまま
                 if (found != null) return speaker;
                 found = pc;
             }
@@ -468,7 +446,6 @@ namespace TownOfHostL
         private enum PlaySoundFlags : int
         { SND_MEMORY = 0x0004, }
 
-        // 発言が続いても前の声を遮らないよう、1 本の作業で順に合成して鳴らす。溜まりすぎたら古い物から捨てる
         private const int MaxQueue = 10;
         private static readonly Queue<(string url, string text, int voiceType, int volume, int speed)> queue = new();
         private static bool working;
@@ -502,12 +479,10 @@ namespace TownOfHostL
                 }
                 var wav = await Synthesize(item.url, item.text, item.voiceType, item.volume, item.speed);
                 if (wav == null || wav.Length == 0) continue;
-                // SND_ASYNC を付けないので、鳴り終わるまでここで待つ (次の声と重ならない)
                 try { PlaySound(wav, IntPtr.Zero, PlaySoundFlags.SND_MEMORY); }
                 catch (Exception e) { Logger.Info($"playError, exception: {e}", "VoiceVoxHTTPRequest"); }
             }
         }
-        // 音量と速さは声の一覧の 3・4 列目 (棒読みちゃんと同じく 100 が標準)。-1 はエンジンの既定のまま
         private static async System.Threading.Tasks.Task<byte[]> Synthesize(string url, string text, int voiceType, int volume, int speed)
         {
             try

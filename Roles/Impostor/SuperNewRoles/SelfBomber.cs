@@ -67,7 +67,7 @@ public sealed class SelfBomber : RoleBase, IImpostor
     }
     public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown)
     {
-        if (!AmongUsClient.Instance.AmHost) return false; // 爆破処理はホストのみ
+        if (!AmongUsClient.Instance.AmHost) return false;
 
         if (Player == null || !Player.IsAlive()) return false;
         Logger.Info($"BombFire bomber: {Player?.name}", "SelfBomber");
@@ -90,7 +90,6 @@ public sealed class SelfBomber : RoleBase, IImpostor
         if (allKill && Main.AllAlivePlayerControls.Count() < 1 &&
             CustomWinnerHolder.WinnerTeam == CustomWinner.Default)
         {
-            // 自爆で全員死亡の場合、勝利陣営がない場合はインポスター陣営勝利
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Impostor);
         }
         Player.MarkDirtySettings();

@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>裏切ったドールベトレイヤーが、次の会議の後になる役職</summary>
 public sealed class Betrayer : PortedRole, IKiller, ISchrodingerCatOwner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -36,7 +35,6 @@ public sealed class Betrayer : PortedRole, IKiller, ISchrodingerCatOwner
     public bool CanUseSabotageButton() => MadBetrayer.OptionCanUseSabotage.GetBool();
     public bool CanUseImpostorVentButton() => MadBetrayer.OptionCanVent.GetBool();
 
-    // キルできるようになったマッド・ドールベトレイヤーが分かる
     protected override void RoleNameAsSeer(PlayerControl seen, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
         if (!DollBetrayer.OptionCanSeeOther.GetBool()) return;

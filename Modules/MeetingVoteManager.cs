@@ -28,9 +28,7 @@ public class MeetingVoteManager
         ClearVotes();
     }
 
-    /// <summary>この会議で投票により追放された人 (いなければ byte.MaxValue)。会議の画面が消えた後 (追放の演出の前) も読める</summary>
     public static byte LastExiledId { get; private set; } = byte.MaxValue;
-    /// <summary>この会議が同数で終わったか (誰にも票が入らなかった時は違う)</summary>
     public static bool LastWasTie { get; private set; }
 
     public static void Start()
@@ -49,9 +47,6 @@ public class MeetingVoteManager
             allVotes[playerId] = new(playerId);
         }
     }
-    /// 今までに行われた投票をすべて削除し，特定の投票先に1票投じられた状態で会議を強制終了します
-    /// <param name="voter">投票を行う人</param>
-    /// <param name="exiled">追放先</param>
     public void ClearAndExile(byte voter, byte exiled, bool isAntiComp = false)
     {
         logger.Info($"{Utils.GetPlayerById(voter).GetNameWithRole()} によって {GetVoteName(exiled)} が追放されます");
@@ -64,7 +59,6 @@ public class MeetingVoteManager
         try { EndMeeting(false, antiCompId); }
         finally { RoleHooks.InClearAndExile = false; }
     }
-    /// 今までの投票をすべて消し，複数人が同じ相手へ 1 票ずつ投じた状態で会議を終える
     public void ClearAndExiles(byte[] voters, byte exiled)
     {
         logger.Info($"ClearAndExilesにより、{GetVoteName(exiled)} が追放されます");
@@ -87,22 +81,12 @@ public class MeetingVoteManager
         try { EndMeeting(false); }
         finally { RoleHooks.InClearAndExile = false; }
     }
-    /// <summary>会議の結果として出す文 (役職が書き換える)</summary>
     public static string Voteresult = "";
-    /// <summary>前の試合の最後の会議の結果を、次の試合の名前の下や最初の会議へ持ち越さない</summary>
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void ResetVoteresult() => Voteresult = "";
-    /// 投票を行います．投票者が既に投票している場合は票を上書きします
-    /// <param name="voter">投票者</param>
-    /// <param name="voteFor">投票先</param>
-    /// <param name="numVotes">票数</param>
-    /// <param name="isIntentional">投票者自身の投票操作による自発的な投票かどうか</param>
-    /// <param name="judgeExiledId">ジャッジの裁決で実際に追放される人。byte.MaxValueなら裁決ではない</param>
-    /// <param name="judgeNonce">ジャッジの裁決の Nonce</param>
     public void SetVote(byte voter, byte voteFor, int numVotes = 1, bool isIntentional = true,
                         byte judgeExiledId = byte.MaxValue, ushort judgeNonce = 0, bool isoverride = true)
     {
-        // 締めを待たせている間 (役職がその場で決めた締め) の票は受けない
         if (PendingEnd != null)
         {
             logger.Info($"ID: {voter}の票は、締めを待っている間なので数えません");
@@ -153,12 +137,11 @@ public class MeetingVoteManager
                 doVote = roleDoVote;
             }
         }
-        // 役職が数えないと決めた票 (決闘者の宿敵選びなど) は増やさない
         if (numVotes > 0) numVotes = PlusVote.OnVote(voter, numVotes);
         numVotes = Mistletoe.OnVote(voter, numVotes);
-        // ミニマムは投票できない (0 票)
         numVotes = Minimum.OnVote(voter, numVotes);
         numVotes = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.VoteCount(voter, numVotes);
+        numVotes = RuleEffects.Votes(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)
@@ -166,11 +149,8 @@ public class MeetingVoteManager
             vote.DoVote(voteFor, numVotes);
         }
     }
-    /// 議論時間が終わってる or 全員が投票を終えていれば会議を終了します
     public void CheckAndEndMeeting()
     {
-        // 会議の出だしの演出と話し合いの間は締めない。この間に締めの電文を送ると、本編の演出が後から投票前の段階へ戻し、
-        // 会議が閉じたのに画面が投票前のまま進まなくなる。票がそろっていれば、投票の段階に入った時に締める (MeetingHud.Update)
         if (IsEarlyPhase)
         {
             PendingCheck = true;
@@ -178,13 +158,11 @@ public class MeetingVoteManager
         }
         PendingCheck = false;
         if (PendingEnd is { } end) { end(); return; }
-        // 投票時間 0 は無制限 (時間切れで締めない)
         bool timeExpired = MeetingTimeManager.CurrentVotingTime > 0
             && meetingHud.discussionTimer - (float)MeetingTimeManager.CurrentDiscussionTime >= MeetingTimeManager.CurrentVotingTime;
         bool allVoted = AllVotes.Values.All(vote => vote.HasVoted);
         if (timeExpired || allVoted)
         {
-            // 天秤会議では、スキップや同数の扱いの設定を使わない (天秤が自分で決める)
             EndMeeting(Roles.Crewmate.Balancer.Id == byte.MaxValue);
         }
     }
@@ -192,10 +170,6 @@ public class MeetingVoteManager
     public Action PendingEnd { get; private set; }
     private bool IsEarlyPhase => meetingHud != null && meetingHud.state is MeetingHud.MeetingStates.Animating or MeetingHud.MeetingStates.Discussion;
 
-    /// <summary>
-    /// 会議中キル (ゲッサー・処刑) の後: 死んだ人へ入れた票を取り消し (本編の画面の票の取り消しと合わせる)、
-    /// 入れ直す間を置いてから締めの判定をやり直す (死んだ人が最後の未投票だった時に締まらないままにならないように)
-    /// </summary>
     public static void OnMeetingKill(byte targetId)
     {
         if (!AmongUsClient.Instance.AmHost || Instance is not { } manager) return;
@@ -205,15 +179,10 @@ public class MeetingVoteManager
     }
 
     private const int MaxShownVotes = 99;
-    /// <summary>前の会議で誰が誰に入れたか</summary>
     public static readonly Dictionary<byte, byte> LastVotes = new();
 
-    /// 無条件で会議を終了します
-    /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
     public void EndMeeting(bool applyVoteMode = true, byte antiCompId = byte.MaxValue)
     {
-        // 出だしの演出と話し合いの間に締めると、本編の演出が投票前の段階へ戻して会議が止まる。
-        // 役職がその場で決めた締め (ディクテーターなど) も、投票の段階に入るまで待ってから同じ形で締める (待つ間の票は受けない)
         if (IsEarlyPhase)
         {
             bool inClear = RoleHooks.InClearAndExile;
@@ -227,14 +196,12 @@ public class MeetingVoteManager
             return;
         }
         PendingEnd = null;
-        // 役職がその場で決めた締め (ディクテーターなど) では、催眠で票を動かさない
         if (!RoleHooks.InClearAndExile) Hypnosis.Apply(this);
         var result = CountVotes(applyVoteMode, antiCompId != byte.MaxValue);
         var exiled = (antiCompId == byte.MaxValue) ? result.Exiled : Utils.GetPlayerInfoById(antiCompId);
 
         var logName = exiled == null ? (result.IsTie ? "同数" : "スキップ") : exiled.Object?.GetNameWithRole() ?? exiled.PlayerName;
         logger.Info($"追放者: {logName} で会議を終了します");
-        // 記録や演出の例外で RpcVotingComplete まで届かないと、次のフレームでも同じ所で止まり会議が終わらない
         try { GameLog.OnVoteResult(exiled, result.IsTie); }
         catch (Exception ex) { Logger.Exception(ex, "GameLog.OnVoteResult"); }
         try { HamoMeeting.OnVoteResult(exiled, result.IsTie); }
@@ -251,8 +218,6 @@ public class MeetingVoteManager
                 continue;
             }
             if (voteData.VotedFor == NoVote || !CanBeVotedFor(voteData.VotedFor)) continue;
-            // 結果は数え終えていて、ここで送る票は画面に並べる絵だけ。票の数の設定は ∞ (9999) まであり、
-            // 全部並べるとパケットが大きくなりすぎるので、1 人の分を MaxShownVotes までにする
             for (var i = 0; i < Math.Min(voteData.NumVotes, MaxShownVotes); i++)
             {
                 states.Add(new()
@@ -273,8 +238,6 @@ public class MeetingVoteManager
         foreach (var (voterId, vote) in AllVotes) LastVotes[voterId] = vote.VotedFor;
         LastWasTie = exiled == null && result.IsTie && result.VotedCounts.Values.Any(n => n > 0);
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
-        // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、
-        // ここでは OverrideExiledPlayer の場合のみ即時呼び出しを維持する。
 
         bool isOverruled = result.OverrideExiled != byte.MaxValue;
 
@@ -304,13 +267,9 @@ public class MeetingVoteManager
         }
         finally
         {
-            // 締めの電文はもう出ている。例外でも残さず、同じ会議でもう一度締めない
             Destroy();
         }
     }
-    /// <see cref="AllVotes"/>から投票をカウントします
-    /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
-    /// <returns>([Key: 投票先,Value: 票数]の辞書, 追放される人, 同数投票かどうか)</returns>
     public VoteResult CountVotes(bool applyVoteMode, bool isAntiComp = false)
     {
         if (applyVoteMode && Options.VoteMode.GetBool())
@@ -318,13 +277,11 @@ public class MeetingVoteManager
             ApplySkipAndNoVoteMode();
         }
 
-        if (ModeCatalog.IsCatchCat/* || (Options.IsONMode && !MeetingStates.FirstMeeting/*狩人投票ターン)*/)
+        if (ModeCatalog.IsCatchCat)
         {
             ChangeSkipByGameMode();
         }
 
-        // Key: 投票された人
-        // Value: 票数
         Dictionary<byte, int> votes = new();
         foreach (var voteArea in meetingHud.playerStates)
         {
@@ -351,17 +308,14 @@ public class MeetingVoteManager
                 overruleNonce = vote.JudgeNonce;
             }
 
-            // 会議中に死んだ・抜けた人への票は数えない。数えると、もういない人が追放者に選ばれる
             if (!CanBeVotedFor(vote.VotedFor)) continue;
 
             votes[vote.VotedFor] += vote.NumVotes;
         }
-        // サスペクトへの見えない票 (投票結果の画面には出ない)
         Suspect.AddHiddenVotes(votes);
 
         return new VoteResult(votes, isAntiComp, overrideExiled, overruleNonce);
     }
-    /// スキップモードと無投票モードに応じて，投票を上書きしたりプレイヤーを死亡させたりします
     private void ApplySkipAndNoVoteMode()
     {
         var ignoreSkipModeDueToFirstMeeting = MeetingStates.FirstMeeting && Options.WhenSkipVoteIgnoreFirstMeeting.GetBool();
@@ -481,9 +435,6 @@ public class MeetingVoteManager
         private readonly Dictionary<byte, int> votedCounts;
         public readonly NetworkedPlayerInfo Exiled;
         public readonly bool IsTie;
-        /// <summary>
-        /// ジャッジの裁決で追放されるプレイヤー (byte.MaxValue なら裁決なし)
-        /// </summary>
         public readonly byte OverrideExiled;
         public readonly ushort OverruleNonce;
 
@@ -498,7 +449,6 @@ public class MeetingVoteManager
             var maxVoteNum = orderedVotes.FirstOrDefault().Value;
             var mostVotedPlayers = votedCounts.Where(vote => vote.Value == maxVoteNum).Select(vote => vote.Key).ToArray();
 
-            // 最多票数のプレイヤーが複数人いる場合
             if (mostVotedPlayers.Length > 1)
             {
                 IsTie = true;
@@ -530,10 +480,8 @@ public class MeetingVoteManager
                 }
             }
 
-            // 役職による投票結果の書き換え (どれかが true なら同数時の特殊モードを使わない)
             var skipVoteMode = RoleHooks.VotingResults(ref Exiled, ref IsTie, votedCounts, mostVotedPlayers);
 
-            // 追放を免れる力は、役職が追放の結果を決め直さなかった時だけ使う (守りの消費・ニムロッド会議の予約)
             if (escaped != null && Exiled == null && !skipVoteMode)
             {
                 if (Refusing.EscapesExile(escaped)) Refusing.OnEscapedExile(escaped);
@@ -541,7 +489,6 @@ public class MeetingVoteManager
                 else MadNimrod.OnEscapedExile(escaped);
             }
 
-            // 同数投票時の特殊モード (誰にも票が入っていない時は、全員が 0 票で並ぶだけなので当てない)
             if (IsTie && Options.VoteMode.GetBool() && !skipVoteMode && maxVoteNum > 0)
             {
                 var tieMode = (TieMode)Options.WhenTie.GetValue();
@@ -571,7 +518,6 @@ public class MeetingVoteManager
     public const byte Skip = 253;
     public const byte NoVote = 254;
 
-    /// 会議中に killtargetid を死なせ，その人への投票を取り消す (会議中キル)
     public static void ResetVoteManager(byte killtargetid)
     {
         PlayerControl pc = Utils.GetPlayerById(killtargetid);
@@ -583,7 +529,6 @@ public class MeetingVoteManager
             pc.Data.IsDead = true;
             pc.RpcExileV3(CustomDeathReason.etc, keepExisting: true);
         }
-        // 死因は呼び元が先に書いている
         PlayerState.GetByPlayerId(killtargetid).SetDead(CustomDeathReason.etc, keepExisting: true);
 
         MeetingHud meetingHud = MeetingHud.Instance;

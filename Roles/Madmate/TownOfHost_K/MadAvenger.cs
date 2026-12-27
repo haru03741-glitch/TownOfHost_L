@@ -47,7 +47,6 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
     private static OptionItem OptionCount;
     private static OptionItem OptionVent;
     private static OptionItem OptionCanseeimpostorCount;
-    // 革命会議の間。全員の自分投票の能力を止めるので、試合の始めに必ず戻す (マッドアベンジャーがいない試合にも残さない)
     public static bool Skill;
     [Attributes.GameModuleInitializer]
     public static void InitStatic() => Skill = false;
@@ -113,7 +112,6 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
         var user = physics.myPlayer;
         physics.RpcBootFromVent(ventId);
         user?.ReportDeadBody(null);
-        // サボ中・ボタンの上限などで会議が捨てられたら、革命会議の旗を下ろす (残すと次の普通の会議が革命会議になる)。預かられた通報は後で会議になるので下ろさない
         if (!MeetingStates.MeetingCalled && !Revive.HasHeldReport)
         {
             Skill = false;
@@ -139,10 +137,8 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         if (!Player.IsAlive()) return "";
-        //seenが省略の場合seer
         seen ??= seer;
         if (GameStates.CalledMeeting) return "";
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return Utils.ColorString(IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? Palette.ImpostorRed : Palette.DisabledGrey, IsTaskFinished && Utils.AllAlivePlayersCount >= Count ? GetString("MadAvengerchallengeMeeting") : GetString("MadAvengerreserve"));
@@ -170,9 +166,9 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
                 Utils.SendMessage(GetString("Skill.MadAvengerCantVote"), voter.PlayerId, title: " <color=#ff1919>" + GetString("MadAvengerMeeting"));
                 return false;
             }
-            if (Is(voter)) //革命家の投票
+            if (Is(voter))
             {
-                if (votedForId == 253 || votedForId == Player.PlayerId) //
+                if (votedForId == 253 || votedForId == Player.PlayerId)
                 {
                     Utils.SendMessage(GetString("Skill.MadAvengerCantSkip"), Player.PlayerId, title: " <color=#ff1919>" + GetString("MadAvengerMeeting"));
                     return false;
@@ -203,16 +199,13 @@ public sealed class MadAvenger : RoleBase, IKillFlashSeeable, IDeathReasonSeeabl
                             {
                                 kakumei = true;
 
-                                //革命成功
-                                // 役職が外れた後は Player が null になるので、本人の番号と名前を先に取っておく
                                 var selfId = Player.PlayerId;
                                 var selfName = Player.name;
                                 _ = new LateTask(() => Utils.SendMessage(GetString("Skill.MadAvenger5"), title: $"<color=#ff1919>{GetString("MadAvenger")}　{Utils.ColorString(Main.PlayerColors[selfId], $"{selfName}</b>")}"), 0.5f, "Kakumeiseikou"); // 革命の成功の知らせ。役職が外れても走らせる
                                 _ = new LateTask(() => Utils.SendMessage(GetString("Skill.MadAvenger6"), title: $"<color=#ff1919>{GetString("MadAvenger")}　{Utils.ColorString(Main.PlayerColors[selfId], $"{selfName}</b>")}"), 3.5f, "Kakumeiseikou"); // 革命の成功の知らせ。役職が外れても走らせる
                                 _ = new LateTask(() => Utils.SendMessage(GetString("Skill.MadAvenger7"), title: $"<color=#ff1919>{GetString("MadAvenger")}　{Utils.ColorString(Main.PlayerColors[selfId], $"{selfName}</b>")}"), 6.5f, "Kakumeiseikou"); // 革命の成功の知らせ。役職が外れても走らせる
                                 _ = new LateTask(() => Utils.SendMessage(GetString("Skill.MadAvenger8"), title: $"<color=#ff1919>{GetString("MadAvenger")}　{Utils.ColorString(Main.PlayerColors[selfId], $"{selfName}</b>")}"), 9.5f, "Kakumeiseikou"); // 革命の成功の知らせ。役職が外れても走らせる
-                                // 革命の成功は決まった結果なので役職が外れても走らせる
-                                _ = new LateTask(() =>//殺害処理
+                                _ = new LateTask(() =>
                                 {
                                     CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Impostor, selfId, hantrole: CustomRoles.MadAvenger);
                                 }, 15f, "Kakumeiseikou");

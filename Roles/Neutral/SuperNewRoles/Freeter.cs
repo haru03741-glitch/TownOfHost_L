@@ -114,8 +114,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
     {
 
-        // 無職(BetTargetId未設定)のままこのターン数が経過すると死亡する。0で無効化(死なない)
-
         OptUnemployedDeathTurns = IntegerOptionItem.Create(
 
                 RoleInfo, OptionName.FreeterUnemployedDeathTurns,
@@ -128,8 +126,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
 
 
-        // 一度も就職したことがない状態で最初の就職を試みるときのクールタイム
-
         OptInitialCooldown = FloatOptionItem.Create(
 
                 RoleInfo, OptionName.FreeterInitialCooldown,
@@ -139,8 +135,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
             .SetValueFormat(OptionFormat.Seconds);
 
 
-
-        // 一度就職した後、雇用主が死亡するなどして再就職が必要になったときのクールタイム
 
         OptFinalCooldown = FloatOptionItem.Create(
 
@@ -183,8 +177,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
     public bool CanUseSabotageButton() => false;
 
 
-
-    // 初回就職はInitial、雇用主を失った後の再就職はFinalのクールタイムを使う
 
     public float CalculateKillCooldown() =>
 
@@ -247,7 +239,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
 
 
-    // 賭けの押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
 
     {
@@ -418,8 +409,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
 
 
 
-    // 無職のまま設定ターン数が経過したら死亡させる(0なら無効)
-
     private void CheckUnemployedDeath()
 
     {
@@ -452,7 +441,6 @@ public sealed class Freeter : RoleBase, IKiller, IAdditionalWinner
         AntiBlackout.RunAfterRevert(() =>
         {
             if (Player == null || !Player.IsAlive()) return;
-            // 死の確定はキルの後の処理に任せる (先に死を記録すると、キルの入口が死んでいるとみなして送らない)
             state.DeathReason = CustomDeathReason.Suicide;
             Kill.Suicide(Player);
             SendMessage(GetString("Freeter_UnemployedDeath"), Player.PlayerId);

@@ -45,23 +45,12 @@ namespace TownOfHostL
         {
             TargetArrows.Clear();
         }
-        /// <summary>
-        /// 新たにターゲット矢印対象を登録
-        /// </summary>
-        /// <param name="seer"></param>
-        /// <param name="target"></param>
-        /// <param name="coloredArrow"></param>
         public static void Add(byte seer, byte target)
         {
             var arrowInfo = new ArrowInfo(seer, target);
             if (!TargetArrows.Any(a => a.Key.Equals(arrowInfo)))
                 TargetArrows[arrowInfo] = "・";
         }
-        /// <summary>
-        /// ターゲットの削除
-        /// </summary>
-        /// <param name="seer"></param>
-        /// <param name="target"></param>
         public static void Remove(byte seer, byte target)
         {
             var arrowInfo = new ArrowInfo(seer, target);
@@ -71,10 +60,6 @@ namespace TownOfHostL
                 TargetArrows.Remove(a);
             }
         }
-        /// <summary>
-        /// タイプの同じターゲットの全削除
-        /// </summary>
-        /// <param name="seer"></param>
         public static void RemoveAllTarget(byte seer)
         {
             var removeList = new List<ArrowInfo>(TargetArrows.Keys.Where(k => k.From == seer));
@@ -83,20 +68,10 @@ namespace TownOfHostL
                 TargetArrows.Remove(arrowInfo);
             }
         }
-        /// <summary>
-        /// 見ることのできるすべてのターゲット矢印を取得
-        /// </summary>
-        /// <param name="seer"></param>
-        /// <returns></returns>
         public static string GetArrows(PlayerControl seer, params byte[] targets)
         {
             return GetArrows(seer.PlayerId, targets);
         }
-        /// <summary>
-        /// 見ることのできるすべてのターゲット矢印を取得
-        /// </summary>
-        /// <param name="seer"></param>
-        /// <returns></returns>
         public static string GetArrows(byte seerId, params byte[] targets)
         {
             var arrows = "";
@@ -106,11 +81,6 @@ namespace TownOfHostL
             }
             return arrows;
         }
-        /// <summary>
-        /// FixedUpdate毎にターゲット矢印を確認
-        /// 更新があったらNotifyRolesを発行
-        /// </summary>
-        /// <param name="seer"></param>
         public static void OnFixedUpdate(PlayerControl seer)
         {
             if (!GameStates.IsInTask) return;
@@ -118,7 +88,6 @@ namespace TownOfHostL
             var seerId = seer.PlayerId;
             var seerIsDead = !seer.IsAlive();
 
-            // 全員の FixedUpdate から呼ばれるので、矢印が無い間は何も作らない
             if (TargetArrows.Count == 0) return;
             List<ArrowInfo> arrowList = null;
             foreach (var a in TargetArrows.Keys)
@@ -144,10 +113,6 @@ namespace TownOfHostL
                 }
                 else
                 {
-                    //-22.5～22.5度を0とするindexに変換
-                    // 下が0度、左側が+180まで右側が-180まで
-                    // 180度足すことで上が0度の時計回り
-                    // 45度単位のindexにするため45/2を加算
                     var angle = Vector3.SignedAngle(Vector3.down, dir, Vector3.back) + 180 + 22.5;
                     index = ((int)(angle / 45)) % 8;
                 }

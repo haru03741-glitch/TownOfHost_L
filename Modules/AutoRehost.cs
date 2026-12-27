@@ -7,11 +7,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
 /// ホストが部屋から切断された時 (公式サーバーのキック・通信エラー・ロビーの放置切れなど)、同じ設定で部屋を自動で作り直す。
-/// 結果画面から N 試合ごとに作り直すこと (ロビーへ戻る代わり) と、操作盤からの作り直し・番犬に起動し直された後の部屋作りもここを通す。
-/// 同じプロセスで作り直せない時は、番犬 (Watchdog) が動いていればゲームごと起動し直す。
-/// </summary>
 /// <remarks>
 /// 流れ: メインメニューへ戻る → メニューが落ち着くまで待つ → 部屋作りの画面を開く → 1 回だけ確定 → 新しい部屋に入ったら終わり。
 /// 前の部屋の後片付けの途中で部屋を作るとキックされやすいので、メニューが 3 秒落ち着くまで作らない。確定は 1 回の試行で 1 回だけ。
@@ -40,7 +36,6 @@ public static class AutoRehost
             .SetGameMode(CustomGameMode.All);
     }
 
-    /// <summary>「結果画面からロビーへ戻る」の子。0 で作り直さない</summary>
     public static void SetupEveryGamesOption(OptionItem parent)
     {
         EveryGames = IntegerOptionItem.Create("AutoRehostEveryGames", new(0, 30, 1), 0, TabGroup.ModMainSettings, false).SetParent(parent)
@@ -51,18 +46,12 @@ public static class AutoRehost
     enum Phase { WaitClean, OpenDialog, WaitDialog, WaitJoin }
 
     const float PollInterval = 0.5f;
-    /// <summary>メニューがこの秒数落ち着いてから部屋を作る</summary>
     const float SettleSeconds = 3f;
-    /// <summary>部屋作りの画面が開かなければ開き直す</summary>
     const float DialogTimeout = 8f;
-    /// <summary>新しい部屋に入れなければ、その試行をやめて次の試行へ</summary>
     const float AttemptTimeout = 45f;
-    /// <summary>新しい部屋がこの秒数もったら、試した回数を戻す (作ってすぐ切れるのを繰り返さないため)</summary>
     const float StabilizeSeconds = 60f;
 
     public static bool Pending { get; private set; }
-    // 作り直しの流れが最後に進んだ時刻。流れは LateTask でつなぐので、かくれんぼで休む時・客になる時に
-    // LateTask がまとめて捨てられると、Pending が立ったまま誰も下ろさなくなる。長く進まない時は止まったとみなして下ろす
     static float lastProgressAt;
     static void Progressed() => lastProgressAt = Time.realtimeSinceStartup;
     static void ClearIfStalled()
@@ -75,7 +64,6 @@ public static class AutoRehost
     }
     public static int Attempts { get; private set; }
     public static int AttemptLimit => Mathf.Max(1, MaxAttempts?.GetInt() ?? 3);
-    /// <summary>最後に止まった理由 (メニューに出す)。作り直せた・取り消した時は null</summary>
     public static string FailureText { get; private set; }
 
     static int seq;
@@ -83,19 +71,12 @@ public static class AutoRehost
     static float deadline, cleanSince, openedAt, nextWaitLogAt;
     static int oldGameId;
     static bool wasPublic;
-    /// <summary>オンラインの部屋のホストとして入った (入った時に控える。本物のキックでは切断の途中で AmHost が先に倒れることがある)</summary>
     static bool hostingOnline;
-    /// <summary>自分で作り直すために抜けている (ExitGame の理由で止めない)</summary>
     static bool selfLeaving;
     static int gamesSinceRehost;
-    /// <summary>前の部屋が本編のかくれんぼだった (新しい部屋は部屋作りの画面のモードで立つので、入った後にかくれんぼへ戻す)</summary>
     static bool wasHideNSeek;
-    /// <summary>最後に新しい部屋へ入った時刻。<see cref="StabilizeSeconds"/> もっていれば、次の作り直しで試した回数を戻す</summary>
     static float joinedAt = -1f;
 
-    // ===== 切断 =====
-
-    /// <summary>InnerNetClient.DisconnectInternal の前から呼ぶ (この時点ならまだ AmHost・NetworkMode・GameId が正しい)</summary>
     public static void OnDisconnect(InnerNetClient client, DisconnectReasons reason)
     {
         if (client is not AmongUsClient c) return;
@@ -108,7 +89,6 @@ public static class AutoRehost
             if (Pending) Logger.Info($"作り直すために部屋を抜けた ({reason})", "AutoRehost");
             return;
         }
-        // 自分で抜けた時は、番犬に起動し直されても部屋を作らない (自動の作り直しが OFF でも)
         var leftByUser = reason is DisconnectReasons.ExitGame or DisconnectReasons.Destroy or DisconnectReasons.Banned or DisconnectReasons.IncorrectVersion;
         if (leftByUser) Watchdog.NoteLeft();
         if (!Enabled.GetBool() || !wasHosting) return;
@@ -118,7 +98,6 @@ public static class AutoRehost
             if (Pending) Cancel($"自分で抜けた ({reason})");
             return;
         }
-        // ログイン・サーバーが死んでいる時は、同じプロセスで作り直しても通らない
         if (reason is DisconnectReasons.NotAuthorized or DisconnectReasons.NoServersAvailable or DisconnectReasons.ServerNotFound
             or DisconnectReasons.MatchmakerInactivity or DisconnectReasons.InternalConnectionToken or DisconnectReasons.InternalNonceFailure)
         {
@@ -134,8 +113,6 @@ public static class AutoRehost
         Begin(c.GameId, c.IsGamePublic, $"切断 ({reason})");
     }
 
-    /// <summary>今の部屋を抜けて作り直す (操作盤・N 試合ごと)</summary>
-    /// <returns>作り直しを始めたか (始めなかった時は呼んだ側がいつもの流れに戻す)</returns>
     public static bool RehostNow(string why)
     {
         var c = AmongUsClient.Instance;
@@ -150,7 +127,6 @@ public static class AutoRehost
         }
         catch (Exception ex)
         {
-            // 抜けられなかった時に印を残すと、次の本物の切断を「自分で抜けた」と取り違える
             Logger.Warn($"部屋を抜けられなかったので作り直しをやめる: {ex.Message}", "AutoRehost");
             selfLeaving = false;
             ResetState();
@@ -158,7 +134,6 @@ public static class AutoRehost
         }
     }
 
-    /// <summary>メインメニューから部屋を作る (番犬に起動し直された後)</summary>
     public static void HostFromMenu(bool isPublic, string why)
     {
         ClearIfStalled();
@@ -174,7 +149,6 @@ public static class AutoRehost
         FailureText = null;
         oldGameId = gameId;
         wasPublic = isPublic;
-        // 回数を戻すのは LateTask にしない (かくれんぼへ戻すと LateTask がまとめて捨てられる)
         if (joinedAt >= 0f && Time.realtimeSinceStartup - joinedAt >= StabilizeSeconds) Attempts = 0;
         joinedAt = -1f;
         wasHideNSeek = gameId != -1 && GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
@@ -183,8 +157,6 @@ public static class AutoRehost
         var mySeq = ++seq;
         _ = new LateTask(() => { if (seq == mySeq) BeginAttempt(); }, delay, "AutoRehost.Start", true);
     }
-
-    // ===== 試行 =====
 
     static void BeginAttempt()
     {
@@ -256,7 +228,6 @@ public static class AutoRehost
                 {
                     var mm = UnityEngine.Object.FindObjectOfType<MainMenuManager>();
                     if (mm == null) { phase = Phase.WaitClean; cleanSince = 0f; return; }
-                    // 起動直後のメニューは LAN のまま。メニューの「オンライン」を通らずに部屋作りを開くので、ここで合わせる
                     AmongUsClient.Instance.NetworkMode = NetworkModes.OnlineGame;
                     mm.OpenCreateGame();
                     Logger.Info("部屋作りの画面を開いた", "AutoRehost");
@@ -270,7 +241,7 @@ public static class AutoRehost
                     if (cgo != null && cgo.isActiveAndEnabled)
                     {
                         Logger.Info($"部屋作りを確定する (地域={ServerManager.Instance?.CurrentRegion?.Name})", "AutoRehost");
-                        phase = Phase.WaitJoin; // 確定は 1 回の試行で 1 回だけ
+                        phase = Phase.WaitJoin;
                         cgo.Confirm();
                         return;
                     }
@@ -282,13 +253,10 @@ public static class AutoRehost
                     return;
                 }
             case Phase.WaitJoin:
-                return; // 入れたかは OnGameJoined で見る。来なければ AttemptTimeout でやり直す
+                return;
         }
     }
 
-    // ===== 入室 =====
-
-    /// <summary>AmongUsClient.OnGameJoined の後から呼ぶ</summary>
     public static void OnGameJoined()
     {
         var c = AmongUsClient.Instance;
@@ -299,12 +267,10 @@ public static class AutoRehost
 
         if (!GameStates.IsOnlineGame)
         {
-            // ログインが切れていると LAN の部屋になり、誰も入れない。居続けずに抜けて止める
             Logger.Warn($"オンラインでない部屋 ({c.GameId}, {c.NetworkMode}) になったので抜けて止める", "AutoRehost");
             ResetState();
             selfLeaving = true;
             try { c.ExitGame(DisconnectReasons.ExitGame); } catch (Exception ex) { Logger.Warn(ex.Message, "AutoRehost"); }
-            // ログインはこのプロセスでは戻らないので、番犬が動いていればゲームごと起動し直す
             FailureText = Watchdog.RequestRestart("オンラインでない部屋になった")
                 ? GetString("Watchdog.Restarting")
                 : GetString("AutoRehost.NotOnline");
@@ -326,7 +292,6 @@ public static class AutoRehost
         }, 2f, "AutoRehost.Done", true);
         if (wasHideNSeek)
         {
-            // 入った時の挨拶などの LateTask が済んでから切り替える (かくれんぼで休む時に残りの LateTask は捨てられる)
             _ = new LateTask(() =>
             {
                 if (seq != mySeq || !GameStates.IsLobby || !AmongUsClient.Instance.AmHost) return;
@@ -337,28 +302,21 @@ public static class AutoRehost
         }
     }
 
-    // ===== N 試合ごと =====
-
-    /// <summary>試合が終わった時に数える (廃村は数えない)</summary>
     public static void OnGameEnded()
     {
         if (CustomWinnerHolder.WinnerTeam is CustomWinner.Draw or CustomWinner.None) return;
         gamesSinceRehost++;
     }
 
-    /// <summary>結果画面からロビーへ戻る代わりに作り直すか</summary>
     public static bool DueAfterGame()
     {
         var every = EveryGames?.GetInt() ?? 0;
         return every > 0 && gamesSinceRehost >= every && GameStates.IsOnlineGame;
     }
 
-    // ===== 止める =====
-
     public static void Cancel(string why)
     {
         if (!Pending) return;
-        // 取り消した部屋は、番犬に起動し直されても作らない
         Watchdog.NoteLeft();
         Logger.Info($"作り直しをやめた ({why})", "AutoRehost");
         ResetState();
@@ -368,7 +326,6 @@ public static class AutoRehost
     {
         Logger.Warn($"{AttemptLimit} 回試しても作り直せなかった", "AutoRehost");
         ResetState();
-        // 同じプロセスで作り直せない (ログインや通信が壊れている) ので、番犬が動いていればゲームごと起動し直す
         FailureText = Watchdog.RequestRestart("作り直しの失敗が続いた")
             ? GetString("Watchdog.Restarting")
             : string.Format(GetString("AutoRehost.GaveUp"), AttemptLimit);
@@ -390,7 +347,6 @@ public static class AutoRehost
         return FailureText;
     }
 
-    // 入室・切断・試合の終わりは、本編のかくれんぼで TOHL が休んでいる間も見る (通常モードの束に置くと、かくれんぼの部屋では作り直さない)
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.Start))]
     static class EndGameStartPatch
@@ -398,7 +354,6 @@ public static class AutoRehost
         public static void Postfix()
         {
             if (!AmongUsClient.Instance.AmHost) return;
-            // かくれんぼの間は TOHL の勝ち負けを決めないので、廃村かを見ずに数える
             if (TownOfHostL.Core.VanillaHideAndSeek.IsSuspended) gamesSinceRehost++;
             else OnGameEnded();
         }

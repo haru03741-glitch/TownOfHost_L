@@ -82,7 +82,6 @@ public sealed class PlatonicLover : RoleBase, IKiller
         Logger.Info($"PlatonicLover:dead, Turn:{TurnNumber} > {limitTurn}", "PlatonicLover");
     }
 
-    // 恋人にする押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;

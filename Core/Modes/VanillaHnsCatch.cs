@@ -10,13 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼで、鬼が捕まえた時の決まり。
-/// 増え鬼: 捕まった人も鬼になる。最後の 1 人だけは本編のキルで、鬼の勝ちになる。
-/// 鬼ごっこ: 捕まった人と鬼が入れ替わる。誰も死なず、時間切れの時に鬼だった人が負ける。
-/// 氷鬼: 捕まった人は凍る (VanillaHnsFreeze)。
-/// 鬼になったばかりの人は少しの間キルできず、鬼をやめた人は少しの間捕まらない (その場で返し合えないように)。
-/// </summary>
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsCatch
 {
@@ -40,14 +33,11 @@ public static class VanillaHnsCatch
     {
         lockedUntil[pc.PlayerId] = Now + Grace;
         VanillaHnsIntroNotice.ShowOwn(pc, GetString("VanillaHns.YouBecameSeeker"), 5f);
-        // ファントムの鬼はペットで姿を出す (VanillaHnsAbilities.OnPet)。本人の手元の透明は 1 秒で止まるので、ペットが無いと長さが切れるまで戻れない
         if (VanillaHnsFury.Enabled || role == RoleTypes.Phantom) VanillaHideAndSeekRoles.EnsurePet(pc);
     }
 
-    /// <summary>少しの間、捕まらないようにする。</summary>
     internal static void Protect(byte id) => safeUntil[id] = Now + Grace;
 
-    // 捕まえた直後の隙。かくれんぼのキルの待ち時間は客の手元で 1 秒に決まるので、足を鈍らせてホストが断る
     private const string WhyRecover = "recover";
     private const float RecoverSpeed = 0.4f;
     private static readonly Dictionary<byte, float> recoverUntil = new();
@@ -75,7 +65,6 @@ public static class VanillaHnsCatch
     {
         VanillaHnsSpeed.FinishCatch(seeker, target);
         var role = seeker.Data.RoleType;
-        // 変身したまま鬼をやめると、本人の画面から戻す要求が来ず、変身が残る
         if (Tag) VanillaHnsAbilities.End(seeker);
         VanillaHnsRoleSwap.Turn(target, role);
         OnBecameSeeker(target, role);
@@ -92,7 +81,6 @@ public static class VanillaHnsCatch
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckMurder))]
     private static class MurderPatch
     {
-        // 護衛と、鬼どうしのキルを断る処理の後
         [HarmonyPriority(Priority.Low)]
         public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] ref PlayerControl target, bool __runOriginal)
         {
@@ -119,7 +107,6 @@ public static class VanillaHnsCatch
                     return false;
                 }
                 if (!Enabled && !VanillaHnsFreeze.Enabled) return true;
-                // 本編が断るキルと、キルされることが勝ちのトロールは本編のまま
                 if (target.inVent || target.inMovingPlat || target.onLadder || __instance.inVent) return true;
                 if (VanillaHideAndSeekRoles.RoleOf(target.PlayerId) == CustomRoles.HASTroll) return true;
                 if (__instance.Data.RoleType == RoleTypes.Phantom && VanillaHnsAbilities.InUse(__instance.PlayerId)) return true;
@@ -133,7 +120,6 @@ public static class VanillaHnsCatch
             catch (Exception ex)
             {
                 Logger.Exception(ex, nameof(VanillaHnsCatch));
-                // 捕まえた処理の途中で失敗しても、本編のキルで死なせない
                 return !caught;
             }
         }

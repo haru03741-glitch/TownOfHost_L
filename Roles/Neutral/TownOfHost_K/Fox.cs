@@ -138,7 +138,6 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
             }
         }
 
-        //非ホスト導入者はタイマー処理のみ行う。
         if (AmongUsClient.Instance.AmHost is false)
         {
             if (Utils.AllAlivePlayersCount <= DieAliveCount)
@@ -160,7 +159,7 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
         if (seer == Player) return;
 
         if (CanSeeFox(seer))
-        {//生きてて キラーであるかキラー以外も見えるか
+        {
             enabled = true;
             addon = false;
         }
@@ -169,13 +168,11 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
     {
         if (seer.IsAlive())
         {
-            // キル役のみ制限無し
             if (OnlySeekiller is false) return true;
 
             if (seer.Is(CustomRoleTypes.Impostor)) return CanSeeImpostor;
             if (seer.IsNeutralKiller()) return CanSeeNeutralKiller;
 
-            /* インポスターでも第三キラーでもない場合 */
             return (seer.GetRoleClass() as IKiller)?.IsKiller ?? false;
         }
         return false;
@@ -208,11 +205,8 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
     #region Guard
     public override bool OnCompleteTask()
     {
-        //もう上限に達しているなら処理終わり
         if (GiveGuardMax <= Guard) return true;
-        //タスクカウントを増やす
         Taskcount++;
-        //ガードを追加するタスク数に達したら
         if (GiveGuardTaskCount <= Taskcount)
         {
             Taskcount = 0;
@@ -328,7 +322,7 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
         if (isForMeeting || seer != seen) return "";
         return (seer.GetRoleClass() as IRoomTasker)?.GetLowerText(seer, RoleInfo.RoleColorCode) ?? "";
     }
-    string GetNow()//バッテリー量の表示
+    string GetNow()
     {
         var battery = (NowMeter / Maxmeter) * 100;
         if (battery <= 0) return "　";
@@ -356,7 +350,6 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
     #endregion
     public override CustomRoles TellResults(PlayerControl player)
     {
-        //ぽんこつ占い師のぽんこつ占い師で死ぬのはかわいそう('ω')
         if (AmongUsClient.Instance.AmHost && IsTellDie && player != null && player.IsAlive() && Player.IsAlive())
         {
             Player.RpcExileV3(CustomDeathReason.etc, keepExisting: true);
@@ -375,24 +368,18 @@ public sealed class Fox : PortedRole, ISystemTypeUpdateHook, IRoomTasker
         }
         return CustomRoles.NotAssigned;
     }
-    /* 自身が妖狐であると暴露されるまでのカウント */
     static OptionItem OptionMeterCount; static float Maxmeter;
     static OptionItem OptionDistance; static float MeterDistance;
     static OptionItem OptionOnlySeeKiller; static bool OnlySeekiller;
     static OptionItem OptionCanSeeImpostor; static bool CanSeeImpostor;
     static OptionItem OptionCanSeeNeutralKiller; static bool CanSeeNeutralKiller;
     static OptionItem OptionCanSeeOther; static bool CanSeeOther;
-    /* 毎ターン指定した部屋に行かないと通知される */
     static OptionItem OptionNoticeRoomTask; static bool IsActiveNotice;
-    /* キルガード */
     static OptionItem OptionGiveGuardTaskCount; static int GiveGuardTaskCount;
     static OptionItem OptionGiveGuardMax; static int GiveGuardMax;
-    /* 設定人数以下になったら成仏 */
     static OptionItem OptionDieAliveCount; static int DieAliveCount;
-    /* タスク勝利時の挙動 */
     static OptionItem OptionCrewTaskFinish; static FoxCrewTaskFin CrewTaskFinishFlug;
     enum FoxCrewTaskFin { FoxCrewTaskFin_MyWin, FoxCrewTaskFin_Lose, FoxCrewTaskFin_NoGameEnd, FoxCrewTaskFin_Addwin }
-    /* その他*/
     static OptionItem OptionTellDie; static bool IsTellDie;
     static OptionItem OptionEngVentCoolDown; static float Engventcool;
     static OptionItem OptionEngVentInmaxtime; static float Engventinmax;

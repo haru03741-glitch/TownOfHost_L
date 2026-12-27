@@ -50,7 +50,6 @@ public sealed class LonelyWolf : PortedRole, IImpostor
         info.DoKill = false;
         if (target.GetCustomRole().IsImpostor() && !OptionMadImpostor.GetBool())
         {
-            // キルが弾かれる
             killer.RpcProtectedMurderPlayer(target);
             killer.SetKillCooldown();
             return;
@@ -65,7 +64,6 @@ public sealed class LonelyWolf : PortedRole, IImpostor
         After(() => Player.SetKillCooldown(target: target), Main.LagTime, "LonelyWolf.Kc");
         Utils.AddGameLog("SideKick", string.Format(GetString("log.Sidekick"), target.ColoredName() + $"({RoleText.GetRoleNameText(target.PlayerId)})", Player.ColoredName()));
         target.RpcChangeRole(CustomRoles.SKMadmate);
-        // お互いが分かる
         NameColorManager.Add(Player.PlayerId, target.PlayerId, "#ff1919");
         NameColorManager.Add(target.PlayerId, Player.PlayerId, "#ff1919");
         SendRoleInfoNextMeeting(target.PlayerId);

@@ -41,7 +41,6 @@ class SetUpRoleTextPatch
                 __instance.RoleText.color = Utils.GetRoleColor(role);
                 __instance.RoleBlurbText.color = Utils.GetRoleColor(role);
                 __instance.RoleBlurbText.text = PlayerControl.LocalPlayer.GetRoleInfo();
-                // クルーに属性のゲッサーが付いた時の乱撃ちの注意 (hamo と同じ)
                 if (TownOfHostL.Roles.AddOns.Common.Guesser.ShouldWarn(PlayerControl.LocalPlayer))
                     __instance.RoleBlurbText.text += "\n<size=75%><color=#ff5555>" + GetString("SaruWarningText") + "</color></size>";
             }
@@ -54,7 +53,6 @@ class SetUpRoleTextPatch
 
             foreach (var subRole in PlayerState.GetByPlayerId(PlayerControl.LocalPlayer.PlayerId).SubRoles)
             {
-                // 役職を預かる印の属性は、属性として並べない
                 if ((AddOnList.Get(subRole)?.StandsFor ?? CustomRoles.NotAssigned) != CustomRoles.NotAssigned) continue;
                 __instance.RoleBlurbText.text += "\n" + Utils.ColorString(Utils.GetRoleColor(subRole), GetString($"{subRole}Info"));
             }
@@ -112,7 +110,6 @@ class CoBeginPatch
                 Logger.Exception(ex, "Platform");
             }
         }
-        // 設定は 1 試合で 2000 行近くになる。1 行ずつ書くと始まりの画面で引っかかるので、まとめて 1 回で書き、前の試合と同じなら書かない
         var settings = new System.Text.StringBuilder();
         settings.Append("------------基本設定------------\n");
         foreach (var t in GameOptionsManager.Instance.CurrentGameOptions.ToHudString(GameData.Instance ? GameData.Instance.PlayerCount : 10).Split("\r\n").Skip(1))
@@ -148,16 +145,13 @@ class BeginCrewmatePatch
     {
         if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.IsLoneImpostor()
             || PlayerControl.LocalPlayer.GetScreenRole().IsCCLeaderRoles()
-            // GM もニュートラルと同じく自分だけを並べる
             || PlayerControl.LocalPlayer.GetScreenRole() == CustomRoles.GM)
         {
             var soloTeam = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
             soloTeam.Add(PlayerControl.LocalPlayer);
-            // 第三陣営の仲間 (ジャッカルどうしなど) は一緒に並べる
             Modules.IntroMates.AddTo(soloTeam);
             teamToDisplay = soloTeam;
         }
-        // ホストの画面の本編の役職は仲間の分がまだ届いていないことがあり、インポスターの仲間が並ばないので、配った役職から並べる
         else if (AmongUsClient.Instance.AmHost && !SuddenDeath.Active && PlayerControl.LocalPlayer.GetScreenRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor)
         {
             var team = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
@@ -180,8 +174,6 @@ class BeginCrewmatePatch
         var pc = PlayerControl.LocalPlayer;
         if (teamToDisplay.Contains(pc) is false) teamToDisplay.Add(pc);
 
-        // 「この中に N 人インポスターがいる」の数。本編は「インポスター数」の設定から出すが、ランダムで数を決める時はその数と違う。
-        // 数が設定で決まっている時だけ出し、くじ引きで決まる時は行ごと出さない (ホストだけ本当の数が分かるので、全員で揃える)
         int? knownImpostors = TownOfHostL.Roles.RoleAssignManager.KnownImpostorCount(TownOfHostL.Roles.PlayerCountComposition.CountedPlayers);
         int numImpostors = knownImpostors ?? 0;
 
@@ -266,12 +258,10 @@ class BeginCrewmatePatch
                 SetImpostorCountText(__instance, knownImpostors);
                 break;
 
-            // 本編のクルーの画面 (陣営の帯を持たないクルーの役職)
             case var r when r.GetCustomRoleTypes() == CustomRoleTypes.Crewmate && r.GetRoleInfo()?.IntroTeam == null:
                 SetImpostorCountText(__instance, knownImpostors);
                 break;
 
-            // GM: ニュートラルのような自分だけの画面で、帯の字は「GM」(役職名の所はゲームマスター)
             case CustomRoles.GM:
                 __instance.TeamTitle.text = "GM";
                 __instance.TeamTitle.color = Utils.GetRoleColor(role);
@@ -353,7 +343,6 @@ class BeginCrewmatePatch
         }
     }
 
-    /// <summary>「この中に N 人インポスターがいる」を出す。数が決まっていなければ (null) 行ごと隠す</summary>
     private static void SetImpostorCountText(IntroCutscene __instance, int? count)
     {
         if (count is not int n || n <= 0)
@@ -367,7 +356,6 @@ class BeginCrewmatePatch
             .Replace("[FF1919FF]", "<color=#FF1919FF>").Replace("[]", "</color>");
     }
 
-    // Task.Delay の続きはメインスレッド外で動き、そこからゲームの物を触ると落ちうるので LateTask で刻む
     private static void StartFadeIntro(IntroCutscene __instance, Color start, Color end)
     {
         const float Step = 0.02f;
@@ -434,7 +422,6 @@ class IntroCutsceneDestroyPatch
         Main.introDestroyed = true;
         Main.IntroEndTime = DateTime.Now;
         if (AmongUsClient.Instance.AmHost) Modules.Net.OutfitSync.FlushPending();
-        // 初回のクールの直しより先に、本当の基底を送る
         if (AmongUsClient.Instance.AmHost) Modules.IntroSelfRole.OnHostIntroEnd();
         if (AmongUsClient.Instance.AmHost)
         {
@@ -442,14 +429,12 @@ class IntroCutsceneDestroyPatch
             {
                 Main.AllPlayerControls.Do(pc =>
                 {
-                    // イントロの続きがある人には、本当の基底を送った後で送る
                     if (!Modules.IntroSelfRole.HasOwnCooldowns(pc)) pc.RpcResetAbilityCooldown(channel: ExtendedPlayerControl.IntroCooldownChannel);
                 });
                 _ = new LateTask(() =>
                 {
                     Main.AllPlayerControls.Do(pc =>
                     {
-                        // まだイントロの続きの人のクールは、本当の基底を送った後で直す
                         if (!Modules.IntroSelfRole.HasOwnCooldowns(pc)) Modules.InitialKillCooldown.Start(pc, 2f, ExtendedPlayerControl.IntroCooldownChannel);
                     });
                 }, 2f, "FixKillCooldownTask");
@@ -459,7 +444,6 @@ class IntroCutsceneDestroyPatch
             {
                 PlayerControl.LocalPlayer.RpcExile();
                 PlayerState.GetByPlayerId(PlayerControl.LocalPlayer.PlayerId).SetDead(CustomDeathReason.etc);
-                // 本編の役がクルーのままだと憑依のボタンが効かない (GM の自動憑依も動かない)。hamo と同じく普通のクルーの幽霊にする
                 _ = new LateTask(() =>
                 {
                     var gm = PlayerControl.LocalPlayer;

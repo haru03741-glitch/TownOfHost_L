@@ -6,15 +6,12 @@ namespace TownOfHostL
     public class FloatOptionItem : OptionItem
     {
         public FloatValueRule Rule;
-        /// <summary>秒の目盛り (0.5 秒刻み・∞) に替える前の目盛り。前の版の保存を読む時に、値を今の目盛りへ読み替える</summary>
         public FloatValueRule LegacyRule;
 
-        /// <summary>数の設定 (秒・回数・個数・票・ターン・日) を 0〜560・0.5 刻み・∞ の目盛りにできるか (負の値・0.5 より細かい刻み・560 より大きい範囲の物はそのまま)</summary>
         internal bool CanRetime => ValueFormat is OptionFormat.Seconds or OptionFormat.Times or OptionFormat.Pieces or OptionFormat.Votes or OptionFormat.Turns or OptionFormat.day
             && LegacyRule == null && Rule is not SecondsValueRule
             && Rule.MinValue >= 0f && Rule.Step >= NewRule.Step && Rule.MaxValue <= SecondsValueRule.Top;
 
-        // 秒は 0.5 刻み・ほかの単位 (回数・個数など) は 1 刻み
         SecondsValueRule NewRule => ValueFormat == OptionFormat.Seconds ? SecondsValueRule.Instance : SecondsValueRule.Whole;
 
         internal void Retime()

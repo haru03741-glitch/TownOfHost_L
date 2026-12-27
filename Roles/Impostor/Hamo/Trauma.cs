@@ -67,7 +67,7 @@ public sealed class Trauma : PortedRole, IImpostor
         OptionMinVision = FloatOptionItem.Create(RoleInfo, OptionName.TraumaMinVision, new(0f, 3f, 0.05f), 0.2f, false).SetValueFormat(OptionFormat.Multiplier);
         OptionOvercomeKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.TraumaOvercomeKillCooldown, new(10f, 180f, 0.5f), 25f, false).SetValueFormat(OptionFormat.Seconds);
         OptionHangOvercomeKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.TraumaHangOvercomeKillCooldown, new(10f, 180f, 0.5f), 32.5f, false).SetValueFormat(OptionFormat.Seconds);
-        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.Surmount); // サーマウントのタスク数上書き
+        Options.OverrideTasksData.Create(RoleInfo, CustomRoles.Surmount);
     }
 
     public Trauma(PlayerControl player) : base(RoleInfo, player)
@@ -110,7 +110,6 @@ public sealed class Trauma : PortedRole, IImpostor
         if (state is OvercomeState.Overcome or OvercomeState.Locked) return;
         if (killedByMe)
         {
-            // デバフを全部乗り越える
             state = OvercomeState.Overcome;
             baseKillCooldown = OptionOvercomeKillCooldown.GetFloat();
             killCooldownSteps = 0;
@@ -119,7 +118,6 @@ public sealed class Trauma : PortedRole, IImpostor
         }
         else if (exiled)
         {
-            // キルクールだけ戻る
             state = OvercomeState.HangOvercome;
             baseKillCooldown = OptionHangOvercomeKillCooldown.GetFloat();
             killCooldownSteps = 0;
@@ -127,7 +125,6 @@ public sealed class Trauma : PortedRole, IImpostor
         }
         else
         {
-            // 他の人にキルされた → 乗り越えられないまま
             state = OvercomeState.Locked;
         }
         SyncAll();
@@ -167,7 +164,6 @@ public sealed class Trauma : PortedRole, IImpostor
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ===== 会議: サーマウントが最後にいた場所を教える =====
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         surmountLastRoom = "";

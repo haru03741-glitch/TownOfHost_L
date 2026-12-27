@@ -13,7 +13,7 @@ namespace TownOfHostL
         {
             HashValue = hashValue;
             this.salt = salt;
-            this.algorithm = algorithm ?? SHA256.Create(); // 引数のalgorithmがnullの場合のみ新しく作る
+            this.algorithm = algorithm ?? SHA256.Create();
         }
 
         public bool CheckString(string value)
@@ -36,7 +36,7 @@ namespace TownOfHostL
 
             var sb = new StringBuilder();
             foreach (var b in hashBytes)
-                sb.Append(b.ToString("x2")); //1byteずつ2桁の16進法表記に変換する
+                sb.Append(b.ToString("x2"));
 
             return sb.ToString();
         }

@@ -4,7 +4,6 @@ using TownOfHostL.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>何度も出し入れする絵の置き物 (ドリル・振り抜きの扇など)。使わない間はマップの外に置く</summary>
 public sealed class TextDummy
 {
     private static readonly Vector2 ParkPosition = new(50f, 50f);

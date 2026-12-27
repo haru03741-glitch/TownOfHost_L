@@ -5,7 +5,6 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>キルできる役職が、ペットでタスクモードとキルモードを切り替える仕組み (設定はシェリフの「タスクモードで始める」と同じ)</summary>
 public sealed class PetModeSwitch
 {
     private readonly PlayerControl player;
@@ -39,7 +38,6 @@ public sealed class PetModeSwitch
         if (!taskMode) _ = new LateTask(() => { if (!TaskMode && player.IsAlive()) player.SetKillCooldown(delay: true); }, 0.15f, "PetModeSwitch");
         Utils.NotifyRoles(SpecifySeer: player);
     }
-    /// <summary>会議明けの配り直しでも今のモードを保つための、本人の画面の役職 (役職の CurrentSelfRole から返す)</summary>
     public RoleTypes? SelfRole => Enabled ? TaskMode ? RoleTypes.Crewmate : RoleTypes.Impostor : null;
     public string ModeText()
         => !Enabled ? "" : Utils.ColorString(Color.yellow, " " + Translator.GetString(TaskMode ? "SheriffTaskModeMark" : "SheriffKillModeMark"));

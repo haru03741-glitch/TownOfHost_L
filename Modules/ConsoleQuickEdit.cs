@@ -29,9 +29,8 @@ public static class ConsoleQuickEdit
         try
         {
             if (!OperatingSystem.IsWindows()) return;
-            // 標準入力はコンソールを指していないことがあるので、コンソールの入力を名前で開く
             var handle = CreateFileW("CONIN$", GenericRead | GenericWrite, FileShareReadWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
-            if (handle == IntPtr.Zero || handle == new IntPtr(-1)) return; // コンソールが無い
+            if (handle == IntPtr.Zero || handle == new IntPtr(-1)) return;
             try
             {
                 if (GetConsoleMode(handle, out var mode) && (mode & EnableQuickEditMode) != 0)

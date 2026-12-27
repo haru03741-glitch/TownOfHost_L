@@ -35,9 +35,9 @@ public sealed class Snowman : PortedRole
         callcount = 0;
     }
     static OptionItem OptionFirstVision; static float FirstVision;
-    static OptionItem OptionMinVision; static float Minvision;//最小の視野
-    static OptionItem OptionMeltedSteps; static float MeltedSteps;//完全に溶ける歩数 
-    static OptionItem OptionElectricalIgnoreMelt; static bool ElectricalIgnoreMelt;//停電中に解けない
+    static OptionItem OptionMinVision; static float Minvision;
+    static OptionItem OptionMeltedSteps; static float MeltedSteps;
+    static OptionItem OptionElectricalIgnoreMelt; static bool ElectricalIgnoreMelt;
 
     int callcount;
     enum OptionName
@@ -59,8 +59,8 @@ public sealed class Snowman : PortedRole
     float OldProportion;
     float NowVision;
     float stoptimer;
-    float NowWalkCount;//歩数計
-    Vector2 OldPosition;//前チェックの位置
+    float NowWalkCount;
+    Vector2 OldPosition;
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (AmongUsClient.Instance.AmHost is false || player.IsAlive() is false) return;
@@ -81,7 +81,7 @@ public sealed class Snowman : PortedRole
         if (OldPosition == new Vector2(50f, 50f)
         || Player.inVent || Player.MyPhysics.Animations.IsPlayingEnterVentAnimation()
         || Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || Player.inMovingPlat
-        || !Player.CanMove)//歩行以外は除外
+        || !Player.CanMove)
         {
             OldPosition = player.GetTruePosition();
             return;
@@ -89,8 +89,7 @@ public sealed class Snowman : PortedRole
 
         var distance = Vector2.Distance(OldPosition, player.GetTruePosition());
         OldPosition = player.GetTruePosition();
-        if (distance > 5) return; //Snapto等で長距離移動が起こった場合はノーカウント
-        //歩数計の確認
+        if (distance > 5) return;
         NowWalkCount += distance;
         stoptimer = 0;
         CheckVision();
@@ -98,11 +97,11 @@ public sealed class Snowman : PortedRole
     public void CheckVision()
     {
         var Proportion = NowWalkCount / MeltedSteps;
-        var MeltVision = FirstVision - Minvision;//減少を受ける視野
+        var MeltVision = FirstVision - Minvision;
         if (Proportion > 1) Proportion = 1;
         var vision = (MeltVision - (MeltVision * Proportion)) + Minvision;
 
-        if (Proportion - OldProportion > 0.05f)//最大20回更新
+        if (Proportion - OldProportion > 0.05f)
         {
             OldProportion = Proportion;
             Player.RpcProtectedMurderPlayer();

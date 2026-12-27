@@ -9,16 +9,13 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 自前の画面の部品。部品は「作り方」だけを持つ記述で、Build で GameObject を作り、実際の大きさを返す。
-// 作った物の原点は自分の四角の中心。並べる箱 (Stack) が子の中心の位置を決める。
-// 画面 (UiScreen) は中身を変える時に前の物を全部捨てて作り直す (毎フレームの処理は持たない)。
 internal enum Align { Start, Center, End }
 
 internal sealed class BuildCtx
 {
-    public readonly List<int> Slots;   // この画面が借りたボタンの番号 (作り直す時に返す)
-    public readonly List<UiScreen> Screens = new(); // 中に作った画面 (スクロール欄の中身)。外の画面と一緒に片付ける
-    public Collider2D ClickMask;       // スクロール欄の中なら、その欄の当たり判定 (欄の外では押せない)
+    public readonly List<int> Slots;
+    public readonly List<UiScreen> Screens = new();
+    public Collider2D ClickMask;
     public int Layer;
 
     public BuildCtx(List<int> slots, int layer)
@@ -30,7 +27,6 @@ internal sealed class BuildCtx
 
 internal abstract class Widget
 {
-    // 親の四角の中での揃え (縦に並べる箱では横・横に並べる箱では縦)
     public Align Align = Align.Center;
 
     public abstract GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size);
@@ -55,7 +51,6 @@ internal sealed class Spacer : Widget
     }
 }
 
-// 字。Width = 0 なら字の幅に合わせる (maxWidth を超える分は折り返す)
 internal sealed class Label : Widget
 {
     public string Content;
@@ -64,21 +59,18 @@ internal sealed class Label : Widget
     public bool Bold;
     public float Width;
     public TextAlignmentOptions TextAlign = TextAlignmentOptions.Left;
-    public float MinFontSize;   // > 0 なら、1 行で Width に入らない時にこの大きさまで縮める
-    public bool NoWrap;         // 折り返さない (Width を少しはみ出す小さな印を後ろに足す名前)
-    public int MaxLines = 1;    // 縮める時に使ってよい行数。2 以上なら折り返して、その行数に入る大きさまでしか縮めない
-    public Action<Label> OnDoubleClick;   // 字をすばやく 2 回押した時 (null なら押せない字)
-    public float HitHeight;               // 押せる所の高さ (0 = 字の高さ)
+    public float MinFontSize;
+    public bool NoWrap;
+    public int MaxLines = 1;
+    public Action<Label> OnDoubleClick;
+    public float HitHeight;
 
-    // 作った時の当たり判定の囲い (スクロール欄の中なら、その欄)。後から部品を足す時に使う
     internal Collider2D ClickMask { get; private set; }
     private float _lastClick = -10f;
     private const float DoubleClickSeconds = 0.4f;
 
-    // 作った字 (作り直さずに字だけ書き換える時に使う)
     public TextMeshPro Built { get; private set; }
 
-    // 1 行で書いた時の幅 (組む前に並べ方を決めるため。字の見本の部品で測る)
     public static float Measure(string text, float fontSize, bool bold)
     {
         var t = UiAssets.TextProto;
@@ -98,20 +90,17 @@ internal sealed class Label : Widget
         FontSize = fontSize;
     }
 
-    public bool Plain; // 字の黒い縁を消す (薄い色の札の上の濃い字)
+    public bool Plain;
 
-    // 1 行で幅に入らない時だけ字を小さくする (MinFontSize より小さくはしない)
     private void Fit(TextMeshPro t, string text)
     {
         t.fontSize = FontSize;
         if (MinFontSize <= 0f || Width <= 0f) return;
         float one = t.GetPreferredValues(text).x;
-        // 折り返してよい時は、行数分の幅 (折り返しの無駄を見て 9 割) に入るまでだけ縮める
         float room = MaxLines > 1 ? Width * MaxLines * 0.9f : Width;
         if (one > room) t.fontSize = Math.Max(MinFontSize, FontSize * room / one * 0.98f);
     }
 
-    // 作った字だけを書き換える (作り直さない)。幅に入らない時は作った時と同じく小さくする
     public void SetText(string text)
     {
         Content = text;
@@ -178,8 +167,8 @@ internal sealed class Picture : Widget
     public Vector2 Size;
     public Color Color = Color.white;
     public bool Fit;
-    public Material Material;   // null = 絵の既定の材質 (クルーの絵は本編の人の材質で色を付ける)
-    public bool FlipX;          // 左右を裏返して描く (反転スケルドの札はスケルドの絵を裏返して使う)
+    public Material Material;
+    public bool FlipX;
 
     public Picture(Sprite sprite, float w, float h)
     {
@@ -197,7 +186,6 @@ internal sealed class Picture : Widget
         sr.color = Color;
         sr.flipX = FlipX;
         if (Material) sr.sharedMaterial = Material;
-        // 絵の元の大きさから Size に合わせる (Fit = 縦横比を保って Size の中に収める)
         var b = Sprite.bounds.size;
         if (b.x > 0f && b.y > 0f)
         {
@@ -209,7 +197,6 @@ internal sealed class Picture : Widget
     }
 }
 
-// 縦 (Horizontal = false) / 横に並べる。Width を決めると縦の箱は子をその幅の中で揃える
 internal sealed class Stack : Widget
 {
     public readonly List<Widget> Children = new();
@@ -271,7 +258,6 @@ internal sealed class Stack : Widget
     }
 }
 
-// 細い縁の角の丸い黒い箱で中身を囲む。Size を決めると中身に関わらずその大きさ
 internal class Box : Widget
 {
     public Widget Content;
@@ -279,12 +265,12 @@ internal class Box : Widget
     public Vector2 MinSize;
     public Vector2 Size;
     public Color Color = Color.white;
-    public Color? Fill;   // 中を塗る色 (null = 黒に近い地・Hollow なら塗らない)
-    public bool Hollow;   // 中を透かす (縁だけ・後ろに敷いた絵を見せる)
-    public bool Badge;    // 右上の角に変えた所の点を置く (出すかは BadgeOn・後から SetBadge で切り替える)
+    public Color? Fill;
+    public bool Hollow;
+    public bool Badge;
     public bool BadgeOn;
-    public float? Radius; // 角の丸み (null = 箱の高さに合わせる)
-    public Sprite Skin;   // 箱の代わりに出す絵 (大きさに合わせて伸ばす)。Fill と縁は無し
+    public float? Radius;
+    public Sprite Skin;
     private GameObject _badge;
 
     public Box(Widget content) { Content = content; }
@@ -321,7 +307,6 @@ internal class Box : Widget
         }
         var bg = Node(UiScreen.BackName, go.transform, ctx.Layer);
         Back = bg.AddComponent<SpriteRenderer>();
-        // 角の丸みは箱の高さに合わせる (低い箱で丸みが重ならないように)
         float radius = Radius ?? Math.Clamp(MathF.Round(Math.Min(s.x, s.y) * 0.28f, 2), 0.04f, MaxRadius);
         if (Skin)
         {
@@ -329,7 +314,6 @@ internal class Box : Widget
             var b = Skin.bounds.size;
             float sx = s.x / Math.Max(b.x, 0.001f), sy = s.y / Math.Max(b.y, 0.001f);
             bg.transform.localScale = new Vector3(sx, sy, 1f);
-            // 真ん中が起点でない絵もあるので、箱の真ん中へ寄せる
             var mid = Skin.bounds.center;
             bg.transform.localPosition -= new Vector3(mid.x * sx, mid.y * sy, 0f);
         }
@@ -345,7 +329,6 @@ internal class Box : Widget
             var f = Node(UiScreen.FillName, bg.transform, ctx.Layer);
             f.transform.localPosition = new Vector3(0f, 0f, -0.01f);
             var fr = f.AddComponent<SpriteRenderer>();
-            // 縁の内側だけを塗る
             fr.sprite = MenuArt.Round(Math.Max(radius - EdgeW, 0.02f));
             fr.drawMode = SpriteDrawMode.Sliced;
             fr.size = new Vector2(Math.Max(s.x - EdgeW * 2f, 0.04f), Math.Max(s.y - EdgeW * 2f, 0.04f));
@@ -372,7 +355,6 @@ internal class Box : Widget
     protected virtual void OnBuilt(GameObject go, BuildCtx ctx, Vector2 size) { }
 }
 
-// 縁の無い角の丸い地の上に中身を置く (設定の行の灰の地)。Width を決めると中身に関わらずその幅
 internal sealed class Plate : Widget
 {
     public Widget Content;
@@ -383,7 +365,6 @@ internal sealed class Plate : Widget
 
     public Plate(Widget content) { Content = content; }
 
-    // 作った地 (当たりの範囲を外から測る時に使う)
     public SpriteRenderer BuiltBack { get; private set; }
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
@@ -410,7 +391,6 @@ internal sealed class Plate : Widget
     }
 }
 
-// 押せる箱。当てると縁が緑になる (本編のボタンの当て方の色)
 internal class Button : Box
 {
     public static readonly Color HoverColor = new(0.2f, 1f, 0.2f, 1f);
@@ -418,9 +398,8 @@ internal class Button : Box
     public Action OnClick;
     public Action OnHover;
     public Action OnUnhover;
-    public Color? Hover;   // 当てた時の色 (null = 緑)
+    public Color? Hover;
 
-    // 押し続けると OnClick を繰り返す間隔 (秒・0 = 繰り返さない)。本編の数値の ± と同じ仕組みを使う
     public float Repeat;
 
     public Button(Widget content, Action onClick) : base(content) { OnClick = onClick; }
@@ -449,7 +428,6 @@ internal class Button : Box
         if (OnClick != null)
         {
             pb.OnClick.AddListener(UiActions.Take(OnClick, ctx.Slots));
-            // 本編のボタンと同じ音 (押した音は PassiveButton が鳴らす)
             pb.ClickSound = UiAssets.ClickSound;
         }
         bool sound = OnClick != null;
@@ -477,7 +455,6 @@ internal class Button : Box
         if (clip && sm) sm.PlaySound(clip, false, 0.8f, null);
     }
 
-    // 縁の色を変える (当てている間は当てた色のまま、外れた時にこの色へ)
     public void SetColor(Color c)
     {
         Color = c;
@@ -485,26 +462,21 @@ internal class Button : Box
     }
 }
 
-// 横に引くつまみ (0〜1)。引く処理は本編の音量の SlideBar に任せる (マウスも指も本編と同じ扱い)。
-// 引いている間は OnChange が毎フレーム来る。戻り値 = つまみを置く値 (刻みに寄せる)
 internal sealed class Slider : Widget
 {
     public float Width, Value;
     public Color Color = Color.white;
     public Func<float, float> OnChange;
 
-    // 筋は細く・両端は丸く (つまみの丸と形を揃える)。つまみは筋の約 3.5 倍
     private const float TrackH = 0.065f, Knob = 0.23f, HitH = 0.32f;
     private static readonly Color TrackBase = new(0.2f, 0.22f, 0.3f, 1f), Shadow = new(0f, 0f, 0f, 0.45f);
 
     private SlideBar _bar;
     private SpriteRenderer _fill;
 
-    // 残りの筋 = 地の紺に寄せた陣営の色 (灰だと紺の地の上で濁る)
     private Color TrackColor => Color.Lerp(TrackBase, Color, 0.22f);
     private float _shown = -1f;
 
-    // つまみの動く幅 = 幅からつまみの直径を引いた分 (端に寄せてもつまみが幅の外へ出ない)
     private float Span => Math.Max(Width - Knob, 0.01f);
 
     public Slider(float width, float value, Func<float, float> onChange)
@@ -529,8 +501,6 @@ internal sealed class Slider : Widget
         _fill.sprite = round;
         _fill.drawMode = SpriteDrawMode.Sliced;
         _fill.color = Color;
-        // つまみ = 白い丸と下へ少しずらした影 (陣営の色の輪で囲むと塗りと溶けて形が崩れる)。
-        // SlideBar は Dot の色を塗り替えるので、Dot は透明の入れ物にして中に影と丸を置く
         var dot = Disc(go.transform, "Knob", circle, Knob, Color.clear, ctx.Layer);
         var shadow = Disc(dot.transform, "Shadow", circle, 1.06f, Shadow, ctx.Layer);
         shadow.transform.localPosition = new Vector3(0f, -0.07f, -0.005f);
@@ -538,7 +508,6 @@ internal sealed class Slider : Widget
         var col = go.AddComponent<BoxCollider2D>();
         col.size = size;
 
-        // SlideBar は付けた瞬間の OnEnable で Bar/Dot を読むので、止めた状態で付けて埋めてから有効にする
         go.SetActive(false);
         _bar = go.AddComponent<SlideBar>();
         _bar.Bar = track;
@@ -558,32 +527,27 @@ internal sealed class Slider : Widget
             Show(v);
         }, ctx.Slots));
         go.SetActive(true);
-        // OnEnable が Bar と Dot を本編の色 (白) に塗るので戻す
         track.color = TrackColor;
         dot.color = Color.clear;
         Show(Value);
         return go;
     }
 
-    // つまみと塗りを値の位置へ (OnChange は呼ばない)
     public void Show(float v)
     {
         v = Math.Clamp(v, 0f, 1f);
         Value = v;
         if (!_bar) return;
-        // つまみは引いている間 SlideBar が指の位置へ動かすので、毎回刻みの位置へ戻す
         var d = _bar.Dot.transform;
         d.localPosition = new Vector3(-Span / 2f + Span * v, 0f, d.localPosition.z);
         _bar.Value = v;
         if (v == _shown) return;
         _shown = v;
-        // 塗りは筋の左の丸い端からつまみの中心まで (右の丸い端はつまみの下に隠れる)
         float w = Span * v + TrackH;
         _fill.size = new Vector2(w, TrackH);
         _fill.transform.localPosition = new Vector3(-Span / 2f - TrackH / 2f + w / 2f, 0f, 0f);
     }
 
-    // 親の大きさに対する直径 d の丸 (いちばん外は単位で)
     internal static SpriteRenderer Disc(Transform parent, string name, Sprite circle, float d, Color c, int layer)
     {
         var sr = Node(name, parent, layer).AddComponent<SpriteRenderer>();
@@ -595,8 +559,6 @@ internal sealed class Slider : Widget
     }
 }
 
-// 決まった大きさの中に子を重ねて置く。後に足した物ほど手前に描く。
-// 位置は子の四角の角を、自分の同じ側の角から内側へ測る (既定は左上・right = 右側から・bottom = 下側から)
 internal sealed class Layers : Widget
 {
     public Vector2 Size;
@@ -611,7 +573,7 @@ internal sealed class Layers : Widget
     }
 
     internal const string NodeName = "Layers";
-    internal const int OrderStep = 20; // 子の中身の深さより大きく取る (重ねた子が前の子の中身より手前に出るように)
+    internal const int OrderStep = 20;
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
     {
@@ -628,7 +590,6 @@ internal sealed class Layers : Widget
     }
 }
 
-// 決まった大きさの置き場。中身は Screen で後から何度でも作り直せる (左上が起点)
 internal sealed class Holder : Widget
 {
     public Vector2 Size;
@@ -654,7 +615,6 @@ internal sealed class Holder : Widget
     }
 }
 
-// 作り直しの単位。Root の下を中身ごと捨てて作り直す
 internal sealed class UiScreen
 {
     public readonly Transform Root;
@@ -662,7 +622,6 @@ internal sealed class UiScreen
     public Collider2D ClickMask;
     public Vector2 LastSize { get; private set; }
 
-    // 中身の置き方: Start = 左上を Root の原点に / Center = 中心を原点に
     public Align Anchor = Align.Center;
     public float MaxWidth = 10f;
 
@@ -687,10 +646,6 @@ internal sealed class UiScreen
         return go;
     }
 
-    /// <summary>
-    /// 今の中身を捨てずに、parent (中身の中の物) の子として w を作り足す。描く順は order から (parent の子と同じ深さを渡す)。
-    /// 足した物の大きさは size に返す (置き場は呼んだ側が決める)
-    /// </summary>
     public GameObject Append(Widget w, Transform parent, int order, out Vector2 size)
     {
         size = Vector2.zero;
@@ -706,11 +661,8 @@ internal sealed class UiScreen
 
     internal const string BackName = "Back", FillName = "Fill", BadgeName = "Badge", FrontName = "Front";
 
-    // 描く順の起点。部品は深いほど後に描く
     public int BaseOrder;
 
-    // 窓とスクロール欄は SortingGroup の中なので、z ではなく描く順で前後が決まる。
-    // 箱の中身は箱より深いので、深さをそのまま順にすれば中身が箱の上に出る
     internal static void Order(Transform t, int order)
     {
         var r = t.GetComponent<Renderer>();
@@ -718,12 +670,8 @@ internal sealed class UiScreen
         for (int i = 0; i < t.childCount; i++)
         {
             var c = t.GetChild(i);
-            // 入れ子の SortingGroup (スクロール欄) の中の順は、その欄が自分で決める
             if (c.GetComponent<UnityEngine.Rendering.SortingGroup>()) continue;
-            // 重ねる箱の子は、後の子ほど前の子の中身より手前に
             if (t.name == Layers.NodeName) { Order(c, order + 2 + i * Layers.OrderStep); continue; }
-            // 箱の地 (Back) は中身と同じ深さだが中身より先に描き、地の塗り (Back の子) はその間に描く
-            // 角の点は箱の中身より手前に・飾りの星 (Front) は重ねた札の中身の何よりも手前に
             Order(c, c.name == BackName ? order : c.name == FillName ? order + 1 : c.name == BadgeName ? order + 40 : c.name == FrontName ? order + 80 : order + 2);
         }
     }
@@ -737,7 +685,6 @@ internal sealed class UiScreen
         UiActions.Release(_slots);
         Tooltip.HideUnder(Root);
         if (!Root) return;
-        // 指が乗っているボタンを捨てると、本編のボタンの管理役が捨てたボタンへ毎フレーム「外れた」を送って落ち続ける
         if (PassiveButtonManager.InstanceExists)
         {
             var pm = PassiveButtonManager.Instance;
@@ -747,7 +694,6 @@ internal sealed class UiScreen
         for (int i = Root.childCount - 1; i >= 0; i--)
         {
             var c = Root.GetChild(i).gameObject;
-            // Destroy は遅れるので、同じフレームで作り直す物と混ざらないよう先に外す
             c.transform.SetParent(null, false);
             Object.Destroy(c);
         }

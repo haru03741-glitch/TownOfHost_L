@@ -10,10 +10,6 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// アドオンと役職パックの、ダウンロード数と ♥。数えるのは鯖 (src/addonstats.js) で、1 人 1 回。
-/// 自分が ♥ を付けた物は TOHL_DATA/addons_like.txt に置く
-/// </summary>
 internal static class AddonStats
 {
     private const string Tag = "AddonStats";
@@ -28,7 +24,6 @@ internal static class AddonStats
     private static Task<(string id, string act, string error, int dl, int like)> sending;
     private static DateTime nextSend;
 
-    /// <summary>♥ を押せなかった理由など。無ければ空</summary>
     public static string Error { get; private set; } = "";
 
     public static (int dl, int like) Of(string id) => stats.GetValueOrDefault(id);
@@ -45,7 +40,6 @@ internal static class AddonStats
     }
     public static bool IsLiked(string id) => Liked.Contains(id);
 
-    /// <summary>数を読み直す (1 分に 1 回まで)。画面を開いた時に呼ぶ</summary>
     public static void Refresh()
     {
         if (!BugReport.SendsToDeveloper || loading != null || DateTime.UtcNow < nextLoad) return;
@@ -57,15 +51,12 @@ internal static class AddonStats
         });
     }
 
-    /// <summary>入れた (小さなアドオンは、初めて使った) 時に数える。同じ人は鯖が 1 回だけにする</summary>
     public static void Installed(string id) => waiting.Enqueue((id, "dl"));
 
-    /// <summary>♥ を付ける・外す。見た目はすぐ変え、断られたら戻す</summary>
     public static void ToggleLike(string id)
     {
         Error = "";
         bool on = !IsLiked(id);
-        // 続けて押した時は、最後の 1 回だけを送る
         var rest = waiting.Where(w => w.id != id || w.act == "dl").ToArray();
         waiting.Clear();
         foreach (var w in rest) waiting.Enqueue(w);
@@ -82,7 +73,6 @@ internal static class AddonStats
         catch (Exception e) { Logger.Warn($"♥ を書けません: {e.Message}", Tag); }
     }
 
-    /// <summary>毎フレーム (メインスレッド)</summary>
     public static void Poll()
     {
         if (loading is { IsCompleted: true })
@@ -109,7 +99,6 @@ internal static class AddonStats
             AddonsPage.Show();
         }
         if (waiting.Count == 0 || sending != null || DateTime.UtcNow < nextSend || !BugReport.SendsToDeveloper) return;
-        // フレンドコードはログインが済むまで読めない。読めるまで待つ
         var fc = TitleSystem.NormalizeFriendCode(BugReport.LocalFriendCode());
         if (fc.Length == 0)
         {

@@ -8,13 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ===== リピーター (Repeater) =====
-// イントロ：ただしい結果にしよう
-// 陣営：クルーメイト / 置き換え：クルーメイト
-//
-// 会議中に自投票で能力を使用する。
-// 能力を使用したターンの投票結果は強制スキップになる(誰も追放されない)。
-// そのターンの会議が終わったあと、すぐもう一度会議を始める。
 public sealed class Repeater : RoleBase, ISelfVoter
 {
     // 役職の元: TownOfHost-hamo
@@ -87,7 +80,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
 
         if (CheckSelfVoteMode(Player, votedForId, out var status))
         {
-            // 同じ会議で 2 回自投票しても、回数は 1 回分だけ使う (2 回目は票を取り消すだけ)
             if (status is VoteStatus.Self && isArmedThisMeeting)
             {
                 SetMode(Player, false);
@@ -120,21 +112,10 @@ public sealed class Repeater : RoleBase, ISelfVoter
         isArmedThisMeeting = false;
     }
 
-    /// <summary>
-    /// 投票集計直後(WrapUpより前)のフック。
-    /// 能力発動時は投票結果を強制的にスキップ扱い(誰も追放しない)に上書きし、
-    /// このタイミングで「もう一度会議を始める」処理を予約する。
-    /// 【重要】もう一度会議を開く処理は、以前はOnExileWrapUp(実際に誰かが
-    /// 追放された場合のみ呼ばれるフック)に置いていたが、強制スキップ化により
-    /// 誰も追放されなくなったため、OnExileWrapUpだと一切呼ばれなくなってしまう。
-    /// 投票結果が確定するVotingResults側に処理を移し、追放の有無によらず
-    /// 必ず「もう一度会議を始める」動作が起きるようにする。
-    /// </summary>
     public override bool VotingResults(ref NetworkedPlayerInfo Exiled, ref bool IsTie, System.Collections.Generic.Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool ClearAndExile)
     {
         if (!isArmedThisMeeting) return false;
 
-        // 初手会議と同様の「強制スキップ」扱いにする。誰も追放されない。
         Exiled = null;
         IsTie = false;
 
@@ -143,8 +124,6 @@ public sealed class Repeater : RoleBase, ISelfVoter
         Utils.AddGameLog("Repeater",
             string.Format(GetString("RepeaterForceSkipLog"), Player.ColoredName()));
 
-        // 会議が終わった直後、設定秒数を挟んでもう一度緊急会議を開く(リピーターが押したものとして扱う)。
-        // 自然にもう一度会議が始まる演出のため、自身の残りボタン数は消費しない。
         _ = After(() =>
         {
             var state = PlayerState.GetByPlayerId(Player.PlayerId);

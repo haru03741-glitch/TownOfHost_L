@@ -48,8 +48,6 @@ public sealed class MadGuesser : VoteGuesser
     {
         CanVent,
         MadGuesserAlwaysSuicide,
-        //MadSnitchCanAlsoBeExposedToImpostor,
-        //MadSnitchTaskTrigger,
         GuesserNumOfGuess,
         GuesserMultipleInMeeting,
         GuesserHideMisfire,
@@ -70,32 +68,4 @@ public sealed class MadGuesser : VoteGuesser
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
 
-    //    foreach (var impostor in Main.AllPlayerControls.Where(player => player.Is(CustomRoleTypes.Impostor)))
-    //    {
-    //        NameColorManager.Add(Player.PlayerId, impostor.PlayerId, impostor.GetRoleColorCode());
-    //    }
-    //}
-    //public override void Add()
-    //{
-    //    CheckAndAddNameColorToImpostors();
-    //}
-    //public override bool OnCompleteTask()
-    //{
-    //    CheckAndAddNameColorToImpostors();
-    //    return true;
-    //}
-    //public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
-    //{
-    //    seen ??= seer;
-    //    if (
-    //        // オプションが無効
-    //        !CanAlsoBeExposedToImpostor ||
-    //        // インポスター→MadGuesserではない
-    //        !seer.Is(CustomRoleTypes.Impostor) ||
-    //        seen.GetRoleClass() is not MadGuesser madGuesser ||
-    //        // マッドスニッチがまだインポスターを知らない
-    //        !madGuesser.KnowsImpostor())
-    //    {
-    //        return string.Empty;
-    //    }
 }

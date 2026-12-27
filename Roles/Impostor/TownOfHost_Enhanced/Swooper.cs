@@ -326,7 +326,6 @@ public sealed class Swooper : PortedRole, IImpostor, IUsePhantomButton
 
 }
 
-/// <summary>透明の間、ホストの画面でも姿を隠す</summary>
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SwooperInvisibilityPatch

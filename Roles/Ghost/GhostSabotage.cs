@@ -1,6 +1,5 @@
 namespace TownOfHostL.Roles.Ghost;
 
-/// <summary>ホストの側からサボタージュを直す</summary>
 public static class GhostSabotage
 {
     private static readonly SystemTypes[] Types =
@@ -8,7 +7,6 @@ public static class GhostSabotage
 
     public static bool AnyActive => System.Array.Exists(Types, Utils.IsActive);
 
-    /// <summary>起きていれば直して true</summary>
     public static bool Fix(SystemTypes type)
     {
         var ship = ShipStatus.Instance;

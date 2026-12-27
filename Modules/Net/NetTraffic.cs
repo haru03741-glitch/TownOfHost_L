@@ -12,9 +12,7 @@ namespace TownOfHostL.Modules.Net;
 // 数えるのは SendGuardPatch (ホストの全パケットの関所) で、中身の見出し (タグと RPC の番号) だけを読む
 public static class NetTraffic
 {
-    // 1 秒にこれより多く送ったら、すぐに内訳を残す (公式サーバーで客の Ping が上がり始める目安)
     const int SpikeBytes = 24 * 1024;
-    // 試合中 (とロビーに 2 人以上いる間) はこの間隔で、平均と最大と内訳を残す
     const float SummaryInterval = 30f;
 
     static int secondStamp = -1;
@@ -26,18 +24,11 @@ public static class NetTraffic
     static int sumPackets, peakBytes, seconds;
     static readonly Dictionary<string, long> sumKinds = new();
 
-    /// <summary>直近 1 秒に送ったバイト数 (DevBridge の traffic で見る)</summary>
     public static int LastSecondBytes { get; private set; }
     public static int LastSecondPackets { get; private set; }
-    /// <summary>今の秒に入ってから送ったバイト数</summary>
     public static int ThisSecondBytes => secondStamp == (int)Time.realtimeSinceStartup ? secBytes : 0;
-    // LastSecondBytes がどの秒の物か
     static int lastStamp = -1;
 
-    /// <summary>
-    /// 今の 1 つ前の秒に送ったバイト数。LastSecondBytes は次の送信で秒が替わるまで書き換わらないので、
-    /// 送信が途絶えた後も古い秒の値を返し続ける。こちらは古い秒なら 0 にする
-    /// </summary>
     public static int RecentSecondBytes
     {
         get
@@ -90,7 +81,6 @@ public static class NetTraffic
 
         if (summaryStart < 0f) summaryStart = now;
         if (now - summaryStart < SummaryInterval) return;
-        // ロビーの Ping の荒れも追えるよう、ロビーでも 2 人以上いれば残す
         if ((GameStates.IsInGame || (GameStates.IsLobby && Main.AllPlayerControls.Count() > 1)) && seconds > 0)
             Logger.Info($"送信 平均 {Kb(sumBytes / seconds)}/秒・最大 {Kb(peakBytes)}/秒・{sumPackets / seconds} パケット/秒 (ping={AmongUsClient.Instance.Ping}ms, {Main.AllPlayerControls.Count()} 人, {Phase()}) 内訳: {Top(sumKinds.Select(kv => (kv.Key, kv.Value)), sumBytes)}", "NetTraffic");
         summaryStart = now;
@@ -105,9 +95,6 @@ public static class NetTraffic
 
     static void Add(string key, int bytes) => secKinds[key] = (secKinds.TryGetValue(key, out var v) ? v : 0) + bytes;
 
-    // パケットの中身の見出しだけを読む: [長さ u16][タグ u8][中身]…。GameData(5)/GameDataTo(6) の中は
-    // [ゲーム ID i32][(6 なら) 宛先 packed] の後に [長さ u16][タグ u8][中身]… が並び、RPC(2) は [netId packed][番号 u8]
-    // 全パケットで通るので、写しを作らずに送る前のバッファを直に読む (Hazel の見出しは Reliable 3 バイト・None 1 バイト)
     static void Count(MessageWriter msg)
     {
         Il2CppStructArray<byte> buf = msg.Buffer;
@@ -146,7 +133,6 @@ public static class NetTraffic
 
     static readonly string[] TagNames = Enumerable.Range(0, 32).Select(i => $"Tag{i}").ToArray();
     static readonly string[] GameDataNames = Enumerable.Range(0, 32).Select(i => $"GD{i}").ToArray();
-    // RPC の番号ごとの名前 (毎回 Enum を引かないよう、初めに 256 個作っておく)
     static readonly string[] RpcNames = Enumerable.Range(0, 256).Select(i =>
     {
         if (Defined(typeof(RpcCalls), i)) return Enum.ToObject(typeof(RpcCalls), i).ToString();
@@ -154,7 +140,6 @@ public static class NetTraffic
         return $"RPC{i}";
     }).ToArray();
 
-    /// <summary>RPC の番号の名前 (直前の通信の控えの書き出し用)</summary>
     internal static string NameOfRpc(byte call) => RpcNames[call];
 
     static bool Defined(Type type, int value) => Enum.IsDefined(type, Convert.ChangeType(value, Enum.GetUnderlyingType(type)));

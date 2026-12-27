@@ -10,11 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ロビーの投票。/poll 質問 選択肢… で自由な投票、/pv で保存したプリセットの投票を始める。
-/// 投票はチャットに番号だけを書く (Mod 無しの客もそのまま使える)。書き直すと票を入れ替える。
-/// 決まった時間が経つか /pe で締め、結果を全員に出す。プリセットの投票は、一番多かったプリセットを読み込む (同数なら無作為)。
-/// </summary>
 /// <remarks>ロビーの投票とプリセットの投票は TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/LobbyVote.cs) と EndlessHostRoles (Patches/ChatCommandPatch.cs PollCommand) を元にした。</remarks>
 public static class LobbyPoll
 {
@@ -28,20 +23,16 @@ public static class LobbyPoll
     public static float Remaining => Active ? Mathf.Max(0f, endAt - Time.time) : 0f;
 
     static readonly List<string> choices = new();
-    // 投票した人 → 選んだ番号 (0 から)
     static readonly Dictionary<byte, int> votes = new();
     static float endAt;
     static int gameId;
     static bool announcedTen;
 
-    /// <summary>抜けた人の票を捨てる (空いた番号に後から入った別人の票として数えないように)</summary>
     public static void OnPlayerLeft(byte playerId) => votes.Remove(playerId);
 
-    // 抜けた人の票は数えない
     public static int CountOf(int choice) => votes.Count(kv => kv.Value == choice && Utils.GetPlayerById(kv.Key) != null);
     public static int? VoteOf(byte playerId) => votes.TryGetValue(playerId, out var v) ? v : null;
 
-    /// <summary>/poll 質問 A B [C…]: 投票を始める。投票中に引数なしで打つと途中の結果を出す</summary>
     public static void PollCommand(ChatCommandContext c)
     {
         var words = c.Args.Skip(1).Where(a => a.Length > 0).ToArray();
@@ -60,14 +51,30 @@ public static class LobbyPoll
 
     public static void StartPresetVote() => StartPresetVote(null);
 
-    public static void StartPresetVote(PlayerControl by)
+    public static void PresetVoteCommand(ChatCommandContext c)
     {
-        var names = PresetStore.Names();
+        var words = string.Join(' ', c.Args.Skip(1)).Normalize(NormalizationForm.FormKC).Split(new[] { ' ', '.', ',', '、', '・' }, StringSplitOptions.RemoveEmptyEntries);
+        var picks = new List<string>();
+        foreach (var w in words)
+        {
+            if (PresetCommand.Find(w) is not { } name) { Reply(c.Player, string.Format(GetString("Preset.NotFound"), w.RemoveHtmlTags())); return; }
+            if (!picks.Contains(name)) picks.Add(name);
+        }
+        StartPresetVote(c.Player, words.Length == 0 ? null : picks);
+    }
+
+    public static void StartPresetVote(PlayerControl by, IEnumerable<string> picks = null)
+    {
+        var names = (picks ?? PresetStore.Names()).ToList();
+        var locked = names.Where(n => PackNeeds.MissingOf(n).Length > 0).ToList();
+        names.RemoveAll(locked.Contains);
+        if (locked.Count > 0) Reply(by, string.Format(GetString("LobbyPoll.NeedPacks"), string.Join(", ", locked)));
         if (names.Count < 2)
         {
             Reply(by, GetString("LobbyPoll.NoPresets"));
             return;
         }
+        if (names.Count > MaxChoices) Reply(by, string.Format(GetString("LobbyPoll.TooMany"), MaxChoices));
         Start(GetString("LobbyPoll.PresetQuestion"), names.Take(MaxChoices).ToArray(), preset: true, by);
     }
 
@@ -95,13 +102,12 @@ public static class LobbyPoll
         announcedTen = false;
         var sb = new StringBuilder();
         sb.Append(question).Append('\n');
-        for (var i = 0; i < choices.Count; i++) sb.Append($"{i + 1}: {choices[i]}\n");
+        for (var i = 0; i < choices.Count; i++) sb.Append($"{i + 1}: {choices[i]}{(preset ? PresetCommand.DescLine(choices[i]) : "")}\n");
         sb.Append(string.Format(GetString("LobbyPoll.HowTo"), (int)Seconds));
         Utils.SendMessageAutoSplit(sb.ToString(), true, GetString("LobbyPoll.Title"));
         Logger.Info($"投票を始めた: {question} [{string.Join(", ", choices)}]", nameof(LobbyPoll));
     }
 
-    /// <summary>数字だけの発言を票にする。票にしたら true</summary>
     public static bool TryVote(PlayerControl player, string text)
     {
         if (!Active || player == null || AmongUsClient.Instance.GameId != gameId) return false;
@@ -112,7 +118,6 @@ public static class LobbyPoll
         return true;
     }
 
-    /// <summary>ホストの操作盤から票を入れる</summary>
     public static void VoteAsHost(int choice)
     {
         if (!Active || choice < 0 || choice >= choices.Count) return;
@@ -123,6 +128,7 @@ public static class LobbyPoll
     {
         if (!Active) return;
         Active = false;
+        PresetPage.OnVoteClosed();
         Utils.SendMessageAutoSplit(Tally(final: true), true, GetString("LobbyPoll.Title"));
         if (!IsPresetVote || votes.Count == 0) return;
         var best = Enumerable.Range(0, choices.Count).Select(i => (choice: i, count: CountOf(i))).ToList();
@@ -130,7 +136,9 @@ public static class LobbyPoll
         if (max == 0) return;
         var top = best.Where(b => b.count == max).Select(b => b.choice).ToList();
         var pick = top[IRandom.Instance.Next(top.Count)];
+        PresetBackup.Auto("load");
         var result = PresetStore.Load(choices[pick]);
+        SettingsPages.RefreshAllSafe();
         Utils.SendMessageAutoSplit(result, true, GetString("LobbyPoll.Title"));
     }
 

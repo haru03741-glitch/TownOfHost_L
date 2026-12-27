@@ -80,7 +80,6 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
         AdjustKillCooldown = true;
         if (AbilityCount <= 0 || !Player.IsAlive()) return;
 
-        // 範囲内で一番近く、まだ印の無い人
         var pos = (Vector2)Player.transform.position;
         var target = Main.AllAlivePlayerControls
             .Where(pc => pc.PlayerId != Player.PlayerId && !pc.inVent && !pc.GetCustomRole().IsSpectator())
@@ -116,7 +115,6 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
         effectPlayer.Clear();
     }
 
-    /// <summary>済んだタスクを最大 num 個、同じ種類 (共通・ロング・ショート) の新しいタスクに戻す。戻した数を返す</summary>
     internal static int ReplaceTasks(PlayerControl pc, int num)
     {
         var ship = ShipStatus.Instance;
@@ -146,7 +144,6 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
         }
         if (replaced.Count == 0) return 0;
 
-        // 残すべき済みタスク (配り直すと全部未完了になるので、後で済みに戻す)
         var keepCompleted = tasks
             .Select((t, i) => (t, i))
             .Where(x => x.t.Complete && !replaced.Contains(x.t.Id))
@@ -160,7 +157,6 @@ public sealed class SlaveDriver : RoleBase, IImpostor, IUsePhantomButton
         try { pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(types.ToArray())); }
         finally { RpcSetTasksPatch.SkipPatch = false; }
 
-        // 配り直した後、残す済みタスクを済みに戻す (数えはしない)
         _ = new LateTask(() =>
         {
             if (pc == null || pc.Data == null) return;

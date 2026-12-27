@@ -7,44 +7,28 @@ using HarmonyLib;
 
 namespace TownOfHostL.Core.Modes;
 
-/// TOHL のパッチの束。モードは <see cref="GameMode.LiveBundles"/> で、どの束を当てておくかを宣言する。
-/// パッチのクラスは必ず <see cref="PatchBundleAttribute"/> でどれか 1 つの束を名乗る (既定の束は無い)。
-/// 名乗っていないクラスは起動時にエラーを出し、tools/check-patch-bundles.ps1 でも止める。
 [Flags]
 public enum PatchBundles
 {
     None = 0,
-    /// <summary>通常モードの役職と試合の仕組み (割り当て・キル・会議・勝敗・名前の通知・サボタージュなど)。本編のかくれんぼと客の間は外す。</summary>
     Standard = 1 << 0,
-    /// <summary>
-    /// いつも当てる物。客の間も当たる。自分の画面だけの物・状態の見張り (試合中/会議中の印・一覧)・中でホストかを確かめてから送る物。
-    /// ホストでない時に送る物と、通常モードの役職の状態に頼る物は入れない。
-    /// </summary>
     Core = 1 << 1,
-    /// <summary>本編のかくれんぼで TOHL が休んでいる間だけ当てる物 (かくれんぼ用の役職と決まり)。</summary>
     VanillaHideAndSeek = 1 << 2,
-    /// <summary>ロビーの設定の画面 (TOHL のタブ)。どの設定を出すかはモードの <see cref="GameMode.ShowsOption"/> で決まる。</summary>
     Settings = 1 << 3,
-    /// <summary>
     /// モードに関係ない、自分が部屋のホストの間の運営 (入退室の検査・BAN・チャットのコマンドと送信待ち・ロビーの自動化・名前の整え)。
-    /// 通常モードでも本編のかくれんぼでも当て、客の間は外す。
-    /// </summary>
     Host = 1 << 4,
 
     All = Standard | Core | VanillaHideAndSeek | Settings | Host,
 }
 
-/// <summary>パッチのクラス (入れ子なら外側のどれか) に付けて、束を決める。</summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class PatchBundleAttribute(PatchBundles bundle) : Attribute
 {
     public PatchBundles Bundle { get; } = bundle;
 }
 
-/// <summary>束ごとに Harmony を分けて、当てる・外すを束の単位で行う。</summary>
 public static class PatchBundleSet
 {
-    // 当てる順。同じメソッドに当てる束どうしの順番がいつも同じになるよう、足す時もこの順で全部を当て直す
     private static readonly PatchBundles[] Order = [PatchBundles.Core, PatchBundles.Settings, PatchBundles.Host, PatchBundles.VanillaHideAndSeek, PatchBundles.Standard];
 
     private static readonly Dictionary<PatchBundles, Harmony> harmonies = new();
@@ -52,13 +36,8 @@ public static class PatchBundleSet
 
     public static PatchBundles Live { get; private set; }
 
-    /// <summary>
-    /// 通常モードの役職と試合の仕組み (<see cref="PatchBundles.Standard"/>) が動いているか。
-    /// どのモードでも当たるパッチ (Core・Host) の中で、役職の状態に触る所はこれで分ける。
-    /// </summary>
     public static bool StandardLive => (Live & PatchBundles.Standard) != 0;
 
-    /// <summary>束の分け方を読む。<see cref="Standard"/> は TOHL の元の Harmony (ID を変えない) を使う。</summary>
     public static void Init(Harmony standard)
     {
         foreach (var bundle in Order)
@@ -69,7 +48,6 @@ public static class PatchBundleSet
         Sort(TownOfHostL.Modules.Packs.AllTypes);
     }
 
-    // パッチのクラスを束ごとに分けて覚え、分けた物を返す
     private static List<(PatchBundles bundle, Type type)> Sort(IEnumerable<Type> from)
     {
         var sorted = new List<(PatchBundles, Type)>();
@@ -81,7 +59,6 @@ public static class PatchBundleSet
             var bundle = BundleOf(type);
             if (bundle == null)
             {
-                // 束を名乗っていない物は、モードの切り替えで黙って外れないよう気づけるようにする。動きは通常モードの束に入れて今までと揃える
                 undeclared.Add(type.FullName);
                 bundle = PatchBundles.Standard;
             }
@@ -95,7 +72,6 @@ public static class PatchBundleSet
         return sorted;
     }
 
-    /// <summary>後から読んだ役職パックのパッチを足す。今当てている束の分は、その場で当てる</summary>
     public static void Add(IEnumerable<Type> from)
     {
         foreach (var (bundle, type) in Sort(from))
@@ -121,7 +97,6 @@ public static class PatchBundleSet
         return null;
     }
 
-    /// <summary>当てる束を <paramref name="target"/> に合わせる。</summary>
     public static void Apply(PatchBundles target)
     {
         target &= PatchBundles.All;
@@ -132,7 +107,6 @@ public static class PatchBundleSet
         {
             foreach (var bundle in Order) if (Live.HasFlag(bundle)) harmonies[bundle].UnpatchSelf();
             Live = PatchBundles.None;
-            // 同じ当て先への当て直しは終わりに 1 回だけ作る
             PatchCoalescer.Begin();
             try
             {
@@ -184,7 +158,6 @@ public static class DeferredPatches
         "CanBan", "StartRpcImmediately", "FinishRpcImmediately", "SendAllStreamedObjects",
     };
 
-    // 当て先の型ごとにまとめて並べ、1 回の Tick で同じ当て先のパッチをまとめて当てる (作り直しを 1 回にする)
     static readonly List<(Harmony harmony, Type type, string key)> pending = new();
     static int next;
     static bool begun;
@@ -196,7 +169,6 @@ public static class DeferredPatches
     public static bool TryDefer(Harmony harmony, Type type)
     {
         if (!Enabled || !IsDeferred(type, out var key)) return false;
-        // 同じ当て先の物を隣に置く (同じ当て先どうしの順は当てた順のまま)
         int at = pending.Count;
         for (int i = pending.Count - 1; i >= next; i--)
             if (pending[i].key == key) { at = i + 1; break; }
@@ -249,7 +221,6 @@ public static class DeferredPatches
         Logger.Info($"後回しのパッチを今すぐ当てました ({count} クラス・{sw.ElapsedMilliseconds}ms)", "DeferredPatches");
     }
 
-    // 同じ当て先の続きを全部当ててから、当て先を 1 回だけ作る
     static void PatchGroup()
     {
         var key = pending[next].key;

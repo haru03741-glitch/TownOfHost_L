@@ -7,13 +7,8 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>
-/// 催眠 (ナイス催眠術師・マッド催眠術師)。かけられた人の票は、会議の締めの時に、術師が投票した所へ移る。
-/// 術師が死んだ・投票しなかった時は、もとの票のまま。催眠は会議 1 回で解ける。
-/// </summary>
 public static class Hypnosis
 {
-    /// <summary>2 つの役で同じ形の設定</summary>
     public sealed class Settings
     {
         private enum OptionName { HypnotistMethod, HypnotistMeetingEffect, HypnotistCooldown, HypnotistUses, HypnotistPerTurn, HypnotistSameTarget, HypnotistTellTarget }
@@ -49,17 +44,12 @@ public static class Hypnosis
     private sealed class Link
     {
         public byte By;
-        /// <summary>次の会議から効く (会議でかけた催眠を次の会議に回す設定)</summary>
         public bool Pending;
-        /// <summary>もう票を移した</summary>
         public bool Done;
-        /// <summary>このターン (会議が明けるまで) にかけた</summary>
         public bool Fresh = true;
     }
 
-    // かけられた人 → 催眠 (後からかけた方が勝つ)
     private static readonly Dictionary<byte, Link> links = new();
-    // 前の会議で催眠が効いていた組 (続けてかけられない設定で見る)
     private static readonly HashSet<(byte target, byte by)> previous = new();
 
     [GameModuleInitializer]
@@ -70,9 +60,7 @@ public static class Hypnosis
     }
 
     public static bool IsUnder(byte targetId, byte hypnotistId) => links.TryGetValue(targetId, out var l) && l.By == hypnotistId;
-    /// <summary>このターンにかけた人数</summary>
     public static int CastCount(byte hypnotistId) => links.Values.Count(l => l.By == hypnotistId && l.Fresh);
-    /// <summary>今の会議 (タスク中なら次の会議) で効く催眠があるか</summary>
     public static bool HasActive(byte hypnotistId) => links.Values.Any(l => l.By == hypnotistId && !l.Pending && !l.Done);
 
     public static bool CanTarget(byte targetId, byte hypnotistId, Settings settings)
@@ -85,10 +73,6 @@ public static class Hypnosis
         Utils.AddGameLog(roleKey, string.Format(GetString("HypnotistLog"), hypnotist.ColoredName(), target.ColoredName()));
     }
 
-    /// <summary>
-    /// 会議で自分に投票して催眠をかける。CheckAnyVote で、かけられる時に呼ぶ。
-    /// voteCounts: この投票をふつうの投票として数えるか。戻り値: 催眠をかけたか
-    /// </summary>
     public static bool TryCastByVote(PlayerControl hypnotist, byte votedForId, string roleKey, Settings settings, string title, out bool voteCounts)
     {
         var pick = SelfVoteManager.SelfVotePick(hypnotist, votedForId, "HypnotistMode", "HypnotistVote");
@@ -97,7 +81,6 @@ public static class Hypnosis
         var target = Utils.GetPlayerById(votedForId);
         if (!target.IsAlive() || !CanTarget(votedForId, hypnotist.PlayerId, settings))
         {
-            // 選べない相手の時は、催眠のモードのまま選び直させる
             SelfVoteManager.SetMode(hypnotist, true);
             Utils.SendMessage(GetString("HypnotistCantTarget"), hypnotist.PlayerId, title);
             return false;
@@ -109,13 +92,11 @@ public static class Hypnosis
         return true;
     }
 
-    /// <summary>術師の役職が外れた時</summary>
     public static void Release(byte hypnotistId)
     {
         foreach (var id in links.Where(l => l.Value.By == hypnotistId).Select(l => l.Key).ToArray()) links.Remove(id);
     }
 
-    /// <summary>会議の始め: かけられた人に知らせる (誰にかけられたかは出さない)</summary>
     public static void TellTargets(byte hypnotistId, string title)
     {
         foreach (var (targetId, l) in links)
@@ -123,11 +104,9 @@ public static class Hypnosis
                 RoleHooks.MeetingStartMessages.Add((targetId, GetString("HypnotistTold"), title));
     }
 
-    /// <summary>会議の締めで票を数える前に呼ぶ。役職がその場で決めた締め (ディクテーターなど) では呼ばない</summary>
     public static void Apply(MeetingVoteManager manager)
     {
         if (links.Count == 0) return;
-        // 術師どうしがかけ合っても順番で変わらないよう、移す前の票を先に読む
         var moves = new List<(byte target, byte by, byte voteFor)>();
         foreach (var (targetId, l) in links)
         {
@@ -145,7 +124,6 @@ public static class Hypnosis
         }
     }
 
-    /// <summary>会議が明けた時に 1 回呼ぶ (Utils.AfterMeetingTasks)。使われなかった催眠も解き、次の会議に回した物を効くようにする</summary>
     public static void AfterMeeting()
     {
         previous.Clear();

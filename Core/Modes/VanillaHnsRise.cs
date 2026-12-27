@@ -7,11 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼの百鬼夜行。後半戦に入ると、死んだ人が死んだ場所で鬼としてよみがえる (人数は設定まで)。
-/// 前半で死んだ人に後半の出番を作り、逃げ切る側には後半の山を作る。幽霊の居場所でよみがえると隠れている人の真上に出られるので、死んだ場所にする。
-/// キルされることが勝ちのトロールはよみがえらない。
-/// </summary>
 public static class VanillaHnsRise
 {
     private const float FirstDelay = 1.5f;

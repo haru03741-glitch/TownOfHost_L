@@ -58,7 +58,7 @@ public sealed class Chairman : RoleBase
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
-        if (reporter == Player && target == null) //ボタン
+        if (reporter == Player && target == null)
             LeftButtonCount--;
     }
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
@@ -73,7 +73,6 @@ public sealed class Chairman : RoleBase
         return false;
     }
 
-    // 自投票で能力のモードに入り、次に投票した相手に能力を使う (モードでない時の投票はふつうの投票)
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -89,14 +88,12 @@ public sealed class Chairman : RoleBase
     {
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
-        // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)
         if (isIntentional && voterId == Player.PlayerId)
         {
             var armed = abilityArmed;
             abilityArmed = false;
             if (!armed) return baseVote;
         }
-        // 本人が選んでいない票 (天秤会議の強制の票など) では能力を使わない
         if (IgnoreSkip || !isIntentional || voterId != Player.PlayerId || sourceVotedForId == Player.PlayerId || sourceVotedForId >= 253 || !Player.IsAlive())
         {
             return baseVote;
@@ -109,9 +106,7 @@ public sealed class Chairman : RoleBase
     {
         if (!isForMeeting || !Player.IsAlive() || IgnoreSkip || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return Translator.GetString("ChairmanVote").Color(RoleInfo.RoleColor);

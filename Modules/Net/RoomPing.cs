@@ -9,13 +9,6 @@ using TownOfHostL.Core.Modes;
 
 namespace TownOfHostL.Modules.Net;
 
-/// <summary>
-/// サイトの「今 TOHL で遊んでいる人数」「これまでの参加人数」のため、TOHL を入れたホストの部屋の人数を報告の鯖へ送る (POST /rooms/ping)。
-/// ・ホストがオンラインの部屋 (ロビー・試合) にいる間だけ、1 分ごとに送る。人数が変わった時は 15 秒おいてすぐ送る
-/// ・送るのは人数・ロビーか試合か・部屋の人のフレンドコードのハッシュ (WebLink.HashOf。フレンドコードそのものと名前は送らない)
-/// ・鯖は 3 分送られて来ない部屋を数えない (部屋を閉じた時に送れなくても、そのうち消える)
-/// ・送る物は起動時の知らせ (DataNotice の Report.HostLogNotice) に書いてある
-/// </summary>
 public static class RoomPing
 {
     private const string Tag = "RoomPing";

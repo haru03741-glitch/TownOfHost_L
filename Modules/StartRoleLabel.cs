@@ -8,10 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ロビーの開始ボタンの上に、ホストが GM になるか、/setrole で自分に役職を指定しているかを出す。
-/// 始める前に「GM のまま」「指定したまま」に気づけるようにする。ホストの画面だけ。
-/// </summary>
 public static class StartRoleLabel
 {
     static TextMeshPro label;
@@ -41,13 +37,12 @@ public static class StartRoleLabel
         var button = gsm.StartButton;
         bool show = button != null && button.gameObject.activeInHierarchy
             && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && GameStates.IsLobby;
-        // 字は役職の指定・GM の設定・人の出入りでしか変わらないので、組み直しは 0.25 秒ごと
         if (show && Time.unscaledTime >= nextBuild)
         {
             nextBuild = Time.unscaledTime + 0.25f;
             builtText = Text();
         }
-        if (!show) nextBuild = 0f; // 出し直す時は最初のフレームで組み直す
+        if (!show) nextBuild = 0f;
         var text = show ? builtText : "";
         if (text == "")
         {
@@ -76,7 +71,6 @@ public static class StartRoleLabel
         label.gameObject.SetActive(true);
     }
 
-    /// <summary>TOHL を休ませる時に消す (束が外れると書き直されないので)</summary>
     public static void Hide()
     {
         if (label != null) label.gameObject.SetActive(false);

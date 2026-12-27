@@ -17,7 +17,6 @@ public sealed class Analyzer : RoleBase
             typeof(Analyzer),
             player => new Analyzer(player),
             CustomRoles.Analyzer,
-            // タスク数 0 なら目覚めを待たずに使える (コンストラクタの Awakened と揃える)
             () => OptionAwakening.GetBool() && OptionCanTaskcount.GetInt() >= 1 ? RoleTypes.Crewmate : RoleTypes.Engineer,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 30200,
@@ -63,7 +62,6 @@ public sealed class Analyzer : RoleBase
 
     (int id, Vector3 pos)? ImpVentId; (int id, Vector3 pos)? CrewmateVentId; (int id, Vector3 pos)? NeutralVentId;
     ICollection<CustomRoleTypes> sendtype;
-    // ベントの上の印 (本人の画面にだけ出す)
     readonly OwnerMark impMark = OwnerMark.Badge("#F33", 'I');
     readonly OwnerMark crewMark = OwnerMark.Badge("#8FF", 'C');
     readonly OwnerMark neutralMark = OwnerMark.Badge("#CCC", 'N');
@@ -81,7 +79,6 @@ public sealed class Analyzer : RoleBase
         OptionCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.Cooldown, new(0, 180, 0.5f), 30, false).SetValueFormat(OptionFormat.Seconds);
         OptionCanTaskcount = IntegerOptionItem.Create(RoleInfo, GeneralOption.cantaskcount, new(0, 99, 1), 5, false);
         OptionAwakening = BooleanOptionItem.Create(RoleInfo, GeneralOption.AbilityAwakening, false, false);
-        // 3 つとも同じ名前 (%roleTypes% で表示が変わる) なので、保存のキーには陣営の名前を使う
         OptionUsetoImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoImpostor");
         OptionUsetoCrewmate = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoCrewmate");
         OptionUsetoNeutral = BooleanOptionItem.Create(RoleInfo, OptionName.AnalyzerUseto, true, false).SetKeyName("AnalyzerUsetoNeutral");
@@ -97,7 +94,6 @@ public sealed class Analyzer : RoleBase
     public override RoleTypes? AfterMeetingRole => !Awakened || Maximum <= Usecount ? RoleTypes.Crewmate : RoleTypes.Engineer;
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        // 説明どおり、決めた数のタスクを終えるまでは調べられない (矢印も結果も出ないまま回数だけ減らさない)
         if (!MyTaskState.HasCompletedEnoughCountOfTasks(cantaskcount)) return false;
         var oldfall = Isfall;
         Isfall = false;
@@ -190,7 +186,6 @@ public sealed class Analyzer : RoleBase
             var neucount = 0;
             Main.AllAlivePlayerControls.Do(pc =>
             {
-                // 生存の人数に入らない役職は数えない
                 if (pc.GetCountTypes() is CountTypes.None or CountTypes.OutOfGame) return;
                 var role = pc.GetTellResults(null);
                 if (role.IsImpostor()) impcount++;
@@ -234,7 +229,6 @@ public sealed class Analyzer : RoleBase
         var neucount = 0;
         Main.AllAlivePlayerControls.Do(pc =>
         {
-            // 生存の人数に入らない役職は数えない
             if (pc.GetCountTypes() is CountTypes.None or CountTypes.OutOfGame) return;
             var role = pc.GetTellResults(null);
             if (role.IsImpostor()) impcount++;
@@ -255,7 +249,6 @@ public sealed class Analyzer : RoleBase
 
         if (send == "") return;
 
-        // 会議の始めの知らせに積むだけにする (5 秒後にも直接送ると、同じ文が 2 回出る)
         RoleHooks.MeetingStartMessages.Add((Player.PlayerId, send, $"<{RoleInfo.RoleColorCode}>{GetString("Analyzer_MeetingTitle")}</color>"));
     }
     void ResetVent()
@@ -307,7 +300,6 @@ public sealed class Analyzer : RoleBase
             GetArrow.Add(Player.PlayerId, Neutralvent.transform.position);
         }
     }
-    // 覚醒するまでは、自分にもクルーメイトに見える
     public override CustomRoles? DisplayedRole => Awakened ? null : CustomRoles.Crewmate;
     public override bool OnCompleteTask()
     {

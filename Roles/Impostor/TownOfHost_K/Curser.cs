@@ -76,20 +76,19 @@ public sealed class Curser : PortedRole, IImpostor
         if (!info.IsSuicide)
         {
             (var killer, var target) = info.AttemptTuple;
-            // ターゲットを設定したプレイヤーを切ったらTKillcooldownにする処理
             if (TargetId == target.PlayerId)
             {
                 Logger.Info($"{Player.GetNameWithRole()}が呪い殺しました", "CurserShapeshift");
                 Main.AllPlayerKillCooldown[killer.PlayerId] = CurseKillCooldown;
                 TargetId = byte.MaxValue;
-                Player.SyncSettings(); // キルクールダウンを同期
+                Player.SyncSettings();
                 count++;
             }
             else
             {
                 Logger.Info($"{Player.GetNameWithRole()}が通常キルしました", "CurserNormalKillCooldown");
                 Main.AllPlayerKillCooldown[killer.PlayerId] = KillCooldown;
-                Player.SyncSettings(); // 通常のキルクールダウンを同期
+                Player.SyncSettings();
             }
         }
     }

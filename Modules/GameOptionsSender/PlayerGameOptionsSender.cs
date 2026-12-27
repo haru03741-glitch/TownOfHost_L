@@ -39,20 +39,14 @@ namespace TownOfHostL.Modules
         public override bool IsDirty { get; protected set; }
 
         public PlayerControl player;
-        // 最後に送った設定のバイト列。同じなら送らない。会議中に送った物は覚えない (会議の後に必ず送り直す)
         byte[] lastSent;
         bool skippedLastSend;
-        // 最後に送った設定の、能力のクールの長さ
         float sentEngineerCooldown, sentShapeshifterCooldown, sentPhantomCooldown;
         bool hasSentCooldowns;
-        // 最後に送った設定の、ファントムの消えている長さ (送っていなければ負)
         float sentPhantomDuration = -1f;
-        /// <summary>この人へ最後に送った設定の、ファントムの消えている長さ (まだ送っていなければ負)</summary>
         public float SentPhantomDuration => sentPhantomDuration;
-        // 役職が能力を使えない間に置く、能力のクールの長さ (これ以上は「使えない」とみなす)
         const float LockedAbilityCooldown = 255f;
 
-        /// <summary>この人へ最後に送った設定の、その役職の能力のクールの長さ</summary>
         public float SentAbilityCooldown(RoleTypes role) => role switch
         {
             RoleTypes.Engineer => sentEngineerCooldown,
@@ -66,19 +60,16 @@ namespace TownOfHostL.Modules
             this.player = player;
         }
         public void SetDirty() => IsDirty = true;
-        /// <summary>組み立て済みの設定を、この人にだけそのまま送る。</summary>
         public void SendRaw(IGameOptions opt) => SendBuiltOptions(opt);
 
         public override void SendGameOptions()
         {
-            // 懐中電灯を点けている間は、送ったかくれんぼ型の設定を上書きしない (終わりに Flashlight が送り直す)
             if (player != null && Flashlight.IsHolding(player.PlayerId)) return;
             var opt = BuildGameOptions();
             if (opt == null) return;
             float engineer = opt.GetFloat(FloatOptionNames.EngineerCooldown);
             float shapeshifter = opt.GetFloat(FloatOptionNames.ShapeshifterCooldown);
             float phantom = opt.GetFloat(FloatOptionNames.PhantomCooldown);
-            // 使えない間のクール (255 秒) から使える長さへ下がった能力は、客の手元では 255 秒の数えが続くので、設定を送った後で数え直す
             bool unlocked = hasSentCooldowns
                 && (Unlocks(sentEngineerCooldown, engineer) || Unlocks(sentShapeshifterCooldown, shapeshifter) || Unlocks(sentPhantomCooldown, phantom));
             sentEngineerCooldown = engineer;
@@ -101,7 +92,6 @@ namespace TownOfHostL.Modules
             else
             {
                 SendBuiltOptions(opt);
-                // 客の接続が引けずに送れなかった時は、客の手元のクールが分からないので比べ直さない
                 if (skippedLastSend) { hasSentCooldowns = false; return; }
             }
             if (unlocked) RestartAbilityCooldownAfterUnlock();
@@ -134,10 +124,8 @@ namespace TownOfHostL.Modules
             return !same;
         }
 
-        // 送り終えてから覚える (送る途中で例外になった物を「送った」とみなすと、同じ内容を二度と送らない)
         protected override void OnSent(Il2CppStructArray<byte> optionArray)
         {
-            // 客の接続が引けずに送らなかった時は覚えない (覚えると、繋がった後に同じ内容を送らない)
             if (skippedLastSend) { lastSent = null; return; }
             int n = optionArray.Length;
             if (GameStates.IsMeeting) lastSent = null;
@@ -150,7 +138,6 @@ namespace TownOfHostL.Modules
 
         public override string Describe() => player != null ? $"{player.PlayerId}" : "null";
 
-        /// <summary>この人の設定の送り手 (無ければ null)</summary>
         public static PlayerGameOptionsSender Of(byte playerId)
         {
             foreach (var s in AllSenders)
@@ -158,10 +145,6 @@ namespace TownOfHostL.Modules
             return null;
         }
 
-        /// <summary>
-        /// この人の今の設定を組み立て、tweak で書き換えた物をバイト列にする (送らない)。
-        /// ほかの電文と同じ包みに入れて、包みの途中でだけ効かせる設定に使う。書き出せなければ null
-        /// </summary>
         public Il2CppStructArray<byte> BuildBytes(System.Action<IGameOptions> tweak = null)
         {
             var opt = BuildGameOptions();
@@ -170,7 +153,6 @@ namespace TownOfHostL.Modules
             return Serialize(opt);
         }
 
-        /// <summary>開いている GameData の包みへ、設定の更新を書く。書いた設定の更新の数を返す</summary>
         public static int WriteOptions(MessageWriter writer, Il2CppStructArray<byte> optionArray)
         {
             int n = 0;
@@ -184,7 +166,6 @@ namespace TownOfHostL.Modules
             return n;
         }
 
-        /// <summary>ほかの包みに入れて送った設定を、最後に送った物として覚える</summary>
         public void NoteSent(Il2CppStructArray<byte> optionArray)
         {
             skippedLastSend = false;
@@ -193,7 +174,6 @@ namespace TownOfHostL.Modules
 
         public override void SendOptionsArray(Il2CppStructArray<byte> optionArray)
         {
-            // 宛先 -1 は全員宛てになり、この人の設定 (視界・クールなど) が全員に効いてしまう
             skippedLastSend = player.LacksClient("GameOptions");
             if (skippedLastSend) return;
             for (byte i = 0; i < GameManager.Instance.LogicComponents.Count; i++)
@@ -223,19 +203,13 @@ namespace TownOfHostL.Modules
             AURoleOptions.SetOpt(opt);
             if (Roles.Impostor.NormalViper.RoleInfo.IsEnable)
                 AURoleOptions.ViperDissolveTime = Roles.Impostor.NormalViper.DissolveTime;
-            // キルと同時に死体を消す役職のキルの間は、見る人の画面で死体がすぐ溶けるようにする
             if (DissolveKill.Overrides(player.PlayerId))
                 AURoleOptions.ViperDissolveTime = DissolveKill.DissolveSeconds;
             var state = PlayerState.GetByPlayerId(player.PlayerId);
             opt.SetFloat(FloatOptionNames.CrewLightMod, Main.DefaultCrewmateVision);
             opt.SetFloat(FloatOptionNames.ImpostorLightMod, Main.DefaultImpostorVision);
-            // 本編の客は、自分への SetRole を受けるたびに緊急会議の残り回数をこの設定の値へ戻す。
-            // ホストが数えている残りを入れておき、役職の送り直しで使い切ったボタンが戻らないようにする (役職の設定の方が優先)
             if (state != null)
                 opt.SetInt(Int32OptionNames.NumEmergencyMeetings, Mathf.Clamp((int)state.NumberOfRemainingButtons, 0, 100));
-            // 本編のインポスター数 (L では設定が無く 1 人のまま) を、試合では実際の数にする。
-            // MOD の無い客のイントロが「この中に 1 人」になり、インポスターに味方が出なくなるのを防ぐ
-            // (イントロより前の役職の割り当ての直後にも送るので、InGame ではなく試合が始まったかで見る)
             if (AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted)
             {
                 try { opt.SetInt(Int32OptionNames.NumImpostors, Roles.RoleAssignManager.VanillaImpostorCount()); }
@@ -299,14 +273,13 @@ namespace TownOfHostL.Modules
             }
             Roles.Ghost.GhostFloodlight.ApplyVision(player, opt);
             Roles.Neutral.Ruler.ApplyVisionRule(player, opt);
+            RuleEffects.ApplyVision(player, opt);
             // 暗転 (キルの閃光・通報・ステルス) は、視界を書き換える役職や属性 (ライター・ブラインダー・サングラスなど) より後に書く
             if (state?.IsBlackOut == true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, 0f);
                 opt.SetFloat(FloatOptionNames.ImpostorLightMod, 0f);
             }
-            // 鬼の体の差し替えの間は、自分の周りだけが見えるまで暗くする。
-            // 元の視界の広さ (サングラス・停電など) によらず同じ半径にそろえ、自分の姿と名前の下の文字が切れないようにする
             if (GameManagerWindow.IsDimmed(player.PlayerId) && state?.IsBlackOut != true)
             {
                 opt.SetFloat(FloatOptionNames.CrewLightMod, GameManagerWindow.DimVision * GameManagerWindow.CrewLightCompensation());

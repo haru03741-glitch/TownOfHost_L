@@ -2,8 +2,6 @@ namespace TownOfHostL;
 
 public partial class FilterOptionItem
 {
-    // v1.0.7 と v1.0.8 の、役職を選ぶ設定の並び。この頃までの保存・プリセット・共有コードは「並びの何番目か」だけで役職を表しているので、
-    // 読む時にこの並びで役職の名前へ直す。今の並びが変わっても、ここは変えない
     private static readonly string[] OrderV108 = (
         "NotAssigned Crewmate Impostor Shapeshifter Phantom Viper NormalImpostor NormalShapeshifter NormalPhantom NormalViper CustomImpostor EvilWatcher " +
         "BountyHunter FireWorks Mafia SerialKiller ShapeMaster Sniper Vampire Witch Warlock Mare Penguin Puppeteer TimeThief EvilTracker Stealth NekoKabocha " +

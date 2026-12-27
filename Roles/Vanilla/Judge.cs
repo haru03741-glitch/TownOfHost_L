@@ -28,7 +28,6 @@ public sealed class Judge : RoleBase
 
     public override bool CallJudgeVote(PlayerControl voter, PlayerControl votefor, ref byte ExilePlayerid)
         => JudgeOverrule(voter, votefor, ref ExilePlayerid, ref isMisfire, ref limitAbility,
-            // バニラのジャッジと同じくインポスター陣営のみ
             player => player.GetCustomRole().GetCustomRoleTypes()
                 is CustomRoleTypes.Impostor or CustomRoleTypes.Madmate);
 
@@ -39,15 +38,9 @@ public sealed class Judge : RoleBase
         => isForMeeting && Is(seer) && Is(seen ?? seer)
             ? MeetingHint(this, limitAbility, Main.NormalOptions.GetFloat(FloatOptionNames.JudgeTaskRequirementPercentage)) : "";
 
-    /// <summary>
-    /// 会議中、本人の名前の下に出す案内。裁決できるなら押し方を、タスクが足りないなら残りの数を出す。<br/>
-    /// 木槌のボタンは他の人の欄を選ぶまで画面に出ないので、案内が無いと使えることに気づけない。
-    /// </summary>
-    /// <param name="requirement">裁決に必要なタスクの割合 (%)</param>
     public static string MeetingHint(RoleBase role, int limitAbility, float requirement)
     {
         if (!role.Player.IsAlive() || limitAbility <= 0 || !Modules.SelfVoteManager.Canuseability()) return "";
-        // 本編の木槌のボタンが出る条件と同じ: 終えた数 / 全部の数 >= 割合
         var tasks = role.MyTaskState;
         int remaining = Mathf.CeilToInt(tasks.AllTasksCount * requirement / 100f) - tasks.CompletedTasksCount;
         var text = remaining > 0
@@ -56,14 +49,6 @@ public sealed class Judge : RoleBase
         return text.Color(role.Player.GetRoleColor());
     }
 
-    /// <summary>
-    /// ジャッジの裁決の共通判定。<br/>
-    /// バニラ同様、裁決先がキル対象なら相手を、そうでなければジャッジ自身を追放する。
-    /// </summary>
-    /// <param name="isMisfire">誤爆したかどうか。死因の設定に使う</param>
-    /// <param name="limitAbility">残りの裁決回数。バニラ側の使用回数管理は
-    /// AntiBlackout 有効時に消費されないため、ホスト側でも数える</param>
-    /// <param name="canJudge">裁決対象にできるかどうかの判定</param>
     public static bool JudgeOverrule(PlayerControl voter, PlayerControl votefor, ref byte ExilePlayerid,
                                      ref bool isMisfire, ref int limitAbility,
                                      Func<PlayerControl, bool> canJudge)
@@ -91,10 +76,6 @@ public sealed class Judge : RoleBase
         return true;
     }
 
-    /// <summary>
-    /// 死因の設定。<br/>
-    /// ExileControllerWrapUpPatch が死因を Vote で上書きした後に呼ばれるため、ここで設定する。
-    /// </summary>
     public static void SetMisfireDeathReason(RoleBase roleClass, NetworkedPlayerInfo exiled, ref bool isMisfire)
     {
         if (!isMisfire || exiled == null) return;

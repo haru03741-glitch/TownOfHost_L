@@ -54,7 +54,6 @@ public sealed class Abductor : PortedRole, IImpostor
             Grab(target);
             return;
         }
-        // 2回目: 通常キル(引きずり始めてから設定秒数が経つまではキルできない)
         if (dragTime < OptionDragTime.GetFloat())
         {
             info.DoKill = false;
@@ -85,7 +84,6 @@ public sealed class Abductor : PortedRole, IImpostor
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ベントの中(ベントの上)にいる相手は瞬間移動で動かせず、引きずれないまま時間が過ぎていた。一番近いベントから出す
     static void BootFromVent(PlayerControl target)
     {
         if (target == null || !target.inVent || ShipStatus.Instance == null) return;
@@ -110,14 +108,12 @@ public sealed class Abductor : PortedRole, IImpostor
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask || victim == null) return;
         if (!Player.IsAlive() || !victim.IsAlive()) { Release(); return; }
         dragTime += Time.fixedDeltaTime;
-        // 指定された部屋に、設定秒数いる → 死体を残さずにキル
         if (Player.GetPlainShipRoom()?.RoomId == targetRoom)
         {
             stayTime += Time.fixedDeltaTime;
             if (stayTime >= OptionStayTime.GetFloat()) { VanishKill(); return; }
         }
         else stayTime = 0f;
-        // 相手を引きずる(ベントの中にいると動かせないので、先にベントから出す)
         if (victim.inVent && snapCounter % 15 == 0) BootFromVent(victim);
         if (++snapCounter % 3 == 0 && !victim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
             victim.RpcSnapTo(Player.transform.position);
@@ -130,7 +126,7 @@ public sealed class Abductor : PortedRole, IImpostor
         var state = PlayerState.GetByPlayerId(v.PlayerId);
         state.DeathReason = CustomDeathReason.Kill;
         v.SetRealKiller(Player);
-        v.RpcExileV2(); // 死体を残さない
+        v.RpcExileV2();
         state.SetDead(CustomDeathReason.etc, keepExisting: true);
         Player.ResetKillCooldown();
         Player.SetKillCooldown();

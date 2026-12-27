@@ -20,7 +20,6 @@ public sealed class ToiletFan : PortedRole
             introSound: () => GetIntroSound(RoleTypes.Crewmate),
             assignInfo: new RoleAssignInfo(CustomRoles.ToiletFan, CustomRoleTypes.Crewmate)
             {
-                // トイレファンをエアシップ限定にするオプションがONのときのみエアシップで初期配役可能にする
                 IsInitiallyAssignableCallBack = () => (OptionOnlyAirship?.GetBool() ?? false) ? Main.NormalOptions.MapId is 4 : true
             }
         );
@@ -56,7 +55,6 @@ public sealed class ToiletFan : PortedRole
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         flug = Main.NormalOptions.MapId is 4 ? 1 : 2;
-        // 79〜82 はエアシップのトイレの扉。ほかのマップには無く、送るとエラーになる
         if (flug != 1) return false;
         ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, 79);
         ShipStatus.Instance.RpcUpdateSystem(SystemTypes.Doors, 80);

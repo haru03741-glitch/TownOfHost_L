@@ -93,7 +93,6 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
     public bool CanUseImpostorVentButton() => VentCountLimit > 0;
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        // 死んだ後や会議中に届いたベントの電文では回数を減らさない
         if (VentCountLimit <= 0 || !Player.IsAlive() || GameStates.IsMeeting) return false;
 
         VentCountLimit--;
@@ -101,7 +100,7 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
         return true;
     }
 
-    public bool CheckKillFlash(MurderInfo info) // IKillFlashSeeable
+    public bool CheckKillFlash(MurderInfo info)
     {
         if (!CanSeeKillFlash) return false;
 
@@ -133,7 +132,6 @@ public sealed class Telepathisters : RoleBase, IImpostor, IKillFlashSeeable
 
         var trackerId = Player.PlayerId;
 
-        // 死んだ仲間は飛ばすだけで一覧からは外さない (外すと生き返った後に矢印が戻らない)
         var aliveIds = TelepathistersId.Where(id => !PlayerState.GetByPlayerId(id).IsDead).ToArray();
 
         var sb = new StringBuilder(80);

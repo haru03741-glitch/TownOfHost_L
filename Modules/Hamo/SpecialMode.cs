@@ -27,7 +27,6 @@ public static class SpecialMode
 
     public static bool KnowsRole(PlayerControl seer, PlayerControl seen)
     {
-        // 名前の組み立てで全員の組ごとに呼ばれるので、設定を先に見て役職を引かずに抜ける
         if (seer == null || seen == null) return false;
         bool insider = IsInsider;
         if (!insider && !On(Options.CanSeeImpostorRole)) return false;

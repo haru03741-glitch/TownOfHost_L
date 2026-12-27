@@ -9,12 +9,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 入室した人を設定で振り分ける (ホストのみ。どれも本編の KickPlayer で、外部の通信は無い)。
-/// ・フレンドでない人・スマホの人・本編が付ける初期名のままの人をキック
 /// ・同じ人がキックされても 5 回入り直してきたら BAN
-/// ・前の試合に居た人が続けて入ってきたら、知らせるかキックする (/kp で一括キック、/aj でこのロビーだけ許す)
-/// </summary>
 /// <remarks>
 /// 入室の確認は TownOfHost-K (PlayerJoinAndLeftPatch.cs)、前の試合の人の再入室の検知は TownOfHost-Pko
 /// (satokazoku/TownOfHost-Pko@2b7895b5 Patches/ConsecutiveJoinKickPatch.cs) が元で、どちらも TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e) 経由。
@@ -56,15 +51,11 @@ public static class JoinGuard
             .SetGameMode(CustomGameMode.All);
     }
 
-    // ===== 入室 =====
-
-    /// <summary>OnPlayerJoined の後で呼ぶ。キックしたら true</summary>
     public static bool OnPlayerJoined(ClientData client)
     {
         if (!AmongUsClient.Instance.AmHost || client == null || client.Id == AmongUsClient.Instance.ClientId) return false;
         var online = AmongUsClient.Instance.NetworkMode == NetworkModes.OnlineGame;
 
-        // PUID がまだ届いていない時は、フレンドかどうかを決められないので見送る
         if (online && KickNotFriend.GetBool() && !string.IsNullOrEmpty(client.ProductUserId) && !IsFriend(client))
             return Kick(client, "Message.KickedByNoFriend");
         if (KickMobile.GetBool() && client.PlatformData?.Platform is Platforms.Android or Platforms.IPhone)
@@ -78,13 +69,11 @@ public static class JoinGuard
 
     static bool IsFriend(ClientData client)
     {
-        // フレンドの一覧がまだ無い時は決められないので、フレンド扱いにして見送る
         if (!DestroyableSingleton<FriendsListManager>.InstanceExists) return true;
         var friends = DestroyableSingleton<FriendsListManager>.Instance;
         return friends != null && friends.IsPlayerFriend(client.ProductUserId);
     }
 
-    // キックした人の PUID と、キックした回数
     static readonly Dictionary<string, int> kickCounts = new();
 
     static bool Kick(ClientData client, string messageKey)
@@ -98,9 +87,6 @@ public static class JoinGuard
         return true;
     }
 
-    // ===== 初期名 =====
-
-    // 本編の乱数名の単語 (RandomNameGenerator.Parse で読む)
     static readonly HashSet<string> nameWords = new();
     static readonly Regex InitialNameShape = new("^[A-Z][a-z]+$", RegexOptions.Compiled);
 
@@ -116,7 +102,6 @@ public static class JoinGuard
         }
     }
 
-    /// <summary>本編の乱数名 (大文字 1 字 + 小文字の単語 2 つをつないだ形) か</summary>
     static bool IsInitialName(string name)
     {
         if (string.IsNullOrEmpty(name) || nameWords.Count == 0 || !InitialNameShape.IsMatch(name)) return false;
@@ -126,18 +111,11 @@ public static class JoinGuard
         return false;
     }
 
-    // ===== 前の試合に居た人 =====
-
     static readonly HashSet<string> previousKeys = new();
     static readonly HashSet<string> currentKeys = new();
-    // 見つけた人 (/kp の対象)
     static readonly Dictionary<int, string> detected = new();
     static bool allowThisLobby;
 
-    /// <summary>
-    /// その人を表す鍵 (フレンドコードと PUID の両方)。入室の直後はフレンドコードがまだ届いていないことがあるので、
-    /// 試合の始めに覚えた鍵と入室の時の鍵は、どちらか片方が合えば同じ人とみなす
-    /// </summary>
     static IEnumerable<string> KeysOf(ClientData client)
     {
         if (client == null) yield break;
@@ -161,10 +139,8 @@ public static class JoinGuard
         }
     }
 
-    /// <summary>試合の終わりに呼ぶ。この試合の人を「前の試合の人」として覚える (廃村は数えない設定なら忘れる)</summary>
     public static void OnGameEnd() => OnGameEnd(CustomWinnerHolder.WinnerTeam == CustomWinner.Draw);
 
-    /// <summary>廃村かを呼ぶ側が決める (本編のかくれんぼは勝った陣営を持たない)</summary>
     public static void OnGameEnd(bool abandoned)
     {
         previousKeys.Clear();
@@ -188,18 +164,15 @@ public static class JoinGuard
         Kick(client, "Message.KickedByPreviousGame");
     }
 
-    /// <summary>見つけた前の試合の人 (接続 ID と名前)。操作盤の表示用</summary>
     public static IReadOnlyDictionary<int, string> Detected => detected;
     public static bool AllowedThisLobby => allowThisLobby;
 
-    /// <summary>見つけた 1 人をキックする</summary>
     public static void KickDetected(int clientId)
     {
         if (!detected.Remove(clientId) || AmongUsClient.Instance.GetClient(clientId) == null) return;
         AmongUsClient.Instance.KickPlayer(clientId, false);
     }
 
-    /// <summary>/kp: 見つけた人をまとめてキック</summary>
     public static void KickDetected()
     {
         var targets = detected.ToArray();

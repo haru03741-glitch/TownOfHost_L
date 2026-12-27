@@ -10,11 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 配信の視聴者が YouTube のコメント (!停電・!呪い 名前 など) で試合に手を出せるようにする。
-/// 視聴者はコメントでポイントを貯め、干渉ごとの値段を払う。干渉は 1 本の待ち行列に積み、全体の間隔を空けて 1 つずつ行う
-/// (視聴者の書き込みの量はホストが決められないので、送信の量をここで抑える)。どの干渉も本編のサボタージュ・ドア・設定の送信・チャットだけを使う。
-/// </summary>
 /// <remarks>視聴者のポイントと干渉の仕組みは End K not (waffle-ful/Aeterna-End-K-not Modules/Audience) を元にした。</remarks>
 public static class Audience
 {
@@ -60,13 +55,11 @@ public static class Audience
                 .SetGameMode(CustomGameMode.All);
             var p = IntegerOptionItem.Create($"Audience{kind}Price", new(0, 10000, 10), price, TabGroup.ModMainSettings, false).SetParent(on)
                 .SetGameMode(CustomGameMode.All);
-            // 本編のかくれんぼで行えるのは天の声だけ (サボとドアはモードが断り、呪いと祝福は試合の仕組みが無く行われない)
             if (kind == Kind.Voice) on.SetAnyMode();
             kindOptions[kind] = (on, p);
         }
     }
 
-    // コマンドの名前 (日本語と英語)。視聴者は全角の ！ や空白で打ちがちなので、読む前に半角へ寄せる
     static readonly Dictionary<string, Kind> Commands = new(StringComparer.OrdinalIgnoreCase)
     {
         ["停電"] = Kind.Blackout, ["blackout"] = Kind.Blackout,
@@ -78,7 +71,6 @@ public static class Audience
         ["天の声"] = Kind.Voice, ["voice"] = Kind.Voice,
     };
 
-    /// <summary>Id はポイントの持ち主 (チャンネルの ID)、Author は表示に使う名前</summary>
     readonly record struct Request(Kind Kind, string Id, string Author, byte Target, string Text);
 
     static readonly List<Request> queue = new();
@@ -97,7 +89,6 @@ public static class Audience
     [GameModuleInitializer]
     public static void Init()
     {
-        // ロビーで積まれた干渉は試合では行わない (前の試合の PlayerId が別の人に当たらないよう、対象も捨てる)
         if (queue.Count > 0) Logger.Info($"試合の始めに待ちの干渉 {queue.Count} 件を捨てた", "Audience");
         queue.Clear();
         targetCooldownUntil.Clear();
@@ -106,10 +97,8 @@ public static class Audience
     }
 
     public static int QueueCount => queue.Count;
-    /// <summary>干渉を使うホストか (配信のコメントを読むのもこの時だけ)</summary>
     public static bool Wanted => Enabled != null && Enabled.GetBool() && AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost;
 
-    /// <summary>毎フレーム (メインスレッド)。待ち行列から 1 つ行う。コメントは <see cref="StreamHub"/> が配る</summary>
     public static void Tick()
     {
         if (!Wanted) { queue.Clear(); Points.SaveIfDirty(); return; }
@@ -117,14 +106,12 @@ public static class Audience
         Points.SaveIfDirty();
     }
 
-    /// <summary>届いたコメントを受けてよいか (締め出した視聴者でないか)。名前と ID を覚える</summary>
     public static bool Accept(string id, string author)
     {
         Points.Remember(id, author);
         return !Points.IsBanned(id);
     }
 
-    /// <summary>干渉のコマンドか。色は観客席の吹き出しと板の印に使う</summary>
     public static bool TryGetCommand(string text, out Color accent)
     {
         accent = default;
@@ -156,7 +143,6 @@ public static class Audience
         return true;
     }
 
-    /// <summary>届いたコメント (締め出しの判定は済んでいる)。ポイントを足し、コマンドなら待ちに積む</summary>
     public static void OnComment(string id, string author, string text)
     {
         if (!Wanted || string.IsNullOrWhiteSpace(id)) return;
@@ -191,7 +177,6 @@ public static class Audience
         return hit;
     }
 
-    /// <summary>今その干渉を行えるか。行えない物は待たせる (払ったポイントを無駄にしない)</summary>
     static bool CanRunNow(Kind kind)
     {
         var inTask = GameStates.IsInTask && !GameStates.IsMeeting && ExileController.Instance == null;
@@ -245,7 +230,6 @@ public static class Audience
         }
         if (!ok)
         {
-            // 行えなかった時 (もうサボ中・ドアの無いマップ・対象が死んでいる など) は払った分を返す
             Points.Add(req.Id, price);
             Logger.Info($"干渉を行えなかったので返した: {req.Kind} ({req.Author})", "Audience");
             return false;
@@ -253,7 +237,6 @@ public static class Audience
         if (req.Target != byte.MaxValue) targetCooldownUntil[req.Target] = Time.time + TargetCooldown.GetInt();
         Logger.Info($"干渉を行った: {req.Kind} ({req.Author}・{price} pt)", "Audience");
         StreamHub.OnExecuted(req.Id, req.Author, GetString($"Audience.Name.{req.Kind}"), KindColor(req.Kind));
-        // 知らせが失敗しても、行った干渉は行ったまま (ポイントも返さない)
         try { if (req.Kind != Kind.Voice) Announce(req); }
         catch (Exception ex) { Logger.Exception(ex, "Audience"); }
         return true;
@@ -270,22 +253,17 @@ public static class Audience
         Utils.SendMessageAutoSplit(text, true, Title);
     }
 
-    /// <summary>視聴者の名前や文がチャットの書式を壊さないようにする</summary>
     static string Clean(string s) => s.Replace("<", "＜").Replace(">", "＞").Replace("\r", " ").Replace("\n", " ").Trim();
-    /// <summary>視聴者の名前 (チャットの見出しに入るので長さも切る。1 通は 1200 バイトまで)</summary>
     static string Name(string author)
     {
         var n = Clean(author);
         return n.Length > 30 ? n[..30] : n;
     }
 
-    // ===== 干渉 =====
-
     static bool Sabotage(SystemTypes type)
     {
         var ship = ShipStatus.Instance;
         if (ship == null || !ship.Systems.ContainsKey(type)) return false;
-        // サボの無いモード (かくれんぼなど) と、設定で止めた種類は起こさない
         if (!Core.Modes.ModeCatalog.Current.AllowsSabotage) return false;
         if (type switch
         {
@@ -293,11 +271,9 @@ public static class Audience
             SystemTypes.Comms => Options.DisableSabotageComms.GetBool(),
             _ => Options.DisableSabotageReactor.GetBool(),
         }) return false;
-        // 他のサボの最中は重ねない (本編も 1 つずつ)
         if (Utils.IsActive(SystemTypes.Electrical) || Utils.IsActive(SystemTypes.Comms) || Utils.IsActive(SystemTypes.Reactor)
             || Utils.IsActive(SystemTypes.Laboratory) || Utils.IsActive(SystemTypes.HeliSabotage) || Utils.IsActive(SystemTypes.LifeSupp)
             || Utils.IsActive(SystemTypes.MushroomMixupSabotage)) return false;
-        // 停電は 128 と一緒に「倒すスイッチ」を下位 5 ビットで渡す (128 だけでは 1 つも倒れない)。他は 128 で始まる
         byte amount = type == SystemTypes.Electrical ? (byte)(128 | IRandom.Instance.Next(1, 32)) : (byte)128;
         ship.RpcUpdateSystem(type, amount);
         return true;
@@ -307,7 +283,6 @@ public static class Audience
     {
         var ship = ShipStatus.Instance;
         if (ship == null || !ship.Systems.ContainsKey(SystemTypes.Doors) || ship.AllDoors.Count == 0) return false;
-        // ドアを閉められないモード・設定では、本編の処理が黙って止めるので、ここで断ってポイントを返す
         if (!Core.Modes.ModeCatalog.Current.AllowsDoorSabotage || Options.DisableSabotageDoors.GetBool()) return false;
         var rooms = ship.AllDoors.Select(d => d.Room).Distinct().ToList();
         ship.RpcCloseDoorsOfType(rooms[IRandom.Instance.Next(rooms.Count)]);
@@ -335,7 +310,6 @@ public static class Audience
         return true;
     }
 
-    /// <summary>効き目を切って設定を送り直す。LateTask は試合に属すので、試合が閉じたら走らない</summary>
     static void Expire(byte id, int seconds, Action undo)
     {
         _ = new LateTask(() =>
@@ -346,7 +320,6 @@ public static class Audience
         }, seconds, "Audience.Expire");
     }
 
-    /// <summary>PlayerGameOptionsSender から、その人の設定を作る時に呼ぶ</summary>
     public static void ApplyGameOptions(byte id, IGameOptions opt)
     {
         float vision;
@@ -375,7 +348,6 @@ public static class Audience
     const string NgWordsPath = "./TOHL_DATA/AudienceNgWords.txt";
     static readonly string[] DefaultNgWords = { "死ね", "殺すぞ", "きもい", "キモい", "うざい", "カス", "クズ", "kys", "kill yourself", "fuck", "shit" };
     static string[] ngWords;
-    /// <summary>天の声で止める言葉。ホストが TOHL_DATA/AudienceNgWords.txt で直せる (1 行 1 語・# で始まる行は注釈)</summary>
     static string[] NgWords
     {
         get
@@ -397,9 +369,6 @@ public static class Audience
         }
     }
 
-    // ===== ホストの命令 =====
-
-    /// <summary>/yt URL|stop (配信のコメントを読む)</summary>
     public static void YouTubeCommand(ChatCommandContext c)
     {
         var arg = c.Arg(1).Trim();
@@ -412,11 +381,9 @@ public static class Audience
         ? string.Format(GetString("YouTube.Status"), YouTubeChat.VideoId, YouTubeChat.LastStatus)
         : GetString("YouTube.Off");
 
-    /// <summary>/audience points 名前 数 | ban 名前 | unban 名前 | top</summary>
     public static void AudienceCommand(ChatCommandContext c)
     {
         var sub = c.Arg(1).ToLowerInvariant();
-        // 視聴者の名前は空白を含むことがあるので、数は最後の引数から取る
         string NameFrom(int start, int endExclusive) => string.Join(' ', c.Args.Skip(start).Take(endExclusive - start)).Trim();
         switch (sub)
         {
@@ -445,12 +412,6 @@ public static class Audience
 
     static void Reply(string text) => TownOfHostL.Modules.HostNote.Post(text);
 
-    // ===== 視聴者のポイント =====
-
-    /// <summary>
-    /// 視聴者ごとのポイントと、締め出した視聴者。ホストの手元の TOHL_DATA/AudiencePoints.json にだけ持つ。
-    /// 持ち主はチャンネルの ID で見分ける (表示名は他の人が同じ名前を名乗れる)。ホストの命令は名前で打つので、最後に見た名前から ID を引く
-    /// </summary>
     static class Points
     {
         sealed class Data
@@ -473,7 +434,6 @@ public static class Audience
             idByName[name] = id;
             nameById[id] = name;
         }
-        /// <summary>名前から ID (この起動で見ていない名前はそのまま)</summary>
         public static string IdOf(string name) => idByName.TryGetValue(name, out var id) ? id : name;
         public static string NameOf(string id) => nameById.TryGetValue(id, out var n) ? n : id;
         static bool dirty;

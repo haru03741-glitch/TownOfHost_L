@@ -26,33 +26,20 @@ namespace TownOfHostL;
 [BepInProcess("Among Us.exe")]
 public partial class Main : BasePlugin
 {
-    // == プログラム設定 / Program Config ==
-    // modの名前 / Mod Name (Default: Town Of Host)
     public static readonly string ModName = "Town Of Host_L";
-    // modの色 / Mod Color (Default: #00bfff)
     public static readonly string ModColor = "#ffff00";
-    // フォークID / ForkId (Default: OriginalTOH)
     public static readonly string ForkId = "TOH_L";
-    // Discordボタンを表示するか / Show Discord Button (Default: true)
     public static readonly bool ShowDiscordButton = true;
     // Discordサーバーの招待リンク / Discord Server Invite URL (Default: https://discord.gg/W5ug6hXB9V)
     public static readonly string DiscordInviteUrl = "https://discord.gg/Bv8XRBvCXW";
-    // 本家の ForkId。古い版の本家は版の通信に ForkId を載せないので、その時はこの値として読む (本家の値と同じでないと見分けが狂う)
     public const string OriginalForkId = "OriginalTOH";
-    // == 認証設定 / Authentication Config ==
-    // デバッグキーの認証インスタンス
     public static HashAuth DebugKeyAuth { get; private set; }
-    // デバッグキーのハッシュ値
     public const string DebugKeyHash = "c0fd562955ba56af3ae20d7ec9e64c664f0facecef4b3e366e109306adeae29d";
-    // デバッグキーのソルト
     public const string DebugKeySalt = "59687b";
-    // デバッグキーのコンフィグ入力
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
-    //Sorry for many Japanese comments.
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
     public const string PluginVersion = "10.0.1";
-    /// <summary>配っていない手元の版 (0.0.0)。公開中の版より古く見えるので、更新の確認と BepInEx 一式の取り寄せをしない</summary>
     public static bool IsPrivateBuild => PluginVersion == "0.0.0";
     public static readonly string LowestSupportedVersion = "2026.9.29";
     public static bool IsPrerelease { get; } = false;
@@ -79,18 +66,11 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
     public static ConfigEntry<string> SettingsStyle { get; private set; }
-    /// <summary>OFF にしてある UI パック (コンマ区切り)</summary>
     public static ConfigEntry<string> UiPacksOff { get; private set; }
-    public static ConfigEntry<string> MessageStyle { get; private set; }
-    /// <summary>役職辞典で、役職の使い方の動く絵を見せる</summary>
-    /// <summary>会議の画面の文字をどの画面パックの形で出すか (空なら L)</summary>
-    public static ConfigEntry<string> MeetingStyle { get; private set; }
     public static ConfigEntry<bool> RoleAnim { get; private set; }
     public static ConfigEntry<bool> UseAddons { get; private set; }
     public static ConfigEntry<bool> CompactRoleCards { get; private set; }
-    /// <summary>冬の雪を出さない</summary>
     public static ConfigEntry<bool> HideSnow { get; private set; }
-    /// <summary>番犬 (Among Us が落ちた・固まった時に起動し直す外の見張り役) を動かすか</summary>
     public static ConfigEntry<bool> CrashWatchdog { get; private set; }
     public static ConfigEntry<bool> GuestReportHostLog { get; private set; }
     public static ConfigEntry<bool> HostLogNoticeShown { get; private set; }
@@ -105,9 +85,7 @@ public partial class Main : BasePlugin
     public static ConfigEntry<string> Preset5 { get; private set; }
     public static ConfigEntry<string> WebhookURL { get; private set; }
     public static ConfigEntry<bool> WebhookSendResult { get; private set; }
-    /// <summary>試合の結果を 1 枚の画像にする (Modules/MatchCard)</summary>
     public static ConfigEntry<bool> MatchCardImage { get; private set; }
-    /// <summary>コメントを読む YouTube の配信の URL (止めたら空)</summary>
     public static ConfigEntry<string> YouTubeStreamUrl { get; private set; }
     public static ConfigEntry<string> BetaBuildURL { get; private set; }
     public static ConfigEntry<float> LastKillCooldown { get; private set; }
@@ -131,7 +109,6 @@ public partial class Main : BasePlugin
     public static bool VisibleTasksCount;
     public static string nickName = "";
     public static bool introDestroyed = false;
-    // イントロが終わった時刻。キル履歴を試合の経過時間で出すのに使う
     public static DateTime IntroEndTime = DateTime.MinValue;
     public static bool SetRoleOverride = true;
     public static bool IsroleAssigned
@@ -141,7 +118,7 @@ public partial class Main : BasePlugin
     public const float RoleTextSize = 2f;
     public static HashSet<byte> ShowRoleInfoAtMeeting = new();
     public static HashSet<byte> ShowChangeMainRole = new();
-    public static bool IsSetRoleFinished = false;//廃村条件用
+    public static bool IsSetRoleFinished = false;
 
     public static bool IsValentine = DateTime.Now.Month == 13 && DateTime.Now.Day is 9 or 10 or 11 or 12 or 13 or 14 or 15;
     public static bool IsWhiteDay = DateTime.Now.Month == 13 && (DateTime.Now.Day >= 13 && DateTime.Now.Day <= 16);
@@ -160,10 +137,9 @@ public partial class Main : BasePlugin
     {
         Instance = this;
         TownOfHostL.Logger.MainThreadId = System.Environment.CurrentManagedThreadId;
-        // 起動ごとのログを最初に作る (ここから後の行は、落ちても強制終了しても残る)
         TownOfHostL.Modules.LogStore.Start(System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, "TownOfHost_L", "Logs"));
         TownOfHostL.Modules.IncrementalGcGate.Apply();
-        TownOfHostL.Modules.OptionSaver.Initialize(); // オプション保存用ディレクトリ・ファイルを起動時に作成
+        TownOfHostL.Modules.OptionSaver.Initialize();
 
         HideName = Config.Bind("Client Options", "Hide Game Code Name", "TOH_L");
         HideColor = Config.Bind("Client Options", "Hide Game Code Color", $"{ModColor}");
@@ -181,13 +157,9 @@ public partial class Main : BasePlugin
         UseAddons = Config.Bind("Client Options", "Use Addons", true,
             "Use the add-ons made by the TOHL developers (each one can also be turned off in the settings screen).");
         SettingsStyle = Config.Bind("Client Options", "Settings Screen Style", "",
-            "Which UI pack draws the settings screen (UIHM or UIK). Empty = the TOH-L screen.");
+            "Which UI pack draws the settings screen, the system messages and the meeting text (UIHM or UIK). Empty = the TOH-L look.");
         UiPacksOff = Config.Bind("Client Options", "UI Packs Off", "",
             "UI packs that are installed but turned off, separated by commas (UIHM, UIK).");
-        MessageStyle = Config.Bind("Client Options", "System Message Style", "",
-            "Which UI pack draws the system messages (UIHM or UIK). Empty = the TOH-L style.");
-        MeetingStyle = Config.Bind("Client Options", "Meeting Screen Style", "",
-            "Which UI pack writes the day and the reason on the meeting screen of rooms you host (UIHM). Empty = the TOH-L style.");
         RoleAnim = Config.Bind("Client Options", "Role Animations", true,
             "Show how a role works as a short animation in the role dictionary (needs the Role Animation Pack).");
         CompactRoleCards = Config.Bind("Client Options", "Compact Role Cards", false,
@@ -198,7 +170,6 @@ public partial class Main : BasePlugin
             "Run a watchdog outside Among Us (Windows only) that relaunches the game when it crashes or freezes, and re-hosts the room.");
         GuestReportHostLog = Config.Bind("Client Options", "Guest Report Host Log", true,
             "When a guest reports a bug with /bug in a room you host, attach your game log to the report sent to the TOHL developers.");
-        // 試合の記録の送信を知らせに書き足したので、見た人にももう 1 度出すよう鍵を変えた
         HostLogNoticeShown = Config.Bind("Client Options", "Host Log Notice Shown 2", false,
             "Set once the notice about attaching the host's log to guest reports, and about the game records sent at the end of hosted games, has been shown.");
         DebugKeyInput = Config.Bind("Authentication", "Debug Key", "");
@@ -206,7 +177,6 @@ public partial class Main : BasePlugin
         Logger = BepInEx.Logging.Logger.CreateLogSource("TOH_L");
         TownOfHostL.Logger.Enable();
         TownOfHostL.Modules.ConsoleQuickEdit.Disable();
-        // 止めるタグは設定ファイルに持たせ、/log で切り替えた分も次の起動に残す
         TownOfHostL.Logger.LoadDisabledTags(Config.Bind("Logging", "Disabled Tags", TownOfHostL.Logger.DefaultDisabledTags,
             "Log tags that are not written. Comma separated. Developers can change this in game with /log."));
 
@@ -235,7 +205,6 @@ public partial class Main : BasePlugin
         LastShapeshifterCooldown = Config.Bind("Other", "LastShapeshifterCooldown", (float)30);
 
         var bootWatch = System.Diagnostics.Stopwatch.StartNew();
-        // 役職パックは、役職・初期化・パッチを集めるより前に読む
         TownOfHostL.Modules.Packs.Load();
         PluginModuleInitializerAttribute.InitializeAll();
         long bootInit = bootWatch.ElapsedMilliseconds;
@@ -261,7 +230,6 @@ public partial class Main : BasePlugin
             ExceptionMessage = ex.Message;
             ExceptionMessageIsShown = false;
         }
-        // 役職の分類の表は、全役職クラスの RoleInfo が揃ってから組む (登録で重複が出ても組む)
         TownOfHostL.Core.RoleCatalog.Build();
         long bootRoles = bootWatch.ElapsedMilliseconds;
         TownOfHostL.Logger.Info($"{Application.version}", "AmongUs Version");
@@ -281,21 +249,16 @@ public partial class Main : BasePlugin
         TownOfHostL.Modules.Recording.ScreenRecorder.Init(Config);
         AddComponent<TownOfHostL.Modules.Recording.ScreenRecorderHost>();
 
-        // かくれんぼの間に休ませる仕組みと delegate 型のキャッシュは、TOHL の Harmony を外しても残る別の Harmony に置く
         TownOfHostL.Core.VanillaHideAndSeek.Init(this);
-        // ホストの操作盤 (左下のボタンから開く)
         AddComponent<TownOfHostL.Modules.HostPanel>();
         AddComponent<TownOfHostL.Modules.HostPanelButton>();
         AddComponent<TownOfHostL.Modules.RoleDictionary>();
         AddComponent<TownOfHostL.Modules.ReportWindow>();
-        // TOHL のキー操作の割り当て (本編のキーボード割り当ての画面の横に出す)
         TownOfHostL.Modules.ModHotkeys.Init(Config);
         AddComponent<TownOfHostL.Modules.ModHotkeys.Panel>();
         TownOfHostL.Modules.SpawnEditor.TohlSpawnEditor.Init();
         AddComponent<TownOfHostL.Modules.SpawnEditor.SpawnPinEditor>();
-        // 配信の重ね表示 (観客席・コメントの板・マップ投票)
         AddComponent<TownOfHostL.Modules.Streaming.StreamOverlay>();
-        // 番犬の心拍と、終了の検知
         TownOfHostL.Modules.Watchdog.Init();
         AddComponent<TownOfHostL.Modules.Watchdog>();
         TownOfHostL.Core.Modes.PatchBundleSet.Init(Harmony);
@@ -303,9 +266,7 @@ public partial class Main : BasePlugin
         try { TownOfHostL.Core.Modes.PatchBundleSet.Apply(TownOfHostL.Core.Modes.ModeCatalog.Standard.LiveBundles); }
         finally { TownOfHostL.Core.Modes.DeferredPatches.Enabled = false; }
         TownOfHostL.Logger.Info($"init={bootInit}ms roles={bootRoles - bootInit}ms rest={bootWatch.ElapsedMilliseconds - bootRoles}ms", "BootTime");
-        // まとめて保存する設定を、終了前に書き切る
         Application.quitting += new Action(TownOfHostL.Modules.OptionSaver.Flush);
-        // ログは最後に閉じる (ほかの終了処理のログも残す)
         Application.quitting += new Action(TownOfHostL.Modules.LogStore.Stop);
     }
 }
@@ -354,9 +315,7 @@ public enum CustomDeathReason
     MagicC,
     // 妖狐 (Nebula) の餓死
     Starved,
-    // NGワーダーの言葉を言った
     NgWord,
-    //セイレーンに誘われた部屋へ間に合わなかった
     Drowning,
 
     Win,

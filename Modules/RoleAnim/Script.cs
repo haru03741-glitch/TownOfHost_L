@@ -5,7 +5,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules.RoleAnim;
 
-/// <summary>1 つの役職の台本。「出る人 | メモ = 動き ; 動き | …」の 1 行 (書き方は packs/ANIM/scripts.txt の頭)</summary>
 internal sealed class Script
 {
     internal sealed record Step(string[][][] Groups);
@@ -19,13 +18,11 @@ internal sealed class Script
     {
         lines ??= Art.ReadText("scripts.txt").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')
             .Select(l => (l, at: l.IndexOf(':'))).Where(x => x.at > 0).GroupBy(x => x.l[..x.at].Trim()).ToDictionary(g => g.Key, g => g.Last().l[(g.Last().at + 1)..]);
-        // ほかの人のパックは、lang.json の「役職名Anim」に台本を書ける
         var own = role + "Anim";
         if (Translator.HasString(own) && Parse(Translator.GetString(own)) is { } mine) return mine;
         var name = role.ToString();
         for (int hop = 0; hop < 4 && lines.TryGetValue(name, out var text); hop++)
         {
-            // 「=役職名」は、その役職と同じ
             if (text.TrimStart().StartsWith('=')) { name = text.Trim()[1..].Trim(); continue; }
             if (Parse(text) is { } found) return found;
             break;

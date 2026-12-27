@@ -244,7 +244,7 @@ public sealed class Strawdoll : PortedRole, IKiller, IUsePhantomButton
 
     public override void OnLeftPlayer(PlayerControl player)
     {
-        if (Target == null) return; //null対策
+        if (Target == null) return;
         if (player.PlayerId == Target.PlayerId && player?.PlayerId.GetPlayerState().IsDead == false)
         {
             Target = null;
@@ -254,7 +254,6 @@ public sealed class Strawdoll : PortedRole, IKiller, IUsePhantomButton
 
             if (!AmongUsClient.Instance.AmHost) return;
 
-            //ターゲット切断時の仕様どうしましょう。
             Player.RpcShapeshift(Player, false);
             Player.RpcSnapTo(ShapePosition);
             if (IsTpToVent && Ventid > -1)

@@ -53,7 +53,6 @@ public sealed class Mafia : RoleBase, IImpostor
     {
         if (PlayerState.AllPlayerStates == null) return false;
         if (OptionCanKillDay.GetInt() > 0 && MeetingStates.Day > OptionCanKillDay.GetInt()) return true;
-        //マフィアを除いた生きているインポスターの人数  Number of Living Impostors excluding mafia
         int livingImpostorsNum = 0;
         foreach (var pc in Main.AllAlivePlayerControls)
         {

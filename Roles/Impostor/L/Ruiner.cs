@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// ルイーナー: 決めた数キルすると、会議で自分に投票して「ルーイン」できる (会議をすぐ終わらせる)。
-// 決めた数のキルにつき 1 回 (使うまではキルを数えない)。使うと次のターンのキルクールが長くなる。
 public sealed class Ruiner : RoleBase, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -90,7 +88,6 @@ public sealed class Ruiner : RoleBase, IImpostor
         AddKill();
     }
 
-    // 使うまではキルを数えない
     private void AddKill()
     {
         if (charged) return;
@@ -133,7 +130,6 @@ public sealed class Ruiner : RoleBase, IImpostor
         return false;
     }
 
-    // 会議明けの処理は追放の演出より前にも呼ばれ、そこで入れたキルクールは演出の後に客の画面で 10 秒に戻る。湧いた後に入れる
     public override void OnSpawn(bool initialState = false)
     {
         if (!usedThisMeeting) return;

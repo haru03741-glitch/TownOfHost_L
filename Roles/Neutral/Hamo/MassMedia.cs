@@ -101,14 +101,12 @@ public sealed class MassMedia : PortedRole, IKiller, IKillFlashSeeable
         var target = Utils.GetPlayerById(Targetid);
         if (target == null) return;
 
-        //範囲
         Vector2 GSpos = player.transform.position;
         var Mieruhani = Main.DefaultCrewmateVision;
         if (player.Is(CustomRoles.AddLight)) Mieruhani = Main.DefaultImpostorVision;
         if (player.Is(CustomRoles.Sunglasses)) Mieruhani = Mathf.Max(0f, Mieruhani - Sunglasses.SubCrewmateVision);
 
         Mieruhani *= 6.5f;
-        //position
         float HitoDistance = Vector2.Distance(GSpos, target.transform.position);
         if (!target.IsAlive())
         {
@@ -116,7 +114,7 @@ public sealed class MassMedia : PortedRole, IKiller, IKillFlashSeeable
             Mieruhani *= 0.4f;
         }
 
-        if (HitoDistance <= Mieruhani)//更新があるなら～
+        if (HitoDistance <= Mieruhani)
         {
             if (!IsBlackOut)
             {
@@ -164,7 +162,7 @@ public sealed class MassMedia : PortedRole, IKiller, IKillFlashSeeable
             TargetArrow.Add(Player.PlayerId, target.PlayerId);
         }
     }
-    public void TageKillCh(MurderInfo info)//こぉれは特ダネだぁ!!
+    public void TageKillCh(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
 
@@ -189,7 +187,6 @@ public sealed class MassMedia : PortedRole, IKiller, IKillFlashSeeable
                 GuessMode = true;
             }
         }
-        //リセット
         if (MeetingTargetReset || !Utils.GetPlayerById(Targetid).IsAlive())
         {
             TargetArrow.Remove(Player.PlayerId, Targetid);
@@ -243,14 +240,12 @@ public sealed class MassMedia : PortedRole, IKiller, IKillFlashSeeable
             }
             if (votedForId == Guees)
             {
-                //勝利判定
                 Win = true;
                 MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, Player.PlayerId);
                 return true;
             }
             else
             {
-                //違うなら消えてもらおうか。
                 MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, Player.PlayerId);
                 MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Misfire, Player.PlayerId);
 

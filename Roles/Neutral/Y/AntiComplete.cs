@@ -80,7 +80,7 @@ public sealed class AntiComplete : RoleBase
     {
         (var killer, var target) = info.AttemptTuple;
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
-        if (GuardCount <= 0) return true;//普通にキル
+        if (GuardCount <= 0) return true;
 
         killer.RpcProtectedMurderPlayer(target);
         target.RpcProtectedMurderPlayer(target);
@@ -100,7 +100,6 @@ public sealed class AntiComplete : RoleBase
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
         if (seer.Is(CustomRoles.AntiComplete) && KnowOption && seer.GetPlayerTaskState().IsTaskFinished && seer != seen)
@@ -117,9 +116,7 @@ public sealed class AntiComplete : RoleBase
     {
         if (!isForMeeting || !Player.IsAlive() || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return Translator.GetString("AbilityVote").Color(RoleInfo.RoleColor);
@@ -127,7 +124,6 @@ public sealed class AntiComplete : RoleBase
 
     public override string GetProgressText(bool comms = false) => ColorString(GuardCount > 0 ? RoleInfo.RoleColor : Color.gray, $"〔{GuardCount}〕");
 
-    // 自投票で能力のモードに入り、次に投票した相手に能力を使う (モードでない時の投票はふつうの投票)
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -143,33 +139,29 @@ public sealed class AntiComplete : RoleBase
     {
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
         var baseVote = (votedForId, numVotes, doVote);
-        // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)
         if (isIntentional && voterId == Player.PlayerId)
         {
             var armed = abilityArmed;
             abilityArmed = false;
             if (!armed) return baseVote;
         }
-        if (!isIntentional                          // 本人が選んでいない票 (天秤会議の強制の票など)
-            || voterId != Player.PlayerId              // 投票者がアンチコンプ自身でない
-            || sourceVotedForId == Player.PlayerId  // 投票先がアンチコンプ自身(自投票)
-            || sourceVotedForId >= 253              // 投票先がスキップ253/無投票254
-            || !Player.IsAlive())                   // アンチコンプ自身が死亡
+        if (!isIntentional
+            || voterId != Player.PlayerId
+            || sourceVotedForId == Player.PlayerId
+            || sourceVotedForId >= 253
+            || !Player.IsAlive())
         {
-            return baseVote;                        // 変更なしで返す
+            return baseVote;
         }
         
-        // 今までに行われた投票をすべて削除し，特定の投票先に1票投じられた状態で会議を強制終了
-        // 投票者 = アンチコンプ自身  exiled = 投票先  アンチコンプ処理
         MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, sourceVotedForId, true);
 
         var taskState = PlayerState.GetByPlayerId(sourceVotedForId).GetTaskState();
-        if (taskState.IsTaskFinished)   // 投票先がタスク完了している
+        if (taskState.IsTaskFinished)
             MyState.DeathReason = CustomDeathReason.Win;
-        else                            // タスク未完了/タスク未所持
+        else
             MyState.DeathReason = CustomDeathReason.Suicide;
 
-        // 変更後の投票先 = 自身  変更後の票数 = 1  投票カウント = しない
         return (voterId, numVotes, false);
     }
 

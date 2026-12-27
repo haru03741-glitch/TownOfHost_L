@@ -8,9 +8,6 @@ using TownOfHostL.Core.Modes;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ログファイルの読み口。この起動のログ (LogStore) を読み、作れなかった時だけ BepInEx の LogOutput.log を読む。
-/// </summary>
 public static class LogFile
 {
     private static string fallbackPath => $"{Environment.CurrentDirectory}/BepInEx/LogOutput.log";
@@ -18,7 +15,6 @@ public static class LogFile
     private static BepInEx.Logging.DiskLogListener FindListener()
         => BepInEx.Logging.Logger.Listeners.OfType<BepInEx.Logging.DiskLogListener>().FirstOrDefault();
 
-    /// <summary>BepInEx が今書いている LogOutput.log のパス。LogOutput.log を書けずに LogOutput.log.1 などへ書いている時 (ほかの道具が開いたままの時など) もそちらを返す。</summary>
     public static string BepInExPath
     {
         get
@@ -26,7 +22,6 @@ public static class LogFile
             try
             {
                 var writer = FindListener()?.LogWriter;
-                // BepInEx は書き手を TextWriter.Synchronized で包むので、中の StreamWriter を取り出す
                 if (writer != null && writer is not StreamWriter)
                     writer = writer.GetType().GetField("_out", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(writer) as TextWriter ?? writer;
                 if (writer is StreamWriter { BaseStream: FileStream fs }) return fs.Name;
@@ -36,7 +31,6 @@ public static class LogFile
         }
     }
 
-    /// <summary>読むログファイル (この起動のログ。作れなかった時は LogOutput.log)。</summary>
     public static string CurrentPath => LogStore.CurrentPath ?? BepInExPath;
 
     public static void Flush()
@@ -47,7 +41,6 @@ public static class LogFile
         LogStore.Flush(wait: true);
     }
 
-    /// <summary>今の書き出し済みの位置。試合の始まりを控えるのに使う。待たないので、溜まっている分だけ手前になる (切り出しが少し前から始まるだけ)。</summary>
     public static long Position
     {
         get
@@ -58,7 +51,6 @@ public static class LogFile
         }
     }
 
-    /// <summary>offset から末尾までを destPath へ写す。書き込み中のファイルなので共有で開く。</summary>
     public static void CopyTail(long offset, string destPath, string header)
     {
         Flush();
@@ -75,7 +67,6 @@ public static class LogFile
     }
 }
 
-/// <summary>試合ごとのログの切り出し。試合開始でファイルの位置を控えるだけなので、試合中の費用は無い。</summary>
 public static class GameLogMark
 {
     public static int SessionId { get; private set; }
@@ -89,14 +80,12 @@ public static class GameLogMark
         StartedAt = DateTime.Now;
     }
 
-    /// <summary>最後に始まった試合からのログを保存してフォルダを開く。まだ試合をしていなければ false。</summary>
     public static bool Dump()
     {
         if (Offset < 0) return false;
         var folder = Utils.GetLogFolder();
         string t = DateTime.Now.ToString("yyyy-MM-dd_HH.mm.ss");
         string stem = $"{folder.FullName}/TownOfHost-v{Main.PluginVersion}-{t}-game{SessionId}";
-        // 同じ秒に続けて打つと名前が重なり、CreateNew が IOException になるので番号を足す
         string path = $"{stem}.log";
         for (int n = 2; File.Exists(path); n++) path = $"{stem}-{n}.log";
         string header =
@@ -108,7 +97,6 @@ public static class GameLogMark
     }
 }
 
-/// <summary>開発者用のチャットコマンド。どれも自分の画面とログにだけ書き、通信はしない。</summary>
 public static class DevCommands
 {
     private static void Reply(ChatCommandContext c, string text)
@@ -142,7 +130,6 @@ public static class DevCommands
         Utils.DumpLog();
     }
 
-    /// <summary>/log [list | detail | ingame | &lt;tag&gt; on|off|game]</summary>
     public static void LogCommand(ChatCommandContext c)
     {
         if (!RequireDeveloper(c)) return;
@@ -166,7 +153,6 @@ public static class DevCommands
                 Reply(c, $"全ログを画面にも出す: {(Logger.isAlsoInGame ? "ON" : "OFF")}");
                 return;
         }
-        // タグは大文字小文字を区別するので、打ち間違いは止めているタグの中から拾い直す
         string tag = Logger.disableList.FirstOrDefault(t => string.Equals(t, sub, StringComparison.OrdinalIgnoreCase)) ?? sub;
         switch (c.Arg(2).ToLowerInvariant())
         {
@@ -219,7 +205,6 @@ public static class DevCommands
         }
     }
 
-    /// <summary>不具合報告の時に今の状態を 1 回の書き込みで残す。</summary>
     public static string BuildStateDump()
     {
         var sb = new StringBuilder(1024);

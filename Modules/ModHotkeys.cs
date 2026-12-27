@@ -8,11 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// TOHL のキー操作 (廃村・会議の強制終了など) を、好きなキーの組み合わせに変えられるようにする。
-/// 1 つの操作に組み合わせを 2 つまで (例: Shift + L と F7) 持てる。設定は BepInEx の設定ファイル (Hotkeys) に残る。
-/// 変える画面は本編の「キーボード割り当て」の画面を開いている間、その横に出す
-/// </summary>
 public static class ModHotkeys
 {
     public sealed class Hotkey
@@ -32,10 +27,8 @@ public static class ModHotkeys
 
         public string Name => GetString("Hotkey." + Id);
 
-        /// <summary>知らせに出す時の 1 つ目の組み合わせ (無ければ "-")</summary>
         public string Label() => Combos.Length == 0 ? "-" : Display(Combos[0]);
 
-        /// <summary>このフレームで組み合わせのどれかが押されたか</summary>
         public bool Down()
         {
             if (Recording != null) return false;
@@ -50,7 +43,6 @@ public static class ModHotkeys
         }
     }
 
-    // ---- 操作の一覧 (既定のキーは今までのままにする) ----
     public static readonly Hotkey Abandon = new("Abandon", "Return+LeftShift+L", true);
     public static readonly Hotkey EndMeeting = new("EndMeeting", "Return+LeftShift+M", true);
     public static readonly Hotkey ReportSelf = new("ReportSelf", "Return+RightShift+M", true);
@@ -68,11 +60,12 @@ public static class ModHotkeys
     public static readonly Hotkey OpenFolder = new("OpenFolder", "F10", false);
     public static readonly Hotkey Record = new("Record", "F9", false);
     public static readonly Hotkey SaveReplay = new("SaveReplay", "F8", false);
+    public static readonly Hotkey UseAbility = new("UseAbility", "G", false);
 
     public static readonly Hotkey[] All =
     {
         Abandon, EndMeeting, ReportSelf, ExileSelf, ShowChat, KillFlash, ShowSettings, ShowSettingsHelp, ResetOptions,
-        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay,
+        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay, UseAbility,
     };
 
     public static void Init(ConfigFile config)
@@ -84,8 +77,6 @@ public static class ModHotkeys
             if (h.Combos.Length == 0 && h.Entry.Value.Trim().Length > 0 && h.Entry.Value.Trim() != "None") h.Combos = Parse(h.Default);
         }
     }
-
-    // ---- 組み合わせの判定 ----
 
     static readonly KeyCode[][] Modifiers =
     {
@@ -114,8 +105,6 @@ public static class ModHotkeys
         return Input.GetKeyDown(Modifiers[g][0]) || Input.GetKeyDown(Modifiers[g][1]);
     }
 
-    // 組み合わせのキーが全部押されていて、そのどれかがこのフレームで押され、組み合わせに無い Shift・Ctrl・Alt は押されていない。
-    // 左右の Shift などは、両方の側が同じ組み合わせの中で使い分けられている時 (右 Shift + Enter + M など、他の操作と同じキーの時) だけ区別する
     static bool ComboDown(KeyCode[] combo)
     {
         if (combo.Length == 0) return false;
@@ -135,7 +124,6 @@ public static class ModHotkeys
         return true;
     }
 
-    // 同じキーで左右の Shift などだけが違う組み合わせが他の操作にあれば、左右を区別する
     static bool NeedsExactSide(KeyCode[] combo)
     {
         var plain = Plain(combo);
@@ -148,8 +136,6 @@ public static class ModHotkeys
 
     static string Plain(KeyCode[] combo)
         => string.Join("+", combo.Select(k => ModGroup(k) is var g && g >= 0 ? "M" + g : k.ToString()).OrderBy(x => x));
-
-    // ---- 文字との行き来 (設定ファイル: "LeftShift+L | F7") ----
 
     public static KeyCode[][] Parse(string text)
     {
@@ -186,9 +172,6 @@ public static class ModHotkeys
         _ => k.ToString(),
     };
 
-    // ---- 組み合わせを押して覚える ----
-
-    /// <summary>今キーを覚えている操作 (無ければ null)。この間は TOHL のキー操作を受け付けない</summary>
     public static Hotkey Recording { get; private set; }
     static int recordingSlot;
     static readonly List<KeyCode> held = new();
@@ -208,7 +191,6 @@ public static class ModHotkeys
         held.Clear();
     }
 
-    // 押している間に増えたキーを集め、全部離した時に 1 つの組み合わせとして決める。Esc でやめる・Backspace で消す
     static void UpdateRecording()
     {
         if (Recording == null) return;
@@ -223,7 +205,6 @@ public static class ModHotkeys
             if (Input.GetKeyDown(k) && !held.Contains(k) && held.Count < 4) held.Add(k);
         if (held.Count > 0 && !held.Any(Input.GetKey))
         {
-            // Shift などだけの組み合わせは使わせない (文字の入力や他の操作とぶつかる)
             if (held.Any(k => ModGroup(k) < 0)) SetSlot(Recording, recordingSlot, held.ToArray());
             CancelRecording();
         }
@@ -245,7 +226,6 @@ public static class ModHotkeys
         foreach (var h in All) h.Set(Parse(h.Default));
     }
 
-    /// <summary>同じ組み合わせを使っている他の操作 (重なりの注意を出す)</summary>
     static Hotkey ConflictOf(Hotkey h, KeyCode[] combo)
     {
         if (combo == null) return null;
@@ -258,8 +238,6 @@ public static class ModHotkeys
         }
         return null;
     }
-
-    // ---- 画面 (本編のキーボード割り当ての画面の横に出す) ----
 
     public static bool ForceOpen;
 
@@ -302,7 +280,6 @@ public static class ModHotkeys
         {
             if (sBox != null && Mathf.Approximately(scale, lastScale) && bg) return;
             lastScale = scale;
-            // 色の絵は大きさに関係しないので 1 回だけ作る (大きさが変わるたびに作ると古い方が残る)
             if (!bg) bg = Solid(new Color(0.08f, 0.09f, 0.12f, 0.96f));
             if (!keyBg) keyBg = Solid(new Color(0.22f, 0.25f, 0.32f, 1f));
             if (!keyOnBg) keyOnBg = Solid(new Color(0.95f, 0.75f, 0.2f, 1f));

@@ -24,13 +24,8 @@ namespace TownOfHostL
         public static TextMeshPro HideName;
         private static PassiveButton cancelButton;
 
-        /// <summary>
-        /// 開始ボタンの役職の予約の表示は、通常モードの束だけが書き直す。本編のかくれんぼへ休む時に隠す
-        /// (開始ボタンの残り時間・警告はホストの束にあり、どのモードでも書き直す)
-        /// </summary>
         public static void ResetLobbyUiForSuspend(GameStartManager instance) => StartRoleLabel.Hide();
 
-        /// <summary>他の人の部屋から戻った時 (ホストの束が外れていた間に作られたロビー) なら、Start の後置で足す物を今のロビーに足す。</summary>
         public static void EnsureLobbyUi(GameStartManager instance)
         {
             if (instance == null) return;
@@ -46,15 +41,12 @@ namespace TownOfHostL
         [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
         public class GameStartManagerStartPatch
         {
-            // 取り消しのボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ロビーに入るたびに変えると、変えた分が残る)。
-            // __instance を捕まえると前のロビーの GameStartManager がずっと残るので、押された時の物を引く
             private static UnityEngine.Events.UnityAction cancelAction;
             private static UnityEngine.Events.UnityAction CancelAction => cancelAction ??= (Action)(() => { if (GameStartManager.InstanceExists) GameStartManager.Instance.ResetStartState(); });
 
             public static void Postfix(GameStartManager __instance)
             {
                 if (__instance == null) return;
-                // 本編の最低人数 (4 人) を外す。本編のかくれんぼでは、鬼の数の絞り (VanillaHnsRules) も合わせて外している
                 __instance.MinPlayers = 1;
                 if (__instance.GameRoomNameCode == null) return;
                 try
@@ -128,7 +120,6 @@ namespace TownOfHostL
             {
                 try
                 {
-                    // フリープレイではロビー用の表示が無い (毎フレーム例外を出さない)
                     if (__instance == null || __instance.GameRoomNameCode == null) return;
 
                     if (DataManager.Settings.Gameplay.StreamerMode)
@@ -159,8 +150,6 @@ namespace TownOfHostL
                     string warningMessage = "";
                     if (AmongUsClient.Instance.AmHost)
                     {
-                        // 客の TOHL は客の間ホストの処理を外して本編の客のまま動くので、版が違っても開始を止めない
-                        // 名前の判定は名前が変わった時だけ (毎フレーム 8 本の正規表現を回さない)
                         var hostName = AmongUsClient.Instance.PlayerPrefab?.GetRealName();
                         if (!string.Equals(hostName, checkedHostName, StringComparison.Ordinal))
                         {
@@ -199,7 +188,6 @@ namespace TownOfHostL
 
                     if (__instance.StartButton != null && __instance.StartButton.buttonText != null)
                     {
-                        // 自動スタートが ON なら、時間の下に自動スタートまでの残りを小さく出す
                         var auto = AutoProgress.AutoStartLine();
                         TextWriteCache.SetText(__instance.StartButton.buttonText, GetString("Start") + countDown
                             + (auto != null ? $"\n<size=45%>{auto}</size>" : ""));
@@ -232,14 +220,9 @@ namespace TownOfHostL
                 }
             }
 
-            /// <summary>
-            /// 秒読みを始める前の準備 (止める検査・ランダムマップ・試合の間だけの設定の写し)。開始ボタンのほか、
-            /// 秒読みへ直接入る自動スタート (AutoProgress・ReadyCheck) もここを通す。止める検査に当たったら false
-            /// </summary>
             public static bool PrepareStart()
             {
                 TownOfHostL.Modules.SettingRewind.Take();
-                // 配信の視聴者のマップ投票で決めた時 (自動スタートの秒読みの頭で決める) は、ランダムマップで上書きしない
                 if (!TownOfHostL.Modules.Streaming.MapVote.Decided) SelectRandomMap();
 
                 var invalidColor = Main.AllPlayerControls.Where(p => p.Data.DefaultOutfit.ColorId < 0 || Palette.PlayerColors.Length <= p.Data.DefaultOutfit.ColorId);
@@ -260,15 +243,12 @@ namespace TownOfHostL
                     return false;
                 }
 
-                // 人数の検査は警告を出すだけ。役職の判定が例外を出しても、ここから先の開始の準備 (設定の写しなど) を飛ばさない
                 try { RoleAssignManager.CheckRoleCount(); }
                 catch (Exception ex) { Logger.Exception(ex, "CheckRoleCount"); }
 
-                // 配信の視聴者のマップ投票はランダムマップより優先する。止める検査を通った後で決める (止まった時に票だけ消えないように)。設定は下でまとめて送る
                 TownOfHostL.Modules.Streaming.MapVote.ApplyAtGameStart();
                 TownOfHostL.Modules.Streaming.MapVote.EndStart();
 
-                // ここから先の書き換え (変身のクール 0 など) は試合の間だけの写しへ入れ、部屋の設定の器には書かない
                 RoomOptions.Enter();
                 if (Main.NormalOptions != null)
                 {
@@ -317,11 +297,9 @@ namespace TownOfHostL
         {
             public static void Prefix(bool __runOriginal)
             {
-                // 自動スタートの秒読みを続ける時 (AutoProgress が取り消しを止めた時) は、試合用の設定も投票の印もそのまま
                 if (!__runOriginal) return;
                 try
                 {
-                    // 秒読みを取り消したら、自動スタートで決めたマップの投票の印も外す
                     TownOfHostL.Modules.Streaming.MapVote.EndStart();
                     if (GameStates.IsCountDown)
                     {
@@ -362,7 +340,6 @@ namespace TownOfHostL
             {
                 try
                 {
-                    // ランダムのアサイン・人数ごとの構成で決めた数があれば、本編の「インポスター数」よりそちらを使う
                     __result = TownOfHostL.Roles.RoleAssignManager.ImpostorCountOverride ?? Main.NormalOptions.NumImpostors;
                     return false;
                 }

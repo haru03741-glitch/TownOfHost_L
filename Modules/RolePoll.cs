@@ -10,13 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職アンケート。運営が Discord の /poll roles で作り、「ゲームでも答える」を ON にした物だけ、部屋の中で /rolepoll で答えられる。
-/// ・票は Discord のボタンと同じ所に入る (ゲームの票はフレンドコードで 1 人 1 役職 1 票。フレンドコードが無い人は答えられない)
-/// ・TOHL を入れていない人も、ホストが TOHL なら答えられる (ホストが代わりに鯖へ送る。/survey と同じ確かめ方)
-/// 使い方: /rolepoll (一覧)・/rolepoll 番号 (役職の一覧)・/rolepoll 番号 3+ 5- 7? 9x (3 ほしい・5 いらない・7 どっちでも・9 取り消し)
-///        番号は「3,4,5+」でまとめられる。受付中が 1 つだけなら アンケートの番号は省ける
-/// </summary>
 public static class RolePoll
 {
     private const string Tag = "RolePoll";
@@ -29,7 +22,6 @@ public static class RolePoll
         public int Id, Voters;
         public string Title = "", Desc = "";
         public bool Neutral;
-        /// <summary>リストラの役職アンケート (残す / 消す)</summary>
         public bool Cut;
         public long Until;
         public List<Role> Roles = new();
@@ -115,7 +107,6 @@ public static class RolePoll
         return sb.ToString();
     }
 
-    /// <summary>まだ答えていない役職: 「あと 3 個: 2, 5, 9」 (多い時は前の 25 個)。全部答えていればお礼</summary>
     static string Unanswered(Poll p)
     {
         var left = Enumerable.Range(0, p.Roles.Count).Where(i => !p.Mine.ContainsKey(i)).ToList();
@@ -139,11 +130,9 @@ public static class RolePoll
         return sb.ToString();
     }
 
-    /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(PlayerControl.LocalPlayer)), null, msg => RunOnMain(() => HostNote.Post(msg)));
 
-    /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
     {
         var to = c.Player.PlayerId;
@@ -151,7 +140,6 @@ public static class RolePoll
             msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("RolePoll.Header"), sendTo: to)));
     }
 
-    // 通信の後はワーカーのスレッドなので、ゲームの物に触る返事はメインスレッドへ戻す
     static readonly System.Collections.Concurrent.ConcurrentQueue<Action> mainQueue = new();
     static void RunOnMain(Action a) => mainQueue.Enqueue(a);
     [HarmonyLib.HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
@@ -167,7 +155,6 @@ public static class RolePoll
         }
     }
 
-    // 「3+」「+3」「3,4-」「5?」「7x」「3ほしい」の形。値: w ほしい・n いらない・m どっちでも・x 取り消し
     static readonly Regex VoteWord = new(@"^(?<pre>[+\-?x×])?(?<nums>\d+(?:[,、，]\d+)*)(?<post>[+\-?x×]|ほしい|いらない|どっちでも|取り消し|とりけし)?$", RegexOptions.Compiled);
     static string ValueOf(string s) => s switch
     {
@@ -195,7 +182,6 @@ public static class RolePoll
             var first = words[0].TrimStart('#');
             if (!(first.Length > 0 && first.All(char.IsDigit) && int.TryParse(first, out var id)))
             {
-                // アンケートの番号を省いた時: 受付中が 1 つだけなら、それへの答えとみなす
                 if (polls.Count != 1 || !LooksLikeVote(words[0])) { reply(GetString("RolePoll.NeedNumber") + "\n" + ListText(polls)); return; }
                 id = polls[0].Id;
                 words = new[] { id.ToString() }.Concat(words).ToArray();
@@ -210,7 +196,6 @@ public static class RolePoll
                 var m = VoteWord.Match(w);
                 var pre = m.Groups["pre"].Success ? m.Groups["pre"].Value : "";
                 var post = m.Groups["post"].Success ? m.Groups["post"].Value : "";
-                // 頭と後ろのどちらか片方にだけ印がある物
                 if (!m.Success || (pre.Length > 0) == (post.Length > 0)) { reply(string.Format(GetString("RolePoll.BadWord"), w) + "\n" + HowTo(p)); return; }
                 var val = ValueOf(pre.Length > 0 ? pre : post);
                 if (val == "m" && !p.Neutral) { reply(GetString("RolePoll.NoNeutral") + "\n" + HowTo(p)); return; }

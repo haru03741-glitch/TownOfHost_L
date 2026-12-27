@@ -12,17 +12,6 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// おまかせのプリセット: 役職と人数ごとの構成を、バランスよく自動で組む (サイトの「プリセット作成」の「おまかせ」と同じ考え方。web/app.js の autoPreset)。
-/// ・方針: バランス (ふつう)・かんたん (はじめての人が多い部屋。設定の少ない役職・ニュートラル少なめ)・わいわい (ニュートラルと属性多め)
-/// ・作る: 役職の出現率を全部 0 にしてから、陣営ごとに決まった数の役職を選んで 100% (最大数 1) にする。
-///   「人数ごとの構成」を ON にし、3〜15 人の陣営の人数を方針の表で入れる (インポスターの数もこれで決まる)。ほかの設定はそのまま
-/// ・整える: 今の役職はそのまま、人数ごとの構成を方針の表にし、足りない陣営に役職を足し、勝率がとびぬけた役職を外し、最大数を 1 にする
-/// ・役職の選び方: 鯖の役職の勝率 (GET /web/rolestats の通常モード) で、陣営の平均に近い役職ほど選ばれやすい。勝率が取れなければ同じ重さ
-/// ・毎試合入れ替え: ON にすると、試合が終わってロビーへ戻るたびに、方針はそのまま役職を選び直す
-/// ・変える前の設定は覚えておき「戻す」で戻せる。変える前にプリセットのバックアップも作る (PresetBackup)
-/// 方針と毎試合入れ替えは TOHL_DATA/autopreset.txt に残す
-/// </summary>
 public static class AutoPreset
 {
     private const string Tag = "AutoPreset";
@@ -65,9 +54,6 @@ public static class AutoPreset
         catch (Exception e) { Logger.Warn($"おまかせの設定を残せません: {e.Message}", Tag); }
     }
 
-    // ---- 方針ごとの数 ----
-
-    /// <summary>人数 n の時の陣営の人数 (インポスター・マッド・ニュートラル)。クルーの役職は残りから</summary>
     public static (int imp, int mad, int neu) Teams(int n, Style s)
     {
         int imp = n <= 6 ? 1 : n <= 10 ? 2 : 3;
@@ -90,7 +76,6 @@ public static class AutoPreset
         return (imp, mad, neu);
     }
 
-    /// <summary>クルーの役職の最少と最多 (残りの人数 rest から)</summary>
     public static (int min, int max) CrewRange(int rest, Style s) => s switch
     {
         Style.Easy => (rest / 3, Math.Max(rest / 3, rest * 2 / 3)),
@@ -98,7 +83,6 @@ public static class AutoPreset
         _ => (rest / 2, rest),
     };
 
-    /// <summary>陣営ごとに選ぶ役職の数 (人数より多めに選び、試合ごとに違う役職が出るようにする)</summary>
     static int PoolSize(CustomRoleTypes t, Style s) => (t, s) switch
     {
         (CustomRoleTypes.Impostor, Style.Easy) => 3,
@@ -115,15 +99,12 @@ public static class AutoPreset
         _ => 10,
     };
 
-    // 属性: (良い属性の数, 悪い属性の数, 出現率の目盛り (10% 刻み))
     static (int buff, int debuff, int chance) AddOns(Style s) => s switch
     {
         Style.Easy => (0, 0, 0),
         Style.Party => (3, 2, 4),
         _ => (1, 1, 2),
     };
-
-    // ---- 役職の候補 ----
 
     sealed class Cand
     {
@@ -147,7 +128,6 @@ public static class AutoPreset
 
     static bool InStandard(OptionItem o) => o != null && !o.IsHidden && (o.EnabledCondition?.Invoke() ?? true) && (o.GameMode == CustomGameMode.Standard || o.GameMode == CustomGameMode.All);
 
-    /// <summary>おまかせで選べる役職 (通常モードで出る・本編そのままの役職と組の役職は入れない)</summary>
     static List<Cand> Candidates(Style s)
     {
         var list = new List<Cand>();
@@ -170,7 +150,6 @@ public static class AutoPreset
         return list;
     }
 
-    // 勝率から重さを付ける。陣営の平均に近いほど重い (かんたんは設定の少ない役職も重くする)
     static void Weigh(List<Cand> list, Style s)
     {
         var st = Stats;
@@ -214,14 +193,11 @@ public static class AutoPreset
         return got;
     }
 
-    // ---- 勝率 (鯖から 1 回だけ取る) ----
-
     static Dictionary<string, (int g, int w)> stats;
     static bool fetching;
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
     static Dictionary<string, (int g, int w)> Stats { get { FetchStats(); return stats; } }
 
-    /// <summary>勝率をまだ取っていなければ取りに行く (プリセットの頁を開いた時にも呼ぶ)</summary>
     public static void FetchStats()
     {
         if (stats != null || fetching || !BugReport.SendsToDeveloper) return;
@@ -243,8 +219,6 @@ public static class AutoPreset
             finally { fetching = false; }
         });
     }
-
-    // ---- 作る・整える・戻す ----
 
     static Dictionary<string, int> undo;
     public static bool CanUndo => undo != null;
@@ -287,7 +261,6 @@ public static class AutoPreset
         var cands = Candidates(s);
         var before = PresetStore.CurrentValues();
         var v = new Dictionary<string, int>(before);
-        // 役職と属性の出現率を全部 0 にしてから選ぶ (組の役職・本編そのままの役職も止める)
         foreach (var (role, opt) in Options.CustomRoleSpawnChances)
             if (InStandard(opt) && opt.Tab is TabGroup.ImpostorRoles or TabGroup.MadmateRoles or TabGroup.CrewmateRoles or TabGroup.NeutralRoles or TabGroup.UnitRoles or TabGroup.Addons or TabGroup.GhostRoles)
                 v[opt.Key] = 0;
@@ -314,7 +287,6 @@ public static class AutoPreset
         return sb.ToString();
     }
 
-    /// <summary>今の役職を残したまま、方針に合わせて整える。知らせの文を返す</summary>
     public static string Rebalance()
     {
         if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
@@ -332,7 +304,6 @@ public static class AutoPreset
         {
             var inTeam = cands.Where(c => !c.AddOn && c.Team == team).ToList();
             var on = inTeam.Where(c => Get(c.Chance) > 0).ToList();
-            // 勝率がとびぬけた役職 (20 試合以上で、陣営の平均から大きく外れる) を外す。ただし必要な数は残す
             int need = PoolSize(team, s);
             foreach (var c in on.Where(c => c.Weight < 0.2 && st != null && st.TryGetValue(c.Role.ToString(), out var x) && x.g >= 20).OrderBy(c => c.Weight).ToList())
             {
@@ -348,7 +319,6 @@ public static class AutoPreset
                 added.AddRange(more);
                 on.AddRange(more);
             }
-            // 同じ役職が何人も出ないように、最大数を 1 にする
             foreach (var c in on)
                 if (c.Count != null && !c.Role.IsFixedCountRole() && Get(c.Count) > 0) { v[c.Count.Key] = 0; capped++; }
         }
@@ -364,7 +334,6 @@ public static class AutoPreset
         return sb.ToString();
     }
 
-    /// <summary>おまかせ・整えるの前の設定へ戻す</summary>
     public static string Undo()
     {
         if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
@@ -373,8 +342,6 @@ public static class AutoPreset
         undo = null;
         return string.Format(Translator.GetString("AutoPreset.Undone"), changed);
     }
-
-    // ---- 毎試合入れ替え: 試合が終わってロビーへ戻った時 ----
 
     static bool pending;
 

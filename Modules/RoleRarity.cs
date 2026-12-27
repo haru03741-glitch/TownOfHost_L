@@ -12,33 +12,20 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職のレアリティのアンケート (試合の後)。
-/// ・ホストは試合の終わりに、その試合で 1 人ずつに付いた役職と属性 (バフ・デバフ) を報告の鯖へ送る (POST /rarity/game・フレンドコードのハッシュごと)
-/// ・ロビーに戻ったら、ホストが 1 人ずつに「あなたの役職はどれぐらいレアだったと思うか」を S・A・B・C で聞く
-///   (/rr で答える。TOHL を入れていない人も、ホストが代わりに鯖へ送る。二つ名の /ti と同じ確かめ方)。Web でも最近の試合の分に答えられる
-/// ・答えは鯖で役職ごとに集計し (1 試合で 1 人 1 回・同じ役職への答えは上書き)、役職の説明の From の下に「レアリティ: A (平均 3.2・12 票)」と出す。
-///   すべての票の平均から段を出す (1 票でもあれば出す・票の無い役職だけ「—」)。答えた時はその場で、ほかの人の票は 2 分ごとに読み直す
-/// 使い方: /rr (さっきの試合の役職と、自分の答え)・/rr A C (上から順に)・/rr 2 S (2 番だけ)
-/// フレンドコードの無い人 (ゲスト・空・取れない人) は投票できない (聞かない・/rr も断る。鯖も断る)
-/// </summary>
 public static class RoleRarity
 {
     private const string Tag = "RoleRarity";
     static readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(8) };
     static string BaseUrl => BugReport.SendsToDeveloper ? BugReport.RelayUrl : "";
     static readonly string[] Grades = { "S", "A", "B", "C" };
-    /// <summary>鯖と同じ形のフレンドコード (名前#4 桁) か。ゲストや空は false</summary>
     static bool HasFriendCode(string fc) => !string.IsNullOrEmpty(fc) && System.Text.RegularExpressions.Regex.IsMatch(fc, @"^[a-z0-9]{2,16}#\d{4}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     static readonly Dictionary<string, string> GradeColor = new() { ["S"] = "#ffcf4d", ["A"] = "#c48bff", ["B"] = "#6fb6ff", ["C"] = "#b8c0cc" };
 
-    // ================= 集計の控え (役職の説明に出す) =================
     sealed class Stat { public string Grade = ""; public int Votes; public double Avg; }
     static volatile Dictionary<string, Stat> stats = new();
     static float nextFetch;
     static bool fetching;
 
-    /// <summary>役職の説明 (Utils.FromLine) に足す 1 行。鯖を使わない時・まだ読んでいない時は空</summary>
     public static string Line(CustomRoles role)
     {
         if (BaseUrl.Length == 0) return "";
@@ -78,7 +65,6 @@ public static class RoleRarity
         return new Stat { Grade = Array.IndexOf(Grades, g) >= 0 ? g : "", Votes = n, Avg = a };
     }
 
-    /// <summary>答えた返事に入っている、数え直した段を控えに入れる (次の役職の説明からすぐ変わる)</summary>
     static void ApplyStats(JsonElement root)
     {
         if (!root.TryGetProperty("stats", out var st) || st.ValueKind != JsonValueKind.Object) return;
@@ -87,12 +73,10 @@ public static class RoleRarity
         stats = map;
     }
 
-    // ================= 試合の終わり (ホスト・PlayerStats.OnGameEnd から) =================
     sealed class Ask { public byte Id; public List<CustomRoles> Roles; }
     static List<Ask> asks;
     static float askAt;
 
-    /// <summary>keysAtStart は試合の始めに控えた PlayerId → フレンドコード (PlayerStats)</summary>
     public static void OnGameEnd(IReadOnlyDictionary<byte, string> keysAtStart)
     {
         try
@@ -104,7 +88,6 @@ public static class RoleRarity
             var list = new List<Ask>();
             foreach (var pc in Main.AllPlayerControls)
             {
-                // フレンドコードの無い人は入れない (投票できないので聞かない)
                 if (pc == null || !keysAtStart.TryGetValue(pc.PlayerId, out var key) || !HasFriendCode(TitleSystem.NormalizeFriendCode(key))) continue;
                 var state = PlayerState.GetByPlayerId(pc.PlayerId);
                 if (state == null) continue;
@@ -151,7 +134,6 @@ public static class RoleRarity
     static string RoleText(CustomRoles r) => Utils.ColorString(Utils.GetRoleColor(r), Utils.GetRoleName(r))
         + (r.IsBuffAddOn() ? GetString("RoleRarity.Buff") : r.IsDebuffAddOn() ? GetString("RoleRarity.Debuff") : "");
 
-    /// <summary>ロビーに戻ってから、1 人ずつに聞く (ホストの画面が落ち着いてから)</summary>
     static void AskNow()
     {
         var list = asks;
@@ -169,12 +151,9 @@ public static class RoleRarity
         }
     }
 
-    // ================= /rr =================
-    /// <summary>TOHL を入れた人 (ホストも) が自分で打った時</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(PlayerControl.LocalPlayer)), null, msg => RunOnMain(() => HostNote.PostSystem(GetString("RoleRarity.Header"), msg)));
 
-    /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
     {
         var to = c.Player.PlayerId;
@@ -188,12 +167,10 @@ public static class RoleRarity
         {
             if (BaseUrl.Length == 0) { reply(GetString("Title.NoServer")); return; }
             if (!GameStates.IsLobby) { reply(GetString("Title.LobbyOnly")); return; }
-            // フレンドコードの無い人 (ゲスト・空・取れない人) は投票できない
             if (!HasFriendCode(fc)) { reply(GetString("RoleRarity.NoFriendCode")); return; }
             var words = c.Args.Skip(1).SelectMany(w => w.Split(new[] { ' ', ',', '、' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
             var wait = AntiSpam.Check(fc, "rarity", 1.5, 10);
             if (wait > 0) { reply(string.Format(GetString("AntiSpam.Wait"), wait)); return; }
-            // 鍵の読み書きはメインスレッドで (この後はワーカーのスレッド)
             var key = RelayKey.Of(hostFc ?? fc);
 
             var game = await FetchMine(fc).ConfigureAwait(false);
@@ -232,7 +209,6 @@ public static class RoleRarity
         catch (Exception e) { Logger.Warn($"レアリティに答えられない: {e.Message}", Tag); reply(GetString("Title.ServerError")); }
     }
 
-    /// <summary>"A C" (上から順に) か "2 S" / "1 A 3 C" (番号と段)。番号は 0 から。読めなければ null</summary>
     static Dictionary<int, string> ParseVotes(string[] words, int count)
     {
         static string G(string w) { var u = w.Trim().ToUpperInvariant(); return Array.IndexOf(Grades, u) >= 0 ? u : null; }
@@ -289,7 +265,6 @@ public static class RoleRarity
         return sb.ToString();
     }
 
-    // ================= メインスレッドへ戻す・ときどき動く =================
     static readonly ConcurrentQueue<Action> mainQueue = new();
     static void RunOnMain(Action a) => mainQueue.Enqueue(a);
 
@@ -306,7 +281,6 @@ public static class RoleRarity
             try
             {
                 var now = Time.realtimeSinceStartup;
-                // 集計は 2 分ごと (ロビーの間)。自分の答えは返事ですぐ入る
                 if (now >= nextFetch && GameStates.IsLobby && BaseUrl.Length > 0) { nextFetch = now + 120f; FetchStats(); }
                 if (asks != null && GameStates.IsLobby && now >= askAt) AskNow();
             }

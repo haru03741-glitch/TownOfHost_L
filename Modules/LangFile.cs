@@ -6,18 +6,10 @@ using System.Text;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 翻訳ファイル (Resources/Lang/&lt;言語&gt;.jsonc と、遊ぶ人が置く Language/&lt;言語&gt;.jsonc) の読み書き。
-/// 中身は "キー": "訳" の並び。改行のある訳は 1 行ずつの配列 ["1 行目", "2 行目"] でも書ける。
-/// // と /* */ のコメント、最後の , は自由に書いてよい。
-/// tools/lang.ps1 もこのファイルをそのまま読み込んで使うので、ゲームの型には触れない。
-/// </summary>
 public sealed class LangFile
 {
-    /// <summary>訳の元になる言語。キーの一覧・並び・見出しはこのファイルに合わせる。</summary>
     public const string Master = "ja_JP";
 
-    /// <summary>ファイル名と、本編の SupportedLangs の番号。ここにある言語はファイルを置くだけで増やせる。</summary>
     public static readonly (string Code, int Id)[] Languages =
     {
         ("en_US", 0), ("es_419", 1), ("pt_BR", 2), ("pt_PT", 3), ("ko_KR", 4), ("ru_RU", 5), ("nl_NL", 6), ("fil_PH", 7),
@@ -37,11 +29,9 @@ public sealed class LangFile
         public string Key;
         public string Value;
         public int Line;
-        /// <summary>この行の前にあるコメント。空文字は空行。</summary>
         public List<string> Lead = new();
     }
 
-    /// <summary>{ より前のコメント (翻訳した人の名前など)。</summary>
     public List<string> Head = new();
     public List<Entry> Entries = new();
 
@@ -51,8 +41,6 @@ public sealed class LangFile
         foreach (var e in Entries) map[e.Key] = e;
         return map;
     }
-
-    // ---- 読む ----
 
     public static LangFile Parse(string text) => new Parser(text).Run();
 
@@ -103,7 +91,6 @@ public sealed class LangFile
             pos++;
         }
 
-        // 空白とコメントを読み飛ばす。lead があれば、コメントと空行 (続く分は 1 つ) を覚える
         private void SkipSpace(List<string> lead)
         {
             int newlines = 0;
@@ -198,9 +185,6 @@ public sealed class LangFile
         }
     }
 
-    // ---- 書く ----
-
-    /// <summary>まだ訳の無いキーの行。元の日本語と英語をコメントで添える。</summary>
     public static Entry TodoEntry(string key, string ja, string en)
     {
         var entry = new Entry { Key = key, Value = "" };
@@ -211,7 +195,6 @@ public sealed class LangFile
         static string OneLine(string s) => s.Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
     }
 
-    /// <summary>決まった形で書き出す。改行のある訳は 1 行ずつの配列にする。</summary>
     public string Write()
     {
         var sb = new StringBuilder();
@@ -222,7 +205,6 @@ public sealed class LangFile
         {
             foreach (var c in e.Lead)
             {
-                // { の直後に空行は要らない
                 if (c.Length == 0 && first) continue;
                 sb.Append(c.Length == 0 ? "" : "  ").Append(c).Append('\n');
                 first = false;
@@ -285,11 +267,9 @@ public sealed class LangFile
             }
             if (!map.TryGetValue(m.Key, out var own) || own.Value.Length == 0)
             {
-                // 訳の無い行だけに付いていたコメントは捨てる (見出しは次の行へ持ち越す)
                 pending.RemoveAll(c => c.Length > 0 && !IsHeading(c));
                 continue;
             }
-            // その言語のファイルにだけあるコメント (訳した人の覚え書き) は残す
             var notes = own.Lead.Where(c => c.Length > 0 && !IsHeading(c) && !masterComments.Contains(c));
             result.Entries.Add(new Entry { Key = m.Key, Value = own.Value, Lead = pending.Concat(notes).ToList() });
             pending = new List<string>();

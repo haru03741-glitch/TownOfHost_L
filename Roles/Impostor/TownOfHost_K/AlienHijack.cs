@@ -87,7 +87,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
         }
         BittenPlayers.Clear();
         stopCount = true;
-        // 時間切れ状態で会議を迎えたらはしご中でも構わずキルする
         if (AbductVictim != null && AbductTimer <= 0f)
             Kill.Force(Player, AbductVictim);
         if (MeetingKill)
@@ -109,7 +108,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
             var aliveplayers = Main.AllAlivePlayerControls.OrderBy(x => x.PlayerId).ToArray();
             var deadplayers = Main.AllPlayerControls.Where(x => !x.IsAlive()).OrderBy(x => x.PlayerId).ToArray();
             var list = aliveplayers.AddRangeToArray(deadplayers);
-            // 送信するメッセージを生成
             foreach (var admin in admins)
             {
                 var entry = admin.Value;
@@ -117,16 +115,13 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 {
                     continue;
                 }
-                // インポスターがいるなら星マークを付ける
                 if (entry.NumImpostors > 0)
                 {
                     builder.Append(Utils.ColorString(Palette.ImpostorRed, "★"));
                 }
-                // 部屋名と合計プレイヤー数を表記
                 builder.Append(DestroyableSingleton<TranslationController>.Instance.GetString(entry.Room));
                 builder.Append(": ");
                 builder.Append(entry.TotalPlayers);
-                // 死体があったら死体の数を書く
                 if (entry.NumDeadBodies > 0)
                 {
                     builder.Append('(').Append(GetString("Deadbody"));
@@ -149,7 +144,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
     public override CustomRoles TellResults(PlayerControl player) => mode == AlienMode.Tairo ? CustomRoles.Crewmate : CustomRoles.Alien;
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
 
         if (Options.firstturnmeeting && Options.FirstTurnMeetingCantability.GetBool() && MeetingStates.FirstMeeting) return (votedForId, numVotes, doVote);
@@ -189,7 +183,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
-        if (mode == AlienMode.Limiter)//爆弾最優先
+        if (mode == AlienMode.Limiter)
         {
             var Targets = new List<PlayerControl>(Main.AllAlivePlayerControls);
             info.DoKill = false;
@@ -207,11 +201,10 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
             }
             return;
         }
-        if (AbductVictim != null)//会議明けでのペングインを考えてこっち優先。
+        if (AbductVictim != null)
         {
             if (target != AbductVictim)
             {
-                //拉致中は拉致相手しか切れない
                 Kill.Force(Player, AbductVictim);
                 Player.ResetKillCooldown();
                 info.DoKill = false;
@@ -293,10 +286,10 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                     Utils.AllPlayerKillFlash();
             return;
         }
-        if (mode == AlienMode.TimeThief)//タイムシーフはタイムシーフモード中じゃないと会議時間を減らさない。
+        if (mode == AlienMode.TimeThief)
         {
             if (!info.IsSuicide && info.CanKill && info.DoKill)
-                Count++;//キルが成功したらカウントを1増やす。
+                Count++;
             return;
         }
         if (mode == AlienMode.Insider)
@@ -305,7 +298,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 InsiderCansee.Add(info.AttemptTarget.PlayerId);
             return;
         }
-        if (mode == AlienMode.Penguin)//拉致中処理は上でしてる。
+        if (mode == AlienMode.Penguin)
         {
             info.DoKill = false;
             PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = MyState.CanUseMovingPlatform = false;
@@ -322,9 +315,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
     {
         if (mode == AlienMode.NekoKabocha)
         {
-            // 普通のキルじゃない．もしくはキルを行わない時はreturn
             if (GameStates.IsMeeting || info.IsAccident || info.IsSuicide || !info.CanKill || !info.DoKill || IsDead) return;
-            // 殺してきた人を殺し返す
             if (!GameStates.CalledMeeting && MyState.DeathReason is CustomDeathReason.Revenge) return;
             Logger.Info("ネコカボチャの仕返し", "Alien");
             var killer = info.AttemptKiller;
@@ -401,7 +392,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                             float Swariai = (VampireKillDelay - Spped - (timer - Spped)) / x;
                             float Sp = tmpSpeed * Swariai;
 
-                            if (VampireKillDelay - timer <= 0.5f) Sp = Main.MinSpeed;//これは残り0,5sになったら静止させてｳｸﾞｯ...ｺｺﾏﾃﾞｶｯ...ってするやつ。
+                            if (VampireKillDelay - timer <= 0.5f) Sp = Main.MinSpeed;
 
                             if (Sp >= Main.MinSpeed && Sp < tmpSpeed)
                             {
@@ -423,8 +414,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
             }
             return;
         }
-        //会議でキルを通さなかった時があるため..
-        //if (modepenguin)
         {
             if (!GameStates.IsInTask) return;
             if (!stopCount)
@@ -439,10 +428,8 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 }
                 if (AbductTimer <= 0f && !Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                 {
-                    // 先にIsDeadをtrueにする(はしごチェイス封じ)
                     AbductVictim.Data.IsDead = true;
                     GameData.Instance.DirtyAllData();
-                    // ペンギン自身がはしご上にいる場合，はしごを降りてからキルする
                     if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                     {
                         var abductVictim = AbductVictim;
@@ -472,7 +459,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                         RemoveVictim();
                     }
                 }
-                // はしごの上にいるプレイヤーにはSnapToRPCが効かずホストだけ挙動が変わるため，一律でテレポートを行わない
                 else if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                 {
                     int div = 3;
@@ -527,7 +513,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
             }
             else
             {
-                var puppetPos = puppet.transform.position;//puppetの位置
+                var puppetPos = puppet.transform.position;
                 Dictionary<PlayerControl, float> targetDistance = new();
                 foreach (var pc in Main.AllAlivePlayerControls.ToArray())
                 {
@@ -539,7 +525,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 }
                 if (targetDistance.Keys.Count <= 0) return;
 
-                var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();//一番値が小さい
+                var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();
                 var target = min.Key;
                 var KillRange = NormalGameOptionsV12.KillDistances[Mathf.Clamp(Main.NormalOptions.KillDistance, 0, 2)];
                 if (min.Value <= KillRange && puppet.CanMove && target.CanMove)
@@ -647,7 +633,6 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 {
                     _ = new LateTask(() =>
                     {
-                        // 演出待ちの間に相手・自分が死んだ時や会議が始まった時はキルしない(死んでいる人の二重キル防止)
                         if (target == null || !target.IsAlive() || target.Data == null || target.Data.IsDead) return;
                         if (!user.IsAlive() || !GameStates.IsInTask || GameStates.CalledMeeting) return;
                         target.SetRealKiller(user);
@@ -667,7 +652,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                 return !Alien.OptionKillAnimation.GetBool();
             }
         }
-        if (mode == AlienMode.Mole)//モグラ
+        if (mode == AlienMode.Mole)
         {
             After(() =>
             {
@@ -765,35 +750,24 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
     public RoleBase MaenoRole;
     public CustomRoles MaenoCRole;
     public static HashSet<AlienHijack> Aliens = new();
-    //ヴァンパイア
     Dictionary<byte, float> BittenPlayers = new(14);
-    //イビルハッカー
     static Dictionary<byte, string> NameAddmin = new();
-    //パペッティア
     static Dictionary<byte, float> PuppetCooltime = new(15);
     static Dictionary<byte, AlienHijack> Puppets = new(15);
-    //リモートキラー
     byte Remotekillertarget;
-    //ステルス
     float darkenTimer;
     PlayerControl[] darkenedPlayers;
     SystemTypes? darkenedRoom = null;
-    //タイムシーフ
     int Count;
     public bool RevertOnDie => Alien.TimeThiefReturnStolenTimeUponDeath;
-    //インサイダー
     List<byte> InsiderCansee = new();
-    //ペンギン
     PlayerControl AbductVictim;
     float AbductTimer;
     bool stopCount;
-    //カムバッカー
     private Vector2 Tp;
     bool IsDead;
-    // 戻るなら
     int UetukeNokori;
 
-    //モード
     public AlienMode mode = AlienMode.None;
 }
     #endregion

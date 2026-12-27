@@ -95,7 +95,6 @@ public sealed class Chef : PortedRole, IKiller, IAdditionalWinner
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (seer == seen)
         {

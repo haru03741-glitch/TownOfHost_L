@@ -37,7 +37,7 @@ public class ModNews
         Date = date;
     }
 
-    public ModNews() { } // Init() でオブジェクト初期化する用
+    public ModNews() { }
 
     public Announcement ToAnnouncement()
     {

@@ -6,7 +6,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>インフェクト・インフェクデッドの感染。決めた数の会議が過ぎると、会議の始めに役職がインフェクデッドになる。本人には知らせない</summary>
 public static class InfectedTracker
 {
     private static readonly Dictionary<byte, int> turnsLeft = new();

@@ -16,7 +16,6 @@ public static class SecurityCameraSystemTypeUpdateSystemPatch
             newReader.Recycle();
         }
 
-        // カメラ無効時，バニラプレイヤーはカメラを開けるので点滅させない
         if (amount == SecurityCameraSystemType.IncrementOp)
         {
             var camerasDisabled = GameMap.Base switch

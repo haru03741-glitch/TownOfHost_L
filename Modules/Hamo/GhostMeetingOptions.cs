@@ -74,7 +74,6 @@ public static class HamoGhost
 
     public static string ExtraProgress(PlayerControl seer, PlayerControl seen)
     {
-        // 名前の組み立てで全員の組ごとに呼ばれるので、設定が切りの時は何も作らない
         if (seen == null || !Dead(seer)) return "";
         bool self = Core.NativeObject.Same(seer, seen);
         if (!self)
@@ -183,7 +182,6 @@ public static class HamoMeeting
         if (isTie) return GetString("votetie");
         if (exiled == null) return GetString("voteskip");
         var playername = Utils.ColorString((Color)(Main.PlayerColors.TryGetValue(exiled.PlayerId, out var c) ? c : Color.white),
-            // ホストの手元の名前は役職の色などが付いた表示なので、本当の名前を使う
             Main.AllPlayerNames.TryGetValue(exiled.PlayerId, out var realName) ? realName : exiled.PlayerName);
         var role = PlayerState.GetByPlayerId(exiled.PlayerId)?.GetNowMainRole() ?? CustomRoles.NotAssigned;
         if (On && Options.ShowVoteResult.GetBool() && role is not CustomRoles.NotAssigned)
@@ -206,7 +204,6 @@ public static class HamoMeeting
         var pc = exiled.Object;
         if (pc == null) return "...?";
         var count = pc.GetCountTypes();
-        // インポスターとして数えるだけの第三陣営 (ヤンデレ) は、インポスター陣営と出さない
         if (count == CountTypes.Impostor && (pc.GetCustomRole().IsImpostor() || pc.GetCustomRole().JoinsImpostorTeam())) return Utils.GetRoleColorAndName(CustomRoles.Impostor);
         if (count == CountTypes.Crew) return Utils.GetRoleColorAndName(CustomRoles.Crewmate);
         var faction = Core.Win.GameEndRules.FactionOf(count);

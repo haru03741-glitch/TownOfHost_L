@@ -12,32 +12,17 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Net;
 
-/// <summary>
 /// 直前の通信の控え (ホストのみ)。いつもは手元に覚えておくだけで、暗転・切断・キックなどの出来事があった時に、その直前の分をログへ 1 回で書く。
-/// ・送った物: パケットごとの時刻・宛先・長さ・中身の種類と対象 (誰の名前か・誰の PlayerInfo か)。1 秒に 1 人へ届く Reliable の本数も出す
-/// ・受けた物: 客ごとに、最後に何かが届いた時刻・最後の位置・最後の RPC。位置は多いので控えには入れず、時刻だけを覚える
-/// ・ほか: 開始の時の Ready が届いた時刻・試合の途中で抜けた人の最後の様子・ホストの画面の引っかかり・Ping の移り変わり
-/// MOD なしのクライアントの画面の中の事 (例外など) は、ホストには届かないので分からない。
-/// パケットの中身は見出し (タグ・netId・RPC の番号) だけを読み、名前やフレンドコードなどの中身は控えない。
-/// </summary>
 public static class NetTrace
 {
     const string Tag = "NetTrace";
-    // 書き出す長さ (秒) と、並べるパケットの数
     const float DumpSeconds = 15f;
     const int DumpLines = 80;
-    // 続けて起きた出来事 (全員への /bo など) では、最初の 1 回だけ書く
     const float DumpGap = 5f;
-    // 1 フレームがこれより長く空いたら書く
     const float StallSeconds = 1f;
     const int PingWarn = 600;
-    // 試合のタスクの間に、鯖からの受信がこれより長く途切れたら、戻った時に書く。
-    // 本編の客は鯖から生存確認の返事が 6 回続けて来ないと自分から切るので、全員が一度に抜けた時に鯖の側の止まりと見分ける。
-    // 生きている人が少なく全員が止まっているだけでも空くので、その時の生きている客の数も書く
     const float InboundGapSeconds = 5f;
     static float lastInbound = -1f;
-
-    // ===== 控え =====
 
     enum What : byte { Packet, Data, Rpc, Spawn, Despawn, Scene, Ready, Other }
     const int All = -1, Server = -9;
@@ -45,11 +30,11 @@ public static class NetTrace
     struct Record
     {
         public float At;
-        public int Peer;       // 宛先 (送信) か持ち主 (受信) の客 ID。All = 全員・Server = 鯖への連絡か持ち主の分からない物
-        public uint NetId;     // Packet の時は Reliable なら 1
+        public int Peer;
+        public uint NetId;
         public int Bytes;
         public What Kind;
-        public byte Code;      // RPC の番号・そのほかのタグ
+        public byte Code;
         public bool In;
     }
 
@@ -78,11 +63,8 @@ public static class NetTrace
         return p;
     }
 
-    // ===== netId の持ち主 =====
-
     enum Part : byte { Other, Move }
     static readonly Dictionary<uint, (int Owner, Part Part)> owners = new();
-    // 消えた物の名前も書き出しで分かるよう、部屋にいる間は残す
     static readonly Dictionary<uint, string> labels = new();
     static float refreshedAt = -100f;
 
@@ -108,7 +90,6 @@ public static class NetTrace
         {
             if (!obj) return;
             uint id = obj.NetId;
-            // ホストの物へ届く RPC は客の誰かが送った物で、誰かは分からない
             owners[id] = (shared || obj.OwnerId == me ? Server : obj.OwnerId, part);
             labels[id] = label;
         }
@@ -116,7 +97,6 @@ public static class NetTrace
         {
             if (!pc) continue;
             var data = pc.Data;
-            // ホストの名前には役職などの飾りの行が付く。抜けた人の体はホストが引き取るので、ホストかは持ち主でなく手元の体かで見る
             string name = CustomNetObject.Is(pc) ? $"CNO{pc.PlayerId}" : pc.AmOwner && pc == PlayerControl.LocalPlayer ? "ホスト" : Plain(data ? data.PlayerName : null) ?? $"#{pc.PlayerId}";
             Put(pc, name);
             Put(pc.NetTransform, name + "の位置", Part.Move);
@@ -124,14 +104,12 @@ public static class NetTrace
             if (data) Put(data, name + "のPlayerInfo", shared: true);
             if (!CustomNetObject.Is(pc) && data && pc.OwnerId != me && peers.TryGetValue(pc.OwnerId, out var peer)) peer.Name = name;
         }
-        // 持ち主はホストだが、客も RPC を送ってくる物 (投票・サボタージュなど)。誰が送ったかは分からない
         Put(ShipStatus.Instance, "マップ", shared: true);
         Put(MeetingHud.Instance, "会議", shared: true);
         Put(LobbyBehaviour.Instance, "ロビー", shared: true);
         Put(GameManager.Instance, "GameManager", shared: true);
     }
 
-    /// <summary>名前に付けた飾り (色・役職名の行) を外した、その人の名前</summary>
     internal static string Plain(string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
@@ -140,7 +118,6 @@ public static class NetTrace
         return name.Length > 24 ? name.Substring(0, 24) : name;
     }
 
-    // netId と客の控えは部屋ごとの物
     static void EnsureRoom()
     {
         int id = AmongUsClient.Instance ? AmongUsClient.Instance.GameId : 0;
@@ -154,9 +131,6 @@ public static class NetTrace
 
     static bool Hosting => AmongUsClient.Instance && AmongUsClient.Instance.AmHost;
 
-    // ===== 送る・受ける (どちらもパケットごとに通るので、文字列や写しを作らない) =====
-
-    /// <summary>SendGuardPatch から、送る前の全パケットで呼ぶ</summary>
     public static void RecordSend(MessageWriter msg)
     {
         try
@@ -189,7 +163,6 @@ public static class NetTrace
     static void NoteInbound()
     {
         float now = Time.realtimeSinceStartup;
-        // 会議・追放・イントロ・エアシップの湧く場所選びでは誰も何も送らない間が普通にあるので、タスクの間だけで測る
         if (!GameStates.IsInTask || ExileController.Instance != null
             || Main.IntroEndTime == DateTime.MinValue || (DateTime.Now - Main.IntroEndTime).TotalSeconds < 20)
         {
@@ -197,7 +170,6 @@ public static class NetTrace
             return;
         }
         float gap = now - lastInbound;
-        // 画面が止まっていた間の空きは、そちらの行 (ホストの画面が止まっていた) で書く
         if (lastInbound >= 0f && gap >= InboundGapSeconds && now - lastFrame < gap - 1f)
             Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・生きているプレイヤー {AliveClients()} 人・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
         lastInbound = now;
@@ -220,7 +192,6 @@ public static class NetTrace
         }
     }
 
-    // [タグ] の中身。GameData(5)/GameDataTo(6) は [ゲーム ID i32][(6 なら) 宛先 packed] の後に [長さ u16][タグ u8][中身]… が並ぶ
     static void Root(Il2CppStructArray<byte> buf, byte tag, int p, int end, bool reliable, bool incoming)
     {
         float now = Time.realtimeSinceStartup;
@@ -232,7 +203,6 @@ public static class NetTrace
             p += 4;
             if (tag == 6) dest = (int)ReadPacked(buf, ref p, end);
         }
-        // 受けた側は持ち主の分かる物だけを後で足すので、見出しは送った時だけ
         if (!incoming) Push(new Record { At = now, Peer = dest, Bytes = end - start + 3, Kind = What.Packet, NetId = reliable ? 1u : 0u });
         if (!gameData)
         {
@@ -271,12 +241,11 @@ public static class NetTrace
                         else if (part == Part.Move) peer.LastMove = now;
                     }
                 }
-                // 位置は 1 秒に何十個も通るので控えない
                 if (tag == 1 && part == Part.Move) return;
                 break;
             case 4:
                 r.Kind = What.Spawn;
-                r.NetId = ReadPacked(buf, ref p, end); // spawn する物の種類
+                r.NetId = ReadPacked(buf, ref p, end);
                 break;
             case 5:
                 r.Kind = What.Despawn;
@@ -310,11 +279,8 @@ public static class NetTrace
         return value;
     }
 
-    // ===== 客の様子 =====
-
     static float sessionAt = -1f;
 
-    /// <summary>試合の開始 (GameSession.Begin)。部屋の条件と、誰がどの環境でいつ入ったかを 1 行で残す。本編のかくれんぼでも残る</summary>
     internal static void OnGameStart(int game)
     {
         try
@@ -359,7 +325,6 @@ public static class NetTrace
         Logger.Info($"{p.Name} (cid:{clientId}) の読み込みが済んだ (開始から {(sessionAt >= 0f ? now - sessionAt : 0f):F1} 秒)", Tag);
     }
 
-    /// <summary>開始の読み込みがまだの人 (最後に何かが届いてからの秒数つき)</summary>
     internal static string NotReady()
     {
         try
@@ -376,7 +341,6 @@ public static class NetTrace
 
     static readonly List<float> leaves = new();
 
-    /// <summary>客が抜けた時 (同じ接続の 2 回目は呼ばない)。試合中なら、その人の最後の様子を残す</summary>
     internal static void OnLeft(ClientData cd, DisconnectReasons reason)
     {
         try
@@ -386,7 +350,6 @@ public static class NetTrace
             if (GameSession.Current != null)
             {
                 Logger.Info($"抜けた人の最後の様子 (理由: {reason}): {PeerLine(cd.Id, now)}", Tag);
-                // 自分で抜けた人は出来事に数えないが、続けて何人も抜けた時は画面が壊れていることが多い
                 leaves.RemoveAll(t => now - t > 8f);
                 leaves.Add(now);
                 if (leaves.Count >= 2) Dump($"試合中に {leaves.Count} 人が続けて抜けた");
@@ -396,11 +359,9 @@ public static class NetTrace
         catch (Exception ex) { Logger.Exception(ex, Tag); }
     }
 
-    // 画面がおかしい時に打たれる言葉。遊びの会話でよく出る「見えない」などは入れない
     static readonly string[] Complaints = { "暗転", "真っ暗", "まっくら", "動けない", "うごけない", "歩けない", "固まった", "フリーズ", "投票できない", "バグ" };
     static float complainedAt = -100f;
 
-    /// <summary>試合中のチャットで画面の不具合が訴えられたら、その時の様子を残す (30 秒に 1 回まで)</summary>
     internal static void OnChat(PlayerControl player, string text)
     {
         if (GameSession.Current == null || string.IsNullOrEmpty(text) || text[0] == '/') return;
@@ -424,8 +385,6 @@ public static class NetTrace
         string ready = sessionAt >= 0f && p.ReadyAt >= sessionAt ? $"開始から {p.ReadyAt - sessionAt:F1} 秒" : "無い";
         return $"{p.Name} cid:{clientId} 入室から {now - p.JoinedAt:F0} 秒・届いた物 {Ago(p.LastAny, now)}・位置 {Ago(p.LastMove, now)}・RPC {rpc}・Ready {ready}";
     }
-
-    // ===== ホストの引っかかりと Ping =====
 
     static float lastFrame = -1f, nextPing, pingWarnedAt = -100f;
     static readonly int[] pings = new int[30];
@@ -462,11 +421,8 @@ public static class NetTrace
         return string.Join(" ", Enumerable.Range(pingHead - n, n).Select(i => pings[i % pings.Length]));
     }
 
-    // ===== 書き出し =====
-
     static float dumpedAt = -100f;
 
-    /// <summary>直前の通信と今の状態を、ログへ 1 回の書き込みで残す (続けて呼ばれた時は最初の 1 回だけ)</summary>
     public static void Dump(string reason, bool force = false)
     {
         try
@@ -505,7 +461,6 @@ public static class NetTrace
         sb.Append('\n');
         sb.Append("1 秒に届く Reliable の一番多い所 (全員宛てを含む):").Append(Busiest(recent, now)).Append('\n');
 
-        // 同じ中身が続く間は 1 行にまとめる (サボタージュ中のマップの同期など)
         var lines = new List<string>();
         string lastText = null;
         float lastAt = 0f;
@@ -528,10 +483,9 @@ public static class NetTrace
             var r = recent[i];
             if (r.In) { Add(r.At, $"← {PeerName(r.Peer)}: {NameOf(r)}"); continue; }
             if (r.Kind != What.Packet) continue;
-            // 見出しの後ろに、そのパケットの中身が並ぶ
             var items = new List<string>();
             while (i + 1 < recent.Count && !recent[i + 1].In && recent[i + 1].Kind != What.Packet) items.Add(NameOf(recent[++i]));
-            if (items.Count == 0) continue; // 位置だけ
+            if (items.Count == 0) continue;
             string body = string.Join(", ", items.GroupBy(x => x).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key));
             Add(r.At, $"→ {PeerName(r.Peer)} {(r.NetId == 1 ? "R" : "U")} {r.Bytes}B: {body}");
         }
@@ -541,7 +495,6 @@ public static class NetTrace
         return sb.ToString().TrimEnd('\n');
     }
 
-    // 1 人に届く本数 = その人宛て + 全員宛て。1 秒の滑り窓で一番多い所
     static string Busiest(List<Record> recent, float now)
     {
         var sent = recent.Where(r => !r.In && r.Kind == What.Packet && r.NetId == 1 && r.Peer != Server).ToList();

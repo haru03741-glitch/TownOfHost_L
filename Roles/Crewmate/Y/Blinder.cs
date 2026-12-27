@@ -28,7 +28,6 @@ public sealed class Blinder : RoleBase
         BlinderVision = OptionBlinderVision.GetFloat();
     }
 
-    // 2 人目のブラインダーや途中でなった人の分で、他のブラインダーが付けた目隠しを消さないよう試合の始めにだけ空にする
     [GameModuleInitializer]
     public static void Init() => BlindPlayerIdList.Clear();
 
@@ -67,7 +66,6 @@ public sealed class Blinder : RoleBase
     }
     public static void ApplyGameOptionsByOther(byte id, IGameOptions opt)
     {
-        // 配役の表 (IsPresent) では見ない。試合中にブラインダーになった人の分も効かせる
         if (BlindPlayerIdList.Count == 0) return;
 
         if (BlindPlayerIdList.Contains(id))
@@ -82,7 +80,6 @@ public sealed class Blinder : RoleBase
     {
         (var killer, var target) = info.AttemptTuple;
 
-        // 生き返ってもう一度殺された時は、前の人の目隠しを外してから付け替える (外す所が最新の 1 人分しか無い)
         if (blindPlayer != null && blindPlayer != killer)
         {
             BlindPlayerIdList.Remove(blindPlayer.PlayerId);

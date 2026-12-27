@@ -4,11 +4,6 @@ using TownOfHostL.Attributes;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 1 人宛ての送信で、宛先の接続 (クライアント ID) が引けなかった時の記録。
-/// 宛先 -1 は全員宛ての意味なので、引けなかった送信は送らずに捨て、ここで原因を追える情報を残す。
-/// 同じ人・同じ送信の記録は試合ごとに 1 回だけ。
-/// </summary>
 public static class NoClientWarning
 {
     private static readonly HashSet<(byte, string)> reported = new();

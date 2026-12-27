@@ -8,10 +8,7 @@ using TownOfHostL.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
 /// 公式サーバーで切断されないかを確かめるため、TOHL が試合で使う RPC を 1 つずつ送る (DevBridge の rpc 名前)。
-/// 送った後に DevBridge の net で、まだ部屋にいるかを見る。Debug ビルドだけ
-/// </summary>
 static class DevRpcTest
 {
     static CustomNetObject lastCno;

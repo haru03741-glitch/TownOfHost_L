@@ -6,23 +6,13 @@ using TownOfHostL.Attributes;
 
 namespace TownOfHostL.Modules.Net;
 
-// 決めた人の画面でだけ、他の全員を同じ見た目 (灰色・装飾なし) にして名前も隠す (ホストのみ)。
-// OutfitSync と同じく、PlayerInfo を serialize して本人を対象にした Shapeshift で着せ直させるが、送り先は見る人の客だけ (宛先指定の GameData)。
-// PlayerInfo はホストの手元の外見を一時的に替えて書き出し、すぐ元へ戻す (ホストの手元と他の客には何も変わらない)。
-// 着せ直しを受けた客は名前を外見の名前に戻すので、続けて見る人へ名前を送り直す。名前は NotifyRoles が隠す (IsActive)。
-// ホストが見る人の時は、手元で見た目だけ描き替える。
-// 限り: 本物の変身・会議・他の外見の変更が見る人の客で描き直されると、その人だけ元の見た目に戻る。使う側は会議の前に End を呼ぶ。
 public static class SeerCamouflage
 {
-    // 1 つの GameData に詰める人数 (1 人は PlayerInfo と Shapeshift で 150 バイトほど。SendGuard が分ける 1000 バイトより小さく)
     const int PerChunk = 4;
-    // 同じ見る人へ続けて送る時の間
     const float ChunkGap = 0.25f;
 
     static readonly HashSet<byte> seers = new();
-    // 見る人ごとの送りの世代。新しい送りを始めたら、前の送りの遅れて出る分は捨てる (灰色と元の見た目の追い越しを防ぐ)
     static readonly Dictionary<byte, int> generation = new();
-    // 今は PlayerInfo を送れない間に頼まれた送り (見る人 → 見分けられなくするか)。送れるようになってから送る
     static readonly Dictionary<byte, bool> pending = new();
 
     static NetworkedPlayerInfo.PlayerOutfit UnknownOutfit => new NetworkedPlayerInfo.PlayerOutfit().Set("", 15, "", "", "", "");
@@ -41,12 +31,10 @@ public static class SeerCamouflage
     {
         if (seer == null || !AmongUsClient.Instance.AmHost || !seers.Add(seer.PlayerId)) return;
         Logger.Info($"見分けられなくする: {seer.GetNameWithRole()}", nameof(SeerCamouflage));
-        // 先に隠した名前を組み立てておく (着せ直しの後に、その名前を送り直す)
         Utils.NotifyRolesNow(SpecifySeer: seer);
         Request(seer, disguise: true);
     }
 
-    /// <summary>seer の画面の見た目を元へ戻す</summary>
     public static void End(PlayerControl seer)
     {
         if (seer == null || !seers.Remove(seer.PlayerId)) return;
@@ -68,8 +56,6 @@ public static class SeerCamouflage
         Send(seer, disguise, gen);
     }
 
-    // 試合開始の直後は PlayerInfo の送信を止めている。AntiBlackout の退避中は IsDead が偽りの値になっている。
-    // 鬼の体の差し替えの窓の間は GameManager が無いか、かくれんぼの物
     static bool CanSend() => !GameDataSerializePatch.DontTouch && !AntiBlackout.IsCached && !GameManagerWindow.InWindow;
 
     static void FlushPending()
@@ -104,7 +90,6 @@ public static class SeerCamouflage
         foreach (var target in Main.AllPlayerControls)
         {
             if (target.PlayerId == seer.PlayerId || target.Data == null || target.Data.Disconnected) continue;
-            // 死んだ人は見る人の画面に出ない。戻す時だけ PlayerInfo を書き戻す (見分けられない間に死んだ人の分)
             if (disguise && !target.IsAlive()) continue;
             if (groups.Count == 0 || groups[^1].Count >= PerChunk) groups.Add(new());
             groups[^1].Add(target.PlayerId);
@@ -114,7 +99,6 @@ public static class SeerCamouflage
         for (int i = 0; i < groups.Count; i++)
         {
             var targets = groups[i];
-            // PlayerInfo は送る時に書き出す (遅れて送る間に死んだ・タスクが進んだ人の古い値を送らない)
             void SendChunk()
             {
                 if (generation.GetValueOrDefault(seerId) != gen || !GameStates.IsInGame) return;
@@ -152,7 +136,6 @@ public static class SeerCamouflage
         }
     }
 
-    // target の PlayerInfo (見た目を替えた物か今の物) と、着せ直しのための本人への Shapeshift を書く
     static void WriteTarget(MessageWriter writer, PlayerControl target, bool disguise)
     {
         var data = target.Data;
@@ -165,7 +148,6 @@ public static class SeerCamouflage
             if (saved.ContainsKey(PlayerOutfitType.Shapeshifted)) data.Outfits[PlayerOutfitType.Shapeshifted] = UnknownOutfit;
         }
         GameDataSerializePatch.SerializeMessageCount++;
-        // 宛先 1 人への書き出しで dirty を消すと、同じ時に他の客へ配るはずの更新 (タスクなど) が届かなくなる
         uint dirty = data.DirtyBits;
         try
         {
@@ -182,7 +164,6 @@ public static class SeerCamouflage
         }
         if (!target.IsAlive()) return;
 
-        // 着せ直し。本物の変身中の人は、戻す時は変身先へ変身し直す
         PlayerControl shiftTo = null;
         if (!disguise && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var shifted) && shifted
             && Main.ShapeshiftTarget.TryGetValue(target.PlayerId, out var toId) && toId != target.PlayerId)
@@ -195,7 +176,6 @@ public static class SeerCamouflage
         writer.EndMessage();
     }
 
-    // 着せ直しを受けた客は名前を外見の名前に戻すので、NotifyRoles が配った名前を送り直す
     static void ResendNames(byte seerId, List<byte> targets)
     {
         var seer = Utils.GetPlayerById(seerId);
@@ -209,7 +189,6 @@ public static class SeerCamouflage
         }
     }
 
-    // ホストが見る人の時: 手元で見た目だけ描き替える (PlayerInfo は替えない)
     static void SetLocally(PlayerControl seer, bool disguise)
     {
         foreach (var target in Main.AllPlayerControls)

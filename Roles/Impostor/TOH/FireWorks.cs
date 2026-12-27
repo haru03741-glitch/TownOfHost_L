@@ -58,13 +58,11 @@ public sealed class FireWorks : RoleBase, IImpostor
     }
 
     int FireWorksCount;
-    // 何個でも置ける。インポスター最後の生き残りになったら、次の変身で起爆する
     bool Unlimited;
     float FireWorksRadius;
     int NowFireWorksCount;
     List<Vector3> FireWorksPosition = new();
     FireWorksState State = FireWorksState.Initial;
-    // 置いた花火の印と爆発する範囲の膜 (本人の画面にだけ出す)
     readonly List<OwnerMark> marks = new();
 
     public static void SetupCustomOption()
@@ -73,7 +71,6 @@ public sealed class FireWorks : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Pieces);
         OptionFireWorksRadius = FloatOptionItem.Create(RoleInfo, OptionName.FireWorksRadius, new(0.5f, 3f, 0.5f), 1f, false)
             .SetValueFormat(OptionFormat.Multiplier);
-        // 所持数の上限を無くす (後から足したので、前の設定の並びを崩さないよう最後に置く)
         OptionFireWorksUnlimited = BooleanOptionItem.Create(RoleInfo, OptionName.FireWorksUnlimited, false, false);
         OptionKillCooldown = RoleKillCooldown.Create(RoleInfo);
         OptionAlwaysKill = BooleanOptionItem.Create(RoleInfo, OptionName.FireWorksCanKillAlways, false, false);
@@ -117,7 +114,6 @@ public sealed class FireWorks : RoleBase, IImpostor
                 AddMark(Player.transform.position);
                 NowFireWorksCount--;
                 if (Unlimited)
-                    // 何個でも置ける。最後の生き残りなら、置いた後の次の変身で起爆する
                     State = Main.AliveImpostorCount <= 1 ? FireWorksState.ReadyFire : FireWorksState.SettingFireWorks;
                 else if (NowFireWorksCount == 0)
                     State = Main.AliveImpostorCount <= 1 ? FireWorksState.ReadyFire : FireWorksState.WaitTime;
@@ -128,7 +124,6 @@ public sealed class FireWorks : RoleBase, IImpostor
                 Logger.Info("花火を爆破", "FireWorks");
                 if (AmongUsClient.Instance.AmHost)
                 {
-                    //爆破処理はホストのみ
                     bool suicide = false;
                     foreach (var pos in FireWorksPosition) TownOfHostL.Modules.DeathBurst.Blast(pos, FireWorksRadius);
                     foreach (var fireTarget in Main.AllAlivePlayerControls)
@@ -148,14 +143,12 @@ public sealed class FireWorks : RoleBase, IImpostor
                                 fireTarget.SetRealKiller(Player);
                                 Kill.Suicide(fireTarget);
                             }
-                            // 範囲が重なる花火で同じ人を 2 回死なせない
                             break;
                         }
                     }
                     if (suicide)
                     {
                         var totalAlive = Main.AllAlivePlayerControls.Count();
-                        //自分が最後の生き残りの場合は勝利のために死なない
                         if (totalAlive != 1)
                         {
                             MyState.DeathReason = CustomDeathReason.Misfire;
@@ -173,7 +166,6 @@ public sealed class FireWorks : RoleBase, IImpostor
         Utils.NotifyRoles();
     }
 
-    // 爆発する範囲の半透明の丸と、真ん中の印
     void AddMark(Vector2 position)
     {
         float size = FireWorksRadius * 2f;
@@ -193,7 +185,6 @@ public sealed class FireWorks : RoleBase, IImpostor
         foreach (var mark in marks) mark.Set(null, null);
         marks.Clear();
     }
-    // 起爆できるのは生きている本人だけなので、死んだら消す
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (marks.Count > 0 && !Player.IsAlive()) ClearMarks();

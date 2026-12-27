@@ -7,14 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ロビーの準備OK。準備OKの人は名前の前に ◯ が付く (ホストが名前を送るので、MOD の無い人にも見える)。
-/// 準備OKにする方法はホストの設定で選ぶ (両方 ON にもできる):
-///   ・ロビーの場所 (ReadyByArea) … 部屋の決めた側 (下・上・左・右) に立っている間だけ準備OK。広さも設定で変えられる。
-///     MOD を入れた人の画面には、その場所を薄い緑で出す
-///   ・コマンド (ReadyByCommand) … /ready で準備OK と取り消しを切り替える (/ready off で取り消し)。試合が始まるか部屋を出るまで続く
-/// 全員 (2 人以上) が準備OK になったら、ホストのチャット欄にだけ知らせる。
-/// </summary>
 /// <remarks>準備OK のアイデアは TownOfHost-Zero から借りた。</remarks>
 public static class ReadyCheck
 {
@@ -23,18 +15,14 @@ public static class ReadyCheck
     public const int SideBottom = 0, SideTop = 1, SideLeft = 2, SideRight = 3;
     public static readonly string[] Sides = { "ReadyArea.Bottom", "ReadyArea.Top", "ReadyArea.Left", "ReadyArea.Right" };
 
-    // 名前の前の印。本編の字体にある字なので MOD の無い人にも出る
     private const string Mark = "<color=#58e07a>◯</color>";
     private const string MarkWithSpace = Mark + " ";
 
     private static readonly HashSet<byte> ready = new();
     private static readonly HashSet<byte> byCommand = new();
-    /// <summary>場所で準備OK になっている人 (境目で行ったり来たりしないよう、出る時は少し余分に離れるまで待つ)</summary>
     private static readonly HashSet<byte> inArea = new();
     private static bool announcedAll;
 
-    // ホストが TOHL で、名前を合わせる処理が当たっている間だけ (通常モードは FixedUpdatePatch、本編のかくれんぼのロビーは VanillaHnsHostTools)。
-    // MOD の無いホストの部屋では印を付けられないので、場所も出さない
     private static bool Enabled => Options.ReadyCheck != null && Options.ReadyCheck.GetBool()
         && GameStates.IsModHost
         && (TownOfHostL.Core.Modes.PatchBundleSet.Live & (TownOfHostL.Core.Modes.PatchBundles.Standard | TownOfHostL.Core.Modes.PatchBundles.VanillaHideAndSeek)) != 0;
@@ -44,12 +32,10 @@ public static class ReadyCheck
 
     public static bool IsReady(byte playerId) => ready.Contains(playerId);
 
-    /// <summary>準備OK の人数と部屋の人数に入れる人。GM のホストは遊ばないので、どちらにも入れない (部屋の人数から 1 引く)</summary>
     public static bool Counts(PlayerControl p)
         => p != null && p.Data != null && !p.Data.Disconnected && !TownOfHostL.Core.CustomNetObject.Is(p)
            && !(p.AmOwner && Options.EnableGM != null && Options.EnableGM.GetBool());
 
-    /// <summary>準備OK の人と、数える人 (GM のホストを除く)</summary>
     public static (int ready, int all) Tally()
     {
         var all = Main.AllPlayerControls.Where(Counts).ToList();
@@ -73,15 +59,12 @@ public static class ReadyCheck
         waitForChange = false;
     }
 
-    /// <summary>準備OK の人の名前に印を付ける (DevTag.Decorate から呼ぶ)</summary>
     public static string Decorate(PlayerControl pc, string name)
         => pc != null && name != null && ready.Contains(pc.PlayerId) && GameStates.IsLobby ? MarkWithSpace + name : name;
 
-    /// <summary>名前から印を外す (DevTag.Strip から呼ぶ)</summary>
     public static string Strip(string name)
         => name != null && name.Contains(Mark, StringComparison.Ordinal) ? name.Replace(MarkWithSpace, "").Replace(Mark, "") : name;
 
-    /// <summary>ロビーの部屋の広さ (壁の当たり判定を合わせた四角)</summary>
     private static Rect? roomRect;
     private static IntPtr roomOf;
 
@@ -99,7 +82,6 @@ public static class ReadyCheck
         }
         if (b == null) return null;
         var v = b.Value;
-        // 壁の当たり判定は部屋より少し外まであるので、内側へ少し寄せる
         const float inset = 0.3f;
         roomRect = Rect.MinMaxRect(v.min.x + inset, v.min.y + inset, v.max.x - inset, v.max.y - inset);
         roomOf = lobby.Pointer;
@@ -107,7 +89,6 @@ public static class ReadyCheck
         return roomRect;
     }
 
-    /// <summary>準備OK の場所 (部屋の決めた側の帯)</summary>
     public static Rect? AreaRect()
     {
         var r = RoomRect();
@@ -123,7 +104,6 @@ public static class ReadyCheck
         };
     }
 
-    /// <summary>当たりを見る四角。壁際に立っても外れないよう、部屋の壁の側 (内側の境目以外の 3 辺) を外へ広げる</summary>
     private static Rect HitRect(Rect a)
     {
         const float o = 1f;
@@ -136,11 +116,9 @@ public static class ReadyCheck
         };
     }
 
-    /// <summary>場所の四角の内側へどれだけ入っているか (正なら中・負なら外までの距離)</summary>
     private static float Depth(Rect area, Vector2 p)
         => Mathf.Min(Mathf.Min(p.x - area.xMin, area.xMax - p.x), Mathf.Min(p.y - area.yMin, area.yMax - p.y));
 
-    //  ホスト: 0.5 秒ごとに数え直す (名前を送る DevTag.UpdateGuests の前に呼ぶ)
     public static void Update()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
@@ -169,14 +147,11 @@ public static class ReadyCheck
         ready.UnionWith(byCommand);
         ready.RemoveWhere(id => Utils.GetPlayerById(id) == null);
 
-        // 全員が準備OK になったら、ホストにだけ知らせる (誰かが外れたら、また知らせられるようにする)
-        // GM のホストは遊ばないので、準備OK の数にも人数にも入れない
         var all = Main.AllPlayerControls.Where(Counts).ToList();
         bool everyone = all.Count >= 2 && all.All(p => ready.Contains(p.PlayerId));
         if (everyone && !announcedAll) HostNote.Post(string.Format(GetString("Ready.AllReady"), all.Count));
         announcedAll = everyone;
 #if DEBUG
-        // 1 人で試すための差し替え (DevBridge の readyauto)
         if (DebugEveryone.HasValue) { UpdateAutoStart(DebugEveryone.Value, DebugCount); return; }
 #endif
         UpdateAutoStart(everyone, all.Count);
@@ -186,10 +161,7 @@ public static class ReadyCheck
     public static int DebugCount;
 #endif
 
-    //  全員が準備OK で開始 (ReadyAutoStart)
-    /// <summary>準備OK で始めた秒読みの最中か</summary>
     private static bool readyCountdown;
-    /// <summary>ホストが秒読みを取り消した。誰かが準備OK を外すまで、また始めない</summary>
     private static bool waitForChange;
 
     private static void UpdateAutoStart(bool everyone, int count)
@@ -207,7 +179,6 @@ public static class ReadyCheck
         {
             if (!counting)
             {
-                // 秒読みが本編か ホストの取り消しで止まった。全員そろったままなら、外れる人が出るまで待つ
                 readyCountdown = false;
                 if (everyone) waitForChange = true;
                 return;
@@ -225,9 +196,6 @@ public static class ReadyCheck
         if (gsm.startState != GameStartManager.StartingStates.NotStarting) return;
 
         int delay = Options.ReadyAutoStartDelay.GetInt();
-        // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す。
-        // 止める検査に当たったら、誰かが準備OK を外すまで試し直さない (知らせを 0.5 秒ごとに繰り返さない)
-        // 本編のかくれんぼは通常モードの準備 (役職の数・キルクールの検査・試合の設定の写し) を通さず、本編のまま始める
         if (!TownOfHostL.Core.VanillaHideAndSeek.IsSuspended && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) { waitForChange = true; return; }
         Logger.Info($"全員 ({count} 人) が準備OK なので {delay} 秒後に始める", Tag);
         gsm.countDownTimer = delay;
@@ -259,7 +227,6 @@ public static class ReadyCheck
         Reply(GetString(want ? "Ready.On" : (inArea.Contains(pc.PlayerId) ? "Ready.OffButInArea" : "Ready.Off")));
     }
 
-    //  場所を見せる (MOD を入れた人の画面だけ)
     private const string AreaObjectName = "TOHL_ReadyArea";
     private static Sprite square;
 
@@ -279,7 +246,6 @@ public static class ReadyCheck
 
     private const string LabelObjectName = "TOHL_ReadyAreaLabel";
 
-    /// <summary>場所の真ん中に出す字 (Mod の人の画面だけ)</summary>
     public static string AreaLabel => $"<b><color=#7dffa0>{GetString("ReadyArea.Label")}</color></b>";
 
     private static void DrawLabel(LobbyBehaviour lobby, Rect? area)
@@ -343,7 +309,6 @@ public static class ReadyCheck
         }
         if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
         var a = area.Value;
-        // 床より手前・人より奥 (人の z は y/1000 ぐらい)
         tr.position = new Vector3(a.center.x, a.center.y, 0.5f);
         tr.localScale = new Vector3(a.width, a.height, 1f);
         if (edge != null)

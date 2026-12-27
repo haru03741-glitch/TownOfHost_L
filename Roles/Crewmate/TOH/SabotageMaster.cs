@@ -139,8 +139,6 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
         if (!IsSkillAvailable()) return true;
         if (!FixesElectrical) return true;
         if (amount.HasBit(SwitchSystem.DamageSystem)) return true;
-        //いずれかのスイッチが変更されたタイミング
-        //現在のスイッチ状態を今から動かすスイッチ以外を正解にする
 
         var fixbit = 1 << amount;
         switchSystem.ActualSwitches = (byte)(switchSystem.ExpectedSwitches ^ fixbit);
@@ -149,7 +147,6 @@ public sealed class SabotageMaster : RoleBase, ISystemTypeUpdateHook
     }
     bool ISystemTypeUpdateHook.UpdateDoorsSystem(DoorsSystemType doorsSystem, byte amount)
     {
-        // ドアは回数を使わないので、回数を使い切った後も開けられる
         if (!FixesDoors) return true;
         Patches.ISystemType.DoorsSystemTypeUpdateSystemPatch.OpenWholeRoom(amount);
         return true;

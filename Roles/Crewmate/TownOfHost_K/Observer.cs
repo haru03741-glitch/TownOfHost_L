@@ -50,12 +50,11 @@ public sealed class Observer : PortedRole
 
     enum Option
     {
-        maxMonitoringCount, // Observerがキル検知できる回数
+        maxMonitoringCount,
     }
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
-        // Observer本人かつ、残回数が1以上なら→投票先をObserverTargetに設定
         if (Is(voter) && RemainingMonitoring >= 1 && Awakened)
         {
             ObserverTarget = votedForId;
@@ -75,11 +74,9 @@ public sealed class Observer : PortedRole
 
         if (!target.IsAlive())
         {
-            // 死亡検知 → 即1回だけキルフラッシュ
             Utils.AllPlayerKillFlash();
             Utils.SendMessage(string.Format(GetString("Observer.Died"), target.ColoredName()), Player.PlayerId);
 
-            // 状態リセット＆残回数を減らす
             ObserverTarget = byte.MaxValue;
             RemainingMonitoring = Math.Max(0, RemainingMonitoring - 1);
         }

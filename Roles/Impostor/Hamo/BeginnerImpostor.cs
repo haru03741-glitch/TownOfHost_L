@@ -46,105 +46,104 @@ public sealed class BeginnerImpostor : PortedRole, IImpostor, IUsePhantomButton
     private int dummyKillCount;
     private bool initialized;
 
-    // スポーン位置は by ChatGpt
     private static readonly Dictionary<MapNames, Vector2[]> DummySpawnPointsByMap = new()
     {
         [MapNames.Skeld] = new[]
         {
-            new Vector2(-1.0f, 3.0f),    // Cafeteria
-            new Vector2(9.3f, 1.0f),     // Weapons
-            new Vector2(6.5f, -3.8f),    // O2
-            new Vector2(16.5f, -4.8f),   // Navigation
-            new Vector2(9.3f, -12.3f),   // Shields
-            new Vector2(4.0f, -15.5f),   // Communications
-            new Vector2(-1.5f, -15.5f),  // Storage
-            new Vector2(4.5f, -7.9f),    // Admin
-            new Vector2(-7.5f, -8.8f),   // Electrical
-            new Vector2(-17.0f, -13.5f), // Lower Engine
-            new Vector2(-17.0f, -1.3f),  // Upper Engine
-            new Vector2(-13.5f, -5.5f),  // Security
-            new Vector2(-20.5f, -5.5f),  // Reactor
-            new Vector2(-9.0f, -4.0f),   // MedBay
+            new Vector2(-1.0f, 3.0f),
+            new Vector2(9.3f, 1.0f),
+            new Vector2(6.5f, -3.8f),
+            new Vector2(16.5f, -4.8f),
+            new Vector2(9.3f, -12.3f),
+            new Vector2(4.0f, -15.5f),
+            new Vector2(-1.5f, -15.5f),
+            new Vector2(4.5f, -7.9f),
+            new Vector2(-7.5f, -8.8f),
+            new Vector2(-17.0f, -13.5f),
+            new Vector2(-17.0f, -1.3f),
+            new Vector2(-13.5f, -5.5f),
+            new Vector2(-20.5f, -5.5f),
+            new Vector2(-9.0f, -4.0f),
         },
         [MapNames.MiraHQ] = new[]
         {
-            new Vector2(25.5f, 2.0f),  // Cafeteria
-            new Vector2(24.0f, -2.0f), // Balcony
-            new Vector2(19.5f, 4.0f),  // Storage
-            new Vector2(17.8f, 11.5f), // Junction
-            new Vector2(15.3f, 3.8f),  // Communications
-            new Vector2(15.5f, -0.5f), // MedBay
-            new Vector2(9.0f, 1.0f),   // Locker Room
-            new Vector2(6.1f, 6.0f),   // Decontamination
-            new Vector2(9.5f, 12.0f),  // Laboratory
-            new Vector2(2.5f, 10.5f),  // Reactor
-            new Vector2(-4.5f, 2.0f),  // Launchpad
-            new Vector2(21.0f, 17.5f), // Admin
-            new Vector2(15.0f, 19.0f), // Office
-            new Vector2(17.8f, 23.0f), // Greenhouse
+            new Vector2(25.5f, 2.0f),
+            new Vector2(24.0f, -2.0f),
+            new Vector2(19.5f, 4.0f),
+            new Vector2(17.8f, 11.5f),
+            new Vector2(15.3f, 3.8f),
+            new Vector2(15.5f, -0.5f),
+            new Vector2(9.0f, 1.0f),
+            new Vector2(6.1f, 6.0f),
+            new Vector2(9.5f, 12.0f),
+            new Vector2(2.5f, 10.5f),
+            new Vector2(-4.5f, 2.0f),
+            new Vector2(21.0f, 17.5f),
+            new Vector2(15.0f, 19.0f),
+            new Vector2(17.8f, 23.0f),
         },
         [MapNames.Polus] = new[]
         {
-            new Vector2(19.5f, -18.0f), // Office Left
-            new Vector2(26.0f, -17.0f), // Office Right
-            new Vector2(24.0f, -22.5f), // Admin
-            new Vector2(12.5f, -16.0f), // Communications
-            new Vector2(12.0f, -23.5f), // Weapons
-            new Vector2(2.3f, -24.0f),  // Boiler Room
-            new Vector2(2.0f, -17.5f),  // O2
-            new Vector2(9.5f, -12.5f),  // Electrical
-            new Vector2(3.0f, -12.0f),  // Security
-            new Vector2(16.7f, -3.0f),  // Dropship
-            new Vector2(20.5f, -12.0f), // Storage
-            new Vector2(26.7f, -8.5f),  // Rocket
-            new Vector2(36.5f, -7.5f),  // Laboratory
-            new Vector2(34.0f, -10.0f), // Toilet
-            new Vector2(36.5f, -22.0f), // Specimen Room
+            new Vector2(19.5f, -18.0f),
+            new Vector2(26.0f, -17.0f),
+            new Vector2(24.0f, -22.5f),
+            new Vector2(12.5f, -16.0f),
+            new Vector2(12.0f, -23.5f),
+            new Vector2(2.3f, -24.0f),
+            new Vector2(2.0f, -17.5f),
+            new Vector2(9.5f, -12.5f),
+            new Vector2(3.0f, -12.0f),
+            new Vector2(16.7f, -3.0f),
+            new Vector2(20.5f, -12.0f),
+            new Vector2(26.7f, -8.5f),
+            new Vector2(36.5f, -7.5f),
+            new Vector2(34.0f, -10.0f),
+            new Vector2(36.5f, -22.0f),
         },
         [MapNames.Airship] = new[]
         {
-            new Vector2(-0.7f, 8.5f),   // Brig
-            new Vector2(-0.7f, -1.0f),  // Engine Room
-            new Vector2(-7.0f, -11.5f), // Kitchen
-            new Vector2(33.5f, -1.5f),  // Cargo Bay
-            new Vector2(20.0f, 10.5f),  // Records
-            new Vector2(15.5f, 0.0f),   // Main Hall
-            new Vector2(6.3f, 2.5f),    // Nap Room
-            new Vector2(17.1f, 14.9f),  // Meeting Room
-            new Vector2(12.0f, 8.5f),   // Gap Room
-            new Vector2(-8.9f, 12.2f),  // Vault
-            new Vector2(-13.3f, 1.3f),  // Communications
-            new Vector2(-23.5f, -1.6f), // Cockpit
-            new Vector2(-10.3f, -5.9f), // Armory
-            new Vector2(-13.7f, -12.6f),// Viewing Deck
-            new Vector2(5.8f, -10.8f),  // Security
-            new Vector2(16.3f, -8.8f),  // Electrical
-            new Vector2(29.0f, -6.2f),  // Medical
-            new Vector2(30.9f, 6.8f),   // Toilet
-            new Vector2(21.2f, -0.8f),  // Showers
+            new Vector2(-0.7f, 8.5f),
+            new Vector2(-0.7f, -1.0f),
+            new Vector2(-7.0f, -11.5f),
+            new Vector2(33.5f, -1.5f),
+            new Vector2(20.0f, 10.5f),
+            new Vector2(15.5f, 0.0f),
+            new Vector2(6.3f, 2.5f),
+            new Vector2(17.1f, 14.9f),
+            new Vector2(12.0f, 8.5f),
+            new Vector2(-8.9f, 12.2f),
+            new Vector2(-13.3f, 1.3f),
+            new Vector2(-23.5f, -1.6f),
+            new Vector2(-10.3f, -5.9f),
+            new Vector2(-13.7f, -12.6f),
+            new Vector2(5.8f, -10.8f),
+            new Vector2(16.3f, -8.8f),
+            new Vector2(29.0f, -6.2f),
+            new Vector2(30.9f, 6.8f),
+            new Vector2(21.2f, -0.8f),
         },
         [MapNames.Fungle] = new[]
         {
-            new Vector2(-17.8f, -7.3f), // Kitchen
-            new Vector2(-21.3f, 3.0f),  // Beach
-            new Vector2(-16.9f, 5.5f),  // Cafeteria
-            new Vector2(-17.7f, 0.0f),  // Rec Room
-            new Vector2(-9.7f, 2.7f),   // Bonfire
-            new Vector2(-7.6f, 10.4f),  // Dropship
-            new Vector2(2.3f, 4.3f),    // Storage
-            new Vector2(-4.2f, -2.2f),  // Meeting Room
-            new Vector2(1.7f, -1.4f),   // Sleeping Quarters
-            new Vector2(-4.2f, -7.9f),  // Laboratory
-            new Vector2(9.2f, -11.8f),  // Greenhouse
-            new Vector2(21.8f, -7.2f),  // Reactor
-            new Vector2(4.2f, -5.3f),   // Jungle Top
-            new Vector2(15.9f, -14.8f), // Jungle Bottom
-            new Vector2(6.4f, 3.1f),    // Lookout
-            new Vector2(12.5f, 9.6f),   // Mining Pit
-            new Vector2(15.5f, 3.9f),   // Highlands
-            new Vector2(21.9f, 3.2f),   // Upper Engine
-            new Vector2(19.8f, 7.3f),   // Precipice
-            new Vector2(20.9f, 13.4f),  // Communications
+            new Vector2(-17.8f, -7.3f),
+            new Vector2(-21.3f, 3.0f),
+            new Vector2(-16.9f, 5.5f),
+            new Vector2(-17.7f, 0.0f),
+            new Vector2(-9.7f, 2.7f),
+            new Vector2(-7.6f, 10.4f),
+            new Vector2(2.3f, 4.3f),
+            new Vector2(-4.2f, -2.2f),
+            new Vector2(1.7f, -1.4f),
+            new Vector2(-4.2f, -7.9f),
+            new Vector2(9.2f, -11.8f),
+            new Vector2(21.8f, -7.2f),
+            new Vector2(4.2f, -5.3f),
+            new Vector2(15.9f, -14.8f),
+            new Vector2(6.4f, 3.1f),
+            new Vector2(12.5f, 9.6f),
+            new Vector2(15.5f, 3.9f),
+            new Vector2(21.9f, 3.2f),
+            new Vector2(19.8f, 7.3f),
+            new Vector2(20.9f, 13.4f),
         },
     };
 
@@ -199,8 +198,6 @@ public sealed class BeginnerImpostor : PortedRole, IImpostor, IUsePhantomButton
 
     public override void OnIntroEnd()
     {
-        // Skeldなどでランダムスポーンが無効の場合は初回OnSpawnが呼ばれないため、
-        // 全マップ共通のゲーム開始処理から生成を保証する。
         if (AmongUsClient.Instance.AmHost && !initialized)
             OnSpawn(true);
     }
@@ -388,7 +385,6 @@ public sealed class BeginnerImpostor : PortedRole, IImpostor, IUsePhantomButton
                 Vector2.SqrMagnitude(candidate - position) < 0.0001f));
         }
 
-        // 未対応マップだけは従来どおりベント座標へフォールバックする。
         if (available.Count == 0)
         {
             var vents = ShipStatus.Instance?.AllVents;
@@ -423,7 +419,6 @@ public sealed class BeginnerImpostor : PortedRole, IImpostor, IUsePhantomButton
 
 }
 
-/// <summary>ビギナーインポスターの練習台。キルボタンで倒すと、キルのクールが短くなる</summary>
 public sealed class BeginnerImpostorDummy
 {
     private readonly BeginnerImpostor owner;

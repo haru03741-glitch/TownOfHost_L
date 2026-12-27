@@ -16,7 +16,6 @@ public static class FreePlayRole
     public static bool Available =>
         GameStates.IsFreePlay && PlayerControl.LocalPlayer && ShipStatus.Instance && !MeetingHud.Instance;
 
-    /// <summary>TOHL の役職を選ばずに会議などへ進む時の準備 (役職を選んだ時と同じ)</summary>
     public static void Prepare()
     {
         if (!Available) return;
@@ -24,7 +23,6 @@ public static class FreePlayRole
         AddMissingPlayers();
     }
 
-    /// <summary>準備の後に湧いた人 (ダミー) にも、本編の役職のままの状態を作る</summary>
     private static void AddMissingPlayers()
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -76,7 +74,6 @@ public static class FreePlayRole
         foreach (var pc in Main.AllPlayerControls) AddPlayer(pc);
 
         MeetingStates.FirstMeeting = true;
-        // フリープレイでは初手会議が来ないので、初手会議の前のキル・能力の止めを掛けない
         Options.firstturnmeeting = false;
         GameStates.AlreadyDied = false;
         Main.introDestroyed = true;
@@ -87,7 +84,6 @@ public static class FreePlayRole
         ready = true;
     }
 
-    /// <summary>フリープレイで役職を変える。target を省くと自分 (ダミーも変えられる)。変えられたら true</summary>
     public static bool Become(CustomRoles role, PlayerControl target = null)
     {
         if (!Available || role is CustomRoles.NotAssigned || role.GetRoleInfo() == null && role is not (CustomRoles.Crewmate or CustomRoles.Impostor)) return false;
@@ -99,7 +95,6 @@ public static class FreePlayRole
             PlayerState.GetByPlayerId(pc.PlayerId).SetMainRole(role);
             RoleManager.Instance.SetRole(pc, role.GetRoleTypes());
             CustomRoleManager.CreateInstance(role, pc);
-            // 試合の始まりと同じく、湧いた時の処理を通す (メロスなど湧いてから数え始める役職のため)
             pc.GetRoleClass()?.OnSpawn(true);
             pc.ResetKillCooldown();
             pc.SetKillCooldown(1f);
@@ -123,8 +118,6 @@ public static class FreePlayRole
         GameStates.InGame = false;
     }
 
-    // プラクティスは TOHL の操作を試す場なので、船に入った時点で TOHL の試合の準備を済ませる
-    // (済ませていないと、役職を選ぶ前のタスクの完了などが TOHL の状態を探して止まる)。湧き終わるのを少し待つ
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Begin))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class BeginPatch

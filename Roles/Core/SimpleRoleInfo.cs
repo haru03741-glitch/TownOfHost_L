@@ -25,39 +25,20 @@ public partial class SimpleRoleInfo
     public bool IsEnable = false;
     public OptionCreatorDelegate OptionCreator;
     public string ChatCommand;
-    /// <summary>本人視点のみインポスターに見える役職</summary>
     public bool IsDesyncImpostor;
-    /// <summary>役職の分類 (判定は CustomRolesHelper の IsXxx から引く)</summary>
     public RoleFlags Flags;
     private Func<AudioClip> introSound;
     public AudioClip IntroSound => introSound?.Invoke();
     private Func<bool> canMakeMadmate;
     public bool CanMakeMadmate => canMakeMadmate?.Invoke() == true;
     public RoleAssignInfo AssignInfo { get; }
-    /// <summary>
-    /// イントロで、この役職が属す組として見せる役職 (ジャッカルの組・妖狐の組など)。
-    /// 既定のイントロではその役職の名前と色の帯と「Team役職名」の文、ChangeIntro では第三陣営の文を「Team役職名」にする。null なら陣営の既定の表示
-    /// </summary>
     public CustomRoles? IntroTeam { get; private set; }
-    /// <summary>既定のイントロで、インポスターの人数の文を出す (インポスター側に見えないデシンクのキル役など)</summary>
     public bool IntroShowsImpostorCount { get; private set; }
-    /// <summary>
-    /// 本人の画面ではインポスターの役職を持つが、イントロはクルーの形 (青の帯・全員が仲間・インポスターの人数) で見せる。
-    /// 既定はクルー陣営のデシンクの役職 (シェリフ系など)
-    /// </summary>
     public bool IntroAsCrewmate { get; private set; }
-    /// <summary>
-    /// 配るタスクの数を役職が決める。呼ぶ時点の数は、設定の上書きと属性 (Workhorse) を通した後の物。null を返すとそのまま。
-    /// タスクを配る時は役職クラスがまだ無いことがあるので、クラスでなく登録で持つ
-    /// </summary>
     public Func<PlayerControl, (bool hasCommonTasks, int numLong, int numShort)?> TaskCount { get; private set; }
-    /// <summary>短いタスクを掃除 (VentCleaning) だけにし、共通タスクを配らない</summary>
     public bool OnlyVentCleaningTask { get; private set; }
-    /// <summary>この役職の陣営 (CountType) が人数で勝つ条件。同じ CountType の役職のうち 1 つだけが宣言する</summary>
     public KillingFaction KillingFaction { get; private set; }
-    /// <summary>勝者が決まった後に勝ちを乗っ取る・単独で勝つ処理 (WinTakeOvers が段と順に呼ぶ)</summary>
     public WinTakeOver[] WinTakeOvers { get; private set; }
-    /// <summary>ロビーで、この役職が有効な時に出す警告の翻訳キー。出さない時は null を返す (毎フレーム呼ばれるので軽く)</summary>
     public Func<string> LobbyWarning { get; private set; }
 
     private SimpleRoleInfo(
@@ -80,7 +61,6 @@ public partial class SimpleRoleInfo
     )
     {
         ClassType = classType;
-        // コンストラクタが設定を読むので、作る前に「試合にいる役職」にする
         CreateInstance = player =>
         {
             OptionItem.MarkRoleInGame(RoleName);

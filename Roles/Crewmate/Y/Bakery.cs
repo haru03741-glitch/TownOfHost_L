@@ -37,7 +37,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
 
         Holdings.SubscribeShared(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
-    // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init() => nBakeries.Clear();
     public override void OnDestroy()
@@ -75,7 +74,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
     }
     public override bool WinsWithBaseTeam => !IsNeutral(Player);
     public SoloWinTier SoloWinTier => SoloWinTier.Steal;
-    /// <summary>闇パン屋は、インポスターの勝ち (妨害を除く) とクルーの勝ち (タスクを除く) を横取りする</summary>
     public bool CheckSoloWin(WinnerResolver.Context ctx, out CustomWinner winner)
     {
         winner = CustomWinner.NBakery;
@@ -106,7 +104,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
     public override void OnMurderPlayerAsTarget(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
-        //第三パン屋じゃないなら関係ないので返す
         if (!nBakeries.Contains(this) || info.IsSuicide) return;
 
         PoisonPlayer = null;
@@ -135,7 +132,7 @@ public sealed class Bakery : RoleBase, ISoloWinner
             {
                 SendMessageAutoSplit($"{formatTag}{GetString("BakeryChangeNow")}", true, BakeryTitle, formatTag: formatTag);
             }
-            else //配る予定だった人が死んでいたら
+            else
             {
                 PoisonPlayer = null;
                 SendMessageAutoSplit($"{formatTag}{GetString("BakeryChangeNONE")}", true, BakeryTitle, formatTag: formatTag);
@@ -183,7 +180,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
                     if (p.Is(CustomRoles.Bakery)) continue;
                     targetList.Add(p);
                 }
-                // 候補がいない時 (パン屋のほかに生きている人がいない) は何もしない
                 if (targetList.Count == 0) return;
                 var TargetPlayer = targetList[rand.Next(targetList.Count)];
                 panMessage = string.Format(GetString("PanAlive24"), TargetPlayer.GetRealName(Options.GetNameChangeModes() == NameChange.Crew));
@@ -197,7 +193,6 @@ public sealed class Bakery : RoleBase, ISoloWinner
                     if (p.Is(CustomRoles.Bakery)) continue;
                     targetList.Add(p);
                 }
-                // 候補がいない時 (パン屋のほかに生きている人がいない) は何もしない
                 if (targetList.Count == 0) return;
                 var TargetPlayer = targetList[rand.Next(targetList.Count)];
                 panMessage = string.Format(GetString("PanAlive25"), TargetPlayer.GetRealName(Options.GetNameChangeModes() == NameChange.Crew));
@@ -210,20 +205,15 @@ public sealed class Bakery : RoleBase, ISoloWinner
     public override void AfterMeetingTasks()
     {
         var PlayerId = Player.PlayerId;
-        //第三パン屋でない
         if (!nBakeries.Contains(this)) return;
-        // 死んだ (吊られた・ほかの死) 覚醒パン屋の毒は取り消す (残すと毒の印が試合の終わりまで出続ける)
-        // 会議の画面が消えた時 (追放の演出より前) はまだ追放の死が付いていないので、この会議で追放されたかも見る
         if (!Player.IsAlive() || TownOfHostL.Modules.MeetingVoteManager.LastExiledId == PlayerId)
         {
             PoisonPlayer = null;
             return;
         }
 
-        // 会議 1 回につき 2 度呼ばれる (2 度目に、次の相手まで死なせない)
         if (!MeetingStates.OncePerDay(ref countedDay)) return;
 
-        // 毒の相手がこの会議で追放されていた・もう死んでいた時は、毒の死を重ねない
         if (PoisonPlayer != null
             && PoisonPlayer.IsAlive() && TownOfHostL.Modules.MeetingVoteManager.LastExiledId != PoisonPlayer.PlayerId && PlayerState.GetByPlayerId(PoisonPlayer.PlayerId)?.IsDead != true
             && !Main.AfterMeetingDeathPlayers.ContainsKey(PoisonPlayer.PlayerId))

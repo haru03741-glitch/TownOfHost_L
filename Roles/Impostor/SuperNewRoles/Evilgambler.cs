@@ -117,22 +117,20 @@ public sealed class Evilgambler : RoleBase, IImpostor
 
             (var killer, var target) = info.AttemptTuple;
 
-            // 守りに止められた時に戻すための控え
             gambleBefore = (spcount, l1flug);
             gambled = true;
 
             int chance = IRandom.Instance.Next(1, 101);
 
-            // chance は 1〜100。設定の gamblecollect% で成功させる
             if (chance <= gamblecollect)
 
-            {//gamble成功
+            {
 
                 Logger.Info($"{killer?.Data?.PlayerName}:${chance}成功", "Evilgamble");
 
                 Main.AllPlayerKillCooldown[killer.PlayerId] = collectkillCooldown;
 
-                killer.SyncSettings();//キルクール処理を同期
+                killer.SyncSettings();
 
                 spcount++;
 
@@ -151,7 +149,7 @@ public sealed class Evilgambler : RoleBase, IImpostor
 
                 Main.AllPlayerKillCooldown[killer.PlayerId] = notcollectkillCooldown;
 
-                killer.SyncSettings();//キルクール処理を同期
+                killer.SyncSettings();
 
                 spcount = -30;
                 StartSlot(false);
@@ -162,7 +160,6 @@ public sealed class Evilgambler : RoleBase, IImpostor
 
     }
 
-    // 賭けはキルが通った時だけ効かせる。守りに止められたら、クールと数えを賭けの前へ戻す
     (int spcount, bool l1flug) gambleBefore;
     bool gambled;
     public void OnCheckMurderDontKill(MurderInfo info)
@@ -171,12 +168,10 @@ public sealed class Evilgambler : RoleBase, IImpostor
         gambled = false;
         spcount = gambleBefore.spcount;
         l1flug = gambleBefore.l1flug;
-        // 守りの演出で客のキルの待ちは賭けの値で数え始めているので、ふつうのクールで数え直させる
         Player.SetKillCooldown();
     }
     public void OnMurderPlayerAsKiller(MurderInfo info) => gambled = false;
 
-    // ---- 賭けのスロット (自分にだけ・名前の下)
     private static readonly string[] Reel = { "7", "★", "♦", "♣", "$" };
     private const float SlotFrameGap = 0.35f;
     private const int SlotSpinFrames = 4;
@@ -239,12 +234,10 @@ public sealed class Evilgambler : RoleBase, IImpostor
         return isForHud ? $"<color=#ff3c3c>{slotShown}</color>" : $"<size=60%><color=#ff3c3c>{slotShown}</color></size>";
     }
 
-    // 回している途中で会議になったら、スロットは止めて消す (会議の間は OnFixedUpdate が回らないので、ここで消す)
     public override void OnStartMeeting()
     {
         slotFrame = -1;
         slotShown = "";
-        // 賭けで決まったクールは次のキルまでの物。会議明けはふつうのクールで数え直させる
         if (!Player.IsAlive()) return;
         Player.ResetKillCooldown();
         Player.SyncSettings();

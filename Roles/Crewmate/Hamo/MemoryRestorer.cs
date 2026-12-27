@@ -87,15 +87,12 @@ public sealed class MemoryRestorer : PortedRole, ISelfVoter
         if (!IsTarget(target)) { Utils.SendMessage(GetString("MemoryRestorerNotTarget"), Player.PlayerId); return; }
         used++;
         usedThisMeeting++;
-        // 自分には相手の役職が分かる
         Utils.SendMessage(string.Format(GetString("MemoryRestorerResult"), target.Data?.PlayerName, RoleText.GetRoleNameText(target.PlayerId, showSubRole: false)), Player.PlayerId);
 
-        // 相手を覚醒させる
         switch (target.GetRoleClass())
         {
-            // まだ陣営が決まっていない時だけクルーにする(キルされそうになってマッドなどに変わった後の猫まで、クルーに戻していた)
-            case SchrodingerCat cat when cat.Team == SchrodingerCat.TeamType.None: cat.SetTeam(SchrodingerCat.TeamType.Crew); break; // クルーとして陣営変化
-            case BakeCat bake when bake.Team == SchrodingerCat.TeamType.None: bake.RpcSetTeam(SchrodingerCat.TeamType.Crew); break;     // 自覚&クルーとして陣営変化
+            case SchrodingerCat cat when cat.Team == SchrodingerCat.TeamType.None: cat.SetTeam(SchrodingerCat.TeamType.Crew); break;
+            case BakeCat bake when bake.Team == SchrodingerCat.TeamType.None: bake.RpcSetTeam(SchrodingerCat.TeamType.Crew); break;
         }
         Utils.SendMessage(GetString("MemoryRestorerAwakened") + "\n" + string.Format(GetString("MemoryRestorerYourRole"), RoleText.GetRoleNameText(target.PlayerId, showSubRole: false)), target.PlayerId);
         Utils.NotifyRoles();

@@ -319,7 +319,6 @@ public sealed class Scratcher : PortedRole, IAdditionalWinner
         return lower;
     }
 
-    /// <summary>/sh で 1 枚、/sha でまとめて削る</summary>
     public static void Command(PlayerControl pc, bool all)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || pc == null) return;

@@ -118,7 +118,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter
 
         SheriffShotLimit,
 
-        cantaskcount,//効果を発揮タスク数
+        cantaskcount,
 
         MeetingSheriffCanKillMadMate,
 
@@ -268,7 +268,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter
 
         Usedcount++;
 
-        MeetingUsedcount++;//1会議のカウント
+        MeetingUsedcount++;
 
 
 
@@ -411,4 +411,3 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter
 
 }
 
-//コード多分改良できるけど動いてるからヨシ。(´・ω・｀)

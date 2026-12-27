@@ -8,10 +8,6 @@ using UnityEngine.Events;
 
 namespace TownOfHostL.SettingsUI;
 
-// 字を打ち込む欄 (本編のチャットの欄が無いメインメニューでも使える)。
-// 押すと入力を受け、Input.inputString で字を足す。日本語の変換中の字 (IME) は下線で出す。
-// Ctrl+V で貼り付け・Backspace で消す・Enter は 1 行の欄なら OnSubmit、複数行の欄なら改行 (Ctrl+Enter で OnSubmit)。
-// 欄の外を押すと入力をやめる。入力中は Typing が true (本編の移動やキーの割り当てを止める)
 internal sealed class TextField : Widget
 {
     public string Value = "";
@@ -22,9 +18,9 @@ internal sealed class TextField : Widget
     public float FontSize = 1.4f;
     public Action<string> OnChange;
     public Action OnSubmit;
-    public Action OnBlur;      // 入力をやめた時 (欄の外を押した・別の欄へ移った・欄が消えた)
-    public Action OnCancel;    // Esc (null なら Esc は何もしない)
-    public bool Selected;      // 字が全部選ばれている (最初に打った字・貼った字・Backspace で前の字を消す)
+    public Action OnBlur;
+    public Action OnCancel;
+    public bool Selected;
 
     private static readonly Color Field = new(0.07f, 0.075f, 0.095f, 1f), Edge = new(0.24f, 0.26f, 0.32f, 1f), EdgeFocus = new(0f, 0.9f, 0.46f, 1f);
     private const float Pad = 0.12f;
@@ -51,7 +47,6 @@ internal sealed class TextField : Widget
         _root = go;
         size = Size;
         float r = Math.Min(0.12f, Size.y / 2f);
-        // 縁 (Back) と地 (Fill)
         var edge = Node(UiScreen.BackName, go.transform, ctx.Layer).AddComponent<SpriteRenderer>();
         edge.sprite = MenuArt.Round(r);
         edge.drawMode = SpriteDrawMode.Sliced;
@@ -108,13 +103,11 @@ internal sealed class TextField : Widget
         _focused = this;
         old?.Refresh();
         old?.OnBlur?.Invoke();
-        // 選んだ字は打つと消えるので、画面のキーボードは空から始める
         Platform.TextInput.Begin(Selected ? "" : Value, Multiline);
         Input.imeCompositionMode = IMECompositionMode.On;
         Refresh();
     }
 
-    // Esc で入力をやめたフレーム (同じ Esc で画面まで閉じないよう、閉じる側が見る)
     public static int CancelledFrame { get; private set; } = -1;
 
     public static void Blur()
@@ -156,7 +149,6 @@ internal sealed class TextField : Widget
         }
         bool caret = focused && (int)(Time.realtimeSinceStartup * 2f) % 2 == 0;
         string tail = (comp.Length > 0 ? $"<u><color=#FFE082>{Escape(comp)}</color></u>" : "") + (caret ? "<color=#00E676>|</color>" : "<alpha=#00>|");
-        // 入り切らない時は前を落として、打っている所 (最後) を見せる
         string body = Value;
         float w = Size.x - Pad * 2f, h = Size.y - Pad * 1.2f;
         if (Selected && focused && comp.Length == 0)
@@ -181,13 +173,11 @@ internal sealed class TextField : Widget
         return _text.GetPreferredValues(s, w, 0f).y > h;
     }
 
-    // 毎フレーム (入力を受ける間だけ。呼び出し元の Update から)
     public static void Tick()
     {
         var f = _focused;
         if (f == null) { _clickedField = false; return; }
         if (!f._root || !f._root.activeInHierarchy) { Blur(); return; }
-        // 欄の外を押したらやめる (欄を押した時はボタンの処理が同じフレームか次で Focus を呼ぶ)
         if (Input.GetMouseButtonUp(0))
         {
             if (!_clickedField) { Blur(); return; }
@@ -200,12 +190,10 @@ internal sealed class TextField : Widget
         bool changed = false, submit = false;
         if (f.Selected)
         {
-            // Enter だけなら選んだまま (そのまま決める)
             string typed = Platform.TextInput.Frame.Replace("\r", "").Replace("\n", "");
             if ((ctrl && Input.GetKeyDown(KeyCode.V)) || typed.Length > 0 || !string.IsNullOrEmpty(Input.compositionString))
             {
                 f.Selected = false;
-                // 選んだ字は消える (Backspace はそれで終わり: 空の字からは消す物が無い)
                 v = "";
                 changed = true;
             }
@@ -239,7 +227,6 @@ internal sealed class TextField : Widget
         if (submit) f.OnSubmit?.Invoke();
     }
 
-    // 打っている間は本編の移動 (WASD・矢印) を止める
     [HarmonyPatch(typeof(KeyboardJoystick), nameof(KeyboardJoystick.Update))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Settings)]
     private static class MovePatch

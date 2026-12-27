@@ -10,11 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// 盗人: ふつうにキルできるが、キルのクールが長い。ファントムのボタンで一番近い人から、能力を 1 回分盗む。
-// 盗める物はどの役職からでも:
-//  ・残り回数を持つ役職 (<see cref="RoleBase.StealOneUse"/> を持つ物: シェリフ・ハンターなど) は、その回数を 1 つ減らす
-//  ・それ以外は「次に使う能力が 1 回不発になる」印を付ける (<see cref="StolenAbility"/>。キル・シェイプシフト・ファントム・ペット・ベントの能力)
-// 盗むたびに自分のキルのクールが短くなる (下限あり)。盗める回数は設定で決まる。盗む相手がいない時はボタンのクールを使わない。
 public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -126,18 +121,15 @@ public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
             .FirstOrDefault();
         if (target == null)
         {
-            // 盗む相手がいない時はクールを使わない
             ResetCooldown = false;
             return;
         }
         ResetCooldown = true;
         stolen++;
-        // 残り回数を持つ役職はその回数を減らす。持たない役職 (または残りが 0) は、次の能力を 1 回不発にする
         var role = target.GetRoleClass();
         var how = role != null && role.StealOneUse() ? "残り回数" : "次の能力";
         if (how == "次の能力") StolenAbility.Add(target, victimNoticed);
         Logger.Info($"{Player.GetNameWithRole()} が {target.GetNameWithRole()} から能力を 1 回盗んだ ({how}・計 {stolen}/{stealLimit})", nameof(Thief));
-        // 短くなったキルのクールを反映する (今のクールの残りはそのまま)
         Player.ResetKillCooldown();
         Player.MarkDirtySettings();
         Utils.NotifyRoles(SpecifySeer: Player);
@@ -147,10 +139,6 @@ public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(stolen < stealLimit ? RoleInfo.RoleColor : Color.gray, $"[{stealLimit - stolen}]");
 
-    /// <summary>
-    /// 盗人に能力を盗まれた人の「次の能力が不発になる」印 (ホストのみ)。
-    /// キル・シェイプシフト・ファントム・ペット・ベントの能力の入口で <see cref="TryConsume"/> を呼び、印があれば 1 つ使ってその能力を止める
-    /// </summary>
     public static class StolenAbility
     {
         static readonly Dictionary<byte, int> charges = new();
@@ -171,7 +159,6 @@ public sealed class Thief : RoleBase, IImpostor, IUsePhantomButton
 
         public static bool Has(byte playerId) => charges.TryGetValue(playerId, out var n) && n > 0;
 
-        /// <summary>印があれば 1 つ使って true (その能力を止める)。what はログ用</summary>
         public static bool TryConsume(PlayerControl pc, string what)
         {
             if (pc == null || !AmongUsClient.Instance.AmHost) return false;

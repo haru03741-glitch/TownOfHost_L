@@ -16,23 +16,15 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ゲッサーの照準。TOHL を入れているゲッサーは、会議で相手のキャラクターに出る照準を押し、役職を選んで撃てる (ゲッサーの設定で ON/OFF)。
-/// 撃てるか・当たりかはホストが決める (<see cref="GuessCommand.Fire"/>。/bt と同じ所) ので、回数や撃てない相手の決まりは変わらない
-/// </summary>
 public static class GuessSight
 {
-    // ---- ホスト: 今撃てる人に、照準を出してよいと知らせる ----
-
     private static readonly Dictionary<byte, (bool on, float at)> told = new();
     private static float nextTell;
-    // 知らせは届かないことがあるので、撃てる間は間を空けて送り直す
     private const float TellAgain = 5f;
 
     private static bool CanUse(PlayerControl pc)
     {
         if (pc == null || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive() || !SelfVoteManager.Canuseability()) return false;
-        // 属性は、出現率が 0% でもほかの役職や設定から付くことがあるので、親を見ずに設定の値だけを見る
         return pc.GetRoleClass() is VoteGuesser { CanSightGuess: true } || (Guesser.Sight?.CurrentValue is > 0 && GuessCommand.AddonReady(pc));
     }
 
@@ -52,7 +44,6 @@ public static class GuessSight
         }
     }
 
-    /// <summary>ホストが受ける: 客が照準で撃った</summary>
     internal static void Receive(PlayerControl pc, MessageReader reader)
     {
         try
@@ -73,8 +64,6 @@ public static class GuessSight
         GuessCommand.Fire(pc, target, role, sight: true);
         nextTell = 0f;
     }
-
-    // ---- 撃つ人の画面 ----
 
     private const int Columns = 5, PerPage = 40;
     private static readonly CustomRoleTypes[] Teams = { CustomRoleTypes.Crewmate, CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Neutral };
@@ -126,7 +115,6 @@ public static class GuessSight
         {
             if (pva == null || pva.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
             sights.TryGetValue(pva.PlayerId, out var go);
-            // 本編の客は会議中の死で投票欄が変わらないので、その人の生死も見る
             bool show = usable && !pva.AmDead && GameData.Instance.GetPlayerById(pva.PlayerId) is { IsDead: false, Disconnected: false };
             if (!go) { if (show) sights[pva.PlayerId] = MakeSight(hud, pva); }
             else if (go.activeSelf != show) go.SetActive(show);
@@ -183,7 +171,6 @@ public static class GuessSight
         return go;
     }
 
-    // 照準の絵。まん中が抜けた赤い丸と十字に、白いふち (塗りつぶしだけ)
     private static Sprite Icon
     {
         get
@@ -196,7 +183,6 @@ public static class GuessSight
                 for (int x = 0; x < n; x++)
                 {
                     float u = (x + .5f) / n * 2f - 1f, v = (y + .5f) / n * 2f - 1f, d = Mathf.Sqrt(u * u + v * v), line = Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)), far = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v));
-                    // 形までの距離 (マイナスが内側): 丸・十字・まん中の点
                     float e = Mathf.Min(Mathf.Abs(d - .62f) - .07f, Mathf.Min(Mathf.Max(line - .055f, Mathf.Max(.28f - far, far - .90f)), d - .08f));
                     float red = Mathf.Clamp01(.5f - e * n / 2f), all = Mathf.Clamp01(.5f - (e - .07f) * n / 2f);
                     px[y * n + x] = new Color32((byte)Mathf.Lerp(255, 226, red), (byte)Mathf.Lerp(255, 24, red), (byte)Mathf.Lerp(255, 30, red), (byte)(all * 255f));
@@ -235,12 +221,10 @@ public static class GuessSight
         public void Text(string text)
         {
             Label.text = text;
-            // 長い名前は、札に収まるまで小さくする
             Label.transform.localScale = LabelScale * (1.6f * Mathf.Min(1f, 7f / Mathf.Max(7, text.RemoveHtmlTags().Length)));
         }
     }
 
-    // 投票の札の背景を複製して、小さなボタンにする
     private static Card MakeCard(Transform parent, PlayerVoteArea sample, Vector3 pos, Vector2 scale, string text, Action click)
     {
         var holder = new GameObject("Tohl_GuessCard").transform;
@@ -319,7 +303,6 @@ public static class GuessSight
         prev = MakeCard(box, sample, new Vector3(-3.47f, -2.2f, -200f), new Vector2(0.55f, 0.55f), GetString("GuessSight.Prev"), () => { page--; Refresh(); });
         next = MakeCard(box, sample, new Vector3(3.53f, -2.2f, -200f), new Vector2(0.55f, 0.55f), GetString("GuessSight.Next"), () => { page++; Refresh(); });
         shoot = MakeCard(box, sample, new Vector3(1.78f, -2.2f, -200f), new Vector2(0.55f, 0.55f), Utils.ColorString(new Color(1f, 0.25f, 0.25f), GetString("GuessSight.Shoot")), Shoot);
-        // 役職の札は 1 ページ分だけ作って使い回す (全部の役職を ON にした部屋でも重くならないように)
         cards = new Card[Math.Min(PerPage, byTeam.Values.Max(l => l.Count))];
         for (int i = 0; i < cards.Length; i++)
         {
@@ -328,7 +311,6 @@ public static class GuessSight
             {
                 int at = page * PerPage + slot;
                 if (at >= byTeam[team].Count) return;
-                // 選んである役職をもう 1 度押しても撃てる
                 if (picked == byTeam[team][at]) { Shoot(); return; }
                 picked = byTeam[team][at];
                 Refresh();

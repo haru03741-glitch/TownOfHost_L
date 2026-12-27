@@ -15,7 +15,7 @@ public sealed class Jack : RoleBase, IImpostor
             CustomRoles.Jack,
             () => RoleTypes.Impostor,
             CustomRoleTypes.Impostor,
-            (int)Options.offsetId.UnitMix + 100,//使用しない
+            (int)Options.offsetId.UnitMix + 100,
             null,
             "ジャック",
             flags: RoleFlags.DontShowOption
@@ -40,7 +40,6 @@ public sealed class Jack : RoleBase, IImpostor
 
     int removeKillLimit;
 
-    // 試合を跨いで前の試合のプレイヤーを指さないようにする
     public override void OnDestroy()
     {
         jack = null;
@@ -54,7 +53,6 @@ public sealed class Jack : RoleBase, IImpostor
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         if (!info.CanKill || removeKillLimit == 0) return;
-        // 守りで止まるキルは 1 回押しにしない (遅れて走る特殊キルは守りを通らないので、相手が死んでしまう)
         if (info.CheckHasGuard()) return;
 
         var (killer, target) = info.AttemptTuple;

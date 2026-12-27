@@ -59,7 +59,6 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         if (NowRole is NowMode.Bait or NowMode.Insender)
         {
             var tien = 0f;
-            //小数対応
             if (OptReportMaxDelay.GetFloat() > 0)
             {
                 int ti = IRandom.Instance.Next(0, (int)OptReportMaxDelay.GetFloat() * 10);
@@ -252,9 +251,8 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         var meetingHud = MeetingHud.Instance;
         var hudManager = DestroyableSingleton<HudManager>.Instance.KillOverlay;
         NowCount++;
-        MeetingCount++;//1会議のカウント
+        MeetingCount++;
 
-        //ゲッサーがいるなら～
         var AlienTairo = false;
         var targetroleclass = target.GetRoleClass();
         if ((targetroleclass as Alien)?.CheckSheriffKill(target) == true) AlienTairo = true;
@@ -322,7 +320,6 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         if (!IsSkillAvailable()) return true;
         if (amount.HasAnyBit(ReactorSystemType.AddUserOp))
         {
-            //片方を直したタイミング
             ShipStatus.Instance.UpdateSystem((MapNames)Main.NormalOptions.MapId == MapNames.Polus ? SystemTypes.Laboratory : SystemTypes.Reactor, Player, ReactorSystemType.ClearCountdown);
             UsedSkillCount++;
         }
@@ -334,17 +331,13 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         var tags = (HeliSabotageSystem.Tags)(amount & HeliSabotageSystem.TagMask);
         if (tags == HeliSabotageSystem.Tags.ActiveBit)
         {
-            //パネル開いたタイミング
             fixedSabotage = false;
         }
         if (!fixedSabotage && tags == HeliSabotageSystem.Tags.FixBit)
         {
-            //片方の入力が正解したタイミング
             fixedSabotage = true;
-            //ヘリサボは16,17がそろったとき完了。
             var consoleId = amount & HeliSabotageSystem.IdMask;
             var otherConsoleId = (consoleId + 1) % 2;
-            //もう一方のパネルの完了報告
             ShipStatus.Instance.UpdateSystem(SystemTypes.HeliSabotage, Player, (byte)(otherConsoleId | (int)HeliSabotageSystem.Tags.FixBit));
             UsedSkillCount++;
         }
@@ -355,7 +348,6 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         if (!IsSkillAvailable()) return true;
         if (amount.HasAnyBit(LifeSuppSystemType.AddUserOp))
         {
-            //片方の入力が正解したタイミング
             ShipStatus.Instance.UpdateSystem(SystemTypes.LifeSupp, Player, LifeSuppSystemType.ClearCountdown);
             UsedSkillCount++;
         }
@@ -367,17 +359,13 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         var tags = (HqHudSystemType.Tags)(amount & HqHudSystemType.TagMask);
         if (tags == HqHudSystemType.Tags.ActiveBit)
         {
-            //パネル開いたタイミング
             fixedSabotage = false;
         }
         if (!fixedSabotage && tags == HqHudSystemType.Tags.FixBit)
         {
-            //片方の入力が正解したタイミング
             fixedSabotage = true;
-            //MiraHQのコミュは16,17がそろったとき完了。
             var consoleId = amount & HqHudSystemType.IdMask;
             var otherConsoleId = (consoleId + 1) % 2;
-            //もう一方のパネルの完了報告
             ShipStatus.Instance.UpdateSystem(SystemTypes.Comms, Player, (byte)(otherConsoleId | (int)HqHudSystemType.Tags.FixBit));
             UsedSkillCount++;
         }
@@ -387,8 +375,6 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
     {
         if (!IsSkillAvailable()) return true;
         if (amount.HasBit(SwitchSystem.DamageSystem)) return true;
-        //いずれかのスイッチが変更されたタイミング
-        //現在のスイッチ状態を今から動かすスイッチ以外を正解にする
 
         var fixbit = 1 << amount;
         switchSystem.ActualSwitches = (byte)(switchSystem.ExpectedSwitches ^ fixbit);
@@ -398,14 +384,13 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
     private bool IsSkillAvailable() => (SkillLimit <= 0 || UsedSkillCount < SkillLimit) && NowRole == NowMode.SabotageMaster;
     #endregion
     #region Seer
-    public bool? CheckKillFlash(MurderInfo info) // IKillFlashSeeable
+    public bool? CheckKillFlash(MurderInfo info)
     {
         var canseekillflash = CanUseAbility() && NowRole is NowMode.Seer;
 
         if (canseekillflash)
         {
             var tien = 0f;
-            //小数対応
             if (OptionSeerMaxdelay.GetFloat() > 0)
             {
                 int ti = IRandom.Instance.Next(0, (int)OptionSeerMaxdelay.GetFloat() * 10);

@@ -5,10 +5,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>
-/// サスペクト: こいつ、どこか怪しい...。自分に 1 票以上入ると (設定で 0 票でも)、決めた票数が足される (投票結果の画面には出ない)。
-/// 決まった数の票で追放される役職には効かない (設定で効かせられる)。自覚できない設定なら、本人の属性に出ない
-/// </summary>
 public static class Suspect
 {
     public static readonly AddOnInfo Info = new(
@@ -26,7 +22,6 @@ public static class Suspect
     private static OptionItem OptionNeedsVote;
     private static readonly HashSet<byte> playerIdList = new();
 
-    /// <summary>決まった数の票で追放される役職 (そういう役職を足したらここに入れる)</summary>
     private static readonly HashSet<CustomRoles> ThresholdRoles = [CustomRoles.King];
 
 
@@ -61,7 +56,6 @@ public static class Suspect
         {
             var state = PlayerState.GetByPlayerId(id);
             if (state == null || state.IsDead || !votes.ContainsKey(id)) continue;
-            // 誰も入れていない人を、見えない票だけで追放しない (設定)
             if (OptionNeedsVote.GetBool() && votes[id] <= 0) continue;
             votes[id] += OptionVotes.GetInt();
         }

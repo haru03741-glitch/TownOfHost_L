@@ -310,7 +310,6 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRol
 
 
 
-    // 指名の押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
 
     {
@@ -616,7 +615,6 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRol
 
         {
             spawnWaitTimer = Mathf.Min(spawnWaitTimer + Time.fixedDeltaTime, 3f);
-            // 待機が明けた時に、名前の下の案内を「待機中」から切り替える (作成の待ち時間が短い設定では、ほかに出し直す所が無い)
             if (spawnWaitTimer >= 3f) Utils.NotifyRoles(SpecifySeer: Player);
         }
 
@@ -707,7 +705,6 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRol
 
     {
 
-        // ホストが陰陽師の時も手元の役職を替える (本編のキルボタンはホストの本編の役職がインポスター系でないと押せない)
         if (!Player.IsAlive()) return;
 
 
@@ -716,8 +713,6 @@ public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRol
 
 
 
-        // 指名モードの間は本人の画面で本人が Impostor になるので、本人の画面でキル系の役職に見える人を科学者に見せる
-        // (仲間に見えるとキルのボタンで指名できない)
         if (toNominateMode) killerMask.Hide(Player, includeHost: true);
         RoleView.SendIfChanged(Player, Player, toNominateMode ? RoleTypes.Impostor : baseRole);
         if (!toNominateMode) killerMask.Restore(Player);
@@ -1356,7 +1351,6 @@ public sealed class Shikigami : RoleBase, IUsePhantomButton, IKillFlashSeeable, 
         var pos = dead.GetTruePosition();
         AddDeadBodyArrow(dead.PlayerId, pos);
 
-        // ヴァイパーの死体は溶け切ると客の画面から消えるので、その頃に矢印を外す (同じ人の新しい死体の矢印は外さない)
         if (info.AppearanceKiller != null && info.AppearanceKiller.Is(RoleTypes.Viper))
         {
             byte id = dead.PlayerId;

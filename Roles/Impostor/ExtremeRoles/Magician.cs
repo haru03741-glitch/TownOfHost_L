@@ -83,10 +83,8 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        // 能力はキルクールに関係しない
         AdjustKillCooldown = true;
         if (AbilityCount <= 0 || !Player.IsAlive()) return;
-        // 飛ばす人がいない時は回数もクールも使わない
         if (!Juggling()) { ResetCooldown = false; return; }
         ResetCooldown = true;
 
@@ -96,10 +94,8 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    /// <summary>ジャグリング。テレポートする人がいなければ false (回数を使わない)</summary>
     bool Juggling()
     {
-        // テレポート先にもなる、動ける生存者
         var validPlayer = Main.AllAlivePlayerControls.Where(pc =>
             !pc.inVent &&
             !pc.inMovingPlat &&
@@ -111,7 +107,6 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
             .Take((int)Math.Ceiling(validPlayer.Length * TeleportTargetRate)).ToList();
         if (teleportPlayer.Count == 0) return false;
 
-        // 行き先と、そこに今いる人 (スポーン地点は誰のでもない)
         var targetPos = validPlayer
             .Select(pc => (pos: (Vector2)pc.transform.position, owner: pc.PlayerId))
             .Where(t => Vector2.Distance(t.pos, AirshipWaitPos) > 3f)
@@ -128,7 +123,6 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
         {
             foreach (var pc in teleportPlayer)
             {
-                // 今いる自分の場所は行き先にしない
                 var others = targetPos.Where(t => t.owner != pc.PlayerId).ToArray();
                 if (others.Length > 0) pc.RpcSnapTo(others[IRandom.Instance.Next(others.Length)].pos);
             }
@@ -140,7 +134,6 @@ public sealed class Magician : RoleBase, IImpostor, IUsePhantomButton
             for (int i = 0; i < count; i++)
             {
                 if (targetPos[i].owner != teleportPlayer[i].PlayerId) continue;
-                // 自分の場所に当たったら、入れ替えてもどちらも自分の場所にならない行き先と替える
                 for (int j = 0; j < targetPos.Count; j++)
                 {
                     if (j == i || targetPos[j].owner == teleportPlayer[i].PlayerId) continue;

@@ -654,7 +654,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-    // 発射役の SK 化の押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
 
     {
@@ -669,7 +668,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
             (_, var target) = info.AttemptTuple;
-            // できない役職の相手だった時は、サイドキックの構えもクールもそのままにする
             if (!DoSideKick(target)) return false;
             skMode = false;
 
@@ -776,8 +774,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-        // 背中側に壁がある時は、その場で壁へ向き直ってもホストに届かないので、動いて向きを決めてからためる
-        // 壁が無くても、遅れて届く振り向きの動きを待ってからためる (すぐ向きを決めると逆へ撃つことがあった)
         if (beam?.Busy == true) return;
         if (beam != null)
         {
@@ -848,7 +844,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
     {
 
-        // ∞ を選んだ時に予約を作りすぎないよう、1 分で止める
         int count = (int)(Mathf.Min(SuperChargeTime, 60f) / 0.1f);
 
         for (int i = 1; i <= count; i++)
@@ -873,7 +868,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-    /// <summary>撃つたび・状態を戻すたびに進める。会議で戻した後に、前の発射の後処理 (当たらなかった時の自爆など) を走らせない</summary>
     int fireGeneration;
 
     private void ResetAllState()
@@ -942,7 +936,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
             if (skCooldownTimer > 0f)
 
             {
-                // 案内に出す残り秒が変わった時 (0 になった時も) に出し直す
                 int before = (int)System.Math.Ceiling(skCooldownTimer);
                 skCooldownTimer -= Time.fixedDeltaTime;
                 if ((int)System.Math.Ceiling(System.Math.Max(0f, skCooldownTimer)) != before) Utils.NotifyRoles(SpecifySeer: Player);
@@ -1119,7 +1112,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
         beam?.Tick();
         if (IsCharging || IsSuperCharging)
             beam?.Charging(IsSuperCharging ? SuperChargeTime - superChargeTimer : ChargeTime - chargeTimer);
-        // ★が客の画面に出るまで (会議明けの待ちなど) は撃たない。見えないビームで倒さないため
         bool beamReady = beam?.Ready ?? true;
         if (IsCharging && chargeTimer >= ChargeTime && beamReady) FireBeam();
 
@@ -1210,7 +1202,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
     {
 
-        // 撃ち終わりまでに役職が外れた時 (Player が空) は、ビームの見た目だけ片付ける (持ち物は役職の破棄で外れる)
         if (Player == null)
         {
             ShowBeamMark = false; _prevBeamMark = false; IsSuperBeam = false;
@@ -1308,7 +1299,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
     readonly BeamHits hits = new();
-    // 順に倒すのはビームが消えた後も続くので、どちらの砲で当てたかを覚えておく
     bool hitBySuper;
     void KillHit(PlayerControl target)
     {
@@ -1469,7 +1459,6 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
-    /// <summary>サイドキックにする。できない役職の相手だった時は何も使わずに false を返す</summary>
     private bool DoSideKick(PlayerControl target)
     {
         var targetRole = target.GetCustomRole();
@@ -1480,9 +1469,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
             Utils.SendMessage($"<color=#00b4eb>{TownOfHostL.Translator.GetString("JackalHadouHoSkRoleInvalid")}</color>", Player.PlayerId);
             return false;
         }
-        // ワルキューレはサイドキックにされるのを跳ね返す (ジャッカルと同じ。跳ね返された時は機会を使わない)
         if (Crewmate.Walkure.TryRejectRoleChange(Player, target, Crewmate.Walkure.RoleChangeSource.Jackal)) return false;
-        // 1 試合 1 回の機会は、サイドキックにできると決まってから使う
         CanSideKick = false;
         Player.RpcProtectedMurderPlayer(target);
 
@@ -1677,7 +1664,6 @@ public sealed class Tama : RoleBase, IKiller
 
     }
 
-    /// <summary>ジャッカルの組が全滅していても、ジャッカル系の役職が配られていてたまが生きていれば、ジャッカル側に 1 人数える (何人いても 1 人)</summary>
     private static void AdjustGameEndCounts(GameEndCounts counts)
     {
         if (counts[CountTypes.Jackal] != 0) return;
@@ -1694,7 +1680,6 @@ public sealed class Tama : RoleBase, IKiller
         : base(RoleInfo, player, () => HasTask.False)
 
     {
-        // 仲間 (ジャッカルの陣営) の画面にたまの役職名を出す。見る側の役職は他人の名前を組み直さないことがある
         Holdings.Subscribe(CustomRoleManager.EveryoneNeedsSeenNamesOthers, () => true);
         Holdings.Subscribe(CustomRoleManager.GameEndCountAdjustersOthers, AdjustGameEndCounts);
 
@@ -1737,7 +1722,6 @@ public sealed class Tama : RoleBase, IKiller
 
         opt.SetVision(true);
 
-        // 設定を送るたびに呼ばれるので、生きていて、まだエンジニアにしていない時だけ送る
         if (!JackalHadouHo.GetTamaCanLoad() && Player.IsAlive()
             && !(Modules.RoleView.TryGet(Player, Player, out var tamaRole) && tamaRole == RoleTypes.Engineer))
 
@@ -1783,14 +1767,12 @@ public sealed class Tama : RoleBase, IKiller
 
         var owner = Utils.GetPlayerById(OwnerId);
 
-        // 親が生きたまま別の役職へ替えられた時は、装填しても渡す相手がいない
         return owner != null && owner.IsAlive() && owner.GetRoleClass() is JackalHadouHo;
 
     }
 
 
 
-    // 装填の押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
 
     {
@@ -1939,7 +1921,6 @@ public sealed class Tama : RoleBase, IKiller
 
 
 
-        // 玉は持ち主に付いて回る。0.2 秒以上あけ、前に送った位置から 0.3 以上動いた時だけ送る (止まっている間も送ると SnapTo の予算が尽きる)
         var targetPos = (Vector2)owner.transform.position;
         if (Time.time < nextFollowAt || Vector2.Distance(targetPos, lastFollowPos) < FollowMinMove) return;
         if (!player.RpcSnapTo(targetPos)) return;

@@ -6,14 +6,9 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// TOHL の画面に出す専用の演出。本編の客にはダミーやサボタージュで見せ、ホストと同じ版の TOHL を入れた客
-// (<see cref="Net.ModClientSync"/> の送り先) の画面ではダミーを隠して直接描く・専用の音を鳴らす。
-// 決めるのはホストだけ。客へは描くのに要る物だけを送り、客は受けた物を描くだけ (本編の客には何も届かない)
 public static class ClientEffects
 {
-    // 送る演出の種類。番号は送る中身の形と結び付くので、並べ替えずに後ろへ足す
     public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash, GuessSight }
-    // 番号は音の乱数の種に使うので、詰めずに残す (0 と 1 は使っていない)
     public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank, HadouHoFire }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
     static bool On => Options.ClientEffects?.GetBool() == true;
@@ -28,9 +23,7 @@ public static class ClientEffects
 
     static readonly HashSet<uint> hiddenDummies = new();
     static readonly Dictionary<uint, List<Renderer>> dummyRenderers = new();
-    // 出た直後は見た目がまだ組み上がっていないことがあるので、初めの間は取り直す
     static readonly Dictionary<uint, float> dummyFoundAt = new();
-    // 隠すよう言われた時刻。この間に一度も見つからない netId (もう消えた物) は捨てる
     static readonly Dictionary<uint, float> dummyAddedAt = new();
     const float DummyForgetAfter = 10f;
     const float DummyRecollectFor = 2f;
@@ -49,13 +42,9 @@ public static class ClientEffects
 
     static bool CanSend => AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer != null;
 
-    // 試合中か・イントロ中か。客の間は GameStates の印を立てる処理 (ホストの処理の束) が外れているので、本編の状態から見る
     static bool InGame => GameStates.InMatch;
     static bool InIntro => GameStates.InIntroScreen;
 
-    // ===== 送る =====
-
-    // 同じ照準・同じためを置き換えるための key (0 は置き換えない)
     static int KeyOf(Kind kind, byte id) => ((int)kind + 1) << 8 | id;
 
     static void Send(Kind kind, Action<MessageWriter> write, int key = 0, PlayerControl only = null)
@@ -69,7 +58,6 @@ public static class ClientEffects
         Net.ModClientSync.SendEffect(w => { w.Write((byte)kind); write(w); }, key, onlyClientId);
     }
 
-    /// <summary>ゲッサーの照準を出してよいか (<see cref="Modules.GuessSight"/>)。演出の設定に依らず送る</summary>
     internal static void TellGuessSight(PlayerControl pc, bool on) => Send(Kind.GuessSight, w => w.Write(on), KeyOf(Kind.GuessSight, 0), pc);
 
     const int MaxSentTitle = 200;
@@ -84,7 +72,6 @@ public static class ClientEffects
     static Color ReadColor(MessageReader r) => new(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f);
 
 
-    /// <summary>ホストの画面から、その netId のダミーを隠す。ホストでない時は false。</summary>
     public static bool HideDummy(uint netId)
     {
         if (!CanSend) return false;
@@ -166,13 +153,11 @@ public static class ClientEffects
         Sound(SoundKind.SluggerHit, pos);
     }
 
-    // highlight: 会議のあいだ札を光らせる人(天秤会議で天秤にかけられた 2 人など)
     public static void MeetingCutIn(string title, string colorCode, byte style = 0, byte[] highlight = null)
     {
         if (!CanSend || !MeetingOn || string.IsNullOrEmpty(title)) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         highlight ??= Array.Empty<byte>();
-        // 1 本の大きさの上限に収めるため、送る題は長すぎる分を切る (ホストの画面はそのまま)
         var sentTitle = title.Length > MaxSentTitle ? title[..MaxSentTitle] : title;
         Send(Kind.MeetingCutIn, w =>
         {
@@ -188,9 +173,6 @@ public static class ClientEffects
 
 
 
-    // ため: 体のまわりに光が集まり、輪が縮んでいく(波動砲・ノヴァ)
-    // MOD の無い客には、<paramref name="style"/> の絵 (砲台・十字の光) を CNO で <paramref name="facingLeft"/> の側に見せる (自前の演出が出る人の画面からは隠す)
-    // <paramref name="aura"/> を切ると CNO の絵は出さない (ノヴァの大砲のように、自分で描く時)
     public static void Charge(PlayerControl owner, float duration, Color color, Core.ChargeAura.Style style, bool facingLeft, bool aura = true)
     {
         if (aura) Core.ChargeAura.Start(owner, duration, style, facingLeft);
@@ -216,8 +198,6 @@ public static class ClientEffects
         StopCharge(id);
     }
 
-    // 会議中のキル(ゲッサー・ミーティングシェリフなど): 投票の札に赤い斬り跡が走り、キルの音が鳴る
-    // ゲッサーが当てた時は照準が札に絞られてから撃ち抜く。外した時は灰色の照準がぶれて、撃った本人の札が煙を上げる
     static void MeetingKill(PlayerControl target, byte style)
     {
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
@@ -231,7 +211,6 @@ public static class ClientEffects
         ShowMeetingKill(id, volume / 100f, style);
     }
 
-    // トラッパー: 動けなくなったキラーの体に、鎖の輪が 2 本巻きついて回り、解けるまで残る
     public static void Bind(PlayerControl target, float duration)
     {
         if (!CanSend || !DeathOn || target == null) return;
@@ -294,8 +273,6 @@ public static class ClientEffects
         });
     }
 
-    // ヴァンパイアの血痕: MOD の人には、ダミーの名前の●の代わりに床の血だまりを描く。
-    // ダミーがある間だけ出す(会議中は隠す)ので、消えるタイミングはホストのダミーと同じになる
     sealed class Stain
     {
         public readonly List<SpriteRenderer> parts = new();
@@ -323,7 +300,6 @@ public static class ClientEffects
     {
         if (stains.ContainsKey(netId)) return;
         var s = new Stain { pos = pos, since = Time.time };
-        // 大きな血だまり 1 つと、まわりの小さなしぶき。形は netId から決める(全員同じ形になる)
         var rng = new System.Random((int)netId);
         void Blob(Vector2 offset, float w, float h)
         {
@@ -357,7 +333,6 @@ public static class ClientEffects
         {
             var exists = !GameStates.IsLobbyRoom && AmongUsClient.Instance != null && AmongUsClient.Instance.FindObjectByNetId<PlayerControl>(netId) != null;
             if (exists) s.seen = true;
-            // ダミーが消えたら消す(届くのが先になった時のために、最初の 5 秒は待つ)
             if (GameStates.IsLobbyRoom || (!exists && (s.seen || Time.time - s.since > 5f)))
             {
                 stainsGone.Add(netId);
@@ -379,10 +354,6 @@ public static class ClientEffects
         }
     }
 
-    /// <summary>
-    /// その客の手元で、本編のキルフラッシュと同じ色の板と警報音をその色で出させる (視界 0 は呼んだ側が設定で送る)。
-    /// 光の有無は演出の設定に関係なく送る。送れない時 (客が TOHL でない) は false。
-    /// </summary>
     public static bool Flash(PlayerControl seer, Color color, float duration)
     {
         if (!CanSend || seer == null) return false;
@@ -392,13 +363,11 @@ public static class ClientEffects
         return true;
     }
 
-    // シーアにだけ、死んだ場所から魂がのぼっていくのが見える
     public static void SeerSoul(PlayerControl seer, Vector2 pos, int colorId)
     {
         if (!CanSend || !DeathOn || seer == null) return;
         var volume = (byte)Mathf.RoundToInt((SoundOn ? Volume : 0f) * 100f);
         if (seer.AmOwner) { ShowSoul(pos, colorId, volume / 100f); return; }
-        // シーアの本人にだけ送る (ほかの人には死んだ場所を教えない)
         Send(Kind.SeerSoul, w =>
         {
             NetHelpers.WriteVector2(pos, w);
@@ -407,7 +376,6 @@ public static class ClientEffects
         }, only: seer);
     }
 
-    // ジャンボの足音: 試合の始めに一度だけ誰がジャンボかを調べて送り、あとはそれぞれの画面で歩いた距離から鳴らす
     static void SetupJumbos()
     {
         jumboSent = true;
@@ -475,9 +443,6 @@ public static class ClientEffects
         ShowDeath(fx, pos, from, volume / 100f);
     }
 
-    // ===== 受け取る =====
-
-    /// <summary>ホストから届いた演出 1 つを描く (<see cref="Net.ModClientSync"/> が 1 つずつ区切って渡す)</summary>
     public static void Receive(MessageReader reader)
     {
         if (AmongUsClient.Instance == null || AmongUsClient.Instance.AmHost) return;
@@ -614,8 +579,6 @@ public static class ClientEffects
     }
 
 
-    // ===== 毎フレーム =====
-
     internal static void Update()
     {
         if (stains.Count > 0) UpdateStains();
@@ -643,11 +606,9 @@ public static class ClientEffects
                 if (!dummyRenderers.TryGetValue(netId, out var renderers) || renderers == null
                     || (found && Time.time - foundAt < DummyRecollectFor))
                 {
-                    // 名前の絵だけでなく体も消す (波動砲の CNO は体が見える)
                     var dummy = AmongUsClient.Instance.FindObjectByNetId<PlayerControl>(netId);
                     if (dummy == null)
                     {
-                        // 見つけた後に消えた物と、いつまでも出てこない物は覚えておかない (撃つたびに netId が増えるので)
                         if (found || (dummyAddedAt.TryGetValue(netId, out var addedAt) && Time.time - addedAt > DummyForgetAfter)) (gone ??= new()).Add(netId);
                         continue;
                     }
@@ -718,8 +679,6 @@ public static class ClientEffects
             pendingCutIn = null;
         }
     }
-
-    // ===== 部品(使い回す) =====
 
     const float Z = -0.6f;
     static Sprite square, circle, ring, star, heart;
@@ -799,7 +758,6 @@ public static class ClientEffects
 
     static Vector2 Dir(float angle) => new(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
 
-    // 自分の画面で見える所か(視界の中で、壁にさえぎられていない)。幽霊は全部見える
     static bool CanSee(Vector2 pos)
     {
         var me = PlayerControl.LocalPlayer;
@@ -820,7 +778,6 @@ public static class ClientEffects
         try { HudManager.Instance?.PlayerCam?.ShakeScreen(duration, severity); } catch { }
     }
 
-    // 決まった時間だけ動く演出を、まとめて片付けられるようにする
     static void Animate(float life, List<SpriteRenderer> parts, Action<float, float> step)
     {
         var started = Time.time;
@@ -839,9 +796,6 @@ public static class ClientEffects
         });
     }
 
-    // ===== ノヴァの照準 =====
-
-    // 照準: 体から向きへ流れる点線と、その先で回る輪と星。向きを決めると赤くなって速く点滅する
     sealed class Guide
     {
         public readonly List<SpriteRenderer> parts = new();
@@ -900,8 +854,6 @@ public static class ClientEffects
         g.color = Palette.PlayerColors[Mathf.Clamp(colorId, 0, Palette.PlayerColors.Length - 1)];
     }
 
-    // ===== ビーム (ノヴァ・波動砲) =====
-
     static void Clear(byte id)
     {
         if (guides.TryGetValue(id, out var g))
@@ -917,7 +869,6 @@ public static class ClientEffects
         }
     }
 
-    // ビーム: 外側の光・本体・白い芯の 3 重の帯に、流れる光の粒と、撃った所の衝撃の輪を重ねる
     static void ShowBeam(byte id, Vector2 from, float angle, float length, float width, float time)
     {
         Clear(id);
@@ -993,9 +944,6 @@ public static class ClientEffects
         });
     }
 
-    // ===== スラッガー =====
-
-    // 当たった所に光の筋が弾け、輪が広がり、吹き飛ぶ道に残像の丸が残る
     static void ShowSluggerHit(Vector2 pos, Vector2 dir, float dist)
     {
         if (!CanSee(pos) && !CanSee(pos + dir * dist)) return;
@@ -1042,8 +990,6 @@ public static class ClientEffects
             }
         });
     }
-
-    // ===== 死因ごとの演出 =====
 
     static void ShowDeath(DeathFx fx, Vector2 pos, Vector2 from, float volume)
     {
@@ -1236,8 +1182,6 @@ public static class ClientEffects
         });
     }
 
-    // ===== 画面全体(会議中も動く) =====
-
     static GameObject CloneFullScreen(string name)
     {
         var hud = HudManager.Instance;
@@ -1249,7 +1193,6 @@ public static class ClientEffects
         return obj;
     }
 
-    // 特殊会議のカットイン: 会議の画面が出てから、会議の名前が入った帯が横から滑り込み、少し止まって抜けていく
     static (string title, string color, float volume, float at, byte style)? pendingCutIn;
     static byte[] pendingHighlight = Array.Empty<byte>();
 
@@ -1392,7 +1335,6 @@ public static class ClientEffects
         public AudioSource source;
     }
 
-    // ための音は同じ音を使い回すので、ほかにためている人がいない時だけ止める
     static void StopChargeSound(Charging c)
     {
         if (c.source == null) return;
@@ -1449,7 +1391,6 @@ public static class ClientEffects
             var full = Mathf.Clamp01(t / Mathf.Max(0.1f, duration));
             if (c.source != null)
             {
-                // ためるほど高く・大きくなり、たまりきったら細かく震える
                 var me = PlayerControl.LocalPlayer;
                 var d = me == null ? 0f : Vector2.Distance(me.GetTruePosition(), pos);
                 c.source.pitch = Mathf.Lerp(0.7f, 2.1f, full) * (full >= 1f ? 1f + 0.04f * Mathf.Sin(t * 50f) : 1f);
@@ -1556,7 +1497,6 @@ public static class ClientEffects
         PlayerVoteArea area = null;
         if (meeting != null)
             foreach (var pva in meeting.playerStates) if (pva != null && pva.PlayerId == id) { area = pva; break; }
-        // 照準が絞られるまで少し待ってから撃つ(ゲッサー)
         var aim = style == 0 ? 0f : 0.35f;
         var shot = false;
         void Fire()
@@ -1651,9 +1591,6 @@ public static class ClientEffects
         });
     }
 
-    // 天秤会議: 金色の天秤が上から降りてきて、左右の皿がゆらゆら揺れてからつり合う
-    // 特殊会議のあいだずっと出す飾り: 画面のふちが会議の色で光り、会議の名前が題に出る。
-    // 天秤会議は、天秤の紋章が左右にゆれ、天秤にかけられた 2 人の札が光る
     static void StartMeetingTheme(string title, string colorCode, byte style, byte[] highlight)
     {
         var meeting = MeetingHud.Instance;
@@ -1681,7 +1618,6 @@ public static class ClientEffects
         }
         var edges = new SpriteRenderer[4];
         for (var i = 0; i < 4; i++) edges[i] = Hud(Square, color);
-        // 札の光る枠(上下左右の 4 本)
         var plates = new List<(SpriteRenderer[] lines, Vector2 size)>();
         foreach (var pva in meeting.playerStates)
         {
@@ -1834,7 +1770,6 @@ public static class ClientEffects
     static Bounds? mapBounds;
     static int mapBoundsFor;
 
-    // その向きに進んだ時、マップの外側の端までの長さ(壁を貫通するビーム用)
     public static float MapReach(Vector2 from, Vector2 dir, float max = 100f)
     {
         var ship = ShipStatus.Instance;
@@ -1870,7 +1805,6 @@ public static class ClientEffects
         return Mathf.Clamp(reach, 5f, max);
     }
 
-    // テレポート: 消えた所と現れた所に、光の渦が出る(テレポーター・テレポートキラーなど、遠くへ飛ばす能力すべて)
     static float quietUntil;
     static float soundlessUntil;
 
@@ -1901,7 +1835,6 @@ public static class ClientEffects
         }
     }
 
-    // 光の渦(テレポート・テレポートキル)。appear なら外から縮んで現れ、そうでなければ広がって消える
     static void Warp(Vector2 pos, bool appear)
     {
         var purple = new Color(0.65f, 0.4f, 1f);
@@ -1940,7 +1873,6 @@ public static class ClientEffects
         });
     }
 
-    // 後追い: ハートが割れて、左右に落ちていく
     static void Heartbreak(Vector2 pos)
     {
         var pink = new Color(1f, 0.45f, 0.7f);
@@ -2034,8 +1966,6 @@ public static class ClientEffects
             a.color = b.color = A(color, 1f - Mathf.Clamp01((k - 0.5f) / 0.5f));
         });
     }
-
-    // ===== 音(その場で作る) =====
 
     const int Rate = 22050;
     static readonly Dictionary<SoundKind, AudioClip> clips = new();
@@ -2131,7 +2061,6 @@ public static class ClientEffects
             {
                 case SoundKind.SniperEquip:
                     {
-                        // ボルトを引いて戻す、金属の 2 回のカチャッ
                         var a = t;
                         var b = t - 0.2f;
                         var click = 0f;
@@ -2142,7 +2071,6 @@ public static class ClientEffects
                     }
                 case SoundKind.SniperShot:
                     {
-                        // 乾いた破裂音のあと、遠くの壁に跳ね返るこだまが何度か続く
                         high += (noise - high) * 0.6f;
                         low += (noise - low) * 0.05f;
                         var crack = Mathf.Exp(-t * 45f) * high * 1.2f + Mathf.Exp(-t * 9f) * low * 3f;
@@ -2167,7 +2095,6 @@ public static class ClientEffects
                     }
                 case SoundKind.ChargeLoop:
                     {
-                        // 1 秒ちょうどで途切れずにつながる周波数だけを使う(ループ用)
                         p1 += 110f / Rate;
                         p2 += 220f / Rate;
                         p3 += 330f / Rate;
@@ -2301,7 +2228,6 @@ public static class ClientEffects
     }
 }
 
-// 受けた演出を TOHL 入りの客の画面でも動かすので、客の間も当てる
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 static class ClientEffectsUpdatePatch

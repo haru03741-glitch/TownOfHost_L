@@ -9,15 +9,6 @@ namespace TownOfHostL.Templates;
 
 public class SimpleButton
 {
-    /// <summary>新しいボタンを作成する</summary>
-    /// <param name="parent">親オブジェクト</param>
-    /// <param name="name">オブジェクト名</param>
-    /// <param name="normalColor">通常時の背景色</param>
-    /// <param name="hoverColor">マウスホバー時の背景色</param>
-    /// <param name="action">クリック時に発火するアクション</param>
-    /// <param name="label">ボタンのラベル</param>
-    /// <param name="scale">ボタンの大きさ</param>
-    /// <param name="isActive">初期状態でアクティブにするかどうか(デフォルトtrue)</param>
     public SimpleButton(
         Transform parent,
         string name,
@@ -53,8 +44,6 @@ public class SimpleButton
         Label.text = label;
         Button.gameObject.SetActive(isActive);
     }
-    // ボタンへ渡す処理は名前ごとに 1 回だけ il2cpp の形へ変え、押された時に名前から今の処理を引く
-    // (メニューへ戻ってボタンを作り直すたびに変えると、変えた分が解放されずに残る)
     private static readonly Dictionary<string, Action> currentActions = new();
     private static readonly Dictionary<string, UnityAction> clickActions = new();
 
@@ -100,7 +89,6 @@ public class SimpleButton
         baseButton = Object.Instantiate(passiveButton);
         var label = baseButton.transform.Find("FontPlacer/Text_TMP").GetComponent<TextMeshPro>();
         baseButton.gameObject.SetActive(false);
-        // シーン切替時に破棄されないようにする
         Object.DontDestroyOnLoad(baseButton);
         baseButton.name = "TOH_SimpleButtonBase";
         Object.Destroy(baseButton.GetComponent<AspectPosition>());

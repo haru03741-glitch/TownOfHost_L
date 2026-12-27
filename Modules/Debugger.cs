@@ -22,11 +22,9 @@ namespace TownOfHostL
         public static bool isEnable;
         public static HashSet<string> disableList = new();
         public static HashSet<string> sendToGameList = new();
-        /// <summary>各行に呼び出し元 (ファイル・メソッド・行) を付ける。開発者のときだけ効く。</summary>
         public static bool isDetail = false;
         public static bool isAlsoInGame = false;
 
-        /// <summary>起動時に止めておくタグ。BepInEx の設定 [Logging] Disabled Tags に保存される。</summary>
         public const string DefaultDisabledTags = "NotifyRoles,SendRPC,ReceiveRPC,SwitchSystem,CustomRpcSender,Sniper";
         private static ConfigEntry<string> disabledTagsConfig;
 
@@ -40,14 +38,12 @@ namespace TownOfHostL
         }
         public static void Disable(string tag) => disableList.Add(tag);
 
-        /// <summary>止めるタグを設定から読み込む。以後 SetTagEnabled で変えた分は設定へ書き戻す。</summary>
         public static void LoadDisabledTags(ConfigEntry<string> config)
         {
             disabledTagsConfig = config;
             foreach (var tag in config.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 disableList.Add(tag);
         }
-        /// <summary>タグの有効・無効を切り替えて、次の起動にも残す。</summary>
         public static void SetTagEnabled(string tag, bool enabled, bool toGame = false)
         {
             if (enabled) Enable(tag, toGame);
@@ -60,7 +56,6 @@ namespace TownOfHostL
                 disabledTagsConfig.Value = string.Join(",", disableList.OrderBy(t => t, StringComparer.Ordinal));
         }
 
-        /// <summary>このタグのログが出るか。出ないなら文字列を組み立てる前に止められる。</summary>
         public static bool IsTagEnabled(string tag) => isEnable && !disableList.Contains(tag);
         // プラグインを読んだスレッド (Unity のメインスレッド)。裏のスレッドのログは画面へ出さない
         // (il2cpp に登録されていないスレッドで本編の物を触ると、GC が走った時にゲームが落ちる)
@@ -73,7 +68,6 @@ namespace TownOfHostL
             if (DestroyableSingleton<HudManager>._instance) DestroyableSingleton<HudManager>.Instance.Notifier.AddDisconnectMessage(text);
         }
 
-        // 時刻はミリ秒まで (同じ秒の中の並びを、別のスレッドや客の側のログと突き合わせるため)
         private static string TimeStamp() => LogStore.Stamp();
 
         private static void SendToFile(string text, LogLevel level, string tag, bool escapeCRLF, int lineNumber, string fileName, string memberName)
@@ -112,7 +106,6 @@ namespace TownOfHostL
         }
         public static void Info(string text, string tag, bool escapeCRLF = true, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string fileName = "", [CallerMemberName] string memberName = "")
         {
-            // タグの判定を先にして、出さないログでタグ除去の正規表現を走らせない。タグを含まない行も正規表現を通さない
             if (!IsTagEnabled(tag)) return;
             if (text.Contains('<')) text = text.RemoveHtmlTags();
             SendToFile(text, LogLevel.Info, tag, escapeCRLF, lineNumber, fileName, memberName);
@@ -126,10 +119,6 @@ namespace TownOfHostL
         public static void Msg(string text, string tag, bool escapeCRLF = true, [CallerLineNumber] int lineNumber = 0, [CallerFilePath] string fileName = "", [CallerMemberName] string memberName = "") =>
             SendToFile(text, LogLevel.Message, tag, escapeCRLF, lineNumber, fileName, memberName);
 
-        // ---- 例外の重複抑制 ----
-        // 毎フレームの処理で同じ例外が出続けると、1 行約 0.25ms の書き出しが 1 秒に数十回積もり、ログも埋まる。
-        // 同じ例外 (タグ・型・投げた場所) は、前に書いてから ExceptionRepeatWindow の間は数えるだけにして、
-        // 次に書く時に省略した回数を添える。止んだ後に残った回数は FlushSuppressedExceptions で書き出す。
         private static readonly TimeSpan ExceptionRepeatWindow = TimeSpan.FromSeconds(10);
         private const int MaxExceptionKeys = 256;
         private sealed class RepeatCount
@@ -172,7 +161,6 @@ namespace TownOfHostL
             string text = suppressed > 0 ? $"(同じ例外を前回から {suppressed} 回省略) {ex}" : ex.ToString();
             SendToFile(text, LogLevel.Error, tag, false, lineNumber, fileName, memberName);
         }
-        /// <summary>省略したまま書いていない例外の回数を書き出し、数え直す。</summary>
         public static void FlushSuppressedExceptions()
         {
             lock (exceptionRepeats) FlushSuppressedExceptionsLocked();

@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>お菓子を配り、持ったまま死んだ人が落とした物を拾うと、キルした人がお菓子を持っていたか分かる</summary>
 public sealed class Sweetgifter : PortedRole, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -68,7 +67,6 @@ public sealed class Sweetgifter : PortedRole, IKiller
         OptionPickSameTurn = BooleanOptionItem.Create(RoleInfo, OptionName.SweetgifterCanKaisyu, true, false);
     }
 
-    // ---- 配るモードの切り替え (ベントで) ----
     public bool IsKiller => false;
     public bool CanUseSabotageButton() => false;
     public bool CanUseImpostorVentButton() => true;
@@ -88,7 +86,6 @@ public sealed class Sweetgifter : PortedRole, IKiller
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         if (!AmongUsClient.Instance.AmHost || (!giving && candies <= 0) || !killerMask.TryToggle()) return false;
-        // ベントから追い出す電文が先に届いてから役職を替える
         After(() => Switch(!giving), 0.7f, "Sweetgifter.Switch", LateTaskUntil.Death | LateTaskUntil.Meeting);
         return false;
     }
@@ -109,7 +106,6 @@ public sealed class Sweetgifter : PortedRole, IKiller
         if (AmongUsClient.Instance.AmHost && GameStates.IsInTask && !GameStates.IsMeeting && giveCooldown > 0f) giveCooldown -= Time.fixedDeltaTime;
     }
 
-    // ---- 配る ----
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         if (!Is(info.AttemptKiller) || info.IsSuicide) return;
@@ -125,8 +121,6 @@ public sealed class Sweetgifter : PortedRole, IKiller
     }
     static bool IsKillerRole(PlayerControl pc) => pc.Is(CustomRoleTypes.Impostor) || pc.IsNeutralKiller();
 
-    // ---- 落とす・拾う ----
-    // 死んだ後は部屋を調べられないので、キルの直前の部屋を控える
     static readonly Dictionary<byte, SystemTypes> deathRooms = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => deathRooms.Clear();
@@ -167,7 +161,6 @@ public sealed class Sweetgifter : PortedRole, IKiller
         if (!AmongUsClient.Instance.AmHost) return;
         giving = false;
         killerMask.Clear();
-        // 落とした物は、次のターンの終わりまで残る
         dropped.RemoveAll(d => d.Day < MeetingStates.Day);
         picksLeft = OptionPickCount.GetInt();
         var results = picked.Select(d => string.Format(GetString(d.KillerHas ? "SweetgifterNotifyKillOkasi" : "SweetgifterNotifyKillNotOkasi"),

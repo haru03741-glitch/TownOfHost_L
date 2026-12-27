@@ -13,21 +13,12 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 配信中の YouTube ライブのコメントを読む。ホストが配信の URL を入れた時だけ、別のスレッドで数秒ごとに取りに行く。
-/// 読んだコメントは待ち行列に積み、メインスレッドで <see cref="Drain"/> から取り出す。
-/// YouTube の API の鍵は使わず、配信のチャット欄のページと同じ取り方をする (YouTube の仕様が変わると読めなくなりうる)。
-/// </summary>
 /// <remarks>
 /// 取り方 (ページから鍵と続きの値を抜き、get_live_chat を呼ぶ) は TownOfHost-K (Modules/Streamer/Readcomment.cs・ChatData.cs) を、
 /// 続きの値の 3 つの型・失敗の時の待ち時間・配信終了の判定は End K not (waffle-ful/Aeterna-End-K-not Modules/YouTubeChat) を元にした。
 /// </remarks>
 public static class YouTubeChat
 {
-    /// <summary>
-    /// AuthorId は視聴者のチャンネルの ID (表示名は他人と重なりうるので、ポイントや見た目はこちらで見分ける)。無ければ名前。
-    /// Paid はスーパーチャットの金額の表示 (「¥500」など)。普通のコメントは null
-    /// </summary>
     public readonly record struct Comment(string AuthorId, string Author, string Text, string Paid = null);
 
     const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -45,22 +36,18 @@ public static class YouTubeChat
     };
 
     static readonly ConcurrentQueue<Comment> incoming = new();
-    /// <summary>別のスレッドの取得の結果。状態の書き換えと記録はメインスレッドの <see cref="Tick"/> で行う</summary>
     readonly record struct Result(Session Session, List<Comment> Comments, string Error, string Detail);
     static readonly ConcurrentQueue<Result> results = new();
     static readonly HttpClient http = CreateClient();
 
-    /// <summary>読み取りの 1 本ぶんの状態。止めたり別の配信に替えたら作り直すので、古いスレッドの結果は捨てられる</summary>
     sealed class Session
     {
         public readonly string VideoId;
         public string Key, Continuation, VisitorData, ClientVersion;
         public readonly HashSet<string> Seen = new();
-        /// <summary>Seen に入れた順 (古い物から消す。全部消すと、直近の応答に残っていたコメントがもう一度新しい物として届く)</summary>
         public readonly Queue<string> SeenOrder = new();
         public float HintSeconds;
         public bool WarnedContinuation;
-        /// <summary>知らない形の続きの値 (メインスレッドで 1 回だけ記録する)</summary>
         public string UnknownContinuation;
         public Session(string videoId) => VideoId = videoId;
     }
@@ -73,7 +60,6 @@ public static class YouTubeChat
 
     public static bool Active => session != null;
     public static string VideoId => session?.VideoId;
-    /// <summary>最後の様子 (操作盤と /yt に出す)</summary>
     public static string LastStatus { get; private set; }
 
     static HttpClient CreateClient()
@@ -95,7 +81,6 @@ public static class YouTubeChat
         return null;
     }
 
-    /// <summary>読み始める。URL が読めなければ false</summary>
     public static bool Start(string url)
     {
         var id = ExtractVideoId(url);
@@ -120,7 +105,6 @@ public static class YouTubeChat
         Logger.Info("YouTube のコメントを読むのをやめた", "YouTubeChat");
     }
 
-    /// <summary>手で積む (動きの確かめ用)。読み取りと同じ道を通す。本文が「$金額 本文」ならスーパーチャットとして積む</summary>
     public static void Inject(string author, string text)
     {
         string paid = null;
@@ -138,7 +122,6 @@ public static class YouTubeChat
     static void Tick(float delta)
     {
         while (results.TryDequeue(out var r)) Handle(r);
-        // 配信の機能 (干渉・表示・投票・OBS) のどれかを使うホストの時だけ読む (使わない間に YouTube を取りに行き続けない)
         if (!StreamHub.Wanted) return;
         var s = session;
         if (s == null || inFlight) return;
@@ -156,7 +139,6 @@ public static class YouTubeChat
 
     static void Handle(Result r)
     {
-        // 止めた・替えた後の結果は捨てる (その時はもう次の取得を待っていない)
         if (session != r.Session) return;
         inFlight = false;
         if (r.Session.UnknownContinuation != null)
@@ -209,7 +191,6 @@ public static class YouTubeChat
             var cont = ContinuationRegex.Match(html);
             var vis = VisitorRegex.Match(html);
             var ver = ClientVersionRegex.Match(html);
-            // 配信がまだ・もう無い時はチャット欄のページに続きの値が入っていない
             if (!key.Success || !cont.Success || !vis.Success || !ver.Success) throw new FetchFailed("NotFound");
             s.Key = key.Groups[1].Value;
             s.Continuation = cont.Groups[1].Value;
@@ -235,10 +216,6 @@ public static class YouTubeChat
         return Parse(s, live?["actions"]?.AsArray());
     }
 
-    /// <summary>
-    /// 次に読む位置を進める。進めないと同じ応答が返り続け、読んだ印で全部捨てて新しいコメントが 0 件のまま黙って止まる。
-    /// 型は 3 種あり、配列のどこに来るかも決まっていないので全部見る
-    /// </summary>
     static void UpdateContinuation(Session s, JsonArray continuations)
     {
         if (continuations == null) return;
@@ -248,8 +225,6 @@ public static class YouTubeChat
             if (node == null) continue;
             var next = node["continuation"]?.ToString();
             if (!string.IsNullOrEmpty(next)) s.Continuation = next;
-            // YouTube が返す「これより短い間隔で読まない」の値
-            // 数でも文字列でも来うるので、文字にしてから読む
             if (int.TryParse(node["timeoutMs"]?.ToString(), out var timeout) && timeout > 0) s.HintSeconds = timeout / 1000f;
             return;
         }
@@ -268,7 +243,6 @@ public static class YouTubeChat
         {
             var item = action?["addChatItemAction"]?["item"];
             if (item == null) continue;
-            // 普通のコメントと、スーパーチャット (金額つき・本文は無いこともある)
             var r = item["liveChatTextMessageRenderer"];
             string paid = null;
             if (r == null)

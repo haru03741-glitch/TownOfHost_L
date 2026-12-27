@@ -5,10 +5,6 @@ using TownOfHostL.Attributes;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 配信の視聴者がコメント (!skeld・!ポーラス など) でマップに投票し、試合を始める時に一番票の多いマップにする (同じ数なら乱数)。
-/// 1 人 1 票 (チャンネルの ID ごと・後から入れ直せる)。試合を始めたら票を空にする。ロビーの間だけ受ける。
-/// </summary>
 /// <remarks>コメントのマップ投票は TownOfHost-hamo (rar006/TownOfHost-hamo Modules/YouTubeMapVote.cs) を元にした。</remarks>
 public static class MapVote
 {
@@ -26,19 +22,15 @@ public static class MapVote
 
     static readonly Dictionary<string, byte> votes = new(StringComparer.Ordinal);
     static readonly int[] counts = new int[Maps.Length];
-    /// <summary>票が変わるたびに増える (表示はこれが変わった時だけ作り直す)</summary>
     public static int Version { get; private set; }
     public static int Total => votes.Count;
     public static int CountAt(int index) => counts[index];
 
-    /// <summary>票を受けるか (投票が ON・ロビー・本編の通常モード。かくれんぼの試合の設定には効かないので受けない)</summary>
     public static bool Active => StreamHub.MapVoteOn.Value && GameStates.IsLobby && normalMode;
     static bool normalMode = true;
 
-    /// <summary>毎フレーム (StreamHub から)。受けない間に残った票は捨てる (前の部屋や前のロビーの票を次へ持ち越さない)</summary>
     public static void Tick()
     {
-        // 起動の途中 (通信の部品が無い間) は、ロビーかどうかも本編の設定も読むと例外になる
         if (AmongUsClient.Instance == null)
         {
             if (votes.Count > 0) Clear();
@@ -89,10 +81,6 @@ public static class MapVote
         Recount();
     }
 
-    /// <summary>
-    /// 試合を始める時に呼ぶ (ホストのボタンでも自動スタートでも)。票があれば一番多いマップに替え、替えたら true。
-    /// ランダムマップの設定より、視聴者の票を優先する
-    /// </summary>
     public static bool ApplyAtGameStart()
     {
         if (!StreamHub.MapVoteOn.Value || votes.Count == 0 || Main.NormalOptions == null) return false;
@@ -110,16 +98,13 @@ public static class MapVote
         return true;
     }
 
-    /// <summary>この試合の開始で、投票でマップを決めたか (ランダムマップを飛ばす)。試合を始めるか秒読みを取り消したら外す</summary>
     public static bool Decided { get; private set; }
 
     public static void EndStart() => Decided = false;
 
-    /// <summary>試合が始まったら印を外す (秒読みの後に開始の処理を通らない道があっても残さない)</summary>
     [GameModuleInitializer]
     public static void Init() => Decided = false;
 
-    /// <summary>ApplyAtGameStart で替えた設定を、客へ送り直す</summary>
     public static void SyncSettings()
     {
         if (PlayerControl.LocalPlayer == null || GameOptionsManager.Instance == null || Main.NormalOptions == null) return;

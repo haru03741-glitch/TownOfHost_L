@@ -37,20 +37,17 @@ public static partial class MeetingHudPatch
     [PatchBundle(PatchBundles.Standard)]
     public static class CastVotePatch
     {
-        public static bool Prefix(MeetingHud __instance, [HarmonyArgument(0)] PlayerId srcPlayerId /* 投票した人 */ , [HarmonyArgument(1)] PlayerId suspectPlayerId /* 投票された人 */ )
+        public static bool Prefix(MeetingHud __instance, [HarmonyArgument(0)] PlayerId srcPlayerId , [HarmonyArgument(1)] PlayerId suspectPlayerId )
         {
             var voter = Utils.GetPlayerById(srcPlayerId);
             var voted = Utils.GetPlayerById(suspectPlayerId);
             if (voter == null) return false;
-            // 締めた後 (結果の表示の間) に遅れて届いた票で、役職の能力 (ゲッサーの撃ちなど) を走らせない
             if (AmongUsClient.Instance.AmHost && __instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
-            // 初手会議で能力を使えない時は、誰に入れても飛ばしとして数える
             if (AmongUsClient.Instance.AmHost && FirstTurnMeeting.CantAbilityNow)
             {
                 MeetingVoteManager.Instance?.SetVote(srcPlayerId, MeetingVoteManager.Skip);
                 return true;
             }
-            // モニカのゴミ箱に入れられた人は投票できない
             if (Monika.IsTrashed(voter))
             {
                 __instance.RpcClearVote(voter.PlayerId);
@@ -68,7 +65,6 @@ public static partial class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない", nameof(CastVotePatch));
                 return false;
             }
-            // 全員の役職に投票を見せる (天秤などは他の人の投票も止める)
             if (!RoleHooks.CheckAnyVote(srcPlayerId, suspectPlayerId, voter))
             {
                 __instance.RpcClearVote(voter.PlayerId);
@@ -83,7 +79,6 @@ public static partial class MeetingHudPatch
                 return true;
             }
 
-            // 逆転会議で相手を選んでいる間の票は、投票ではなく選択に使う
             if (AmongUsClient.Instance.AmHost && voted != null && TownOfHostL.Roles.Crewmate.Reversal.IsInReversalMeeting(voter.PlayerId) && !TownOfHostL.Roles.Crewmate.Reversal.IsSelectionLocked(voter.PlayerId))
             {
                 TownOfHostL.Roles.Crewmate.Reversal.OnSelfVoteGuess(voter, voted);
@@ -116,8 +111,8 @@ public static partial class MeetingHudPatch
         }
 
         public static bool Prefix(MeetingHud __instance,
-            [HarmonyArgument(0)] PlayerId judgePlayerId /* 裁決した人 */,
-            [HarmonyArgument(1)] PlayerId targetPlayerId /* 裁決された人 */,
+            [HarmonyArgument(0)] PlayerId judgePlayerId ,
+            [HarmonyArgument(1)] PlayerId targetPlayerId ,
             [HarmonyArgument(2)] ushort overruleNonce)
         {
             if (!AmongUsClient.Instance.AmHost) return false;
@@ -137,7 +132,6 @@ public static partial class MeetingHudPatch
                 return false;
             }
 
-            // 裁決も投票と同じく、締めた後と能力を使えない会議では受けない。天秤会議では、掛けられた 2 人以外を裁決できない
             if (__instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
             byte balanced1 = Roles.Crewmate.Balancer.target1, balanced2 = Roles.Crewmate.Balancer.target2;
             if (!SelfVoteManager.Canuseability()
@@ -173,7 +167,6 @@ public static partial class MeetingHudPatch
             VentilationSystemPatch.ClearVent();
             ChatUpdatePatch.DoBlockChat = true;
             GameStates.AlreadyDied |= !Utils.IsAllAlive;
-            // ここで例外が出ると本編の MeetingHud.Start も Postfix の投票の管理も走らず、会議が終わらない
             try
             {
                 Main.AllPlayerControls.Do(x => { if (ReportDeadBodyPatch.WaitReport.TryGetValue(x.PlayerId, out var wait)) wait.Clear(); });
@@ -196,17 +189,14 @@ public static partial class MeetingHudPatch
 
             SoundManager.Instance.ChangeAmbienceVolume(0f);
             if (!GameStates.IsModHost) return;
-            // 試合中に残った書き込みの押し出しは、会議の知らせより前に積む
             try { ChatPushOut.OnMeetingStart(); }
             catch (System.Exception ex) { Logger.Exception(ex, "ChatPushOut.OnMeetingStart"); }
-            // 名前の欄の組み立ての例外で、下の役職の会議の始めの処理と知らせの送信を飛ばさない
             try
             {
             foreach (var pva in __instance.playerStates)
             {
                 var pc = Utils.GetPlayerById(pva.PlayerId);
                 if (pc == null) continue;
-                // 名札の下の色の名前は、役職の行や装置の残り時間と重なるので、人形の側へ寄せる
                 pva.ColorBlindName.transform.localPosition -= new Vector3(1.35f, 0f, 0f);
                 foreach (var name in new[] { "RoleTextMeeting", "SuffixTextMeeting" })
                 {
@@ -225,7 +215,6 @@ public static partial class MeetingHudPatch
                 roleTextMeeting.enableWordWrapping = false;
                 (roleTextMeeting.enabled, roleTextMeeting.text)
                     = Utils.GetRoleNameAndProgressTextData(true, PlayerControl.LocalPlayer, pc);
-                // 属性が 2 つ以上だと役職の字が 2 行になり、下の行が名前にかぶる。会議では 1 行にまとめ、長い時は字を小さくする
                 if (roleTextMeeting.text.Contains('\n'))
                 {
                     var one = roleTextMeeting.text.Replace("\n", " ");
@@ -258,8 +247,6 @@ public static partial class MeetingHudPatch
                     suffixTextMeeting.text = suffixBuilder.ToString();
                     suffixTextMeeting.enabled = true;
                 }
-                // 役職/属性テキストは NameText の外(PlayerIcon側)に置いているため、
-                // 以前のように NameText 自体をずらす必要はない
             }
             }
             catch (System.Exception ex) { Logger.Exception(ex, "MeetingHud.Start.Postfix.Names"); }
@@ -269,7 +256,6 @@ public static partial class MeetingHudPatch
             PortedRole.SendRoleInfoNotices();
             InfectedTracker.OnMeetingStart();
             RoomTaskAssign.OnStartMeetingAll();
-            // 役職が OnStartMeeting で積んだ知らせを送るので、その後に呼ぶ
             RoleHooks.OnMeetingStart();
 
             List<string> messageList = new();
@@ -338,8 +324,6 @@ public static partial class MeetingHudPatch
                         var coloredName = Utils.ColorString(seen.GetRoleColor(true), seenName);
                         foreach (var seer in Main.AllPlayerControls)
                         {
-                            // 他の人の名前も色を書いて送る (インポスターの仲間は役職の色、それ以外は白)。
-                            // 何も書かないと、本編の客の画面で会議の名前が赤く見えることがある (初手強制会議など)
                             seen.RpcSetNamePrivate(
                                 seer == seen ? coloredName : seenName.ApplyNameColorData(seer, seen, true),
                                 true,
@@ -378,16 +362,12 @@ public static partial class MeetingHudPatch
 
                 var sb = new StringBuilder();
 
-                //会議画面での名前変更
-                //自分自身の名前の色を変更
-                //NameColorManager準拠の処理
-                if (target.AmOwner && AmongUsClient.Instance.IsGameStarted) //変更先が自分自身
+                if (target.AmOwner && AmongUsClient.Instance.IsGameStarted)
                 {
                     pva.NameText.text = GuessCommand.NumberPrefix(seer, target, true) + PlayerIdTag.Prefix(target.PlayerId) + pva.NameText.text.ApplyNameColorData(seer, target, true);
 
                     (Color c, string t) = (pva.NameText.color, "");
-                    //trueRoleNameでColor上書きあればそれになる
-                    target.GetRoleClass()?.ApplyShownMainRole(ref c, ref t);//colorのみ
+                    target.GetRoleClass()?.ApplyShownMainRole(ref c, ref t);
                     pva.NameText.color = c;
                 }
                 else
@@ -398,11 +378,8 @@ public static partial class MeetingHudPatch
                 sb.Append(TownOfHostL.Core.NameParts.DeathReason(seer, target));
                 TownOfHostL.Core.NameParts.AppendMark(sb, seer, target, isMeeting: true);
 
-                //会議画面ではインポスター自身の名前にSnitchマークはつけません。
-
                 pva.NameText.text += sb.ToString();
 
-                // 装置の残り時間 (数えているのはホストだけなので、ホストの画面だけ)
                 if (AmongUsClient.Instance.AmHost && target == TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer))
                 {
                     var plate = TownOfHostL.Modules.DeviceTimer.MeetingPlateText(seer);
@@ -424,7 +401,6 @@ public static partial class MeetingHudPatch
             if (!AmongUsClient.Instance.AmHost) return;
             Roles.Crewmate.Balancer.CheckTargetLoss(__instance);
             PortedRole.UpdateMeeting(__instance);
-            // 出だしの演出や話し合いの間に見送った締めの判定を、投票の段階に入ったらやり直す
             if (MeetingVoteManager.Instance is { } pending
                 && (pending.PendingCheck || pending.PendingEnd != null)
                 && __instance.state is MeetingHud.MeetingStates.NotVoted or MeetingHud.MeetingStates.Voted)
@@ -437,7 +413,6 @@ public static partial class MeetingHudPatch
                 __instance.playerStates.DoIf(x => x.HighlightedFX.enabled, x =>
                 {
                     var player = Utils.GetPlayerById(x.PlayerId);
-                    // ゲッサーと完全同等の方式でキル（バン・hacking判定回避）
                     player.SetRealKiller(PlayerControl.LocalPlayer, true);
                     player.Data.IsDead = true;
                     player.RpcExileV3(CustomDeathReason.Execution);
@@ -473,12 +448,9 @@ public static partial class MeetingHudPatch
             if (AmongUsClient.Instance.AmHost)
             {
                 if (!AntiBlackout.IsCached) AntiBlackout.SetIsDead();
-                // 客の手元で追放の演出が始まってから (ここは閉じる電文の約 1 秒後)
                 _ = new LateTask(AntiBlackout.SendFillers, Modules.Net.HeadcountFiller.AfterClose - 1f, "AntiBlackout.SendFillers");
                 Utils.AfterMeetingTasks();
 
-                // 会議を抜けた人は、会議の終わりに追放の演出も湧き位置の選択も通らない (抜けた時に済ませている) ので待たない。
-                // 待つと選んだ場所の SnapTo が来ず、エアシップでは湧けない人として自動の戻し (見えない会議) が当たる
                 Main.AllPlayerControls.Where(pc => !pc.GetCustomRole().IsSpectator())
                     .Do(pc => RandomSpawn.CustomNetworkTransformPatch.FirstTP[pc.PlayerId] = !Modules.Net.MeetingEscape.HasEscaped(pc.PlayerId));
 
@@ -487,7 +459,6 @@ public static partial class MeetingHudPatch
                     if (!GameStates.IsInGame) return;
 
 
-                    // 1 人分の例外で、残りの人の役職の戻しと下の名前の配り直しを飛ばさない
                     foreach (var pc in Main.AllPlayerControls)
                     {
                         try { SyncRole(pc); }
@@ -505,15 +476,12 @@ public static partial class MeetingHudPatch
                             && Options.EnableGM.GetBool()) return;
 
 
-                        // 霊界（死亡済み）プレイヤーにはSetRoleしない
                         if (PlayerState.GetByPlayerId(pc.PlayerId).IsDead) return;
 
-                        // 会議の前の見え方 (役職の能力で変えた物も含む) に戻す。覚えていなければ規則どおり
                         var baseRole = RoleView.Living(pc, pc);
                         // 暗転対策の身代わりのインポスターとして見せている画面には、追放の演出の後で AntiBlackout が戻す
                         if (roleInfo?.IsDesyncImpostor == true)
                         {
-                            // 画面の役職が既に戻す役職なら送らない (SendIfChanged)。本人へ送ると客の手元で役職が作り直される
                             if (!AntiBlackout.IsPendingDummy(pc, pc.GetClientId())) RoleView.SendIfChanged(pc, pc, baseRole);
                             foreach (var viewer in Main.AllPlayerControls)
                             {
@@ -527,8 +495,6 @@ public static partial class MeetingHudPatch
                             return;
                         }
 
-                        // 本人の画面の役職が既に戻す役職なら送らない。送ると客の手元で役職が作り直され、
-                        // 探偵のメモ・トラッカーの矢印・科学者の電池などの役職の中の状態が消える (探偵は以後尋問できなくなる)
                         if (AntiBlackout.IsPendingDummy(pc, pc.GetClientId()) || !RoleView.SendIfChanged(pc, pc, baseRole)) return;
                         Logger.Info($"AfterMeeting baseRole: {pc.GetNameWithRole()} -> {baseRole}", "AfterMeeting_RoleSync");
                     }
@@ -557,13 +523,11 @@ public static partial class MeetingHudPatch
             RevengeOnExile(playerId, deathReason);
         }
     }
-    //道連れ(する側,される側)
     public static List<(NetworkedPlayerInfo exiled, NetworkedPlayerInfo revengeTarget)> RevengeTargetPlayer;
     private static void RevengeOnExile(byte playerId, CustomDeathReason deathReason)
     {
         var player = Utils.GetPlayerById(playerId);
         if (player == null) return;
-        //道連れ能力持たない時は下を通さない
         if (!Core.PlayerTraits.RevengesOnExile(player)) return;
 
         var target = PickRevengeTarget(player, deathReason);
@@ -572,7 +536,7 @@ public static partial class MeetingHudPatch
         target.SetRealKiller(player);
         Logger.Info($"{player.GetNameWithRole()}の道連れ先:{target.GetNameWithRole()}", "RevengeOnExile");
     }
-    private static PlayerControl PickRevengeTarget(PlayerControl exiledplayer, CustomDeathReason deathReason)//道連れ先選定
+    private static PlayerControl PickRevengeTarget(PlayerControl exiledplayer, CustomDeathReason deathReason)
     {
         List<PlayerControl> TargetList = new();
         foreach (var candidate in Main.AllAlivePlayerControls)
@@ -604,18 +568,15 @@ public static partial class MeetingHudPatch
             }
             bool Own(string name) => AddOnValues.Bool(exiledplayer, CustomRoles.Revenger, name);
 
-            // インポスター陣営の場合
             if (exiledplayer.Is(CustomRoleTypes.Madmate) || exiledplayer.Is(CustomRoleTypes.Impostor))
             {
-                if (candidate.Is(CustomRoleTypes.Impostor) && !Options.RevengeImpostorByImpostor.GetBool()) continue; //インポスター
-                if (candidate.Is(CustomRoleTypes.Madmate) && !Options.RevengeMadByImpostor.GetBool()) continue; //マッドメイト
+                if (candidate.Is(CustomRoleTypes.Impostor) && !Options.RevengeImpostorByImpostor.GetBool()) continue;
+                if (candidate.Is(CustomRoleTypes.Madmate) && !Options.RevengeMadByImpostor.GetBool()) continue;
             }
-            // 役職ごとの除外 (背徳者は妖狐を道連れしない など)
             if (!(exiledplayer.GetRoleClass()?.CanRevengeOn(candidate) ?? true)) continue;
 
             if (candidate.Is(CustomRoleTypes.Neutral) && !Options.RevengeNeutral.GetBool()) continue;
 
-            // 道連れされない印 (チェインシフターなど)
             if (PlayerTraits.NotRevengeTarget(candidate)) continue;
 
             TargetList.Add(candidate);

@@ -44,7 +44,6 @@ public sealed class DarkSheriff : PortedRole, IKiller
     }
     int ShotLimit;
     public bool CanUseKillButton() => Player.IsAlive() && !mode.TaskMode;
-    // 会議が始まったらタスクモードに戻す(シェリフと同じ)。会議の後は、役職が元に戻されることがあるのでもう一度合わせる
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (PetModeSwitch.Enabled && Player.IsAlive()) mode.Set(true);
@@ -70,7 +69,6 @@ public sealed class DarkSheriff : PortedRole, IKiller
         return progress + m;
     }
 
-    //static OptionItem OptionKillCooldownBefore;
     static OptionItem OptionKillCooldownAfter;
     static OptionItem OptionAwakenKillCount;
     static OptionItem OptionCanVentAfterAwaken;
@@ -84,8 +82,6 @@ public sealed class DarkSheriff : PortedRole, IKiller
 
     static void SetupOptionItem()
     {
-        //OptionKillCooldownBefore = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 30f, false)
-        //    .SetValueFormat(OptionFormat.Seconds);
         OptionAwakenKillCount = IntegerOptionItem.Create(RoleInfo, OptionName.DarkSheriffAwakenKillCount, new(1, 15, 1), 3, false);
         OptionKillCooldownAfter = FloatOptionItem.Create(RoleInfo, OptionName.DarkSheriffKillCooldownAfter, new(0f, 180f, 0.5f), 20f, false)
             .SetValueFormat(OptionFormat.Seconds);
@@ -103,7 +99,6 @@ public sealed class DarkSheriff : PortedRole, IKiller
 
     public float CalculateKillCooldown() => CurrentKillCooldown;
 
-    // HELP／マイロール表示でも自分をシェリフとして認識する。
     public override CustomRoles Misidentify() => Awakened || !Player.IsAlive() ? CustomRoles.NotAssigned : CustomRoles.Sheriff;
     protected override void RoleNameAsSeen(PlayerControl seer, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
@@ -138,10 +133,6 @@ public sealed class DarkSheriff : PortedRole, IKiller
 
     public override bool CanClickUseVentButton => !Awakened || OptionCanVentAfterAwaken.GetBool();
 
-    /// <summary>
-    /// 自覚後、生存者が残り2人(1人)になったらダークシェリフの単独勝利。
-    /// 他の陣営の勝利判定には一切干渉しない独立チェック。
-    /// </summary>
     private static bool CheckInstantWin(TownOfHostL.Core.Win.GameEndCounts counts)
     {
         foreach (var pc in Main.AllPlayerControls)

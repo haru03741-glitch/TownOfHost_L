@@ -5,8 +5,6 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL
 {
-    // 手元だけのキー操作 (解像度・翻訳の読み直しと書き出し・ログのダンプ・実行ファイルのフォルダ)。
-    // TOHL の設定や役職に触れないので、TOHL 入りの客でもホストでも、どのモードでも当てる
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(ControllerManager), nameof(ControllerManager.Update))]
     class ControllerLocalKeysPatch
@@ -19,7 +17,6 @@ namespace TownOfHostL
             if (!Input.anyKeyDown) return;
             if (SettingsSearchBox.IsTyping || SettingsUI.TextField.Typing || RoleDictionary.Typing || ReportWindow.Typing || ModHotkeys.Recording != null) return;
             RoleDictionary.CheckHotkey();
-            // 客の間はホストの設定が届いている (同じ版の TOHL のホストと握手できた) 時だけ。届いていなければ一覧も出ず、コピーは自分の設定になる
             if (TownOfHostL.Core.VanillaHideAndSeek.IsClientMode && OptionItem.HasRemoteValues) ControllerManagerUpdatePatch.OptionViewKeys();
             if (Input.GetKeyDown(KeyCode.F11))
             {
@@ -47,7 +44,7 @@ namespace TownOfHostL
             {
                 Utils.OpenDirectory(System.Environment.CurrentDirectory);
             }
-            // 録画・インスタントリプレイの保存 (Modules/Recording)
+            AbilityTrigger.CheckKey();
             if (Modules.Recording.ScreenRecorder.IsSupported)
             {
                 if (ModHotkeys.Record.Down()) Modules.Recording.ScreenRecorder.Toggle();
@@ -60,13 +57,8 @@ namespace TownOfHostL
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Host)]
     class ControllerManagerUpdatePatch
     {
-        /// <summary>
-        /// 設定の一覧を見るキー (Tab と 1〜9 でページ・Alt+C で設定を文字でコピー)。
-        /// ホストはこのパッチから (通常モードの時)、TOHL 入りの客は <see cref="ControllerLocalKeysPatch"/> から呼ぶ (客の間はこのパッチが外れている)
-        /// </summary>
         public static void OptionViewKeys()
         {
-            // チャットに数字や Tab を打っている時は、頁をめくらない
             if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
                 if (Input.GetKeyDown(KeyCode.Tab))
@@ -92,36 +84,27 @@ namespace TownOfHostL
 
         public static void Postfix(ControllerManager __instance)
         {
-            // どの操作もそのフレームに押されたキーで始まる。何も押されていないフレームは、キーの組ごとの配列も作らずに抜ける
             if (!Input.anyKeyDown) return;
-            // 設定画面の検索欄に字を打っている間は、キー操作として受け取らない
             if (SettingsSearchBox.IsTyping || SettingsUI.TextField.Typing || RoleDictionary.Typing || ReportWindow.Typing || ModHotkeys.Recording != null) return;
-            // 左上の設定の一覧は通常モードの物 (本編のかくれんぼの間は出していない)
             bool standard = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
             if (standard) OptionViewKeys();
-            // チャットに打っている字をキー操作として受け取らない
             if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
-                // 現在の設定を文字列形式のデータに変換してコピー
                 if (ModHotkeys.SaveOptionsClipboard.Down())
                 {
                     OptionSerializer.SaveToClipboard();
                 }
-                // 現在の設定を文字列形式のデータに変換してファイルに出力
                 if (ModHotkeys.SaveOptionsFile.Down())
                 {
                     OptionSerializer.SaveToFile();
                 }
-                // クリップボードから文字列形式の設定データを読み込む
                 if (ModHotkeys.LoadOptionsClipboard.Down())
                 {
                     OptionSerializer.LoadFromClipboard();
                 }
             }
 
-            //--以下ホスト専用コマンド--//
             if (!AmongUsClient.Instance.AmHost) return;
-            // 試合中 (タスクの間) でも自分のチャット欄を出す。客の画面は変えない
             if (ModHotkeys.ShowChat.Down() && HudManager.InstanceExists && HudManager.Instance.Chat && !HudManager.Instance.Chat.IsOpenOrOpening)
             {
                 HudManager.Instance.Chat.SetVisible(true);
@@ -136,7 +119,6 @@ namespace TownOfHostL
                 Logger.Info("Reset CountDownTimer", "KeyCommand");
                 GameStartManager.Instance.ResetStartState();
             }
-            // ここから下は通常モードの役職と試合の仕組みに触る (本編のかくれんぼの廃村は VanillaHnsGameEnd のキー)
             if (!standard) return;
             //全員にキルフラッシュ表示する（暗転時修復用）
             if (ModHotkeys.KillFlash.Down())
@@ -181,7 +163,6 @@ namespace TownOfHostL
                 PlayerControl.LocalPlayer.RpcExile();
             }
 
-            //--以下デバッグモード用コマンド--//
             if (!DebugModeManager.IsDebugMode) return;
 
             if (Input.GetKeyDown(KeyCode.V) && GameStates.IsMeeting && !GameStates.IsOnlineGame)
@@ -193,9 +174,6 @@ namespace TownOfHostL
                 Logger.isAlsoInGame = !Logger.isAlsoInGame;
                 Logger.SendInGame($"ログのゲーム内出力: {Logger.isAlsoInGame}");
             }            
-            //--以下フリープレイ用コマンド--//
-            //if (!GameStates.IsFreePlay) return;
-            //キルクールを0秒に設定
             if (Input.GetKeyDown(KeyCode.X))
             {
                 PlayerControl.LocalPlayer.Data.Object.SetKillTimer(0f);
@@ -239,7 +217,7 @@ namespace TownOfHostL
                 var pos = PlayerControl.LocalPlayer.GetTruePosition().ToString();
                 Logger.Info(pos, "GetLocalPlayerPos");
                 Logger.SendInGame($"position: {pos}/ [@{roomName}]");
-            }//マスゲーム用コード
+            }
         }
         internal static bool GetKeysDown(params KeyCode[] keys)
         {
@@ -275,13 +253,13 @@ namespace TownOfHostL
     {
         public static void Postfix(Rewired.Player player)
         {
-            if (player.GetButtonDown(8) && // 8:キルボタンのactionId
+            if (player.GetButtonDown(8) &&
             PlayerControl.LocalPlayer.Data?.Role?.IsImpostor == false &&
             PlayerControl.LocalPlayer.HasKillButtonOnScreen())
             {
                 DestroyableSingleton<HudManager>.Instance.KillButton.DoClick();
             }
-            if (player.GetButtonDown(50) && // 50:インポスターのベントボタンのactionId
+            if (player.GetButtonDown(50) &&
             PlayerControl.LocalPlayer.Data?.Role?.IsImpostor == false &&
             PlayerControl.LocalPlayer.CanUseImpostorVentButton())
             {

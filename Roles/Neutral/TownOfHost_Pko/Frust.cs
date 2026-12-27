@@ -7,7 +7,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>キルされると返り討ちにして、キルできるようになる。されなければ、最後まで生き残って勝つ</summary>
 public sealed class Frust : PortedRole, IKiller, ISchrodingerCatOwner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -37,7 +36,6 @@ public sealed class Frust : PortedRole, IKiller, ISchrodingerCatOwner
     enum OptionName { FrustBeforeCanVent, FrustAfterCanVent, FrustCanSabotage, FoxCrewTaskFin }
     enum FoxCrewTaskFin { FoxCrewTaskFin_MyWin, FoxCrewTaskFin_Lose, FoxCrewTaskFin_NoGameEnd, FoxCrewTaskFin_Addwin }
 
-    /// <summary>一度キルされて、キルできるようになったか</summary>
     bool angry;
 
     private static void SetupOptionItem()
@@ -90,13 +88,11 @@ public sealed class Frust : PortedRole, IKiller, ISchrodingerCatOwner
 
     static bool BlockTaskWin() => (FoxCrewTaskFin)OptionCrewTaskWin.GetValue() is FoxCrewTaskFin.FoxCrewTaskFin_NoGameEnd
         && Main.AllAlivePlayerControls.Any(pc => pc.GetRoleClass() is Frust);
-    // 怒ったフラストの勝ち (人数で決まる)。怒っていないフラストも生きていれば一緒に勝つ
     static void AddWinners()
     {
         foreach (var pc in Main.AllPlayerControls)
             if (pc.GetRoleClass() is Frust frust && (frust.angry || pc.IsAlive())) CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);
     }
-    // 怒っていないフラストは、試合が終わった時に生きていれば勝ちを奪う
     static bool CheckSurvivorWin(ref GameOverReason reason)
     {
         bool won = false, byTask = reason is GameOverReason.CrewmatesByTask && CustomWinnerHolder.WinnerTeam is CustomWinner.Crewmate;

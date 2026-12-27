@@ -42,7 +42,6 @@ namespace TownOfHostL.Roles.Crewmate
             TimeManagerMeetingUses,
             TimeManagerMeetingAddTime,
         }
-        /// <summary>会議中に延ばせる残りの回数 (試合を通して)</summary>
         private int meetingUses;
         private int meetingAddTime;
         public static int IncreaseMeetingTime;
@@ -63,7 +62,6 @@ namespace TownOfHostL.Roles.Crewmate
             Options.OverrideTasksData.Create(RoleInfo);
         }
 
-        // 会議中の延長: 自分への投票 (票は取り消して、改めて投票できる) か /time
         public void UseMeetingTimeAbility()
             => MeetingTimeManager.TryRoleAdjust(Player, ref meetingUses, meetingAddTime, maxTotal: MeetingTimeLimit);
 

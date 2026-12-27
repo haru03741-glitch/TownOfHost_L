@@ -54,7 +54,6 @@ namespace TownOfHostL.Roles.Neutral
             canSidekickCount = canCreateSidekick ? 1 : 0;
             Holdings.Subscribe(CustomRoleManager.OnPlayerDeadOthers, OnPlayerDeadOthers);
         }
-        /// <summary>ジャッカルが死んだら (死に方によらず) 少し後にサイドキックの昇格を見る</summary>
         private static void OnPlayerDeadOthers(byte playerId, CustomDeathReason reason)
         {
             if (CustomRoleManager.GetByPlayerId(playerId) is not Jackal) return;
@@ -113,7 +112,6 @@ namespace TownOfHostL.Roles.Neutral
         public override bool OnInvokeSabotage(SystemTypes systemType) => CanUseSabotage;
         public void ApplySchrodingerCatOptions(IGameOptions option) => ApplyGameOptions(option);
 
-        // サイドキック化の 1 回押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
         public bool OnCheckMurderBeforeGuards(MurderInfo info)
         {
             (var killer, var target) = info.AttemptTuple;
@@ -132,21 +130,15 @@ namespace TownOfHostL.Roles.Neutral
                 return true;
             }
 
-            //サイドキック中のターゲットはキルができない。待ちに入った相手だけを覚える
-            // (待ちの間に別の相手を押した時は、待ちは最初の相手のままなので、覚えると外す所が無い)
             if (killer.IsDoubleTriggerPendingFor(target)) sidekickTarget.Add(target.PlayerId);
 
             return false;
         }
         public void SetSidekick(PlayerControl jackal, PlayerControl sidekick)
         {
-            //サイドキックターゲットの解除 (跳ね返された時も外す)
             sidekickTarget.Remove(sidekick.PlayerId);
-            // 待ちの間にジャッカルが別の役職へ替えられた時は、外れた役職のままサイドキックを作らない
             if (IsGone || Player == null || !jackal.Is(CustomRoles.Jackal)) return;
-            // 待ちの間にどちらかが死んだ・抜けた時はサイドキックにしない (死体の役職を替えて回数を使わない)
             if (!jackal.IsAlive() || !sidekick.IsAlive()) return;
-            // ワルキューレはサイドキックにされるのを跳ね返す
             if (Roles.Crewmate.Walkure.TryRejectRoleChange(jackal, sidekick, Roles.Crewmate.Walkure.RoleChangeSource.Jackal)) return;
             jackal.RpcProtectedMurderPlayer(sidekick);
             jackal.SetKillCooldown();
@@ -154,11 +146,9 @@ namespace TownOfHostL.Roles.Neutral
             canSidekickCount--;
 
             Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole()}=>{CustomRoles.JSidekick})", "Jackal");
-            // 役職を替えてから、サイドキックと全員の見え方を規則どおりに送る (ジャッカルの陣営どうしはインポスターに見える)
             sidekick.RpcSetCustomRole(CustomRoles.JSidekick);
             RoleView.ApplyBasisChange(sidekick);
 
-            //サイドキック⇔ジャッカル色表示
             NameColorManager.Add(jackal.PlayerId, sidekick.PlayerId, jackal.GetRoleColorCode());
             NameColorManager.RemoveAll(sidekick.PlayerId);
             NameColorManager.Add(sidekick.PlayerId, jackal.PlayerId, jackal.GetRoleColorCode());
@@ -168,14 +158,12 @@ namespace TownOfHostL.Roles.Neutral
             Utils.NotifyRoles(SpecifySeer: jackal);
             Utils.NotifyRoles(SpecifySeer: sidekick);
 
-            //サイドキックターゲットの解除
             sidekickTarget.Remove(sidekick.PlayerId);
         }
         public override bool OnCheckMurderAsTarget(MurderInfo info)
         {
             (var killer, var target) = info.AttemptTuple;
 
-            //キル可能判定（サイドキック中ターゲットはキル不可）
             if (sidekickTarget.Contains(killer.PlayerId))
             {
                 Logger.Info($"{killer.GetNameWithRole()}はサイドキックターゲットのため、キルはキャンセルされました。", "Jackal");
@@ -184,7 +172,6 @@ namespace TownOfHostL.Roles.Neutral
 
             return true;
         }
-        /// <summary>生きたまま別の役職へ替えられた時も、死んだ時と同じく少し後にサイドキックの昇格を見る</summary>
         public override void OnDestroy()
         {
             if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || GameEndChecker.EndingStarted) return;
@@ -192,7 +179,6 @@ namespace TownOfHostL.Roles.Neutral
             Logger.Info($"checkPromoted byRoleChange Jackal:{Player.PlayerId}", "Jackal");
             new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedByRoleChange");
         }
-        // 待ちの間に会議が始まると 1 回押しの処理は走らないので、覚えた相手をここで外す
         public override void OnStartMeeting() => sidekickTarget.Clear();
         public override void AfterMeetingTasks()
         {
@@ -205,7 +191,6 @@ namespace TownOfHostL.Roles.Neutral
         }
         public static void CheckPromoted()
         {
-            // 死の知らせから 0.5 秒の間に試合が動いても、ほかのジャッカルが生きていれば昇格させない (会議明けの確認と同じ条件)
             if (Main.AllAlivePlayerControls.Any(pc => pc.Is(CustomRoles.Jackal)))
             {
                 Logger.Info($"NotPromote jackal alive", "Jackal");

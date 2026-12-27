@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 役職の名前の五十音の行 (hamo風の設定画面の見出し)
 internal static class RoleRows
 {
     private const int Other = 10, New = -1;
@@ -16,7 +15,6 @@ internal static class RoleRows
         "はひふへほばびぶべぼぱぴぷぺぽ", "まみむめも", "やゆよゃゅょ", "らりるれろ", "わをん",
     };
 
-    // 漢字や英字で始まる役職の行
     private static readonly Dictionary<CustomRoles, int> Kanji = new()
     {
         [CustomRoles.FortuneTeller] = 0, [CustomRoles.Ogre] = 0, [CustomRoles.Gang] = 0, [CustomRoles.TheFirstLittlePig] = 0,
@@ -66,7 +64,6 @@ internal static class RoleRows
         return Kanji.TryGetValue(role, out int row) ? row : Other;
     }
 
-    // 英字の名前 (英語の表示) は頭の字ごとに分ける
     private static int Latin(char c) => 100 + char.ToUpperInvariant(c);
 
     public static string Name(int row) =>

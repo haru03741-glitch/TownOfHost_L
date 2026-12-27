@@ -13,16 +13,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
 /// 二つ名 (ロビーで名前の上に出る称号)。TownOfHost-hamo の二つ名 (Modules/TitleSystem.cs) を元にした。
-/// ・誰が何を持っているかは報告の鯖 (BugReport.RelayUrl) にフレンドコードで覚えてある。
-///   作る・配る・外すは運営が Discord の /title (bot との DM でも使える) で行う
-/// ・どれを付けるかも鯖に覚える (/title 番号)。付けられるのは持っている物だけで、鯖が確かめる
-/// ・TOHL を入れた人の画面では、付けている二つ名の一覧 (フレンドコードのハッシュ → 二つ名) を鯖から引き、
-///   部屋の人と手元で照らし合わせて名前の上に出す (ロビーの間だけ・部屋の人のフレンドコードは送らない)。
-///   hamo と違い、付けた二つ名を電文で配らないので、TOHL を入れていないホストの部屋でも見える
-/// ・TOHL を入れていない人も、ホストが TOHL なら /title で選べる (ホストが代わりに鯖へ送る)
-/// </summary>
 public static partial class TitleSystem
 {
     private const string Tag = "TitleSystem";
@@ -32,19 +23,12 @@ public static partial class TitleSystem
         public string Id = "";
         public string Name = "";
         public string Color = "#ffffff";
-        /// <summary>前の版の種類 (title・attr)。今はどれも二つ名として扱い、前にも後ろにも付けられる</summary>
         public string Kind = "title";
-        /// <summary>持っている個数 (かぶると増える)</summary>
         public int Count = 1;
-        /// <summary>引いた時に出る割合 (%・全部の一覧の時だけ)</summary>
         public double Chance;
-        /// <summary>前に付けている二つ名 (付けている物の一覧の時だけ。鯖は前の版との互換で attr の名で送る)</summary>
         public Title Attr;
-        /// <summary>Web 限定 (サイトの配布でだけもらえる物)</summary>
         public bool Web;
-        /// <summary>イベント限定ガチャの物なら、そのガチャの名前 (鯖の title-schedule.js の GACHAS)</summary>
         public string Gacha = "";
-        /// <summary>レアリティ (鯖が決める・名前と色)・1 個の売値 (0 は売れない)</summary>
         public string RarityName = "";
         public string RarityColor = "";
         public long Sell;
@@ -54,12 +38,9 @@ public static partial class TitleSystem
     static string BaseUrl => BugReport.SendsToDeveloper ? BugReport.RelayUrl : "";
     static bool IsConfigured => BaseUrl.Length > 0;
 
-    /// <summary>付けている二つ名 (フレンドコード (小文字) のハッシュ → 二つ名)</summary>
     static readonly ConcurrentDictionary<string, Title> roomTitles = new();
-    /// <summary>名前の上に出す物 (PlayerId → 二つ名)。メインスレッドだけで触る</summary>
     static readonly Dictionary<byte, Title> shown = new();
 
-    // 通信の後の続きはワーカーのスレッドで動くので、ゲームの物に触る処理はメインスレッドへ戻す
     static readonly ConcurrentQueue<Action> mainQueue = new();
     internal static void RunOnMain(Action a) => mainQueue.Enqueue(a);
     static void DrainMain()
@@ -77,7 +58,6 @@ public static partial class TitleSystem
     static bool refetch;
     const float PollSeconds = 60f;
 
-    /// <summary>/title の後の、引換コードを打つ言葉 (code・c・redeem・コード)</summary>
     public static bool IsCodeWord(string word) => word?.ToLowerInvariant() is "code" or "c" or "redeem" or "コード";
 
     public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
@@ -87,10 +67,8 @@ public static partial class TitleSystem
         => !string.IsNullOrEmpty(id) && id.Length <= 32
            && id.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_' or '-');
 
-    /// <summary>付けている物 (前に付けた物があれば「前 後ろ」)</summary>
     static string ColoredWorn(Title t) => t.Attr != null ? Colored(t.Attr) + " " + Colored(t) : Colored(t);
 
-    /// <summary>個数を短く (1000 以上は 1k・1.2k、100 万以上は 1M)</summary>
     public static string ShortCount(long n)
     {
         static string Cut(long v, long unit, string suffix)
@@ -109,19 +87,15 @@ public static partial class TitleSystem
     {
         var color = (t.Color ?? "#ffffff").Trim();
         if (!color.StartsWith("#")) color = "#" + color;
-        // 色の欄に別のタグを入れられないよう、#RRGGBB の形だけ通す
         if (color.Length != 7 || !color.Skip(1).All(Uri.IsHexDigit)) color = "#ffffff";
         return $"<color={color}>{t.Name.RemoveHtmlTags()}</color>";
     }
 
-    // 部屋に来た人のハッシュ (毎回計算し直さない)
     static readonly ConcurrentDictionary<string, string> hashes = new();
     static string HashOf(string fc) => hashes.GetOrAdd(fc, x => HashAuth.CalculateHash("tohl-title:" + x)[..32]);
 
-    // 一覧をまだ配っていない鯖には、しばらく聞かない
     static DateTime listRetryAt = DateTime.MinValue;
 
-    //  鯖との通信
     static Title ReadTitle(JsonElement e) => new()
     {
         Id = e.TryGetProperty("id", out var id) ? id.GetString() ?? "" : "",
@@ -137,7 +111,6 @@ public static partial class TitleSystem
         Sell = e.TryGetProperty("sell", out var se) && se.ValueKind == JsonValueKind.Number ? (long)se.GetDouble() : 0,
     };
 
-    /// <summary>今引けるガチャ (通常ガチャとイベント限定ガチャ。期間と中身は鯖が決める)</summary>
     internal sealed class Gacha
     {
         public string Id = "";
@@ -145,7 +118,6 @@ public static partial class TitleSystem
         public bool Open;
         public bool Event;
         public bool Revival;
-        /// <summary>終わる時刻 (ms・0 は終わりなし)</summary>
         public long Until;
         public double Rate;
     }
@@ -166,8 +138,6 @@ public static partial class TitleSystem
             });
         return list;
     }
-    /// <summary>ガチャの名前 (限定は色を付け、復刻・終わる日時も添える)</summary>
-    // /ti d の後ろが番号か: "2"・"２"・"#2"・"2番"・"no.2" を 2 にする。番号でなければ null
     static int? GachaNumber(string s)
     {
         var t = new string(s.Trim().Select(c => c is >= '０' and <= '９' ? (char)('0' + (c - '０')) : c).ToArray()).ToLowerInvariant();
@@ -204,7 +174,6 @@ public static partial class TitleSystem
                         if (t.Name.Length > 0) fresh[p.Name] = t;
                     }
             }
-            // 空にしてから詰め直すと、その間にメインで名前を組み立てた時に全員の二つ名が外れて送られるので、差し替えだけにする
             foreach (var kv in fresh) roomTitles[kv.Key] = kv.Value;
             foreach (var key in roomTitles.Keys) if (!fresh.ContainsKey(key)) roomTitles.TryRemove(key, out _);
             RunOnMain(RebuildShown);
@@ -220,9 +189,7 @@ public static partial class TitleSystem
     sealed class Mine
     {
         public List<Title> Titles = new();
-        /// <summary>後ろに付けている物 (鯖の selected)</summary>
         public string Back = "";
-        /// <summary>前に付けている物 (鯖の selectedAttr)</summary>
         public string Front = "";
     }
     static List<Title> ReadList(JsonElement root, string name)
@@ -240,13 +207,11 @@ public static partial class TitleSystem
         if (!res.IsSuccessStatusCode) return null;
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
         var r = doc.RootElement;
-        // 前の版の鯖は属性 (attrs) を分けて送るので、ひとつの一覧にまとめる
         var mine = new Mine { Titles = ReadList(r, "titles"), Back = ReadString(r, "selected"), Front = ReadString(r, "selectedAttr") };
         foreach (var a in ReadList(r, "attrs")) if (!mine.Titles.Any(t => t.Id == a.Id)) mine.Titles.Add(a);
         return mine;
     }
 
-    /// <summary>全部の一覧 (二つ名と属性・引いた時に出る割合) と、引ける間隔 (秒)</summary>
     static async Task<(List<Title> items, long seconds, List<Gacha> gachas)> FetchCatalog()
     {
         using var res = await http.GetAsync($"{BaseUrl}/titles/catalog").ConfigureAwait(false);
@@ -257,11 +222,8 @@ public static partial class TitleSystem
         return (ReadList(r, "items"), seconds, ReadGachas(r));
     }
 
-    /// <param name="hostFc">ホストが代わりに送る時のホストのフレンドコード (自分の分なら null)</param>
-    /// <param name="front">前に付ける (外す) か。false なら後ろ。id が空なら外す</param>
     static async Task<(int code, string error)> PostSelect(string fc, string id, string hostFc, string key, bool front)
     {
-        // kind は前の版の鯖の向き (前 = attr)
         var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["id"] = id ?? "", ["slot"] = front ? "front" : "back", ["kind"] = front ? "attr" : "title", ["hostFc"] = hostFc ?? "", ["key"] = key });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/titles/select", content).ConfigureAwait(false);
@@ -275,8 +237,6 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error);
     }
 
-    /// <summary>二つ名を引く (運営が Discord の /title gacha_add で入れた物から 1 つもらう)</summary>
-    /// <param name="gacha">引くガチャの ID (空・normal なら通常ガチャ)</param>
     static async Task<(int code, string error, Title title, long next)> PostDraw(string fc, string hostFc, string key, string gacha = "")
     {
         var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["gacha"] = gacha ?? "" });
@@ -294,8 +254,6 @@ public static partial class TitleSystem
             if (title != null && r.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci)) title.Count = Math.Max(1, ci);
             if (title != null && r.TryGetProperty("chance", out var chv) && chv.ValueKind == JsonValueKind.Number) title.Chance = chv.GetDouble();
             if (r.TryGetProperty("next", out var n) && n.ValueKind == JsonValueKind.Number) next = n.GetInt64();
-            // 鯖と PC の時計がずれていると next (鯖の時刻) では残りが合わない (ずっと「あと 1 秒」になっていた)。
-            // 残り (left) が来ていれば、それをこの PC の時刻に足して使う
             if (r.TryGetProperty("left", out var lf) && lf.ValueKind == JsonValueKind.Number && lf.TryGetInt64(out var leftMs) && leftMs > 0)
                 next = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + leftMs;
         }
@@ -303,7 +261,6 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error, title, next);
     }
 
-    /// <summary>コードで受け取る (運営が Discord の /title code_new で発行した物・サイトで 1 人 1 本ずつ配った物)</summary>
     static async Task<(int code, string error, List<Title> got, int max)> PostRedeem(string fc, string hostFc, string key, string code, string name)
     {
         var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["code"] = code, ["name"] = name ?? "" });
@@ -324,7 +281,6 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error, got, max);
     }
 
-    /// <summary>次に引けるまでの残り (例: 3 時間 20 分・45 秒)</summary>
     static string Remaining(long nextMs) => Duration(DateTimeOffset.FromUnixTimeMilliseconds(nextMs) - DateTimeOffset.UtcNow);
     static string Duration(TimeSpan left)
     {
@@ -334,7 +290,6 @@ public static partial class TitleSystem
         return string.Format(GetString("Title.Seconds"), (int)Math.Ceiling(left.TotalSeconds));
     }
 
-    //  ロビーの間 (自分の FixedUpdate から毎フレーム呼ぶ)
     static float nextRosterCheck;
     static void Tick()
     {
@@ -346,11 +301,9 @@ public static partial class TitleSystem
             refreshAt = -1f;
             return;
         }
-        // 顔ぶれの確かめは 0.5 秒ごとで足りる (毎フレームだと全員のフレンドコードを並べ直すことになる)
         bool due = (refreshAt > 0f && Time.time >= refreshAt) || Time.time >= nextPoll;
         if (!due && Time.time < nextRosterCheck) return;
         nextRosterCheck = Time.time + 0.5f;
-        // 部屋の顔ぶれが変わったら、少し待ってから引き直す (入ってすぐはフレンドコードがまだ無いことがある)
         var fcs = Main.AllPlayerControls.Select(FriendCodeOf).Where(fc => fc.Length > 0).Distinct().OrderBy(fc => fc, StringComparer.Ordinal).ToList();
         var key = string.Join(",", fcs);
         if (key != lastKey)
@@ -367,7 +320,6 @@ public static partial class TitleSystem
         }
     }
 
-    /// <summary>引き直しを急ぐ (/title で付け替えた時)</summary>
     static void RefreshSoon() => RunOnMain(() => refreshAt = Time.time + 0.2f);
 
     static void RebuildShown()
@@ -381,23 +333,19 @@ public static partial class TitleSystem
         }
     }
 
-    /// <summary>ホストが名前に載せて送る二つ名 (色付き・無ければ null)。DevTag.Decorate から呼ぶ</summary>
     public static string NameTagOf(PlayerControl pc)
         => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
 
-    /// <summary>その人の付けている二つ名 (色付き・無ければ null)。ウェルカムメッセージなどで使う</summary>
     public static string ShownTitleOf(PlayerControl pc)
         => pc != null && shown.TryGetValue(pc.PlayerId, out var t) ? ColoredWorn(t) : null;
 
     const string ObjectName = "TOHL_TitleText";
 #if DEBUG
-    /// <summary>DevBridge の titletest: 自分の名前の上に仮の二つ名を出す (見た目を試す)</summary>
     public static string DebugTitle;
 #else
     const string DebugTitle = null;
 #endif
 
-    /// <summary>二つ名の字を作った名前 (nameText の場所)。作っていない人は探さずに済ませる</summary>
     static readonly HashSet<IntPtr> tagged = new();
 
     static void UpdateNameTag(PlayerControl pc)
@@ -409,12 +357,9 @@ public static partial class TitleSystem
         bool want = GameStates.IsLobby && (debugTitle || shown.ContainsKey(pc.PlayerId) && !DevTag.HasTitle(pc.Data?.PlayerName));
 #else
         const bool debugTitle = false;
-        // ホスト (TOHL) が二つ名を名前に載せて送っていれば、それが見えるので、手元では重ねて出さない
         bool want = GameStates.IsLobby && shown.ContainsKey(pc.PlayerId) && !DevTag.HasTitle(pc.Data?.PlayerName);
 #endif
-        // 二つ名の無い人・ロビーの外で、字を作っていなければ何もしない (ほとんどの時はここで終わる)
         if (!want && tagged.Count == 0) return;
-        // 名前の上の字は 1 秒に 10 回直せば足りる。人ごとにずらす
         int step = (int)Math.Round(Time.fixedTime / Time.fixedDeltaTime);
         if ((step + pc.PlayerId) % 5 != 0) return;
         var nameText = pc.cosmetics?.nameText;
@@ -435,7 +380,6 @@ public static partial class TitleSystem
         if (tr == null)
         {
             tmp = UnityEngine.Object.Instantiate(nameText, nameText.transform);
-            // 写した名前の下の物 (役職の字など) は要らない
             for (int i = tmp.transform.childCount - 1; i >= 0; i--)
                 UnityEngine.Object.Destroy(tmp.transform.GetChild(i).gameObject);
             tmp.transform.localScale = Vector3.one * 0.8f;
@@ -443,7 +387,6 @@ public static partial class TitleSystem
         }
         else tmp = tr.GetComponent<TextMeshPro>();
         if (tmp == null) return;
-        // 名前は何行にもなる (公開の部屋の版の行・名前の後ろの字など) ので、名前の字の一番上より少し上に置く
         float top = nameText.textBounds.size.y > 0f ? nameText.textBounds.max.y : 0.1f;
         tmp.transform.localPosition = new Vector3(0f, top + 0.12f, 0f);
         tmp.fontSize = nameText.fontSize;
@@ -463,36 +406,27 @@ public static partial class TitleSystem
         }
     }
 
-    //  /title (/ti)  (d・c・o・al はそれぞれ draw・code・off・all の省略)
-    //  (/title・/title 番号 (後ろに付ける)・/title 前 番号 (前に付ける)・/title off (両方外す)・
-    //           /title 前 off・/title 後 off (片方だけ外す)・/title draw で引く・/title all で全部の一覧)
-    // 一覧の 1 ページの数 (チャット 1 通の長さの上限で、多いと後ろが見えなくなる)
     const int ListPageSize = 15, AllPageSize = 25;
-    /// <summary>"p2"・"page2"・"ページ2" → 2。ページの指定でなければ 0 (付ける番号の "2" とはぶつからない)</summary>
     static int PageArg(string w)
     {
         var m = System.Text.RegularExpressions.Regex.Match(w ?? "", @"^(?:p|page|ページ|ぺーじ)\s*(\d{1,3})$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         return m.Success ? Math.Max(1, int.Parse(m.Groups[1].Value)) : 0;
     }
 
-    /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, FriendCodeOf(PlayerControl.LocalPlayer), null, PlayerControl.LocalPlayer, msg => RunOnMain(() => HostNote.Post(msg)));
 
-    /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
     {
         var to = c.Player.PlayerId;
         Run(c, FriendCodeOf(c.Player), NormalizeFriendCode(BugReport.LocalFriendCode()), c.Player, msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("Title.Header"), sendTo: to)));
     }
 
-    /// <summary>/ti h・/tih: 二つ名のコマンドの使い方をまとめて出す (一覧の下に毎回並べると長いので、別に分けた)</summary>
     static bool IsHelpWord(string a) => a is "h" or "help" or "?" or "？" or "使い方" or "ヘルプ";
     static string HelpText() => GetString("Title.Help");
     public static void HelpLocal(ChatCommandContext c) => HostNote.Post(HelpText());
     public static void HelpRemote(ChatCommandContext c) => Utils.SendMessageAutoSplit(HelpText(), true, GetString("Title.Header"), sendTo: c.Player.PlayerId);
 
-    /// <param name="self">打った人 (交換の相手への知らせで使う)</param>
     static async void Run(ChatCommandContext c, string fc, string hostFc, PlayerControl self, Action<string> reply)
     {
         try
@@ -502,15 +436,11 @@ public static partial class TitleSystem
             if (!IsConfigured) { reply(GetString("Title.NoServer")); return; }
             if (!GameStates.IsLobby) { reply(GetString("Title.LobbyOnly")); return; }
             if (fc.Length == 0) { reply(GetString("Title.NoFriendCode")); return; }
-            // 鍵の読み書きはメインスレッドで (この後の続きはワーカーのスレッドになる)
-            // 代わりに送る時はホストの鍵だけを使う (ホストがゲストなら鍵なし)。その人のフレンドコードをこの PC に結ばない
             var key = RelayKey.Of(hostFc ?? fc);
 
-            // メンテナンス中 (鯖の /maintenance・設定の MAINTENANCE) は、二つ名の操作を止めてそう伝える。聞けない時はいつもどおり
             var maint = await MaintText().ConfigureAwait(false);
             if (maint != null) { reply(maint); return; }
 
-            // 交換: /title trade … (部屋の人を引くので、メインスレッドで振り分ける)
             var head = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             if (head.Length > 0 && IsTradeWord(head[0]))
             {
@@ -523,10 +453,8 @@ public static partial class TitleSystem
             var owned = mine.Titles;
             var lower = arg.ToLowerInvariant();
 
-            // L: /ti l・ad・sell・shop・buy (TitleEco.cs)
             if (await EcoCommand(arg.Split(' ', StringSplitOptions.RemoveEmptyEntries), mine, fc, hostFc, key, reply).ConfigureAwait(false)) return;
 
-            // 持ち物の一覧。チャット 1 通に収まるよう ListPageSize 個ずつのページに分ける (/ti p2・/ti page 2)。番号は通しのまま
             var listPage = PageArg(lower);
             if (arg.Length == 0 || lower is "list" or "mine" or "持ち物" || listPage > 0)
             {
@@ -543,7 +471,6 @@ public static partial class TitleSystem
                 reply(sb.ToString());
                 return;
             }
-            // 全部の一覧 (作られている二つ名と、持っている物・出る割合)
             var allWords = lower.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (allWords.Length is 1 or 2 && allWords[0] is "all" or "al" or "全部" or "一覧" or "catalog" && (allWords.Length == 1 || PageArg(allWords[1]) > 0 || int.TryParse(allWords[1], out _)))
             {
@@ -576,12 +503,10 @@ public static partial class TitleSystem
             var drawWords = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             if (drawWords.Length > 0 && drawWords[0].ToLowerInvariant() is "draw" or "d" or "gacha" or "引く" or "ガチャ")
             {
-                // /ti d … 通常ガチャ・/ti d 番号 (または ID) … そのガチャ・/ti d ? … 今引けるガチャの一覧
                 var pickArg = drawWords.Length > 1 ? drawWords[1].Trim() : "";
                 var (_, _, gachas) = await FetchCatalog().ConfigureAwait(false);
                 gachas ??= new List<Gacha>();
                 var open = gachas.Where(g => g.Open).ToList();
-                // 番号は鯖が返した並びのまま (1 = 通常ガチャ。通常が引けない時も番号はずらさない)
                 if (pickArg is "?" or "？" or "list" or "l" or "一覧")
                 {
                     if (open.Count == 0) { reply(GetString("Title.NoGacha")); return; }
@@ -622,12 +547,10 @@ public static partial class TitleSystem
                     var picked = gachas.FirstOrDefault(g => g.Id == (gachaId.Length > 0 ? gachaId : "normal"));
                     if (picked != null && picked.Event) line = $"[{picked.Name}] " + line;
                     if (next > 0) line += "\n" + string.Format(GetString("Title.DrawNext"), Remaining(next));
-                    // イベント限定ガチャが開いている間は、通常ガチャを引いた人に知らせる
                     var evs = open.Where(g => g.Event).ToList();
                     if (gachaId.Length == 0 && evs.Count > 0)
                         line += "\n" + string.Format(GetString("Title.GachaEventHint"), string.Join("・", evs.Select(g => $"<color=#ffb84d>{g.Name}</color>")));
                     reply(line);
-                    // TOHL を入れた人が自分で引いた時は、画面に引いた演出を出す (代わりに引いた人には出せない)
                     return;
                 }
                 reply(derr switch
@@ -643,7 +566,6 @@ public static partial class TitleSystem
                 return;
             }
             var words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-            // コード: /title code コード [自分で決める名前]
             if (words.Length > 0 && IsCodeWord(words[0]))
             {
                 var parts = words.Length > 1 ? words[1].Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries) : Array.Empty<string>();
@@ -674,7 +596,6 @@ public static partial class TitleSystem
                 });
                 return;
             }
-            // 付ける場所: /title 前 番号 (f・front・a・attr・属性 も前)・/title 後 番号 (b・back も後ろ)。場所を言わなければ後ろ
             bool? slot = null;
             var rest = arg;
             if (words.Length > 0)
@@ -687,7 +608,6 @@ public static partial class TitleSystem
             bool IsOff(string x) => x.ToLowerInvariant() is "off" or "o" or "none" or "なし" or "外す";
             if (slot != null && rest.Length == 0)
             {
-                // 場所だけ: 一覧と付け方
                 var sb = new StringBuilder($"<b>{GetString("Title.ListHeader")}</b>\n");
                 for (int i = 0; i < owned.Count; i++)
                     sb.Append(WornMark(mine, owned[i].Id)).Append(i + 1).Append(". ").Append(Colored(owned[i])).Append(CountMark(owned[i])).Append('\n');
@@ -697,7 +617,6 @@ public static partial class TitleSystem
             }
             if (IsOff(rest))
             {
-                // 場所を言わなければ前も後ろも外す
                 foreach (var front in slot is bool one ? new[] { one } : new[] { false, true })
                 {
                     if ((front ? mine.Front : mine.Back).Length == 0 && slot == null) continue;
@@ -723,7 +642,6 @@ public static partial class TitleSystem
         }
     }
 
-    /// <summary>番号 (1 から)・ID・名前で選ぶ</summary>
     static Title Pick(List<Title> list, string arg)
     {
         Title chosen = null;
@@ -733,7 +651,6 @@ public static partial class TitleSystem
         return chosen != null && IsValidId(chosen.Id) ? chosen : null;
     }
 
-    /// <summary>一覧の頭の印 (前・後ろに付けている物)</summary>
     static string WornMark(Mine mine, string id)
     {
         bool f = id == mine.Front, b = id == mine.Back;

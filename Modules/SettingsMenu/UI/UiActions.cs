@@ -6,20 +6,14 @@ using UnityEngine.Events;
 
 namespace TownOfHostL.SettingsUI;
 
-// ボタンに渡す処理の受け口。il2cpp 側へ渡す UnityAction は番号ごとに 1 つだけ作って使い回し、
-// 押された時は番号から今の処理を引く (渡すたびに作ると解放されない参照が増え、
-// 処理が画面の部品を捕まえていると閉じた後も残るため)。番号は画面を作り直す時にまとめて返す。
 internal static class UiActions
 {
     private static readonly List<Action> Handlers = new();
     private static readonly List<UnityAction> Actions = new();
     private static readonly Stack<int> Free = new();
-    // 返した番号は次のフレームまで使わない。捨てたボタンは Destroy がフレームの終わりまで遅れるので、
-    // 同じフレームで番号を使い回すと、そのボタンに届いた押した・外れたが新しい部品の処理を走らせてしまう
     private static readonly List<int> Returned = new();
     private static int _returnedFrame = -1;
 
-    // handler を番号に結び、その番号の UnityAction を返す。番号は owner に控える
     public static UnityAction Take(Action handler, List<int> owner)
     {
         int i;

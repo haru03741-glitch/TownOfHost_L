@@ -31,7 +31,6 @@ public static class AddLight
     public static float AddCrewmateVision;
     public static float AddImpostorVision;
     public static bool DisableLightOut;
-    /// <summary>懐中電灯を持たせるか (Modules/Flashlight)。</summary>
     public static bool FlashlightOn;
     public static float FlashlightSize;
 

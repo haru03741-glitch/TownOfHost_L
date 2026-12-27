@@ -59,7 +59,6 @@ namespace TownOfHostL.Roles.Neutral
         public bool IsWinKill = false;
 
         public SoloWinTier SoloWinTier => SoloWinTier.Steal;
-        /// <summary>インポスターの勝ち (妨害を除く) と、インポスターを倒した後のクルーの勝ち (タスクを除く) を横取りする</summary>
         public bool CheckSoloWin(WinnerResolver.Context ctx, out CustomWinner winner)
         {
             winner = CustomWinner.DarkHide;

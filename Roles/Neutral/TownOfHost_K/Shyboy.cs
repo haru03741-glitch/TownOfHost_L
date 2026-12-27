@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>人に見える所にいるとベントのクールが減り、0 になると恥ずかしさで死ぬ。生き残れば勝つ</summary>
 public sealed class Shyboy : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -72,7 +71,6 @@ public sealed class Shyboy : PortedRole
 
     public override void OnIntroEnd()
     {
-        // 見られる距離は、自分の視界の広さで決まる
         float vision = Player.Is(CustomRoles.AddLight) ? Main.DefaultImpostorVision : Main.DefaultCrewmateVision;
         if (Player.Is(CustomRoles.Sunglasses)) vision = Mathf.Max(0f, vision - Sunglasses.SubCrewmateVision);
         range = Mathf.Min(vision * 4.5f, 4f);
@@ -105,7 +103,6 @@ public sealed class Shyboy : PortedRole
                 return;
             }
         }
-        // 残りの秒が変わった時だけ、本人のベントのクールを合わせ直す
         if (SecondsLeft != shownSeconds)
         {
             shownSeconds = SecondsLeft;
@@ -122,7 +119,6 @@ public sealed class Shyboy : PortedRole
     {
         shy = 0f;
         var around = OptionBomb.GetBool() ? Main.AllAlivePlayerControls.Where(pc => Near(pc, range, Constants.ShipAndObjectsMask)).ToArray() : [];
-        // 死んだ人のキルは通らないので、巻き込みは自分が死ぬ前に
         foreach (var pc in around) CustomRoleManager.OnCheckMurder(Player, pc, pc, pc, true, true, 10, CustomDeathReason.Bombed);
         MyState.DeathReason = CustomDeathReason.Suicide;
         Kill.Suicide(Player);
@@ -156,7 +152,6 @@ public sealed class Shyboy : PortedRole
     public override void AfterMeetingTasks() => calm = OptionCalmTime.GetFloat();
     public override void OnDestroy() => ClearArrows();
 
-    /// <summary>近くにいる人 (矢印か ●)</summary>
     string Nearby()
     {
         if (!OptionShowNearby.GetBool()) return "";

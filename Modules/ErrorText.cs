@@ -31,7 +31,6 @@ namespace TownOfHostL
         #endregion
         public static void Create(TMPro.TextMeshPro baseText)
         {
-            // メニューへ戻るたびに呼ばれる。既にあるなら作らない (作っても Awake で消されるが、背景の絵は残ってしまう)
             if (_instance != null) return;
             var Text = Instantiate(baseText);
             Text.fontSizeMax = Text.fontSizeMin = 2f;
@@ -47,11 +46,10 @@ namespace TownOfHostL
 
             var bgObject = new GameObject("Background") { layer = LayerMask.NameToLayer("UI") };
             var bgRenderer = instance.background = bgObject.AddComponent<SpriteRenderer>();
-            // 1 画素の半透明の黒を、幅 Screen.width 画素・高さ 150 画素ぶん (100 画素 = 1) へ引き伸ばす
             var bgTexture = new Texture2D(1, 1, TextureFormat.ARGB32, false) { wrapMode = TextureWrapMode.Clamp };
             bgTexture.SetPixel(0, 0, new(0f, 0f, 0f, 0.6f));
             bgTexture.Apply(false, true);
-            bgRenderer.sprite = Sprite.Create(bgTexture, new(0, 0, 1, 1), new(0.5f, 1f /* 上端の真ん中を中心とする */ ), 1f);
+            bgRenderer.sprite = Sprite.Create(bgTexture, new(0, 0, 1, 1), new(0.5f, 1f ), 1f);
             var bgTransform = bgObject.transform;
             bgTransform.parent = instance.transform;
             bgTransform.localPosition = new(0f, TextOffsetY, 1f);
@@ -156,7 +154,7 @@ namespace TownOfHostL
             {
                 this.Code = code;
                 this.ErrorType1 = (int)code / 10000;
-                this.ErrorType2 = (int)code / 10 - ErrorType1 * 1000; // xxxyyy - xxx000
+                this.ErrorType2 = (int)code / 10 - ErrorType1 * 1000;
                 this.ErrorLevel = (int)code - (int)code / 10 * 10;
                 this.Timer = 0f;
             }
@@ -174,28 +172,19 @@ namespace TownOfHostL
     }
     public enum ErrorCode
     {
-        //xxxyyyz: ERR-xxx-yyy-z
-        //  xxx: エラー大まかなの種類 (HUD関連, 追放処理関連など)
-        //  yyy: エラーの詳細な種類 (BoutyHunterの処理, SerialKillerの処理など)
-        //  z:   深刻度
-        //    0: 処置不要 (非表示)
-        //    1: 正常に動作しなければ廃村 (一定時間で非表示)
-        //    2: 廃村を推奨 (廃村で非表示)
-        //    3: ユーザー側では対処不能 (消さない)
-        // 001 Main
-        Main_DictionaryError = 0010003, // 001-000-3 Main Dictionary Error
-        OptionKeyDuplicate = 001_010_3, // 001-010-3 オプションの保存のキーが重複している
-        UnsupportedVersion = 002_000_1,  // 002-000-1 AmongUsのバージョンが古い
+        Main_DictionaryError = 0010003,
+        OptionKeyDuplicate = 001_010_3,
+        UnsupportedVersion = 002_000_1,
 
-        OnPlayerLeftPostfixFailedInGame = 010_000_2,  // 010-000-2 OnPlayerLeftPatch.Postfixがゲーム中に失敗
-        OnPlayerLeftPostfixFailedInLobby = 010_001_2,  // 010-001-2 OnPlayerLeftPatch.Postfixがロビーで失敗
+        OnPlayerLeftPostfixFailedInGame = 010_000_2,
+        OnPlayerLeftPostfixFailedInLobby = 010_001_2,
 
-        NoError = 0000000, // 000-000-0 No Error
-        TestError0 = 0009000, // 000-900-0 Test Error 0
-        TestError1 = 0009101, // 000-910-1 Test Error 1
-        TestError2 = 0009202, // 000-920-2 Test Error 2
-        TestError3 = 0009303, // 000-930-3 Test Error 3
-        NotHostUnload = 000_111_1, // 000-804-1 Unloaded By NOT_host
-        ZeroVision = 003_000_1, // 003-000-1 Vision is set to 0
+        NoError = 0000000,
+        TestError0 = 0009000,
+        TestError1 = 0009101,
+        TestError2 = 0009202,
+        TestError3 = 0009303,
+        NotHostUnload = 000_111_1,
+        ZeroVision = 003_000_1,
     }
 }

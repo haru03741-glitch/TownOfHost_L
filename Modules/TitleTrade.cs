@@ -11,18 +11,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
 /// 二つ名の交換 (/title trade・/ti t)。TownOfHost-hamo の /cmd nit (Modules/TitleHostTrade.cs) を元にした。
-/// ・/ti t 名前 で相手の持ち物を見て、/ti t 名前 a b [x y] で「自分の a 番を x 個と相手の b 番を y 個」の交換を申し込む (数を省くと 1 個ずつ)
-/// ・相手が /ti t y で承諾 → 両方がそろってから 3 秒後に、2 人ともがもう一度 /ti t y を打つと成立。/ti t n でキャンセル・断る
-/// ・申し込みと入れ替えは報告の鯖 (/titles/trade) が受け持つ。持ち物は鯖が確かめ直してから 1 回の書き込みで両方を直すので、
-///   片方だけ消える・増えることは無い。2 分たつと鯖の申し込みは消える
-/// ・TOHL を入れた人は、同じ流れを交換の画面 (<see cref="TradeUi"/>) で行える。成立した時は演出 (<see cref="Fx"/>) が出る
-/// ・相手への知らせ: 自分がホストならその人にだけ送る。同じ版の TOHL を入れた相手には、その人だけへの電文 (TitleTradeNote) で出す。
-///   どちらでもなければ、相手に /ti t と打ってもらうと申し込みが見られる (鯖に覚えてあるので)。
-///   TOHL を入れた人はロビーの間、鯖の申し込みをときどき見に行くので、電文が届かなくても申し込みの札が出る
-/// ・ロビーだけ。試合が始まる・相手がいなくなると、この PC から送った交換は取り消す
-/// </summary>
 public static partial class TitleSystem
 {
     const float TradeConfirmSeconds = 3f;
@@ -36,17 +25,13 @@ public static partial class TitleSystem
     {
         public string Id = "";
         public string Stage = "";
-        /// <summary>相手のフレンドコードのハッシュ (/titles/list と同じ)</summary>
         public string Partner = "";
-        /// <summary>自分が渡す物・もらう物 (Count は交換する数)</summary>
         public Title Give, Get;
         public bool Accepted, Confirmed, PartnerConfirmed, PartnerAccepted;
         public long WaitMs, ExpiresMs;
-        /// <summary>相手からの申し込みで、まだ承諾していない</summary>
         public bool Incoming => Stage == "offered" && PartnerAccepted && !Accepted;
     }
 
-    /// <summary>この PC から鯖へ送った交換 (試合が始まった・相手がいなくなった時に取り消す)。メインスレッドだけで触る</summary>
     sealed class LocalTrade
     {
         public string Fc = "", HostFc, Key = "";
@@ -114,23 +99,17 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error, stage, trade, left);
     }
 
-    /// <summary>交換する数を付けた名前 (2 個以上なら ×2・×1.2k)</summary>
     static string WithCount(Title t) => t == null ? "?" : Colored(t) + CountMark(t);
 
-    /// <summary>
-    /// /ti t …。Run の始め (メインスレッド・まだ待っていない所) から呼ぶ。部屋の人はここで引いておき、待った後はゲームの物に触らない
-    /// </summary>
     static void TradeCommand(string arg, string fc, string hostFc, string key, PlayerControl self, Action<string> reply)
     {
         var parts = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var selfId = self != null ? self.PlayerId : byte.MaxValue;
-        // TOHL を入れた人が /ti t だけを打った時は、交換の画面を開く
         if (parts.Length == 0 && hostFc == null && self != null && self.AmOwner && TradeUi.Open())
         {
             reply(GetString("Title.TradeUiOpened"));
             return;
         }
-        // 自動で回されないよう、見るだけの時も数える (y を 2 回打つので、間は短め)
         var wait = AntiSpam.Check(fc, "trade", 1.5, 12);
         if (wait > 0) { reply(string.Format(GetString("AntiSpam.Wait"), wait)); return; }
         var room = RoomByHash();
@@ -140,12 +119,10 @@ public static partial class TitleSystem
         if (parts.Length == 1 && IsYesWord(parts[0])) { TradeAcceptAsync(fc, hostFc, key, selfId, room, local, reply); return; }
         if (parts.Length == 1 && IsNoWord(parts[0])) { TradeCancelAsync(fc, hostFc, key, selfId, room, local, reply); return; }
 
-        // 名前 a b x y (数つき) か 名前 a b (1 個ずつ)
         int mine = 0, theirs = 0, giveN = 1, getN = 1;
         int numbers = 0;
         if (parts.Length >= 5 && int.TryParse(parts[^4], out mine) && int.TryParse(parts[^3], out theirs) && int.TryParse(parts[^2], out giveN) && int.TryParse(parts[^1], out getN)) numbers = 4;
         else if (parts.Length >= 3 && int.TryParse(parts[^2], out mine) && int.TryParse(parts[^1], out theirs)) { numbers = 2; giveN = getN = 1; }
-        // 相手の持ち物を見る時のページ (/ti t 名前 p2)
         int showPage = 0;
         if (numbers == 0 && parts.Length >= 2 && PageArg(parts[^1]) > 0) { showPage = PageArg(parts[^1]); parts = parts[..^1]; }
         var name = string.Join(" ", parts[..^numbers]);
@@ -164,14 +141,12 @@ public static partial class TitleSystem
         TradeOfferByIndexAsync(fc, hostFc, key, selfId, target.PlayerId, targetFc, targetName, mine, theirs, giveN, getN, reply);
     }
 
-    /// <summary>相手は ID の数字か名前 (名前の一部が 1 人だけに当たればそれ)</summary>
     static PlayerControl FindTradePartner(string name)
     {
         if (byte.TryParse(name, out var id) && Utils.GetPlayerById(id) is { } byId) return byId;
         return ChatCommands.FindPlayer(name);
     }
 
-    /// <summary>部屋の人 (フレンドコードのハッシュ → (PlayerId, 名前))。メインスレッドで呼ぶ</summary>
     static Dictionary<string, (byte id, string name)> RoomByHash()
     {
         var map = new Dictionary<string, (byte, string)>();
@@ -250,7 +225,6 @@ public static partial class TitleSystem
         catch (Exception e) { Logger.Warn($"交換を申し込めない: {e.Message}", Tag); reply(GetString("Title.ServerError")); }
     }
 
-    /// <summary>申し込みの中身 (コマンドと画面で共通)。give・get は自分と相手の持ち物の 1 つ</summary>
     static async Task TradeOfferCore(string fc, string hostFc, string key, byte selfId, byte targetId, string targetFc, string targetName,
         Title give, int giveN, Title get, int getN, Action<string> reply)
     {
@@ -261,7 +235,6 @@ public static partial class TitleSystem
         {
             Track(fc, hostFc, key, targetId, reply);
             var selfName = NameOf(selfId);
-            // TOHL を入れていない人とホストの交換も、相手はゲームの /ti t y で承諾できる (ホストが代わりに送る)
             var offered = string.Format(GetString("Title.TradeOffered"), selfName, WithCount(trade.Get), WithCount(trade.Give));
             bool told = Tell(targetId, offered, TradeNoteOffer, trade.Get, trade.Give);
             reply(string.Format(GetString("Title.TradeSent"), targetName, WithCount(trade.Give), WithCount(trade.Get))
@@ -277,7 +250,6 @@ public static partial class TitleSystem
             var (code, error, stage, t, left) = await PostTrade(fc, hostFc, key, "accept").ConfigureAwait(false);
             if (code != 200 || t == null)
             {
-                // 成立の時に持ち物が変わっていた (どちらも消えない)。相手にも知らせる
                 if (error is "not_owned" or "too_many" && t != null)
                     RunOnMain(() => { Untrack(fc); Tell(PartnerId(room, t), TradeError(code, error, 0), TradeNoteFailed, null, null); if (local) TradeUi.OnTrade(null); });
                 reply(TradeError(code, error, left));
@@ -364,10 +336,8 @@ public static partial class TitleSystem
 
     static string NameOf(byte id) => Utils.GetPlayerById(id) is { } pc ? ChatPushOut.Escape(pc.GetPlainName() ?? "?") : "?";
 
-    //  交換の画面から使う (メインスレッドで呼ぶ。自分の分だけ)
     static string LocalFc => FriendCodeOf(PlayerControl.LocalPlayer);
 
-    /// <summary>画面の操作の前の確かめ。だめなら言う文 (null なら通す)</summary>
     static string UiGate()
     {
         if (!IsConfigured) return GetString("Title.NoServer");
@@ -411,10 +381,8 @@ public static partial class TitleSystem
         TradeCancelAsync(LocalFc, null, RelayKey.Of(LocalFc), PlayerControl.LocalPlayer.PlayerId, RoomByHash(), true, ChatAndSay(say));
     }
 
-    /// <summary>画面の返事: 画面の下の行に出し、チャットにも控えを残す</summary>
     static Action<string> ChatAndSay(Action<string> say) => msg => RunOnMain(() => { say?.Invoke(msg); HostNote.Post(msg); });
 
-    /// <summary>自分と相手の持ち物を引く (画面から)。done は (自分, 相手) で、引けなければ null</summary>
     internal static void UiFetchInventories(string partnerFc, Action<List<Title>, List<Title>> done)
     {
         var fc = LocalFc;
@@ -434,7 +402,6 @@ public static partial class TitleSystem
         }
     }
 
-    /// <summary>今の交換を引く (画面から・ときどき)</summary>
     internal static void UiFetchTrade(Action<TradeView, bool> done)
     {
         var fc = LocalFc;
@@ -450,19 +417,13 @@ public static partial class TitleSystem
         }
     }
 
-    //  相手への知らせ (メインスレッド)
     const byte TradeNoteOffer = 1, TradeNoteBoth = 2, TradeNotePartnerConfirmed = 3, TradeNoteDone = 4, TradeNoteCancelled = 5, TradeNoteFailed = 6;
 
-    /// <summary>
-    /// 相手に知らせる。text はホストとして送る時の文 (ホストの言葉)。同じ版の TOHL の相手には、その人の言葉で組み立てられるよう中身だけを送る。
-    /// give・get は相手から見た物 (相手が渡す・もらう)。知らせられなかったら false
-    /// </summary>
     static bool Tell(byte toId, string text, byte kind, Title give, Title get)
     {
         var to = toId == byte.MaxValue ? null : Utils.GetPlayerById(toId);
         if (to == null || to.Data == null || to.Data.Disconnected) return false;
         if (to.AmOwner) { ShowNote(null, kind, give, get, text); return true; }
-        // 同じ版の TOHL の相手には電文で (相手の画面の札・演出も動く)。ホストでも、相手が TOHL ならこちら
         if (SendTradeNote(to, kind, give, get)) return true;
         if (AmongUsClient.Instance != null && AmongUsClient.Instance.AmHost)
         {
@@ -472,7 +433,6 @@ public static partial class TitleSystem
         return false;
     }
 
-    /// <summary>同じ版の TOHL を入れた相手にだけ、相手だけ宛ての電文を送る (本編・ほかの版は知らない番号を読めないので送らない)</summary>
     static bool SendTradeNote(PlayerControl to, byte kind, Title give, Title get)
     {
         var client = AmongUsClient.Instance;
@@ -494,13 +454,11 @@ public static partial class TitleSystem
     }
 
     static float lastNoteAt = -10f;
-    /// <summary>TitleTradeNote を受けた時 (ClientModeVersion から)。自分の言葉で組み立てて、自分の画面にだけ出す</summary>
     internal static void ReceiveTradeNote(PlayerControl from, MessageReader reader)
     {
         try
         {
             if (from == null || from.AmOwner || !GameStates.IsLobby) return;
-            // 連打された時に画面を埋めない
             if (Time.realtimeSinceStartup - lastNoteAt < 0.3f) return;
             lastNoteAt = Time.realtimeSinceStartup;
             var kind = reader.ReadByte();
@@ -524,7 +482,6 @@ public static partial class TitleSystem
         catch (Exception e) { Logger.Warn($"交換の知らせを読めない: {e.Message}", Tag); }
     }
 
-    /// <summary>届いた知らせを自分の画面に出す (チャット・交換の画面・演出)。from が null なら自分がホストとして受けた物 (text をそのまま)</summary>
     static void ShowNote(PlayerControl from, byte kind, Title give, Title get, string text)
     {
         var fromName = from != null ? ChatPushOut.Escape(from.GetPlainName() ?? "?") : "?";
@@ -546,11 +503,9 @@ public static partial class TitleSystem
         }
         HostNote.PostSystem(GetString("Title.Header"), text);
         if (kind == TradeNoteDone && give != null && get != null) Fx.PlayTrade(give, get, from != null ? fromName : null);
-        // 画面と札は鯖から引き直して合わせる (申し込みの札もここから出る)
         TradeUi.Poke();
     }
 
-    //  この PC から送った交換の見張り (Tick から呼ぶ)
     static void Track(string fc, string hostFc, string key, byte partnerId, Action<string> reply)
         => localTrades[fc] = new LocalTrade { Fc = fc, HostFc = hostFc, Key = key, PartnerId = partnerId, At = Time.realtimeSinceStartup, Reply = reply };
     static void Untrack(string fc) { if (!string.IsNullOrEmpty(fc)) localTrades.Remove(fc); }
@@ -561,7 +516,6 @@ public static partial class TitleSystem
         bool lobby = GameStates.IsLobby;
         foreach (var t in localTrades.Values.ToList())
         {
-            // 鯖の申し込みは 2 分で消えるので、こちらも忘れる
             if (Time.realtimeSinceStartup - t.At > TradeTimeoutSeconds + 5f) { localTrades.Remove(t.Fc); continue; }
             string why = null;
             if (!lobby) why = "Title.TradeCancelledGame";

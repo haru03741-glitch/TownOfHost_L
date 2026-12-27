@@ -11,9 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// デプラバー: 君の愛を僕のものに。強奪: 会議で自分に投票してから相手に投票する。相手がラバーズなら、その仲を切って自分と相手をラバーズにする。
-// 相手の元のラバーズは死ぬ (死因 自殺・設定)。相手がラバーズでなければ失敗して、決めた役職になる。
-// 執着: 強奪の後は、自分へのキルを何度でも防ぐ。防ぐと、キルした人と自分に知らせる。防いだ回数だけキルできる。占いの結果はクルー。
 public sealed class Depraver : RoleBase, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -46,14 +43,12 @@ public sealed class Depraver : RoleBase, IKiller
         DepraverFailRole,
     }
 
-    // 失敗した時の役職 (元の既定はカウントキラー。この MOD には無いので、ここにある役職から選ぶ)
     private static readonly CustomRoles[] FailRoles = [CustomRoles.Opportunist, CustomRoles.Jester, CustomRoles.Crewmate];
 
     private static float killCooldown;
     private bool obsessed;
     private int killsLeft;
 
-    // キルを防がれた知らせを出す人と、消す時刻
     private static readonly Dictionary<byte, float> blockedNotice = new();
     [GameModuleInitializer]
     public static void Init() => blockedNotice.Clear();
@@ -118,7 +113,6 @@ public sealed class Depraver : RoleBase, IKiller
         Utils.NotifyRoles();
     }
 
-    // 執着: 強奪の後は自分へのキルを何度でも防ぐ
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         if (!obsessed || info.IsSuicide) return true;

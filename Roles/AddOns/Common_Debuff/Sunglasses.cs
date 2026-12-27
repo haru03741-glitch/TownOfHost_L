@@ -55,7 +55,6 @@ public static class Sunglasses
         var crewLightMod = FloatOptionNames.CrewLightMod;
         var impostorLightMod = FloatOptionNames.ImpostorLightMod;
 
-        // 倍率を決めてあれば、引く代わりに掛ける
         float rate = AddOnValues.Of(player, CustomRoles.Sunglasses, AddOnValues.Vision)?.GetFloat() ?? 0f;
         if (rate > 0f)
         {

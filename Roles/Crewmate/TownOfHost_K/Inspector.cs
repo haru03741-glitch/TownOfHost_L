@@ -54,7 +54,7 @@ public sealed class Inspector : PortedRole, ISelfVoter
     static OptionItem OptAwakeningTaskcount;
     static OptionItem OptionVoteMode;
     static OptionItem OptionAbilityUseVote; static bool IsAbilityUseVote;
-    static OptionItem OptionSetRect;/*確率を設定する*/ static bool IsSetRect;
+    static OptionItem OptionSetRect; static bool IsSetRect;
     static OptionItem OptionDeathReason; static float rectdeathreason;
     static OptionItem OptionKillerColor; static float rectkillercolor;
     static OptionItem OptionTargetTeam; static float recttargetteam;
@@ -148,7 +148,6 @@ public sealed class Inspector : PortedRole, ISelfVoter
             PlayerState targetstate = TargetPlayerId.GetPlayerState();
             StringBuilder sb = new();
             killer = targetstate.GetRealKiller();
-            //for (var i = 0; i == 1; i++) 
             {
                 var type = (Infom)IRandom.Instance.Next(EnumHelper.GetAllValues<Infom>().Count());
                 if (IsSetRect)
@@ -263,13 +262,13 @@ public sealed class Inspector : PortedRole, ISelfVoter
     public void Inspect(byte votedForId)
     {
         var target = Utils.GetPlayerById(votedForId);
-        if (!target.IsAlive()) return;//死んでるならここで処理を止める。
+        if (!target.IsAlive()) return;
         if (target.GetRoleClass() is MadPsycho ms)
         {
             ms.Psycho(Player, 1, true);
             return;
         }
-        count++;//全体のカウント
+        count++;
         TargetPlayerId = votedForId;
         Utils.SendMessage(string.Format(GetString("Skill.Inspector"), votedForId.ColoredName()), Player.PlayerId);
         Logger.Info($"Player: {Player.name},Target: {target.name}, count: {count}", "Inspector");

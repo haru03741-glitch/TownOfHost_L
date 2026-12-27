@@ -3,10 +3,6 @@ using HarmonyLib;
 
 namespace TownOfHostL.Patches
 {
-    // 本編の LightSource は後片付けを持たず、影の描画役 (LightSourceGpuRenderer) の Dispose が呼ばれないまま捨てられる。
-    // 描画役が作った影の Mesh・Material・RenderTexture はどこかに握られたまま残り、未使用の素材の解放でも消えず、
-    // 人が作り直されるたび (試合ごと) に積み上がる。人が消える時に、本編の描画役の Dispose を呼んで手放させる。
-    // 手元の描画だけを触るので、TOHL 入りの客でもどのモードでも当てる
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.OnDestroy))]
     internal static class LightSourceReleasePatch
@@ -25,8 +21,6 @@ namespace TownOfHostL.Patches
                     renderer.Dispose();
                     ls.renderer = null;
                 }
-                // 視界の切り抜きの Material は人ごとに複製され、これも残る。
-                // 実行中に作った物 (instance ID が負) だけを捨てる (正の物は本編の素材そのもの)
                 var cutaway = ls.lightCutawayMaterial;
                 DestroyRuntimeCopy(cutaway);
                 if (ls.lightChild != null)

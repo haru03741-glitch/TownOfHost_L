@@ -9,7 +9,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.AddOns.Hamo;
 
-/// <summary>hamo の属性の一覧と、試合の流れの各所からの入り口</summary>
 public static class HamoAddOns
 {
     public static readonly OneWolfAddOn OneWolf = new();
@@ -60,7 +59,6 @@ public static class HamoAddOns
     public static readonly BorderAddOn Border = new();
     public static readonly SurvivingAddOn Surviving = new();
 
-    /// <summary>設定のタブに出る順。勝ち負けの判定もこの順なので、負けを決めるサバイビングを最後に置く</summary>
     public static readonly HamoAddOn[] All =
     {
         OneWolf, SlowStarter,
@@ -94,7 +92,6 @@ public static class HamoAddOns
 
     public static void AssignAll(List<PlayerControl> players)
     {
-        // スタックが配る物は、スタックを配った時に付く。人を選ぶ条件に能力を見る物があるので、能力を隠すアムネシアは最後
         Each(a => { if (a != Amnesia) a.Assign(players); }, "Assign");
         Each(a => { if (a == Amnesia) a.Assign(players); }, "Assign");
         SilverBuzzer.CloseInitial();
@@ -120,13 +117,11 @@ public static class HamoAddOns
     }
 
     public static bool NoKill(PlayerControl pc) => SlowStarter.Blocks(pc);
-    /// <summary>役職を忘れて能力が止まっていても、インポスターならベントとサボタージュは使える</summary>
     public static bool ForgetfulImpostor(PlayerControl pc) => Amnesia.Forgets(pc.PlayerId) && pc.Is(CustomRoleTypes.Impostor);
     public static bool NoVent(PlayerControl pc) => Sealer.Has(pc);
     public static bool NoSabotage(PlayerControl pc) => Securer.Has(pc);
     public static int VoteCount(byte voter, int votes) => Notvoter.Has(voter) ? 0 : votes;
 
-    /// <summary>キルクールを決め直す (ResetKillCooldown から)</summary>
     public static void AdjustKillCooldown(PlayerControl pc)
     {
         LastNeutral.AdjustKillCooldown(pc);
@@ -136,7 +131,6 @@ public static class HamoAddOns
         Amnesia.AdjustKillCooldown(pc);
     }
 
-    /// <summary>配電盤・通信・リアクターや酸素を直せるか</summary>
     public static bool CanFix(PlayerControl pc, SystemTypes system) => system switch
     {
         SystemTypes.Electrical => !Water.Has(pc) && Amanojaku.CanFixLights(pc),

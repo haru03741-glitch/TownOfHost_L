@@ -66,7 +66,6 @@ public static partial class Camouflage
                 if (!pc.Is(Roles.Core.CustomRoles.Rainbow))
                     RpcSetSkin(IsCamouflage, pc, CamouflageOutfit);
 
-                // バニラのペットバグの対応
                 if (!IsCamouflage) PetAbility.RemovePet(pc);
             }
             if (!IsCamouflage) Roles.Core.PortedRole.RefreshColors();
@@ -82,7 +81,6 @@ public static partial class Camouflage
 
         if (isCamouflage)
         {
-            //死んでいたら処理しない
             if (PlayerState.GetByPlayerId(id).IsDead) return;
         }
 
@@ -91,8 +89,6 @@ public static partial class Camouflage
 
         if (!isCamouflage || ForceRevert)
         {
-            //コミュサボ解除または強制解除
-            // 既定の外見は変身中でも本人の物に戻す。変身の見た目は本編の Shapeshift が持ち、解除した時に既定の外見へ戻る
             if (!PlayerSkins.TryGetValue(id, out newOutfit)) return;
         }
         if (newOutfit == null) return;
@@ -103,7 +99,6 @@ public static partial class Camouflage
 
 public static class SkinChangeMode
 {
-    // 全員を同じ外見にする間は、レベルからも見分けが付かないように 49 にそろえ、元に戻す時に返す
     const uint HiddenLevel = 49;
     static readonly Dictionary<byte, uint> OriginalLevels = new();
 

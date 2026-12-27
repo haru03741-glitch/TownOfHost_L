@@ -13,18 +13,12 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL;
 
-/// <summary>
-/// 会議中のチャットの /bt (番号か色) (役職名) で役職を当てる。属性のゲッサーと、撃ち方を「コマンド」にした役職のゲッサー
-/// (ナイスゲッサー・イビルゲッサー・マッドゲッサー) が使う。番号はロビーや試合中に名前の前に出る ID (PlayerIdTag・PlayerId) と同じ。
-/// 自分の番号は撃てない。
-/// </summary>
 /// <remarks>
 /// TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/GuessManager.cs) から移した。
 /// hamo は属性のゲッサーの 1 会議の上限にも全体の回数 (CanGuessTime) を見ていたので、ここでは 1 会議の回数 (OwnCanGuessTime) を見る。
 /// </remarks>
 public static class GuessCommand
 {
-    // 属性のゲッサーが撃った回数 (試合全体・この会議)
     static readonly Dictionary<byte, int> guessed = new();
     static readonly Dictionary<byte, int> meetingGuessed = new();
 
@@ -33,32 +27,25 @@ public static class GuessCommand
         guessed.Clear();
         meetingGuessed.Clear();
     }
-    /// <summary>会議が終わった時。1 会議の回数を戻す</summary>
     public static void AfterMeeting() => meetingGuessed.Clear();
 
-    /// <summary>撃つ時の番号 (PlayerId → 番号)。ロビー・試合中に名前の前に出る ID (PlayerIdTag) と同じ数で、生きている人だけ</summary>
     public static Dictionary<byte, int> Numbers
         => Main.AllAlivePlayerControls.Where(x => x != null).ToDictionary(x => x.PlayerId, x => (int)x.PlayerId);
 
-    /// <summary>番号から生きている人を引く (無ければ null)</summary>
     static PlayerControl ByNumber(int num)
         => num is >= 0 and <= byte.MaxValue && Numbers.ContainsKey((byte)num) ? Utils.GetPlayerById((byte)num) : null;
 
-    /// <summary>属性のゲッサーで、まだ撃てるか (番号を見せるか)</summary>
     static bool AddonCanStillGuess(PlayerControl pc)
         => pc != null && pc.IsAlive() && HasAddon(pc)
             && Count(guessed, pc.PlayerId) < GuessLimit(pc);
 
-    /// <summary>属性のゲッサーで、この会議でまだ撃てるか</summary>
     internal static bool AddonReady(PlayerControl pc) => AddonCanStillGuess(pc) && Count(meetingGuessed, pc.PlayerId) < MeetingLimit(pc);
     static int MeetingLimit(PlayerControl pc) => (Own(pc, AddOnValues.GuessTimesInMeeting) ?? Guesser.OwnCanGuessTime).GetInt();
 
     static bool HasAddon(PlayerControl pc) => Betrayer.Has(pc) || (pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole()));
     static Roles.AddOns.Hamo.BetrayGuesserAddOn Betrayer => Roles.AddOns.Hamo.HamoAddOns.BetrayGuesser;
 
-    /// <summary>役職のスイッチで付いた人の値 (付いていなければ null)</summary>
     static OptionItem Own(PlayerControl pc, string name) => AddOnValues.ForRole(pc, CustomRoles.Guesser, name);
-    /// <summary>1 試合で撃てる回数。「弾丸を補充する」なら、無作為に配られた分に足す</summary>
     static int GuessLimit(PlayerControl pc)
     {
         if (Betrayer.Has(pc)) return Betrayer.GuessLimit;
@@ -67,23 +54,18 @@ public static class GuessCommand
         return own.GetInt() + (add ? Guesser.CanGuessTime.GetInt() : 0);
     }
 
-    /// <summary>番号 (ID) を名前の前に付けて見せる必要がある人か。属性のゲッサー・役職のゲッサー (撃ち方を問わない)・バウンティゲッサー</summary>
     public static bool NeedsNumbers(PlayerControl seer)
     {
         if (seer == null) return false;
-        // バウンティゲッサー (/bg) も同じ番号で選ぶ
         if (BountyGuesser.ShowsNumbers(seer)) return true;
         if (seer.GetRoleClass() is VoteGuesser vg && vg.ShowsNumbers) return true;
         return AddonCanStillGuess(seer);
     }
 
-    /// <summary>会議の名前の前に付ける番号。ゲッサー用の別の番号は出さず、ロビーと同じ ID の表示 (PlayerIdTag) を出す。
-    /// 設定「プレイヤーの ID を名前に付ける」が ON なら全員に出ているので、ここでは何も足さない</summary>
     public static string NumberPrefix(PlayerControl seer, PlayerControl target, bool isForMeeting)
     {
         if (PlayerIdTag.On) return "";
         if (!isForMeeting || target == null || !target.IsAlive() || !NeedsNumbers(seer)) return "";
-        // 自分の名前にも付ける (ロビーと同じ。投票で撃つ時は、役職を選ぶ一覧で自分の番号も使う)
         return PlayerIdTag.Tag(target.PlayerId);
     }
 
@@ -94,7 +76,6 @@ public static class GuessCommand
     static void Tell(PlayerControl pc, string text, Color color, string titleKey)
         => Utils.SendMessage(text, pc.PlayerId, Utils.ColorString(color, GetString(titleKey)));
 
-    /// <summary>/bt の処理 (ホストの側)</summary>
     public static void Run(ChatCommandContext c)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -110,7 +91,6 @@ public static class GuessCommand
         Fire(pc, target, role);
     }
 
-    // 今、当てられる場面か。だめな時は本人に理由を送って false
     static bool Ready(PlayerControl pc)
     {
         var roleClass = pc.GetRoleClass() as VoteGuesser;
@@ -130,7 +110,6 @@ public static class GuessCommand
             Utils.SendMessage(GetString("GuessErrorTuiho"), pc.PlayerId, $"<#ab80c2>{GetString("GuessErrorTuihoTitle")}</color>");
             return false;
         }
-        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では撃てない
         if (!TownOfHostL.Modules.SelfVoteManager.Canuseability())
         {
             Error(pc, "MeetingTime.CannotUse");
@@ -139,21 +118,17 @@ public static class GuessCommand
         return true;
     }
 
-    /// <summary>相手と役職が決まった後の、撃つ処理 (/bt と会議の照準)</summary>
-    /// <param name="sight">会議の照準 (<see cref="Modules.GuessSight"/>) から撃った</param>
     internal static void Fire(PlayerControl pc, PlayerControl target, CustomRoles role, bool sight = false)
     {
         if (sight && !Ready(pc)) return;
         var roleClass = pc.GetRoleClass() as VoteGuesser;
         bool addon = HasAddon(pc);
-        // 自分には撃てない (撃たずに知らせるだけ。回数も使わない)
         if (target.PlayerId == pc.PlayerId)
         {
             Error(pc, "GuessErrorSelf");
             return;
         }
 
-        // 役職のゲッサーで、撃ち方にコマンドが入っていて、まだ撃てる時は役職のほうで撃つ
         if (roleClass != null && (sight ? roleClass.CanSightGuess : roleClass.CanCommandGuess))
         {
             if (!roleClass.TryCommandGuess(target, role, out var error, sight))
@@ -162,14 +137,12 @@ public static class GuessCommand
         }
         if (!addon)
         {
-            // 役職のゲッサーだけで、コマンドでは撃てない (撃ち方が投票だけ・もう撃てない)
             Error(pc, roleClass.UsesCommand ? "GuessercountError" : "GuessErrorVoteOnly");
             return;
         }
         AddonGuess(pc, target, role);
     }
 
-    /// <summary>属性のゲッサーの撃ち方 (hamo と同じ決まり)</summary>
     static void AddonGuess(PlayerControl pc, PlayerControl target, CustomRoles role)
     {
         if (Count(guessed, pc.PlayerId) >= GuessLimit(pc))
@@ -207,10 +180,8 @@ public static class GuessCommand
         if (role == CustomRoles.Lovers) suicide = !target.Is(CustomRoles.Lovers);
         else suicide = !Hits(target, role);
 
-        // 当たっていても、守られている人は撃てない (撃った人に跳ね返す)
         if (!suicide)
         {
-            // マジックバリア: ゲッサーで死なない。撃った人に知らせ、回数を使わせる (設定)
             if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.Has(target))
             {
                 TownOfHostL.Roles.AddOns.Common.MagicBarrier.TellShooter(pc);
@@ -260,8 +231,6 @@ public static class GuessCommand
         }, 2f, "Guess Msg To Ghosts");
     }
 
-    /// <summary>陣営ごとの「撃てない物」。止めた時は理由を送って true</summary>
-    /// <remarks>役職のゲッサーは、役職ごとの設定を渡す</remarks>
     public static bool Blocked(PlayerControl pc, CustomRoleTypes team, PlayerControl target, CustomRoles role,
         OptionItem ownVanilla = null, OptionItem ownNakama = null, OptionItem ownSnitch = null, OptionItem ownWhite = null)
     {
@@ -325,17 +294,12 @@ public static class GuessCommand
         return false;
     }
 
-    /// <summary>当たりか。別の役職の姿 (殺した後の猫など) は元の役職でも当たり</summary>
     public static bool Hits(PlayerControl target, CustomRoles role)
     {
         var actual = target.GetCustomRole();
         return target.Is(role) || actual.AliasOf() == role || VanillaBase(actual) == VanillaBase(role) || Roles.Crewmate.MagicalGirl.IsMatchedGuess(target, role);
     }
 
-    /// <summary>
-    /// 本編の役職と、その Normal 版 (インポスター と 通常インポスター など) は同じ役職として当てる。
-    /// 名前が違う組 (Impostor と NormalImpostor) は AliasOf でつながらず、本編のインポスターを「通常インポスター」で撃つと外れていた (2026-12-16 の報告)
-    /// </summary>
     static CustomRoles VanillaBase(CustomRoles role)
     {
         var name = role.ToString();
@@ -343,7 +307,6 @@ public static class GuessCommand
         return role;
     }
 
-    /// <summary>本編の役職の名前そのもの (「インポスター」など) を、その役職として読む。役職の一覧には本編の役職が無く、似た名前の役職が何個も当たって撃てなかった</summary>
     static bool TryVanillaName(string input, out CustomRoles role)
     {
         role = CustomRoles.NotAssigned;
@@ -357,7 +320,6 @@ public static class GuessCommand
                 || name == GetString(key, SupportedLangs.Japanese)
                 || name.Equals(GetString(key, SupportedLangs.English), StringComparison.OrdinalIgnoreCase))
             {
-                // Normal 版があればそちらで読む (設定の「本編の役職を撃てる」の扱いを、一覧から選んだ時と同じにする。当たりは VanillaBase で同じになる)
                 role = Enum.TryParse<CustomRoles>("Normal" + key, out var normal) ? normal : r;
                 return true;
             }
@@ -365,7 +327,6 @@ public static class GuessCommand
         return false;
     }
 
-    /// <summary>会議中に撃って死なせる (役職のゲッサーと同じやり方)</summary>
     public static void Kill(PlayerControl killer, PlayerControl target, CustomDeathReason reason)
     {
         target.SetRealKiller(killer, true);
@@ -389,7 +350,6 @@ public static class GuessCommand
         TownOfHostL.Modules.MeetingVoteManager.OnMeetingKill(target.PlayerId);
     }
 
-    // 色の名前 (ColorId の順)。日本語・英語・hamo の呼び方
     static readonly string[][] ColorWords =
     {
         new[] { "レッド", "赤", "red" },
@@ -412,7 +372,6 @@ public static class GuessCommand
         new[] { "コーラル", "珊瑚", "coral" },
     };
 
-    /// <summary>「番号か色」で生きている人を 1 人引く (/bg)。見つからなければ null</summary>
     public static PlayerControl FindTarget(string who)
     {
         if (string.IsNullOrWhiteSpace(who)) return null;
@@ -424,7 +383,6 @@ public static class GuessCommand
     {
         var w = word.Trim().ToLowerInvariant();
         if (w.Length == 0) return null;
-        // 長い呼び方から見る (「黄緑」を「黄」や「緑」と取り違えない)
         int best = -1, bestLen = 0;
         for (int id = 0; id < ColorWords.Length; id++)
         {
@@ -441,7 +399,6 @@ public static class GuessCommand
         return best < 0 ? null : Main.AllAlivePlayerControls.FirstOrDefault(p => p.Data.DefaultOutfit.ColorId == best);
     }
 
-    /// <summary>「番号か色」と「役職名か #役職の番号」を読む</summary>
     public static bool TryParse(string who, string roleName, out PlayerControl target, out CustomRoles role, out string error)
     {
         target = null;

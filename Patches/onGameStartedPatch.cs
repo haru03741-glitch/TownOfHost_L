@@ -44,7 +44,6 @@ class ChangeRoleSettings
 
             Logger.Info($"GameOptions 初期化確認: OK", "ChangeRoleSettings");
             Logger.Info($"NormalOptions: {GameOptionsManager.Instance.currentNormalGameOptions != null}", "ChangeRoleSettings");
-            // 下の書き換えを部屋の設定の器へ入れない (秒読みを通らずに始まった時はここで写しへ差し替える)
             RoomOptions.Enter();
 
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Shapeshifter, 0, 0);
@@ -57,11 +56,9 @@ class ChangeRoleSettings
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Viper, 0, 0);
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Detective, 0, 0);
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Judge, 0, 0);
-            // インフルエンサーは死んだ時に本編が配る幽霊役職。率が残っていると幽霊化の送り分けを通らず、canOverride=false で届く
             Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.SpiritGuide, 0, 0);
 
             if (ModeCatalog.IsCatchCat) Main.NormalOptions.NumImpostors = 1;
-            // 人数ごとのタスク数 (この試合の間だけ。部屋の設定は書き換えない)
             TownOfHostL.Roles.PlayerCountTasks.Apply();
 
             Main.AllPlayerKillCooldown = new Dictionary<byte, float>();
@@ -104,12 +101,9 @@ class ChangeRoleSettings
 
             SelectRolesPatch.roleAssigned = false;
             RpcSetTasksPatch.taskIds.Clear();
-            // 前の試合が途中で閉じて減らし損ねた分を残さない (残ると会議中の PlayerInfo の送信保留が効かない)
             GameDataSerializePatch.SerializeMessageCount = 0;
-            // 前の試合の途中で閉じると、役職が立てた PlayerInfo の送りの止めが残ることがある
             GameDataSerializePatch.DontTouch = false;
 
-            // 通常モードは、開始の 0.5 秒後に全員を Disconnected にして配役まで抱える (Modules/Net/StartWindow)
             Modules.Net.StartWindow.Begin();
 
             RandomSpawn.CustomNetworkTransformPatch.FirstTP = new();
@@ -117,7 +111,6 @@ class ChangeRoleSettings
             Main.DefaultCrewmateVision = Main.RealOptionsData.GetFloat(FloatOptionNames.CrewLightMod);
             Main.DefaultImpostorVision = Main.RealOptionsData.GetFloat(FloatOptionNames.ImpostorLightMod);
 
-            // 下で覚える本当の名前に、ロビーの目印を混ぜない
             Modules.DevTag.RemoveAll();
 
             Main.LastNotifyNames = new();
@@ -141,7 +134,6 @@ class ChangeRoleSettings
                 foreach (var seer in Main.AllPlayerControls)
                 {
                     var pair = (target.PlayerId, seer.PlayerId);
-                    // target.name はホストの手元の表示 (前の試合の役職名入りのこともある)。本当の名前で覚える
                     Main.LastNotifyNames[pair] = target.Data?.PlayerName ?? target.name;
                 }
             }
@@ -153,7 +145,6 @@ class ChangeRoleSettings
                 {
                     if (Options.GetNameChangeModes() == NameChange.Color)
                     {
-                        // ここは役職を配る前なので、にじいろスターの名前は役職が付いた時 (Rainbow.Add) に変える
                         pc.RpcSetName(Palette.GetColorName(colorId));
                     }
                 }
@@ -211,8 +202,6 @@ class SelectRolesPatch
         }
         catch (Exception ex)
         {
-            // 割り当ての途中で例外を外へ出すと、勝敗判定が用意されないまま試合が始まり、二度と終わらなくなる。
-            // 送信の差し替えを止め、廃村にして次の判定で試合を終わらせる。
             Logger.Error($"役職の割り当てに失敗したため廃村にします: {ex.Message}", "SelectRoles");
             Logger.Exception(ex, "SelectRoles");
             RpcSetRoleReplacer.doReplace = false;
@@ -241,8 +230,6 @@ class SelectRolesPatch
                 .StartMessage(pc.GetClientId());
         }
         RpcSetRoleReplacer.StartReplace(senders);
-        // 接続の引けない人 (開始の間に抜けた人) 宛ての送信器は宛先が -1 (全員宛て) になり、
-        // その人の画面の役職の見え方 (インポスターの仲間など) が全員に届くので送らない
         foreach (var pc in Main.AllPlayerControls)
             if (pc.GetClientId() < 0) RpcSetRoleReplacer.OverriddenSenderList.Add(senders[pc.PlayerId]);
 
@@ -251,7 +238,6 @@ class SelectRolesPatch
         var assignRoleList = RoleAssignManager.GetAssignRoleList();
         SelectRoles.AddToAssignRoleList(assignRoleList);
         List<PlayerControl> UnassignedPlayers = new(Main.AllPlayerControls);
-        // ホストが GM の時は、前もって配る役職 (共鳴者などの組の役職) もホストに当てない
         if (Options.EnableGM.GetBool()) UnassignedPlayers.RemoveAll(x => x == PlayerControl.LocalPlayer);
         var rand = IRandom.Instance;
 
@@ -466,11 +452,9 @@ class SelectRolesPatch
         {
             if (!pc.GetCustomRole().IsSpectator() && !pc.Is(CustomRoles.GM)) allPlayersbySub.Add(pc);
         }
-        // ラバーズは 2 人で 1 組。出るかどうかは配る前の抽選 (RoleAssignManager の属性の抽選・確率どおり) で決まっている。相手がいない時は配らない
         if (!CustomRoles.PlatonicLover.IsEnable() && CustomRoles.Lovers.IsPresent() && allPlayersbySub.Count >= 2)
             AssignCustomSubRolesFromList(CustomRoles.Lovers, allPlayersbySub, 2);
         TownOfHostL.Roles.AddOns.Common.LoverPair.AssignColors(allPlayersbySub);
-        // 属性のゲッサーは陣営ごとの人数で配る (hamo と同じ)
         TownOfHostL.Roles.AddOns.Common.Guesser.Assign(allPlayersbySub);
         foreach (var info in TownOfHostL.Roles.AddOns.AddOnList.All)
         {
@@ -481,14 +465,12 @@ class SelectRolesPatch
 
         SuddenDeath.BeforeCreateInstance();
         CustomRoleManager.CreateInstance();
-        // 役職の能力で付けられる人が決まる属性 (ロッカー・機械音痴など) は、役職のクラスを作った後に配る
         TownOfHostL.Roles.AddOns.Common.LAddOnAssign.AssignAll(allPlayersbySub);
         foreach (var pc in Main.AllPlayerControls)
         {
             HudManager.Instance.SetHudActive(true);
             pc.ResetKillCooldown();
 
-            // DirectAssign-Addon (属性の設定を持たない役職 (一部のマッドメイトなど) は付けない)
             var mainRole = pc.GetCustomRole();
             if (mainRole != CustomRoles.GM && mainRole.IsAddAddOn()
                 && ((Options.AddOnBuffAssign.TryGetValue(mainRole, out var buffAssign) && buffAssign.GetBool())
@@ -507,7 +489,6 @@ class SelectRolesPatch
             foreach (var seer in Main.AllPlayerControls)
             {
                 if (seer == pc) continue;
-                // 役職の色を全員に見せる役職 (RoleBase.ShowsRoleColorToAll) は、MOD の客にも色を送っておく
                 if (pc.GetCustomRole().IsSpectator()
                     || (pc.GetRoleClass()?.ShowsRoleColorToAll(false) ?? false))
                     NameColorManager.Add(seer.PlayerId, pc.PlayerId, pc.GetRoleColorCode());
@@ -534,7 +515,6 @@ class SelectRolesPatch
         Utils.SyncAllSettings();
         SetColorPatch.IsAntiGlitchDisabled = false;
 
-        // 同じ版の TOHL を入れた客へ、イントロより先に全員の役職を送る
         Modules.Net.ModClientSync.SendRoles();
 
         if (ModeCatalog.Current.UsesStandardRoles)
@@ -673,8 +653,6 @@ class SelectRolesPatch
     private static void AssignCustomSubRolesDuplicatable(CustomRoles role, List<PlayerControl> allPlayersbySub)
     {
         if (allPlayersbySub == null || allPlayersbySub.Count <= 0) return;
-        // 配る数は、配る前の抽選 (RoleAssignManager の属性の抽選) で 1 つずつ確率を引いて決まった数。
-        // ここでもう一度確率を引き直すと (前は当たるまで何回も引いていた)、10% でもほとんど配られてしまう
         var count = role.GetRealCount();
         if (count <= 0) return;
 
@@ -844,7 +822,6 @@ public static class StandardIntroHelper
 
         HudManagerCoShowIntroPatch.Cancel = false;
 
-        // 客の全員のイントロの起点を送り、0.75 秒後に残りの人を戻す (Modules/Net/StartWindow)
         Modules.Net.StartWindow.Trigger(onRestored: () =>
         {
             if (SelectRolesPatch.roleAssigned) return;
@@ -857,7 +834,6 @@ public static class StandardIntroHelper
                         pc.Data.RpcSetTasks(taskids);
                     else
                     {
-                        // GM はタスクを持たないので、無いのが普通
                         if (pc.Is(CustomRoles.GM)) Logger.Info($"{pc?.Data?.PlayerName} => GM なのでタスク無し", "AssignTask");
                         else Logger.Error($"{pc?.Data?.PlayerName} => taskIds is null", "AssignTask");
                         pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>((long)0));
@@ -889,7 +865,6 @@ public static class StandardIntroHelper
             if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
             if (pc.GetClientId() == -1) continue;
 
-            // 1 人分の例外で、後ろの人の役職の送りとイントロを止めない
             try
             {
                 var role = pc.GetScreenRole();
@@ -931,7 +906,6 @@ public static class StandardIntroHelper
                 }
 
 
-                // インポスターの仲間を、本人の画面でインポスターに見せる (基底がファントムの人にも。見せないとキルボタンが仲間を狙う)
                 foreach (var seen in Main.AllPlayerControls)
                 {
                     if (!IntroMates.ImpostorPair(pc, seen)) continue;
@@ -962,8 +936,6 @@ public static class StandardIntroHelper
             }
 
 
-            // 基底がファントムの人を、見る人ごとにファントムとして見せる (消える演出を見せるため)。
-            // 全員に送ると、自分の画面でキルを持つ人 (デシンクの役職・イントロの間の第三陣営) にはインポスターの仲間に見えてしまう
             foreach (var pc in Main.AllPlayerControls)
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
@@ -973,7 +945,6 @@ public static class StandardIntroHelper
                 {
                     int viewerClientId = viewer.GetClientId();
                     if (viewerClientId == -1) continue;
-                    // イントロをクルーで見せている人の本人の画面は、イントロの終わりまで替えない
                     if (viewer.PlayerId == pc.PlayerId && IntroSelfRole.ShowsCrew(pc)) continue;
                     pc.RpcSetRoleDesync(PhantomViewAtIntro(pc, viewer), viewerClientId);
                 }
@@ -1015,7 +986,6 @@ public static class StandardIntroHelper
 
                 if (roleInfo?.IsDesyncImpostor == true)
                 {
-                    // イントロをクルーで見せている人の本当の基底は、イントロの終わりに送る
                     if (!IntroSelfRole.ShowsCrew(pc))
                         pc.RpcSetRoleDesync(roleInfo.BaseRoleType.Invoke(), pc.GetClientId());
                     foreach (var viewer in Main.AllPlayerControls)
@@ -1031,7 +1001,6 @@ public static class StandardIntroHelper
                 var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? roleType;
                 pc.RpcSetRoleDesync(baseRole, pc.GetClientId());
 
-                // イントロの間だけキルを持たせた第三陣営は、ここでクルーの形に戻ったので、基底がファントムの人をファントムとして見せ直す
                 if (SeesAsKillerAtIntro(pc) && !RoleView.IsKillerRole(baseRole))
                 {
                     foreach (var phantom in Main.AllPlayerControls)
@@ -1047,44 +1016,32 @@ public static class StandardIntroHelper
         _ = new LateTask(WhileInGame(SetRole), 5.5f, "StandardIntro_SetRole");
     }
 
-    /// <summary>
-    /// イントロの間、本人の画面でキルを持つ人。デシンクの役職と、イントロを 1 人で見せるために Impostor にしている第三陣営 (上の Intoro)。
-    /// </summary>
     private static bool SeesAsKillerAtIntro(PlayerControl viewer)
     {
-        if (viewer.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false; // ホストの手元のデシンクはクルーの形 (上の hostRoleType)
+        if (viewer.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false;
         var role = viewer.GetScreenRole();
         return RoleView.IsDesync(viewer) || (role.IsNeutral() && !role.IsImpostor());
     }
 
-    /// <summary>基底がファントムの phantom を、イントロの時に viewer の画面でどう見せるか</summary>
     private static RoleTypes PhantomViewAtIntro(PlayerControl phantom, PlayerControl viewer)
     {
         if (viewer.PlayerId == phantom.PlayerId) return RoleTypes.Phantom;
         var vr = viewer.GetScreenRole();
         if ((vr.IsImpostor() || vr.JoinsImpostorTeam()) && !(vr.GetRoleInfo()?.IsDesyncImpostor ?? false))
         {
-            // インポスターの画面でファントムに見えるとインポスターの仲間になる (イントロの相方・赤い名前)。
-            // 基底がファントムでもインポスターの組でない人 (妖狐などの第三陣営のデシンク) は、クルーの形で見せる
             var pr = phantom.GetScreenRole();
             bool phantomIsTeammate = (pr.IsImpostor() || pr.JoinsImpostorTeam()) && !(pr.GetRoleInfo()?.IsDesyncImpostor ?? false);
             return phantomIsTeammate && !Roles.AddOns.Hamo.HamoAddOns.OneWolf.Separates(phantom, viewer) ? RoleTypes.Phantom : RoleTypes.Crewmate;
         }
         if (!SeesAsKillerAtIntro(viewer))
             return RoleTypes.Phantom;
-        // キルを持つ人の画面では、仲間でなければキルの対象 (Scientist など) にする
         var role = RoleView.Default(phantom, viewer);
         return role == RoleTypes.Impostor ? RoleTypes.Phantom : role;
     }
 
 
-    /// <summary>
-    /// イントロの予約は、試合がその間に終わった時 (読み込み中の切断で廃村など) は走らせない。
-    /// 試合が終わってからロビーに戻るまでに走ると、ロビーで本当の役職 (インポスター) が配られてキルができてしまう (2026-12-13 の報告)
-    /// </summary>
     private static System.Action WhileInGame(System.Action action) => () =>
     {
-        // GameStates.InGame はイントロの途中で立つので見ない。試合の終わり (GameSession.Finish) で Current が null になる
         if (TownOfHostL.Core.GameSession.Current == null)
         {
             Logger.Info("試合が終わっているので、イントロの予約を捨てる", "StandardIntro");
@@ -1121,7 +1078,6 @@ public static class StandardIntroHelper
                 if (IntroSelfRole.IsPending(pc)) continue;
 
                 var baseRole = roleInfo?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;
-                // ホストの手元はイントロに関係ないので今戻す
                 if (deferToMeeting && !pc.AmOwner)
                 {
                     RoleView.RestoreLiving(pc, pc, baseRole);

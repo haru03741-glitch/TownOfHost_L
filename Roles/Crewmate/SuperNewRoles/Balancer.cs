@@ -95,7 +95,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
     public static int meetingtime;
 
 
-    static bool CanUseAllAlive; //誰かが死亡するまで、能力を使えない
+    static bool CanUseAllAlive;
 
     byte Target1, Target2;
     public static byte[] MeetingTargets = System.Array.Empty<byte>();
@@ -136,15 +136,10 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-    /// <summary>
-    /// 天秤の名前を戻す。素の本名でなく、他人の名前として送る形 (変身先の名前・通信妨害のカモフラ中は隠す) で戻す。
-    /// 抜けた人は戻さない
-    /// </summary>
     private static void RestoreName(byte id)
     {
         var pc = Utils.GetPlayerById(id);
         if (pc == null || pc.Data == null) return;
-        // 試合の外では手元の名前が天秤の見出しのままなので、控えの本名で戻す
         var name = GameStates.IsInGame ? TownOfHostL.Core.ChatSenderName.RestoreFor(pc)
             : Main.AllPlayerNames.TryGetValue(id, out var realName) ? realName : null;
         if (name != null) pc.RpcSetName(name);
@@ -169,7 +164,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             {
 
-                // 抜けた人は戻さない (null のまま呼ぶと、ここで後始末が止まる)
                 RestoreName(Target1);
 
                 RestoreName(Target2);
@@ -189,15 +183,11 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
         if (!Canuseability()) return true;
 
-        //誰かが天秤を発動していて、自分ではないなら実行しない
-
         if (Id is not 255 && Id != Player.PlayerId) return true;
 
         if (Id is not 255)
 
         {
-
-            //投票先が天秤のターゲットではないなら投票しない
 
             if (votedForId == Target1 || votedForId == Target2)
 
@@ -208,8 +198,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
         }
 
 
-
-        //通常会議の処理 投票した人が自分ではない or 能力使用済みならここから先は実行しない
 
         if (voter.PlayerId != Player.PlayerId || used || (CanUseAllAlive && !GameStates.AlreadyDied))
 
@@ -230,8 +218,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
                 Target2 = 255;
 
                 Utils.SendMessage(string.Format(GetString("SkillMode"), GetString("Mode.Balancer"), GetString("Vote.Balancer")) + GetString("VoteSkillMode"), Player.PlayerId);
-
-                //↑ﾏｴﾉｯﾃﾅﾆ..._(:3 」∠)_ byʕ⓿ᴥ⓿ʔ
 
             }
 
@@ -291,8 +277,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-            //同じ人なら二人目をリセット
-
             if (Target1 == Target2)
 
                 Target2 = 255;
@@ -304,8 +288,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             var p2 = Utils.GetPlayerById(Target2);
 
 
-
-            //切断or死んでいるならリセット
 
             if (!p1.IsAlive())
 
@@ -369,13 +351,9 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-        //天秤モードじゃないor自分の天秤じゃないなら実行しない
-
         if (Id != Player.PlayerId) return false;
 
 
-
-        //ディクテーターなどの強制的に会議を終わらせるものなら生存確認の処理スキップ
 
         if (!ClearAndExile)
 
@@ -386,8 +364,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             var d2 = Utils.GetPlayerById(Target2);
 
 
-
-            //二人とも切断or死んでいるなら同数
 
             if (!d1.IsAlive() && !d2.IsAlive())
 
@@ -445,8 +421,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-        //投票をカウント、投票してない場合はどちらかに投票させる
-
         foreach (var voteData in Instance.AllVotes)
 
         {
@@ -458,8 +432,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
             if (!Utils.GetPlayerById(voted.Voter).IsAlive()) continue;
 
 
-
-            //ディクテーターなどの強制的に会議を終わらせるものではないならランダム投票
 
             if (!voted.HasVoted && !ClearAndExile)
 
@@ -473,7 +445,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
             }
 
-            else if (voted.VotedFor is not NoVote && data.ContainsKey(voted.VotedFor)) //投票なし(死亡時、会議強制終了時など)の人はスキップ
+            else if (voted.VotedFor is not NoVote && data.ContainsKey(voted.VotedFor))
 
             {
 
@@ -587,12 +559,10 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
                 _ = new LateTask(() => Utils.AllPlayerKillFlash(), 1f, "BMkillf");
 
-                // 名前は会議を開く前に戻す (開いた後に戻すと、会議用に送った名前を素の名前で上書きする)
                 RestoreName(Target1);
                 RestoreName(Target2);
                 MeetingTargets = new[] { Target1, Target2 };
                 ReportDeadBodyPatch.ExReportDeadBody(reporter, oniku.Data, false, "Balancer.meeting", Utils.GetRoleColorCode(CustomRoles.Balancer));
-                // 会議が捨てられた (通報者が抜けた・勝ちが決まった・追放の画面が終わらない) 時に、予約を残さない
                 _ = new LateTask(() => CancelIfNotOpened(0), 1f, "Balancer.CheckOpened");
             }, 2f, "BalanerMeeting");
 
@@ -644,21 +614,15 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     {
 
-        //ホストのみ実行
-
         if (AmongUsClient.Instance.AmHost)
 
         {
-
-            //自分の天秤会議じゃないなら実行しない
 
             if (Id != Player.PlayerId)
 
                 return;
 
 
-
-            //名前を戻す
 
             RestoreName(Target1);
 
@@ -668,8 +632,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
 
 
-
-            //名前にロールとかのを適用
 
             _ = new LateTask(() => Utils.NotifyRoles(ForceLoop: true, NoCache: true), Main.LagTime);
 
@@ -691,7 +653,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     }
 
-    // 天秤会議の間に掛けた 2 人のどちらかが死ぬか抜けたら、その場で会議を閉じる (会議の毎フレームの処理から呼ぶ)
     static bool closedByTargetLoss;
     public static void CheckTargetLoss(MeetingHud meetingHud)
     {
@@ -702,21 +663,15 @@ public sealed class Balancer : RoleBase, ISelfVoter
         closedByTargetLoss = true;
         TownOfHostL.Modules.MeetingVoteManager.Instance.EndMeeting(false);
     }
-    /// <summary>
-    /// 天秤会議を開きに行った後、開いたかを見る。開いていなければ予約を取り下げ、止めていた会議明けの処理を流す
-    /// (残すと会議明けの処理が止まったまま日が進まず、次の普通の会議が天秤会議として扱われる)
-    /// </summary>
     static void CancelIfNotOpened(int tries, bool lastLooked = false)
     {
         if (!Scheduled || !GameStates.IsInGame) return;
         if (GameStates.IsMeeting || MeetingStates.MeetingCalled) return;
-        // 追放の画面を待っている・通報を預かっている間は、もう少し待つ (追放の画面は最大 20 秒待つ)
         if ((ExileController.Instance != null || TownOfHostL.Modules.Revive.HasHeldReport) && tries < 25)
         {
             _ = new LateTask(() => CancelIfNotOpened(tries + 1), 1f, "Balancer.CheckOpened");
             return;
         }
-        // 追放の画面が消えた直後は、会議を開く側の待ち (0.5 秒ごと) がまだ開いていないことがあるので、もう 1 回だけ見る
         if (!lastLooked)
         {
             _ = new LateTask(() => CancelIfNotOpened(tries + 1, true), 1f, "Balancer.CheckOpened");
@@ -727,7 +682,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
         foreach (var role in CustomRoleManager.AllActiveRoles.Values)
         {
             if (role is not Balancer balancer) continue;
-            // 天秤会議は開かなかったので、2 人を選んだ天秤の能力は使っていない扱いに戻す
             if (balancer.Target1 != 255 && balancer.Target2 != 255) balancer.used = false;
             balancer.Target1 = 255;
             balancer.Target2 = 255;
@@ -736,8 +690,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
         Utils.AfterMeetingTasks();
         Utils.NotifyRoles(ForceLoop: true);
     }
-    // 天秤会議でない会議の始まりに、前の会議で 1 人だけ選んだ途中の状態と天秤モードを下ろす
-    // (残すと次の会議の普通の票が 2 人目として数えられ、天秤会議が始まる)
     public override void OnStartMeeting()
     {
         if (Id != 255 || Scheduled) return;
@@ -745,7 +697,6 @@ public sealed class Balancer : RoleBase, ISelfVoter
         Target2 = 255;
         SetMode(Player, false);
     }
-    /// <summary>天秤会議を開く予約をしてから、実際に開くまでの間</summary>
     public static bool Scheduled;
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void InitStatic()

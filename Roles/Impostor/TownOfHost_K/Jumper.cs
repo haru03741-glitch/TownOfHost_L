@@ -169,7 +169,6 @@ public sealed class Jumper : PortedRole, IImpostor, IUsePhantomButton
         {
             JumpToPosition = Player.transform.position;
             AdjustKillCooldown = true;
-            //Player.RpcSpecificRejectShapeshift(Player, false);
             Player.RpcResetAbilityCooldown(sync: true);
             Logger.Info($"Set:{JumpToPosition.x}-{JumpToPosition.y} (${Player.PlayerId})", "Jumper");
             After(() => Utils.NotifyRoles(SpecifySeer: Player), 0.2f, "JumperSet");

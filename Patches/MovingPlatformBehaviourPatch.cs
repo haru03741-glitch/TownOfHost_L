@@ -19,8 +19,6 @@ public static class MovingPlatformBehaviourPatch
             ShipStatus.Instance.Cast<AirshipStatus>().outOfOrderPlat.SetActive(true);
         }
     }
-    // 本編の DLL では、この getter は同じ機械語の OverlayKillAnimation.IsClassicAnimation などと 1 つの番地に畳まれていて、
-    // この前置きはそれらの呼び出しでも走る。ぬーんの物の時だけ書き換える
     [HarmonyPatch(nameof(MovingPlatformBehaviour.IsDirty), MethodType.Getter), HarmonyPrefix]
     public static bool GetIsDirtyPrefix(MovingPlatformBehaviour __instance, ref bool __result)
     {

@@ -40,8 +40,6 @@ public sealed class VentOpener : PortedRole
         Neutral = OptionNeutral.GetBool();
         taskc = OptionCanTaskcount.GetFloat();
         BlockKill = OptionBlockKill.GetBool();
-        //BlockVent = OptionBlockVent.GetBool();
-        //BlockSabotage = OptionBlockSabotage.GetBool();
 
         expelledPlayers = new();
     }
@@ -67,8 +65,6 @@ public sealed class VentOpener : PortedRole
     static bool Defo;
     static float taskc;
     static bool BlockKill;
-    // static bool BlockVent;
-    //static bool BlockSabotage;
     int count;
 
     static Dictionary<byte, int> currentVent;
@@ -100,8 +96,6 @@ public sealed class VentOpener : PortedRole
         OptionNeutral = BooleanOptionItem.Create(RoleInfo, OptionName.VentOpenerNeutral, true, false);
         OptionCanTaskcount = IntegerOptionItem.Create(RoleInfo, OptionName.cantaskcount, new(0, 99, 1), 5, false);
         OptionBlockKill = BooleanOptionItem.Create(RoleInfo, OptionName.VentOpenerBlockKill, false, false);
-        //OptionBlockVent = BooleanOptionItem.Create(RoleInfo, OptionName.VentOpenerBlockVent, false, false);
-        // OptionBlockSabotage = BooleanOptionItem.Create(RoleInfo, OptionName.VentOpenerBlockSabotage, false, false);
     }
 
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
@@ -113,7 +107,7 @@ public sealed class VentOpener : PortedRole
             var pc = Utils.GetPlayerById(playerid);
             if (pc == null) continue;
             var role = pc.GetCustomRole();
-            if (pc.inVent //ベントに入ってるか ↓設定とかのチェック
+            if (pc.inVent
                 && ((role.IsImpostor() && Imp)
                 || (role.IsMadmate() && Mad)
                 || (role.IsCrewmate() && Crew)
@@ -178,7 +172,6 @@ public sealed class VentOpener : PortedRole
     {
     }
 
-    //public override bool OnSabotage(PlayerControl player, SystemTypes systemType) => !BlockSabotage || !expelledPlayers.Contains(player.PlayerId);
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => expelledPlayers.Clear();
 
     public override void ApplyGameOptions(IGameOptions opt)

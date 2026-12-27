@@ -20,7 +20,6 @@ public sealed class Mare : RoleBase, IImpostor
             "メアー",
             assignInfo: new(CustomRoles.Mare, CustomRoleTypes.Impostor)
             {
-                // 停電が存在する。ロビー (開始前の人数の検査) では船がまだ無いので、マップで決める (停電が無いのはザ・ファングルだけ)
                 IsInitiallyAssignableCallBack = () => GameStates.IsInGame && ShipStatus.Instance != null
                     ? ShipStatus.Instance.Systems.TryGetValue(SystemTypes.Electrical, out var systemType) && systemType.TryCast<SwitchSystem>(out _)
                     : GameMap.Current is not MapNames.Fungle,
@@ -50,7 +49,6 @@ public sealed class Mare : RoleBase, IImpostor
     }
     private float KillCooldownInLightsOut;
     private float SpeedInLightsOut;
-    // 人ごとに持つ (共有すると、2 人いる時に先に解除した 1 人しか停電明けの設定を送り直さない)
     private bool IsActivateKill;
 
     public static void SetupCustomOption()
@@ -69,7 +67,6 @@ public sealed class Mare : RoleBase, IImpostor
     public float CalculateKillCooldown() => IsActivateKill ? KillCooldownInLightsOut : OptionAlwaysKill.GetBool() ? OptionKillCooldown.GetFloat() : DefaultKillCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        // 停電中だけ加速する
         if (IsActivateKill && OptionDarkDistance.GetValue() < (int)OverrideKilldistance.KillDistance.KDRoom) opt.SetInt(Int32OptionNames.KillDistance, OptionDarkDistance.GetValue());
         if (IsActivateKill) Holdings.AddSpeed(Player.PlayerId, "Mare", SpeedInLightsOut);
         else Holdings.RemoveSpeed(Player.PlayerId, "Mare");
@@ -79,7 +76,6 @@ public sealed class Mare : RoleBase, IImpostor
         IsActivateKill = activate;
         if (AmongUsClient.Instance.AmHost)
         {
-            // いつもキルできる時は、停電の前後でクールの長さが変わる
             if (OptionAlwaysKill.GetBool()) Player.SetKillCooldown();
             Player.MarkDirtySettings();
             Utils.NotifyRoles();
@@ -102,7 +98,6 @@ public sealed class Mare : RoleBase, IImpostor
         {
             _ = After(() =>
             {
-                //まだ停電が直っていなければキル可能モードに
                 if (GameStates.IsInTask && Utils.IsActive(SystemTypes.Electrical))
                 {
                     ActivateKill(true);

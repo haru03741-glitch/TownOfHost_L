@@ -81,13 +81,12 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ===== 白色の視界(自分にだけ、他の全員を白色に見せる) =====
     void SendColor(PlayerControl target, byte color)
     {
         if (!AmongUsClient.Instance.AmHost || target == null || target.PlayerId == Player.PlayerId) return;
         var cid = Player.GetClientId();
         if (cid == -1) return;
-        if (Player.AmOwner) return; // ホスト本人の場合は見た目の変更をしない(他の人の画面に影響するため)
+        if (Player.AmOwner) return;
         var writer = AmongUsClient.Instance.StartRpcImmediately(target.NetId, (byte)RpcCalls.SetColor, SendOption.Reliable, cid);
         writer.Write(target.Data.NetId);
         writer.Write(color);
@@ -104,7 +103,6 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
     public override void AfterMeetingTasks() { sight.Clear(); ApplyWhiteView(); }
     public override void OnStartMeeting()
     {
-        // 会議中は本来の色に戻す
         RestoreColors();
         foreach (var p in bodyArrows) GetArrow.Remove(Player.PlayerId, p);
         bodyArrows.Clear();
@@ -134,7 +132,6 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
         return true;
     }
 
-    // ===== キョンシーの霊視 =====
     public void AddSight(byte targetId)
     {
         var target = Utils.GetPlayerById(targetId);
@@ -164,20 +161,16 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
         Player.SetKillCooldown();
     }
 
-    // ===== 通報: 能力モードならキョンシーにする =====
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reason)
     {
         if (reporter == null || target == null) return false;
-        // キョンシーにした人の死体は、ダオシー以外も含めて誰も通報できない
         if (Jiangshi.Contains(target.PlayerId)) { reason = DontReportReason.Other; return true; }
         if (reporter.PlayerId != Player.PlayerId) return false;
         if (!abilityMode) return false;
-        // 素早く2回押すと通常通報
         if (lastReportTarget == target.PlayerId && Time.time - lastReportAttempt < 0.6f) return false;
         lastReportAttempt = Time.time;
         lastReportTarget = target.PlayerId;
         if (Jiangshi.Count >= OptionMaxJiangshi.GetInt()) { reason = DontReportReason.Other; return true; }
-        // 設定ON: 自分がキルした人の死体はキョンシーにできない(通報もできない・知らせるだけ)
         if (OptionCantJiangshiOwnKill.GetBool() && PlayerState.GetByPlayerId(target.PlayerId)?.GetRealKiller() == Player.PlayerId)
         {
             Utils.SendMessage(GetString("Daoshi.OwnKill"), Player.PlayerId);
@@ -187,10 +180,8 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
         var pc = Utils.GetPlayerById(target.PlayerId);
         After(() =>
         {
-            // 2回目の通報が来ていなければキョンシーにする
             if (pc == null || GameStates.CalledMeeting || Jiangshi.Contains(pc.PlayerId) || Time.time - lastReportAttempt < 0.55f) return;
             Jiangshi.Add(pc.PlayerId);
-            // 死体が残っていると、ほかの人に通報されてしまうので消す
             Modules.DeadBodyEraser.Erase(pc.PlayerId);
             GhostAbility.Make(pc, CustomRoles.Jiangshi);
             Utils.SendMessage(GetString("JiangshiBorn"), pc.PlayerId);
@@ -200,7 +191,6 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
         return true;
     }
 
-    // ===== 死体が出たら矢印 =====
     public override void OnPlayerDead(PlayerControl dead)
     {
         if (!OptionBodyArrow.GetBool() || dead == null || !Player.IsAlive()) return;
@@ -224,7 +214,6 @@ public sealed class Daoshi : PortedRole, IKiller, IKillFlashSeeable
     public override string GetProgressText(bool comms = false)
         => Utils.ColorString(RoleInfo.RoleColor, $"({Jiangshi.Count}/{OptionMaxJiangshi.GetInt()})");
 
-    /// <summary>ダオシーが生きている間、キョンシーもダオシーの陣営に数える</summary>
     private static void CountJiangshi(TownOfHostL.Core.Win.GameEndCounts counts)
     {
         if (Instance?.Player == null || !Instance.Player.IsAlive()) return;

@@ -9,17 +9,12 @@ using HarmonyLib;
 namespace TownOfHostL.Modules;
 
 // Based on https://github.com/waffle-ful/Aeterna-End-K-not (Modules/PatchPhases.cs DelegateTypeCache, GPL-3.0)
-// il2cpp のメソッドをパッチするたびに、Il2CppInterop は HarmonyX の DelegateTypeFactory に
-// トランポリン用の delegate 型を頼む。HarmonyX 2.10 はその都度アセンブリを丸ごと作って読み込む (1 回十数 ms)。
-// 型の中身は戻り値・引数・呼び出し規約だけで決まるので、同じ署名なら 1 つの動的モジュールに作った型を使い回す。
-// 起動時の PatchAll の大半がこの生成なので、ここを省くと起動が数秒縮む。
 public static class DelegateTypeCache
 {
     private static readonly Dictionary<string, Type> types = new();
     private static ModuleBuilder module;
     private static int counter;
 
-    // PatchAll より前に呼ぶ。入らなかったときは HarmonyX の本来の処理のまま動く
     public static void Install(Harmony harmony)
     {
         try

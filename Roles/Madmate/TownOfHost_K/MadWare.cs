@@ -104,7 +104,6 @@ public sealed class MadWare : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
     public override void AfterSabotage(SystemTypes systemType)
     {
         if (AmongUsClient.Instance.AmHost is false) return;
-        // 解除している & 会議による解除でない
         if (MyfixAmout is not byte.MaxValue && !GameStates.CalledMeeting)
         {
             var oldpoint = HavePoint;
@@ -137,7 +136,6 @@ public sealed class MadWare : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
     {
         Logger.Info($"{Player.PlayerId}-{oldpoint}:{HavePoint}", "MadWare");
         bool IsSendNotifyRole = false;
-        // Offではない 旧ポイントでは付与されていない 新ポイントでは超した
         if (AddAddonPoint is not 0 && oldpoint < AddAddonPoint && AddAddonPoint <= HavePoint)
         {
             IsSendNotifyRole = true;

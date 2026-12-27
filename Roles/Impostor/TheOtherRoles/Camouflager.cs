@@ -92,7 +92,6 @@ public sealed class Camouflager : PortedRole, IImpostor, IUsePhantomButton
         if (Camouflage.PlayerSkins.TryGetValue(pc.PlayerId, out var outfit)) Modules.Net.OutfitSync.Apply(pc, outfit);
     }
 
-    // 名前が見えると誰か分かってしまうので、使っている間は全員の名前も隠す
     public override bool GetTemporaryName(ref string name, ref bool noMarker, bool isForMeeting, PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;

@@ -14,15 +14,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules.Net;
 
-/// <summary>
-/// Discord の VC bot (近接 VC と試合結果) へ、ホストの手元から試合の様子を送る。
-/// ホストがロビーのチャットで /vc コード を打つと、bot がそのコードで開いたセッションへ
-///   ・様子 (POST /vc/state): 場面 (ロビー・タスク・会議)・マップ・全員の名前・色・本当の生死・今いる部屋。変わった時と 3 秒ごと
-///   ・結果 (POST /vc/result): 勝った陣営・決め手・全員の役職・勝ち負け・死因・タスク。結果の画面が出た時に 1 回
-///   ・チャット (POST /vc/chat): bot の設定で読み上げがオンの時だけ。全員に見える書き込みと、全員宛てのお知らせだけを送る (コマンド・耳打ち・仲間だけのチャットは送らない)
-/// を送る。bot はそれを見て Discord の VC の間で人を動かし、ミュートし、結果をフォーラムに出す。
-/// コードと送り先は TOHL_DATA/vcbot.txt に置く (次からは打ち直さなくてよい)。送るのはホストだけで、送信は別のスレッドで行う。
-/// </summary>
 public static class VcBotLink
 {
     const string DefaultUrl = "https://amongusvc.nkzk.win";
@@ -35,7 +26,6 @@ public static class VcBotLink
     static bool loaded;
     static string code = "";
     static string url = DefaultUrl;
-    /// <summary>別のスレッドから戻った知らせ (チャット欄へはゲームのスレッドで出す)</summary>
     static readonly ConcurrentQueue<string> notes = new();
 
     static volatile bool busy;
@@ -46,12 +36,10 @@ public static class VcBotLink
     static float lastSent = -99f, nextAt;
     static bool warnedUnknown;
 
-    // 読み上げるチャット (bot が「要る」と返した時だけためる)
     static volatile bool wantChat, wantSystem, wantImage;
     static readonly List<Dictionary<string, object>> chats = new();
     static volatile bool chatBusy;
 
-    // 試合の記録 (結果に使う)
     static DateTime? startedAt;
     static string gameId = "";
     static GameOverReason? endReason;
@@ -75,7 +63,7 @@ public static class VcBotLink
                 var key = line[..eq].Trim().ToLowerInvariant();
                 var value = line[(eq + 1)..].Trim();
                 if (key == "code") code = CleanCode(value);
-                else if (key == "url" && IsUrl(value) && !value.Contains("//vc.nkzk.win")) url = value.TrimEnd('/'); // 前の送り先 (vc.nkzk.win) は今の物に直す
+                else if (key == "url" && IsUrl(value) && !value.Contains("//vc.nkzk.win")) url = value.TrimEnd('/');
             }
         }
         catch (Exception ex) { Logger.Warn($"vcbot.txt を読めません: {ex.Message}", nameof(VcBotLink)); }
@@ -143,7 +131,6 @@ public static class VcBotLink
         return s;
     }
 
-    //  様子を送る (ホストの画面の毎フレーム)
     static void Tick()
     {
         while (notes.TryDequeue(out var note)) HostNote.Post(note);
@@ -151,7 +138,6 @@ public static class VcBotLink
         var client = AmongUsClient.Instance;
         if (client == null || !client.AmHost || GameStates.IsFreePlay || client.GameState == AmongUsClient.GameStates.NotJoined) return;
 
-        // 試合の始まりと終わりを覚える (結果の長さと、同じ試合を 2 度出さないための印)
         if (GameStates.IsInGame && startedAt == null)
         {
             startedAt = DateTime.UtcNow;
@@ -175,12 +161,9 @@ public static class VcBotLink
             busy = false;
             if (ok) { if (fails > 0) notes.Enqueue(GetString("VcBot.Back")); fails = 0; }
         });
-        // 失敗が続く間は間を空ける (鯖が止まっている時に毎フレーム送らない)
         if (fails > 0) nextAt = now + Math.Min(30f, (float)Math.Pow(2, Math.Min(fails, 5)));
     }
 
-    //  チャットの読み上げ (bot が VC で読む)
-    /// <summary>全員に見える書き込み (コマンドは呼ぶ側で除いてある)</summary>
     public static void OnChat(PlayerControl pc, string text)
     {
         if (!wantChat || pc == null || pc.Data == null || !Active) return;
@@ -192,13 +175,11 @@ public static class VcBotLink
             ["name"] = NameOf(pc),
             ["color"] = ColorIdOf(pc, lobby),
             ["fc"] = pc.Data.FriendCode ?? "",
-            // 追放の画面の間は Data.IsDead が書き換わっているので、本当の生死も見る
             ["dead"] = !lobby && (pc.Data.IsDead || !pc.IsAlive()),
             ["text"] = text,
         });
     }
 
-    /// <summary>全員宛てのお知らせ (1 人だけに送る物は役職などの秘密が入るので、呼ぶ側で除いてある)</summary>
     public static void OnSystem(string title, string text)
     {
         if (!wantSystem || !Active) return;
@@ -233,7 +214,6 @@ public static class VcBotLink
         if (GameStates.IsLobby) return "lobby";
         if (GameStates.IsEnded) return "ended";
         if (!GameStates.IsInGame) return "menu";
-        // 追放の場面も会議と同じ (まだ全員で話している)
         return MeetingHud.Instance != null || ExileController.Instance != null ? "meeting" : "tasks";
     }
 
@@ -245,7 +225,6 @@ public static class VcBotLink
 
     static int ColorIdOf(PlayerControl pc, bool lobby)
     {
-        // 試合中は、化けた見た目 (カモフラージュなど) ではなく本当の色
         if (!lobby && Camouflage.PlayerSkins.TryGetValue(pc.PlayerId, out var outfit) && outfit != null) return outfit.ColorId;
         return pc.Data.DefaultOutfit?.ColorId ?? -1;
     }
@@ -285,7 +264,6 @@ public static class VcBotLink
                 ["dead"] = dead,
                 ["dc"] = pc.Data.Disconnected,
                 ["room"] = phase == "tasks" && !dead ? RoomOf(pc) : "",
-                // 位置は 1 マス単位 (細かいと歩くたびに送ることになる)
                 ["x"] = Mathf.Round(pos.x),
                 ["y"] = Mathf.Round(pos.y),
             });
@@ -301,10 +279,8 @@ public static class VcBotLink
         }, json);
     }
 
-    /// <summary>試合が終わった時 (EndGamePatch) に、決め手を覚えておく</summary>
     public static void OnGameEnd(GameOverReason reason) => endReason = reason;
 
-    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)。返す処理に結果の画像の場所 (無ければ null) を渡すと送る</summary>
     public static Action<string> PrepareResult()
     {
         if (!Active || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || GameStates.IsFreePlay) return null;
@@ -349,7 +325,6 @@ public static class VcBotLink
             gameId = "";
             return image =>
             {
-                // 古い bot は大きな知らせを受け取れないので、画像を受け取れると返してきた bot にだけ付ける
                 if (image != null && wantImage)
                 {
                     try { body["image"] = Convert.ToBase64String(System.IO.File.ReadAllBytes(image)); }
@@ -367,10 +342,6 @@ public static class VcBotLink
         return id == CustomGameMode.VanillaHideAndSeek ? GetString("HideAndSeek") : GetString(id.ToString());
     }
 
-    /// <summary>
-    /// 決め手。本編の終わり方は、第三陣営などの勝ちでも近い物 (キルなど) を借りて終わらせているので、
-    /// クルーとインポスターの勝ちの時だけ出す (bot の結果の投稿は日本語なので、ここも日本語)
-    /// </summary>
     static string ReasonText()
     {
         if (endReason == null) return "";
@@ -388,7 +359,6 @@ public static class VcBotLink
         };
     }
 
-    //  送信 (別のスレッド)
     static void Post(string path, string body, Action<bool> done, bool retry = false, bool quiet = false)
     {
         var to = url + path;
@@ -415,13 +385,12 @@ public static class VcBotLink
                     {
                         unknownCode = true;
                         if (!warnedUnknown) { warnedUnknown = true; notes.Enqueue(GetString("VcBot.UnknownCode")); }
-                        break; // コードが違うのは何度送っても同じ
+                        break;
                     }
                     if (!quiet) lastStatus = string.Format(GetString("VcBot.Failed"), (int)res.StatusCode);
                 }
                 catch (Exception ex) { if (!quiet) lastStatus = string.Format(GetString("VcBot.Failed"), ex.Message); }
             }
-            // 読み上げが 1 つ届かなくても騒がない (bot が古い時もここ)
             if (!ok && !quiet)
             {
                 if (fails == 0 && !unknownCode) notes.Enqueue(lastStatus);

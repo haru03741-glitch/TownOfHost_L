@@ -7,9 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// 迷い猫: 最後に自分へ投票してくれた人に懐く。試合の終わりに、懐いた人が勝っていれば一緒に勝つ (追加勝利)。
-// 懐く相手は、自分へ票が入るたびに新しい人へ替わる。誰にも投票されないままなら、設定で「負け」か「クルーの勝ちに乗る」。
-// 設定で、迷い猫への票を数えない (追放されない)・懐いた人の名前や陣営が分かる・生き残りが要る、を決められる。
 public sealed class StrayCat : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -47,7 +44,6 @@ public sealed class StrayCat : RoleBase, IAdditionalWinner
     private byte owner = byte.MaxValue;
     private byte newOwnerThisMeeting = byte.MaxValue;
 
-    // 票を数える時に、迷い猫へ入った票を見る (数え終わる順に呼ばれるので、後から入った票の人が「最後」)
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
@@ -101,7 +97,6 @@ public sealed class StrayCat : RoleBase, IAdditionalWinner
         return CustomWinnerHolder.WinnerRoles.Contains(pc.GetCustomRole());
     }
 
-    // 懐いた人の名前の横に、自分にだけ肉球を出す
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

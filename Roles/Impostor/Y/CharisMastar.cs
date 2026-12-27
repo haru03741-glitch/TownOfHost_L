@@ -29,7 +29,6 @@ public sealed class CharismaStar : RoleBase, IImpostor
     {
         KillCooldown = OptionKillCooldown.GetFloat();
         GatherCooldown = OptionGatherCooldown.GetFloat();
-        // 集合クールがキルクールより短い時、集合クールはキルクールと同じにする
         if (GatherCooldown < KillCooldown) GatherCooldown = KillCooldown;
 
         GatherMaxCount = OptionGatherMaxCount.GetInt();
@@ -57,7 +56,7 @@ public sealed class CharismaStar : RoleBase, IImpostor
     private HashSet<byte> GatherChoosePlayer;
     private int GatherLimitCount;
 
-    private static Vector2 LiftPosition = new(7.76f, 8.56f); //昇降機の座標
+    private static Vector2 LiftPosition = new(7.76f, 8.56f);
 
     private static void SetUpOptionItem()
     {
@@ -81,7 +80,6 @@ public sealed class CharismaStar : RoleBase, IImpostor
         GatherChoosePlayer = new();
     }
 
-    // 1 回押しの指名はキルでないので、守りより前に振り分ける。2 回押しと回数切れの押しはキルとして守りを通す
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (GatherLimitCount > 0)
@@ -100,10 +98,7 @@ public sealed class CharismaStar : RoleBase, IImpostor
     {
         if (!info.CanKill) return;
 
-        // 指名の押しは BeforeGuards で終わっているので、ここへ来るのはキルの押しだけ (クールをリセットする)
-        // アビリティクールリセット
         Player.RpcResetAbilityCooldown();
-        // ホストが集合後のキルクールが0.1のままになってしまう為ここでもリセット
         if (Player == PlayerControl.LocalPlayer)
         {
             _ = After(() =>
@@ -114,31 +109,25 @@ public sealed class CharismaStar : RoleBase, IImpostor
     }
     public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown)
     {
-        // キルクール設定(使用時は既にキルクールがない想定)
         killCooldown = 0.1f;
         canResetAbilityCooldown = true;
 
-        // 使用回数がない時と、死んだ後や会議中に届いた要求は無視 (回数を減らさない)
         if (GatherLimitCount == 0 || !Player.IsAlive() || GameStates.IsMeeting) return false;
 
-        // リストに誰も登録されていない
         if (GatherChoosePlayer.Count == 0)
         {
-            // 全員集合できるモードでないなら能力は使わない
             if (!CanAllPlayerGather) return false;
 
             Main.AllAlivePlayerControls.Do(target => GatherChoosePlayer.Add(target.PlayerId));
         }
         else
         {
-            // 集まる直前に自身を登録する
             GatherChoosePlayer.Add(Player.PlayerId);
         }
 
         foreach (var targetId in GatherChoosePlayer)
         {
             var target = Utils.GetPlayerById(targetId);
-            // 死亡していたら関係ない
             if (!target.IsAlive()) continue;
 
             if ((target.MyPhysics.Animations.IsPlayingAnyLadderAnimation()
@@ -172,7 +161,6 @@ public sealed class CharismaStar : RoleBase, IImpostor
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        // seenが省略の場合seer
         seen ??= seer;
 
         if (GatherChoosePlayer.Contains(seen.PlayerId))

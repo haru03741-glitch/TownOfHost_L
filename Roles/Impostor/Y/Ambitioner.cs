@@ -64,7 +64,7 @@ public sealed class Ambitioner : RoleBase, IImpostor
             Logger.Info($"{killer?.Data?.PlayerName}:キルクール減少", "Ambitioner");
             KillCount++;
             Main.AllPlayerKillCooldown[killer.PlayerId] *= (float)System.Math.Pow(KillCoolDecreaseRate, KillCount);
-            killer.SyncSettings();//キルクール処理を同期
+            killer.SyncSettings();
         }
     }
 }

@@ -4,14 +4,9 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ロビーの部屋情報の欄 (最大人数・プリセット・プライバシー) の「プリセット」に、本編の「カスタム」の代わりに TOHL のプリセットの名前を出す。
-///   今の値と同じ保存プリセット (設定画面の「プリセット」の頁で保存した物) があればその名前を出し、無ければ本編の字のままにする。
-/// 保存プリセットとの照らし合わせはファイルを読むので、欄が見えている間だけ、間を空けて行う。
-/// </summary>
 public static class LobbyPresetLabel
 {
-    static string matched;      // 今の値と同じ保存プリセット (無ければ null)
+    static string matched;
     static float nextCheck, nextScan;
     static string shown;
     static int lastState;
@@ -21,10 +16,8 @@ public static class LobbyPresetLabel
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (now < nextCheck) return;
         nextCheck = now + 1.5f;
-        // 設定も保存したプリセットも前に照らした時のままなら、ファイルを読み直さない
         int state = PresetStore.State();
         if (state == lastState && nextScan > 0f) return;
-        // 前に合っていた物がまだ合っているなら、それだけ見る
         if (matched != null && PresetStore.Matches(matched)) { lastState = state; return; }
         matched = null;
         if (now < nextScan) return;
@@ -34,7 +27,6 @@ public static class LobbyPresetLabel
             if (PresetStore.Matches(n)) { matched = n; break; }
     }
 
-    /// <summary>プリセットを読んだ・保存した直後に呼ぶ (すぐ照らし直す)</summary>
     public static void Invalidate(string name = null)
     {
         matched = name;
@@ -59,7 +51,6 @@ public static class LobbyPresetLabel
                 {
                     shown = name;
                     text.text = name;
-                    // 名前は 30 文字まで付けられるので、枠に収まるよう縮める
                     if (!text.enableAutoSizing)
                     {
                         float size = text.fontSize;

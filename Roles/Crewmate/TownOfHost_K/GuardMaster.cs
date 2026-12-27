@@ -48,7 +48,6 @@ public sealed class GuardMaster : PortedRole
     }
     static OptionItem OptionGuessShield;
 
-    // タスクを全部終えたガードマスターは、ゲッサーに当てられても設定で守れる
     public static GuessShield.Mode GuessShieldFor(PlayerControl target)
         => OptionGuessShield != null && target?.GetRoleClass() is GuardMaster gm && gm.IsTaskFinished
             ? (GuessShield.Mode)OptionGuessShield.GetValue() : GuessShield.Mode.None;
@@ -65,8 +64,7 @@ public sealed class GuardMaster : PortedRole
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
-        // 直接キル出来る役職チェック
-        if (Guard <= 0) return true; // ガードなしで普通にキル
+        if (Guard <= 0) return true;
 
         if (!NameColorManager.TryGetData(killer, target, out var value) || value != RoleInfo.RoleColorCode)
         {

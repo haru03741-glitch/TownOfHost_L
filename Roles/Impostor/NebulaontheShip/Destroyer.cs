@@ -49,7 +49,6 @@ public sealed class Destroyer : RoleBase, IImpostor
     static float crushTime;
 
     PlayerControl victim;
-    // 抜けて PlayerControl が消えた後も足止めを外せるよう、番号を別に持つ
     byte victimId = byte.MaxValue;
     float crushUntil;
     bool slowed;
@@ -147,7 +146,6 @@ public sealed class Destroyer : RoleBase, IImpostor
             Release();
             DeadBodyEraser.KillWithoutBody(Player, v, CustomDeathReason.Compression);
             if (allKillFlash && !v.IsAlive()) Utils.AllPlayerKillFlash();
-            // 死体は残らないので、つぶした場所に痕跡を残す(設定したターン数だけ)
             if (leaveTrace && !v.IsAlive())
             {
                 try { traces.Add(new DestroyerTrace(pos, traceTurns)); }
@@ -169,7 +167,6 @@ public sealed class Destroyer : RoleBase, IImpostor
         if (victim != null) Release();
     }
 
-    // つぶしている途中に自分か相手が抜けると、OnFixedUpdate の見張りが止まり足止めが残る。抜けた時に外す
     public override void OnPlayerLeft(byte playerId)
     {
         if (!AmongUsClient.Instance.AmHost || victimId == byte.MaxValue) return;
@@ -191,7 +188,6 @@ public sealed class Destroyer : RoleBase, IImpostor
             try { Release(); }
             catch (System.Exception ex)
             {
-                // 抜けた相手に触れて例外になっても、自分の足止めは外したままにする
                 victim = null;
                 victimId = byte.MaxValue;
                 slowed = false;
@@ -206,7 +202,6 @@ public sealed class Destroyer : RoleBase, IImpostor
     public override void AfterMeetingTasks()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // 会議 1 回につき 2 度呼ばれる
         if (!MeetingStates.OncePerDay(ref countedDay)) return;
         for (int i = traces.Count - 1; i >= 0; i--)
         {
@@ -218,7 +213,6 @@ public sealed class Destroyer : RoleBase, IImpostor
     public override void OnDestroy()
     {
         Holdings.RemoveSpeed(Player.PlayerId, nameof(Destroyer));
-        // つぶしている途中に役職が替わった時に、相手の足止めを残さない
         if (victimId != byte.MaxValue)
         {
             Holdings.RemoveSpeed(victimId, "DestroyerVictim");

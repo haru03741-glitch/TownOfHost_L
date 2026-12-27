@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>キルした相手の陣営で、次のキルクールが短くなったり長くなったりする</summary>
 public sealed class Predator : PortedRole, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -44,7 +43,6 @@ public sealed class Predator : PortedRole, IImpostor
     public float CalculateKillCooldown() => killCooldown;
     public override void AfterMeetingTasks() => killCooldown = OptionKillCooldown.GetFloat();
 
-    // マッドメイトはクルーとして数える
     static bool Matches(PlayerControl target, OptionItem option)
         => PickTypes[option.GetValue()] == (target.Is(CustomRoleTypes.Madmate) ? CustomRoleTypes.Crewmate : target.GetCustomRole().GetCustomRoleTypes());
     public void OnMurderPlayerAsKiller(MurderInfo info)

@@ -27,7 +27,6 @@ public sealed class Suicider : PortedRole
     {
         InitialTimer = OptionInitialTimer.GetFloat();
         TaskTimeBonus = OptionTaskTimeBonus.GetFloat();
-        //FallChance = OptionFallChance.GetFloat() / 100f;
         AfterMeetingTimer = OptionAfterMeetingTimer.GetFloat();
         HasWon = false;
         timer = InitialTimer;
@@ -37,7 +36,6 @@ public sealed class Suicider : PortedRole
 
     static OptionItem OptionInitialTimer; static float InitialTimer;
     static OptionItem OptionTaskTimeBonus; static float TaskTimeBonus;
-    //static OptionItem OptionFallChance; static float FallChance;
     static OptionItem OptionAfterMeetingTimer; static float AfterMeetingTimer;
 
     enum OptionName
@@ -55,8 +53,6 @@ public sealed class Suicider : PortedRole
             new(10f, 300f, 5f), 60f, false).SetValueFormat(OptionFormat.Seconds);
         OptionTaskTimeBonus = FloatOptionItem.Create(RoleInfo, OptionName.SuiciderTaskTimeBonus,
             new(0f, 60f, 1f), 15f, false).SetValueFormat(OptionFormat.Seconds).SetZeroNotation(OptionZeroNotation.Off);
-        /*OptionFallChance = FloatOptionItem.Create(RoleInfo, OptionName.SuiciderFallChance,
-            new(0f, 100f, 5f), 0f, false).SetValueFormat(OptionFormat.Percent).SetZeroNotation(OptionZeroNotation.Off);*/
         OptionAfterMeetingTimer = FloatOptionItem.Create(RoleInfo, OptionName.SuiciderAfterMeetingTimer,
             new(0f, 60f, 0.5f), 15f, false).SetValueFormat(OptionFormat.Seconds).SetZeroNotation(OptionZeroNotation.Off);
         Options.OverrideTasksData.Create(RoleInfo);

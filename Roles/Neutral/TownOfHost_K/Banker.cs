@@ -7,8 +7,6 @@ namespace TownOfHostL.Roles.Neutral;
 
 public sealed class Banker : PortedRole, IKiller, IAdditionalWinner
 {
-    //Memo
-    //バランスがいまいちわからないので要調整
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(Banker),
@@ -140,7 +138,7 @@ public sealed class Banker : PortedRole, IKiller, IAdditionalWinner
     {
         if (ChengeCoin.GetInt() <= HaveCoin)
         {
-            if (TaskMode && Utils.IsActive(SystemTypes.Comms)) return false;//Hostはタスクモード(エンジ)での切り替えできるからさせないようにする
+            if (TaskMode && Utils.IsActive(SystemTypes.Comms)) return false;
 
             if (AmongUsClient.Instance.AmHost)
             {

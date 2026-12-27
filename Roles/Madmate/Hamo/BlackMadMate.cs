@@ -4,15 +4,7 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// ===== ブラックマッドメイト (BlackMadMate) =====
 // From: TownOfHost_hamo
-// イントロ：色が無くなった
-// 陣営：インポスター
-// 置き換え：ベントON時はエンジニア／OFF時はクルーメイト
-//
-// ブラックビジョナーにサイドキックされて生まれるマッドメイト。
-// ブラックビジョナー同様、他プレイヤーが黒でしか見えなくなる。ただしブラックビジョナー(相方)だけは真の色が見える。
-// ブラックビジョナーが死亡すると後追いで死亡する(後追い処理自体はBlackVisioner側で実行)。
 public sealed class BlackMadMate : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -40,8 +32,6 @@ public sealed class BlackMadMate : PortedRole
 
     private static void SetupOptionItem()
     {
-        // ブラックマッドメイトはブラックビジョナーが作る子役職。
-        // 出現率・最大数・追加属性設定は親役職内へ統合するため、単独行は表示しない。
         if (Options.CustomRoleSpawnChances != null && Options.CustomRoleSpawnChances.TryGetValue(CustomRoles.BlackMadMate, out var spawn))
         {
             spawn.SetValue(0, true, false);
@@ -56,7 +46,6 @@ public sealed class BlackMadMate : PortedRole
 
     public override void ApplyGameOptions(IGameOptions opt) { }
 
-    // 生成された(サイドキックされた)瞬間に、現在生存しているブラックビジョナーを相方として登録する
     public override void OnAddedMidGame()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -67,8 +56,6 @@ public sealed class BlackMadMate : PortedRole
         ChangeColor();
     }
 
-    // すべてのクルーが黒く見える。ただしブラックビジョナー(相方)だけは真の色が見える。
-    // 色だけでなく、スキン・帽子・バイザー・ペットも自分視点からだけ非表示にする。
     public override void ChangeColor()
     {
         if (!Player.IsAlive()) return;
@@ -79,7 +66,7 @@ public sealed class BlackMadMate : PortedRole
             if (pc == null || pc == Player) continue;
             if (visionerPlayer != null && pc.PlayerId == visionerPlayer.PlayerId) continue;
 
-            pc.ShowColorTo(Player, 15); // 15 = 黒
+            pc.ShowColorTo(Player, 15);
             pc.HideCosmeticsFrom(Player);
         }
     }

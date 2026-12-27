@@ -7,11 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 耳打ち (/ws 相手 文): ホストが相手にだけ文を送り直す。相手は ID の数字か名前 (名前の一部が 1 人だけに当たればそれ)。
-/// 使えるのはロビー・会議中の生きている人同士・死んだ人同士。打った文は他の人に見せないコマンドとして扱う
-/// (/cmd を付けずに送られたら、空白で押し出してから送り直す)
-/// </summary>
 public static class Whisper
 {
     public static OptionItem Enabled;
@@ -40,9 +35,6 @@ public static class Whisper
         return fromAlive && toAlive && GameStates.IsMeeting;
     }
 
-    /// <summary>
-    /// 1 人にだけ見えるお知らせ。ホスト宛ても送信待ちの列に積む (先に積んだ空白の押し出しより後に出すため)
-    /// </summary>
     private static void Tell(PlayerControl to, string title, string text) => Utils.SendMessageAutoSplit(text, true, title, to.PlayerId);
 
     public static void Command(ChatCommandContext c)
@@ -79,7 +71,6 @@ public static class Whisper
         Tell(from, Title("Whisper.To", NameOf(to)), text);
         if (Announce.GetBool())
         {
-            // 幽霊同士の耳打ちを生きている人に知らせると、2 人が死んでいると分かるので、幽霊だけに知らせる
             var announced = string.Format(GetString("Whisper.Announced"), NameOf(from), NameOf(to));
             ChatCommandTable.SendToSpeakerAudience(from, id => Utils.SendMessageAutoSplit(announced, true, sendTo: id));
         }

@@ -86,7 +86,6 @@ public sealed class Driver : PortedRole, IImpostor, IKillFlashSeeable, IDeathRea
     public bool? CheckSeeDeathReason(PlayerControl seen) => Braid.Driverseedeathreason;
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        //匿名投票
         opt.SetBool(BoolOptionNames.AnonymousVotes, !Braid.DriverseeVote);
     }
     public float CalculateKillCooldown() => Braid.TaskFin ? BraidKillCooldown : KillCooldown;
@@ -96,7 +95,6 @@ public sealed class Driver : PortedRole, IImpostor, IKillFlashSeeable, IDeathRea
         {
             HasGuard = false;
             (var killer, var target) = info.AttemptTuple;
-            // 直接キル出来る役職チェック
 
             if (Player.IsAlive())
                 if (!NameColorManager.TryGetData(killer, target, out var value) || value != RoleInfo.RoleColorCode)

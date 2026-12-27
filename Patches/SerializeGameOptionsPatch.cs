@@ -11,7 +11,7 @@ namespace TownOfHostL.Patches
         {
             if (__instance == null)
             {
-                __result = 0.5f; // フォールバック距離
+                __result = 0.5f;
                 return false;
             }
             return true;
@@ -22,17 +22,14 @@ namespace TownOfHostL.Patches
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     internal class SerializeGameOptionsPatch
     {
-        // IL2CPP の実際のパラメータ名に合わせて 'data' に変更
         public static bool Prefix(ref IGameOptions data)
         {
             try
             {
-                // Do not interfere with vanilla serialization. Allow original method to run.
                 return true;
             }
             catch
             {
-                // In case of unexpected errors, still allow original to run to avoid breaking flow.
                 return true;
             }
         }

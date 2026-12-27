@@ -27,14 +27,12 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
             {
                 AssignRoleType = CustomRoleTypes.Impostor,
                 IsInitiallyAssignableCallBack =
-                    // ロビー (開始前の人数の検査) では試合の設定の控えがまだ無いので、部屋の設定から読む
                     () => (TownOfHostL.Roles.RoleAssignManager.ImpostorCountOverride
                         ?? (GameStates.IsLobby || Main.RealOptionsData == null ? Main.NormalOptions.NumImpostors : Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors))) > 1,
                 AssignCountRule = new(1, 1, 1)
             },
             flags: RoleFlags.NeutralKiller | RoleFlags.CountedAsKiller | RoleFlags.ImpostorTeammate,
             introTeam: CustomRoles.Egoist,
-            // インポスターの勝ちのうち、インポスターが全滅していてエゴイスト (かエゴイストの猫) が生きている時は、エゴイストの勝ちにする
             winTakeOvers: [new(WinTakeOverStage.BaseTeamWin, 100, (ref GameOverReason _, CustomWinner team) => team == CustomWinner.Impostor && CheckWin())]
         );
     public Egoist(PlayerControl player)
@@ -85,7 +83,7 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
         if (Main.AllAlivePlayerControls.All(p => !p.GetCustomRole().IsImpostor()) &&
             (egoist.IsAlive() ||
              Main.AllAlivePlayerControls.Any(p => p.GetRoleClass() is SchrodingerCatKiller cat &&
-                                             cat.Team == SchrodingerCat.TeamType.Egoist))) //インポスター全滅でエゴイストが生存
+                                             cat.Team == SchrodingerCat.TeamType.Egoist)))
         {
             Win();
             return true;

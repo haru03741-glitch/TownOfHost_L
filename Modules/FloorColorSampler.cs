@@ -9,15 +9,8 @@ public static class FloorColorSampler
     private static readonly string[] SkipLayers = { "Players", "Ghost", "UI", "Shadow", "KillAnimation" };
 
     private const int CellPixels = 4;
-    // 床として読む画素の透明度の下限。床の上に半透明の物が重なると 1 より小さくなる (2026-11-27 実機で 0.84〜0.89)
     private const float MinAlpha = 0.5f;
 
-    /// <summary>
-    /// <paramref name="center"/> を中心にした幅 <paramref name="width"/>・高さ <paramref name="height"/> の範囲を
-    /// <paramref name="cols"/> × <paramref name="rows"/> のマスに分け、マスごとに一番多く映っている床の色を返す ([列, 行]・行 0 が上)。
-    /// 色は似た色をまとめて数え、一番多い組の平均を取る (赤・緑・青を別々に取ると、床と机の境目でどちらでもない色になる)。
-    /// 読めなかったマスは、範囲全体で一番多い色にする
-    /// </summary>
     public static Color[,] SampleGrid(Vector2 center, float width, float height, int cols, int rows)
     {
         var result = new Color[cols, rows];
@@ -58,9 +51,7 @@ public static class FloorColorSampler
                     if (c.a > 0f) seen++;
                     if (c.a > maxAlpha) maxAlpha = c.a;
                     if (c.a < MinAlpha) continue;
-                    // 半透明に重なった所は、色も透明度の割合で暗く書き込まれるので割り戻す
                     c = new Color(c.r / c.a, c.g / c.a, c.b / c.a, 1f);
-                    // 画素の y は下から、行は上から数える
                     int cx = x / CellPixels, cy = rows - 1 - y / CellPixels;
                     (cells[cx, cy] ??= new()).Add(c);
                     all.Add(c);
@@ -104,7 +95,6 @@ public static class FloorColorSampler
         return mask;
     }
 
-    // 似た色 (各成分 1/16 の幅) をまとめて数え、一番多い組の平均を返す
     private static Color Dominant(List<Color> colors)
     {
         var groups = new Dictionary<int, (int n, float r, float g, float b)>();

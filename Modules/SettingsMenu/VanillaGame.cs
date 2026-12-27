@@ -6,9 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 本編の「ゲーム設定」タブの項目 (インポスター数・キルのクールダウンなど) を、設定画面の行の形 (MenuOpt) で持つ。
-// 値は本編の設定 (GameOptionsManager.CurrentGameOptions) にあり、保存と同期は本編の仕組みのまま。
-// 見出しの並びは今のゲームモードの本編の一覧のとおり。設定画面を開くたびに作り直す (言語とゲームモードが変わりうるので)
 internal static class VanillaGame
 {
     internal sealed class Section
@@ -21,7 +18,6 @@ internal static class VanillaGame
 
     public static IReadOnlyList<Section> All => Sections;
 
-    // 本編の設定を画面で変えた (閉じた時に本編の保存と同期を回す)
     public static bool Dirty;
 
     public static void Rebuild()
@@ -40,7 +36,6 @@ internal static class VanillaGame
             var sec = new Section { Title = title };
             foreach (var s in cat.AllGameSettings)
             {
-                // 人の指名 (かくれんぼの鬼) は行にせず、頁の上のボタンで選ぶ (VanillaHnsSeekerPick)
                 var opt = VanillaMenuOpt.From(s);
                 if (opt != null) sec.Opts.Add(opt);
             }
@@ -48,8 +43,6 @@ internal static class VanillaGame
         }
     }
 
-    // 本編は、設定が初期値のまま (IsDefaults) の間、人が入るたびに人数のおすすめの値で設定を上書きする。
-    // 本編の画面は値を変えると初期値の印を下ろしてカスタムに切り替えるので、こちらで値を書いた時も同じにする
     public static void MarkCustom(IGameOptions opts)
     {
         if (opts == null) return;
@@ -65,8 +58,6 @@ internal static class VanillaGame
         }
     }
 
-    // 保存しておいた本編の設定を読み込む時、部屋の言語は今の部屋の値のままにする。
-    // 公式鯖は、部屋と違う言語の入った設定を送ったホストを切断する (2026-11-27 公式アジアで実測)
     public static void KeepRoomLanguage(IGameOptions loaded, IGameOptions current)
     {
         if (loaded == null || current == null) return;
@@ -75,7 +66,6 @@ internal static class VanillaGame
         else if (loaded.TryCast<HideNSeekGameOptionsV12>() is { } hns) hns.Keywords = keywords;
     }
 
-    // 設定画面を閉じた時 (ホスト): 本編の設定を変えていれば本編の保存と同期を回す
     public static void OnMenuClosed()
     {
         if (!Dirty) return;
@@ -84,7 +74,6 @@ internal static class VanillaGame
         {
             var opts = GameOptionsManager.Instance;
             if (opts == null) return;
-            // かくれんぼの時は本編の設定の欄も別 (保存先も別)
             if (opts.CurrentGameOptions != null && opts.CurrentGameOptions.GameMode == GameModes.HideNSeek) opts.SaveHideNSeekHostOptions();
             else opts.SaveNormalHostOptions();
             if (GameManager.Instance) GameManager.Instance.LogicOptions.SyncOptions();
@@ -96,7 +85,6 @@ internal static class VanillaGame
     }
 }
 
-// 本編の設定 1 つを読み書きする行
 internal sealed class VanillaMenuOpt : MenuOpt
 {
     private readonly BaseGameSetting _setting;
@@ -104,7 +92,7 @@ internal sealed class VanillaMenuOpt : MenuOpt
     private readonly IntGameSetting _int;
     private readonly CheckboxGameSetting _check;
     private readonly StringGameSetting _string;
-    private readonly StringNames[] _values; // 文字の選択肢 (StringGameSetting)
+    private readonly StringNames[] _values;
     private readonly string _label;
     private readonly float _min, _step;
     private int _count;
@@ -168,7 +156,6 @@ internal sealed class VanillaMenuOpt : MenuOpt
         _ => step,
     };
 
-    // 本編の設定の定義から作る (数値・整数・ON/OFF・文字の選択肢。マップはゲームの頁の上の段で選ぶので出さない)
     public static VanillaMenuOpt From(BaseGameSetting s)
     {
         if (!s) return null;
@@ -194,13 +181,11 @@ internal sealed class VanillaMenuOpt : MenuOpt
     public override bool Fixed => false;
     public override bool WrapsAround => _check != null || _string != null;
     public override Color NameColor => Color.white;
-    // 会議の無いモード (タスクバトルなど) では、本編の会議の設定を出さない
     public override bool Shown => !IsMeetingSetting || Core.Modes.ModeCatalog.Current.HasMeetings;
     private bool IsMeetingSetting => _setting != null && _setting.Title is StringNames.GameNumMeetings or StringNames.GameEmergencyCooldown
         or StringNames.GameDiscussTime or StringNames.GameVotingTime or StringNames.GameConfirmImpostor or StringNames.GameAnonymousVotes;
     public override int Depth => 0;
     public override bool HasDefault => false;
-    // 説明: 「Vanilla.<本編の設定の名前>InfoLong」の翻訳と、値の範囲 (MenuOpt.Detail が組む)
     public override bool HasDetail => _setting != null;
     public override string Description
     {
@@ -236,7 +221,6 @@ internal sealed class VanillaMenuOpt : MenuOpt
     }
 #pragma warning restore CS0618
 
-    // 本編の設定から番号を読み直す
     public override void Sync()
     {
         float v = Read();
@@ -260,7 +244,6 @@ internal sealed class VanillaMenuOpt : MenuOpt
         return _setting.GetValueString(ValueOf(_index));
     }
 
-    // 押されたら本編の設定へ書く (同期と保存は画面を閉じた時に本編の仕組みで)
     protected override void Write(int index)
     {
         var o = Options;

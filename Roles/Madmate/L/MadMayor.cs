@@ -3,7 +3,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドメイヤー: 独裁政治。決めた数のタスクを終えると、自分の票が決めた数だけ増える。
 public sealed class MadMayor : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

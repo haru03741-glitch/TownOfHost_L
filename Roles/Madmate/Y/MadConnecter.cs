@@ -40,8 +40,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         int count = KnowImpostorTasks;
         if (count < KnowImpostorRoleTasks) count = KnowImpostorRoleTasks;
         if (count < KnowDeadBodyArrowTasks) count = KnowDeadBodyArrowTasks;
-        // タスクの最大数
-        // 前の試合の値を持ち越さないよう毎回決める (どれも 0 なら 1)
         maxTask = count != 0 ? count : 1;
 
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
@@ -60,7 +58,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     static readonly HashSet<MadConnecter> MadList = new();
     static int maxTask;
 
-    // 2 人目のマッドコネクターで 1 人目が外れないよう試合の始めにだけ空にする
     [GameModuleInitializer]
     public static void Init() => MadList.Clear();
 
@@ -107,7 +104,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     }
     public bool CheckKillFlash(MurderInfo info) => IsSet[(int)SetNumber.knowDeadBodyArrow];
 
-    // 死体の矢印を出すタスク数が設定されている時だけ使う
     public bool UsesDeadBodyArrows => KnowDeadBodyArrowTasks > 0;
 
     private bool KnowsImpostor()
@@ -123,12 +119,10 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     private bool ConnectsImpostor(byte impostorId)
         => ConnectImpostorId.Contains(impostorId);
 
-    // コネクトの押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
 
-        // 視認前、またはインポスターでない、または既に繋がっている場合は関係ない
         if (!KnowsImpostor() || !target.Is(CustomRoleTypes.Impostor) || ConnectsImpostor(target.PlayerId)) return false;
 
         ConnectImpostorId.Add(target.PlayerId);
@@ -144,7 +138,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         return false;
     }
 
-    // タスク完了ごとに呼ばれる
     public static void OnCompleteVentTask(PlayerControl pc)
     {
         if (pc.GetRoleClass() is not MadConnecter mad) return;
@@ -163,7 +156,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         {
             mad.IsSet[(int)SetNumber.knowDeadBodyArrow] = true;
 
-            // 死体への矢印が表示できるようにする
             TargetDeadArrow.AddSeer(mad.Player.PlayerId);
         }
     }
@@ -183,7 +175,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         {
             return Utils.ColorString(Palette.ImpostorRed, "●");
         }
-        // 相手につけるのはここまで
         if (!Is(seen)) return string.Empty;
 
         var mark = new StringBuilder();
@@ -206,7 +197,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        //seerおよびseenが自分である場合以外、または会議中は関係なし
         if (!Is(seer) || !Is(seen) || isForMeeting) return string.Empty;
 
         string arrow = "";
@@ -234,7 +224,6 @@ public sealed class MadConnecter : RoleBase, IKiller, IKillFlashSeeable, IDeadBo
         var arrow = "";
         HashSet<byte> targets = new(15);
 
-        // 死んだマッドは飛ばすだけで一覧からは外さない (外すと生き返った後に矢印が戻らない。一覧から外すのは役職が外れた時)
         foreach (var mad in MadList)
         {
             if (!mad.Player.IsAlive() || mad.ConnectImpostorId.Count <= 0) continue;

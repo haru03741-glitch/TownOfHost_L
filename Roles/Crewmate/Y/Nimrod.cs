@@ -25,7 +25,6 @@ public sealed class Nimrod : RoleBase
         player
     )
     { }
-    // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init()
     {
@@ -50,18 +49,14 @@ public sealed class Nimrod : RoleBase
     public static bool EscapesExile(NetworkedPlayerInfo exiled) => exiled != null && playerIdList.Contains(exiled.PlayerId);
     public static void OnEscapedExile(NetworkedPlayerInfo Exiled)
     {
-        // 会議終了後にニムロッド会議を開く
         _ = new LateTask(() =>
         {
-            // 待つ間に抜けた・別の会議が始まった・試合が終わった時は開かない (開くと、始まっている会議がニムロッド会議として振る舞う)
             var nimrod = Utils.GetPlayerById(Exiled.PlayerId);
             if (nimrod == null || !nimrod.IsAlive() || Exiled.IsDead || Exiled.Disconnected || !GameStates.IsInTask || MeetingStates.MeetingCalled) return;
             ExecutionMeetingPlayerId = Exiled.PlayerId;
             Logger.Info($"{nimrod.GetNameWithRole()} : ニムロッド会議", "Nimrod");
-            // バニラ側の表示更新
             Utils.NotifyRoles(true, ForceLoop: true);
 
-            // 一時的な幽霊・鬼の体を戻してから開く経路を通す。開けなかったら、次の会議をニムロッド会議として扱わない
             if (!nimrod.NoCheckStartMeeting(null)) ExecutionMeetingPlayerId = byte.MaxValue;
         }, 14.5f, "NimrodExiled");
     }
@@ -96,7 +91,6 @@ public sealed class Nimrod : RoleBase
         ExecutionMeetingPlayerId = byte.MaxValue;
     }
 
-    // ニムロッド会議が捨てられた後に別の人の会議が開く時は印を下ろす (残すと、その会議がニムロッド会議として振る舞う)
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (IsExecutionMeeting() && reporter != null && reporter.PlayerId != ExecutionMeetingPlayerId)
@@ -104,7 +98,6 @@ public sealed class Nimrod : RoleBase
     }
     public override void OnStartMeeting()
     {
-        // 案内は会議を開いた本人の分だけ送る (同じ役職が複数いても重ねない)
         if (ExecutionMeetingPlayerId != Player.PlayerId) return;
 
         Utils.SendMessageAutoSplit(Translator.GetString("IsNimrodMeetingText"),

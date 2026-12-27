@@ -8,7 +8,6 @@ namespace TownOfHostL
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class GameManagerSerializeFix
     {
-        // 本編の Serialize の置き換え。中身を書けた部品があった時だけ true を返し、本体が空のデータ電文を出さない
         public static bool Prefix(GameManager __instance, [HarmonyArgument(0)] MessageWriter writer, [HarmonyArgument(1)] bool initialState, ref bool __result)
         {
             if (__instance == null || __instance.LogicComponents == null || writer == null)

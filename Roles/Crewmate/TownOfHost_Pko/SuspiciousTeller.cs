@@ -385,7 +385,6 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter
             : GetString(role.GetCustomRoleTypes().ToString());
     }
 
-    // ===== タスクターンで占う(ペットでタスク/占いモード切替・キルボタンで相手を選んで近くにいる) =====
     static TaskTurnFortune.Settings TaskTurnSettings;
     readonly TaskTurnFortune taskTurn;
     public override RoleTypes? CurrentSelfRole => taskTurn.SelfRole;
@@ -399,6 +398,5 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter
     public override void AfterMeetingTasks() => taskTurn.AfterMeetingTasks();
     public override void OnFixedUpdate(PlayerControl player) => taskTurn.OnFixedUpdate();
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false) => taskTurn.GetMark(seer, seen ?? seer, isForMeeting);
-    // タスクターンで占う時は、シェリフと同じくクルーの視界にする
     public override void ApplyGameOptions(IGameOptions opt) { if (taskTurn.On) opt.SetVision(false); }
 }

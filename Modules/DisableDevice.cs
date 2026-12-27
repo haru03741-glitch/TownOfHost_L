@@ -42,14 +42,12 @@ namespace TownOfHostL
         private static readonly Dictionary<byte, float> LastCommsSent = new();
         private static int frame = 0;
 
-        // 前の試合で装置の前にいたまま終わった人の印を、次の試合 (番号を使い回す) へ持ち越さない
         [Attributes.GameModuleInitializer]
         public static void Init()
         {
             DesyncComms.Clear();
             LastCommsSent.Clear();
         }
-        // スケルドの位置は反転前の船で測った物。使う時は Pos で今のマップの位置にする
         public static readonly Dictionary<string, Vector2> DevicePos = new()
         {
             ["SkeldAdmin"] = new(3.48f, -8.62f),
@@ -68,7 +66,6 @@ namespace TownOfHostL
             ["FungleTelescope"] = new(6.3f, 0.9f)
         };
 
-        /// <summary>装置の位置 (反転スケルドでは鏡に映した位置)</summary>
         public static Vector2 Pos(string name) => GameMap.Fix(DevicePos[name]);
 
         public static float UsableDistance()
@@ -86,7 +83,6 @@ namespace TownOfHostL
             };
         }
 
-        /// <summary>機器の無効化の除外の条件 (陣営・タスクを終えたクルー・誰かが死んだ後) に当たる。客の判定とホストの手元の判定で同じ物を使う</summary>
         public static bool IgnoredByConditions(PlayerControl pc)
             => ((Options.DisableDevicesIgnoreImpostors?.GetBool() ?? false) && pc.Is(CustomRoleTypes.Impostor))
             || ((Options.DisableDevicesIgnoreMadmates?.GetBool() ?? false) && pc.Is(CustomRoleTypes.Madmate))
@@ -96,7 +92,6 @@ namespace TownOfHostL
 
         public static bool IsInfoPoor(PlayerControl pc)
         {
-            // 抜けた直後の破棄済みの PlayerControl でも止まらないように
             try { return Core.PlayerTraits.IsInfoPoor(pc); }
             catch { return false; }
         }
@@ -106,7 +101,7 @@ namespace TownOfHostL
             if (Roles.Ghost.DemonicCrusher.Active) return true;
             try
             {
-                var list = Main.AllAlivePlayerControls; // 型名で直接参照
+                var list = Main.AllAlivePlayerControls;
                 if (list == null) return false;
                 foreach (var pc in list)
                 {
@@ -127,10 +122,9 @@ namespace TownOfHostL
             frame = frame == 3 ? 0 : ++frame;
             if (frame != 0) return;
 
-            // 止めていた装置が使えるようになった人の画面は、止めが全部外れた後もここで戻す
             if (!DoDisable && DesyncComms.Count == 0) return;
 
-            var allPlayers = Main.AllPlayerControls; // 型名で直接参照
+            var allPlayers = Main.AllPlayerControls;
             if (allPlayers == null) return;
 
             foreach (var pc in allPlayers)
@@ -144,9 +138,8 @@ namespace TownOfHostL
                     Vector2 PlayerPos = pc.GetTruePosition();
                     bool ignore = !crushed && IgnoredByConditions(pc);
 
-                    // 使える時間の上限 (ホストも数える。ホストの画面は DeviceTimer が閉じる)
                     bool timeUp = !ignore && Modules.DeviceTimer.Track(pc, PlayerPos);
-                    if (pc == PlayerControl.LocalPlayer/*pc.IsModClient()*/) continue;
+                    if (pc == PlayerControl.LocalPlayer) continue;
 
                     if (pc.IsAlive() && !Utils.IsActive(SystemTypes.Comms))
                     {
@@ -196,7 +189,6 @@ namespace TownOfHostL
                     if (pc.IsAlive() && !Utils.IsActive(SystemTypes.Comms)) doComms |= HamoDevices.NearRecords(PlayerPos);
                     if (doComms && !pc.inVent && GameStates.IsInTask)
                     {
-                        // 入った時に送り、居続ける間は 1 秒ごとの再送だけにする (4 フレームごとに送ると同種 Reliable の連射になる)
                         bool entered = !DesyncComms.Contains(pc.PlayerId);
                         if (entered)
                             DesyncComms.Add(pc.PlayerId);

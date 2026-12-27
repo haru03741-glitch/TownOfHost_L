@@ -8,10 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>
-/// 属性のゲッサー。会議中にチャットの /bt (番号) (役職名) で誰かの役職を当て、当たれば相手、外れれば自分が死ぬ。
-/// 撃つ処理は <see cref="GuessCommand"/> (役職のゲッサーのコマンドと同じ所)。
-/// </summary>
 /// <remarks>
 /// TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Roles/AddOns/Common/Buff/Guesser.cs・Modules/GuessManager.cs・
 /// Roles/AddOns/Assin/AddOnsAssignData.cs) から移した。陣営ごとの配る人数と、陣営ごとの撃てる物の設定も hamo と同じ。
@@ -48,19 +44,14 @@ public static class Guesser
     public static OptionItem NCanGuessTaskDoneSnitch;
     public static OptionItem NCanWhiteCrew;
     public static OptionItem TellerCannotGuess;
-    /// <summary>TOHL を入れている人は、会議の照準で撃てる (<see cref="GuessSight"/>)。属性のゲッサー全部に効く</summary>
     public static OptionItem Sight;
 
-    // 占い系の役職 (占いとゲッサーで自分だけで答えが出せてしまうので、設定で止められるようにする)。L にある物だけ
     static readonly CustomRoles[] TellerRoles = { CustomRoles.FortuneTeller };
-    // ここに入れた役職には、属性のゲッサーを配らない
     static readonly CustomRoles[] DenyRoles = { CustomRoles.God, CustomRoles.GM };
 
-    /// <summary>「占い系はゲッサーを使えない」が ON で、その人が占い系か</summary>
     public static bool IsBlockedTeller(CustomRoles role)
         => TellerCannotGuess?.GetBool() == true && System.Array.IndexOf(TellerRoles, role) >= 0;
 
-    // 陣営ごとに同じ名前の設定が並ぶので、保存のキーは陣営の頭文字 (C/I/M/N) を付けて分ける
     static OptionItem Bool(string team, string name, bool def, OptionItem parent, Color color)
         => BooleanOptionItem.Create(name, def, TabGroup.Addons, false).SetParent(parent).SetKeyName(team + name).SetColor(color);
 
@@ -68,7 +59,6 @@ public static class Guesser
     {
         SetupRoleOptions(TabGroup.Addons, CustomRoles.Guesser);
         var spawn = CustomRoleSpawnChances[CustomRoles.Guesser];
-        // 陣営ごとに配る人数の上限 (hamo の AddOnsAssignData と同じ)
         AddOnTeamAssign.SetupAlways(CustomRoles.Guesser);
 
         CanGuessTime = IntegerOptionItem.Create("CanGuessTime", new(1, 15, 1), 3, TabGroup.Addons, false).SetParent(spawn).SetValueFormat(OptionFormat.Players);
@@ -108,9 +98,6 @@ public static class Guesser
             playerIdList.Add(playerId);
     }
 
-    /// <summary>
-    /// 試合の始めに配る。陣営ごとに上限まで選び、合わせて設定の人数より多ければ減らす (hamo の AddOnsAssignData.AssignTargetList と同じ)
-    /// </summary>
     public static void Assign(List<PlayerControl> players)
     {
         var count = CustomRoles.Guesser.GetRealCount();
@@ -126,7 +113,6 @@ public static class Guesser
         if (AddOnTeamAssign.TryChoose(CustomRoles.Guesser, valid, count, out var chosen)) AddOnTeamAssign.Give(CustomRoles.Guesser, chosen);
     }
 
-    /// <summary>イントロに乱撃ちの注意を出すか (クルーメイトに付いた時と、役職の設定で決めた時)</summary>
     public static bool ShouldWarn(PlayerControl pc)
         => pc != null && SaruWarningOption.ShouldWarn(pc.GetCustomRole()) || WarnIfCrewmate?.GetBool() == true && pc != null && pc.Is(CustomRoles.Guesser) && pc.GetCustomRole().IsCrewmate();
 }

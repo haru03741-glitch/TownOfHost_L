@@ -11,9 +11,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ナイスハッカー: ペットを撫でるとタスクモードとハックモードを切り替える。
-// ハックモードの間はシェイプシフトの画面(名前の下)にアドミンの情報が出る。シェイプシフトはできない。
-// ハックモードのまま会議になると、設定した秒数前のアドミンがチャットに出る(回数制限あり)。会議の後はタスクモードに戻る。
 public sealed class NiceHacker : RoleBase, IUsePetButton
 {
     // 役職の元: TownOfHost-hamo
@@ -55,7 +52,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
     private int remaining;
     private readonly Dictionary<byte, string> nameAdmin = new();
     private string lastText = "";
-    // 過去のアドミン(時刻, 文)。会議の時に「何秒前」のものを出すために取っておく
     private readonly Queue<(float time, string text)> history = new();
     private float nextRecordAt;
     private const float RecordInterval = 0.5f;
@@ -78,7 +74,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         killerMask.Clear();
     }
 
-    // ハックモードは本人の画面をシェイプシフターにするので、MOD なしのクライアントにはベントのボタンが出る。入っても押し出す
     public override bool OnEnterVent(PlayerPhysics physics, int ventId) => false;
 
     string IUsePetButton.PetButtonText => TownOfHostL.Translator.GetString("PetButtonSwitchMode");
@@ -129,8 +124,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         target.RpcSetRoleDesync(rt, clientId);
     }
 
-    // ハックモードの間は本人の画面で本人がシェイプシフター (インポスター側) になるので、
-    // 本人の画面でキル系の役職に見える人を科学者に見せる (ホストの手元の他人の役職は替えない)
     private readonly RoleView.KillerMask killerMask = new();
 
     public override void ApplyGameOptions(IGameOptions opt)
@@ -169,14 +162,12 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         }
     }
 
-    // 今のアドミンを文にする。perPlayer には、シェイプシフト画面で名前の下に出す行を入れる
     private static string BuildAdmin(byte selfId, out List<(byte, string)> perPlayer)
     {
         perPlayer = new();
         var admins = AdminProvider.CalculateAdmin();
         var builder = new StringBuilder(256);
         var message = new StringBuilder(512);
-        // 本人の欄はシェイプシフト画面に出ないので、行を割り当てる相手から外す
         var list = Main.AllAlivePlayerControls.Where(x => x.PlayerId != selfId).OrderBy(x => x.PlayerId)
             .Concat(Main.AllPlayerControls.Where(x => !x.IsAlive() && x.PlayerId != selfId).OrderBy(x => x.PlayerId)).ToArray();
         var index = 0;
@@ -200,7 +191,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         nameAdmin.Clear();
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !hackMode || remaining <= 0) return;
         remaining--;
-        // 設定した秒数前に一番近い記録を使う(記録がなければ今のアドミン)
         var want = Time.time - secondsBefore;
         string text = null;
         foreach (var (time, t) in history)
@@ -215,7 +205,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
         _ = new LateTask(() =>
         {
             if (!GameStates.IsInGame) return;
-            // 会議の始めの知らせは消化済みの時刻なので、ここで直接送るだけにする (積むと次の会議でもう一度出る)
             Utils.SendMessage(text, playerId, title);
         }, 4f, "NiceHacker Admin Message");
     }
@@ -241,8 +230,6 @@ public sealed class NiceHacker : RoleBase, IUsePetButton
     {
         seen ??= seer;
         if (seer != Player || !hackMode || isForMeeting) return "";
-        // ホストがナイスハッカーの時は、シェイプシフトの画面を開いている間だけ出す
-        // (いつも出すと、マップの上のみんなの名前の下にずっと部屋が出ていた)
         if (Player == PlayerControl.LocalPlayer && Minigame.Instance?.TryCast<ShapeshifterMinigame>() == null) return "";
         if (!nameAdmin.TryGetValue(seen.PlayerId, out var admin)) return "";
         return "<color=#C2FF00><size=1.5>" + admin + "</color></size>";

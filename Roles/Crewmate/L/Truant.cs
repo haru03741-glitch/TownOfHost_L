@@ -5,8 +5,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 抜け出し屋: 会議中に自分へ投票すると、自分だけ会議を抜けて船内へ戻る。会議が続いている間も歩いてタスクができる。
-// 抜けた時の票は投票スキップとして数える。ホストが抜け出し屋の時は使えない。
 public sealed class Truant : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -55,7 +53,6 @@ public sealed class Truant : RoleBase
         if (!CanUse || !MeetingEscape.Escape(Player)) return true;
         usesLeft--;
         MeetingVoteManager.Instance?.SetVote(Player.PlayerId, MeetingVoteManager.Skip, isIntentional: false);
-        // 自分への票は数えず、投票の印は消す (本人の会議の画面はもう無い)
         return false;
     }
 

@@ -33,7 +33,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
 
     static CustomRoles[] Candidates => CustomRolesHelper.AllRoles
         .Where(r => r.GetRoleInfo()?.CustomRoleType == CustomRoleTypes.Madmate && r is not (CustomRoles.MadWorker or CustomRoles.MadMagic or CustomRoles.SKMadmate))
-        .OrderBy(RoleSet.IsHamoOnly) // 選んだ役職は番号で保存されるので、hamo の役職は後ろに足す
+        .OrderBy(RoleSet.IsHamoOnly)
         .ToArray();
 
     static void SetupOptionItem()
@@ -62,14 +62,12 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
     readonly List<CustomRoles> choices = new();
     bool choosing;
 
-    // ===== 変身中の人(役職が変わるとこのクラスは消えるので static で覚える) =====
     static readonly Dictionary<byte, int> transformed = new();
 
     public override void Add()
     {
         choices.Clear();
         var pool = Candidates.ToList();
-        // 子狼は親狼と組でないと能力が手に入らないので、ランダムでは選ばない (設定の並びは変えない)
         var lots = pool.Where(c => c is not CustomRoles.ChildWolf && RoleSet.Has(c)).ToList();
         foreach (var opt in OptionChoices)
         {
@@ -82,7 +80,6 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
     }
 
     public override void OnStartMeeting() => choosing = false;
-    // モードの切り替えの自投票を、本当の自分への票として数えない (ほかの自投票の役職と同じ)
     bool ISelfVoter.CanUseVoted() => Canuseability() && Player.IsAlive();
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -124,7 +121,6 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
 
     static void Transform(PlayerControl pc, CustomRoles role)
     {
-        // タスク数は変わらない(PlayerState のタスク情報はそのまま)
         pc.RpcChangeRole(role);
         var baseRole = role.GetRoleInfo()?.BaseRoleType?.Invoke() ?? RoleTypes.Crewmate;
         pc.RpcSetRoleDesync(baseRole, pc.GetClientId());
@@ -132,7 +128,6 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
         Utils.NotifyRoles();
     }
 
-    /// <param name="day">終わった会議の日</param>
     public static void AfterMeeting(int day)
     {
         if (transformed.Count == 0) return;

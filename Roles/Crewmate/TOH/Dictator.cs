@@ -32,7 +32,6 @@ public sealed class Dictator : RoleBase
         OptionSelfVote = BooleanOptionItem.Create(RoleInfo, OptionName.DictatorSelfVote, true, false);
         SaruWarningOption.AddTo(RoleInfo);
     }
-    // 自投票で能力のモードに入り、次に投票した相手に能力を使う (モードでない時の投票はふつうの投票)
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -73,9 +72,7 @@ public sealed class Dictator : RoleBase
     {
         if (!isForMeeting || !Player.IsAlive() || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return Translator.GetString(OptionSelfVote.GetBool() ? "DictatorVote" : "NomalVoteRoleInfoMeg").Color(RoleInfo.RoleColor);

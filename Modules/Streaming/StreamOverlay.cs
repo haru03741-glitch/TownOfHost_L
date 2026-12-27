@@ -9,19 +9,12 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 配信の重ね表示 (ホストの画面だけ)。左下に観客席、その右にコメントの板、ロビーではその上にマップ投票の札を出す。
-/// どれも HUD のカメラに置く絵と文字で、IMGUI は使わない (描く物が無い時も毎フレーム回る IMGUI の処理を足さない)。
-/// 文字は記録やポイントが変わった時だけ作り直し、毎フレームは動く物 (クルー・吹き出し) の位置だけを動かす。
-/// 置き場所は操作盤の「配置を動かす」の間だけドラッグで動かせる (それ以外の押しはゲームへそのまま渡る)。
-/// </summary>
 /// <remarks>観客席の右にコメントの板を貼り付け、ロビーでは開始のボタンをよける置き方は End K not (waffle-ful/Aeterna-End-K-not Modules/YouTubeChat/YouTubeChatBubble.cs) を元にした。</remarks>
 public class StreamOverlay : MonoBehaviour
 {
     public StreamOverlay(IntPtr ptr) : base(ptr) { }
 
     public static StreamOverlay Instance;
-    /// <summary>置き場所を動かしている間 (操作盤から切り替える)</summary>
     public static bool Editing;
 
     readonly HudSpace space = new();
@@ -32,7 +25,6 @@ public class StreamOverlay : MonoBehaviour
     bool wantCache;
     float nextWantCheck;
 
-    // 置き場所 (画面の画素・左下から)。ドラッグの間は手元だけで動かし、離した時に保存する
     float dockLeft, dockBottom;
     bool dragging, pressing;
     float pressX, pressY, dragDx, dragDy;
@@ -96,7 +88,6 @@ public class StreamOverlay : MonoBehaviour
 
         var seatsOn = StreamHub.ShowSeats.Value;
         if (seatsOn) seats.Update(space, s, benchLeft, benchFloor, now);
-        // 出し入れと札の文字は、変わった時だけ (毎フレーム本編の物に触らない)
         if (seatsOn != seatsShown || !wasShown)
         {
             seatsShown = seatsOn;
@@ -113,26 +104,17 @@ public class StreamOverlay : MonoBehaviour
         shown = true;
     }
 
-    /// <summary>出すか (ホストで、部屋の中で、配信を読んでいるか記録があるか、配置を動かしている間)</summary>
     static bool WantShown()
     {
         if (!HostPanelButton.InRoom || AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !HudManager.InstanceExists) return false;
         if (!StreamHub.ShowBoard.Value && !StreamHub.ShowSeats.Value && !StreamHub.MapVoteOn.Value) return false;
-        // 試合の始めの演出の間は出さない
         if (IntroCutscene.Instance != null) return false;
         if (StreamHub.HideInMeeting.Value && (MeetingHud.Instance != null || ExileController.Instance != null)) return false;
         return Editing || YouTubeChat.Active || StreamHub.Feed.Count > 0 || MapVote.Total > 0;
     }
 
-    /// <summary>大きさ (1080 幅の画面で 0.5・ホストの選んだ倍率を掛ける)</summary>
     float Scale => space.ScreenW / 1080f * 0.5f * Fx.Clamp(StreamHub.UiScale.Value, 50, 200) / 100f;
 
-    // ===== 置き場所 =====
-
-    /// <summary>
-    /// 既定は左下の開閉ボタンの右 (下端をそろえる)。観客席を出さない時は板が左に寄る。
-    /// ロビーでは板の右端が開始のボタンに掛からないよう幅を詰め、詰めきれない時は観客席の上に積む
-    /// </summary>
     [HideFromIl2Cpp]
     void Layout(float s, out float benchLeft, out float benchFloor, out Area board, out Area vote, out Area bounds)
     {
@@ -165,7 +147,6 @@ public class StreamOverlay : MonoBehaviour
             if (room < bw) bw = Fx.Max(room, 0f);
             if (bw < 240f * s && seatsOn)
             {
-                // 横に入らない時は観客席の上へ (吹き出しは板の文を隠すので出さない)
                 bw = Fx.Min(400f * s, benchW);
                 bx = benchLeft;
                 by = top + gap;
@@ -176,20 +157,17 @@ public class StreamOverlay : MonoBehaviour
         board = StreamHub.ShowBoard.Value ? new Area(bx, by, bw, bh) : new Area(bx, by, 0f, 0f);
         seats.Bubbles = !(stacked && StreamHub.ShowBoard.Value);
 
-        // マップ投票の札は板の上 (板が無ければ観客席の上)
         var vh = VoteH(s);
         var vy = board.H > 0f ? board.YMax + gap * 0.7f : top + gap;
         var vx = board.H > 0f ? board.X : benchLeft;
         var vw = board.H > 0f ? board.W : 320f * s;
         vote = MapVote.Active ? new Area(vx, vy, vw, vh) : new Area(vx, vy, 0f, 0f);
 
-        // ドラッグでつかめる範囲
         var minX = seatsOn ? benchLeft : bx;
         var maxX = Fx.Max(seatsOn ? benchLeft + benchW : bx, board.W > 0f ? board.XMax : 0f, vote.W > 0f ? vote.XMax : 0f);
         var maxY = Fx.Max(top, board.H > 0f ? board.YMax : 0f, vote.H > 0f ? vote.YMax : 0f);
         bounds = new Area(minX - 6f * s, dockBottom - 6f * s, maxX - minX + 12f * s, maxY - dockBottom + 12f * s);
 
-        // 開始のボタンの左端は 1 秒ごとに測る (画面の大きさで動くので)
         if (Now >= nextStartProbe)
         {
             nextStartProbe = Now + 1f;
@@ -212,12 +190,9 @@ public class StreamOverlay : MonoBehaviour
         catch { return float.MaxValue; }
     }
 
-    // ===== 押し =====
-
     [HideFromIl2Cpp]
     void HandleInput(float s, Area board, Area bounds)
     {
-        // 板を畳む・開く (チャットを打っている間は効かせない)
         if (Input.GetKeyDown(KeyCode.Y) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) && !ChatOpen())
             StreamHub.BoardCollapsed.Value = !StreamHub.BoardCollapsed.Value;
 
@@ -262,14 +237,11 @@ public class StreamOverlay : MonoBehaviour
 
     static bool ChatOpen() => HudManager.InstanceExists && HudManager.Instance.Chat != null && HudManager.Instance.Chat.IsOpenOrOpening;
 
-    /// <summary>置き場所を既定へ戻す</summary>
     public static void ResetPosition()
     {
         StreamHub.DockX.Value = -1f;
         StreamHub.DockY.Value = -1f;
     }
-
-    // ===== コメントの板 =====
 
     static float HeaderH(float s) => 34f * s;
     static float BodyH(float s) => 168f * s;
@@ -323,7 +295,6 @@ public class StreamOverlay : MonoBehaviour
             if (!collapsed) bodyText.text = BuildBody(s, r.W - 28f * s);
             nextMeta = 0f;
         }
-        // 見出しの右 (毎分の数と様子) は 1 秒ごと
         if (now >= nextMeta)
         {
             nextMeta = now + 1f;
@@ -350,7 +321,6 @@ public class StreamOverlay : MonoBehaviour
         bodyText = Art.Text(t, "Body", 17f * s, Fx.Rgba(0.93f, 0.95f, 1f), TextAlignmentOptions.BottomLeft, 44);
         if (liveText == null || titleText == null || metaText == null || bodyText == null)
         {
-            // 本編の文字の元がまだ無い時など。毎フレーム作って壊さないよう間を空ける
             Object.Destroy(boardRoot);
             boardRoot = null;
             boardRetryAt = Now + 5f;
@@ -366,7 +336,6 @@ public class StreamOverlay : MonoBehaviour
         boardVersion = -1;
     }
 
-    /// <summary>板の部品を置く (板の左下を (0,0) とした画素で)</summary>
     [HideFromIl2Cpp]
     void PlaceBoard(float s, Area r, bool collapsed)
     {
@@ -385,7 +354,6 @@ public class StreamOverlay : MonoBehaviour
         liveText.rectTransform.sizeDelta = Fx.V2(pillW, pillH);
         liveText.transform.localPosition = Fx.V3(pad + pillW / 2f, hy, 0f);
 
-        // 右の様子 (毎分の数・▾) は中身の幅だけ取り、残りを題に回す。狭い時は題を出さない
         var metaW = Fx.Min(150f * s, w * 0.42f);
         var titleX = pad + pillW + 8f * s;
         var titleW = w - titleX - metaW - pad;
@@ -431,13 +399,11 @@ public class StreamOverlay : MonoBehaviour
         return sb.ToString();
     }
 
-    /// <summary>記録の新しい方から、板に入るだけの行を作る (古い物が上・新しい物が下)</summary>
     string BuildBody(float s, float width)
     {
         var feed = StreamHub.Feed;
         if (feed.Count == 0) return $"<color=#{Art.Hex(Muted)}>{GetString(Editing ? "Stream.Drag" : "Stream.Empty")}</color>";
         lines.Clear();
-        // 新しい方から 1 行ずつ足し、つないだ全体が板に入らなくなったら止める
         var budget = BodyH(s);
         for (var i = feed.Count - 1; i >= 0; i--)
         {
@@ -467,8 +433,6 @@ public class StreamOverlay : MonoBehaviour
             return $"{name}<color=#7F8AA3>：</color><color=#{Art.Hex(e.Accent)}><b>{e.Text}</b></color>";
         return $"{name}<color=#7F8AA3>：</color>{e.Text}";
     }
-
-    // ===== マップ投票の札 =====
 
     static float VoteH(float s) => 30f * s + MapVote.Maps.Length * 22f * s + 12f * s;
 
@@ -575,8 +539,6 @@ public class StreamOverlay : MonoBehaviour
         voteVersion = -1;
     }
 
-    // ===== 配置を動かしている間の枠 =====
-
     SpriteRenderer editFrame;
     float editScale = -1f;
 
@@ -597,14 +559,11 @@ public class StreamOverlay : MonoBehaviour
             editFrameOn = true;
         }
         if (!editFrameOn) { editFrameOn = true; editFrame.enabled = true; }
-        // 枠を少し脈打たせて、動かせる状態だと分かるようにする
         var a = 0.12f + 0.08f * Fx.Sin(Now * 4f);
         editFrame.color = Fx.Rgba(0.35f, 0.85f, 1f, a);
         editFrame.size = Fx.V2(bounds.W, bounds.H);
         editFrame.transform.localPosition = space.Px(bounds.X + bounds.W / 2f, bounds.Y + bounds.H / 2f, 0.2f);
     }
-
-    // ===== 出し入れと片付け =====
 
     void SetVisible(bool on)
     {

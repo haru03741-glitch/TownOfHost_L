@@ -35,7 +35,7 @@ public sealed class BestieWolf : RoleBase, IImpostor
 
         for (int i = 0; i < 5; i++)
         {
-            if (BuffAddonAssignTarget[i].GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget[i].GetValue() - 1]))//Random
+            if (BuffAddonAssignTarget[i].GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget[i].GetValue() - 1]))
             {
                 grantAddonRole[i] = RandomAddon();
                 Logger.Info($"ランダム付与属性決定：{grantAddonRole[i]}", "BestieWolf");
@@ -77,16 +77,13 @@ public sealed class BestieWolf : RoleBase, IImpostor
 
     private static float KillCooldownSeveral;
     private static float KillCooldownSingle;
-    // 1 人ずつ持つ (static だと 2 人目の抽選が 1 人目の分を上書きする)
     private CustomRoles[] grantAddonRole = { CustomRoles.NotAssigned, CustomRoles.NotAssigned, CustomRoles.NotAssigned, CustomRoles.NotAssigned, CustomRoles.NotAssigned };
 
     public static PlayerControl EnableKillFlash = null;
     int killCount = 0;
     bool isChainKilling = false;
 
-    // 選んだ属性は番号で保存されるので、hamo の属性は後ろに足す
     static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).OrderBy(RoleSet.IsHamoOnly).ToArray();
-    // 今の組の属性からくじで選ぶ。選んだ属性が今の組に無い時も同じ
     static CustomRoles RandomAddon()
     {
         var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
@@ -117,7 +114,6 @@ public sealed class BestieWolf : RoleBase, IImpostor
             BuffAddonAssignTarget[i] = StringOptionItem.Create(RoleInfo, name, selectStringArray, 0, false);
         }
     }
-    // 試合を跨いで前の試合のインスタンスが残らないようにする
     public override void OnDestroy()
     {
         EnableKillFlash = null;
@@ -142,20 +138,19 @@ public sealed class BestieWolf : RoleBase, IImpostor
 
         if (Main.AliveImpostorCount >= 2)
         {
-            // 付ける属性は 5 つまで。6 回目からは付けない (配列の外を引くと、キルの後処理が止まる)
             if (killCount >= grantAddonRole.Length) return;
             foreach(var imp in Main.AllAlivePlayerControls.Where(pc=>pc.Is(CustomRoleTypes.Impostor)))
             {
-                if (imp == Player) continue;//自身ではない
+                if (imp == Player) continue;
 
                 imp.RpcSetCustomRole(grantAddonRole[killCount]);
             }
             killCount++;
         }
-        else //単独インポスター
+        else
         {
-            if (!AmongUsClient.Instance.AmHost) return; //爆破処理はホストのみ
-            if (isChainKilling) return; //巻き添えキルから更に巻き添えを起こさない
+            if (!AmongUsClient.Instance.AmHost) return;
+            if (isChainKilling) return;
 
             (float d, PlayerControl pc) nearTarget = (2.3f, null);
             foreach (var fire in Main.AllAlivePlayerControls)
@@ -182,7 +177,6 @@ public sealed class BestieWolf : RoleBase, IImpostor
                     {
                         nearTarget.pc.SetRealKiller(killer);
                     }
-                    // 守りで巻き添えが通らなかった時は、全員へのキルフラッシュの印を外す (残すと、その人が後で別の人に殺された時も全員に出る)
                     else EnableKillFlash = null;
                 }
                 finally

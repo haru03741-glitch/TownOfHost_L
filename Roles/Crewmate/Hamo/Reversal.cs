@@ -11,10 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>
-/// 投票で追放される直前、かつ必要タスク数を完了している場合だけ
-/// 通常追放を無効化して専用の逆転会議を行うクルー役職。
-/// </summary>
 public sealed class Reversal : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -22,7 +18,6 @@ public sealed class Reversal : PortedRole
             typeof(Reversal),
             player => new Reversal(player),
             CustomRoles.Reversal,
-            // ベントで発動する設定の時は、ベントに入れるようにエンジニアにする
             () => OptionCanUseVent?.GetBool() == true ? RoleTypes.Engineer : RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 25300,
@@ -59,10 +54,6 @@ public sealed class Reversal : PortedRole
         OptionCanUseVent = BooleanOptionItem.Create(RoleInfo, OptionName.ReversalCanUseVent, false, false);
     }
 
-    /// <summary>
-    /// 逆転会議の発動に必要な完了タスク数を満たしているかを返す。
-    /// 生存クルー人数は発動条件に含めない。
-    /// </summary>
     public static bool MeetsCondition(PlayerControl player)
     {
         if (player == null) return false;
@@ -94,16 +85,11 @@ public sealed class Reversal : PortedRole
         SelectedTargetIds.Clear();
     }
 
-    /// <summary>
-    /// 実際に最多票で追放される対象だけを検出し、通常の追放を止める。
-    /// 通常キル、同数票、ディクテーター等の強制追放では発動しない。
-    /// </summary>
     public override bool VotingResults(ref NetworkedPlayerInfo Exiled, ref bool IsTie,
         Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool ClearAndExile)
     {
         if (!AmongUsClient.Instance.AmHost) return false;
 
-        // 専用会議では、通常投票の最多票による追放を発生させない。
         if (IsInReversalMeeting(Player.PlayerId))
         {
             Exiled = null;
@@ -111,7 +97,6 @@ public sealed class Reversal : PortedRole
             return true;
         }
 
-        // ClearAndExile はディクテーター等の強制追放。多数決による追放だけを対象にする。
         if (ClearAndExile || Exiled == null || IsTie) return false;
         if (Exiled.PlayerId != Player.PlayerId || !Player.IsAlive()) return false;
         if (PendingMeetingPlayerIds.Contains(Player.PlayerId)) return false;
@@ -123,10 +108,6 @@ public sealed class Reversal : PortedRole
         return true;
     }
 
-    /// <summary>
-    /// 対象選択中はリバーサル本人だけが候補をクリックでき、確定後は
-    /// 天秤会議と同様に全員が指定済み候補にのみ投票できる。
-    /// </summary>
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!IsInReversalMeeting(Player.PlayerId)) return true;
@@ -138,10 +119,6 @@ public sealed class Reversal : PortedRole
         return IsSelectedTarget(Player.PlayerId, votedForId);
     }
 
-    /// <summary>
-    /// 対象選択中のリバーサル本人のクリックを処理する。
-    /// 同じ対象をもう一度選ぶと解除され、本人への投票で対象選択を確定する。
-    /// </summary>
     public static void OnSelfVoteGuess(PlayerControl reversalPlayer, PlayerControl guessedTarget)
     {
         if (!AmongUsClient.Instance.AmHost || reversalPlayer == null) return;
@@ -173,9 +150,6 @@ public sealed class Reversal : PortedRole
             GetString("ReversalMeeting"));
     }
 
-    /// <summary>
-    /// 選択対象を固定する。対象が一人もいない場合は固定せず、選択を継続する。
-    /// </summary>
     public static void FinalizeTargetSelection(PlayerControl reversalPlayer)
     {
         if (!AmongUsClient.Instance.AmHost || reversalPlayer == null) return;
@@ -203,19 +177,16 @@ public sealed class Reversal : PortedRole
         Utils.NotifyRoles(ForceLoop: true, NoCache: true);
     }
 
-    // 旧版のFixedUpdate呼び出しとの互換用。発動判定は VotingResults に一本化する。
     public override void AfterMeetingTasks()
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        // 専用会議が終了した時点で、指定対象の正誤を一括判定する。
         if (IsInReversalMeeting(Player.PlayerId))
         {
             ResolveReversalMeeting();
             return;
         }
 
-        // 直前の通常会議で多数決追放を無効化した場合だけ、専用会議を開く。
         if (!PendingMeetingPlayerIds.Remove(Player.PlayerId)) return;
         if (!Player.IsAlive()) return;
         StartReversalMeeting(2f);
@@ -256,7 +227,7 @@ public sealed class Reversal : PortedRole
             Player.SetRealKiller(Player);
             Kill.Suicide(Player);
         }
-        return false; // ベントには入らない
+        return false;
     }
 
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)

@@ -8,27 +8,12 @@ using System.Text;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>
-/// 設定のコードの短い形 (TOHL2.)。プリセットの中身の文 (PresetStore.MakeText) と行き来する。
-/// サイトの settingcode.js と同じ形なので、変える時は両方を直す。
-///
-/// 設定の名前は書かず、名前から作った 28 ビットの印 (Hash) で指す。よく使う印には Resources/CodeKeys.bin の表で番号を付けてあり、
-/// 番号の並びの差だけを書く (1 つの設定が 2 バイトほど)。表に無い印 (表を作った後に足した設定) は 28 ビットのまま書くので、
-/// 表を作り直し忘れても、版が違っても読める。表は後ろに足すだけで、前の分は変えない (tools/code-keys.py)
-///
-/// 中身: 確かめの 16 ビット + ビットの並び (上の桁から)
-///   文の版 3 / 本編の設定 2 (0 無し・1 基準との差・2 そのまま) / 表にある設定 / 表に無い設定 / 役職の名前 / そのほかの行 (縮めた文)
-/// 読めなかった設定は「~印=値」の行にして残す (後の版で読めるようになる)
-/// </summary>
 internal static class SettingCode
 {
     public const string Prefix = "TOHL2.";
     private const int MaxEntries = 20000, MaxText = 512 * 1024;
     private const string VanillaLine = "vanilla.options=", RoleLine = "#role.", TextHeader = "#TOHL-preset ";
-    // 本編の設定は、ほとんどの部屋で同じ所が多いので、これとの違いだけを書く。変えない (変えると前のコードが読めなくなる)
     private static readonly byte[] VanillaRef = Convert.FromBase64String("DJQAAAEAZA8AAgAAAgAAoD8AAIA/AACgPwAA8EEEAgUBAAAAAQEAAAAALAEAAAAPAAABAAALBQAAAAMAAAABCAIAAAACAAAPBQQAAAADAAA8AAADAAAAAgAAHg8JAAAAAgAADx4KAAAAAwAADx4BCAAAAAIAAAoBDAAAAAEAAAMSAAAAAQAAHhMAAAABAAAyFQAAAAEAABQ=");
-
-    // ---- 印 ----
 
     private static uint Mix(string s)
     {
@@ -40,17 +25,12 @@ internal static class SettingCode
     public static uint Hash(string key) => Mix(key) >> 4;
     public static uint NameHash(string role) => Mix(role) >> 8;
 
-    /// <summary>読めなかった設定の鍵 (~ と 7 桁の印)。そうでなければ null</summary>
     public static uint? Unknown(string key)
         => key.Length == 8 && key[0] == '~' && uint.TryParse(key.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint h) ? h : null;
 
-    /// <summary>読めなかった役職の名前 (~ と 6 桁の印)。そうでなければ null</summary>
     public static uint? UnknownRole(string name)
         => name.Length == 7 && name[0] == '~' && uint.TryParse(name.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint h) ? h : null;
 
-    // ---- 表 ----
-
-    /// <summary>表のファイルを読む: [数 2][k 1][長さ 2][印の差の並び] のくり返し。後から足した分は後ろに続く</summary>
     public static uint[] ReadTable(byte[] file)
     {
         var list = new List<uint>();
@@ -65,9 +45,6 @@ internal static class SettingCode
         return list.ToArray();
     }
 
-    // ---- 文 → コード ----
-
-    /// <param name="known">印から、この版の設定の鍵を引く (無ければ null)。別の鍵と印が重なった時に、名前のまま書くため</param>
     public static string Pack(string text, uint[] table, Func<uint, string> known)
     {
         var number = new Dictionary<uint, int>();
@@ -117,7 +94,6 @@ internal static class SettingCode
         }
         w.PutGolomb((uint)others.Count, 0);
         foreach (var (h, v) in others) { w.Put(h, 28); w.PutGolomb(v, 2); }
-        // 役職の名前: 何番目の設定か + 名前の印
         var order = listed.Select(e => e.Key).Concat(others.Select(e => e.Key)).ToList();
         var named = order.Select((h, i) => (h, i)).Where(e => names.ContainsKey(e.h)).ToList();
         w.PutGolomb((uint)named.Count, 0);
@@ -135,10 +111,6 @@ internal static class SettingCode
         return Prefix + Convert.ToBase64String(new[] { (byte)(c >> 8), (byte)c }.Concat(body).ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
 
-    // ---- コード → 文 ----
-
-    /// <summary>読めなければ (途中で切れている・書き換わっている) null</summary>
-    /// <param name="roleName">鍵と名前の印から、役職を選ぶ設定の役職の名前を引く (この版に無ければ null)</param>
     public static string Unpack(string code, uint[] table, Func<uint, string> known, Func<string, uint, string> roleName)
     {
         try
@@ -161,7 +133,6 @@ internal static class SettingCode
                 {
                     at += r.Rice(k) + 1;
                     uint v = r.Golomb(2);
-                    // 表に無い番号 = もっと新しい版の設定
                     entries.Add((at < table.Length ? KeyOf(table[at]) : null, v));
                 }
             }
@@ -198,8 +169,6 @@ internal static class SettingCode
         }
         catch (Exception e) when (e is FormatException or InvalidDataException or ArgumentException or OverflowException) { return null; }
     }
-
-    // ---- 部品 ----
 
     private static uint KeyHash(string key) => Unknown(key) ?? Hash(key);
 
@@ -273,13 +242,12 @@ internal static class SettingCode
         return best;
     }
 
-    /// <summary>ビットの並びの読み書き (上の桁から)</summary>
     private sealed class Bits
     {
         private readonly List<byte> made;
         private readonly byte[] data;
         private readonly int end;
-        private int at;   // ビットの位置
+        private int at;
 
         public Bits() => made = new List<byte>();
         public Bits(byte[] bytes, int start, int length)
@@ -313,7 +281,6 @@ internal static class SettingCode
             return v;
         }
 
-        // 小さい数ほど短い (指数ゴロム)
         public void PutGolomb(uint v, int k)
         {
             uint x = v + (1u << k);

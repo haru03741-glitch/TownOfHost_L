@@ -200,7 +200,6 @@ public sealed class Spelunker : RoleBase, ISystemTypeUpdateHook
 
             if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Spelunker, pc.PlayerId, AddWin: false))
             {
-                // 生き残ったスペランカーは全員勝つ (1 人目だけにしない)
                 foreach (var other in Main.AllAlivePlayerControls)
                 {
                     if (other.GetRoleClass() is not Spelunker) continue;
@@ -535,7 +534,6 @@ public sealed class Spelunker : RoleBase, ISystemTypeUpdateHook
 
 
 
-        // 死因だけを先に書き、死の確定はキルの後の処理に任せる (先に死を記録すると、キルの入口が死んでいるとみなして送らない)
         state.DeathReason = reason;
 
         Kill.Suicide(Player);

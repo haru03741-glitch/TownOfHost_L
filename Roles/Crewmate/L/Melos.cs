@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// メロス: 仲間のために走り続ける。決めた秒数止まると自殺する。タスクは配られない。
-// 生きたまま試合が終わると、インポスターの勝ちでもクルーが乗っ取る。始まった時にメロスがいることを全員に知らせる (設定)。
 public sealed class Melos : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -45,7 +43,6 @@ public sealed class Melos : RoleBase
     private float stopped;
     private float announceUntil;
     private bool running;
-    // 湧いた後に動き出すまでの猶予
     private const float SpawnGrace = 3f;
 
     private static void SetupOptionItem()
@@ -62,7 +59,6 @@ public sealed class Melos : RoleBase
     }
 
     public override void OnStartMeeting() => running = false;
-    // エアシップは湧く所を選んだ後に呼ばれる (選んでいる間は動けないので数えない)
     public override void OnSpawn(bool initialState = false)
     {
         running = true;
@@ -78,7 +74,6 @@ public sealed class Melos : RoleBase
             announceUntil = 0f;
             if (OptionAnnounce.GetBool()) Utils.NotifyRoles();
         }
-        // 梯子・ぬーん・ジップラインの間は止まったと数えない
         if (TownOfHostL.Roles.Neutral.Tuna.IsUsingMovingPlatform(Player)) { stopped = Mathf.Min(stopped, 0f); lastPos = Player.transform.position; return; }
         Vector2 pos = Player.transform.position;
         if (Vector2.Distance(pos, lastPos) > 0.01f)

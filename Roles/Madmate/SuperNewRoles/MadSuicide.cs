@@ -93,8 +93,7 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
                 else
                 {
                     var t = target;
-                    if (target == seer) t = killer;//ターゲットとキラーを入れ替えてるだけ★
-                    //ターゲット視点は自爆に見える
+                    if (target == seer) t = killer;
                     MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(t.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, seer.GetClientId());
                     messageWriter.WriteNetObject(killer);
                     messageWriter.Write((int)MurderResultFlags.Succeeded);

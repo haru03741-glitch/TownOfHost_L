@@ -11,9 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// プレゼント泥棒: 会議で自分に投票して泥棒のモードに入り、続けて誰かに投票すると、その人のプレゼントを盗む。
-// 会議の後、盗まれた人はタスクが増える (設定で、終わったタスクを戻す形にもできる)。
-// 盗まれた人に知らせるかは設定で決める。誰が盗んだかは知らせない。
 public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -50,11 +47,9 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
     }
 
     private int usesLeft;
-    // この会議で選んだ人 (会議の後に盗む)
     private byte target = byte.MaxValue;
     private bool abilityArmed;
 
-    // 盗まれた知らせを出している人と、その知らせ
     private static readonly Dictionary<byte, string> Stolen = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => Stolen.Clear();
@@ -82,7 +77,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
 
     private bool CanSteal => Player.IsAlive() && usesLeft > 0 && target == byte.MaxValue;
 
-    /// <summary>盗める相手か。タスクを持ち、まだ全部終えていない、生きている人</summary>
     private static bool CanBeStolen(PlayerControl pc, out string why)
     {
         why = null;
@@ -92,7 +86,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         return true;
     }
 
-    // 自投票で泥棒のモードに入り、次に投票した相手から盗む (モードでない時の投票はふつうの投票)
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;
@@ -106,7 +99,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         string why = null;
         if (Is(pc) || !CanBeStolen(pc, out why))
         {
-            // 盗めない相手: 投票は取り消し、モードのまま選び直せる
             Utils.SendMessage(GetString(why ?? "PresentThiefCantSelf"), Player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("PresentThief")));
             SelfVoteManager.SetMode(Player, true);
             return false;
@@ -140,7 +132,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
             msg = string.Format(GetString("PresentThiefStolenTasks"), n);
         }
         if (!OptionNotify.GetBool()) return;
-        // 会議の後の演出が済んでから、しばらく名前の下に出す
         _ = new LateTask(() =>
         {
             if (pc == null || !GameStates.IsInTask) return;
@@ -154,7 +145,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         }, 10f, "PresentThief NotifyEnd");
     }
 
-    /// <summary>確かめ用 (DevBridge): 盗まれた時と同じことを pc に起こす</summary>
     public static string TestSteal(PlayerControl pc, int n, bool take)
     {
         Func<PlayerControl, PlayerControl, bool, bool, string> f = GetLowerOthers;
@@ -169,7 +159,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         return $"{before} -> {st.CompletedTasksCount}/{st.AllTasksCount} r={r}";
     }
 
-    /// <summary>今のタスクを残したまま、同じ船の新しいタスク (ショート優先) を n 個足す。足した数を返す</summary>
     private static int AddTasks(PlayerControl pc, int n)
     {
         var ship = ShipStatus.Instance;
@@ -178,7 +167,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         var types = tasks.Select(t => t.TypeId).ToList();
         var pool = ship.ShortTasks.Length > 0 ? ship.ShortTasks : ship.LongTasks;
         if (pool.Length == 0) return 0;
-        // 本編はタスクの数を 1 バイトで送るので、何度盗まれても 255 を超えないようにする
         n = System.Math.Min(n, byte.MaxValue - types.Count);
         if (n <= 0) return 0;
         for (int i = 0; i < n; i++)
@@ -188,7 +176,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
             types.Add((byte)candidates[IRandom.Instance.Next(candidates.Length)].Index);
         }
 
-        // 配り直すと全部が未完了に戻るので、終わっていたタスクは後で済みに戻す (数えはしない)
         var keepCompleted = tasks.Select((t, i) => (t, i)).Where(x => x.t.Complete).Select(x => (uint)x.i).ToArray();
         var state = pc.GetPlayerTaskState();
         state.AllTasksCount += n;
@@ -236,8 +223,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         if (target != byte.MaxValue) return string.Format(GetString("PresentThiefTarget"), Utils.GetPlayerById(target)?.GetRealName() ?? "?").Color(RoleInfo.RoleColor);
         return usesLeft > 0 ? GetString("PresentThiefVote").Color(RoleInfo.RoleColor) : "";
     }
-
-    /// <summary>済んだタスクを最大 num 個、同じ種類 (共通・ロング・ショート) の新しいタスクに戻す。戻した数を返す</summary>
 
     private static int ReplaceTasks(PlayerControl pc, int num)
 
@@ -297,8 +282,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
 
 
 
-        // 残すべき済みタスク (配り直すと全部未完了になるので、後で済みに戻す)
-
         var keepCompleted = tasks
 
             .Select((t, i) => (t, i))
@@ -324,8 +307,6 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         finally { RpcSetTasksPatch.SkipPatch = false; }
 
 
-
-        // 配り直した後、残す済みタスクを済みに戻す (数えはしない)
 
         _ = new LateTask(() =>
 

@@ -8,8 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 記録係: 死体を自分で通報すると、その人が死ぬ前の数秒間にそばにいた人の数が、会議の始めに自分にだけ分かる。名前は分からない。
-// 数えるのは死んだ人以外で、その時に生きていた人 (キルした人も入る)。ホストが 0.25 秒おきに全員の位置を覚えて数える。
 public sealed class Archivist : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -45,7 +43,6 @@ public sealed class Archivist : RoleBase
 
     private const float SampleGap = 0.25f;
     private float sampleTimer;
-    // 覚えた位置 (時刻と、生きていた人の位置)
     private readonly Queue<(float time, Dictionary<byte, Vector2> pos)> history = new();
     private readonly Dictionary<byte, int> nearby = new();
     private (byte victim, int count)? pending;

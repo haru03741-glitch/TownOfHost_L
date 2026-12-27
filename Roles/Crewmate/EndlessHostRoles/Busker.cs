@@ -39,7 +39,6 @@ public sealed class Busker : RoleBase, IUsePetButton
     private static OptionItem OptionDuration;
     private static OptionItem OptionUseCount;
     private static OptionItem OptionTasksPerUse;
-    /// <summary>バスカー系 (イビルバスカー・ジャッカルバスカーも) の設定の名前</summary>
     public enum OptionName
     {
         BuskerGhostDuration,
@@ -54,8 +53,6 @@ public sealed class Busker : RoleBase, IUsePetButton
 
     private int uses;
     private readonly BuskerPet pet;
-    // ベントから押し出してから幽霊にするまでの間 (ベントの中で役職を替えると出られなくなる)。
-    // 押し出された客がベントから出ても、ホストの手元の inVent は立ったまま残るので、出たかどうかは見ずに時間で待つ
     private const float AfterBootDelay = 1.5f;
 
     private static void SetupOptionItem()
@@ -65,7 +62,6 @@ public sealed class Busker : RoleBase, IUsePetButton
             .SetValueFormat(OptionFormat.Pieces);
     }
 
-    /// <summary>バスカー系で共通の設定 (能力のクール・幽霊でいる時間・使える回数・ペットで発動するか)</summary>
     public static void CreateGhostOptions(SimpleRoleInfo info, out OptionItem cooldown, out OptionItem duration, out OptionItem useCount, out OptionItem usePet, int defaultUses)
     {
         cooldown = FloatOptionItem.Create(info, GeneralOption.Cooldown, new(0f, 120f, 2.5f), 15f, false)
@@ -77,7 +73,6 @@ public sealed class Busker : RoleBase, IUsePetButton
         usePet = BooleanOptionItem.Create(info, OptionName.BuskerUsePet, false, false);
     }
 
-    /// <summary>本人の名前の下に出す「あと何秒で戻るか」</summary>
     public static string CountdownText(PlayerControl owner, PlayerControl seer, PlayerControl seen, bool isForMeeting)
     {
         seen ??= seer;
@@ -123,8 +118,6 @@ public sealed class Busker : RoleBase, IUsePetButton
         if (tasksPerUse > 0 && Player.IsAlive() && MyTaskState.CompletedTasksCount % tasksPerUse == 0)
         {
             uses++;
-            // 0 回の間はベントの待ち時間を 255 秒にしてあり、客の手元ではそれを数え続けている。
-            // 使えるようになった時は、元の待ち時間の設定が届いてから数え直す
             if (uses == 1) Player.RpcResetAbilityCooldown(sync: true);
             else Player.MarkDirtySettings();
         }
@@ -136,7 +129,6 @@ public sealed class Busker : RoleBase, IUsePetButton
     {
         if (uses <= 0) return false;
         uses--;
-        // 0 回になった時は、255 秒の待ち時間が届いてから数え直す (数え直さないと、客の手元で使えるままのボタンが残る)
         if (uses == 0 && pet == null) Player.RpcResetAbilityCooldown(sync: true);
         else Player.MarkDirtySettings();
         return true;

@@ -13,7 +13,6 @@ namespace TownOfHostL
         public static bool Prefix(ref float __result, Console __instance, [HarmonyArgument(0)] NetworkedPlayerInfo pc, [HarmonyArgument(1)] out bool canUse, [HarmonyArgument(2)] out bool couldUse)
         {
             canUse = couldUse = false;
-            //こいつをfalseでreturnしても、タスク(サボ含む)以外の使用可能な物は使えるまま(ボタンなど)
             return __instance.AllowImpostor || (Utils.HasTasks(PlayerControl.LocalPlayer.Data, false)
                 && (PlayerControl.LocalPlayer.GetRoleClass()?.CanTask() ?? true));
         }
@@ -48,14 +47,11 @@ namespace TownOfHostL
                 return false;
             }
 
-            // ここまでMod独自の処理
-            // ここからバニラ処理の置き換え
 
             IUsable usableVent = __instance.Cast<IUsable>();
             float actualDistance = float.MaxValue;
 
             couldUse =
-                // クラシックではtrue 多分バニラHnS用 (鬼の体の差し替えの窓の間は GameManager が無い)
                 GameManager.Instance && GameManager.Instance.LogicUsables.CanUse(usableVent, playerControl) &&
                 // pc.Role.CanUse(usableVent) &&  バニラロールではなくカスタムロールを元に判定するので無視
                 // 対象のベントにベントタスクがない もしくは今自分が対象のベントに入っている
@@ -66,7 +62,6 @@ namespace TownOfHostL
             if (ShipStatus.Instance.Systems.TryGetValue(SystemTypes.Ventilation, out var systemType))
             {
                 VentilationSystem ventilationSystem = systemType.TryCast<VentilationSystem>();
-                // 誰かがベント掃除をしていたらそのベントには入れない
                 if (ventilationSystem != null && ventilationSystem.IsVentCurrentlyBeingCleaned(__instance.Id))
                 {
                     couldUse = false;

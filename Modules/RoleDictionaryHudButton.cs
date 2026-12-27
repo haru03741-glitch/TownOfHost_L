@@ -4,14 +4,12 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// 役職辞典の本体と F4 は Core にあるので、ボタンも本編のかくれんぼと、同じ版の TOHL のホストの部屋にいる客の間に出す
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
 public static class RoleDictionaryHudButton
 {
     private const string Name = "Tohl_RoleDictButton";
 
-    // ボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (ボタンを作るたびに変えると、変えた分が解放されずに残る)
     private static UnityEngine.Events.UnityAction dictToggleAction, reportToggleAction;
     private static UnityEngine.Events.UnityAction DictToggleAction => dictToggleAction ??= (Action)RoleDictionary.Toggle;
     private static UnityEngine.Events.UnityAction ReportToggleAction => reportToggleAction ??= (Action)ReportWindow.Toggle;
@@ -25,7 +23,6 @@ public static class RoleDictionaryHudButton
     {
         var b = __instance.MatchInfoButton;
         if (!b) return;
-        // ほかの Mod や本編のホストの部屋では、本編のボタンのままにする
         if (TownOfHostL.Core.VanillaHideAndSeek.IsClientMode && !OptionItem.HasRemoteValues)
         {
             if (lobbyButton) lobbyButton.SetActive(false);
@@ -33,8 +30,6 @@ public static class RoleDictionaryHudButton
             if (reportButton) reportButton.SetActive(false);
             return;
         }
-        // 名前の読み出しは il2cpp の文字列の写しになるので、ボタンが替わった時だけ見る
-        // 番地は回収後に使い回されうるので、時々は名前も見る
         if (b.Pointer != replacedPtr || Time.frameCount % 60 == 0)
         {
             replacedPtr = b.Pointer;
@@ -45,13 +40,10 @@ public static class RoleDictionaryHudButton
         UpdateReportButtons(b);
     }
 
-    // フリープレイは試合が始まっても GameState が Joined のままなので、ロビーとして扱うと試合中の本のボタンとロビー用の写しが両方出る
     private static bool InLobby => GameStates.IsLobby && !GameStates.IsFreePlay;
 
     private static Vector3? plainDistance;
 
-    // 本編のボタンは毎フレーム、決まった 2 つの位置のどちらかへ自分を置く (離す方は会議と幽霊の時)。
-    // 生きている間にチャットのボタンが出ている時も、離した位置を使わせる
     private static void KeepClearOfChat(HudManager hud)
     {
         plainDistance ??= MatchInfoHudButton.defaultDistanceFromEdge;
@@ -60,16 +52,11 @@ public static class RoleDictionaryHudButton
         if (MatchInfoHudButton.defaultDistanceFromEdge != want) MatchInfoHudButton.defaultDistanceFromEdge = want;
     }
 
-    // ---- バグ・要望の報告のボタン (辞典のボタンの左隣。ロビーでも試合中でも) ----
     private const string ReportName = "Tohl_ReportButton";
     private const string LobbyReportName = "Tohl_LobbyReportButton";
     private static GameObject reportButton, lobbyReportButton;
     private static Sprite reportIcon;
 
-    /// <summary>
-    /// 右上に足したボタン (報告・辞典) の一番左の端と一番下の端 (画面の座標)。出ていなければ false。
-    /// Ping などの字がボタンの下に潜らないよう、字をよける時に使う
-    /// </summary>
     public static bool TryGetAddedButtonsArea(out float left, out float bottom)
     {
         left = float.MaxValue; bottom = float.MaxValue;
@@ -81,7 +68,6 @@ public static class RoleDictionaryHudButton
             {
                 if (!r || !r.enabled || !r.sprite) continue;
                 var b = r.bounds;
-                // 当たり判定などの大きな絵はボタンの見た目ではないので数えない
                 if (b.size.y > 3f || b.size.x > 3f) continue;
                 left = Mathf.Min(left, b.min.x);
                 bottom = Mathf.Min(bottom, b.min.y);
@@ -106,7 +92,6 @@ public static class RoleDictionaryHudButton
 
     private static IntPtr replacedPtr;
 
-    // 幅は子の絵を全部集めて測るので、同じボタンなら 0.5 秒ごとにだけ測り直す
     private static readonly System.Collections.Generic.Dictionary<IntPtr, (float width, float at)> widthCache = new();
 
     private static float ButtonWidth(PassiveButton b)
@@ -122,7 +107,6 @@ public static class RoleDictionaryHudButton
 
     private static float MeasureButtonWidth(PassiveButton b)
     {
-        // 見えている枠の絵の幅 (当たり判定は枠より細いので、それで並べると枠が重なる)
         try
         {
             float w = 0f;
@@ -146,7 +130,6 @@ public static class RoleDictionaryHudButton
             if (!reportButton.activeSelf) reportButton.SetActive(true);
             var p = dict.transform.position;
             reportButton.transform.position = new Vector3(p.x - ButtonWidth(dict) * 1.06f, p.y, p.z);
-            // 試合の始まりの演出の間など、本のボタンが押せない時に写すと押せないままになるので、毎フレーム合わせる
             if (!reportPassive) reportPassive = reportButton.GetComponent<PassiveButton>();
             var rb = reportPassive;
             if (rb && rb.enabled != dict.enabled) rb.enabled = dict.enabled;
@@ -156,7 +139,6 @@ public static class RoleDictionaryHudButton
         }
         else if (reportButton && reportButton.activeSelf) reportButton.SetActive(false);
 
-        // 画面パックの設定画面では、板の上のボタンの列と重なるので隠す (設定画面の「L の機能」から開ける)
         if (InLobby && lobbyButton && lobbyButton.activeSelf)
         {
             if (!lobbyPassive) lobbyPassive = lobbyButton.GetComponent<PassiveButton>();
@@ -179,7 +161,6 @@ public static class RoleDictionaryHudButton
             var ink = new Color32(40, 40, 46, 255);
             var paper = new Color32(236, 236, 240, 255);
             var mark = new Color32(229, 72, 72, 255);
-            // 吹き出しの体 (角の丸い四角) と、左下へ出る尾
             static float RoundRect(float x, float y, float hw, float hh, float r)
             {
                 var dx = Mathf.Max(Mathf.Abs(x) - (hw - r), 0f);
@@ -200,7 +181,6 @@ public static class RoleDictionaryHudButton
                 {
                     float fx = (x - 64f) / 64f, fy = (y - 64f) / 64f;
                     var body = RoundRect(fx, fy - 0.12f, 0.8f, 0.55f, 0.22f);
-                    // 尾: 体の左下から斜め下へ出る三角 (縁は少し大きい三角で描く)
                     bool tailOut = InTri(fx, fy, -0.58f, -0.3f, -0.08f, -0.3f, -0.68f, -0.92f);
                     bool tailIn = InTri(fx, fy, -0.5f, -0.3f, -0.18f, -0.3f, -0.6f, -0.78f);
                     Color32 c = new(0, 0, 0, 0);
@@ -244,8 +224,6 @@ public static class RoleDictionaryHudButton
         lobbyButton.transform.position = new Vector3(c.x - (g.x - c.x) * 1.6f, g.y, source.transform.position.z);
     }
 
-    // 写したボタンは位置をこちらで毎フレーム決めるので、本編の位置決め (AspectPosition と、それを動かす MatchInfoHudButton) を外す。
-    // MatchInfoHudButton を残すと、部屋に入った直後の LocalPlayer がまだ無いフレームでその Update が NullReferenceException を出す
     private static void StripPlacement(GameObject go)
     {
         foreach (var m in go.GetComponentsInChildren<MatchInfoHudButton>(true)) UnityEngine.Object.Destroy(m);

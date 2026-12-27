@@ -9,17 +9,6 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ===== コレクシス (Corexis) =====
-// カラーコード: #06C755
-// イントロ：君たちの場所を共有しよう
-// 陣営：クルーメイト / 置き換え：クルーメイト
-//
-// 会議中、自投票の後に2人へ順番に投票することで、その2人を「シェア状態」にする。
-// シェアされた本人は誰かとシェアされたことだけ通知され、誰とかは分からない。
-// 設定ターン数が経った会議の開始前(会議前)にどの部屋にいたかをお互いに通知する。
-// 一度シェアした組み合わせは再度シェア対象にできない。
-// シェア発動ターン数中は能力を使用できない。
-// 遺言：死亡時、シェア中の対象がいれば、会議でその対象たちに「誰がコレクシスだったか」を通知する。
 public sealed class Corexis : PortedRole, ISelfVoter
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -90,13 +79,9 @@ public sealed class Corexis : PortedRole, ISelfVoter
     private int remainingUses;
     private SelectionState selectionState;
     private byte firstTarget;
-    // シェア発動までの残りターン数(発動待ちのシェアがない間はint.MaxValue)
     private int turnsSinceLastShare;
-    // 発動待ち(まだ通知していない)のシェアペア
     private readonly List<SharePair> pendingShares;
-    // 現在有効なシェアペア(通知済み、まだ解除されていない)
     private readonly List<SharePair> activeShares;
-    // 過去にシェア済みだったペアの記録(重複シェア防止用)
     private readonly HashSet<(byte, byte)> pastSharedPairs;
 
     static void SetupOptionItem()
@@ -118,7 +103,6 @@ public sealed class Corexis : PortedRole, ISelfVoter
     {
         if (!Is(voter) || !Canuseability()) return true;
         if (!Player.IsAlive() || remainingUses <= 0) return true;
-        // シェア発動待ちのターン中は能力を使用できない。
         if (turnsSinceLastShare < shareTurns) return true;
 
         if (CheckSelfVoteMode(Player, votedForId, out var status))
@@ -157,7 +141,6 @@ public sealed class Corexis : PortedRole, ISelfVoter
                     firstTarget = votedForId;
                     selectionState = SelectionState.WaitingSecondTarget;
                     Utils.SendMessage(GetString("Corexis.SelectSecondTarget"), Player.PlayerId);
-                    // まだ2人目を選ぶ必要があるため、モードを維持したまま自投票判定を続ける。
                     SetMode(Player, true);
                     return false;
                 }
@@ -223,7 +206,6 @@ public sealed class Corexis : PortedRole, ISelfVoter
         selectionState = SelectionState.None;
         firstTarget = byte.MaxValue;
 
-        // 遺言(死亡時に発動待ちだった通知)があれば、この会議で流す。
         if (willTriggered && willTargets != null)
         {
             willTriggered = false;
@@ -235,18 +217,11 @@ public sealed class Corexis : PortedRole, ISelfVoter
             }
         }
 
-        // 発動待ちのシェアがある場合、ターン数のカウントを進める。
         if (turnsSinceLastShare < shareTurns)
         {
             turnsSinceLastShare++;
         }
 
-        // 【重要・不具合修正】以前は、シェア発動待ち(位置通知がまだの状態)の間に
-        // コレクシスが死亡すると、pendingSharesをまるごと破棄していたため、
-        // シェア自体が「無かったこと」になり、遺言(誰がコレクシスだったか通知)の
-        // 対象にもならなくなってしまっていた。
-        // 発動待ちの間の死亡では、位置の相互通知(NotifySharedLocations)は行わない
-        // ものの、シェア自体は成立したものとして扱い、遺言の対象には含める。
         if (!Player.IsAlive() && pendingShares.Count > 0)
         {
             activeShares.AddRange(pendingShares);
@@ -300,10 +275,6 @@ public sealed class Corexis : PortedRole, ISelfVoter
     {
         if (!hasWill || !Is(player)) return;
 
-        // 【重要・不具合修正】以前はactiveShares(既に位置通知が済んだシェア)のみを
-        // 遺言の対象にしていたが、これだと「シェアを発動した直後、位置通知が
-        // 行われる前(pendingShares段階)に死亡した」場合に遺言が一切発動しなかった。
-        // まだ通知前のpendingSharesも遺言の対象に含める。
         if (activeShares.Count == 0 && pendingShares.Count == 0) return;
 
         var targets = new HashSet<byte>();

@@ -36,7 +36,7 @@ public sealed class Archer : PortedRole, IImpostor, IUsePhantomButton
         LostArrowtimer = OptionLostArrowtimer.GetFloat();
         IsCanUseKill = OptionCanNomalKill.GetBool();
         IsFriendlyFire = OptionFriendlyFire.GetBool();
-        ArrowSpeedValue = OptionArrowSpeed.GetValue() + 2;//0.25 * Value
+        ArrowSpeedValue = OptionArrowSpeed.GetValue() + 2;
 
         ArrowPosition = Vector2.zero;
         PlayerPosition = Vector2.zero;
@@ -51,13 +51,13 @@ public sealed class Archer : PortedRole, IImpostor, IUsePhantomButton
     bool IsUseing; float timer; float Teleporttimer;
     bool IsSetting; float PlayerSpeed;
 
-    static OptionItem OptionCoolDown; static float Cooldown;//クールダウン
-    static OptionItem OptionLostArrowtimer; static float LostArrowtimer;//矢が止まるまでの時間
-    static OptionItem OptionArrowTime; int? Arrowtime;//発射可能回数∞ならnull
-    static OptionItem OptionMyArrow; static bool IsMyArrow;//自身が矢として飛ぶか
-    static OptionItem OptionCanNomalKill; static bool IsCanUseKill;//矢が残ってる時にキルが行えるか
+    static OptionItem OptionCoolDown; static float Cooldown;
+    static OptionItem OptionLostArrowtimer; static float LostArrowtimer;
+    static OptionItem OptionArrowTime; int? Arrowtime;
+    static OptionItem OptionMyArrow; static bool IsMyArrow;
+    static OptionItem OptionCanNomalKill; static bool IsCanUseKill;
     static OptionItem OptionFriendlyFire; static bool IsFriendlyFire;
-    static OptionItem OptionArrowSpeed; static int ArrowSpeedValue;//矢の速さ
+    static OptionItem OptionArrowSpeed; static int ArrowSpeedValue;
 
     enum OptionName
     {

@@ -54,7 +54,6 @@ public sealed class Seer : RoleBase, IKillFlashSeeable
         int need = OptionTaskCount.GetInt();
         if (!WorksNow || (need > 0 && !MyTaskState.HasCompletedEnoughCountOfTasks(need))) return false;
         if (!OptionDelay.GetBool()) return true;
-        // タスクを進めるほど、ゲーム開始時の遅延からタスク完了時の遅延へ近づく
         int all = MyTaskState.AllTasksCount - need, done = MyTaskState.CompletedTasksCount - need;
         float rate = MyTaskState.IsTaskFinished || all <= 0 ? 1f : Mathf.Clamp01((float)done / all);
         float least = Mathf.Lerp(OptionFirstMin.GetFloat(), OptionLastMin.GetFloat(), rate);

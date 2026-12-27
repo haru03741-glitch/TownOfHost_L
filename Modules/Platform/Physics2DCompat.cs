@@ -3,15 +3,8 @@ using UnityEngine;
 
 namespace TownOfHostL.Platform;
 
-/// <summary>
-/// 2D の物理の調べ物のうち、Android の本編の Unity から削られた口の代わり
-/// (<c>Physics2D.GetLayerCollisionMask</c>・<c>Physics2D.queriesHitTriggers</c> の書き換え・<c>Physics2D.CircleCast</c>・
-/// <c>Collider2D.ClosestPoint</c>)。PC は本物を使う。
-/// </summary>
 public static class Physics2DCompat
 {
-    // 本編の層の衝突表 (Physics2DSettings.m_LayerCollisionMatrix)。2026.12.1 の PC 版と Android 版の globalgamemanagers から読み、両方同じだった。
-    // PC では本物の GetLayerCollisionMask と同じかを起動の確かめで比べる
     static readonly uint[] CollisionMatrix =
     {
         4294475727, 4294458319, 4294459343, 4294967295, 4294476008, 4294475992, 4294967295, 4294967295,
@@ -29,13 +22,8 @@ public static class Physics2DCompat
 #endif
     }
 
-    /// <summary>焼き込んだ表の値 (確かめ用)</summary>
     public static int BakedLayerCollisionMask(int layer) => (uint)layer < 32 ? unchecked((int)CollisionMatrix[layer]) : 0;
 
-    /// <summary>
-    /// 円を流して、すり抜けない (トリガーでない) 物に最初に当たった所。当たらなければ collider が null。
-    /// PC は本物の CircleCast をトリガーを数えない設定で、Android は全部の当たりから一番近いすり抜けない物を選ぶ
-    /// </summary>
     public static RaycastHit2D CircleCastSolid(Vector2 origin, float radius, Vector2 direction, float distance, int mask)
     {
 #if ANDROID
@@ -59,10 +47,6 @@ public static class Physics2DCompat
 #endif
     }
 
-    /// <summary>
-    /// 当たり判定の上で、点に一番近い点 (点が中なら点そのもの)。
-    /// Android は円・箱・多角形・線を自分で計算し、それ以外の形は外接する箱で近い点をとる
-    /// </summary>
     public static Vector2 ClosestPoint(Collider2D c, Vector2 p)
     {
 #if ANDROID
@@ -109,7 +93,6 @@ public static class Physics2DCompat
                 Span<Vector2> w = n <= 256 ? stackalloc Vector2[n] : new Vector2[n];
                 for (int i = 0; i < n; i++) w[i] = t.TransformPoint(off + pts[i]);
                 var near = ClosestOnLoop(w, p, out bool inside);
-                // 多角形の穴 (向きが逆の道) も含め、偶数奇数で中かどうかを決める
                 if (inside) insideAny = !insideAny;
                 float d = (near - p).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = near; }
@@ -138,7 +121,6 @@ public static class Physics2DCompat
         return new Vector2(Mathf.Clamp(p.x, b.min.x, b.max.x), Mathf.Clamp(p.y, b.min.y, b.max.y));
     }
 
-    // 縁の丸み (edgeRadius) の分だけ点の方へ寄せる
     static Vector2 Inflate(Vector2 near, Vector2 p, float radius)
     {
         if (radius <= 0f) return near;
@@ -147,7 +129,6 @@ public static class Physics2DCompat
         return m <= radius ? p : near + d * (radius / m);
     }
 
-    // 閉じた多角形の辺の上で一番近い点と、点が中にあるか (偶数奇数)
     static Vector2 ClosestOnLoop(ReadOnlySpan<Vector2> q, Vector2 p, out bool inside)
     {
         inside = false;
@@ -173,9 +154,6 @@ public static class Physics2DCompat
         return a + ab * k;
     }
 
-    /// <summary>
-    /// 円の中の物を集める (トリガーは入れない)。Android は <c>queriesHitTriggers</c> を書き換えられないので、集めてから捨てる
-    /// </summary>
     public static int OverlapCircleSolid(Vector2 point, float radius, Collider2D[] results, int mask)
     {
 #if ANDROID

@@ -6,17 +6,9 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 起動している間の重さの控え。「CPU や GPU が張り付いた」「メモリが大きい」という報告の log.zip から、
-/// いつからどれだけ増えたか・FPS が上限なしで回っていなかったかを後から読めるようにする。
-/// Interval ごとに 1 行: プロセスのメモリ (WS・Private)・il2cpp のヒープ・.NET のヒープ・その間の平均 FPS と一番重いフレーム・
-/// VSync と FPS の上限・窓が手前か。
-/// 毎フレームの経路は Stopwatch の差の足し算だけで、Unity と OS への問い合わせは行を書く時だけ。
-/// </summary>
 public static class HealthLog
 {
     const float Interval = 300f;
-    // 平均がこれを超えたら FPS の上限が無い (VSync が切れている・窓が隠れている) と見て、警告にする
     const double UncappedFps = 240;
 
 #if ANDROID

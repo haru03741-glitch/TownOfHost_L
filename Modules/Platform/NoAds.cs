@@ -8,8 +8,6 @@ using TownOfHostL.Core.Modes;
 
 namespace TownOfHostL.Platform;
 
-// ゲームはランチャーのプロセスの中で動くため、広告 SDK はランチャーのパッケージ名をゲームの app key と一緒に送ってしまう。
-// app key に登録されていないアプリからの広告になるので、Android 版では SDK を初期化せず、報酬広告の入口も出さない。
 [PatchBundle(PatchBundles.Core)]
 internal static class NoAds
 {
@@ -25,7 +23,6 @@ internal static class NoAds
         public static void Postfix(AdsMenu __instance)
         {
             if (__instance.adButton != null) __instance.adButton.SetActive(false);
-            // 初期化が来ないので、それを待つ読み込み表示も出したままにしない
             if (__instance.loadingObject != null) __instance.loadingObject.SetActive(false);
         }
     }
@@ -36,7 +33,6 @@ internal static class NoAds
         public static bool Prefix() => false;
     }
 
-    // 準備の通知がどんな結果で届いても広告ボタンは隠したままにする
     [HarmonyPatch(typeof(AdsMenu), nameof(AdsMenu.AdReadyCallback))]
     private static class ReadyPatch
     {

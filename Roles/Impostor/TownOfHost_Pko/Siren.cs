@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>シェイプの画面で選んだ相手を、自分の居る部屋へ誘う。秒数の内に来なければ溺れて死ぬ</summary>
 public sealed class Siren : PortedRole, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =

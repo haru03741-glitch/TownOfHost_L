@@ -5,8 +5,6 @@ using UnityEngine.Rendering;
 
 namespace TownOfHostL.SettingsUI;
 
-// 部品の横に出す説明の札 (1 つだけ)。札はスクロール欄の外 (いちばん外の SortingGroup の直下) に置くので、欄の縁で切れない。
-// 当てた/外れた・押した時にだけ動き、毎フレームの処理は持たない。作り直しで元の部品が消える時は UiScreen.Clear が消す
 internal static class Tooltip
 {
     private const float Width = 4.6f;
@@ -30,7 +28,6 @@ internal static class Tooltip
         var body = new Label(text, 1.25f) { Width = Width - 0.3f, TextAlign = TextAlignmentOptions.TopLeft };
         _screen.Set(new Box(body) { Padding = new Vector2(0.15f, 0.1f), Fill = new Color(0.06f, 0.06f, 0.08f, 0.96f) });
 
-        // 部品の真下に、左の端を部品に合わせて出す。画面の右の端からはみ出す時は左へずらす (部品の行は隠さない)
         var p = root.InverseTransformPoint(anchor.position);
         float x = p.x - 0.2f, y = p.y - 0.22f;
         var cam = Camera.main;
@@ -56,14 +53,12 @@ internal static class Tooltip
         if (go) Object.Destroy(go);
     }
 
-    // 作り直す画面の中に元の部品があれば消す (消えた部品の札を残さない)
     public static void HideUnder(Transform root)
     {
         if (_go == null && _anchor == null) return;
         if (!_anchor || !root || _anchor.IsChildOf(root)) Hide();
     }
 
-    // いちばん外の SortingGroup (窓・設定画面の頁)。無ければ部品の親の根
     private static Transform Root(Transform t)
     {
         Transform found = null;

@@ -22,7 +22,6 @@ public sealed class Lighter : RoleBase
         player
     )
     {
-        // 部屋のクルーの視界より小さい時は、タスクを進めて狭くならないよう始めの視界に合わせる
         MaxVision = System.Math.Max(OptionMaxVision.GetFloat(), StartVision);
         TaskCompletedDisableLightOut = OptionTaskCompletedDisableLightOut.GetBool();
         TaskTrigger = OptionLighterTaskTrigger.GetInt();
@@ -33,9 +32,7 @@ public sealed class Lighter : RoleBase
     private static OptionItem OptionStartVision;
     private static float StartVision => OptionStartVision.GetFloat() > 0f ? OptionStartVision.GetFloat() : Main.DefaultCrewmateVision;
     private static OptionItem OptionTaskCompletedDisableLightOut;
-    /// <summary>効果発揮のタイプを変更する [タスク進捗率,一定数のタスク達成]</summary>
     private static OptionItem OptionLighterTriggerType;
-    /// <summary>能力発動タスク数  TriggerType[一定数のタスク達成]選択時のみ有効</summary>
     private static OptionItem OptionLighterTaskTrigger;
     enum OptionName
     {
@@ -47,8 +44,8 @@ public sealed class Lighter : RoleBase
     }
     public enum TriggerType
     {
-        TaskProgressRate,//タスク進捗率
-        TaskCount//一定数のタスク達成
+        TaskProgressRate,
+        TaskCount
     }
 
     public static TriggerType LighterTriggerType;
@@ -79,7 +76,6 @@ public sealed class Lighter : RoleBase
             if (OptionStartVision.GetFloat() > 0f) opt.SetFloat(FloatOptionNames.CrewLightMod, StartVision);
             return;
         }
-        //タスクトリガーの場合 トリガータスク数を下回っている or タスク完了していない
         if (LighterTriggerType == TriggerType.TaskCount && !MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger)) return;
         Logger.Info("ApplyGameOptions Trigger", "Lighter");
         var crewLightMod = FloatOptionNames.CrewLightMod;
@@ -89,7 +85,6 @@ public sealed class Lighter : RoleBase
             opt.SetFloat(crewLightMod, CurrentVision * 5);
         }
     }
-    // 試合の途中で就いた時も、もう条件を満たしていれば次のタスクを待たずに効かせる
     public override void OnAddedMidGame()
     {
         if (!Player.IsAlive() || MyTaskState.CompletedTasksCount == 0) return;
@@ -102,8 +97,7 @@ public sealed class Lighter : RoleBase
     }
     public override bool OnCompleteTask()
     {
-        if (!Player.IsAlive() || MyTaskState.CompletedTasksCount == 0) return true;//死んでる or タスク数0
-        // 決めたタスク数が持っているタスクより多い時は、全部終えた時に発動する
+        if (!Player.IsAlive() || MyTaskState.CompletedTasksCount == 0) return true;
         bool reachedTaskTrigger = MyTaskState.CompletedTasksCount == TaskTrigger
             || (MyTaskState.IsTaskFinished && MyTaskState.CompletedTasksCount < TaskTrigger);
         if (LighterTriggerType == TriggerType.TaskCount && !reachedTaskTrigger) return true;
@@ -114,12 +108,8 @@ public sealed class Lighter : RoleBase
         }
         if (LighterTriggerType == TriggerType.TaskProgressRate)
         {
-            //進捗率(%) = 完了タスク数 / 全タスク数   例:1/4 = 0.25=> 0.25*100 =>25%
             int progressRate = MyTaskState.CompletedTasksCount * 100 / MyTaskState.AllTasksCount;
-            //視野差 = 最大視野 - デフォルト視野     例:(1.25 - 0.25)/100=> 1.00
             float viewBetween = MaxVision - StartVision;
-            //例:1.00 * 25 / 100 => 0.25(上昇値)
-            // 進捗率はそれまでの分を含むので、足さずに既定の視野からの値にする (足すと最大視野を超える)
             CurrentVision = System.Math.Min(MaxVision, StartVision + viewBetween * progressRate / 100);
             Logger.Info("viewBetween :" + viewBetween.ToString() + "*" + " progressRate:" + progressRate.ToString() + "%", "Lighter");
             Logger.Info("タスク進捗率で視野変更 タスク:" + MyTaskState.CompletedTasksCount + "/" + MyTaskState.AllTasksCount + " セットする視野:" + CurrentVision.ToString(), "Lighter");

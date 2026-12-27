@@ -7,11 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ベントの制限 (ホストのみ)。
-/// ・生きている人が決めた人数以下になったら、誰もベントに入れない (入ると押し出す)
-/// ・ベントの中にいられる時間の上限を超えたら押し出す
-/// </summary>
 /// <remarks>TownOfHost-K (KYMario/TownOfHost-K@9236eeda・d7d0ed3b Modules/VentManager.cs CheckVentLimit・OptionHolder.cs CantUseVentMode / MaxInVentMode) を元にした (TownOfHost-hamo rar006/TownOfHost-hamo@f7b00a9e 経由)。</remarks>
 public static class VentLimit
 {
@@ -34,7 +29,6 @@ public static class VentLimit
 
     static bool IsActive => enabled != null && enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard;
 
-    // ベントに入った時刻 (中にいる人だけ)
     static readonly Dictionary<byte, float> enteredAt = new();
     static bool banAnnounced;
 
@@ -45,7 +39,6 @@ public static class VentLimit
         banAnnounced = false;
     }
 
-    /// <summary>生きている人が少ないのでベントを使えない</summary>
     static bool IsBanned
     {
         get
@@ -55,7 +48,6 @@ public static class VentLimit
         }
     }
 
-    /// <summary>ベントに入った時 (ホストのみ)。押し出すなら true</summary>
     public static bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         if (!IsActive || physics == null || physics.myPlayer == null) return false;
@@ -67,7 +59,6 @@ public static class VentLimit
                 banAnnounced = true;
                 Utils.SendMessageAutoSplit(string.Format(GetString("VentLimit.Banned"), banAtAlive.GetInt()), true, GetString("VentLimit.Title"));
             }
-            // 入る動きの途中で押し出すと客の画面で戻らないことがあるので、少し待つ (役職の不可と同じ待ち)
             _ = new LateTask(() => { if (physics != null && GameStates.IsInTask) physics.RpcBootFromVent(ventId); }, 0.5f, "VentLimit.Ban");
             return true;
         }
@@ -88,12 +79,10 @@ public static class VentLimit
             nextCheck = Time.time + 0.25f;
             if (!IsActive || !GameStates.IsInTask) { enteredAt.Clear(); return; }
             var limit = maxStay.GetFloat();
-            // 押し出しの電文が一度に重ならないよう、1 回の巡回で 2 人まで (残りは次の巡回)
             var booted = 0;
             foreach (var (id, at) in enteredAt.ToArray())
             {
                 var pc = Utils.GetPlayerById(id);
-                // ホストの側では客の inVent が立たないので、ベントの出入りの記録で中にいるかを見る
                 if (pc == null || !RoleHooks.NowVentId.ContainsKey(id) || !pc.IsAlive())
                 {
                     enteredAt.Remove(id);

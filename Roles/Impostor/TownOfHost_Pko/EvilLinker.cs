@@ -118,7 +118,6 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
 
-    // 今のキルクールを返すと、ほかの仕組みが足した分が積み重なり、分身を置くたびにキルクールが増えていた。基本のキルクールを返す
     public float CalculateKillCooldown() => Options.DefaultKillCooldown;
 
     public bool CanUseSabotageButton() => true;
@@ -491,8 +490,6 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        // 組がそろった物だけ、全員に見えるポータルに出し直す (置いた本人にだけ見せていた CNO は、ほかの客の手元から消してあるので作り直す)。
-        // もう全員に見えている組と、片方だけの組は、CNO が会議をまたいで残るのでそのままにする
         for (int i = 0; i < linkPairs.Count; i++)
         {
             var pair = linkPairs[i];
@@ -503,7 +500,6 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
             var oldB = pair.DummyB;
             _ = After(() =>
             {
-                // 待つ間に本人が死んだり組が消えたりしたら作らない
                 if (!linkPairs.Contains(pair)) return;
                 oldA.Despawn();
                 oldB.Despawn();
@@ -576,7 +572,6 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
     public override void OnMurderPlayerAsTarget(MurderInfo info) => DespawnPairs();
-    // 生きたまま役職が替わった時も、置いたポータルを消す (役職の毎フレームの処理が止まるので、残すと誰も通れない絵だけが残る)
     public override void OnDestroy() => DespawnPairs();
     void DespawnPairs()
     {
@@ -607,8 +602,6 @@ public sealed class EvilLinker : RoleBase, IImpostor, IUsePhantomButton, IUsePet
 
 
 
-// イビルリンカーのポータル。CNO の名前の絵で、組の色のポータルを描く。
-// 組がそろうまでは置いた本人の画面にだけ出す。
 public sealed class EvilLinkerDummy
 {
     readonly TownOfHostL.Core.CustomNetObject cno;

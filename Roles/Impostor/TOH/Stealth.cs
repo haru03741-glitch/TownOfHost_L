@@ -48,7 +48,6 @@ public sealed class Stealth : RoleBase, IImpostor
     private PlayerControl[] darkenedPlayers;
     private SystemTypes? darkenedRoom = null;
 
-    // 守りでキルが止められた時は暗くしない (キルが成立した時だけ)
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (!AmongUsClient.Instance.AmHost || info.IsSuicide || info.IsAccident || info.IsFakeSuicide)
@@ -63,12 +62,10 @@ public sealed class Stealth : RoleBase, IImpostor
         }
         if (excludeImpostors)
         {
-            // 説明どおりインポスター陣営の仲間を全員外す (素のインポスターの役職だけでなく)
             playersToDarken = playersToDarken.Where(player => !player.Is(CustomRoleTypes.Impostor));
         }
         DarkenPlayers(playersToDarken);
     }
-    /// <summary>自分と同じ部屋にいるプレイヤー全員を取得する</summary>
     private IEnumerable<PlayerControl> FindPlayersInSameRoom(PlayerControl killedPlayer)
     {
         var room = killedPlayer.GetPlainShipRoom();
@@ -81,7 +78,6 @@ public sealed class Stealth : RoleBase, IImpostor
         SetDarkenedRoom(roomName);
         return Main.AllAlivePlayerControls.Where(player => player != Player && player.Collider.IsTouching(roomArea));
     }
-    /// <summary>渡されたプレイヤーを<see cref="darkenDuration"/>秒分視界ゼロにする</summary>
     private void DarkenPlayers(IEnumerable<PlayerControl> playersToDarken)
     {
         var next = playersToDarken.ToArray();

@@ -133,12 +133,9 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
     {
 
-        //ホストじゃない or タスクターンじゃない or 生存していない ならブロック
-
         if (!AmongUsClient.Instance.AmHost || GameStates.Intro || !GameStates.IsInTask || !player.IsAlive() || GameStates.CalledMeeting || GameStates.ExiledAnimate || !MyState.HasSpawned) return;
 
         {//参考→https://github.com/Yumenopai/TownOfHost_Y/releases/tag/v514.20.3
-            // K と同じく、カモフラ中も色を変え続ける
             colorchange %= RainbowColors.Length;
             // 色が変わった時だけ送る (毎フレーム送ると同種 Reliable の連射で公式鯖に切断される)
             int color = RainbowColors[(int)colorchange];
@@ -194,9 +191,7 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
             {
 
-                // 0 だと、守られている相手が近くにいる間、毎フレーム判定と送信をくり返す
                 KillCool = Mathf.Max(Optionkillcool.GetFloat(), 0.5f);
-                // キルボタンは持たないので、自動のキルの判定の間だけキルを使える扱いにする
                 autoKilling = true;
                 try { CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2); }
                 finally { autoKilling = false; }
@@ -248,7 +243,6 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
     public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __)
     {
-        // 抜けた人の役職も残るので、破棄済みのプレイヤーには色を戻さない
         if (Player != null) Player.RpcSetColor((byte)PlayerColor);
     }
 
@@ -258,12 +252,10 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
 
 
-    // 試合の途中でウルトラスターになった時も速さを足す。役職が替わる時は OnDestroy で外す
     public override void OnAddedMidGame() => Holdings.AddSpeed(Player.PlayerId, nameof(UltraStar), Speed);
     public override void OnDestroy()
     {
         Holdings.RemoveSpeed(Player.PlayerId, nameof(UltraStar));
-        // タスク中に役職が替わった時は、虹の途中の色のまま残さず元の色へ戻す (会議では通報の時に戻してある)
         if (AmongUsClient.Instance.AmHost && AmongUsClient.Instance.AmConnected && GameStates.IsInTask && !GameEndChecker.EndingStarted && !Camouflage.IsCamouflage && Player.Data != null && !Player.Data.Disconnected)
             Player.RpcSetColor((byte)PlayerColor);
     }

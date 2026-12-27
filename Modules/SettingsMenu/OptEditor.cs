@@ -7,9 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定項目 1 つの編集の行 (「名前 : 値」と -/+、ON/OFF は押すと切り替わるチェックボックス)。
-// 値は MenuOpt の 1 か所だけ。値を変えた時は字と縁の色だけ書き換え、行を作り直さない。
-// 出る行が変わった時だけ onShownChanged を呼ぶ。
 internal sealed class OptEditor
 {
     public static readonly Color OnColor = new(0.35f, 1f, 0.45f, 1f);
@@ -17,28 +14,22 @@ internal sealed class OptEditor
     public static readonly Color Dim = new(0.45f, 0.45f, 0.48f, 1f);
     public static readonly Color ChangedColor = new(1f, 0.72f, 0.3f, 1f);
     public const float NameW = 2.72f, ValueW = 1.25f, FontSize = 1.7f, StepW = 0.42f, RowH = 0.4f, ResetW = 0.6f;
-    // ± を押し続けた時に 1 つ進める間隔 (秒)
     private const float RepeatSeconds = 0.12f;
     private const int ShiftStep = 5;
 
     private readonly List<(MenuOpt opt, Label name, Label value, CheckFace check, Button minus, Button plus, Button reset)> _rows = new();
 
-    // 項目の名前の右の小さい点 (初期値から変えた項目・値の字は白のまま)
     internal static readonly string ChangedMark = $"<size=60%> <color=#{TownOfHostL.Platform.HtmlColor.ToRgb(ChangeDot.Color)}>●</color></size>";
 
     private static string NameText(MenuOpt opt, string label = null) => (label ?? opt.Label) + (opt.Changed ? ChangedMark : "");
-    // 名前の字を差し替えた行 (検索で当たった所に色を付けた名前)。名前の部品 → 字
     private readonly Dictionary<Label, string> _labels = new();
     private readonly List<MenuOpt> _watched = new();
     private bool[] _shown;
     private readonly Action _onShownChanged;
     private readonly Action<MenuOpt> _onChanged;
 
-    // canEdit = 押した時に、まだ値を変えてよいか (開いた後に試合が始まった時など)
     private readonly Func<bool> _canEdit;
 
-    // 値を書き換えている間は 0 でない。その間に外から来る「値が変わった」の通知では、頁を作り直さない
-    // (押したボタンごと頁を作り直すと、この編集の後始末が消えた行を触るため。作り直しは編集の後始末が 1 回だけ行う)
     internal static int Busy;
 
     public OptEditor(Action onShownChanged, Action<MenuOpt> onChanged = null, Func<bool> canEdit = null)
@@ -48,7 +39,6 @@ internal sealed class OptEditor
         _canEdit = canEdit;
     }
 
-    // 出る行が変わったかを見張る項目 (並べる候補を全部)。Rows を組む前に渡す
     public void Watch(IEnumerable<MenuOpt> opts)
     {
         _watched.Clear();
@@ -63,7 +53,6 @@ internal sealed class OptEditor
         _labels.Clear();
     }
 
-    // 値を 1 つ動かす。Shift を押している時は 5 倍幅 (端で止まる)
     public static void Step(MenuOpt opt, int delta)
     {
         bool shift = !opt.IsToggle && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
@@ -75,20 +64,15 @@ internal sealed class OptEditor
         finally { Busy--; }
     }
 
-    // 押した以外の道 (既定へ戻す・取り消し) で値を変えた後も同じ後始末
     public static void AfterStep(MenuOpt opt)
     {
         SettingsPages.AfterEdited(opt);
         SettingsPages.RefreshMarks();
     }
 
-    // 狭い欄 (設定画面の右の欄) の行: 字を小さく・「初期値」のボタンは無し (変えた項目は名前の右の点で分かり、戻すのは欄の下のボタン)。
-    // 名前が 1 行に入らない時は、名前を上の段 (幅いっぱい)・値を下の段の右に置く
     private const float ShrinkLimit = 0.78f;
     public const float NarrowFont = 1.35f, NarrowStepW = 0.3f, NarrowValueW = 0.74f, NarrowRowH = 0.34f;
 
-    // ON/OFF はチェックボックス。押せる所は箱より広い (狭い行 = 左へ広げて箱は + の列・広い行 = 値の欄いっぱいで箱はその中央)。
-    // 編集できない時は、縁の暗い箱だけ
     private const float CheckSize = 0.3f, NarrowCheckW = 0.52f;
 
     private CheckFace AddCheck(Stack row, MenuOpt opt, bool editable, Vector2 hit, Align align)
@@ -118,7 +102,6 @@ internal sealed class OptEditor
         if (choose) controls += ChooseW + gap;
         float infoW = info != null ? InfoW + gap : 0f;
         float nameW = width - indent - controls - gap - infoW;
-        // 少しだけはみ出す名前は字を縮めて 1 行に収め、それでも入らない時だけ 2 段にする
         float need = Label.Measure(opt.Label, NarrowFont, true);
         bool twoLines = need * ShrinkLimit > nameW;
         if (twoLines) nameW = width - indent - infoW;
@@ -127,7 +110,6 @@ internal sealed class OptEditor
         if (indent > 0f) head.Add(new Spacer(indent - gap, 0.1f));
         head.Add(name);
         if (info != null) head.Add(info);
-        // 値の部品を足す先 (1 行なら名前の右・2 段なら下の段の右寄せ)
         Widget row = head;
         var ctl = head;
         if (twoLines)
@@ -159,6 +141,12 @@ internal sealed class OptEditor
             _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
+        if (RolePickMenu.HasChoices(opt))
+        {
+            ctl.Add(ChoiceButton(opt, val, controls, NarrowRowH));
+            _rows.Add((opt, name, val, null, null, null, null));
+            return row;
+        }
         var minus = new Button("-", () => Changed(opt, -1), NarrowFont) { Size = new Vector2(NarrowStepW, NarrowRowH), Repeat = RepeatSeconds };
         var plus = new Button("+", () => Changed(opt, 1), NarrowFont) { Size = new Vector2(NarrowStepW, NarrowRowH), Repeat = RepeatSeconds };
         ctl.Add(minus).Add(val).Add(plus);
@@ -166,11 +154,8 @@ internal sealed class OptEditor
         return row;
     }
 
-    // 行の幅 (字下げ・? のボタン無し)。名前・「:」・- 値 +・「初期値」と、その間の 5 つの隙間
     private const float RowW = NameW + 0.2f + StepW * 2f + ValueW + ResetW + 0.08f * 5f;
 
-    // width = 行に使える幅 (0 = 名前の欄を NameW のまま)。渡した時は名前の欄を縮めて、字下げしても幅に収める
-    // label = 名前の字の差し替え (null = opt.Label)
     public Widget Row(MenuOpt opt, bool editable, float indent = 0f, Color? nameColor = null, float width = 0f, string label = null)
     {
         opt.Sync();
@@ -189,11 +174,9 @@ internal sealed class OptEditor
 
         if (opt.IsToggle)
         {
-            // 箱と「初期値」を、数値の行 (- 値 +) の値と「初期値」と同じ列に置く
             if (editable) row.Add(new Spacer(StepW, 0.1f));
             var check = AddCheck(row, opt, editable, new Vector2(ValueW, RowH), Align.Center);
             Button treset = null;
-            // 子を選ぶ画面で選ぶ設定は、ON の間「初期値」の所に「選ぶ」を出す
             if (editable && opt.Item?.PickToggles != null && opt.Index != 0)
                 row.Add(ChooseButton(opt, StepW + 0.08f + ResetW, RowH - 0.04f, FontSize * 0.8f));
             else
@@ -225,7 +208,7 @@ internal sealed class OptEditor
         }
         var minus = new Button("-", () => Changed(opt, -1), FontSize) { Size = new Vector2(StepW, RowH - 0.04f), Repeat = RepeatSeconds };
         var plus = new Button("+", () => Changed(opt, 1), FontSize) { Size = new Vector2(StepW, RowH - 0.04f), Repeat = RepeatSeconds };
-        row.Add(minus).Add(val).Add(plus);
+        row.Add(minus).Add(ChoiceButton(opt, val, ValueW, RowH - 0.04f)).Add(plus);
         var reset = ResetButton(opt);
         if (reset != null) row.Add(reset);
         _rows.Add((opt, name, val, null, minus, plus, reset));
@@ -287,18 +270,18 @@ internal sealed class OptEditor
         var val = new Label(opt.Display(), 1.65f) { Width = look.ValueW - 0.12f, TextAlign = TextAlignmentOptions.Center, Bold = true, NoWrap = true, MinFontSize = 0.7f };
         bool picks = editable && opt.Item is FilterOptionItem, toggles = editable && opt.Item?.PickToggles != null && opt.Index != 0;
         if (editable && !picks) Typable(opt, val, RowLook.H);
-        Put(new Box(val) { Size = new Vector2(look.ValueW, RowLook.ValueH), Padding = new Vector2(0.06f, 0.02f), Color = Color.white, Fill = Color.black, Radius = 0.045f }, look.ValueX, RowLook.ValueH);
+        Put(new Box(ChoiceButton(opt, val, look.ValueW - 0.02f, RowLook.ValueH - 0.02f, editable, true)) { Size = new Vector2(look.ValueW, RowLook.ValueH), Padding = new Vector2(0.01f, 0.01f), Color = Color.white, Fill = Color.black, Radius = 0.045f }, look.ValueX, RowLook.ValueH);
         if (!editable)
         {
             _rows.Add((opt, name, val, null, null, null, null));
             return row;
         }
-        // 役職を選ぶ項目は、左で空にして、右で一覧を開く
         const string pick = "<rotate=-20>ρ</rotate>";
-        var minus = StyleSquare(picks ? "←" : "-", picks ? () => Picked(opt, 0) : () => Changed(opt, -1), picks ? 0f : RepeatSeconds);
+        float repeat = opt.IsToggle ? 0f : RepeatSeconds;
+        var minus = StyleSquare(picks ? "←" : "-", picks ? () => Picked(opt, 0) : () => Changed(opt, -1), picks ? 0f : repeat);
         var plus = picks ? StyleSquare(pick, () => { if (_canEdit == null || _canEdit()) RolePickMenu.Open(opt, Picked); })
             : toggles ? StyleSquare(pick, () => { if (_canEdit == null || _canEdit()) RolePickMenu.OpenToggles(opt, Picked); })
-            : StyleSquare("+", () => Changed(opt, 1), RepeatSeconds);
+            : StyleSquare("+", () => Changed(opt, 1), repeat);
         Put(minus, look.MinusX, sq);
         Put(plus, look.PlusX, sq);
         bool marks = !picks && !toggles;
@@ -306,7 +289,6 @@ internal sealed class OptEditor
         return row;
     }
 
-    /// <summary>画面パックの白い小さな四角のボタン</summary>
     public static Button StyleSquare(string text, Action act, float repeat = 0f) =>
         new(new Label(text, 1.8f) { Bold = true, Plain = true, Color = Color.black, TextAlign = TextAlignmentOptions.Center }, act)
         { Size = new Vector2(RowLook.Square, RowLook.Square), Padding = Vector2.zero, Color = Color.white, Fill = Color.white, Repeat = repeat, Radius = 0.03f };
@@ -315,7 +297,6 @@ internal sealed class OptEditor
 
     private static readonly Color PickColor = new(0.55f, 0.8f, 1f, 1f);
 
-    // 役職の一覧を開くボタン (中身は値の字)
     private Button PickButton(MenuOpt opt, Label val, float w, float h)
     {
         Button b = null;
@@ -328,6 +309,20 @@ internal sealed class OptEditor
         return b;
     }
 
+    private Widget ChoiceButton(MenuOpt opt, Label val, float w, float h, bool editable = true, bool bare = false)
+    {
+        if (!editable || !RolePickMenu.HasChoices(opt)) return val;
+        val.Width = w - 0.1f;
+        val.NoWrap = true;
+        val.MinFontSize = 0.6f;
+        return new Button(val, () =>
+        {
+            if (_canEdit != null && !_canEdit()) return;
+            RolePickMenu.OpenChoices(opt, Picked);
+        })
+        { Size = new Vector2(w, h), Padding = new Vector2(0.04f, 0.01f), Color = bare ? Color.black : PickColor, Fill = bare ? Color.black : new Color(0.05f, 0.05f, 0.07f, 1f) };
+    }
+
     private const float ChooseW = 0.75f;
 
     private Button ChooseButton(MenuOpt opt, float w, float h, float font)
@@ -338,7 +333,6 @@ internal sealed class OptEditor
         })
         { Size = new Vector2(w, h), Padding = new Vector2(0.05f, 0.02f), Color = PickColor };
 
-    // 一覧で選んだ値を書く (± で変えた時と同じ後始末)
     private void Picked(MenuOpt opt, int index)
     {
         if (_canEdit != null && !_canEdit()) return;
@@ -354,9 +348,7 @@ internal sealed class OptEditor
         Edited(opt);
     }
 
-    // 行の地: 角の丸い板で包み、1 行おきに少し明るくする (k = 節の中で何行目か)
     public const float PlatePad = 0.08f;
-    // 地と縞の明るさ: 板の黒 (15) と地、地と縞の差をそれぞれコントラスト比 1.3 ほどに (淡いと暗い画面で縞が消える)
     private static readonly Color PlateColor = new(0.16f, 0.17f, 0.2f, 1f), StripeColor = new(0.23f, 0.24f, 0.28f, 1f);
 
     public static Widget Plated(Widget row, float width, int k)
@@ -365,8 +357,6 @@ internal sealed class OptEditor
         return new Plate(row) { Width = width, Padding = new Vector2(PlatePad, 0.025f), Align = Align.Start, Color = k % 2 == 1 ? StripeColor : PlateColor };
     }
 
-    // 数値の値の欄: すばやく 2 回押すと字を打ち込む欄になる (Enter か欄の外を押すと決める・Esc でやめる)。
-    // 打った数は範囲の中のいちばん近い、± で選べる値に寄せる (全角・単位付きでもよい)
     private void Typable(MenuOpt opt, Label val, float h)
     {
         if (!opt.Numeric) return;
@@ -399,7 +389,6 @@ internal sealed class OptEditor
         var go = field.Build(t.transform.parent, ctx, w, out _);
         go.transform.localPosition = t.transform.localPosition + new Vector3(0f, 0f, -0.05f);
         UiScreen.Order(go.transform, t.sortingOrder + 1);
-        // スクロール欄の中なら、欄の外へはみ出さないよう行と同じく切り抜く
         if (label.ClickMask) ScrollView.Masked(go.transform);
         e.Field = field;
         e.Go = go;
@@ -411,7 +400,6 @@ internal sealed class OptEditor
         field.Focus();
     }
 
-    // 打ち込む欄を閉じる。commit なら打った数を値にする (欄が見えなくなった時はやめる)
     internal static void EndInput(bool commit)
     {
         var e = _typing;
@@ -433,7 +421,6 @@ internal sealed class OptEditor
         else e.Editor.Refresh();
     }
 
-    // 打ち込み中か (設定画面を閉じる Esc は、欄をやめるだけにする)
     internal static bool IsTyping => _typing != null;
 
     private void Typed(MenuOpt opt, string input)
@@ -455,7 +442,6 @@ internal sealed class OptEditor
 
     private static readonly bool Touch = OperatingSystem.IsAndroid();
 
-    // 項目に長い説明がある時だけ、名前の後ろに「?」の箱。PC は当てると・スマホは押すと札が出る
     private static Button InfoButton(MenuOpt opt)
     {
         if (!opt.HasDetail) return null;
@@ -485,31 +471,24 @@ internal sealed class OptEditor
         return b;
     }
 
-    // 今カーソルを当てている「?」の項目 (右クリックで役職の説明をチャットに出すため)
     private static (MenuOpt opt, Button button) _infoHover;
 
-    // 毎フレーム: 役職の「?」に当てている間の右クリック = その役職の説明と今の設定を、システムメッセージで自分にだけ出す
-    // (左クリック・当てた時の札はそのまま)
     internal static void Tick()
     {
         var (opt, b) = _infoHover;
         if (opt == null || !Input.GetMouseButtonDown(1)) return;
-        // 頁を作り直して「?」が消えた後に残った印では出さない
         if (b == null || !b.BackRenderer || !b.BackRenderer.gameObject.activeInHierarchy) { _infoHover = default; return; }
         if (opt.Item == null || !Enum.TryParse(opt.Item.Name, true, out TownOfHostL.Roles.Core.CustomRoles role) || !Enum.IsDefined(typeof(TownOfHostL.Roles.Core.CustomRoles), role))
         {
-            // 役職でない設定: 札と同じ詳しい説明を、チャットに自分にだけ出す (札が消えた後も読み返せるように)
             var detail = opt.Detail();
             if (!string.IsNullOrEmpty(detail)) TownOfHostL.Modules.HostNote.PostSystem(Translator.GetString("SettingDetail.ChatTitle"), detail);
             return;
         }
-        // 役職: 役職のカードの「?」と同じく、ホストは部屋の全員へ・ほかは自分にだけ (連打は間をあける)
         Modules.RoleShare.Post(role);
     }
 
     private static readonly Color InfoColor = new(0.55f, 0.8f, 1f, 1f);
 
-    // 既定へ戻すボタン (既定の時は暗く、押しても何もしない)。既定を持たない項目には付けない
     private Button ResetButton(MenuOpt opt) =>
         opt.HasDefault ? new Button(Translator.GetString("SettingsUI.Reset"), () => Reset(opt), 1.15f) { Size = new Vector2(ResetW, RowH - 0.04f), Color = opt.Changed ? ChangedColor : Dim } : null;
 
@@ -536,7 +515,6 @@ internal sealed class OptEditor
         Step(opt, delta);
         if (opt.Index != before) OptHistory.Push(opt, before);
         Edited(opt);
-        // 子を選ぶ画面で選ぶ設定は、ON にしたらそのまま選ぶ画面を開く
         if (opt.Item?.PickToggles != null && before == 0 && opt.Index != 0) RolePickMenu.OpenToggles(opt, Picked);
     }
 
@@ -547,7 +525,6 @@ internal sealed class OptEditor
         Refresh();
     }
 
-    // 出る行が変わったか (外から値が変わった後の比べ直しにも使う)
     internal bool ShownChanged()
     {
         if (_shown == null) return false;
@@ -561,7 +538,6 @@ internal sealed class OptEditor
         return changed;
     }
 
-    // 並んでいる行の字を今の値に (外から値を変えた後も)
     public void Refresh()
     {
         foreach (var (opt, name, value, check, minus, plus, reset) in _rows)
@@ -570,7 +546,7 @@ internal sealed class OptEditor
             bool changed = opt.Changed;
             reset?.SetColor(changed ? ChangedColor : Dim);
             var nt = name.Built;
-            string ns = NameText(opt, _labels.TryGetValue(name, out var lb) ? lb : null);
+            string ns = NameText(opt, _labels.TryGetValue(name, out var lb) ? opt.Item?.funcOptionName != null ? opt.PlainLabel : lb : null);
             if (nt && ns != name.Content) { name.Content = ns; nt.text = ns; }
             if (check != null)
             {
@@ -578,15 +554,12 @@ internal sealed class OptEditor
                 continue;
             }
             value.SetText(opt.Display());
-            // 数値は端で止まるので、それ以上動かない側を暗くする
             minus?.SetColor(opt.WrapsAround || opt.Index > 0 ? Color.white : Dim);
             plus?.SetColor(opt.WrapsAround || opt.Index < opt.Count - 1 ? Color.white : Dim);
         }
     }
 }
 
-// 設定の値の取り消しの履歴。複数の頁が同じ項目を編集できるので 1 か所に持つ。
-// 1 回の操作 (行の 1 押し・まとめて変える) が 1 段
 internal static class OptHistory
 {
     private const int Max = 50;
@@ -602,11 +575,9 @@ internal static class OptHistory
         _lastAt = -100f;
     }
 
-    // 変える前の番号を積む。BeginGroup と EndGroup の間は 1 段にまとめる
     public static void Push(MenuOpt opt, int before)
     {
         if (_group != null) { _group.Add((opt, before)); return; }
-        // 同じ項目を続けて動かした分 (± の長押し・連打) は 1 段にまとめ、最初の値へ戻す
         float now = Time.unscaledTime;
         bool same = Steps.Count > 0 && Steps[^1].Count == 1 && Steps[^1][0].opt == opt && now - _lastAt < MergeSeconds;
         _lastAt = now;
@@ -632,7 +603,6 @@ internal static class OptHistory
         Steps.Add(step);
     }
 
-    // 最後の 1 段を戻す。戻した項目を返す (無ければ空)
     public static List<MenuOpt> Undo()
     {
         var done = new List<MenuOpt>();

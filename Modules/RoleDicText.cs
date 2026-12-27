@@ -9,12 +9,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// サイトの役職辞典で直した文を、ゲームの役職辞典の窓にも出す (鯖の GET /roledic。直した所だけが入っている)。
-/// ・直すのは決めた人が Discord の bot の DM で (/roleedit)。日本語の文なので、ゲームが日本語の時だけ使う
-/// ・自分で「文の書き換え」をした文があれば、そちらを優先する
-/// ・窓を開いた時に読み直す (1 分に 1 回まで)。前に読んだ物は TOHL_DATA/roledic.json に置き、鯖につながらない時も出す
-/// </summary>
 public static class RoleDicText
 {
     private const string Tag = "RoleDicText";
@@ -27,7 +21,6 @@ public static class RoleDicText
     static string last;
     static DateTime nextLoad;
 
-    /// <summary>読み直す。中身が変わったら TakeChanged が 1 回だけ true になる</summary>
     public static void Refresh()
     {
         if (!BugReport.SendsToDeveloper || loading || DateTime.UtcNow < nextLoad) return;
@@ -72,11 +65,8 @@ public static class RoleDicText
     static Entry Of(CustomRoles role) => map is { Count: > 0 } m && Translator.EditLang == SupportedLangs.Japanese && m.TryGetValue(role.ToString(), out var e) ? e : null;
     static bool Mine(string key) => Translator.IsChanged(key, SupportedLangs.Japanese);
 
-    /// <summary>直した一言。直していなければ null</summary>
     public static string Summary(CustomRoles role) => Of(role)?.S is { } s && !Mine(role + "Info") ? Format(s) : null;
-    /// <summary>直した説明。直していなければ null</summary>
     public static string Detail(CustomRoles role, string key) => Of(role)?.L is { } s && !Mine(key) ? Format(s) : null;
-    /// <summary>コツ・補足。無ければ null</summary>
     public static string Tips(CustomRoles role) => Of(role)?.X is { Length: > 0 } s ? Format(s) : null;
 
     static readonly Regex Image = new(@"!\[[^\]\n]*\]\([0-9a-f]{24}\.\w+\)", RegexOptions.Compiled);
@@ -89,8 +79,6 @@ public static class RoleDicText
     static readonly Regex Item = new(@"^([ \t]*)[-*][ \t]+", RegexOptions.Compiled | RegexOptions.Multiline);
     static readonly Regex Marks = new(@"__|~~|\|\||`", RegexOptions.Compiled);
 
-    // サイトの印 (見出し・箇条書き・太字・リンク・画像) を、役職辞典の窓で使える形にする。
-    // 書いた人の < はタグとして読まれないように全角にする
     static string Format(string s)
     {
         s = s.Replace("<", "＜").Replace("\\n", "\n");

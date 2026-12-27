@@ -9,9 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// 時限爆弾魔: キルの代わりに相手へ時限爆弾を付ける。決めた秒数が経つと爆発し、付けられた人 (と周りの人) が死ぬ。
-// 設定で、近づいた人へ爆弾が移る・付けられた人に残りの秒が見える・会議を挟んだ時の扱いなどを決められる。
-// 爆弾を使い切った後と、ダブルクリック (設定) は普通のキル。
 public sealed class TimeBomber : RoleBase, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -70,7 +67,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
         TimeBomberShowBombArt,
     }
 
-    /// <summary>会議が始まった時の爆弾: 消える / 会議の後に続きから / 会議の後に爆発</summary>
     private static readonly string[] MeetingModes = { "TimeBomberMeeting.Vanish", "TimeBomberMeeting.Continue", "TimeBomberMeeting.Explode" };
     private const int MeetingVanish = 0, MeetingContinue = 1, MeetingExplode = 2;
 
@@ -80,7 +76,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
         OptionFuse = FloatOptionItem.Create(RoleInfo, OptionName.TimeBomberFuse, new(3f, 120f, 1f), 15f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // 0 = 付けられた人だけ
         OptionRadius = FloatOptionItem.Create(RoleInfo, OptionName.TimeBomberRadius, new(0f, 5f, 0.25f), 1f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionHitsImpostors = BooleanOptionItem.Create(RoleInfo, OptionName.TimeBomberHitsImpostors, false, false, OptionRadius);
@@ -98,19 +93,14 @@ public sealed class TimeBomber : RoleBase, IImpostor
         OptionPassLock = FloatOptionItem.Create(RoleInfo, OptionName.TimeBomberPassLock, new(0f, 15f, 0.5f), 3f, false, OptionPass)
             .SetValueFormat(OptionFormat.Seconds);
         OptionMeeting = StringOptionItem.Create(RoleInfo, OptionName.TimeBomberMeeting, MeetingModes, MeetingVanish, false);
-        // 爆発の直前のこの秒数だけ、全員に「爆発まで N!!」を見せる (0 = 見せない)
         OptionWarnAll = FloatOptionItem.Create(RoleInfo, OptionName.TimeBomberWarnAll, new(0f, 10f, 1f), 3f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // 爆弾を付けた時 (爆弾魔にだけ)・移った時 (全員) に、爆弾のドット絵を出す
         OptionShowBombArt = BooleanOptionItem.Create(RoleInfo, OptionName.TimeBomberShowBombArt, true, false);
     }
 
     private int bombsLeft;
-    /// <summary>爆弾を持っている人 → 爆発までの残り秒</summary>
     private readonly Dictionary<byte, float> bombs = new();
-    /// <summary>爆弾が移った人 → もう移らない残り秒</summary>
     private readonly Dictionary<byte, float> passLock = new();
-    /// <summary>名前に出す残り秒 (整数が変わった時だけ表示を直す)</summary>
     private readonly Dictionary<byte, int> shownSeconds = new();
 
     public override void Add()
@@ -173,7 +163,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
             }
             bombs[id] = remain;
 
-            // 近づいた人へ移る (移った直後の人はしばらく移さない)
             if (OptionPass.GetBool() && !passLock.ContainsKey(id))
             {
                 var dist = OptionPassDistance.GetFloat();
@@ -203,14 +192,12 @@ public sealed class TimeBomber : RoleBase, IImpostor
             if (!shownSeconds.TryGetValue(id, out var shown) || shown != sec)
             {
                 shownSeconds[id] = sec;
-                // 最後の数秒は全員に見せるので、全員の表示を直す
                 if (sec <= OptionWarnAll.GetFloat()) Utils.NotifyRoles(ForceLoop: true);
                 else NotifyWatchers(holder);
             }
         }
     }
 
-    /// <summary>残り秒が見える人 (本人・付けられた人・仲間) の表示を直す</summary>
     private void NotifyWatchers(PlayerControl holder)
     {
         Utils.NotifyRoles(SpecifySeer: Player);
@@ -257,7 +244,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
     public override void AfterMeetingTasks()
     {
         if (OptionMeeting.GetValue() != MeetingExplode || bombs.Count == 0) return;
-        // 会議の後に、爆弾を持ったままの人がまとめて爆発する (追放された人は除く)
         var ids = new List<byte>();
         foreach (var id in bombs.Keys)
         {
@@ -279,7 +265,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
         return Badge(left);
     }
 
-    /// <summary>仲間のインポスターにも、爆弾を持った人の残り秒を見せる</summary>
     private string GetMarkOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting)
     {
         seen ??= seer;
@@ -287,8 +272,6 @@ public sealed class TimeBomber : RoleBase, IImpostor
         return bombs.TryGetValue(seen.PlayerId, out var left) ? Badge(left) : "";
     }
 
-    /// <summary>付けられた人の名前の下に、爆発までの残り秒を出す</summary>
-    /// 最後の数秒 (設定) は、ほかの人にも爆弾を持った人の名前の下に「爆発まで N!!」を見せる。秒ごとに赤と白で点滅させる
     private string GetLowerTextOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {
         seen ??= seer;

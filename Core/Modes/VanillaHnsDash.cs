@@ -8,12 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼの足の速さの決まり。
-/// 全力疾走: 隠れる側がペットをかわいがると少しの間速くなり、その後は息切れで遅くなる。
-/// 次に走れるまでの時間は、鬼の近くにいるほど早く進む (危ない所にいた人ほど多く走れる)。
-/// 最後の 1 人: 捕まっていない隠れる側が 1 人になったら、その人が速くなる。
-/// </summary>
 public static class VanillaHnsDash
 {
     private const float NearRange = 5f;
@@ -46,18 +40,15 @@ public static class VanillaHnsDash
         mostHiders = 0;
     }
 
-    /// <summary>ペットで走れる人か。ペットの能力を持つ役職の人は、その能力を使う。</summary>
     public static bool CanDash(PlayerControl pc)
         => Enabled && VanillaHnsRoleSwap.IsLivingHider(pc)
            && VanillaHideAndSeekRoles.RoleOf(pc.PlayerId) is not (CustomRoles.HASPortalMaker or CustomRoles.HASMimic);
 
-    /// <summary>次の全力疾走をすぐ使えるようにする (凍った人を助けた褒美)。走っている間と息切れの間は効かない。</summary>
     internal static void Refill(byte id)
     {
         if (runners.TryGetValue(id, out var r) && r.State == State.Charging) runners.Remove(id);
     }
 
-    /// <summary>ペットをかわいがった時 (ホストのみ)。</summary>
     internal static void OnPet(PlayerControl pc)
     {
         if (!CanDash(pc) || VanillaHnsFreeze.IsFrozen(pc.PlayerId) || !GameManager.Instance || !GameManager.Instance.GameHasStarted) return;
@@ -96,7 +87,6 @@ public static class VanillaHnsDash
                 VanillaHnsSpeed.Clear(id, Why);
                 continue;
             }
-            // 凍っている人の「助けを待つ」の知らせは消さない
             bool frozen = VanillaHnsFreeze.IsFrozen(id);
             bool near = r.State == State.Charging && !frozen
                 && seekers.Any(s => Vector2.Distance(s.transform.position, pc.transform.position) <= NearRange);
@@ -128,7 +118,6 @@ public static class VanillaHnsDash
         if (LastSpeed <= 1f) return;
         var free = Players.All.Where(VanillaHnsFreeze.IsFreeHider).ToList();
         mostHiders = Math.Max(mostHiders, free.Count);
-        // 鬼ごっこは隠れる側の数が変わらない
         byte? now = free.Count == 1 && mostHiders > 1 && !VanillaHnsCatch.Tag ? free[0].PlayerId : null;
         if (now == last) return;
         if (last is { } before) VanillaHnsSpeed.Clear(before, WhyLast);

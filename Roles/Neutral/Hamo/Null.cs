@@ -7,17 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ===== ヌル (Null) =====
-// イントロ：1-1=0
-// 陣営：ニュートラル / 置き換え：エンジニア (ベントのクールのゲージで、フェーズの残り時間を見せる)
-//
-// 2 段階の勝ち方を持つ第三陣営。
-// フェーズ1: 誰かが近くにいる時間が合わせて決めた秒数 (既定 100 秒) になると、フェーズ2 へ。
-// フェーズ2: 誰も近くにいない時間が合わせて決めた秒数 (既定 100 秒) になると、条件達成 (見た目はクルーメイトになる)。
-// 条件を達成して生きていれば、試合の終わりに勝つ (単独勝利の優先度で、単独か追加勝利かが決まる)。
-//
-// 時間の数えとフェーズの判定はホストだけが行う。
-// ゲージ: 本編のクールは一度送ると現実の時間で減り続けるので、数えが止まっている間は少しずつ同じ残りを送り直して止めて見せる。
 public sealed class Null : RoleBase, IAdditionalWinner
 {
     // 役職の元: TownOfHost-hamo
@@ -28,7 +17,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
             CustomRoles.Null,
             () => RoleTypes.Engineer,
             CustomRoleTypes.Neutral,
-            // hamo の番号 (56500) はドラキュラが使っているので、隣を使う
             (int)Options.offsetId.Hamo + 56600,
             SetupOptionItem,
             "nul",
@@ -48,7 +36,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
         Phase = 1;
     }
 
-    // 置き換えはゲージを見せるためのエンジニアなので、ベントは使わせない
     public override bool CanClickUseVentButton => false;
 
     public override string GetAbilityButtonText()
@@ -77,18 +64,14 @@ public sealed class Null : RoleBase, IAdditionalWinner
     private readonly float TogetherTimeNeeded;
     private readonly float AloneTimeNeeded;
 
-    // 1 = 誰かと一緒・2 = 誰もいない・3 = 達成
     public int Phase;
     private float TogetherTimer;
     private float AloneTimer;
 
-    // 名前の下の秒を書き直すのは、秒の桁が変わった時だけ
     private int lastShownTogetherSecond = -1;
     private int lastShownAloneSecond = -1;
 
-    // 今数えが進んでいるか (誰かと一緒・ひとりの条件を満たしている)
     private bool _isAdvancing;
-    // 止まっている間のゲージの送り直しを間引く
     private float _stoppedResyncTimer;
     private const float StoppedResyncInterval = 0.5f;
 
@@ -114,7 +97,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
         AURoleOptions.EngineerCooldown = Mathf.Max(remaining, 0.1f);
     }
 
-    // 残りの時間でゲージを送り直す (ホストだけ)
     private void RequestCooldownResync()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -150,7 +132,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
                     Phase = 2;
                     phaseChanged = true;
                     _isAdvancing = false;
-                    // フェーズ1 を抜けた合図に、本人にだけ音を鳴らす
                     RPC.PlaySound(Player.PlayerId, Sounds.TaskComplete);
                 }
             }
@@ -186,7 +167,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
             return;
         }
 
-        // 数えが止まっている間は、本編のクールが勝手に減らないよう少しずつ送り直して止める
         if (!_isAdvancing)
         {
             _stoppedResyncTimer += Time.fixedDeltaTime;
@@ -213,7 +193,6 @@ public sealed class Null : RoleBase, IAdditionalWinner
         return isForHud ? text : $"<size=60%>{text}</size>";
     }
 
-    // フェーズ3 (達成) まで行って生きていれば勝つ
     public bool CheckWin(ref CustomRoles winnerRole)
     {
         if (Player?.IsAlive() != true || Phase != 3) return false;

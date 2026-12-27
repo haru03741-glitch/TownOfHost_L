@@ -12,19 +12,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// サイト (toh-l.nkzk.win) で試合を見返すリプレイを、ホストの手元で記録する。
-/// ・タスクの間は 0.25 秒ごとに全員の位置 (と死んだ・ベントの中・抜けた) を控える
-/// ・キル・会議 (通報した人と死体)・投票・会議のチャット (/ で始まるコマンドは控えない) を時刻つきで控える
-/// ・役職と属性 (恋人の ♥ など) が変わった時 (サイドキックにされた・純愛者に選ばれた など) を控える
-/// ・試合の終わりに、役職の勝ち負けと同じ鯖へ gzip にして送る (RoleStatsUpload の後)。
-///   鯖は、サイトのアカウントに結んだ人が 1 人もいなければ捨て、残した物も参加した (結んだ) 人にだけ見せ、30 日で消す
-/// </summary>
 public static class ReplayRecorder
 {
     private const string Tag = "Replay";
     const float Interval = 0.25f;
-    const int MaxFrames = 4 * 60 * 40;   // 40 分まで
+    const int MaxFrames = 4 * 60 * 40;
     const int MaxChat = 1500;
     const int MaxEvents = 2000;
 
@@ -38,7 +30,6 @@ public static class ReplayRecorder
     static readonly List<Dictionary<string, object>> chat = new();
     static readonly HashSet<byte> killed = new();
     static readonly Dictionary<byte, string> lastRole = new();
-    // サイトの地図に出す部屋の名前 (日本語) と真ん中の位置。最初のこまの時に控える
     static readonly List<Dictionary<string, object>> rooms = new();
     static float startTime, nextFrame, nextRoleCheck;
     static bool active;
@@ -84,7 +75,6 @@ public static class ReplayRecorder
         EnsureSlots();
         if (slots.Count == 0) return;
         if (frameCount == 0) CaptureRooms();
-        // 1 こま: 時刻 (ミリ秒) と、人ごとに x・y (100 倍の整数) と印 (1 死んだ・2 ベントの中・4 抜けた)
         frameWriter.Write((uint)(now * 1000));
         foreach (var s in slots)
         {
@@ -94,7 +84,6 @@ public static class ReplayRecorder
             if (pc == null || pc.Data == null || pc.Data.Disconnected) flags |= 4;
             else
             {
-                // 追放の画面の間は Data.IsDead が全員生存に書き換わっているので、本当の生死も見る
                 if (pc.Data.IsDead || !pc.IsAlive()) flags |= 1;
                 if (pc.inVent) flags |= 2;
             }
@@ -113,14 +102,12 @@ public static class ReplayRecorder
         return (name ?? "").RemoveHtmlTags();
     }
     static string Hex(CustomRoles role) => "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Utils.GetRoleColor(role));
-    /// <summary>名前の横に付く印 (恋人の ♥ など)。印の無い属性は空</summary>
     static string SubMark(CustomRoles sub) => sub switch
     {
         CustomRoles.Lovers => "♥",
         _ => "",
     };
 
-    /// <summary>役職か属性が変わった人を控える (最初の 1 回は全員の最初の役職)</summary>
     static void CheckRoles()
     {
         foreach (var sl in slots)
@@ -164,7 +151,6 @@ public static class ReplayRecorder
         AddEvent(e);
     }
 
-    // 死因 (日本語の表記)。生きていれば null
     static string DeathLabel(PlayerState state)
     {
         try
@@ -188,7 +174,6 @@ public static class ReplayRecorder
         return (name ?? "").RemoveHtmlTags();
     }
 
-    /// <summary>その場所の部屋の名前。部屋の外なら近い部屋の名前。lang が null なら今の言語</summary>
     internal static string RoomAt(Vector2 pos, SupportedLangs? lang = SupportedLangs.Japanese)
     {
         try
@@ -238,7 +223,6 @@ public static class ReplayRecorder
         AddEvent(e);
     }
 
-    /// <summary>投票の結果 (MeetingVoteManager が結果を送る前に呼ぶ)</summary>
     public static void OnVotes(List<MeetingHud.VoterState> states, NetworkedPlayerInfo exiled, bool tie)
     {
         if (!active) return;
@@ -250,7 +234,6 @@ public static class ReplayRecorder
         AddEvent(e);
     }
 
-    /// <summary>会議の間の書き込みを控える (ホストが受けた物と、ホストが打った物)</summary>
     public static void OnChat(PlayerControl sender, string text)
     {
         try
@@ -266,7 +249,6 @@ public static class ReplayRecorder
         catch (Exception ex) { Logger.Exception(ex, Tag); }
     }
 
-    /// <summary>試合の終わりに、送る中身 (gzip を base64 にした物) を作る。記録が無ければ null</summary>
     public static string Build(List<RoleStatsUpload.Entry> entries)
     {
         try

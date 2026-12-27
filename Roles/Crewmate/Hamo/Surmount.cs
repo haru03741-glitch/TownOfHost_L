@@ -50,7 +50,7 @@ public sealed class Surmount : PortedRole
         var type = Trauma.DebuffForTask(ts.CompletedTasksCount, ts.AllTasksCount);
         trauma.ReceiveDebuff(type);
         givenCount++;
-        Player.MarkDirtySettings(); // 自分の視界が戻る
+        Player.MarkDirtySettings();
         return true;
     }
 
@@ -73,11 +73,10 @@ public sealed class Surmount : PortedRole
         if (steps <= 0) return;
         var normal = Main.DefaultCrewmateVision;
         var v = normal;
-        for (int i = 0; i < steps; i++) v *= 0.85f; // 自分が持っているデバフは少しだけ(トラウマに与える分ほど強くはしない)
+        for (int i = 0; i < steps; i++) v *= 0.85f;
         opt.SetFloat(FloatOptionNames.CrewLightMod, Mathf.Max(v, normal * 0.3f));
     }
 
-    // ===== 死亡: トラウマに知らせる =====
     public override void OnMurderPlayerAsTarget(MurderInfo info)
     {
         var trauma = FindTrauma();

@@ -36,7 +36,6 @@ public sealed class Clockworker : PortedRole, IImpostor
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0.5f, 180f, 0.5f), 30f, false).SetValueFormat(OptionFormat.Seconds);
         OptionKillCooldownDecrease = FloatOptionItem.Create(RoleInfo, OptionName.ClockworkerKillCooldownDecrease, new(0.5f, 180f, 0.5f), 5f, false).SetValueFormat(OptionFormat.Seconds);
         OptionMinKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.ClockworkerMinKillCooldown, new(0.5f, 180f, 0.5f), 15f, false).SetValueFormat(OptionFormat.Seconds);
-        // タイマーが0になると課されるタスク(コモン1 / ロング0 / ショート2)
         Options.OverrideTasksData.Create(RoleInfo, RoleInfo.RoleName, tasks: (true, 1, 0, 2));
     }
 
@@ -76,7 +75,7 @@ public sealed class Clockworker : PortedRole, IImpostor
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (!info.DoKill || !info.CanKill) return;
-        timer = timerInitial; // キルしたらタイマーが戻る
+        timer = timerInitial;
     }
 
     protected override void OnTick(float dt)
@@ -101,7 +100,7 @@ public sealed class Clockworker : PortedRole, IImpostor
         tasksDoneInMode = 0;
         Logger.Info("クロックワーカー: タイマー切れ → タスクモード", "Clockworker");
         Player.RpcSetRoleDesync(RoleTypes.Crewmate, Player.GetClientId());
-        Player.Data.RpcSetTasks(Array.Empty<byte>()); // タスクを課す
+        Player.Data.RpcSetTasks(Array.Empty<byte>());
         Player.SyncSettings();
         Utils.SendMessage(GetString("ClockworkerTimeUp"), Player.PlayerId);
         Utils.NotifyRoles(SpecifySeer: Player);
@@ -112,7 +111,6 @@ public sealed class Clockworker : PortedRole, IImpostor
         if (!AmongUsClient.Instance.AmHost || !inTaskMode) return true;
         tasksDoneInMode++;
         if (tasksDoneInMode < TasksNeeded) return true;
-        // タスク完了 → キル能力が戻る(キルクールは明けた状態)
         inTaskMode = false;
         timerInitial += OptionTimerIncrease.GetFloat();
         timer = timerInitial;
@@ -121,7 +119,7 @@ public sealed class Clockworker : PortedRole, IImpostor
         Player.RpcSetRoleDesync(RoleTypes.Impostor, Player.GetClientId());
         Player.ResetKillCooldown();
         Player.SetKillCooldown(0.1f);
-        Player.Data.RpcSetTasks(Array.Empty<byte>()); // タスクを再配布
+        Player.Data.RpcSetTasks(Array.Empty<byte>());
         Utils.NotifyRoles(SpecifySeer: Player);
         return true;
     }

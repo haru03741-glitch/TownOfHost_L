@@ -38,7 +38,6 @@ namespace TownOfHostL
                     if (player.Data.IsDead) return;
                     // ホストの追放の締めから暗転対策の戻しまでは死を送らない (本編の客の追放の締めの頭数の判定より先に届くと暗転しうる)
                     if (AntiBlackout.InRevertWindow) return;
-                    //LateTaskを入れるため、先に死亡判定を入れておく
                     player.Data.IsDead = true;
                     _ = new LateTask(() =>
                     {
@@ -49,7 +48,7 @@ namespace TownOfHostL
                         sender.AutoStartRpc(player.NetTransform.NetId, (byte)RpcCalls.SnapTo)
                                 .Write(num)
                                 .Write(num2)
-                                .Write((ushort)(player.NetTransform.lastSequenceId + 8)) // 本編の SnapTo は位置の後に sequenceId (ushort) を読む
+                                .Write((ushort)(player.NetTransform.lastSequenceId + 8))
                         .EndRpc();
                         sender.AutoStartRpc(player.NetId, (byte)RpcCalls.MurderPlayer)
                                 .WriteNetObject(player)

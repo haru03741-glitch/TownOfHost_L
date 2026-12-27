@@ -6,13 +6,9 @@ using System.Text;
 
 namespace TownOfHostL.Modules;
 
-// 名前とチャットに書けるタグ (色・太字・斜体・下線・取り消し線) を整える。
-// 許すのは見た目を飾るタグだけ。大きさ・位置・行・透明・絵・フォントのタグは、名前を消す・ほかの表示を崩す・
-// 他人やお知らせになりすますのに使えるので捨てる。色は不透明に直し、開いたままのタグは最後に閉じる
-// (名前の後ろに役職などの字が続いても染まらないように)。閉じる相手のいない閉じタグも捨てる
 internal static class RichText
 {
-    public const int MaxNameRaw = 120; // タグ込みの名前の長さの上限 (名前はホストが全員へ配るので抑える)
+    public const int MaxNameRaw = 120;
     private const int MaxTags = 16;
     private const int MaxDepth = 8;
 
@@ -22,7 +18,6 @@ internal static class RichText
         ["orange"] = "FF8000", ["purple"] = "A020F0", ["black"] = "000000", ["white"] = "FFFFFF",
     };
 
-    // 名前: タグを整え、制御文字・書式文字 (改行・ゼロ幅・向きの切り替えなど) と裸の < > を除く
     public static string Name(string s)
     {
         var sb = new StringBuilder();
@@ -31,8 +26,6 @@ internal static class RichText
         return Clean(sb.ToString().Trim(), name: true);
     }
 
-    // チャット: タグを整える。見える字に [ がある文はタグを全部外す
-    // ([…] の形の色付きの見出しに似せて、お知らせなどになりすませないように)
     public static string Chat(string s)
     {
         string t = Clean(s, name: false);
@@ -40,7 +33,6 @@ internal static class RichText
         return v.IndexOf('[') >= 0 ? v : t;
     }
 
-    // 許すタグが 1 つでもあるか (無ければ本編の送信のままでよい)
     public static bool HasTag(string s)
     {
         if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return false;
@@ -48,7 +40,6 @@ internal static class RichText
         return t.Length != Visible(t).Length;
     }
 
-    // 見える字だけ (長さ・同じ名前・禁止語の判定に使う)。整えた後の文に使う (整える前の文では、外したタグの前後が繋がって組み上がることがある)
     public static string Visible(string s)
     {
         if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s ?? "";
@@ -61,7 +52,6 @@ internal static class RichText
         return sb.ToString();
     }
 
-    // i の < に対応する > の位置。次の < より前に > が無ければ -1 (タグでない裸の <)
     private static int TagEnd(string s, int i)
     {
         for (int j = i + 1; j < s.Length; j++)
@@ -76,7 +66,7 @@ internal static class RichText
     {
         if (string.IsNullOrEmpty(s)) return "";
         var sb = new StringBuilder(s.Length + 16);
-        var open = new List<string>(); // 開いているタグ ("b" / "color" など)
+        var open = new List<string>();
         int tags = 0;
         for (int i = 0; i < s.Length; i++)
         {
@@ -84,8 +74,6 @@ internal static class RichText
             if (c == '>') { if (!name) sb.Append(c); continue; }
             if (c != '<') { sb.Append(c); continue; }
             int end = TagEnd(s, i);
-            // タグにならない裸の < (「<3」など) はチャットでは本編と同じく残す。名前は後ろに字が続くので除く。
-            // 後ろに > がある時は全角にする (間の許さないタグを外すと < と > が繋がって、外したタグが組み上がるので)
             if (end < 0) { if (!name) sb.Append(s.IndexOf('>', i + 1) >= 0 ? '＜' : c); continue; }
             string body = s.Substring(i + 1, end - i - 1).Trim();
             i = end;
@@ -117,7 +105,6 @@ internal static class RichText
         return b is "b" or "i" or "u" or "s" or "color" ? b : null;
     }
 
-    // 許すタグなら整えた形を返す (opened = 閉じる時の名前)。許さないタグは null
     private static string OpenTag(string body, out string opened)
     {
         opened = null;
@@ -134,7 +121,6 @@ internal static class RichText
         return $"<#{hex}>";
     }
 
-    // 色を #RRGGBB に直す (透明度は捨てて不透明にする)
     private static bool TryColor(string v, out string hex)
     {
         hex = null;

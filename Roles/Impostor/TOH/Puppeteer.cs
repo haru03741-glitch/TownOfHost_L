@@ -30,9 +30,6 @@ public sealed class Puppeteer : RoleBase, IImpostor
 
         Holdings.Subscribe(CustomRoleManager.OnFixedUpdateOthers, OnFixedUpdateOthers);
     }
-    /// <summary>
-    /// Key: ターゲットのPlayerId, Value: パペッティア
-    /// </summary>
     private static OptionItem OptionKillCooldown, OptionPuppetDelay;
     enum OptionName { PuppeteerPuppetCool }
     private static void SetupOptionItem()
@@ -44,11 +41,9 @@ public sealed class Puppeteer : RoleBase, IImpostor
     public float CalculateKillCooldown() => RoleKillCooldown.Get(OptionKillCooldown);
 
     private static Dictionary<byte, Puppeteer> Puppets = new(15);
-    // 操り始めた時刻 (すぐにはキルさせない設定で使う)
     private static readonly Dictionary<byte, float> PuppetSince = new();
     public override bool NeedsSeenNames => true;
 
-    // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init() => Puppets.Clear();
     public override void OnDestroy()
@@ -57,7 +52,6 @@ public sealed class Puppeteer : RoleBase, IImpostor
             Puppets.Remove(targetId);
     }
 
-    // 人形にするのはキルでないので、守りより前に振り分ける (人形にした人の守りを使わせない。守りは人形が殺す人で通す)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (info.IsSuicide) return true;
@@ -88,7 +82,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
         }
         else if (UnityEngine.Time.time - PuppetSince.GetValueOrDefault(puppet.PlayerId) >= OptionPuppetDelay.GetFloat())
         {
-            var puppetPos = puppet.transform.position;//puppetの位置
+            var puppetPos = puppet.transform.position;
             Dictionary<PlayerControl, float> targetDistance = new();
             foreach (var pc in Main.AllAlivePlayerControls.ToArray())
             {
@@ -100,13 +94,12 @@ public sealed class Puppeteer : RoleBase, IImpostor
             }
             if (targetDistance.Keys.Count <= 0) return;
 
-            var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();//一番値が小さい
+            var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();
             var target = min.Key;
             if (!GameManager.Instance) return;
             var KillRange = GameManager.Instance.LogicOptions.GetKillDistance();
             if (min.Value <= KillRange && puppet.CanMove && target.CanMove)
             {
-                // 人形のキルも相手の守りを通す。守られても人形は 1 回で解ける (毎フレーム守りを使わせない)
                 if (Kill.Attempt(puppet, target, realKiller: Player))
                     RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
                 Utils.MarkEveryoneDirtySettings();
@@ -117,10 +110,8 @@ public sealed class Puppeteer : RoleBase, IImpostor
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool _ = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
-        // 自分の人形だけに付ける (パペッティアが 2 人いても、相手の人形には付けない)
         if (!Puppets.TryGetValue(seen.PlayerId, out var owner) || owner != this) return "";
 
         return Utils.ColorString(RoleInfo.RoleColor, "◆");

@@ -33,15 +33,11 @@ namespace TownOfHostL
             InfoPopup.name = "InfoPopup";
             InfoPopup.TextAreaTMP.GetComponent<RectTransform>().sizeDelta = new(2.5f, 2f);
 #if ANDROID
-            // スマホではランチャーが目録から更新を配る。ここで落とすと PC 用の DLL でランチャーの置いた物を上書きしてしまう
             isChecked = true;
 #endif
-            // 手元の版は、公開中の版で上書きしないように問い合わせない
             if (Main.IsPrivateBuild && Main.BetaBuildURL.Value == "") isChecked = true;
-            // 問い合わせはメインスレッドで待たず、終わったらメニューの LateUpdate で読んでボタンへ反映する
             if (!isChecked && checkTask == null)
             {
-                // 設定と本編の値はメインスレッドで読んでから渡す (問い合わせはスレッドプールで動く)
                 checkBetaUrl = Main.BetaBuildURL.Value;
                 checkPlatform = Constants.GetPlatformType();
                 isChecked = true;
@@ -88,7 +84,6 @@ namespace TownOfHostL
             button.Label.SetText($"<b>{string.Format(GetString("ModUpdate.Button"), $"<color=#fff27a>{latestTitle}</color>")}</b>\n<size=58%><color=#e8fff0>{GetString("ModUpdate.Sub")}</color></size>");
         }
 #if DEBUG
-        /// <summary>試験用: 更新があることにしてボタンを出す (DevBridge の showupdate)</summary>
         public static void DebugShowUpdate(string title)
         {
             hasUpdate = true;
@@ -96,23 +91,19 @@ namespace TownOfHostL
             ShowUpdateButton();
         }
 #endif
-        /// <summary>更新のボタンを少しだけ大きくしたり戻したりして、目に入るようにする</summary>
         private static void PulseUpdateButton()
         {
             var button = MainMenuManagerPatch.UpdateButton;
             bool shown = !Templates.SimpleButton.IsNullOrDestroyed(button) && button.Button.gameObject.activeSelf;
-            // 同じ場所のあいさつは、ボタンが出ている間だけ隠す
             if (CredentialsPatch.Greeting && CredentialsPatch.Greeting.gameObject.activeSelf == shown) CredentialsPatch.Greeting.gameObject.SetActive(!shown);
             if (!shown) return;
             float s = 1f + 0.035f * Mathf.Sin(Time.time * 3.2f);
             button.Button.transform.localScale = new Vector3(s, s, 1f);
         }
-        // スレッドプールで動く。管理コードだけを使う (il2cpp・Unity・ログ・翻訳は触らない)
         internal static async Task<(string Body, string Error)> FetchRelease(string url)
         {
             try
             {
-                // GitHub に届かない時に、更新の有無が決まらないまま長く待たないよう短く切る
                 using HttpClient client = new() { Timeout = TimeSpan.FromSeconds(5) };
                 client.DefaultRequestHeaders.Add("User-Agent", "TownOfHost Updater");
                 using var response = await client.GetAsync(new Uri(url), HttpCompletionOption.ResponseContentRead).ConfigureAwait(false);
@@ -125,7 +116,6 @@ namespace TownOfHostL
             }
         }
 
-        // メインスレッドで、取ってきた中身を読む
         internal static bool CheckRelease(string result, string error, bool beta, Platforms platform)
         {
             if (result == null)
@@ -184,10 +174,8 @@ namespace TownOfHostL
         public static void StartUpdate(string url)
         {
             ShowPopup(GetString("updatePleaseWait"));
-            // ダウンロードは裏のスレッドで、終わりの知らせはメニューの LateUpdate で出す
             string current = Assembly.GetExecutingAssembly().Location;
             string version = latestVersion?.ToString();
-            // BepInEx 一式も新しいバージョンの物に揃える。揃えられなくても、次の起動でやり直す
             bool sync = checkBetaUrl == "" && version != null && Modules.PackageSync.Supported(out _);
 #if DEBUG
             sync = false;
@@ -221,7 +209,6 @@ namespace TownOfHostL
             }
             return;
         }
-        // スレッドプールで動く。管理コードだけを使う
         private static async Task<bool> DownloadDLL(string url, string current)
         {
             string path = Path.Combine(Path.GetDirectoryName(current), "TownOfHost_L.dll");
@@ -232,14 +219,12 @@ namespace TownOfHostL
                 using var response = await client.GetAsync(url).ConfigureAwait(false);
                 if (response.IsSuccessStatusCode)
                 {
-                    // 途中で切れた時に壊れた DLL が plugins に残らないよう、別名に書き終えてから置き換える
                     using (var content = response.Content)
                     using (var stream = content.ReadAsStream())
                     using (var file = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
                     {
                         stream.CopyTo(file);
                     }
-                    // 動いている DLL は、新しい物を取り終えてから退避する (取れなかった時に MOD の無い状態で残さない)
                     File.Move(current, backup, true);
                     try { File.Move(tempPath, path, true); }
                     catch
@@ -258,11 +243,8 @@ namespace TownOfHostL
             }
             return false;
         }
-        // 更新の知らせの最中は重ねない
         public static bool CanShowNotice => downloadTask == null && InfoPopup && !InfoPopup.gameObject.activeSelf;
-        // 運営からのお知らせ: 下のボタンを「閉じる」にして、押したら小窓を消す
         public static void ShowNotice(string message) => ShowNotice(message, GetString("Notice.Close"), null);
-        // 下のボタンの字と押した時の動きを選べる知らせ (動きが無ければ閉じるだけ)
         public static void ShowNotice(string message, string buttonText, Action onClick)
         {
             ShowPopup(message);

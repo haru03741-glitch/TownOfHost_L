@@ -83,12 +83,10 @@ public sealed class Scavenger : RoleBase, IImpostor, IDissolvingKiller
         return Utils.ColorString(limitCount > 0 ? Palette.ImpostorRed : Color.gray, $"[{limitCount}]");
     }
 
-    // Limit-ON
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         if (!Is(info.AttemptKiller) || info.IsSuicide) return;
         if (!IsEatUpKillLimit || limitCount <= 0) return;
-        // 守りで止まるキルは 1 回押しにしない (遅れて走る特殊キルは守りを通らないので、相手が死んでしまう)
         if (!info.CanKill || info.CheckHasGuard()) return;
 
         (var killer, var target) = info.AttemptTuple;
@@ -107,7 +105,6 @@ public sealed class Scavenger : RoleBase, IImpostor, IDissolvingKiller
             EatUpKill(killer, target);
         });
     }
-    // Limit-OFF
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
@@ -117,10 +114,8 @@ public sealed class Scavenger : RoleBase, IImpostor, IDissolvingKiller
         EatUpKill(killer, target);
     }
 
-    // 1 回押しのキルで食べる時だけ (回数つきの時は、2 回押しの食べるキルで送る)
     public bool DissolvesBody(PlayerControl target) => !IsEatUpKillLimit && DissolvesEaten(target);
 
-    // 食べた死体を溶かして消すか (ベイトの死体は通報させるので消さない)
     private static bool DissolvesEaten(PlayerControl target)
         => EraseBody && DissolveBody && (IgnoreBait || !target.Is(CustomRoles.Bait));
 
@@ -130,12 +125,11 @@ public sealed class Scavenger : RoleBase, IImpostor, IDissolvingKiller
         {
             Logger.Info($"{target.GetNameWithRole()}：ベイトキルなので通報される", "Scavenger");
         }
-        else //ベイトじゃない又はベイト無効など
+        else
         {
-            if (target.Is(CustomRoles.Bait)) Bait.BaitKillPlayer = null; //ベイトマーク取り消し
+            if (target.Is(CustomRoles.Bait)) Bait.BaitKillPlayer = null;
             ReportDeadBodyPatch.CannotReportByDeadBodyList.Add(target.PlayerId);
             Logger.Info($"{target.GetNameWithRole()}：通報できない死体", "Scavenger");
-            // 死体そのものも消す (通報できない印は、消し終わるまでの間と、覆いの下の死体の通報を止めるために残す)
             if (EraseBody) Modules.DeadBodyEraser.EraseAfterKill(target.PlayerId);
         }
     }

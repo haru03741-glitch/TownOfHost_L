@@ -7,13 +7,7 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ===== レジェンドスター (LegendStar) =====
 // From: TownOfHost_hamo
-// イントロ：それは伝説へと変わっていく
-// 陣営：クルーメイト / 置き換え：クルーメイト
-//
-// 死亡すると、自分がレジェンドスターだったことと、その時点までに死亡した全プレイヤーの役職が
-// 全員に公開される。
 public sealed class LegendStar : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -55,7 +49,6 @@ public sealed class LegendStar : PortedRole
         Reveal
     }
 
-    // 自分の死亡を検知して公開処理を行う (通常killフロー/追放/その他の死因すべてに対応するためポーリング)
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -85,7 +78,6 @@ public sealed class LegendStar : PortedRole
         Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} (LegendStar) died: revealed all dead players' roles", "LegendStar");
     }
 
-    // 自分の名前欄にレジェンドスターだったと分かる表示 (死亡後のみ)
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;

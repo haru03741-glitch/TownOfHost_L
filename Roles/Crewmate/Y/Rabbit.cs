@@ -44,7 +44,6 @@ public sealed class Rabbit : RoleBase
         }
     }
 
-    // 2 人目のラビットで 1 人目の一巡目の完了を消さないよう試合の始めにだけ空にする
     [GameModuleInitializer]
     public static void Init() => taskFinish.Clear();
 
@@ -84,7 +83,7 @@ public sealed class Rabbit : RoleBase
     {
         if (!Player.IsAlive()) return true;
 
-        if (!IsFinish(Player)) //一巡目タスク未コンプ
+        if (!IsFinish(Player))
         {
             if (!(MyTaskState.CompletedTasksCount >= TaskTrigger || IsTaskFinished))
             {
@@ -94,13 +93,12 @@ public sealed class Rabbit : RoleBase
         }
 
         var Impostors = Main.AllAlivePlayerControls.Where(pc=>pc.Is(CustomRoleTypes.Impostor)).ToArray();
-        // 生きたインポスターがいない時は矢印を出さない (タスクの配り直しは下で必ずする)
         if (Impostors.Length > 0) ShowArrowTo(Impostors[IRandom.Instance.Next(Impostors.Length)]);
 
-        if (IsTaskFinished) //タスク全完了時にリセット
+        if (IsTaskFinished)
         {
             MyTaskState.AllTasksCount += NumLongTasks + NumShortTasks;
-            Player.Data.RpcSetTasks(Array.Empty<byte>()); //タスクを再配布
+            Player.Data.RpcSetTasks(Array.Empty<byte>());
             Player.SyncSettings();
         }
         return true;
@@ -115,10 +113,6 @@ public sealed class Rabbit : RoleBase
         }
         else
         {
-            //-22.5～22.5度を0とするindexに変換
-            // 下が0度、左側が+180まで右側が-180まで
-            // 180度足すことで上が0度の時計回り
-            // 45度単位のindexにするため45/2を加算
             var angle = Vector3.SignedAngle(Vector3.down, dir, Vector3.back) + 180 + 22.5;
             index = ((int)(angle / 45)) % 8;
         }
@@ -134,9 +128,7 @@ public sealed class Rabbit : RoleBase
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
-        //seerおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen) || isForMeeting) return string.Empty;
 
         return showArrow.Length == 0 ? string.Empty : showArrow.Color(RoleInfo.RoleColor);

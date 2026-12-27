@@ -6,14 +6,11 @@ namespace TownOfHostL
     public interface IRandom
     {
         public int Next(int maxValue);
-        /// <summary>minValue以上maxValue未満の乱数を生成します。</summary>
         public int Next(int minValue, int maxValue);
 
-        // == static ==
-        // IRandomを実装するクラスのリスト
         public static Dictionary<int, Type> randomTypes = new()
         {
-            { 0, typeof(NetRandomWrapper) }, //Default
+            { 0, typeof(NetRandomWrapper) },
             { 1, typeof(NetRandomWrapper) },
             { 2, typeof(HashRandomWrapper) },
             { 3, typeof(Xorshift) },
@@ -31,7 +28,6 @@ namespace TownOfHostL
         {
             if (randomTypes.TryGetValue(id, out var type))
             {
-                // 現在のインスタンスがnull または 現在のインスタンスの型が指定typeと一致しない
                 if (Instance == null || Instance.GetType() != type)
                 {
                     Instance = Activator.CreateInstance(type) as IRandom ?? Instance;

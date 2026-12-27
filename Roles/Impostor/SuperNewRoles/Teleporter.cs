@@ -124,7 +124,7 @@ public sealed class Teleporter : PortedRole, IImpostor, IUsePhantomButton
     private void OnPetUsed()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        if (UnityEngine.Time.time < petReadyAt) return; // クールタイム中
+        if (UnityEngine.Time.time < petReadyAt) return;
         TryStartTeleport();
     }
 
@@ -233,7 +233,7 @@ public sealed class Teleporter : PortedRole, IImpostor, IUsePhantomButton
             if (!Player.IsAlive()) return;
             AURoleOptions.PhantomCooldown = AbilityCooldown;
             Player.RpcResetAbilityCooldown();
-            petReadyAt = UnityEngine.Time.time + AbilityCooldown; // 会議の後もボタンと同じだけ待つ
+            petReadyAt = UnityEngine.Time.time + AbilityCooldown;
         }, 0.3f, "Teleporter.AfterMeeting.CD");
     }
 

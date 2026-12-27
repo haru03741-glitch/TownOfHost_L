@@ -8,7 +8,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>キルボタンで人の色を抜く。次の会議から白い姿・× の名前になる。全員の色を抜くと勝つ</summary>
 public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -34,7 +33,6 @@ public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
     static OptionItem OptionInstantWin;
     const byte White = 7;
 
-    /// <summary>色を抜いた人 (姿が変わるのは次の会議から) と、もう白くなった人</summary>
     readonly HashSet<byte> waiting = new();
     readonly HashSet<byte> faded = new();
     readonly List<byte> announce = new();
@@ -51,7 +49,6 @@ public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
         OptionInstantWin = BooleanOptionItem.Create(RoleInfo, OptionName.DecolorSokujiWin, false, false);
     }
 
-    // ディカラーが何人いても、抜かれた色は 1 つとして扱う
     static IEnumerable<Decolor> All => CustomRoleManager.AllActiveRoles.Values.OfType<Decolor>();
     static bool IsFaded(byte id) => All.Any(d => d.faded.Contains(id));
     static bool IsTouched(byte id) => All.Any(d => d.faded.Contains(id) || d.waiting.Contains(id));
@@ -102,7 +99,6 @@ public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
         CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);
     }
 
-    // ---- 姿 ----
     static void Whiten(PlayerControl pc)
     {
         if (pc != null && pc.IsAlive()) OutfitSync.Apply(pc, new NetworkedPlayerInfo.PlayerOutfit().Set("", White, "", "", "", ""));
@@ -134,7 +130,6 @@ public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
             return;
         }
         if (Camouflage.IsCamouflage) return;
-        // 通信妨害が直った時などに元の姿へ戻されるので、白くし直す
         foreach (var id in faded)
             if (Utils.GetPlayerById(id) is { } pc && pc.IsAlive() && pc.Data.DefaultOutfit.ColorId != White) Whiten(pc);
     }
@@ -155,7 +150,6 @@ public sealed class Decolor : PortedRole, IKiller, IUsePhantomButton
     }
     public override void AfterMeetingTasks() => TryWin(IsFaded);
 
-    // ---- 名前と印 ----
     public override bool GetTemporaryName(ref string name, ref bool noMarker, bool isForMeeting, PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;

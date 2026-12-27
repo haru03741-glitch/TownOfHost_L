@@ -5,12 +5,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace TownOfHostL.Modules.Net;
 
-// 地域の一覧にある http の地域を https に直す。
-// 本編 (2026.12.1〜) は http の通信を許さず ("Insecure connection not allowed")、http の地域を選んでいると
-// コードで部屋に入る時の最初の問い合わせで例外が出て、どの鯖の部屋にも入れなくなる。
-// 地域の保存 (regionInfo.json) は本編と他の Mod で共用なので、前の MRP などが書いた
 // 「http://〜 の 443 番」が残って選ばれていることがある。443 番は https で話す口なので https に直し、
-// それ以外の番号の http の地域が選ばれていたら、公式のアジアへ移す (その地域へはもうつながらない)
 public static class InsecureRegionFix
 {
     const string Tag = "InsecureRegionFix";
@@ -22,7 +17,6 @@ public static class InsecureRegionFix
         public static void Postfix(ServerManager __instance) => Run(__instance);
     }
 
-    // 起動の早いうち (パッチを当てる前) に一覧が読まれていた時のために、メニューでも見る
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
     static class MenuPatch

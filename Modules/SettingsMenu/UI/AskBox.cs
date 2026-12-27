@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>設定画面の上に重ねて、ボタンで答えてもらう小窓。外を押すか Esc で閉じる (cancel)。同時に出すのは 1 つだけ</summary>
 internal static class AskBox
 {
     private const float W = 5.4f, Pad = 0.22f, BtnH = 0.42f;
@@ -13,7 +12,6 @@ internal static class AskBox
 
     public static bool IsOpen => panel is { Alive: true };
 
-    /// <summary>出せなければ false (設定画面を開いていない時)</summary>
     public static bool Open(string title, string body, Action onCancel, params (string text, Color color, Action click)[] buttons)
     {
         Close();
@@ -26,7 +24,6 @@ internal static class AskBox
         panel = Layer("Tohl_AskBox", parent, z - 3f, 45, W + 0.5f);
         cancel = onCancel;
 
-        // 後ろを押せないように、画面いっぱいの透明なボタンを敷く
         var back = new Button(new Spacer(20f, 12f), Dismiss) { Size = new Vector2(20f, 12f), Padding = Vector2.zero, Color = Color.clear, Hollow = true };
         back.OnHover = () => { if (back.BackRenderer) back.BackRenderer.color = Color.clear; };
         shade.Set(back);
@@ -73,7 +70,6 @@ internal static class AskBox
         shade = panel = null;
     }
 
-    /// <summary>設定画面の Tick から</summary>
     public static void Tick()
     {
         if (panel == null) return;

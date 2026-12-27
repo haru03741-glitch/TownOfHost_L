@@ -10,16 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// L (エル): 二つ名の鯖が持つ 1 人ずつの通貨。決まり (アドベントの中身・売値・SHOP の品物) は鯖の relay/economy.js。
-///   /ti l … 残高と最近の記録・使い方 / /ti ad … アドベントカレンダーを開ける (/ti ad ? で日ごとの中身・/ti ad 12/17 で開け忘れた日)
-///   /ti sell 番号 [数] … 売る (/ti sell で売値の一覧)
-///   /ti shop … SHOP の一覧 / /ti buy 番号 … 買う
-///   /ti boost … 強化 (ガチャの確率アップ・日替わりの棚の枠) の段階 / /ti boost 番号 … 1 段上げる (1 = 運・2 = 棚)
-///   /ti shelf … 日替わりの棚 (自分だけ・毎日 0:00 に並べ直す) / /ti shelf 番号 … 買う
-/// 売る・強化・買うは、まず値段を見せ、後ろに ok を付けて打ち直した時だけ行う (間違えて使わないように)。
-/// 鯖は /titles/eco で、/titles/select と同じ鍵の確かめをする
-/// </summary>
 public static partial class TitleSystem
 {
     static string FmtL(long n) => n.ToString("#,0", CultureInfo.InvariantCulture) + " L";
@@ -47,7 +37,6 @@ public static partial class TitleSystem
     static bool Flag(JsonElement r, string name) => r.ValueKind == JsonValueKind.Object && r.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
     static string Str(JsonElement r, string name) => r.ValueKind == JsonValueKind.Object && r.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
 
-    /// <summary>メンテナンス中か鯖に聞く (GET /maint)。メンテ中ならその文、そうでない・聞けない時は null (いつもどおり進める)</summary>
     static async Task<string> MaintText()
     {
         try
@@ -60,7 +49,6 @@ public static partial class TitleSystem
         }
         catch { return null; }
     }
-    /// <summary>メンテナンスの文 (理由・終わる予定)。r は /maint の返事か、断られた時の maint</summary>
     static string MaintText(JsonElement r)
     {
         var reason = Str(r, "reason").RemoveHtmlTags();
@@ -70,10 +58,8 @@ public static partial class TitleSystem
         if (until > 0) text += "\n" + string.Format(GetString("Title.MaintenanceUntil"), DateTimeOffset.FromUnixTimeMilliseconds(until).ToOffset(TimeSpan.FromHours(9)).ToString("M/d HH:mm"));
         return text;
     }
-    /// <summary>書き込みがメンテナンスで断られた時 (503 maintenance) の文</summary>
     static string MaintError(JsonElement r) => MaintText(r.ValueKind == JsonValueKind.Object && r.TryGetProperty("maint", out var m) ? m : r);
 
-    /// <summary>鯖の断りを文にする</summary>
     static string EcoError(int code, JsonElement r)
     {
         var e = Str(r, "error");
@@ -94,7 +80,6 @@ public static partial class TitleSystem
         };
     }
 
-    /// <summary>強化の効果の書き方 (確率アップ ×1.2 (限定 ×1.1)・売却 ×1.2・棚 4 枠)</summary>
     static string BoostEffect(string kind, JsonElement x)
     {
         static string M(JsonElement e, string n) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble().ToString("0.##", CultureInfo.InvariantCulture) : "1";
@@ -105,7 +90,6 @@ public static partial class TitleSystem
         };
     }
 
-    /// <summary>/ti l・ad・sell・shop・buy・boost・shelf。扱った時は true</summary>
     static async Task<bool> EcoCommand(string[] words, Mine mine, string fc, string hostFc, string key, Action<string> reply)
     {
         if (words.Length == 0 || !IsEcoWord(words[0])) return false;
@@ -116,7 +100,6 @@ public static partial class TitleSystem
         var wait = AntiSpam.Check(fc, "eco", 2, 6);
         if (wait > 0) { reply(string.Format(GetString("AntiSpam.Wait"), wait)); return true; }
 
-        // ---- 残高と記録 ----
         if (w0 is "l" or "money" or "残高")
         {
             var (c, r) = await PostEco(fc, hostFc, key, new() { ["act"] = "view" }).ConfigureAwait(false);
@@ -134,7 +117,6 @@ public static partial class TitleSystem
             return true;
         }
 
-        // ---- アドベントカレンダー ----
         if (w0 is "ad" or "advent" or "アドベント")
         {
             var a0 = rest.Length > 0 ? rest[0] : "";
@@ -182,11 +164,9 @@ public static partial class TitleSystem
             }
             RefreshSoon();
             reply(string.Format(GetString("Title.EcoAdvGot"), Str(ar, "day").Replace('-', '/'), string.Join(" ", got), FmtL(Num(ar, "balance"))));
-            // ゲームの中では演出を出さない (結果の文だけ。Web の演出はそのまま)
             return true;
         }
 
-        // ---- 売る ----
         if (w0 is "sell" or "売る")
         {
             var owned = mine.Titles;
@@ -219,7 +199,6 @@ public static partial class TitleSystem
             return true;
         }
 
-        // ---- 強化 (確率アップ・日替わりの棚の枠) ----
         if (w0 is "boost" or "bo" or "ブースト")
         {
             var (vc, vr) = await PostEco(fc, hostFc, key, new() { ["act"] = "view" }).ConfigureAwait(false);
@@ -265,7 +244,6 @@ public static partial class TitleSystem
             return true;
         }
 
-        // ---- 日替わりの棚 ----
         if (w0 is "shelf" or "tana" or "棚" or "日替わり")
         {
             var (vc, vr) = await PostEco(fc, hostFc, key, new() { ["act"] = "view" }).ConfigureAwait(false);
@@ -304,7 +282,6 @@ public static partial class TitleSystem
             return true;
         }
 
-        // ---- SHOP ----
         var (sc, sr) = await PostEco(fc, hostFc, key, new() { ["act"] = "view" }).ConfigureAwait(false);
         if (sc != 200) { reply(EcoError(sc, sr)); return true; }
         var items = sr.TryGetProperty("shop", out var sh) && sh.ValueKind == JsonValueKind.Array ? sh.EnumerateArray().ToList() : new List<JsonElement>();

@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>ベントに触れた部屋を見張り、そこで死体が出ると音が鳴る。音の間にベントを使うと、見張りを始めたベントへ戻る</summary>
 public sealed class Gatekeeper : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -28,7 +27,6 @@ public sealed class Gatekeeper : PortedRole
     static OptionItem OptionEveryoneHears;
     static OptionItem OptionTeleport;
     static OptionItem OptionTaskCount;
-    /// <summary>音が鳴っている秒数 (この間だけベントへ戻れる)</summary>
     const float NoiseSeconds = 10f;
 
     SystemTypes? room;

@@ -297,8 +297,6 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
         return false;
     }
 
-    // キルボタンでは、キル以外の能力の押し (サイドキック化・任命・指名など) も受けない
-    // (役職を替える押しで、反射する設定の時は通す。替える所の TryRejectRoleChange が跳ね返す。2 回押しのキルは後の守りが止める)
     public override bool OnCheckPressAsTarget(MurderInfo info)
         => (info.AttemptKiller.GetRoleClass() is IRoleChangePress { PressChangesRole: true } press && CanReflect(press.PressSource)) || OnCheckMurderAsTarget(info);
     public override bool OnCheckMurderAsTarget(MurderInfo info)
@@ -313,7 +311,6 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
     public override void OnPlayerDead(PlayerControl player)
     {
         if (player.PlayerId != Player.PlayerId) return;
-        // 試合中に抜けただけの死では罰を起こさない (追放の後に抜けた時は OnPlayerLeft が遅らせて起こす)
         if (!isExiled && MyState.DeathReason is CustomDeathReason.Disconnected) return;
         TriggerDeathPenalty();
     }
@@ -402,12 +399,10 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
             return;
         }
 
-        // ワルキューレはもう死んでいるので、ワルキューレを殺し手にしたキルの判定は通らない。後追いする本人の死として起こす
         var state = PlayerState.GetByPlayerId(target.PlayerId);
         if (state != null) state.DeathReason = CustomDeathReason.FollowingSuicide;
         if (GameStates.ExiledAnimate || AntiBlackout.IsCached)
         {
-            // 追放の形は 1 人ごとに全員の情報を送り直すので、何人も同じフレームに送らないよう 0.3 秒ずつ空ける
             if (order == 0) target.RpcExileV3(CustomDeathReason.FollowingSuicide);
             else _ = new LateTask(() => { if (target != null && target.IsAlive()) target.RpcExileV3(CustomDeathReason.FollowingSuicide); }, 0.3f * order, "WalkureFollowExile");
         }
@@ -455,7 +450,6 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
     bool IKiller.CanKill => HasKillAbility;
     bool IKiller.IsKiller => HasKillAbility;
     public bool CanUseKillButton() => Player.IsAlive() && HasKillAbility;
-    // タスクはクルーの勝ちに数えるので、キルできる形態のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
     bool IKiller.GhostDoesTasks => true;
     public float CalculateKillCooldown() => HasKillAbility ? OptionKillCooldown.GetFloat() : 0f;
     public bool CanUseSabotageButton() => false;

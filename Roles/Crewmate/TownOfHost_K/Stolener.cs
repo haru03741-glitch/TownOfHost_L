@@ -37,9 +37,8 @@ public sealed class Stolener : PortedRole
     }
     static OptionItem OptionCanUseaddon; static bool CanUseaddon;
     static OptionItem OptionCanUseaddonOnfinish; static bool CanUseAddonfinish;
-    //自身がアドオンを使えるか
     public bool ICanUseaddon => CanUseaddon && (!CanUseAddonfinish || MyTaskState.IsTaskFinished);
-    byte Killer;//処理キャンセル用のキラー関数
+    byte Killer;
     static void SetupOptionItem()
     {
         OptionCanUseaddon = BooleanOptionItem.Create(RoleInfo, OptionName.StolenerCanuseaddon, true, false);
@@ -51,7 +50,6 @@ public sealed class Stolener : PortedRole
         if (CanUseAddonfinish && ICanUseaddon) RoleAddAddons.GrantTo(Player, CustomRoles.Stolener);
         return true;
     }
-    ///マジシャンとかのキルでも受け渡したい
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || player.IsAlive() || Killer != byte.MaxValue) return;

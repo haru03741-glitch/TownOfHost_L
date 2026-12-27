@@ -54,7 +54,7 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
     enum OptionName
     {
         SantaClausWinGivePresentCount,
-        CountKillerAddWin,//追加勝利
+        CountKillerAddWin,
         SantaClausGivePresent,
         SantaClausMaxHavePresent
     }
@@ -151,7 +151,6 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
         if (!Player.IsAlive() || ventId != EntotuVentId || havepresent <= 0 || EntotuVentPos == null) return false;
 
         havepresent--;
-        //プレゼントを渡せたって言う処理
         Player.RpcProtectedMurderPlayer();
 
         if (havepresent < MaxHavePresent && MyTaskState.CompletedTasksCount == MyTaskState.AllTasksCount)
@@ -165,7 +164,6 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
         EntotuVentId = null;
         MeetingNotify = true;
 
-        // 通知の奴
         MeetingNotifyRoom.Add(Player.GetShipRoomName());
 
         GetArrow.Remove(Player.PlayerId, (Vector3)EntotuVentPos);
@@ -173,7 +171,7 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
         {
             Logger.Info($"{Player?.Data?.PlainName() ?? "null"}が勝利条件達成！", "SantaClaus");
 
-            if (!AddWin)//単独勝利設定なら即勝利で処理終わり
+            if (!AddWin)
             {
                 if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.SantaClaus, Player.PlayerId, true))
                 {
@@ -187,7 +185,7 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
                 IWinflag = true;
             }
         }
-        SetPresentVent(); //ここでSendRPCされます
+        SetPresentVent();
         Utils.NotifyRoles();
 
         return false;
@@ -195,16 +193,12 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
     {
         seen ??= seer;
-        //自分だけで完結しないならお帰り！
         if (seen.PlayerId != seer.PlayerId) return "";
-        //会議、死亡するとおしまい
         if (isForMeeting || !Player.IsAlive()) return "";
 
-        //配達先が決まっている時
         if (EntotuVentPos != null && EntotuVentId != null && MaxHavePresent <= havepresent)
             return $"<color=#e05050>{GetString("SantaClausLower1") + GetArrow.GetArrows(seer, (Vector3)EntotuVentPos)}({RoomName})</color>";
 
-        // プレゼントの用意をするんだぜ
         var pos = "";
         if (EntotuVentPos != null && EntotuVentId != null)
         {
@@ -224,7 +218,6 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        // プレゼントの配達先リスト
         List<Vent> AllVents = new(ShipStatus.Instance.AllVents);
 
         var ev = AllVents[IRandom.Instance.Next(AllVents.Count)];

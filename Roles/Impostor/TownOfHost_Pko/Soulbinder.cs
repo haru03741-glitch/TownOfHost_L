@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>最初にキルした相手をソウルスレイブにする。スレイブがタスクを進めるとキルクールが短くなる</summary>
 public sealed class Soulbinder : PortedRole, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -64,7 +63,6 @@ public sealed class Soulbinder : PortedRole, IImpostor
         Utils.AddGameLog("Soulbinder", string.Format(GetString("SoulbinderLog"), Player.ColoredName(), target.ColoredName()));
     }
 
-    /// <summary>スレイブがタスクを 1 つ終えた</summary>
     public void OnSlaveTask()
     {
         killCooldown = Mathf.Max(Mathf.Min(OptionMinKillCooldown.GetFloat(), killCooldown), killCooldown - OptionDecrease.GetFloat());
@@ -73,7 +71,6 @@ public sealed class Soulbinder : PortedRole, IImpostor
         Player.MarkDirtySettings();
         Utils.NotifyRoles(SpecifySeer: Player);
     }
-    /// <summary>スレイブが守護のボタンで指した相手の向きを、しばらく矢印で出す (向きは指した時のまま)</summary>
     public void Point(PlayerControl target)
     {
         if (arrow != "" || !Player.IsAlive()) return;
@@ -101,7 +98,6 @@ public sealed class Soulbinder : PortedRole, IImpostor
     public override string GetProgressText(bool comms = false) => slaveId == byte.MaxValue ? "" : Utils.ColorString(RoleInfo.RoleColor, $"({killCooldown:0.#}s)");
 }
 
-/// <summary>ソウルバインダーに縛られた幽霊</summary>
 public sealed class SoulSlave : PortedRole, IGhostAbilityUser
 {
     public static readonly SimpleRoleInfo RoleInfo =

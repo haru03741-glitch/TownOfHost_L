@@ -96,7 +96,6 @@ public sealed class Braid : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (seer.Is(CustomRoles.Braid) && seen.Is(CustomRoles.Driver) && BraidCanSeeDriver) return Utils.ColorString(RoleInfo.RoleColor, "☆");
         else return "";

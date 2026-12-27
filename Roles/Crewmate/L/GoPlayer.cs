@@ -5,9 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 碁打ち: 会議中に自投票で碁打ちのモードに入り、2 人に続けて投票して「石を置く」。
-// 次の会議の始めに 2 人とも生きていれば、その会議では自分の票が 2 票になる。どちらかが死んでいたら (追放も含む)、その会議では自分の票が 0 票になる。
-// 石を置けるのは 1 回の会議で 1 度まで。選んでいる間の票は数えない。
 public sealed class GoPlayer : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -40,10 +37,8 @@ public sealed class GoPlayer : RoleBase
 
     private int usesLeft;
     private byte first = byte.MaxValue;
-    // 置いた石 (2 人) と、置いた会議の日
     private byte stoneA = byte.MaxValue, stoneB = byte.MaxValue;
     private int placedDay = -1;
-    // この会議の自分の票の数 (-1 はふつう)
     private int votesThisMeeting = -1;
     private int votesDay = -1;
 

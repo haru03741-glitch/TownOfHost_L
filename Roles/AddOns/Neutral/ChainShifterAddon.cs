@@ -25,8 +25,6 @@ public static class ChainShifterAddon
     private static float postMeetingTime = 0f;
     private static bool shiftActive = false;
 
-    // 交換の状態は試合ごとに戻す (チェインシフターのいない試合で、前の試合の予約が働かないように)。
-    // 他視点の処理の登録は、チェインシフターが居る時の Init だけで行う
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void ResetState()
     {
@@ -85,7 +83,7 @@ public static class ChainShifterAddon
         if (Player == null || player.PlayerId != Player.PlayerId) return;
         if (!player.IsAlive()) return;
 
-        if (!shiftActive) return; //初日は近接シフト禁止
+        if (!shiftActive) return;
         if (nextPlayer != null) return;
         if (postMeetingTime < ChainShifter.ShiftInactiveTime)
         {
@@ -106,8 +104,8 @@ public static class ChainShifterAddon
                 time = 0f;
             }
 
-            if (target.PlayerId == prePlayerId) continue;   //前チェインシフターは除外
-            if (target.inVent) continue;    //ベント内であれば除外
+            if (target.PlayerId == prePlayerId) continue;
+            if (target.inVent) continue;
 
             var distance = Vector3.Distance(player.transform.position, target.transform.position);
             if (distance > ChainShifter.ShiftDistance)

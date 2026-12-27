@@ -24,7 +24,6 @@ namespace TownOfHostL.Roles.AddOns.Crewmate
             Options.SetupRoleOptions(TabGroup.Addons, CustomRoles.CompleteCrew);
             Options.SetUpAddOnOptions(CustomRoles.CompleteCrew, TabGroup.Addons);
         }
-        // 試合ごとに空にする (戻さないと前の試合で付いた人数が残り、2 試合目から付かなくなる)
         [GameModuleInitializer]
         public static void Init()
         {

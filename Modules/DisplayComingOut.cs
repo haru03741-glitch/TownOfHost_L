@@ -21,7 +21,6 @@ class DisplayComingOut
         Limit,
         NG,
     }
-    /// <summary>役職ごとの設定が無い役職 (NoComingOutOption) は None。別の役職の姿は元の役職の設定に従う</summary>
     public static EnableComingOut GetEnableComingOut(CustomRoles role)
     {
         if (EachRoles.TryGetValue(role, out var option)) return (EnableComingOut)option.GetValue();
@@ -54,7 +53,6 @@ class DisplayComingOut
         foreach (var role in CustomRolesHelper.AllStandardRoles.Where(x => x.GetCustomRoleTypes() == type).ToArray())
         {
             if (role.HasRoleFlag(RoleFlags.NoComingOutOption)) continue;
-            // 別の役職の姿 (殺した後の猫など) は元の役職の項目で足りる。入れると同じ名前の項目が 2 つ並ぶ
             if (role.AliasOf() != CustomRoles.NotAssigned) continue;
 
             var roleName = Utils.GetRoleName(role);

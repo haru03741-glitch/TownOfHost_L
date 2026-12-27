@@ -6,11 +6,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>
-/// 双極性: 対を成した 2 人。陣営の違う 2 人 (クルー・インポスターとマッド・ニュートラルの 3 つで分ける) に付く。
-/// 決めたターンの後、もう 1 人を知る (相手の名前に双極性の印)。相手が死んでいても知る (死んだ人の名前に出る)。
-/// 知るまで付いていることを自覚できない設定なら、知るまで本人の属性に出ない
-/// </summary>
 public static class Bipolar
 {
     public static readonly AddOnInfo Info = new(
@@ -25,7 +20,6 @@ public static class Bipolar
 
     private static OptionItem OptionTurns;
     private static OptionItem OptionUnawareUntilKnow;
-    // 2 人の組 (お互いの相手)
     private static readonly Dictionary<byte, byte> partners = new();
     private static readonly HashSet<byte> revealed = new();
     private static bool subscribed;
@@ -75,7 +69,6 @@ public static class Bipolar
         if (revealed.Contains(id)) return true;
         if (MeetingStates.Day <= OptionTurns.GetInt()) return false;
         revealed.Add(id);
-        // 知った時に、自覚できない設定でも属性に出す
         var state = PlayerState.GetByPlayerId(id);
         if (state != null && !state.SubRoles.Contains(CustomRoles.Bipolar)) state.SetSubRole(CustomRoles.Bipolar);
         return true;

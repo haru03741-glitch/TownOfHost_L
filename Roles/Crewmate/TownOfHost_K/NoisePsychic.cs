@@ -51,7 +51,6 @@ public sealed class NoisePsychic : PortedRole
     }
     public override CustomRoles Misidentify() => awakened ? CustomRoles.NotAssigned : CustomRoles.Crewmate;
 
-    /// <summary>今の、音が届く確率 (%)</summary>
     float Chance()
     {
         int need = OptionTaskCount.GetInt();

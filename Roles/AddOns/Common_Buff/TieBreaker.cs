@@ -45,11 +45,9 @@ public static class TieBreaker
         Logger.Info($"{Utils.GetPlayerById(voter).GetNameWithRole()} が タイブレーカー投票({Utils.GetPlayerById(votedFor)?.GetNameWithRole() ?? votedFor.ToString()})", "TieBreaker");
         TieBreakerVote[voter] = votedFor;
     }
-    /// <summary>会議の始め。前の会議の票が結果を決める所を通らずに残っていても、持ち越さない</summary>
     public static void OnStartMeeting() => TieBreakerVote.Clear();
     public static (bool, NetworkedPlayerInfo) BreakingVote(bool IsTie, NetworkedPlayerInfo Exiled, Dictionary<byte, int> votedCounts, int maxVoteNum)
     {
-        // 投票した後に会議の中で死んだ・抜けた人の票では決めない (票そのものも数えない)
         foreach (var voter in new List<byte>(TieBreakerVote.Keys))
         {
             if (!Utils.GetPlayerById(voter).IsAlive()) TieBreakerVote.Remove(voter);
@@ -75,7 +73,6 @@ public static class TieBreaker
                 Logger.Info("TieBreakerの衝突", "TieBreaker");
                 Exiled = null;
             }
-            // タイブレーカーの票が同票の候補に当たった時だけ決着させる (当たらなければ同数のまま、同数の処理へ進む)
             else if (tiebreakerUse)
                 IsTie = false;
         }

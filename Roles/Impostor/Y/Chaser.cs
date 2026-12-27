@@ -43,7 +43,6 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
     private static float PositionTime;
 
     private Vector2 lastTransformPosition;
-    // 戻りの予約の世代。戻る前に続けて追った時は、最後の予約だけが戻す
     private int returnGeneration;
     private bool returnPending;
     private int chaseLimitCount;
@@ -83,13 +82,11 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
 
     public override bool OnCheckShapeshift(PlayerControl target, ref bool animate)
     {
-        // 変身アニメーションを起こさない
         animate = false;
 
         var shapeshifting = !Is(target);
         if (chaseLimitCount <= 0 || !shapeshifting) return false;
 
-        // 変身前の位置を記録する (戻る前に続けて追った時は、最初の位置へ戻すので上書きしない)
         if (!ReturnPosition || !returnPending) lastTransformPosition = Player.transform.position;
         Player.MyPhysics.RpcExitVent(GetNearestVentId(target));
         Player.RpcResetAbilityCooldown();
@@ -98,29 +95,23 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
         Logger.Info($"{Player.GetNameWithRole()} : 残り{chaseLimitCount}発", "Chaser");
         Utils.NotifyRoles(SpecifySeer: Player);
 
-        // 以下、元の場所に戻れる時の処理
         if (!ReturnPosition) return false;
 
-        // 元の位置に戻る時はぬーんを使わせない。
         MyState.CanUseMovingPlatform = false;
         returnPending = true;
         int generation = ++returnGeneration;
 
-        // 戻る時間後の処理
         // 戻りの後始末 (ぬーんを使えるように戻す) なので役職が外れても走らせる
         _ = new LateTask(() =>
         {
-            // 後から追った分の予約が戻すので、古い予約は何もしない
             if (generation != returnGeneration) return;
             returnPending = false;
-            // 戻れなかった時も、ぬーんは使えるように戻す
             if (Player == null || !Player.IsAlive() || !GameStates.IsInTask)
             {
                 MyState.CanUseMovingPlatform = true;
                 lastTransformPosition = default;
                 return;
             }
-            // もし梯子を使っている場合
             if (Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
             {
                 Logger.Info($"梯子を使っていたため元の位置に戻れませんでした。", "Chaser");
@@ -128,10 +119,8 @@ public sealed class Chaser : RoleBase, IImpostor, ISidekickable
                 return;
             }
 
-            // 元居た場所に近いベントの位置にプレイヤーを戻す
             Player.MyPhysics.RpcExitVent(GetReturnNearestVentId());
             lastTransformPosition = default;
-            // 元通りぬーんを使えるようにする
             MyState.CanUseMovingPlatform = true;
 
         }, PositionTime, "ReturnPosition");

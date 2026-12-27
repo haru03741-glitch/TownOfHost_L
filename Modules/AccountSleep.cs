@@ -7,29 +7,23 @@ namespace TownOfHostL.Modules;
 
 // Based on https://github.com/haru03741-glitch/More-Roles-Plus (src/Menu/AccountSleep.cs, GPL-3.0)
 // その元は https://github.com/waffle-ful/Aeterna-End-K-not (Patches/CalamityMenu/VanillaSuppressor.cs・AccountDialogWake.cs, GPL-3.0)
-// メニューのアカウント表示 (AccountManager) は、ログインが終わるまで (メニューが出てから数秒) 黒い幕で
-// メニュー全体を押せなくする。起動直後のメニューでだけ止めておき、メニューをすぐ使えるようにする。
-// 起こすのは: メニューの起動処理が終わった時 (アカウント欄が戻る)・マイアカウントを押した時・
-// 本編がログイン失敗や年齢確認などの画面を出す時 (止めたままだと見えない画面がボタンを待ち、ログインが進まない)。
-// メニューでしか効かず電文も送らないので、どのモードでも当てておく
 [HarmonyPatch, PatchBundle(PatchBundles.Core)]
 internal static class AccountSleep
 {
     private static bool asleep;
-    private static bool sleptBeforeLogin; // 本編の幕を外したまま、ログインがまだ終わっていない
-    private static bool loginFailed; // ログインに失敗した (トークン更新を待たせ続けない)
+    private static bool sleptBeforeLogin;
+    private static bool loginFailed;
     private static MainMenuManager menu;
     private static GameObject fill;
-    private static bool accountLogin; // ランチャーのアカウントでログイン中 (止めない)
+    private static bool accountLogin;
 
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     private static void SleepOnMenu(MainMenuManager __instance)
     {
-        // 前のメニューが起動処理を終える前に消えていたら、止めたままにしない
         if (asleep && !menu) Wake("previous menu gone");
         if (asleep || accountLogin || !Main.SleepAccountMenu.Value) return;
         var eos = EOSManager.Instance;
-        if (!eos || eos.loginFlowFinished) return; // ログイン済みでメニューへ戻った時は本編のまま
+        if (!eos || eos.loginFlowFinished) return;
         if (!AccountManager.InstanceExists) return;
         var am = AccountManager.Instance;
         if (!am || !am.gameObject.activeSelf) return;
@@ -37,11 +31,7 @@ internal static class AccountSleep
         if (!f) return;
         fill = f.gameObject;
         fill.SetActive(false);
-        // 本編は右の窓のマスクをログインが終わってから有効にする。窓の中の絵はマスクの内側だけ描くので、
-        // 幕を外したままだとログインまで右の窓 (背景・オンラインの画面のボタン) が真っ黒になる
         if (__instance.rightPanelMask) __instance.rightPanelMask.SetActive(true);
-        // 本編はログインの途中 (権限の確認が済むまで) 「オンライン」を押せなくしている。
-        // 部屋作りの通信は下の HoldTokenRefresh でログインまで待たせるので、メニューが出たらすぐ押せるようにする
         var online = __instance.PlayOnlineButton;
         if (online)
         {
@@ -60,13 +50,10 @@ internal static class AccountSleep
     {
         if (asleep && fill && fill.activeSelf) fill.SetActive(false);
         if (!sleptBeforeLogin || !__instance.finishStartup) return;
-        sleptBeforeLogin = false; // ログインはメニューの上で終わった
+        sleptBeforeLogin = false;
         if (asleep && __instance == menu) Wake("startup finished");
     }
 
-    // ランチャーのアカウントでのログインは、年齢確認やゲストの引き継ぎの画面を出すことがある。
-    // それらはアカウント表示が止まっている間は出てこず、見えない画面が入力を待ってログインが終わらないので、
-    // ログインを始めた時点で起こす
     internal static void WakeForAccountLogin()
     {
         accountLogin = true;
@@ -90,9 +77,6 @@ internal static class AccountSleep
         catch (System.Exception e) { Logger.Warn($"wake failed: {e.Message}", "AccountSleep"); }
     }
 
-    // 本編はログイン (RunLogin) をメニューの起動処理のコルーチンの中で回すので、ログインの途中でメニューを離れると
-    // ログインごと止まり、フレンドコードもログイン完了も来ないままになる。ログインはメニューの外の EOSManager の上で回し、
-    // メニューの起動処理にはその終わりを待つだけのコルーチンを返す
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.RunLogin)), HarmonyPostfix]
     private static void RunLoginOutsideMenu(EOSManager __instance, ref Il2CppSystem.Collections.IEnumerator __result)
     {
@@ -117,10 +101,6 @@ internal static class AccountSleep
         while (!state.Done) yield return null;
     }
 
-    // ログインの途中でメニューから別の画面へ移ると、本編のログインの最終段がメニューと一緒に消えた物
-    // (排出ボタン・ショップ) を触って例外で止まり、フレンドコードもログイン完了も来ないまま
-    // ローカル扱いになる。メニューが無ければ排出ボタンの演出を飛ばして続き (保存待ち→フレンドコード→ショップ→完了) だけ始める。
-    // アカウント表示を止めていない時 (設定で切った時・メニューの起動処理より前に離れた時) も同じように止まるので、いつでも当てる
     [HarmonyPatch(typeof(EOSManager), nameof(EOSManager.BeginFinalPartsOfLoginFlow)), HarmonyPrefix]
     private static bool MenuGoneLoginFinish(EOSManager __instance)
     {
@@ -132,9 +112,6 @@ internal static class AccountSleep
         return false;
     }
 
-    // 続きの中のショップの初期化も、メニューが無ければ飛ばす (本編は次にメニューを開いた時に初期化し直す)。
-    // メニューのショップが消えた後に本編が StoreMenu.Instance を引くと、中身の無いショップが今の画面に作られ、
-    // その Start が中身を探して NullReference になる。初期化を飛ばす時はそれも消す (作られたフレームなので Start より先に消える)
     [HarmonyPatch(typeof(StoreMenu), nameof(StoreMenu.Initialize)), HarmonyPrefix]
     private static bool StoreGoneGuard(StoreMenu __instance)
     {
@@ -146,9 +123,6 @@ internal static class AccountSleep
         return false;
     }
 
-    // ログインの途中で部屋を作る・探すと、本編のマッチメーカーのトークン更新が UserIDToken の NullReference で止まり、
-    // そのプロセスでは以後ずっと部屋が作れなくなる (2026-11-08 実機で確認。アカウント表示を止めなくても起きる)。
-    // 画面は止めず、トークン更新だけをログインが終わるまで待たせる。確定の後の「接続中」がその分だけ延びる
     [HarmonyPatch(typeof(HttpMatchmakerManager), nameof(HttpMatchmakerManager.CoRefreshTokenInternal)), HarmonyPostfix]
     private static void HoldTokenRefresh(ref Il2CppSystem.Collections.IEnumerator __result)
     {
@@ -175,9 +149,6 @@ internal static class AccountSleep
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.OpenAccountMenu)), HarmonyPrefix]
     private static void OpenAccountMenu() => Wake("my account");
 
-    // 本編のアカウント画面を出す入口。asleep の bool だけ見て抜けるので、メニュー以外で呼ばれても軽い。
-    // SignInScreen.Open は本編の機械語で RegionMenu.Open・ActionButton.Show など 11 個と同じ番地に畳まれている
-    // (2026-11-28 PC 版で確認)。前置はその全部の呼び出しで走るので、__instance を受け取らず、起こす以外のことをしない
     [HarmonyPatch]
     private static class DialogPatches
     {
@@ -198,7 +169,6 @@ internal static class AccountSleep
         }
     }
 
-    // ログインに失敗したら、そこから先は本編の画面に任せる (ログインが終わらないままトークン更新を止め続けない)
     [HarmonyPatch]
     private static class SignInFailPatches
     {

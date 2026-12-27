@@ -94,7 +94,7 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
         OptionCanCreateMadmate.SetParent(OptionTargetMode);
         OptionCanSeeLastRoomInMeeting = BooleanOptionItem.Create(RoleInfo, OptionName.EvilTrackerCanSeeLastRoomInMeeting, false, false);
     }
-    public bool CheckKillFlash(MurderInfo info) // IKillFlashSeeable
+    public bool CheckKillFlash(MurderInfo info)
     {
         if (!CanSeeKillFlash) return false;
 
@@ -103,7 +103,7 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
         var realKiller = target.GetRealKiller() ?? killer;
         return realKiller.Is(CustomRoleTypes.Impostor) && realKiller != target;
     }
-    public bool CanMakeSidekick() => CanCreateMadmate; // ISidekickable
+    public bool CanMakeSidekick() => CanCreateMadmate;
 
     private void ReEnableTargeting()
     {
@@ -115,7 +115,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
     }
     private void SetTarget(byte targetId)
     {
-        // 前のターゲットの矢印は外す (仲間のインポスターへの矢印は残す)
         if (TargetId != byte.MaxValue && TargetId != targetId && !ImpostorsId.Contains(TargetId))
             TargetArrow.Remove(Player.PlayerId, TargetId);
         TargetId = targetId;
@@ -139,17 +138,12 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
         => Player.IsAlive() && target.IsAlive() && !Is(target)
         && (target.Is(CustomRoleTypes.Impostor) || TargetId == target.PlayerId);
 
-    // 各所で呼ばれる処理
     public override bool OnCheckShapeshift(PlayerControl target, ref bool animate)
     {
-        //ターゲット出来ない、もしくはターゲットが味方の場合は処理しない
-        //※どちらにしろシェイプシフトは出来ない
         if (!CanTarget() || target.Is(CustomRoleTypes.Impostor)) return false;
 
         SetTarget(target.PlayerId);
         Logger.Info($"{Player.GetNameWithRole()}のターゲットを{target.GetNameWithRole()}に設定", "EvilTrackerTarget");
-        // 狙いを決め直せない設定では、使えない間の待ち時間 (255 秒) を送ってから数え直す。
-        // 送るだけだと、本人の手元では前の待ち時間で数え直され、ボタンが使えるように見える
         if (!CanSetTarget) Player.RpcResetAbilityCooldown(sync: true);
         else Player.MarkDirtySettings();
         Utils.NotifyRoles();
@@ -195,7 +189,6 @@ public sealed class EvilTracker : RoleBase, IImpostor, IKillFlashSeeable, ISidek
 
         var trackerId = Player.PlayerId;
 
-        // 死んだ仲間は飛ばすだけで一覧からは外さない (外すと生き返った後に矢印が戻らない)
         var aliveIds = ImpostorsId.Where(id => !PlayerState.GetByPlayerId(id).IsDead).ToArray();
 
         var sb = new StringBuilder(80);

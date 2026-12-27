@@ -44,13 +44,10 @@ public sealed class Telekinetic : RoleBase, IImpostor
 
     public float CalculateKillCooldown() => KillCooldown;
 
-    // 念力の押しはキルでないので、守りより前に振り分ける (中の自爆のキルが守りを通す)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
-        // 通常のキルは起こさない
 
-        // キルモーションなし（相手の自爆）を起こす
         if (CustomRoleManager.OnCheckMurder(Player, target, target, target, true,
             deathReason: ChangeDeathReason ? CustomDeathReason.Telekinesis : CustomDeathReason.Kill))
         {

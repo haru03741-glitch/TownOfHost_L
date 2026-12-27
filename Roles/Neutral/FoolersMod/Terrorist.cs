@@ -74,6 +74,5 @@ public sealed class Terrorist : RoleBase
         }
         return IsTaskFinished;
     }
-    // 勝った時に全員を爆破しない (勝利優先度で、同時に勝った陣営と比べられるように)
     public bool Win() => CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Terrorist, Player.PlayerId);
 }

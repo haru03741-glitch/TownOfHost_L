@@ -7,18 +7,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ===== ファラオ (Pharaoh) =====
-// イントロ：奪う者に天罰を、余に勝利を
-// 陣営：ニュートラル(置き換え：インポスター)、生存人数にカウントされない
-//
-// サボタージュを直せない。
-// ゲーム開始時に設定カウントを持つ。カウントが0の状態で会議に入ると自殺する。
-// 会議中に自分に投票されると、カウントが減少する代わりに投票者にマークがつく。
-// マークを持つプレイヤーしかキルできないが、マーク持ちをキルするとカウントが1増加する。
-// マークが無いプレイヤーより多い人数から投票され、かつ追放されなかった場合、
-// カウントの数だけ投票者からランダムにマークをつける。
-//
-// 生存していれば追加勝利する(IAdditionalWinner)。
 public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -70,12 +58,9 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         OptionMarkOnlyPharaoh = BooleanOptionItem.Create(RoleInfo, OptionName.PharaohMarkOnlyPharaoh, true, false);
     }
 
-    // 現在のカウント
     private int count;
-    // マークを持つプレイヤーIDと、消滅までの残り会議数
     private readonly Dictionary<byte, int> markedPlayers = new();
 
-    // 静的にファラオのインスタンスを引けるようにしておく(全プレイヤー総当たりの投票判定から使うため)
     private static readonly Dictionary<byte, Pharaoh> Instances = new();
 
     [Attributes.GameModuleInitializer]
@@ -84,7 +69,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         Instances.Clear();
     }
 
-    // ===== キル制限: マークを持つ相手にしかキルできない =====
     bool IKiller.CanKill => true;
     public bool CanUseKillButton() => Player.IsAlive();
     public bool CanUseImpostorVentButton() => true;
@@ -96,7 +80,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         if (info.AttemptTarget == null) return;
         if (!markedPlayers.ContainsKey(info.AttemptTarget.PlayerId))
         {
-            // マークの無い相手はキルできない
             info.CanKill = false;
             return;
         }
@@ -113,7 +96,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         }
     }
 
-    // ===== サボタージュを直せない =====
     public bool UpdateReactorSystem(ReactorSystemType reactorSystem, byte amount) => !Player.IsAlive();
     public bool UpdateHeliSabotageSystem(HeliSabotageSystem heliSabotageSystem, byte amount) => !Player.IsAlive();
     public bool UpdateLifeSuppSystem(LifeSuppSystemType lifeSuppSystem, byte amount) => !Player.IsAlive();
@@ -122,7 +104,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
     public bool UpdateSwitchSystem(SwitchSystem switchSystem, byte amount) => !Player.IsAlive();
     public bool UpdateDoorsSystem(DoorsSystemType doorsSystem, byte amount) => true;
 
-    // ===== 会議開始時: カウント0なら自殺 =====
     public override void OnStartMeeting()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -136,11 +117,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         }
     }
 
-    /// <summary>
-    /// 誰かがファラオに投票した瞬間に呼ばれる。カウントを減らす代わりに、投票者にマークをつける。
-    /// MeetingHudPatch.CastVotePatch から、ファラオ自身の役職クラスに対して呼ばれる
-    /// (投票先が自分で、かつ投票した本人が自分以外の時だけ処理する)。
-    /// </summary>
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!AmongUsClient.Instance.AmHost) return true;
@@ -158,15 +134,13 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         Utils.AddGameLog("Pharaoh",
             string.Format(GetString("Pharaoh.LogMark"), voter.ColoredName(), count));
 
-        return true; // 投票自体は成立させる
+        return true;
     }
 
-    // ===== 会議終了時: マークの残り会議数を減らす。追放されなかった場合の追加マーク付与もここで判定する =====
     public override void AfterMeetingTasks()
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        // マークの残り会議数を減らし、期限が来たものを解除する
         var expired = new List<byte>();
         var keys = new List<byte>(markedPlayers.Keys);
         foreach (var id in keys)
@@ -178,8 +152,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         foreach (var id in expired)
             markedPlayers.Remove(id);
 
-        // 自分が追放されずに生き残っていて、規定数より多い人数から投票されていた場合、
-        // 投票者からランダムにカウント分だけマークをつける。
         if (!Player.IsAlive()) return;
         if (count <= 0) return;
 
@@ -206,16 +178,12 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
             string.Format(GetString("Pharaoh.LogRandomMarks"), Player.ColoredName(), markCount));
     }
 
-    /// <summary>
-    /// 全プレイヤーの画面で共通表示される印。CustomRoleManager.MarkOthersに登録して使う。
-    /// </summary>
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
         foreach (var pharaoh in Instances.Values)
         {
             if (!pharaoh.Player.IsAlive()) continue;
-            // 設定ON: ファラオ本人と死んだ人にだけ見せる
             if (OptionMarkOnlyPharaoh?.GetBool() == true && seer != null && seer.PlayerId != pharaoh.Player.PlayerId && seer.IsAlive()) continue;
             if (pharaoh.markedPlayers.ContainsKey(seen.PlayerId))
                 return Utils.ColorString(RoleInfo.RoleColor, "☥");
@@ -223,10 +191,6 @@ public sealed class Pharaoh : PortedRole, IKiller, ISystemTypeUpdateHook, IAddit
         return "";
     }
 
-    // ===== 勝利判定: 生存していれば追加勝利 =====
-    // IAdditionalWinnerを実装していなかったため、ファラオが生存していても
-    // ゲーム終了時の勝利判定処理(CheckGameEndPatch.cs)から一切呼ばれず、
-    // 常に勝利できないバグになっていた。
     public bool CheckWin(ref CustomRoles winnerRole)
     {
         if (Player?.IsAlive() != true) return false;

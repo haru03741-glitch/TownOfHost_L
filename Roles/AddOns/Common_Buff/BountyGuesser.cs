@@ -9,11 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>
-/// 属性のバウンティゲッサー。キルできる役職に付く。
-/// 会議ごとに (設定で、標的が死ぬまで変えずに) 誰か 1 人が本人に知らされない「標的」に決まる。
-/// 会議中のチャットの /bg (番号か色) で標的を当てると、会議の後のキルクールが短くなる (設定で、当てた相手も死ぬ)。外すと自分が死ぬ。
-/// </summary>
 /// <remarks>
 /// TownOfHost-hamo (Roles/AddOns/Common/Buff/BountyGuesser.cs) から移した。
 /// hamo は /cmd bg (PlayerId) だったが、TOH_L では /bt と同じ会議の番号 (名前の前に出る数) か色で選ぶ。
@@ -31,7 +26,6 @@ public static class BountyGuesser
 
     private static readonly List<byte> playerIdList = new();
     private static readonly Dictionary<byte, byte> TargetOf = new();
-    // 当てた人の、会議の後に短くするキルクール
     private static readonly Dictionary<byte, float> pendingCooldown = new();
 
     public static OptionItem SuccessKillCooldown;
@@ -62,7 +56,6 @@ public static class BountyGuesser
         if (AmongUsClient.Instance.AmHost) ResetTarget(playerId);
     }
 
-    /// <summary>試合の始めに、キルできる役職 (インポスター・キルできるクルーとニュートラル) の人へ配る。役職のクラスを作った後に呼ぶ</summary>
     public static void Assign(List<PlayerControl> players)
     {
         foreach (var pc in LAddOnAssign.Pick(CustomRoles.BountyGuesser, players, CanHave))
@@ -77,10 +70,8 @@ public static class BountyGuesser
 
     public static bool Has(PlayerControl pc) => pc != null && playerIdList.Contains(pc.PlayerId);
 
-    /// <summary>会議の番号を見せる人か (生きていて推測できる)</summary>
     public static bool ShowsNumbers(PlayerControl pc) => Has(pc) && pc.IsAlive();
 
-    // 標的を選び直す。前の標的はできるだけ避ける (賞金稼ぎと同じ)
     private static void ResetTarget(byte playerId)
     {
         if (!AmongUsClient.Instance.AmHost || !playerIdList.Contains(playerId)) return;
@@ -98,7 +89,6 @@ public static class BountyGuesser
         Logger.Info($"BountyGuesser({playerId}) の標的を {target.PlayerId} にした", "BountyGuesser");
     }
 
-    // 会議の始め: 標的を選び直す (「死ぬまで変えない」で標的が生きていればそのまま)
     private static void OnMeetingStart()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -123,7 +113,6 @@ public static class BountyGuesser
         }
     }
 
-    /// <summary>会議の後: 当てた人のキルクールを短くする (会議明けの処理は 1 回の会議で 2 回来るので、1 回だけ)</summary>
     public static void AfterMeeting()
     {
         if (!AmongUsClient.Instance.AmHost || pendingCooldown.Count == 0) return;
@@ -137,7 +126,6 @@ public static class BountyGuesser
 
     static void Reply(PlayerControl pc, string text) => Utils.SendMessage(text, pc.PlayerId, Utils.ColorString(Utils.GetRoleColor(CustomRoles.BountyGuesser), GetString("BountyGuesser")));
 
-    /// <summary>/bg (番号か色) の処理 (ホストの側)</summary>
     public static void Run(ChatCommandContext c)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -158,7 +146,6 @@ public static class BountyGuesser
             Reply(pc, GetString("GuessErrorTuiho"));
             return;
         }
-        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では撃てない
         if (!TownOfHostL.Modules.SelfVoteManager.Canuseability())
         {
             Reply(pc, GetString("MeetingTime.CannotUse"));
@@ -170,7 +157,6 @@ public static class BountyGuesser
             Reply(pc, GetString("BountyGuesserInvalidTarget"));
             return;
         }
-        // 自分には撃てない
         if (guessed.PlayerId == pc.PlayerId)
         {
             Reply(pc, GetString("GuessErrorSelf"));
@@ -204,7 +190,6 @@ public static class BountyGuesser
         }
     }
 
-    // 会議中に死なせる (ゲッサーと同じやり方で、全員に知らせる)
     static void MeetingDeath(PlayerControl killer, PlayerControl dead, CustomDeathReason reason)
     {
         GuessCommand.Kill(killer, dead, reason);

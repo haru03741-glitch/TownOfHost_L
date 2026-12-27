@@ -7,9 +7,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の「あそび方」の頁。真ん中 = ゲームモードの大きな札 (そのモードの試合の映像・名前・ひとこと) とマップの札、
-// 右 = 選んでいる (当てている) モードの決まりと、次に開く頁へのボタン。
-// 映像は当てている札と選んでいる札だけを動かす。押すとその場で切り替わり、画面は閉じない。
 internal static class ModePage
 {
     public static readonly Color TabColor = new(0.5f, 0.85f, 0.75f, 1f);
@@ -20,14 +17,14 @@ internal static class ModePage
 
     private sealed class Mode
     {
-        public string Key;         // 名前の訳のキー
-        public string Film;        // 映像の名前
+        public string Key;
+        public string Film;
         public Color Color;
         public Func<bool> On;
         public Action Pick;
         public SpriteRenderer Screen;
         public int Frame = -1;
-        public bool Missing;       // 映像が読めなかった (読み直さない)
+        public bool Missing;
         public float T;
     }
 
@@ -76,7 +73,6 @@ internal static class ModePage
         Rebuild();
     }
 
-    // 外 (コマンド・ほかの頁) でモードかマップが変わっていれば組み直す
     public static void RefreshFromOutside()
     {
         if (Built && SettingsPages.TopKey() != _key) Rebuild();
@@ -127,7 +123,6 @@ internal static class ModePage
 
         _side = new Holder(new Vector2(SideW, H), Side());
         _screen.Set(new Stack(true, new Holder(new Vector2(ListW, H), left), _side) { Gap = 0.15f, Align = Align.Start });
-        // 映像は今のモードの物だけ先に読み、残りは 1 フレームに 1 本ずつ (Tick)
         foreach (var m in Modes) m.Frame = -1;
         var now = Current();
         if (now != null) Show(now, 0);
@@ -154,7 +149,6 @@ internal static class ModePage
         return card;
     }
 
-    // 選んでいない札の映像は少し暗く (選んでいる札が目に入りやすいように)
     private static Color Shade(Mode m) => m.On() ? Color.white : new Color(0.62f, 0.62f, 0.66f, 1f);
 
     private static Mode Current()
@@ -173,7 +167,6 @@ internal static class ModePage
         col.Add(new Label(Tr("ModePage.About." + m.Key), 1.25f) { Width = SideW, Color = Color.white });
         if (!on || _hover != null) return col;
         col.Add(new Spacer(SideW, 0.06f));
-        // 次に開く頁: そのモードだけの設定・役職・試合のルール (今のモードで開ける物だけ)
         bool first = true;
         void Next(string key, int tab)
         {
@@ -188,7 +181,6 @@ internal static class ModePage
         return col;
     }
 
-    // 映像のコマを映す。映像が無ければ何も映さない (札は名前だけになる)
     private static void Show(Mode m, int frame)
     {
         if (!m.Screen || m.Frame == frame) return;
@@ -237,7 +229,6 @@ internal static class ModePage
             back.transform.localScale = new Vector3(_size.x / Math.Max(b.x, 0.0001f), _size.y / Math.Max(b.y, 0.0001f), 1f);
             var sr = Node("Screen", go.transform, ctx.Layer).AddComponent<SpriteRenderer>();
             sr.color = _shade;
-            // 映像のコマは幅が 1 単位
             sr.transform.localScale = new Vector3(_size.x, _size.x, 1f);
             sr.transform.localPosition = new Vector3(0f, 0f, -0.01f);
             _mode.Screen = sr;

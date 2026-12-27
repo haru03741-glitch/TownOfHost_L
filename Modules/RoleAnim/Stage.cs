@@ -7,11 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.RoleAnim;
 
-/// <summary>
-/// 役職の使い方を見せる舞台。台本 (scripts.txt) を 1 場面ずつ進めて、終わったら最初へ戻る。
-/// 舞台の横は 100、縦は 100 / <see cref="RoleAnimView.Aspect"/>。どの動きも自分の画面の絵だけで、試合には何も起こさない。
-/// 字は 1 つも出さない。どこの国の人でも見るだけで分かるように、絵・色・矢印・目盛りだけで見せる
-/// </summary>
 internal sealed class Stage : RoleAnimView
 {
     private const float Ground = 31f, PicScale = .14f, F = 1.12f, StageH = 100f / Aspect;
@@ -19,16 +14,16 @@ internal sealed class Stage : RoleAnimView
     private sealed class Actor
     {
         public string Id, Mark, Bubble, Tag, Icon;
-        public bool Keep;          // Icon を場面が変わっても残す
+        public bool Keep;
         public char Kind = 'c';
         public Color Body = Color.white;
-        public Color Look;         // 今の見た目の色
+        public Color Look;
         public float X, Y, Face = 1, Alpha = 1, Scale = 1;
         public string Pose = "idle";
-        public float PoseAt;       // 姿の始まりの時刻
+        public float PoseAt;
         public bool Dead, Ghost, Hidden, Shield, Rainbow, Blood;
         public float Bar = -1; public string BarPic;
-        public string Pacing;      // pace・dance
+        public string Pacing;
         public float Home;
         public int Lane;
     }
@@ -68,7 +63,6 @@ internal sealed class Stage : RoleAnimView
     {
         if (script == null) return;
         int to = (step + delta + script.Steps.Count) % script.Steps.Count;
-        // 途中の場面から始めても、それまでの動きの結果にそろえる
         Begin();
         for (int i = 0; i < to; i++) { while (group < script.Steps[step].Groups.Length) { NextGroup(); Settle(); } NextStep(); }
     }
@@ -78,8 +72,6 @@ internal sealed class Stage : RoleAnimView
         foreach (var t in tweens.ToArray()) { t.Tick?.Invoke(1); t.End?.Invoke(); }
         tweens.Clear();
     }
-
-    // ---- 出る人 ----
 
     private static readonly Color Me = new(.22f, .85f, .85f), ImpRed = new(.80f, .10f, .10f);
     private static readonly Color[] Others =
@@ -95,7 +87,6 @@ internal sealed class Stage : RoleAnimView
         int n = 0;
         foreach (var word in script.Cast)
         {
-            // 名前 + 位置 + 種類(+ :名札)。v は通気口
             int i = 0; while (i < word.Length && char.IsLetter(word[i])) i++;
             int j = i; while (j < word.Length && (char.IsDigit(word[j]) || word[j] == '.')) j++;
             var id = word[..i]; float x = Num(word[i..j], 50);
@@ -139,8 +130,6 @@ internal sealed class Stage : RoleAnimView
     private static float Num(string s, float or = 0) => float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : or;
     private Actor Who(string id) => actors.Find(a => a.Id == id);
 
-    // ---- 進める ----
-
     private void StartStep()
     {
         group = 0; stepAt = clock;
@@ -182,7 +171,6 @@ internal sealed class Stage : RoleAnimView
         if (group < script.Steps[step].Groups.Length)
         {
             NextGroup();
-            // 全部やり終えてから、結果を見る間を置く
             if (group >= script.Steps[step].Groups.Length) Run(.75f, null);
         }
         else if (clock - stepAt >= stepLen) NextStep();
@@ -222,7 +210,6 @@ internal sealed class Stage : RoleAnimView
         Run(.18f, _ => { }, () => b.Pose = "dead");
     }
 
-    // 守られていれば、死なずに守りがはじける
     private bool Hit(Actor b, bool body = true)
     {
         if (!b.Shield) { Die(b, body); return true; }
@@ -244,7 +231,7 @@ internal sealed class Stage : RoleAnimView
             case "swap": { float t = a.X; Puff(a.X); Puff(b.X); a.X = b.X; b.X = t; a.Home = a.X; b.Home = b.X; Run(.5f, null); break; }
             case "look": a.Face = (b != null ? b.X : Num(v[2])) > a.X ? 1 : -1; break;
             case "kill":
-            case "eat": // eat は死体が残らない
+            case "eat":
                 {
                     float from = a.X; a.Face = b.X > a.X ? 1 : -1;
                     Run(.12f, k => a.X = Mathf.Lerp(from, b.X - a.Face * 3, k), () =>
@@ -267,12 +254,12 @@ internal sealed class Stage : RoleAnimView
                     Run(.5f, null);
                     break;
                 }
-            case "shoot": // shoot 撃つ人 当たる人 [絵]
+            case "shoot":
                 a.Face = b.X > a.X ? 1 : -1;
                 Fly(a, b, v.Length > 3 ? v[3] : "shot", () => Hit(b));
                 break;
             case "throw": a.Face = b.X > a.X ? 1 : -1; Fly(a, b, v[3], null); break;
-            case "beam": // beam 撃つ人 左右(1/-1) 当たる人…
+            case "beam":
                 {
                     a.Face = Num(v[2], 1);
                     Add(new Fx { Kind = "beam", A = a, Len = 1.1f, C = teamColor });
@@ -281,7 +268,7 @@ internal sealed class Stage : RoleAnimView
                     break;
                 }
             case "btn": button = v[1]; buttonAt = clock; waiting = false; Run(.75f, null); break;
-            case "cd": // cd 絵 はじめ おわり : ボタンの待ち時間が変わる
+            case "cd":
                 button = v[1]; buttonAt = -9; numFrom = Num(v[2]); numTo = Num(v[3]); numAt = clock; waiting = true;
                 Run(1.6f, null);
                 break;
@@ -289,7 +276,7 @@ internal sealed class Stage : RoleAnimView
             case "ic": case "ic+": a.Icon = v[2]; a.Keep = v[0] == "ic+"; Run(.35f, null); break;
             case "ic-": a.Icon = null; a.Keep = false; break;
             case "tag": a.Tag = v.Length > 2 ? v[2] : null; Run(.45f, null); break;
-            case "name": a.Mark = v[2]; Add(new Fx { Kind = "pic", Pic = "spark", X = a.X, Y = Ground - 8, Len = .5f, R = 1.5f }); Run(.45f, null); break; // 役目が変わる
+            case "name": a.Mark = v[2]; Add(new Fx { Kind = "pic", Pic = "spark", X = a.X, Y = Ground - 8, Len = .5f, R = 1.5f }); Run(.45f, null); break;
             case "in":
                 a.Pose = "vent"; a.PoseAt = clock; { var c = a; Run(.34f, null, () => { c.Hidden = true; c.Pose = "idle"; }); }
                 break;
@@ -300,7 +287,7 @@ internal sealed class Stage : RoleAnimView
             case "vent": props.Add(new Prop { Pic = "vent", X = Num(v[1]), Y = Ground + .4f }); break;
             case "fade": { var c = a; float to = v.Length > 2 ? Num(v[2]) : a.Id == "me" ? .35f : 0f, from = a.Alpha; Run(.4f, k => c.Alpha = Mathf.Lerp(from, to, k)); break; }
             case "show": { var c = a; float from = a.Hidden ? 0 : a.Alpha; a.Hidden = false; Run(.4f, k => c.Alpha = Mathf.Lerp(from, 1, k)); break; }
-            case "as": // 姿を変える
+            case "as":
                 { var c = a; var to = b != null ? b.Look : Hex(v[2]); c.Pose = "egg"; c.PoseAt = clock; Run(.55f, null, () => { c.Look = to; c.Pose = "idle"; }); break; }
             case "un": { var c = a; c.Pose = "egg"; c.PoseAt = clock; Run(.55f, null, () => { c.Look = c.Body; c.Pose = "idle"; }); break; }
             case "col": if (v[2] == "rainbow") a.Rainbow = true; else a.Look = v[2] == "own" ? a.Body : Hex(v[2]); Run(.2f, null); break;
@@ -309,17 +296,17 @@ internal sealed class Stage : RoleAnimView
             case "big": { var c = a; float from = a.Scale, to = Num(v[2], 1); Run(.4f, k => c.Scale = Mathf.Lerp(from, to, k)); break; }
             case "prop": props.Add(new Prop { Pic = v[1], X = a?.X ?? (Who(v[2])?.X ?? Num(v[2], 50)), Y = Ground - (v.Length > 3 ? Num(v[3]) : 1.5f), S = v.Length > 4 ? Num(v[4], 1) : 1 }); Run(.25f, null); break;
             case "prop-": props.RemoveAll(p => p.Pic == v[1]); break;
-            case "task": // task 人 いくつから いくつまで 全部
+            case "task":
                 {
                     var c = a; float from = Num(v[2]), to = Num(v[3]), all = Num(v[4], 1); c.BarPic = "wrench";
                     Run(.45f + (to - from) * .3f, k => { c.Bar = Mathf.Lerp(from, to, k) / all; }, () => { if (to >= all) Add(new Fx { Kind = "pic", Pic = "ok", X = c.X, Y = Ground - 9, Len = .6f, R = 1.3f }); });
                     break;
                 }
-            case "bar": // bar 人 はじめ% おわり% 字
+            case "bar":
                 { var c = a; float from = Num(v[2]), to = Num(v[3]); c.BarPic = v.Length > 4 ? v[4] : "clock"; Run(1.2f, k => c.Bar = Mathf.Lerp(from, to, k) / 100); break; }
             case "pace": a.Pacing = "pace"; a.Home = a.X; Run(v.Length > 2 ? Num(v[2]) : .1f, null); break;
             case "dance": a.Pacing = "dance"; a.Home = a.X; Run(v.Length > 2 ? Num(v[2]) : .1f, null); break;
-            case "carry": // carry 人 相手 行き先
+            case "carry":
                 { var c = b; Walk(a, Num(v[3]), 24); Run(.01f, null); var me = a; Add(new Fx { Kind = "carry", A = a, B = c, Step = true }); break; }
             case "arrow": Add(new Fx { Kind = "arrow", A = a, B = b, X = b?.X ?? Num(v[2]), Step = true, C = v.Length > 3 ? Hex(v[3]) : new Color(1f, .85f, .25f) }); Run(.5f, null); break;
             case "link": Add(new Fx { Kind = "link", A = a, B = b, Pic = v.Length > 3 ? v[3] : "chain", Step = v.Length <= 4 }); fx[^1].Len = 9999; Run(.4f, null); break;
@@ -358,8 +345,6 @@ internal sealed class Stage : RoleAnimView
         "white" => new(.95f, .95f, .97f), "pink" => new(1f, .55f, .8f), "purple" => new(.65f, .4f, .95f), "orange" => new(1f, .6f, .2f), "cyan" => new(.4f, .85f, 1f),
         _ => TownOfHostL.Platform.HtmlColor.TryParse(s.StartsWith('#') ? s : "#" + s, out var c) ? c : Color.white,
     };
-
-    // ---- 描く ----
 
     private float u;
 
@@ -403,14 +388,12 @@ internal sealed class Stage : RoleAnimView
         ImguiTex.Draw(new Rect((x - w / 2) * u, (y - h / 2) * u, w * u, h * u), Art.Shape(name));
     }
 
-    // しるしの並び。「+」でつなぐ。@a はその人の顔、#1/3 は丸の数
     private static readonly Dictionary<string, string[]> lists = new();
     private static string[] Parts(string s) => lists.TryGetValue(s, out var p) ? p : lists[s] = s.Split('+', ',');
 
     private static float WideOf(string part) => part[0] == '#' ? (part[(part.IndexOf('/') + 1)..] is var n ? Num(n, 1) : 1) * 2.1f + .4f : part[0] == '@' ? 5f : 5.2f;
     private static float WideOf(string[] parts) { float w = 0; foreach (var p in parts) w += WideOf(p); return w; }
 
-    /// <summary>しるしを横に並べて描く。x はまん中</summary>
     private void Marks(string text, float x, float y, float s, float a = 1)
     {
         var parts = Parts(text);
@@ -436,7 +419,6 @@ internal sealed class Stage : RoleAnimView
 
     private void DrawFloor()
     {
-        // 船の通路。壁・床・板の継ぎ目だけの、塗りつぶしの絵
         Fill(0, 0, 100, 22, new Color(.36f, .42f, .47f));
         Fill(0, 0, 100, 2.2f, new Color(.22f, .26f, .31f));
         for (int i = 0; i < 5; i++) Fill(10 + i * 20, 2.2f, .5f, 18.3f, new Color(.29f, .34f, .39f));
@@ -495,7 +477,6 @@ internal sealed class Stage : RoleAnimView
     private void DrawArrow(Fx f)
     {
         float to = f.B?.X ?? f.X, dir = to > f.A.X ? 1 : -1, x = f.A.X + dir * (6.5f + Mathf.Sin(clock * 6) * .7f), y = Ground - 6 + f.A.Y;
-        // 左向きは絵を裏返す代わりに、幅を負にせず左用の絵を使う
         var tex = Art.Shape("arrow");
         GUI.color = f.C;
         if (dir > 0) ImguiTex.Draw(new Rect((x - 2.4f) * u, (y - 2.4f) * u, 4.8f * u, 4.8f * u), tex);
@@ -543,12 +524,10 @@ internal sealed class Stage : RoleAnimView
             Over(a, y - 8f);
             return;
         }
-        // 体の軸は胴の真ん中にあるので、足が床に着くように上げる
         float lift = 5.9f * F * a.Scale;
         if (!a.Ghost) 
         {
             Shape("disc", a.X, y + .1f, 9.5f * a.Scale, 2.1f * a.Scale, new Color(.1f, .12f, .15f), .35f * a.Alpha);
-            // 自分の足元だけ、黄色い輪
             if (a.Id == "me") { Shape("disc", a.X, y + .1f, 12f * a.Scale, 2.9f * a.Scale, MeMark, .55f * a.Alpha); Shape("ring", a.X, y + .1f, 12f * a.Scale, 2.9f * a.Scale, MeMark, a.Alpha); }
         }
         Crew(pic, a.X, y - lift + (a.Pose == "egg" ? -.5f : 0), a.Scale, body, a.Ghost ? a.Alpha * .65f : a.Alpha, flip);
@@ -572,7 +551,6 @@ internal sealed class Stage : RoleAnimView
     private void Over(Actor a, float top)
     {
         if (a.Alpha < .1f) return;
-        // 役目のしるし。白い札に入れて、その時だけの絵と見分ける
         var card = a.Tag ?? a.Mark;
         if (card != null && !a.Ghost)
         {
@@ -628,7 +606,6 @@ internal sealed class Stage : RoleAnimView
         if (gone) Pic("x", x - w / 2 + 5.5f, y, 1.1f, Color.white, 1, false, true);
         else if (a.Tag != null || a.Mark != null) Marks(a.Tag ?? a.Mark, x + w / 2 - 1 - WideOf(Parts(a.Tag ?? a.Mark)) * .39f, y + 2.4f, .78f);
         if (a.Icon != null) Pic(a.Icon, x + w / 2 - 4, y - 2.2f, .95f, Color.white, 1, false, true);
-        // 入った票。入れた人の顔が並ぶ
         int k = 0;
         foreach (var (from, to) in votes) if (to == a) { Crew("idle", x - w / 2 + 11.5f + k * 3.6f, y + 2.9f, .30f, from.Look, 1, false); k++; }
         if (a.Bubble != null) Bubble(a.Bubble, Mathf.Min(x + 5, 98), y - h / 2 + 1);
@@ -639,7 +616,6 @@ internal sealed class Stage : RoleAnimView
         float k = Mathf.Clamp01((clock - ejectAt) / 1.9f);
         Fill(0, 0, 100, StageH, new Color(.02f, .02f, .05f));
         for (int i = 0; i < 26; i++) { float s = i % 3 == 0 ? .5f : .3f; Fill((i * 37 + 11) % 100, (i * 23 + 5) % 28, s, s, Color.white, .8f); }
-        // 回す代わりに、向きを替えながら流す
         Crew("idle", Mathf.Lerp(-8, 108, k), 17 + Mathf.Sin(k * 5) * 2, .9f, ejected.Look, 1, (int)(k * 9) % 2 == 1);
     }
 
@@ -655,7 +631,6 @@ internal sealed class Stage : RoleAnimView
             Pic("cup", 50, 9, 1.5f, Color.white, .35f, false, true); Pic("x", 50, 9, 1.7f, Color.white, 1, false, true);
             return;
         }
-        // 勝ち: 自分の色の帯の前に、一緒に勝った仲間と並ぶ
         Fill(0, 0, 100, StageH, new Color(.05f, .05f, .07f)); Fill(0, 5, 100, StageH - 10, Bright(teamColor), .55f);
         var team = actors.Where(a => a != me && !a.Hidden && (me.Kind switch { 'i' or 'm' => a.Kind is 'i' or 'm', 'c' => a.Kind is 'c' or 'g', _ => a.Kind == 'n' && fx.Any(f => f.Kind == "link") })).Take(4).ToArray();
         for (int i = 0; i < team.Length; i++)
@@ -671,7 +646,6 @@ internal sealed class Stage : RoleAnimView
 
     private static Color Bright(Color c) { float l = c.r * .3f + c.g * .59f + c.b * .11f; return l >= .45f ? c : Color.Lerp(c, Color.white, .45f - l + .2f); }
 
-    // 全員に見えるお知らせ。上に札を出す (「_」で分けた組は、間を空ける)
     private void DrawMessage()
     {
         var groups = message.Split('_');
@@ -685,7 +659,6 @@ internal sealed class Stage : RoleAnimView
     {
         float t = clock - buttonAt, press = t < .55f && t > .15f ? .84f : 1;
         const float x = 91, y = 25.5f;
-        // 待ち時間: 時計の横の帯が、短くなるか (緑) 長くなるか (赤) で見せる
         if (waiting)
         {
             float k = Mathf.Clamp01((clock - numAt - .3f) / .8f), len = Mathf.Lerp(numFrom, numTo, k) / 60f * 30, wy = 2.6f;
@@ -701,7 +674,6 @@ internal sealed class Stage : RoleAnimView
         if (t < .8f) Pic("hand", x + 2.8f, y + 4.4f, .85f, Color.white, 1, false, true);
     }
 
-    // 今どの場面か (字は出さない)
     private void DrawSteps()
     {
         int n = script.Steps.Count;

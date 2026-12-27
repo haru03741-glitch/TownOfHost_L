@@ -5,11 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Music;
 
-/// <summary>
-/// 場面 (ロビー・試合中・会議・結果) に合わせて <see cref="MusicLibrary"/> の曲を流す。手元の音だけを触り、通信はしない。
-/// その場面の曲が 1 つも無い時は何もしない (本編の音のまま)。音量は本編の「音楽」の音量に従う (本編の音楽のミキサーへ出す)。
-/// 切り替えは 2 つの音源を交互に使って重ねて入れ替え、使い終えた曲はすぐに捨てる (同時に持つ曲は最大 2 曲)。
-/// </summary>
 public static class MusicPlayer
 {
     private const float FadeSeconds = 1.5f;
@@ -33,10 +28,8 @@ public static class MusicPlayer
     private static MusicTrack lastPlayed;
     private static readonly System.Random random = new();
 
-    /// <summary>今流している曲 (流していなければ null)</summary>
     public static MusicTrack NowPlaying => decks[front]?.Target > 0f ? decks[front].Track : null;
 
-    /// <summary>ロビーで TOHL の曲を流している (本編のロビーの曲を止めておく)</summary>
     public static bool OwnsLobby => scene == MusicScene.Lobby && (NowPlaying != null || decodingTrack != null);
 
     private static bool Enabled => Main.ModMusic?.Value != false;
@@ -51,7 +44,6 @@ public static class MusicPlayer
             if (MeetingHud.Instance || ExileController.Instance) return MusicScene.Meeting;
             if (ShipStatus.Instance && AmongUsClient.Instance.IsGameStarted)
             {
-                // 船が出来てからイントロが出るまでに少し間があるので、イントロを見て、それが終わってから流す
                 float now = Time.realtimeSinceStartup;
                 if (gameSeenAt < 0f) gameSeenAt = now;
                 if (GameStates.InIntroScreen) { introSeen = true; return MusicScene.None; }
@@ -69,7 +61,6 @@ public static class MusicPlayer
         introSeen = false;
     }
 
-    // 試合の始めのイントロを待つ。イントロが出ないまま、この秒数を過ぎたら流す
     private const float IntroWaitLimit = 15f;
     private static float gameSeenAt = -1f;
     private static bool introSeen;
@@ -101,7 +92,6 @@ public static class MusicPlayer
             CancelDecode();
             return;
         }
-        // 同じ曲が続けて当たる場面 (会議 → 試合中で同じ曲を登録している等) は、流れている曲をそのまま続ける
         var current = decks[front]?.Track;
         if (current != null && decks[front].Target > 0f && list.Contains(current)) return;
         var pick = list[random.Next(list.Count)];
@@ -122,7 +112,6 @@ public static class MusicPlayer
 
     private static void CancelDecode()
     {
-        // 走っている読み込みは止められないので、結果を受け取らないだけにする
         decoding = null;
         decodingTrack = null;
     }
@@ -138,7 +127,6 @@ public static class MusicPlayer
             Logger.Warn($"曲を読めませんでした: {track?.Id}: {task.Exception?.GetBaseException().Message}", "Music");
             return;
         }
-        // 読んでいる間に場面が変わって、もうその曲の場面でなければ流さない
         if (track == null || Array.IndexOf(track.Scenes, scene) < 0) return;
         var pcm = task.Result;
         AudioClip clip;
@@ -221,7 +209,6 @@ public static class MusicPlayer
     }
 }
 
-// メニュー・ロビー・試合中・結果のどの画面でも回り、手元の音だけを触るので、どのモードでも当てる
 [HarmonyPatch(typeof(SoundManager), nameof(SoundManager.Update))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 static class MusicPlayerUpdatePatch

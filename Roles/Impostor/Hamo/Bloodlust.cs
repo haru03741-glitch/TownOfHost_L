@@ -50,7 +50,6 @@ public sealed class Bloodlust : PortedRole, IImpostor
             .SetValueFormat(OptionFormat.Seconds);
     }
 
-    /// <summary>赤くなった名前は、会議の外では全員に見える</summary>
     public override bool ShowsRoleColorToAll(bool isMeeting) => IsNameExposed && !isMeeting;
     public float CalculateKillCooldown() => OptionKillCooldown.GetFloat();
 
@@ -141,7 +140,6 @@ public sealed class Bloodlust : PortedRole, IImpostor
         {
             _lastElapsedHalfSecondSent = Mathf.FloorToInt(_elapsedSinceReset * 2f);
         }
-        // 先に設定秒数へ同期してからクールダウンを戻さないと、残り時間のままリセットされる
         Player?.RpcResetAbilityCooldown(sync: true);
         Utils.NotifyRoles();
     }

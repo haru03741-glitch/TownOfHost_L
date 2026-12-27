@@ -94,13 +94,10 @@ public sealed class Satellite : PortedRole, ISelfVoter
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (Utils.IsActive(SystemTypes.Comms) || !AmongUsClient.Instance.AmHost || player.IsAlive() is false) return;
-        // 検出された当たり判定の格納用に使い回す配列 変換時の負荷を回避するためIl2CppReferenceArrayで扱う
         Il2CppReferenceArray<Collider2D> colliders = new(45);
-        // 各部屋の人数カウント処理
         foreach (var room in ShipStatus.Instance.AllRooms)
         {
             var roomId = room.RoomId;
-            // 通路か当たり判定がないなら何もしない
             if (room.roomArea == null) continue;
 
             ContactFilter2D filter = new()
@@ -109,14 +106,11 @@ public sealed class Satellite : PortedRole, ISelfVoter
                 layerMask = Constants.LivingPlayersOnlyMask,
                 useTriggers = true,
             };
-            // 検出された当たり判定の数 検出された当たり判定はここでcollidersに格納される
             var numColliders = room.roomArea.OverlapCollider(filter, colliders);
 
-            // 検出された各当たり判定への処理
             for (var i = 0; i < numColliders; i++)
             {
                 var collider = colliders[i];
-                // 生きてる場合
                 if (!collider.isTrigger && !collider.CompareTag("DeadBody"))
                 {
                     var playerControl = collider.GetComponent<PlayerControl>();

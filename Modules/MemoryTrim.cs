@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// 読み込みの時に触っただけで、その後使っていないメモリを Windows へ返す (Discord などと同じやり方)。
-// タスクマネージャーのメモリが 800MB ほど → 100〜300MB ほどに下がり、ほかのアプリがその分を使える。
-// 返した分が後でいる時は Windows がすぐ戻すので、試合中は避け、止まっても困らない時だけ返す:
-//   起動してメニューが落ち着いた時 / 試合が終わってロビーやメニューに戻った時 / 窓を裏に回してしばらく経った時 (試合の外)
 static class MemoryTrim
 {
     public static ConfigEntry<bool> On;
@@ -48,7 +44,6 @@ static class MemoryTrim
         if (wasInMatch && !inMatch) Schedule(8f);
         wasInMatch = inMatch;
 
-        // 裏に回して 30 秒経ったら 1 回 (試合の外だけ)
         if (Application.isFocused) { unfocusedSince = -1; bgTrimmed = false; }
         else
         {

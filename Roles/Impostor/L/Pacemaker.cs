@@ -5,8 +5,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// ペースメーカー: キルした相手を、決めた時間 (0 は次の会議まで) バイタルで生きている (OK) ように見せる。
-// 嘘はバイタルの台の近くにいる人の画面にだけ出す (VitalsMask)。
 public sealed class Pacemaker : RoleBase, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -51,7 +49,6 @@ public sealed class Pacemaker : RoleBase, IImpostor
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         var target = info.AttemptTarget;
-        // ここは死の記録より前に呼ばれるので、相手の生死はまだ見ない (生き返った人は VitalsMask が外す)
         if (!AmongUsClient.Instance.AmHost || target == null || Is(target)) return;
         VitalsMask.Mask(target.PlayerId, duration);
     }

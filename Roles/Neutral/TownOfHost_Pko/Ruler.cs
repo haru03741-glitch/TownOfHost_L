@@ -132,7 +132,6 @@ public sealed class Ruler : PortedRole, ISelfVoter, IAdditionalWinner
             .SetValueFormat(OptionFormat.Percent);
         OptionRandomTogetherSeconds = FloatOptionItem.Create(RoleInfo, OptionName.RulerRandomTogetherSeconds, new(2.5f, 60f, 2.5f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // ルールの候補に「全員勝利」「全員空虚者」を出すか
         OptionRuleAllWin = BooleanOptionItem.Create(RoleInfo, OptionName.RulerRuleAllWin, true, false);
         OptionRuleAllEmptiness = BooleanOptionItem.Create(RoleInfo, OptionName.RulerRuleAllEmptiness, true, false);
         Options.OverrideTasksData.Create(RoleInfo, RoleInfo.RoleName, tasks: (true, 1, 1, 1));

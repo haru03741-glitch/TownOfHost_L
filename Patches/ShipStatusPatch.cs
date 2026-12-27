@@ -18,20 +18,10 @@ namespace TownOfHostL
     {
         public static void Postfix(ShipStatus __instance)
         {
-            //ここより上、全員が実行する
             if (!AmongUsClient.Instance.AmHost) return;
-            //ここより下、ホストのみが実行する
         }
     }
 
-    //[HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.UpdateSystem), typeof(SystemTypes), typeof(PlayerControl), typeof(MessageReader))]
-    //public static class MessageReaderUpdateSystemPatch
-    //{
-    //    public static void Postfix(ShipStatus __instance, [HarmonyArgument(0)] SystemTypes systemType, [HarmonyArgument(1)] PlayerControl player, [HarmonyArgument(2)] MessageReader reader)
-    //    {
-    //        ShipStatusUpdateSystemPatch.Postfix();
-    //    }
-    //}
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.UpdateSystem), typeof(SystemTypes), typeof(PlayerControl), typeof(byte))]
     [PatchBundle(PatchBundles.Standard)]
     class ShipStatusUpdateSystemPatch
@@ -98,7 +88,6 @@ namespace TownOfHostL
         public static void Prefix(ShipStatus __instance, PlayerControl reporter, NetworkedPlayerInfo target)
         {
             MeetingStates.ReportTarget = target;
-            // 溶け切ったヴァイパーの死体は数えない (読むのは会議の始まりが死体を壊した後なので、ここで選んでおく)
             MeetingStates.DeadBodies = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(UnityEngine.Object.FindObjectsOfType<DeadBody>(), Modules.DeadBodyState.IsPresent));
             if (AmongUsClient.Instance.AmHost) Modules.GameLog.OnMeetingStart(reporter?.Data, target);
         }
@@ -111,12 +100,8 @@ namespace TownOfHostL
         {
             Logger.CurrentMethod();
 
-            //ホストの役職初期設定はここで行うべき？
         }
     }
-    // タスク勝利は GameEndChecker (CheckGameEndByTask) が、タスク勝利なし・ベントタスク・勝者の決定まで含めて判定する。
-    // 本編の判定が先に走ると (会議の開始と最後のタスクが重なった時など) それらを飛ばして本編のまま試合が終わるので、
-    // 本編側のタスク勝利の判定は常に止める。
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.CheckTaskCompletion))]
     [PatchBundle(PatchBundles.Standard)]
     class CheckTaskCompletionPatch

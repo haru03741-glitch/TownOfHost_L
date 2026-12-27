@@ -3,8 +3,6 @@ using System.Runtime.InteropServices;
 
 namespace TownOfHostL.Modules.Recording;
 
-// 録画で使う Windows の COM (Direct3D 11・Media Foundation) を、関数表の番号で直接呼ぶ。
-// 番号は Windows SDK のヘッダー (d3d11.h・mfobjects.h・mfreadwrite.h) の並びと同じ
 
 internal static unsafe class Com
 {
@@ -31,7 +29,6 @@ internal unsafe struct MappedSubresource
 
 internal static unsafe class D3D
 {
-    // ID3D11DeviceChild::GetDevice = 3
     public static IntPtr GetDevice(IntPtr child)
     {
         IntPtr d = IntPtr.Zero;
@@ -39,7 +36,6 @@ internal static unsafe class D3D
         return d;
     }
 
-    // ID3D11Texture2D::GetDesc = 10
     public static Texture2DDesc GetDesc(IntPtr tex)
     {
         Texture2DDesc d;
@@ -47,7 +43,6 @@ internal static unsafe class D3D
         return d;
     }
 
-    // ID3D11Device::CreateTexture2D = 5
     public static int CreateTexture2D(IntPtr dev, ref Texture2DDesc desc, out IntPtr tex)
     {
         IntPtr t = IntPtr.Zero;
@@ -58,7 +53,6 @@ internal static unsafe class D3D
         return hr;
     }
 
-    // ID3D11Device::GetImmediateContext = 40
     public static IntPtr GetImmediateContext(IntPtr dev)
     {
         IntPtr c = IntPtr.Zero;
@@ -66,7 +60,6 @@ internal static unsafe class D3D
         return c;
     }
 
-    // ID3D11DeviceContext::Map = 14 (D3D11_MAP_READ = 1・D3D11_MAP_FLAG_DO_NOT_WAIT = 0x100000)
     public static int Map(IntPtr ctx, IntPtr res, bool wait, out MappedSubresource m)
     {
         MappedSubresource r;
@@ -75,10 +68,8 @@ internal static unsafe class D3D
         return hr;
     }
 
-    // ID3D11DeviceContext::Unmap = 15
     public static void Unmap(IntPtr ctx, IntPtr res) => ((delegate* unmanaged<IntPtr, IntPtr, uint, void>)Com.V(ctx)[15])(ctx, res, 0);
 
-    // ID3D11DeviceContext::CopyResource = 47
     public static void CopyResource(IntPtr ctx, IntPtr dst, IntPtr src) => ((delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)Com.V(ctx)[47])(ctx, dst, src);
 }
 
@@ -96,7 +87,6 @@ internal static class Mf
     [DllImport("mfreadwrite.dll", CharSet = CharSet.Unicode)] public static extern int MFCreateSourceReaderFromURL(string url, IntPtr attr, out IntPtr reader);
 }
 
-// IMFAttributes (IMFMediaType・IMFSample も同じ並びで始まる)
 internal static unsafe class Attr
 {
     public static int GetUInt32(IntPtr a, Guid key, out uint v)
@@ -198,7 +188,6 @@ internal static unsafe class Reader
         return hr;
     }
 
-    // ReadSample(MF_SOURCE_READER_ANY_STREAM)
     public static int ReadSample(IntPtr r, out int stream, out int flags, out long time, out IntPtr sample)
     {
         uint si = 0, fl = 0;
@@ -233,7 +222,6 @@ internal static class Guids
     public static readonly Guid DecodeTimestamp = new(0x73a954d4, 0x09e2, 0x4861, 0xbe, 0xfc, 0x94, 0xbd, 0x97, 0xc0, 0x8e, 0x6e);
     public static readonly Guid Video = new(0x73646976, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Audio = new(0x73647561, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
-    // 形式の GUID は {形式の番号}-0000-0010-8000-00AA00389B71
     public static readonly Guid H264 = new(0x34363248, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Rgb32 = new(22, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Aac = new(0x1610, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);

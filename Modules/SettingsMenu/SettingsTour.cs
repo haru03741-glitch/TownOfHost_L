@@ -5,17 +5,11 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>
-/// 設定画面のチュートリアル。初めて設定画面を開いた時に 1 回だけ自動で出し、板の上の「使い方」ボタンとチャットの /tutorial でいつでも見直せる。
-/// 手順ごとに説明の窓を板の下の方へ出し、その手順の頁 (プリセット・ゲーム・役職の区分・配役設定・全般) へ左の列と同じように切り替える。
-/// 後ろの頁はそのまま触れる (窓が覆うのは下の方だけ)。今のモードに無い頁の手順は飛ばす。
-/// </summary>
 internal static class SettingsTour
 {
     private const string SeenPath = "./TOHL_DATA/SettingsTourSeen.txt";
     private const float BtnW = 1.0f, BtnH = 0.42f, Font = 1.25f;
     private const float PanelW = 5.9f, NavW = 1.15f, NavH = 0.38f;
-    // 窓の置き場 (設定画面の座標・下の縁の高さ)。左の列を隠さないよう、板の側へ寄せる
     private const float PanelX = 1.35f, PanelBottom = -2.6f;
     private static readonly Color Line = new(0.36f, 0.38f, 0.42f, 1f);
     private static readonly Color Fill = new(0.12f, 0.13f, 0.15f, 1f);
@@ -25,7 +19,6 @@ internal static class SettingsTour
     private static readonly Color Sub = new(0.7f, 0.72f, 0.76f, 1f);
     private static readonly Color Green = new(0.45f, 0.9f, 0.55f, 1f);
 
-    // 手順: 翻訳のキー (SettingsTour.<Key>.Title / .Body) と、出す頁 (-1 = 今の頁のまま)
     private static readonly (string key, Func<int> tab)[] Steps =
     {
         ("Welcome", () => GameSettingMenuPatch.Available(ModGameOptionsMenu.EasyTab) ? ModGameOptionsMenu.EasyTab : 1),
@@ -43,12 +36,10 @@ internal static class SettingsTour
     private static UiScreen _button, _panel;
     private static int _step = -1;
     private static float _openedAt;
-    private static bool _requested;   // /tutorial で頼まれた (次に設定画面を開いた時に出す)
+    private static bool _requested;
 
     public static bool Running => _step >= 0;
 
-    // 設定画面を開いている間は毎フレーム見るので、ファイルを見るのは 1 回だけにする。
-    // 印を書けない時も、この起動の間はもう出さない
     private static bool? seen;
     private static bool Seen
     {
@@ -61,7 +52,6 @@ internal static class SettingsTour
         }
     }
 
-    /// <summary>この人がまだ使い方の案内を見ていない (= 初めて設定画面を開いた)</summary>
     public static bool FirstTime => !Seen;
 
     private static void MarkSeen()
@@ -76,7 +66,6 @@ internal static class SettingsTour
         catch (Exception e) { Logger.Warn($"チュートリアルを見た印を書けません: {e.Message}", nameof(SettingsTour)); }
     }
 
-    /// <summary>設定画面を開いた時: 板の上の「使い方」ボタンと、説明の窓の置き場を作る</summary>
     public static void Create(Transform buttonParent, Vector3 buttonPos, Transform menu, int layer)
     {
         Forget();
@@ -113,7 +102,6 @@ internal static class SettingsTour
         _step = -1;
     }
 
-    /// <summary>/tutorial: 設定画面が開いていれば今出し、無ければ次に開いた時に出す</summary>
     public static void Command(ChatCommandContext c)
     {
         if (_panel != null && _panel.Alive) { Start(); return; }
@@ -121,13 +109,11 @@ internal static class SettingsTour
         TownOfHostL.Modules.HostNote.Post(Translator.GetString("SettingsTour.OpenMenu"));
     }
 
-    // 設定画面が開いている間、毎フレーム。初めて開いた時と /tutorial の後は、頁ができるのを少し待ってから出す
     public static void Tick()
     {
         if (_panel == null || !_panel.Alive) return;
         if (Running)
         {
-            // 役職の一覧の窓・チャット・ESC の窓が開いている間は隠す (窓はそれらより手前に描かれるので)
             var go = _panel.Root.gameObject;
             var hud = HudManager.InstanceExists ? HudManager.Instance : null;
             bool covered = hud && (hud.Chat && hud.Chat.IsOpenOrOpening || hud.GameMenu && hud.GameMenu.IsOpen);
@@ -158,7 +144,6 @@ internal static class SettingsTour
         if (_panel != null && _panel.Alive) _panel.Root.gameObject.SetActive(true);
     }
 
-    // index の手順へ (その頁が今のモードに無ければ dir の向きへ飛ばす)
     private static void Go(int index, int dir)
     {
         while (index >= 0 && index < Steps.Length)
@@ -176,7 +161,6 @@ internal static class SettingsTour
 
     private static int Shown(out int pos)
     {
-        // 手順の数と今の番号 (今のモードに無い頁の手順は数えない)
         int count = 0;
         pos = 0;
         for (int i = 0; i < Steps.Length; i++)
@@ -220,7 +204,6 @@ internal static class SettingsTour
         {
             Padding = new Vector2(0.15f, 0.14f), Color = Accent, Fill = PanelFill,
         });
-        // 窓の下の縁を決まった高さに揃える (文の長さで窓の高さが変わる)
         var lp = _panel.Root.localPosition;
         _panel.Root.localPosition = new Vector3(PanelX, PanelBottom + _panel.LastSize.y / 2f, lp.z);
         BringToFront();
@@ -235,7 +218,6 @@ internal static class SettingsTour
             Fill = Fill,
         };
 
-    // 後ろの頁の行 (スクロール欄の中は手前へずらしてある) より手前に置く。押す所は z の小さい物が勝つ (RolePickMenu と同じ)
     private static void BringToFront()
     {
         var root = _panel.Root.parent;

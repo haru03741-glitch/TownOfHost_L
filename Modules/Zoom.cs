@@ -19,7 +19,6 @@ namespace TownOfHostL
             {
                 if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Impostor) && Options.ImpostorOperateVisibility.GetBool()) return;
 
-                // カメラの大きさを変えるのはホイールを回した時だけ。回していないフレームはカメラを引かない
                 float scroll = TownOfHostL.Modules.RoleDictionary.IsOpen || TownOfHostL.Modules.ReportWindow.IsOpen || !Application.isFocused ? 0f : Input.mouseScrollDelta.y;
                 if (scroll != 0f)
                 {
@@ -41,7 +40,6 @@ namespace TownOfHostL
                             SetZoomSize(times: true);
                         }
                     }
-                    // 引いたままなら、戻す時にボタンの配置を直させる (大きさが変わるのはここだけ)
                     ResetButtons = Camera.main.orthographicSize > 3.0f;
                 }
                 Flag.NewFlag("Zoom");
@@ -50,7 +48,6 @@ namespace TownOfHostL
             {
                 Flag.Run(() =>
                 {
-                    // ホイール以外でカメラが引かれていた時も、戻す時にボタンの配置を直させる
                     if (Camera.main.orthographicSize > 3.0f) ResetButtons = true;
                     SetZoomSize(reset: true);
                 }, "Zoom");
@@ -85,7 +82,6 @@ namespace TownOfHostL
         // 画面全体を覆う板 (本編のリアクターの赤い点滅・停電の暗転など) は UI のカメラの中にあるので、
         // 引いたままだと画面の真ん中の一部だけを覆う四角になる。引いた分だけ大きくする
         static Vector3? fullScreenBase;
-        /// <summary>引く前の板の大きさ (ここでしか変えないので、最初に見た大きさが元の大きさ)</summary>
         public static Vector3 FullScreenBaseScale(SpriteRenderer fs) => fullScreenBase ??= fs.transform.localScale;
         static void FitFullScreen()
         {

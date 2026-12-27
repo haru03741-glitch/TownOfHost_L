@@ -36,7 +36,6 @@ public sealed class Sniper : RoleBase, IImpostor
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
 
-    // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init() => Snipers.Clear();
     static OptionItem SniperBulletCount;
@@ -102,10 +101,6 @@ public sealed class Sniper : RoleBase, IImpostor
     {
         return Player.IsAlive() && (BulletCount <= 0 || OptionCanKill.GetBool());
     }
-    /// <summary>
-    /// 狙撃の場合死因設定
-    /// </summary>
-    /// <param name="info"></param>
     public override void ApplyGameOptions(AmongUs.GameOptions.IGameOptions opt)
     {
         if (OptionCooldown.GetFloat() > 0f) AURoleOptions.ShapeshifterCooldown = OptionCooldown.GetFloat();
@@ -114,9 +109,6 @@ public sealed class Sniper : RoleBase, IImpostor
     }
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
-        //AttemptKillerは自分確定
-        //スナイパーがAppearanceKillerだった場合は狙撃じゃない
-        //ターゲットが自殺扱いなら狙撃
         if (!Is(info.AppearanceKiller) && info.IsFakeSuicide)
         {
             PlayerState.GetByPlayerId(info.AttemptTarget.PlayerId).DeathReason = CustomDeathReason.Sniped;
@@ -126,21 +118,17 @@ public sealed class Sniper : RoleBase, IImpostor
     Dictionary<PlayerControl, float> GetSnipeTargets()
     {
         var targets = new Dictionary<PlayerControl, float>();
-        //変身開始地点→解除地点のベクトル
         var snipeBasePos = SnipeBasePosition;
         var snipePos = Player.transform.position;
         var dir = (snipePos - snipeBasePos).normalized;
 
-        //至近距離で外す対策に一歩後ろから判定を開始する
         snipePos -= dir;
 
         foreach (var target in Main.AllAlivePlayerControls)
         {
-            //自分には当たらない
             if (target.PlayerId == Player.PlayerId) continue;
             if (!OptionFriendlyFire.GetBool() && Player.IsTeammate(target)) continue;
             var target_pos = target.transform.position - snipePos;
-            //自分より後ろの場合はあたらない
             if (target_pos.magnitude < 1) continue;
             var target_dir = target_pos.normalized;
             var target_dot = Vector3.Dot(dir, target_dir);
@@ -149,8 +137,6 @@ public sealed class Sniper : RoleBase, IImpostor
 
             if (PrecisionShooting)
             {
-                //射線との誤差確認
-                //単位ベクトルとの外積をとれば大きさ=誤差になる。
                 var err = Vector3.Cross(dir, target_pos).magnitude;
                 if (err < 0.5)
                 {
@@ -189,7 +175,6 @@ public sealed class Sniper : RoleBase, IImpostor
         AimTime = 0f;
         lastAimMarkVisible = false;
 
-        //ミーティングによる変身解除なら射撃しない
         if (MeetingReset)
         {
             MeetingReset = false;
@@ -199,7 +184,6 @@ public sealed class Sniper : RoleBase, IImpostor
         BulletCount--;
         if (BulletCount <= 0 && !OptionCanShapeshift.GetBool()) Player.RpcResetAbilityCooldown(sync: true);
 
-        //命中判定はホストのみ行う
         if (!AmongUsClient.Instance.AmHost) return;
 
         ShowTracer();
@@ -210,8 +194,8 @@ public sealed class Sniper : RoleBase, IImpostor
         {
             var snipedTarget = targets.OrderBy(c => c.Value).First().Key;
             CustomRoleManager.OnCheckMurder(
-                Player, snipedTarget,       // sniperがsnipedTargetを打ち抜く
-                snipedTarget, snipedTarget  // 表示上はsnipedTargetの自爆
+                Player, snipedTarget,
+                snipedTarget, snipedTarget
             );
 
             Player.RpcProtectedMurderPlayer();
@@ -240,10 +224,7 @@ public sealed class Sniper : RoleBase, IImpostor
                 );
         }
     }
-    // ===== 狙っている間、本人の画面にだけ出すライフルと照準線 (CNO)。組み方は Core.VectorArt =====
-    // 向きは射線と同じ、変身した所から今いる所へ。まだほとんど動いていない間は向きが決まらないので出さない
     const float RifleMinMove = 0.3f;
-    // 絵の切り替えは全 CNO で 0.2 秒に 1 回なので、向きは 3 度ごとにまとめる
     const float RifleGap = 0.1f, TracerTime = 0.45f;
     const int RifleAngleStep = 3;
     readonly TownOfHostL.Core.OwnerMark rifle = new(""), aimLine = new("");
@@ -265,7 +246,6 @@ public sealed class Sniper : RoleBase, IImpostor
         Vector2 at = Player.transform.position, move = at - (Vector2)SnipeBasePosition;
         if (!OptionShowRifle.GetBool() || !IsAim || BulletCount <= 0 || !GameStates.IsInTask || !Player.IsAlive() || move.magnitude < RifleMinMove)
         {
-            // 狙うたびに出し直すと通信が多いので、1 度出したら会議までしまっておいて使い回す
             if (OptionShowRifle.GetBool() && GameStates.IsInTask && Player.IsAlive() && (IsAim || rifleMade) && (BulletCount > 0 || rifleMade))
             {
                 rifleMade = true;
@@ -285,7 +265,6 @@ public sealed class Sniper : RoleBase, IImpostor
 
     static int RifleAngle(Vector2 dir) => Mathf.RoundToInt(Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg / RifleAngleStep) * RifleAngleStep;
 
-    // 撃った弾の筋を少しだけ見せて、ライフルをしまう
     void ShowTracer()
     {
         Vector2 move = Player.transform.position - SnipeBasePosition;
@@ -294,7 +273,6 @@ public sealed class Sniper : RoleBase, IImpostor
         tracerUntil = Time.time + TracerTime;
     }
 
-    // 左へ向ける時は、銃が上下逆さまにならないよう縦に裏返す
     internal static string RifleArt(int angle)
     {
         switch (TownOfHostL.Modules.ArtStyles.Sniper)
@@ -308,13 +286,11 @@ public sealed class Sniper : RoleBase, IImpostor
         }
         float up = Mathf.Cos(angle * Mathf.Deg2Rad) < 0f ? -1f : 1f;
         return new TownOfHostL.Core.VectorArt(angle)
-            // 銃床・胴・銃身・銃口
             .Dot(-0.45f, -0.07f * up, 0.3f, "#000")
             .RotatedBar(0f, 0f, 0.19f, "#000")
             .RotatedBar(0.65f, 0.02f * up, 0.09f, "#000")
             .RotatedBar(0.98f, 0.02f * up, 0.09f, "#000")
             .RotatedPost(1.2f, 0.02f * up, 0.2f, "#000")
-            // 弾倉とスコープ
             .RotatedPost(0.12f, -0.17f * up, 0.24f, "#000")
             .RotatedBar(0.1f, 0.2f * up, 0.12f, "#000")
             .Dot(0.4f, 0.2f * up, 0.2f, "#000")
@@ -324,7 +300,6 @@ public sealed class Sniper : RoleBase, IImpostor
             .Build();
     }
 
-    // 銃口から先へ、遠いほど薄い点線
     internal static string AimArt(int angle)
     {
         var art = new TownOfHostL.Core.VectorArt(angle);
@@ -389,8 +364,6 @@ public sealed class Sniper : RoleBase, IImpostor
         {
             AimTime += Time.fixedDeltaTime;
         }
-        // 印 (◎) の出る・消えるが変わった時だけ名前を組み直す (止まっている間ずっと組み直すと重い)。
-        // 狙える人の判定は全員を見るので 0.1 秒ごとにする
         if (Time.time < nextAimCheckAt) return;
         nextAimCheckAt = Time.time + AimCheckInterval;
         var visible = IsAimMarkVisible();
@@ -403,7 +376,6 @@ public sealed class Sniper : RoleBase, IImpostor
     bool lastAimMarkVisible;
     const float AimCheckInterval = 0.1f;
     float nextAimCheckAt;
-    /// <summary>エイムアシストの印を出すか。止まって 0.5 秒を過ぎ (1 回だけの設定なら 1 秒まで)、狙える人がいる間</summary>
     bool IsAimMarkVisible()
         => AimAssist && 0.5f < AimTime && (!AimAssistOneshot || AimTime < 1.0f) && GetSnipeTargets().Count > 0;
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
@@ -430,7 +402,6 @@ public sealed class Sniper : RoleBase, IImpostor
     }
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //各スナイパーから
         foreach (var sniper in Snipers)
         {
             var snList = sniper.ShotNotify;

@@ -9,9 +9,6 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Impostor;
 
-//メモ
-//タゲ相手の狙われてる設定orタゲ相手が分かる設定追加する
-//↑キルク変動つけたから、これでバランス見たい感じはある。
 
 public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
 {
@@ -148,7 +145,7 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
             if (target1 != byte.MaxValue && target2 != byte.MaxValue)
             {
                 Utils.SendMessage(GetString("Skill.ConnectSaver"), Player.PlayerId);
-                usedcount++;//成功or失敗にかかわらず発動はした記録。
+                usedcount++;
                 IsUseing = true;
             }
         }
@@ -163,10 +160,10 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
         {
             if (Is(killer))
             {
-                CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 30f;//キル連打とかいう奴を無視する奴
+                CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 30f;
                 var targetid = target.PlayerId == target1 ? target2 : target1;
                 var connecttarget = Utils.GetPlayerById(targetid);
-                if (CustomRoleManager.OnCheckMurder(killer, connecttarget, connecttarget, connecttarget, true, true, Killpower: 10, deathReason: deathReasons[OptionDeathReason.GetValue()]))//一応殺した判定は貰うしガードとかいうの知らない。
+                if (CustomRoleManager.OnCheckMurder(killer, connecttarget, connecttarget, connecttarget, true, true, Killpower: 10, deathReason: deathReasons[OptionDeathReason.GetValue()]))
                 {
                     connecttarget.SetRealKiller(killer);
                 }
@@ -174,11 +171,11 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
             target1 = byte.MaxValue;
             target2 = byte.MaxValue;
             IsUseing = false;
-            CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 0f;//無視してもキル連打はさせない。
+            CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 0f;
             return;
         }
 
-        if (IsUseing && !(target.PlayerId == target1 || target.PlayerId == target2)) info.DoKill = false;//ターゲット生存中は他のキルは不可
+        if (IsUseing && !(target.PlayerId == target1 || target.PlayerId == target2)) info.DoKill = false;
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
@@ -194,22 +191,10 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
     }
     public override void OnReportDeadBody(PlayerControl repo, NetworkedPlayerInfo oniku)
     {
-        //会議入ったらリセット
         target1 = byte.MaxValue;
         target2 = byte.MaxValue;
         IsUseing = false;
     }
-    // ===== 修正 =====
-    // target1/target2で指定した相手が「追放」によって退場した場合、
-    // OnReportDeadBody(死体通報)側のリセットしか無く、追放時のリセットが
-    // 存在しなかったため、target1/target2やIsUseingが残ったまま
-    // 次の会議に持ち越されてしまっていた。
-    // この状態で次の会議に入ると、CheckVoteAsVoterのIsUseing分岐
-    // (「ターゲット生存中は他のキルは不可」に相当する投票側の制限)が
-    // 意図せず働き続け、実質的に投票が正常に機能しなくなり、
-    // 全員同数表示のまま即終了する不具合につながっていた。
-    // 追放によって対象が退場した場合も、次の会議に入る前に確実に
-    // リセットする。
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
         if (exiled == null) return;

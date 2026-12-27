@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 名前の絵 (CNO) で見せている役職の見た目を、設定で選ぶ。どれも 0 が元の見た目で、当たる所や時間は見た目では変わらない。
-/// 元の見た目より細い絵でも、当たる所がどこまでかは分かるように薄い帯を敷く。
-/// </summary>
 public static class ArtStyles
 {
     public enum HadouHoStyle { Cannon, Star }
@@ -40,14 +36,11 @@ public static class ArtStyles
     private static OptionItem Make(string name, params string[] styles)
         => StringOptionItem.Create(name, styles, 0, TabGroup.ModMainSettings, false).SetColorcode("#ffd84d");
 
-    /// <summary>白い星を中に入れた星</summary>
     public static VectorArt BigStar(this VectorArt art, float x, float y, float size, string color, string inner = "#FFF")
         => art.Star(x, y, size, color).Star(x, y, size * 0.5f, inner);
 
-    /// <summary>輪</summary>
     public static VectorArt Hoop(this VectorArt art, float width, float height, string color) => art.Glyph('°', 0f, 0f, width, height, color);
 
-    /// <summary>ポータルの絵。色は濃い・ふつう・明るいの順 (#RGB)</summary>
     public static string PortalArt(string dark, string main, string light) => Portal switch
     {
         PortalStyle.Star => new VectorArt().Dot(0f, 0f, 1.3f, main + "3", 0.8f).Star(0f, 0f, 1.15f, dark).Star(0f, 0f, 0.95f, main)
@@ -58,7 +51,6 @@ public static class ArtStyles
         _ => VectorArt.Portal(dark, main, light),
     };
 
-    /// <summary>死んだ所の演出のコマ。<paramref name="r"/> は大きさ (1 で半径およそ 1.1 マス)</summary>
     public static string[] BurstFrames(string main, string light, float r)
     {
         if (Death == DeathStyle.Star)

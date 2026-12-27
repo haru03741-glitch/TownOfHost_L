@@ -52,7 +52,6 @@ public sealed class Rainbow : RoleBase
             .Write(Player.GetNextRpcSequenceId(RpcCalls.SetNamePlateStr))
             .EndRpc()
             .SendMessage();
-        // 名前を色にする設定では、色が変わり続けるので色の名前でなく「レインボー」にする (役職の色とネームプレートで元から全員に分かる)
         if (AmongUsClient.Instance.AmHost && Options.GetNameChangeModes() == NameChange.Color) SetColorModeName(Translator.GetString("RainbowColor"));
     }
     private static readonly int[] RainbowColors = { 8, 1, 10, 2, 11, 14, 5, 4, 17, 0, 3, 13, 7, 15, 6, 12, 9, 16 };
@@ -62,7 +61,6 @@ public sealed class Rainbow : RoleBase
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask || !player.IsAlive()) return;
 
-        // カモフラ中は送らない (送るとカモフラの色を上書きし、誰が虹色か分かる)。明けたらすぐ送り直す
         if (Camouflage.IsCamouflage) { lastSentColor = -1; return; }
 
         colorchange %= RainbowColors.Length;
@@ -76,8 +74,6 @@ public sealed class Rainbow : RoleBase
         colorchange += Time.fixedDeltaTime;
     }
 
-    // 試合の途中で役職が替わった時は、虹の途中の色とネームプレートを残さず試合の始めの物へ戻す
-    // (試合の始めに取った控えを使う。ネームプレートが空なら、付けていなかったので「なし」に戻す)
     public override void OnDestroy()
     {
         if (!AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.AmConnected || !GameStates.InGame || GameEndChecker.EndingStarted || Player.Data == null || Player.Data.Disconnected) return;

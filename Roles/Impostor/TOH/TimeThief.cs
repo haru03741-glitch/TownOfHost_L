@@ -46,9 +46,7 @@ namespace TownOfHostL.Roles.Impostor
             TimeThiefMeetingUses,
             TimeThiefMeetingStealTime,
         }
-        /// <summary>会議中に縮めても残す投票の時間 (秒)。縮めた瞬間に締まって、誰も投票できずに終わるのを防ぐ</summary>
         private const int MeetingMinRemaining = 10;
-        /// <summary>会議中に縮められる残りの回数 (試合を通して)</summary>
         private int meetingUses;
         private int meetingStealTime;
         public static float KillCooldown;
@@ -73,7 +71,6 @@ namespace TownOfHostL.Roles.Impostor
                 .SetValueFormat(OptionFormat.Seconds);
         }
 
-        // 会議中の短縮: 自分への投票 (票は取り消して、改めて投票できる) か /time
         public void UseMeetingTimeAbility()
             => MeetingTimeManager.TryRoleAdjust(Player, ref meetingUses, -meetingStealTime, minTotal: LowerLimitVotingTime, minRemaining: MeetingMinRemaining);
 

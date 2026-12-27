@@ -49,7 +49,6 @@ public sealed class MadBetrayer : PortedRole, IKiller, ISchrodingerCatOwner
     public override bool WinsWithBaseTeam => !IsBetray;
     bool IsImpostorReveal;
 
-    // 裏切ったドールベトレイヤーと、ベトレイヤーになった人も同じ陣営で勝つ
     static void AddBetrayers()
     {
         foreach (var pc in Main.AllPlayerControls)

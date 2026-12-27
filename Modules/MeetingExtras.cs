@@ -8,11 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 会議と試合の終わりの知らせ (ホストのみ)。
-/// ・投票の残りが 30 秒・10 秒になったらチャットで知らせる
-/// ・試合の終わりに、キル・正しい投票・タスク・勝利・生存から点を付けて MVP をロビーで発表する
-/// </summary>
 /// <remarks>TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/MeetingTimeAnnounce.cs・MvpAnnouncer.cs・WinStreak.cs) を元にした。</remarks>
 public static class MeetingExtras
 {
@@ -67,8 +62,6 @@ public static class MeetingExtras
         catch { return team.ToString(); }
     }
 
-    // ===== 投票の残り時間 =====
-
     static readonly int[] marks = { 30, 10 };
     static MeetingHud announcedFor;
     static int nextMark;
@@ -84,9 +77,7 @@ public static class MeetingExtras
             if (announcedFor != __instance) { announcedFor = __instance; nextMark = 0; }
             var votingTime = MeetingTimeManager.CurrentVotingTime;
             if (votingTime <= 0 || nextMark >= marks.Length) return;
-            // MeetingVoteManager と同じ数え方: 話し合いの時間を過ぎてからの経過で残りを出す
             var remaining = votingTime - (__instance.discussionTimer - MeetingTimeManager.CurrentDiscussionTime);
-            // 初めから 30 秒より短い時などは、過ぎた区切りを飛ばす
             while (nextMark < marks.Length && remaining <= marks[nextMark] - 1) nextMark++;
             if (nextMark >= marks.Length || remaining > marks[nextMark]) return;
             Utils.SendMessage(string.Format(GetString("VotingTimeLeft"), marks[nextMark]), byte.MaxValue,
@@ -94,8 +85,6 @@ public static class MeetingExtras
             nextMark++;
         }
     }
-
-    // ===== MVP =====
 
     static readonly Dictionary<byte, int> correctVotes = new();
 
@@ -107,10 +96,8 @@ public static class MeetingExtras
     }
 
     static bool WantMvp => AnnounceMvp?.GetBool() == true || MatchCard.Enabled;
-    /// <summary>終わった試合の MVP (結果の画像にも出す)。無ければ null</summary>
     public static (byte Id, List<string> Reasons)? LastMvp { get; private set; }
 
-    /// <summary>会議の票が決まった時に呼ぶ</summary>
     public static void OnVotes(IEnumerable<MeetingHud.VoterState> votes)
     {
         if (!WantMvp) return;
@@ -124,7 +111,6 @@ public static class MeetingExtras
         }
     }
 
-    /// <summary>試合の終わりに呼ぶ。送った文はロビーに戻ってから届く</summary>
     public static void OnGameEnd()
     {
         announcedFor = null;

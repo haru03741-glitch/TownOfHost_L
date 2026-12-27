@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>シェイプの画面で獲物を決め、近づくと飛び付いてキルする。キルの後は足が速くなり、周りの人の視界を奪うが、名前の色が全員に見える</summary>
 public sealed class Huntman : PortedRole, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -38,7 +37,6 @@ public sealed class Huntman : PortedRole, IKiller
     static OptionItem OptionSpeed;
     static OptionItem OptionDarkenTime;
     static OptionItem OptionDarkenRange;
-    /// <summary>飛び付ける距離</summary>
     const float Reach = 5f;
     const string SpeedKey = "Huntman";
 
@@ -68,7 +66,6 @@ public sealed class Huntman : PortedRole, IKiller
     float deadNoticeLeft;
     readonly List<byte> darkened = new();
 
-    /// <summary>飛び付いている瞬間だけ true (キルボタンは無いが、キルの判定は通す)</summary>
     bool leaping;
     public bool CanUseKillButton() => leaping;
     public bool CanUseSabotageButton() => false;
@@ -95,7 +92,6 @@ public sealed class Huntman : PortedRole, IKiller
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || prey == byte.MaxValue || !Player.IsAlive() || !GameStates.IsInTask || GameStates.CalledMeeting) return;
-        // ベント・はしごの途中は飛び付かない (動かすと戻れなくなる)
         if (Player.inVent || Player.onLadder || Player.inMovingPlat) return;
         var target = Utils.GetPlayerById(prey);
         if (target == null || !target.IsAlive())
@@ -106,7 +102,6 @@ public sealed class Huntman : PortedRole, IKiller
         }
         if (target.inVent || Vector2.Distance(Player.GetTruePosition(), target.GetTruePosition()) > Reach) return;
         prey = byte.MaxValue;
-        // 王と独裁者は狩れない (返り討ちに遭う)
         if (target.Is(CustomRoles.King) || target.Is(CustomRoles.Autocrat))
         {
             MyState.DeathReason = CustomDeathReason.Suicide;

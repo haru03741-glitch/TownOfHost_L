@@ -4,7 +4,6 @@ using TownOfHostL.Modules.ClientOptions;
 
 namespace TownOfHostL
 {
-    // 手元の設定の項目なので、TOHL 入りの客の部屋の中でも出す
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(OptionsMenuBehaviour), nameof(OptionsMenuBehaviour.Start))]
     public static class OptionsMenuBehaviourStartPatch
@@ -96,7 +95,6 @@ namespace TownOfHostL
             {
                 TrimMemory = ClientOptionItem.Create("TrimMemory", Modules.MemoryTrim.On, __instance);
             }
-            // 録画 (F9)・インスタントリプレイ (F8 で直前を保存)・保存先 (Windows だけ)
             if (Modules.Recording.ScreenRecorder.IsSupported)
             {
                 if (Record == null || Record.ToggleButton == null)

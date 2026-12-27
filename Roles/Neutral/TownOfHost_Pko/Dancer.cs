@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>その場で細かく動いて踊る。周りの人に死の予言を掛け、予言の間に決めた人数が死ぬと勝つ。死体のそばで踊ると次は死のダンスになる</summary>
 public sealed class Dancer : PortedRole, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -58,7 +57,6 @@ public sealed class Dancer : PortedRole, IKiller
         OptionDeathNotice = BooleanOptionItem.Create(RoleInfo, OptionName.DancerDeathNotification, true, false);
     }
 
-    // 踊りの見分け: 歩いた長さはあるのに、場所がほとんど変わっていない
     Vector2? last;
     float path;
     Vector2 moved;
@@ -149,7 +147,6 @@ public sealed class Dancer : PortedRole, IKiller
         Player.RpcProtectedMurderPlayer();
         bool deathDance = nextIsDeathDance;
         float range = OptionRange.GetFloat();
-        // 死体 1 つにつき 1 回だけ、次の踊りが死のダンスになる
         nextIsDeathDance = false;
         foreach (var corpse in Object.FindObjectsOfType<DeadBody>())
             if (Vector2.Distance(center, corpse.transform.position) <= range && usedCorpses.Add(corpse.ParentId)) nextIsDeathDance = true;
@@ -165,7 +162,6 @@ public sealed class Dancer : PortedRole, IKiller
                 fulfilled.Add(target.PlayerId);
             }
         }
-        // ラストダンスでは、人数がそろった後にもう一度誰かのそばで踊ると勝つ
         if (fulfilled.Count >= OptionNumToWin.GetInt() && (!OptionLastDance.GetBool() || near.Length > 0)) winReady = true;
         cooldown = OptionCooldown.GetFloat();
         ResetDance();
@@ -184,7 +180,6 @@ public sealed class Dancer : PortedRole, IKiller
         fulfilled.Add(player.PlayerId);
         if (fulfilled.Count >= OptionNumToWin.GetInt() && !OptionLastDance.GetBool()) winReady = true;
     }
-    // 予言を掛けたまま死ぬと、掛けられていた人も死ぬ
     void Follow()
     {
         foreach (var id in forecasts.Keys.ToArray())
@@ -213,7 +208,6 @@ public sealed class Dancer : PortedRole, IKiller
             if (pc.GetRoleClass() is not Dancer { winReady: true } dancer) continue;
             if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Dancer, pc.PlayerId, AddWin: false)) continue;
             CustomWinnerHolder.NeutralWinnerIds.Add(pc.PlayerId);
-            // 予言どおりに死んだ人も一緒に勝つ
             foreach (var id in dancer.fulfilled) CustomWinnerHolder.WinnerIds.Add(id);
             return true;
         }

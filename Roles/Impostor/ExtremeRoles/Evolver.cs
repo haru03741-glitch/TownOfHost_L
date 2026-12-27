@@ -89,8 +89,6 @@ public sealed class Evolver : RoleBase, IImpostor, IUsePhantomButton
 
         pendingEvolve = null;
 
-        // EatenBodies は全員の共有なので、ここでは消さない (試合の途中で誰かがエボルバーになった時に、ほかの人が食べた死体が通報できるようになる)。
-        // 試合の始めは Init と OnSpawn(initialState) が空にする
 
 
 
@@ -457,7 +455,6 @@ public sealed class Evolver : RoleBase, IImpostor, IUsePhantomButton
 
             if (EatenBodies.Contains(id)) continue;
 
-            // 溶け切ったヴァイパーの死体は、客の画面にはもう無い
             if (DeadBodyState.IsDissolved(db)) continue;
 
             var pos = (Vector2)db.TruePosition;
@@ -612,8 +609,6 @@ public sealed class Evolver : RoleBase, IImpostor, IUsePhantomButton
 
         EatenBodies.Add(bodyId);
 
-        // 食べた死体そのものも消す (食べた印は、覆いの下の死体の通報を止めるために残す)
-
         if (EraseBody) DeadBodyEraser.Erase(bodyId);
         TownOfHostL.Roles.Crewmate.PoisonTaster.OnEaten(bodyId, Player);
 
@@ -741,10 +736,6 @@ public sealed class Evolver : RoleBase, IImpostor, IUsePhantomButton
         ApplyKillCooldown(delay: true);
 
 
-
-        // ★ 会議後は常に EvolveCooldown でリセット（キルクールと同じ挙動）
-
-        //    タイマー残量にかかわらず上書きし、即捕食できないようにする
 
         evolveCooldownTimer = EvolveCooldown;
 

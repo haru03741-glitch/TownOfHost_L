@@ -5,15 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// ゲームの頁の右の欄に出す、本編の設定の意味を見せる動く図。字は使わない。
-// 移動速度 = 本編の速さを値ごとに変えて撮った、止めたカメラの前を同じ距離だけ歩く映像を、撮った時の速さのまま流す (速いほど早く渡り切る) / 視界 = 本編で撮った値ごとの止め絵 (いちばん近い値) /
-// キルのクールダウン = 本編のキルボタンが暗くなって秒を数え (10 秒を 1 秒に縮める)、明けたら本編で撮ったキルの映像を流す /
-// キルの距離 = 本編で撮った、相手が届く距離のすぐ内と外に立つ止め絵を交互に出し、届く範囲の円 (撮った時の縮尺どおり) と本編のキルボタンの点き消えを重ねる /
-// タスクの見た目 = 他の人がスキャンする所を、別の人の画面で撮った映像 (ON ならスキャンの光が見え、OFF なら台に立っているだけ)。
-// 映像が読めない時は自前の図: 移動速度 = 基準 (1 倍・灰) と今の速さのクルーが並んで走る / 視界 = 暗い中のクルーとインポスターの明かりの大きさ (半径は値の平方根) /
-// キルのクールダウン = インポスターの周りの目盛りが埋まる速さ (10 秒で 1 周を 1 秒に縮めて見せる) / タスクの見た目 = 台に立つクルーの上を光の輪が上下する (OFF なら立っているだけ)。
-// どの図を出すかは、最後に当てた・変えた本編の設定で決める (かくれんぼの設定など図の無い項目では変えない)。
-// 図はすべて作った時に用意しておき、出し入れだけをする (後から作ると描く順が付かないため)。
 internal sealed class GamePreview : Widget
 {
     private enum Scene { Speed, Vision, KillCooldown, KillRange, VisualTasks }
@@ -28,16 +19,14 @@ internal sealed class GamePreview : Widget
 
     private const int Dots = 24;
     private const float CrewH = 0.34f;
-    private const float RefCross = 2.2f;     // 1 倍の速さで欄を横切る秒数
-    private const float CooldownScale = 0.1f; // クールダウンの 1 秒を何秒で見せるか
-    // キルの距離の映像: 縦 6 マスを 144 画素で撮った (1 マス = 24 画素)。止め絵は値ごとに 2 枚 (内・外)
+    private const float RefCross = 2.2f;
+    private const float CooldownScale = 0.1f;
     private const float RangePxPerUnit = 24f;
-    private const float RangeIn = 1.4f, RangeOut = 1.0f; // 内・外の絵を出す秒数
+    private const float RangeIn = 1.4f, RangeOut = 1.0f;
     private const float RangeCrewH = 0.2f;
 
-    // 最後に選んだ図 (頁を作り直しても残す)
     private static Scene _scene = Scene.Speed;
-    private static string _focusKey;   // 図を出している設定 (null = まだ何も当てていない)
+    private static string _focusKey;
     private static bool _focusImpostor;
 
     public readonly float Width, Height;
@@ -50,7 +39,7 @@ internal sealed class GamePreview : Widget
     private SpriteRenderer _speedFoot, _visionFoot;
     private float _speedT;
     private int _speedFrame = -1, _speedClip = -1;
-    private const float SpeedHold = 0.45f; // 渡り切った後に止めておく秒数
+    private const float SpeedHold = 0.45f;
     private float _crewValue = 1f, _impValue = 1.5f;
 
     private Transform _refCrew, _curCrew;
@@ -94,8 +83,6 @@ internal sealed class GamePreview : Widget
         Height = height;
     }
 
-    // ---- どの設定に図があるか ----
-
     private static Scene? SceneOf(MenuOpt opt) => opt is VanillaMenuOpt v ? v.SettingTitle switch
     {
         StringNames.GamePlayerSpeed => Scene.Speed,
@@ -108,7 +95,6 @@ internal sealed class GamePreview : Widget
 
     public static bool Has(MenuOpt opt) => SceneOf(opt) != null;
 
-    // 今の図の元の設定か (まだ何も当てていなければ、最初に出す図の設定)
     public static bool Shows(MenuOpt opt) => _focusKey != null ? opt.Key == _focusKey : SceneOf(opt) == _scene;
 
     private static VanillaMenuOpt Find(StringNames title)
@@ -122,7 +108,6 @@ internal sealed class GamePreview : Widget
     private static float Value(VanillaMenuOpt o, float fallback) => o?.ValueAt(o.Index) is double d ? (float)d : fallback;
     private static float Max(VanillaMenuOpt o, float fallback) => o != null && o.Count > 0 && o.ValueAt(o.Count - 1) is double d ? (float)d : fallback;
 
-    // 当てた・変えた設定の図にする (図の無い設定なら今の図のまま)
     public void Focus(MenuOpt opt)
     {
         var s = SceneOf(opt);
@@ -135,7 +120,6 @@ internal sealed class GamePreview : Widget
         if (changed) ShowScene();
     }
 
-    // 値を読み直す (変えた時・外で変わった時)。毎フレームは読まない
     public void Refresh()
     {
         float speed = Math.Max(Value(Find(StringNames.GamePlayerSpeed), 1f), 0.05f);
@@ -143,7 +127,6 @@ internal sealed class GamePreview : Widget
         _speed = speed;
         var crew = Find(StringNames.GameCrewLight);
         var imp = Find(StringNames.GameImpostorLight);
-        // 明かりの半径は値の平方根に比べる (最大でも欄に入り、小さい値でもクルーより大きく見えるように。段ごとの差は残る)
         _lightMax = Math.Max(Math.Max(Max(crew, 5f), Max(imp, 5f)), 0.01f);
         _crewValue = Value(crew, 1f);
         _impValue = Value(imp, 1.5f);
@@ -153,7 +136,6 @@ internal sealed class GamePreview : Widget
         var dist = Find(StringNames.GameKillDistance);
         _rangeIndex = dist != null ? Math.Clamp(dist.Index, 0, NormalGameOptionsV12.KillDistances.Length - 1) : 1;
         _rangeFrame = -1;
-        // ON/OFF の切り替え (設定が見つからなければ本編の既定の ON)。変わったら、その方の映像を始めから流す
         bool vtask = Find(StringNames.GameVisualTasks) is not { } vt || vt.Index != 0;
         if (vtask != _vtaskOn) { _vtaskOn = vtask; _vtaskFrame = -1; _vtaskT = 0f; }
         LayoutRange();
@@ -161,9 +143,6 @@ internal sealed class GamePreview : Widget
         ShowVisionStill();
     }
 
-    // ---- 映像 ----
-
-    // 映像の欄 (幅いっぱい・縦横比は映像のまま)。映像の無い時は隠す
     private SpriteRenderer FootagePart(Transform parent)
     {
         var sr = Part(parent, "Footage", null, Color.white, 1);
@@ -176,7 +155,6 @@ internal sealed class GamePreview : Widget
     private void UseFootage()
     {
         Footage.KeepOnly(_scene switch { Scene.Speed => "speed", Scene.Vision => "vision", Scene.KillRange => "range", Scene.VisualTasks => "vtask", _ => "kill" });
-        // 捨てた映像のコマを握ったままにしない (次に出す時に今の映像のコマを入れ直す)
         _speedFrame = _killFrame = _rangeFrame = _vtaskFrame = -1;
         var range = _scene == Scene.KillRange ? Footage.Get("range") : null;
         bool hasRange = range != null && _rangeFoot;
@@ -193,11 +171,9 @@ internal sealed class GamePreview : Widget
         bool hasVtask = vtask != null && _vtaskFoot;
         if (_vtaskFoot) _vtaskFoot.gameObject.SetActive(hasVtask);
         if (_vtaskDrawn) _vtaskDrawn.SetActive(!hasVtask);
-        // 出した時から今の値の最初のコマを入れておく (捨てた映像のコマを 1 フレームも映さない)
         if (hasVtask && _vtaskFrame < 0) { _vtaskT = 0f; _vtaskFrame = vtask.ClipOf(vtask.Nearest(_vtaskOn ? 1f : 0f)).start; _vtaskFoot.sprite = vtask.Frame(_vtaskFrame); }
 
         var kill = _scene == Scene.KillCooldown ? Footage.Get("kill") : null;
-        // 本編のキルボタンを借りられない時 (ロビーの外で頁を組んだ時など) は、待ち時間を見せられないので自前の図にする
         bool hasKill = kill != null && _killFoot && _killBtn;
         if (_killFoot) _killFoot.gameObject.SetActive(hasKill);
         if (_killBtn) _killBtn.gameObject.SetActive(hasKill);
@@ -212,7 +188,6 @@ internal sealed class GamePreview : Widget
         ShowVisionStill();
     }
 
-    // 視界の止め絵 = 当てた方 (クルーかインポスター) の値にいちばん近い値の絵
     private void ShowVisionStill()
     {
         if (_scene != Scene.Vision || !_visionFoot) return;
@@ -220,8 +195,6 @@ internal sealed class GamePreview : Widget
         if (vision == null) return;
         _visionFoot.sprite = vision.Frame(vision.Nearest(_focusImpostor ? _impValue : _crewValue));
     }
-
-    // ---- 組み立て ----
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
     {
@@ -240,7 +213,6 @@ internal sealed class GamePreview : Widget
         var circle = UiAssets.Circle;
         int layer = ctx.Layer;
 
-        // 移動速度: 上の段 = 1 倍 (灰)・下の段 = 今の速さ
         _speedRoot = Node("Speed", go.transform, layer);
         _speedFoot = FootagePart(_speedRoot.transform);
         _speedDrawn = Node("Drawn", _speedRoot.transform, layer);
@@ -262,7 +234,6 @@ internal sealed class GamePreview : Widget
         (_crewGlow, _crewLight, _crewBody) = Lit(_visionDrawn.transform, crew, circle, CrewColor, -side);
         (_impGlow, _impLight, _impBody) = Lit(_visionDrawn.transform, crew, circle, ImpColor, side);
 
-        // キルの距離: 映像 (無い時は自前のクルー 2 人) に、届く範囲の円と本編のキルボタン
         _rangeRoot = Node("Range", go.transform, layer);
         _rangeFoot = FootagePart(_rangeRoot.transform);
         _rangeDisk = Part(_rangeRoot.transform, "Reach", circle, new Color(ImpColor.r, ImpColor.g, ImpColor.b, 0.16f), 2);
@@ -270,10 +241,8 @@ internal sealed class GamePreview : Widget
         _rangeHost = Figure(_rangeRoot.transform, crew, ImpColor, 0f, 3, RangeCrewH);
         _rangeTarget = Figure(_rangeRoot.transform, crew, CrewColor, 0f, 3, RangeCrewH);
         _rangeTarget.flipX = true;
-        // ボタンは左下 (右には遠い相手が立つ)
         _rangeBtn = BorrowKillButton(_rangeRoot.transform, ref _rangeMat, "TohlPreviewRangeButton", left: true);
 
-        // タスクの見た目: 映像 (無い時は台に立つクルーと、その上を上下する光の輪)
         _vtaskRoot = Node("VisualTasks", go.transform, layer);
         _vtaskFoot = FootagePart(_vtaskRoot.transform);
         _vtaskDrawn = Node("Drawn", _vtaskRoot.transform, layer);
@@ -284,7 +253,6 @@ internal sealed class GamePreview : Widget
         _vtaskBeam = Part(_vtaskDrawn.transform, "Beam", Ring, new Color(0.3f, 1f, 0.4f, 0.9f), 4);
         _vtaskBeam.transform.localScale = new Vector3(CrewH * 1.3f, CrewH * 0.4f, 1f);
 
-        // キルのクールダウン: 映像と本編のキルボタン (無い時はインポスターの周りの目盛り・右に狙われるクルー)
         _killRoot = Node("Kill", go.transform, layer);
         _killFoot = FootagePart(_killRoot.transform);
         BuildKillButton(ctx);
@@ -301,7 +269,6 @@ internal sealed class GamePreview : Widget
         Figure(_killDrawn.transform, crew, ImpColor, 0f, 3).transform.localPosition = new Vector3(cx, 0f, 0f);
         _victim = Figure(_killDrawn.transform, crew, CrewColor, 0f, 3);
         _victim.transform.localPosition = new Vector3(Width * 0.3f, 0f, 0f);
-        // 相手を左向きに (インポスターの方を向く)
         _victim.flipX = true;
 
         Refresh();
@@ -311,7 +278,6 @@ internal sealed class GamePreview : Widget
         return go;
     }
 
-    // 本編のキルボタンの絵と、待ち時間の暗い覆いの材質 (本編のボタンと同じ _Percent で暗くする) を借りる。秒の字は上に重ねる
     private void BuildKillButton(BuildCtx ctx)
     {
         _killBtn = BorrowKillButton(_killRoot.transform, ref _killMat, "TohlPreviewKillButton");
@@ -323,7 +289,6 @@ internal sealed class GamePreview : Widget
         t.SetActive(false);
     }
 
-    // 本編のキルボタンの絵を右下 (left なら左下) に置く (材質は図ごとに 1 つを使い回す。頁を組み直すたびに作ると積み上がる)。借りられなければ null
     private SpriteRenderer BorrowKillButton(Transform parent, ref Material mat, string matName, bool left = false)
     {
         var src = HudManager.InstanceExists ? HudManager.Instance.KillButton : null;
@@ -334,7 +299,6 @@ internal sealed class GamePreview : Widget
         {
             mat = new Material(g.sharedMaterial) { name = matName };
             mat.hideFlags |= HideFlags.DontUnloadUnusedAsset;
-            // 写した時のボタンの状態 (使えない時の灰色) を持ち込まない
             mat.SetFloat(DesatId, 0f);
             mat.SetFloat(PercentId, 0f);
         }
@@ -349,14 +313,13 @@ internal sealed class GamePreview : Widget
         return btn;
     }
 
-    // 直径 1 単位の細い輪 (届く範囲の縁)
     private static Sprite _ring;
     private static Sprite Ring => _ring ? _ring : _ring = BakeRing();
 
     private static Sprite BakeRing()
     {
         const int n = 256;
-        const float w = 2.5f; // 線の太さ (画素)
+        const float w = 2.5f;
         var px = new byte[n * n * 4];
         for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++)
@@ -436,12 +399,8 @@ internal sealed class GamePreview : Widget
             }
     }
 
-    // ---- キルの距離 ----
-
-    // 映像の 1 マスが欄の何単位か (映像は幅いっぱいに出している)
     private float RangeUnit => (Width - 0.08f) / 256f * RangePxPerUnit;
 
-    // 届く範囲の円を今の値の大きさにする (中心 = 撮った時のカメラの中心 = 自分)
     private void LayoutRange()
     {
         if (!_rangeDisk) return;
@@ -466,11 +425,9 @@ internal sealed class GamePreview : Widget
         }
         else if (_rangeTarget)
         {
-            // 映像の無い時: 撮った時と同じ距離 (内 = 0.06 手前・外 = 0.45 先) に相手を置く
             float d = NormalGameOptionsV12.KillDistances[_rangeIndex] + (inside ? -0.06f : 0.45f);
             _rangeTarget.transform.localPosition = new Vector3(d * RangeUnit, 0f, 0f);
         }
-        // 本編のキルボタン: 届く相手がいる時は点き、いない時は灰色で薄い (本編の使えない時と同じ)
         if (_rangeBtn)
         {
             _rangeBtn.gameObject.SetActive(true);
@@ -481,12 +438,9 @@ internal sealed class GamePreview : Widget
         }
     }
 
-    // ---- 毎フレーム (ゲームの頁が見えている間だけ) ----
-
     public void Tick()
     {
         if (!_back) return;
-        // 描く順: 欄の地の順を起点に、図の部品を地より手前へ (地の順は画面を組んだ時に決まる)
         int baseOrder = _back.sortingOrder;
         if (baseOrder != _appliedBase)
         {
@@ -511,7 +465,6 @@ internal sealed class GamePreview : Widget
     private void TickVisualTasks(float dt)
     {
         _vtaskT += dt;
-        // 映像: ON なら他の人がスキャンする所 (光が見える)・OFF なら同じ所で台に立っているだけ。どちらも繰り返す
         if (_vtaskFoot && _vtaskFoot.gameObject.activeSelf)
         {
             var f = Footage.Get("vtask");
@@ -531,7 +484,6 @@ internal sealed class GamePreview : Widget
 
     private void TickSpeed(float now, float dt)
     {
-        // 映像: 今の値に最も近い値で撮った歩きを、撮った速さのまま流し、渡り切ったら少し止めて始めに戻る
         if (_speedFoot && _speedFoot.gameObject.activeSelf)
         {
             var f = Footage.Get("speed");
@@ -556,7 +508,6 @@ internal sealed class GamePreview : Widget
         if (!t) return;
         float p = now * speed / RefCross;
         p -= MathF.Floor(p);
-        // 歩くたびに小さく跳ねる (速いほど細かく)
         float bob = MathF.Abs(MathF.Sin(now * speed * 9f)) * 0.03f;
         t.localPosition = new Vector3(-Width / 2f + margin + p * span, y + bob, 0f);
     }
@@ -578,7 +529,6 @@ internal sealed class GamePreview : Widget
 
     private void TickKill(float now, float dt)
     {
-        // 映像: 待ち時間 (ボタンが暗く、秒を数える) → キルの映像を 1 回流す → 繰り返す
         if (_killFoot && _killFoot.gameObject.activeSelf)
         {
             var f = Footage.Get("kill");
@@ -592,7 +542,6 @@ internal sealed class GamePreview : Widget
             if (frame != _killFrame) { _killFrame = frame; _killFoot.sprite = f.Frame(frame); }
             float left = waiting ? (1f - _killT / wait) : 0f;
             if (_killMat && left != _killPercent) { _killPercent = left; _killMat.SetFloat(PercentId, left); }
-            // 秒の字は本編の秒で (縮めて見せるのは進む速さだけ)。変わった時だけ書く
             int secs = waiting ? (int)MathF.Ceiling(left * _cooldown) : -1;
             if (secs != _killShown && _killNum != null)
             {

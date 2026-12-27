@@ -4,7 +4,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>モードの一覧と、いま遊んでいるモード。</summary>
 public static class ModeCatalog
 {
     public static readonly StandardMode Standard = new();
@@ -13,7 +12,6 @@ public static class ModeCatalog
     public static readonly TaskBattleMode TaskBattle = new();
     public static readonly SuddenDeathMode SuddenDeath = new();
 
-    /// <summary>いま遊んでいるモード。本編のかくれんぼで TOHL が休んでいる間は <see cref="Vanilla"/>。</summary>
     public static GameMode Current
     {
         get
@@ -31,7 +29,6 @@ public static class ModeCatalog
 
     public static bool IsCatchCat => Current is CatchCatMode;
 
-    /// <summary>設定をメニューや一覧に出すか (どのモードでも隠す設定を含めて見る)。</summary>
     public static bool IsShown(this OptionItem option)
     {
         if (option.IsHidden || !(option.EnabledCondition?.Invoke() ?? true)) return false;
@@ -45,7 +42,6 @@ public sealed class StandardMode : GameMode
     public override CustomGameMode Id => CustomGameMode.Standard;
 }
 
-/// <summary>CatchCat (選択肢には出していない)。</summary>
 public sealed class CatchCatMode : GameMode
 {
     public override CustomGameMode Id => CustomGameMode.CatchCat;
@@ -62,14 +58,11 @@ public sealed class CatchCatMode : GameMode
     public override (string Key, Color Color)? Label => ("CatchCat", Color.gray);
 }
 
-/// <summary>本編のかくれんぼ (<see cref="VanillaHideAndSeek"/>)。TOHL は常駐の物と、ここで挙げた束だけを残して休む。</summary>
 public sealed class VanillaHideAndSeekMode : GameMode
 {
     public override CustomGameMode Id => CustomGameMode.VanillaHideAndSeek;
     public override PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.Host | PatchBundles.VanillaHideAndSeek;
     public override bool UsesStandardRoles => false;
-    // 本編のかくれんぼで効くのは、本編のかくれんぼの決まり (VanillaHnsRules)・TOHL が載せるかくれんぼの役職の設定と、
-    // どのモードでも効く印 (OptionItem.SetAnyMode) を付けた設定 (部屋の運営など)
     public override bool ShowsOption(OptionItem option) => option.GameMode == Id || option.WorksInAnyMode;
     public override bool TryRunCommand(PlayerControl player, string[] args) => VanillaHnsCommands.TryRun(player, args);
     public override (string Key, Color Color)? Label => ("VanillaHideAndSeekLabel", Color.cyan);

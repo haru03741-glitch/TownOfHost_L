@@ -13,7 +13,6 @@ static class CatchCatRoleAssign
 {
     public static void Assign()
     {
-        //CustomRpcSenderとRpcSetRoleReplacerの初期化
         RpcSetRoleReplacer.StartReplace();
 
         RoleAssignManager.SelectAssignRoles();
@@ -23,7 +22,7 @@ static class CatchCatRoleAssign
         var assignedNumImpostors = 0;
 
         if (CatchCat.Option.T_CanUseVent.GetBool())
-        { // Engineer Setting
+        {
             int CatCount = Main.AllPlayerControls.Count() - 2 - CustomRoles.CCYellowLeader.GetCount();
             roleTypesList.Add(RoleTypes.Engineer, CatCount);
         }
@@ -43,14 +42,11 @@ static class CatchCatRoleAssign
         SelectRolesPatch.AssignDesyncRole(CustomRoles.CCYellowLeader, AllPlayers, ref assignedNum, BaseRole: RoleTypes.Impostor);
         SelectRolesPatch.AssignDesyncRole(CustomRoles.CCBlueLeader, AllPlayers, ref assignedNum, BaseRole: RoleTypes.Impostor);
 
-        //バニラの役職割り当て
         SelectRolesPatch.AssignRolesNormal(roleTypesList, assignedNumImpostors);
 
-        RpcSetRoleReplacer.Release(); //保存していたSetRoleRpcを一気に書く
+        RpcSetRoleReplacer.Release();
 
         var roleTypePlayers = SelectRolesPatch.GetRoleTypePlayers();
-        //役職設定処理
-        //Impostorsを割り当て
         {
             SetColorPatch.IsAntiGlitchDisabled = true;
             if (roleTypePlayers.TryGetValue(RoleTypes.Impostor, out var list))
@@ -78,7 +74,7 @@ static class CatchCatRoleAssign
         foreach (var pc in Main.AllPlayerControls)
         {
             HudManager.Instance.SetHudActive(true);
-            Main.AllPlayerKillCooldown[pc.PlayerId] = Options.DefaultKillCooldown; //キルクールをデフォルトキルクールに変更
+            Main.AllPlayerKillCooldown[pc.PlayerId] = Options.DefaultKillCooldown;
 
             CatchCat.Common.Add(pc);
         }

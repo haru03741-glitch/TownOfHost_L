@@ -38,7 +38,6 @@ public abstract class VoteGuesser : RoleBase
 
     protected int NumOfGuess = 1;
     protected bool MultipleInMeeting = false;
-    // 1 会議で撃てる回数と、撃てない相手 (役職ごとの設定。持たない役職は null)
     private OptionItem[] limits;
     private int guessedInMeeting;
     private static readonly System.Collections.Generic.Dictionary<CustomRoles, OptionItem[]> LimitsOf = new();
@@ -56,19 +55,15 @@ public abstract class VoteGuesser : RoleBase
     protected bool HideMisfire = false;
     protected bool GuessAfterVote = false;
     protected bool AlwaysSuicide = false;
-    /// <summary>撃ち方 (0: 自分に投票・1: チャットの /bt・2: どちらでも)</summary>
     protected int GuessMethod = 0;
     public static readonly string[] GuessMethodSelections = { "GuessMethodVote", "GuessMethodCommand", "GuessMethodBoth" };
     public bool UsesVote => GuessMethod != 1;
     public bool UsesCommand => GuessMethod != 0;
     public bool CanCommandGuess => UsesCommand && CanGuessNow;
     private bool CanGuessNow => Player != null && Player.IsAlive() && NumOfGuess > 0 && !UsedUpInMeeting;
-    // 照準で撃てるか (役職ごとの設定)。撃ち方の設定とは別に使える
     private static readonly System.Collections.Generic.Dictionary<CustomRoles, OptionItem> SightOf = new();
     protected static void SetupSight(SimpleRoleInfo info) => SightOf[info.RoleName] = BooleanOptionItem.Create(info, "GuesserSight", true, false);
-    /// <summary>会議の照準 (<see cref="TownOfHostL.Modules.GuessSight"/>) で、今撃てるか</summary>
     public bool CanSightGuess => CanGuessNow && SightOf.TryGetValue(Player.GetCustomRole(), out var sight) && sight.GetBool();
-    /// <summary>まだ弾が残っているか (会議の名前の前に、ロビーと同じ ID を出す。撃ち方を問わない)</summary>
     public bool ShowsNumbers => Player != null && Player.IsAlive() && NumOfGuess > 0;
 
     private GuesserInfo guesserInfo;
@@ -80,21 +75,16 @@ public abstract class VoteGuesser : RoleBase
     private PlayerControl targetForRole = null;
 
     public override string GetProgressText(bool comms = false) => Utils.ColorString(NumOfGuess > 0 ? Color.yellow : Color.gray, $"({NumOfGuess})");
-    // 番号は役職の欄には出さず、ロビーと同じ ID を名前の前に出す (GuessCommand.NumberPrefix)
     public override bool CheckVoteAsVoter(PlayerControl votedFor)
     {
         if (Player == null) return true;
-        // Ensure meeting context exists to avoid nulls when accessed later
         if (MeetingHud.Instance == null) return true;
 
         if (NumOfGuess <= 0) return true;
-        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では、ほかの自投票の役職と同じく普通の投票として扱う
         if (!TownOfHostL.Modules.SelfVoteManager.Canuseability()) return true;
         if (UsedUpInMeeting) return true;
-        // 撃ち方がコマンドだけの時は、自分への投票も普通の投票
         if (!UsesVote) return true;
 
-        // Ensure helper object exists when needed
         if (guesserInfo == null) guesserInfo = new();
 
         string formatTag = $"<size=70%><line-height=1.96pic>";
@@ -151,7 +141,7 @@ public abstract class VoteGuesser : RoleBase
             {
                 Logger.Info($"InvalidSelection playerId: {targetForRole?.PlayerId}", "Guesser.CheckVoteAsVoter");
                 targetForRole = null;
-                return false; //無効選択
+                return false;
             }
             if (role == CustomRoles.DummyNext)
             {
@@ -218,11 +208,9 @@ public abstract class VoteGuesser : RoleBase
     private void UseGuesserAbility(CustomRoles role)
     {
         if (limits != null && GuessCommand.Blocked(Player, Player.GetCustomRole().GetCustomRoleTypes(), targetGuess, role, limits[1], limits[2], limits[3], limits[4])) return;
-        // 守られている人は撃てない (撃たれないなら撃っていない扱い・跳ね返すなら撃った人が死ぬ)
         bool hit = GuessCommand.Hits(targetGuess, role) && !AlwaysSuicide;
         if (hit && targetGuess.PlayerId != Player.PlayerId)
         {
-            // マジックバリア: ゲッサーで死なない。撃った人に知らせ、回数を使わせる (設定)
             if (TownOfHostL.Roles.AddOns.Common.MagicBarrier.Has(targetGuess))
             {
                 TownOfHostL.Roles.AddOns.Common.MagicBarrier.TellShooter(Player);
@@ -354,16 +342,12 @@ public abstract class VoteGuesser : RoleBase
     }
     public void RpcGuesserMurderPlayer(PlayerControl target, CustomDeathReason reason)
         => GuessCommand.Kill(Player, target, reason);
-    /// <summary>ゲッサーが選べる役職 (この部屋で出る役職と、そこから変わる役職)</summary>
-    /// <param name="withVanilla">ただのクルー・インポスターも先頭に入れる (/bt では名前で撃てる)</param>
     public static List<CustomRoles> GuessRoles(bool withVanilla = false)
     {
         var roleList = new List<CustomRoles>();
         if (withVanilla) { roleList.Add(CustomRoles.Crewmate); roleList.Add(CustomRoles.Impostor); }
-        // 設定画面と同じ順 (区分ごと) に並べる。組の役職から出る役職は、元の役職の所に並ぶ
         foreach (CustomRoles enabled in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Where(r => r.IsEnable())))
         {
-            // 別の役職の姿は元の役職として並べる (同じ名前が 2 つ並ばないように)
             var alias = enabled.AliasOf();
             var role = alias != CustomRoles.NotAssigned ? alias : enabled;
             var assign = role.GetRoleAssignInfo()?.AssignUnitRoles;
@@ -421,7 +405,6 @@ public abstract class VoteGuesser : RoleBase
         }
         private void SetPlayerNumbers()
         {
-            // /bt の番号と同じ物 (ロビーと同じ ID)
             PlayerNumbers = new(GuessCommand.Numbers);
         }
         private void SetRoleList() => roleList = GuessRoles();

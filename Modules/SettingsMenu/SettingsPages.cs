@@ -10,39 +10,36 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の「ゲーム」(本編の設定と TOHL のゲームのルール)・「全般」(TOHL の表示・参加の制限など)・
-// モードの頁 (かくれんぼなど、今のモードだけの決まりと役職) の頁。本編の設定か TOHL の設定かでは分けず、話題で分ける
 internal static class SettingsPages
 {
     public static readonly SectionPage General = new("generalpage", () => Translator.GetString("MenuCat.ModMainSettings"),
         GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings), () => GeneralGroups());
 
     public static readonly SectionPage Game = new("gamepage", () => Translator.GetString("MenuCat.Game"),
-        GameSettingMenuPatch.CatColor(null), () => GameGroups(true), null, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
+        GameSettingMenuPatch.CatColor(null), () => GameGroups(), null, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
 
-    // 今のモードだけの設定の頁。題と色は今のモードで替わる (通常モードでは出す設定が無く、左の列にも出さない)
     public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups, SeekerTop, null, () => SeekerKey());
 
-    // 配役設定の頁 (役職の割り当ての決まり・同時に出ない役職・一緒に出る役職)
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built;
+    internal static readonly Color FreeColor = new(1f, 0.69f, 0.37f, 1f);
+    public static readonly SectionPage Free = new("freepage", () => Translator.GetString("MenuCat.Free"), () => FreeColor, FreeGroups);
 
-    // ゲームの頁を作った本編の画面 (マップの絵を借りる)
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || Free.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built;
+
     public static GameOptionsMenu GameTab;
 
-    // 設定画面を閉じる・開き直す時: 頁と、頁が持つ物 (札・打ち込み欄・取り消しの履歴) を全部忘れる
     public static void Forget()
     {
         OptEditor.EndInput(false);
-        // 壊れる物を握ったまま次に開くまで残さない
         UiFx.Clear();
         GameTab = null;
         General.Forget();
         Game.Forget();
         Mode.Forget();
         Assign.Forget();
+        Free.Forget();
         ModePage.Forget();
         EasyPage.Forget();
         RolePage.Forget();
@@ -66,9 +63,9 @@ internal static class SettingsPages
         Game.RefreshMarks();
         Mode.RefreshMarks();
         Assign.RefreshMarks();
+        Free.RefreshMarks();
     }
 
-    // 外 (プリセット・コマンド・取り消し) で値を変えた後
     public static void RefreshFromOutside()
     {
         RefreshOtherPages();
@@ -76,19 +73,18 @@ internal static class SettingsPages
         PresetPage.RefreshFromOutside();
     }
 
-    // 役職の頁 (RoleBrowser) の行で値を変えた後: 役職の頁以外の頁
     public static void RefreshOtherPages()
     {
         General.RefreshFromOutside();
         Game.RefreshFromOutside();
         Mode.RefreshFromOutside();
         Assign.RefreshFromOutside();
+        Free.RefreshFromOutside();
         ModePage.RefreshFromOutside();
         EasyPage.RefreshFromOutside();
         MenuStyle.Now?.RefreshFromOutside();
     }
 
-    /// <summary>全部の設定を初期値に戻す (前の設定はバックアップに残る)。戻した数を返す</summary>
     public static int ResetAll()
     {
         Modules.PresetBackup.Auto("auto");
@@ -101,7 +97,6 @@ internal static class SettingsPages
         return n;
     }
 
-    /// <summary>全部の役職の出現率をまとめて決める (null = でたらめ)。結果の文を返す</summary>
     public static string SetChances(int? percent)
     {
         Modules.PresetBackup.Auto("auto");
@@ -117,7 +112,6 @@ internal static class SettingsPages
         return string.Format(Translator.GetString("MenuStyle.Changed"), changed);
     }
 
-    // 値をまとめて書き換える間 (設定の文字列の読み込みなど) は値ごとに頁を書き直さず、終わった後に 1 回だけ書き直す
     private static int _batch;
     public static bool Batching => _batch > 0;
 
@@ -135,7 +129,6 @@ internal static class SettingsPages
         GameSettingMenuPatch.RefreshCategoryLabels();
     }
 
-    // 画面の外 (OptionItem の値の変更) から呼ぶ形。画面の側の例外を、値を変えた側へ投げない
     public static void RefreshAllSafe()
     {
         if (!AnyBuilt) return;
@@ -143,8 +136,6 @@ internal static class SettingsPages
         catch (Exception ex) { Logger.Exception(ex, "SettingsPages"); }
     }
 
-    // 頁の行で値を変えた後の、頁の外の後始末。プリセットとゲームモードは出る設定がまるごと変わるので、他の頁も書き直す
-    // (押した行を持つ頁は、押した後の後始末が組み直す)
     public static void AfterEdited(MenuOpt opt)
     {
         var item = opt.Item;
@@ -152,12 +143,8 @@ internal static class SettingsPages
         if (item is PresetOptionItem) GameSettingMenuPatch.NotifyPresetChanged();
     }
 
-    // ---- TOHL の設定 (TabGroup.ModMainSettings) の節: 見出し (TextOptionItem か IsHeader の設定) から次の見出しまで ----
-
-    // 「全般」の頁に置く節の見出し。ここに無い節は「ゲーム」の頁に置く
     private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation", "Head.ArtStyle" };
 
-    // 節と、その見出しの設定 (見出しより前の設定の節は null)
     internal static List<(SectionPage.Group group, OptionItem head)> TohlSections()
     {
         var list = new List<(SectionPage.Group, OptionItem)>();
@@ -165,7 +152,6 @@ internal static class SettingsPages
         OptionItem curHead = null;
         foreach (var option in OptionItem.AllOptions)
         {
-            // 役職パックの ON/OFF は、ほかのパックとまとめて「パック」の節に出す (PackOpt)
             if (option.Tab != TabGroup.ModMainSettings || RoleSet.IsSwitch(option)) continue;
             bool section = option is TextOptionItem && option.Parent == null;
             if (section || option.IsHeader)
@@ -177,13 +163,11 @@ internal static class SettingsPages
             }
             else if (option.Parent == null && cur != null && SectionStarts.TryGetValue(option.Name, out var startKey))
             {
-                // 見出しの無い長い並びを、画面の上だけで話題ごとに切る (設定の並びと保存は変えない)
                 cur = new SectionPage.Group { Title = Translator.GetString(startKey), Color = cur.Color };
                 list.Add((cur, curHead));
             }
             else if (option.Parent == null && cur != null && option.Name.StartsWith("MapOption_"))
             {
-                // マップごとの設定は、マップごとに別の小見出しにする (スケルド・ミラ・ポーラス・エアシップ・ファングル)
                 cur = new SectionPage.Group { Title = option.GetName(disableColor: true).RemoveHtmlTags(), Color = cur.Color };
                 list.Add((cur, curHead));
             }
@@ -210,7 +194,6 @@ internal static class SettingsPages
 
     private static bool IsGeneral(OptionItem head) => head != null && GeneralHeads.Contains(head.Name);
 
-    // 配役設定の頁に置く節 (役職割り当て設定の見出しの節)
     private static bool IsAssign(OptionItem head) => head != null && head.Name == "Head.RoleAssign";
 
     internal static List<SectionPage.Group> AssignGroups()
@@ -221,8 +204,30 @@ internal static class SettingsPages
         return list;
     }
 
-    // モードの頁に置く節: 見出しが特定のモードだけの設定の節 (かくれんぼの決まり・専用の役職・タスクバトルなど)。
-    // どのモードの節も同じ頁に入れておき、今のモードの物だけが出る (モードを変えても節の組み分けは変わらない)
+    private static bool IsFree(OptionItem head) => head != null && head.Name is "Head.FreeRules" or "Head.AbilityTrigger";
+
+    internal static List<SectionPage.Group> FreeGroups()
+    {
+        var list = new List<SectionPage.Group>();
+        int no = 0;
+        foreach (var (g, head) in TohlSections())
+        {
+            if (!IsFree(head)) continue;
+            var cur = new SectionPage.Group { Title = g.Title, Color = g.Color };
+            list.Add(cur);
+            foreach (var o in g.Opts)
+            {
+                if (o.Item.Name == "FreeRule")
+                {
+                    cur = new SectionPage.Group { Title = string.Format(Translator.GetString("FreeRule"), ++no), Color = g.Color };
+                    list.Add(cur);
+                }
+                cur.Opts.Add(o);
+            }
+        }
+        return list;
+    }
+
     private static bool IsModeOnly(OptionItem head)
         => head != null && head.GameMode != CustomGameMode.All && head.GameMode != CustomGameMode.Standard;
 
@@ -249,7 +254,6 @@ internal static class SettingsPages
     internal static List<SectionPage.Group> GeneralGroups()
     {
         var list = new List<SectionPage.Group>();
-        if (PackOpt.Group() is { } packs) list.Add(packs);
         foreach (var (g, head) in TohlSections())
             if (IsGeneral(head)) list.Add(g);
         return list;
@@ -257,27 +261,21 @@ internal static class SettingsPages
 
     private static string SectionTitle(OptionItem option)
     {
-        // 役職の出現率の見出しは役職の紹介文なので、節の名前は役職名にする (紹介文は名前の「?」で読める)
         if (option.IsHeaderName == "" || Enum.IsDefined(typeof(CustomRoles), option.Name))
             return option.GetName(disableColor: true).RemoveHtmlTags();
         return option.IsHeaderName.RemoveHtmlTags();
     }
 
-    // ---- ゲーム: ゲームモードの節 → 本編の設定の節 (本編の並びのまま) → TOHL のゲームのルールの節 ----
-
-    // packs = 全般と同じ「パック」の節も一番上に置くか (検索では 2 回出ないように置かない)
-    internal static List<SectionPage.Group> GameGroups(bool packs = false)
+    internal static List<SectionPage.Group> GameGroups()
     {
         var list = new List<SectionPage.Group>();
-        if (packs && PackOpt.Group() is { } mine) list.Add(mine);
         var tohl = TohlSections();
         var rest = new List<SectionPage.Group>();
         foreach (var (g, head) in tohl)
         {
-            if (IsGeneral(head) || IsModeOnly(head) || IsAssign(head)) continue;
+            if (IsGeneral(head) || IsModeOnly(head) || IsAssign(head) || IsFree(head)) continue;
             if (head == Options.GameMode)
             {
-                // ゲームモードは上の段のボタンで選ぶ (本編のかくれんぼも並べるため)
                 g.Opts.RemoveAll(o => o.Item == Options.GameMode);
                 if (g.Opts.Count > 0) list.Add(g);
             }
@@ -293,18 +291,13 @@ internal static class SettingsPages
         return list;
     }
 
-    // ---- マップとゲームモード (あそび方の頁 ModePage が使う) ----
-
     private static readonly Color Accent = new(0.5f, 0.85f, 0.75f, 1f);
 
     private static IGameOptions GameOpts => GameOptionsManager.Instance?.CurrentGameOptions;
 
-    // あそび方・ゲームの頁の見た目が変わる値 (外で変えた時に組み直すかを決める)
     internal static int TopKey() => HashCode.Combine(GameOpts != null ? (int)GameMap.Current : -1, InVanillaHns ? 15 : Options.GameMode.GetValue(), SeekerKey());
 
     internal static bool InVanillaHns => GameOptionsManager.Instance != null && GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek;
-
-    // ---- かくれんぼの鬼の指名 (VanillaHnsSeekerPick): 部屋にいる人のボタンを並べ、押した人が鬼になる ----
 
     private static int SeekerKey() => InVanillaHns ? TownOfHostL.Core.Modes.VanillaHnsSeekerPick.StateKey() : 0;
 
@@ -348,10 +341,8 @@ internal static class SettingsPages
         return column;
     }
 
-    // ゲームモードを選ぶ。TOHL のモードは設定の値を変え、本編のかくれんぼは部屋のモードごと切り替える
     internal static void SelectMode(int index)
     {
-        // かくれんぼから戻す時は、部屋のモードが戻る前に値だけ決めておく
         if (InVanillaHns && !TownOfHostL.Core.VanillaHideAndSeek.Request(AmongUs.GameOptions.GameModes.Normal)) return;
         if (Options.GameMode.GetValue() != index) Options.GameMode.SetValue(index);
         RefreshAll();
@@ -359,15 +350,12 @@ internal static class SettingsPages
 
     internal static Widget MapTop(float rowW, float most)
     {
-        // 本編の OnEnable を差し替えているので GameSettingMenu.Instance は当てにせず、頁を作った画面のマップの絵を使う
         var picker = GameTab ? GameTab.MapPicker : null;
         var icons = picker ? picker.AllMapIcons : null;
         if (icons == null || icons.Count == 0) return null;
         int cur = GameOpts != null ? (int)GameMap.Current : -1;
-        // マップは名前の札を付けず、行の幅いっぱいに並べる (選んだマップの名前は右の見出しに出す)
         const float gap = 0.1f;
         var line = new Stack(true) { Gap = gap };
-        // 本編の一覧に反転スケルドを足した数が行に収まる大きさ
         int count = 1;
         foreach (var icon in icons) if (icon != null && icon.MapIcon) count++;
         float btn = Mathf.Min(most, (rowW - gap * (count - 1)) / count);
@@ -387,7 +375,6 @@ internal static class SettingsPages
             if (icon == null || !icon.MapIcon) continue;
             int id = (int)icon.Name;
             Add(icon.MapIcon, id, false);
-            // 本編の一覧に反転スケルドは無いので、スケルドの絵を裏返してスケルドの隣に置く
             if (icon.Name == MapNames.Skeld) Add(icon.MapIcon, DleksMap.MapId, true);
         }
         return new Stack(true, line) { Width = rowW };
@@ -410,16 +397,11 @@ internal static class SettingsPages
         return n.HasValue ? TranslationController.Instance.GetString(n.Value) : "";
     }
 
-    // 値を変えられるのは、ホストがロビーにいる間だけ (画面を開いたまま試合が始まった時に書かせない)
-    // モードの切り替えの途中は、頁の本編の行が前のモードの物なので書かせない
-    // モデレーターは、許されていれば自分の画面からホストの設定を変えられる (RemoteSettings)
     public static bool CanEdit() => HostCanEdit() || Modules.Net.RemoteSettings.Allowed;
 
-    /// <summary>自分がホストで、ロビーにいて、設定を変えられる (プリセットなど、ホストの PC にある物に触る所はこちら)</summary>
     public static bool HostCanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame
         && !TownOfHostL.Core.VanillaHideAndSeek.IsSwitching;
 
-    // 本編のマップ選びと同じ設定の欄へ書く (同期と保存は画面を閉じた時に本編の仕組みで)
     internal static void PickMap(int id) => SelectMap(id);
     private static void SelectMap(int id)
     {
@@ -432,7 +414,6 @@ internal static class SettingsPages
     }
 }
 
-// 頁の毎フレームの処理: 打ち込み欄の入力と、本編の窓が開いている間の頁の隠し。頁が無い間は何もしない
 [HarmonyPatch(typeof(HudManager))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Settings)]
 internal static class SettingsPagesTick
@@ -442,7 +423,6 @@ internal static class SettingsPagesTick
     {
         if (!SettingsPages.AnyBuilt && !GameSettingMenuPatch.RestylePending) return;
         GameSettingMenuPatch.Tick();
-        // 画面を閉じた (本編のモードが変わった) 時は、ここで終わり
         if (!SettingsPages.AnyBuilt) return;
         TextField.Tick();
         UiFx.Tick();
@@ -451,6 +431,7 @@ internal static class SettingsPagesTick
         SettingsPages.General.Tick();
         SettingsPages.Mode.Tick();
         SettingsPages.Assign.Tick();
+        SettingsPages.Free.Tick();
         ModePage.Tick();
         EasyPage.Tick();
         RolePage.Tick();

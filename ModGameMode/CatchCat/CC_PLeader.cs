@@ -36,7 +36,7 @@ static class LeaderPlayer
         var targetRole = target.GetCustomRole();
         if (!targetRole.IsCCLeaderRoles()) return;
 
-        bool isGuard = !LeaderKilled.GetBool();     //リーダーはキルされない設定
+        bool isGuard = !LeaderKilled.GetBool();
 
         if (LeaderKilled.GetBool())
         {
@@ -44,16 +44,16 @@ static class LeaderPlayer
             {
                 int count = Main.AllPlayerControls.Where(p => IsSameCamp_LederCat(targetRole, p.GetCustomRole())).Count();
 
-                if (count < LK_CatCount.GetInt()) isGuard = true;                       // 設定人数未満なのでガード
-                else if (!LK_OneGuard.GetBool()) CanGuard[target.PlayerId] = false;     // ガード表示外す
+                if (count < LK_CatCount.GetInt()) isGuard = true;
+                else if (!LK_OneGuard.GetBool()) CanGuard[target.PlayerId] = false;
             }
-            if (!isGuard && LK_OneGuard.GetBool() && CanGuard[target.PlayerId])         // 既にガードtrueの時はこのガードを使用しない
+            if (!isGuard && LK_OneGuard.GetBool() && CanGuard[target.PlayerId])
             {
                 isGuard = true;
                 CanGuard[target.PlayerId] = false;
             }
         }
-        if (isGuard)    // ガード処理
+        if (isGuard)
         {
             killer.RpcProtectedMurderPlayer(target);
             target.RpcProtectedMurderPlayer(target);

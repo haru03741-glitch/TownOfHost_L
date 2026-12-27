@@ -7,10 +7,8 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Core.Win;
 
-/// <summary>試合を終わらせる条件を 1 つ調べる。満たしたら勝者を CustomWinnerHolder に入れて true を返す。</summary>
 public delegate bool GameEndRule(out GameOverReason reason);
 
-/// <summary>ゲームモードごとの終了条件の並び。前から順に調べ、最初に満たした物で終わる。</summary>
 public sealed class GameEndRuleSet
 {
     private readonly GameEndRule[] rules;
@@ -19,7 +17,6 @@ public sealed class GameEndRuleSet
     public bool Check(out GameOverReason reason)
     {
         reason = GameOverReason.ImpostorsByKill;
-        // 役職などが先に勝者を決めていれば、ここでは何もしない
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return false;
         foreach (var rule in rules)
             if (rule(out reason)) return true;
@@ -29,21 +26,14 @@ public sealed class GameEndRuleSet
     public static readonly GameEndRuleSet Normal = new(GameEndRules.ByLivingPlayers, GameEndRules.ByTask, GameEndRules.BySabotage);
 }
 
-/// <summary>
-/// キルで人数を減らして勝つ陣営。生き残りのキルする側がこの陣営だけになり、クルー側の数が並んだら勝つ。
-/// インポスターはここで持ち、他の陣営は役職が SimpleRoleInfo で宣言する (同じ CountTypes は 1 つだけ)。
-/// </summary>
 public sealed class KillingFaction
 {
     public readonly CountTypes CountType;
     public readonly CustomWinner Winner;
-    /// <summary>判定の順。人数が同じでも小さい陣営が先に勝つ。今の順: インポスター 0・ジャッカル 100・海賊 200・パブロフ 300・スタンド 400・ドラキュラ 500・アライグマ 600・イーター 700</summary>
     public readonly int Order;
     public readonly CustomRoles[] WinnerRoles;
     public readonly CustomRoles[] AdditionalWinnerRoles;
-    /// <summary>人数の条件に加えて勝てるか (null なら人数だけ)</summary>
     public readonly Func<bool> CanWin;
-    /// <summary>勝った時に、役職ごとでなく人を勝者に入れる (null なら無し)</summary>
     public readonly Action AddWinners;
 
     public KillingFaction(CountTypes countType, CustomWinner winner, int order,
@@ -67,9 +57,7 @@ public static class GameEndRules
     public static KillingFaction FactionOf(CountTypes type) => System.Array.Find(KillingFactions, f => f.CountType == type);
 
     private static KillingFaction[] killingFactions;
-    /// <summary>役職が後から足された時に、次に使う時に組み直させる</summary>
     public static void Forget() => killingFactions = null;
-    /// <summary>判定の順に並べた陣営。役職の登録は起動時に揃うので、最初に使う時に 1 回だけ組む (static 初期化から役職を引かない)</summary>
     private static KillingFaction[] KillingFactions => killingFactions ??= BuildKillingFactions();
 
     private static KillingFaction[] BuildKillingFactions()
@@ -89,16 +77,12 @@ public static class GameEndRules
         return list.ToArray();
     }
 
-    /// <summary>毎フレーム呼ばれるので、数を入れる箱は使い回す</summary>
     private static readonly GameEndCounts counts = new();
 
-    /// <summary>この試合でキルする側 (キル陣営・独自の陣営) が 1 人でも生きていたことがあるか</summary>
     private static bool sawKillers;
 
-    /// <summary>試合の始めに呼ぶ (終了判定を入れ替える時)。</summary>
     public static void ResetForNewGame() => sawKillers = false;
 
-    /// <summary>役職が登録した判定を呼ぶ。例外は「当てはまらない」として扱い、判定を止めない</summary>
     static bool SafeHook(Func<bool> hook, string tag)
     {
         try { return hook(); }
@@ -112,7 +96,6 @@ public static class GameEndRules
             if (pc.GetRoleClass() is { CountsForGameEnd: false }) continue;
             c[pc.GetCountTypes()]++;
         }
-        // 1 つの補正が例外を出し続けても、判定は残りで最後まで回す (止まると試合が終わらない)
         foreach (var adjust in CustomRoleManager.GameEndCountAdjustersOthers)
         {
             try { adjust(c); }
@@ -125,7 +108,6 @@ public static class GameEndRules
         reason = GameOverReason.ImpostorsByKill;
         if (Options.NoGameEndByCount.GetBool()) return false;
 
-        // アサシンがマーリンを当てている間などは終わらない
         foreach (var hold in CustomRoleManager.GameEndByCountHoldersOthers)
             if (SafeHook(hold, "GameEndByCountHolder")) return false;
 
@@ -137,12 +119,12 @@ public static class GameEndRules
         foreach (var check in CustomRoleManager.InstantWinsOthers)
             if (SafeHook(() => check(counts), "InstantWin")) return true;
 
-        if (killers == 0 && crew == 0) //全滅
+        if (killers == 0 && crew == 0)
         {
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
             return true;
         }
-        if (Main.AllAlivePlayerControls.All(p => p.Is(CustomRoles.Lovers))) //ラバーズ勝利
+        if (Main.AllAlivePlayerControls.All(p => p.Is(CustomRoles.Lovers)))
         {
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
             return true;
@@ -154,7 +136,6 @@ public static class GameEndRules
             if (killers != mine || crew > mine) continue;
             if (faction.CanWin != null && !faction.CanWin()) continue;
             CustomWinnerHolder.ResetAndSetWinner(faction.Winner);
-            // 第三陣営の陣営勝ちは、その陣営の勝利優先度を持つ (後から勝ちを奪う役は、これより大きい時だけ奪える)
             if (faction.Winner != CustomWinner.Impostor) CustomWinnerHolder.WinPriority = System.Math.Max(0, TownOfHostL.WinPriority.Of(faction.Winner));
             foreach (var role in faction.WinnerRoles) CustomWinnerHolder.WinnerRoles.Add(role);
             foreach (var role in faction.AdditionalWinnerRoles) CustomWinnerHolder.AdditionalWinnerRoles.Add(role);
@@ -162,9 +143,7 @@ public static class GameEndRules
             return true;
         }
         if (killers > 0) sawKillers = true;
-        // キルする側が最初からいない試合 (1 人で試す時など) は、クルーの勝ちで即座に終わらせない。
-        // 判定はイントロ中に走らないので、イントロ中に追放・切断で消えた分は配られた役職から見る
-        else if (sawKillers || (sawKillers = WereKillersAssigned())) //クルー勝利
+        else if (sawKillers || (sawKillers = WereKillersAssigned()))
         {
             reason = GameOverReason.CrewmatesByVote;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
@@ -173,7 +152,6 @@ public static class GameEndRules
         return false;
     }
 
-    /// <summary>死んだ人・抜けた人も含めて、キルする側か独自の陣営の役職が配られていたか</summary>
     private static bool WereKillersAssigned()
     {
         foreach (var state in PlayerState.AllPlayerStates.Values)
@@ -182,14 +160,12 @@ public static class GameEndRules
     }
 
 
-    /// <summary>GameData の TotalTasks と CompletedTasks から、タスク勝利を調べる。</summary>
     public static bool ByTask(out GameOverReason reason)
     {
         reason = GameOverReason.ImpostorsByKill;
         if (Options.NoGameEndByTask.GetBool() || TaskState.InitialTotalTasks == 0) return false;
         foreach (var block in CustomRoleManager.TaskWinBlockersOthers)
             if (SafeHook(block, "TaskWinBlocker")) return false;
-        // タスク勝利の無効化: 1 = 常に、2 = 生きているクルーがいない時だけ (幽霊のタスクだけで勝たせない)
         switch (Options.DisableTaskWin.GetValue())
         {
             case 1: return false;
@@ -197,7 +173,6 @@ public static class GameEndRules
         }
 
         (int vtComp, int vtTotal) = VentEnterTask.TaskWinCountData();
-        // 今数えるタスクが 0 (タスクを持つ人が抜けた・死んで数えなくなった・タスクの無い役職に替わった) の時は、1 つも終えずに勝たせない
         if (GameData.Instance.TotalTasks + vtTotal <= 0) return false;
         if (GameData.Instance.TotalTasks + vtTotal <= GameData.Instance.CompletedTasks + vtComp)
         {
@@ -209,22 +184,16 @@ public static class GameEndRules
         return false;
     }
 
-    /// <summary>
-    /// 片付けた妨害を客へ送る印を立てる。ClearSabotage は印を立てないので、試合を続ける時はこれが無いと
-    /// 客の画面で警報とカウントダウンが残る (2026-11-08 実機: Skeld の原子炉で客が「あと -24」のまま)。
-    /// </summary>
     private static void MarkDirty(ISystemType sys)
     {
         if (sys.TryCast<ReactorSystemType>() is { } reactor) reactor.IsDirty = true;
         else if (sys.TryCast<HeliSabotageSystem>() is { } heli) heli.IsDirty = true;
     }
 
-    /// <summary>ShipStatus.Systems から、致命的な妨害の時間切れを調べる。</summary>
     public static bool BySabotage(out GameOverReason reason)
     {
         reason = GameOverReason.ImpostorsByKill;
         if (ShipStatus.Instance.Systems == null) return false;
-        // 終わらせない時も、時間切れになった妨害は片付ける (警報が鳴り続けないように)
         var blocked = Options.NoGameEndBySabotage.GetBool();
 
         var systems = ShipStatus.Instance.Systems;

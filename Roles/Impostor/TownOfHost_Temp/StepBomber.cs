@@ -21,7 +21,7 @@ namespace TownOfHostL.Roles.Impostor
                 CustomRoleTypes.Impostor,
                 (int)Options.offsetId.Hamo + 990000,
                 SetupOptionItem,
-                "stb", // "sb" はスピードブースターが使っているため
+                "stb",
                 colorCode: "#FF0000"
             );
 
@@ -38,8 +38,6 @@ namespace TownOfHostL.Roles.Impostor
         public static Dictionary<byte, Vector2> LastPositions = new Dictionary<byte, Vector2>();
         public static Dictionary<byte, float> RemainingSteps = new Dictionary<byte, float>();
 
-        // Click state belongs to each StepBomber. Keeping this static makes
-        // multiple StepBombers overwrite one another's pending target.
         private byte _pendingTargetId = byte.MaxValue;
         private float _clickWindowTimer = 0f;
         private const float DoubleClickThreshold = 0.3f;
@@ -108,9 +106,6 @@ namespace TownOfHostL.Roles.Impostor
 
             byte targetId = info.AttemptTarget.PlayerId;
 
-            // A target that already has a bomb must not fall through to the
-            // normal-kill double-click branch. Otherwise a later click can
-            // kill the target instead of leaving the bomb in place.
             if (PlantedBombs.ContainsKey(targetId))
             {
                 info.CanKill = false;
@@ -132,9 +127,7 @@ namespace TownOfHostL.Roles.Impostor
                 }
 
                 _pendingTargetId = targetId;
-                // 通信の遅れがあっても2回目のクリックが届くよう、待つ時間はping分だけ延ばす
                 _clickWindowTimer = Mathf.Max(DoubleClickThreshold, AmongUsClient.Instance.Ping / 1000f * 2f + 0.1f);
-                // 1回目のクリックで「連打キル防止」の時間が始まり、2回目(通常キル)が必ず弾かれていたので消しておく
                 CheckMurderPatch.TimeSinceLastKill.Remove(Player.PlayerId);
 
                 info.CanKill = false;
@@ -193,12 +186,10 @@ namespace TownOfHostL.Roles.Impostor
         {
             if (!AmongUsClient.Instance.AmHost) return;
 
-            // 
             if (OptionHasNormalKill.GetBool() && _clickWindowTimer > 0f)
             {
                 _clickWindowTimer -= Time.fixedDeltaTime;
 
-                // 0.3秒間、2回目のクリックがされずにタイムアップした場合（単発押しが確定）
                 if (_clickWindowTimer <= 0f && _pendingTargetId != byte.MaxValue)
                 {
                     var target = Utils.GetPlayerById(_pendingTargetId);
@@ -217,7 +208,6 @@ namespace TownOfHostL.Roles.Impostor
                         Logger.Info($"[StepBomber] DoubleClick timed out. Bomb planted on: {target.Data.PlayerName}", "StepBomber");
                     }
 
-                    // 判定用変数をリセット
                     _pendingTargetId = byte.MaxValue;
                     _clickWindowTimer = 0f;
                 }

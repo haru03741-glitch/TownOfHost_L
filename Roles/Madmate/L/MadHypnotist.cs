@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッド催眠術師: キルボタンで催眠をかける (キルはできない)。設定で、会議で自分に投票してかける形にもできる。かけられた人の票は、会議で自分と同じ所へ入る。
-// 票の移しと知らせは Hypnosis が持つ (ナイス催眠術師と共通)。
 public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -61,7 +59,6 @@ public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathR
         return true;
     }
 
-    // キルボタンは催眠をかけるだけ
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -73,7 +70,6 @@ public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathR
         return false;
     }
 
-    // ---- 会議で自分に投票してかける ----
     private bool CanCastInMeeting => settings.InMeeting && CanCast && SelfVoteManager.Canuseability();
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {

@@ -5,7 +5,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>ミニマム: 無駄なものを省き、身軽になろう。キルできる陣営にだけ付く。ベント・サボタージュ・投票 (0 票) ができない代わりに、キルクールが決めた値になる</summary>
 public static class Minimum
 {
     public static readonly AddOnInfo Info = new(
@@ -56,11 +55,9 @@ public static class Minimum
 
     public static bool BlocksAnySabotage => playerIdList.Count > 0 && OptionNoSabotage?.GetBool() == true;
 
-    /// <summary>投票できない (0 票)</summary>
     public static int OnVote(byte voter, int numVotes)
         => OptionNoVote?.GetBool() == true && Has(voter) ? 0 : numVotes;
 
-    /// <summary>キルクールを決めた値にする (ResetKillCooldown から呼ぶ)</summary>
     public static void OverrideKillCooldown(PlayerControl pc)
     {
         if (!Has(pc)) return;

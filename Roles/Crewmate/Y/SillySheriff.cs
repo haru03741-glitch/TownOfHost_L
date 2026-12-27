@@ -136,9 +136,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
     public static void SetUpSchrodingerCatKillTargetOption(SchrodingerCat.TeamType catType, bool defaultValue = true, OptionItem parent = null)
     {
         parent ??= RoleInfo.RoleOption;
-        // (%team%陣営)
         var inTeam = GetString("In%team%", new Dictionary<string, string>() { ["%team%"] = GetRoleString(catType.ToString()) });
-        // シュレディンガーの猫(%team%陣営)
         var catInTeam = Utils.ColorString(SchrodingerCat.GetCatColor(catType), Utils.GetRoleName(CustomRoles.SchrodingerCat) + inTeam);
         Dictionary<string, string> replacementDic = new() { ["%role%"] = catInTeam };
         SchrodingerCatKillTargetOptions[catType] = BooleanOptionItem.Create(OptionName.SheriffCanKill + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.SheriffCanKill}.SchrodingerCat.{catType}");
@@ -152,7 +150,6 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         petKill.Restart(CurrentKillCooldown);
         Logger.Info($"{Utils.GetPlayerById(playerId)?.GetNameWithRole()} : 残り{ShotLimit}発", "SillySheriff");
     }
-    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
     private static OptionItem ShootWithPet;
     public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     readonly PetKill petKill;
@@ -184,9 +181,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
     {
         opt.SetVision(false);
     }
-    // 押しで誤爆するか (OnCheckMurderBeforeGuards で 1 度だけ決め、相手も殺す誤爆の時に OnCheckMurderAsKiller へ渡す)
     bool misfirePending;
-    // 弾切れの押しと、相手を殺さない誤爆はキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         misfirePending = false;
@@ -196,10 +191,8 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         if (ShotLimit <= 0) return false;
 
         int chance = IRandom.Instance.Next(1, 101);
-        // chance は 1〜100。キルできる相手は probability% で、キルできない相手は (100 - probability)% で誤爆する
         if ((CanBeKilledBy(target) && chance <= probability) || (!CanBeKilledBy(target) && chance > probability))
         {
-            // 相手も殺す誤爆はキルなので、守りを通す (本人の死は OnCheckMurderAsKiller で起こす)
             if (MisfireKillsTarget.GetBool())
             {
                 misfirePending = true;
@@ -217,10 +210,10 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Misfire;
         switch (nowSuicideMotion)
         {
-            case SuicideMotionOption.Default://自殺モーション起こさない＝自身が自爆
+            case SuicideMotionOption.Default:
                 Kill.Suicide(killer);
                 break;
-            case SuicideMotionOption.MotionKilled://相手に切られる
+            case SuicideMotionOption.MotionKilled:
                 Kill.Force(target, killer);
                 break;
         }
@@ -240,17 +233,16 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
 
         switch (nowKillMotion)
         {
-            case KillMotionOption.MotionNone://キルモーション起こさない＝相手が自爆
+            case KillMotionOption.MotionNone:
                 Kill.Suicide(target);
                 // 自身は全くキルしないことになるのでキルクールセットする (ペットで撃つ時はクールをホストで数え直している。
                 // キルボタンの無い本人の画面へ守られた演出を送らない)
                 if (!ShootsWithPet) killer.SetKillCooldown();
 
                 info.CanKill = false;
-                return;//通常のキルは起こさない
+                return;
         }
 
-        // ここまで到達は通常キル
     }
     public override int? UsesRemaining => ShotLimit;
     public override bool StealOneUse()

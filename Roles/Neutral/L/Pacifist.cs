@@ -8,8 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// 平和主義者: 誰も追放されない会議が決めた回数続くと、平和を達成する。勝ち方は設定で決める
-// (勝った陣営と一緒に勝つ・その場で単独で勝つ・試合の終わりに勝ちを奪う)。
 public sealed class Pacifist : RoleBase, IAdditionalWinner, ISoloWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -70,7 +68,6 @@ public sealed class Pacifist : RoleBase, IAdditionalWinner, ISoloWinner
     private int peace;
     private bool done;
     private bool resolved = true;
-    // 前の会議の後に誰かが死んだ / 自分がボタンで開いた会議
     private bool someoneDied, ownButton;
 
     private static string Title => Utils.ColorString(RoleInfo.RoleColor, GetString("Pacifist"));
@@ -88,7 +85,6 @@ public sealed class Pacifist : RoleBase, IAdditionalWinner, ISoloWinner
 
     public override void OnStartMeeting() => resolved = false;
 
-    // 自分のスキップを、決めた票の数にする
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
@@ -96,7 +92,6 @@ public sealed class Pacifist : RoleBase, IAdditionalWinner, ISoloWinner
         return (votedForId, numVotes, doVote);
     }
 
-    // 会議明けの処理は 1 回の会議で 2 度来るので、1 度目で決める
     public override void AfterMeetingTasks()
     {
         if (resolved || !AmongUsClient.Instance.AmHost) return;
@@ -113,7 +108,6 @@ public sealed class Pacifist : RoleBase, IAdditionalWinner, ISoloWinner
         }
         else if ((MeetingVoteManager.LastWasTie && !OptionCountTie.GetBool()) || (died && !OptionCountDeath.GetBool()) || (own && !OptionCountOwnButton.GetBool()))
         {
-            // 数えない会議: 増えも減りもしない
             Utils.SendMessage(string.Format(GetString("PacifistNotCounted"), peace, OptionGoal.GetInt()), Player.PlayerId, Title);
             return;
         }

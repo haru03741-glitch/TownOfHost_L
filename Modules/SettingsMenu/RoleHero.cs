@@ -3,8 +3,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 右の欄の役職の見出し。役職の色の地に、その色のクルー (本編の体の絵) が右から滑り込んで立つ。左に役職の絵・下に名前。
-// tools = 左上に置く操作のボタン (前後の役職・閉じる)。渡した時は役職の絵を置かない
 internal sealed class RoleHero : Widget
 {
     public const float H = 1.2f;
@@ -54,7 +52,6 @@ internal sealed class RoleHero : Widget
             sr.sharedMaterial = Paint(_color);
             var b = body.bounds.size;
             float s = CrewH / Math.Max(b.y, 0.0001f);
-            // 左 (名前の方) を向かせる
             sr.flipX = true;
             sr.transform.localScale = new Vector3(s, s, 1f);
             crewW = b.x * s;
@@ -89,8 +86,6 @@ internal sealed class RoleHero : Widget
         return go;
     }
 
-    // ---- 本編のクルーの体 ----
-
     private static Sprite _body;
     private static Material _paint;
     private static readonly int BodyId = Shader.PropertyToID("_BodyColor"), BackId = Shader.PropertyToID("_BackColor"), VisorId = Shader.PropertyToID("_VisorColor");
@@ -103,7 +98,6 @@ internal sealed class RoleHero : Widget
         return layer != null && layer.BodySprite ? layer.BodySprite : null;
     }
 
-    // ロビーに立っている自分の体の絵 (立っている形)。借りられなければ null (絵なしで組む)
     private static Sprite CrewBody()
     {
         if (_body) return _body;
@@ -112,7 +106,6 @@ internal sealed class RoleHero : Widget
         return _body = src.sprite;
     }
 
-    // 体の材質を 1 つだけ写して、役職の色に塗って使い回す (同時に出る見出しは 1 つ)
     private static Material Paint(Color c)
     {
         if (!_paint)

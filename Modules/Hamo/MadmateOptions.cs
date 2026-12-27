@@ -14,17 +14,14 @@ public static partial class Options
     public static OptionItem MadmateRevengeNeutral;
     public static OptionItem MadCanSeeImpostor;
 
-    /// <summary>サイドキックマッドメイトの「追放時に道連れ」の下に置く、道連れ先の陣営</summary>
     static void SetupHamoMadmateOptions()
     {
-        // 既定は、この設定が入る前の道連れ先 (クルーだけ) に合わせる
         MadmateRevengeCanImpostor = BooleanOptionItem.Create("NekoKabochaImpostorsGetRevenged", false, TabGroup.MadmateRoles, false).SetParent(MadmateRevengeCrewmate).SetGameMode(CustomGameMode.Standard);
         MadmateRevengeToCrewmate = BooleanOptionItem.Create("RevengeToCrewmate", true, TabGroup.MadmateRoles, false).SetParent(MadmateRevengeCrewmate).SetGameMode(CustomGameMode.Standard);
         MadmateRevengeMadmate = BooleanOptionItem.Create("NekoKabochaMadmatesGetRevenged", false, TabGroup.MadmateRoles, false).SetParent(MadmateRevengeCrewmate).SetGameMode(CustomGameMode.Standard);
         MadmateRevengeNeutral = BooleanOptionItem.Create("RevengeToNeutral", false, TabGroup.MadmateRoles, false).SetParent(MadmateRevengeCrewmate).SetGameMode(CustomGameMode.Standard);
     }
 
-    /// <summary>マッドメイト共通 (サイドキックに限らず全部のマッドメイトに効く) の視界と見え方</summary>
     static void SetupHamoCommonMadmateOptions()
     {
         MadmateHasLighting = BooleanOptionItem.Create("MadmateHasLighting", false, TabGroup.MadmateRoles, false).SetColorcode("#ec6800").SetGameMode(CustomGameMode.Standard);
@@ -46,7 +43,6 @@ public static class HamoMadmate
     public static bool SeesImpostor(PlayerControl seer, PlayerControl target)
         => target != null && SeesImpostors(seer) && target.Is(CustomRoleTypes.Impostor);
 
-    /// <summary>追放時の道連れはサイドキックマッドメイトの設定 (設定の置き場所もサイドキックの下)</summary>
     public static bool RevengesOnExile(PlayerControl pc)
         => pc != null && pc.Is(CustomRoles.SKMadmate) && Options.MadmateRevengeCrewmate.GetBool();
 

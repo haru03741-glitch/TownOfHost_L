@@ -31,7 +31,6 @@ public sealed class PavlovDog : PavlovDogBase
                 AssignCountRule = new(1, 1, 1),
                 AssignUnitRoles = [CustomRoles.PavlovOwner]
             },
-            // 犬が 1 匹も生きていなければ人数で勝たない
             killingFaction: new(CountTypes.Pavlov, CustomWinner.Pavlov, 300,
                 [CustomRoles.PavlovDog, CustomRoles.PavlovOwner, CustomRoles.PavlovDogImprint], canWin: HasAliveDog)
         );
@@ -162,7 +161,7 @@ public sealed class PavlovOwner : RoleBase, IKiller, IAdditionalWinner, ISchrodi
             CustomRoles.PavlovOwner,
             GetOwnerBaseRoleType,
             CustomRoleTypes.Neutral,
-            (int)Options.offsetId.Hamo + //ID被り解消のためだから許して...()
+            (int)Options.offsetId.Hamo +
             77259,
             SetupOptionItem,
             "pvo",
@@ -185,7 +184,6 @@ public sealed class PavlovOwner : RoleBase, IKiller, IAdditionalWinner, ISchrodi
 
     int RemainingImprintCount;
     bool LastCanImprintState;
-    /// <summary>犬がいない間は、刷り込み回数が残っている時だけパブロフ陣営として数える</summary>
     public override bool CountsForGameEnd => HasRemainingImprintCount() || PavlovDog.HasAliveDog();
 
     public SchrodingerCat.TeamType SchrodingerCatChangeTo => SchrodingerCat.TeamType.Pavlov;
@@ -231,7 +229,6 @@ public sealed class PavlovOwner : RoleBase, IKiller, IAdditionalWinner, ISchrodi
         RefreshState();
     }
 
-    // 刷り込みの押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
 
@@ -361,7 +358,6 @@ public abstract class PavlovDogBase : RoleBase, IKiller, IAdditionalWinner, ISch
         }
 
     }
-    // 暴走の時限を延ばすのはキルが成立した時だけ (守りで止められたキルで延ばさない)
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (info.IsSuicide || !IsRampage) return;

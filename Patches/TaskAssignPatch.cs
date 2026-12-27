@@ -30,8 +30,6 @@ namespace TownOfHostL
                 if (TaskDisableOptions.IsDisabled(task.TaskType)) disabledTasks.Add(task);
             }
             if (disabledTasks.Count == 0) return;
-            // 残りが配る数より少ないと本編の ShipStatus.Begin が RemoveRange で例外を出し、タスクが 1 つも配られない
-            // (2026-11-08 実機: Skeld の共通タスクを 2 つとも外して共通 2 個で再現)。配る数の分だけは外さずに残す
             var removable = Math.Min(disabledTasks.Count, unusedTasks.Count - count);
             if (removable < disabledTasks.Count)
                 Logger.Warn($"外したタスクが多く、配る数 ({count}) に足りないので {disabledTasks.Count - Math.Max(removable, 0)} 個を残す", "AddTasksFromList");
@@ -65,7 +63,6 @@ namespace TownOfHostL
             if (RoleNullable == null) return;
             CustomRoles role = RoleNullable.Value;
 
-            // GM はタスクを持たない (一覧・矢印・全体のタスクの数に入れない)
             if (role == CustomRoles.GM)
             {
                 taskTypeIds = new Il2CppStructArray<byte>((long)0);
@@ -85,7 +82,6 @@ namespace TownOfHostL
                 NumShortTasks = data.numShortTasks.GetInt();
             }
 
-            // 数の決まりの順: 設定の上書き → 属性 (ワークホース) → 役職の登録の TaskCount
             if (pc.Is(CustomRoles.Workhorse))
                 (hasCommonTasks, NumLongTasks, NumShortTasks) = Workhorse.TaskData;
             var roleInfo = role.GetRoleInfo();
@@ -97,8 +93,6 @@ namespace TownOfHostL
             if (taskTypeIds.Count == 0) hasCommonTasks = false;
             if (!hasCommonTasks && NumLongTasks == 0 && NumShortTasks == 0) NumShortTasks = 1;
                        
-            // 共通タスクの種類が配る数より少ないマップ (エアシップは 2 種類) では、本編が同じ共通タスクを重ねて配る。
-            // 重なった物は済ませても地図の「！」が残るので、重なりがあれば配り直して、重なった分は短いタスクにする
             bool duplicated = false;
             {
                 var seen = new HashSet<byte>();
@@ -127,8 +121,6 @@ namespace TownOfHostL
                 : defaultCommonTasksNum;
             if (hasCommonTasks) TasksList.RemoveRange(commonToKeep, TasksList.Count - commonToKeep);
             else TasksList.Clear();
-            // 共通タスクの重なりを外し、外した数だけ短いタスクを増やす (タスクの数は変えない)
-            // (共通タスクを引き直す時は、下で引く数を種類の数までにする)
             if (!(hasCommonTasks && HamoConvenient.CommonReset))
             {
                 var seen = new HashSet<byte>();

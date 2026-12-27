@@ -8,18 +8,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職の画面 (イントロの 2 枚目) を、普段と違う形で見せる (設定・ホストと MOD を入れた人の画面だけ)。
-///
-/// TOH 式は今までのまま。TOH-L 式は「2 色刷りのポスター」にそろえる。
-/// 陣営の色の 1 版目を紙に刷り (縁は版の欠けで少しがたつき、インクのかすれの点が残る)、
-/// その上に役職の名前を 2 版目で大きく刷る。2 版目はわざと少しずらして刷り、刷り直したように重なって合う。
-/// 陣営は縦書きで版の左の余白へ、目的は名前の下に 1 行。自分の姿の後ろには役職の色の網点の丸を刷る。
-/// 飾りは版の角のトンボ (位置合わせの印) だけ。光・ぼかし・半透明の板は使わない。
-///
-/// 本編の役職の画面の文字 (あなたは・役職の名前・説明) は隠し、TOH が書き込んだ中身をそのまま使う。
-/// イントロの進み方 (長さ) は変えない。
-/// </summary>
 public static class IntroFx
 {
     public static OptionItem Style;
@@ -33,22 +21,19 @@ public static class IntroFx
 
     public static bool UseMrp => Style?.GetValue() == 1;
 
-    // ---- 時間 (役職の画面が始まってからの秒数) ----
-    const float PrintAt = 0.0f, PrintTime = 0.22f;   // 1 版目がローラーで左から刷られる
-    const float DotsAt = 0.1f, DotsTime = 0.3f;      // 網点の丸
-    const float GhostAt = 0.18f, AlignTime = 0.45f;  // 2 版目 (ずれた刷り) が出て、合っていく
-    const float InkAt = 0.24f, InkPop = 0.1f;        // 名前の本刷り
+    const float PrintAt = 0.0f, PrintTime = 0.22f;
+    const float DotsAt = 0.1f, DotsTime = 0.3f;
+    const float GhostAt = 0.18f, AlignTime = 0.45f;
+    const float InkAt = 0.24f, InkPop = 0.1f;
     const float LabelAt = 0.32f, LabelTime = 0.2f;
     const float BlurbAt = 0.42f, BlurbTime = 0.25f;
     const float MarkAt = 0.5f, MarkTime = 0.18f;
 
-    // ---- 配置 (画面の真ん中が 0・縦の半分が 3)。紙は少し傾けて貼る ----
     const float SheetTilt = -1.8f;
     const float BlockLeft = -5.7f, BlockW = 7.1f, BlockH = 4.2f, BlockY = 0.3f;
     const float LabelX = -4.78f, LabelTop = 2.05f;
     const float NameX = -4.3f, NameY = 0.95f, NameW = 5.45f, NameH = 2.3f;
     const float BlurbX = -4.22f, BlurbTop = -0.25f, BlurbW = 5.3f;
-    // 刷りのずれ (合った後に残す量と、出始めの量)
     static readonly Vector2 GhostRest = new(0.075f, -0.065f), GhostStart = new(0.32f, -0.22f);
 
     static GameObject root;
@@ -56,7 +41,6 @@ public static class IntroFx
     static IntroCutscene owner;
     static SpriteRenderer block, dots, mark;
     static TextMeshPro label, nameText, nameGhost, blurb;
-    // 網点の丸の真ん中 (自分の姿の所)。確かめ用で姿が無い時はこのまま
     static Vector2 dotsAt = new(3.5f, 0.05f);
     static float dotsZ = 0.2f;
     static float startedAt, hold = -1f;
@@ -65,9 +49,6 @@ public static class IntroFx
     static Vector3? crewBase;
     const float CrewShift = 3.5f, CrewLift = 0.55f;
 
-    // ---- 始めと終わり ----
-
-    /// <summary>役職の画面の頭で呼ぶ (SetUpRoleTextPatch から)</summary>
     public static void OnShowRole(IntroCutscene intro)
     {
         if (!UseMrp || intro == null) return;
@@ -81,7 +62,6 @@ public static class IntroFx
         hold = -1f;
     }
 
-    /// <summary>確かめ用: 役職の画面でなくても、自分の役職で出す。at を渡すとその時間で止める</summary>
     public static void Preview(float at)
     {
         var hud = HudManager.Instance;
@@ -92,7 +72,6 @@ public static class IntroFx
         owner = null;
         dotsAt = new(3.5f, 0.05f);
         dotsZ = 0.2f;
-        // 確かめ用は、本物のイントロと同じく黒い背景の上に出す
         var back = Quad("Back", SquareSprite, Color.black, hud.gameObject.layer, 1f, rootTf);
         back.transform.localScale = new Vector3(14f, 7f, 1f);
         back.gameObject.SetActive(true);
@@ -109,8 +88,6 @@ public static class IntroFx
         owner = null;
     }
 
-    // ---- 毎フレーム ----
-
     internal static void Update()
     {
         if (root == null) return;
@@ -118,7 +95,6 @@ public static class IntroFx
         if (owner != null)
         {
             if (!owner) { Stop(); return; }
-            // TOH が役職の画面の文字を書き込むのは、始まってから 1 フレーム後
             if (!textsTaken && Time.time - startedAt > 0.04f)
             {
                 FillFor(PlayerControl.LocalPlayer);
@@ -134,7 +110,6 @@ public static class IntroFx
         if (intro.YouAreText) intro.YouAreText.gameObject.SetActive(false);
         if (intro.RoleText) intro.RoleText.gameObject.SetActive(false);
         if (intro.RoleBlurbText) intro.RoleBlurbText.gameObject.SetActive(false);
-        // 自分の姿は版と重なるので、右 (網点の丸の上) へずらす
         if (intro.ourCrewmate)
         {
             var tf = intro.ourCrewmate.transform;
@@ -156,7 +131,6 @@ public static class IntroFx
         _ => Translator.GetString("IntroStyle.Crewmate"),
     };
 
-    // 1 版目のインク。クルーは刷りの青、インポスター側は朱に近い赤、それ以外は役職の色
     static Color TeamColor(CustomRoles role) => role.GetCustomRoleTypes() switch
     {
         CustomRoleTypes.Impostor or CustomRoleTypes.Madmate => new Color32(0xd2, 0x26, 0x2a, 0xff),
@@ -164,7 +138,6 @@ public static class IntroFx
         _ => new Color32(0x2b, 0x59, 0xc3, 0xff),
     };
 
-    // 役職の名前 (ラストなどの頭の字は付けない)・役職の説明・属性
     static void FillFor(PlayerControl pc)
     {
         var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
@@ -174,7 +147,6 @@ public static class IntroFx
         FillTexts(GetTeamLabel(role), Utils.GetRoleName(role), info + AddOnLine(pc), role);
     }
 
-    // 属性は説明の下に、名前を「・」でつないで 1 行に並べる (色は頭の小さい四角だけ)
     static string AddOnLine(PlayerControl pc)
     {
         var state = PlayerState.GetByPlayerId(pc.PlayerId);
@@ -197,9 +169,7 @@ public static class IntroFx
         blockColor = AsInk(TeamColor(role));
         bool light = Luma(blockColor) > 0.55f;
         inkColor = light ? new Color32(0x1a, 0x18, 0x16, 0xff) : new Color32(0xf6, 0xf0, 0xe2, 0xff);
-        // ずれた 2 版目は役職の色。版の色と近すぎて見えない時は、版の色を濃くした色
         ghostColor = Diff(roleColor, blockColor) > 0.28f ? roleColor : Shade(blockColor, light ? 0.6f : 0.45f);
-        // 網点は黒い背景に刷るので、暗すぎる役職の色なら版の色にする
         dotsColor = Luma(roleColor) > 0.3f ? roleColor : blockColor;
 
         var plainName = (roleName ?? "").RemoveHtmlTags().Trim();
@@ -217,7 +187,6 @@ public static class IntroFx
         blurb.color = inkColor;
     }
 
-    // 縦書き: 字を 1 字ずつ改行して積む (伸ばす棒は縦の棒に)。英字があれば横書きのまま 90 度倒す
     static bool labelVertical;
     static string Stack(string s)
     {
@@ -234,7 +203,6 @@ public static class IntroFx
         return "<line-height=102%>" + sb + "</line-height>";
     }
 
-    // 刷りのインクに寄せる: 蛍光のような強すぎる色は、彩度と明るさを少し落とす
     static Color AsInk(Color c)
     {
         Color.RGBToHSV(c, out var h, out var sat, out var val);
@@ -248,8 +216,6 @@ public static class IntroFx
     static Color Shade(Color c, float v) => new(c.r * v, c.g * v, c.b * v, 1f);
     static Color WithA(Color c, float a) => new(c.r, c.g, c.b, a);
 
-    // ---- 動き ----
-
     static float Ease(float t) => 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f);
     static float Back(float t)
     {
@@ -261,7 +227,6 @@ public static class IntroFx
 
     static void Animate(float t)
     {
-        // 1 版目: 左の端からローラーで刷られる。刷り終えた後もごくゆっくり左へ流れる (止まった絵に見せない)
         float p = Ease((t - PrintAt) / PrintTime);
         float drift = Mathf.Max(0f, t - PrintAt - PrintTime);
         block.gameObject.SetActive(p > 0.001f);
@@ -279,7 +244,6 @@ public static class IntroFx
             dots.color = WithA(dotsColor, Mathf.Clamp01(d * 2.5f));
         }
 
-        // 2 版目: ずれた所に出て、刷り直したように本刷りの位置へ寄っていく (少しだけずれを残す)
         float g = t - GhostAt;
         nameGhost.gameObject.SetActive(g >= 0f);
         if (g >= 0f)
@@ -308,14 +272,11 @@ public static class IntroFx
         blurb.alpha = b;
         blurb.transform.localPosition = new Vector3(BlurbX + drift * 0.02f, BlurbTop - (1f - b) * 0.1f, -0.5f);
 
-        // トンボ: 版の右上の角に、回りながら止まる
         float m = Ease((t - MarkAt) / MarkTime);
         mark.gameObject.SetActive(t >= MarkAt);
         mark.transform.localRotation = Quaternion.Euler(0f, 0f, (1f - m) * 40f);
         mark.color = WithA(inkColor, m * 0.75f);
     }
-
-    // ---- 部品を作る ----
 
     static void Build(Transform parent, TextMeshPro fontSrc, int layer)
     {
@@ -326,7 +287,6 @@ public static class IntroFx
         rootTf.localPosition = new Vector3(0f, 0f, -40f);
         rootTf.localScale = Vector3.one;
 
-        // 紙: 版と字を載せて少し傾ける (網点の丸は自分の姿に付けるので紙に載せない)
         var sheet = new GameObject("Sheet") { layer = layer };
         sheetTf = sheet.transform;
         sheetTf.SetParent(rootTf, false);
@@ -367,7 +327,6 @@ public static class IntroFx
         Animate(0f);
     }
 
-    // 本編の字の材質は黒い縁と影が付く (ステッカーのように見える)。縁と影を外し、刷った字のように少しだけ太らせた材質を作る
     static readonly System.Collections.Generic.Dictionary<(IntPtr, float), Material> plainFonts = new();
     static Material PlainFont(Material src, float dilate)
     {
@@ -389,7 +348,6 @@ public static class IntroFx
         return m;
     }
 
-    /// <summary>陣営の字の向き (縦書きか倒すか) は、中身を入れてから決まる</summary>
     static void ApplyLabelDirection()
     {
         if (label == null) return;
@@ -429,13 +387,10 @@ public static class IntroFx
         return tmp;
     }
 
-    // ---- 手で決めた形の絵 (どれも白で描き、色は刷る時に付ける) ----
-
     static Sprite square, blockSprite, dotsSprite, markSprite;
 
     static Sprite SquareSprite => square ??= Make(4, 4, new Vector2(0.5f, 0.5f), 4f, (x, y) => 1f);
 
-    // 決まった種から作るでこぼこ (毎回同じ形になる)
     static float Hash(float n) => Mathf.Abs(Mathf.Sin(n * 127.1f + 311.7f) * 43758.5453f) % 1f;
     static float Hash2(float x, float y) => Hash(x * 12.9898f + y * 78.233f);
     static float Noise(float x, float seed)
@@ -445,13 +400,11 @@ public static class IntroFx
         return Mathf.Lerp(Hash(i + seed * 17.3f), Hash(i + 1f + seed * 17.3f), u);
     }
 
-    // 1 版目: 平たい長方形。縁は版の欠けで少しがたつき、ローラーのむらの筋と、インクの乗らなかった点が残る
     const int BlockPxW = 740, BlockPxH = 430;
     static Sprite BlockSprite => blockSprite ??= Make(BlockPxW, BlockPxH, new Vector2(0f, 0.5f), BlockPxW / BlockW, (u, v) =>
     {
         float x = u * BlockW, y = (v + 1f) * 0.5f * BlockH;
         float px = BlockW / BlockPxW;
-        // 縁ごとに別のがたつき (細かい欠けと、ゆるいうねり)
         float top = BlockH - 0.03f - 0.045f * Noise(x * 5f, 1f) - 0.02f * Noise(x * 23f, 2f);
         float bottom = 0.03f + 0.045f * Noise(x * 4.3f, 3f) + 0.02f * Noise(x * 19f, 4f);
         float left = 0.03f + 0.04f * Noise(y * 6f, 5f);
@@ -466,7 +419,6 @@ public static class IntroFx
         return a;
     });
 
-    // 網点の丸: 格子に並べた点を、真ん中ほど大きく、外ほど小さくする (外の縁で消える)
     const float DotsSize = 3.4f;
     static Sprite DotsSprite => dotsSprite ??= Make(320, 320, new Vector2(0.5f, 0.5f), 320f / DotsSize, (u, v) =>
     {

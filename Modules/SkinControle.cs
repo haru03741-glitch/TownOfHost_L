@@ -5,8 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL;
 
-// ロビーで、設定で禁じた帽子・スキン・バイザー・ペットと、他の人と同じ帽子・スキンを外す。
-// 帽子などの RPC は本人だけが送るものなので、ホストからは送らず、OutfitSync (PlayerInfo の serialize) で着せ替える。
 public static class SkinControle
 {
     const string NoHat = "hat_NoHat";
@@ -14,7 +12,6 @@ public static class SkinControle
     const string NoVisor = "visor_EmptyVisor";
     const string NoPet = "pet_EmptyPet";
 
-    // 顔を覆う帽子。手で並べた一覧なので、新しい帽子は入っていないことがある
     static readonly HashSet<string> FullFaceHat = new()
     {
         "hat_caiatl", "hat_erisMorn", "hat_hunter", "hat_maraSov", "hat_osiris", "hat_saint14", "hat_shaxx", "hat_titan",
@@ -26,13 +23,10 @@ public static class SkinControle
 
     static bool IsWorn(string id, string none) => !string.IsNullOrEmpty(id) && id != "missing" && id != none;
 
-    // 確かめ待ちの人と、待ちを始めた時刻。入室した時は帽子・スキン・バイザー・ペットの RPC が続けて届くので、揃うのを待って 1 回だけ確かめる。
-    // 待ちの LateTask はかくれんぼで休む時・客になる時にまとめて捨てられるので、古い待ちは無いものとして扱う (残すとその人を二度と確かめない)
     static readonly Dictionary<byte, float> waiting = new();
     const float CheckDelay = 0.5f;
     const float WaitStale = 2f;
 
-    // 客が帽子などを変えた時 (入室した時も含む) にホストで呼ぶ
     public static void Check(PlayerControl target)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsLobby || !Options.SkinControle.GetBool()) return;
@@ -89,7 +83,6 @@ public static class SkinControle
         return string.Join(GetString("SkinPartDelimiter"), parts);
     }
 
-    // /offhat などのコマンドからも呼ぶ。外した物の名前を返す (外す物が無ければ空)
     public static string Clear(PlayerControl target, bool hat, bool skin, bool visor, bool pet)
     {
         if (!AmongUsClient.Instance.AmHost || target == null || target.Data?.DefaultOutfit == null) return "";

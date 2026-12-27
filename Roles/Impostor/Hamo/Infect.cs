@@ -6,15 +6,6 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// ===== インフェクト (Infect) =====
-// 判定：ファントム / 陣営：インポスター / カウント：インポスター
-// イントロ：君は既に感染している
-//
-// 自身の死体を通報したプレイヤーの役職をインフェクデッドに変化させる。
-// この役職の死体を通報したプレイヤーは、設定ターン数が経つとターン開始時に
-// インフェクデッドへ役職が上書きされる(通報したプレイヤー自身はそのことに気づかない)。
-// 変化する前に死亡した場合は役職の変化はない。
-// ワンクリックの「自殺」ボタンを持ち、自殺時の死体通報でも感染は発動する。
 public sealed class Infect : PortedRole, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -38,7 +29,6 @@ public sealed class Infect : PortedRole, IKiller
         turnsToTransform = OptionTurnsToTransform.GetInt();
         includeImpostor = OptionIncludeImpostor.GetBool();
 
-        // ゲーム開始時、前回のゲームの感染記録が残らないようにする。
         InfectedTracker.Reset();
     }
 
@@ -79,10 +69,6 @@ public sealed class Infect : PortedRole, IKiller
 
     public bool CanUseKillButton() => true;
 
-    // 【重要・バグ修正】インフェクトは isDesyncImpostor(Phantomベース)のため、
-    // 通常のファントム系ロジックを流用した結果、本来同じインポスター陣営を
-    // キルできないはずなのに、インポスターも普通にキルできてしまっていた。
-    // 明示的にインポスター陣営はキル対象から除外する。
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         if (info.AttemptTarget != null && info.AttemptTarget.GetCustomRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor)
@@ -91,10 +77,8 @@ public sealed class Infect : PortedRole, IKiller
         }
     }
     public float CalculateKillCooldown() => killCooldown;
-    // インポスター陣営の通常役職として、サボタージュボタンは通常通り使用できる。
     public bool CanUseSabotageButton() => true;
 
-    /// <summary>能力ボタンは消えるのではなく自殺に使う</summary>
     public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown)
     {
         SuicideByButton();

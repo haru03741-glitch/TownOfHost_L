@@ -5,15 +5,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ===== トゥモロー (Tomorrow) =====
-// カラーコード: #00FFEA
-// イントロ：【明日を呼ぶ者】
-// 陣営：クルーメイト / 置き換え：クルーメイト
-//
-// サボタージュ中ではない時にペットを撫でると、1度だけ特殊な緊急会議を開ける。
-// この能力は、自身の残りボタン数や全体のボタン数に影響を及ぼさない。
-// 特殊な緊急会議は、トゥモローがボタンを押したものとして扱われる。
-// 特殊な緊急会議で死亡した人物が発見された時、設定によりその死体の情報を公開する。
 public sealed class Tomorrow : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -60,7 +51,6 @@ public sealed class Tomorrow : PortedRole
     private readonly bool revealDeathLocation;
     private readonly bool revealDeathRole;
 
-    // 能力を既に使い切ったか(1度きり)
     private bool used;
     private float lastUseTime;
 
@@ -78,7 +68,6 @@ public sealed class Tomorrow : PortedRole
     {
         if (!Player.IsAlive() || used) return;
         if (GameStates.IsMeeting) return;
-        // サボタージュ中は使用不可。
         if (Utils.IsActive(SystemTypes.Reactor)
             || Utils.IsActive(SystemTypes.Electrical)
             || Utils.IsActive(SystemTypes.Laboratory)
@@ -103,7 +92,6 @@ public sealed class Tomorrow : PortedRole
         var state = PlayerState.GetByPlayerId(Player.PlayerId);
         var buttonsBefore = state?.NumberOfRemainingButtons ?? -1;
 
-        // 全体のボタン数や自身のボタン数を消費せず、トゥモローが押したものとして緊急会議を開く。
         ReportDeadBodyPatch.ExReportDeadBody(Player, null, false);
 
         if (state != null && buttonsBefore >= 0)
@@ -115,7 +103,6 @@ public sealed class Tomorrow : PortedRole
             string.Format(GetString("Tomorrow.LogMeeting"), Player.ColoredName()));
     }
 
-    // 直前に開いた特殊会議で、まだ死体情報の公開を行っていない場合はtrue
     private bool revealPending;
     private readonly System.Collections.Generic.HashSet<byte> deadAtTurnStart = new();
     private void RememberDeadAtTurnStart()
@@ -137,7 +124,7 @@ public sealed class Tomorrow : PortedRole
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc?.Data == null || !pc.Data.IsDead) continue;
-            if (deadAtTurnStart.Contains(pc.PlayerId)) continue; // 前のターンまでに死んでいた人は公開しない
+            if (deadAtTurnStart.Contains(pc.PlayerId)) continue;
             var parts = new System.Collections.Generic.List<string>();
             if (revealDeathTime)
             {

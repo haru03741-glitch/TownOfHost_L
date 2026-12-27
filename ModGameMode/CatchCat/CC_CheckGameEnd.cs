@@ -12,13 +12,13 @@ static class GameEnd
         reason = GameOverReason.ImpostorsByKill;
 
         int[] counts = Common.CountLivingPlayersByPredicates(
-            pc => pc.Is(CustomRoles.CCRedLeader),//0
-            pc => pc.Is(CustomRoles.CCBlueLeader),//1
-            pc => pc.Is(CustomRoles.CCYellowLeader),//2
-            pc => pc.Is(CustomRoles.CCNoCat),//3
-            pc => pc.Is(CustomRoles.CCRedCat),//4
-            pc => pc.Is(CustomRoles.CCBlueCat),//5
-            pc => pc.Is(CustomRoles.CCYellowCat)//6
+            pc => pc.Is(CustomRoles.CCRedLeader),
+            pc => pc.Is(CustomRoles.CCBlueLeader),
+            pc => pc.Is(CustomRoles.CCYellowLeader),
+            pc => pc.Is(CustomRoles.CCNoCat),
+            pc => pc.Is(CustomRoles.CCRedCat),
+            pc => pc.Is(CustomRoles.CCBlueCat),
+            pc => pc.Is(CustomRoles.CCYellowCat)
         );
         int Leader = counts[0] + counts[1] + counts[2];
         int NoCat = counts[3];
@@ -26,12 +26,12 @@ static class GameEnd
         int BlueTeam = counts[1] + counts[5];
         int YellowTeam = counts[2] + counts[6];
 
-        if (Leader == 0 && NoCat == 0) //全滅
+        if (Leader == 0 && NoCat == 0)
         {
             reason = GameOverReason.ImpostorsByKill;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
         }
-        else if (Leader == 1) //リーダーが残り1名になった
+        else if (Leader == 1)
         {
             reason = GameOverReason.ImpostorsByKill;
             if (counts[0] == 1)
@@ -56,7 +56,7 @@ static class GameEnd
                 CustomWinnerHolder.WinnerRoles.Add(CustomRoles.CCYellowCat);
             }
         }
-        else if (NoCat <= 0) //無陣営の猫がいなくなった
+        else if (NoCat <= 0)
         {
             reason = GameOverReason.ImpostorsByKill;
 
@@ -82,12 +82,12 @@ static class GameEnd
                 CustomWinnerHolder.WinnerRoles.Add(CustomRoles.CCYellowCat);
             }
         }
-        else if (Leader == 0) //クルー勝利(インポスター切断など)
+        else if (Leader == 0)
         {
             reason = GameOverReason.ImpostorDisconnect;
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
         }
-        else return false; //勝利条件未達成
+        else return false;
 
         return true;
     }

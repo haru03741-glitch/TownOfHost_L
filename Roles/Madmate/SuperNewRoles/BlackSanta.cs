@@ -85,7 +85,6 @@ public sealed class BlackSanta : PortedRole, IKiller, IKillFlashSeeable, IDeathR
 
     private static void SetupOptionItem()
     {
-        // サンタ機能
         OptCooldown = FloatOptionItem.Create(
             RoleInfo, OptionName.SantaAbilityCooldown,
             new(0f, 180f, 2.5f), 25f, false
@@ -101,7 +100,6 @@ public sealed class BlackSanta : PortedRole, IKiller, IKillFlashSeeable, IDeathR
             false, false
         );
 
-        // 役職配布設定
         OptEvilGuesserRate = IntegerOptionItem.Create(
             RoleInfo, OptionName.BlackSantaEvilGuesserPercentage,
             new(0, 100, 5), 0, false
@@ -143,7 +141,6 @@ public sealed class BlackSanta : PortedRole, IKiller, IKillFlashSeeable, IDeathR
             new(0, 100, 5), 0, false
         ).SetValueFormat(OptionFormat.Percent);
 
-        // マッドメイト機能
         OptCanUseVent = BooleanOptionItem.Create(
             RoleInfo, GeneralOption.CanVent, true, false
         );

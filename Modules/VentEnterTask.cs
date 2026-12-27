@@ -107,8 +107,8 @@ static class VentEnterTask
 
         var info = GetPlayerInfoById(id);
         var role = info.GetCustomRole();
-        var TaskCompleteColor = taskWinCount[id] ? Color.green : GetRoleColor(role).ShadeColor(0.5f); //タスク完了後の色
-        var NonCompleteColor = taskWinCount[id] ? Color.yellow : Color.white; //カウントされない人外は白色
+        var TaskCompleteColor = taskWinCount[id] ? Color.green : GetRoleColor(role).ShadeColor(0.5f);
+        var NonCompleteColor = taskWinCount[id] ? Color.yellow : Color.white;
 
         var NormalColor = taskCountNow[id] >= taskCountMax[id] ? TaskCompleteColor : NonCompleteColor;
         Color TextColor = comms ? Color.gray : NormalColor;
@@ -122,7 +122,6 @@ static class VentEnterTask
         if (!PlayerIdList.Contains(id)) return string.Empty;
         if (isForMeeting || !seer.IsAlive()) return "";
 
-        //seenが省略の場合seer
         seen ??= seer;
 
         string text = $"Task：{nowVTask[id].name}";
@@ -220,8 +219,8 @@ static class VentEnterTask
         {
             Vent v;
             var rand = IRandom.Instance;
-            var randNum = rand.Next((int)VentPoint.MaxCount - 1); // MiraHQは0がない為1減らして番号確定
-            v.id = randNum + 1; // +1でベント番号設定
+            var randNum = rand.Next((int)VentPoint.MaxCount - 1);
+            v.id = randNum + 1;
             v.name = Translator.GetString(((VentPoint)v.id).ToString());
             return v;
         }

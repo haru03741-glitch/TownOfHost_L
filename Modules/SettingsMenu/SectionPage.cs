@@ -7,8 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の「ゲーム」「全般」の頁。真ん中 = (上の段) + 節の見出しと行のスクロール欄・右 = 頁の見出しと節の目次・戻すボタン。
-// 行は OptEditor の行 (名前の右の点で初期値から変えた項目が分かる)。
 internal sealed class SectionPage
 {
     internal sealed class Group
@@ -18,7 +16,6 @@ internal sealed class SectionPage
         public readonly List<MenuOpt> Opts = new();
     }
 
-    // 頁の置き場と大きさ (左の列からの並びを揃える)。右の欄は目次だけなので行の欄を広く取る
     private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
     private const float W = 6.3f, H = 4.15f;
     private static readonly float ListW = (float)Math.Round(W * 0.65f, 2), SideW = W - ListW - 0.15f;
@@ -33,21 +30,20 @@ internal sealed class SectionPage
     private readonly Func<string> _title;
     private readonly Func<Color> _color;
     private readonly Func<List<Group>> _groups;
-    private readonly Func<bool, Widget> _top;   // 節の前に置く物 (編集できるか)。null = 無し
-    private readonly Action _onBuild;           // 組む前に呼ぶ (項目の作り直しなど)
-    private readonly Func<int> _topKey;         // 上の段の見た目が変わる値 (外で変わったら組み直す)
+    private readonly Func<bool, Widget> _top;
+    private readonly Action _onBuild;
+    private readonly Func<int> _topKey;
     private int _builtTopKey;
     private float _nextTopCheck;
     private const float TopCheckSeconds = 0.5f;
-    public Func<string> HeroSub;                // 頁の見出しの下の字 (null = 無し)
-    public bool HasPreview;                     // 右の欄に本編の設定の動く図を置く (ゲームの頁)
+    public Func<string> HeroSub;
+    public bool HasPreview;
 
     private GamePreview _preview;
-    private const float PreviewH = 1.24f;   // 映像 (16:9) が欄の幅いっぱいに入る高さ
-    // 図のある行と、その地 (カーソルが乗った行を測る)
+    private const float PreviewH = 1.24f;
     private readonly List<(MenuOpt opt, Plate plate)> _hits = new();
     private Vector3 _lastMouse = new(float.NaN, 0f, 0f);
-    private Plate _marked;   // 図を出している行 (地を図の色に寄せて、どの行の図かを字を使わずに示す)
+    private Plate _marked;
     private readonly OptEditor _editor;
 
     private sealed class Entry
@@ -59,7 +55,7 @@ internal sealed class SectionPage
     }
 
     private readonly List<Entry> _entries = new();
-    private readonly List<MenuOpt> _shownOpts = new(); // 今並べている行 (外で値を変えた後に、出る行が変わったかを比べる)
+    private readonly List<MenuOpt> _shownOpts = new();
     private List<Group> _all = new();
     private UiScreen _screen;
     private ScrollView _list;
@@ -73,7 +69,6 @@ internal sealed class SectionPage
     public SectionPage(string tag, Func<string> title, Color color, Func<List<Group>> groups, Func<bool, Widget> top = null, Action onBuild = null, Func<int> topKey = null)
         : this(tag, title, () => color, groups, top, onBuild, topKey) { }
 
-    // 色が今の状態で替わる頁 (モードの頁)。色は組み直す時に読む
     public SectionPage(string tag, Func<string> title, Func<Color> color, Func<List<Group>> groups, Func<bool, Widget> top = null, Action onBuild = null, Func<int> topKey = null)
     {
         _tag = tag;
@@ -92,8 +87,6 @@ internal sealed class SectionPage
 
     public void Build(GameOptionsMenu m)
     {
-        // 同じ画面を出し直しただけなら、そのまま使う (本編が画面を出すたびに組み立てを呼ぶ)
-        // (その間に本編が行を出し直していたら隠し直す)
         if (Built && m && _menu == m.Pointer)
         {
             HideVanilla(m);
@@ -114,7 +107,6 @@ internal sealed class SectionPage
 
     private string RootName => "Tohl_" + _tag;
 
-    // タブの元の中身 (本編の行の一覧・スクロール・マップ選び) は使わない。コントローラーで閉じるボタンと頁だけ残す
     private void HideVanilla(GameOptionsMenu m)
     {
         string root = RootName;
@@ -185,14 +177,11 @@ internal sealed class SectionPage
             _shownOpts.AddRange(shown);
             if (values > 0) _visible.Add((g, shown, values));
         }
-        // 目次は全部の節で先に作る (見出しの箱は節を作った時に入る)
         foreach (var v in _visible) _entries.Add(new Entry { Group = v.g, Changed = AnyChanged(v.g) });
 
-        // 開いた時に見える所 (欄の高さほど) だけ先に作り、残りの節は次のフレームから少しずつ足す。
-        // 前に下の方までスクロールしていた時は、その位置を出せるよう全部作る
-        bool defer = ScrollView.RememberedY(_tag) < 0.01f;
-        int built = 0;
-        while (_pendingFrom < _visible.Count && (!defer || built < FirstRows))
+        float seen = ScrollView.RememberedY(_tag);
+        int built = 0, first = seen < 0.01f ? FirstRows : (int)((seen + H) / 0.4f) + 4;
+        while (_pendingFrom < _visible.Count && built < first)
             built += AddGroup(rows, _pendingFrom++);
         _editor.Refresh();
         _list = new ScrollView(new Vector2(ListW, H), rows) { Tag = _tag };
@@ -201,7 +190,6 @@ internal sealed class SectionPage
         MarkShown();
     }
 
-    // 開いた時にまとめて作る行の数。残りは Tick で 1 フレームに数節ずつ足す
     private const int FirstRows = 14;
     private const float RowGap = 0.06f;
     private const float PumpMs = 6f;
@@ -209,7 +197,6 @@ internal sealed class SectionPage
     private int _pendingFrom;
     private bool _buildEdit, _hasTop;
 
-    // 節を 1 つ (間の空き・見出し・行) target に並べる。並べた行の数を返す
     private int AddGroup(Stack target, int i)
     {
         var (g, shown, values) = _visible[i];
@@ -227,14 +214,12 @@ internal sealed class SectionPage
             Align = Align.Start,
         };
         target.Add(e.Head);
-        // 行ごとに地を交互に濃淡 (横に長い行でも目で追いやすく)
         int k = 0;
         foreach (var opt in shown)
         {
             Widget r;
             if (opt.IsText)
             {
-                // 親のある見出し (設定の途中の小見出し): 字だけ
                 var tc = opt.NameColor;
                 r = new Label(opt.Label, OptEditor.NarrowFont) { Bold = true, Width = rowW - RowPad * 2f - opt.Depth * 0.2f, Color = tc == Color.white ? SubText : MenuOpt.Readable(tc) };
             }
@@ -248,7 +233,6 @@ internal sealed class SectionPage
         return shown.Count;
     }
 
-    // まだ作っていない節を、時間の許す分 (all なら全部) 足す
     private void Pump(bool all)
     {
         if (_pendingFrom >= _visible.Count || _list == null || !Built) return;
@@ -273,7 +257,6 @@ internal sealed class SectionPage
             _preview = new GamePreview(SideW, PreviewH);
             col.Add(_preview);
         }
-        // 目次: 押すとその節の見出しへ (節の中に初期値から変えた項目があれば点)
         var toc = new Stack(false) { Gap = 0.05f, Width = SideW - 0.2f };
         for (int i = 0; i < _entries.Count; i++)
         {
@@ -296,11 +279,8 @@ internal sealed class SectionPage
         return col;
     }
 
-    // ---- 右の欄の見出し: 区分の色の地に大きな名前 ----
-
     internal const float HeroH = 0.98f;
 
-    // tools = 見出しの左上に置く操作のボタン (役職の欄の前後・閉じる)
     internal static Widget Hero(float width, Color c, string title, string sub, Widget tools = null)
     {
         var hero = new Layers(width, HeroH);
@@ -361,7 +341,6 @@ internal sealed class SectionPage
     private void Jump(int n)
     {
         if (n < 0 || n >= _entries.Count || _list == null) return;
-        // まだ作っていない節へ飛ぶ時は、残りを先に全部作る
         if (n >= _pendingFrom) Pump(true);
         var head = _entries[n].Head?.BackRenderer;
         var s = _list.Scroller;
@@ -427,7 +406,6 @@ internal sealed class SectionPage
         GameSettingMenuPatch.RefreshCategoryLabels();
     }
 
-    // 値を変えた後: 目次の点と、戻すボタンの色
     public void RefreshMarks()
     {
         if (!Built) return;
@@ -448,7 +426,6 @@ internal sealed class SectionPage
         }
     }
 
-    // 外 (プリセット・コマンド・検索の結果の行・取り消し) で値を変えた後。出る行が変わっていれば組み直す
     public void RefreshFromOutside()
     {
         if (!Built) return;
@@ -484,11 +461,9 @@ internal sealed class SectionPage
         if (_marked?.BuiltBack) _marked.BuiltBack.color = Color.Lerp(_marked.Color, HeadLine, 0.45f);
     }
 
-    // 毎フレーム (頁が見えている間): カーソルが乗った図のある行の図に切り替え、図を動かす
     public void Tick()
     {
         Pump(false);
-        // 開いたまま外で変わる上の段 (部屋の顔ぶれなど) に追いつく
         if (_topKey != null && Visible && Time.unscaledTime >= _nextTopCheck)
         {
             _nextTopCheck = Time.unscaledTime + TopCheckSeconds;
@@ -509,7 +484,6 @@ internal sealed class SectionPage
             if (cam && mask)
             {
                 Vector2 p = cam.ScreenToWorldPoint(mouse);
-                // 欄の外 (スクロールで隠れた行) には当てない
                 if (mask.OverlapPoint(p))
                     foreach (var (opt, plate) in _hits)
                     {

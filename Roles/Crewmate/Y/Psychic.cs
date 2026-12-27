@@ -39,7 +39,6 @@ public sealed class Psychic : RoleBase
     public static OptionItem ConfirmCamp;
     public static OptionItem KillerOnly;
     private static OptionItem OptionTaskTrigger;
-    /// <summary>会議中に /psy (ID) で死んだ人を霊媒できる</summary>
     public static OptionItem OptionMeetingCommand;
     enum OptionName
     {
@@ -68,10 +67,6 @@ public sealed class Psychic : RoleBase
         OptionMeetingCommand = BooleanOptionItem.Create(RoleInfo, OptionName.PsychicMeetingCommand, false, false);
     }
 
-    /// <summary>
-    /// /psy (ID): 会議中に死んだ人を 1 人霊媒する (設定で許した時だけ)。ベントで選ぶのと同じ回数を使い、結果は本人にだけ送る。
-    /// 霊媒した人は、ベントで選んだ時と同じように会議の名前にも役職 (陣営) が出る
-    /// </summary>
     public static void MeetingCommand(ChatCommandContext c)
     {
         var pc = c.Player;
@@ -113,8 +108,6 @@ public sealed class Psychic : RoleBase
         VentSelect.ClearSelect();
     }
 
-    // 通報時にも IsCoolTimeOn をリセットして SyncAllSettings 時に
-    // クールダウン0が送信されないようにする
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         IsCoolTimeOn = true;
@@ -131,7 +124,6 @@ public sealed class Psychic : RoleBase
         && DivinationLeftCount > 0
         && MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger);
 
-    // 試合の途中で就いた時も、もう条件を満たしていれば次のタスクを待たずに効かせる
     public override void OnAddedMidGame()
     {
         if (Player.IsAlive() && (MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger) || IsTaskFinished))
@@ -139,8 +131,6 @@ public sealed class Psychic : RoleBase
     }
     public override bool OnCompleteTask()
     {
-        // 使えない間はベントの待ち時間を 255 秒にしてあり、客の手元ではそれを数え続けている。
-        // タスクの数が届いて使えるようになったら、その設定が届いてから数え直す
         if (Player.IsAlive() && (MyTaskState.CompletedTasksCount == TaskTrigger || IsTaskFinished))
             Player.RpcResetAbilityCooldown(sync: true);
         return true;
@@ -164,7 +154,6 @@ public sealed class Psychic : RoleBase
 
         if (VentSelect.OnFixedUpdate(Player, out var selectedId))
         {
-            // 確認できる回数 (PsychicMaxCheckRole) を 1 つ使う
             if (DivinationLeftCount > 0) DivinationLeftCount--;
             player.MarkDirtySettings();
             Utils.NotifyRoles(SpecifySeer: Player);
@@ -180,15 +169,15 @@ public sealed class Psychic : RoleBase
 
         view.Enabled = true;
 
-        if (!ConfirmCamp.GetBool()) return;   //役職表示
+        if (!ConfirmCamp.GetBool()) return;
 
-        view.Replace(TownOfHostL.Core.NameParts.TeamText(seen));   //陣営表示
+        view.Replace(TownOfHostL.Core.NameParts.TeamText(seen));
     }
     public override bool KnowsRoleColorOf(PlayerControl target, bool isMeeting) => KnowTargetRoleColor(target) && isMeeting;
     private bool KnowTargetRoleColor(PlayerControl target)
     {
         if (!VentSelect.IsShowTargetRole(Player, target)) return false;
-        if (ConfirmCamp.GetBool()) return false;   //陣営表示なら役職の色は付けない
+        if (ConfirmCamp.GetBool()) return false;
         if (KillerOnly.GetBool() &&
         !TownOfHostL.Core.PlayerTraits.IsKillerForDivination(target)) return false;
         return true;
@@ -213,7 +202,6 @@ public sealed class Psychic : RoleBase
         public static Dictionary<byte, bool> SelectFix = new();
         public static Dictionary<byte, float> TergetFixTimer = new();
         public static Dictionary<byte, List<byte>> CheckRolePlayer = new();
-        // 試合の開始でだけ空にする (Psychic を作るたびに空にすると、試合中に増えた Psychic が他の Psychic の確認済み一覧を消す)
         [TownOfHostL.Attributes.GameModuleInitializer]
         public static void Init()
         {
@@ -238,7 +226,7 @@ public sealed class Psychic : RoleBase
             if (player == null) return;
 
             var playerId = player.PlayerId;
-            if (TergetFixTimer.ContainsKey(playerId)) //タイマーリセット
+            if (TergetFixTimer.ContainsKey(playerId))
                 TergetFixTimer.Remove(playerId);
 
             if (SelectFix.TryGetValue(playerId, out var fix) && fix) return;
@@ -300,7 +288,7 @@ public sealed class Psychic : RoleBase
 
             Logger.Info($"{player.name} PlayerDecision:{SelectPlayer[playerId].name}", "player");
 
-            player.RpcProtectedMurderPlayer();   //設定完了のパリン
+            player.RpcProtectedMurderPlayer();
             player.RpcResetAbilityCooldown();
 
             return true;

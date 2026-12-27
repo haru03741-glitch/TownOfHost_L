@@ -9,7 +9,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSeeable, IKillFlashSeeable//MAD時に使用
+public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSeeable, IKillFlashSeeable
 {
     public override bool RevengesOnExile => RevengeOnExile && Team == TeamType.None;
     public static readonly SimpleRoleInfo RoleInfo =
@@ -72,10 +72,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
 
     private ISchrodingerCatOwner owner = null;
     private TeamType _team = TeamType.None;
-    /// <summary>
-    /// 現在の所属陣営<br/>
-    /// 変更する際は特段の事情がない限り<see cref="SetTeam"/>を使ってください
-    /// </summary>
     public TeamType Team
     {
         get => _team;
@@ -138,7 +134,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             opt.SetBool(BoolOptionNames.AnonymousVotes, false);
         }
     }
-    // 陣営が決まる前の猫は、キル以外の押し (サイドキック化・誤射・呪いなど) でも押した人の陣営に決まる
     public override bool OnCheckPressAsTarget(MurderInfo info) => OnCheckMurderAsTarget(info);
     public override bool OnCheckMurderAsTarget(MurderInfo info)
     {
@@ -146,9 +141,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
 
         if (info.IsSuicide) return true;
 
-        // 純愛者の押しはキルでなく恋人にする能力なので、陣営を決めずに純愛者へ任せる。
-        // 先に猫が反応すると、純愛者は陣営の持ち主でないので猫の陣営は決まらず、名前の色だけ見せ合って押しが止まり、
-        // 恋人にならないまま純愛者がもう一度押せた (2026-12-14 の報告)
         if (killer.GetRoleClass() is PlatonicLover) return true;
 
         if (Team == TeamType.None && !killer.Is(CustomRoles.Pirate))
@@ -248,9 +240,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         }
         ChangeTeamRandomly();
     }
-    /// <summary>
-    /// ゲームに存在している陣営の中からランダムに自分の陣営を変更する
-    /// </summary>
     private void ChangeTeamRandomly()
     {
         var rand = IRandom.Instance;
@@ -308,17 +297,12 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     }
     public void SetTeam(TeamType team) => Team = team;
 
-    // マッド属性化までの間マッド状態時に特別扱いするための応急処置的個別実装
-    // マッドが属性化したらマッド状態のシュレ猫にマッド属性を付与することで削除
-    // 上にあるApplyMadCatOptions，MeetingHudPatchにある道連れ処理，ShipStatusPatchにあるサボ直しキャンセル処理も同様 - Hyz-sui
     public bool CheckSeeDeathReason(PlayerControl seen) => AmMadmate && Options.MadmateCanSeeDeathReason.GetBool();
     public bool CheckKillFlash(MurderInfo info) => AmMadmate && Options.MadmateCanSeeKillFlash.GetBool();
 
     public enum TeamType : byte
     {
         None = 0,
-
-        // 10-49 シェリフキルオプションを作成しない変化先
 
         Mad = 10,
         Impostor,

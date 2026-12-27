@@ -99,7 +99,6 @@ public sealed class Nue : PortedRole, ISelfVoter, IKiller
     {
         Guessed = true;
 
-        // ゲッサーがいる場合はチャットメッセージの区別をつけなく
         if (FoolId == votedForId)
         {
             GuessedFool = true;
@@ -109,7 +108,7 @@ public sealed class Nue : PortedRole, ISelfVoter, IKiller
                 MeetingVoteManager.Instance.ClearAndExile(votedForId, 253);
             }, 3f, "Nue MeetingEnd", true);
         }
-        else//↑成功  ↓失敗
+        else
         {
             MeetingKill(Player.PlayerId);
         }

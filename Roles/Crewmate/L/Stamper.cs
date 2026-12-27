@@ -7,9 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 印判師: 会議中に自投票で印判のモードに入り、1 人に投票して印を押す (1 試合に決めた回数まで。印は試合の終わりまで残る)。
-// 印の付いた人がタスク中にキルすると、次の会議の始めに、印判師にだけ「印の付いた〇〇がキルした」と出る (何人キルしたかも)。
-// 印の付いた人が誰もキルしていなければ、そのことも出る。印を押されたことは、押された人には分からない。
 public sealed class Stamper : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -41,7 +38,6 @@ public sealed class Stamper : RoleBase
             .SetValueFormat(OptionFormat.Times);
     }
 
-    // 印判師 (の PlayerId) → 印を押した人 → 前の会議からのキルの数
     private static readonly Dictionary<byte, Dictionary<byte, int>> stamps = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => stamps.Clear();
@@ -98,7 +94,6 @@ public sealed class Stamper : RoleBase
         return false;
     }
 
-    // 印を押した人の名前の横に、自分にだけ印を出す
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

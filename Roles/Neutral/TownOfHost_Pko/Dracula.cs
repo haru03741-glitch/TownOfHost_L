@@ -8,12 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>
-/// ドラキュラ。キルボタンで「吸血」する。決めた秒数吸血しないと死ぬ。
-/// 吸血された人は決めた確率で死に (吸われるたびに確率が上がる)、決めた確率で眷属になる。
-/// 眷属は元の勝ち方を失い、ドラキュラの勝ちで勝つ。ドラキュラが死ぬと眷属も死ぬ。眷属は吸血できない。
-/// ドラキュラと眷属で生存者の半数以上になり、ほかが無害なら勝つ。
-/// </summary>
 public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
 {
     // 役職の元: TownOfHost_Pko
@@ -71,12 +65,10 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     public static bool CanVent;
     float SuicideTimer;
     bool atooi;
-    // 眷属 (印と後追いに使う)
     readonly List<byte> Kenzokus = new(14);
     public static readonly List<byte> staticKenzokuid = new(14);
     readonly HashSet<byte> toldKenzokus = new();
     readonly List<byte> tellNow = new();
-    // 吸われた人ごとの、死ぬ確率の上乗せ (ホストだけ)
     readonly Dictionary<byte, int> targetDieChanceBonus = new(14);
 
     private static void SetupOptionItem()
@@ -109,10 +101,9 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
     public bool CanUseImpostorVentButton() => CanVent;
     bool IUsePhantomButton.IsPhantomRole => true;
     bool IUsePhantomButton.IsresetAfterKill => false;
-    // ファントムのボタンは自殺までの残りを見せるだけ
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        AdjustKillCooldown = true; // false だと、押した時にキルクールが 10 秒に戻る
+        AdjustKillCooldown = true;
         ResetCooldown = false;
     }
     public bool OverrideKillButtonText(out string text)
@@ -153,7 +144,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // キルボタンは吸血 (そのままは殺さない)
         info.DoKill = false;
         var target = info.AppearanceTarget;
         if (target.Is(CustomRoles.Dracula)) return;
@@ -182,7 +172,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
         {
             Kenzokus.Add(target.PlayerId);
             staticKenzokuid.Add(target.PlayerId);
-            // 眷属はドラキュラの数として数える (元の陣営の人数から抜ける)
             PlayerState.GetByPlayerId(target.PlayerId).SetCountType(CountTypes.Dracula);
             Logger.Info($"{target.GetNameWithRole()} を眷属にした", "Dracula");
             Utils.NotifyRoles();
@@ -197,7 +186,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
             CustomWinnerHolder.CantWinPlayerIds.Remove(id);
         }
     }
-    // 眷属は元の勝ち方を失う (ドラキュラが死んで後を追った眷属も。Kenzokus はその時に空になるので、試合を通した一覧で見る)
     public override void CheckWinner(GameOverReason reason)
     {
         if (CustomWinnerHolder.WinnerTeam == (CustomWinner)CustomRoles.Dracula) return;
@@ -222,8 +210,6 @@ public sealed class Dracula : RoleBase, ILNKiller, IUsePhantomButton
         return Kenzokus.Contains(seen.PlayerId) ? Utils.ColorString(RoleInfo.RoleColor, "▲") : "";
     }
 
-    // 眷属になったことは、次の会議で本人にだけ知らせる (吸われた場では知らせない)。
-    // 印は会議用の名前を送る前に決め、チャットは会議が始まってから送る
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;

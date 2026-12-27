@@ -8,10 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>
-/// ミューター。1 回の会議で決めた回数を超えてチャットすると死ぬ (死因は自殺)。
-/// 試合の終わりに生きていれば単独で勝つ。残りの回数は「/cmd mc」で自分だけに見られる。
-/// </summary>
 public sealed class Muter : RoleBase
 {
     // 役職の元: TownOfHost-hamo
@@ -49,7 +45,6 @@ public sealed class Muter : RoleBase
     private readonly int chatLimit;
     private readonly bool countSecretChat;
     private int chatCountThisMeeting;
-    // 1 回の会議で 2 度死なせない
     private bool hasDiedThisMeeting;
 
     static void SetupOptionItem()
@@ -60,8 +55,6 @@ public sealed class Muter : RoleBase
         SoloWinOption.Create(RoleInfo, defo: 40);
     }
 
-    /// <summary>チャットを送った時に呼ぶ</summary>
-    /// <param name="isSecretChat">秘密のチャット (チャットノート) か</param>
     public void OnChatSent(bool isSecretChat)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -74,7 +67,6 @@ public sealed class Muter : RoleBase
         hasDiedThisMeeting = true;
         MyState.DeathReason = CustomDeathReason.Suicide;
         Player.SetRealKiller(Player);
-        // 会議中なら追放の形で、それ以外 (ロビーなど) は自殺で死なせる
         if (GameStates.IsMeeting) Player.RpcExileV3(CustomDeathReason.Suicide);
         else Kill.Suicide(Player);
         Utils.AddGameLog("Muter", string.Format(GetString("MuterDeathLog"), Player.ColoredName(), chatLimit));
@@ -118,7 +110,6 @@ public sealed class Muter : RoleBase
     }
 }
 
-/// <summary>ホスト以外の人のチャット (RPC) を数える</summary>
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MuterChatPatch
@@ -132,7 +123,6 @@ public static class MuterChatPatch
     }
 }
 
-/// <summary>ホスト自身のチャットを数える</summary>
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.SendChat))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MuterHostChatPatch

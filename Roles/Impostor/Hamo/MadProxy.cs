@@ -4,10 +4,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>
-/// サロゲートに選ばれた人がなる、キルのできるマッドメイト。配られず、<see cref="SurrogateSystem.CreateProxy"/> で役職が変わる。
-/// キルのクールはサロゲートと共有し、キルの後はしばらくサロゲートの姿になる。サロゲートは斬れない。
-/// </summary>
 public sealed class MadProxy : RoleBase, IKiller
 {
     // 役職の元: TownOfHost-hamo
@@ -18,7 +14,7 @@ public sealed class MadProxy : RoleBase, IKiller
             CustomRoles.MadProxy,
             () => RoleTypes.Impostor,
             CustomRoleTypes.Madmate,
-            (int)Options.offsetId.Hamo + 95100, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 95100,
             null,
             "Mpx",
             flags: RoleFlags.DontShowOption
@@ -34,7 +30,6 @@ public sealed class MadProxy : RoleBase, IKiller
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         if (!info.CanKill) return;
-        // 主のサロゲートは斬れない
         if (SurrogateSystem.TryGetOwner(Player.PlayerId, out var owner) && info.AttemptTarget.PlayerId == owner.PlayerId)
             info.DoKill = false;
     }

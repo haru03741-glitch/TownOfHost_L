@@ -11,10 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 自分の部屋で遊んだ人の戦績 (試合数・勝ち・キル・死亡・役職ごとの試合と勝ち)。ホストの手元の TOHL_DATA/PlayerStats.json にだけ持つ (外へは送らない)。
-/// 人はフレンドコード (無ければ PUID) で見分ける。廃村の試合は数えない。/me で自分の戦績を、操作盤から部屋の全員の戦績を出す。
-/// </summary>
 /// <remarks>試合後に戦績を数えて /me で見せる形は TownOfHost-K (KYMario/TownOfHost-K@629452a2 Modules/Statistics.cs) の戦績の記録と、TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/PlayerStatsSync.cs) の /me を元に、保存をホストの手元だけにした。</remarks>
 public static class PlayerStats
 {
@@ -28,7 +24,6 @@ public static class PlayerStats
         public int Kills { get; set; }
         public int Deaths { get; set; }
         public DateTime LastPlayed { get; set; }
-        /// <summary>役職の内部名 → [試合数, 勝ち]</summary>
         public Dictionary<string, int[]> Roles { get; set; } = new();
     }
 
@@ -68,7 +63,6 @@ public static class PlayerStats
         return null;
     }
 
-    /// <summary>試合の終わりに呼ぶ (ホストのみ)</summary>
     public static void OnGameEnd()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -76,7 +70,6 @@ public static class PlayerStats
         var winners = CustomWinnerHolder.WinnerIds;
         var now = DateTime.Now;
         var changed = false;
-        // 役職ごとの勝ち負け (報告の鯖へ送る。人の情報は付けない)
         var upload = new List<RoleStatsUpload.Entry>();
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -93,7 +86,6 @@ public static class PlayerStats
                 Kills = state?.GetKillCount(true) ?? 0,
                 Dead = state?.IsDead == true,
             });
-            // 試合の終わりには接続の情報 (ClientData.Character) が外れているので、試合の始めに控えた鍵を使う
             if (!keysAtStart.TryGetValue(pc.PlayerId, out var key)) continue;
             if (!Data.TryGetValue(key, out var r)) Data[key] = r = new Record();
             var win = winners.Contains(pc.PlayerId);
@@ -109,13 +101,11 @@ public static class PlayerStats
             changed = true;
         }
         if (changed) Save();
-        // 役職のレアリティのアンケート (Modules/RoleRarity): 付いた役職・属性を送り、ロビーで聞く
         RoleRarity.OnGameEnd(keysAtStart);
         keysAtStart.Clear();
         RoleStatsUpload.Send(upload, ReplayRecorder.Build(upload));
     }
 
-    // 試合の始めの、PlayerId → 見分ける鍵
     static readonly Dictionary<byte, string> keysAtStart = new();
 
     [GameModuleInitializer]
@@ -131,7 +121,6 @@ public static class PlayerStats
         }
     }
 
-    /// <summary>その人の戦績の文。記録が無ければ null</summary>
     public static string Describe(PlayerControl pc, bool detail)
     {
         var key = KeyOf(pc?.GetClient());
@@ -172,7 +161,6 @@ public static class PlayerStats
             foreach (var (key, v) in r.Roles)
             {
                 if (v is not { Length: 2 } || !Enum.TryParse<CustomRoles>(key, out var role)) continue;
-                // 別の役職の姿 (殺した後の猫など) は元の役職に数える
                 var alias = role.AliasOf();
                 if (alias != CustomRoles.NotAssigned) role = alias;
                 if (!totals.TryGetValue(role, out var t)) totals[role] = t = new int[2];

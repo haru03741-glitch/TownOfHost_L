@@ -9,18 +9,12 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
 /// OBS のブラウザソースで読む、配信のコメントとマップ投票のページ (http://localhost:52540/)。ゲームの中の板と同じ見た目で、背景は透明。
-/// 自分の PC からだけ繋がる (127.0.0.1 で待ち、Host と Origin の見出しも確かめる)。
-/// サーバーのスレッドはゲームの物に触らず、メインスレッドが作った文字列を返すだけ。ページを誰も読んでいない間は中身を作らない。
-/// ページは視聴者の文を textContent で書く (HTML として読ませない)。
-/// </summary>
 /// <remarks>OBS 用に手元で小さな HTTP サーバーを立てる形は TownOfHost-hamo (rar006/TownOfHost-hamo Modules/Streamer/ObsOverlay.cs) を元にした。</remarks>
 public static class ObsServer
 {
     public const int Port = 52540;
     public static string Url => $"http://localhost:{Port}/";
-    /// <summary>始められなかった理由 (操作盤に出す)。動いていれば null</summary>
     public static string Error { get; private set; }
 
     static TcpListener listener;
@@ -30,14 +24,11 @@ public static class ObsServer
     static volatile string infoJson = "{}";
     static long lastInfoMs = -100000;
     static float nextRetry, nextBuild, nextInfo;
-    /// <summary>部屋コードなど (/obs の項目) を出すページ。?item=部屋コード で 1 つだけ</summary>
     public static string RoomUrl => $"http://localhost:{Port}/room";
     static int builtVersion = -1, builtVoteVersion = -1;
 
-    /// <summary>毎フレーム (メインスレッド)。設定に合わせて始め・止め、読まれている間だけ中身を作り直す</summary>
     public static void Tick()
     {
-        // 配信の板 (操作盤の OBS) か、部屋の情報 (/obs) のどちらかが ON の間だけ開く
         if (!StreamHub.ObsOn.Value && !ObsOutput.Enabled)
         {
             Stop();
@@ -52,14 +43,12 @@ public static class ObsServer
             if (listener == null) return;
         }
         var now = Time.unscaledTime;
-        // 部屋の情報: 読まれている間だけ 0.5 秒ごとに作る
         if (Environment.TickCount64 - Interlocked.Read(ref lastInfoMs) <= 5000 && now >= nextInfo)
         {
             nextInfo = now + 0.5f;
             try { infoJson = ObsOutput.Enabled ? ObsOutput.InfoJson() : "{\"off\":true}"; }
             catch (Exception ex) { Logger.Exception(ex, nameof(ObsServer)); }
         }
-        // 5 秒読まれていなければ作らない
         if (Environment.TickCount64 - Interlocked.Read(ref lastRequestMs) > 5000) return;
         if (builtVersion == StreamHub.Version && builtVoteVersion == MapVote.Version && now < nextBuild) return;
         builtVersion = StreamHub.Version;
@@ -141,8 +130,6 @@ public static class ObsServer
         Logger.Info("OBS 用のページを閉じた", nameof(ObsServer));
     }
 
-    // ===== サーバーのスレッド (ゲームの物に触らない) =====
-
     static void Serve(TcpListener l)
     {
         while (listener == l)
@@ -151,7 +138,6 @@ public static class ObsServer
             try { client = l.AcceptTcpClient(); }
             catch (Exception) when (listener != l) { return; }
             catch (Exception) { continue; }
-            // 何も送らずに繋ぎっぱなしの接続 (ブラウザの先読み) があっても、他の応答を待たせない
             System.Threading.Tasks.Task.Run(() => Handle(client));
         }
     }
@@ -165,7 +151,6 @@ public static class ObsServer
                 client.ReceiveTimeout = 2000;
                 client.SendTimeout = 2000;
                 using var stream = client.GetStream();
-                // 見出しの終わり (空行) まで読む。分かれて届くことがある
                 var buf = new byte[8192];
                 var len = 0;
                 while (len < buf.Length)
@@ -190,7 +175,6 @@ public static class ObsServer
         var lines = request.Split("\r\n");
         var first = lines[0].Split(' ');
         if (first.Length < 2 || first[0] != "GET") return ("405 Method Not Allowed", "text/plain", Encoding.ASCII.GetBytes("GET only"));
-        // 他のサイトのページからの読み取りと、名前の付け替え (DNS rebinding) を断る
         string host = null, origin = null;
         foreach (var line in lines)
         {
@@ -222,8 +206,6 @@ public static class ObsServer
     }
 
     static bool IsLocal(string host) => host == $"localhost:{Port}" || host == $"127.0.0.1:{Port}";
-
-    // ===== ページ (?only=chat|vote・?max=件数・?scale=倍率) =====
 
     const string Page = """
 <!doctype html>
@@ -294,9 +276,6 @@ poll();
 </script></body></html>
 """;
 
-    // ===== 部屋の情報のページ (/obs の項目) =====
-    // ?item=部屋コード (名前かファイル名・, で複数)・?label=0 で名前を隠す・?size=字の大きさ(px)・?color=字の色 (#は%23 か省く)
-    // ?bg=0 で板を消して字だけ・?row=1 で横並び・?align=left|center|right・?empty=1 で空の項目も出す
 
     const string RoomPage = """
 <!doctype html>

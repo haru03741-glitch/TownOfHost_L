@@ -44,19 +44,16 @@ public sealed class Gasp : PortedRole
 
     public override void OnFixedUpdate(PlayerControl player)
     {
-        //まだ生きている、もう表示をしたならreturn
         if (player.IsAlive() || AfterAbility || CanSeeMark) return;
 
         if (!player.IsAlive())
         {
-            //死亡時にタスクを完了させている場合
             if (MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger) && !GameStates.CalledMeeting)
             {
-                //見えるフラグをOnにする
                 CanSeeMark = true;
                 Utils.NotifyRoles(ForceLoop: true);
             }
-            else//そうじゃないならただのおにくに
+            else
             {
                 AfterAbility = true;
             }
@@ -64,31 +61,25 @@ public sealed class Gasp : PortedRole
     }
     public override void OnStartMeeting()
     {
-        //見えるフラグが経ってる場合
         if (CanSeeMark)
         {
-            //能力を使用済み判定に
             CanSeeMark = false;
             AfterAbility = true;
         }
     }
 
-    //他人がseerの場合の処理
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        //流石に会議中も見えたら可哀そうすぎる
         if (isForMeeting) return "";
 
         foreach (var gasp in Gasps)
         {
-            // Gaspがタスクを完了して切られた場合、切ったプレイヤーに★マークを付ける処理
             if (gasp.CanSeeMark)
             {
                 var killer = gasp.Player.GetRealKiller();
                 if (killer != null && killer.PlayerId == seen.PlayerId)
                 {
-                    // タスクを終えたGaspを切ったプレイヤーに★マークを表示し、全員から見える
                     return "<color=#ab9d44>★</color>";
                 }
             }

@@ -26,11 +26,6 @@ namespace TownOfHostL.Modules
             Self,
             Vote,
         }
-        ///<summary>
-        /// 自投票モードのチェック
-        ///</summary>
-        ///<returns>自投票モードならtrueを返す</returns>
-        /// <param name="status">投票のステータスを返す</param>
         public static bool CheckSelfVoteMode(PlayerControl player, byte id, out VoteStatus status)
         {
             Check(player);
@@ -72,18 +67,11 @@ namespace TownOfHostL.Modules
 
         public enum PickResult
         {
-            /// <summary>能力と関係ない (ふつうの投票として通す)</summary>
             Pass,
-            /// <summary>モードの切り替えだけ (この投票は取り消す)</summary>
             Cancel,
-            /// <summary>能力の相手を選んだ (能力を使い、この投票は取り消す)</summary>
             Pick,
         }
 
-        /// <summary>
-        /// 自投票で能力のモードに入り、次に誰かへ投票すると相手を選ぶ。CheckAnyVote で、投票したのが本人の時に呼ぶ。
-        /// モード中に飛ばすと投票のモードへ戻る。モードでない時の投票はふつうの投票
-        /// </summary>
         public static PickResult SelfVotePick(PlayerControl player, byte votedForId, string modeKey, string voteKey)
         {
             if (!CheckSelfVoteMode(player, votedForId, out var status)) return PickResult.Pass;
@@ -103,7 +91,6 @@ namespace TownOfHostL.Modules
             }
         }
 
-        // 前の会議で能力のモードに入ったまま終わっても、次の会議はふつうの投票から始める
         [HarmonyLib.HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
         [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
         static class ResetModePatch

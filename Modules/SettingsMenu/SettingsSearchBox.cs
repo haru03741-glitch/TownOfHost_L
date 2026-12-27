@@ -10,12 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL;
 
-// 設定画面の検索欄。本編のチャット入力欄を複製し、文字入力の部品 (TextBoxTMP) だけを生かして使う。
-// - 複製したら、チャットへ送る部品 (FreeChatInputField・送信ボタン) は動き出す前に外す。
-//   残すと Enter や送信ボタンで検索語がチャットに流れたり、文字数の表示を書き換えに来たりする。
-// - 文字が変わったことは TextBoxTMP.SetText の後置で受け取る (欄の OnChange に管理側のデリゲートを入れない)。
 //   受け取った文字は控えに持ち、本編の欄の text を読み返さない (破棄後の読み出しで落ちることがあるため)。
-// - 設定画面を開くたびに作り、画面を閉じたら画面ごと破棄される。同時に 1 つだけ。
 public sealed class SettingsSearchBox
 {
     private static SettingsSearchBox live;
@@ -26,7 +21,6 @@ public sealed class SettingsSearchBox
     private readonly Action<string> changed;
     public string Query { get; private set; } = "";
 
-    // 検索欄に字を打っている間 (ロビーのキー操作を止めるため)
     public static bool IsTyping => live != null && live.text != null && live.text.hasFocus;
 
     private SettingsSearchBox(TextBoxTMP text, TextMeshPro hint, Action<string> changed)
@@ -36,13 +30,11 @@ public sealed class SettingsSearchBox
         this.changed = changed;
     }
 
-    // 幅 width・高さ height (親の座標の単位) の欄を parent の pos に作る。作れなければ null
     public static SettingsSearchBox Create(Transform parent, Vector3 pos, float width, float height, string hintText, Action<string> changed, float bigger = 1f)
     {
         var chat = DestroyableSingleton<HudManager>.InstanceExists ? DestroyableSingleton<HudManager>.Instance.Chat : null;
         if (chat == null || chat.freeChatField == null) return null;
 
-        // 元が非表示のことがある (チャットの窓が閉じている)。複製も非表示のまま作り、部品を外してから表示する
         var root = Object.Instantiate(chat.freeChatField.gameObject, parent);
         root.name = "SettingsSearchBox";
         root.SetActive(false);
@@ -55,7 +47,6 @@ public sealed class SettingsSearchBox
             if (send != null) Object.DestroyImmediate(send.gameObject);
             if (textArea == null) { Object.Destroy(root); return null; }
 
-            // 欄のイベントは空のものに差し替える (複製元のチャットへの配線が残っているため)
             textArea.OnEnter = new UnityEngine.UI.Button.ButtonClickedEvent();
             textArea.OnChange = new UnityEngine.UI.Button.ButtonClickedEvent();
             textArea.OnFocusLost = new UnityEngine.UI.Button.ButtonClickedEvent();
@@ -66,7 +57,6 @@ public sealed class SettingsSearchBox
             textArea.characterLimit = 24;
             textArea.ClearOnFocus = false;
 
-            // 大きさ: 縦は全体の縮尺で、横は背景の絵の幅で合わせる (文字が横に潰れないように)
             var bg = root.transform.Find("Background");
             var bgSprite = bg != null ? bg.GetComponent<SpriteRenderer>() : null;
             float baseH = bgSprite != null ? bgSprite.size.y : 0.62f;
@@ -80,7 +70,6 @@ public sealed class SettingsSearchBox
                 var col = bg.GetComponent<BoxCollider2D>();
                 if (col != null) col.size = new Vector2(w, col.size.y);
                 var button = bg.GetComponent<PassiveButton>();
-                // 複製元の欄は、マウスを当てると緑になる。検索欄では白のまま薄く暗くする
                 var roll = bg.GetComponent<ButtonRolloverHandler>();
                 if (roll != null)
                 {
@@ -105,7 +94,7 @@ public sealed class SettingsSearchBox
             {
                 var rt = textArea.outputText.rectTransform;
                 rt.sizeDelta = new Vector2(w - 0.4f / s, rt.sizeDelta.y);
-                if (bigger != 1f) textArea.outputText.fontSize *= bigger; // 低い欄は字も縮むので、その分だけ戻す
+                if (bigger != 1f) textArea.outputText.fontSize *= bigger;
             }
 
             TextMeshPro hintTmp = null;
@@ -114,7 +103,6 @@ public sealed class SettingsSearchBox
             {
                 var translator = counter.GetComponent<TextTranslatorTMP>();
                 if (translator != null) Object.DestroyImmediate(translator);
-                // 入力の印 (|) の右から出す (重なると 1 文字目が隠れる)
                 counter.localPosition = new Vector3(textX + 0.12f, 0f, -0.01f);
                 hintTmp = counter.GetComponent<TextMeshPro>();
                 if (hintTmp != null)
@@ -148,7 +136,6 @@ public sealed class SettingsSearchBox
         if (text != null) text.SetText("", "");
     }
 
-    // 画面を閉じた時に呼ぶ (欄そのものは画面と一緒に破棄される)
     public static void Forget() => live = null;
 
     internal static void OnSetText(TextBoxTMP box, string input, string compo)
@@ -162,8 +149,6 @@ public sealed class SettingsSearchBox
         cur.changed(query);
     }
 
-    // 欄の字には BackSpace (\b) が字として残ることがある (「1」→ BackSpace →「a」で "1\ba")。
-    // BackSpace は前の字を消す扱いにし、ほかの制御文字は捨てる
     static string Clean(string s)
     {
         bool plain = true;

@@ -71,16 +71,15 @@ public sealed class CursedWolf : RoleBase, IImpostor
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Spell;
         switch (nowKillMotion)
         {
-            case KillMotionOption.MotionKill://自身がキル
+            case KillMotionOption.MotionKill:
                 Kill.Force(target, killer);
                 break;
-            case KillMotionOption.MotionSuicide://相手が自爆
+            case KillMotionOption.MotionSuicide:
                 Kill.Suicide(killer);
                 break;
         }
         target.ResetKillCooldown();
         target.SetKillCooldown(Main.AllPlayerKillCooldown[target.PlayerId] / 2f);
-        // 自身は斬られない
         info.CanKill = false;
         return true;
     }

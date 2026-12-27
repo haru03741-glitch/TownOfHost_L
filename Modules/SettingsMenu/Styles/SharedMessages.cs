@@ -13,7 +13,6 @@ namespace TownOfHostL.Modules;
 /// <summary>TOH-K と hamo で同じ形の、システムメッセージの見た目</summary>
 internal abstract class SharedMessages : MessageStyle
 {
-    /// <summary>役職の一覧で、1 行に並べる数</summary>
     protected abstract int PerRow { get; }
 
     public override string Header(TabGroup tab)

@@ -81,14 +81,12 @@ public sealed class FortuneTeller : RoleBase
 
     public override bool NeedsSeenNames => HasForecastResult();
 
-    // 自投票で能力のモードに入り、次に投票した相手に能力を使う (モードでない時の投票はふつうの投票)
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;
         abilityArmed = false;
         if (!(CanAbilityVote()) || !SelfVoteManager.Canuseability()) return true;
-        // ふつうの投票で占う設定なら、自投票を挟まない
         if (OptionVoteMode.GetValue() == 0) return abilityArmed = true;
         var pick = SelfVoteManager.SelfVotePick(Player, votedForId, "Mode.Divied", "Vote.Divied");
         if (pick == SelfVoteManager.PickResult.Cancel) return false;
@@ -98,14 +96,12 @@ public sealed class FortuneTeller : RoleBase
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
         var baseVote = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
-        // 本人が選んだ票だけ、構えた能力を使う (天秤会議の強制の票などでは構えを消さない)
         if (isIntentional && voterId == Player.PlayerId)
         {
             var armed = abilityArmed;
             abilityArmed = false;
             if (!armed) return baseVote;
         }
-        // 本人が選んでいない票 (天秤会議の強制の票など) では占わない
         if (isIntentional && voterId == Player.PlayerId && sourceVotedForId != Player.PlayerId && sourceVotedForId < 253 && Player.IsAlive())
         {
             VoteForecastTarget(sourceVotedForId);
@@ -119,12 +115,12 @@ public sealed class FortuneTeller : RoleBase
     private void VoteForecastTarget(byte targetId)
     {
         if (!CanForecastNoDeadBody &&
-            !GameData.Instance.AllPlayers.ToArray().Any(x => x.IsDead)) //死体無し
+            !GameData.Instance.AllPlayers.ToArray().Any(x => x.IsDead))
         {
             Logger.Info($"VoteForecastTarget NotForecast NoDeadBody player: {Player.name}, targetId: {targetId}", "FortuneTeller");
             return;
         }
-        if (!TaskFinished()) //占い可能タスク数
+        if (!TaskFinished())
         {
             Logger.Info($"VoteForecastTarget NotForecast LessTasks player: {Player.name}, targetId: {targetId}, task: {MyTaskState.CompletedTasksCount}/{ForecastTaskTrigger}", "FortuneTeller");
             return;
@@ -132,7 +128,7 @@ public sealed class FortuneTeller : RoleBase
 
         var target = GetPlayerById(targetId);
         if (target == null || !target.IsAlive()) return;
-        if (ForecastResult.ContainsKey(targetId)) return;  //既に占い結果があるときはターゲットにならない
+        if (ForecastResult.ContainsKey(targetId)) return;
 
         ForecastTarget = target;
         Logger.Info($"SetForecastTarget player: {Player.name}, target: {ForecastTarget.name}", "FortuneTeller");
@@ -178,9 +174,9 @@ public sealed class FortuneTeller : RoleBase
 
         view.Enabled = true;
 
-        if (!ConfirmCamp) return;   //役職表示
+        if (!ConfirmCamp) return;
 
-        view.Replace(TownOfHostL.Core.NameParts.TeamText(seen));   //陣営表示
+        view.Replace(TownOfHostL.Core.NameParts.TeamText(seen));
     }
     public override bool KnowsRoleColorOf(PlayerControl target, bool isMeeting)
     {
@@ -196,9 +192,7 @@ public sealed class FortuneTeller : RoleBase
     {
         if (!CanAbilityVote() || !isForMeeting || !TownOfHostL.Modules.SelfVoteManager.Canuseability()) return string.Empty;
 
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return GetString(OptionVoteMode.GetValue() == 0 ? "NomalVoteRoleInfoMeg" : "ForecastVote").Color(RoleInfo.RoleColor);

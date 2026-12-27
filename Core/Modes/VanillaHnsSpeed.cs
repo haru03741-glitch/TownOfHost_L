@@ -8,22 +8,15 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼで、足の速さを 1 人ずつ変える部品。誰をどうするかは使う側 (捕まえた後の隙・氷鬼・全力疾走・最後の 1 人) が決める。
-/// 客は手元の設定で自分の速さを決めるので、速さだけを替えた設定を本人に送る。ホスト自身は手元の計算に掛ける。
-/// </summary>
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsSpeed
 {
-    // 止める時も 0 にはしない
     private const float Stopped = 0.0001f;
 
-    // 理由ごとの倍率。同じ人に重なったら掛ける
     private static readonly Dictionary<byte, Dictionary<string, float>> factors = new();
     private static readonly Dictionary<byte, float> sent = new();
     private static readonly OptionSender sender = new();
 
-    // 試合の終わりに全員を戻した後は、次の試合の配役まで速さを替えない
     private static bool closed;
 
     internal static void Reset()
@@ -33,7 +26,6 @@ public static class VanillaHnsSpeed
         sent.Clear();
     }
 
-    /// <summary>倍率を掛ける。0 で止まる。送るのは次の Tick (同じコマの変更は 1 通にまとまる)。</summary>
     public static void Set(byte id, string why, float factor)
     {
         if (closed) return;
@@ -67,10 +59,6 @@ public static class VanillaHnsSpeed
         }
     }
 
-    /// <summary>
-    /// 殺さずに捕まえた鬼のキルを済ませる。失敗したキル (FailedError) は何も出ないので、本人にだけ守られたキルを返す。
-    /// 守りのはじける演出が手応えになり、キルボタンも少し待つ (かくれんぼのキルの待ち時間は客の手元で 1 秒に決まり、延ばせない)。
-    /// </summary>
     public static void FinishCatch(PlayerControl seeker, PlayerControl target)
     {
         if (seeker.AmOwner)
@@ -92,7 +80,6 @@ public static class VanillaHnsSpeed
 
         public HideNSeekGameOptionsV12 Options => GameOptionsManager.Instance.currentHideNSeekGameOptions;
 
-        // 部屋の設定を書き換えて書き出し、すぐ戻す (同じコマの中なので、全員宛ての送信には混ざらない)
         public void WriteOptions(MessageWriter w, float factor)
         {
             var o = Options;
@@ -121,7 +108,6 @@ public static class VanillaHnsSpeed
                 msg.WritePacked(pc.OwnerId);
                 int head = msg.Length;
                 write(msg);
-                // 中身の無いパケットは送らない
                 if (msg.Length == head) return;
                 msg.EndMessage();
                 AmongUsClient.Instance.SendOrDisconnect(msg);
@@ -140,7 +126,6 @@ public static class VanillaHnsSpeed
         }
     }
 
-    // 試合が終わったら、次のロビーへ持ち越さないよう元の速さへ戻す
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.RpcEndGame))]
     private static class EndPatch
     {

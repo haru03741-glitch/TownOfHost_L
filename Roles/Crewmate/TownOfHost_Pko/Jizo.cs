@@ -8,7 +8,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>ペットで動けなくなる代わりに、今いる部屋のキルとベントを見張る</summary>
 public sealed class Jizo : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -123,13 +122,11 @@ public sealed class Jizo : PortedRole
     {
         if (OptionKill.GetBool() && info.AttemptKiller != info.AttemptTarget && Watches(info.AttemptKiller)) kills.Add((info.AttemptKiller.PlayerId, watching.Value));
     }
-    /// <summary>後で死ぬ噛みつきなど、その場では死なないキル</summary>
     public static void NoteKill(PlayerControl killer)
     {
         if (!OptionKill.GetBool()) return;
         foreach (var jizo in Watching(killer)) jizo.kills.Add((killer.PlayerId, jizo.watching.Value));
     }
-    /// <summary>爆弾を付けた所。会議までに爆発した時だけキルとして知らせる</summary>
     public static void NoteBomb(PlayerControl bomber)
     {
         if (!OptionKill.GetBool()) return;

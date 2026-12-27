@@ -66,7 +66,7 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         CustomRoles.Merlin
     ];
 
-    private const int StateRpcTag = 0x4D47524C; // MGRL
+    private const int StateRpcTag = 0x4D47524C;
 
     private static OptionItem OptionRequiredTasks;
     private static OptionItem OptionTransformDuration;
@@ -701,7 +701,6 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         return role;
     }
 
-    /// <summary>いま変身している役職 (していなければ null)</summary>
     public RoleBase Transformed => IsTransformed ? addRole : null;
 
     public override bool WinsWithBaseTeam => addRole?.WinsWithBaseTeam ?? true;

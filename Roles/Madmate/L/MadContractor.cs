@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッド元締め: 会議で自分に投票してから誰かに投票すると、その人に懸賞金をかける。次のタスクターンにインポスターがその人をキルすると、
-// 生きているインポスター全員のキルクールが、決めたターンの間だけ短くなる。
 public sealed class MadContractor : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -60,7 +58,6 @@ public sealed class MadContractor : RoleBase
             .SetValueFormat(OptionFormat.Seconds);
         OptionMin = FloatOptionItem.Create(RoleInfo, OptionName.MadContractorMin, new(0f, 60f, 0.5f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // 0 = 試合の終わりまで
         OptionTurns = IntegerOptionItem.Create(RoleInfo, OptionName.MadContractorTurns, new(0, 15, 1), 2, false)
             .SetValueFormat(OptionFormat.Turns)
             .SetZeroNotation(OptionZeroNotation.Infinity);
@@ -71,18 +68,15 @@ public sealed class MadContractor : RoleBase
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
 
-    // ---- 短くなったキルクール (インポスター全員に効く。何回か成功すると重なる) ----
     private sealed class Reward
     {
         public float Seconds;
-        /// <summary>残りのターンの数 (今のターンを含む)。0 は試合の終わりまで</summary>
         public int TurnsLeft;
     }
     private static readonly List<Reward> Rewards = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => Rewards.Clear();
 
-    /// <summary>ResetKillCooldown から呼ぶ。下限より短い時はそのまま</summary>
     public static void AdjustKillCooldown(PlayerControl player)
     {
         if (Rewards.Count == 0 || player == null || !player.Is(CustomRoleTypes.Impostor)) return;
@@ -94,7 +88,6 @@ public sealed class MadContractor : RoleBase
         Main.AllPlayerKillCooldown[player.PlayerId] = Mathf.Max(min, now - cut);
     }
 
-    /// <summary>会議が明けた時に 1 回呼ぶ (Utils.AfterMeetingTasks)</summary>
     public static void AfterMeeting()
     {
         if (Rewards.Count == 0) return;
@@ -111,7 +104,6 @@ public sealed class MadContractor : RoleBase
         }
     }
 
-    // ---- 懸賞金 ----
     private const byte Nobody = byte.MaxValue;
     private int usesLeft;
     private int usedDay = -1;
@@ -142,7 +134,6 @@ public sealed class MadContractor : RoleBase
         var pc = Utils.GetPlayerById(votedForId);
         if (!pc.IsAlive() || (!OptionSameTarget.GetBool() && votedForId == lastTarget))
         {
-            // 選べない相手の時は、モードのまま選び直させる
             SelfVoteManager.SetMode(Player, true);
             Utils.SendMessage(GetString("MadContractorCantTarget"), Player.PlayerId, Title);
             return false;
@@ -174,11 +165,9 @@ public sealed class MadContractor : RoleBase
         Utils.AddGameLog(nameof(MadContractor), string.Format(GetString("MadContractorLogPaid"), killer.ColoredName(), info.AttemptTarget.ColoredName()));
         RoleHooks.MeetingStartMessages.Add((Player.PlayerId, string.Format(GetString("MadContractorPaid"), info.AttemptTarget.ColoredName()), Title));
         RefreshImpostors();
-        // キルした人のクールはもう元の長さで始まっているので、短い長さで始め直す
         _ = After(() => { if (killer.IsAlive() && GameStates.IsInTask && !GameStates.IsMeeting) killer.SetKillCooldown(); }, 0.3f, "MadContractor.Paid");
     }
 
-    // ---- 表示 ----
     private static string Coin => Utils.ColorString(new Color32(255, 204, 51, 255), "$");
 
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)

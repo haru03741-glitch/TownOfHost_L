@@ -88,7 +88,6 @@ public sealed class Charger : RoleBase, IImpostor
         killLimit = killCountAtStartGame;
         chargeCount = 0;
     }
-    // キルボタンはチャージに使う (キルでないので、守りより前に振り分ける)。溜めた分の発射はふつうのキルとして守りを通す
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (isChargeShot) return true;
@@ -152,7 +151,6 @@ public sealed class Charger : RoleBase, IImpostor
                     killLimit--;
                     minDistance.target.SetRealKiller(Player);
                     killCooldown = chargeKillCooldown;
-                    // 同じターンの 2 人目からは、設定を送り直してもチャージのクールのまま
                     killThisTurn = true;
                     Logger.Info($"{Player.GetNameWithRole()} : 残り{killLimit}発", "Charger");
                     Utils.NotifyRoles(SpecifySeer: Player);
@@ -172,9 +170,7 @@ public sealed class Charger : RoleBase, IImpostor
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
-        //seerおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen) || !Player.IsAlive() || isForMeeting) return "";
 
         var str = new StringBuilder();

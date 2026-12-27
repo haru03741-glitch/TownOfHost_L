@@ -41,13 +41,11 @@ public sealed class Administer : PortedRole, IImpostor
         CreateMsg(true);
     }
 
-    // ホスト
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
         if (!seer.AmOwner || !isForMeeting || !seen.IsAlive()) return string.Empty;
 
-        // 最終場所の表示
         var room = PlayerState.GetByPlayerId(seen.PlayerId).LastRoom;
         var color = Color.green;
         var roomName = "";
@@ -63,13 +61,11 @@ public sealed class Administer : PortedRole, IImpostor
         }
         return Utils.ColorString(color, $"@{roomName}");
     }
-    // ホスト以外
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
         if (seer.AmOwner || !isForMeeting || !seen.IsAlive()) return string.Empty;
 
-        // 最終場所の表示
         var room = PlayerState.GetByPlayerId(seen.PlayerId).LastRoom;
         var color = Color.green;
         var roomName = "";
@@ -117,14 +113,11 @@ public sealed class Administer : PortedRole, IImpostor
             rooms.Add((pc, roomName));
         }
 
-        // `FailToTrack`が最後に来るように
         rooms = rooms.OrderBy(room => room.roomName == "FailToTrack")
             .ThenBy(room => room.roomName).ToList();
 
-        // SJISではアルファベットは1バイト，日本語は基本的に2バイト
         var longestNameByteCount = Main.AllPlayerNames.Values.Select(name => name.GetByteCount()).OrderByDescending(byteCount => byteCount).FirstOrDefault();
-        //最大11.5emとする(★+日本語10文字分+半角空白)
-        var pos = Math.Min(((float)longestNameByteCount / 2) + 2.5f /* ●+：*/ , 11.5f);
+        var pos = Math.Min(((float)longestNameByteCount / 2) + 2.5f , 11.5f);
 
         foreach (var r in rooms)
         {

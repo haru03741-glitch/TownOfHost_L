@@ -11,10 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職辞典。全部の役職を陣営ごと・五十音順に並べ、選んだ役職の名前・陣営・出どころ (From)・説明・今の設定を出す。
-/// タイトル画面のボタン、試合中の右上の本のボタン、F4 キー、チャットの /dic で開く。どこでも見られる (自分の画面だけ。通信はしない)。
-/// </summary>
 /// <remarks>
 /// 見せ方の案は役職の説明画面 (KYMario/TownOfHost-K@c2afccd3 Modules/RoleInfoShower.cs を TownOfHost-hamo rar006/TownOfHost-hamo@f7b00a9e が広げた物) で、IMGUI で一から描く。
 /// 白い紙の見た目・タブの並び・各部の大きさは、TownOfHost-hamo の役職ガイドと同じ。OnGUI の扱いは <see cref="HostPanel"/> と同じ (閉じている間は OnGUI ごと止め、中身の組み直しは選び直した時だけ)。
@@ -30,9 +26,6 @@ public class RoleDictionary : MonoBehaviour
 
     public static void Toggle() => SetOpen(!open);
 
-    // 「チャットに出す」ボタンで、選んだ役職の説明と今の設定をシステムメッセージで自分にだけ出す (/r 役職名 と同じ形)。
-    // 役職を押しただけでは出さない (読んでいるだけなのに、何の役職を見ているかが画面を見た人に分からないように)。
-    // 同じ役職を続けて押した時は少し間を空けるまで出さない (連打でチャットが埋まらないように)
     const float PostInterval = 1.5f;
     static CustomRoles lastPosted = CustomRoles.NotAssigned;
     static float lastPostedAt = -100f;
@@ -53,7 +46,6 @@ public class RoleDictionary : MonoBehaviour
         listDirty = detailDirty = true;
         scroll = scrollShown = 0f;
         busyWith = Busy();
-        // 部屋の中では、hamo と同じく今入っている役職だけを並べる (押すと全部に切り替わる)
         onlyEnabled = InRoom && Options.CustomRoleSpawnChances.Keys.Any(SafeEnabled);
         FocusMine();
         RoleDicText.Refresh();
@@ -66,7 +58,6 @@ public class RoleDictionary : MonoBehaviour
         enabled = false;
     }
 
-    // 会議・チャット・タスクの画面・試合の終わりが始まったら、hamo と同じく閉じる (その間に開いた物はそのまま)
     static int busyWith;
     static int Busy()
     {
@@ -90,7 +81,6 @@ public class RoleDictionary : MonoBehaviour
         }
         if (!typing)
         {
-            // 矢印キー: ↑↓ で役職を選び、←→ で左のタブを替える。/ で検索欄へ。スペースで絵を止める
             if (Input.GetKeyDown(KeyCode.DownArrow)) MoveSelection(1);
             else if (Input.GetKeyDown(KeyCode.UpArrow)) MoveSelection(-1);
             else if (Input.GetKeyDown(KeyCode.RightArrow)) MoveTab(1);
@@ -140,8 +130,6 @@ public class RoleDictionary : MonoBehaviour
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class MovePatch
     {
-        // 検索欄に字を打っている間は、キーで自分のキャラを動かさない。
-        // 開いている間は矢印キーで辞典を動かすので、矢印キーを押している間だけ止める (WASD での移動や使用・通報のキーは通す)
         public static bool Prefix() => !Typing && !(open && ArrowHeld());
 
         static bool ArrowHeld() => Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow)
@@ -178,12 +166,10 @@ public class RoleDictionary : MonoBehaviour
     }
 
 
-    // 並びは hamo の役職ガイドと同じ
     enum Tab { Mine, All, Impostor, Madmate, Crewmate, Neutral, Unit, Ghost, AddOn, Command }
     static readonly List<CustomRoles> mine = new();
     static Texture2D bar;
     static Tab tab = Tab.All;
-    /// <summary>自分の役職の欄で、属性の方を見ているか</summary>
     static bool mineAddons;
     static bool onlyEnabled;
     static string search = "";
@@ -194,29 +180,23 @@ public class RoleDictionary : MonoBehaviour
     {
         public CustomRoles Role;
         public string Name;
-        /// <summary>ひとことの説明 (無ければ空)。検索でも使う</summary>
         public string Summary;
         public Tab Team;
         public Color Color;
     }
 
     static List<Entry> all;
-    // コマンドの欄 (ホスト用のコマンドもここで見る。/h ではホスト用をチャットに出さない)
     static List<ChatCommandTable.DictionaryCommand> cmds;
     static readonly Dictionary<CustomRoles, Entry> extra = new();
     static readonly List<Entry> shown = new();
-    // 一覧に並べる行。Entry が null の行は陣営の見出し
     static readonly List<(Entry entry, Tab team, int count)> rows = new();
-    // 陣営の見出しと、一覧の中での高さ (I・M・C などのボタンで飛ぶ)
     static readonly List<(Tab team, float y)> heads = new();
     static bool scrollToSelected;
     static bool listDirty = true, detailDirty = true;
     static (SupportedLangs, int) builtLang;
     static int builtPacks;
-    /// <summary>役職パックが変わった時に、次に描く時に一覧を作り直させる</summary>
     public static void Forget() => builtPacks = -1;
     static int PackState => (int)RoleSet.On;
-    // 表を作った時の言語と、翻訳ファイルの読み直しの回数
     static (SupportedLangs, int) CurrentLang()
         => (TranslationController.InstanceExists && TranslationController.Instance.currentLanguage != null ? TranslationController.Instance.currentLanguage.languageID : (SupportedLangs)(-1), Translator.Revision);
 
@@ -336,7 +316,6 @@ public class RoleDictionary : MonoBehaviour
                 if (EntryOf(r) is { } me) { shown.Add(me); rows.Add((me, me.Team, 0)); }
             return;
         }
-        // 名前で当たる物を先に、説明の文で当たる物 (「キル」「タスク」など) を後に並べる
         var bySummary = new List<Entry>();
         foreach (var e in all)
         {
@@ -365,7 +344,7 @@ public class RoleDictionary : MonoBehaviour
         }
         if (bySummary.Count > 0)
         {
-            rows.Add((null, Tab.All, -bySummary.Count)); // 「説明で当たった役職」の見出し
+            rows.Add((null, Tab.All, -bySummary.Count));
             foreach (var e in bySummary) rows.Add((e, e.Team, 0));
             shown.AddRange(bySummary);
         }
@@ -420,7 +399,6 @@ public class RoleDictionary : MonoBehaviour
         return TownOfHostL.Platform.HtmlColor.ToRgb(Readable(c));
     }
 
-    // 白い紙の上で読めるように、明るい色は暗くする
     static Color Readable(Color c)
     {
         var l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
@@ -429,7 +407,6 @@ public class RoleDictionary : MonoBehaviour
         return new Color(c.r * k, c.g * k, c.b * k);
     }
 
-    // 黒いふちの中で見えるように、暗い色は明るくする
     static Color Bright(Color c)
     {
         var l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
@@ -465,9 +442,7 @@ public class RoleDictionary : MonoBehaviour
     static Event ev;
     static EventType type;
 
-    /// <summary>真ん中の位置と大きさから</summary>
     static Rect C(float x, float y, float w, float h) => new(cx + (x - w / 2f) * U, cy - (y + h / 2f) * U, w * U, h * U);
-    /// <summary>左上の位置と大きさから</summary>
     static Rect L(float x, float y, float w, float h) => new(cx + x * U, cy - y * U, w * U, h * U);
 
     static void Fill(Rect r, Color c)
@@ -477,7 +452,6 @@ public class RoleDictionary : MonoBehaviour
     }
 
     static readonly Dictionary<(int size, int look), GUIStyle> fonts = new();
-    // look: 1 太字 / 2 折り返す / 上下左右は 4 の倍数で (0 左上 / 1 まん中 / 2 右上 / 3 左のまん中)
     static GUIStyle Font(float size, bool bold = true, bool wrap = false, int at = 0)
     {
         int px = Mathf.Max(7, Mathf.RoundToInt(size * 0.1f * U));
@@ -496,7 +470,6 @@ public class RoleDictionary : MonoBehaviour
     }
 
     static readonly (float, float)[] Around = { (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1) };
-    /// <summary>黒いふちの付いた役職の名前。入らない時は字を小さくする</summary>
     static void Outlined(Rect r, string text, float size, Color color, float offsetUnits)
     {
         if (type != EventType.Repaint) return;
@@ -516,7 +489,6 @@ public class RoleDictionary : MonoBehaviour
         return true;
     }
 
-    /// <summary>hamo の形のボタン (黒いふち・白い面・下に色の線)</summary>
     static bool PaperButton(Rect r, string text, float size, Color accent, bool on, float under = 0.035f)
     {
         float b = 0.027f * U;
@@ -534,7 +506,6 @@ public class RoleDictionary : MonoBehaviour
 
     static Texture2D fold;
     const int FoldN = 160;
-    // 右下の折れた角 (0.66 四方)。左上は紙、対角線から右下は折り返した紙
     static Texture2D Fold
     {
         get
@@ -573,7 +544,6 @@ public class RoleDictionary : MonoBehaviour
         type = ev.type;
         cx = sw / 2f + offset.x; cy = sh / 2f + offset.y;
 
-        // 紙と外枠
         if (type == EventType.Repaint)
         {
             Fill(C(0f, 0.33f, PanelW + 0.14f, PanelH + 0.14f - 0.66f), Dark);
@@ -591,13 +561,11 @@ public class RoleDictionary : MonoBehaviour
         Text(close, "×", Font(2.8f, at: 1), Color.white);
         if (Hit(close)) { SetOpen(false); return; }
 
-        // 題の帯をつかむと動かせる
         if (type == EventType.MouseDown && ev.button == 0 && C(0f, 2.45f, PanelW, 0.65f).Contains(ev.mousePosition)) { dragging = true; dragFrom = ev.mousePosition - offset; ev.Use(); }
         else if (type == EventType.MouseDrag && dragging) { offset = ev.mousePosition - dragFrom; ev.Use(); }
         else if (type == EventType.MouseUp) dragging = false;
         offset.x = Mathf.Clamp(offset.x, -sw * 0.45f, sw * 0.45f); offset.y = Mathf.Clamp(offset.y, -sh * 0.45f, sh * 0.45f);
 
-        // 左のタブ
         Fill(C(-2.21f, -0.15f, 0.035f, 4.85f), Line);
         float tabY = 1.72f;
         foreach (var (key, t, color) in Heads)
@@ -620,7 +588,6 @@ public class RoleDictionary : MonoBehaviour
             if (!open) return;
             DrawDetail();
         }
-        // 紙の上は、後ろの画面へ通さない
         if (type == EventType.MouseDown && C(0f, 0f, PanelW, PanelH).Contains(ev.mousePosition)) ev.Use();
     }
 
@@ -631,7 +598,6 @@ public class RoleDictionary : MonoBehaviour
         if (t == Tab.Mine) { mineAddons = false; var r = MyRoles(); selected = r.Count > 0 ? r[0] : CustomRoles.NotAssigned; }
     }
 
-    // 自分の役職の「役職」「属性」
     static void DrawMineButtons()
     {
         void Pick(bool addons)
@@ -664,7 +630,6 @@ public class RoleDictionary : MonoBehaviour
         GUI.BeginGroup(inner);
         Text(new Rect(0f, 0f, 4000f, inner.height), text.Length == 0 && !typing ? $"<color=#666666>{GetString("RoleDictionary.SearchHint")}</color>" : text, Font(1.15f, false, at: 3), Ink);
         GUI.EndGroup();
-        // 全部の役職と、今入っている役職だけの切り替え
         if (all > 0f && PaperButton(C(ListLeft + w + 0.02f + all / 2f, -0.42f, all - 0.02f, 0.38f), GetString(onlyEnabled ? "RoleDictionary.InUse" : "RoleDictionary.All"), 0.95f, onlyEnabled ? new Color(0.45f, 0.82f, 0.50f) : Red, true)) { onlyEnabled = !onlyEnabled; listDirty = true; scroll = scrollShown = 0f; }
     }
 
@@ -684,8 +649,6 @@ public class RoleDictionary : MonoBehaviour
             if (Hit(r)) scroll = scrollShown = Mathf.Clamp(y, 0f, maxScroll);
         }
     }
-
-    // ---- 一覧の送り方 (1 行ずつ止まる・つかんで動かせる) ----
 
     static float scroll, scrollShown, maxScroll, scrolledAt;
     static bool barDrag, listDrag, listMoved;
@@ -720,7 +683,6 @@ public class RoleDictionary : MonoBehaviour
     }
     static readonly int[] Dirs = { -1, 1 };
 
-    // 1 行ぶん送る。dir は下が 1
     static void StepRow(int dir)
     {
         float y = 0f, next = dir > 0 ? maxScroll : 0f;
@@ -738,7 +700,6 @@ public class RoleDictionary : MonoBehaviour
     {
         const float top = RoleListTop, h = RoleListH;
         float content = ListHeight();
-        // 最後の陣営の見出しも、いちばん上まで送れるように
         maxScroll = Mathf.Max(Mathf.Max(0f, content - h), heads.Count > 1 ? heads[^1].y : 0f);
         if (scrollToSelected)
         {
@@ -809,8 +770,6 @@ public class RoleDictionary : MonoBehaviour
         try { return tab != Tab.Mine && role.IsEnable() ? role.GetCount() : 0; } catch { return 0; }
     }
 
-    // ---- 右側 ----
-
     static string roleName = "", roleBlurb = "", roleMeta = "", roleBody = "", leftSet = "", rightSet = "", spawn = "";
     static Color roleColor;
     static int setLines, setChars;
@@ -825,7 +784,6 @@ public class RoleDictionary : MonoBehaviour
         bool addon = TeamOf(role) is Tab.AddOn or Tab.Ghost;
         roleName = Plain(Utils.GetRoleName(role));
         roleColor = Utils.GetRoleColor(role);
-        // サイトの役職辞典で直した文があれば、そちらを出す
         roleBlurb = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : ""));
         roleMeta = addon
             ? string.Format(GetString("RoleDictionary.MetaAddOn"), GetString(TeamOf(role) == Tab.Ghost ? "RoleDictionary.Head.Ghost" : "RoleDictionary.AddOn"),
@@ -873,7 +831,7 @@ public class RoleDictionary : MonoBehaviour
         }
         if (detailDirty) BuildDetail();
         bool addon = TeamOf(selected) is Tab.AddOn;
-        float d = tab == Tab.Mine ? -0.28f : 0f; // 上に「役職・属性」のボタンがある分だけ下げる
+        float d = tab == Tab.Mine ? -0.28f : 0f;
         Outlined(L(DetailX, 1.86f + d, 4.05f, 0.45f), roleName, 2.4f, Bright(roleColor), 0.015f);
         var blurb = Font(1.25f);
         float need = type == EventType.Repaint ? ImguiCompat.CalcSize(blurb, new GUIContent(roleBlurb)).x : 0f;
@@ -884,7 +842,6 @@ public class RoleDictionary : MonoBehaviour
         float rule = 1.12f + d;
         Fill(C(0.98f, rule, DetailW, 0.025f), Rule);
 
-        // 使い方の動く絵。ON の時は、説明の上に舞台が入る
         var view = RoleAnimView.Now;
         float head = rule - 0.14f, setRule = -0.91f;
         if (view != null)
@@ -905,13 +862,11 @@ public class RoleDictionary : MonoBehaviour
             setRule = -1.72f;
         }
 
-        // 説明
         Text(L(DetailX, head, 2f, 0.3f), GetString(addon ? "RoleDictionary.AddOnDetail" : "RoleDictionary.RoleDetail"), Font(1.45f), Ink);
         DrawActions(head);
         if (!open) return;
         Pane(L(DetailX, head - 0.29f, DetailW, head - 0.29f - setRule - 0.03f), ref bodyScroll, (w, h) =>
         {
-            // 入らない時は、読める大きさまで字を小さくする。それでも入らなければ送って読む
             var c = new GUIContent(roleBody);
             for (float s = 1.22f; ; s -= 0.06f)
             {
@@ -921,7 +876,6 @@ public class RoleDictionary : MonoBehaviour
             }
         }, roleBody);
 
-        // 設定
         Fill(C(0.98f, setRule, DetailW, 0.025f), Rule);
         Text(L(DetailX, setRule - 0.07f, 2f, 0.3f), GetString("RoleDictionary.Settings"), Font(1.45f), Ink);
         Text(L(DetailX + 1f, setRule - 0.10f, DetailW - 1f, 0.3f), spawn, Font(1.1f), Color.white);
@@ -946,7 +900,6 @@ public class RoleDictionary : MonoBehaviour
         if (type == EventType.ScrollWheel && r.Contains(ev.mousePosition)) { at = Mathf.Clamp(at + Mathf.Sign(ev.delta.y) * 0.28f * U, 0f, max); ev.Use(); }
     }
 
-    // 続きがある時だけ、右端に細い棒を出す
     static void More(Rect r, float content, float at)
     {
         if (type != EventType.Repaint || content <= r.height + 1f) return;
@@ -966,7 +919,6 @@ public class RoleDictionary : MonoBehaviour
         More(r, h, at);
     }
 
-    // 説明の見出しの右に並べるボタン
     static void DrawActions(float head)
     {
         float x = DetailX + DetailW;
@@ -980,13 +932,11 @@ public class RoleDictionary : MonoBehaviour
         else if (RoleAnimView.Installed) { if (Act(GetString("RoleAnim.OnLabel"), Green)) { RoleAnimView.On = false; RoleAnimView.Close(); } }
         else if (PackShop.Busy) Act(PackShop.Status, Blue, false);
         else if (!GameStates.IsInGame && Act(GetString("RoleAnim.Get"), Blue)) PackShop.Install(Packs.Anim);
-        // 全員へ送れるのはホストだけ (/h r 役職名 と同じ。ロビーでも試合中でも)
         if (RoleShare.CanAll)
         {
             bool sent = Time.realtimeSinceStartup - shownAt < 2.5f;
             if (Act(GetString(sent ? "RoleDictionary.Shown" : "RoleDictionary.ShowAll"), sent ? Green : Red) && RoleShare.ToAll(selected)) shownAt = Time.realtimeSinceStartup;
         }
-        // 選んだ役職の説明を、自分のチャットにだけ出す
         if (InRoom && Act(GetString("RoleDictionary.PostToMe"), Blue)) PostRoleInfo(selected);
         if (FreePlayRole.Available && Act(GetString("RoleDictionary.PlayAs"), new Color(0.45f, 0.82f, 0.50f)))
         {
@@ -995,8 +945,6 @@ public class RoleDictionary : MonoBehaviour
             FreePlayRole.Become(role);
         }
     }
-
-    // ---- コマンド説明 ----
 
     static List<(string text, float h)> cmdText;
     const float CmdTop = 1.33f, CmdH = ContentH - 0.22f, ContentH = 4.2f, CmdSize = 1.35f;

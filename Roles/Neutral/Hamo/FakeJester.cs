@@ -7,13 +7,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ===== フェイクジェスター (Fake Jester) =====
-// イントロ：ジェスターと同じ
-// 陣営：ニュートラル / 置き換え：クルー
-//
-// ジェスターと自覚しているフェイクジェスター。実際にはジェスターではなく、
-// 会議の数ターン目に「自分がフェイクジェスターだと自覚できる」。
-// 勝利条件：生き残れれば乗っ取り(設定次第で追加勝利/単独勝利)。
 public sealed class FakeJester : PortedRole, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -58,9 +51,7 @@ public sealed class FakeJester : PortedRole, IAdditionalWinner
         opt.SetVision(false);
     }
 
-    // 通過した会議の回数(会議が開始されるたびに増える)
     private int passedMeetingCount;
-    // 自分がフェイクジェスターだと自覚したかどうか
     private bool isAwakened;
 
     public override void OnStartMeeting()
@@ -74,29 +65,17 @@ public sealed class FakeJester : PortedRole, IAdditionalWinner
         }
     }
 
-    // 自認するまでは、自分自身を含め、名前欄・役職紹介・イントロ等あらゆる場所で
-    // 「ジェスター」として誤認させる(=本人もジェスターだと思い込んでいる状態)。
-    // 自認した後は誤認を解除し、本来のフェイクジェスターとして表示されるようにする。
     public override CustomRoles Misidentify() => isAwakened ? CustomRoles.NotAssigned : CustomRoles.Jester;
 
-    // バケネコと同様に「フェイクジェスター/ジェスター」の併記表示を行う。
-    // 自認前は通常通り「ジェスター」とだけ見える(Misidentifyのみで完結)。
-    // 自認後は、本人には素の役職名(フェイクジェスター)が見えつつ、
-    // 他プレイヤーからは引き続き「ジェスター」に見えるよう、Misidentifyで誤認は継続させ、
-    // その上で名前欄に小さく「フェイクジェスター」の表記を併記する。
     protected override void RoleNameAsSeen(PlayerControl seer, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
         if (!isAwakened) return;
 
         if (seer.PlayerId == Player.PlayerId)
         {
-            // 本人には自認後の素の姿(フェイクジェスター)がそのまま見えていればよいので、
-            // 特に上書きは行わない(既定の表示ロジックに委ねる)。
             return;
         }
 
-        // 他プレイヤーからは、これまで通り「ジェスター」に見えたままにしつつ、
-        // バケネコと同じ形式で「/フェイクジェスター」を併記する。
         roleText += $"{Utils.GetRoleColorAndName(CustomRoles.FakeJester)}";
     }
 
@@ -110,7 +89,6 @@ public sealed class FakeJester : PortedRole, IAdditionalWinner
             return true;
         }
 
-        // 単独勝利にする場合は、他の勝者をリセットして自分だけを勝者にする。
         if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.FakeJester, Player.PlayerId))
         {
             CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);

@@ -5,11 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 死んだ場所に、死因ごとの一瞬の演出 (爆発・狙撃・炎・毒・魔法・血しぶき) を CNO で出す。MOD の無い客にも見える。
-/// 死因は死んだ後に書かれることがある (キルの RPC の後で DeathReason を入れる役職がある) ので、少し待ってから読む。
-/// 近くで続けて死んだ時 (爆発で何人も巻き込むなど) は 1 つにまとめる。
-/// </summary>
 public static class DeathBurst
 {
     private const float ReasonDelay = 0.15f;
@@ -26,26 +21,21 @@ public static class DeathBurst
     private sealed class Fx
     {
         private string[] frames;
-        // 設定で選ぶ、ほかの見た目の色 (濃い・明るい) と大きさ
         public string Main, Light;
         public float Size = 0.75f;
-        /// <summary>選んでいる見た目のコマ</summary>
         public string[] Frames { get => ArtStyles.Death == ArtStyles.DeathStyle.Smooth ? frames : ArtStyles.BurstFrames(Main, Light, Size); init => frames = value; }
         public byte BodyColor;
         public float FrameGap, Life, Shake;
     }
 
-    // 体の色は Palette.PlayerColors の番号 (体は画面の外にある。出す途中の一瞬に見えても目立たないよう、絵の色に寄せる)
     private const byte Red = 0, Green = 2, Orange = 4, White = 7, Purple = 8, Maroon = 12;
 
-    // 絵はなめらかな丸を重ねて描く (Core.VectorArt)。コマごとに大きく・淡くして消えていくようにする
     private static Core.VectorArt Dots(this Core.VectorArt art, string color, float spread, float size, params (float x, float y, float d)[] dots)
     {
         foreach (var (x, y, d) in dots) art.Dot(x * spread, y * spread, d * size, color);
         return art;
     }
 
-    /// <summary>爆発: 白い閃光 → 火の玉 → 黒い煙の中に残り火 → 煙が散る。<paramref name="r"/> は大きさ (1 で半径およそ 1.1 マス)</summary>
     private static string[] ExplosionFrames(float r) => new[]
     {
         new Core.VectorArt().Dot(0f, 0f, 1.1f * r, "#FD66").Dot(0f, 0f, 0.8f * r, "#FD6").Dot(0f, 0f, 0.5f * r, "#FFF")
@@ -65,7 +55,6 @@ public static class DeathBurst
         Frames = ExplosionFrames(VictimBlastSize),
         Main = "#F62", Light = "#FE7", BodyColor = Orange, FrameGap = 0.25f, Life = 1.4f, Shake = 0.12f,
     };
-    // 撃たれた所: 白い閃光 → 赤く弾ける → 暗い赤が散る
     private static readonly Fx Sniped = new()
     {
         Frames = new[]
@@ -76,7 +65,6 @@ public static class DeathBurst
         },
         Main = "#D12", Light = "#F87", BodyColor = White, FrameGap = 0.25f, Life = 1.0f,
     };
-    // 炎: 縦に長い楕円の舌を、赤・橙・黄で重ねる
     private static string Fire(float s)
     {
         var art = new Core.VectorArt();
@@ -100,7 +88,6 @@ public static class DeathBurst
         },
         Main = "#D21", Light = "#FD5", BodyColor = Orange, FrameGap = 0.3f, Life = 1.4f, Shake = 0.06f,
     };
-    // 毒: ふちの濃い緑の泡。左上に光を入れて丸く見せる
     private static string Bubbles(string rim, string fill, params (float x, float y, float d)[] dots)
     {
         var art = new Core.VectorArt().Dots(rim, 1f, 1f, dots).Dots(fill, 1f, 0.84f, dots);
@@ -121,7 +108,6 @@ public static class DeathBurst
         },
         Main = "#3A4", Light = "#CFA", BodyColor = Green, FrameGap = 0.35f, Life = 1.4f,
     };
-    // 魔法: 紫の光の中の十字のきらめきと、広がる粒
     private static string Sparkle(float k, float spread, bool halo)
     {
         var art = new Core.VectorArt();
@@ -140,7 +126,6 @@ public static class DeathBurst
         Main = "#A11", Light = "#E44", BodyColor = Maroon, FrameGap = 0.35f, Life = 1.2f,
     };
 
-    /// <summary>試しに見るための、演出の絵 (0 爆発・1 狙撃・2 炎・3 毒・4 魔法・5 血しぶき)</summary>
     internal static string[] FramesOf(int kind) => (kind switch { 0 => Explosion, 1 => Sniped, 2 => Flame, 3 => Poison, 4 => Magic, _ => Blood }).Frames;
 
     private static readonly List<Pending> pending = new();
@@ -165,7 +150,6 @@ public static class DeathBurst
         _ => null,
     };
 
-    /// <summary>ホストで、誰かが死んだ時に呼ぶ (PlayerState.SetDead)。</summary>
     public static void OnDead(byte playerId)
     {
         if (!(Options.DeathBurst?.GetBool() ?? true)) return;
@@ -175,7 +159,6 @@ public static class DeathBurst
         pending.Add(new Pending(playerId, pc.transform.position, Time.realtimeSinceStartup));
     }
 
-    // 毎フレーム (ホスト)
     public static void Tick()
     {
         if (pending.Count == 0) return;
@@ -201,10 +184,6 @@ public static class DeathBurst
         return false;
     }
 
-    /// <summary>
-    /// ホストで、生きている人から血しぶきを出す (毒見役の毒が回った時)。withPoison なら、先に毒の泡を出してから血を出す。
-    /// 死んだ時の演出ではないので、近くの演出とはまとめない
-    /// </summary>
     public static void Bleed(Vector2 pos, bool withPoison)
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return;
@@ -212,19 +191,13 @@ public static class DeathBurst
         CnoBurst.Play(pos, frames, Maroon, 0.35f, withPoison ? 2.2f : 1.2f, withPoison ? 0.05f : 0f);
     }
 
-    // 範囲いっぱいに広がる爆発の大きさ
     private static float BlastSize(float radius) => Mathf.Clamp(radius / 1.1f, 0.6f, 2.2f);
 
     private static string[] BlastFrames(float radius) => ArtStyles.Death == ArtStyles.DeathStyle.Smooth
         ? ExplosionFrames(BlastSize(radius)) : ArtStyles.BurstFrames(Explosion.Main, Explosion.Light, BlastSize(radius));
 
-    /// <summary>試しに見るための、範囲 radius の爆発の絵と、出す位置のずらし</summary>
     internal static (string[] frames, float drop) BlastFramesFor(float radius) => (BlastFrames(radius), 0f);
 
-    /// <summary>
-    /// ホストで、爆弾が爆発した時に呼ぶ (爆弾魔・自爆魔・花火職人・リミッター)。爆心に、範囲 <paramref name="radius"/> の大きさの爆発を出す。
-    /// 誰も巻き込まなくても出る。巻き込まれて死んだ人の爆発は、これにまとめる。
-    /// </summary>
     public static void Blast(Vector2 center, float radius)
     {
         if (!(Options.DeathBurst?.GetBool() ?? true)) return;

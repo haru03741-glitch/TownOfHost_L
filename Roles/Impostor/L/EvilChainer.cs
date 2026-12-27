@@ -9,9 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// イビルチェイナー: キルボタンが光っている (キルクールが明けている) 時にファントムのボタンで、一番近いクルーを鎖で繋ぐ (名前の横に赤い■)。
-// 繋いだ人がキルされると、他の繋いだ人も死ぬ (死因 道連れ)。道連れの中にトラッパーがいれば自分が動けなくなり、ベイトがいれば自分が通報する。
-// 繋げる相手がいない・最大まで繋いだ時はクールを使わない。仲間のインポスター (マッド・猫以外) は繋げない。
 public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -73,7 +70,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
     private static bool triggerByOthers;
     private static bool onlyTeammateKills;
 
-    // 繋いだ人と、繋いだ会議の数 (外れるターンを数える)
     private readonly Dictionary<byte, int> chained = new();
     private bool chaining;
     private int countedDay = -1;
@@ -113,7 +109,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        // 使うとキルクールを戻す設定でなければ、キルボタンのクールは変えない
         AdjustKillCooldown = true;
         if (!KillButtonLit || chained.Count >= maxChain)
         {
@@ -134,7 +129,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
         }
         chained[target.PlayerId] = 0;
         Logger.Info($"{Player.GetNameWithRole()} が {target.GetNameWithRole()} を鎖で繋いだ", nameof(EvilChainer));
-        // 最大まで繋いだらクールは使わない
         ResetCooldown = chained.Count < maxChain;
         if (useResetsKillCooldown)
         {
@@ -189,7 +183,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     private static bool IsBait(PlayerControl pc) => pc.Is(CustomRoles.Bait) || pc.Is(CustomRoles.AddBait);
 
-    // 繋いだ中のトラッパーの罠: トラッパーの足止めの時間だけ動けない
     private void Trap()
     {
         var time = TownOfHostL.Roles.Crewmate.Trapper.TrapTime;
@@ -206,7 +199,6 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
 
     public override void AfterMeetingTasks()
     {
-        // 会議 1 回につき 2 度呼ばれるので、ターンは 1 回だけ数える
         var newDay = MeetingStates.OncePerDay(ref countedDay);
         foreach (var id in chained.Keys.ToArray())
         {

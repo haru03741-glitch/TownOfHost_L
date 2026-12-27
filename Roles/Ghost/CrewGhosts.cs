@@ -9,7 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Ghost;
 
-/// <summary>ゴーストボタナー: 守護のボタンで緊急会議を開く (サボタージュ中は開けない)</summary>
 public sealed class GhostButtoner : GhostRole
 {
     private OptionItem optionCount;
@@ -30,7 +29,6 @@ public sealed class GhostButtoner : GhostRole
     }
 }
 
-/// <summary>ゴーストノイズセンダー: 決めた秒数の間に相手がキルされると、ノイズメーカーの音が鳴る</summary>
 public sealed class GhostNoiseSender : GhostRole
 {
     private OptionItem optionTime;
@@ -44,7 +42,6 @@ public sealed class GhostNoiseSender : GhostRole
         until[target.PlayerId] = Time.time + optionTime.GetFloat();
         ghost.RpcResetAbilityCooldown();
     }
-    /// <summary>キルを送る直前。音は、死ぬ時の役職がノイズメーカーの人の画面で鳴る</summary>
     public static void BeforeMurder(PlayerControl target)
     {
         if (target == null || !until.Remove(target.PlayerId, out var end) || Time.time > end) return;
@@ -56,7 +53,6 @@ public sealed class GhostNoiseSender : GhostRole
     }
 }
 
-/// <summary>ゴーストリセッター: 相手のキルクール (設定で能力のクールも) を始めからにする</summary>
 public sealed class GhostReseter : GhostRole
 {
     private OptionItem optionAbility, optionCount;
@@ -85,7 +81,6 @@ public sealed class GhostReseter : GhostRole
     }
 }
 
-/// <summary>ゴーストルーモア: 選んだ相手が次の会議で生きていれば、その役職を全員に知らせる (1 回だけ)</summary>
 public sealed class GhostRumour : GhostRole
 {
     private readonly Dictionary<byte, byte> targets = new();
@@ -116,7 +111,6 @@ public sealed class GhostRumour : GhostRole
     }
 }
 
-/// <summary>ゴーストフラッドライター: 決めた秒数の間、相手の視界を広げる</summary>
 public sealed class GhostFloodlight : GhostRole
 {
     private static OptionItem optionVision, optionTime;
@@ -138,7 +132,6 @@ public sealed class GhostFloodlight : GhostRole
         ghost.RpcResetAbilityCooldown();
         _ = new LateTask(() =>
         {
-            // その間にもう一度照らされていたら、後の方の終わりに任せる
             if (!until.TryGetValue(id, out var now) || now > end) return;
             until.Remove(id);
             Utils.GetPlayerById(id)?.MarkDirtySettings();
@@ -152,7 +145,6 @@ public sealed class GhostFloodlight : GhostRole
     }
 }
 
-/// <summary>ゴーストサボタージュ: 起きているサボタージュを直す</summary>
 public sealed class GhostSaboteur : GhostRole
 {
     private OptionItem optionCount, optionReactor, optionLights, optionComms, optionHeli;
@@ -187,7 +179,6 @@ public sealed class GhostSaboteur : GhostRole
     }
 }
 
-/// <summary>守護天使: 決めた秒数の間、相手をキルから守る</summary>
 public sealed class GhostGuardianAngel : GhostRole
 {
     private OptionItem optionTime;
@@ -218,7 +209,6 @@ public sealed class GhostGuardianAngel : GhostRole
     }
 }
 
-/// <summary>インフルエンサー: 本編の幽霊の役職そのもの</summary>
 public sealed class GhostInfluencer : GhostRole
 {
     public GhostInfluencer() : base(CustomRoles.GhostInfluencer, "#8cffff", CustomRoleTypes.Crewmate, true, 27.5f) { }
@@ -226,7 +216,6 @@ public sealed class GhostInfluencer : GhostRole
     protected override void ApplyCooldown(PlayerControl pc) => AURoleOptions.SpiritGuideCooldownSeconds = Mathf.Max(0.1f, Cooldown(pc));
 }
 
-/// <summary>アシスティングエンジェル: 初めに選んだ人が勝てば自分も勝つ。その人を守ったり、ほかの人の場所を教えたりする</summary>
 public sealed class AsistingAngel : GhostRole
 {
     private OptionItem optionAddCooldown, optionGuardTime, optionLimitDay;
@@ -317,7 +306,6 @@ public sealed class AsistingAngel : GhostRole
         if (seer.PlayerId == assistId && place is { } to && !isForMeeting) return $"{mark}<color=#8da0b6>{GetArrow.GetArrows(seer, to)}</color>";
         return seer.PlayerId == assistId || Has(seer) ? mark : "";
     }
-    /// <summary>ほかの勝ち負けが決まった後: 選んだ人が勝っていれば勝ち、それ以外は負け</summary>
     public void CheckWin()
     {
         var owner = Owner;

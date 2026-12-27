@@ -12,22 +12,17 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Hamo;
 
-/// <summary>属性 1 つの定義。効き目は <see cref="HamoAddOns"/> が試合の流れの各所から呼ぶ</summary>
 /// <remarks>TownOfHost-hamo (rar006/TownOfHost-hamo Roles/AddOns) から移した</remarks>
 public abstract class HamoAddOn
 {
     public readonly CustomRoles Role;
     public readonly AddOnInfo Info;
-    /// <summary>本人に知らせずに持っている人 (属性の一覧には入らない)</summary>
     private readonly HashSet<byte> hidden = new();
 
-    /// <summary>この試合で誰かに付いたか</summary>
     public bool InUse { get; private set; }
 
-    /// <summary>付いても本人に知らせない属性</summary>
     protected virtual bool Unaware => false;
     protected virtual IntegerValueRule CountRule => null;
-    /// <summary>陣営ごとの人数の設定を出す</summary>
     protected virtual bool ByTeam => true;
 
     protected HamoAddOn(CustomRoles role, AddOnGroup group, string color, string mark = null, RoleFlags flags = RoleFlags.None, string prefixKey = null)
@@ -76,7 +71,6 @@ public abstract class HamoAddOn
         PlayerState.GetByPlayerId(playerId)?.RemoveSubRole(Role);
     }
 
-    /// <summary>試合の途中で付ける</summary>
     protected void GiveNow(PlayerControl pc)
     {
         pc.RpcSetCustomRole(Role);
@@ -84,8 +78,6 @@ public abstract class HamoAddOn
         PlayerGameOptionsSender.SetDirty(pc.PlayerId);
         Utils.NotifyRoles(ForceLoop: true);
     }
-
-    // ---- 設定 ----
 
     protected OptionItem Parent => CustomRoleSpawnChances[Role];
     protected OptionItem Bool(string name, bool def, OptionItem under = null) => BooleanOptionItem.Create(name, def, TabGroup.Addons, false).SetParent(under ?? Parent);
@@ -99,13 +91,10 @@ public abstract class HamoAddOn
     protected OptionItem Choice(string name, string[] choices, int def, OptionItem under = null)
         => StringOptionItem.Create(name, choices, def, TabGroup.Addons, false).SetParent(under ?? Parent);
 
-    // ---- 属性ごとの中身 ----
-
     protected virtual void SetupOwnOptions() { }
     protected virtual void Init() { }
     protected virtual void OnGiven(byte playerId) { }
     protected virtual void ApplyOptions(PlayerControl pc, IGameOptions opt) { }
-    /// <summary>付けてよい人か</summary>
     protected virtual bool CanHave(PlayerControl pc) => true;
     public bool Suits(PlayerControl pc) => CanHave(pc);
     public virtual void OnReport(PlayerControl reporter, NetworkedPlayerInfo body) { }
@@ -125,8 +114,6 @@ public abstract class HamoAddOn
         foreach (var pc in chosen) LAddOnAssign.Give(pc, Role, true);
     }
     protected virtual int MinimumHolders => 1;
-
-    // ---- よく使う判定 ----
 
     protected static bool IsWinner(PlayerControl pc)
         => !CustomWinnerHolder.CantWinPlayerIds.Contains(pc.PlayerId)
@@ -150,10 +137,8 @@ public abstract class HamoAddOn
     protected string Colored(string text) => Utils.ColorString(Utils.GetRoleColor(Role), text);
     protected string Title => Colored(Utils.GetRoleName(Role));
     protected void Announce(string text, byte to = byte.MaxValue) => RoleHooks.MeetingStartMessages.Add((to, text, Title));
-    /// <summary>もう試合の途中か (始めの配りの後)</summary>
     protected static bool Playing => Main.introDestroyed && GameStates.IsInGame;
 
-    /// <summary>「%roletype% に割り当てる」のような、陣営ごとのスイッチ 4 つ</summary>
     protected Dictionary<CustomRoleTypes, OptionItem> TeamSwitches() => TeamSwitches(Parent);
     public static Dictionary<CustomRoleTypes, OptionItem> TeamSwitches(OptionItem parent)
     {
@@ -170,7 +155,6 @@ public abstract class HamoAddOn
         }
         return made;
     }
-    /// <summary>スイッチが全部切れている時は、どの陣営でもよい</summary>
     public static bool AllowsTeam(Dictionary<CustomRoleTypes, OptionItem> switches, PlayerControl pc)
         => switches.Values.All(o => !o.GetBool()) || (switches.TryGetValue(pc.GetCustomRole().GetCustomRoleTypes(), out var on) && on.GetBool());
 }

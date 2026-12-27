@@ -7,15 +7,6 @@ using System.Threading;
 
 namespace TownOfHostL.Modules.Recording;
 
-/// <summary>
-/// 録画の書き出し (Windows の Media Foundation で MP4 = H.264 + AAC)。C++ の部品を持たないので、COM の関数表を C# から直接呼ぶ。
-/// ・画面: 描画のスレッド (<see cref="RenderEvent"/>) が、C# の RT を読み出し用のテクスチャ (3 枚の輪) へ写し、2 回後に待たずに読む (GPU を待たせない)
-/// ・音: ゲームの音の出口で受けた音を 16bit で渡す
-/// ・書き込み (符号化) は専用のスレッド。溜まりすぎたら画面を捨てる
-/// ・インスタントリプレイ: 同じ書き方で数秒ごとに別のファイル (区切り) に書き、古い区切りは消す。
-///   試合の始まり (<see cref="MarkStart"/>) で区切りを切り替え、それより前の区切りは消す (1 試合分だけ残る)。
-///   保存の頼みで今の区切りを閉じ、試合の始まりからの区切りを符号のまま 1 本の MP4 につなぐ (別のスレッド)
-/// </summary>
 internal sealed unsafe class MediaWriter
 {
     const long MaxQueued = 400L * 1024 * 1024;
@@ -23,7 +14,7 @@ internal sealed unsafe class MediaWriter
 
     struct Item
     {
-        public int Kind; // 0 = 画面 / 1 = 音
+        public int Kind;
         public byte[] Data;
         public int Length;
         public long Time, Dur;
@@ -43,14 +34,13 @@ internal sealed unsafe class MediaWriter
     readonly Queue<Item> q = new();
     long bytes;
     bool stop;
-    volatile int state; // 0 = 準備中 / 1 = 書いている / 2 = 書き終えた / -1 = 失敗
+    volatile int state;
     public int Frames, Dropped;
     public int Error;
     readonly Thread th;
     readonly long t0 = Stopwatch.GetTimestamp();
     long audioBase = -1, audioFrames;
 
-    // 描画のスレッドだけが触る
     IntPtr src;
     readonly IntPtr[] stage = new IntPtr[Ring];
     readonly bool[] pending = new bool[Ring];
@@ -62,21 +52,19 @@ internal sealed unsafe class MediaWriter
 
     readonly object segM = new();
     readonly List<Seg> segs = new();
-    // 区切りの名前は書き手ごとに分ける (前の書き手が片付けている間に次が始まっても、同じ名前の物を消し合わない)
     static int writerCount;
     readonly int writerNo = Interlocked.Increment(ref writerCount);
     int segNo;
     bool clipWant, markWant;
     string clipPath;
     long clipLen;
-    long mark = -1; // 試合の始まり (書き手の時計)。まだ無ければ -1
-    volatile int clipState; // 0 = 無し / 1 = つないでいる / 2 = 書けた / 負 = 失敗
+    long mark = -1;
+    volatile int clipState;
     Thread clipTh;
 
     public bool Segmented => segLen > 0;
     public int State => state;
     public bool Finished => !th.IsAlive;
-    /// <summary>ファイルを閉じた結果 (負 = 閉じられず、再生できない。閉じるまでも負)</summary>
     public int CloseResult { get; private set; } = unchecked((int)0x80004005);
     public long QueuedBytes { get { lock (m) return bytes; } }
 
@@ -126,8 +114,6 @@ internal sealed unsafe class MediaWriter
             Monitor.Pulse(m);
         }
     }
-
-    // ---- 描画のスレッド ----
 
     static readonly object RenderLock = new();
     static MediaWriter active;
@@ -182,10 +168,10 @@ internal sealed unsafe class MediaWriter
             {
                 var d = D3D.GetDesc(src);
                 if ((int)d.Width != w || (int)d.Height != h) return;
-                swap = d.Format is 27 or 28 or 29; // R8G8B8A8 (並びを BGRA へ入れ替える)
-                d.Usage = 3; // STAGING
+                swap = d.Format is 27 or 28 or 29;
+                d.Usage = 3;
                 d.BindFlags = 0;
-                d.CPUAccessFlags = 0x20000; // READ
+                d.CPUAccessFlags = 0x20000;
                 d.MiscFlags = 0;
                 d.MipLevels = 1;
                 d.ArraySize = 1;
@@ -206,14 +192,13 @@ internal sealed unsafe class MediaWriter
             if (now >= nextFrame)
             {
                 nextFrame += frameDur;
-                if (nextFrame < now) nextFrame = now + frameDur; // 遅れた時は追いかけない
+                if (nextFrame < now) nextFrame = now + frameDur;
                 int i = head;
-                if (pending[i]) Drain(ctx, true); // 輪が埋まっている (GPU が遅い): 一番古い物を待って読む
+                if (pending[i]) Drain(ctx, true);
                 if (!pending[i])
                 {
                     D3D.CopyResource(ctx, stage[i], src);
                     pending[i] = true;
-                    // 時刻はフレームの格子にそろえる。描く間隔が揺れて同じ格子に 2 枚入った時は、次の格子へ送る (同じ時刻の 2 枚目は捨てられ、コマ数が減る)
                     long t = now / frameDur * frameDur;
                     if (t <= lastStage) t = lastStage + frameDur;
                     stageTime[i] = lastStage = t;
@@ -233,10 +218,10 @@ internal sealed unsafe class MediaWriter
     {
         for (int k = 0; k < Ring; k++)
         {
-            int i = (head + k) % Ring; // 古い順
+            int i = (head + k) % Ring;
             if (!pending[i]) continue;
             int hr = D3D.Map(ctx, stage[i], wait, out var mapped);
-            if (hr == unchecked((int)0x887A000A)) return; // まだ描いている: 新しい物もまだ
+            if (hr == unchecked((int)0x887A000A)) return;
             pending[i] = false;
             if (hr < 0) continue;
             int row = w * 4;
@@ -265,8 +250,6 @@ internal sealed unsafe class MediaWriter
         }
     }
 
-    // ---- 音 (音のスレッド) ----
-
     public void Audio(short* pcm, int frames)
     {
         if (frames <= 0 || state < 0) return;
@@ -279,17 +262,12 @@ internal sealed unsafe class MediaWriter
         Push(new Item { Kind = 1, Data = data, Length = len, Time = audioBase + done * 10000000L / rate, Dur = (long)frames * 10000000L / rate }, false);
     }
 
-    // ---- インスタントリプレイ ----
-
-    /// <summary>試合が始まった: ここで区切りを切り替え、これより前の区切りは消す</summary>
     public void MarkStart()
     {
         if (!Segmented) return;
         lock (m) markWant = true;
     }
 
-    /// <summary>試合の始まりから今までを out へ保存するよう頼む (始まりがまだ無ければ残っている分を全部)。
-    /// 0 = 頼んだ / 1 = 前の保存がまだ / -1 = 区切って録っていない</summary>
     public int Clip(string outPath, int seconds = 0)
     {
         if (!Segmented || state < 0) return -1;
@@ -300,12 +278,11 @@ internal sealed unsafe class MediaWriter
             clipState = 1;
             clipWant = true;
             clipPath = outPath;
-            clipLen = seconds > 0 ? seconds * 10000000L : 0; // 0 = 試合の始まりから
+            clipLen = seconds > 0 ? seconds * 10000000L : 0;
         }
         return 0;
     }
 
-    /// <summary>0 = 無し / 1 = つないでいる / 2 = 書けた / 負 = 失敗 (2 と失敗は読むと 0 に戻す)</summary>
     public int ClipState()
     {
         int s = clipState;
@@ -313,9 +290,6 @@ internal sealed unsafe class MediaWriter
         return s;
     }
 
-    // ---- 止める ----
-
-    /// <summary>止める。wait = 書き終えるまで待つ。戻り = 待った時の結果 (0 = 書けた)</summary>
     public int Stop(bool wait)
     {
         lock (RenderLock)
@@ -334,11 +308,9 @@ internal sealed unsafe class MediaWriter
         return state == 2 && Error >= 0 ? 0 : Error;
     }
 
-    // ---- 書き込みのスレッド ----
-
     void Worker()
     {
-        bool com = Mf.CoInitializeEx(IntPtr.Zero, 0) >= 0; // MTA
+        bool com = Mf.CoInitializeEx(IntPtr.Zero, 0) >= 0;
         bool mf = Mf.MFStartup(0x20070, 0) >= 0;
         IntPtr writer = IntPtr.Zero;
         int vs = 0, aus = 0;
@@ -389,7 +361,7 @@ internal sealed unsafe class MediaWriter
                 lock (m)
                 {
                     while (!stop && q.Count == 0) Monitor.Wait(m);
-                    if (q.Count == 0) break; // 止める時は溜まった分を書き切ってから
+                    if (q.Count == 0) break;
                     it = q.Dequeue();
                     bytes -= it.Length;
                     if (it.Kind == 0 && clipWant)
@@ -422,15 +394,14 @@ internal sealed unsafe class MediaWriter
                     }
                     if (writer == IntPtr.Zero) continue;
                     long t = it.Time - segStart;
-                    if (t < 0) continue; // 区切りより前の音
+                    if (t < 0) continue;
                     if (it.Kind == 0)
                     {
-                        if (t <= lastVideo) continue; // 時刻が戻る物は書けない
+                        if (t <= lastVideo) continue;
                         lastVideo = t;
                     }
                     int whr = Write(writer, it.Kind == 0 ? vs : aus, it.Data, it.Length, t, it.Dur);
                     if (whr < 0 && Error >= 0) Error = whr;
-                    // 書けない状態が続く (ディスクがいっぱいなど) なら失敗にして、見回りに止めてもらう
                     writeFails = whr < 0 ? writeFails + 1 : 0;
                     if (writeFails >= 60) state = -1;
                     lastTime = it.Time + it.Dur;
@@ -441,7 +412,6 @@ internal sealed unsafe class MediaWriter
                 }
             }
             Close(lastTime);
-            // 保存を頼まれた後、次の画面が来ないまま止められた分もここでつなぐ
             bool lateClip;
             lock (m)
             {
@@ -453,7 +423,6 @@ internal sealed unsafe class MediaWriter
             clipTh?.Join();
             if (seg)
             {
-                // 録りためた物は保存しなければ捨てる
                 lock (segM)
                 {
                     foreach (var s in segs) TryDelete(s.Path);
@@ -476,7 +445,6 @@ internal sealed unsafe class MediaWriter
     void StartClip(long now, long len, string outPath)
     {
         var list = new List<(string, long)>();
-        // 長さの指定が無ければ試合の始まりから (始まりがまだ無ければ残っている分を全部)
         long from = len > 0 ? now - len : mark >= 0 ? mark : long.MinValue;
         lock (segM)
         {
@@ -516,7 +484,6 @@ internal sealed unsafe class MediaWriter
         clipState = hr >= 0 ? 2 : (hr < 0 ? hr : -1);
     }
 
-    // 試合の始まりより前の区切りと、keep より古い区切りを消す (つないでいる最中の物は残す)
     void Prune()
     {
         lock (segM)
@@ -539,8 +506,6 @@ internal sealed unsafe class MediaWriter
         try { if (p != null) File.Delete(p); } catch { }
     }
 
-    // ---- Media Foundation ----
-
     int Setup(string file, out IntPtr writer, out int vs, out int aus)
     {
         writer = IntPtr.Zero;
@@ -555,13 +520,12 @@ internal sealed unsafe class MediaWriter
         IntPtr t = IntPtr.Zero;
         try
         {
-            // 画面: 出口 H.264 / 入口 RGB32 (上から下へ並んだ BGRA)
             hr = Mf.MFCreateMediaType(out t);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.MajorType, Guids.Video);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.SubType, Guids.H264);
             if (hr >= 0) hr = Attr.SetUInt32(t, Guids.AvgBitrate, (uint)videoBitrate);
-            if (hr >= 0) hr = Attr.SetUInt32(t, Guids.InterlaceMode, 2); // Progressive
-            if (hr >= 0) hr = Attr.SetUInt32(t, Guids.Mpeg2Profile, 100); // High
+            if (hr >= 0) hr = Attr.SetUInt32(t, Guids.InterlaceMode, 2);
+            if (hr >= 0) hr = Attr.SetUInt32(t, Guids.Mpeg2Profile, 100);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameSize, ((ulong)(uint)w << 32) | (uint)h);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameRate, ((ulong)(uint)fps << 32) | 1);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.PixelAspectRatio, (1UL << 32) | 1);
@@ -580,7 +544,6 @@ internal sealed unsafe class MediaWriter
             Com.Release(t);
             t = IntPtr.Zero;
 
-            // 音: 出口 AAC 192kbps / 入口 16bit PCM
             if (hr >= 0) hr = Mf.MFCreateMediaType(out t);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.MajorType, Guids.Audio);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.SubType, Guids.Aac);
@@ -641,7 +604,6 @@ internal sealed unsafe class MediaWriter
         }
     }
 
-    // 区切りを 1 本の MP4 につなぐ (符号のまま・作り直さない)
     static int Remux(List<(string Path, long Start)> list, string outPath)
     {
         int hr = Mf.MFCreateAttributes(out var attr, 1);
@@ -657,7 +619,7 @@ internal sealed unsafe class MediaWriter
         {
             foreach (var (file, start) in list)
             {
-                if (Mf.MFCreateSourceReaderFromURL(file, IntPtr.Zero, out var rd) < 0) continue; // 壊れた区切りは飛ばす
+                if (Mf.MFCreateSourceReaderFromURL(file, IntPtr.Zero, out var rd) < 0) continue;
                 try
                 {
                     var map = new int[8];
@@ -702,8 +664,8 @@ internal sealed unsafe class MediaWriter
                             }
                             finally { Com.Release(smp); }
                         }
-                        if ((flags & 2) != 0) ended++; // ENDOFSTREAM
-                        if ((flags & 1) != 0) break;   // ERROR
+                        if ((flags & 2) != 0) ended++;
+                        if ((flags & 1) != 0) break;
                     }
                 }
                 finally { Com.Release(rd); }
@@ -719,9 +681,6 @@ internal sealed unsafe class MediaWriter
         return hr;
     }
 
-    // 読み出した物をそのまま渡すと、2 本目の区切りからの音が捨てられる (区切りの頭の印などが付いている)。
-    // 中身だけを新しい物に入れ直し、時刻・長さ・切り替えられる所か・復号の順の時刻だけを付ける。
-    // 復号の順の時刻が無いと、前後のコマを見て縮めたコマ (B フレーム) が書かれず、コマ数が半分になる
     static int Rewrap(IntPtr smp, long time, long off, out IntPtr n)
     {
         n = IntPtr.Zero;

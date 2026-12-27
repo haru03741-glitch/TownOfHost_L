@@ -11,21 +11,15 @@ namespace TownOfHostL
 {
     public static class Translator
     {
-        /// <summary>ゲームの言語が日本語か (鯖から来る文の日本語・英語を選ぶ時など)</summary>
         public static bool IsJapanese()
         {
             try { return CurrentLangId() == SupportedLangs.Japanese; }
             catch { return true; }
         }
 
-        // 主スレッドで最後に見たゲームの言語
         static volatile int lastLangId = (int)SupportedLangs.English;
-        /// <summary>
         /// ゲームの言語。通信の続き (await の後) などの裏のスレッドでは il2cpp の物に触ると GC で落ちることがあるので、
-        /// 主スレッドで最後に見た言語を返す
-        /// </summary>
 #if DEBUG
-        /// <summary>Web の書き出し (WebExport) の間だけ使う言語</summary>
         internal static SupportedLangs? ForcedLang;
 #endif
         static SupportedLangs CurrentLangId()
@@ -42,23 +36,18 @@ namespace TownOfHostL
 
         public const string LANGUAGE_FOLDER_NAME = "Language";
 
-        // 言語ごとの訳。英語と日本語 (キーの一覧を兼ねる) は最初に、ほかの言語は初めて引いた時に読む
         sealed class Tables
         {
             public readonly Dictionary<string, string>[] Langs = new Dictionary<string, string>[LangFile.Languages.Max(l => l.Id) + 1];
             public readonly HashSet<string> Keys = new(StringComparer.Ordinal);
             public readonly List<string> Errors = new();
-            // 遊ぶ人が書き換えた文の、元の文 (言語 → キー → 元の文。元が無い言語なら null)
             public readonly Dictionary<string, string>[] Originals = new Dictionary<string, string>[LangFile.Languages.Max(l => l.Id) + 1];
-            // 使えなかった文 (キー, 理由)
             public readonly List<(string Key, Modules.LangGuard.Reason Why, SupportedLangs Lang)> Refused = new();
         }
         static volatile Tables tables;
         static readonly object loadLock = new();
-        // どの言語でもそのまま出す文字 (声の名前など)
         static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> literals = new();
 
-        /// <summary>読み直すたびに増える。訳から作った物を覚えておく所が、作り直すきっかけに使う</summary>
         public static int Revision { get; private set; }
 
         [PluginModuleInitializer]
@@ -75,14 +64,12 @@ namespace TownOfHostL
             lock (loadLock)
             {
                 var next = new Tables();
-                // 遊ぶ人のファイルのキーが有効かは両方の内蔵の訳が揃ってから決まるので、重ねるのは後
                 var ja = LoadBuiltin(next, (int)SupportedLangs.Japanese, true);
                 var en = LoadBuiltin(next, (int)SupportedLangs.English, true);
                 LoadCustom(next, ja, (int)SupportedLangs.Japanese);
                 LoadCustom(next, en, (int)SupportedLangs.English);
                 next.Langs[(int)SupportedLangs.Japanese] = ja;
                 next.Langs[(int)SupportedLangs.English] = en;
-                // 前に引いていた言語も、ここで読み直す (書き間違いをすぐ知らせるため)
                 if (tables is { } prev)
                     for (int id = 0; id < next.Langs.Length; id++)
                         if (prev.Langs[id] != null) Lang(next, id);
@@ -110,7 +97,6 @@ namespace TownOfHostL
             }
         }
 
-        // 内蔵の訳。Debug ビルドでは、ビルドした場所にあるソースの訳を重ねる
         static Dictionary<string, string> LoadBuiltin(Tables t, int id, bool addKeys)
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -135,7 +121,6 @@ namespace TownOfHostL
             MergeFile(t, custom, CustomPath(id), false);
             if (custom.Count == 0) return;
             var originals = t.Originals[id] = new Dictionary<string, string>(StringComparer.Ordinal);
-            // 日本語と英語を読んでいる途中は、まだ表に入っていないので map が日本語・英語そのもの
             var ja = t.Langs[(int)SupportedLangs.Japanese];
             var en = t.Langs[(int)SupportedLangs.English];
             foreach (var (key, value) in custom)
@@ -157,7 +142,6 @@ namespace TownOfHostL
 
         static string CustomPath(int id) => $"./{LANGUAGE_FOLDER_NAME}/{LangFile.CodeOf(id)}.jsonc";
 
-        // 使わなかった文を記録し、部屋に入った時に出す知らせを返す (無ければ null)
         internal static string RefusedNotice()
         {
             var t = tables;
@@ -168,16 +152,11 @@ namespace TownOfHostL
                 string.Join("\n", t.Refused.Take(5).Select(r => $"・{r.Key}: {r.Why}")) + (t.Refused.Count > 5 ? "\n…" : ""));
         }
 
-        // ---- 設定画面の「文の書き換え」 ----
-
-        /// <summary>書き換える言語 (画面に出ている言語)</summary>
         public static SupportedLangs EditLang => Main.ForceJapanese.Value ? SupportedLangs.Japanese : CurrentLangId();
         public static IEnumerable<string> AllKeys => tables.Keys;
         public static IReadOnlyList<(string Key, Modules.LangGuard.Reason Why, SupportedLangs Lang)> Refused => tables.Refused;
-        /// <summary>書き換えてあるキー</summary>
         public static IEnumerable<string> ChangedKeys(SupportedLangs lang) { Lang(tables, (int)lang); return tables.Originals[(int)lang]?.Keys ?? Enumerable.Empty<string>(); }
         public static bool IsChanged(string key, SupportedLangs lang) => tables.Originals[(int)lang]?.ContainsKey(key) == true;
-        /// <summary>元の文 (書き換える前)</summary>
         public static string Original(string key, SupportedLangs lang)
         {
             var t = tables;
@@ -187,7 +166,6 @@ namespace TownOfHostL
                 ?? OriginalIn(t, t.Langs[(int)SupportedLangs.Japanese], (int)SupportedLangs.Japanese, key) ?? "";
         }
 
-        /// <summary>文を書き換えて Language/言語.jsonc へ保存する。text が null なら元に戻す。できなければ理由を返す</summary>
         public static string SetCustom(string key, string text, SupportedLangs lang)
         {
             var original = Original(key, lang);
@@ -200,7 +178,6 @@ namespace TownOfHostL
             }
             return Save(lang, new() { [key] = text });
         }
-        /// <summary>使えなかった文を、まとめて元に戻す</summary>
         public static string DropRefused()
         {
             string error = null;
@@ -208,7 +185,6 @@ namespace TownOfHostL
                 error ??= Save(group.Key, group.Select(r => r.Key).Distinct().ToDictionary(k => k, _ => (string)null));
             return error;
         }
-        // 文 (null は元に戻す) をファイルへ書いて読み直す
         static string Save(SupportedLangs lang, Dictionary<string, string> texts)
         {
             try
@@ -220,7 +196,6 @@ namespace TownOfHostL
                 var dat = DatKeys(lang);
                 foreach (var (key, value) in texts)
                 {
-                    // 前からの形のファイル (.dat) に書いてある文は消さず、元の文で上書きする
                     var text = value ?? (dat.Contains(key) ? Original(key, lang) : null);
                     if (text != null) file.Entries.Add(new LangFile.Entry { Key = key, Value = text });
                 }
@@ -305,11 +280,9 @@ namespace TownOfHostL
 
         private static string Look(string str, SupportedLangs langId)
         {
-            // 名前の組み立てなどで頻繁に呼ばれる。見つかった時は文字列を余計に作らない
             string res = null;
             str = RoleSet.TextKey(str);
             var t = tables;
-            // 訳のある時は 1 回引くだけで済ませる
             bool found = Lang(t, (int)langId) is { } map && map.TryGetValue(str, out res);
             if (!found)
             {
@@ -409,14 +382,13 @@ namespace TownOfHostL
                     };
                 }
             }
-            if (!found) //translateMapsにない場合、StringNamesにあれば取得する
+            if (!found)
             {
                 vanillaNames ??= BuildVanillaNames();
                 if (vanillaNames.TryGetValue(str, out var stringName)) res = GetString(stringName);
             }
             return res ?? $"<INVALID:{str}>";
         }
-        // 本編の StringNames を名前から引く表。列挙の全要素を名前にするのは重いので、初めて要る時に 1 回だけ作る
         static System.Collections.Generic.Dictionary<string, StringNames> vanillaNames;
         static System.Collections.Generic.Dictionary<string, StringNames> BuildVanillaNames()
         {
@@ -424,14 +396,12 @@ namespace TownOfHostL
             foreach (var v in EnumHelper.GetAllValues<StringNames>()) map.TryAdd(v.ToString(), v);
             return map;
         }
-        // 本編の文字は言語が変わらない限り同じ。ボタンの文字などで毎フレーム引かれるので、言語ごとに覚えておく
         static readonly System.Collections.Generic.Dictionary<StringNames, string> vanillaStrings = new();
         static SupportedLangs vanillaStringsLang = (SupportedLangs)(-1);
         public static string GetString(StringNames stringName)
         {
             var tc = DestroyableSingleton<TranslationController>.Instance;
 #if DEBUG
-            // Web の書き出しをメニューの前に走らせた時は、本編の文字がまだ引けない
             if (ForcedLang != null && (tc == null || tc.currentLanguage == null)) return VanillaFallback(stringName);
 #endif
             var lang = tc.currentLanguage.languageID;
@@ -442,12 +412,10 @@ namespace TownOfHostL
             }
             if (vanillaStrings.TryGetValue(stringName, out var text)) return text;
             text = tc.GetString(stringName, new Il2CppReferenceArray<Il2CppSystem.Object>((long)0));
-            // 翻訳が引けなかった印 (STRMISS) は覚えず、次に引き直す
             if (text != null && !text.StartsWith("STRMISS", StringComparison.Ordinal)) vanillaStrings[stringName] = text;
             return text;
         }
 #if DEBUG
-        /// <summary>本編の文字が引けない時に使う日本語 (Web の書き出しに出てくる物だけ)</summary>
         internal static readonly System.Collections.Generic.Dictionary<string, string> VanillaJa = new();
         static string VanillaFallback(StringNames n)
         {
@@ -460,7 +428,6 @@ namespace TownOfHostL
         {
             return GetString(str, RoleNameLang);
         }
-        /// <summary>役職の名前を出す言語</summary>
         public static SupportedLangs RoleNameLang
         {
             get
@@ -470,7 +437,6 @@ namespace TownOfHostL
                 return lang == SupportedLangs.Japanese && !Main.JapaneseRoleName.Value ? SupportedLangs.English : lang;
             }
         }
-        // 以前からの形 (1 行に「キー:訳」) の翻訳ファイル
         static void LoadDat(Tables t, Dictionary<string, string> map, SupportedLangs lang)
         {
             string path = $"./{LANGUAGE_FOLDER_NAME}/{lang}.dat";
@@ -500,10 +466,6 @@ namespace TownOfHostL
             }
         }
 
-        /// <summary>
-        /// 今の言語の訳を Language/export_言語.jsonc へ書き出す (名前を 言語.jsonc に変えて直すと、その訳が使われる)。
-        /// まだ訳の無い物は Language/todo_言語.jsonc へ、日本語と英語を添えて書き出す
-        /// </summary>
         public static void ExportCustomTranslation()
         {
             LoadLangs();
@@ -536,18 +498,16 @@ namespace TownOfHostL
 
     public static class LangWatcher
     {
-        const int DelayMs = 300; // 保存の途中で読まないように待つ
+        const int DelayMs = 300;
         static readonly List<FileSystemWatcher> watchers = new();
-        static long changedAt; // 0 = 変更なし
-        static long skipUntil; // 自分で保存した分では読み直さない
+        static long changedAt;
+        static long skipUntil;
 
-        /// <summary>部屋に入った時にホストのチャットへ出す知らせ (使わなかった文がある時)</summary>
         static string notice;
         public static bool RefusedChanged;
         public static void SkipOwnSave() => System.Threading.Interlocked.Exchange(ref skipUntil, Environment.TickCount64 + 1500);
 
 #if DEBUG
-        // Debug ビルドは、ビルドした場所の翻訳ファイルをそのまま使う (訳を直すのにビルドが要らない)
         public static readonly string SourceDir = System.Reflection.Assembly.GetExecutingAssembly()
             .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false).Cast<System.Reflection.AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "LangSourceDir")?.Value ?? "";
@@ -567,7 +527,6 @@ namespace TownOfHostL
             {
                 if (!Directory.Exists(dir)) return;
                 var watcher = new FileSystemWatcher(dir) { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName };
-                // 裏のスレッドで呼ばれるので、印を付けるだけにする
                 watcher.Changed += (_, e) => Mark(e.Name);
                 watcher.Created += (_, e) => Mark(e.Name);
                 watcher.Deleted += (_, e) => Mark(e.Name);
@@ -590,7 +549,6 @@ namespace TownOfHostL
             if (ours && Environment.TickCount64 > System.Threading.Interlocked.Read(ref skipUntil)) System.Threading.Interlocked.Exchange(ref changedAt, Environment.TickCount64);
         }
 
-        /// <summary>毎フレーム呼ぶ。変わっていなければ何もしない</summary>
         public static void Poll()
         {
             if (RefusedChanged) { RefusedChanged = false; notice = Translator.RefusedNotice(); }
@@ -606,16 +564,11 @@ namespace TownOfHostL
         }
 
         static string shownErrors = "";
-        /// <summary>
-        /// 翻訳を読み直す。ファイルが変わって自動で読み直した時は、うまくいったら画面には何も出さない
-        /// (赤い知らせなので、保存のたびに出るとエラーに見える)。byKey = F5+T で自分で読み直した時だけ、読めたことも出す
-        /// </summary>
         public static void Reload(bool byKey = false)
         {
             var errors = Translator.LoadLangs();
             Logger.Info($"翻訳を読み直しました (読めない物 {errors.Count} 個)", "Translator");
             if (byKey && errors.Count == 0) Logger.SendInGame(Translator.GetString("LangReloaded"));
-            // 同じエラーは、直すまで 1 回だけ出す
             var all = string.Join("\n", errors);
             if (!byKey && all == shownErrors) return;
             shownErrors = all;

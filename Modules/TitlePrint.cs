@@ -8,18 +8,10 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 二つ名の画面 (交換の画面) と演出 (引いた時・交換が成立した時) の見た目。
-/// イントロ (<see cref="IntroFx"/>) の TOH-L 式と同じ「2 色刷りのポスター」にそろえる:
-/// 黒い地に、縁のがたついた版 (朱・青・紙の色) を少し傾けて刷り、字は版の上に紙の色か墨で刷る。
-/// 2 版目はわざと少しずらして重ね、網点の丸と位置合わせの印 (トンボ) を添える。
-/// 光・ぼかし・半透明の角丸の板・絵文字の見出しは使わない。
-/// </summary>
 public static partial class TitleSystem
 {
     internal static class Print
     {
-        // ---- インク ----
         public static readonly Color Paper = new Color32(0xf3, 0xec, 0xdc, 0xff);
         public static readonly Color Sumi = new Color32(0x1a, 0x18, 0x16, 0xff);
         public static readonly Color Shu = new Color32(0xd2, 0x26, 0x2a, 0xff);
@@ -30,21 +22,18 @@ public static partial class TitleSystem
         public static Color WithA(Color c, float a) => new(c.r, c.g, c.b, a);
         public static float Luma(Color c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
 
-        /// <summary>二つ名の色をインクに寄せる (蛍光のような強すぎる色は彩度と明るさを落とす・暗すぎる色は朱に)</summary>
         public static Color InkOf(string hex, Color fallback)
         {
             if (!TownOfHostL.Platform.HtmlColor.TryParse(hex?.StartsWith("#") == true ? hex : "#" + hex, out var c)) return fallback;
             Color.RGBToHSV(c, out var h, out var s, out var v);
-            if (v < 0.25f || s < 0.12f) return fallback;   // 黒・灰・白の二つ名は版の色にならない
+            if (v < 0.25f || s < 0.12f) return fallback;
             var o = Color.HSVToRGB(h, Mathf.Min(s, 0.78f), Mathf.Clamp(v, 0.45f, 0.86f));
             o.a = 1f;
             return o;
         }
 
-        /// <summary>版の上の字の色 (明るい版には墨・暗い版には紙)</summary>
         public static Color TextOn(Color block) => Luma(block) > 0.55f ? Sumi : Paper;
 
-        // ---- 部品 ----
         public static int Layer => HudManager.Instance ? HudManager.Instance.gameObject.layer : 5;
 
         public static TextMeshPro FontSrc
@@ -63,7 +52,6 @@ public static partial class TitleSystem
             return go;
         }
 
-        /// <summary>縁のがたついた版 (どの大きさにも伸ばせる)</summary>
         public static SpriteRenderer Block(Transform parent, Vector2 center, Vector2 size, Color color, int order, float tilt = 0f, float z = 0f, string name = "Block")
         {
             var sr = Node(name, parent).AddComponent<SpriteRenderer>();
@@ -77,7 +65,6 @@ public static partial class TitleSystem
             return sr;
         }
 
-        /// <summary>縁のまっすぐな四角 (幕・細い罫)</summary>
         public static SpriteRenderer Rect(Transform parent, Vector2 center, Vector2 size, Color color, int order, float z = 0f, string name = "Rect")
         {
             var sr = Node(name, parent).AddComponent<SpriteRenderer>();
@@ -110,7 +97,6 @@ public static partial class TitleSystem
             return sr;
         }
 
-        /// <summary>刷った字 (縁と影の無い字)。pivot は左寄せなら左・中寄せなら真ん中</summary>
         public static TextMeshPro Text(Transform parent, string text, Vector2 pos, float size, Color color, int order,
             TextAlignmentOptions align = TextAlignmentOptions.Left, float width = 6f, float height = 0.6f, bool bold = false, float tilt = 0f, float z = 0f)
         {
@@ -141,7 +127,6 @@ public static partial class TitleSystem
             return tmp;
         }
 
-        /// <summary>字の幅に合わせて縮める (1 行に入れる)</summary>
         public static void Fit(TextMeshPro tmp, float min, float max)
         {
             tmp.enableAutoSizing = true;
@@ -149,7 +134,6 @@ public static partial class TitleSystem
             tmp.fontSizeMax = max;
         }
 
-        // 本編の字の材質は黒い縁と影が付く。縁と影を外し、刷った字のように少しだけ太らせた材質を作る
         static readonly Dictionary<(IntPtr, float), Material> plainFonts = new();
         public static Material PlainFont(Material src, float dilate)
         {
@@ -171,10 +155,8 @@ public static partial class TitleSystem
             return m;
         }
 
-        /// <summary>二つ名の名前を、色を外して字だけに (版の上に刷る時)</summary>
         public static string Plain(Title t) => (t?.Name ?? "?").RemoveHtmlTags();
 
-        /// <summary>二つ名の色の小さな四角 (版の上の名前の頭に付ける)</summary>
         public static string Swatch(Title t)
         {
             var color = (t?.Color ?? "#ffffff").Trim();
@@ -183,7 +165,6 @@ public static partial class TitleSystem
             return $"<color={color}>■</color>";
         }
 
-        // ---- 動き ----
         public static float Ease(float t) => 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f);
         public static float Back(float t)
         {
@@ -193,7 +174,6 @@ public static partial class TitleSystem
             return 1f + t * t * ((s + 1f) * t + s);
         }
 
-        // ---- 手で描いた絵 (どれも白で描き、色は刷る時に付ける) ----
         static Sprite square, rough, dotsSprite, markSprite;
         public static Sprite SquareSprite => square ??= Make(4, 4, new Vector2(0.5f, 0.5f), 4f, (x, y) => 1f);
 
@@ -206,10 +186,8 @@ public static partial class TitleSystem
             return Mathf.Lerp(Hash(i + seed * 17.3f), Hash(i + 1f + seed * 17.3f), u);
         }
 
-        // 版: 縁は版の欠けで少しがたつき、ローラーのむらの筋と、インクの乗らなかった点が残る。
-        // 9 つに切って伸ばす (角と縁のがたつきはそのまま・中は伸びる)
         const int RoughPx = 192, RoughBorder = 48;
-        const float RoughUnit = 1.2f;   // 192px を 1.2 の大きさに (縁の 48px = 0.3)
+        const float RoughUnit = 1.2f;
         static Sprite RoughSprite
         {
             get
@@ -237,7 +215,6 @@ public static partial class TitleSystem
             }
         }
 
-        // 網点の丸: 格子に並べた点を、真ん中ほど大きく、外ほど小さくする
         public const float DotsSize = 3.4f;
         static Sprite DotsSprite => dotsSprite ??= Make(320, 320, new Vector2(0.5f, 0.5f), 320f / DotsSize, (u, v) =>
         {
@@ -291,11 +268,6 @@ public static partial class TitleSystem
         }
     }
 
-    //  演出 (TOHL を入れた人の画面だけ・ロビー)
-    //  引いた時: 二つ名の色の版がローラーで刷られ、名前が少しずれた 2 版目と重なって刷られる。
-    //    珍しいほど版が増える (1 枚 → 網点の丸 → 青の版を斜めに重ねて「激レア」の判)。かぶりは ×2 の判を押す
-    //  交換が成立した時: 自分の版 (青) と相手の版 (朱) が左右から寄って入れ替わり、「交換成立」の判が押される
-    //  画面のどこかを押すと早めに閉じる
     internal static class Fx
     {
         static GameObject root;
@@ -317,7 +289,6 @@ public static partial class TitleSystem
             root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 620;
             startedAt = Time.unscaledTime;
             length = seconds;
-            // 黒い地 (押すと閉じる)
             Print.Rect(tf, Vector2.zero, new Vector2(30f, 20f), Print.WithA(Color.black, 0.9f), 0, 0f, "Back");
             var ctx = new SettingsUI.BuildCtx(slots, root.layer);
             new SettingsUI.HitArea(new Vector2(30f, 20f), () => Stop()).Build(tf, ctx, 30f, out _).transform.localPosition = new Vector3(0f, 0f, -1f);
@@ -340,10 +311,8 @@ public static partial class TitleSystem
             animate?.Invoke(t);
         }
 
-        /// <summary>珍しさ: 0 = ふつう (5% 以上・割合不明)・1 = レア (1〜5%)・2 = 激レア (1% 未満)</summary>
         static int TierOf(double chance) => chance <= 0 ? 0 : chance < 1 ? 2 : chance < 5 ? 1 : 0;
 
-        /// <summary>tierOf: 珍しさを直に決める (-1 は割合から)・note: 下の行の割合のかわりの文 (アドベントのマスなど)</summary>
         public static void PlayDraw(Title got, int tierOf = -1, string note = null)
         {
             if (got == null || !GameStates.IsLobby) return;
@@ -358,13 +327,10 @@ public static partial class TitleSystem
             var ghostInk = Mathf.Abs(ink.b - Print.Ai.b) + Mathf.Abs(ink.r - Print.Ai.r) > 0.4f ? Print.Ai : Print.Ki;
             const float W = 8.4f, H = 2.6f;
 
-            // 激レアだけ: 青 (か黄) の版を斜めに重ねて刷る
             SpriteRenderer second = tier == 2 ? Print.Block(p, new Vector2(0.4f, -0.2f), new Vector2(W + 0.8f, H + 1.0f), ghostInk, 2, 8f, 0f, "Second") : null;
-            // 網点の丸 (レアから)
             SpriteRenderer dots = tier >= 1 ? Print.Dots(p, new Vector2(3.6f, 0.4f), 4.6f, Print.WithA(ink, 0f), 1) : null;
             var block = Print.Block(sheet, new Vector2(0f, 0.15f), new Vector2(W, H), ink, 4, 0f, 0f, "Plate");
             var mark = Print.Mark(sheet, new Vector2(W / 2f - 0.1f, H / 2f + 0.1f), Print.WithA(onInk, 0f), 9);
-            // 名前 (本刷りとずれた 2 版目)
             var nameText = Print.Text(sheet, Print.Plain(got), new Vector2(-W / 2f + 0.55f, 0.35f), 9f, onInk, 8, TextAlignmentOptions.Left, W - 1.1f, 1.6f, true);
             Print.Fit(nameText, 3f, 9f);
             var ghost = Print.Text(sheet, Print.Plain(got), new Vector2(-W / 2f + 0.55f, 0.35f), 9f, ghostInk, 7, TextAlignmentOptions.Left, W - 1.1f, 1.6f, true);
@@ -401,7 +367,6 @@ public static partial class TitleSystem
                     dots.transform.localRotation = Quaternion.Euler(0f, 0f, 10f - t * (tier == 2 ? 14f : 4f));
                     dots.color = Print.WithA(ink, Mathf.Clamp01(d * 2.5f));
                 }
-                // 2 版目: ずれた所に出て、刷り直したように寄っていく (少しずれを残す)
                 float g = t - 0.2f;
                 ghost.gameObject.SetActive(g >= 0f);
                 var off = Vector2.Lerp(new Vector2(0.35f, -0.25f), new Vector2(0.08f, -0.06f), Print.Ease(g / 0.5f));
@@ -433,7 +398,6 @@ public static partial class TitleSystem
             var p = Begin(2.8f, "TohlTitleTradeFx");
             if (p == null) return;
             const float W = 4.4f, H = 1.5f;
-            // 渡した物 (青の版) は右へ抜け、もらった物 (朱の版) が左から入って真ん中に残る
             var give = Slip(p, gave, Print.Ai, W, H, 3);
             var take = Slip(p, got, Print.Shu, W, H, 5);
             var dots = Print.Dots(p, new Vector2(0f, 0.1f), 5.2f, Print.WithA(Print.Shu, 0f), 1);
@@ -446,7 +410,6 @@ public static partial class TitleSystem
 
             animate = t =>
             {
-                // 寄る (0〜0.35)・すれ違う (0.35〜0.9)・判 (1.0〜)
                 float come = Print.Ease(t / 0.35f);
                 float swap = Print.Ease((t - 0.4f) / 0.5f);
                 float gx = Mathf.Lerp(-7f, -2.3f, come) + swap * 11.5f;
@@ -469,7 +432,6 @@ public static partial class TitleSystem
             animate(0f);
         }
 
-        /// <summary>二つ名 1 つを刷った紙片 (版・名前・数)</summary>
         static Transform Slip(Transform parent, Title t, Color ink, float w, float h, int order)
         {
             var go = Print.Node("Slip", parent).transform;

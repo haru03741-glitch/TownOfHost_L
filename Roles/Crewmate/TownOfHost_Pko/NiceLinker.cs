@@ -310,7 +310,6 @@ public sealed class NiceLinker : PortedRole
 
 }
 
-/// <summary>ナイスリンカーのポータル。組がそろうまでは置いた本人にだけ見せる</summary>
 public sealed class LinkerDummy : PortedObject
 {
     public bool Activated { get; }

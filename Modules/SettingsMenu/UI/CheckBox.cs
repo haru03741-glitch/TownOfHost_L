@@ -3,16 +3,11 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// チェックボックスの絵 (押せない・押す所は外に置く)。本編の「ゲーム設定」の ON/OFF の項目と同じ絵と比で、
-// ON は青緑の印が入り、OFF は空の箱。当てている間は縁も青緑
 internal sealed class CheckFace : Widget
 {
-    // 読むだけの時と、出ない役職の縁
     public static readonly Color DimFrame = new(0.5f, 0.52f, 0.56f, 1f);
 
-    // 本編の箱の絵は、角を潰さずに描ける最小の大きさ (縁 45px × 2) で敷いて、全体を縮める
     private const float BoxArt = 0.9f;
-    // 本編の箱と印の幅の比
     private const float MarkRatio = 0.74f;
     private static readonly Color Teal = new(0.17f, 0.91f, 0.78f, 1f);
 
@@ -47,7 +42,6 @@ internal sealed class CheckFace : Widget
         TownOfHostL.Platform.RendererCompat.SelfManaged(_mark);
         _mark.transform.localPosition = new Vector3(0f, 0f, -0.01f);
         var check = VanillaArt.Get(VanillaArt.CheckMark);
-        // 本編の絵が無い時は、青緑の四角で塗る
         _mark.sprite = check ? check : MenuArt.Round(0.1f);
         _mark.color = check ? Color.white : Teal;
         var b = _mark.sprite.bounds.size;
@@ -86,7 +80,6 @@ internal sealed class CheckFace : Widget
     {
         _over = over;
         if (!_box) return;
-        // 本編と同じく、当てている間は縁が青緑の絵に替える
         var box = VanillaArt.Get(VanillaArt.CheckBox);
         var lit = VanillaArt.Get(VanillaArt.CheckBoxOver);
         if (box && lit)
@@ -98,7 +91,6 @@ internal sealed class CheckFace : Widget
     }
 }
 
-// 押せるチェックボックス。押せる所 (hit) は絵より広く取れる。絵は押せる所の中で Align に寄せる
 internal sealed class CheckBox : Widget
 {
     private readonly Vector2 _hit;

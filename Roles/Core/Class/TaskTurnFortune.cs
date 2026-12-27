@@ -7,10 +7,6 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>
-/// 占い師系の「タスクターンで占う」。ペットでタスクモードと占いモードを切り替え、占いモードではキルボタンで相手を選び、
-/// 決めた時間だけ近くにいると役職が分かる。この設定が ON の間、その役職は本人の画面だけインポスターになれる役職になる
-/// </summary>
 public sealed class TaskTurnFortune
 {
     public sealed class Settings
@@ -36,7 +32,6 @@ public sealed class TaskTurnFortune
         return s;
     }
 
-    /// <summary>役職を配る前に、設定の値を役職の種類へ写す</summary>
     [Attributes.GameModuleInitializer]
     public static void ApplyAll()
     {
@@ -44,7 +39,6 @@ public sealed class TaskTurnFortune
         foreach (var s in allSettings) s.Info.IsDesyncImpostor = s.On;
     }
 
-    /// <summary>キルの判定より前に呼ぶ。占いモードでキルボタンを押した時は、キルにせず占いを始めて true を返す</summary>
     public static bool TryHandleKill(PlayerControl killer, PlayerControl target)
     {
         if (killer == null || !active.TryGetValue(killer.PlayerId, out var f) || f.role.IsGone || !f.On || f.TaskMode) return false;
@@ -65,7 +59,6 @@ public sealed class TaskTurnFortune
     public bool BlocksMeeting => settings.BlocksMeeting;
     public float Cooldown => settings.Cooldown.GetFloat();
     private PlayerControl Player => role.Player;
-    /// <summary>本人の画面の役職 (役職の CurrentSelfRole から返す)</summary>
     public RoleTypes? SelfRole => On ? TaskMode ? RoleTypes.Crewmate : RoleTypes.Impostor : null;
 
     public TaskTurnFortune(RoleBase role, Settings settings, Func<bool> canUse, Action<byte> onDivine)
@@ -88,7 +81,6 @@ public sealed class TaskTurnFortune
         if (Player != null && active.TryGetValue(Player.PlayerId, out var f) && f == this) active.Remove(Player.PlayerId);
         mask.Clear();
     }
-    /// <summary>ペットで、タスクモードと占いモードを切り替える</summary>
     public void Toggle()
     {
         if (!AmongUsClient.Instance.AmHost || !On || !Player.IsAlive() || GameStates.IsMeeting || !mask.TryToggle()) return;
@@ -128,7 +120,6 @@ public sealed class TaskTurnFortune
             Cancel();
             return;
         }
-        // 離れたら失敗 (イビルテラーと同じ)
         if (Vector2.Distance(Player.GetTruePosition(), target.GetTruePosition()) > settings.Distance.GetFloat())
         {
             Cancel();
@@ -147,7 +138,6 @@ public sealed class TaskTurnFortune
     public void OnReportDeadBody()
     {
         Cancel();
-        // 会議の後はタスクモードから (会議で本編の役職に戻る)
         TaskMode = true;
         mask.Clear();
     }

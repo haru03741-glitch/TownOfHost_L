@@ -8,7 +8,6 @@ namespace TownOfHostL.Roles.Impostor;
 
 public sealed class EarnestWolf : PortedRole, IImpostor, IUsePhantomButton
 {
-    //Memo:回数0時無限にする
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(EarnestWolf),
@@ -74,7 +73,6 @@ public sealed class EarnestWolf : PortedRole, IImpostor, IUsePhantomButton
     {
         var (killer, target) = info.AttemptTuple;
 
-        //falseだったとしても知らないねっ!
         if (OverKillMode)
         {
             count++;
@@ -87,8 +85,6 @@ public sealed class EarnestWolf : PortedRole, IImpostor, IUsePhantomButton
             if (info.IsCanKilling is false) return false;
             CustomRoleManager.CheckMurderInfos[info.AppearanceKiller.PlayerId] = info;
             Kill.Force(dummykiller, target);
-            // キルのモーションを出さない時は相手が自分をキルした形になるが、記録上は一途な狼がキルしたことにする
-            // (以前は「本当のキル者」まで相手自身になり、自分で自分を殺したように見えていた)
             if (dummykiller != killer) target.SetRealKiller(killer);
             OverKillMode = OptionOverKillCanCount.GetBool() is false;
             OverKillList.Add(target.PlayerId);

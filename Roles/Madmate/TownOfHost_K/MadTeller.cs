@@ -148,7 +148,7 @@ public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathRe
         if (chance <= collect || collect is 100)
         {
             Logger.Info($"Player: {Player.name},Target: {target.name}, count: {count}(成功)", "MadTeller");
-            var role = target.GetTellResults(Player); //結果を変更するかチェック
+            var role = target.GetTellResults(Player);
             var lasttext = role.IsImpostorTeam() ? "!" : "...";
             Utils.SendMessage(string.Format(GetString("Skill.Teller"), target.ColoredName(), srole ? "<b>" + GetString($"{role}").Color(Utils.GetRoleColor(role)) + "</b>" : GetString($"{role.GetCustomRoleTypes()}")) + lasttext + $"\n\n" + (onemeetingmaximum != 0 ? string.Format(GetString("RemainingOneMeetingCount"), Math.Min(onemeetingmaximum - MeetingUsedcount, Max - count)) : string.Format(GetString("RemainingCount"), Max - count) + (Votemode == AbilityVoteMode.SelfVote ? "\n\n" + GetString("VoteSkillFin") : "")), Player.PlayerId);
         }
@@ -167,7 +167,6 @@ public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathRe
 
         return true;
     }
-    // ===== タスクターンで占う(ペットでタスク/占いモード切替・キルボタンで相手を選んで近くにいる) =====
     static TaskTurnFortune.Settings TaskTurnSettings;
     readonly TaskTurnFortune taskTurn;
     public override RoleTypes? CurrentSelfRole => taskTurn.SelfRole;
@@ -183,6 +182,5 @@ public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathRe
     public override void AfterMeetingTasks() => taskTurn.AfterMeetingTasks();
     public override void OnFixedUpdate(PlayerControl player) => taskTurn.OnFixedUpdate();
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false) => taskTurn.GetMark(seer, seen ?? seer, isForMeeting);
-    // タスクターンで占う時は、シェリフと同じくクルーの視界にする
     public override void ApplyGameOptions(IGameOptions opt) { if (taskTurn.On) opt.SetVision(false); }
 }

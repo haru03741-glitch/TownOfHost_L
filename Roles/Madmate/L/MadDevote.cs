@@ -9,8 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドディヴォート: インポスターが見えない。キルボタンをインポスターに押すと、自分は自害し (死因 自殺)、相手のキルクールがずっと減る。
-// 相手には次の会議で「マッドディヴォートから捧げ物を貰いました」と知らせる。インポスター以外に押すと、自分のキルクールがずっと増える。
 public sealed class MadDevote : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -54,7 +52,6 @@ public sealed class MadDevote : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
     private static bool canSeeImpostor;
     private float penalty;
 
-    // 捧げ物で減ったキルクール (インポスターごと)
     private static readonly Dictionary<byte, float> Offerings = new();
     private static readonly HashSet<byte> ToNotify = new();
     [GameModuleInitializer]
@@ -122,7 +119,6 @@ public sealed class MadDevote : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         return false;
     }
 
-    /// <summary>捧げ物を貰ったインポスターのキルクールを減らす (ResetKillCooldown から呼ぶ)</summary>
     public static void AdjustKillCooldown(PlayerControl player)
     {
         if (player == null || !Offerings.TryGetValue(player.PlayerId, out var dec)) return;

@@ -44,7 +44,7 @@ public sealed class Pirate : RoleBase, IKiller
         CanMadmateBeGang = OptionCanMadmateBeGang.GetBool();
         CanNeutralBeGang = OptionCanNeutralBeGang.GetBool();
 
-        if (BuffAddonAssignTarget.GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget.GetValue() - 1]))//Random
+        if (BuffAddonAssignTarget.GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget.GetValue() - 1]))
         {
             grantAddonRole = RandomAddon();
             Logger.Info($"ランダム付与属性決定：{grantAddonRole}", "Pirate");
@@ -84,9 +84,7 @@ public sealed class Pirate : RoleBase, IKiller
     private static int TurnNumber;
     public static CustomRoles grantAddonRole = CustomRoles.NotAssigned;
 
-    // 選んだ属性は番号で保存されるので、hamo の属性は後ろに足す
     static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).OrderBy(RoleSet.IsHamoOnly).ToArray();
-    // 今の組の属性からくじで選ぶ。選んだ属性が今の組に無い時も同じ
     static CustomRoles RandomAddon()
     {
         var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
@@ -114,7 +112,6 @@ public sealed class Pirate : RoleBase, IKiller
     public PlayerControl Gang;
     bool isMadeGang = false;
 
-    // 試合を跨いで前の試合のインスタンスが残らないようにする
     public override void OnDestroy()
     {
         Pirates.Remove(this);
@@ -143,14 +140,12 @@ public sealed class Pirate : RoleBase, IKiller
 
         return GangTaskRate() >= 25;
     }
-    // 一味のタスクの進み (%)。タスクを持たない時は 0 で割らず、終えたものとして扱う
     int GangTaskRate()
     {
         var state = Gang.GetPlayerTaskState();
         return state.AllTasksCount <= 0 ? 100 : state.CompletedTasksCount * 100 / state.AllTasksCount;
     }
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(HasImpostorVision);
-    // 一味にできない相手への押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (isMadeGang) return true;
@@ -167,9 +162,6 @@ public sealed class Pirate : RoleBase, IKiller
     }
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // ガード持ちに関わらず能力発動する直接キル役職 (役職に関わらない守りは通らない)。
-        // それでも守護者などで守りの力が勝ったキルでは一味にしない (相手が死なないのに一味に数えてしまう)
-        // セージの守りのように、役職がキルを止めた (DoKill を下ろした) 時も一味にしない
         if (!info.IsCanKilling) return;
         if (isMadeGang) return;
 
@@ -201,8 +193,7 @@ public sealed class Pirate : RoleBase, IKiller
             {
                 target.RpcSetCustomRole(CustomRoles.Gang);
                 target.GetPlayerTaskState().CompletedTasksCount = 0;
-                target.Data.RpcSetTasks(Array.Empty<byte>()); //タスクを再配布
-                // 数は配り直した後のタスクで数える (前に数えると元の役職の共通タスクの分が残る)
+                target.Data.RpcSetTasks(Array.Empty<byte>());
                 target.GetPlayerTaskState().AllTasksCount = target.Data.Tasks.Count;
                 target.SyncSettings();
                 Utils.NotifyRoles();
@@ -214,7 +205,6 @@ public sealed class Pirate : RoleBase, IKiller
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (seer == Player && Gang == seen) return Utils.ColorString(RoleInfo.RoleColor, "▲");
 

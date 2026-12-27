@@ -106,7 +106,6 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
         if (tick < 1f) return;
         tick -= 1f;
 
-        // 視界に人がいるか (自分の視界の広さの中)
         var range = 5f * Main.NormalOptions.CrewLightMod;
         var seesSomeone = Main.AllAlivePlayerControls.Any(pc => !Is(pc)
             && Vector2.Distance(pc.transform.position, Player.transform.position) <= range
@@ -116,7 +115,6 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
         Player.MarkDirtySettings();
 
         var now = SideOf(ventCooldown);
-        // 第三陣営の時だけキルのボタンを出す (始まった時から第三陣営のこともあるので、陣営が変わらなくても見る)
         if (now == side && CanKill == killView) return;
         side = now;
         var wantKill = CanKill;
@@ -143,7 +141,6 @@ public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
         Player.MarkDirtySettings();
     }
 
-    // 妨害での勝ちにも付く。会議が 1 度も無いまま終わった時は、固まっていないので今の陣営で見る
     public bool CheckWin(ref CustomRoles winnerRole)
         => (metOnce ? fixedSide : side) switch
         {

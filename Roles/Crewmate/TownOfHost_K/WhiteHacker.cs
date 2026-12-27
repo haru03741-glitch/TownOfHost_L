@@ -113,7 +113,6 @@ public sealed class WhiteHacker : PortedRole
         targetId = 255;
     }
     public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __) => Useing = false;
-    // 表示系の関数群
     public override string GetSuffix(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
         if (targetId == byte.MaxValue) return "";
@@ -121,7 +120,6 @@ public sealed class WhiteHacker : PortedRole
         if (isForMeeting && targetId == seen.PlayerId && MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount))
         {
             var roomName = GetLastRoom(seen);
-            // 空のときにタグを付けると，suffixが空ではない判定となりなにもない3行目が表示される
             return roomName.Length == 0 ? "" : $"<size=1.5>{roomName}</size>";
         }
         return "";

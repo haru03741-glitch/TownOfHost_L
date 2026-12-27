@@ -63,8 +63,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
         turneat = 0;
 
-        // 食べた死体の一覧は全員の共有なので、ここでは消さない (試合の途中で誰かがこの役職になった時に、ほかの人が食べた死体が通報できるようになる)。試合の始めは Init が空にする
-
         Viperkilledplayers = new();
 
 
@@ -92,31 +90,31 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
     }
 
-    static OptionItem OptionAddWinEatCount; static int OptAddWinEatcount;//追加勝利に必要なつまみ数
+    static OptionItem OptionAddWinEatCount; static int OptAddWinEatcount;
 
-    static OptionItem OptionWinEatCount; static int OptWinEatcount; //勝利に必要なつまみ食い数
+    static OptionItem OptionWinEatCount; static int OptWinEatcount;
 
-    static OptionItem OptionEatShape; static bool OptEatShape;//つまみぐいしたらシェイプ出る
+    static OptionItem OptionEatShape; static bool OptEatShape;
 
-    static OptionItem OptionKillflashtaskcount; static int OptKillflashTaskcount;//キルフラ見えるタスク数
+    static OptionItem OptionKillflashtaskcount; static int OptKillflashTaskcount;
 
-    static OptionItem OptionOnikuArrowtskcount; static int OptOnikuArrowtaskcount;//矢印
+    static OptionItem OptionOnikuArrowtskcount; static int OptOnikuArrowtaskcount;
 
-    static OptionItem OptionCanUseVent;//ベント使えるか
+    static OptionItem OptionCanUseVent;
 
-    static OptionItem OptionVentCooldown; static float OptVentCooldown;//ベントクール
+    static OptionItem OptionVentCooldown; static float OptVentCooldown;
 
-    static OptionItem OptionVentIntime; static float OptVentInTime;//ベント最大
+    static OptionItem OptionVentIntime; static float OptVentInTime;
 
 
 
-    int EatCount;//食べたかず
+    int EatCount;
 
-    Dictionary<byte, Vector2> DiePlayerPos = new();//死体の矢印
+    Dictionary<byte, Vector2> DiePlayerPos = new();
 
-    Dictionary<byte, float> Viperkilledplayers = new();//とける予定の死体
+    Dictionary<byte, float> Viperkilledplayers = new();
 
-    static List<byte> staticEatedPlayers = new();//食べられたおにく
+    static List<byte> staticEatedPlayers = new();
 
     [Attributes.GameModuleInitializer]
 
@@ -237,7 +235,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
                 void Revert()
                 {
                     if (Player == null || !Player.IsAlive()) return;
-                    // 会議や追放の演出の間は変身の電文を送らず、明けてから戻す
                     if (GameStates.InMeetingWindow)
                     {
                         _ = new LateTask(Revert, 1f, "VultureShapeEnd");
@@ -298,19 +295,14 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
     {
 
-        //矢印の保存。万が一GetTruePositionがずれたことを考えてposで統一。
-
         var pos = info.AppearanceTarget.GetTruePosition();
 
-        // 生き返った人がまた死ぬと同じ番号が来るので、足すのではなく上書きする
         if (DiePlayerPos.TryGetValue(info.AppearanceTarget.PlayerId, out var oldPos)) GetArrow.Remove(Player.PlayerId, oldPos);
         DiePlayerPos[info.AppearanceTarget.PlayerId] = pos;
 
         GetArrow.Add(Player.PlayerId, pos);
 
-        // 見積もりは客へ送っている溶ける秒数と、キルの動きの分
         if (info.AppearanceKiller.Is(RoleTypes.Viper)) Viperkilledplayers[info.AppearanceTarget.PlayerId] = TownOfHostL.Modules.DissolveKill.ViperSeconds + TownOfHostL.Modules.DissolveKill.KillSettle;
-        // 生き返った人が別の死に方でもう一度死んだ時は、前の溶ける時間を残さない (残すと新しい死体を早く消す)
         else Viperkilledplayers.Remove(info.AppearanceTarget.PlayerId);
 
 
@@ -328,8 +320,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
         seen ??= seer;
 
-        //死亡済み or 会議中 or 他人にマークの場合は空
-
         if (!Player.IsAlive() || seer.PlayerId != seen.PlayerId) return "";
 
 
@@ -343,8 +333,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
             var str = $" <color={RoleInfo.RoleColorCode}>";
 
 
-
-            //事前に保存しておいた奴を出す
 
             foreach (var arrow in DiePlayerPos)
 
@@ -422,7 +410,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
 
 
-        // キーは死んだ人の PlayerId なので、0 からの添字ではなくキーで回す
         foreach (byte i in Viperkilledplayers.Keys.ToArray())
 
         {
@@ -445,7 +432,6 @@ public sealed class Vulture : RoleBase, IKillFlashSeeable, IAdditionalWinner
 
                     DiePlayerPos.Where(poss => poss.Key == i).Do(poss => GetArrow.Remove(Player.PlayerId, poss.Value));
 
-                    // 溶け切るまでの間に生き返った人は、消さない (生きている人のペットが外れ、次の死体が消し済みと扱われる)
                     if (PlayerState.GetByPlayerId(i)?.IsDead != true) continue;
                     EraseEatenBody(i);
 

@@ -33,10 +33,8 @@ public sealed class Zombie : RoleBase
         );
 
     static OptionItem OptionCanVent;
-    /// <summary>勝つのに要る、ゾンビがキルされた (感染させた) 回数。0 なら数えない</summary>
     static OptionItem OptionNeedKilledCount;
     static readonly HashSet<byte> PendingInfectionTargets = new();
-    // この試合でゾンビがキルされて感染させた回数 (会議中に預けた分は会議の後に数える)
     static int infectedCount;
     enum OptionName { ZombieNeedKilledCount }
 
@@ -155,7 +153,6 @@ public sealed class Zombie : RoleBase
 
         if (winner is not CustomWinner.Crewmate) return false;
         if (HasAliveKillerSide()) return false;
-        // ゾンビがキルされた回数が足りなければ乗っ取らない
         if (infectedCount < (OptionNeedKilledCount?.GetInt() ?? 0)) return false;
 
         var aliveZombies = AllAlivePlayerControls

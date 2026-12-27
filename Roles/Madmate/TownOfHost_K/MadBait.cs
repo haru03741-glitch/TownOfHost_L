@@ -73,13 +73,12 @@ public sealed class MadBait : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
         var killerrole = killer.GetCustomRole();
         if (!target.Is(CustomRoles.MadBait) || info.IsSuicide) return;
 
-        //インポスター以外のキル
         if (!killerrole.IsImpostor() || killerrole == CustomRoles.WolfBoy)
         {
             After(() =>
                 ReportDeadBodyPatch.ExReportDeadBody(Player, target.Data)
                 , 0.15f + OptionReportDelay.GetFloat() + tien, "MadBait Self Report");
-        }//インポスターのキル
+        }
         else if (RandomRepo.GetBool())
         {
             var nise = Main.AllAlivePlayerControls.Where(x => !x.GetCustomRole().IsImpostor() && !x.Is(CustomRoles.WolfBoy)).ToArray();

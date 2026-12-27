@@ -10,9 +10,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// 毎フレームの重さを測る (デバッグ版だけ)。DevBridge の `perf start` / `perf stop` で使う。
-// Update・FixedUpdate・LateUpdate などに当てた TOHL のパッチ (前・後) の 1 つずつへ、さらに時間と確保量を数えるパッチを当てる。
-// フレームの時間は DevBridge.Prefix から毎フレーム Tick を呼んで数える。
 static class PerfProbe
 {
     sealed class Stat { public string Name; public long Calls, Ticks, Bytes; }

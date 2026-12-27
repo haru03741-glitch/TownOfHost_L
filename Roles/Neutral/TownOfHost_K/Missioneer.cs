@@ -121,7 +121,7 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
     public override bool CanTask() => !(NowMission is not MissionList.Non && (int)NowMission < 10);
     public override RoleTypes? AfterMeetingRole => NowMission is not MissionList.Non && (int)NowMission < 10 ? RoleTypes.Impostor : RoleTypes.Engineer;
     bool IKiller.CanKill => NowMission is not MissionList.Non && (int)NowMission < 10;
-    public bool CanUseKillButton() => NowMission is not MissionList.Non && (int)NowMission < 10;         //↓こうしないとエンジニアベントが弾かれる
+    public bool CanUseKillButton() => NowMission is not MissionList.Non && (int)NowMission < 10;
     public bool CanUseImpostorVentButton() => (NowMission is not MissionList.Non && (int)NowMission < 10) || !Player.IsModClient();
     public override bool CanUseAbilityButton() => !(NowMission is not MissionList.Non && (int)NowMission < 10) || NowMission is MissionList.Non;
     public bool CanUseSabotageButton() => false;
@@ -202,7 +202,7 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
 
             if (NowMission is MissionList.MorePlayer)
             {
-                if (NeerPlayers.Count > 3)//コード上は自身も含まれるので3
+                if (NeerPlayers.Count > 3)
                 {
                     ComplateMission();
                 }
@@ -359,17 +359,17 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
         var nowlv = 0;
         var lv = 0;
         var category = 0;
-        if (mission < MissionList.GoRoom)//キル系統
+        if (mission < MissionList.GoRoom)
         {
             category += killpoint;
             lv = (int)mission;
         }
-        else if (mission < MissionList.Task)//移動系
+        else if (mission < MissionList.Task)
         {
             category += movepoint;
             lv = (int)mission - 10;
         }
-        else //タスク系
+        else
         {
             category += taskpoint;
             lv = (int)mission - 20;
@@ -388,21 +388,19 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
     void ComplateMission()
     {
         if (AmongUsClient.Instance.AmHost is false) return;
-        //ポイント追加
         var getpoint = GetPoint(NowMission).All;
         Logger.Info($"ComplateMisson:{NowPoint + getpoint} ({NowPoint} + {getpoint}) / {NowMission}", "Missioneer");
         NowPoint += getpoint;
 
         Utils.AddGameLog("Missioneer", string.Format(GetString("MissioneerAddpoint"), getpoint, NowPoint, Player.Data.ColoredName()));
-        //勝利条件チェック
-        if (WinAssignmentpoint <= NowPoint && WinAssignmentpoint is not 0)//単独
+        if (WinAssignmentpoint <= NowPoint && WinAssignmentpoint is not 0)
         {
             if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Missioneer, Player.PlayerId, true))
             {
                 CustomWinnerHolder.NeutralWinnerIds.Add(Player.PlayerId);
             }
         }
-        if (AddWinAssignmentpoint <= NowPoint && WinAssignmentpoint is not 0)//追加
+        if (AddWinAssignmentpoint <= NowPoint && WinAssignmentpoint is not 0)
         {
             AddWin = true;
         }
@@ -411,7 +409,6 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
             Player.RpcSetRoleDesync(RoleTypes.Engineer, Player.GetClientId());
         }
 
-        //リセット処理
         NowMission = MissionList.Non;
 
         if (ventpos.ventpos != Vector3.zero)

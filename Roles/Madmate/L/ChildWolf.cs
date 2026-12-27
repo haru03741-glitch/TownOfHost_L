@@ -10,9 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// 子狼: 親狼と組みで出るマッドメイト (ふつうには出ない)。親狼とお互いに見える。
-// 親狼が死んだターンの会議の後にタスクが配られ、全部終えるとキルの能力を得る (インポスターも含め誰でもキルできる)。
-// 親狼が決めた回数子育てしないまま死んだ時は、キルの能力を得られない。
 public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -52,12 +49,10 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         ChildWolfKillCount,
     }
 
-    // タスクを配られた子狼 (配られるまではタスクを持たない)
     private static readonly System.Collections.Generic.HashSet<byte> GrowingIds = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => GrowingIds.Clear();
 
-    // 親狼が死んで、次の会議の後にタスクを配る
     private bool parentDied;
     private bool growing;
     private bool canKill;
@@ -108,7 +103,6 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         ParentGone(parent.Raised, "親狼が死んだ");
     }
 
-    /// <summary>組の親狼がいなくなった (死んだ・役職が外れた)。次の会議の後から育ち始める</summary>
     public void ParentGone(int raised, string why)
     {
         if (!AmongUsClient.Instance.AmHost || parentDied) return;
@@ -130,7 +124,6 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
             Awaken();
             return;
         }
-        // タスクを配る (RpcSetTasks で、役職のタスク数で配り直される)
         var state = MyTaskState;
         var (_, l, s) = TaskData;
         state.AllTasksCount = l + s;
@@ -146,7 +139,6 @@ public sealed class ChildWolf : RoleBase, IKiller, IKillFlashSeeable, IDeathReas
         return true;
     }
 
-    // 会議明けに (タスク 0 で) キルの能力を得た時のキルクールは、湧いた後に入れる (追放の演出の前に入れても、演出の後に戻る)
     public override void OnSpawn(bool initialState = false)
     {
         if (!cooldownOnSpawn) return;

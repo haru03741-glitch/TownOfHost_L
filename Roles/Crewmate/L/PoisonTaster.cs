@@ -7,9 +7,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 毒見役: 体に毒を持つクルー。自分をキルした人と、自分の死体を食べた人 (エボルバー) に、少し後で毒が回る。
-// 毒が回ると、その場で毒と血しぶきが出て、しばらく動けず通報もできない (血は止まるまで何度か出る)。
-// 毒が回る前に会議になったら、会議の後のタスクの始めに回る。
 public sealed class PoisonTaster : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -45,11 +42,8 @@ public sealed class PoisonTaster : RoleBase
         OptionOnEat = BooleanOptionItem.Create(RoleInfo, OptionName.PoisonTasterOnEat, true, false);
     }
 
-    // 毒を盛った組 (毒見役, 相手)。キルして食べても 1 回だけ回す
     private static readonly HashSet<(byte, byte)> poisoned = new();
-    // 会議で止まった毒 (会議の後に回す): 相手 → 毒見役
     private static readonly Dictionary<byte, byte> waiting = new();
-    // 毒が回っている人 (止めている間)
     private static readonly Dictionary<byte, float> frozenUntil = new();
 
     [GameModuleInitializer]
@@ -66,7 +60,6 @@ public sealed class PoisonTaster : RoleBase
         Poison(Player.PlayerId, info.AttemptKiller);
     }
 
-    /// <summary>エボルバーが死体を食べ終えた時に呼ぶ。食べたのが毒見役の死体なら、食べた人に毒を回す</summary>
     public static void OnEaten(byte bodyId, PlayerControl eater)
     {
         if (!AmongUsClient.Instance.AmHost || eater == null || !OnEat) return;
@@ -88,7 +81,6 @@ public sealed class PoisonTaster : RoleBase
     {
         var target = Utils.GetPlayerById(targetId);
         if (target == null || !target.IsAlive() || GameStates.IsLobby) return;
-        // 会議中や追放の画面の間は、会議の後に回す
         if (!GameStates.IsInTask || GameStates.IsMeeting || ExileController.Instance) { waiting[targetId] = tasterId; return; }
 
         string key = $"PoisonTaster{tasterId}";
@@ -113,7 +105,6 @@ public sealed class PoisonTaster : RoleBase
         }, FreezeTime, "PoisonTaster Freeze");
     }
 
-    // 止まっている間、血しぶきを何度か出す (最初は毒もまぜる)
     private static void Bleed(byte targetId, float until, bool first = true)
     {
         var pc = Utils.GetPlayerById(targetId);
@@ -124,7 +115,6 @@ public sealed class PoisonTaster : RoleBase
             _ = new LateTask(() => Bleed(targetId, until, false), 3f, "PoisonTaster Bleed");
     }
 
-    /// <summary>会議が明けた時に 1 回呼ぶ (Utils.AfterMeetingTasks)。会議で止まっていた毒を回す (毒見役が死んでいても回す)</summary>
     public static void AfterMeeting()
     {
         if (waiting.Count == 0) return;

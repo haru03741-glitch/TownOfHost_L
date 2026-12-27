@@ -6,18 +6,12 @@ namespace TownOfHostL
     public class IntegerOptionItem : OptionItem
     {
         public IntegerValueRule Rule;
-        /// <summary>0〜560・∞ の目盛りに替える前の目盛り。前の版の保存を読む時に、値を今の目盛りへ読み替える</summary>
         public IntegerValueRule LegacyRule;
 
-        /// <summary>数の設定 (秒・回数・個数・票・ターン・日) を 0〜560・∞ の目盛りにできるか (負の値・560 より大きい範囲の物はそのまま)</summary>
         internal bool CanRetime => ValueFormat is OptionFormat.Seconds or OptionFormat.Times or OptionFormat.Pieces or OptionFormat.Votes or OptionFormat.Turns or OptionFormat.day
             && LegacyRule == null && Rule is not CountValueRule && Rule.MinValue >= 0 && Rule.MaxValue <= CountValueRule.Top;
 
         private bool keepsRule;
-        /// <summary>
-        /// 目盛りを 0〜560・∞ に広げず、作った時の範囲に留める。0 や ∞ では動かない数 (花火の所持数など) と、配るタスクの数に付ける
-        /// (本編はタスクの数を 1 バイトで送るので、255 を超えるとクライアントが後ろの中身をずれて読む)
-        /// </summary>
         internal IntegerOptionItem KeepRule()
         {
             keepsRule = true;

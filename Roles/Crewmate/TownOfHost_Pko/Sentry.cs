@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>ペットで決めた場所を、もう一度ペットを撫でて見に行く。ほかの人には元の場所に立って見える</summary>
 public sealed class Sentry : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -42,7 +41,6 @@ public sealed class Sentry : PortedRole
     float cooldown;
     int shownCooldown = -1;
     Vector2? mark;
-    /// <summary>見に行っている間の、体がある場所</summary>
     Vector2? body;
     float watchLeft;
 
@@ -80,7 +78,6 @@ public sealed class Sentry : PortedRole
     void OnPet()
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || body != null || cooldown > 0f || usesLeft <= 0 || !HasTasks) return;
-        // はしご・ジップラインの途中は、動かすと戻れなくなる
         if (Player.onLadder || Player.inMovingPlat || Player.walkingToVent || Player.inVent) return;
         if (mark == null)
         {
@@ -96,12 +93,10 @@ public sealed class Sentry : PortedRole
         Player.MarkDirtySettings();
         var goal = mark.Value;
         mark = null;
-        // 止まった速さが客に届いてから飛ばす (歩いたまま飛ぶと、飛んだ先の位置がほかの人へ流れ続ける)
         After(() =>
         {
             if (body == null) return;
             Player.ShowAt(Player, goal);
-            // 客の画面で動いた分がほかの人へ届くので、元の場所へ戻して見せる
             HoldBody(0.3f);
             HoldBody(1f);
         }, 0.5f, "Sentry.Watch", LateTaskUntil.Death | LateTaskUntil.Meeting);
@@ -125,7 +120,6 @@ public sealed class Sentry : PortedRole
         Utils.NotifyRoles(SpecifySeer: Player);
     }
     public override void OnDestroy() => Holdings.RemoveSpeed(Player.PlayerId, FreezeKey);
-    // 見に行っている先の死体は通報できない (体は元の場所にある)
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reason) => body != null && Is(reporter);
 
     protected override void OnTick(float seconds)

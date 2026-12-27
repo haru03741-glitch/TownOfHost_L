@@ -61,10 +61,10 @@ public sealed class PhantomThief : PortedRole, IKiller, IKillFlashSeeable, IRoom
     }
     enum Notice
     {
-        NoticeNone, //なし
-        NoticeTeam,//陣営のみ
-        NoticePlayer,//個人
-        NoticeRole//対象の役職
+        NoticeNone,
+        NoticeTeam,
+        NoticePlayer,
+        NoticeRole
     }
     private static void SetupOptionItem()
     {
@@ -217,7 +217,6 @@ public sealed class PhantomThief : PortedRole, IKiller, IKillFlashSeeable, IRoom
 
         return "";
     }
-    // 部屋タスク↓
     int? IRoomTasker.GetMaxTaskCount() => null;
     bool IRoomTasker.IsAssignRoomTask() => IsStolen is false && IsAssignRoomtask && Player.IsAlive();
     void IRoomTasker.ChangeRoom(PlainShipRoom TaskRoom) { }
@@ -246,7 +245,7 @@ public sealed class PhantomThief : PortedRole, IKiller, IKillFlashSeeable, IRoom
             var winner = (CustomWinner)Targetrole;
             if (Targetrole.IsImpostor())
             {
-                winner = CustomWinner.Impostor;//マッドメイトは追加勝利的な判定?
+                winner = CustomWinner.Impostor;
             }
             else
                 if (Targetrole.IsCrewmate())
@@ -259,9 +258,8 @@ public sealed class PhantomThief : PortedRole, IKiller, IKillFlashSeeable, IRoom
             }
 
             if (Targetrole != targetrole && Targetrole != CustomRoles.NotAssigned) targetrole = Targetrole;
-            if (OptionSoloWin.GetBool() && CustomWinnerHolder.WinnerTeam == winner)//単独勝利かつ、相手が単独勝利
+            if (OptionSoloWin.GetBool() && CustomWinnerHolder.WinnerTeam == winner)
             {
-                //ラバーズ等、自身も勝利していたら除外
                 if (CustomWinnerHolder.WinnerIds.Contains(Player.PlayerId)) return false;
                 if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.PhantomThief, Player.PlayerId, true))
                 {

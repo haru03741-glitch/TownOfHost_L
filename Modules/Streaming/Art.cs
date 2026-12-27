@@ -6,18 +6,12 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 配信の重ね表示の部品。どれも HUD の層 (5) に置き、重なりは sortingOrder で決める。
-/// 座標と大きさは <see cref="HudSpace"/> の根の中の画素で渡す (色は SpriteRenderer.color で塗るので、絵は白い物を使い回す)。
-/// </summary>
 static class Art
 {
     static Sprite white, glow;
 
-    /// <summary>白い四角 (大きさ 1 で 1 画素)</summary>
     public static Sprite WhiteSprite => white != null ? white : white = Bake(4, (_, _) => 1f, 4f);
 
-    /// <summary>光の輪 (中心が明るく外へ薄れる・大きさ 1 で 1 画素)</summary>
     public static Sprite GlowSprite => glow != null ? glow : glow = Bake(64, (x, y) =>
     {
         float dx = (x - 31.5f) / 32f, dy = (y - 31.5f) / 32f;
@@ -39,7 +33,6 @@ static class Art
         return sp;
     }
 
-    /// <summary>中心 (x,y)・大きさ (w,h) の四角</summary>
     public static SpriteRenderer Quad(Transform parent, Color color, float x, float y, float w, float h, int order)
     {
         var go = new GameObject("Quad") { layer = 5 };
@@ -53,17 +46,14 @@ static class Art
         return sr;
     }
 
-    /// <summary>中心 (x,y)・大きさ (w,h)・角の半径 radius の角丸の板 (9 分割で伸ばす)</summary>
     public static SpriteRenderer Panel(Transform parent, float radius, Color color, float x, float y, float w, float h, int order)
     {
-        // 半径は 1 画素刻み (大きさを変えている間に、少しずつ違う絵が溜まらないように)
         var sr = MenuArt.Panel(parent, "Panel", Mathf.Max(1f, Mathf.Round(radius)), new Vector2(w, h), new Vector3(x, y, 0f), color, null);
         sr.gameObject.layer = 5;
         sr.sortingOrder = order;
         return sr;
     }
 
-    /// <summary>文字。size は字の大きさ (画素)。本編の文字の元が無い時は null</summary>
     public static TextMeshPro Text(Transform parent, string name, float size, Color color, TextAlignmentOptions align, int order)
     {
         TextMeshPro t;
@@ -97,7 +87,6 @@ static class Art
     public static string Hex(Color c) => ViewerLook.Hex(c);
 }
 
-/// <summary>コメントが来た合図の「ピコッ」(その場で作る短い音)</summary>
 static class StreamSound
 {
     static AudioClip pico;
@@ -123,7 +112,6 @@ static class StreamSound
         for (var i = 0; i < n; i++)
         {
             var t = i / (float)rate;
-            // 高めの音から少し上がる短い音。頭は 3 ms で立ち上げ、後は早めに消す
             var f = 1320f + 900f * t / length;
             var env = Mathf.Min(1f, t / 0.003f) * Mathf.Exp(-t * 38f);
             data[i] = Mathf.Sin(2f * Mathf.PI * f * t) * env * 0.6f;
@@ -135,10 +123,6 @@ static class StreamSound
     }
 }
 
-/// <summary>
-/// 毎フレーム通る所の計算。UnityEngine の Mathf・Quaternion.Euler・Vector3 などの作成は interop 越しに本編を呼び、
-/// 値を返すたびに il2cpp の側で箱詰めの確保が起きるので、ここでは .NET の側だけで計算する
-/// </summary>
 static class Fx
 {
     public const float PI = MathF.PI;
@@ -164,7 +148,6 @@ static class Fx
     public static float Value => (float)rng.NextDouble();
 }
 
-/// <summary>画面の画素の四角 (左下・幅・高さ)。UnityEngine.Rect の値の読み出しは本編を呼ぶので、毎フレーム使う所はこちら</summary>
 readonly struct Area
 {
     public readonly float X, Y, W, H;

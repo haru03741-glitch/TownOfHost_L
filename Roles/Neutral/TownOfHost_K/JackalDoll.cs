@@ -24,7 +24,6 @@ public sealed class JackalDoll : PortedRole
                 assignInfo: new RoleAssignInfo(CustomRoles.Jackaldoll, CustomRoleTypes.Neutral)
                 {
                     AssignCountRule = new(0, 15, 1),
-                    // 通常配役は，ジャッカルが存在する場合のみ排出する
                     IsInitiallyAssignableCallBack = () =>
                     {
                         var restrict = OptionOnlyWithJackal?.GetBool() ?? false;
@@ -54,7 +53,6 @@ public sealed class JackalDoll : PortedRole
         BossAndSidekicks.Clear();
         ExiledPlayerInfo = null;
     }
-    // 昇格は次のフレームなので、その間に試合の終わりが決まらないよう、親が死んだ時すぐに数え方だけ替える
     void OnPlayerDeadOthers(byte playerId, CustomDeathReason reason)
     {
         if (Player.IsAlive() && BossAndSidekicks.TryGetValue(Player.PlayerId, out var data) && data.Owner == playerId) MyState.SetCountType(CountTypes.Jackal);
@@ -83,11 +81,6 @@ public sealed class JackalDoll : PortedRole
         ChangeRole,
     };
     public static int NowSideKickCount;
-    /// <summary>
-    /// key→Sidekick
-    /// Va→Owner
-    /// </summary>
-    /// <returns></returns>
     public static Dictionary<byte, (byte Owner, CustomRoles Ownerrole)> BossAndSidekicks = new();
     public static readonly CustomRoles[] ChangeRoles =
     {
@@ -100,12 +93,10 @@ public sealed class JackalDoll : PortedRole
         || (CustomRoles.JackalMafia.IsEnable() && JackalMafia.OptionCanMakeSidekick.GetBool())
         || (CustomRoles.JackalWolf.IsEnable() && JackalWolf.OptionHaveRole.GetRole().CanMakeMadmate()))
         {
-            // 0%以上なら確認する。
             if (Options.GetRoleChance(CustomRoles.Jackaldoll) > 0)
             {
                 return OptionSideKickMaxmim.GetInt();
             }
-            // 0%でサイドキックあり得るなら1は返してあげる。
             return 1;
         }
         else return 0;
@@ -257,7 +248,6 @@ public sealed class JackalDoll : PortedRole
                 NameColorManager.Add(doll.PlayerId, jackals.PlayerId, Utils.GetRoleColorCode(CustomRoles.Jackaldoll));
             }
         }
-        //どっちにしろ更新を
         Utils.NotifyRoles();
     }
     public override bool VotingResults(ref NetworkedPlayerInfo Exiled, ref bool IsTie, Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool ClearAndExile)
@@ -269,7 +259,7 @@ public sealed class JackalDoll : PortedRole
     {
         var (killer, target) = info.AppearanceTuple;
         if (BossAndSidekicks.TryGetValue(target.PlayerId, out var data))
-        {//サイドキックされて親分に殺されそうとか言う事になるとキルガード
+        {
             if (data.Owner == killer.PlayerId)
             {
                 info.CanKill = false;
@@ -293,7 +283,6 @@ public sealed class JackalDoll : PortedRole
             switch ((Diemode)OptionJackaldieMode.GetValue())
             {
                 case Diemode.FollowingSuicide:
-                    //ガードなどは無視
                     _ = new LateTask(() =>
                     {
                         PlayerState.GetByPlayerId(Jd.PlayerId).DeathReason = CustomDeathReason.FollowingSuicide;

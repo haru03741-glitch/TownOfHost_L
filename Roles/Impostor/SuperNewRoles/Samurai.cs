@@ -49,7 +49,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         : base(RoleInfo, player)
     {
         CanUse = true;
-        // 斬った時の演出は名前の下の行に出す (ダミーを使わない)。演出の間だけ、全員の画面の他人の名前を組み直す
         Holdings.Subscribe(CustomRoleManager.SuffixOthers, SlashSuffix);
         Holdings.Subscribe(CustomRoleManager.EveryoneNeedsSeenNamesOthers, AnySlashing);
     }
@@ -77,7 +76,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        // 使い切った後は押せるボタンを残さない (1 試合に 1 回)
         AURoleOptions.PhantomCooldown = CanUse ? AbilityCooldown : 200f;
     }
 
@@ -143,7 +141,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
     {
         if (!Player.IsAlive()) return;
 
-        // 戻しは予算で取りやめない (取りやめると斬った先に取り残される)
         Player.RpcSnapTo(origin, force: true);
         _ = After(() =>
         {
@@ -182,7 +179,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         seen ??= seer;
         if (isForMeeting) return "";
         if (seer.PlayerId != Player.PlayerId || seen.PlayerId != Player.PlayerId || !Player.IsAlive()) return "";
-        // 必殺技は 1 試合に 1 回。使った後は案内を出さない
         if (!CanUse) return "";
 
         if (HidesUsage(isForHud)) return "";
@@ -190,9 +186,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         return $"<size=50%>{GetString("SamuraiLowerText")}</size>";
     }
 
-    // ---- 斬った時の演出 (名前の下の行) ----
-    // 白い一閃 → 赤い「斬」と太刀筋 → 薄れる → 消す。名前の書き換えは消す分を入れて 4 回だけ
-    // 演出の中のサムライ (番号 → 今のコマ・左向きか)。コマ -1 は「消した名前を送る間」で、送り終えたら外す
     static readonly Dictionary<byte, (int frame, bool left)> slashing = new();
     static readonly float[] FrameAt = { 0f, 0.12f, 0.4f, 0.75f };
     const float ForgetAfter = 0.4f;
@@ -216,7 +209,6 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
             if (i == 0) Show();
             else _ = After(Show, FrameAt[i], "SamuraiSlashFx", LateTaskUntil.Death);
         }
-        // 途中で死ぬと消すコマ (-1) が走らないので、死んでいたらここで外して名前を戻す
         _ = After(() =>
         {
             if (!slashing.TryGetValue(id, out var s)) return;
@@ -236,14 +228,11 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
         return SlashArt(s.frame, s.left);
     }
 
-    // 体の前に出すため、見える部分と同じ幅の透明な字を反対側に置く (名前は真ん中そろえなので、見える部分が体の前にずれる)
     static string Front(string visible, string pad, bool left)
         => left ? visible + "<alpha=#00>" + pad + "<alpha=#FF>" : "<alpha=#00>" + pad + "<alpha=#FF>" + visible;
 
-    // 太刀筋は、ふちの無いフォントの丸 (•) を横に引き伸ばした、両端が細くなる線。文字は「斬」。体の高さまで下げて重ねる
     static string SlashArt(int frame, bool left)
     {
-        // thickness は線の太さ、length は長さ (マス)。文字の大きさ 1 の 1em は 0.07 マス、丸は 0.26em で真ん中は 0.276em 上
         string Streak(float thickness, float length, string color)
         {
             float size = thickness / 0.26f / 0.07f;
@@ -255,14 +244,10 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
             => $"<size={size}><voffset={drop}em>" + Front($"<color={color}>斬</color>", "斬", left) + "</voffset></size>";
         var layers = frame switch
         {
-            // 抜いた瞬間の白い一閃 (細く・短く)
             0 => new[] { Streak(0.06f, 1.2f, "#FFF") },
-            // 赤い太刀筋に白い芯を重ね、前に大きな「斬」
             1 => new[] { Streak(0.13f, 1.7f, "#F22"), Streak(0.05f, 1.6f, "#FFF"), Kanji(7f, -0.85f, "#D00000") },
             _ => new[] { Streak(0.11f, 1.7f, "#F225"), Kanji(7f, -0.85f, "#D0000080") },
         };
-        // 名前は、字の行の並び (行の数・最後の行の大きさ) で上下の真ん中に置かれる。絵の行を足すと名前が動き、役職名などと重なるので、
-        // ごく小さい透明な行の後で行の高さを 0 にして絵を同じ高さに重ね、最後も小さい透明な行で閉じる (名前はほとんど動かない)
         return "<size=0.1><alpha=#00>.<alpha=#FF></size><line-height=0>\n"
             + string.Join("\n", layers)
             + "\n<size=1><alpha=#00>.<alpha=#FF></size></line-height>";

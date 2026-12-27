@@ -57,7 +57,6 @@ public sealed class MadWorker : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         AURoleOptions.EngineerCooldown = ventCooldown;
         AURoleOptions.EngineerInVentMaxTime = 0;
     }
-    // タスクを全部終えたら (死んでいなければ) インポスター陣営の勝ち
     public override bool OnCompleteTask()
     {
         if (IsTaskFinished && !(CannotWinAtDeath && !Player.IsAlive()))

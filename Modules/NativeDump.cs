@@ -8,7 +8,6 @@ using System.Text;
 
 namespace TownOfHostL.Modules;
 
-// 試験用 (コミットしない): 本編の関数の機械語と、番地→名前の表、項目の位置を書き出す
 static class NativeDump
 {
     public static string Run(string dir)
@@ -48,7 +47,6 @@ static class NativeDump
         }
         File.WriteAllText(Path.Combine(dir, "methods.txt"), map.ToString());
         File.WriteAllText(Path.Combine(dir, "fields.txt"), fields.ToString());
-        // GameAssembly の先頭と、関数の中身を読むための写し (先頭から 0x6000000 まで・足りなければ短く)
         var ga = System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>().First(m => m.ModuleName == "GameAssembly.dll");
         File.WriteAllText(Path.Combine(dir, "base.txt"), ga.BaseAddress.ToInt64().ToString("X") + " " + ga.ModuleMemorySize.ToString("X"));
         var bytes = new byte[ga.ModuleMemorySize];

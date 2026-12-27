@@ -78,7 +78,6 @@ public sealed class Yandere : RoleBase, IKiller
     }
 
     public float CalculateKillCooldown() => killCooldown;
-    // 想い人が死んだ (抜けた) 後は、邪魔者がいなくてもキルできる
     private bool FreeToKill => OptionKillAfterBelovedDeath.GetBool() && (Beloved == null || !Beloved.IsAlive());
     public bool CanUseKillButton() => Player.IsAlive() && (interlopers.Count > 0 || FreeToKill);
     public bool CanUseSabotageButton() => canSabotage;
@@ -91,7 +90,6 @@ public sealed class Yandere : RoleBase, IKiller
     {
         var target = info.AttemptTarget;
         if (FreeToKill) return;
-        // 想い人はキルできない。邪魔者がいない時もキルできない
         if (Beloved != null && target.PlayerId == Beloved.PlayerId || interlopers.Count == 0)
         {
             info.DoKill = false;
@@ -173,7 +171,6 @@ public sealed class Yandere : RoleBase, IKiller
             if (beloved != null && beloved.IsAlive())
                 wins = alive.Count == 2 && alive.Any(p => p.PlayerId == beloved.PlayerId);
             else
-                // 残りがクルー側 1 人だけになると、数の判定 (ヤンデレはインポスターに数える) で試合が終わるので、そこで勝ちにする
                 wins = alive.Count == 1 || (alive.Count == 2 && CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor
                     && alive.All(p => p.PlayerId == pc.PlayerId || p.GetCountTypes() == CountTypes.Crew));
             if (!wins)

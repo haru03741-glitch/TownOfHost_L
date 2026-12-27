@@ -86,7 +86,6 @@ internal static class TohlSpawnEditor
     {
         result = spawn;
         if (!ShipStatus.Instance) return true;
-        // 覚えた「歩いて行ける所」の表があれば、それだけで決める (壁と壁の間のすき間・閉じた所を避け、物理の当たりを何百回も引かない)
         if (SpawnMask.TryNearest(spawn, SnapRadius, out var near, p => !WallBetween(spawn, p)))
         {
             result = near;
@@ -94,8 +93,6 @@ internal static class TohlSpawnEditor
         }
         if (SpawnMask.HasCurrent) return false;
         if (CanStand(spawn) && SpawnMask.AllowsShip(spawn)) return true;
-        // まず壁を越えずに行ける所を探す (壁の向こうの別の部屋や、壁の中の狭いすき間へ飛ばないように)。
-        // 見つからない時だけ壁越しも許す (置いた点が壁の中そのものの時など)
         for (int pass = 0; pass < 2; pass++)
         {
             for (float r = SnapStep; r <= SnapRadius; r += SnapStep)
@@ -107,7 +104,6 @@ internal static class TohlSpawnEditor
                     var p = spawn + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                     if (!CanStand(p) || !SpawnMask.AllowsShip(p)) continue;
                     if (pass == 0 && WallBetween(spawn, p)) continue;
-                    // 周りにも少し余裕がある所だけ (ふちぎりぎりだと動けず埋まったように見える)
                     if (pass == 0 && !HasRoom(p)) continue;
                     result = p;
                     return true;
@@ -127,7 +123,6 @@ internal static class TohlSpawnEditor
         catch { return false; }
     }
 
-    // 上下左右の少し先にも立てるか (動き出せる広さがあるか)
     static bool HasRoom(Vector2 p)
     {
         const float d = 0.3f;
@@ -139,7 +134,6 @@ internal static class TohlSpawnEditor
         return ok >= 2;
     }
 
-    // トリガーも集まる (Android はトリガーを数えない設定にできない) ので、余裕を持たせる
     private static readonly Collider2D[] wallBuffer = new Collider2D[32];
 
     internal static bool CanStand(Vector2 spawn)

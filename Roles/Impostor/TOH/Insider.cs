@@ -79,8 +79,8 @@ namespace TownOfHostL.Roles.Impostor
         private bool KnowDeadRole(PlayerControl target)
             => IsAbilityAvailable(target)
             && !target.IsAlive()
-            && (canSeeAllGhostsRoles //全員見える
-            || target.GetRealKiller() == Player); //自分でキルした相手
+            && (canSeeAllGhostsRoles
+            || target.GetRealKiller() == Player);
         private bool KnowTargetRole(PlayerControl target)
             => KnowDeadRole(target) || KnowAllyRole(target);
 
@@ -99,7 +99,6 @@ namespace TownOfHostL.Roles.Impostor
         }
         public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
         {
-            //seenが省略の場合seer
             seen ??= seer;
             var mark = new StringBuilder(50);
 

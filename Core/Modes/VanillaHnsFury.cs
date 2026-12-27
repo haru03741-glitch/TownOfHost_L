@@ -9,17 +9,10 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼの「鬼の本気」。鬼がペットをかわいがると、1 試合に 1 回だけ、その鬼の画面だけが後半戦になる
-/// (隠れる側の位置の印とマップが出て、足が後半戦の速さになる)。代わりに残り時間が減る。
-/// 後半戦かどうかは客の手元の残り時間で決まるので、その鬼にだけ「残り 0」を送る。その間は全員宛ての時計を止め、1 人ずつ送り分ける。
-/// 切れた後は時計を戻す。赤い画面は客の手元に残り、戻せない。
-/// </summary>
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsFury
 {
     private const float SendInterval = 1f;
-    // 本気でない人の時計は手元でも進むので、ずれを直す程度に送る
     private const float OthersInterval = 4f;
 
     private static readonly HashSet<byte> used = new();
@@ -35,14 +28,12 @@ public static class VanillaHnsFury
         until.Clear();
     }
 
-    /// <summary>ペットをかわいがった時 (ホストのみ)。</summary>
     internal static void OnPet(PlayerControl pc)
     {
         if (!Enabled || !VanillaHnsRoleSwap.IsSeeker(pc) || used.Contains(pc.PlayerId)) return;
         if (!GameManager.Instance || !GameManager.Instance.GameHasStarted) return;
         if (GameManager.Instance.LogicFlow?.TryCast<LogicGameFlowHnS>() is not { } flow || flow.IsFinalCountdown) return;
         float cost = Options.VanillaHnsFuryCost.GetInt();
-        // 残り時間を使い切る時は、そのまま本当の後半戦になってしまうので使えない
         if (flow.currentHideTime <= cost + 1f)
         {
             VanillaHnsIntroNotice.ShowOwn(pc, GetString("VanillaHns.FuryTooLate"), 3f);
@@ -59,7 +50,6 @@ public static class VanillaHnsFury
     internal static void Tick(LogicGameFlowHnS flow)
     {
         if (until.Count == 0) return;
-        // 本当の後半戦に入ったら、全員同じ時計に戻す
         if (flow.IsFinalCountdown)
         {
             until.Clear();
@@ -115,7 +105,6 @@ public static class VanillaHnsFury
         msg.Recycle();
     }
 
-    // 本編は部品が「送らない」と返しても区画を閉じて送り、客が続きを読み違える。部品の Serialize は止めず、送る前に印を下ろす
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.Serialize))]
     private static class SerializePatch
     {
@@ -125,7 +114,6 @@ public static class VanillaHnsFury
         }
     }
 
-    // ホスト自身の本気。ホストの時計は本物なので、マップだけを開けるようにする
     [HarmonyPatch(typeof(LogicGameFlowHnS), nameof(LogicGameFlowHnS.SeekerAdminMapEnabled))]
     private static class HostMapPatch
     {

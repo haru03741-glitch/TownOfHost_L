@@ -181,7 +181,7 @@ public sealed class DoppelGanger : PortedRole, ILNKiller, ISchrodingerCatOwner, 
         if (OptionAddWinCount.GetFloat() <= Seconds && !SecondsWin)
         {
             SecondsWin = true;
-            if (AmongUsClient.Instance.AmHost) { }//念のためホスト側から同期
+            if (AmongUsClient.Instance.AmHost) { }
         }
         if (OptionSoloWinCount.GetFloat() <= Seconds)
         {

@@ -34,7 +34,6 @@ public sealed class Bait : RoleBase
         BaitWaitTime,
         BaitMaxDelay
     }
-    /// <summary>通信妨害の間もベイトが通報するか</summary>
     public static bool WorksInComms => OptionActiveComms.GetBool();
     private static float WaitTime;
     private static void SetUpOptionItem()
@@ -52,7 +51,6 @@ public sealed class Bait : RoleBase
     }
     public override void OnMurderPlayerAsTarget(MurderInfo info)
     {
-        // 自殺ではキラーの警告の印を立てない (立てると本人の名前に印が残る)
         if (info.IsMeeting || info.IsSuicide) return;
         if (!OptionActiveComms.GetBool() && Utils.IsActive(SystemTypes.Comms)) return;
 
@@ -61,27 +59,16 @@ public sealed class Bait : RoleBase
         if (target.Is(CustomRoles.Bait) && !info.IsSuicide)
             _ = new LateTask(() =>
             {
-                // 待つ間にキラーが抜けた時は通報させない (例外で印の後始末まで止めない)。印は自分が立てた分だけ外す
                 if (killer && killer.Data != null && !killer.Data.Disconnected && target && target.Data != null) killer.CmdReportDeadBody(target.Data);
                 if (BaitKillPlayer == killer) BaitKillPlayer = null;
             }, 0.15f + WaitTime + OptionMaxDelay.GetFloat() * IRandom.Instance.Next(0, 101) / 100f, "Bait Self Report");
     }
 
     public static PlayerControl BaitKillPlayer;
-    /// <summary>
-    /// キラーから見たベイト警告マーク
-    /// キラーにはベイトをキルした時の警告マーク
-    /// キラーが対象なためstatic実装
-    /// </summary>
-    /// <param name="seer">キラーの場合有効</param>
-    /// <param name="seen">キラー自身またはスニッチの場合有効</param>
-    /// <returns></returns>
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
-        //キラーじゃなければ無し
         if (BaitKillPlayer == null) return "";
         if (BaitKillPlayer == seer && seen == seer)
         {

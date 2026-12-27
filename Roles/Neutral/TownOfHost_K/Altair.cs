@@ -41,7 +41,6 @@ public sealed class Altair : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (!Is(seer) || Vega == null) return "";
 
@@ -62,7 +61,6 @@ public sealed class Altair : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        //なにしようとしてるの?だめだよ?
         if (info.AttemptTarget == Vega?.Player) info.DoKill = false;
     }
 

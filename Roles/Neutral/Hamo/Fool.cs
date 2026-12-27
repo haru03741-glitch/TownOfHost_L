@@ -4,7 +4,6 @@ using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
-//設定、こんびのしょりへん
 public sealed class Fool : PortedRole, IKiller, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -37,14 +36,12 @@ public sealed class Fool : PortedRole, IKiller, IAdditionalWinner
         Isresultimposotr = OptionIsTellResultImposotr.GetBool();
         winalive = OptionWinAlive.GetBool();
     }
-    //愚か者の設定
     static OptionItem OptionCanVent; static bool canvent;
     static OptionItem OptionHasImpostorVision; static bool hasimpostorvision;
     static OptionItem OptionKillcooldown; static float killcool;
     static OptionItem OptionIsTellResultImposotr; static bool Isresultimposotr;
     static OptionItem OptionWinAlive; static bool winalive;
     static OptionItem OptionTellResult;
-    // 占い結果に出す役職(試合中は同じものを出し続ける)
     CustomRoles? disguise;
     bool IsKillerKilled;
     enum OptionName
@@ -56,11 +53,10 @@ public sealed class Fool : PortedRole, IKiller, IAdditionalWinner
     public static void FoolSetupOptionItem(SimpleRoleInfo info)
     {
         OptionKillcooldown = FloatOptionItem.Create(info, GeneralOption.KillCooldown, OptionBaseCoolTime, 32.5f, false).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool)).SetValueFormat(OptionFormat.Seconds);
-        OptionKillcooldown.SetKeyName("FoolKillCooldown"); // 鵺の設定の中に並ぶので、鵺のキルクールと分ける
+        OptionKillcooldown.SetKeyName("FoolKillCooldown");
         OptionCanVent = BooleanOptionItem.Create(info, GeneralOption.CanVent, true, false).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool));
         OptionHasImpostorVision = BooleanOptionItem.Create(info, GeneralOption.ImpostorVision, true, false).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool));
         OptionIsTellResultImposotr = BooleanOptionItem.Create(info, OptionName.FoolIsTellResultImpostor, true, false).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool));
-        // 狼少年・大狼と同じく「インポスター」だけだと、インポスターの素の役職がいない時にすぐ分かるので、役職からランダムも選べる
         OptionTellResult = StringOptionItem.Create(info, OptionName.WolfBoyTellResult, new[] { "TellResultImpostor", "TellResultRandomRole" }, 0, false, OptionIsTellResultImposotr).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool));
         OptionWinAlive = BooleanOptionItem.Create(info, OptionName.FoolAlivetoWin, false, false).SetInfo(Utils.GetRoleColorAndName(CustomRoles.Fool));
     }

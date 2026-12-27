@@ -5,8 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// キルミー: 貴方の手で、殺して欲しくて。会議で自分に投票してから相手に投票すると、その人を選ぶ (1 会議 1 回・ターンごとに選び直せる・同じ人も可)。
-// 選ばれた人には「貴方にキルされる事を望んでいる者がいるようだ」と知らせる。選んだ人にキルされると単独で勝つ。占いの結果はクルー。
 public sealed class KillMe : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =

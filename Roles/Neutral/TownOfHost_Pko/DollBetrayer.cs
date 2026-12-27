@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>ジャッカルの味方。タスクを全部終えるとジャッカルをキルでき、キルするとベトレイヤーになって全員を狙う</summary>
 public sealed class DollBetrayer : PortedRole, IKiller, ISchrodingerCatOwner, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -26,7 +25,6 @@ public sealed class DollBetrayer : PortedRole, IKiller, ISchrodingerCatOwner, IA
             introSound: () => GetIntroSound(RoleTypes.Shapeshifter),
             assignInfo: new RoleAssignInfo(CustomRoles.DollBetrayer, CustomRoleTypes.Neutral)
             {
-                // ジャッカルが配られる試合だけ
                 IsInitiallyAssignableCallBack = () => Jackals.Any(role => role.IsEnable())
             }
         );
@@ -97,7 +95,6 @@ public sealed class DollBetrayer : PortedRole, IKiller, ISchrodingerCatOwner, IA
         if (target.Is(CustomRoles.Betrayer) || target.GetRoleClass() is DollBetrayer { betrayed: true }) info.DoKill = false;
         else if (betrayed) return;
         else if (!IsTaskFinished || !IsJackal(target)) info.DoKill = false;
-        // ジャッカルのふつうの守りは破る
         else info.KillPower = 3;
     }
     public void OnMurderPlayerAsKiller(MurderInfo info)
@@ -118,7 +115,6 @@ public sealed class DollBetrayer : PortedRole, IKiller, ISchrodingerCatOwner, IA
         if (AmongUsClient.Instance.AmHost && betrayed && Player.IsAlive()) Player.RpcChangeRole(CustomRoles.Betrayer);
     }
 
-    // 裏切る前はジャッカルと一緒に勝つ
     public bool CheckWin(ref CustomRoles winnerRole) => !betrayed && CustomWinnerHolder.WinnerTeam == CustomWinner.Jackal;
 
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
@@ -140,7 +136,6 @@ public sealed class DollBetrayer : PortedRole, IKiller, ISchrodingerCatOwner, IA
         roleColor = Utils.GetRoleColor(CustomRoles.Betrayer);
     }
     public override string GetProgressText(bool comms = false) => betrayed ? Utils.ColorString(Utils.GetRoleColor(CustomRoles.Betrayer), "★") : "";
-    // ジャッカルからは、ドールベトレイヤーだと分かる (裏切っても次の会議まではそのまま)
     protected override void RoleNameAsSeen(PlayerControl seer, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
         if (seer.PlayerId == Player.PlayerId || !IsJackal(seer)) return;

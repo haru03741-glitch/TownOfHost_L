@@ -39,7 +39,6 @@ public sealed class MadSnitch : RoleBase
     private static OptionItem OptionCanVent;
     private static OptionItem OptionCanAlsoBeExposedToImpostor;
     private static OptionItem OptionTaskTrigger;
-    /// <summary>能力発動タスク数 (盲信者がマッドスニッチと思い込んだ時も使う)</summary>
     public static int TaskTriggerCount => OptionTaskTrigger?.GetInt() ?? 1;
     private static Options.OverrideTasksData Tasks;
     enum OptionName
@@ -89,10 +88,8 @@ public sealed class MadSnitch : RoleBase
         seen ??= seer;
         if (
             !canAlsoBeExposedToImpostor ||
-            // インポスター→MadSnitchではない
             !seer.Is(CustomRoleTypes.Impostor) ||
             seen.GetRoleClass() is not MadSnitch madSnitch ||
-            // マッドスニッチがまだインポスターを知らない
             !madSnitch.KnowsImpostor())
         {
             return string.Empty;
@@ -108,8 +105,8 @@ public sealed class MadSnitch : RoleBase
         if (taskState == null || !taskState.hasTasks) return;
 
         Color TextColor = Color.white;
-        var TaskCompleteColor = RoleInfo.RoleColor.ShadeColor(0.5f); //タスク完了後の色
-        var NonCompleteColor = Color.white; //カウントされない人外は白色
+        var TaskCompleteColor = RoleInfo.RoleColor.ShadeColor(0.5f);
+        var NonCompleteColor = Color.white;
 
         TextColor = KnowsImpostor() ? TaskCompleteColor : NonCompleteColor;
         int KnowTasksCount = taskState.AllTasksCount > TaskTrigger ? TaskTrigger : taskState.AllTasksCount;

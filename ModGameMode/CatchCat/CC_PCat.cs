@@ -25,23 +25,23 @@ static class CatPlayer
         var targetRole = target.GetCustomRole();
         if (!targetRole.IsCCCatRoles()) return;
 
-        if (targetRole.IsCCColorCatRoles() && !CanGuard[target.PlayerId])         // 所属済み猫
+        if (targetRole.IsCCColorCatRoles() && !CanGuard[target.PlayerId])
         {
             switch (NowColorCatKill)
             {
-                case ColorCatKill.CCatJustKill:     // 無条件でキルされる
+                case ColorCatKill.CCatJustKill:
                     return;
 
-                case ColorCatKill.COtherCatKill:    // 同陣営はキルできない
+                case ColorCatKill.COtherCatKill:
                     if (IsSameCamp_LederCat(killer.GetCustomRole(), targetRole)) info.DoKill = false;
                     return;
 
-                case ColorCatKill.CCatOverride:     // 同陣営はキルできない
+                case ColorCatKill.CCatOverride:
                     if (IsSameCamp_LederCat(killer.GetCustomRole(), targetRole))
                     {
                         info.DoKill = false; return;
                     }
-                    break;  // 同陣営でない猫には上書き
+                    break;
             }
         }
 
@@ -49,9 +49,8 @@ static class CatPlayer
         target.RpcProtectedMurderPlayer(target);
         info.CanKill = false;
 
-        if (targetRole.IsCCColorCatRoles()) //所属済みの猫
+        if (targetRole.IsCCColorCatRoles())
         {
-            // ただのガードなのでここで返す
             if (CanGuard[target.PlayerId])
             {
                 CanGuard[target.PlayerId] = false; return;
@@ -64,7 +63,7 @@ static class CatPlayer
                 {
                     NameColorManager.Remove(pc.PlayerId, target.PlayerId);
                 }
-                else if (ColorCatShowSameCamp.GetBool() && pc.GetCustomRole() == targetRole) //同陣営の猫
+                else if (ColorCatShowSameCamp.GetBool() && pc.GetCustomRole() == targetRole)
                 {
                     NameColorManager.Remove(pc.PlayerId, target.PlayerId);
                     NameColorManager.Remove(target.PlayerId, pc.PlayerId);
@@ -87,12 +86,12 @@ static class CatPlayer
         NameColorManager.Add(killer.PlayerId, target.PlayerId);
         NameColorManager.Add(target.PlayerId, killer.PlayerId);
 
-        targetRole = target.GetCustomRole();    // 陣営が変化しているので上書き
+        targetRole = target.GetCustomRole();
         if (ColorCatShowSameCamp.GetBool())
         {
             foreach (var pc in Main.AllPlayerControls)
             {
-                if (pc.GetCustomRole() == targetRole) //同陣営の猫
+                if (pc.GetCustomRole() == targetRole)
                 {
                     NameColorManager.Add(pc.PlayerId, target.PlayerId);
                     NameColorManager.Add(target.PlayerId, pc.PlayerId);

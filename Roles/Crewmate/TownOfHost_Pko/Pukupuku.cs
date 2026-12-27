@@ -4,11 +4,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>
-/// プクプク。生きたままタスクを終えると、設定のモードの能力が開く。
-/// ガード: キルを決めた回数だけ防ぐ / 反射: キルした人を殺し返す / 道連れ: 殺されたら殺した人を道連れにする。
-/// 死後の道連れ (設定): 生きている間に終えられなかった時、死んでから決めた会議の数までにタスクを終えると、殺した人を道連れにする。
-/// </summary>
 public sealed class Pukupuku : RoleBase
 {
     // 役職の元: TownOfHost_Pko (TownOfHost-hamo 経由)
@@ -110,7 +105,6 @@ public sealed class Pukupuku : RoleBase
             case AbilityMode.Guard:
                 if (guardUsedCount >= guardMaxCount) return true;
                 guardUsedCount++;
-                // 守りの力を積むと、キルの判定が守られた見せ方をしてキルを止める
                 info.GuardPower = 2;
                 if (notifyOnGuard)
                     Utils.SendMessage(Utils.ColorString(RoleInfo.RoleColor, string.Format(GetString("PukupukuGuardNotice"), guardMaxCount - guardUsedCount)), Player.PlayerId);
@@ -122,7 +116,7 @@ public sealed class Pukupuku : RoleBase
                 info.DoKill = false;
                 Logger.Info($"{Player.GetNameWithRole()} キルを反射 → {killer.GetNameWithRole()}", "Pukupuku");
                 // 反射のキルは起きたことの結果なので、役職が外れても走らせる
-                var self = Player; // 役職が外れると Player は空になるので控える
+                var self = Player;
                 _ = new LateTask(() =>
                 {
                     if (killer == null || !killer.IsAlive()) return;

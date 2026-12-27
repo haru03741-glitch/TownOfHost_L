@@ -9,15 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// アンケート。運営が Discord の /survey (bot との DM) で作り、部屋の中で /survey で答える。
-/// ・答えは報告の鯖 (BugReport.RelayUrl) にフレンドコードごとに 1 つ覚える (1 人 1 回か、後から変えられるかは運営が決める)
-/// ・選択肢を 1 つ / 何個でも (上限あり) 選ぶ・自由な文で答える、を運営が決める
-/// ・TOHL を入れていない人も、ホストが TOHL なら答えられる (ホストが代わりに鯖へ送る。二つ名の /title と同じ確かめ方)
-/// 使い方: /survey (一覧)・/survey 番号 (中身)・/survey 番号 1 3 (選ぶ)・/survey 番号 好きな文 (自由な答え)
-///        /survey 番号 +A (ほかの人の自由な答え A に 1 票。もう一度で取り消し)
-/// 自由な答えは中身に「みんなの自由な答え」として A・B・C… の印で出る (匿名なら書いた人は出さない)
-/// </summary>
 public static class Survey
 {
     private const string Tag = "Survey";
@@ -36,14 +27,12 @@ public static class Survey
         public int Texts, Voters;
         public List<int> MyChoices;
         public string MyText;
-        /// <summary>自分の自由な答え (何個も書けるアンケートでは全部)</summary>
         public List<string> MyTexts = new();
         public int FreeMax = 1;
         public bool Anon = true;
         public List<FreeAnswer> Frees = new();
         public int FreeCount;
     }
-    /// <summary>みんなの自由な答え (K: A・B…の印・N: 票 = 書いた人 + 1 票入れた人・By: 書いた人 (匿名なら空))</summary>
     sealed class FreeAnswer
     {
         public string K = "", T = "", By = "";
@@ -109,7 +98,6 @@ public static class Survey
         return list;
     }
 
-    /// <summary>ほかの人の自由な答えに 1 票 (もう一度で取り消し)。liked: 入れたか・n: 今の票</summary>
     static async Task<(int code, string error, bool liked, int n, string t, Poll poll)> PostLike(string fc, string hostFc, string key, int id, string k)
     {
         var body = JsonSerializer.Serialize(new Dictionary<string, object> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["id"] = id, ["k"] = k });
@@ -162,9 +150,6 @@ public static class Survey
         return ((int)res.StatusCode, error, max, poll);
     }
 
-    /// <summary>
-    /// 質問と選択肢の言葉。自分の画面なら自分の言語で、ほかの人へ送る時は (その人の言語が分からないので) 英語もあれば並べる
-    /// </summary>
     static string Question(Poll p, bool forOther)
         => p.QEn.Length == 0 ? p.Q : forOther ? $"{p.Q} <size=80%>/ {p.QEn}</size>" : IsJapanese() ? p.Q : p.QEn;
     static string Choice(Poll p, int i, bool forOther)
@@ -214,7 +199,6 @@ public static class Survey
         if (p.Results) sb.Append(string.Format(GetString("Survey.Voters"), p.Voters)).Append('\n');
         if (p.Free && p.Frees.Count > 0)
         {
-            // みんなの自由な答え: ★ 自分の答え・+1 自分が 1 票入れた答え (匿名なら書いた人は出さない)
             sb.Append("<b>").Append(GetString(p.Anon ? "Survey.FreeHeaderAnon" : "Survey.FreeHeader")).Append("</b>\n");
             foreach (var f in p.Frees)
             {
@@ -238,11 +222,9 @@ public static class Survey
         return sb.ToString();
     }
 
-    /// <summary>TOHL を入れた人 (ホストも) が自分で打った時。返事は自分の画面だけに出る</summary>
     public static void LocalCommand(ChatCommandContext c)
         => Run(c, TitleSystem.NormalizeFriendCode(BugReport.FriendCodeOf(PlayerControl.LocalPlayer)), null, false, msg => RunOnMain(() => HostNote.Post(msg)));
 
-    /// <summary>TOHL を入れていない人が打った時 (ホストが代わりに鯖へ送り、返事はその人にだけ送る)</summary>
     public static void RemoteCommand(ChatCommandContext c)
     {
         var to = c.Player.PlayerId;
@@ -250,7 +232,6 @@ public static class Survey
             msg => RunOnMain(() => Utils.SendMessageAutoSplit(msg, true, GetString("Survey.Header"), sendTo: to)));
     }
 
-    // 通信の後はワーカーのスレッドなので、ゲームの物に触る返事はメインスレッドへ戻す
     static readonly System.Collections.Concurrent.ConcurrentQueue<Action> mainQueue = new();
     static void RunOnMain(Action a) => mainQueue.Enqueue(a);
     [HarmonyLib.HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
@@ -266,7 +247,6 @@ public static class Survey
         }
     }
 
-    /// <summary>"1 3"・"1,3" の後ろに文が続く形を、選んだ番号 (0 から) と文に分ける</summary>
     static (List<int> choices, string text) ParseAnswer(string[] words, Poll p)
     {
         var choices = new List<int>();
@@ -275,7 +255,6 @@ public static class Survey
         {
             var nums = words[i].Split(new[] { ',', '、', '，' }, StringSplitOptions.RemoveEmptyEntries);
             if (nums.Length == 0 || !nums.All(n => int.TryParse(n, out _))) break;
-            // 選択肢の無い (自由に書くだけの) アンケートでは、数字も文として扱う
             if (p.Choices.Count == 0) break;
             choices.AddRange(nums.Select(n => int.Parse(n) - 1));
         }
@@ -289,10 +268,8 @@ public static class Survey
         {
             if (BaseUrl.Length == 0) { reply(GetString("Survey.NoServer")); return; }
             if (fc.Length == 0) { reply(GetString("Survey.NoFriendCode")); return; }
-            // 代わりに送る時はホストの鍵 (二つ名と同じ)。鍵の読み書きはメインスレッドで
             var key = RelayKey.Of(hostFc ?? fc);
             var words = c.Args.Skip(1).Where(w => w.Length > 0).Select(w => w.Normalize(NormalizationForm.FormKC)).ToArray();
-            // 自由な答えを書いた人の名前 (匿名でないアンケートで出す)。ゲームの物なので、待つ前 (メインスレッド) に読む
             var name = (c.Player?.Data?.PlayerName ?? "").RemoveHtmlTags();
 
             var polls = await FetchPolls(fc).ConfigureAwait(false);
@@ -301,7 +278,6 @@ public static class Survey
 
             if (!int.TryParse(words[0].TrimStart('#'), out var id))
             {
-                // 番号を省いた時: 受付中が 1 つだけなら、それへの答えとみなす
                 if (polls.Count != 1) { reply(GetString("Survey.NeedNumber") + "\n" + ListText(polls, forOther)); return; }
                 id = polls[0].Id;
                 words = new[] { id.ToString() }.Concat(words).ToArray();
@@ -310,7 +286,6 @@ public static class Survey
             if (p == null) { reply(string.Format(GetString("Survey.NotFound"), id) + "\n" + ListText(polls, forOther)); return; }
             if (words.Length == 1) { reply(DetailText(p, forOther)); return; }
 
-            // /survey 番号 +A … ほかの人の自由な答えに 1 票 (もう一度で取り消し)
             if (words.Length == 2 && words[1].Length >= 2 && words[1][0] == '+' && words[1].Skip(1).All(char.IsLetter))
             {
                 var k = words[1].Substring(1).ToUpperInvariant();

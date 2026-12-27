@@ -6,12 +6,6 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ===== リザルター (Resulter) =====
-// イントロ：その会議の行方は...
-// 陣営：クルーメイト / 置き換え：クルーメイト
-//
-// 会議中に自投票する事で、そのターン誰かが吊られた時、吊られた人の役職を皆に公開する。
-// スキップだった場合は何も起こらない(設定によっては使用回数は減る)。
 public sealed class Resulter : PortedRole, ISelfVoter
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -57,7 +51,6 @@ public sealed class Resulter : PortedRole, ISelfVoter
     private readonly bool consumeOnSkip;
 
     private int remainingUses;
-    // このターン、自投票によって能力を「セット」しているか
     private bool isArmedThisMeeting;
 
     static void SetupOptionItem()
@@ -79,9 +72,7 @@ public sealed class Resulter : PortedRole, ISelfVoter
     private bool CanUseAbility()
     {
         if (!Player.IsAlive() || remainingUses <= 0) return false;
-        // 自覚するまでのタスク数に達していない場合、能力そのものを使えない。
         if (taskCountToSelfAware > 0 && MyTaskState.CompletedTasksCount < taskCountToSelfAware) return false;
-        // 能力解放に必要なタスク数が設定されている場合、それを満たすまで使用不可。
         if (taskCountToUnlock > 0 && MyTaskState.CompletedTasksCount < taskCountToUnlock) return false;
         return true;
     }
@@ -123,7 +114,6 @@ public sealed class Resulter : PortedRole, ISelfVoter
 
         if (exiled is null || exiled.PlayerId == byte.MaxValue)
         {
-            // スキップだった場合は何も起こらない(設定によっては使用回数のみ減らす)。
             if (consumeOnSkip) remainingUses--;
             return;
         }
@@ -142,7 +132,6 @@ public sealed class Resulter : PortedRole, ISelfVoter
         seen ??= seer;
         if (!isForMeeting || !Is(seer) || seer.PlayerId != seen.PlayerId || !Player.IsAlive()) return "";
 
-        // 自覚するまでのタスク数に達していない場合、能力自体を教えない(通常のクルーメイトの表示のまま)。
         if (taskCountToSelfAware > 0 && MyTaskState.CompletedTasksCount < taskCountToSelfAware) return "";
 
         var prefix = isForHud ? "" : "<size=60%>";

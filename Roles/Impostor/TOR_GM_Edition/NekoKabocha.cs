@@ -5,7 +5,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-public sealed class NekoKabocha : RoleBase, IImpostor//, INekomata
+public sealed class NekoKabocha : RoleBase, IImpostor
 {
     public override bool RevengesOnExile => revengeOnExile;
     public static readonly SimpleRoleInfo RoleInfo =

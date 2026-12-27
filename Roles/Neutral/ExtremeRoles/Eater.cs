@@ -99,7 +99,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
         eatOrSwallowCount = 0;
         eatMode = true;
         pendingSwallow = null;
-        // 食べた死体の一覧は全員の共有なので、ここでは消さない (試合の途中で誰かがこの役職になった時に、ほかの人が食べた死体が通報できるようになる)。試合の始めは Init が空にする
         Viperkilledplayers = new();
     }
     public override void Add()
@@ -154,7 +153,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // キル出来ない相手・守りで止まるキルは飲み込まない (飲み込んだ後の死は守りを通らないので、守りが働いても相手が死んでしまう)
         if (!info.CanKill || info.CheckHasGuard()) return;
         var (killer, target) = info.AttemptTuple;
         info.DoKill = false;
@@ -182,15 +180,12 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
         if (deadBodyPositions.TryGetValue(info.AppearanceTarget.PlayerId, out var oldPos)) GetArrow.Remove(Player.PlayerId, oldPos);
         deadBodyPositions[info.AppearanceTarget.PlayerId] = pos;
         GetArrow.Add(Player.PlayerId, pos);
-        // ヴァイパーの死体は溶け切ると客の画面から消えるので、その頃に矢印を外す (OnFixedUpdate)
         if (info.AppearanceKiller.Is(RoleTypes.Viper)) Viperkilledplayers[info.AppearanceTarget.PlayerId] = DissolveKill.ViperSeconds + DissolveKill.KillSettle;
-        // 生き返った人が別の死に方でもう一度死んだ時は、前の溶ける時間を残さない (残すと新しい死体の矢印を早く外す)
         else Viperkilledplayers.Remove(info.AppearanceTarget.PlayerId);
 
         return OptionShowArrow.GetBool();
     }
 
-    // 溶けるヴァイパーの死体の見積もりを数え下ろし、溶け切った物の矢印を外す
     void TickDissolvingBodies()
     {
         List<byte> done = null;
@@ -279,7 +274,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
 
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reason)
     {
-        // 食べた死体は誰にも通報させない (イーター自身の構えやクールによらない)
         if (reporter?.PlayerId != target?.PlayerId && target != null && EatenBodies.Contains(target?.PlayerId ?? (byte)250))
         {
             reason = DontReportReason.Eat;
@@ -298,7 +292,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
         {
             reason = DontReportReason.Eat;
             EatenBodies.Add(target.PlayerId);
-            // 食べた死体そのものも消す (食べた印は、覆いの下の死体の通報を止めるために残す)
             if (OptionEraseBody.GetBool()) Modules.DeadBodyEraser.Erase(target.PlayerId);
             deadBodyPositions.Where(poss => poss.Key == target.PlayerId).Do(poss => GetArrow.Remove(Player.PlayerId, poss.Value));
             eatOrSwallowCount++;
@@ -358,7 +351,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        //死亡済み or 会議中 or 他人にマークの場合は空
         if (!Player.IsAlive() || seer.PlayerId != seen.PlayerId) return "";
 
         var text = "";
@@ -366,7 +358,6 @@ public sealed class Eater : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeea
         {
             var str = $" <color={RoleInfo.RoleColorCode}>";
 
-            //事前に保存しておいた奴を出す
             foreach (var arrow in deadBodyPositions)
             {
                 str += GetArrow.GetArrows(seer, arrow.Value);

@@ -88,8 +88,6 @@ namespace TownOfHostL
             return true;
         }
     }
-    // 役職のファイルの Role は Unity に無い RoleBehaviour (new で作った物) なので、本編の Start はタスクのファイルとして扱い、
-    // FindTaskByType で NullReferenceException を出す (役職の数だけ)。Start で決める物は無く、選ばれている印は Update の前置で付ける
     [HarmonyPatch(typeof(TaskAddButton), nameof(TaskAddButton.Start))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class TaskAddButtonStartPatch
@@ -98,7 +96,6 @@ namespace TownOfHostL
         {
             try
             {
-                // Unity の == は new で作った物も null と答えるので、参照で見る
                 var role = __instance.Role;
                 return role is null || (int)role.Role < 1000;
             }

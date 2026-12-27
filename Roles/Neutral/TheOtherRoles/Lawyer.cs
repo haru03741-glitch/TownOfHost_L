@@ -79,7 +79,6 @@ public sealed class Lawyer : RoleBase, ILateWinner
             var rand = IRandom.Instance;
             var targetList = GetTargetList(false);
             if (targetList.Count == 0) targetList = GetTargetList(true);
-            // 候補がいない時は依頼人なしのまま (例外で役職の配布を止めない)
             if (targetList.Count == 0)
             {
                 Logger.Warn($"{Player.GetNameWithRole()}:依頼人の候補がいない", "Lawyer");
@@ -103,24 +102,20 @@ public sealed class Lawyer : RoleBase, ILateWinner
         return targetList;
     }
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(HasImpostorVision);
-    /// <summary>依頼人が追放以外で死んだら追跡者になる (追放された時は OnExileWrapUp で、生きていれば少し後に変わる)</summary>
     public static void OnPlayerDeadOthers(byte playerId, CustomDeathReason _)
     {
         if (playerId == CustomRoleManager.ExileWrapUpPlayerId) return;
         foreach (var lawyer in Lawyers.ToArray())
         {
             if (lawyer.Target?.PlayerId != playerId) continue;
-            // 死んだ弁護士は弁護士のまま残す (死んでいても依頼人の勝ちに乗れる。追放の時と同じ)
             if (!lawyer.Player.IsAlive()) continue;
 
-            // 同じ依頼人の弁護士が何人いても、全員変える
             lawyer.ChangeRole();
         }
     }
     public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => KnowTargetRole && Target != null && seen.PlayerId == Target.PlayerId;
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool _ = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
         if (seer == Player && seen == Target)
@@ -149,15 +144,11 @@ public sealed class Lawyer : RoleBase, ILateWinner
         Player.RpcSetCustomRole(CustomRoles.Pursuer);
         Utils.NotifyRoles();
     }
-    /// <summary>勝者に依頼人がいれば、生きていれば単独勝利・死んでいれば追加勝利</summary>
     public void CheckLateWin()
     {
-        // 勝者をリセットすると後の弁護士が依頼人の勝ちを見られないので、最初に呼ばれた人が全員分を決める
         if (CustomWinnerHolder.WinnerTeam == CustomWinner.Lawyer) return;
         var winners = Main.AllPlayerControls.Select(pc => pc.GetRoleClass() as Lawyer).Where(l => l != null && l.ClientWon).ToArray();
         if (winners.Length == 0) return;
-        // 弁護士が生きている時 リセットして単独勝利
-        // 今の勝者より勝利優先度が小さい時は奪えず、追加勝利になる
         var solo = winners.Any(l => l.Player.IsAlive()) && CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Lawyer, byte.MaxValue);
         foreach (var lawyer in winners)
         {

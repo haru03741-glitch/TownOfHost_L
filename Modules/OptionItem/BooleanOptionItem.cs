@@ -1,6 +1,6 @@
 ﻿using System;
 using TownOfHostL.Roles.Core;
-using UnityEngine; // ScriptableObject 用
+using UnityEngine;
 
 namespace TownOfHostL
 {
@@ -35,7 +35,6 @@ namespace TownOfHostL
             Setting = ScriptableObject.CreateInstance<BooleanGameSetting>();
             Setting.Value = defaultValue;
 
-            // OptionItem と Setting を同期
             Setting.OnValueChanged += newValue => SetValue(newValue ? 1 : 0);
         }
 
@@ -84,7 +83,6 @@ namespace TownOfHostL
             int normalizedValue = value % 2 == 0 ? 0 : 1;
             base.SetValue(normalizedValue, doSync);
 
-            // ScriptableObject 側も同期
             bool settingValue = normalizedValue != 0;
             if (Setting != null && Setting.Value != settingValue)
             {

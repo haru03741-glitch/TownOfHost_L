@@ -4,7 +4,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Patches;
 
-// reference :: TOH-H Patches/SpawnInMinigamePatch.cs
 [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.SpawnAt))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SpawnInMinigameSpawnAtPatch
@@ -25,10 +24,6 @@ public static class SpawnInMinigameSpawnAtPatch
     }
 }
 
-/// <summary>
-/// エアシップで、GM (見ているだけの人) の湧き位置は自分で選ばずに自動で選ぶ。
-/// 選ぶ画面が出たら、少し待ってから (ボタンが並んでから) 場所のボタンのどれかをくじで押す
-/// </summary>
 [HarmonyPatch(typeof(SpawnInMinigame), nameof(SpawnInMinigame.Begin))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class SpawnInMinigameGmAutoPatch

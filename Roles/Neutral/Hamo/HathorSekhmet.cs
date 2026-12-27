@@ -7,11 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>
-/// 会議ごとにハトホル（C）とセクメト（N）を切り替える第三陣営役職。
-/// 基本役職はハトホル時クルーメイト、セクメト時インポスターだが、
-/// カスタム陣営は常に第三陣営として扱う。
-/// </summary>
 public sealed class HathorSekhmet : PortedRole, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -27,8 +22,6 @@ public sealed class HathorSekhmet : PortedRole, IKiller
             "#d8ad32",
             introSound: () => GetIntroSound(RoleTypes.Crewmate),
             countType: CountTypes.None,
-            // セクメト時はインポスター・マッドメイトを含む全陣営をキル対象にできるよう、
-            // デシンクインポスター基盤でターゲット選択を行う。
             isDesyncImpostor: true
         );
 
@@ -38,10 +31,7 @@ public sealed class HathorSekhmet : PortedRole, IKiller
     public static float KillCooldown => OptionKillCooldown?.GetFloat() ?? 35f;
     private static bool SuicideAfterKillingImpostor => OptionSuicideAfterKillingImpostor?.GetBool() ?? true;
 
-    // false: ハトホル（クルーフェーズ）、true: セクメト（第三陣営フェーズ）
     private bool IsSekhmet;
-    /// <summary>イントロ・説明表示用の現在の神格状態。</summary>
-    // 死亡時点の神格を保存し、以後の会議による神格変化で勝利条件を変えない。
     private bool? WinningAsSekhmet;
 
     private static readonly Color HathorColor = Utils.GetRoleColor(CustomRoles.Crewmate);
@@ -50,7 +40,6 @@ public sealed class HathorSekhmet : PortedRole, IKiller
     public HathorSekhmet(PlayerControl player)
         : base(RoleInfo, player, () => HasTask.ForRecompute)
     {
-        // クルーフェーズでもこの役職のタスクはクルーのタスク勝利へ加算しない。
         IsSekhmet = false;
         WinningAsSekhmet = null;
     }
@@ -62,10 +51,6 @@ public sealed class HathorSekhmet : PortedRole, IKiller
         OptionSuicideAfterKillingImpostor = BooleanOptionItem.Create(RoleInfo, "HathorSekhmetSuicideAfterKillingImpostor", true, false);
     }
 
-    /// <summary>
-    /// 現在の神格に対応する基本役職を返す。会議後フックとの実行順差はAfterMeetingTasks側の
-    /// 明示的なSetRole同期でも吸収し、役職名・キル能力・基本役職が同じフェーズになるようにする。
-    /// </summary>
     public override RoleTypes? AfterMeetingRole => IsSekhmet ? RoleTypes.Impostor : RoleTypes.Crewmate;
 
     bool IKiller.CanKill => IsSekhmet;
@@ -76,8 +61,6 @@ public sealed class HathorSekhmet : PortedRole, IKiller
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        // セクメト時のみ、基本インポスター役職へ反映されるキルクールを設定する。
-        // これにより会議後の役職切替直後もキルボタンが待機状態のまま残らない。
         if (IsSekhmet)
             AURoleOptions.KillCooldown = KillCooldown;
     }
@@ -89,13 +72,10 @@ public sealed class HathorSekhmet : PortedRole, IKiller
         IsSekhmet = !IsSekhmet;
         var nextBaseRole = IsSekhmet ? RoleTypes.Impostor : RoleTypes.Crewmate;
         Player.RpcSetRole(nextBaseRole, true);
-        // 神格状態を先に同期してから、基本役職・キルクール・能力ボタンを再計算する。
-        // セクメトへ変化した直後に、クライアント側へクルー時のキル不可状態が残る問題を防ぐ。
         Player.MarkDirtySettings();
         Utils.MarkEveryoneDirtySettings();
         Player.RpcResetAbilityCooldown(sync: true);
 
-        // 会議後の役職再同期が完了してから名前・記号を更新する。
         After(
             () =>
             {

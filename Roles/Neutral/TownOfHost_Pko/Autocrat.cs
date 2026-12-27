@@ -81,7 +81,6 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
         winnerRole = CustomRoles.Autocrat;
         return true;
     }
-    // 妖狐などは追加勝利の確認より後に勝者へ入るので、その後にもう一度確かめる
     public void CheckLateWin()
     {
         if (CustomWinnerHolder.WinnerIds.Contains(Player.PlayerId)) return;
@@ -149,7 +148,6 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
     {
         seer ??= Player;
         if (seer == Player) return;
-        //マーメイドは弾く
         if (seer.Is(CustomRoleTypes.Neutral) && !seer.Is(CustomRoles.Mermaid))
         {
             if (seer.GetRoleClass() is BakeCat bakecat && bakecat.Team == SchrodingerCat.TeamType.None)
@@ -175,7 +173,6 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
 
             List<PlayerControl> neutrals = new();
 
-            //対象者
             foreach (var pc in Main.AllAlivePlayerControls)
             {
                 if (!pc) continue;
@@ -241,8 +238,6 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
                     }
                 }
             }
-
-            //役職 & 属性ぼっしゅー
 
             var addoncount = RemoveBuffAddonPlayerCount.GetInt();
             if (addoncount != 0)

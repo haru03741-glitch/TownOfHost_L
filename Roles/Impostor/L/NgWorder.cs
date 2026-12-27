@@ -14,8 +14,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// NGワーダー: ランダムな言葉が NGワードに決まり、会議のチャットでそれを言った人が死ぬ。
-// みんなにどこまで知らせるか (秘匿・文字数・そのまま出すなど) は設定で決める。
 public sealed class NgWorder : RoleBase, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -129,16 +127,13 @@ public sealed class NgWorder : RoleBase, IImpostor
     #endregion
 
     #region 言葉
-    /// <summary>1 つの NGワード。書き方が違うだけの物 (だれ・誰) は 1 つにまとめ、どれを言っても当たる</summary>
     private sealed class Word
     {
-        /// <summary>読み。文字数や最初の文字のヒントは、これで数える</summary>
         public string Base;
         public string Shown;
         private readonly List<string> forms = new();
         private readonly List<Regex> latin = new();
 
-        /// <summary>「だれ/誰」のように / で区切った 1 行を読む。使えない行は null</summary>
         public static Word Parse(string line)
         {
             var parts = line.Split('/').Select(p => p.Trim()).Where(p => RoleSearch.Normalize(p).Length > 0).ToArray();
@@ -146,7 +141,6 @@ public sealed class NgWorder : RoleBase, IImpostor
             var word = new Word { Base = parts[0], Shown = parts.Length > 1 ? $"{parts[0]} ({string.Join("・", parts.Skip(1))})" : parts[0] };
             foreach (var part in parts)
             {
-                // 英語などは、別の単語の途中 (the の中の he など) で当たらないよう、単語の区切りも見る
                 if (part.All(c => c < 0x250)) latinAdd(word, part);
                 else word.forms.Add(RoleSearch.Normalize(part));
             }
@@ -216,7 +210,6 @@ public sealed class NgWorder : RoleBase, IImpostor
         for (int i = 0; i < count; i++)
         {
             var left = all.Where(w => words.All(x => x.Base != w.Base) && !used.Contains(w.Base)).ToList();
-            // 出し尽くしたら、また最初から選ぶ
             if (left.Count == 0)
             {
                 used.Clear();
@@ -248,12 +241,10 @@ public sealed class NgWorder : RoleBase, IImpostor
         public PlayerControl Player;
         public Word Word;
     }
-    // 引っかかって、まだ死んでいない人
     private readonly List<Victim> waiting = new();
     private int hitsThisMeeting, hitsThisGame;
     private float meetingStartedAt;
 
-    // 言った言葉がみんなの画面に出てから倒す
     private const float MinDelay = 0.6f;
 
     private static string Title => Utils.ColorString(RoleInfo.RoleColor, GetString("NgWorder"));
@@ -286,7 +277,6 @@ public sealed class NgWorder : RoleBase, IImpostor
             : string.Format(GetString("NgWorderHintText"), string.Join("・", hints));
     }
 
-    /// <summary>会議の途中で言葉が変わった時、知っているはずの人へ新しい言葉やヒントを知らせる</summary>
     private void TellNewWords()
     {
         foreach (var pc in Main.AllAlivePlayerControls.Where(SeesWord))
@@ -294,7 +284,6 @@ public sealed class NgWorder : RoleBase, IImpostor
         if (OptionHint.GetValue() > HintExists) Utils.SendMessage(HintText(), title: Title);
     }
 
-    /// <summary>生きている人の書き込み (コマンドは除く) を受けた時に呼ぶ</summary>
     public static void OnChat(PlayerControl speaker, string text)
     {
         if (!AmongUsClient.Instance.AmHost || speaker == null || string.IsNullOrWhiteSpace(text) || !CanStillKill || !speaker.IsAlive()) return;
@@ -345,11 +334,9 @@ public sealed class NgWorder : RoleBase, IImpostor
 
     private void Fall(Victim victim)
     {
-        // 票の締めの後なら、もう会議の後の死に回してある
         if (!CanStillKill || !waiting.Remove(victim) || victim.Player == null || !victim.Player.IsAlive()) return;
         GuessCommand.Kill(Player, victim.Player, Reason);
         if (OptionAnnounce.GetValue() != AnnounceSecret) Utils.SendMessage(AnnounceText(victim), title: Title);
-        // 言葉までみんなに出した時は、同じ物を 2 通送らない
         if (OptionAnnounce.GetValue() != AnnounceWord) TellVictim(victim);
     }
 
@@ -366,7 +353,6 @@ public sealed class NgWorder : RoleBase, IImpostor
             Utils.SendMessage(string.Format(GetString("NgWorderTellVictimText"), victim.Word.Shown), victim.Player.PlayerId, Title);
     }
 
-    // 票の締め: まだ死んでいない人は、会議の後に死ぬ
     public override bool VotingResults(ref NetworkedPlayerInfo exiled, ref bool isTie, Dictionary<byte, int> vote, byte[] mostVotedPlayers, bool clearAndExile)
     {
         foreach (var victim in waiting.ToArray())
@@ -376,7 +362,6 @@ public sealed class NgWorder : RoleBase, IImpostor
             victim.Player.SetRealKiller(Player, true);
             MeetingHudPatch.TryAddAfterMeetingDeathPlayers(Reason, victim.Player.PlayerId);
             TellVictim(victim);
-            // みんなへの発表は、次の会議の始めに出す
             if (OptionAnnounce.GetValue() != AnnounceSecret)
                 RoleHooks.MeetingStartMessages.Add((byte.MaxValue, AnnounceText(victim), Title));
         }
@@ -414,7 +399,6 @@ public sealed class NgWorder : RoleBase, IImpostor
         return (pc.Is(CustomRoleTypes.Impostor) && OptionImpostorSees.GetBool()) || (pc.Is(CustomRoleTypes.Madmate) && OptionMadmateSees.GetBool());
     }
 
-    // 名前の下は狭いので、読みだけを出す
     private string SuffixText => string.Format(GetString("NgWorderSuffix"), string.Join("・", words.Select(w => w.Base)));
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
@@ -422,7 +406,6 @@ public sealed class NgWorder : RoleBase, IImpostor
         seen ??= seer;
         if (!Is(seer) || !Is(seen) || !Active) return "";
         if (!isForMeeting) return Utils.ColorString(RoleInfo.RoleColor, SuffixText);
-        // 会議の間は名前を書き直せない。途中で変わりうる言葉は出さず、チャットの知らせに任せる
         if (CanReroll) return Utils.ColorString(RoleInfo.RoleColor, $"<size=60%>{GetString("NgWorderRerollGuide")}</size>");
         return OptionChange.GetValue() == ChangeHit ? "" : Utils.ColorString(RoleInfo.RoleColor, $"<size=60%>{SuffixText}</size>");
     }

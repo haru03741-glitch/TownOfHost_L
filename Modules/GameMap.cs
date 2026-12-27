@@ -3,16 +3,8 @@ using UnityEngine;
 
 namespace TownOfHostL;
 
-/// <summary>
-/// 今のマップの入口。マップで分ける処理はここを通す。
-/// 反転スケルド (dlekS・MapId 3) は本編がスケルドの船の横の倍率を負にしただけの物なので、
-/// 部屋・装置・サボタージュの分岐は <see cref="Base"/> (反転スケルドならスケルド) で引き、
-/// スケルドで測った世界の座標は <see cref="Fix(Vector2)"/> で x を鏡に映して使う。
-/// 船の子 (ベント・部屋・ドア・装置) から読んだ値はもともと反転しているので通さない。
-/// </summary>
 public static class GameMap
 {
-    /// <summary>今のマップ。本編のかくれんぼの間は、かくれんぼの設定のマップを読む</summary>
     public static MapNames Current
     {
         get
@@ -29,7 +21,6 @@ public static class GameMap
             var normal = gm.currentNormalGameOptions;
             if (normal == null) return MapNames.Skeld;
             var map = (MapNames)normal.MapId;
-            // ロビーの間、反転スケルドは MapId 0 と印で持つ (DleksMap)
             return map == MapNames.Skeld && DleksMap.Pending ? MapNames.Dleks : map;
         }
     }
@@ -38,7 +29,6 @@ public static class GameMap
 
     public static MapNames ToBase(MapNames map) => map == MapNames.Dleks ? MapNames.Skeld : map;
 
-    /// <summary>今のマップが左右に反転している (反転スケルド)</summary>
     public static bool IsMirrored => Current == MapNames.Dleks;
 
     public static bool IsSkeld => Base == MapNames.Skeld;

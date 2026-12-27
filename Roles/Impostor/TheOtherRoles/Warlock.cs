@@ -47,7 +47,6 @@ public sealed class Warlock : RoleBase, IImpostor
         OptionStiffTime = FloatOptionItem.Create(RoleInfo, OptionName.WarlockCantMovetime, new(0f, 180f, 0.5f), 5f, false, OptionStiff).SetValueFormat(OptionFormat.Seconds);
         OptionKillImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.WarlockCanKillNakama, true, false);
     }
-    // 呪いで殺した後、しばらく動けない
     void Stiffen()
     {
         if (!OptionStiff.GetBool() || !Player.IsAlive()) return;
@@ -87,19 +86,16 @@ public sealed class Warlock : RoleBase, IImpostor
         AURoleOptions.ShapeshifterCooldown = IsCursed ? 1f : Options.DefaultKillCooldown;
         AURoleOptions.ShapeshifterDuration = 1f;
     }
-    // 呪いはキルでないので、守りより前に振り分ける (呪った人の守りを使わせない。守りは呪いで殺される人で通す)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (info.IsSuicide || Shapeshifting) return true;
 
         var (killer, target) = info.AttemptTuple;
         if (!IsCursed)
-        {//まだ呪っていない
+        {
             IsCursed = true;
             CursedPlayer = target;
-            //呪える相手は一人だけなのでキルボタン無効化
             killer.SetKillCooldown(255f);
-            // 変身のクールを 1 秒にした設定が届いてから数え直す
             killer.RpcResetAbilityCooldown(sync: true);
         }
         return false;
@@ -111,9 +107,9 @@ public sealed class Warlock : RoleBase, IImpostor
         if (!AmongUsClient.Instance.AmHost) return;
 
         if (Shapeshifting)
-        {///変身時
+        {
             if (CursedPlayer != null && CursedPlayer.IsAlive())
-            {//呪っていて対象がまだ生きていたら
+            {
                 Vector2 cpPos = CursedPlayer.transform.position;
                 Dictionary<PlayerControl, float> candidateList = new();
                 float distance;
@@ -138,7 +134,6 @@ public sealed class Warlock : RoleBase, IImpostor
             }
             else if (CursedPlayer != null)
             {
-                // 呪った相手が先に死んだ・抜けた時も、呪いで止めたキルボタンを戻す (戻さないと会議まで 255 秒のまま)
                 Player.ResetKillCooldown();
                 CursedPlayer = null;
             }
@@ -147,7 +142,6 @@ public sealed class Warlock : RoleBase, IImpostor
         {
             if (IsCursed)
             {
-                //ShapeshifterCooldownを通常に戻す
                 IsCursed = false;
                 Player.RpcResetAbilityCooldown(sync: true);
             }

@@ -7,9 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// アンチテーゼ: 対立こそ力となる。自分に入った票の合計 (自分への投票も数える) で強くなる (それぞれ一度だけ)。
-// 強化: 自分の票が増える・属性 (ガーディング) が付く・キルの能力が解ける。ペットのボタンでキルのモードに切り替える。
-// キルの能力が無い間はキルできない。誤爆は無い。占いの結果は、キルのモードの間はインポスター、それ以外はクルーメイト。
 public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -73,7 +70,6 @@ public sealed class Antithesis : RoleBase, IKiller, IUsePetButton
 
     public bool CanKill => killUnlocked && killsLeft > 0;
     public bool CanUseKillButton() => killMode && CanKill && Player.IsAlive();
-    // タスクはクルーの勝ちに数えるので、キルできる形態のまま死んでも本人の幽霊はクルーにしてタスクを続けさせる
     bool IKiller.GhostDoesTasks => true;
     public bool CanUseSabotageButton() => false;
     public bool CanUseImpostorVentButton() => false;

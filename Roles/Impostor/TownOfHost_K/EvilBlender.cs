@@ -83,11 +83,11 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
     }
 
-    static byte UseingId;//誰かが仕様中か(全員/Id)
+    static byte UseingId;
 
-    bool IsUsed;//使用済みか否か(個人)
+    bool IsUsed;
 
-    static bool IsLeft; static EvilBlender evilBlender;//途中で落ちたか
+    static bool IsLeft; static EvilBlender evilBlender;
 
     float limittimer; float sendtimer; float flashtimer;
 
@@ -159,7 +159,6 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
     {
 
-        // 毒ガスの途中で会議になった時は、毒ガスで立てたサボ中の印も戻す (残すと次の本物のサボの記録が出ず、サボの時間も数え続ける)
         if (UseingId != byte.MaxValue)
         {
             Main.IsActiveSabotage = false;
@@ -399,7 +398,7 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
 
 
-            if (pc.IsAlive() is false)//死亡済みなら消す
+            if (pc.IsAlive() is false)
 
             {
 
@@ -433,14 +432,12 @@ public sealed class EvilBlender : RoleBase, IImpostor, IUsePhantomButton
 
             }
 
-            if (SabotageLimittime < limittimer)//時間切れ
+            if (SabotageLimittime < limittimer)
 
             {
 
                 if (pc.inVent) pc.MyPhysics.RpcBootFromVent(RoleHooks.NowVentId.TryGetValue(pc.PlayerId, out var ventid) ? ventid : 0);
 
-                // K と同じく、インポスター (使用者本人も) も含めて部屋にいない生存者は全員窒息する。ガードも通らない。
-                // キルの判定はインポスター同士・殺し手が死んでいる時に取り消されるので、本人の死として起こす
                 {
                     var state = PlayerState.GetByPlayerId(pc.PlayerId);
                     if (state != null) state.DeathReason = CustomDeathReason.Suffocation;

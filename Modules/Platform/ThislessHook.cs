@@ -8,22 +8,12 @@ using Il2CppInterop.Runtime.Startup;
 
 namespace TownOfHostL.Platform;
 
-/// <summary>
-/// 本編の関数を、this や引数を C# のオブジェクトに直さずに横取りするフック。
-/// </summary>
-/// <remarks>
-/// Android の本編は、this (や引数) を使わない関数を直接呼ぶ所で、その値をレジスタに入れずに呼ぶ (最適化で省かれる)。
 /// Harmony のパッチの入口は、レジスタに残っていたゴミの値をオブジェクトとして読み、パッチの中身へ届く前に落ちる。
-/// このフックは x0〜x7 をそのまま本編へ素通しし、前後で呼ぶ処理には戻り値のレジスタだけを渡す。
-/// 使えるのは、小数や構造体を値で受けない関数だけ (それらは x0〜x7 でなく浮動小数のレジスタで渡り、間の C# の処理で壊れうる)。
-/// どの関数が当たるかは、本編の機械語で「直接の呼び出しが this を入れずに呼ぶ所」を数えて決める。
-/// </remarks>
 public static unsafe class ThislessHook
 {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     delegate nint Native8(nint a0, nint a1, nint a2, nint a3, nint a4, nint a5, nint a6, nint a7);
 
-    /// <summary>本編に渡したレジスタ x0〜x7 (this は当てにならない。int や bool は下位のビット)</summary>
     public readonly struct Args
     {
         public readonly nint A0, A1, A2, A3, A4, A5, A6, A7;
@@ -35,7 +25,6 @@ public static unsafe class ThislessHook
         public bool Bool(int i) => (Int(i) & 0xFF) != 0;
     }
 
-    /// <summary>本編の処理の後に呼ぶ。<paramref name="ret"/> は戻り値のレジスタ (bool は下位 1 バイト)</summary>
     public delegate void Postfix(in Args args, ref nint ret);
 
     sealed class Site
@@ -46,10 +35,8 @@ public static unsafe class ThislessHook
         public Postfix[] Posts = Array.Empty<Postfix>();
     }
 
-    // 呼び出し側の委譲を回収させないため、フックを外さない間は持ち続ける
     static readonly Dictionary<nint, Site> sites = new();
 
-    /// <summary><paramref name="target"/> の後に <paramref name="postfix"/> を呼ぶ</summary>
     public static bool AddPostfix(MethodBase target, Postfix postfix)
     {
         try
@@ -93,13 +80,11 @@ public static unsafe class ThislessHook
         }
     }
 
-    /// <summary>interop の関数から、本編のコンパイル済みの関数の先頭</summary>
     static nint NativePointer(MethodBase m)
     {
         var field = Il2CppInteropUtils.GetIl2CppMethodInfoPointerFieldForGeneratedMethod(m);
         if (field == null) return 0;
         var info = (nint)field.GetValue(null);
-        // Il2CppMethodInfo の先頭の欄が関数の番地
         return info == 0 ? 0 : *(nint*)info;
     }
 }

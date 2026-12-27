@@ -40,12 +40,12 @@ namespace TownOfHostL
             if (!StandbyTimer.ContainsKey(playerId)) return;
 
             StandbyTimer[playerId] -= Time.fixedDeltaTime;
-            if (StandbyTimer[playerId] <= 0)   //ガードプレイヤー確定、処理開始
+            if (StandbyTimer[playerId] <= 0)
             {
                 Logger.Info($"{Main.AllPlayerNames[playerId]} DoVentSelect", "VentSelect");
                 SelectedAction[playerId]();
 
-                player.RpcProtectedMurderPlayer(); //設定完了のパリン
+                player.RpcProtectedMurderPlayer();
 
                 StandbyTimer.Remove(playerId);
                 SelectTarget.Remove(playerId);

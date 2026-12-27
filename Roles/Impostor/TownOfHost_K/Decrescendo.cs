@@ -31,14 +31,14 @@ public sealed class Decrescendo : PortedRole, IImpostor
         NowVision = Main.DefaultImpostorVision;
     }
     public bool CanBeLastImpostor { get; } = false;
-    static OptionItem OptionNomalKillCool;//通常キルク
-    static OptionItem OptionMaxKillCool;//最大キルク
-    static OptionItem OptionKillCoolx;//倍率
-    static OptionItem OptionDecVision;//視野変更するか
-    static OptionItem OptionVisionx;//視野変更の倍率
-    static OptionItem OptionMinVision;//最低視野
-    static OptionItem OptionDecCantVent;//ベント使えるか
-    static OptionItem OptionDecKillcount;//弱化開始キル数
+    static OptionItem OptionNomalKillCool;
+    static OptionItem OptionMaxKillCool;
+    static OptionItem OptionKillCoolx;
+    static OptionItem OptionDecVision;
+    static OptionItem OptionVisionx;
+    static OptionItem OptionMinVision;
+    static OptionItem OptionDecCantVent;
+    static OptionItem OptionDecKillcount;
     enum OptionName
     {
         DecrescendoDecKillCount,
@@ -49,7 +49,6 @@ public sealed class Decrescendo : PortedRole, IImpostor
         DecrescendoMinVision,
         DecrescendoCanUseVent
     }
-    /// <summary>弱化中か</summary>
     bool Decrescending;
     int KillCount;
     float NowKillCool;
@@ -67,7 +66,6 @@ public sealed class Decrescendo : PortedRole, IImpostor
     }
     public float CalculateKillCooldown()
     {
-        //弱化前なら通常
         if (!Decrescending) return OptionNomalKillCool.GetFloat();
         return NowKillCool;
     }
@@ -97,14 +95,12 @@ public sealed class Decrescendo : PortedRole, IImpostor
     }
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        //弱化中じゃない or 視界は変更しないなら返す
         if (!Decrescending || !OptionDecVision.GetBool()) return;
         if (!AmongUsClient.Instance.AmHost) return;
         opt.SetFloat(FloatOptionNames.ImpostorLightMod, NowVision);
     }
     public bool CanUseImpostorVentButton()
     {
-        //弱化中かつ設定が有効の場合のみ返す
         if (Decrescending && !OptionDecCantVent.GetBool()) return false;
         else return true;
     }

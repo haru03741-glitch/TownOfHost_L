@@ -87,7 +87,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
     public override void Add()
     {
         spawnCooldownStarted = false;
-        // MOD を入れている人とホストは ClientEffects の演出でためとビームを見るので、CNO を隠す
         beam = new HadouHoBeam(Player, drawnByClientEffects: true);
     }
 
@@ -98,7 +97,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
 
         if (IsCharging || ShowBeamMark || IsFiring)
         {
-            // 溜めの途中で役職が外れても、MOD を入れた人の画面に溜めの演出を残さない
             if (IsCharging) TownOfHostL.Modules.ClientEffects.ChargeStop(Player);
             Holdings.RemoveSpeed(Player.PlayerId, nameof(HadouHo));
             Player.MarkDirtySettings();
@@ -129,8 +127,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         ResetCooldown = false;
         if (IsFiring || ShowBeamMark || !Player.IsAlive() || IsCharging) return;
 
-        // 背中側に壁がある時は、その場で壁へ向き直ってもホストに届かないので、動いて向きを決めてからためる
-        // 壁が無くても、遅れて届く振り向きの動きを待ってからためる (すぐ向きを決めると逆へ撃つことがあった)
         if (beam?.Busy == true) return;
         if (beam != null)
         {
@@ -146,7 +142,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         IsFiring = true;
         IsCharging = true;
         chargeTimer = 0f;
-        // CNO は後に作った物から先に出るので、いちばん先に見せたい砲台を後に作る
         beam?.BeginCharge(OptionBeamWarning.GetBool() ? HadouHoBeam.SmallWarningSize : 0);
         TownOfHostL.Modules.ClientEffects.Charge(Player, ChargeTime, new Color(0.33f, 0.8f, 1f), TownOfHostL.Core.ChargeAura.Style.Cannon, beam?.FacingLeft ?? Player.cosmetics.FlipX,
             aura: TownOfHostL.Modules.ArtStyles.HadouHo == TownOfHostL.Modules.ArtStyles.HadouHoStyle.Cannon);
@@ -155,19 +150,16 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         Utils.AllPlayerKillFlash();
         Main.AllPlayerKillCooldown[Player.PlayerId] = 60f;
         Player.SetKillCooldown(60f, ForceProtect: true);
-        // 設定は 1 回送れば足りる(続けて 3 回送っていて、何人も同時に押すと通信が多すぎてキックされていた)
         _ = After(() => Player.SyncSettings(), 0.1f, "HadouHoKillTimer");
         Utils.NotifyRoles(ForceLoop: true);
         _prevCharging = true;
         _prevBeamMark = false;
     }
 
-    /// <summary>撃つたび・状態を戻すたびに進める。会議で戻した後に、前の発射の後処理 (当たらなかった時の自爆など) を走らせない</summary>
     int fireGeneration;
 
     private void ResetState()
     {
-        // 撃っている途中の後処理 (LateTask) を捨てる
         fireGeneration++;
         TownOfHostL.Modules.ClientEffects.ChargeStop(Player);
         IsCharging = false;
@@ -226,7 +218,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         {
             chargeTimer += Time.fixedDeltaTime;
             beam?.Charging(ChargeTime - chargeTimer);
-            // ★が客の画面に出るまで (会議明けの待ちなど) は撃たない。見えないビームで倒さないため
             if (chargeTimer >= ChargeTime && (beam?.Ready ?? true)) FireBeam();
         }
     }
@@ -237,7 +228,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         BeamFacingLeft = beam?.FacingLeft ?? Player.cosmetics.FlipX;
         TownOfHostL.Modules.ClientEffects.ChargeStop(Player);
         var beamFrom = Player.GetTruePosition() + (BeamFacingLeft ? Vector2.left : Vector2.right) * 0.5f;
-        // ほかの見た目を選んでいる時は、MOD を入れている人にも CNO のビームを見せる
         if (TownOfHostL.Modules.ArtStyles.HadouHo == TownOfHostL.Modules.ArtStyles.HadouHoStyle.Cannon)
             TownOfHostL.Modules.ClientEffects.Beam(Player, beamFrom, BeamFacingLeft ? 180f : 0f, TownOfHostL.Modules.ClientEffects.MapReach(beamFrom, BeamFacingLeft ? Vector2.left : Vector2.right), 2.2f, BeamTime);
         TownOfHostL.Modules.ClientEffects.Sound(TownOfHostL.Modules.ClientEffects.SoundKind.HadouHoFire);
@@ -251,7 +241,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         ApplyBeamHit();
 
         var generation = ++fireGeneration;
-        // 片付けの間に役職が外れると Player は空になるので、番号を控えておく
         var firerId = Player.PlayerId;
         // 撃ち終わりの片付けなので役職が外れても走らせる
         _ = new LateTask(() =>
@@ -290,7 +279,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         }, BeamTime);
     }
 
-    // 1 発のビームでキルの判定を通した相手。ビームの間は毎フレーム当たりを見るので、守りに止められた相手へ判定 (守りの回数・演出) を重ねない
     readonly HashSet<byte> beamJudged = new();
     void ApplyBeamHit()
     {
@@ -298,16 +286,11 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         bool facingLeft = BeamFacingLeft;
         var myPos = Player.GetTruePosition();
         Vector2 dir = facingLeft ? Vector2.left : Vector2.right;
-        // ループ中にOnCheckMurderで対象が死亡すると、AllAlivePlayerControlsの中身が
-        // その場で変化してしまう(シェリフのキルモード解除RPC等、死亡時の副作用が絡む場合に
-        // 顕著)。開始前にスナップショットを取り、ループ中の死亡は都度チェックすることで
-        // 以降の対象判定がおかしくなるのを防ぐ。
         foreach (var target in Main.AllAlivePlayerControls.ToArray())
         {
             if (!Player.IsAlive()) break;
             if (target.PlayerId == Player.PlayerId) continue;
             if (!target.IsAlive()) continue;
-            // サドンデスは自分以外がみな敵なので、仲間に当てない設定は見ない
             if (!KillImpostor && !SuddenDeath.Active && target.GetCustomRole().IsImpostor()) continue;
             var toTarget = target.GetTruePosition() - myPos;
             float dot = Vector2.Dot(toTarget, dir);
@@ -316,10 +299,8 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
             var perp = toTarget - proj;
             if (perp.magnitude > 1.3f) continue;
             HasHit = true;
-            // キルできない状態 (ベントの中・はしご・動く床) の相手は判定済みにせず、次のフレームで見直す
             if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat) continue;
             if (!beamJudged.Add(target.PlayerId)) continue;
-            // 当たった人は順に倒す (下の KillNextHit)。ビームを抜けても当たったことは変わらない
             hitQueue.Enqueue(target.PlayerId);
         }
         KillNextHit();
@@ -330,7 +311,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
     // 公式サーバーに送りすぎ (Hacking) でホストが部屋から切られた (2026-12-14 のログ: 0.03 秒で 3 人・0.8 秒後に 4 人目を倒した直後に切断)
     readonly Queue<byte> hitQueue = new();
     float nextHitKillAt;
-    // 0.3 秒では 4 人で 1 秒に重なり、ほかのキル (シェリフなど) と合わさると送りすぎになる (2026-12-15 のログ)。少し広く空ける
     const float HitKillInterval = 0.6f;
 
     void KillNextHit()
@@ -338,12 +318,10 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
         if (!AmongUsClient.Instance.AmHost) return;
         if (!Player.IsAlive() || MeetingHud.Instance != null) { hitQueue.Clear(); return; }
         if (hitQueue.Count == 0 || Time.time < nextHitKillAt) return;
-        // 1 周見て、倒せる人を 1 人だけ倒す
         for (var n = hitQueue.Count; n > 0; n--)
         {
             var target = Utils.GetPlayerById(hitQueue.Dequeue());
             if (target == null || !target.IsAlive() || target.Data == null || target.Data.Disconnected) continue;
-            // 当たった後でキルできない状態 (ベントの中・はしご・動く床) になった人は、後ろへ回して待つ
             if (target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation() || target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || target.inMovingPlat)
             {
                 hitQueue.Enqueue(target.PlayerId);
@@ -352,7 +330,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
             nextHitKillAt = Time.time + HitKillInterval;
             if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
             {
-                // インポスター同士のキルはキルの判定で無効になるので、仲間に当てる設定の時は判定を通さずに死なせる
                 PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Evaporation;
                 target.SetRealKiller(Player);
                 Kill.Suicide(target);

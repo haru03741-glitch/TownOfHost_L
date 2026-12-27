@@ -31,7 +31,6 @@ namespace TownOfHostL.Roles.Impostor
             Holdings.Subscribe(CustomRoleManager.EveryoneNeedsSeenNamesOthers, () => IsSpelled());
             Holdings.SubscribeShared(CustomRoleManager.MarkOthers, GetMarkOthers);
         }
-        // 同じ役職が複数いる時に、1 人の作成や破棄で他の持ち主の分まで消さないよう、共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す
         [TownOfHostL.Attributes.GameModuleInitializer]
         public static void Init() => Witches.Clear();
         public override void OnDestroy()
@@ -104,7 +103,6 @@ namespace TownOfHostL.Roles.Impostor
         }
         public void SetSpelled(PlayerControl target)
         {
-            // 1 回押しの待ちの間にどちらかが死んだ・抜けた時は呪わない
             if (!Player.IsAlive() || !target.IsAlive()) return;
             if (!IsSpelled(target.PlayerId))
             {
@@ -114,7 +112,6 @@ namespace TownOfHostL.Roles.Impostor
         }
         public void OnCheckMurderAsKiller(MurderInfo info)
         {
-            // キル出来ない相手・守りで止まるキルは呪わない (呪った後の死は守りを通らないので、守りが働いても相手が死んでしまう)
             if (!info.CanKill || info.CheckHasGuard()) return;
 
             var (killer, target) = info.AttemptTuple;
@@ -125,7 +122,7 @@ namespace TownOfHostL.Roles.Impostor
             else
             {
                 if (IsSpellMode)
-                {//呪いならキルしない
+                {
                     info.DoKill = false;
                     SetSpelled(target);
                 }
@@ -135,10 +132,9 @@ namespace TownOfHostL.Roles.Impostor
         }
         public override void AfterMeetingTasks()
         {
-            // 会議の画面が消えた時 (追放の演出より前) にも呼ばれ、その時はまだ追放の死が付いていないので、この会議で追放された人かも見る
             bool exiled = MyState.DeathReason == CustomDeathReason.Vote || TownOfHostL.Modules.MeetingVoteManager.LastExiledId == Player.PlayerId;
             if (!exiled && (Player.IsAlive() || MyState.DeathReason != CustomDeathReason.Vote))
-            {//吊られなかった時呪いキル発動
+            {
                 var spelledIdList = new List<byte>();
                 foreach (var pc in Main.AllAlivePlayerControls)
                 {

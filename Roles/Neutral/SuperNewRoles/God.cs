@@ -61,7 +61,7 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner, IDeathRe
     {
         OptionTaskCompleteToWin = BooleanOptionItem.Create(RoleInfo, OptionName.GodTaskCompleteToWin, true, false);
         OptionTaskCount = IntegerOptionItem.Create(RoleInfo, OptionName.GodTaskCount, new(0, 999, 1), 0, false)
-            .SetZeroNotation(OptionZeroNotation.Hyphen).SetValueFormat(OptionFormat.Pieces); // 0 は全部
+            .SetZeroNotation(OptionZeroNotation.Hyphen).SetValueFormat(OptionFormat.Pieces);
         OptionSeesDeathReason = BooleanOptionItem.Create(RoleInfo, OptionName.GodCanSeeDeathReason, false, false);
         OptionCantFixReactor = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixReactor, true, false);
         OptionCantFixLights = BooleanOptionItem.Create(RoleInfo, OptionName.GodCantFixLightsOut, true, false);
@@ -81,7 +81,6 @@ public sealed class God : RoleBase, ISystemTypeUpdateHook, ISoloWinner, IDeathRe
     }
     public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => true;
     public SoloWinTier SoloWinTier => SoloWinTier.Survival;
-    /// <summary>勝てる神が 1 人でも生きていれば、生きている神が全員勝つ</summary>
     public bool CheckSoloWin(WinnerResolver.Context ctx, out CustomWinner winner)
     {
         winner = CustomWinner.God;

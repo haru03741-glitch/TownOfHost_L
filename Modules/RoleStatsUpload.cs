@@ -7,15 +7,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職ごとの勝ち負けを報告の鯖 (POST /stats) へ送る。Discord の /rolestats で役職の勝率のランキングを見られる。
-/// ・ホストが試合の終わりに 1 回だけ送る (PlayerStats.OnGameEnd から呼ぶ)。廃村 (Draw)・全滅 (None) は送らない
-/// ・送るのは役職と勝ち負けだけ (人の名前やフレンドコードは送らない。ホストのフレンドコードは本人の確かめにだけ使う)
-/// ・サイトのアカウントに結んだ人の試合の履歴のため、フレンドコードのハッシュ・キル数・死んだかも付ける。鯖は結ばれていない人のハッシュを捨てる (Modules/WebLink)
-/// ・リプレイ (ReplayRecorder) があれば、同じ試合の印 (gameId) で続けて POST /replay へ送る。
-///   こちらには試合中の表示名・位置・会議のチャットが入る (上の「名前を送らない」は /stats の話)
-/// ・役職の勝率を知るための物なので、いつも送る (止める設定は無い。送ることは起動時の知らせ (DataNotice) の文に書いてある)
-/// </summary>
 public static class RoleStatsUpload
 {
     private const string Tag = "RoleStatsUpload";
@@ -25,7 +16,6 @@ public static class RoleStatsUpload
     {
         public CustomRoles Role;
         public bool Win;
-        /// <summary>フレンドコードのハッシュ (WebLink.HashOf)。分からなければ null</summary>
         public string Hash;
         public int Kills;
         public bool Dead;
@@ -35,6 +25,9 @@ public static class RoleStatsUpload
     {
         try
         {
+#if DEBUG
+            if (entries != null) return;
+#endif
             if (entries == null || entries.Count == 0 || !BugReport.SendsToDeveloper) return;
             var fc = BugReport.LocalFriendCode();
             if (string.IsNullOrWhiteSpace(fc)) return;
@@ -43,7 +36,6 @@ public static class RoleStatsUpload
             foreach (var e in entries)
             {
                 var key = e.Role.ToString();
-                // 鯖では日本語の名前で出す (無ければ今の言語の名前)
                 var name = Translator.GetString(key, SupportedLangs.Japanese);
                 if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(e.Role);
                 var p = new Dictionary<string, object> { ["role"] = key, ["name"] = name.RemoveHtmlTags(), ["win"] = e.Win, ["kills"] = e.Kills, ["dead"] = e.Dead };
@@ -66,7 +58,6 @@ public static class RoleStatsUpload
             {
                 var hashes = new List<string>();
                 foreach (var e in entries) if (!string.IsNullOrEmpty(e.Hash)) hashes.Add(e.Hash);
-                // 誰のフレンドコードも分からない試合は、鯖が捨てるので送らない (結ばれているかは鯖が確かめる)
                 if (hashes.Count > 0) replayBody = JsonSerializer.Serialize(new Dictionary<string, object>
                 {
                     ["hostFc"] = fc,

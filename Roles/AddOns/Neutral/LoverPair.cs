@@ -10,7 +10,6 @@ using TownOfHostL.Roles.Neutral;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>試合の途中で結ばれる恋人 (マドンナ・キューピッド)。開始の時に配る恋人は Lovers が持つ</summary>
 public sealed class LoverPair
 {
     public static readonly LoverPair Madonna = new(CustomRoles.MadonnaLovers, CustomWinner.MadonnaLovers, "#f09199",
@@ -38,11 +37,9 @@ public sealed class LoverPair
     private readonly System.Func<bool> knowsRole;
     private bool followed;
 
-    // 始めに配る組の設定
     private OptionItem optionSeesRole, optionAddWin, optionThree, optionFixed, optionMutual;
     private readonly FilterOptionItem[] optionRoles = new FilterOptionItem[2];
     private Dictionary<CustomRoleTypes, OptionItem> optionTeams;
-    /// <summary>片思い (Members の 1 人目) の相手。両思いの時と、ほかの組では MaxValue</summary>
     private byte beloved = byte.MaxValue;
     private bool IsOneLove => Role == CustomRoles.OneLove;
 
@@ -81,14 +78,12 @@ public sealed class LoverPair
         optionThree = Bool("LoverSoloWin3players");
     }
 
-    /// <summary>恋人にしない役職</summary>
     private static readonly CustomRoles[] NotLovers =
     {
         CustomRoles.GM, CustomRoles.Limiter, CustomRoles.Madonna, CustomRoles.Cupid, CustomRoles.King, CustomRoles.Autocrat,
         CustomRoles.Vega, CustomRoles.Altair, CustomRoles.Romeo, CustomRoles.Juliet,
     };
 
-    /// <summary>始めの配り。役職を決めた組を先に選ぶ</summary>
     public static void AssignColors(List<PlayerControl> players)
     {
         foreach (var pair in Colors.OrderBy(p => p.optionFixed.GetBool() ? 0 : 1))
@@ -120,7 +115,6 @@ public sealed class LoverPair
         return list.Count == 0 ? null : list[IRandom.Instance.Next(list.Count)];
     }
 
-    /// <summary>片思いの人が勝ったら、相手も一緒に勝つ</summary>
     public static void AddBeloved()
     {
         foreach (var pair in All)
@@ -173,7 +167,6 @@ public sealed class LoverPair
 
     private void OnPlayerDead(byte playerId, CustomDeathReason _) => Follow(playerId, GameStates.IsMeeting);
 
-    /// <summary>会議の後に死ぬ人の相方を、同じ時に死なせる</summary>
     public static void OnVotedOut(byte playerId)
     {
         foreach (var pair in All) pair.Follow(playerId, true);
@@ -182,7 +175,6 @@ public sealed class LoverPair
     private void Follow(byte deadId, bool afterMeeting)
     {
         if (!AmongUsClient.Instance.AmHost || followed || !Members.Contains(deadId)) return;
-        // 片思いの人が死んでも、相手は後を追わない
         if (beloved != byte.MaxValue && deadId != beloved) return;
         followed = true;
         var dead = Utils.GetPlayerById(deadId);
@@ -201,7 +193,6 @@ public sealed class LoverPair
         }
     }
 
-    /// <summary>生きていた人が抜けたら、残った人の恋人を解く</summary>
     public static void OnDisconnected(byte playerId)
     {
         foreach (var pair in All)
@@ -217,7 +208,6 @@ public sealed class LoverPair
         => pc.IsAlive() && AllAlive && ctx.Reason != GameOverReason.CrewmatesByTask && !WinsAdditionally;
     private bool CheckAdditionalWin(PlayerControl pc) => pc.IsAlive() && WinsAdditionally;
 
-    /// <summary>生き残りが恋人だけになった時と、設定で残り 3 人になった時に勝つ</summary>
     public static bool CheckLivingWin()
     {
         foreach (var pair in All)
@@ -233,7 +223,6 @@ public sealed class LoverPair
         return false;
     }
 
-    /// <summary>恋人のチャットを送り合う人 (両思いの組だけ。組でなければ null)</summary>
     public static List<PlayerControl> MatesOf(PlayerControl pc)
     {
         var pair = Array.Find(All, p => p.beloved == byte.MaxValue && p.Members.Contains(pc.PlayerId));
@@ -246,13 +235,11 @@ public sealed class LoverPair
         foreach (var pair in All)
         {
             if (pair.Members.Count == 0 || !pair.Members.Contains(seen.PlayerId)) continue;
-            // 片思いされている人は、自分が思われていると分からない
             if (seer.Is(pair.Role) || !seer.IsAlive()) return "♥".Color(Utils.GetRoleColor(pair.Role));
         }
         return "";
     }
 
-    /// <summary>設定で、恋人どうしは互いの役職が分かる</summary>
     public static bool KnowsRoleOf(PlayerControl seer, PlayerControl seen)
     {
         if (seer.PlayerId == seen.PlayerId) return false;

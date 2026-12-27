@@ -9,7 +9,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>ファントムのボタンで、生きている全員の姿をしばらく入れ替える</summary>
 public sealed class Juggler : PortedRole, IImpostor, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -28,7 +27,6 @@ public sealed class Juggler : PortedRole, IImpostor, IUsePhantomButton
     static OptionItem OptionKillCooldown;
     static OptionItem OptionCooldown;
     static OptionItem OptionTime;
-    /// <summary>誰が誰の姿になっているか (ジャグラーが何人いても 1 組)</summary>
     static readonly Dictionary<byte, byte> looks = new();
     static byte owner = byte.MaxValue;
     float left;
@@ -60,11 +58,9 @@ public sealed class Juggler : PortedRole, IImpostor, IUsePhantomButton
         AdjustKillCooldown = true;
         ResetCooldown = false;
         if (!AmongUsClient.Instance.AmHost || Using) return;
-        // 変身中の人の姿は変えない
         var players = Main.AllAlivePlayerControls.Where(p => !(Main.CheckShapeshift.TryGetValue(p.PlayerId, out var shifted) && shifted)
             && Camouflage.PlayerSkins.ContainsKey(p.PlayerId)).OrderBy(_ => IRandom.Instance.Next(10000)).ToList();
         if (players.Count < 2) return;
-        // 並べた輪で隣の人の姿になる (自分のままの人が出ない)
         owner = Player.PlayerId;
         for (int i = 0; i < players.Count; i++) looks[players[i].PlayerId] = players[(i + 1) % players.Count].PlayerId;
         foreach (var pc in players) OutfitSync.Apply(pc, Camouflage.PlayerSkins[looks[pc.PlayerId]]);
@@ -73,7 +69,6 @@ public sealed class Juggler : PortedRole, IImpostor, IUsePhantomButton
         After(() => Utils.NotifyRoles(ForceLoop: true), 0.2f, "Juggler.Names");
     }
 
-    // 名前が元のままだと誰か分かるので、姿の持ち主の名前を出す
     public override bool GetTemporaryName(ref string name, ref bool noMarker, bool isForMeeting, PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;

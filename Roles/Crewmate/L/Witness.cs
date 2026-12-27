@@ -7,10 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 立会人: タスクを決めた数だけ終えると目覚める。
-// 目覚めた後は、第三陣営の人の名前の横に、その人の勝ちの条件の進み具合 (役職の横の数字) が見える。
-// 進み具合が「残り決めた数以下」になった人には、名前の横に「!」が付く (誰が勝ちそうかを見張る)。
-// 進み具合を数字で持たない役職は、数字が出ない (「!」も付かない)。
 public sealed class Witness : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -67,7 +63,6 @@ public sealed class Witness : RoleBase
     }
     public override void OnAddedMidGame() => OnCompleteTask();
 
-    /// <summary>その人の進み具合の文字 (色の印を外したもの) と、残りの数 (分からない時は -1)</summary>
     private static (string text, int left) ProgressOf(PlayerControl pc)
     {
         string raw;
@@ -97,12 +92,10 @@ public sealed class Witness : RoleBase
         return mark;
     }
 
-    // 「!」が付いた人がいたら、1 人につき 1 度だけ名前の下で知らせる
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || !OptionShowMark.GetBool() || !OptionNotify.GetBool()) return;
         if (!Player.IsAlive() || !Awake || !GameStates.IsInTask) return;
-        // 毎フレームは見ない (全員の進み具合の文字を組むので)
         if (Time.realtimeSinceStartup < nextCheck) return;
         nextCheck = Time.realtimeSinceStartup + 0.5f;
         foreach (var pc in Main.AllAlivePlayerControls)

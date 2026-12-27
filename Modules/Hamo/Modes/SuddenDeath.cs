@@ -70,7 +70,6 @@ public static partial class Options
     }
 }
 
-/// <summary>サドンデス。通常の役職で配り、全員が自分以外を敵として戦う (チーム戦もある)。会議とサボタージュは無い</summary>
 /// <remarks>TownOfHost-K (KYMario/TownOfHost-K@b7c85c84) のサドンデスを元にした (TownOfHost-hamo 経由)。</remarks>
 public sealed class SuddenDeathMode : GameMode
 {
@@ -113,7 +112,6 @@ public static class SuddenDeath
     public static bool Active => Options.CurrentGameMode == CustomGameMode.SuddenDeath;
     public static bool TeamMode => Active && Options.SuddenTeam.GetBool();
 
-    /// <summary>プレイヤー → チーム (0 赤・1 青・2 黄・3 緑・4 紫)</summary>
     public static readonly Dictionary<byte, int> Teams = new();
     static readonly HashSet<byte> killedOnce = new();
 
@@ -148,7 +146,6 @@ public static class SuddenDeath
             remaining[i] = roundTime <= remainingAt[i] ? null : false;
     }
 
-    /// <summary>仲間にされた人を、仲間にした人のチームへ入れる</summary>
     public static void JoinTeam(PlayerControl player, PlayerControl owner)
     {
         if (Teams.TryGetValue(owner.PlayerId, out var team)) Teams[player.PlayerId] = team;
@@ -167,9 +164,6 @@ public static class SuddenDeath
         _ => true,
     };
 
-    // ---- 割り当て ----
-
-    /// <summary>全員の役職を共通にする時は、抽選で出た役職から 1 つを選び、全員分に並べる。そうでない時は足りない分をインポスターで埋める</summary>
     public static void AdjustAssignList(List<CustomRoles> list)
     {
         if (!Active) return;
@@ -187,10 +181,8 @@ public static class SuddenDeath
         for (var i = mains.Length; i < playerCount; i++) list.Add(CustomRoles.Impostor);
     }
 
-    /// <summary>本編の割り当てで残った人のインポスターの数 (全員インポスターにする)</summary>
     public static int AdjustImpostorCount(int count, int players) => Active ? players : count;
 
-    /// <summary>役職の実体を作る前に、チームを決め、チームの役職で上書きする</summary>
     public static void BeforeCreateInstance()
     {
         if (!TeamMode) return;
@@ -253,8 +245,6 @@ public static class SuddenDeath
         }
     }
 
-    // ---- キル ----
-
     public static void OverrideKillCooldown(PlayerControl player)
     {
         if (!Active || killedOnce.Contains(player.PlayerId)) return;
@@ -277,8 +267,6 @@ public static class SuddenDeath
     public static bool SeesKillFlash(PlayerControl seer) => Active && Options.SuddenCanSeeKillflash.GetBool() && seer.IsAlive();
 
     public static bool HidesNames => Active && Options.SuddenCantSeeOtherName.GetBool();
-
-    // ---- 時間 ----
 
     public static void OnFixedUpdate()
     {
@@ -385,8 +373,6 @@ public static class SuddenDeath
         return $"{text}<color=#03fcb6> ({Main.AllAlivePlayerControls.Count()})</color>";
     }
 
-    // ---- 勝敗 ----
-
     public static readonly GameEndRuleSet Rules = new(CheckPlayers, CheckFinishTask, CheckSabotage);
 
     static bool CheckPlayers(out GameOverReason reason)
@@ -437,7 +423,6 @@ public static class SuddenDeath
             if (t == team) CustomWinnerHolder.WinnerIds.Add(id);
     }
 
-    /// <summary>チーム戦で 1 人 (や恋人) が勝った時は、その人のチームの勝ちにする</summary>
     static void TeamAllWin()
     {
         if (!TeamMode) return;
@@ -475,7 +460,6 @@ public static class SuddenDeath
         return false;
     }
 
-    /// <summary>時間切れの妨害が間に合わなかった時は、全員が死んで勝者なし</summary>
     static bool CheckSabotage(out GameOverReason reason)
     {
         if (!GameEndRules.BySabotage(out reason)) return false;
@@ -492,8 +476,6 @@ public static class SuddenDeath
     }
 
     public static bool IsTeamWinner(CustomWinner winner) => System.Array.IndexOf(teamWinners, winner) >= 0;
-
-    // ---- ロビーの位置でチーム分け ----
 
     static float lobbyTimer;
     static readonly Dictionary<byte, int> sentLobbyTeam = new();

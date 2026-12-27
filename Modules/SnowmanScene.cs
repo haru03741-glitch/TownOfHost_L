@@ -5,13 +5,8 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// タイトルの板の下の方で、クルーが雪玉を転がして雪だるまを作る小さなお芝居。冬 (WinterEffects) の間だけ出て、くり返す。
-/// 絵は起動して最初に出す時に 1 回だけ描く。見た目だけで、他の人には何も送らない
-/// </summary>
 internal static class SnowmanScene
 {
-    // 1 回のお芝居の長さと、場所 (板の真ん中の下からの、本編の座標)
     const float Loop = 34f, GroundY = -2.22f, CrewScale = 0.34f, CrewFeet = 0.27f;
     const float BaseR = 0.33f, HeadR = 0.23f;
     const float HeadY = BaseR * 1.72f + HeadR * 0.78f;
@@ -27,14 +22,13 @@ internal static class SnowmanScene
     static GameObject root;
     static Transform baseBall, baseMarks, headBall, headMarks, face, nose, topper, scarf, armL, armR, held;
     static readonly Transform[] puffs = new Transform[10];
-    static readonly Vector4[] puffMove = new Vector4[10]; // 場所 x・y と速さ x・y
+    static readonly Vector4[] puffMove = new Vector4[10];
     static readonly float[] puffAt = new float[10];
     static readonly Actor[] actors = new Actor[3];
     static float at, lastAt;
     static int nextPuff;
     static readonly System.Random rnd = new();
 
-    /// <summary>12/26〜1/7 はお正月 (雪だるまの頭にみかんを乗せる)</summary>
     static bool NewYear => WinterEffects.IsNewYear;
 
     public static void Tick(MainMenuManager menu, Transform home, float z, int order, float dt)
@@ -61,14 +55,11 @@ internal static class SnowmanScene
         for (int i = 0; i < actors.Length; i++) actors[i] = null;
     }
 
-    // ===== お芝居 =====
-
     static float Seg(float t, float a, float b) => Mathf.Clamp01((t - a) / (b - a));
     static float Smooth(float p) => p * p * (3f - 2f * p);
-    static float Pop(float p) => p <= 0f ? 0f : p >= 1f ? 1f : 1f + 1.9f * Mathf.Pow(p - 1f, 3f) + 0.9f * Mathf.Pow(p - 1f, 2f); // 少し行き過ぎて戻る
+    static float Pop(float p) => p <= 0f ? 0f : p >= 1f ? 1f : 1f + 1.9f * Mathf.Pow(p - 1f, 3f) + 0.9f * Mathf.Pow(p - 1f, 2f);
     static bool Passed(float t) => lastAt < t && at >= t;
 
-    // 歩く・押す: ぴょこぴょこ
     static void Walk(Actor a, float x, float speed, float lean = 0f)
     {
         float s = Mathf.Abs(Mathf.Sin(at * speed));
@@ -79,7 +70,6 @@ internal static class SnowmanScene
     {
         a.X = x; a.Left = left; a.Y = 0f; a.Rot = 0f; a.Stretch = 1f + Mathf.Sin(at * 3f + beat) * 0.015f;
     }
-    // その場で跳ぶ (from から始めて 1 回)
     static void Hop(Actor a, float from, float seconds, float height)
     {
         float p = Seg(at, from, from + seconds);
@@ -99,7 +89,6 @@ internal static class SnowmanScene
     {
         Actor a = actors[0], b = actors[1], c = actors[2];
 
-        // ---- 大きい雪玉: 1 人目が左から転がしてくる (途中で 1 回すべる) ----
         const float slip = 3f, up = 4.1f, there = 7.6f;
         float roll = t < slip ? Seg(t, 0f, slip) * 0.42f : 0.42f + Smooth(Seg(t, up, there)) * 0.58f;
         float ballX = Mathf.Lerp(-3.4f, 0f, roll), r = Mathf.Lerp(0.11f, BaseR, roll);
@@ -110,7 +99,6 @@ internal static class SnowmanScene
         if (t < slip) Walk(a, behind, 9f, -14f);
         else if (t < up)
         {
-            // すべって転ぶ → 起き上がる
             float fall = Smooth(Seg(t, slip, slip + 0.28f)), rise = Smooth(Seg(t, up - 0.35f, up));
             a.X = behind - 0.12f * fall; a.Left = false; a.Stretch = 1f;
             a.Rot = Mathf.Lerp(-14f, 88f, fall) * (1f - rise);
@@ -121,7 +109,6 @@ internal static class SnowmanScene
         else if (t < 10f) Walk(a, Mathf.Lerp(behind, -0.72f, Seg(t, there, 8.4f)), t < 8.4f ? 8f : 0f);
         else Stand(a, -0.72f, false);
 
-        // ---- 小さい雪玉: 2 人目が右から転がしてきて、2 人でかけ声をかけて乗せる ----
         const float bIn = 3.6f, bThere = 9.2f, lift = 10.2f, land = 11.1f;
         float headRoll = Smooth(Seg(t, bIn, bThere)), hr = Mathf.Lerp(0.09f, HeadR, headRoll), hx = Mathf.Lerp(3.5f, 0.72f, headRoll), hy = hr * 0.94f;
         float fly = Seg(t, lift, land);
@@ -137,17 +124,14 @@ internal static class SnowmanScene
         Hop(a, lift, 0.6f, 0.2f);
         Hop(b, lift, 0.6f, 0.26f);
 
-        // ---- 飾り: 小さい子が、頭にのせて持ってくる ----
         const float cIn = 10.5f, cThere = 14f, put = 16.4f;
         c.Size = 0.8f;
         if (t < cIn) Stand(c, -4f, false);
         else if (t < cThere) Walk(c, Mathf.Lerp(-3.8f, -0.42f, Seg(t, cIn, cThere)), 11f);
         else Stand(c, -0.42f, false);
-        // 1 人目は場所をあける
         if (t > 12.2f) Walk(a, Mathf.Lerp(-0.72f, -1.12f, Smooth(Seg(t, 12.2f, 13f))), t < 13f ? 8f : 0f);
         if (t > 13f) Stand(a, -1.12f, false);
 
-        // 顔 → 鼻 → 枝の手 → マフラー → 頭の物
         Show(face, Pop(Seg(t, 14.5f, 14.8f)));
         Show(nose, Pop(Seg(t, 15.3f, 15.6f)));
         Show(armR, Pop(Seg(t, 13.2f, 13.5f)));
@@ -162,7 +146,6 @@ internal static class SnowmanScene
         Show(topper, t < put ? 0f : 1f + 0.25f * Bump(t, put, 0.3f));
         if (Passed(put)) Puffs(0f, HeadY + HeadR, 4);
 
-        // ---- できた ----
         const float bye = 25.5f, melt = 30.5f;
         if (t > 17.3f && t < bye)
         {
@@ -175,7 +158,6 @@ internal static class SnowmanScene
             Walk(b, Mathf.Lerp(1.15f, 4.2f, Seg(t, bye + 0.3f, 30f)), 9f);
         }
 
-        // 雪だるまは、少しゆれて、最後は雪に沈む
         float sink = Smooth(Seg(t, melt, Loop - 0.6f)), sway = t > 17.3f ? Mathf.Sin(t * 3f) * 2.5f * (1f - sink) : 0f;
         body.localPosition = new Vector3(0f, -sink * (HeadY + HeadR + 0.45f), 0f);
         body.localRotation = Quaternion.Euler(0f, 0f, sway);
@@ -204,8 +186,6 @@ internal static class SnowmanScene
         a.Tf.localScale = new Vector3(a.Left ? -s : s, s * a.Stretch, 1f);
     }
 
-    // ---- 雪けむり ----
-
     static void Puffs(float x, float y, int n)
     {
         for (int i = 0; i < n; i++)
@@ -233,8 +213,6 @@ internal static class SnowmanScene
         }
     }
 
-    // ===== 作る =====
-
     static Transform body;
 
     static bool Build(MainMenuManager menu, float z, int order)
@@ -243,7 +221,6 @@ internal static class SnowmanScene
         if (!prefab) return false;
         Draw();
         root = new GameObject("TOHL_Snowman");
-        // 全体を 1 枚の絵として並べる (板の枠より奥・流れてくるキャラより手前)
         root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = order;
         root.transform.position = new Vector3(0f, GroundY, z);
 
@@ -289,8 +266,6 @@ internal static class SnowmanScene
         WinterEffects.Dress(a.P);
     }
 
-    // ===== 絵 (太い線と平らな色だけ) =====
-
     static Sprite ball, marks, stick, carrot, orange, bucket, scarfArt, faceArt, puff, ground;
     static readonly Color32 Ink = new(28, 32, 46, 255), Snow = new(250, 252, 255, 255), Shade = new(201, 218, 238, 255);
 
@@ -306,7 +281,6 @@ internal static class SnowmanScene
         return Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f)) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
     }
 
-    /// <summary>形 (符号付きの距離) を下から順に塗る。line = 形の外側に付ける線の太さ (0 なら線なし)</summary>
     static Sprite Paint(float w, float h, float pxPerUnit, Vector2 pivot, params (Func<float, float, float> shape, Color32 fill, float line)[] parts)
     {
         int tw = Mathf.CeilToInt(w * pxPerUnit), th = Mathf.CeilToInt(h * pxPerUnit);
@@ -344,11 +318,9 @@ internal static class SnowmanScene
     {
         if (ball) return;
         var mid = new Vector2(0.5f, 0.5f);
-        // 雪玉 (直径 1)。影は右下に三日月の形で
         ball = Paint(1.1f, 1.1f, 230f, mid,
             ((x, y) => Circle(x, y, 0f, 0f, 0.455f), Shade, 0.045f),
             ((x, y) => Mathf.Max(Circle(x, y, 0f, 0f, 0.455f), Circle(x, y, -0.09f, 0.1f, 0.44f)), Snow, 0f));
-        // 転がっているのが分かるように、玉と一緒に回る雪のくぼみ
         marks = Paint(1f, 1f, 200f, mid,
             ((x, y) => Mathf.Min(Mathf.Min(Line(x, y, -0.24f, 0.17f, -0.1f, 0.24f, 0.022f), Line(x, y, 0.18f, 0.2f, 0.26f, 0.1f, 0.022f)),
                 Mathf.Min(Line(x, y, -0.16f, -0.2f, -0.02f, -0.26f, 0.022f), Circle(x, y, 0.2f, -0.14f, 0.03f))), Shade, 0f));
@@ -357,7 +329,6 @@ internal static class SnowmanScene
         carrot = Paint(0.34f, 0.18f, 380f, new Vector2(0.2f, 0.5f),
             ((x, y) => Line(x, y, 0f, 0f, 0.2f, -0.02f, 0.042f, 0.006f), new Color32(240, 126, 38, 255), 0.018f),
             ((x, y) => Mathf.Min(Line(x, y, 0.05f, 0.03f, 0.055f, 0.005f, 0.005f), Line(x, y, 0.1f, -0.03f, 0.105f, -0.01f, 0.005f)), new Color32(190, 88, 20, 255), 0f));
-        // 目と口 (炭)
         faceArt = Paint(0.4f, 0.4f, 320f, mid,
             ((x, y) => Mathf.Min(Circle(x, y, -0.08f, 0.06f, 0.024f), Circle(x, y, 0.09f, 0.06f, 0.024f)), Ink, 0f),
             ((x, y) => Mathf.Min(Mathf.Min(Circle(x, y, -0.09f, -0.055f, 0.012f), Circle(x, y, -0.045f, -0.085f, 0.012f)),
@@ -375,7 +346,6 @@ internal static class SnowmanScene
             ((x, y) => Mathf.Min(Line(x, y, -0.18f, 0.02f, 0f, -0.02f, 0.045f), Line(x, y, 0f, -0.02f, 0.18f, 0.02f, 0.045f)), new Color32(222, 62, 58, 255), 0.02f),
             ((x, y) => Mathf.Min(Line(x, y, 0.1f, -0.13f, 0.17f, -0.14f, 0.012f), Mathf.Min(Line(x, y, -0.1f, -0.04f, -0.09f, 0.035f, 0.012f), Line(x, y, 0.07f, -0.045f, 0.06f, 0.03f, 0.012f))), Snow, 0f));
         puff = Paint(1.1f, 1.1f, 64f, mid, ((x, y) => Circle(x, y, 0f, 0f, 0.42f), Snow, 0.1f));
-        // 雪の地面。上はなだらかな山、少し下から平らな影
         static float Hill(float x) => 0.05f * Mathf.Sin(x * 1.3f + 0.6f) + 0.022f * Mathf.Sin(x * 3.7f) + 0.012f * Mathf.Sin(x * 8.3f + 1f);
         ground = Paint(9f, 0.6f, 110f, new Vector2(0.5f, 0.8f),
             ((x, y) => y - Hill(x), Snow, 0.03f),

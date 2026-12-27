@@ -82,7 +82,7 @@ public sealed class SenderState
     public bool TryIntercept(PlayerControl me, string text, int max)
     {
         if (pendingTarget == byte.MaxValue || !GameStates.IsMeeting || !me.IsAlive() || string.IsNullOrWhiteSpace(text)) return false;
-        if (text.TrimStart().StartsWith("/")) return false; // コマンドはそのまま
+        if (text.TrimStart().StartsWith("/")) return false;
         var target = Utils.GetPlayerById(pendingTarget);
         pendingTarget = byte.MaxValue;
         HasPending = false;

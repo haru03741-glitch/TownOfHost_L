@@ -6,19 +6,15 @@ using System.Text.Json;
 
 namespace TownOfHostL.Modules.Music;
 
-/// <summary>流れる場面。曲の一覧 (music.json) の "scenes" にこの名前で書く</summary>
 public enum MusicScene { None, Lobby, Task, Meeting, Result }
 
-/// <summary>1 曲分の情報。中身 (音のデータ) は鳴らす時に <see cref="MusicLibrary.Open"/> で読む</summary>
 public sealed class MusicTrack
 {
     public string Id { get; init; }
     public string Title { get; init; }
     public string Artist { get; init; }
-    /// <summary>出どころ (配布元の名前や URL)。自作の曲は空</summary>
     public string Source { get; init; }
     public MusicScene[] Scenes { get; init; }
-    /// <summary>曲ごとの音量 (0〜1)。曲どうしの大きさの差を揃えるために使う</summary>
     public float Volume { get; init; }
     public string Origin { get; init; }
     internal Assembly From { get; init; }
@@ -27,17 +23,7 @@ public sealed class MusicTrack
     public override string ToString() => string.IsNullOrEmpty(Artist) ? Title : $"{Title} / {Artist}";
 }
 
-/// <summary>
-/// 曲の一覧。曲は 2 か所から集める。
-/// <list type="bullet">
 /// <item>TOHL 本体に埋め込んだ曲 (<c>Resources/Music/</c>)。TOHL のために作った曲だけを置き、TOHL と同じ GPL-3.0 で配る。</item>
-/// <item>曲のデータだけを収めた別のファイル <c>BepInEx/plugins/TownOfHost_L.Music.dll</c> (あれば)。
-/// コードを持たないリソースだけのアセンブリで、TOHL とは別の著作物として、収めた曲ごとの規約で配る。
-/// TOHL はそれをデータとして読むだけで、無くても動く。</item>
-/// </list>
-/// どちらも <c>music.json</c> に曲の一覧を持ち、曲は WAV (PCM 8/16/24 ビット・32 ビット浮動小数) で収める。
-/// 曲のデータはディスクへ書き出さず、埋め込みから直接読む。
-/// </summary>
 public static class MusicLibrary
 {
     public const string SelfMade = "TownOfHost_L";
@@ -68,7 +54,6 @@ public static class MusicLibrary
         return list;
     }
 
-    /// <summary>曲の中身を読むストリーム。無ければ null</summary>
     public static Stream Open(MusicTrack track) => track?.From?.GetManifestResourceStream(track.ResourceName);
 
     private static void Load()
@@ -86,7 +71,6 @@ public static class MusicLibrary
         try
         {
             if (!File.Exists(path)) return null;
-            // 先に読まれていればそれを使う (BepInEx が plugins の DLL を読むことがある)
             foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
                 if (string.Equals(a.GetName().Name, Path.GetFileNameWithoutExtension(PackFileName), StringComparison.Ordinal)) return a;
             return Assembly.LoadFile(path);
@@ -145,7 +129,6 @@ public static class MusicLibrary
         => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }
 
-/// <summary>WAV を Unity に渡せる形 (-1〜1 の float・チャンネルを交互に並べた物) にする。Unity の物に触れないので、裏のスレッドで呼べる</summary>
 public static class WavDecoder
 {
     public sealed class Pcm
@@ -175,7 +158,6 @@ public static class WavDecoder
                 r.ReadInt32();
                 block = r.ReadUInt16();
                 bits = r.ReadInt16();
-                // WAVE_FORMAT_EXTENSIBLE は中の形の番号を読む
                 if (format == 0xFFFE)
                 {
                     r.ReadInt16(); r.ReadInt16(); r.ReadInt32();
@@ -204,7 +186,6 @@ public static class WavDecoder
         12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
     };
 
-    // IMA ADPCM (4 ビット・大きさは 16 ビットの 1/4)。かたまりごとに、チャンネルの頭 (最初の値と刻み) の後へ 4 バイト (8 標本) ずつ交互に並ぶ
     private static float[] FromAdpcm(byte[] b, int channels, int block)
     {
         if (block <= 4 * channels) throw new InvalidDataException("ADPCM のかたまりの大きさがおかしい");

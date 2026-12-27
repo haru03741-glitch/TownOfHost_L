@@ -14,7 +14,6 @@ namespace TownOfHostL.Modules
 
         public void Info(string text, [CallerLineNumber] int line = 0, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
             => Logger.Info(text, Tag, true, line, file, member);
-        // 補間文字列で呼んだ時は、タグが無効なら文字列を組み立てない
         public void Info([InterpolatedStringHandlerArgument("")] ref LogText text, [CallerLineNumber] int line = 0, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
         {
             if (text.Enabled) Logger.Info(text.ToStringAndClear(), Tag, true, line, file, member);

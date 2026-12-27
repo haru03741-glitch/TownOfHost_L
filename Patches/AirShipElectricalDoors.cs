@@ -25,18 +25,6 @@ namespace TownOfHostL
             }
             return DoorsArray?.ToArray();
         }
-        // 0: BottomRightHort
-        // 1: BottomHort
-        // 2: TopRightHort
-        // 3: TopCenterHort
-        // 4: TopLeftHort
-        // 5: LeftVert
-        // 6: RightVert
-        // 7: TopRightVert
-        // 8: TopLeftVert
-        // 9: BottomRightVert
-        // 10: LeftDoorTop
-        // 11: LeftDoorBottom
     }
     [HarmonyPatch(typeof(ElectricalDoors), nameof(ElectricalDoors.Initialize))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]

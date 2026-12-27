@@ -5,11 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>
-/// 自宅警備員。特に能力の無いクルーメイト。タスクも無い。
-/// やること (自宅を警備する・ゴロゴロする…) が本人の名前の下に出て、会議が終わるたびに別の物へ変わる
-/// (元はタスク一覧の 1 行。ホストだけで動かすため名前の下に出す)。
-/// </summary>
 public sealed class HomeSecurityGuard : RoleBase
 {
     // 役職の元: SuperNewRoles
@@ -31,7 +26,6 @@ public sealed class HomeSecurityGuard : RoleBase
         PickNext();
     }
 
-    // やることの数 (HomeSecurityGuardTask1〜12)
     public const int TaskTextMax = 12;
     int currentIndex;
 

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral
 {
-    public sealed class GrimReaper : PortedRole, ILNKiller//死神はにゃんこを仲間にできない
+    public sealed class GrimReaper : PortedRole, ILNKiller
     {
         public static readonly SimpleRoleInfo RoleInfo =
             SimpleRoleInfo.Create(
@@ -22,7 +22,7 @@ namespace TownOfHostL.Roles.Neutral
                 "gr",
                 "#4b0082",
                 true,
-                countType: CountTypes.GrimReaper,//こいつ生存カウント分ける。(生存カウント入れないため)
+                countType: CountTypes.GrimReaper,
                 assignInfo: new RoleAssignInfo(CustomRoles.GrimReaper, CustomRoleTypes.Neutral)
                 {
                     AssignCountRule = new(1, 1, 1)
@@ -67,7 +67,7 @@ namespace TownOfHostL.Roles.Neutral
                 .SetValueFormat(OptionFormat.Seconds);
             OptionGrimActiveTime = FloatOptionItem.Create(RoleInfo, OptionName.GrimReaperGrimActiveTime, new(3, 300, 1), 15, false).SetValueFormat(OptionFormat.Seconds);
             OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, true, false);
-            OptionCanUseSabotage = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseSabotage, false, false);//正味サボ使用不可でもいい気がする
+            OptionCanUseSabotage = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseSabotage, false, false);
             OptionGrimReaperCanButtom = BooleanOptionItem.Create(RoleInfo, OptionName.GrimReaperCanButtom, false, false);
             RoleAddAddons.Create(RoleInfo);
         }
@@ -84,7 +84,7 @@ namespace TownOfHostL.Roles.Neutral
                 {
                     Logger.Info($"{kille?.Data?.PlainName()}:キル", "GrimReaper");
                     Main.AllPlayerKillCooldown[kille.PlayerId] = 200f;
-                    kille.SyncSettings();//もう君はキルできないよ...!
+                    kille.SyncSettings();
                 }
             }
 
@@ -113,7 +113,7 @@ namespace TownOfHostL.Roles.Neutral
             GrimPlayers.Clear();
         }
 
-        public override void OnStartMeeting() => GrimPlayers.Clear();//ホスト以外はこっちでリセット
+        public override void OnStartMeeting() => GrimPlayers.Clear();
 
         public override void AfterMeetingTasks()
         {
@@ -158,12 +158,12 @@ namespace TownOfHostL.Roles.Neutral
         }
         public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reportreson)
         {
-            if (reporter.Is(CustomRoles.GrimReaper) && target != null)//死体通報はデフォでさせない。
+            if (reporter.Is(CustomRoles.GrimReaper) && target != null)
             {
                 reportreson = DontReportReason.Other;
                 return true;
             }
-            if (reporter.Is(CustomRoles.GrimReaper) && target == null && !GrimReaperCanButtom)//ボタン使用不可でボタンであろう場面のみ
+            if (reporter.Is(CustomRoles.GrimReaper) && target == null && !GrimReaperCanButtom)
             {
                 reportreson = DontReportReason.Other;
                 return true;
@@ -188,7 +188,6 @@ namespace TownOfHostL.Roles.Neutral
             return GrimPlayers.ContainsKey(seen.PlayerId) ? $"<{RoleInfo.RoleColorCode}>◆</color>" : "";
         }
 
-        /// <summary>ほかにキルする側が居なくなるか、クルーが全滅してインポスターと 2 人だけになったら勝つ</summary>
         private static bool CheckInstantWin(TownOfHostL.Core.Win.GameEndCounts counts)
         {
             var grims = counts[CountTypes.GrimReaper];
@@ -196,7 +195,6 @@ namespace TownOfHostL.Roles.Neutral
             var last = counts.KillerSide == 0;
             var duel = grims == 1 && counts[CountTypes.Crew] == 0 && counts.KillerSide == 1 && counts[CountTypes.Impostor] == 1;
             if (!last && !duel) return false;
-            // キルする側が最初からいない試合 (1 人で試す時など) は、始まってすぐ終わらせない
             if (last && counts.CrewSide > 0 && !PlayerState.AllPlayerStates.Values.Any(s => TownOfHostL.Core.Win.GameEndCounts.IsKillerSide(s.CountType))) return false;
             if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.GrimReaper, byte.MaxValue)) return false;
             foreach (var pc in Main.AllPlayerControls)

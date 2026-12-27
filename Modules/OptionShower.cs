@@ -14,16 +14,12 @@ namespace TownOfHostL
     public static class OptionShower
     {
         public static int currentPage = 0;
-        /// <summary>Shift + Tab で隠している間は true (Tab を押すとまた出る)</summary>
         public static bool Hidden = false;
         public static List<string> pages = new();
         static OptionShower()
         {
 
         }
-        // 全設定を文字列に組み立て直すのは重い (役職を多く有効にすると 1 回 3ms・1MB 前後) ので、毎フレームは行わない。
-        // 0.5 秒ごとに「表示の元になる値」の要約 (全オプションの値・本編の設定文・言語・人数・ホストか) だけを調べ、
-        // 変わった時だけ組み立て直す。ページ切り替え (Tab / 数字キー) はすぐ反映する。
         static float nextCheckAt;
         static int builtPage = -1;
         static int builtSignature;
@@ -71,7 +67,7 @@ namespace TownOfHostL
         }
         static string ComposePage()
         {
-            if (currentPage >= pages.Count) currentPage = pages.Count - 1; //現在のページが最大ページ数を超えていれば最後のページに修正
+            if (currentPage >= pages.Count) currentPage = pages.Count - 1;
             return $"{pages[currentPage]}{GetString(Platform.PlatformInfo.Touch ? "TapPanelToNextPage" : "PressTabToNextPage")}({currentPage + 1}/{pages.Count})";
         }
         static void BuildPages(string hudText)
@@ -94,12 +90,11 @@ namespace TownOfHostL
                     if (Options.EnableGM.GetBool())
                         sb.Append($"<color={Utils.GetRoleColorCode(CustomRoles.GM)}>{Utils.GetRoleName(CustomRoles.GM)}:</color> {Options.EnableGM.GetString()}\n\n");
                     sb.Append(GetString("ActiveRolesList")).Append('\n');
-                    // 区分の見出しを付けて、設定画面と同じ順に並べる
                     TabGroup? lastTab = null;
                     foreach (var role in RoleOrder.Sort(Options.CustomRoleSpawnChances.Keys))
                     {
                         var opt = Options.CustomRoleSpawnChances[role];
-                        if (!opt.IsShown() || !opt.GetBool()) continue; //スタンダードか全てのゲームモードで表示する役職
+                        if (!opt.IsShown() || !opt.GetBool()) continue;
                         var tab = RoleOrder.TabOf(role);
                         if (tab is TabGroup t && tab != lastTab) sb.Append(RoleOrder.Header(t)).Append('\n');
                         lastTab = tab;
@@ -130,12 +125,12 @@ namespace TownOfHostL
                         ShowChildren(kvp.Value, ref sb, Utils.GetRoleColor(kvp.Key).ShadeColor(-0.5f), 1);
                         string rule = Utils.ColorString(Palette.ImpostorRed.ShadeColor(-0.5f), "┣ ");
                         string ruleFooter = Utils.ColorString(Palette.ImpostorRed.ShadeColor(-0.5f), "┗ ");
-                        if (kvp.Key.IsMadmate()) //マッドメイトの時に追加する詳細設定
+                        if (kvp.Key.IsMadmate())
                         {
                             sb.Append($"{rule}{Options.MadmateVentCooldown.GetName()}: {Options.MadmateVentCooldown.GetString()}\n");
                             sb.Append($"{ruleFooter}{Options.MadmateVentMaxTime.GetName()}: {Options.MadmateVentMaxTime.GetString()}\n");
                         }
-                        if (kvp.Key.CanMakeMadmate()) //シェイプシフター役職の時に追加する詳細設定
+                        if (kvp.Key.CanMakeMadmate())
                         {
                             sb.Append($"{ruleFooter}{Options.CanMakeMadmateCount.GetName()}: {Options.CanMakeMadmateCount.GetString()}\n");
                         }
@@ -152,11 +147,8 @@ namespace TownOfHostL
                             ShowChildren(opt, ref sb, Color.white, 1);
                     }
                 }
-                //Onの時に子要素まで表示するメソッド
                 void nameAndValue(OptionItem o) => sb.Append($"{o.GetName()}: {o.GetString()}\n");
             }
-            //1ページにつき35行までにする処理
-            // (最後のページを文字列の足し算で伸ばして毎回数え直すと、役職が多い時に二乗で重くなるので、行数を持ち回る)
             var tmp = sb.ToString().Split("\n\n");
             var cur = new StringBuilder(pages[^1]);
             int curLines = CountNewLines(pages[^1]);
@@ -184,13 +176,13 @@ namespace TownOfHostL
         public static void Next()
         {
             currentPage++;
-            if (currentPage >= pages.Count) currentPage = 0; //現在のページが最大ページを超えていれば最初のページに
+            if (currentPage >= pages.Count) currentPage = 0;
         }
         private static void ShowChildren(OptionItem option, ref StringBuilder sb, Color color, int deep = 0)
         {
             foreach (var opt in option.Children.Select((v, i) => new { Value = v, Index = i + 1 }))
             {
-                if (opt.Value.Name == "Maximum") continue; //Maximumの項目は飛ばす
+                if (opt.Value.Name == "Maximum") continue;
                 if (deep > 0)
                 {
                     sb.Append(string.Concat(Enumerable.Repeat(Utils.ColorString(color, "┃"), deep - 1)));

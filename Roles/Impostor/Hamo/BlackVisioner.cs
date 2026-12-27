@@ -51,10 +51,8 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
     private float SidekickCooldown;
     public static bool CanMadmateUseVent;
 
-    // シングルトン参照 (BlackMadMate側が相方を特定するために使う)
     private static BlackVisioner __blackVisioner;
     public static PlayerControl VisionerPlayer => __blackVisioner?.Player;
-    // 相方(ブラックマッドメイト)のId。まだ作られていなければ byte.MaxValue
     public byte PartnerId = byte.MaxValue;
     private bool PartnerDead;
 
@@ -66,7 +64,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
             .SetValueFormat(OptionFormat.Seconds);
         OptionMadmateCanUseVent = BooleanOptionItem.Create(RoleInfo, OptionName.BlackVisionerMadmateCanUseVent, true, false);
 
-        // ブラックマッドメイトはブラックビジョナーが作る子役職なので、設定は親役職内へまとめる。
         OptionBlackMadMateSection = ObjectOptionitem.Create("BlackMadMateSettings", true, null, RoleInfo.Tab)
             .SetParent(Options.CustomRoleSpawnChances[CustomRoles.BlackVisioner])
             .SetParentRole(CustomRoles.BlackVisioner);
@@ -79,11 +76,8 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
     public bool CanUseSabotageButton() => true;
     public float CalculateKillCooldown() => KillCooldown;
 
-    // ===== 見た目だけの変更 =====
-    // ファントムボタン(アビリティボタン)の画像を差し替える。
     public override string GetAbilityButtonText() => "SK";
 
-    // Phantomボタン(専用ボタン)を使ってキルターゲットをブラックマッドメイトに変える
     bool IUsePhantomButton.IsPhantomRole => PartnerId == byte.MaxValue || PartnerDead;
     bool IUsePhantomButton.IsresetAfterKill => false;
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
@@ -95,7 +89,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
 
         var target = Player.GetKillTarget(true);
         if (target == null) return;
-        // 自分の(本来の)インポスター仲間はブラックマッドメイトにできない
         if (target.IsTeammate(Player)) return;
 
         target.RpcChangeRole(CustomRoles.BlackMadMate);
@@ -113,7 +106,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
         SetPartnerDead
     }
 
-    // ブラックマッドメイト生成が確定した瞬間に、自分が親であることを記録する
     public void RegisterPartner(byte partnerId)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -122,7 +114,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
         ChangeColor();
     }
 
-    // 自分が死亡したら相方(ブラックマッドメイト)を道連れにする (通常killフロー)
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -136,7 +127,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
         Kill.Suicide(partner);
     }
 
-    // 自分が会議で追放されたら相方(ブラックマッドメイト)を道連れにする
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -150,10 +140,6 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
         partner.RpcExileV3(CustomDeathReason.etc, keepExisting: true);
     }
 
-    // すべてのクルーが黒く見える。ただしブラックマッドメイト(相方)だけは真の色が見える。
-    // シェイプ後・イントロ後・タスクターン開始時に自動で呼ばれる。
-    // 色だけでなく、スキン・帽子・バイザー・ペットも自分視点からだけ非表示にする
-    // (色を黒くしても、スキンやペットが見えていると誰かバレてしまうため)。
     public override void ChangeColor()
     {
         if (!Player.IsAlive()) return;

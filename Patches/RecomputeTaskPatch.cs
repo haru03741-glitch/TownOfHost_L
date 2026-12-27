@@ -17,17 +17,11 @@ namespace TownOfHostL
                 var hasTasks = Utils.HasTasks(p) && PlayerState.GetByPlayerId(p.PlayerId).GetTaskState().AllTasksCount > 0;
                 if (hasTasks)
                 {
-                    // if (p.Tasks == null)
-                    // {
-                    //     Logger.warn("警告:" + p.PlayerName + "のタスクがnullです");
-                    //     continue;//これより下を実行しない
-                    // }
                     foreach (var task in p.Tasks)
                     {
                         __instance.TotalTasks++;
                         if (task.Complete) __instance.CompletedTasks++;
                     }
-                    // 部屋タスクを持つ役職 (マーリンなど) は、部屋タスクもタスク勝利に数える
                     if (p.Object is { } owner && owner && owner.GetRoleClass() is Roles.Core.Interfaces.IRoomTasker roomTasker
                         && roomTasker.GetMaxTaskCount() is int roomTasks)
                     {

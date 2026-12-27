@@ -40,8 +40,8 @@ public sealed class Android : PortedRole
     static OptionItem CoolTime;
     static OptionItem InVentTime;
     static OptionItem RemoveBattery;
-    static OptionItem Remove;//減る値
-    static OptionItem RemoveTime;//減る時間
+    static OptionItem Remove;
+    static OptionItem RemoveTime;
     static float addbattery;
     static float maxcooltime;
     static bool optrmovebattery;
@@ -80,7 +80,6 @@ public sealed class Android : PortedRole
 
         Battery += addbattery;
 
-        //0なら更新入れる
         if (lastbatt <= 0)
             Player.RpcResetAbilityCooldown(sync: true);
 
@@ -91,7 +90,6 @@ public sealed class Android : PortedRole
         return true;
     }
 
-    //サボタージュ来たら通信障害起きるんでベントから強制排出
     public override bool OnSabotage(PlayerControl __, SystemTypes systemType)
     {
 
@@ -103,33 +101,29 @@ public sealed class Android : PortedRole
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
         NowVent = ventId;
-        return !Main.IsActiveSabotage;//サボタージュ中なら入れないよっ!
+        return !Main.IsActiveSabotage;
     }
     public override void OnFixedUpdate(PlayerControl player)
     {
-        //もう充電がパンパンなら
         if (Battery > 1)
         {
             Battery = 1;
             return;
         }
 
-        //もうすでに充電切れなら
         if (Battery <= 0) return;
-        //減らさないなら
         if (!optrmovebattery) return;
-        //タスクターンじゃないなら
         if (GameStates.Intro || GameStates.CalledMeeting) return;
 
         removetimer += Time.fixedDeltaTime;
 
         if (optremovetime <= removetimer)
         {
-            Battery -= optremove * 0.01f;//1/100にして小数に対応させる
+            Battery -= optremove * 0.01f;
             removetimer = 0;
             if (Battery < 0) Battery = 0;
 
-            if (Battery <= 0 && AmongUsClient.Instance.AmHost)//追い出す
+            if (Battery <= 0 && AmongUsClient.Instance.AmHost)
             {
                 if (Player.inVent && NowVent != 999)
                     Player.MyPhysics.RpcExitVent(NowVent);
@@ -153,7 +147,7 @@ public sealed class Android : PortedRole
 
         return "";
     }
-    string GetNowBattery()//バッテリー量の表示
+    string GetNowBattery()
     {
         var battery = Battery * 100;
         if (battery <= 0) return zero;

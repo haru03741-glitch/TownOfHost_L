@@ -4,41 +4,21 @@ using HarmonyLib;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 特定の人の画面でだけドアを閉める。ホストの手元のドアは開いたままにし、その人へだけドアの系統の状態を送る。
-/// 客はドアの当たり判定を手元の状態で決めるので、閉まって見える人だけが通れなくなる。
-/// </summary>
-/// <remarks>
-/// 本編の送り方 (2026-11-25 逆アセンブルで確認):
-/// - スケルドの AutoDoorsSystemType は、変わったドアの印 (AllDoors の番号のビット) を WritePacked で書き、印のあるドアの開閉だけを続ける。
-/// - それ以外の DoorsSystemType は、部屋ごとの閉めの待ち時間と、全部のドアの開閉を毎回書く。
-/// - PlainDoor.SetDoorway は開閉が同じなら何もしない (音も動きも出ない)。
-/// ホストが全員へ送り直すと、閉めた人の画面でもドアが開くので、送り直しの後にその人へ閉めた状態を送り直す。
-/// ホスト本人の画面は手元のドアそのものなので、ここでは閉めない。
-/// </remarks>
 public static class PersonalDoors
 {
     static readonly Dictionary<byte, HashSet<int>> closedFor = new();
-    // ドアの作業でも開けられないように閉めた人
     static readonly HashSet<byte> taskLocked = new();
     static bool resendPending;
     static float nextKeepAlive;
     static float nextResendAllowed;
-    // 全員への送りの直後に送り直した後の、念押しの送り直しの時刻 (0 = なし)
     static float followUpAt;
-    // スケルドの AutoOpenDoor は客の手元でも閉めてから 10 秒で開く。閉めた状態を受け取るたびに 10 秒へ戻るので、10 秒より短い間隔で送り直す。
     const float KeepAliveInterval = 5f;
-    // 全員向けの送り直しが続いた時に、同じ人へ毎フレーム送らないための間隔。
     const float MinResendInterval = 0.2f;
-    // 全員への送りの直後の送り直しが、届く順の入れ替わりで負けた時の念押しまで
     const float FollowUpDelay = 0.05f;
-    // AutoDoorsSystemType の印は 32 ビット。
     const int AutoDoorsMax = 32;
 
     public static bool HasAny => closedFor.Count > 0;
 
-    /// <summary>その部屋のドアを、target の画面でだけ閉める。閉めたドアの数を返す。</summary>
-    /// <param name="lockAgainstTask">true なら、その人がドアの作業 (ポーラス以降) をしても開かない。</param>
     public static int CloseRoomFor(PlayerControl target, SystemTypes room, bool lockAgainstTask = false)
     {
         var ship = ShipStatus.Instance;
@@ -49,7 +29,6 @@ public static class PersonalDoors
         return CloseFor(target, doors, lockAgainstTask);
     }
 
-    /// <summary>AllDoors の番号で、target の画面でだけドアを閉める。閉めたドアの数を返す。</summary>
     public static int CloseFor(PlayerControl target, IEnumerable<int> doorIndexes, bool lockAgainstTask = false)
     {
         if (!CanSend(target)) return 0;
@@ -69,7 +48,6 @@ public static class PersonalDoors
         return touched.Count;
     }
 
-    /// <summary>target の画面でだけ閉めたドアを、ホストの手元の状態へ戻す。</summary>
     public static void ClearFor(PlayerControl target)
     {
         if (target == null) return;
@@ -89,7 +67,6 @@ public static class PersonalDoors
         followUpAt = 0f;
     }
 
-    /// <summary>会議の後など、客の手元のドアが替わった後に閉めた状態を送り直す。</summary>
     public static void RequestResend()
     {
         if (HasAny) resendPending = true;
@@ -156,7 +133,6 @@ public static class PersonalDoors
         }
     }
 
-    /// <summary>ドアの状態を target へ送る (スケルド以外)</summary>
     public static void SendState(PlayerControl target)
     {
         if (CanSend(target)) Send(target, System.Array.Empty<int>());
@@ -183,7 +159,6 @@ public static class PersonalDoors
         public static void Postfix() => Reset();
     }
 
-    // 全員への送り直しはこの後に送られるので、閉めた人への送り直しは次のフレーム以降にする。
     [HarmonyPatch(typeof(AutoDoorsSystemType), nameof(AutoDoorsSystemType.Serialize))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AutoSerializePatch
@@ -208,10 +183,6 @@ public static class PersonalDoors
         }
     }
 
-    // 閉めた人がドアの操作 (ポーラス以降の開ける作業) で開けたら、その人の閉めを解く。
-    // 作業でも開けられないように閉めた人の作業は、本編の処理ごと止める。全員向けのサボタージュでも閉まっているドアも開けない。
-    // 本編どおり開けると全員へ「開」が送られ、閉めの送り直しが届くまでの間 (2026-11-25 実機で約 0.1〜0.17 秒) その人の画面でドアが開いて通れてしまう。
-    // 役職の都合で本編の処理が止められた時 (別の Prefix が false を返した時) は解かない。
     [HarmonyPatch(typeof(DoorsSystemType), nameof(DoorsSystemType.UpdateSystem))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class OpenByMinigamePatch
@@ -234,7 +205,6 @@ public static class PersonalDoors
         {
             if (__state < 0 || !__runOriginal || (__state & DoorsSystemType.OpenDoor) == 0) return;
             if (!closedFor.TryGetValue(player.PlayerId, out var set)) return;
-            // 作業でも開けられない人の、閉めていないドアの作業はここに来る (閉めは解かない)
             if (!taskLocked.Contains(player.PlayerId))
             {
                 var doorId = __state & DoorsSystemType.IdMask;
@@ -255,10 +225,6 @@ public static class PersonalDoors
         }
     }
 
-    // 全員へのドアの状態は SendAllStreamedObjects の中で書かれる (上の Serialize の Prefix/Postfix が送り直しの印を立てる)。
-    // 同じフレームのうちに閉めた人へ送り直し、閉めた人の画面でドアが開いて見える間を縮める。
-    // 全員への送りと閉めた人への送りは別の電文なので、届く順が入れ替わることがある (2026-11-25 実機で、開いたまま 2 秒余り残った)。
-    // 入れ替わっても閉め直せるよう、FollowUpDelay の後にもう一度送る (この 1 回は MinResendInterval で間引かない)。
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AfterStreamPatch

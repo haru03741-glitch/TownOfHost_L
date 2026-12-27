@@ -85,7 +85,6 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
 
             targetList.Add(target);
         }
-        // 候補がいない時は相手なしのまま (例外で役職の配布を止めない)
         if (targetList.Count == 0)
         {
             Logger.Warn($"{Player.GetNameWithRole()}:ターゲットの候補がいない", "Executioner");
@@ -101,30 +100,25 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
         Executioners.Remove(this);
 
     }
-    // 死んだ時に外したターゲット (生き返った時に戻す)
     private byte targetBeforeDeath = byte.MaxValue;
     public override void OnMurderPlayerAsTarget(MurderInfo _)
     {
         if (TargetId != byte.MaxValue) targetBeforeDeath = TargetId;
         TargetId = byte.MaxValue;
     }
-    /// <summary>生き返ったら、死ぬ前のターゲットがまだ生きていれば狙い直す</summary>
     public override void OnRevived()
     {
         var hadTarget = targetBeforeDeath != byte.MaxValue;
         var target = Utils.GetPlayerById(targetBeforeDeath);
         targetBeforeDeath = byte.MaxValue;
         if (TargetId != byte.MaxValue) return;
-        // 死んでいる間にターゲットが死んだ・抜けた時は、生きている時にターゲットが死んだ時と同じく役職が変わる
         if (target == null || !target.IsAlive())
         {
-            // 生き返りの役職の付け直しが落ち着いてから変える
             if (hadTarget) _ = After(() => ChangeRole(), 0.5f, "ExecutionerChangeRoleAfterRevive");
             return;
         }
         TargetId = target.PlayerId;
     }
-    /// <summary>ターゲットが追放以外で死んだら役職が変わる (追放された時は OnExileWrapUp で勝ちになる)</summary>
     public static void OnPlayerDeadOthers(byte playerId, CustomDeathReason _)
     {
         if (playerId == CustomRoleManager.ExileWrapUpPlayerId) return;
@@ -132,7 +126,6 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool _ = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
         return TargetId == seen.PlayerId ? Utils.ColorString(RoleInfo.RoleColor, "♦") : "";
@@ -145,8 +138,7 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
 
         TargetExiled = true;
 
-        if (!DecidedWinner && CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return; //勝者がいるなら処理をスキップ
-        // 勝利優先度で、先に決まった勝者 (同じ追放で勝ったてるてるなど) と比べる
+        if (!DecidedWinner && CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
         CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Executioner, Player.PlayerId);
     }
     public bool CheckWin(ref CustomRoles winnerRole)
@@ -165,7 +157,6 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
         {
             if (executioner.TargetId != targetId) continue;
 
-            // 同じ相手を引いた処刑人が何人いても、全員変える
             executioner.ChangeRole();
         }
     }

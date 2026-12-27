@@ -6,16 +6,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.RoleAnim;
 
-/// <summary>
-/// 舞台の絵。1 枚の大きい絵 (art.png) と、どこに何があるかの表 (art.txt: 名前 左 上 幅 高さ 軸x 軸y) から、使う分だけ切り出す。
-/// 体の絵は 2 枚組で、「idle」が体の色を付ける方、「idle'」が目と白い所
-/// </summary>
 internal static class Art
 {
     internal sealed class Pic
     {
         public int X, Y, W, H;
-        /// <summary>軸 (左上から)</summary>
         public float Px, Py;
         public Texture2D Tex, Flip;
     }
@@ -25,7 +20,6 @@ internal static class Art
     private static byte[] sheet;
     private static int sheetW, sheetH;
 
-    // 文はビルドで gzip にしてある (packs/Gzip.targets)
     private static Stream Open(string name) => typeof(Art).Assembly.GetManifestResourceStream(name + ".gz") is { } gz
         ? new System.IO.Compression.GZipStream(gz, System.IO.Compression.CompressionMode.Decompress) : typeof(Art).Assembly.GetManifestResourceStream(name);
 
@@ -77,7 +71,6 @@ internal static class Art
         for (int y = 0; y < p.H; y++)
             for (int x = 0; x < p.W; x++)
             {
-                // 絵の行は下から
                 int at = ((sheetH - 1 - (p.Y + p.H - 1 - y)) * sheetW + p.X + (flip ? p.W - 1 - x : x)) * 4;
                 px[y * p.W + x] = new Color32(sheet[at], sheet[at + 1], sheet[at + 2], sheet[at + 3]);
             }
@@ -92,7 +85,6 @@ internal static class Art
         return t;
     }
 
-    /// <summary>その場で作る絵 (丸・矢印・暗がり)。塗りつぶしだけで、光やぼかしは付けない</summary>
     public static Texture2D Shape(string name)
     {
         if (made.TryGetValue(name, out var t) && t) return t;
@@ -107,8 +99,8 @@ internal static class Art
                 {
                     case "disc": a = Mathf.Clamp01((.97f - d) * n / 2); break;
                     case "ring": a = Mathf.Clamp01((.97f - d) * n / 2) * Mathf.Clamp01((d - .86f) * n / 2); break;
-                    case "hole": a = Mathf.Clamp01((d - .82f) * n / 2 + .5f); break; // 暗がりの、丸く見える所
-                    case "arrow" or "arrowl" or "arrowd": // 右向き (arrowl は左、arrowd は下向き)。黒いふちの付いた矢印
+                    case "hole": a = Mathf.Clamp01((d - .82f) * n / 2 + .5f); break;
+                    case "arrow" or "arrowl" or "arrowd":
                         {
                             if (name == "arrowl") u = -u;
                             if (name == "arrowd") (u, v) = (-v, u);

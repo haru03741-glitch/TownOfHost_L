@@ -40,9 +40,6 @@ public sealed class Professional : PortedRole, IImpostor, IKiller, IUsePhantomBu
     {
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // ===== 追加 =====
-        // 特殊キル(ワンクリックボタン、通報不可)とは別に、普通のキルボタンを
-        // 実装する。こちらは通常通り死体を通報できる。
         OptionNormalKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.ProfessionalNormalKillCooldown, new(0f, 180f, 0.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionAutoReportSeconds = FloatOptionItem.Create(RoleInfo, OptionName.ProfessionalAutoReportSeconds, new(0.5f, 90f, 0.5f), 25f, false)
@@ -51,10 +48,7 @@ public sealed class Professional : PortedRole, IImpostor, IKiller, IUsePhantomBu
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        // ワンクリック特殊キルはファントム能力のクールダウンを使う。
         AURoleOptions.PhantomCooldown = OptionKillCooldown.GetFloat();
-        // 通常キルはIKiller.CalculateKillCooldownだけに依存せず、各プレイヤーへ送る
-        // 個別ゲーム設定にも明示して、ロビー設定値で上書きされないようにする。
         opt.SetFloat(FloatOptionNames.KillCooldown, OptionNormalKillCooldown.GetFloat());
     }
 
@@ -64,18 +58,11 @@ public sealed class Professional : PortedRole, IImpostor, IKiller, IUsePhantomBu
     public bool CanUseSabotageButton() => true;
     public bool CanUseImpostorVentButton() => true;
 
-    /// <summary>
-    /// 普通のキルボタン: 通常通りキルする(死体は通報可能)。
-    /// </summary>
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // 通常キルの死体は必ず通報可能にする。ゲーム開始時の初期値や過去の特殊キルで
-        // 通報禁止フラグが残っていても、通常キル対象についてはここで解除する。
-        // ただし、特殊キルの相手(通報できない時間の途中)は解除しない
         if (info.AttemptTarget != null && ReportDeadBodyPatch.CannotReportByDeadBodyList != null && !specialTargets.Contains(info.AttemptTarget.PlayerId))
             ReportDeadBodyPatch.CannotReportByDeadBodyList.Remove(info.AttemptTarget.PlayerId);
 
-        // DoKill はデフォルトのまま true とし、通常のキル処理を通す。
     }
 
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
@@ -92,9 +79,6 @@ public sealed class Professional : PortedRole, IImpostor, IKiller, IUsePhantomBu
         ResetCooldown = true;
 
         var victimId = target.PlayerId;
-        // 特殊キルの死体は、設定の秒数がたつまで誰も通報できない。
-        // 前はキルの 0.15 秒後に、相手がもう死んでいる時だけ通報禁止をかけ直していたので、
-        // キルが少し遅れると通報禁止がかからず、すぐ通報できていた
         specialTargets.Add(victimId);
         if (ReportDeadBodyPatch.CannotReportByDeadBodyList != null)
             ReportDeadBodyPatch.CannotReportByDeadBodyList.Add(victimId);
@@ -117,14 +101,12 @@ public sealed class Professional : PortedRole, IImpostor, IKiller, IUsePhantomBu
             if (ReportDeadBodyPatch.CannotReportByDeadBodyList != null && ReportDeadBodyPatch.CannotReportByDeadBodyList.Contains(victimId))
                 ReportDeadBodyPatch.CannotReportByDeadBodyList.Remove(victimId);
 
-            // 設定秒数後、被害者自身が死体を通報したことにする(証拠が残る)。
             var victim = Utils.GetPlayerById(victimId);
             var victimInfo = Utils.GetPlayerInfoById(victimId);
             if (victim != null && !victim.IsAlive() && victimInfo != null && GameStates.IsInTask)
                 victim.ReportDeadBody(victimInfo);
         }, reportSeconds, "Professional.AutoReport", true);
 
-        // 特殊キル後も通常キルボタン側は「通常キルのクールダウン」設定で同期する。
         Player.SetKillCooldown(OptionNormalKillCooldown.GetFloat(), delay: true);
     }
 

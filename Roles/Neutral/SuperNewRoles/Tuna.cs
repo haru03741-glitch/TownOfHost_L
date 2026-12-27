@@ -87,7 +87,6 @@ public sealed class Tuna : RoleBase
         return false;
     }
 
-    // エアシップで湧く所を選んでいる間 (動けないので数えない)
     bool choosingSpawn;
     public override void OnIntroEnd() => choosingSpawn = GameMap.IsAirship;
     public override void OnStartMeeting() => choosingSpawn = GameMap.IsAirship;
@@ -113,8 +112,6 @@ public sealed class Tuna : RoleBase
             return;
         }
 
-        // ★ 梯子・ぬーん・ジップラインと、ほかの役職の足止めで動けない間はカウントしない
-        // (ベントの中は自分で選んで止まっているので、今まで通り数える)
         if (IsUsingMovingPlatform(player) || Modules.PlayerSpeed.Get(player.PlayerId) <= Main.MinSpeed + 0.001f)
         {
             stopTimer = 0f;
@@ -159,14 +156,12 @@ public sealed class Tuna : RoleBase
         }
     }
 
-    // 止まっている間だけ、自分の名前の下に死ぬまでのゲージを出す (段が変わった時だけ名前を書き直す)
     private const int GaugeSteps = 5;
     private int shownGauge = -1;
     private int Gauge => !isStopped || StopTime <= 0f ? -1 : Mathf.Clamp(Mathf.FloorToInt(stopTimer / StopTime * GaugeSteps), 0, GaugeSteps - 1);
     private void UpdateGauge()
     {
         var g = OptionShowGauge.GetBool() ? Gauge : -1;
-        // 止まってすぐ (0.3 秒まで) は出さない (歩きの切れ目でちらつかないように)
         if (g == 0 && stopTimer < 0.3f) g = -1;
         if (g == shownGauge) return;
         shownGauge = g;
@@ -200,7 +195,6 @@ public sealed class Tuna : RoleBase
 
             if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Tuna, pc.PlayerId))
             {
-                // 生き残ったマグロは全員勝つ (1 人目だけにしない)
                 foreach (var other in Main.AllAlivePlayerControls)
                 {
                     if (other.GetRoleClass() is not Tuna) continue;

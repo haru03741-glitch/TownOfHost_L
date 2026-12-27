@@ -65,7 +65,6 @@ public sealed class ProgressKiller : PortedRole, IImpostor
         if (HideTaskTotal)
             text = HideTaskTotalCount(text);
     }
-    /// <summary>所持数を隠してみた。完了数と完了色はそのまま。</summary>
     static string HideTaskTotalCount(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;

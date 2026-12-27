@@ -74,19 +74,15 @@ public sealed class EvilSatellite : PortedRole, IImpostor
     {
         if (player == null) return;
         if (!player.IsAlive()) return;
-        //全員死亡なら終了
         if (Main.AllAlivePlayerControls.All(pc => !pc.Is(CustomRoles.EvilSatellite))) return;
         if (!PlayerState.GetByPlayerId(player.PlayerId).HasSpawned) return;
         var nowroom = player.GetPlainShipRoom();
-        if (nowroom == null) return;//ぬるぽならｶﾞｯ
+        if (nowroom == null) return;
         if (AllAlivePlayerLastRoom.TryGetValue(player.PlayerId, out var lastroom))
         {
-            //位置が変わってないならreturn
             if (lastroom == nowroom.RoomId) return;
         }
-        //最後の追加が被らないように
         if (!AllAlivePlayerLastRoom.TryAdd(player.PlayerId, nowroom.RoomId)) AllAlivePlayerLastRoom[player.PlayerId] = nowroom.RoomId;
-        //経路リストに追加
         if (AllAlivePlayerRoute.TryGetValue(player.PlayerId, out var keiro))
         {
             AllAlivePlayerRoute[player.PlayerId].Add(nowroom.RoomId);
@@ -134,10 +130,8 @@ public sealed class EvilSatellite : PortedRole, IImpostor
     {
         if (AllAlivePlayerRoute.TryGetValue(playerid, out var Routelist))
         {
-            //送信済みではない時
             if (!SentPlayerId.TryGetValue(playerid, out var sentlist))
             {
-                //設定回数と同じor多いともう使えない
                 if (usecount <= 0) return;
                 var target = Utils.GetPlayerById(playerid);
                 if (target.GetRoleClass() is MadPsycho ms)

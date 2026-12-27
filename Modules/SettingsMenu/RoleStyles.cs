@@ -6,25 +6,24 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 役職の持ち味。設定画面の一覧を、陣営の中で「何をする役職か」ごとにまとめて並べ、絞り込むために使う (遊び方には関わらない)
 internal enum RoleStyle
 {
-    Basic,     // 本編のままの役職・能力を足して使う役職
-    Kill,      // キルする・キルが強くなる
-    Blast,     // 離れた所・まとめて倒す
-    Guise,     // 姿を変える・隠れる・だます
-    Move,      // 移動
-    Control,   // 相手を操る・妨害する
-    Info,      // 情報を得る
-    Meeting,   // 会議と投票
-    Guard,     // 守る・生き残る
-    Revenge,   // 倒された時に効く
-    Ally,      // 仲間を作る・組んで戦う
-    Task,      // タスクと修理
-    Win,       // 独自の条件で勝つ
-    Quirk,     // 変わった決まりを持つ
-    Drawback,  // 付いた人が不利になる (属性)
-    Other,     // まだ分けていない役職
+    Basic,
+    Kill,
+    Blast,
+    Guise,
+    Move,
+    Control,
+    Info,
+    Meeting,
+    Guard,
+    Revenge,
+    Ally,
+    Task,
+    Win,
+    Quirk,
+    Drawback,
+    Other,
 }
 
 internal static class RoleStyles
@@ -221,14 +220,12 @@ internal static class RoleStyles
 
     public static string Icon(CustomRoles role) => OwnIcon.TryGetValue(role, out var i) ? i : Icon(Of(role));
 
-    // ---- カードに出す「何をする役職か」の短い文。長い説明の頭の文から取る ----
-
     private static readonly Dictionary<CustomRoles, string> Shorts = new();
-    private static HashSet<string> _common;   // 何役職もの説明に同じ形で出る文 (「クルーだがインポスターの味方をする。」など)
+    private static HashSet<string> _common;
     private static (SupportedLangs lang, bool forceJapanese) _lang;
 
-    private const int CommonAt = 4;      // これだけの役職に同じ文があれば、見分ける役に立たない文とみなす
-    private const int EnoughChars = 26;  // これより短い文だけなら、次の文も足す
+    private const int CommonAt = 4;
+    private const int EnoughChars = 26;
 
     public static string Short(CustomRoles role)
     {
@@ -259,7 +256,6 @@ internal static class RoleStyles
             }
             sb.Append(s);
         }
-        // 頭の「(役職名)は」は、すぐ上に名前があるので落とす
         string result = sb.ToString(), name = Utils.GetRoleName(role).RemoveHtmlTags();
         if (result.StartsWith(name + "は", StringComparison.Ordinal) && result.Length > name.Length + 4)
             result = result[(name.Length + 1)..].TrimStart('、', ' ');
@@ -273,7 +269,6 @@ internal static class RoleStyles
         return nl >= 0 ? t[(nl + 1)..] : "";
     }
 
-    // 文に分ける (句点・改行・空白の前のピリオド)。色などの札と、行の頭の記号は落とす
     private static List<string> Sentences(string text)
     {
         var list = new List<string>();

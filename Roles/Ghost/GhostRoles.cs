@@ -8,7 +8,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Ghost;
 
-/// <summary>幽霊役職の一覧と、死んだ人への配り方</summary>
 public static class GhostRoles
 {
     public static readonly GhostRole[] All =
@@ -18,7 +17,6 @@ public static class GhostRoles
         new DemonicTracker(), new DemonicCrusher(), new DemonicVenter(), new DemonicSupporter(),
     };
 
-    // 配った数 (人が抜けても戻さない)
     private static readonly Dictionary<CustomRoles, int> given = new();
 
     public static IEnumerable<AddOnInfo> Infos => All.Select(g => g.Info);
@@ -40,11 +38,9 @@ public static class GhostRoles
     private static void AssignSoon()
     {
         if (!Works || !All.Any(g => g.Role.IsPresent())) return;
-        // 恋人の後追いなど、同じキルで続けて死ぬ人が出そろってから配る
         _ = new LateTask(() => { if (GameStates.IsInTask && !MeetingStates.MeetingCalled) Assign(); }, 0.3f, "GhostRoles.Assign");
     }
 
-    /// <summary>まだ配っていない幽霊役職を、死んでいる人へ配る</summary>
     public static void Assign()
     {
         if (!Works) return;
@@ -71,9 +67,7 @@ public static class GhostRoles
         if (PlayerState.GetByPlayerId(pc.PlayerId) is not { } state || state.DeathReason == CustomDeathReason.Disconnected) return false;
         if (pc.GetCustomRole().IsSpectator() || pc.Is(CustomRoles.GM)) return false;
         if (GhostAbility.IsUser(pc.PlayerId) || TempGhost.IsGhost(pc)) return false;
-        // 勝ちの条件が入り組む人には付けない (hamo と同じ)
         if (pc.IsLovers() || pc.Is(CustomRoles.Amanojaku)) return false;
-        // 死んだ後もサボタージュを起こせる人は、守護天使にすると起こせなくなる
         return !pc.CanUseSabotageButton() || Options.DeadImpostorCannotSabotage.GetBool();
     }
 

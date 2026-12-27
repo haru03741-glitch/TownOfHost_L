@@ -28,7 +28,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
     }
 
     private static bool openingRoom;
-    /// <summary>開けたドアと同じ部屋のドアを全部開ける (amount はドアを開ける操作の値)</summary>
     public static void OpenWholeRoom(byte amount)
     {
         if (openingRoom) return;
@@ -65,7 +64,6 @@ public static class DoorsSystemTypeUpdateSystemPatch
                 }
                 else
                 {
-                    // 同じ部屋のドアで，今から開けるドアではないものを全部開ける
                     var room = openedDoor.Room;
                     foreach (var door in shipStatus.AllDoors)
                     {

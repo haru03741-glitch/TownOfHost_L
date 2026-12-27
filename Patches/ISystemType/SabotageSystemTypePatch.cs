@@ -39,6 +39,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (!ModeCatalog.Current.AllowsSabotage) return false;
         if (FirstTurnMeeting.BeforeFirstMeeting) return false;
         if (IsDisabledType(nextSabotage)) return false;
+        if (Modules.RuleEffects.Has(player, "nosab")) return false;
         if (Options.DeadImpostorCannotSabotage.GetBool() && !player.IsAlive() && !Roles.Ghost.DemonicSupporter.CanSabotage(player)) return false;
         if (!CustomRoleManager.OnSabotage(player, nextSabotage))
         {
@@ -51,15 +52,18 @@ public static class SabotageSystemTypeUpdateSystemPatch
         else if (roleClass is IKiller killer)
         {
             if (!killer.CanUseSabotageButton()) return false;
-            //その他処理が必要であれば処理
             allowed = roleClass.OnInvokeSabotage(nextSabotage);
         }
         else
         {
             allowed = CanSabotage(player);
         }
-        // 機械音痴: 決めた確率で別のサボタージュに変える (変えた方を送り直し、元のは止める)
         if (allowed && TownOfHostL.Roles.AddOns.Common.MechanicalDeafness.TryReroll(player, nextSabotage, IsDisabledType)) return false;
+        if (allowed)
+        {
+            Modules.AddonRules.Fire("sabotage", player);
+            Modules.AbilityTrigger.On(Modules.AbilityTrigger.Kind.Sabotage, player);
+        }
         return allowed;
     }
     private static bool IsDisabledType(SystemTypes type) => type switch
@@ -73,14 +77,13 @@ public static class SabotageSystemTypeUpdateSystemPatch
     };
     private static bool CanSabotage(PlayerControl player)
     {
-        //サボタージュ出来ないキラー役職はサボタージュ自体をキャンセル
         if (!player.Is(CustomRoleTypes.Impostor))
         {
             return false;
         }
         return true;
     }
-    public static void Postfix(SabotageSystemType __instance, bool __runOriginal /* Prefixの結果，本体処理が実行されたかどうか */ )
+    public static void Postfix(SabotageSystemType __instance, bool __runOriginal )
     {
         var reduction = TownOfHostL.Roles.Madmate.MadWare.RemoveSabotageCooldown;
         if (!__runOriginal || (!isCooldownModificationEnabled && reduction == 0f) || !AmongUsClient.Instance.AmHost)

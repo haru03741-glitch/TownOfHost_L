@@ -40,7 +40,6 @@ static class Option
 
     public static void SetupCustomOption()
     {
-        // CC の設定は機能の設定として作る (CC の設定一覧は自分の分を別に出し、機能の欄からは外す)
         OptionItem.CreatingFeatures = true;
         try { CreateOptions(); }
         finally { OptionItem.CreatingFeatures = false; }
@@ -140,7 +139,6 @@ static class Option
 
     private static void SetupLeaderRoleOptions(CustomRoles role)
     {
-        // spawnOption は IntegerOptionItem 型で確実に扱う
         IntegerOptionItem spawnOption = IntegerOptionItem.Create(role.ToString() + "Fixed", new(100, 100, 1), 100, TabGroup.ModMainSettings, false);
         spawnOption.SetColor(Utils.GetRoleColor(role))
                    .SetValueFormat(OptionFormat.Percent)

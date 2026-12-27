@@ -55,9 +55,7 @@ public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelf
     static OptionItem optCanTellCount;
     static OptionItem optMeetingMode;
     static OptionItem optNeedKills;
-    // ワンクリ(タスクターン)ではなく、会議で投票して占う
     static bool meetingMode;
-    // 会議で1回占うのに必要なキル回数(0なら回数だけで占える)
     static int needKills;
     int kills;
     static float cooldown;
@@ -226,8 +224,6 @@ public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelf
             }
         }
     }
-    // ===== 会議で占う =====
-    // 占える回数: 最大回数と、キル回数(必要なキル回数ごとに1回)の少ない方
     int MeetingTellLimit => needKills <= 0 ? maxtellcount : System.Math.Min(maxtellcount, kills / needKills);
     bool CanMeetingTell() => meetingMode && Player.IsAlive() && seentarget.Count < MeetingTellLimit;
     bool ISelfVoter.CanUseVoted() => Canuseability() && CanMeetingTell();

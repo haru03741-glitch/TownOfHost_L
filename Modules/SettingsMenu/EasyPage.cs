@@ -10,8 +10,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 「かんたん設定」の頁。はじめての人が、上から ①役職 ②試合の長さ を押すだけで始められるようにする。
-// 右の欄は、今の設定のまま始めて大丈夫かを言葉で出す。値はほかの頁と同じ物を書くので、続きはくわしい頁で直せる。
 internal static class EasyPage
 {
     public static readonly Color TabColor = new(1f, 0.82f, 0.35f, 1f);
@@ -28,7 +26,6 @@ internal static class EasyPage
         (AutoPreset.Style.Party, new Color(1f, 0.62f, 0.8f, 1f)),
     };
 
-    // 試合の長さ: 本編の設定をまとめて書く値 (キルの待ち時間・話し合い・投票・ショート・ロング・コモン)
     private static readonly (string key, float kill, float discuss, float vote, float shorts, float longs, float commons)[] Paces =
     {
         ("Short", 20f, 0f, 60f, 2f, 1f, 1f),
@@ -41,11 +38,10 @@ internal static class EasyPage
     private static Holder _steps, _side;
     private static IntPtr _menu;
     private static bool _dirty;
-    private static AutoPreset.Style? _made;   // この画面で押した役職のそろえ方
+    private static AutoPreset.Style? _made;
     private static readonly OptEditor Editor = new(() => _dirty = true, _ => _dirty = true, SettingsPages.CanEdit);
 
     public static bool Built => _root && _screen != null && _screen.Alive;
-    // 役職と会議のある、いつものモードの時だけ出す
     public static bool Usable => Options.CurrentGameMode == CustomGameMode.Standard && !SettingsPages.InVanillaHns;
 
     private static string Tr(string key) => Translator.GetString(key);
@@ -95,18 +91,14 @@ internal static class EasyPage
     public static void Tick()
     {
         if (!Built || !_root.activeInHierarchy) return;
-        // 人の出入りで、おすすめの人数と確認の文が変わる
         int people = PlayerCountComposition.CountedPlayers;
         if (people != _people) { _people = people; _dirty = true; }
         if (!_dirty || OptEditor.Busy > 0 || OptEditor.IsTyping) return;
-        // ± を押し続けている間に行ごと作り直すと押しが切れるので、離してから
         if (Input.GetMouseButton(0)) { Editor.Refresh(); return; }
         _dirty = false;
         if (_steps?.Screen is { Alive: true } a) a.Set(Steps());
         if (_side?.Screen is { Alive: true } b) b.Set(Side());
     }
-
-    // ---- 左: ① 役職・② 試合の長さ ----
 
     private static Widget Steps()
     {
@@ -137,7 +129,6 @@ internal static class EasyPage
         col.Add(paces);
 
         var rows = new List<MenuOpt>();
-        // 人数ごとの構成が ON の間は、本編のインポスターの人数は使われない (おまかせで役職を決めた後など)
         var imp = PlayerCountComposition.IsOn ? null : Find(StringNames.GameNumImpostors);
         foreach (var o in new[] { imp, Find(StringNames.GameKillCooldown), Find(StringNames.GamePlayerSpeed), Find(StringNames.GameVotingTime), PlayerCountTasks.IsOn ? null : Find(StringNames.GameShortTasks) })
             if (o != null) rows.Add(o);
@@ -152,7 +143,6 @@ internal static class EasyPage
         return col;
     }
 
-    // 段の見出し。戻せる物がある時だけ、右に「戻す」
     private static Widget Head(string key, Action undo)
     {
         const float undoW = 0.62f;
@@ -188,7 +178,6 @@ internal static class EasyPage
         };
     }
 
-    // 値を書く操作。書いている間の知らせでは作り直さず、終わってから 1 回だけ直す
     private static void Do(Action write)
     {
         if (!SettingsPages.CanEdit()) return;
@@ -267,9 +256,6 @@ internal static class EasyPage
         finally { OptHistory.EndGroup(); }
     }
 
-    // ---- 右: ③ このまま始めて大丈夫か ----
-
-    // 確かめる時の人数 (集まる前は、始められる少なさの 4 人で見る)
     private static int Judged => Mathf.Clamp(PlayerCountComposition.CountedPlayers, 4, 15);
 
     private static int Impostors(int n) => PlayerCountComposition.IsOn
@@ -310,7 +296,6 @@ internal static class EasyPage
         col.Add(SectionPage.Hero(SideW, warn == 0 ? Good : Warn, Tr("EasyPage.Step3"), Tr(warn == 0 ? "EasyPage.Ready" : "EasyPage.Check")));
         foreach (var l in lines) col.Add(l);
         col.Add(new Spacer(SideW, 0.02f));
-        // 5 個並ぶ時は、枠に収まるように少し低くする
         float h = SettingRewind.CanRestore && SettingRewind.CanUndo ? 0.3f : 0.36f;
         void Next(string key, int tab)
         {
@@ -318,7 +303,6 @@ internal static class EasyPage
             col.Add(new Button(new Label(Tr(key), 1.25f) { Bold = true, Width = SideW - 0.2f, MinFontSize = 0.8f, NoWrap = true, TextAlign = TextAlignmentOptions.Center },
                 () => GameSettingMenuPatch.Open(tab)) { Size = new Vector2(SideW, h), Color = Line });
         }
-        // 前の試合と同じ設定に戻す (戻した後は、やめて元に戻す)
         void Rewind(string key, Func<string> act) => col.Add(new Button(new Label(Tr(key), 1.25f) { Bold = true, Width = SideW - 0.2f, MinFontSize = 0.8f, NoWrap = true, TextAlign = TextAlignmentOptions.Center },
             () => Do(() => { act(); _made = null; })) { Size = new Vector2(SideW, h), Color = TabColor });
         if (SettingRewind.CanRestore) Rewind("SettingRewind.Button", SettingRewind.Restore);

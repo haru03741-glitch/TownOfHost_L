@@ -37,10 +37,9 @@ namespace TownOfHostL.Roles.Impostor
                 if (ventcount > 1)
                 {
                     ventcount--;
-                    return;//2つ以上溜まっている場合は処理無し。
+                    return;
                 }
                 ventcount--;
-                //簡単の方がええやろ(拗)
                 int chance = IRandom.Instance.Next(0, ShipStatus.Instance.AllVents.Count);
                 Player.RpcSnapTo((Vector2)ShipStatus.Instance.AllVents[chance].transform.position + new Vector2(0f, 0.1f));
                 if (RoleHooks.NowVentId.ContainsKey(Player.PlayerId))

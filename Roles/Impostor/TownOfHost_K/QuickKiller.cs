@@ -31,7 +31,6 @@ public sealed class QuickKiller : PortedRole, IImpostor
     static OptionItem OptionAbiltyCanUsePlayercount;
     static OptionItem OptionQuickKillTimer;
 
-    //クイック可能の時間。null → 未キル
     float? timer;
     enum OptionName
     {
@@ -71,12 +70,10 @@ public sealed class QuickKiller : PortedRole, IImpostor
     }
     void IKiller.OnMurderPlayerAsKiller(MurderInfo info)
     {
-        //必要人数未満だったらさいなら
         if (OptionAbiltyCanUsePlayercount.GetInt() > Utils.AllAlivePlayersCount) return;
         var (killer, target) = info.AttemptTuple;
         if (!info.IsCanKilling || info.IsFakeSuicide || info.IsSuicide) return;
 
-        //タイマー進行中なら止める
         Main.AllPlayerKillCooldown[killer.PlayerId] = 0.0001f;
 
         if (timer.HasValue)

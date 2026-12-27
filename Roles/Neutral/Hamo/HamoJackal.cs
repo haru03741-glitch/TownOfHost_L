@@ -8,7 +8,6 @@ using TownOfHostL.Roles.Crewmate;
 
 namespace TownOfHostL.Roles.Neutral
 {
-    /// <summary>役職の組が hamo の時のジャッカル。登録と共通の設定は <see cref="Jackal"/> が持つ</summary>
     public sealed class HamoJackal : PortedRole, ILNKiller, ISchrodingerCatOwner, IUsePhantomButton
     {
         public override bool SeesNamesInMushroomMixup => Jackal.OptionCanSeeNameMushroomMixup.GetBool();
@@ -23,9 +22,7 @@ namespace TownOfHostL.Roles.Neutral
         }
 
         private static OptionItem OptionImpostorCanSidekick;
-        /// <summary>サイドキックから、元の仲間のインポスターが白く見える</summary>
         public static OptionItem OptionSidekickCanSeeOldImpostorTeammates;
-        /// <summary>元の仲間のインポスターから、サイドキックが白く見える</summary>
         public static OptionItem OptionImpostorCanSeeNameColor;
         private static OptionItem OptionCooldown;
         public static OptionItem OptionSidekickPromotion;

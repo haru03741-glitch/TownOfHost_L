@@ -122,7 +122,6 @@ public sealed class Abuser : PortedRole, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        // 能力を使用しても、進行中のキルクールは変化させない。
         AdjustKillCooldown = true;
         ResetCooldown = false;
         if (!CanUseAbilityButton()) return;

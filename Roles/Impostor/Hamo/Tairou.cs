@@ -51,7 +51,6 @@ namespace TownOfHostL.Roles.Impostor
         {
             return disguise ??= PickDisguise(OptionTellResult.GetValue() == 1);
         }
-        /// <summary>占いで見せる役職。random なら、この試合で出るクルーの役職から 1 つ (無ければクルーメイト)</summary>
         static CustomRoles PickDisguise(bool random)
         {
             if (!random) return CustomRoles.Crewmate;

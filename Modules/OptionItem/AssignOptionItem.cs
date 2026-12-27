@@ -5,7 +5,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL;
 
-/// <summary>役職や属性を何個でも選ぶ設定。中身は役職を 1 つ選ぶ設定 (FilterOptionItem) の並びで、画面には 1 行で出す</summary>
 public sealed class AssignOptionItem
 {
     private const int Slots = 12;

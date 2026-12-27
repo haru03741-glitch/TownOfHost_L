@@ -96,7 +96,6 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
         petKill.Restart(CurrentKillCooldown);
         Logger.Info($"{GetPlayerById(playerId)?.GetNameWithRole()} : 残り{ShotLimit}発", "Hunter");
     }
-    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
     private static OptionItem ShootWithPet;
     public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     readonly PetKill petKill;
@@ -165,7 +164,6 @@ public sealed class Hunter : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBut
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
         if (seen == seer && KnowTargetIsImpostor.GetBool())

@@ -11,16 +11,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ===== アライグマ (親・子) =====
 // 役職の元: TownOfHost-hamo (Roles/Neutral/RaccoonParent.cs・RaccoonChild.cs)
-//
-// キルボタンで相手を「掴み」、掴んだ相手はペンギンのように自分の位置へ引き寄せ続ける。同じ相手にもう一度キルボタンでキルする。
-// 掴んでいる間に決まった部屋 (部屋巡回) に着くと、掴んだ相手の役職が分かり、相手は放される。
-// 親は透明 (ファントム) ボタンで 1 人を選び、次の会議の終わりにその人をアライグマの子に変える。子も同じように掴んでキルできる。
-// 親子どうしを掴もうとすると自殺する。
-// アライグマ陣営 (親・子) は、ほかのキルする側がいなくなり、生きているクルーの数以下になると勝つ。
-//
-// TOH_L で足した弱体化: 親が死ぬと、子も後を追って死ぬ (ドラキュラの眷属と同じ)。
 public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
 {
     protected RaccoonBase(SimpleRoleInfo info, PlayerControl player) : base(info, player, () => HasTask.False)
@@ -42,10 +33,8 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
     public bool CanUseImpostorVentButton() => false;
     public abstract float CalculateKillCooldown();
 
-    // 親子は互いの役職が分かる (親子どうしを掴むと自殺するので)
     public override bool KnowsRoleOf(PlayerControl seen, bool isMeeting) => IsRaccoon(seen);
 
-    // キルボタン: まだ誰も掴んでいなければ掴む・掴んでいる相手ならキル・ほかの相手には何もしない
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -79,7 +68,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         investigateReady = false;
         nextTpAt = 0f;
         lastTpPos = new(float.MaxValue, float.MaxValue);
-        // 掴まれた人も掴んだ人も、動く床には乗せない (乗ると位置合わせがずれる)
         PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = false;
         MyState.CanUseMovingPlatform = false;
         ((IRoomTasker)this).AddRoomTaker(Player.PlayerId);
@@ -104,7 +92,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         if (Player != null) Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // 部屋巡回: 掴んでいて、まだ着いていない間だけ
     public bool IsAssignRoomTask() => GrabbedTargetId != byte.MaxValue && !investigateReady;
     public void OnComplete(int completeroom)
     {
@@ -114,7 +101,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         ReleaseGrab(keepInvestigation: true);
     }
 
-    // 会議の画面が出てからだと会議中のキルとして弾かれるので、通報の時点 (会議に入る前) でキルする
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         if (!AmongUsClient.Instance.AmHost || GrabbedTargetId == byte.MaxValue || !KillOnMeetingIfGrabbing) return;
@@ -137,7 +123,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         }
     }
 
-    // 引き寄せの TP は 0.2 秒以上あけ、前に送った位置から 0.3 以上動いた時だけ送る (ペンギンと同じ。送りすぎると SnapTo の予算が尽きる)
     const float TpInterval = 0.2f, TpMinMove = 0.3f;
     float nextTpAt;
     Vector2 lastTpPos = new(float.MaxValue, float.MaxValue);
@@ -151,7 +136,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
             ReleaseGrab();
             return;
         }
-        // はしごの上の人には SnapTo が効かずホストだけずれるので、はしごの間は送らない
         if (target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation()) return;
         var position = (Vector2)Player.transform.position;
         if (Time.time < nextTpAt || Vector2.Distance(position, lastTpPos) < TpMinMove) return;
@@ -165,7 +149,6 @@ public abstract class RaccoonBase : RoleBase, IKiller, IRoomTasker
         if (GrabbedTargetId != byte.MaxValue) ReleaseGrab();
     }
 
-    // 掴んだ人が死んだ・抜けた時は放す (キルボタンや動く床が止まったままにならないように)
     public override void OnPlayerDead(PlayerControl player)
     {
         if (player != null && GrabbedTargetId == player.PlayerId) ReleaseGrab();
@@ -255,7 +238,6 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
             .SetValueFormat(OptionFormat.Seconds);
         OptionMakeChildCooldown = FloatOptionItem.Create(RoleInfo, OptionName.RaccoonParentMakeChildCooldown, new(0f, 180f, 0.5f), 30f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // アライグマの子の設定 (子は親が作るので、設定は親の中に置く)
         OptionChildKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.RaccoonChildKillCooldown, new(0f, 180f, 0.5f), 35f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionChildKillOnMeetingIfGrabbing = BooleanOptionItem.Create(RoleInfo, OptionName.RaccoonChildKillOnMeetingIfGrabbing, false, false);
@@ -266,7 +248,6 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
 
     bool CanMakeChild;
     byte PendingChildTargetId;
-    // この親が作った子 (親が死んだら後を追わせる)
     readonly List<byte> Children = new(2);
     bool followed;
 
@@ -286,7 +267,6 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
     bool IUsePhantomButton.IsresetAfterKill => false;
     public override string GetAbilityButtonText() => GetString("RaccoonParentMakeChild");
 
-    // 透明ボタン: 狙っている人を、次の会議の終わりにアライグマの子に変える (その場では何も変えない・本人も気付かない)
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
         AdjustKillCooldown = true;
@@ -311,7 +291,6 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
         if (!AmongUsClient.Instance.AmHost || PendingChildTargetId == byte.MaxValue) return;
         var target = Utils.GetPlayerById(PendingChildTargetId);
         PendingChildTargetId = byte.MaxValue;
-        // 親が会議で死んだ時・相手が死んだ時は子にしない
         if (!Player.IsAlive() || target == null || !target.IsAlive() || target.Data.Disconnected) return;
         Logger.Info($"Create RaccoonChild:{target.name} ({target.GetCustomRole()}=>{CustomRoles.RaccoonChild})", "Raccoon");
         target.RpcSetCustomRole(CustomRoles.RaccoonChild);
@@ -367,7 +346,6 @@ public sealed class RaccoonChild : RaccoonBase
 
     public RaccoonChild(PlayerControl player) : base(RoleInfo, player) { }
 
-    // 子は親が作る役職なので、出る数の設定は出さない
     static void SetupOptionItem()
     {
         if (Options.CustomRoleSpawnChances.TryGetValue(CustomRoles.RaccoonChild, out var spawn))

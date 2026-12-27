@@ -39,7 +39,6 @@ public sealed class TaskStar : PortedRole
     {
         if (IsTaskFinished)
         {
-            //Player.MarkDirtySettings();
             Utils.NotifyRoles(ForceLoop: true);
         }
 

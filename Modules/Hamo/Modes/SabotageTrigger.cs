@@ -3,7 +3,6 @@ using Hazel;
 
 namespace TownOfHostL;
 
-/// <summary>モードが時間切れで起こす致命的な妨害 (原子炉・酸素・ヘリ)。起こした妨害は、モードの間は直せない</summary>
 public static class HamoSabotageTrigger
 {
     static float countdown = -1f;

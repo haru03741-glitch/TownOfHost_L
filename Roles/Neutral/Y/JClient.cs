@@ -122,7 +122,6 @@ public sealed class JClient : RoleBase, IAdditionalWinner
     }
     public override void AfterMeetingTasks()
     {
-        //ジャッカル死亡時のクライアント状態変化
         if (AfterJackalDead == AfterJackalDeadMode.None) return;
 
         var jackal = Main.AllPlayerControls.ToArray().Where(pc => pc.Is(CustomRoles.Jackal)).FirstOrDefault();

@@ -8,7 +8,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>hamo の設定画面: 左に区分の縦の列・上に絵の札と色の札・役職は五十音の行ごとに畳む</summary>
 internal sealed class HamoStyle : SharedStyle
 {
     private static readonly Color Teal = new(0.29f, 0.49f, 0.46f);
@@ -53,7 +52,6 @@ internal sealed class HamoStyle : SharedStyle
         _ => "TOWNOFHOST-L SETTING",
     };
 
-    // 役職の説明をチャットへ出す
     public override Button SideButton(RoleEntry e, Action open) => OptEditor.StyleSquare("H", () => RoleShare.Post(e.Role.Value));
 
     protected override void BarParts(Layers all)
@@ -88,7 +86,6 @@ internal sealed class HamoStyle : SharedStyle
     }
 }
 
-/// <summary>hamo のシステムメッセージ</summary>
 internal sealed class HamoMessages : SharedMessages
 {
     public override string Pack => Packs.UIHM;

@@ -5,15 +5,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// ===== インフェクデッド (Infected) =====
-// 判定：クルーメイト / 陣営：マッドメイト / カウント：クルーメイト
-// イントロ：感染してしまった...
-//
-// インフェクトによって作成されたマッドメイト。インポスター勝利に追加勝利する。
-// この役職に変化すると元の勝利条件を失う。
-// 設定数のタスクを完了させると感染が発動する。この役職の死体を通報したプレイヤーを
-// 感染状態にし、設定ターン数が経つとインフェクデッドへ役職が変化する
-// (対象は自身が感染状態になっていることに気づかない)。
 public sealed class Infected : PortedRole, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -52,15 +43,10 @@ public sealed class Infected : PortedRole, IAdditionalWinner
     private readonly int turnsToTransform;
     private readonly bool includeImpostor;
 
-    // 感染能力が(タスク進行によって)発動済みかどうか
     private bool abilityActivated;
 
     static void SetupOptionItem()
     {
-        // 要望により、インフェクデッド自身の設定項目は表示せず、
-        // インフェクトの設定の中にまとめて表示する
-        // (インフェクデッドは直接選べる役職ではなく、インフェクトの能力で
-        //  変化してなる役職のため)。
         var parent = TownOfHostL.Roles.Impostor.Infect.RoleInfo.RoleOption;
 
         OptionTaskCountToActivate = IntegerOptionItem.Create(RoleInfo, OptionName.InfectedTaskCountToActivate,
@@ -74,7 +60,6 @@ public sealed class Infected : PortedRole, IAdditionalWinner
 
     public bool CheckWin(ref CustomRoles winnerRole)
     {
-        // インポスター陣営の勝利に相乗りする追加勝利者。単独では勝利判定を行わない。
         if (Player?.IsAlive() != true) return false;
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Impostor) return false;
 

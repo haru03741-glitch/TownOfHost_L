@@ -6,43 +6,24 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules.Net;
 
-/// <summary>
-/// ホストと同じ版の TOHL を入れた客に、TOHL の画面を出すための情報を送る (ホスト) ・受ける (客)。
-/// <para>
-/// 握手: ホストは入ってきた人に版を送る。客は版・コミット・ForkId がすべて自分と同じ時だけ、ホストにだけ宛てて版を 1 回返す。
-/// ホストは返ってきた客だけを送り先にする。版が違う・ほかの Mod のホスト・本編のホストの時は、客は何も返さず本編の客のまま。
-/// </para>
-/// <para>
-/// 送る物: 設定の値 (初期値と違う物だけ・変わった時はその分)、全員の役職 (配役の後と、変わった時)、
-/// 客本人のボタンの見え方 (<see cref="RoleHudState"/>・変わった時だけ)、試合の結果、ホストが消した死体、専用の演出 (<see cref="ClientEffects"/>)。
-/// どれも送り先の客だけに宛てる (本編の客には届かない)。1 本は 800B 前後までに分け、同じ客へは間を空けて送る。
-/// </para>
-/// </summary>
 public static class ModClientSync
 {
-    /// <summary>同じ版かを見る印。版の知らせに載せている物と同じ</summary>
     public static string BuildTag => $"{ThisAssembly.Git.Commit}({ThisAssembly.Git.Branch})";
 
     public static bool IsSameBuild(PlayerVersion v)
         => v != null && v.forkId == Main.ForkId && v.version.Equals(Main.version) && v.tag == BuildTag;
 
-    /// <summary>ホストが送り先の客へ宛てる電文の番号か (客はこの番号を本編へ渡さない)</summary>
     public static bool IsSyncCall(byte callId)
         => callId is >= (byte)CustomRPC.ModClientOptions and <= (byte)CustomRPC.ModClientEffect;
-
-    // ───────────── ホスト ─────────────
 
     private sealed class Peer
     {
         public readonly Queue<(CustomRPC call, Action<MessageWriter> write)> Queue = new();
         public float NextAt;
-        // ボタンの見え方: 最後に組んだ物と、待ちに入っているか (待ちの 1 本は送る時に最新の物を書く)
         public RoleHudState Hud = RoleHudState.None;
         public bool HudKnown;
         public bool HudQueued;
-        // 演出: 待ちの行列より先に、溜まった分を 1 本にまとめて送る。Key が同じ物は新しい方だけを残す
         public readonly List<PendingEffect> Effects = new();
-        // 演出と待ちの行列を交互に送り、演出が続いても設定や役職の送りを止めない
         public bool LastWasEffects;
     }
 
@@ -54,26 +35,19 @@ public static class ModClientSync
         public PendingEffect(float at, int key, Action<MessageWriter> write) { At = at; Key = key; Write = write; }
     }
 
-    // 演出は遅れて届いても意味が無いので、これより古くなった物は送らずに捨てる
     private const float EffectMaxAge = 1.5f;
-    // 1 本に詰める演出の量。これを超えたら残りは次の 1 本へ回す
     private const int EffectBytesPerMessage = 700;
 
-    // 送り先の客 (clientId ごと)
     private static readonly Dictionary<int, Peer> peers = new();
-    // 同じ客へ続けて送る時の間 (同じ宛先へ同種の Reliable を秒十数本出すと公式サーバーに切られる)
     private const float PeerInterval = 0.25f;
     private const int OptionPairsPerMessage = 100;
     private const int EndPlayersPerMessage = 4;
     private const int RolePlayersPerMessage = 8;
-    // 1 人の進み具合の文字列の上限 (バイト)。役職の数や名前の上限と合わせ、1 本が下の上限に収まるようにする
     private const int MaxProgressBytes = 120;
     private const int MaxMainRoles = 6;
     private const int MaxSubRoles = 12;
-    // 1 本の上限。公式サーバーは 1199B までを通し 1250B で切るので、それより小さく取り、超えたら送らない
     private const int MaxMessageBytes = 1100;
 
-    // 予約した時刻 (LateTask は部屋を出る・休む・客になる時にまとめて捨てられるので、古い予約は無いものとして扱う)
     private static float drainScheduledAt = float.NegativeInfinity;
     private static float optionFlushScheduledAt = float.NegativeInfinity;
     private static float roleFlushScheduledAt = float.NegativeInfinity;
@@ -95,7 +69,6 @@ public static class ModClientSync
         }
     }
 
-    /// <summary>この客は同じ版の TOHL で、TOHL の電文を受ける</summary>
     public static bool IsPeer(int clientId) => peers.ContainsKey(clientId);
 
     private static void Prune()
@@ -107,7 +80,6 @@ public static class ModClientSync
         if (gone != null) foreach (var id in gone) peers.Remove(id);
     }
 
-    /// <summary>ホストが客の版を受けた時。同じ版なら送り先に足し、設定を全部送る</summary>
     public static void OnVersionFromClient(PlayerControl pc, PlayerVersion version)
     {
         if (!AmHost || pc == null || pc.AmOwner) return;
@@ -128,7 +100,6 @@ public static class ModClientSync
     private const float HudInterval = 0.2f;
     private static float nextHudAt;
 
-    /// <summary>ホストの毎フレーム。試合中、送り先の客それぞれのボタンの見え方を組み、変わっていたら送る</summary>
     public static void TickHud()
     {
         if (peers.Count == 0 || !rolesSent || !AmHost) return;
@@ -158,7 +129,6 @@ public static class ModClientSync
         if (!peers.TryGetValue(clientId, out var peer)) return;
         if (call == CustomRPC.ModClientRoles && peer.Queue.Count > 0)
         {
-            // 役職は設定の送りの後ろに並べない (イントロに間に合わせる)。役職どうしの順は保つ
             var rest = peer.Queue.ToArray();
             peer.Queue.Clear();
             int i = 0;
@@ -190,7 +160,6 @@ public static class ModClientSync
             {
                 peer.LastWasEffects = false;
                 var (call, write) = peer.Queue.Dequeue();
-                // 送りが失敗しても次の見え方を待ちに入れられるよう、取り出した時に下ろす
                 if (call == CustomRPC.ModClientHud) peer.HudQueued = false;
                 Send(clientId, call, write);
                 peer.NextAt = now + PeerInterval;
@@ -224,18 +193,11 @@ public static class ModClientSync
         }
         catch (Exception ex)
         {
-            // 書いている途中で投げた writer はプールへ戻す
             writer?.Recycle();
             Logger.Exception(ex, "ModClientSync.Send");
         }
     }
 
-    /// <summary>
-    /// 送り先の客の手元に演出を出す。<paramref name="write"/> は演出 1 つ分を書く (1 本に複数まとめて送るので、
-    /// 受ける側は 1 つずつ区切って読む)。<paramref name="key"/> が 0 でなければ、まだ送っていない同じ key の物を置き換える
-    /// (向きが毎フレーム変わる照準など)。<paramref name="onlyClientId"/> を与えるとその客だけ (送り先でなければ送らない)。
-    /// 送った時 true。
-    /// </summary>
     public static bool SendEffect(Action<MessageWriter> write, int key = 0, int onlyClientId = -1)
     {
         if (peers.Count == 0 || !AmHost) return false;
@@ -270,7 +232,6 @@ public static class ModClientSync
                 taken++;
             }
         });
-        // 書いている途中で例外になった時も、同じ物を送り直し続けないよう取り出した扱いにする
         peer.Effects.RemoveRange(0, Math.Max(1, Math.Min(taken, peer.Effects.Count)));
     }
 
@@ -292,7 +253,6 @@ public static class ModClientSync
     {
         if (Pending(optionFlushScheduledAt)) return;
         optionFlushScheduledAt = Time.realtimeSinceStartup;
-        // 続けて変わった値 (プリセットの切り替え・スライダーの連打) を 1 本にまとめる
         _ = new LateTask(FlushOptions, 0.3f, "", true);
     }
 
@@ -314,7 +274,6 @@ public static class ModClientSync
         foreach (var id in new List<int>(peers.Keys)) EnqueueOptionPairs(id, pairs, reset: false);
     }
 
-    /// <summary>1 人の客へ設定を全部送り直す (手元で変えた値を断った時に、本当の値へ戻す)</summary>
     public static void ResendOptions(int clientId) => EnqueueFullOptions(clientId);
 
     private static void EnqueueFullOptions(int clientId)
@@ -339,7 +298,6 @@ public static class ModClientSync
             Enqueue(clientId, CustomRPC.ModClientOptions, w =>
             {
                 w.Write(first);
-                // 設定の番号は作った順の位置なので、役職パックが違えば並びも違う。客は印が合わなければ使わない
                 if (first) w.WritePacked(OptionItem.Signature);
                 w.WritePacked(count);
                 for (int i = from; i < from + count; i++)
@@ -352,7 +310,6 @@ public static class ModClientSync
         } while (start < pairs.Count);
     }
 
-    /// <summary>配役が終わった時 (本編のイントロを送る前) に、全員の役職を送る</summary>
     public static void SendRoles() => SendRoles(initial: true);
 
     private static void SendRoles(bool initial)
@@ -363,7 +320,6 @@ public static class ModClientSync
         foreach (var id in new List<int>(peers.Keys)) EnqueueRoles(id, initial);
     }
 
-    /// <summary>試合の途中で役職・属性が変わった時。少し待ってから全員の分を送り直す</summary>
     public static void MarkRolesDirty()
     {
         if (!rolesSent || peers.Count == 0 || !AmHost || Pending(roleFlushScheduledAt) || !GameStates.IsInGame) return;
@@ -377,14 +333,12 @@ public static class ModClientSync
 
     private static void EnqueueRoles(int clientId, bool initial)
     {
-        // 1 本に 8 人まで。始めの 1 本だけが「新しい配役」の印を持つ
         var ids = new List<byte>(PlayerState.AllPlayerStates.Keys);
         int start = 0;
         do
         {
             int from = start, count = Math.Min(RolePlayersPerMessage, ids.Count - start);
             bool first = initial && start == 0;
-            // 新しい配役を受けた客はボタンの見え方を捨てるので、組み直して送り直す
             if (first && peers.TryGetValue(clientId, out var hudPeer)) hudPeer.HudKnown = false;
             Enqueue(clientId, CustomRPC.ModClientRoles, w =>
             {
@@ -400,7 +354,6 @@ public static class ModClientSync
                     if (state == null) continue;
                     w.Write(id);
                     WritePlayer(w, id);
-                    // 本人には、本人に見せる役職 (別の役職として見せる役職) を最後の役職として送る
                     CustomRoles? shown = receiver != null && receiver.PlayerId == id ? CustomRoleManager.GetByPlayerId(id)?.DisplayedRole : null;
                     WriteRoles(w, state, shown);
                 }
@@ -419,7 +372,6 @@ public static class ModClientSync
 
     private static void WriteRoles(MessageWriter w, PlayerState state, CustomRoles? shownLast)
     {
-        // 役職の移り変わりは新しい方から決まった数まで (1 本の大きさを抑える)
         var mains = state.MainRoleList;
         int skip = Math.Max(0, mains.Count - MaxMainRoles);
         w.WritePacked(mains.Count - skip);
@@ -430,7 +382,6 @@ public static class ModClientSync
         for (int i = 0; i < subs; i++) w.WritePacked((int)state.SubRoles[i]);
     }
 
-    /// <summary>UTF-8 で <paramref name="maxBytes"/> に収める。収まらない時は色の札を外してから後ろを切る (札の途中で切らない)</summary>
     private static string FitBytes(string text, int maxBytes)
     {
         var enc = System.Text.Encoding.UTF8;
@@ -440,7 +391,6 @@ public static class ModClientSync
         return text;
     }
 
-    /// <summary>試合を終える電文の直前 (どの終わり方でもここを通る)。勝者と、結果画面の一覧に要る物を送る</summary>
     public static void SendEnd()
     {
         if (!AmHost || !rolesSent) return;
@@ -459,8 +409,6 @@ public static class ModClientSync
         int parts = Math.Max(1, (ids.Count + EndPlayersPerMessage - 1) / EndPlayersPerMessage);
         foreach (var clientId in new List<int>(peers.Keys))
         {
-            // 待っている役職の送り直しは捨てる (結果に全員の役職が載る。結果より後に届くと、客が新しい配役と取り違える)。
-            // 残りは先に流し、結果より前に届ける
             if (peers.TryGetValue(clientId, out var peer) && peer.Queue.Count > 0)
             {
                 foreach (var (call, write) in peer.Queue)
@@ -471,7 +419,6 @@ public static class ModClientSync
             for (int part = 0; part < parts; part++)
             {
                 int p = part, from = part * EndPlayersPerMessage, count = Math.Min(EndPlayersPerMessage, ids.Count - from);
-                // 終わりの電文より先に届くよう、間を空けずに送る (1 人の客へ数本だけ)
                 Send(clientId, CustomRPC.ModClientEnd, w =>
                 {
                     w.Write((byte)p);
@@ -502,14 +449,9 @@ public static class ModClientSync
         }
     }
 
-    /// <summary>1 人の客の手元からだけ、この人の死体を消す</summary>
     public static void SendBodyEraseTo(int clientId, byte parentId)
         => Enqueue(clientId, CustomRPC.ModClientBodyErase, w => w.Write(parentId));
 
-    /// <summary>
-    /// ホストが死体を消した時。送り先の客の手元でも、その人の死体を消す。送った客 (clientId) を <paramref name="sentTo"/> に足す。
-    /// 本編には死体を消す電文が無いので、本編の客の画面は覆いで隠す (<see cref="DeadBodyEraser"/>)。
-    /// </summary>
     public static void SendBodyErase(byte parentId, HashSet<int> sentTo)
     {
         if (peers.Count == 0 || !AmHost) return;
@@ -521,10 +463,6 @@ public static class ModClientSync
         }
     }
 
-    /// <summary>
-    /// ホストが動かした死体を、送り先の客の手元でも動かす。送った客を <paramref name="sentTo"/> に足す
-    /// (この客には覆いと作り直しの死体を出さない)。位置は死体の持ち主が立っていた所に当たる足元の位置。
-    /// </summary>
     public static void SendBodyMove(byte parentId, Vector2 standPos, HashSet<int> sentTo)
     {
         if (peers.Count == 0 || !AmHost) return;
@@ -536,24 +474,18 @@ public static class ModClientSync
         }
     }
 
-    // ───────────── 客 ─────────────
-
     private static int linkedHostId = -1;
     private static bool rolesReady;
     private static bool endReady;
     private static readonly Dictionary<byte, string> endProgress = new();
 
-    /// <summary>同じ版の TOHL のホストの部屋に客として入っていて、握手が済んでいる</summary>
     public static bool IsLinked
         => linkedHostId >= 0 && TownOfHostL.Core.VanillaHideAndSeek.IsClientMode
            && AmongUsClient.Instance && AmongUsClient.Instance.HostId == linkedHostId;
-    /// <summary>この試合の役職が届いている (客の画面に TOHL の役職を出してよい)</summary>
     public static bool ViewReady => rolesReady && IsLinked;
-    /// <summary>ホストから届いた、自分のボタンの見え方</summary>
     public static RoleHudState RemoteHud { get; private set; } = RoleHudState.None;
     public static bool EndReady => endReady && IsLinked;
 
-    /// <summary>客がホストの版を受けた時。同じ版なら、ホストにだけ版を返して握手する</summary>
     public static void OnHostVersion(PlayerVersion version)
     {
         var client = AmongUsClient.Instance;
@@ -565,8 +497,6 @@ public static class ModClientSync
         }
         if (linkedHostId == client.HostId)
         {
-            // 結果画面からロビーへ戻ると、ホストからは入り直しに見えて送り先から外れている。
-            // ホストは入ってきた人に版を送り直すので、受けるたびに返し直す (ホストは送り先に居れば何もしない)
             if (Time.realtimeSinceStartup - lastReplyAt >= 3f) Reply(client);
             return;
         }
@@ -588,7 +518,6 @@ public static class ModClientSync
         client.FinishRpcImmediately(writer);
     }
 
-    /// <summary>客の間、毎フレーム。ホストが替わったら (自分が引き継いだ時も) 届いた物を捨てて本編の客に戻る</summary>
     public static void Tick()
     {
         if (linkedHostId < 0) return;
@@ -600,7 +529,6 @@ public static class ModClientSync
         }
     }
 
-    /// <summary>客の間に入る時・出る時・ホストが替わった時。届いた物を全部捨てる</summary>
     public static void Reset()
     {
         bool had = linkedHostId >= 0 || rolesReady || endReady;
@@ -612,7 +540,6 @@ public static class ModClientSync
         ModClientView.ForgetHud();
         RemoteSettings.Reset();
         OptionItem.EndRemoteValues();
-        // 自分がホストだった試合の役職のインスタンスを、客の画面の描き方 (別の役職としての見せ方など) に拾わせない
         CustomRoleManager.AllActiveRoles.Clear();
         Main.ShowChangeMainRole.Clear();
         if (had)
@@ -620,14 +547,12 @@ public static class ModClientSync
             PlayerState.Clear();
             HudManagerPatch.HideOptionShower();
         }
-        // ホストとしての送り先と待ち
         peers.Clear();
         dirtyOptions.Clear();
         fullOptionsPending = false;
         rolesSent = false;
     }
 
-    /// <summary>客の側でホストからの電文を受ける。読んだら true</summary>
     public static bool Receive(CustomRPC call, MessageReader reader)
     {
         if (!IsLinked) return IsSyncCall((byte)call);
@@ -678,7 +603,6 @@ public static class ModClientSync
             int value = reader.ReadPackedInt32();
             if (!RemoteSettings.IsPending(index)) OptionItem.SetRemoteValue(index, value);
         }
-        // モデレーターが設定画面を開いていれば、ホストの今の値を写す
         SettingsUI.SettingsPages.RefreshAllSafe();
     }
 
@@ -686,7 +610,6 @@ public static class ModClientSync
     {
         var name = reader.ReadString();
         var c = new Color32(reader.ReadByte(), reader.ReadByte(), reader.ReadByte(), 255);
-        // 客の間は試合の始めの処理 (名前と色の表を作る) が走らないので、ここで作る
         Main.AllPlayerNames ??= new();
         Main.PlayerColors ??= new();
         if (name != "") Main.AllPlayerNames[id] = name;
@@ -712,7 +635,6 @@ public static class ModClientSync
     private static void ReadRoles(MessageReader reader)
     {
         bool initial = reader.ReadBoolean();
-        // 結果を受けた後に遅れて届いた送り直しは、次の試合の物ではないので読まない
         if (!initial && !rolesReady) return;
         if (initial)
         {
@@ -738,7 +660,6 @@ public static class ModClientSync
     private static void ReadHud(MessageReader reader)
     {
         var hud = RoleHudState.Read(reader);
-        // 配役より前・結果の後に届いた物は、この試合の物ではない
         if (rolesReady) RemoteHud = hud;
     }
 
@@ -784,9 +705,6 @@ public static class ModClientSync
 
     public static void OnEndShown() => endReady = false;
 
-    // 客がロビーに戻った時は、前の試合の役職を「届いている」扱いにしない。
-    // 結果が届かずに終わった試合 (ホストの切断・作り直しなど) の後だと、次の試合のイントロが前の試合の役職
-    // (第三陣営など) の画面になる。次の試合の役職が届くまでは本編のイントロのまま出す
     [HarmonyLib.HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class LobbyForgetRolesPatch

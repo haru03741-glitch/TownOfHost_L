@@ -76,7 +76,6 @@ public static class TeamChat
                 break;
             case Team.Freeter:
                 {
-                    // フリーター本人: 自分と就職先 (生きている人)。就職先: 自分と、自分に就職している生きているフリーター
                     if (from.GetRoleClass() is TownOfHostL.Roles.Neutral.Freeter mine)
                     {
                         var job = Utils.GetPlayerById(mine.GetBetTargetId);
@@ -116,10 +115,6 @@ public static class TeamChat
         return list;
     }
 
-    /// <summary>
-    /// /h のコマンド一覧で隠すか。統一している時はラバーズ以外の陣営チャットを /c にまとめて見せ、
-    /// 統一していない時は /c を出さない (/lc はいつも出す)
-    /// </summary>
     public static bool HidesInHelp(string name)
     {
         bool unify = Unify != null && Unify.GetBool() && Enabled != null && Enabled.GetBool();
@@ -138,14 +133,9 @@ public static class TeamChat
     public static void JackalCommand(ChatCommandContext c) => Command(c, Team.Jackal);
     public static void PavlovCommand(ChatCommandContext c) => Command(c, Team.Pavlov);
     public static void FreeterCommand(ChatCommandContext c) => Command(c, Team.Freeter);
-    // /sc はスタンド陣営とアライグマ陣営で使う (hamo と同じ)。打った人のいる陣営へ送る
     public static void StandCommand(ChatCommandContext c)
         => Command(c, c.Player != null && IsCountMember(c.Player, CountTypes.Raccoon) ? Team.Raccoon : Team.Stand);
 
-    /// <summary>
-    /// /c: 秘匿を統一している時だけ使える、短い陣営チャット。届くのは自分のいる陣営だけ (全部の陣営をまとめて 1 つにはしない)。
-    /// 統一していない部屋では、陣営ごとのコマンド (/tc・/lc など) を使ってもらう
-    /// </summary>
     public static void CommonCommand(ChatCommandContext c)
     {
         var from = c.Player;
@@ -163,11 +153,9 @@ public static class TeamChat
         var from = c.Player;
         if (from == null) return;
         string system = MessageStyle.DefaultTitle;
-        // 秘匿のラバーズ (/lc) は統一に入れず、いつもラバーズだけのチャットのまま
         bool unify = Unify != null && Unify.GetBool() && team != Team.Lovers;
         if (unify && Enabled != null && Enabled.GetBool())
         {
-            // 統一: ラバーズ以外で、使えて相手のいる陣営のうち、並びの先のものへ送る (どれにもいなければ、打ったコマンドの陣営で知らせる)
             foreach (var (t, _, _, _) in Teams)
                 if (t != Team.Lovers && TeamOn(t) && Members(from, t).Count >= 2) { team = t; break; }
         }
@@ -199,7 +187,6 @@ public static class TeamChat
         var title = $"<color={color}>{string.Format(GetString(unify ? "TeamChat.UnifiedTitle" : info.title), NameOf(from))}</color>";
         Logger.Info($"陣営チャット ({team}): {from.PlayerId} → {members.Count - 1} 人", "TeamChat");
         foreach (var to in members) Tell(to, title, text);
-        // フリーターのチャットは、死んでいる人にも全員届く (hamo と同じ)
         if (team == Team.Freeter)
             foreach (var dead in Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected && !p.IsAlive() && !members.Contains(p)))
                 Tell(dead, title, text);

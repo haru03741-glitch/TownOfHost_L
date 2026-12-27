@@ -92,7 +92,6 @@ public sealed class Chameleon : PortedRole, IAdditionalWinner
         if (!Main.AllAlivePlayerControls.Any(p => p.GetCustomRole() is CustomRoles.Arsonist))
             TeamList.Remove(CustomRoles.Arsonist);
 
-        //リストをシャッフル! → 更にランダム！
         NowTeam = TeamList.OrderBy(x => Guid.NewGuid()).ToArray()[IRandom.Instance.Next(TeamList.Count)];
 
         Logger.Info($"Now : {NowTeam}", "Chameleon");

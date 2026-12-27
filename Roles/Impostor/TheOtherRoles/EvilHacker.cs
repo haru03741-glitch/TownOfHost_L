@@ -17,7 +17,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
             () => RoleTypes.Phantom,
             CustomRoleTypes.Impostor,
             (int)Options.offsetId.ImpSpecial + 300,
-            //(int)Options.offsetId.ImpY + 2000,
             SetUpOptionItem,
             "イビルハッカー",
             assignInfo: new(CustomRoles.EvilHacker, CustomRoleTypes.Impostor)
@@ -40,13 +39,11 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     private static OptionItem OptionMeetingAdmin, OptionSeesDead, OptionSeesImpostor, OptionSeesKillFlash, OptionSeesRoom;
     private static float KillCooldown;
     private static float AdminCooldown;
-    // 切断の後も足止めを外せるよう、PlayerControl を経ずに引く
     private readonly byte playerId;
     public float CalculateKillCooldown() => KillCooldown;
     public override void ApplyGameOptions(IGameOptions opt)
     {
         AURoleOptions.PhantomCooldown = AdminCooldown;
-        // 戻ってから少しして姿が出るようにし、アドミンの前で姿が出ないようにする
         AURoleOptions.PhantomDuration = WarpDelay + StayTime + 0.5f;
     }
     enum OptionName
@@ -70,8 +67,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
         OptionSeesKillFlash = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeKillFlash, false, false);
         OptionSeesRoom = BooleanOptionItem.Create(RoleInfo, OptionName.EvilHackerCanSeeMurderRoom, false, false, OptionSeesKillFlash);
     }
-    // アドミンの前の位置 (スケルドは反転前の船で測った位置を、反転スケルドでは鏡に映す)。
-    // ファングルは IsInitiallyAssignableCallBack で配らない。
     private static Vector2? GetAdminPosition()
     {
         return GameMap.Current switch
@@ -85,9 +80,7 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     }
     const float WarpDelay = 2.5f;
     const float StayTime = 2.5f;
-    // ワープの最中に会議・死亡・試合の終わりが来たら、この番号を進めて残りの LateTask を捨てる
     private int warpId;
-    // 続けてよいか。死亡や試合の終わりで止まる時は、ここで足止めを外す
     private bool CanContinueWarp(int id)
     {
         if (id != warpId) return false;
@@ -102,7 +95,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
         if (GetAdminPosition() is not Vector2 adminPosition) return true;
 
         var id = ++warpId;
-        // SnapTo は transform の位置で受けるので、足元 (GetTruePosition) ではなく transform の位置で戻す
         var lastPosition = (Vector2)Player.transform.position;
         Freeze();
 
@@ -131,7 +123,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
         CancelWarp();
         if (OptionMeetingAdmin.GetBool() && Player.IsAlive()) TellAdmin();
     }
-    // 会議が始まる直前のアドミンの情報を、本人にだけ送る
     private void TellAdmin()
     {
         var text = new System.Text.StringBuilder(256);
@@ -148,7 +139,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
         _ = new LateTask(() => Utils.SendMessage(message, playerId, Utils.ColorString(Color.green, GetString("LastAdminInfo"))), 4f, "EvilHacker.Admin");
     }
 
-    /// <summary>仲間がキルした時に、光と (設定で) 起きた部屋を知らせる</summary>
     public bool CheckKillFlash(MurderInfo info)
     {
         if (!OptionSeesKillFlash.GetBool() || info.IsSuicide || info.IsAccident || !info.AttemptKiller.IsTeammate(Player)) return false;
@@ -171,7 +161,6 @@ public sealed class EvilHacker : RoleBase, IImpostor, IKillFlashSeeable
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
         => isForMeeting || murderRoom is not { } room || !Is(seer) || !Is(seen ?? seer) ? "" : Utils.ColorString(Color.green, $"{GetString("MurderNotify")}: {TranslationController.Instance.GetString(room)}");
     public override void OnStartMeeting() => CancelWarp();
-    // 会議の後は全員が出現位置へ戻るので、元の位置へは戻さず足止めだけ外す
     private void CancelWarp()
     {
         warpId++;

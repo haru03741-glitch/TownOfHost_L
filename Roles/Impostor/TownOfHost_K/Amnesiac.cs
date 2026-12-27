@@ -101,7 +101,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
     {
         AmnesiacCantKillImpostor,
         AmnesiacMatchSettingstoSheriff,
-        AmnesiacRealize,//←がONの状態での追加設定↓
+        AmnesiacRealize,
         AmnesiacImpNeedtoKill,
         AmnesiacNeedtoKill,
         AmnesiacKillsRequired,
@@ -129,9 +129,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
         OptRealizedKillCooldown = FloatOptionItem.Create(RoleInfo, Options.AmnesiacRealizedKillCooldown, new(0f, 180f, 0.5f), 0f, false, OptRealize)
             .SetValueFormat(OptionFormat.Seconds)
             .SetZeroNotation(OptionZeroNotation.Hyphen);
-        // 思い出した後に変わる役職(その役職の能力が使える)。選ばなければ記憶喪失者のまま。何個か選んだ時はその中からランダム
         OptRealizedRole = AssignOptionItem.Create(RoleInfo, Options.AmnesiacRealizedRole, 0, false, OptRealize, imp: true, notassing: CustomRoles.Amnesiac);
-        // 思い出した時に付く属性(スタックのように何個でも)
         OptRealizedAddons = AssignOptionItem.Create(RoleInfo, Options.AmnesiacRealizedAddons, 0, false, OptRealize, addon: true, notassing: Fortuner.RemoveAddon);
         SaruWarningOption.AddTo(RoleInfo);
     }
@@ -139,7 +137,6 @@ public sealed class Amnesiac : PortedRole, IImpostor
     public float CalculateKillCooldown()
     {
         if (MatchSettingstoSheriff && !Realized) return ShKillCooldown;
-        // 思い出した後は、設定があればそのキルクール
         if (Realized && OptRealizedKillCooldown != null && OptRealizedKillCooldown.GetFloat() > 0f) return OptRealizedKillCooldown.GetFloat();
         return TownOfHostL.Options.DefaultKillCooldown;
     }
@@ -149,7 +146,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
     public bool CanUseKillButton()
     {
         if (!Player.IsAlive()) return false;
-        if (!Realized && mode.TaskMode) return false; // タスクモード中はキルできない
+        if (!Realized && mode.TaskMode) return false;
         if (!MatchSettingstoSheriff || Realized) return true;
         return ShCanKillAllAlive || GameStates.AlreadyDied;
     }
@@ -194,13 +191,12 @@ public sealed class Amnesiac : PortedRole, IImpostor
         }
 
         SendRoleInfoNextMeeting(Player.PlayerId);
-        if (PetModeSwitch.Enabled) mode.Set(false); // 思い出したらキルモードに固定
+        if (PetModeSwitch.Enabled) mode.Set(false);
         Player.SetKillCooldown();
         Utils.NotifyRoles();
         GiveRealizedRoles();
     }
 
-    // 思い出した時の属性と役職。キルの判定の途中で役職を変えると処理が壊れるので、少し待ってから変える
     private void GiveRealizedRoles()
     {
         var pc = Player;
@@ -242,7 +238,6 @@ public sealed class Amnesiac : PortedRole, IImpostor
             roleColor = Vanilla.Impostor.RoleInfo.RoleColor;
             roleText = Realized ? roleText : GetString("Amnesiac");
         }
-        //本人にはシェリフ、インポスターにはロールカラーを赤に
         if (Is(seer))
         {
             roleColor = IsWolf ? WolfBoy.RoleInfo.RoleColor : Sheriff.RoleInfo.RoleColor;

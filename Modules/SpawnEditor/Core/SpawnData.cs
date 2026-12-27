@@ -1,8 +1,6 @@
 // Based on https://github.com/waffle-ful/Aeterna-End-K-not Modules/SpawnEditor/Core/SpawnData.cs (GPL-3.0)
 using System.Collections.Generic;
 
-// Data model for user-defined spawn points. This folder depends only on Unity/.NET and on
-// ISpawnEditorHost, so it can be dropped into another mod as-is.
 namespace SpawnEditorKit;
 
 public sealed class SpawnPoint
@@ -10,7 +8,6 @@ public sealed class SpawnPoint
     public const int MinWeight = 1;
     public const int MaxWeight = 10;
 
-    // Weight of one built-in room when custom points are mixed with the default rooms.
     public const int DefaultRoomWeight = 5;
 
     public string Name { get; set; } = "";
@@ -30,7 +27,6 @@ public sealed class SpawnPreset
 {
     public string Name { get; set; } = "";
 
-    // Key = vanilla map id (0 Skeld, 1 Mira, 2 Polus, 4 Airship, 5 Fungle).
     public Dictionary<int, SpawnMapPoints> Maps { get; set; } = [];
 
     public List<SpawnPoint> GetPoints(int mapId, bool create)
@@ -64,7 +60,6 @@ public sealed class SpawnLibrary
 
 public static class SpawnPalette
 {
-    // Marker colors; points store an index so the file stays readable and theme-independent.
     public static readonly (byte r, byte g, byte b)[] Colors =
     [
         (255, 255, 255),

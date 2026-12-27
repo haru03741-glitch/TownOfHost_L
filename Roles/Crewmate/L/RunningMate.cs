@@ -8,9 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 伴走者: 会議中に自投票で伴走のモードに入り、1 人に投票して「伴走する相手」を決める (次の会議まで)。
-// タスク中、伴走者が相手のそばにいる間に相手がキルされそうになると、伴走者がキルを止める (キルした人のキルクールは最初から)。
-// 止められるのは 1 試合に決めた回数まで。自分は守られない。止めた時、伴走者には「守った」とだけ出る (設定で、キルした人の名前も出せる)。
 public sealed class RunningMate : RoleBase
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -57,7 +54,6 @@ public sealed class RunningMate : RoleBase
 
     private bool CanPick => Player.IsAlive() && guardsLeft > 0 && SelfVoteManager.Canuseability();
 
-    // 伴走の相手は次の会議まで。会議が始まったら外す
     public override void OnStartMeeting() => partner = byte.MaxValue;
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
@@ -80,7 +76,6 @@ public sealed class RunningMate : RoleBase
         return false;
     }
 
-    // キルのガード: 狙われた人に、そばで伴走している伴走者がいれば止める
     private static bool TryGuard(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
@@ -106,7 +101,6 @@ public sealed class RunningMate : RoleBase
         return false;
     }
 
-    // 守った知らせは、会議が明けるまで名前の下に出す
     private string guardedText = "";
     public override void AfterMeetingTasks() => guardedText = "";
 

@@ -7,22 +7,15 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// モデレーターとミニモデレーターの名簿。ホストが選んだ人は、ホストと同じ一部のコマンド (ChatCommand.ForModerator) をチャットから使える。
-/// どのコマンドを使えるかは、モデレーターとミニモデレーターで別々にホストが設定で決める (ChatCommandTable.SetupCustomOption)。
-/// 名簿は TOHL_DATA/Moderators.txt に「フレンドコードか PUID,名前」を 1 行ずつ持つ。ミニモデレーターは行の頭に mini: を付ける。どちらで書いても、入室した人のどちらかに合えば当てる。
-/// </summary>
 /// <remarks>モデレーターに一部のコマンドを渡す仕組みは EndlessHostRoles (Modules/BanManager.cs Moderators.txt・Command.UsageLevels) と TownOfHost-Pko (satokazoku/TownOfHost-Pko@c14672aa Modules/Moderator.cs・TownOfHost-hamo rar006/TownOfHost-hamo@f7b00a9e 経由) を元にした。</remarks>
 public static class Moderators
 {
     const string ListPath = "./TOHL_DATA/Moderators.txt";
 
-    /// <summary>None &lt; Mini &lt; Full の順に強い</summary>
     public enum Level { None, Mini, Full }
 
     const string MiniHead = "mini:";
 
-    // 名簿の鍵 (フレンドコードか PUID) → 名前と強さ。読むのは初回と書き換えた時だけ
     static Dictionary<string, (string name, Level level)> list;
 
     static Dictionary<string, (string name, Level level)> List
@@ -77,14 +70,11 @@ public static class Moderators
 
     public static Level LevelOf(PlayerControl pc) => pc == null || pc.AmOwner ? Level.None : LevelOf(pc.GetClient());
 
-    /// <summary>モデレーターかミニモデレーターか</summary>
     public static bool Is(PlayerControl pc) => LevelOf(pc) != Level.None;
 
-    /// <summary>by が target を追い出したり黙らせたりできないか (自分と、自分と同じか上の人は止められる。ホストは誰にでも使える)</summary>
     public static bool Guards(PlayerControl target, PlayerControl by)
         => by != null && !by.AmOwner && (target == by || LevelOf(target) >= LevelOf(by) && Is(target));
 
-    /// <summary>名簿の強さを決める (None = 外す)</summary>
     public static void Set(PlayerControl pc, Level level)
     {
         var client = pc?.GetClient();
@@ -92,7 +82,6 @@ public static class Moderators
         if (keys.Length == 0) return;
         var before = LevelOf(client);
         foreach (var k in keys) List.Remove(k);
-        // フレンドコードがあればそれで、無ければ PUID で持つ
         if (level != Level.None) List[keys[0]] = (Modules.DevTag.Strip(client.PlayerName) ?? "", level);
         Save();
         var name = pc.GetPlainName() ?? client.PlayerName;
@@ -104,12 +93,9 @@ public static class Moderators
         }), name), true);
     }
 
-    /// <summary>操作盤のボタン: 無し → ミニ → モデレーター → 無し</summary>
     public static void Cycle(PlayerControl pc) => Set(pc, LevelOf(pc) switch { Level.None => Level.Mini, Level.Mini => Level.Full, _ => Level.None });
 
-    /// <summary>/mod &lt;ID&gt;: モデレーターにする / 外す。ID が無ければ今いる人を出す</summary>
     public static void Command(ChatCommandContext c) => Command(c, Level.Full);
-    /// <summary>/minimod &lt;ID&gt;: ミニモデレーターにする / 外す</summary>
     public static void MiniCommand(ChatCommandContext c) => Command(c, Level.Mini);
 
     static void Command(ChatCommandContext c, Level level)

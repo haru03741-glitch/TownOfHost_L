@@ -283,10 +283,8 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
     }
 
-    // 味方のジャッカル陣営の押しは、キル以外の押し (サイドキック化など) も受けない
     public override bool OnCheckPressAsTarget(MurderInfo info)
     {
-        // サドンデスは自分以外がみな敵 (チーム戦の味方はキルの判定が止める)
         if (info.IsSuicide || SuddenDeath.Active || !info.AttemptKiller.Is(CountTypes.Jackal) || OptionJJackalCanKillMafia.GetBool()) return true;
         info.DoKill = false;
         info.AttemptKiller.SetKillCooldown(ForceProtect: true);
@@ -320,7 +318,6 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
     public override void OnShapeshift(PlayerControl target) => AddRole?.OnShapeshift(target);
 
     public override bool OnCheckShapeshift(PlayerControl target, ref bool shouldAnimate) => AddRole?.OnCheckShapeshift(target, ref shouldAnimate) ?? true;
-    // 付けた役職がファントムの能力を消える時に使う物なら、その処理へ渡す (渡さないと能力が働かずに消えるだけになる)
     public override bool OnCheckVanish(ref float killCooldown, ref bool canResetAbilityCooldown) => AddRole?.OnCheckVanish(ref killCooldown, ref canResetAbilityCooldown) ?? true;
 
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => AddRole?.OnReportDeadBody(reporter, target);
@@ -408,7 +405,6 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
     public bool CanUseImpostorVentButton() => CanVent && (AddRole is IKiller killer ? killer.CanUseImpostorVentButton() : true);
 
-    // 中の役職のキル以外の押しも、守りより前に振り分ける。2 回押しが押しを取る時は中の役職へ回さない (キルの判定がそちらを先に振り分ける)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
         => AddRole is not IKiller killer || (Player.CanDoubleTrigger() && CheckAction) || killer.OnCheckMurderBeforeGuards(info);
 
@@ -440,7 +436,6 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
     public SchrodingerCat.TeamType SchrodingerCatChangeTo => SchrodingerCat.TeamType.Jackal;
 
-    // 中の役職の能力・表示の窓口 (渡さないと、中の役職の能力が働かない・残り回数が出ない)
     public override bool RevengesOnExile => AddRole?.RevengesOnExile ?? false;
     public override bool CanRevengeOn(PlayerControl candidate) => AddRole?.CanRevengeOn(candidate) ?? true;
     public override bool ShowsRoleColorToAll(bool isMeeting) => AddRole?.ShowsRoleColorToAll(isMeeting) ?? false;

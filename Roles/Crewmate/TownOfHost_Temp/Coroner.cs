@@ -32,11 +32,11 @@ namespace TownOfHostL.Roles.Crewmate
 
         public class DeadBodyData
         {
-            public byte VictimId;        // 被害者ID
-            public float DeathTime;       // 死亡ゲーム内時刻
-            public Vector2 DeathPosition; // 死亡座標
-            public string RoomName;      // 死亡部屋名
-            public CustomRoleTypes KillerFaction; // 犯人の陣営
+            public byte VictimId;
+            public float DeathTime;
+            public Vector2 DeathPosition;
+            public string RoomName;
+            public CustomRoleTypes KillerFaction;
         }
 
         public static Dictionary<byte, DeadBodyData> AllKillRecords = new();

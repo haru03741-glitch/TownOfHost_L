@@ -117,7 +117,6 @@ public sealed class Locksmith : PortedRole
         return false;
     }
 
-    /// <summary>塞いだベントに入った人を追い出す (ベントの出入りが客に伝わってから)</summary>
     private static bool OnEnterVentOthersHook(PlayerPhysics physics, int ventId)
     {
         if (AmongUsClient.Instance.AmHost && physics != null && IsSealedFor(physics.myPlayer, ventId))
@@ -227,8 +226,6 @@ public sealed class Locksmith : PortedRole
                 }
             }
 
-            // SetDoorway changes the local door state. Marking the doors
-            // system dirty makes the host replicate that state to clients.
             if (openedDoor && doorsSystem != null)
                 doorsSystem.IsDirty = true;
         }

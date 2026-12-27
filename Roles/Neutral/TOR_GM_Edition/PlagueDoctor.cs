@@ -45,7 +45,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
             InfectTime = OptionInfectTime.GetFloat();
             InfectDistance = OptionInfectDistance.GetFloat();
             InfectInactiveTime = OptionInfectInactiveTime.GetFloat();
-            // エアシップはリスポーンの選択の分だけ固定で遅らせる (医師が何人いても 1 回だけ足す)
             if (GameMap.IsAirship) InfectInactiveTime += 5f;
             CanInfectSelf = OptionInfectCanInfectSelf.GetBool();
             CanInfectVent = OptionInfectCanInfectVent.GetBool();
@@ -58,7 +57,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
             Holdings.Subscribe(CustomRoleManager.OnMurderPlayerOthers, OnMurderPlayerOthers);
         }
     }
-    // 自分だけ外す (全員分を消すと、残った医師の処理が一覧の先頭を引けなくなる)
     public override void OnDestroy()
     {
         PlagueDoctors.Remove(this);
@@ -171,7 +169,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
     }
     public static void OnMurderPlayerOthers(MurderInfo info)
     {
-        //非感染者が死んだ場合勝利するかもしれない
         LateCheckWin = true;
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
@@ -182,9 +179,8 @@ public sealed class PlagueDoctor : RoleBase, IKiller
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        // 全員が出発地点に集まって動けないイントロの間は、感染を進めない
         if (!GameStates.IsInTask || GameStates.Intro) return;
-        if (NonPlague) return;//ペスト不在だと感染しない...理由付けがむずいけど自然消滅ってこと..
+        if (NonPlague) return;
         if (DestroyPlague && !PlagueDoctors.Any(pla => pla?.Player?.GetCustomRole() is CustomRoles.PlagueDoctor))
         {
             NonPlague = true;
@@ -192,7 +188,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
         }
         if (LateCheckWin)
         {
-            //吊り/キルの後、念のため勝利条件チェック
             LateCheckWin = false;
             CheckWin();
         }
@@ -200,19 +195,16 @@ public sealed class PlagueDoctor : RoleBase, IKiller
 
         if (InfectInfos.TryGetValue(player.PlayerId, out var rate) && rate >= 100)
         {
-            //感染者の場合
             var changed = false;
             var inVent = player.inVent;
             foreach (var target in Main.AllAlivePlayerControls)
             {
-                //ペスト医師は自身が感染できない場合は除外
                 if (!CanInfect(target)) continue;
                 if (!CanInfectVent && target.inVent != inVent) continue;
 
                 InfectInfos.TryGetValue(target.PlayerId, out var oldRate);
                 if (oldRate >= 100) continue;
 
-                //範囲外は除外
                 var distance = UnityEngine.Vector3.Distance(player.transform.position, target.transform.position);
                 if (distance > InfectDistance) continue;
 
@@ -239,7 +231,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
     {
         if (PlagueDoctors.Count > 0 && PlagueDoctors[0] == this)
         {
-            //非感染者が吊られた場合勝利するかもしれない
             LateCheckWin = true;
 
             _ = new LateTask(() =>
@@ -312,7 +303,6 @@ public sealed class PlagueDoctor : RoleBase, IKiller
         if (comprete)
         {
             InfectActive = false;
-            // 勝った時に全員を倒さない (勝利優先度で、同時に勝った陣営と比べられるように)
             foreach (var plagueDoctor in Main.AllPlayerControls.Where(p => p.Is(CustomRoles.PlagueDoctor)))
             {
                 if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.PlagueDoctor, plagueDoctor.PlayerId, true))

@@ -176,10 +176,8 @@ public sealed class Monika : PortedRole, ILNKiller
     {
         if (player != null) OnPlayerActuallyDied(player.PlayerId);
     }
-    /// <summary>ゴミ箱の人は通報もボタンもできない</summary>
     public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reason)
         => reporter != null && IsTrashed(reporter);
-    /// <summary>ゴミ箱の人の書き込みは、ゴミ箱の人と幽霊にだけ届ける</summary>
     public static bool TrySendTrashChat(PlayerControl sender, string text)
     {
         if (!GameStates.IsInGame || sender == null || !sender.IsAlive() || !IsTrashed(sender) || sender.Is(CustomRoles.Monika)) return false;
@@ -198,7 +196,6 @@ public sealed class Monika : PortedRole, ILNKiller
         }
     }
 
-    /// <summary>設定で、モニカが緊急ボタンを押した時に、誰か 1 人のボタンの残りを減らす</summary>
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         {
@@ -442,7 +439,6 @@ public sealed class Monika : PortedRole, ILNKiller
     }
 }
 
-/// <summary>ホストがモニカの時、ゴミ箱の人を自分の画面から隠す</summary>
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MonikaTrashVisibilityPatch

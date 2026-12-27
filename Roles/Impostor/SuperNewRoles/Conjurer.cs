@@ -144,7 +144,6 @@ public sealed class Conjurer : PortedRole, IImpostor, IUsePhantomButton
         if (Player.AmOwner)
             beaconObjects.Add(CreateBeaconVisual(pos, BeaconCount - 1));
 
-        // ↓追加：魔法陣の位置にダミーを設置(本人にのみ表示)
         var dummy = new BeaconDummy(pos, Player);
         beaconDummies.Add(dummy);
 
@@ -170,8 +169,6 @@ public sealed class Conjurer : PortedRole, IImpostor, IUsePhantomButton
 
             if (CustomRoleManager.OnCheckMurder(Player, pc, pc, pc, true, Killpower: 3, deathReason: CustomDeathReason.MagicC)) kills++;
         }
-        //if (kills is not 0)
-        //    RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
 
         beaconPositions.Clear();
         ClearBeacons();
@@ -277,7 +274,6 @@ public sealed class Conjurer : PortedRole, IImpostor, IUsePhantomButton
         return inside;
     }
 }
-/// <summary>コンジュラーのビーコン。置いた本人にだけ見せる</summary>
 public sealed class BeaconDummy : PortedObject
 {
     public BeaconDummy(Vector2 position, PlayerControl owner)

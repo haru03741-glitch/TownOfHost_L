@@ -7,13 +7,6 @@ using TownOfHostL.SettingsUI;
 
 namespace TownOfHostL;
 
-// 設定画面の検索の一致判定。
-// - 比べる前に、全角英数を半角に・カタカナをひらがなに・英字を小文字にそろえ、空白と中黒を除く
-//   (「きる」でも「キル」でも「ＫＩＬＬ」でも同じに当たる。漢字の読みまでは見ない)。
-//   ただしカタカナを含む語はカタカナのまま比べる (「キル」が「できる」に当たらないように)。
-//   そのために探す対象は、ひらがなにそろえた名前とカタカナを残した名前の両方を持つ。
-// - 空白で区切った語はすべて含まれている時だけ当たる (AND)。
-// 項目の探す対象は一度作ったら使い回す (打つたびに作り直さない)。画面を閉じる時に捨てる。
 public static class SettingsSearch
 {
     private static readonly Dictionary<MenuOpt, string> Cache = new();
@@ -24,7 +17,6 @@ public static class SettingsSearch
 
     private static string Normalize(string s, bool foldKana) => Normalize(s, foldKana, null);
 
-    // map を渡すと、そろえた字ごとに元の字の位置を入れる (当たった所に元の字で色を付けるため)
     private static string Normalize(string s, bool foldKana, List<int> map)
     {
         if (string.IsNullOrEmpty(s)) return "";
@@ -32,8 +24,8 @@ public static class SettingsSearch
         for (int i = 0; i < s.Length; i++)
         {
             char c = s[i];
-            if (c >= '！' && c <= '～') c = (char)(c - 0xFEE0);   // 全角英数記号 → 半角
-            else if (foldKana && c >= 'ァ' && c <= 'ヶ') c = (char)(c - 0x60); // カタカナ → ひらがな
+            if (c >= '！' && c <= '～') c = (char)(c - 0xFEE0);
+            else if (foldKana && c >= 'ァ' && c <= 'ヶ') c = (char)(c - 0x60);
             if (c == ' ' || c == '　' || c == '・' || c == '･' || c == '\t') continue;
             sb.Append(char.ToLowerInvariant(c));
             map?.Add(i);
@@ -41,7 +33,6 @@ public static class SettingsSearch
         return sb.ToString();
     }
 
-    // 名前の中で検索の語に当たった所だけに色と下線を付けた字。どこにも当たらなければ null
     public static string Mark(string plain, string[] tokens, string color)
     {
         if (string.IsNullOrEmpty(plain) || tokens.Length == 0) return null;
@@ -92,10 +83,8 @@ public static class SettingsSearch
         return list.ToArray();
     }
 
-    // 文字列を探す対象にする (ひらがなにそろえた物とカタカナを残した物)
     public static string Haystack(string text) => Normalize(text, true) + "\n" + Normalize(text, false);
 
-    // 項目の名前 (見えている名前と内部の名前) を探す対象にする
     public static string Haystack(MenuOpt opt)
     {
         if (Cache.TryGetValue(opt, out var hay)) return hay;

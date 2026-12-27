@@ -11,13 +11,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ゲームの中で書いて送る「バグ・要望の報告」の窓。ロビーと試合中のボタン (役職辞典の隣)・ホストの操作盤から開く。
-/// 見た目は Google の入力欄 (枠の線・上に浮く見出し・字数・青い光) に寄せ、役職辞典と同じく IMGUI で一から描く。
-/// 字の入力は自前: どこにでもカーソルを置いて書き足し・消せる (←→↑↓・Home/End・Backspace/Delete の押しっぱなし)、
-/// 日本語の変換中の字・Ctrl+A/C/X/V/Z・Enter で改行・Ctrl+Enter で送る。
-/// 画像・動画は「画面を撮る」「クリップボードから貼る」「最近の画像・動画から選ぶ」で、ゲームを離れずに付けられる
-/// </summary>
 public class ReportWindow : MonoBehaviour
 {
     public ReportWindow(IntPtr ptr) : base(ptr) { }
@@ -25,7 +18,6 @@ public class ReportWindow : MonoBehaviour
     public static ReportWindow Instance;
     static bool open;
     public static bool IsOpen => open;
-    /// <summary>入力欄に字を打っている間 (ゲームのキー操作を止める)</summary>
     public static bool Typing => open && focused;
 
     public const int MaxLen = 2000;
@@ -52,7 +44,6 @@ public class ReportWindow : MonoBehaviour
         }
     }
 
-    // 見本の絵は開いている間だけ持つ (見た画像の数だけ溜まらないよう、閉じたら捨てる)
     static void ReleaseThumbs()
     {
         foreach (var t in thumbs.Values)
@@ -71,12 +62,10 @@ public class ReportWindow : MonoBehaviour
         enabled = false;
     }
 
-    // ---- 書いている中身 (閉じても残す。送ったら消す) ----
     static string text = "";
     static int cursor;
     static bool selAll;
     static bool isBug = true;
-    // どのパックのバグか。選ぶまでは、文と自分の役職から決める ("" = TOH-L)
     static string packPick;
     static string PackNow() => !BugReport.SendsToDeveloper ? "" : packPick is { Length: > 0 } && !Packs.IsLoaded(packPick) ? "" : packPick ?? Packs.GuessFor(PlayerControl.LocalPlayer, text);
     static readonly List<string> files = new();
@@ -95,7 +84,6 @@ public class ReportWindow : MonoBehaviour
         if (v) blinkStart = Time.unscaledTime;
     }
 
-    // ---- お知らせ (窓の下に少しの間だけ出す) ----
     static string snack = "";
     static bool snackBad;
     static float snackUntil;
@@ -136,9 +124,7 @@ public class ReportWindow : MonoBehaviour
         Changed();
     }
 
-    /// <summary>DevBridge から: 入力欄へ字を入れる (確かめる用)</summary>
     public static void DevInsert(string s) { if (!focused) SetFocus(true); Insert(s); }
-    /// <summary>DevBridge から: ボタンの代わり (shot / pick / clip / send / req / bug)</summary>
     public static string DevAct(string act)
     {
         switch (act)
@@ -185,7 +171,6 @@ public class ReportWindow : MonoBehaviour
     {
         selAll = false;
         var c = cursor + d;
-        // 絵文字など 2 つで 1 字の物の間には止まらない
         if (c > 0 && c < text.Length && char.IsLowSurrogate(text[c]) && char.IsHighSurrogate(text[c - 1])) c += d;
         cursor = Mathf.Clamp(c, 0, text.Length);
         Changed();
@@ -243,11 +228,9 @@ public class ReportWindow : MonoBehaviour
         var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         var enter = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
 
-        // 変換を決めた Enter で改行しないよう、前のフレームまで変換中だった時の Enter は使わない
         if (enter && !composing && !wasComposing)
         {
             var shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-            // やりとりは Enter で送る (Shift+Enter で改行)。報告は Ctrl+Enter で送る
             if (ctrl || chatMode && !shift) { Send(); wasComposing = composing; return; }
             Insert("\n");
         }
@@ -263,7 +246,6 @@ public class ReportWindow : MonoBehaviour
         {
             foreach (var c in TextInput.Frame)
             {
-                // 画面のキーボードは Backspace と「完了」を字で渡してくる
                 if (TextInput.CarriesEditKeys && c == '\b') { Delete(true); continue; }
                 if (TextInput.CarriesEditKeys && c == '\n') { if (chatMode) { Send(); return; } Insert("\n"); continue; }
                 if (c == '\b' || c == '\n' || c == '\r' || char.IsControl(c)) continue;
@@ -330,7 +312,6 @@ public class ReportWindow : MonoBehaviour
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class MovePatch
     {
-        // 開いている間は字を打つので、自分のキャラは動かさない
         public static bool Prefix() => !open;
     }
 
@@ -345,7 +326,6 @@ public class ReportWindow : MonoBehaviour
         if (relaying != null) return;
         if (BugReport.SendFromWindow(text.Trim(), files.ToArray(), isBug, PackNow(), out var message, out var relay))
         {
-            // 開発者へ送る時は、中継の返事 (1 日の回数の上限など) を待ってから閉じる
             if (relay != null) { relaying = relay; relayMessage = message; Snack(GetString("Report.Sending")); return; }
             Sent(message);
         }
@@ -395,8 +375,7 @@ public class ReportWindow : MonoBehaviour
         return true;
     }
 
-    // 画面を撮る: 窓を隠したフレームを撮ってから、窓を戻す
-    static int shotState; // 0 何もしない / 1 次のフレームで撮る / 2 書き終わるのを待つ
+    static int shotState;
     static string shotPath;
     static float shotDeadline;
     static void ShotUpdate()
@@ -433,7 +412,6 @@ public class ReportWindow : MonoBehaviour
         }
     }
 
-    // クリップボードの画像は Unity から読めないので、見えない PowerShell に png へ書き出させる
     static volatile bool clipBusy;
     static readonly ConcurrentQueue<(string path, bool ok)> clipResults = new();
     static void PasteClipboardImage()
@@ -458,13 +436,11 @@ public class ReportWindow : MonoBehaviour
                 var psi = new ProcessStartInfo("powershell.exe", $"-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"{cmd.Replace("\"", "\\\"")}\"")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = System.Text.Encoding.UTF8 };
                 using var p = Process.Start(psi);
-                // 返らない時 (クリップボードを他のアプリが掴んでいるなど) に、貼り付けが使えないままにならないように
                 var reading = p?.StandardOutput.ReadToEndAsync();
                 if (p != null && !p.WaitForExit(15000)) { p.Kill(); clipResults.Enqueue((path, false)); return; }
                 var output = reading?.Result ?? "";
                 if (output.StartsWith("FILES:"))
                 {
-                    // エクスプローラーでコピーしたファイル: 画像・動画だけを付ける
                     foreach (var f in output[6..].Split('|')) if (IsMedia(f)) clipResults.Enqueue((f.Trim(), true));
                     clipResults.Enqueue((null, true));
                 }
@@ -490,7 +466,6 @@ public class ReportWindow : MonoBehaviour
         }
     }
 
-    // 最近の画像・動画 (スクリーンショット・キャプチャ・デスクトップなどの直下)
     static Task<List<(string path, DateTime time, long size)>> recentTask;
     static List<(string path, DateTime time, long size)> recent = new();
     static bool pickerOpen;
@@ -539,7 +514,6 @@ public class ReportWindow : MonoBehaviour
         });
     }
 
-    // 小さな見本の絵 (読み込みは 1 フレームに 1 枚・縮めてから持つ)
     static readonly Dictionary<string, Texture2D> thumbs = new(StringComparer.OrdinalIgnoreCase);
     static readonly HashSet<string> thumbFailed = new(StringComparer.OrdinalIgnoreCase);
     static readonly List<string> thumbWanted = new();
@@ -571,8 +545,6 @@ public class ReportWindow : MonoBehaviour
         finally { if (big != null) Destroy(big); }
     }
 
-    // 描く (Google の暗い画面の色)
-
     static readonly Color cBg = Hex(0x202124), cSurface = Hex(0x2d2e31), cLine = Hex(0x5f6368), cLineHover = Hex(0x9aa0a6),
         cBlue = Hex(0x8ab4f8), cBlueHover = Hex(0xaecbfa), cText = Hex(0xe8eaed), cSub = Hex(0x9aa0a6), cRed = Hex(0xf28b82),
         cChipOn = Hex(0x394457), cHover = Hex(0x35363a), cDisabled = Hex(0x3c4043), cDark = Hex(0x202124);
@@ -596,7 +568,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Box(r, GUIContent.none, st);
     }
 
-    // 枠の線 (外を線の色・内を中の色で塗る)
     static void Outline(Rect r, Color line, Color inside, float radius, float width)
     {
         Fill(r, line, radius);
@@ -626,7 +597,7 @@ public class ReportWindow : MonoBehaviour
     }
 
     static Event ev;
-    static bool live; // このフレームで押す・打つを受け付けるか (重なった画面がある時は下を止める)
+    static bool live;
 
     static bool Hover(Rect r) => live && r.Contains(ev.mousePosition);
     static bool Click(Rect r)
@@ -638,7 +609,6 @@ public class ReportWindow : MonoBehaviour
 
     static float Width(GUIStyle st, string s) => ImguiCompat.CalcSize(st, new GUIContent(s)).x;
 
-    /// <summary>丸い押しボタン。kind 0: 枠の線 / 1: 青く塗る / 2: 字だけ</summary>
     static bool Button(Rect r, string label, int kind, bool enabled = true)
     {
         var hover = enabled && Hover(r);
@@ -674,7 +644,7 @@ public class ReportWindow : MonoBehaviour
     {
         sw = Screen.width; sh = Screen.height;
         if (!open) { enabled = false; return; }
-        if (shotState > 0) return; // 撮っている間は窓を出さない
+        if (shotState > 0) return;
         if (!Mathf.Approximately(scale, S)) BuildStyles();
         ev = Event.current;
         var type = ev.type;
@@ -710,7 +680,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(new Rect(x0, y, cw, 30f * S), note, sSub);
         y += 44f * S;
 
-        // 書く / やりとり (開発者へ送る時だけ)
         if (BugReport.SendsToDeveloper)
         {
             var tabH = 46f * S;
@@ -749,7 +718,6 @@ public class ReportWindow : MonoBehaviour
             return;
         }
 
-        // バグ / 要望 (Google の選ぶチップ)
         var chipH = 42f * S;
         var cx = x0;
         foreach (var bug in new[] { true, false })
@@ -770,7 +738,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(new Rect(cx + 8f * S, y, wx + ww - pad - cx - 8f * S, chipH), isBug ? GetString("Report.WinLog") : "", sLabelSmall);
         y += chipH + 30f * S;
 
-        // ほかの人のパックを入れている時だけ: どのパックの事か
         var extras = BugReport.SendsToDeveloper ? Packs.Extras.Where(p => !p.Test && Packs.IsLoaded(p.Id)).Select(p => p.Id).ToArray() : Array.Empty<string>();
         if (extras.Length > 0)
         {
@@ -857,9 +824,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(sr, snack, sSnack);
     }
 
-    // やりとり (自分の報告の中で、運営と話す)
-
-    // 0: 書く / 1: やりとり / 2: みんなの報告の一覧
     static int tab;
     static bool chatMode => tab == 1;
     static bool chatBuf;
@@ -891,8 +855,7 @@ public class ReportWindow : MonoBehaviour
         if (t == 2) ReportChat.RefreshList(Time.unscaledTime, true);
     }
 
-    // ---- みんなの報告の一覧 ----
-    static int listKind; // 0: 全部 / 1: バグ / 2: 要望
+    static int listKind;
     static bool listShowFixed;
     static float listAllScroll;
     static string listOpenId;
@@ -1018,7 +981,6 @@ public class ReportWindow : MonoBehaviour
         var list = new Rect(area.x, area.y, listW, area.height);
         var right = new Rect(list.xMax + gap, area.y, area.width - listW - gap, area.height);
 
-        // ---- 左: 自分の報告 ----
         Outline(list, cLine, cBg, 12f * S, Mathf.Max(1f, S));
         if (reports.Count == 0)
         {
@@ -1060,7 +1022,6 @@ public class ReportWindow : MonoBehaviour
             GUI.EndGroup();
         }
 
-        // ---- 右: やりとり ----
         if (chatSel == null)
         {
             GUI.Label(right, GetString(reports.Count == 0 ? "Report.ChatHowTo" : "Report.ChatPick"), sCenter);
@@ -1118,7 +1079,6 @@ public class ReportWindow : MonoBehaviour
             GUI.Label(view, GetString(ReportChat.Busy(chatSel) ? "Report.ChatLoading" : "Report.ChatEmpty"), sCenter);
             return;
         }
-        // 下に付けて並べる (chatBack = 下から戻した量)
         if (Hover(view) && ev.type == EventType.ScrollWheel) { chatBack -= ev.delta.y * 30f * S; ev.Use(); }
         var maxBack = Mathf.Max(0f, total - view.height);
         chatBack = Mathf.Clamp(chatBack, 0f, maxBack);
@@ -1154,7 +1114,6 @@ public class ReportWindow : MonoBehaviour
         GUI.EndGroup();
     }
 
-    // ---- Google の枠の線の入力欄 ----
     static void DrawField(Rect r)
     {
         var hover = Hover(r);
@@ -1167,7 +1126,6 @@ public class ReportWindow : MonoBehaviour
         var floating = focused || text.Length > 0 || comp.Length > 0;
         if (floating)
         {
-            // 枠の上の線に乗った見出し (後ろを窓の色で塗って線を切る)
             var ls = sLabelSmall;
             var oc = ls.normal.textColor;
             ls.normal.textColor = focused ? cBlue : cSub;
@@ -1183,7 +1141,6 @@ public class ReportWindow : MonoBehaviour
         {
             if (!focused) SetFocus(true);
             selAll = false;
-            // 押した所へカーソルを置く (Unity の測りが使えない時は最後へ)
             try
             {
                 var local = ev.mousePosition - new Vector2(inner.x, inner.y - fieldScroll);
@@ -1247,7 +1204,6 @@ public class ReportWindow : MonoBehaviour
         if (focused) ImguiCompat.SetCompositionCursor(new Vector2(inner.x + caretPos.x, inner.y + caretPos.y - fieldScroll + lineH));
     }
 
-    // ---- 付けるファイル ----
     static void DrawFiles(Rect r, float chipW, float chipH)
     {
         var y = r.y;
@@ -1309,7 +1265,6 @@ public class ReportWindow : MonoBehaviour
         GUI.Label(r, (video ? "▶\n" : "") + ext, Style(F(Mathf.Clamp(r.height / S * 0.22f, 11f, 22f)), cText, TextAnchor.MiddleCenter, bold: true, wrap: true));
     }
 
-    // ---- 最近の画像・動画から選ぶ画面 ----
     static void DrawPicker()
     {
         live = true;

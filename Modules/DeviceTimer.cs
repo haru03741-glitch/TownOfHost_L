@@ -7,11 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// アドミン・カメラ (ドアログを含む)・バイタルを使える時間の上限。全員で 1 つの持ち時間を使い、尽きたら誰も使えない。
-/// 使っているかは、装置の前で止まっているかで見る (本編は客が装置を開いたことをホストに知らせないため)。
-/// 尽きた装置は、装置の無効化と同じく、近づいた人にだけ通信妨害を送って使えなくする。持ち時間は試合ごと、または会議ごとに戻す。
-/// </summary>
 /// <remarks>TownOfHost-K (KYMario/TownOfHost-K@4c57eede Modules/DisableDevice.cs TimeLimitDevices) を元にした (TownOfHost-hamo rar006/TownOfHost-hamo@f7b00a9e 経由)。</remarks>
 public static class DeviceTimer
 {
@@ -75,9 +70,7 @@ public static class DeviceTimer
 
     public static bool IsActive => Enabled != null && Enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard;
 
-    // 種類ごとの使った秒数
     static readonly float[] used = new float[3];
-    // 人ごとの、前に見た位置と時刻
     static readonly Dictionary<byte, (Vector2 pos, float at)> lastSeen = new();
     static readonly bool[] announced = new bool[3];
 
@@ -149,7 +142,6 @@ public static class DeviceTimer
 
     static float Remaining(Kind kind) => Mathf.Max(0f, Limit(kind) - used[(int)kind]);
 
-    // 会議の始めに残り時間を写しておく (会議ごとに戻す設定だと、会議の始めに使った分が 0 に戻るため)
     static string plateSnapshot;
 
     static string PlateBody()
@@ -163,23 +155,14 @@ public static class DeviceTimer
         return string.Join(" ", parts);
     }
 
-    /// <summary>
-    /// 会議で、名前の下に出す装置の残り時間 (hamo と同じ)。
-    /// 出さない時は空。死んでいる人はいつでも見える。
-    /// </summary>
     public static string MeetingPlateText(PlayerControl seer)
     {
         if (!IsActive || showInMeeting == null || !showInMeeting.GetBool() || plateOnName == null || !plateOnName.GetBool()) return "";
         if (seer == null || (seer.IsAlive() && !CanSeeInMeeting(seer))) return "";
         var body = plateSnapshot ?? PlateBody();
-        // 名札は本人の画面だと役職の行と名前も入る。折り返すと枠からはみ出すので、1 行に収まる大きさにする
         return body == "" ? "" : $"<size={MeetingDisplayText.FitSize(body, 45)}%><nobr>{body}</nobr></size>";
     }
 
-    /// <summary>
-    /// 名前の下に残り時間を出す人 (生きている人のうち PlayerId がいちばん大きい人)。
-    /// 見る人自身の名札は役職などの行があって枠に収まらないので、ほかに生きている人がいれば避ける
-    /// </summary>
     public static PlayerControl MeetingPlateTarget(PlayerControl seer)
     {
         PlayerControl last = null;
@@ -188,7 +171,6 @@ public static class DeviceTimer
         return last ?? (seer.IsAlive() ? seer : null);
     }
 
-    /// <summary>その位置の近くにある装置。無ければ null</summary>
     static Kind? NearKind(Vector2 pos)
     {
         EnsureDevices();
@@ -198,7 +180,6 @@ public static class DeviceTimer
         return null;
     }
 
-    // 今のマップの装置の位置と種類 (マップが変わった時だけ作り直す)
     static readonly List<(Vector2 pos, Kind kind)> devices = new();
     static int devicesMap = -1;
 
@@ -231,10 +212,6 @@ public static class DeviceTimer
         }
     }
 
-    /// <summary>
-    /// DisableDevice.FixedUpdate から 1 人ずつ呼ぶ。装置の前で止まっている間を持ち時間から引く。
-    /// 近くの装置が尽きていれば true (使えなくする)
-    /// </summary>
     public static bool Track(PlayerControl pc, Vector2 pos)
     {
         if (!IsActive || pc == null || !pc.IsAlive()) return false;
@@ -256,7 +233,6 @@ public static class DeviceTimer
             return true;
         }
         var now = Time.time;
-        // ホストは開いているかを自分の画面で見る。客は分からないので、装置の前で止まっている間を使っているとみなす
         var inUse = pc.AmOwner ? IsHostDeviceOpen(k) : (lastSeen.TryGetValue(pc.PlayerId, out var seen) && (seen.pos - pos).sqrMagnitude < 0.0001f);
         if (inUse && lastSeen.TryGetValue(pc.PlayerId, out var last)
             && !pc.inVent && GameStates.IsInTask && !Utils.IsActive(SystemTypes.Comms))
@@ -274,7 +250,6 @@ public static class DeviceTimer
         return false;
     }
 
-    // ホストの画面でその種類の装置が開いているか
     static bool IsHostDeviceOpen(Kind kind)
     {
         if (kind == Kind.Admin)
@@ -287,8 +262,6 @@ public static class DeviceTimer
             || game.TryCast<FungleSurveillanceMinigame>() != null || game.TryCast<SecurityLogGame>() != null;
     }
 
-    // ホストは自分の画面で装置を開いているので、尽きたら閉じる
-    /// <summary>ホストが開いている情報機器を全部閉じる</summary>
     public static void CloseHostDevices()
     {
         foreach (var kind in new[] { Kind.Admin, Kind.Camera, Kind.Vital }) CloseHostDevice(kind);
@@ -303,7 +276,6 @@ public static class DeviceTimer
     static string KindName(Kind kind) => GetString(kind switch
     {
         Kind.Admin => "DeviceTimeLimit.Admin",
-        // MIRA HQ にはカメラの代わりにドアログがある
         Kind.Camera => GameMap.Base == MapNames.MiraHQ ? "DeviceTimeLimit.DoorLog" : "DeviceTimeLimit.CameraOnly",
         _ => "DeviceTimeLimit.Vital",
     });
@@ -346,7 +318,6 @@ public static class DeviceTimer
                     else Utils.SendMessageAutoSplit(text, true, GetString("DeviceTimeLimit.Title"));
                 }
             }
-            // 会議ごとに戻す時は、会議の後の分として数え直す
             if (resetMode.GetValue() == (int)ResetMode.PerMeeting) ResetAll();
         }
     }

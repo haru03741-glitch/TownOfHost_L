@@ -53,17 +53,10 @@ namespace TownOfHostL.Roles.Neutral
         PlayerControl Killer;
         byte KillerId = byte.MaxValue;
         readonly HashSet<byte> RoleNameSeerIds = [];
-        /// <summary>
-        /// 自分をキルしてきた人のロール
-        /// </summary>
         private ISchrodingerCatOwner owner = null;
         private SchrodingerCat.TeamType _team = SchrodingerCat.TeamType.None;
         public SchrodingerCat.TeamType SchrodingerCatChangeTo => Team;
 
-        /// <summary>
-        /// 現在の所属陣営<br/>
-        /// 変更する際は特段の事情がない限り<see cref="RpcSetTeam"/>を使ってください
-        /// </summary>
         public SchrodingerCat.TeamType Team
         {
             get => _team;
@@ -110,7 +103,6 @@ namespace TownOfHostL.Roles.Neutral
         {
             if (info.AttemptKiller.PlayerId == Player.PlayerId) return;
 
-            // 親分はキル出来ないようにする
             if (info.AttemptTarget.PlayerId == (Killer?.PlayerId ?? byte.MaxValue))
             {
                 info.DoKill = false;
@@ -120,7 +112,6 @@ namespace TownOfHostL.Roles.Neutral
         {
             var killer = info.AttemptKiller;
 
-            //自殺ならスルー
             if (info.IsSuicide) return true;
             if (!MagicalGirl.TryGetEffectiveRole<ISchrodingerCatOwner>(killer, out _)) return true;
 
@@ -135,9 +126,6 @@ namespace TownOfHostL.Roles.Neutral
             return true;
         }
 
-        /// <summary>
-        /// キルしてきた人に応じて陣営の状態を変える
-        /// </summary>
         public void ChangeTeamOnKill(PlayerControl killer)
         {
             killer.RpcProtectedMurderPlayer(Player);
@@ -176,7 +164,7 @@ namespace TownOfHostL.Roles.Neutral
                     if (OptionCountChenge.GetBool())
                     {
                         MyState.SetCountType(killer.GetCustomRole().GetRoleInfo()?.CountType ?? CountTypes.Crew);
-                        if (OptionDieKiller.GetBool())//死ぬならカウントが増えないようにキラーのカウントをクルーにしてやる
+                        if (OptionDieKiller.GetBool())
                             PlayerState.GetByPlayerId(killer.PlayerId).SetCountType(CountTypes.Crew);
                     }
                 }, 0.3f, "ResetKillCooldown");
@@ -306,7 +294,6 @@ namespace TownOfHostL.Roles.Neutral
         public override CustomRoles TellResults(PlayerControl player) => Team == SchrodingerCat.TeamType.None ? CustomRoles.Crewmate : CustomRoles.NotAssigned;
         public override void OverrideShowMainRoleText(ref Color roleColor, ref string roleText)
         {
-            // 陣営変化前なら上書き不要
             if (Team == SchrodingerCat.TeamType.None)
             {
                 return;

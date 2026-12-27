@@ -5,7 +5,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>ロッカー: このベント繋がってないんだけど!? ベントを使える役職にだけ付き、ベントの中で隣へ移れない</summary>
 public static class Locker
 {
     public static readonly AddOnInfo Info = new(

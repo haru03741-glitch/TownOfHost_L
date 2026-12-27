@@ -7,7 +7,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL.Roles.AddOns.Common;
 
-/// <summary>機械音痴: あっ…間違えちゃったぁ。サボタージュ (扉以外) を使える役職にだけ付き、決めた確率でサボタージュが別のサボタージュに変わる</summary>
 public static class MechanicalDeafness
 {
     public static readonly AddOnInfo Info = new(
@@ -21,7 +20,6 @@ public static class MechanicalDeafness
 
     private static OptionItem OptionChance;
     private static readonly HashSet<byte> playerIdList = new();
-    // 変えたサボタージュを送り直している間 (送り直しをもう一度変えない)
     private static bool rerolling;
 
     public static void SetupCustomOption()
@@ -56,9 +54,6 @@ public static class MechanicalDeafness
         SystemTypes.LifeSupp, SystemTypes.Electrical, SystemTypes.Comms, SystemTypes.MushroomMixupSabotage,
     ];
 
-    /// <summary>
-    /// サボタージュを別の物に変えるか。変えた時は変えた方を送り直して true (元のサボタージュは止める)
-    /// </summary>
     public static bool TryReroll(PlayerControl player, SystemTypes type, Func<SystemTypes, bool> isDisabled)
     {
         if (rerolling || !AmongUsClient.Instance.AmHost || !Has(player) || ShipStatus.Instance == null) return false;

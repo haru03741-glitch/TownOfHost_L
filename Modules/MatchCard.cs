@@ -15,11 +15,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 試合の結果を 1 枚の画像にする (勝った陣営・MVP・全員の見た目と役職・キル・タスク・死因)。ホストだけ。
-/// 結果の画面が出た時に、画面の外で組んで撮り、TOHL_DATA/MatchCards に残す (新しい 20 枚)。
-/// Discord への投稿は DiscordWebhook と VcBotLink が受け取って行う
-/// </summary>
 public static class MatchCard
 {
     public sealed class Player
@@ -41,7 +36,6 @@ public static class MatchCard
     private const string Folder = "TOHL_DATA/MatchCards";
     private const int Keep = 20, PixelsPerUnit = 100;
     private const float W = 16f, Margin = 0.4f, HeadH = 2.5f, TileH = 1.02f, Gap = 0.14f, FootH = 0.5f;
-    // 帽子などの絵は別のスレッドで読まれるので、そろうまで待ってから撮る
     private const float LoadSeconds = 2f;
     private static readonly Color Ground = new(0.055f, 0.06f, 0.085f), Tile = new(0.105f, 0.115f, 0.15f), Sub = new(0.72f, 0.75f, 0.82f), Gold = new(1f, 0.83f, 0.43f);
 
@@ -51,7 +45,6 @@ public static class MatchCard
 
     public static bool Enabled => Main.MatchCardImage.Value;
 
-    /// <summary>今の試合の結果から画像を作り、できたファイルの場所を渡す (作らない・作れなかった時は null)</summary>
     public static void Make(Action<string> done)
     {
         if (!Enabled || !AmongUsClient.Instance.AmHost || !UiAssets.Load()) { done(null); return; }
@@ -101,14 +94,12 @@ public static class MatchCard
 
     private static string Plain(string s) => (s ?? "").RemoveHtmlTags().Replace("\n", " ").Replace("<", "＜").Trim();
 
-    /// <summary>画面の外で組んで、絵がそろってから撮る</summary>
     internal static void Render(Card card, Action<string> done)
     {
         int rows = Math.Max(1, (card.Players.Count + 1) / 2);
         float h = Margin + HeadH + rows * (TileH + Gap) + FootH;
         var root = new GameObject("TohlMatchCard") { layer = 5 };
         Object.DontDestroyOnLoad(root);
-        // 遠すぎると座標が粗くなって、絵の継ぎ目に線が出る
         root.transform.position = new Vector3(200f, 200f, 0f);
         try
         {
@@ -163,7 +154,6 @@ public static class MatchCard
         }, LoadSeconds, "MatchCard", true);
     }
 
-    // 地と縁を別に置く (縁の色の板に地を重ねると、地の継ぎ目から縁の色が細い線になって見える)
     private static void Panel(Layers page, float x, float y, Vector2 size, Color edge, Color fill)
     {
         page.Add(new Box(null) { Size = size, Color = fill, Fill = fill }, x, y);
@@ -233,7 +223,6 @@ public static class MatchCard
         }
     }
 
-    // 暗い地でも読めるように、暗い色は明るくする
     private static Color Bright(Color c)
     {
         float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;

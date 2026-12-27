@@ -9,8 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 合図番: ペットを撫でると、決めた秒数のあいだ、生きている全員の名前の下に合図番の方を指す矢印が出る (助けを呼ぶ)。
-// インポスターにも見える。ペットの能力にはクールがある。
 public sealed class Signaler : RoleBase, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -45,7 +43,6 @@ public sealed class Signaler : RoleBase, IUsePetButton
             .SetValueFormat(OptionFormat.Seconds);
     }
 
-    // 今合図を出している合図番 → 合図が終わる時刻
     private static readonly Dictionary<byte, float> signaling = new();
     private float readyAt;
 
@@ -82,7 +79,6 @@ public sealed class Signaler : RoleBase, IUsePetButton
         Utils.NotifyRoles();
     }
 
-    // 合図が出ている間、ほかの人の名前の下 (自分の名前の下) に、合図番への矢印を出す
     private static string GetSuffixOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting)
     {
         seen ??= seer;

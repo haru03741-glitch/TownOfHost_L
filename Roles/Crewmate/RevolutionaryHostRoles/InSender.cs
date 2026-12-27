@@ -47,7 +47,6 @@ public sealed class InSender : PortedRole
     {
         if (!Awakened) return;
         var tien = 0f;
-        //小数対応
         if (OptMaxDelay.GetFloat() > 0)
         {
             int ti = IRandom.Instance.Next(0, (int)OptMaxDelay.GetFloat() * 10);

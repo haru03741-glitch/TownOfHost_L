@@ -7,11 +7,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 画面の左下のボタン (<see cref="HostPanelButton"/>) から開く、ホストの操作盤 (IMGUI の浮かせた窓)。
-/// チャットのコマンドやキーの組み合わせを覚えなくても、ロビーと試合の操作・人の管理・ゲームログを押すだけで使えるようにする。
 /// 窓は題の帯をつかんで動かせる。押すと取り返しのつかない操作 (キック・BAN・廃村) は、2 回押した時だけ行う。
-/// </summary>
 /// <remarks>
 /// 浮かせた窓に操作を並べる形と、閉じている間は OnGUI ごと止める作りは EndlessHostRoles (Modules/ClientControlGUI.cs) と End K not (waffle-ful/Aeterna-End-K-not Modules/ImguiHost.cs) を元にした。
 /// OnGUI は 1 フレームに何度も呼ばれるので、中身 (文字・大きさ・押した時の処理) は 0.25 秒ごとか押した後にだけ組み直し、
@@ -25,7 +21,6 @@ public class HostPanel : MonoBehaviour
     public static bool IsOpen;
     public static bool Warming { get; private set; } = true;
 
-    // 窓の位置と大きさ (Rect の値の読み出しは本編を呼ぶので、手元の数で持つ)
     float wx, wy, ww, wh;
     bool windowReady;
     float contentHeight;
@@ -34,7 +29,6 @@ public class HostPanel : MonoBehaviour
     bool showLog;
     bool showUnstick;
     float scrollY;
-    // 中身を描く枠 (画面の座標)
     float vx, vy, vw, vh;
 
     string armedKey;
@@ -55,13 +49,10 @@ public class HostPanel : MonoBehaviour
     public void Awake()
     {
         Instance = this;
-        // GUILayout を使わないので、Layout の回を止める (OnGUI が 1 フレーム 1 回分減る)
         useGUILayout = false;
-        // 開くまでは OnGUI を回さない (HostPanelButton が開け閉めに合わせて切り替える)
         enabled = Warming;
     }
 
-    /// <summary>閉じたら組んだ中身を放す (前の試合のプレイヤーなどを掴み続けず、開き直したら組み直してから押しを受ける)</summary>
     public void OnDisable()
     {
         for (var i = 0; i < items.Count; i++) items[i].Action = null;
@@ -97,14 +88,12 @@ public class HostPanel : MonoBehaviour
         if (IsOpen) DrawWindow();
     }
 
-    /// <summary>部屋の作り直しの様子 (メニューにいる間だけ)。作り直し中は取り消し、止まった時は閉じるボタンを付ける</summary>
     void DrawRehostStatus()
     {
         var text = AutoRehost.StatusText();
         if (text == null) return;
         var w = Width * 1.3f;
         var h = RowH * 2.4f;
-        // 上の帯 (名前・版) と、メニューのボタンの列に重ならない下の真ん中
         var x = (sw - w) / 2f;
         var y = sh * 0.97f - h;
         GUI.Box(new Rect(x, y, w, h), GUIContent.none, sWindow);
@@ -116,8 +105,6 @@ public class HostPanel : MonoBehaviour
         }
         else if (GUI.Button(b, GetString("HostPanel.Close"), sAction)) AutoRehost.DismissFailure();
     }
-
-    // ===== 窓 =====
 
     void DrawWindow()
     {
@@ -132,10 +119,8 @@ public class HostPanel : MonoBehaviour
         var titleH = RowH * 0.9f;
         ww = Width;
         vw = ww - Pad * 4f - 18f * Scale - Pad;
-        // 中身は描く回 (Repaint) の頭でだけ組み直す。入力の回は前に描いた物と同じ並びで判定する (開き直した直後でまだ組んでいなければ入力の回でも組む)
         if ((type == EventType.Repaint || itemCount == 0) && (dirty || Time.unscaledTime >= nextBuild || !Mathf.Approximately(builtWidth, vw)))
             Build();
-        // 高さは中身に合わせる (会議の札やタスクの一覧をなるべく隠さない)
         wh = Mathf.Min(sh * Platform.PlatformInfo.PanelMaxHeight, titleH + Pad * 3f + Mathf.Max(contentHeight, RowH));
         HandleDrag(e, type);
         wx = Mathf.Clamp(wx, 0f, sw - ww);
@@ -144,7 +129,6 @@ public class HostPanel : MonoBehaviour
         GUI.Box(new Rect(wx, wy, ww, wh), GUIContent.none, sWindow);
         titleContent ??= new GUIContent(GetString("HostPanel.Title"));
         GUI.Label(new Rect(wx, wy + Pad * 0.5f, ww, titleH), titleContent, sTitle);
-        // 題の帯の右の閉じるボタン (左下の開閉ボタンが出ない結果の画面でも閉じられるように)
         var cs = titleH * 0.8f;
         if (GUI.Button(new Rect(wx + ww - cs - Pad, wy + (titleH - cs) / 2f + Pad * 0.5f, cs, cs), "×", sAction))
         {
@@ -152,8 +136,6 @@ public class HostPanel : MonoBehaviour
             return;
         }
 
-        // 中身は画面の座標で直接描く (GUI のグループやスクロールの枠を使わない)。
-        // 枠に全部が入らない部品は描かず、スクロールはホイールと右端のスクロールバーで動かす
         var barW = 18f * Scale;
         vx = wx + Pad * 2f;
         vy = wy + titleH + Pad;
@@ -173,7 +155,6 @@ public class HostPanel : MonoBehaviour
         catch (Exception ex) { Logger.Exception(ex, nameof(HostPanel)); }
     }
 
-    // 指でなぞって中身を動かす (タッチにはホイールが無い)。少し動いたらなぞりとみなし、押していたボタンは押さなかったことにする
     bool touchDown, touchScrolling;
     float touchStartY, touchLastY;
 
@@ -211,7 +192,6 @@ public class HostPanel : MonoBehaviour
 
     static bool Inside(Vector2 p, float x, float y, float w, float h) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
 
-    /// <summary>画面の座標 (Input.mousePosition・左下から) が、開いている操作盤の窓の上か</summary>
     public static bool ContainsScreen(Vector2 inputPos)
     {
         var self = Instance;
@@ -246,11 +226,8 @@ public class HostPanel : MonoBehaviour
         }
     }
 
-    // ===== 組んだ中身 =====
-
     enum Kind : byte { Text, Button }
 
-    /// <summary>中身の 1 つ。中身の座標 (枠の左上が 0,0) と、本編へ渡し済みの文字を持つ</summary>
     sealed class Item
     {
         public Kind Kind;
@@ -259,7 +236,6 @@ public class HostPanel : MonoBehaviour
         public Action Action;
         public string Text;
         public readonly GUIContent Content = new();
-        /// <summary>前に測った幅 (文字と幅が同じなら高さを測り直さない)</summary>
         public float MeasuredW = -1f, MeasuredH;
 
         public void SetText(string text)
@@ -300,7 +276,6 @@ public class HostPanel : MonoBehaviour
         try { DrawContent(ref y, vw); }
         catch (Exception ex) { Logger.Exception(ex, nameof(HostPanel)); }
         contentHeight = y;
-        // 使わなくなった物は押した時の処理を放す (古い試合の物を掴まない)
         for (var i = itemCount; i < items.Count; i++) items[i].Action = null;
     }
 
@@ -312,7 +287,6 @@ public class HostPanel : MonoBehaviour
         {
             var it = items[i];
             var y = vy + it.Y - scrollY;
-            // 枠に全部が入らない物は描かない
             if (y < top || y + it.H > bottom) continue;
             var rect = new Rect(vx + it.X, y, it.W, it.H);
             if (it.Kind == Kind.Text)
@@ -334,8 +308,6 @@ public class HostPanel : MonoBehaviour
         }
     }
 
-    // ===== 中身 =====
-
     void DrawContent(ref float y, float w)
     {
         var amHost = AmongUsClient.Instance.AmHost;
@@ -354,7 +326,6 @@ public class HostPanel : MonoBehaviour
         LogSection(ref y, w);
     }
 
-    // バグ・要望の報告: ゲームの中の報告の窓を開いて、文と画像・動画を付けて送る
     void ReportSection(ref float y, float w)
     {
         Section(ref y, w, GetString("HostPanel.Report"));
@@ -367,7 +338,6 @@ public class HostPanel : MonoBehaviour
     void LobbySection(ref float y, float w)
     {
         Section(ref y, w, GetString("HostPanel.Lobby"));
-        // .Instance は無い時に空の物を作ってしまうので、在る時だけ読む
         var gsm = GameStartManager.InstanceExists ? GameStartManager.Instance : null;
         if (gsm != null)
         {
@@ -414,14 +384,12 @@ public class HostPanel : MonoBehaviour
         Row(ref y, w,
             (GetString("HostPanel.ShowSettings"), sAction, () => { Main.isChatCommand = true; Utils.ShowActiveSettings(); }),
             (GetString("HostPanel.ShowLastResult"), sAction, () => Utils.ShowLastResult()));
-        // 画面の左の設定一覧は PC では Tab でめくる。キーの無いスマホではここからめくる
         if (Platform.PlatformInfo.Touch && OptionShower.pages.Count > 0)
             Row(ref y, w,
                 (string.Format(GetString("HostPanel.OptionPageNext"), OptionShower.currentPage + 1, OptionShower.pages.Count), sAction,
                     () => { OptionShower.Hidden = false; OptionShower.Next(); }),
                 (GetString(OptionShower.Hidden ? "HostPanel.OptionListShow" : "HostPanel.OptionListHide"), sAction,
                     () => OptionShower.Hidden = !OptionShower.Hidden));
-        // PC ではキー (Alt+O / Alt+P / Ctrl+Delete) で行う設定の書き出し・読み込み・初期化を、スマホではここから
         if (Platform.PlatformInfo.Touch && AmongUsClient.Instance.AmHost)
         {
             Row(ref y, w,
@@ -440,13 +408,10 @@ public class HostPanel : MonoBehaviour
             (GetString("HostPanel.MatchCardFolder"), sAction, MatchCard.OpenFolder));
     }
 
-    /// <summary>押した時のロビーの開始の管理 (場面が替わって無ければ null。.Instance は無い時に空の物を作ってしまうので、在る時だけ読む)</summary>
     static GameStartManager Lobby() => GameStartManager.InstanceExists ? GameStartManager.Instance : null;
 
-    // 番犬: 切り替えと今の様子。動いている時だけ、ゲームごと再起動する (起動し直した後に部屋を作り直す)
     void WatchdogRows(ref float y, float w)
     {
-        // 番犬の再起動は自動の作り直しが ON の時の切断から上がるので、切り替えを隣に置く
         var rehost = AutoRehost.Enabled.GetBool();
         Button(ref y, w, GetString("AutoRehost") + ": " + GetString(rehost ? "ColoredOn" : "ColoredOff"), rehost ? sOn : sAction,
             () => AutoRehost.Enabled.SetValue(AutoRehost.Enabled.GetBool() ? 0 : 1));
@@ -457,8 +422,6 @@ public class HostPanel : MonoBehaviour
             (Armed("restart", GetString("HostPanel.RestartGame")), sDanger, Watchdog.CanRestart ? () => Arm("restart", () => Watchdog.RequestRestart("操作盤から")) : null));
     }
 
-    // Discord の Webhook: URL が無ければクリップボードから貼るボタン、あれば送るかの切り替えと試しの送信
-    // (IMGUI の入力欄は本編で削られていて使えないので、貼り付けで入れる)
     string webhookNote;
 
     void WebhookRows(ref float y, float w)
@@ -483,7 +446,6 @@ public class HostPanel : MonoBehaviour
 
     static string ReadClipboard() => Platform.GameApiCompat.ReadClipboard();
 
-    // 配信: コメントを読む YouTube の配信 (URL はクリップボードから貼る)・画面の表示・視聴者の干渉・マップ投票・OBS 用のページ
     string youtubeNote;
 
     void StreamSection(ref float y, float w)
@@ -548,11 +510,9 @@ public class HostPanel : MonoBehaviour
     string obsNote;
     float obsNoteUntil;
 
-    /// <summary>手元の設定の入り切りのボタン (押した時の値を読み直して反転する)</summary>
     (string, GUIStyle, Action) Toggle(string key, BepInEx.Configuration.ConfigEntry<bool> entry)
         => ($"{GetString(key)}: {GetString(entry.Value ? "ColoredOn" : "ColoredOff")}", entry.Value ? sOn : sAction, () => entry.Value = !entry.Value);
 
-    // ロビーの投票: 投票中は選択肢ごとの票 (押すと自分の票) と締めるボタン、それ以外はプリセットの投票を始めるボタン
     void PollRows(ref float y, float w)
     {
         if (!LobbyPoll.Active)
@@ -578,7 +538,6 @@ public class HostPanel : MonoBehaviour
             Button(ref y, w, GetString("HostPanel.EndMeeting"), sHost, () => { if (MeetingHud.Instance != null) MeetingHud.Instance.RpcClose(); });
         else if (GameStates.IsInTask && Main.IsSetRoleFinished)
         {
-            // 緊急会議として開く (ボタンの回数やサボタージュに関係なく開く)
             Button(ref y, w, GetString("HostPanel.CallMeeting"), sHost, () => PlayerControl.LocalPlayer.NoCheckStartMeeting(null));
         }
         if (GameStates.IsInTask && Main.IsSetRoleFinished)
@@ -594,7 +553,6 @@ public class HostPanel : MonoBehaviour
             }));
     }
 
-    // 本編のかくれんぼの試合中 (試合中の印は通常モードのイントロのパッチが立てるので、本編の状態で見る)
     static bool InVanillaHnsMatch => TownOfHostL.Core.VanillaHideAndSeek.IsSuspended
         && AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance;
 
@@ -606,7 +564,6 @@ public class HostPanel : MonoBehaviour
             TownOfHostL.Core.Modes.VanillaHnsGameEnd.Abort("操作盤のボタン")));
     }
 
-    // 壁にはまった人を一番近いベントから出す。開くと生きている人の名前が 2 列で並び、2 度押しで送る
     void UnstickButtons(ref float y, float w)
     {
         Button(ref y, w, GetString(showUnstick ? "HostPanel.UnstickClose" : "HostPanel.Unstick"), showUnstick ? sOn : sAction, () => showUnstick = !showUnstick);
@@ -628,14 +585,12 @@ public class HostPanel : MonoBehaviour
 
     void PlayersSection(ref float y, float w)
     {
-        // 結果画面などで誰も居ない時は見出しも出さない
         if (PlayerControl.AllPlayerControls.Count == 0) return;
         Section(ref y, w, GetString("HostPanel.Players"));
         var afkOn = AfkDetector.Enabled.GetBool();
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
             if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
-            // 試合中の PlayerName は役職の表示などで飾られているので、元の名前を使う
             var rawName = pc.GetPlainName() ?? pc.Data.PlayerName;
             var name = Utils.ColorString(Palette.PlayerColors.Length > pc.Data.DefaultOutfit.ColorId && pc.Data.DefaultOutfit.ColorId >= 0
                 ? (Color)Palette.PlayerColors[pc.Data.DefaultOutfit.ColorId] : Color.white, rawName);
@@ -677,10 +632,8 @@ public class HostPanel : MonoBehaviour
         if (!ReferenceEquals(logCacheSource, GameLog.LastText))
         {
             logCacheSource = GameLog.LastText;
-            // TextMeshPro だけのタグは IMGUI では字のまま出るので外す
             logCacheLines = ShortColor.Replace(UnsupportedTags.Replace(GameLog.LastText, ""), "<color=#$1>").Replace("\t", "  ").Split('\n');
         }
-        // 1 行ずつ (行の文字は同じ物を使い回すので、高さは文字か幅が変わった時だけ測る)
         foreach (var line in logCacheLines)
         {
             var it = Add(Kind.Text, line, sLabel, null, 0f, y, w, 0f);
@@ -688,8 +641,6 @@ public class HostPanel : MonoBehaviour
         }
         y += Pad;
     }
-
-    // ===== 部品 =====
 
     float Measure(Item it, float w)
     {
@@ -721,7 +672,6 @@ public class HostPanel : MonoBehaviour
         y += RowH + Pad * 0.6f;
     }
 
-    /// <summary>横に並べる。action が null の物は字だけ (sSmall) か押せないボタン。最初の欄を広く取る</summary>
     void Row(ref float y, float w, params (string text, GUIStyle style, Action action)[] cells)
     {
         var gap = Pad * 0.6f;
@@ -739,7 +689,6 @@ public class HostPanel : MonoBehaviour
         y += RowH + Pad * 0.6f;
     }
 
-    /// <summary>1 回目は構えるだけ、3 秒以内の 2 回目で行う</summary>
     void Arm(string key, Action action)
     {
         if (armedKey == key && Time.time - armedAt <= ArmSeconds)
@@ -756,13 +705,10 @@ public class HostPanel : MonoBehaviour
     string Armed(string key, string text)
         => armedKey == key && Time.time - armedAt <= ArmSeconds ? GetString("HostPanel.Confirm") : text;
 
-    // ===== 見た目 =====
-
     void BuildStyles()
     {
         scale = Scale;
         var k = Mathf.Max(0.5f, scale);
-        // 半径は 2 画素刻み (窓の大きさを変えている間に、少しずつ違う絵が溜まらないように)
         var winR = Mathf.RoundToInt(11f * k) * 2;
         var btnR = Mathf.RoundToInt(RowH * 0.15f) * 2;
         sWindow = new GUIStyle { normal = { background = RoundTex(new Color(0.06f, 0.07f, 0.15f, 1f), winR) } }.Border(winR);
@@ -776,9 +722,7 @@ public class HostPanel : MonoBehaviour
         sHost = Btn(new Color(0.07f, 0.22f, 0.40f), new Color(0.12f, 0.36f, 0.62f), Font, btnR);
         sOn = Btn(new Color(0.08f, 0.36f, 0.22f), new Color(0.12f, 0.50f, 0.32f), Font, btnR);
         sDanger = Btn(new Color(0.38f, 0.07f, 0.07f), new Color(0.60f, 0.12f, 0.12f), Font, btnR);
-        // 題の字は描く時に作る (起動時の準備の回は、まだ翻訳を引けない)
         titleContent = null;
-        // 字の大きさが変わったので測り直す
         foreach (var it in items) it.MeasuredW = -1f;
         dirty = true;
     }
@@ -799,7 +743,6 @@ public class HostPanel : MonoBehaviour
 
     static readonly Dictionary<(Color, int), Texture2D> textures = new();
 
-    /// <summary>角を丸めた 1 色の絵 (9 分割で引き伸ばす。角の半径 r の外側は透明・縁は 1 画素ぼかす)</summary>
     internal static Texture2D RoundTex(Color c, int r)
     {
         r = Mathf.Max(1, r);
@@ -811,7 +754,6 @@ public class HostPanel : MonoBehaviour
         for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
             {
-                // 角の円の中心からの距離 (角の外では 0)
                 var dx = Mathf.Max(0f, Mathf.Max(r - x - 0.5f, x + 0.5f - (size - r)));
                 var dy = Mathf.Max(0f, Mathf.Max(r - y - 0.5f, y + 0.5f - (size - r)));
                 var a = Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);

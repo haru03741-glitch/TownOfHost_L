@@ -6,11 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Platform;
 
-/// <summary>
-/// Platform の代わりの部品を確かめる (<c>/dev compat</c>)。
-/// PC では、本物の Unity の口と自前の代わりを同じ入力で突き合わせ、違った件数と最初の数件を返す。
-/// Android では本物が無いので、欄の位置の測りの結果と、代わりの部品が例外なく動くかだけを返す。
-/// </summary>
 public static class CompatSelfTest
 {
     public static string Run()
@@ -44,7 +39,6 @@ public static class CompatSelfTest
         if (!NativeLayout.Ok) return "測れない: " + NativeLayout.Failure;
         var s = $"fontSize@{NativeLayout.StyleFontSize} richText@{NativeLayout.StyleRichText} clipping@{NativeLayout.StyleClipping} fixedWidth@{NativeLayout.StyleFixedWidth}";
 #if ANDROID
-        // 本物の getter は無いので、richText の効きを文字の幅で確かめる (タグを字として数えなければ幅が縮む)
         var st = new GUIStyle { fontSize = 20 };
         var c = new GUIContent("<b>abc</b>");
         ImguiCompat.SetRichText(st, false);
@@ -134,8 +128,8 @@ public static class CompatSelfTest
             float F()
             {
                 int k = rnd.Next(10);
-                if (k == 0) return (rnd.Next(0, 256) + 0.5f) / 255f; // 丸めの境目
-                if (k == 1) return (float)(rnd.NextDouble() * 1.4 - 0.2); // 範囲の外
+                if (k == 0) return (rnd.Next(0, 256) + 0.5f) / 255f;
+                if (k == 1) return (float)(rnd.NextDouble() * 1.4 - 0.2);
                 return (float)rnd.NextDouble();
             }
             var c = new Color(F(), F(), F(), F());
@@ -216,7 +210,6 @@ public static class CompatSelfTest
 #endif
     }
 
-    // 今の場面にある当たり判定の全部で、近い点を本物と自前の計算で比べる
     static string ClosestPointCheck()
     {
         var all = UnityEngine.Object.FindObjectsOfType<Collider2D>();
@@ -235,7 +228,6 @@ public static class CompatSelfTest
                 n++;
 #if !ANDROID
                 var real = c.ClosestPoint(p);
-                // 物理の形は縁に少しの厚み (多角形の半径) を持つので、1 cm 程度の差は同じとみなす
                 if ((real - mine).magnitude > 0.02f && bad++ < 5) first.Append($" [{c.GetIl2CppType().Name} {c.name}: 本物 {real} / 自前 {mine}]");
 #endif
             }
@@ -247,7 +239,6 @@ public static class CompatSelfTest
 #endif
     }
 
-    // 1 回あたりの時間 (本物と自前)
     static string Bench()
     {
         const int N = 20000;
@@ -272,7 +263,6 @@ public static class CompatSelfTest
     }
 
 #if !ANDROID
-    // 本物の setter で 2 回違う値を入れ、変わったバイトの位置を並べる (欄の並びを調べる)
     static unsafe string StyleProbe()
     {
         var s = new GUIStyle();

@@ -33,13 +33,10 @@ public sealed class BlackCat : PortedRole, INekomata
 
     #region Custom Options
 
-    /// <summary>インポスターを道連れ候補に含む</summary>
     private static BooleanOptionItem optionImpostorsGetRevenged;
 
-    /// <summary>マッドメイトを道連れ候補に含む</summary>
     private static BooleanOptionItem optionMadmatesGetRevenged;
 
-    /// <summary>ニュートラルを道連れ候補に含む</summary>
     private static BooleanOptionItem optionNeutralsGetRevenged;
 
     private static void SetupOptionItems()
@@ -73,15 +70,9 @@ public sealed class BlackCat : PortedRole, INekomata
     private static bool madmatesGetRevenged;
     private static bool neutralsGetRevenged;
 
-    /// <summary>
-    /// 追放された時のみ道連れを発動
-    /// </summary>
     public bool DoRevenge(CustomDeathReason deathReason)
         => deathReason == CustomDeathReason.Vote;
 
-    /// <summary>
-    /// 道連れ候補判定
-    /// </summary>
     public bool IsCandidate(PlayerControl player)
     {
         return player.GetCustomRole().GetCustomRoleTypes() switch

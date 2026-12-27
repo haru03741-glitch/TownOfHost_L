@@ -58,7 +58,6 @@ namespace TownOfHostL.Roles.Impostor
         }
         public bool HasKilled()
             => Player != null && Player.IsAlive() && MyState.GetKillCount(true) > 0;
-        // 守りでキルが止められた時は自爆までの時間を戻さない (キルが成立した時だけ)
         public void OnMurderPlayerAsKiller(MurderInfo info)
         {
             if (info.IsSuicide) return;
@@ -79,19 +78,19 @@ namespace TownOfHostL.Roles.Impostor
                     SuicideTimer = null;
                     return;
                 }
-                if (SuicideTimer == null) //タイマーがない
+                if (SuicideTimer == null)
                 {
                     SuicideTimer = 0f;
                     Player.RpcResetAbilityCooldown();
                 }
                 else if (SuicideTimer >= TimeLimit)
                 {
-                    MyState.DeathReason = CustomDeathReason.Suicide;//死因：自殺
-                    Kill.Suicide(Player);//自殺させる
+                    MyState.DeathReason = CustomDeathReason.Suicide;
+                    Kill.Suicide(Player);
                     SuicideTimer = null;
                 }
                 else
-                    SuicideTimer += Time.fixedDeltaTime;//時間をカウント
+                    SuicideTimer += Time.fixedDeltaTime;
             }
         }
         public override bool CanUseAbilityButton() => HasKilled();

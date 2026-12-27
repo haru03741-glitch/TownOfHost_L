@@ -16,7 +16,6 @@ internal static class StylePage
 {
     public static SharedStyle Look => MenuStyle.Now as SharedStyle;
 
-    // 本編のプリセットのタブの番号 (このパックでは自前の頁を出す)
     public const int PresetTab = 0;
 
     private static readonly Vector3 Center = new(4.5f, -2.29f, -6f);
@@ -48,11 +47,9 @@ internal static class StylePage
 
     public static bool Built => _root && _list != null && _list.Alive;
     public static bool OnlyOn => _onlyOn;
-    /// <summary>今開いている頁 (L の頁を出している時はその番号)</summary>
     public static int Tab => ModGameOptionsMenu.TabIndex;
     public static int HitCount { get; private set; }
 
-    /// <summary>この頁で出すタブか (あそび方・かんたん設定・プリセット・アドオン・文の書き換えは、L の頁を PageLook の枠に入れて使う)</summary>
     public static bool Handles(int tab) => tab == 1 || tab == PresetTab
         || (tab >= ModGameOptionsMenu.FirstModTab && tab != ModGameOptionsMenu.PresetTab && tab != ModGameOptionsMenu.PlayTab
             && tab != ModGameOptionsMenu.EasyTab && tab != ModGameOptionsMenu.WordsTab && tab != ModGameOptionsMenu.AddonTab);
@@ -107,7 +104,6 @@ internal static class StylePage
         _query = "";
     }
 
-    /// <summary>出すタブと検索の語を決めて組み直す</summary>
     public static void Show(int tab, string query)
     {
         query ??= "";
@@ -121,7 +117,6 @@ internal static class StylePage
         if (Built) Rebuild();
     }
 
-    /// <summary>L の機能の一覧を出す</summary>
     public static void OpenTools()
     {
         if (!Built || !_root.activeInHierarchy) GameSettingMenuPatch.Open(ModGameOptionsMenu.FirstModTab);
@@ -131,7 +126,6 @@ internal static class StylePage
         Rebuild();
     }
 
-    /// <summary>上の札だけを書き直す</summary>
     public static void RedrawTop()
     {
         if (Built) _top.Set(Look.TopRow());
@@ -158,8 +152,6 @@ internal static class StylePage
         Pump();
     }
 
-    // ---- 組み立て ----
-
     private static string Tag => $"style:{(_tools ? "tools" : _tab)}:{_role}:{_query}";
     public static string Tr(string key) => Translator.GetString(key);
 
@@ -185,18 +177,19 @@ internal static class StylePage
         else if (RoleTab(out var tab)) Roles(tab, edit, watch);
         else Sections(edit, watch);
         Editor.Watch(watch);
+        if (RoleSet.NoneOn && !_tools && _query.Length == 0 && (_tab == ModGameOptionsMenu.ActiveTab || RoleTab(out _))) Queue.Insert(0, () => AddonsPage.NoPackNote(ListW - 0.4f));
         if (Queue.Count == 0) Queue.Add(() => new Label(Tr(_query.Length > 0 ? "MenuStyle.NoHit" : "MenuStyle.Empty"), 1.6f) { Width = ListW - 0.4f, Color = LineColor, TextAlign = TextAlignmentOptions.Center });
 
         var rows = new Stack(false) { Gap = 0f, Width = ListW, Align = Align.Start };
         rows.Add(new Spacer(0.1f, 0.12f));
-        bool all = ScrollView.RememberedY(Tag) >= 0.01f;
-        while (_next < Queue.Count && (all || _next < FirstRows)) rows.Add(Queue[_next++]());
+        float seen = ScrollView.RememberedY(Tag);
+        int first = seen < 0.01f ? FirstRows : (int)((seen + ListH) / 0.4f) + 4;
+        while (_next < Queue.Count && _next < first) rows.Add(Queue[_next++]());
         _view = new ScrollView(new Vector2(W, ListH), rows) { Tag = Tag, BarW = BarW, BarColor = Teal, Rail = true };
         _list.Set(_view);
         Editor.Refresh();
     }
 
-    // 開いた時に見える分だけ先に作り、残りは毎フレーム少しずつ足す
     private static void Pump()
     {
         if (_next >= Queue.Count || _view == null) return;
@@ -210,7 +203,6 @@ internal static class StylePage
         while (_next < Queue.Count && sw.Elapsed.TotalMilliseconds < PumpMs);
     }
 
-    // 役職を出す・止めると、下の「最大数」の行が増減する
     private static void Edited(MenuOpt opt)
     {
         if (Lit.TryGetValue(opt, out var l) && l.entry.On != l.on) Rebuild();
@@ -236,9 +228,6 @@ internal static class StylePage
 
     private static bool Usable(MenuOpt o) => !_onlyOn || o.IsText || o.Changed;
 
-    // ---- 見出し ----
-
-    // 斜めに切れた札と、右へ伸びる線 (本編の見出しと同じ形)。open があれば押して開け閉めできる
     private static Widget Head(string title, Color color, bool? open = null, Action click = null, Color? fill = null, float below = 0f)
     {
         const float w = 2.06f, h = 0.31f, left = 0.03f, x = 0.13f;
@@ -260,24 +249,22 @@ internal static class StylePage
         return all;
     }
 
-    // ---- 設定 ----
-
     private static void Sections(bool edit, List<MenuOpt> watch)
     {
         if (_tab == 1)
         {
             VanillaGame.Rebuild();
             Queue.Add(MapTop);
-            foreach (var g in SettingsPages.GameGroups(true)) AddGroup(g.Title, Color.white, g.Opts, edit, watch, null);
+            foreach (var g in SettingsPages.GameGroups()) AddGroup(g.Title, Color.white, g.Opts, edit, watch, null);
             return;
         }
-        var groups = _tab == ModGameOptionsMenu.ModeTab ? SettingsPages.ModeGroups() : _tab == ModGameOptionsMenu.AssignTab ? SettingsPages.AssignGroups() : SettingsPages.GeneralGroups();
+        var groups = _tab == ModGameOptionsMenu.ModeTab ? SettingsPages.ModeGroups() : _tab == ModGameOptionsMenu.AssignTab ? SettingsPages.AssignGroups() : _tab == ModGameOptionsMenu.FreeTab ? SettingsPages.FreeGroups() : SettingsPages.GeneralGroups();
         bool main = _tab == ModGameOptionsMenu.FirstModTab;
         if (main)
         {
             Queue.Add(() => Head(Look.TitleOf(TabGroup.ModMainSettings), new Color(0f, 0.757f, 1f), below: 0.1f));
-            Queue.Add(() => PresetRow(edit));
-            if (Look.OneMainPage) groups = SettingsPages.ModeGroups().Concat(groups).Concat(SettingsPages.AssignGroups()).ToList();
+            if (!Modules.Net.RemoteSettings.Allowed || Modules.Net.RemoteSettings.MayPreset) Queue.Add(() => PresetRow(edit));
+            if (Look.OneMainPage) groups = SettingsPages.ModeGroups().Concat(groups).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()).ToList();
         }
         if (_tab == ModGameOptionsMenu.ModeTab || main && Look.OneMainPage) Queue.Add(() => SettingsPages.SeekerTop(edit) ?? new Spacer(0.1f, 0.02f));
         foreach (var g in groups) AddGroup(g.Title, g.Color, g.Opts, edit, watch, null);
@@ -312,7 +299,6 @@ internal static class StylePage
         return map == null ? row : new Stack(false, row, map) { Gap = 0.05f, Width = ListW, Align = Align.Start };
     }
 
-    // マップの大きな絵と、丸いボタンの列 (本編のゲーム設定の一番上と同じ。反転スケルドも選べる)
     private static Widget MapTop()
     {
         var picker = SettingsPages.GameTab ? SettingsPages.GameTab.MapPicker : null;
@@ -349,13 +335,12 @@ internal static class StylePage
         return all;
     }
 
-    // ---- プリセット ----
-
     // 保存したプリセットを左右で選んで読み込む行 (TOH-K の一番上の「プリセット」)
     private static Widget PresetRow(bool edit)
     {
-        var names = PresetStore.Names();
-        int now = names.FindIndex(PresetStore.Matches);
+        bool remote = Modules.Net.RemoteSettings.Allowed;
+        var names = remote ? Modules.Net.RemoteSettings.HostPresets : PresetStore.Names();
+        int now = names.FindIndex(remote ? n => n == Modules.Net.RemoteSettings.AskedPreset : PresetStore.Matches);
         var row = new Layers(ListW, RowLook.Pitch);
         const float mid = RowLook.Pitch / 2f;
         var c = new Color(1f, 1f, 0.86f);
@@ -371,8 +356,15 @@ internal static class StylePage
         {
             if (!SettingsPages.CanEdit()) return;
             int next = now < 0 ? step > 0 ? 0 : names.Count - 1 : (now + step + names.Count) % names.Count;
+            if (remote)
+            {
+                Modules.Net.RemoteSettings.SendPreset(names[next]);
+                MenuHints.Say(string.Format(Tr("RemoteSettings.PresetAsked"), names[next]));
+                Rebuild();
+                return;
+            }
             PresetBackup.Auto("load");
-            MenuHints.Say(PresetStore.Load(names[next]).Split('\n')[0].RemoveHtmlTags());
+            MenuHints.Say(PresetStore.LoadAsking(names[next], text => { MenuHints.Say(text.Split('\n')[0].RemoveHtmlTags()); Rebuild(); }).Split('\n')[0].RemoveHtmlTags());
             Rebuild();
         }
         row.Add(OptEditor.StyleSquare("-", () => Load(-1)), look.MinusX, mid - RowLook.Square / 2f);
@@ -428,7 +420,6 @@ internal static class StylePage
         return picks.Contains;
     }
 
-    // 選んだ役職だけを 100%、ほかを 0% にする
     private static string SetRoles(Func<OptionItem, bool> on)
     {
         PresetBackup.Auto("auto");
@@ -441,7 +432,6 @@ internal static class StylePage
         return string.Format(Tr("MenuStyle.Changed"), changed);
     }
 
-    // 本編のおすすめの設定
     private static string Vanilla(RulesPresets preset)
     {
         var o = GameOptionsManager.Instance?.CurrentGameOptions;
@@ -452,8 +442,6 @@ internal static class StylePage
         SettingsPages.RefreshAllSafe();
         return Tr("MenuStyle.VanillaSet");
     }
-
-    // ---- L の機能 ----
 
     private static void Tools()
     {
@@ -467,6 +455,7 @@ internal static class StylePage
         Page(VanillaArt.Runner, "Easy", ModGameOptionsMenu.EasyTab);
         Page(VanillaArt.Crowd, "Active", ModGameOptionsMenu.ActiveTab);
         Page(VanillaArt.Cog, "Assign", ModGameOptionsMenu.AssignTab);
+        Page(VanillaArt.Cog, "Free", ModGameOptionsMenu.FreeTab);
         Page(VanillaArt.Cog, "Addon", ModGameOptionsMenu.AddonTab);
         Page(VanillaArt.Copy, "Words", ModGameOptionsMenu.WordsTab);
         Page(VanillaArt.Copy, "Presets", ModGameOptionsMenu.PresetTab);
@@ -509,8 +498,6 @@ internal static class StylePage
         Rebuild();
     }
 
-    // ---- 役職 ----
-
     private static List<RoleEntry> EntriesOf(TabGroup tab)
     {
         return RoleCatalog.Of(tab).Where(e => e.Listed).ToList();
@@ -537,7 +524,6 @@ internal static class StylePage
         }
     }
 
-    // 今出る役職だけを、区分ごとに並べる
     private static void Active(bool edit, List<MenuOpt> watch)
     {
         foreach (var tab in RoleCatalog.Tabs)
@@ -558,7 +544,6 @@ internal static class StylePage
         if (e.Count != null) watch.Add(e.Count);
     }
 
-    // 名前の下に小さく出す、入っているパックの札と出どころ
     private static Widget PackLine(CustomRoles role)
     {
         var line = new Stack(true) { Gap = 0.04f, Align = Align.Start };
@@ -605,7 +590,6 @@ internal static class StylePage
         Queue.Add(() => Head("ROLE SETTING", Color.white, fill: Color.Lerp(Color.black, e.Color, 0.6f)));
         foreach (var o in rest)
         {
-            // 役職の設定の 1 段目は役職の色の札、その下は段の色
             if (o.IsText || o.Depth > 1) { Queue.Add(() => OptRow(o, edit)); continue; }
             Queue.Add(() => Editor.StyleRow(Look.RoleRow(e.Color), o, edit, RowLook.Pitch, 0));
         }
@@ -632,8 +616,6 @@ internal static class StylePage
         MenuHints.Say(Tr("MenuStyle.ResetRoleDone"));
     }
 
-    // ---- 検索 ----
-
     private const int MaxHits = 80;
 
     private static void Search(bool edit, List<MenuOpt> watch)
@@ -654,7 +636,7 @@ internal static class StylePage
             }
         }
         VanillaGame.Rebuild();
-        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()))
+        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()))
         {
             if (HitCount >= MaxHits) break;
             var hits = g.Opts.Where(o => !o.IsText && o.Shown && SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(o))).Take(MaxHits - HitCount).ToList();
@@ -663,8 +645,6 @@ internal static class StylePage
             AddGroup(g.Title, g.Color, hits, edit, watch, null);
         }
     }
-
-    // ---- 開け閉め・まとめて変える ----
 
     private static IEnumerable<string> RowKeys()
     {
@@ -693,7 +673,6 @@ internal static class StylePage
         Rebuild();
     }
 
-    // まとめて変える札は、押し間違えないよう 2 回押して決める (前の設定はバックアップに残る)
     private static Delegate _armed;
     private static float _armedAt = -100f;
 

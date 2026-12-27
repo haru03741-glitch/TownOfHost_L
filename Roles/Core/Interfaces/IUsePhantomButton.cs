@@ -6,9 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Core.Interfaces;
 
-/// <summary>
-/// ワンクリックファントムボタンを使う役職
-/// </summary>
 public interface IUsePhantomButton
 {
     public static Dictionary<byte, float> IPPlayerKillCooldown = new();
@@ -64,41 +61,19 @@ public interface IUsePhantomButton
         (this as RoleBase)?.MarkAbilityButtonUsed();
         OnClick(ref AdjustKillCooldown, ref ResetCooldown);
     }
-    /// <summary>
-    /// ファントムワンクリックを使った時に呼ばれる関数<br/>
-    /// クールダウンのリセットが発動後行われる。<br/><br/>
-    /// AdjustKillCooldownがtureでキルクールの調整が行われる<br/>
-    /// ↑ 役職で使用後キルクールダウンをリセットする時はfalse<br/><br/>
-    /// ResetCooldownがtrueでファントムボタンのクールリセットを入れる<br/>
-    /// ↑ falseでクール無し<br/><br/>
-    /// [ホストのみ]
-    ///  </summary>
-    /// <param name="AdjustKillCooldown">trueで使用後キルクールの調整処理を行う</param>
-    /// <param name="ResetCooldown">trueでアビリティリセット処理を入れる<br/> nullでファントム戻し処理もいれない</param>
     public abstract void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown);
-    /// <summary>ワンクリックボタンが使えるか</summary>
     public bool UseOneclickButton => true;
-    /// <summary>ファントム置き換えにするかどうか</summary>
     public bool IsPhantomRole => true;
 
-    /// <summary>キル後、クールダウンをリセットするか</summary>
     public bool IsresetAfterKill => true;
 
-    /// <summary>
-    /// ファントムボタン使用時、能力クールダウンを現在のキルクールダウンへ同期するか。
-    /// </summary>
     public bool SyncAbilityCooldownWithKillCooldown => false;
 
-    /// <summary>
-    /// 共通ファントム処理で算出した現在のキルクールダウンを役職へ通知する。
-    /// </summary>
     public void SetSyncedAbilityCooldown(float cooldown) { }
 }
 
-/// <summary>ワンクリックファントムボタンの押下の処理 (ホストのみ)</summary>
 public static class PhantomButton
 {
-    /// <summary>ファントムのボタン (ワンクリック) を他の人が押した時 (ホスト)。false でバニラの透明化を止める</summary>
     public static bool CheckVanish(PlayerControl player, IUsePhantomButton pb)
     {
         if (player.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false;
@@ -147,8 +122,6 @@ public static class PhantomButton
         }
         writer.EndMessage();
         writer.SendMessage();
-        // 本人の画面の役職を覚える (ファントムへ戻さない役職は、客の手元が Impostor になる)。
-        // 役職の送り直しは能力のクールを 0 にし、守護の電文は設定値から始め直す
         if (ResetCooldown is not null) Modules.RoleView.Record(player, player, pb.IsPhantomRole ? RoleTypes.Phantom : RoleTypes.Impostor);
         if (ResetCooldown is true && pb.IsPhantomRole) Modules.AbilityCooldownClock.Restart(player);
         player.ResetKillCooldown();
@@ -161,10 +134,6 @@ public static class PhantomButton
         return false;
     }
 
-    /// <summary>
-    /// キルした時。クライアントは本当のキルでキルクールを数え直すので、ボタンを押した時の残りの計算もそこから始める。
-    /// 始めないと、キルの直後にボタンを押した時の残りがほぼ 0 になり、続けてキルできてしまう
-    /// </summary>
     public static void OnKill(PlayerControl killer)
     {
         if (killer == null) return;
@@ -174,10 +143,6 @@ public static class PhantomButton
         state.FirstKillCooldown = 0f;
     }
 
-    /// <summary>
-    /// 会議の始まりに、ボタンを押した時の残りのキルクールを持ったままの人を、ふつうのクールへ戻す。
-    /// 残したままだと会議明けにクライアントがその値 (数秒) から数え直し、明けてすぐキルできてしまう。役職の OnStartMeeting より先に呼ぶ
-    /// </summary>
     public static void OnStartMeeting()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -186,12 +151,10 @@ public static class PhantomButton
             if (pc.GetRoleClass() is not IUsePhantomButton) continue;
             Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var before);
             pc.ResetKillCooldown();
-            // 会議の始まりは送信が多いので、クールが本当に変わった人にだけ送る
             if (Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var after) && after != before) pc.SyncSettings();
         }
     }
 
-    /// <summary>ホスト自身がファントムのボタンを押した時</summary>
     public static void HandlePhantomClick(PlayerControl player, IUsePhantomButton pb)
     {
         bool AdjustKillCooldown = true;
@@ -211,7 +174,6 @@ public static class PhantomButton
     }
 }
 
-// ===== ファントムのボタン (ホスト自身) =====
 [HarmonyPatch(typeof(AbilityButton), nameof(AbilityButton.DoClick))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class PhantomButtonDoClickPatch
@@ -224,7 +186,6 @@ static class PhantomButtonDoClickPatch
             || !player.CanMove || !player.IsAlive()) return true;
         if (player.GetRoleClass() is not IUsePhantomButton pb || !pb.UseOneclickButton) return true;
 
-        // 押したのが分かるように少し暗くする
         __instance.OverrideColor(Palette.DisabledGrey);
         _ = new LateTask(() => __instance.OverrideColor(Palette.EnabledColor), 0.07f, "");
         PhantomButton.HandlePhantomClick(player, pb);

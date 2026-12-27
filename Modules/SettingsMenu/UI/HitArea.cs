@@ -4,7 +4,6 @@ using UnityEngine.Events;
 
 namespace TownOfHostL.SettingsUI;
 
-// 見えない押せる所。1 枚のカードの中を、重ならない 2 つの押せる所に分ける時に使う (絵は呼ぶ側が置く)
 internal sealed class HitArea : Widget
 {
     public Vector2 Size;
@@ -33,7 +32,6 @@ internal sealed class HitArea : Widget
     }
 }
 
-// 絵か字だけの小さな札。細い縁なので、小さくても絵が潰れない。当てると縁が緑・選ぶと地が色付き
 internal sealed class IconChip : Widget
 {
     private readonly Vector2 _size;
@@ -41,7 +39,7 @@ internal sealed class IconChip : Widget
     private readonly bool _on;
     private readonly Color _accent;
     private readonly Action _click;
-    public string Tip;   // 当てた時に出す説明
+    public string Tip;
 
     public IconChip(Vector2 size, Widget face, bool on, Color accent, Action click)
     {

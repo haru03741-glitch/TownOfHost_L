@@ -7,8 +7,6 @@ using Hazel;
 using System.Linq;
 using System;
 
-/// <Memo>
-/// 転がる設定ONの時、転がりながらひき殺しも考えた。
 
 namespace TownOfHostL.Roles.Impostor;
 
@@ -92,7 +90,6 @@ public sealed class ProBowler : PortedRole, IImpostor, IUsePhantomButton
     {
         var (killer, target) = info.AttemptTuple;
 
-        // キル中ではない、　キルができる状態でBowlがnullじゃない
         if (!NowKilling && info.IsCanKilling && Bowl != null)
         {
             NowKilling = true;

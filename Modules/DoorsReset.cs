@@ -78,9 +78,6 @@ public static class DoorsReset
         DoorsSystem.IsDirty = true;
     }
 
-    /// <summary>ドアの開閉状況を設定する．サボタージュで閉められないドアに対しては何もしない</summary>
-    /// <param name="door">対象のドア</param>
-    /// <param name="isOpen">開けるならtrue，閉めるならfalse</param>
     private static void SetDoorOpenState(OpenableDoor door, bool isOpen)
     {
         if (IsValidDoor(door))
@@ -88,8 +85,6 @@ public static class DoorsReset
             door.SetDoorway(isOpen);
         }
     }
-    /// <summary>リセット対象のドアかどうか判定する</summary>
-    /// <returns>リセット対象ならtrue</returns>
     private static bool IsValidDoor(OpenableDoor door)
     {
         if (door.Room is SystemTypes.Lounge or SystemTypes.Decontamination)

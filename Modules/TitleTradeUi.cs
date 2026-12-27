@@ -9,13 +9,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 二つ名の交換の画面 (TOHL を入れた人・ロビーだけ)。チャットの /ti t と同じ流れを押すだけで行う:
-/// 相手を選ぶ → 自分の二つ名と相手の二つ名を一覧から選ぶ (数も) → 申し込む →
-/// (相手の画面に申し込みの札が出て、中身を見て承諾・断る) → 両方が承諾して 3 秒後に 2 人とも確定 → 成立 (演出)。
-/// 開き方: ロビーの左下の「二つ名の交換」の紙片・/ti t (コマンドだけ)・届いた申し込みの札。Esc か「閉じる」で閉じる。
-/// 見た目は <see cref="TitleSystem.Print"/> (2 色刷りのポスター)。
-/// </summary>
 public static partial class TitleSystem
 {
     internal static class TradeUi
@@ -25,7 +18,7 @@ public static partial class TitleSystem
         const int RowsPerPage = 6;
         const float ColW = 4.9f, RowH = 0.4f, ColX = 2.65f;
 
-        static GameObject root;            // 画面 (開いている間だけ)
+        static GameObject root;
         static Transform content;
         static readonly List<int> slots = new();
         static Page page;
@@ -40,13 +33,12 @@ public static partial class TitleSystem
         static TradeView trade;
         static float confirmAt, expiresAt;
         static string status = "";
-        static bool busy;   // 鯖へ送っている間 (ボタンを押せない)
+        static bool busy;
         static TextMeshPro countdownText, expiresText;
 
         static float nextPoll;
         static string dismissedId = "";
 
-        // 届いた申し込みの札 (画面を閉じている時)
         static GameObject slip;
         static string slipId = "";
         static readonly List<int> slipSlots = new();
@@ -54,7 +46,6 @@ public static partial class TitleSystem
         static GameObject tab;
         static readonly List<int> tabSlots = new();
 
-        /// <summary>開いている画面 (無ければ null)。開いている間は、ほかのボタンを押させない</summary>
         internal static Transform OpenRoot => open && root ? root.transform : null;
 
         static string LocalFcOrEmpty => PlayerControl.LocalPlayer ? FriendCodeOf(PlayerControl.LocalPlayer) : "";
@@ -81,10 +72,8 @@ public static partial class TitleSystem
             content = null;
         }
 
-        /// <summary>鯖の申し込みをすぐに見直す (知らせが届いた時)</summary>
         public static void Poke() => nextPoll = 0f;
 
-        /// <summary>自分の操作の結果 (null = 交換が終わった)</summary>
         public static void OnTrade(TradeView t)
         {
             busy = false;
@@ -102,7 +91,6 @@ public static partial class TitleSystem
             expiresAt = Time.unscaledTime + t.ExpiresMs / 1000f;
         }
 
-        //  毎フレーム (HudManager.Update から)
         internal static void Update()
         {
             if (!Usable)
@@ -116,7 +104,6 @@ public static partial class TitleSystem
             UpdateTab();
             if (open && (Input.GetKeyDown(KeyCode.Escape) || !root)) { Close(); return; }
 
-            // 鯖の申し込みを見に行く (画面を開いていれば 1.2 秒・閉じていれば 8 秒ごと)
             if (Time.unscaledTime >= nextPoll)
             {
                 nextPoll = Time.unscaledTime + (open || trade != null ? 1.2f : 8f);
@@ -131,8 +118,8 @@ public static partial class TitleSystem
                     if (left <= 0f && countdownText.gameObject.activeSelf && trade.Stage == "accepted" && !trade.Confirmed)
                     {
                         countdownText.gameObject.SetActive(false);
-                        status = "";  // 「3 秒後に」の返事はもう要らない (様子の行が言う)
-                        Rebuild();   // 確定のボタンを押せるように
+                        status = "";
+                        Rebuild();
                     }
                 }
                 if (expiresText)
@@ -156,7 +143,6 @@ public static partial class TitleSystem
             if (t != null) page = Page.Trade;
             else if (page == Page.Trade)
             {
-                // 相手が断った・成立した (知らせはチャットにも出る)
                 page = Page.Partners;
                 mine = theirs = null;
                 status = GetString("Title.UiEnded");
@@ -194,7 +180,6 @@ public static partial class TitleSystem
                 root = Print.Node("TohlTitleTradeUi", hud.transform);
                 root.transform.localPosition = new Vector3(0f, 0f, -60f);
                 root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 560;
-                // 黒い地 (後ろの物を押させない)
                 Print.Rect(root.transform, Vector2.zero, new Vector2(30f, 20f), Print.WithA(Color.black, 0.97f), 0, 0f, "Back");
                 content = Print.Node("Content", root.transform).transform;
                 content.localPosition = new Vector3(0f, 0f, -1f);
@@ -208,14 +193,12 @@ public static partial class TitleSystem
                 case Page.Compose: BuildCompose(); break;
                 case Page.Trade: BuildTrade(); break;
             }
-            // 下の行: 返事 (交換の途中はボタンの左に BuildTrade が出す)
             if (status.Length > 0 && page != Page.Trade)
                 Print.Text(content, status, new Vector2(-5.0f, -2.72f), 1.7f, Print.Paper, 30, TextAlignmentOptions.Left, 6.4f, 0.45f);
         }
 
         static void Header()
         {
-            // 朱の版に、紙の色で題を刷る (青の 2 版目を少しずらす)
             var b = Print.Block(content, new Vector2(-2.55f, 2.42f), new Vector2(5.6f, 0.95f), Print.Shu, 2, -1.2f);
             Print.Text(b.transform, GetString("Title.UiTitle"), new Vector2(-2.5f + 0.07f, -0.06f), 5.2f, Print.Ai, 3, TextAlignmentOptions.Left, 5f, 0.9f, true);
             Print.Text(b.transform, GetString("Title.UiTitle"), new Vector2(-2.5f, 0f), 5.2f, Print.Paper, 4, TextAlignmentOptions.Left, 5f, 0.9f, true);
@@ -224,7 +207,6 @@ public static partial class TitleSystem
             Button(new Vector2(4.55f, 2.45f), new Vector2(1.3f, 0.5f), GetString("Title.UiClose"), false, Close);
         }
 
-        // ---- 相手を選ぶ ----
         static void BuildPartners()
         {
             Print.Text(content, GetString("Title.UiPickPartner"), new Vector2(-5.0f, 1.55f), 2.4f, Print.Paper, 10, TextAlignmentOptions.Left, 9f, 0.5f, true);
@@ -277,7 +259,6 @@ public static partial class TitleSystem
             });
         }
 
-        // ---- 選ぶ ----
         static void BuildCompose()
         {
             Print.Text(content, string.Format(GetString("Title.UiWith"), partnerName), new Vector2(-5.0f, 1.72f), 2.2f, Print.Paper, 10, TextAlignmentOptions.Left, 9f, 0.5f, true);
@@ -310,7 +291,6 @@ public static partial class TitleSystem
                 return;
             }
             pageNo = Mathf.Clamp(pageNo, 0, pages - 1);
-            // 頁 (見出しの版の右に)
             if (pages > 1)
             {
                 float px = x + ColW / 2f - 0.95f;
@@ -327,7 +307,6 @@ public static partial class TitleSystem
                 bool on = i == sel;
                 if (on) Print.Block(content, new Vector2(x, y), new Vector2(ColW, RowH - 0.02f), ink, 8, x < 0 ? 0.5f : -0.5f);
                 else Print.Rect(content, new Vector2(x, y - RowH / 2f + 0.01f), new Vector2(ColW - 0.1f, 0.012f), Print.WithA(Print.Paper, 0.18f), 8);
-                // 選んだ行は版の上に紙の色で (二つ名の色は頭の四角に)・ほかは二つ名の色のまま
                 var label = on ? $"{Print.Swatch(t)} {Print.Plain(t)}" : Colored(t);
                 var tx = Print.Text(content, label, new Vector2(x - ColW / 2f + 0.15f, y), 1.9f, on ? Print.TextOn(ink) : Color.white, 9, TextAlignmentOptions.Left, ColW - 1.2f, RowH);
                 Print.Fit(tx, 1.2f, 1.9f);
@@ -337,7 +316,6 @@ public static partial class TitleSystem
                 Hit(content, new Vector2(x, y), new Vector2(ColW, RowH), () => pick(k), -0.3f);
             }
             float by = 0.62f - RowsPerPage * RowH + 0.05f;
-            // 数 (選んだ物を 2 個以上持っている時だけ)
             if (sel >= 0 && sel < list.Count)
             {
                 int max = list[sel].Count;
@@ -367,12 +345,10 @@ public static partial class TitleSystem
         static void Say(string msg)
         {
             busy = false;
-            // 返事の最初の行だけを下の行に (全部はチャットに出る)
             status = (msg ?? "").Split('\n')[0];
             if (open) Rebuild();
         }
 
-        // ---- 交換の途中 ----
         static void BuildTrade()
         {
             var t = trade;
@@ -382,12 +358,10 @@ public static partial class TitleSystem
             string head = t.Incoming ? string.Format(GetString("Title.UiIncoming"), pname) : string.Format(GetString("Title.UiWith"), pname);
             Print.Text(content, head, new Vector2(-5.0f, 1.72f), 2.4f, Print.Paper, 10, TextAlignmentOptions.Left, 9.5f, 0.5f, true);
 
-            // 自分が渡す (青) ⇄ もらう (朱)
             BigSlip(new Vector2(-2.75f, 0.55f), Print.Ai, GetString("Title.UiGive"), t.Give, -1.6f);
             BigSlip(new Vector2(2.75f, 0.55f), Print.Shu, GetString("Title.UiGet"), t.Get, 1.4f);
             Print.Text(content, "⇄", new Vector2(0f, 0.55f), 5f, Print.Paper, 12, TextAlignmentOptions.Center, 1f, 1f, true);
 
-            // 進み具合: 承諾 (2 人) → 確定 (2 人)
             float sy = -0.85f;
             Step(new Vector2(-3.6f, sy), GetString("Title.UiStepYouAccept"), t.Accepted);
             Step(new Vector2(-1.2f, sy), GetString("Title.UiStepTheyAccept"), t.PartnerAccepted);
@@ -398,12 +372,10 @@ public static partial class TitleSystem
             Print.Text(content, state, new Vector2(-5.0f, -1.55f), 2.0f, Print.Paper, 10, TextAlignmentOptions.Left, 7.5f, 0.5f);
             expiresText = Print.Text(content, "", new Vector2(5.0f, -1.55f), 1.6f, Print.Dim, 10, TextAlignmentOptions.Right, 3f, 0.45f);
 
-            // 3 秒待ちの数 (大きく刷る)
             bool waiting = t.Stage == "accepted" && !t.Confirmed && confirmAt > Time.unscaledTime;
             countdownText = Print.Text(content, "", new Vector2(0f, -2.15f), 7f, Print.Ki, 20, TextAlignmentOptions.Center, 1.5f, 1.2f, true);
             countdownText.gameObject.SetActive(waiting);
 
-            // 返事はボタンの左に 2 行まで (待ちの数を刷っている間は出さない)
             if (status.Length > 0 && !waiting)
             {
                 var st = Print.Text(content, status, new Vector2(-5.0f, -2.62f), 1.6f, Print.Paper, 30, TextAlignmentOptions.Left, 5.2f, 0.62f);
@@ -432,7 +404,6 @@ public static partial class TitleSystem
 
         static void Step(Vector2 c, string label, bool done)
         {
-            // 済んだ所は紙の版に墨で・まだの所は罫だけ
             if (done) Print.Block(content, c, new Vector2(2.2f, 0.46f), Print.Paper, 8, 0.6f);
             else Print.Rect(content, new Vector2(c.x, c.y - 0.22f), new Vector2(2.1f, 0.02f), Print.WithA(Print.Paper, 0.35f), 8);
             Print.Text(content, label, c, 1.6f, done ? Print.Sumi : Print.Dim, 9, TextAlignmentOptions.Center, 2.1f, 0.42f, done);
@@ -456,7 +427,6 @@ public static partial class TitleSystem
             UiCancel(Say);
         }
 
-        //  部品 (押せる所・刷ったボタン)
         static void Hit(Transform parent, Vector2 c, Vector2 size, Action click, float z, Action<bool> hover = null, List<int> owner = null)
         {
             var ctx = new SettingsUI.BuildCtx(owner ?? slots, parent.gameObject.layer);
@@ -468,10 +438,6 @@ public static partial class TitleSystem
             h.Build(parent, ctx, size.x, out _).transform.localPosition = new Vector3(c.x, c.y, z);
         }
 
-        /// <summary>
-        /// 刷ったボタン。主のボタンは朱の版に紙の字・ほかは紙の版に墨の字。押せない時は薄い罫だけ。
-        /// 当てると版がずれて、下から 2 版目 (青) がのぞく
-        /// </summary>
         static void Button(Vector2 c, Vector2 size, string label, bool primary, Action click, TextAlignmentOptions align = TextAlignmentOptions.Center, Transform parent = null, List<int> owner = null)
         {
             parent ??= content;
@@ -496,7 +462,6 @@ public static partial class TitleSystem
             }, owner);
         }
 
-        //  届いた申し込みの札 (画面を閉じている時・上の真ん中)
         static void ShowSlip(TradeView t)
         {
             if (slip && slipId == t.Id) return;
@@ -531,7 +496,6 @@ public static partial class TitleSystem
             slipId = "";
         }
 
-        //  ロビーの左下の紙片 (押すと開く)
         static float placedAspect;
         static void UpdateTab()
         {
@@ -555,16 +519,11 @@ public static partial class TitleSystem
                 placedAspect = aspect;
                 placedLift = lift;
                 float half = cam.orthographicSize;
-                // 左下のホストの操作盤のボタン (≡) の右。部屋が消えるまでの帯が出ている間は、帯に重ならない高さへ上げる
                 tab.transform.localPosition = new Vector3(-half * aspect + 1.55f, -half + 0.32f + lift, -20f);
             }
         }
 
         static float placedLift, liftCheckAt, liftNow;
-        /// <summary>
-        /// 本編の「あと〇秒で部屋が消えます」の帯 (HudManager.LobbyTimerExtensionUI の下の物) が出ていれば、札を上げる量。
-        /// 帯の上の端より少し上に札が来るようにする。0.5 秒ごとに見る
-        /// </summary>
         static float TimerBarLift(HudManager hud)
         {
             if (Time.realtimeSinceStartup < liftCheckAt) return liftNow;
@@ -581,7 +540,6 @@ public static partial class TitleSystem
             if (top == float.MinValue) return liftNow;
             var cam = Camera.main;
             float bottom = cam ? -cam.orthographicSize + 0.32f : 0f;
-            // 札の下の端 (高さ 0.42 の半分) が帯の上の端より 0.12 上
             liftNow = Mathf.Max(0f, top + 0.12f + 0.21f - bottom);
             return liftNow;
         }
@@ -596,10 +554,6 @@ public static partial class TitleSystem
         }
     }
 
-    /// <summary>
-    /// 交換の画面を開いている間は、画面の外のボタン (ロビーの設定・チャット・地図など) に当たらないようにする。
-    /// ボタンの一覧から画面の外の物をその間だけ抜いて、判定の後に戻す
-    /// </summary>
     [HarmonyPatch(typeof(PassiveButtonManager), nameof(PassiveButtonManager.Update))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class TradeUiBlockPatch
@@ -625,7 +579,6 @@ public static partial class TitleSystem
             if (__instance.currentOver && !__instance.currentOver.transform.IsChildOf(ui)) __instance.HandleMouseOut();
         }
 
-        // 例外の時も必ず戻す (元の並びのまま)
         public static void Finalizer(PassiveButtonManager __instance)
         {
             if (taken.Count == 0) return;
@@ -641,7 +594,6 @@ public static partial class TitleSystem
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class TradeUiMovePatch
     {
-        // 交換の画面を開いている間は、キーで自分のキャラを動かさない
         public static bool Prefix() => !TradeUi.OpenRoot;
     }
 

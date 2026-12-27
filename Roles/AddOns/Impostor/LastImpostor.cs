@@ -34,7 +34,6 @@ namespace TownOfHostL.Roles.AddOns.Impostor
         public static void Add(byte id) => currentId = id;
         public static void SetKillCooldown(PlayerControl pc)
         {
-            // 「キルクールを変更する」を切った時は、役職のキルクールのままにする
             if (currentId == byte.MaxValue || !IsChangeKillCooldown.GetBool() || !CanChangeKillColldown(pc)) return;
             Main.AllPlayerKillCooldown[currentId] = KillCooldown.GetFloat();
         }
@@ -45,7 +44,6 @@ namespace TownOfHostL.Roles.AddOns.Impostor
             && pc.GetCustomRole()
             is not CustomRoles.CCRedLeader
             && ((pc.GetRoleClass() as TownOfHostL.Roles.Core.Interfaces.IImpostor)?.CanBeLastImpostor ?? true);
-            //and not CustomRoles.ONBigWerewolf;
 
         public static bool CanChangeKillColldown(PlayerControl pc)
             => pc.IsAlive()

@@ -7,7 +7,7 @@ namespace TownOfHostL.Patches.ISystemType;
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 public static class MushroomMixupSabotageSystemUpdateSystemPatch
 {
-    public static void Prefix([HarmonyArgument(1)] MessageReader msgReader, ref byte __state /* amount */)
+    public static void Prefix([HarmonyArgument(1)] MessageReader msgReader, ref byte __state )
     {
         byte amount;
         {
@@ -17,7 +17,7 @@ public static class MushroomMixupSabotageSystemUpdateSystemPatch
         }
         __state = amount;
     }
-    public static void Postfix(MushroomMixupSabotageSystem __instance, byte __state /* amount */)
+    public static void Postfix(MushroomMixupSabotageSystem __instance, byte __state )
     {
         var operation = (MushroomMixupSabotageSystem.Operation)__state;
         if (operation == MushroomMixupSabotageSystem.Operation.TriggerSabotage && AmongUsClient.Instance.AmHost)
@@ -26,24 +26,5 @@ public static class MushroomMixupSabotageSystemUpdateSystemPatch
         {
             __instance.currentSecondsUntilHeal = Options.FungleMushroomMixupDuration.GetFloat();
         }
-        // Desyncインポスター目線のプレイヤー名の表示/非表示を反映
-        //Utils.NotifyRoles(ForceLoop: true);
     }
 }
-//[HarmonyPatch(typeof(MushroomMixupSabotageSystem), nameof(MushroomMixupSabotageSystem.Deteriorate))]
-//public static class MushroomMixupSabotageSystemDeterioratePatch
-//{
-//    public static void Prefix(MushroomMixupSabotageSystem __instance, ref bool __state /* 本体処理前のIsActive */)
-//    {
-//        __state = __instance.IsActive;
-//    }
-//    public static void Postfix(MushroomMixupSabotageSystem __instance, bool __state)
-//    {
-//        // 本体処理でIsActiveが変わった場合
-//        if (__instance.IsActive != __state)
-//        {
-//            // Desyncインポスター目線のプレイヤー名の表示/非表示を反映
-//            Utils.NotifyRoles(ForceLoop: true);
-//        }
-//    }
-//}

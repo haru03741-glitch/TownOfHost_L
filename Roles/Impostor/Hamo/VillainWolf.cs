@@ -9,14 +9,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// ===== 悪役の狼 (VillainWolf) =====
 // From: TownOfHost_hamo
-// イントロ：この舞台の終幕を望みつ
-// 陣営：インポスター / 判定：インポスター
-//
-// ゲーム開始から設定ターン数経過 or 設定キル数到達のどちらか早い方まで、
-// 悪役の狼が行ったキルの死体にマークが付き、「悪役の狼生存中」の通知が定期的に流れる。
-// 条件達成で覚醒し、キルクールダウンが短縮される。設定次第で覚醒時に属性(AddOn)を1つ付与できる。
 public sealed class VillainWolf : PortedRole, IImpostor, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -61,7 +54,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         Instances.Clear();
     }
 
-    // 全プレイヤー総当たりの死体マーク判定から使うため、静的にインスタンスを引けるようにしておく。
     private static readonly Dictionary<byte, VillainWolf> Instances = new();
 
     static OptionItem OptionAwakenTurns;
@@ -103,7 +95,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         OptionAwakenedKillCooldown = FloatOptionItem.Create(RoleInfo, OptionName.VillainWolfAwakenedKillCooldown, new(0.5f, 60f, 0.5f), 22.5f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionGiveAttributeOnAwaken = BooleanOptionItem.Create(RoleInfo, OptionName.VillainWolfGiveAttributeOnAwaken, true, false);
-        // 付与する属性は、フォーチュナーと同じく一覧から選ぶ(複数選ぶと全部付く)
         OptionAttributeToGive = AssignOptionItem.Create(RoleInfo, OptionName.VillainWolfAttributeToGive, 0, false, OptionGiveAttributeOnAwaken, false, false, false, false, true, TownOfHostL.Roles.Crewmate.Fortuner.RemoveAddon);
     }
 
@@ -119,7 +110,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         SetProgress
     }
 
-    // キル成功後: 覚醒前ならキル数を加算し死体にマークを付ける
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -135,7 +125,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         CheckAwaken();
     }
 
-    // 会議終了 = 1ターン経過
     public override void AfterMeetingTasks()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -165,7 +154,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} が覚醒した (turns={TurnCount}, kills={KillCount})", "VillainWolf");
     }
 
-    // 覚醒前のみ、会議が始まったタイミングで「悪役の狼生存中」通知を全員に送る
     public override void OnStartMeeting()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -175,11 +163,6 @@ public sealed class VillainWolf : PortedRole, IImpostor, IKiller
         Utils.SendMessage(GetString("VillainWolfAliveNotice"));
     }
 
-    /// <summary>
-    /// 悪役の狼が殺した死体に、全員から見えるマークを付ける(ヴァルチャー等と同じCustomRoleManager.MarkOthers方式)。
-    /// 元は自役職限定のGetMarkでのみ実装されており、悪役の狼本人にしかマークが見えず
-    /// 「全員に表示する」という仕様を満たしていなかったため、こちらに置き換えた。
-    /// </summary>
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

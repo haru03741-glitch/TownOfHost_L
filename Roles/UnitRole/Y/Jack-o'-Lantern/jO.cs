@@ -17,7 +17,7 @@ public sealed class JO : RoleBase, IKiller
             CustomRoles.jO,
             () => RoleTypes.Shapeshifter,
             CustomRoleTypes.Madmate,
-            (int)Options.offsetId.UnitMix + 100,//使用しない
+            (int)Options.offsetId.UnitMix + 100,
             null,
             "オー",
             countType:CountTypes.Crew,
@@ -74,13 +74,11 @@ public sealed class JO : RoleBase, IKiller
     bool DidntDetectPlayer(byte playerId) => DidntDetectPlayers.Contains(playerId);
 
 
-    // 役職検知の押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
 
         var (killer, target) = info.AttemptTuple;
 
-        // 検知済みのプレイヤーなら省略
         if (DetectedPlayer(target.PlayerId)) return false;
         if (DidntDetectPlayer(target.PlayerId)) return false;
 
@@ -115,7 +113,6 @@ public sealed class JO : RoleBase, IKiller
 
     public override bool OnCheckShapeshift(PlayerControl target, ref bool animate)
     {
-        // 変身アニメーションを起こさない
         animate = false;
 
         var shapeshifting = !Is(target);
@@ -132,14 +129,12 @@ public sealed class JO : RoleBase, IKiller
             return false;
         }
 
-        // ジャックに送信する (送った相手にもう一度送っても回数は使わない)
         if (!SentPlayer.Add(target.PlayerId)) return false;
         
         sendRoleLimit--;
         Logger.Info($"{Player.GetNameWithRole()} : 役職送信→{target.GetNameWithRole()}/残り{sendRoleLimit}回", "jO");
 
         Utils.NotifyRoles(SpecifySeer: Player);
-        // ジャックが抜けた後は光らせない (null だと例外になる)
         if (jack != null)
         {
             jack.KillFlash();

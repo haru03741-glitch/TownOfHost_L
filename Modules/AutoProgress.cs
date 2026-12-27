@@ -5,11 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ホストが操作しなくても部屋が回るようにする 2 つの自動進行。
-/// ・結果画面から数秒でロビーへ戻る (「もう一度遊ぶ」を押す)
-/// ・ロビーで一定時間が経ち、人数が揃って落ち着いたら試合を始める
-/// </summary>
 /// <remarks>
 /// 結果画面の秒読みは EndlessHostRoles (Gurge44/EndlessHostRoles Patches/EndGameManagerPatch.cs AutoPlayAgain) を、
 /// NextGame の再試行と、開始前に人数と外見が落ち着くのを待つ条件は TownOfHost-hamo
@@ -51,8 +46,6 @@ public static class AutoProgress
             .SetGameMode(CustomGameMode.All);
     }
 
-    /// <summary>本編のかくれんぼの間も働く設定か (自動進行・部屋の作り直し・ロビーの放置の設定と、その子)</summary>
-    // ===== 結果画面からロビーへ =====
 
     const int MaxNextGameAttempts = 3;
     static int returnGeneration;
@@ -74,7 +67,6 @@ public static class AutoProgress
         if (generation != returnGeneration || manager == null || GameStates.IsLobby) { ClearText(); return; }
         if (countdownText == null)
         {
-            // 勝ち負けの大きな字と重ならないよう、下の説明の更に下に小さく出す
             var go = new GameObject("AutoReturnCountdown");
             go.transform.SetParent(manager.transform, false);
             go.transform.localPosition = new(0f, -0.9f, -10f);
@@ -94,11 +86,9 @@ public static class AutoProgress
         TryNextGame(manager, generation, 1);
     }
 
-    /// <summary>NextGame は遷移の途中だと例外を出すことがあるので、間を空けて数回やり直す</summary>
     static void TryNextGame(EndGameManager manager, int generation, int attempt)
     {
         if (generation != returnGeneration || !AmongUsClient.Instance.AmHost || GameStates.IsLobby || manager == null) return;
-        // 「もう一度遊ぶ」の本体は結果画面が持っている (シングルトンとしては登録されていない)
         var nav = manager.Navigation;
         if (nav == null) return;
         try
@@ -123,20 +113,15 @@ public static class AutoProgress
         countdownText = null;
     }
 
-    // ===== ロビーで自動スタート =====
-
-    /// <summary>人数が変わってから、この秒数は始めない (入ってきた人の準備を待つ)</summary>
     const float JoinSettleSeconds = 5f;
     static float lobbyTimer;
     static int lastPlayerCount;
     static int lastGameId;
     static float countChangedAt;
 
-    /// <summary>ロビーにいる時間 (秒)。表示用</summary>
     public static float LobbySeconds => lobbyTimer;
     static float lastLimit = -1f;
 
-    /// <summary>自動スタートまでの残りの秒 (秒読みの間は秒読みの残り)。自動スタートが OFF なら null (ホストだけ)</summary>
     public static float? AutoStartRemaining
     {
         get
@@ -148,10 +133,6 @@ public static class AutoProgress
         }
     }
 
-    /// <summary>
-    /// 開始ボタンの時間の下に出す、自動スタートまでの残り (ホストだけ)。自動スタートが OFF・秒読み中なら null。
-    /// 人数が足りない間は、あと何人で始まるかを出す
-    /// </summary>
     public static string AutoStartLine()
     {
         if (AutoStart == null || !AutoStart.GetBool() || lastLimit < 0f) return null;
@@ -162,8 +143,6 @@ public static class AutoProgress
         return string.Format(GetString("AutoStart.Remaining"), $"{left / 60:00}:{left % 60:00}");
     }
 
-    // ロビーへ入るたびに数え直す。開始ボタンやコマンドで始めた試合はカウントを 0 に戻さないので、
-    // 前のロビーの時間が残り、試合からロビーへ戻ってすぐに自動スタートが掛かってしまう
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     static class LobbyStartPatch
     {
@@ -181,7 +160,6 @@ public static class AutoProgress
         public static void Postfix()
         {
             if (!AmongUsClient.Instance.AmHost) return;
-            // 部屋が変わったら数え直す (前の部屋の時間が残ると、作り直した直後に始まってしまう)
             var gameId = AmongUsClient.Instance.GameId;
             if (gameId != lastGameId)
             {
@@ -214,8 +192,6 @@ public static class AutoProgress
             Logger.Info($"ロビーで {limit} 秒経ち {count} 人が揃ったので始める", "AutoStart");
             if (!GameStartManager.InstanceExists) return;
             var gsm = GameStartManager.Instance;
-            // 秒読みへ直接入るので、開始ボタンと同じ準備 (止める検査・ランダムマップ・マップ投票・試合の設定) をここで通す。
-            // かくれんぼの間は TOHL の開始の準備を通さない (本編の開始ボタンと同じく、そのまま秒読みへ)
             if (!hns && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
             gsm.countDownTimer = 5f;
             gsm.startState = GameStartManager.StartingStates.Countdown;
@@ -223,11 +199,7 @@ public static class AutoProgress
         }
     }
 
-    // ===== 自動スタートの秒読みを、人が抜けても止めない =====
-    // 本編は秒読みの間に人が抜けると秒読みを取り消す。自動スタートで始めた秒読みだけ、人数が最少に足りている間は続ける。
-    // ホストが自分で取り消した時 (取り消しのボタン・/cancel など) は止める: 止めないのは人の出入りと GameStartManager の毎フレームの中から呼ばれた時だけ
 
-    /// <summary>自動スタートで始めた秒読みの最中か</summary>
     static bool autoCountdown;
     static bool inLeaveOrUpdate;
 
@@ -260,7 +232,6 @@ public static class AutoProgress
             int alive = 0;
             foreach (var pc in PlayerControl.AllPlayerControls)
                 if (pc && pc.Data != null && !pc.Data.Disconnected) alive++;
-            // 抜けた人をまだ数えている事があるので 1 人引いて見る
             if (alive - 1 < AutoStartMinPlayers.GetInt())
             {
                 autoCountdown = false;

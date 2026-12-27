@@ -8,18 +8,10 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.SpawnEditor;
 
-/// <summary>
-/// カスタムスポーンのピンを立てられる所を、実際のマップの当たりから覚える。
-/// 地図の絵だけでは置物 (机・箱など) の上や、床はあっても入れない所 (エアシップの薄い色の所など) が分からないので、
-/// マップに入った時に一度だけ、地図の絵の点ごとに「立てるか」を当たりで調べ、さらに入れる所 (タスクの機械・ベント・はしご・自分の居場所)
-/// から歩いてつながる所だけを残す。結果は TOHL_DATA に置き、次からはピンの画面とスポーンの両方で使う
-/// </summary>
 internal static class SpawnMask
 {
     const int Step = 2;
-    // 1 フレームで調べる数 (重くしない)
     const int PerFrame = 800;
-    // 保存の形を変えたら上げる (古いのは調べ直す)
     const int Version = 2;
 
     sealed class Learned
@@ -74,18 +66,16 @@ internal static class SpawnMask
     public static bool Has(int id) => Get(id) != null;
     public static bool HasCurrent => Has(TohlSpawnEditor.ToStorageMapId((int)GameMap.Current));
 
-    /// <summary>地図の絵の点 (左上から) が、覚えた立てる所に入っているか。まだ覚えていなければ true</summary>
     public static bool Allows(int id, int px, int py)
     {
         var l = Get(id);
         return l == null || l.At(px, py);
     }
 
-    /// <summary>今のマップの船の座標が、覚えた立てる所に入っているか (スポーンの時に使う)。まだ覚えていなければ true</summary>
     public static bool AllowsShip(Vector2 pos)
     {
         int mapId = (int)GameMap.Current;
-        if (mapId == 3) pos.x = -pos.x; // 逆スケルドはスケルドを左右に返した物
+        if (mapId == 3) pos.x = -pos.x;
         int id = TohlSpawnEditor.ToStorageMapId(mapId);
         var s = SheetOf(id);
         if (s == null || Get(id) == null) return true;
@@ -93,10 +83,6 @@ internal static class SpawnMask
         return Allows(id, Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y));
     }
 
-    /// <summary>
-    /// 覚えた「歩いて行ける所」の中で、pos に一番近く、周りにも少し余裕がある所を探す (物理の当たりは使わず表を引くだけなので軽い)。
-    /// pos 自身がそうなら pos のまま。まだ覚えていない・近くに無い時は false
-    /// </summary>
     public static bool TryNearest(Vector2 pos, float maxDist, out Vector2 result, Func<Vector2, bool> accept = null)
     {
         result = pos;
@@ -110,7 +96,6 @@ internal static class SpawnMask
         var pp = s.ToPixel(q.x, q.y);
         int sx = Mathf.FloorToInt(pp.x) / Step, sy = Mathf.FloorToInt(pp.y) / Step;
         bool Cell(int x, int y) => x >= 0 && y >= 0 && x < l.Cols && y < l.Rows && l.Cells[y * l.Cols + x];
-        // 周り 2 マス (体の幅くらい) も全部行ける所か
         bool Roomy(int x, int y)
         {
             for (int dy = -2; dy <= 2; dy++)
@@ -127,7 +112,6 @@ internal static class SpawnMask
         float cell = Mathf.Min(Mathf.Abs(s.Ax), Mathf.Abs(s.Ay)) * Step;
         int maxR = Mathf.CeilToInt(maxDist / cell);
         int tries = 0;
-        // 内側の輪から順に (近い所から) 見る
         for (int r = 1; r <= maxR; r++)
         {
             for (int dy = -r; dy <= r; dy++)
@@ -138,7 +122,6 @@ internal static class SpawnMask
                     int x = sx + dx, y = sy + dy;
                     if (!Roomy(x, y)) continue;
                     var cand = ShipOf(x, y);
-                    // 壁越しの所は数回まで断って、同じ側の所を探す
                     if (accept != null && tries < 24 && !accept(cand)) { tries++; continue; }
                     result = cand;
                     return true;
@@ -148,12 +131,11 @@ internal static class SpawnMask
         return false;
     }
 
-    /// <summary>今のマップをまだ覚えていなければ調べ始める (force で調べ直す)</summary>
     public static bool ScanIfNeeded(bool force = false)
     {
         if (scanning || !ShipStatus.Instance) return false;
         int mapId = (int)GameMap.Current;
-        if (mapId == 3) return false; // 逆スケルドの当たりは左右が返っているので、スケルドで覚える
+        if (mapId == 3) return false;
         var s = SheetOf(mapId);
         if (s == null || !SpawnPinEditor.Load(s)) return false;
         if (!force && Has(mapId)) return false;
@@ -165,7 +147,6 @@ internal static class SpawnMask
     static IEnumerator Scan(SpawnPinEditor.MapSheet s, int mapId)
     {
         var ship = ShipStatus.Instance;
-        // 入った直後は物が揃っていないので少し待つ
         float until = Time.realtimeSinceStartup + 2f;
         while (Time.realtimeSinceStartup < until) yield return null;
 
@@ -177,7 +158,6 @@ internal static class SpawnMask
             for (int cx = 0; cx < cols; cx++)
             {
                 int px = Mathf.Min(cx * Step + Step / 2, s.W - 1), py = Mathf.Min(cy * Step + Step / 2, s.H - 1);
-                // 地図の絵で床の色でない廊下・外なども、つながりを辿るために調べる
                 var pos = s.ToShip(px + 0.5f, py + 0.5f);
                 if (TohlSpawnEditor.CanStand(pos)) { stand[cy * cols + cx] = true; standCount++; }
                 if (++done % PerFrame == 0)
@@ -188,13 +168,10 @@ internal static class SpawnMask
             }
         }
 
-        // 入れる所から歩いてつながる所だけを残す (壁の向こうの閉じた所・置物に囲まれた所を外す)
         var seeds = new List<Vector2>();
         if (PlayerControl.LocalPlayer) seeds.Add(PlayerControl.LocalPlayer.GetTruePosition() + new Vector2(0f, 0.3636f));
         foreach (var v in ship.AllVents) if (v) seeds.Add(v.transform.position);
-        // タスクの機械は壁に埋まっている物が多く、近くの「壁と壁の間のすき間」を種にしてしまうので使わない
         foreach (var l in UnityEngine.Object.FindObjectsOfType<Ladder>()) if (l) seeds.Add(l.transform.position);
-        // 部屋ごとのスポーンの位置 (入れる所として選んである)
         try { seeds.AddRange(RandomSpawn.ForMap((MapNames)mapId).Positions.Values); } catch { }
 
         var reached = new bool[cols * rows];
@@ -233,7 +210,6 @@ internal static class SpawnMask
             Try(x + 1, y); Try(x - 1, y); Try(x, y + 1); Try(x, y - 1);
         }
 
-        // 種が取れずにほとんどつながらなかった時は、つながりで削らない (何も無いよりよい)
         if (reachedCount < standCount / 5)
         {
             Logger.Warn($"つながる所が少なすぎるので立てる所をそのまま使う: map={mapId} {reachedCount}/{standCount}", nameof(SpawnMask));
@@ -255,7 +231,6 @@ internal static class SpawnMask
                 bw.Write(bytes);
             }
             cache[mapId] = new Learned { Cols = cols, Rows = rows, Cells = reached };
-            // 古い形の覚え書きは要らないので消す
             for (int v = 1; v < Version; v++)
                 try { File.Delete($"./TOHL_DATA/SpawnMask_v{v}_{mapId}.bin"); } catch { }
             missing.Remove(mapId);
@@ -264,7 +239,6 @@ internal static class SpawnMask
         catch (Exception ex) { Logger.Exception(ex, nameof(SpawnMask)); }
     }
 
-    // マップに入った時 (試合・フリープレイ) に、まだ覚えていなければ調べる
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class ShipStartPatch

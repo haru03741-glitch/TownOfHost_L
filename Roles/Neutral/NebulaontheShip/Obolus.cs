@@ -64,7 +64,6 @@ public sealed class Obolus : PortedRole, ILNKiller, IAdditionalWinner
     bool KilledOnThisTurn;
     bool IKiller.CanKill => !KilledOnThisTurn;
 
-    // 追加: ターゲット役職ごとの「このキルで勝利可能」トグル
     public static Dictionary<CustomRoles, OptionItem> ExtraWinKillTargetOptions = new();
 
     private static void SetupOptionItem()
@@ -86,7 +85,6 @@ public sealed class Obolus : PortedRole, ILNKiller, IAdditionalWinner
         RoleAddAddons.Create(RoleInfo);
     }
 
-    // 追加: 役職ごとの勝利対象トグルをまとめて生成
     private static void SetUpExtraWinKillTargetOptions(int idOffset)
     {
         foreach (var role in CustomRolesHelper.AllStandardRoles.Where(x => x.IsNeutralKiller() && x != CustomRoles.Obolus))
@@ -158,7 +156,6 @@ public sealed class Obolus : PortedRole, ILNKiller, IAdditionalWinner
         {
             if (target.IsAlive())
             {
-                //脳筋だけどこれで（）
                 KilledOnThisTurn = false;
             }
         }, Main.LagTime, "", true);
@@ -182,7 +179,6 @@ public sealed class Obolus : PortedRole, ILNKiller, IAdditionalWinner
     public override string GetProgressText(bool comms = false)
     {
         var text = Utils.ColorString(KillCount > 0 ? Color.yellow : Color.gray, $"({KillCount})");
-        // キルを封印している間は、あと何日でキルできるかを出す(出ていないと、なぜキルできないのか分からなかった)
         var lockLeft = OptionKillLockTurn.GetInt() - Daycount + 1;
         if (lockLeft > 0) text += Utils.ColorString(Color.gray, $" {string.Format(GetString("Obolus.Locked"), lockLeft)}");
         return text;

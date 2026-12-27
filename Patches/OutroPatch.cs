@@ -40,7 +40,6 @@ class EndGamePatch
             Main.ShowChangeMainRole.Clear();
             Modules.MessageStyle.KeepTasks();
 
-            // 記録の例外で、下の勝者の組み立てと設定・送信器の戻しを飛ばさない (飛ぶとロビーに試合の設定が残る)
             static void Record(Action action, string tag)
             {
                 try { action(); }
@@ -81,13 +80,11 @@ class EndGamePatch
         {
             Logger.Error($"EndGamePatch.Postfix で例外: {ex.Message}", "EndGamePatch");
             Logger.Exception(ex, "EndGamePatch");
-            // 途中で失敗しても、試合の設定・役職ごとの設定の送信器・役職インスタンスを次の試合やロビーに残さない
             if (AmongUsClient.Instance.AmHost) RoomOptions.Exit("試合の終わり (例外の後)");
             try { CustomRoleManager.Dispose(); }
             catch (Exception e) { Logger.Exception(e, "EndGamePatch.Dispose"); }
         }
     }
-    /// <summary>結果画面に★を付ける勝者 (勝者の記録から、勝てない人と観戦者を除いた物)</summary>
     public static List<PlayerControl> ResolveWinners()
     {
         var winner = new List<PlayerControl>();
@@ -127,9 +124,9 @@ class SetEverythingUpPatch
             if (!Main.playerVersion.ContainsKey(0) && !Modules.Net.ModClientSync.EndReady) return;
 
             var WinnerTextObject = UnityEngine.Object.Instantiate(__instance.WinText.gameObject);
-            WinnerTextObject.transform.position = new(__instance.WinText.transform.position.x/* + 2.4f*/, __instance.WinText.transform.position.y - 0.5f, __instance.WinText.transform.position.z);
+            WinnerTextObject.transform.position = new(__instance.WinText.transform.position.x, __instance.WinText.transform.position.y - 0.5f, __instance.WinText.transform.position.z);
             WinnerTextObject.transform.localScale = new(0.6f, 0.6f, 0.6f);
-            var WinnerText = WinnerTextObject.GetComponent<TMPro.TextMeshPro>(); //WinTextと同じ型のコンポーネントを取得
+            var WinnerText = WinnerTextObject.GetComponent<TMPro.TextMeshPro>();
             WinnerText.fontSizeMin = 3f;
             WinnerText.text = "";
 
@@ -200,7 +197,6 @@ class SetEverythingUpPatch
             }
             LastWinsText = WinnerText.text;
             LastWinsText = LastWinsText.RemoveHtmlTags();
-            // 送る文は今のうちに作っておき、画像ができてから (作らない時はすぐ) 送る
             if (AmongUsClient.Instance.AmHost)
             {
                 var toWebhook = Modules.DiscordWebhook.PrepareResult();
@@ -211,8 +207,6 @@ class SetEverythingUpPatch
                     toVcBot?.Invoke(image);
                 });
             }
-
-            ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
             var Pos = Camera.main?.ViewportToWorldPoint(new Vector3(0f, 1f, Camera.main.nearClipPlane)) ?? Vector3.zero;
 

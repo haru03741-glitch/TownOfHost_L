@@ -12,8 +12,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// 宝探し: マップに隠れた宝を探して、決めた数を集める (キルはできない)。ファントムのボタンを押すと、宝の方向の矢印が少しの間だけ名前の下に出る。
-// 宝に近づくと、自分の画面にだけ宝箱が見え、そばに立っていると掘り出せる。
 public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAdditionalWinner, ISoloWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -72,7 +70,6 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
             .SetValueFormat(OptionFormat.Pieces);
         OptionAtOnce = IntegerOptionItem.Create(RoleInfo, OptionName.TreasureHunterAtOnce, new(1, 5, 1), 1, false).KeepRule()
             .SetValueFormat(OptionFormat.Pieces);
-        // 0 = いくつでも
         OptionPerTurn = IntegerOptionItem.Create(RoleInfo, OptionName.TreasureHunterPerTurn, new(0, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Pieces)
             .SetZeroNotation(OptionZeroNotation.Infinity);
@@ -82,14 +79,12 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
             .SetValueFormat(OptionFormat.Seconds);
         OptionArrowTime = FloatOptionItem.Create(RoleInfo, OptionName.TreasureHunterArrowTime, new(0.5f, 30f, 0.5f), 1.5f, false)
             .SetValueFormat(OptionFormat.Seconds);
-        // 0 = 何回でも
         OptionArrowUses = IntegerOptionItem.Create(RoleInfo, OptionName.TreasureHunterArrowUses, new(0, 30, 1), 0, false)
             .SetValueFormat(OptionFormat.Times)
             .SetZeroNotation(OptionZeroNotation.Infinity);
         OptionArrowTarget = StringOptionItem.Create(RoleInfo, OptionName.TreasureHunterArrowTarget, ArrowTargets, 0, false);
         OptionArrowExtra = StringOptionItem.Create(RoleInfo, OptionName.TreasureHunterArrowExtra, ArrowExtras, 0, false);
 
-        // 0 = 見えない
         OptionSeeRange = FloatOptionItem.Create(RoleInfo, OptionName.TreasureHunterSeeRange, new(0f, 20f, 0.5f), 3f, false)
             .SetValueFormat(OptionFormat.Multiplier)
             .SetZeroNotation(OptionZeroNotation.Off);
@@ -109,14 +104,11 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
     {
         public bool Active;
         public Vector2 Position;
-        /// <summary>そばに立っている秒数</summary>
         public float Digging;
-        /// <summary>本人の画面の宝箱。初めて見える時まで出さない (CNO は部屋全体で数に限りがある)</summary>
         public OwnerMark Mark;
         public bool Shown;
     }
 
-    // 次の宝は、自分とほかの宝からこれより離れた所に出す
     private const float MinGap = 8f;
     private const float RefillGap = 1f;
     private static readonly string Chest = new VectorArt()
@@ -133,7 +125,6 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
 
     private bool TurnFull => OptionPerTurn.GetInt() > 0 && foundThisTurn >= OptionPerTurn.GetInt();
 
-    /// <summary>空いた枠に宝を隠す。集める残りと、このターンに見つけられる残りより多くは出さない</summary>
     private void Refill()
     {
         if (Time.time < nextRefillAt) return;
@@ -168,10 +159,8 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
             fresh = pool;
         }
         var far = fresh.Where(p => Gap(p) >= MinGap).ToList();
-        // 離れた所が無い時は、残りで一番遠い所
         var raw = far.Count > 0 ? far[IRandom.Instance.Next(far.Count)] : fresh.OrderByDescending(Gap).First();
         usedSpots.Add(raw);
-        // 壁や物に重なる所なら、歩いて行ける所へずらす。無ければこの場所は使わず、次の見直しで選び直す
         return TohlSpawnEditor.TrySnap(raw, out spot);
     }
 
@@ -185,7 +174,6 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
     private void UpdateMark(Slot slot, float distance)
     {
         var range = OptionSeeRange.GetFloat();
-        // 境目で出たり消えたりしないよう、消す方を少し遠くする
         bool show = range > 0f && distance <= (slot.Shown ? range + 0.5f : range);
         if (!show) { Hide(slot); return; }
         slot.Mark ??= new OwnerMark(Chest);
@@ -296,14 +284,12 @@ public sealed class TreasureHunter : RoleBase, IKiller, IUsePhantomButton, IAddi
             arrows.Add(t.Position);
             GetArrow.Add(Player.PlayerId, t.Position);
         }
-        // 距離と部屋は、一番近い宝の分を押した時の値で出す
         arrowExtra = OptionArrowExtra.GetValue() switch
         {
             ExtraDistance => string.Format(GetString("TreasureHunterDistance"), Mathf.RoundToInt(Vector2.Distance(me, targets[0].Position))),
             ExtraRoom => targets[0].Position.GetShipRoomName(),
             _ => "",
         };
-        // 向きが決まる前の「・」(すぐそばの印) を見せないよう、先に向きを出してから名前を送る
         GetArrow.OnFixedUpdate(Player);
         Utils.NotifyRoles(SpecifySeer: Player);
         int serial = ++arrowSerial;

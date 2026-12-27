@@ -20,7 +20,6 @@ namespace TownOfHostL
         public static void StartPostfix(MainMenuManager __instance)
         {
             SimpleButton.SetBase(__instance.quitButton);
-            // 上に横長の 1 つ、下に 2 つ。名前の下に、押すと何があるかを小さく書く
             if (SimpleButton.IsNullOrDestroyed(siteButton))
                 siteButton = CreateCard("SiteButton", -1, 0, new(38, 118, 88, byte.MaxValue), () => Application.OpenURL("https://toh-l.nkzk.win"), Translator.GetString("Home.Site"), "Home.SiteInfo");
             if (SimpleButton.IsNullOrDestroyed(discordButton))
@@ -28,7 +27,6 @@ namespace TownOfHostL
             if (SimpleButton.IsNullOrDestroyed(gitHubButton))
                 gitHubButton = CreateCard("GitHubButton", 1, 1, new(82, 86, 96, byte.MaxValue), () => Application.OpenURL("https://github.com/haru03741-glitch/TownOfHost_L"), "GitHub", "Home.GitHubInfo");
 
-            // 更新のボタン: ロゴの下のあいさつの場所に、角の丸い緑の帯で出す (出ている間は、あいさつを隠す)
             if (SimpleButton.IsNullOrDestroyed(UpdateButton))
             {
                 UpdateButton = CreateButton(
@@ -43,7 +41,6 @@ namespace TownOfHostL
                     },
                     "",
                     isActive: false);
-                // 元のボタンの絵は中が透けた枠なので、中まで塗った角の丸い絵に替える
                 var fill = RoundedSprite();
                 UpdateButton.NormalSprite.sprite = fill;
                 UpdateButton.HoverSprite.sprite = fill;
@@ -62,7 +59,6 @@ namespace TownOfHostL
         private const float CardW = 2.75f, CardH = 0.6f;
         private static SimpleButton CreateCard(string name, int column, int row, Color32 color, Action action, string label, string info, bool isActive = true)
         {
-            // column が -1 なら 2 列ぶんの幅
             float w = column < 0 ? CardW * 2f + 0.18f : CardW, x = column < 0 ? 0f : (column - 0.5f) * 2.45f;
             var button = CreateButton(name, new(-0.02f + x, -1.47f - row * 0.58f, 0.5f),
                 color, Color32.Lerp(color, new Color32(255, 255, 255, byte.MaxValue), 0.25f), action,
@@ -78,7 +74,6 @@ namespace TownOfHostL
         }
 
         private static Sprite roundedSprite;
-        /// <summary>中まで白く塗った角の丸い四角 (9 分割で伸ばせる)。色はボタンの色で付く</summary>
         private static Sprite RoundedSprite()
         {
             if (roundedSprite != null) return roundedSprite;
@@ -99,13 +94,6 @@ namespace TownOfHostL
             return roundedSprite;
         }
 
-        /// <summary>TOHロゴの子としてボタンを生成</summary>
-        /// <param name="name">オブジェクト名</param>
-        /// <param name="normalColor">普段のボタンの色</param>
-        /// <param name="hoverColor">マウスが乗っているときのボタンの色</param>
-        /// <param name="action">押したときに発火するアクション</param>
-        /// <param name="label">ボタンのテキスト</param>
-        /// <param name="scale">ボタンのサイズ 変更しないなら不要</param>
         private static SimpleButton CreateButton(
                     string name,
                     Vector3 localPosition,
@@ -122,7 +110,6 @@ namespace TownOfHostL
             return button;
         }
 
-        // プレイメニュー，アカウントメニュー，クレジット画面，報酬のコードの画面が開かれたらロゴとボタンを消す
         [HarmonyPatch(nameof(MainMenuManager.OpenGameModeMenu))]
         [HarmonyPatch(nameof(MainMenuManager.OpenOnlineMenu))]
         [HarmonyPatch(nameof(MainMenuManager.ClickBackOnline))]

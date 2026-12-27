@@ -9,18 +9,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 配信 (OBS) に出す字を、項目ごとに 1 つずつテキストファイルへ書く。OBS の「テキスト (GDI+)」の「ファイルから読み取り」で
-/// 出したいファイルだけを選べば、項目ごとに別々の場所・大きさ・色で出せる。
-/// ・/obs で ON と OFF を切り替える (ホストでなくても使える)。ON の間だけ TOHL_DATA/OBS があり、そこへ書く
-/// ・字が変わった時だけ書く (0.5 秒ごとに見る)。出せない時 (メニューにいる・ホストでない時のタイマーなど) は空にする
-/// </summary>
 public static class ObsOutput
 {
     private const string Tag = "ObsOutput";
     static string Dir => Path.Combine(Environment.CurrentDirectory, "TOHL_DATA", "OBS");
 
-    /// <summary>ファイルの名前 → 中身を作る関数 (並びは まとめ.txt の行の順)</summary>
     static readonly (string file, string label, Func<string> value)[] Items =
     {
         ("部屋コード.txt", "部屋コード", RoomCode),
@@ -86,7 +79,6 @@ public static class ObsOutput
 
     static string State()
     {
-        // 結果の画面の間は GameState が Ended になる (部屋にはまだいる)
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmConnected && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Ended) return "結果";
         if (!InRoom) return "メニュー";
         if (InLobby) return "ロビー";
@@ -121,12 +113,10 @@ public static class ObsOutput
     static string Host()
     {
         if (!InRoom) return "";
-        // 試合中の Data.PlayerName は役職名などを足した表示になっているので、素の名前 (GetPlainName) を使う
         try
         {
             var host = AmongUsClient.Instance.GetHost();
             var name = host?.Character != null ? host.Character.GetPlainName() : null;
-            // 客から見た TOHL のホストの名前は、1 行目がモードなどの行・2 行目が名前 (本編のホストは 1 行)
             var lines = DevTag.Strip(name ?? host?.PlayerName ?? "").Replace("\r", "").Split('\n');
             return (lines.Length >= 2 ? lines[1] : lines[0]).RemoveHtmlTags().Trim();
         }
@@ -142,7 +132,6 @@ public static class ObsOutput
 
     static void Tick()
     {
-        // 試合の始まりを覚える (試合時間)
         if (InGame) { if (gameStartedAt < 0f) gameStartedAt = Time.realtimeSinceStartup; }
         else gameStartedAt = -1f;
 
@@ -159,7 +148,6 @@ public static class ObsOutput
         Write("まとめ.txt", all.ToString().TrimEnd());
     }
 
-    /// <summary>ブラウザ用のページ (/room) に渡す中身。項目の名前と字の組を並びのまま (メインスレッドで呼ぶ)</summary>
     public static string InfoJson()
     {
         var items = new System.Text.Json.Nodes.JsonArray();
@@ -183,14 +171,12 @@ public static class ObsOutput
         }
         catch (Exception e)
         {
-            // OBS が読んでいる途中などで書けない時は、次の回に書き直す (記録は 1 回だけ)
             written.Remove(file);
             if (!warned) Logger.Warn($"OBS の字を書けない: {e.Message}", Tag);
             warned = true;
         }
     }
 
-    /// <summary>/obs: ON と OFF を切り替える (打った本人の画面だけ)</summary>
     public static void Command(ChatCommandContext c)
     {
         var arg = c.Arg(1).ToLowerInvariant();

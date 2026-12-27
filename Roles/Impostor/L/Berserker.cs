@@ -71,7 +71,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     private const float ChillLinger = 2f;
 
     private bool rampaging;
-    // 暴走が終わる時刻 (Time.realtimeSinceStartup)。鬼の体を付け終えてから数え始める
     private float endAt = float.PositiveInfinity;
     private float lastKillAt = float.NegativeInfinity;
     private int lastShownSeconds = -1;
@@ -79,13 +78,11 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     private bool chilling;
     private float chillUntil = float.PositiveInfinity;
     private int rampageKills;
-    // 忘我か (仲間もキルできる)
     private bool trance;
     // 忘我の見え方を送る予約。キルの 0.5 秒後の暗転対策が仲間を本来の役職で送り直すので、それより後
     // (キルの後の鬼の体の付け直しの窓が明けた所) で送る
     private bool tranceSendPending;
     private const float TranceSendDelay = 1.5f;
-    // 忘我で見え方を替えた仲間と、替える前の見え方 (自分の画面で)
     private readonly Dictionary<byte, RoleTypes> tranceViews = new();
 
     private static void SetupOptionItem()
@@ -103,7 +100,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         OptionRampageVision = FloatOptionItem.Create(RoleInfo, OptionName.BerserkerRampageVision, new(0.25f, 5f, 0.25f), 2f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionCanCalmDown = BooleanOptionItem.Create(RoleInfo, OptionName.BerserkerCanCalmDown, true, false);
-        // 0 で忘我にならない
         OptionKillsForTrance = IntegerOptionItem.Create(RoleInfo, OptionName.BerserkerKillsForTrance, new(0, 5, 1), 2, false)
             .SetValueFormat(OptionFormat.Players);
     }
@@ -114,8 +110,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     public override void Add() => Holdings.Subscribe(CustomRoleManager.LowerOthers, GetLowerTextOthers);
     public override void OnDestroy()
     {
-        // 暴走の途中で役職が替わった時に、鬼の体・見え方・加速を残さない (試合の終わりの後始末では送らない)
-        // クールは新しい役職を付ける側が決めるので、ここでは送らない (同じ相手へクールの電文を重ねない)
         if (rampaging && GameStates.IsInTask && !GameEndChecker.EndingStarted) EndRampage(release: true, restartCooldowns: false);
     }
 
@@ -124,13 +118,10 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     public override void ApplyGameOptions(IGameOptions opt)
     {
         AURoleOptions.PhantomCooldown = cooldown;
-        // ボタンはワンクリックで本当には消えない。取り消した時に本人の画面が早く戻るよう、消えている長さを短くする
         AURoleOptions.PhantomDuration = 1f;
         if (rampaging) opt.SetFloat(FloatOptionNames.ImpostorLightMod, rampageVision);
     }
 
-    // 暴走の間に押すと鎮静化する (変身中と窓の間は何もしない)。
-    // ボタンを戻す SetRole は鬼の体を外すので送らない。ボタンのクールは暴走が終わった時に始め直す
     void IUsePhantomButton.OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
         AdjustKillCooldown = false;
@@ -143,9 +134,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
                 Logger.Info($"鎮静化: {Player.GetNameWithRole()}", nameof(Berserker));
                 EndRampage(release: true);
             }
-            // 鎮静化しない押し (鎮静化できない設定・暴走の始めの窓の間) は何も返さないと、押した本人の画面が消える途中で止まり、
-            // ボタンが「出現する」のまま暴走中のキルもできなくなる (2026-12-08 実機で確認)。役職を送り直すと鬼の体が外れるので、
-            // 本人の画面だけで消えて戻す
             else PlayerControlCheckVanishPatch.CancelVanishForSelf(Player);
             return;
         }
@@ -163,7 +151,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         Logger.Info($"暴走: {Player.GetNameWithRole()}", nameof(Berserker));
     }
 
-    // 鬼の体を付けた窓の後 (暴走の始め・キルの後の付け直し)。窓で SetRole を送り直したので、キルクールを付け直す
     private void OnApplied()
     {
         if (!rampaging || !Player.IsAlive()) return;
@@ -215,7 +202,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         if (sent) Revive.BeginSettling();
     }
 
-    // 忘我の見え方を戻す。窓の間は送れないので、窓が明けてから (OnFixedUpdate) 戻す
     private void RestoreTranceViews()
     {
         if (tranceViews.Count == 0) return;
@@ -254,7 +240,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    /// <param name="restartCooldowns">false なら、キルと能力のクールを始め直さない (役職が替わる時は、新しい役職を付ける側が決める)</param>
     private void EndRampage(bool release, bool restartCooldowns = true)
     {
         if (!rampaging) return;
@@ -274,7 +259,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
             if (restartCooldowns && !GameStates.IsMeeting && release)
             {
                 Player.SetKillCooldown();
-                // 鬼の体を外す SetRole ではボタンのクールが始まらない (終えてすぐまた暴走できてしまう) ので、ここで始め直す
                 Player.RpcResetAbilityCooldown(sync: true);
             }
         }
@@ -285,7 +269,6 @@ public sealed class Berserker : RoleBase, IImpostor, IUsePhantomButton, ITeammat
     public override void OnStartMeeting()
     {
         EndRampage(release: true);
-        // 会議の前に戻せなかった (窓の間だった) 見え方は、会議の後の配り直しが表から引くので、表だけ戻しておく
         foreach (var (id, role) in tranceViews)
         {
             var pc = Utils.GetPlayerById(id);

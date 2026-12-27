@@ -9,8 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// サクリファイサー: 会議で自投票すると (1 回だけ)、自分のキルクールが延び、仲間のインポスターのキルクールが短くなる (下限まで)。
-// 設定で、使った後はベント・サボタージュを使えなくなる。
 public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -50,7 +48,6 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
     private bool used;
     private float selfExtend;
 
-    // 犠牲で短くなったキルクール (インポスターごと。何人かのサクリファイサーが使えば重なる)
     private static readonly Dictionary<byte, float> Reductions = new();
     [GameModuleInitializer]
     public static void Init() => Reductions.Clear();
@@ -71,7 +68,6 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
     public bool CanUseImpostorVentButton() => !(used && OptionBlockVent.GetBool());
     public bool CanUseSabotageButton() => !(used && OptionBlockSabotage.GetBool());
 
-    /// <summary>犠牲を受けたインポスターのキルクールを短くする (ResetKillCooldown から呼ぶ)。下限より短い時はそのまま</summary>
     public static void AdjustKillCooldown(PlayerControl player)
     {
         if (player == null || !Reductions.TryGetValue(player.PlayerId, out var dec)) return;
@@ -88,7 +84,6 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
     {
         if (!Is(voter) || votedForId != Player.PlayerId || !CanUseAbility()) return true;
         Sacrifice();
-        // 自投票は能力に使ったので取り消し、もう一度投票できるようにする
         return false;
     }
 

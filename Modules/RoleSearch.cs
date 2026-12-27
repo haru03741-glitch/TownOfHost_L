@@ -7,18 +7,10 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 役職を名前で引く時の、名前の揃え方と別名 (よみ・略称・当て字) の一覧。
-/// /h r・/r・/sr・推測 (/bt) など、役職名を打つ所はすべて ChatCommands.FindRoles からここを通る
-/// </summary>
 public static class RoleSearch
 {
     private static readonly Regex Tag = new("<[^>]*>", RegexOptions.Compiled);
 
-    /// <summary>
-    /// 比べるための形に揃える。色などのタグを外し、全角/半角・大文字/小文字・ひらがな/カタカナ・ヴ/バ行をまとめ、
-    /// 長音・空白・記号を落とす (「すないぱー」「ｽﾅｲﾊﾟｰ」「スナイパ」→ スナイパ)
-    /// </summary>
     public static string Normalize(string text)
     {
         if (string.IsNullOrEmpty(text)) return "";
@@ -26,7 +18,6 @@ public static class RoleSearch
         try { text = text.Normalize(NormalizationForm.FormKC); }
         catch
         {
-            // 正規化が使えない時は全角英数だけ半角にする
             var chars = text.ToCharArray();
             for (int i = 0; i < chars.Length; i++)
                 if (chars[i] is >= '！' and <= '～') chars[i] = (char)(chars[i] - 0xFEE0);
@@ -36,20 +27,17 @@ public static class RoleSearch
         foreach (var raw in text.ToLowerInvariant())
         {
             var c = raw;
-            if (c is >= 'ぁ' and <= 'ゖ') c = (char)(c + 0x60);  // ひらがな → カタカナ
+            if (c is >= 'ぁ' and <= 'ゖ') c = (char)(c + 0x60);
             if (c is 'ー' or '〜' or '～') continue;
             if (!char.IsLetterOrDigit(c)) continue;
             sb.Append(c);
         }
-        // ヴァ → バ など (ヴァンパイア・バンパイアを同じにする)
         return sb.ToString()
             .Replace("ヴァ", "バ").Replace("ヴィ", "ビ").Replace("ヴェ", "ベ").Replace("ヴォ", "ボ").Replace("ヴ", "ブ");
     }
 
-    /// <summary>役職ごとの別名。ひらがな/カタカナや長音の違いは Normalize がまとめるので、どちらか一方だけ書けばよい</summary>
     private static readonly Dictionary<CustomRoles, string[]> Aliases = new()
     {
-        // ==== バニラ ====
         [CustomRoles.EvilWatcher] = new[] { "イビウォ" },
         [CustomRoles.EvilNekomata] = new[] { "イビ猫", "イビねこ", "イビルねこまた" },
         [CustomRoles.AntiAdminer] = new[] { "アンアド", "アンチアド" },
@@ -95,7 +83,6 @@ public static class RoleSearch
         [CustomRoles.Noisemaker] = new[] { "ノイズ" },
         [CustomRoles.Detective] = new[] { "たんてい" },
 
-        // ==== インポスター ====
         [CustomRoles.Sniper] = new[] { "スナ", "砂", "狙撃手", "そげきしゅ", "スナイパ" },
         [CustomRoles.BountyHunter] = new[] { "バウハン", "バウンティ" },
         [CustomRoles.FireWorks] = new[] { "花火", "はなび", "はなびしょくにん", "ファイアワークス" },
@@ -132,7 +119,6 @@ public static class RoleSearch
         [CustomRoles.GrimReaper] = new[] { "しにがみ" },
         [CustomRoles.DoppelGanger] = new[] { "ドッペル" },
 
-        // ==== マッドメイト ====
         [CustomRoles.Madmate] = new[] { "マッド", "マドメ", "狂人", "きょうじん" },
         [CustomRoles.MadGuardian] = new[] { "マドガ", "マッガ", "マドガデ" },
         [CustomRoles.MadSnitch] = new[] { "マドスニ", "マッスニ" },
@@ -140,7 +126,6 @@ public static class RoleSearch
         [CustomRoles.MadJester] = new[] { "マドジェス", "マッジェス" },
         [CustomRoles.SKMadmate] = new[] { "サイドキックマッド", "skマッド" },
 
-        // ==== クルー ====
         [CustomRoles.Sheriff] = new[] { "シェ", "シェリ", "保安官", "ほあんかん" },
         [CustomRoles.Mayor] = new[] { "メイ", "市長", "しちょう" },
         [CustomRoles.Snitch] = new[] { "スニ" },
@@ -171,7 +156,6 @@ public static class RoleSearch
         [CustomRoles.Shikigami] = new[] { "しきがみ" },
         [CustomRoles.Amanojaku] = new[] { "あまのじゃく" },
 
-        // ==== 第三陣営 ====
         [CustomRoles.Jester] = new[] { "ジェス", "てるてる" },
         [CustomRoles.Opportunist] = new[] { "オポ", "オポチュ" },
         [CustomRoles.Terrorist] = new[] { "テロ" },
@@ -204,7 +188,6 @@ public static class RoleSearch
         [CustomRoles.WolfBoy] = new[] { "おおかみしょうねん" },
         [CustomRoles.Amnesiac] = new[] { "きおくそうしつしゃ", "記憶喪失" },
 
-        // ==== 属性 ====
         [CustomRoles.LastImpostor] = new[] { "ラスイン", "ラストイン" },
         [CustomRoles.LastNeutral] = new[] { "ラスニュ" },
         [CustomRoles.CompleteCrew] = new[] { "コンクル", "コンプクルー" },
@@ -227,11 +210,6 @@ public static class RoleSearch
         return normalizedAliases.TryGetValue(role, out var list) ? list : Array.Empty<string>();
     }
 
-    /// <summary>
-    /// 候補 (役職と、その名前の一覧) から入力に当たる物を探す。
-    /// 1. どれかの名前・別名・短縮名と揃えた形で完全一致 → 2. 前方一致 → 3. 表示名・内部名の部分一致 の順に見て、
-    /// 最初に当たった段の物をすべて返す
-    /// </summary>
     public static List<CustomRoles> Find(string input, IEnumerable<(CustomRoles role, IEnumerable<string> names, IEnumerable<string> shortNames)> candidates)
     {
         var result = new List<CustomRoles>();

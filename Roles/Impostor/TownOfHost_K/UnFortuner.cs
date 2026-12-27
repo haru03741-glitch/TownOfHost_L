@@ -96,7 +96,6 @@ public sealed class UnFortuner : PortedRole, IImpostor, IUsePhantomButton
         UseCount--;
         Utils.NotifyRoles();
 
-        /* キルク保持しつつ、ターゲットに守護天使ばりあを */
         float TurnTimer = 0;
         IUsePhantomButton.IPPlayerKillCooldown.TryGetValue(Player.PlayerId, out TurnTimer);
         Main.AllPlayerKillCooldown.TryGetValue(Player.PlayerId, out var killcool);
@@ -124,13 +123,13 @@ public sealed class UnFortuner : PortedRole, IImpostor, IUsePhantomButton
                     player.RpcChangeRole(role);
                     Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "UnFortuner");
                 }
-                else if (IsGiveOne)// いっこだけ!
+                else if (IsGiveOne)
                 {
                     role = giveadd[IRandom.Instance.Next(giveadd.Count())];
                     player.RpcChangeRole(role);
                     Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "UnFortuner");
                 }
-                else//全部渡す!!
+                else
                 {
                     foreach (var addon in GiveAddons)
                     {

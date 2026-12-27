@@ -5,9 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の飾りの絵 (角の丸い板・虫眼鏡)。白い絵を 1 枚だけ作り、色は SpriteRenderer.color で付ける。
-// 角の丸い板は 9 分割で伸ばすので、大きさの違う板も同じ絵を使い回す (丸みの半径ごとに Sprite だけ作る)。
-// 一度作ったら捨てない (シーンを跨いで使う)。
 internal static class MenuArt
 {
     private const int Size = 64, Radius = 28;
@@ -16,7 +13,6 @@ internal static class MenuArt
     private static Sprite _glass;
     private static Material _masked;
 
-    // 角の半径が radius (世界の単位) の板。大きさは size で決める (2 × radius 以上)
     public static Sprite Round(float radius)
     {
         int key = (int)(radius * 1000f + 0.5f);
@@ -29,7 +25,6 @@ internal static class MenuArt
         return sp;
     }
 
-    // 角の半径が radius・線の太さが line の、中が透けた輪郭だけの板
     private static readonly Dictionary<int, Sprite> Rings = new();
 
     public static Sprite Ring(float radius, float line)
@@ -51,7 +46,6 @@ internal static class MenuArt
         return sp;
     }
 
-    // スクロールする欄の中に置く板のマテリアル。本編の行の背景 (層ごとに切り抜く) を 1 回だけ写して使い回す
     public static Material Masked(SpriteRenderer vanillaMasked)
     {
         if (_masked || !vanillaMasked || !vanillaMasked.sharedMaterial) return _masked;
@@ -60,7 +54,6 @@ internal static class MenuArt
         return _masked;
     }
 
-    // parent の子に板を 1 枚置く。material が null なら SpriteRenderer の既定のまま
     public static SpriteRenderer Panel(Transform parent, string name, float radius, Vector2 size, Vector3 pos, Color c, Material material)
     {
         var go = new GameObject(name);
@@ -89,7 +82,6 @@ internal static class MenuArt
         return _roundTex;
     }
 
-    // 距離 d (内側が負) から白の不透明度を作る。画素の中心で測る
     private static Texture2D Bake(int n, Func<float, float, float> dist)
     {
         var px = new byte[n * n * 4];

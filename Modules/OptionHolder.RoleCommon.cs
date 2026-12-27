@@ -4,7 +4,6 @@ namespace TownOfHostL;
 
 public static partial class Options
 {
-    // ===== 役職に共通の設定 =====
     public static OptionItem DoubleTriggerThreshold;
     public static OptionItem ErasedBodyRemovePet;
     public static OptionItem ErasedBodyCover;
@@ -33,7 +32,6 @@ public static partial class Options
         return CustomRoles.NotAssigned;
     }
 
-    /// <summary>役職に共通の設定 (ダブルトリガー・ペット・死体の消し方・演出など) を作る (Options.Load から呼ぶ)</summary>
     public static void LoadRoleCommonOptions()
     {
         DoubleTriggerThreshold = FloatOptionItem.Create("DoubleTriggerThreshold", new(0.3f, 1f, 0.1f), 1f, TabGroup.ImpostorRoles, false)

@@ -8,10 +8,6 @@ using System.Text;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// DLL に埋めた資料 (訳・表・効果音) を開く。ビルドで gzip にした物 (名前 + ".gz"・TownOfHost.csproj の TohlPackText) を先に見て、
-/// 無ければ元の名前を開く。無ければ null
-/// </summary>
 public static class EmbeddedText
 {
     public static Stream Open(string name)
@@ -32,7 +28,6 @@ public static class EmbeddedText
         return reader.ReadToEnd().Split('\n');
     }
 
-    /// <summary>内蔵の訳 (キーと文)。その言語が無ければ空。訳の無いキーは出さない</summary>
     public static IEnumerable<(string Key, string Value)> Lang(string code)
     {
         var values = code == null ? null : Lines(code);
@@ -51,7 +46,6 @@ public static class EmbeddedText
         return sb.ToString();
     }
 
-    /// <summary>他の MOD の設定の表 1 つ分 (Resources/PresetTables/&lt;name&gt;.txt の行)。無ければ null</summary>
     public static IEnumerable<string> Table(string name)
     {
         var lines = Lines("tables");

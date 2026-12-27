@@ -4,7 +4,6 @@ using Hazel;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSystem;
 using InnerNet;
-    // Il2CppStructArray<byte>とbyte[]との間での暗黙的な変換の際に発生する重い計算を抑制するため，意図的にIl2CppSystemとIl2CppInterop.Runtime.InteropTypes.Arraysを使用します - Hyz-sui
 
     namespace TownOfHostL.Modules
     {
@@ -15,15 +14,12 @@ using InnerNet;
 
             public static void SendAllGameOptions()
             {
-                // GameManager を差し替えている窓の間は GameManager が無いか、かくれんぼの物で、設定を送れない。dirty は残して窓の後で送る
                 if (GameManagerWindow.InWindow) return;
                 AllSenders.RemoveAll(static s =>
                 {
                     try { return !s.AmValid(); }
                     catch (System.Exception ex) { Logger.Error($"AmValid: {ex.Message}", nameof(GameOptionsSender)); return true; }
                 });
-                // 1 人分の組み立ての例外で、後ろの人 (ホストは最後) の設定を止めない。
-                // 例外の人も dirty を下ろす (残すと 0.2 秒ごとに同じ例外を繰り返す)
                 for (int i = 0; i < AllSenders.Count; i++)
                 {
                     var sender = AllSenders[i];
@@ -40,9 +36,7 @@ using InnerNet;
 
             public virtual void SendGameOptions() => SendBuiltOptions(BuildGameOptions());
 
-            /// <summary>送る直前のバイト列を見て、送るかどうかを決める (同じ物を送り直さないなど)。</summary>
             protected virtual bool ShouldSend(Il2CppStructArray<byte> optionArray) => true;
-            /// <summary>送り終えた設定のバイト列 (送る途中で例外になった時は呼ばない)。</summary>
             protected virtual void OnSent(Il2CppStructArray<byte> optionArray) { }
             public virtual string Describe() => GetType().Name;
 
@@ -64,7 +58,6 @@ using InnerNet;
                 }
             }
 
-            /// <summary>設定を、客へ送るバイト列にする。書き出せなければ null</summary>
             protected static Il2CppStructArray<byte> Serialize(IGameOptions opt)
             {
                 if (opt == null)
@@ -140,7 +133,6 @@ using InnerNet;
                 AmongUsClient.Instance.SendOrDisconnect(writer);
                 writer.Recycle();
             }
-            /// <summary>開いている GameData の包みへ、設定の更新 (GameManager の Data) を 1 つ書く</summary>
             protected static void WriteOptionsData(MessageWriter writer, Il2CppStructArray<byte> optionArray, byte LogicOptionsIndex)
             {
                 writer.StartMessage(1);

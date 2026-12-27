@@ -8,8 +8,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// フレーマー: キルボタンを1回押すと「姿の元」にする人を選び、ファントムボタンで近くの人をその姿に変える。
-// 姿を変えられた本人には変わった姿を送らないので、本人は気づかない。ダブルクリックで普通にキルできる。
 public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrigger
 {
     // 役職の元: TownOfHost-hamo
@@ -36,7 +34,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         meetingNotice = OptionMeetingNotice.GetBool();
         impostorAware = OptionImpostorAware.GetBool();
         sourceId = byte.MaxValue;
-        // 姿を変えた人の一覧は全員の共有なので、ここでは消さない (試合の途中で誰かがこの役職になった時に、ほかの人が姿を変えさせた相手が元に戻らなくなる)。試合の始めは Init が空にする
     }
 
     private static OptionItem OptionKillCooldown;
@@ -60,7 +57,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
 
     private int remaining;
     private byte sourceId;
-    // 姿を変えている人 → 元に戻す時刻
     public static readonly Dictionary<byte, float> framed = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => framed.Clear();
@@ -148,10 +144,8 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         framed.Remove(id);
         var target = Utils.GetPlayerById(id);
         if (target == null || Camouflage.IsCamouflage) return;
-        // 自分の姿へ変身させると元の姿に戻る
         SendOutfit(target, target, true);
     }
-    // target を pc の姿にする。includeTarget が false なら本人には送らない(本人の画面では元のまま)
     private static void SendOutfit(PlayerControl target, PlayerControl pc, bool includeTarget)
     {
         if (target == null || target.Data == null || target.Data.Disconnected || !AmongUsClient.Instance.AmHost) return;
@@ -163,7 +157,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
             return;
         }
 
-        // 宛先つきの Shapeshift は客ごとに別のパケットで送る
         foreach (var seer in Main.AllPlayerControls)
         {
             if (seer == null || seer == target) continue;
@@ -202,7 +195,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         return mark;
     }
 
-    /// <summary>姿を変えている人の印。フレーマーとインポスターにだけ見える (GetMark は本人の画面でしか呼ばれないので、全員の分を見る側に置く)</summary>
     private static string GetFramedMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;

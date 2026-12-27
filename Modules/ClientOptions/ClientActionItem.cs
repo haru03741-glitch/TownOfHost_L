@@ -107,13 +107,6 @@ public class ClientActionItem
         }
     }
 
-    /// <summary>
-    /// Modオプション画面に何かアクションを起こすボタンを追加します
-    /// </summary>
-    /// <param name="name">ボタンラベルの翻訳キーとボタンのオブジェクト名</param>
-    /// <param name="onClickAction">クリック時に発火するアクション</param>
-    /// <param name="optionsMenuBehaviour">OptionsMenuBehaviourのインスタンス</param>
-    /// <returns>作成したアイテム</returns>
     public static ClientActionItem Create(
         string name,
         Action onClickAction,
@@ -125,11 +118,7 @@ public class ClientActionItem
         };
     }
 
-    // ボタンへ渡す処理は項目の名前ごとに 1 つだけ作り、押された時に名前から今の項目を引く。
-    // 項目そのものを渡すと、il2cpp のボタン → 処理 → 項目 → ボタン の輪になり、メニューが作り直されても
-    // 古いボタンが回収されない (メニューを開くシーンごとに項目の数だけ残る)
     private static readonly Dictionary<string, ClientActionItem> Current = new();
-    // 閉じる・開くのボタンの処理も 1 回だけ il2cpp の形へ変えて使い回す
     private static UnityAction closeAction, openAction;
     private static readonly Dictionary<string, UnityAction> Actions = new();
 

@@ -9,9 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドカリスマ: 集合の号令。キルボタンで相手をマークし、ファントムのボタンで、マークした全員と自分を、押した所から一番近いベントへ飛ばす (マークは消える)。
-// 空集合: 誰もマークせずにファントムのボタンを押すと、全員を一番近いベントへ飛ばして自殺する。
-// 飛ばされても知らせない。飛ばすボタンにクールは無い。マークは決めたターンだけ会議の後に持ち越せる (設定)。
 public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -51,7 +48,6 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
     private static bool carryOver;
     private static int carryTurns;
 
-    // マークした人と、持ち越した会議の数
     private readonly Dictionary<byte, int> marked = new();
 
     private static void SetupOptionItem()
@@ -83,7 +79,6 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
         AURoleOptions.PhantomDuration = 1f;
     }
 
-    // キルボタンはマークするだけ
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -95,14 +90,12 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        // 押しても、キルボタンのクールは変えない
         AdjustKillCooldown = true;
         ResetCooldown = true;
         if (!Player.IsAlive() || ShipStatus.Instance == null) return;
         var vent = ShipStatus.Instance.AllVents.OrderBy(v => Vector2.Distance(Player.transform.position, v.transform.position)).FirstOrDefault();
         if (vent == null) return;
 
-        // マークした人が死んだだけでは空集合にしない
         var empty = marked.Count == 0;
         var targets = empty
             ? Main.AllAlivePlayerControls.ToList()
@@ -121,7 +114,6 @@ public sealed class MadCharisma : RoleBase, IKiller, IUsePhantomButton, IKillFla
 
     private const float WaitForLanding = 12f;
 
-    // 梯子・ジップライン・昇降機の途中は飛ばせないので、降りてから飛ばす
     private static void Gather(PlayerControl pc, int ventId, float until)
     {
         if (pc == null || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive()) return;

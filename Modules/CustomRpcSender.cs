@@ -27,12 +27,7 @@ namespace TownOfHostL
         }
         private State currentState = State.BeforeInit;
 
-        //0~: targetClientId (GameDataTo)
-        //-1: 全プレイヤー (GameData)
-        //-2: 未設定
         private int currentRpcTarget;
-        // 開いているエンベロープの中身の書き始め位置と、中身があって閉じたエンベロープの数。
-        // 中身の無いエンベロープは送らない (RPC だけでなく stream へ直接書いた Data も中身として数える)
         private int rootBodyStart;
         private int keptMessages;
 
@@ -73,13 +68,11 @@ namespace TownOfHostL
 
             if (targetClientId < 0)
             {
-                // 全員に対するRPC
                 stream.StartMessage(5);
                 stream.Write(AmongUsClient.Instance.GameId);
             }
             else
             {
-                // 特定のクライアントに対するRPC (Desync)
                 stream.StartMessage(6);
                 stream.Write(AmongUsClient.Instance.GameId);
                 stream.WritePacked(targetClientId);
@@ -193,7 +186,6 @@ namespace TownOfHostL
         }
         public void SendMessage()
         {
-            // 途中で投げても writer はプールへ戻す
             try
             {
                 if (currentState == State.InRootMessage) this.EndMessage();
@@ -223,10 +215,6 @@ namespace TownOfHostL
 
         private bool released;
 
-        /// <summary>
-        /// 送らずに捨てる時・送り終えた時に writer をプールへ戻す。2 回目以降は何もしない
-        /// (同じ writer を 2 回戻すと、次に取った 2 か所が同じ中身を共有してしまう)
-        /// </summary>
         public void Release()
         {
             currentState = State.Finished;
@@ -251,7 +239,6 @@ namespace TownOfHostL
         public CustomRpcSender WritePacked(int val) => Write(w => w.WritePacked(val));
         public CustomRpcSender WritePacked(uint val) => Write(w => w.WritePacked(val));
         public CustomRpcSender WriteNetObject(InnerNetObject obj) => Write(w => w.WriteNetObject(obj));
-        // Unity の Object を Write に渡すと bool への暗黙の変換で 1 バイトの真偽値が書かれるので、コンパイルで止める。番号は WriteNetObject で書く
         [System.Obsolete("Use WriteNetObject for InnerNetObject; UnityEngine.Object would be written as a bool.", true)]
         public CustomRpcSender Write(UnityEngine.Object obj) => throw new System.NotSupportedException();
         #endregion
@@ -277,25 +264,21 @@ namespace TownOfHostL
 
         public enum State
         {
-            BeforeInit = 0, //初期化前 何もできない
-            Ready, //送信準備完了 StartMessageとSendMessageを実行可能
-            InRootMessage, //StartMessage～EndMessageの間の状態 StartRpcとEndMessageを実行可能
-            InRpc, //StartRpc～EndRpcの間の状態 WriteとEndRpcを実行可能
-            Finished, //送信後 何もできない
+            BeforeInit = 0,
+            Ready,
+            InRootMessage,
+            InRpc,
+            Finished,
         }
     }
 
     public static class CustomRpcSenderExtensions
     {
-        /// <summary>
-        /// seer の客宛ての StartMessage の中で、target の本編の役職を role にする RPC を書き、見る人ごとの画面の表に覚える (RoleView.Note)。
-        /// transient: 後で戻す一時の見え方 (生きている時の見え方の表には書かない)
-        /// </summary>
         public static CustomRpcSender WriteSetRole(this CustomRpcSender sender, PlayerControl target, PlayerControl seer, RoleTypes role, bool transient)
         {
             sender.StartRpc(target.NetId, (byte)RpcCalls.SetRole)
                 .Write((ushort)role)
-                .Write(true) //canOverrideRole
+                .Write(true)
                 .EndRpc();
             Modules.RoleView.Note(seer, target, role, transient);
             return sender;

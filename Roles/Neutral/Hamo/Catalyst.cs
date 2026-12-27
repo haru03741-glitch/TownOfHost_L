@@ -49,12 +49,10 @@ public sealed class Catalyst : PortedRole, IKiller, IUsePhantomButton
 
     static void SetupOptionItem()
     {
-        // カタリストの設定
         OptionResonanceCooldown = FloatOptionItem.Create(RoleInfo, OptionName.CatalystResonanceCooldown, new(2.5f, 100f, 2.5f), 30f, false).SetValueFormat(OptionFormat.Seconds);
         OptionCatalystCanKill = BooleanOptionItem.Create(RoleInfo, OptionName.CatalystCanKill, false, false);
         OptionCatalystKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(2.5f, 100f, 2.5f), 30f, false, OptionCatalystCanKill).SetValueFormat(OptionFormat.Seconds);
         OptionCatalystToOpportunist = BooleanOptionItem.Create(RoleInfo, OptionName.CatalystToOpportunist, false, false);
-        // コンダクターの設定(コンビ役職なので、ここにまとめて置く)
         OptionDissonanceCooldown = FloatOptionItem.Create(RoleInfo, OptionName.ConductorDissonanceCooldown, new(2.5f, 100f, 2.5f), 30f, false).SetValueFormat(OptionFormat.Seconds);
         OptionDissonanceDuration = FloatOptionItem.Create(RoleInfo, OptionName.ConductorDissonanceDuration, new(2.5f, 60f, 2.5f), 10f, false).SetValueFormat(OptionFormat.Seconds);
         OptionConductorCanKill = BooleanOptionItem.Create(RoleInfo, OptionName.ConductorCanKill, false, false);
@@ -71,7 +69,6 @@ public sealed class Catalyst : PortedRole, IKiller, IUsePhantomButton
     float disabledUntil = -1f;
     public bool IsDisabled => Time.time < disabledUntil;
 
-    // キルボタンとファントムボタンのクールは共通(ファントムワンクリの仕組み)。キルボタンが使える時はキルクール
     public float CalculateKillCooldown() => OptionCatalystCanKill.GetBool() ? OptionCatalystKillCooldown.GetFloat() : OptionResonanceCooldown.GetFloat();
     public bool CanUseKillButton() => Player.IsAlive() && OptionCatalystCanKill.GetBool();
     public bool CanUseSabotageButton() => false;
@@ -96,7 +93,6 @@ public sealed class Catalyst : PortedRole, IKiller, IUsePhantomButton
         return !PhysicsHelpers.AnyNonTriggersBetween(a, (b - a).normalized, dist, Constants.ShadowMask);
     }
 
-    // ===== 共鳴(ファントムボタン) =====
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
         ResetCooldown = false;
@@ -120,7 +116,6 @@ public sealed class Catalyst : PortedRole, IKiller, IUsePhantomButton
         var pos = target.GetTruePosition();
         Logger.Info($"カタリスト: 共鳴で {target.Data?.PlainName()} をキル", "Catalyst");
         CustomRoleManager.OnCheckMurder(Player, target, target, target, true, true, 10, CustomDeathReason.Kill);
-        // キルワープ(キルが防がれた時はワープしない)
         After(() =>
         {
             if (Player.IsAlive() && !target.IsAlive()) Player.RpcSnapTo(pos);
@@ -171,7 +166,6 @@ public sealed class Conductor : PortedRole, IKiller, IUsePhantomButton
     public bool CanUseSabotageButton() => false;
     public bool CanUseImpostorVentButton() => false;
 
-    // ===== 不協和音(ファントムボタン) =====
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
         ResetCooldown = false;

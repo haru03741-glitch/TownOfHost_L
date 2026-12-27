@@ -3,14 +3,9 @@ using UnityEngine;
 
 namespace TownOfHostL
 {
-    /// <summary>
-    /// タスクの種類ごとの無効化。「タスク無効化」の下に 短い・共通・長い・その他 の 4 つの見出しを置き、その下にタスクを並べる。
-    /// タスクの名前は本編の翻訳 (TranslationController.GetString(TaskTypes)) をそのまま出す。
     /// 分類と見出しは Endless Host Roles (Gurge44/EndlessHostRoles) のタスク無効化による。
-    /// </summary>
     public static class TaskDisableOptions
     {
-        // 分類は代表的な長さで分けた目安 (同じタスクでもマップで長さが変わる物がある)
         private static readonly (string group, TaskTypes[] tasks)[] Groups =
         {
             ("DisableShortTasks", new[]
@@ -48,7 +43,6 @@ namespace TownOfHostL
 
         private static readonly Dictionary<TaskTypes, OptionItem> byTask = new();
 
-        /// <summary>見出し 1 つ + タスク 1 つずつの設定を作る (見出しで 4、タスクで 73)。</summary>
         public static void Create(OptionItem parent)
         {
             byTask.Clear();
@@ -69,7 +63,6 @@ namespace TownOfHostL
             }
         }
 
-        /// <summary>このタスクを配らない設定か (親の「タスク無効化」と見出しが OFF なら false)</summary>
         public static bool IsDisabled(TaskTypes task)
             => byTask.TryGetValue(task, out var opt) && opt.GetBool();
     }

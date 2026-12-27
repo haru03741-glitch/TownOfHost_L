@@ -10,15 +10,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules.Recording;
 
-/// <summary>
-/// 録画とインスタントリプレイ (Windows の PC だけ)。ゲームの画面とゲームの音だけを MP4 にする (ほかのアプリや Windows の音は入らない)。
-/// ・画面: 一番最後に描くカメラの最後に「描いた画面を RT へ縮めて写す」+「描画のスレッドで読み出す」を積む (<see cref="MediaWriter"/>)
-/// ・音: ゲームの音の出口 (AudioListener) に部品を付けて、鳴っている音をそのまま受け取る
-/// ・インスタントリプレイ: ON の間は録りためておき (8 秒ごとの区切りを一時フォルダーへ)、キーで「今の試合 (終わった後なら前の試合) のイントロから今まで」を 1 本の MP4 にする。
-///   次の試合のイントロが始まると、前の試合の分は消す (一時フォルダーには 1 試合分だけ残る。長すぎる時は古い方から消す)。
-///   録画を始めると録りためは止め、録画を止めたらまた録りためる
-/// 保存先はビデオのフォルダーの TownOfHost_L。キーは F9 (録画)・F8 (インスタントリプレイの保存)
-/// </summary>
 public static unsafe class ScreenRecorder
 {
     public static ConfigEntry<bool> ReplayOn { get; private set; }
@@ -43,7 +34,7 @@ public static unsafe class ScreenRecorder
     }
 
     static MediaWriter writer;
-    static bool buffer;          // 今の書き手が録りため (インスタントリプレイ) か
+    static bool buffer;
     static string path;
     static RenderTexture rt;
     static CommandBuffer cmd;
@@ -52,7 +43,6 @@ public static unsafe class ScreenRecorder
     static float since, nextCheck, bufferRetry;
     static bool bootDone, bufferAnnounce, bufferDirCleaned;
     static string clipPathPending;
-    // 止めたがまだ書き終えていない書き手。書き終えてから結果を知らせる
     static readonly List<(MediaWriter W, string File, bool Clip, bool Discard)> finishing = new();
     static readonly object AudioLock = new();
     static short[] pcm = new short[8192];
@@ -62,7 +52,6 @@ public static unsafe class ScreenRecorder
 
     static int ReplayKeepSeconds() => Math.Clamp(replayMaxMinutes?.Value ?? 60, 10, 180) * 60;
 
-    /// <summary>試合のイントロが始まった: ここからを 1 試合分として録りためる (前の試合の分は消す)</summary>
     public static void MarkMatchStart()
     {
         if (Buffering) writer.MarkStart();
@@ -76,8 +65,6 @@ public static unsafe class ScreenRecorder
         Logger.Info(text, "Recorder");
         Logger.SendInGame(text);
     }
-
-    // ---- 操作 ----
 
     public static void Toggle()
     {
@@ -128,8 +115,6 @@ public static unsafe class ScreenRecorder
         return "OK saving " + p;
     }
 
-    // ---- 始める・止める ----
-
     static string Start(bool asBuffer, bool announce)
     {
         if (!IsSupported) return "ERR not supported";
@@ -137,7 +122,7 @@ public static unsafe class ScreenRecorder
         if (Buffering)
         {
             if (asBuffer) return "already";
-            StopBuffer(false); // 録画を始める時は録りためを止める (止めた後にまた始める)
+            StopBuffer(false);
         }
         var api = SystemInfo.graphicsDeviceType;
         if (api != GraphicsDeviceType.Direct3D11)
@@ -156,7 +141,6 @@ public static unsafe class ScreenRecorder
                 Directory.CreateDirectory(Folder);
                 path = Path.Combine(Folder, $"TOHL_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
             }
-            // 場面が変わる時の「使っていない物の片付け」で消されないようにする (消されると消えた絵を写し続け、録画が真っ黒になる)
             rt = new RenderTexture(w, h, 0, RenderTextureFormat.BGRA32) { name = "TohlRecord", hideFlags = HideFlags.HideAndDontSave };
             rt.Create();
             writer = asBuffer
@@ -197,7 +181,6 @@ public static unsafe class ScreenRecorder
         return "OK " + path;
     }
 
-    // RenderTargetIdentifier を中身から作る (ゲームの Unity は組み込みの種類から作るコンストラクターが削られている)
     static RenderTargetIdentifier Target(BuiltinRenderTextureType type, int instanceId) => new()
     {
         m_Type = type,
@@ -217,14 +200,13 @@ public static unsafe class ScreenRecorder
         return "ERR " + msg;
     }
 
-    /// <summary>録画を止めて保存する。failed = 録れなかった (中身の無いファイルを消す)</summary>
     public static string Stop(bool wait, bool failed = false)
     {
         if (!Recording) return "not recording";
         string p = path;
         var w = writer;
         Detach();
-        lock (AudioLock) writer = null; // 音のスレッドがもう渡さないように
+        lock (AudioLock) writer = null;
         int res = w.Stop(wait);
         Cleanup();
         Logger.Info($"stop {p} res={res}", "Recorder");
@@ -247,7 +229,7 @@ public static unsafe class ScreenRecorder
                 continue;
             }
             int res = w.CloseResult;
-            if (clip && (res = w.ClipState()) is 0 or 1) res = unchecked((int)0x80004005); // つなぎ終えずに止まった
+            if (clip && (res = w.ClipState()) is 0 or 1) res = unchecked((int)0x80004005);
             if (res < 0) Fail($"0x{res:X8}");
             else Notify(GetString(clip ? "Recorder.ReplaySaved" : "Recorder.Saved").Replace("{name}", Path.GetFileName(file)));
         }
@@ -260,9 +242,8 @@ public static unsafe class ScreenRecorder
         Detach();
         lock (AudioLock) writer = null;
         buffer = false;
-        int res = w.Stop(wait); // 録りためた区切りは書き手が消す
+        int res = w.Stop(wait);
         Cleanup();
-        // 保存を頼んだ分は、書き手が止まる前につなぎ終える
         if (clipPathPending != null) finishing.Add((w, clipPathPending, true, false));
         clipPathPending = null;
         Logger.Info($"replay buffer stop res={res}", "Recorder");
@@ -282,7 +263,6 @@ public static unsafe class ScreenRecorder
 
     static string BufferRoot => Path.Combine(Path.GetTempPath(), "TownOfHost_L");
 
-    // 区切りを置くフォルダー (同じ PC で 2 つ動かしても重ならないようプロセスごと)。もう動いていないプロセスの残りは消す
     static string PrepareBufferDir()
     {
         string dir = Path.Combine(BufferRoot, $"Replay_{Environment.ProcessId}");
@@ -296,7 +276,6 @@ public static unsafe class ScreenRecorder
                     try { Directory.Delete(d, true); } catch { }
                 }
             Directory.CreateDirectory(dir);
-            // 同じ番号の前のプロセスの残りを消すのは最初だけ (2 回目からは、前の書き手がまだつないでいる区切りがある)
             if (!bufferDirCleaned)
                 foreach (var f in Directory.GetFiles(dir, "seg_*.mp4"))
                     try { File.Delete(f); } catch { }
@@ -316,8 +295,6 @@ public static unsafe class ScreenRecorder
         catch { return false; }
     }
 
-    // ---- 毎フレーム ----
-
     internal static void Tick()
     {
         if (!IsSupported) return;
@@ -327,7 +304,6 @@ public static unsafe class ScreenRecorder
             TickReplay();
             if (writer == null || Time.realtimeSinceStartup < nextCheck) return;
             nextCheck = Time.realtimeSinceStartup + 0.5f;
-            // 一番最後に描くカメラと音の出口は場面が変わると作り直されるので、ときどき付け直す
             Attach();
             if (writer.State < 0)
             {
@@ -382,7 +358,7 @@ public static unsafe class ScreenRecorder
         }
         string res = Start(true, bufferAnnounce);
         bufferAnnounce = false;
-        if (!Buffering) bufferRetry = Time.realtimeSinceStartup + 60f; // 始められない時は 1 分おきに試す
+        if (!Buffering) bufferRetry = Time.realtimeSinceStartup + 60f;
     }
 
     static void Attach()
@@ -414,7 +390,6 @@ public static unsafe class ScreenRecorder
         listener = null;
     }
 
-    // 音のスレッドから (鳴っている音はそのまま返す)
     internal static void OnAudio(Il2CppStructArray<float> data, int channels)
     {
         if (writer == null || data == null || channels <= 0) return;
@@ -435,16 +410,13 @@ public static unsafe class ScreenRecorder
         }
     }
 
-    /// <summary>ゲームを閉じる時は書き終えるまで待つ (待たないと MP4 が壊れる)</summary>
     internal static void OnQuit()
     {
         if (Recording) Stop(true);
         else if (Buffering) StopBuffer(true);
-        // 止めた直後に閉じた時、まだ書いている物も待つ
         foreach (var f in finishing) f.W.Stop(true);
     }
 
-    /// <summary>確かめ用 (DevBridge): rec [start | stop | info | replay [on | off | clip | len N]]</summary>
     public static string Command(string[] a)
     {
         string head = a.Length > 0 ? a[0] : "";
@@ -464,7 +436,6 @@ public static unsafe class ScreenRecorder
     }
 }
 
-/// <summary>試合のイントロの始まりで、インスタントリプレイの「試合の始まり」を付ける</summary>
 [HarmonyLib.HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 static class RecorderIntroPatch
@@ -476,7 +447,6 @@ static class RecorderIntroPatch
     }
 }
 
-/// <summary>毎フレームの見回りと、終わる時の書き切り</summary>
 public class ScreenRecorderHost : MonoBehaviour
 {
     public ScreenRecorderHost(IntPtr ptr) : base(ptr) { }
@@ -485,7 +455,6 @@ public class ScreenRecorderHost : MonoBehaviour
     public void OnApplicationQuit() => ScreenRecorder.OnQuit();
 }
 
-/// <summary>ゲームの音の出口に付ける部品 (鳴っている音を録画へ渡す・音は変えない)</summary>
 public class RecordTap : MonoBehaviour
 {
     public RecordTap(IntPtr ptr) : base(ptr) { }

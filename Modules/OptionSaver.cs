@@ -5,10 +5,6 @@ using System.Text.Json;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 設定の保存。シングルオプションと全プリセットを 1 つの JSON にまとめ、設定のキー (OptionItem.Key) で値を引く。
-/// 数値 ID を振り直しても保存した値はずれない。
-/// </summary>
 public static class OptionSaver
 {
     private static readonly DirectoryInfo SaveDataDirectoryInfo = new("./TOHL_DATA/SaveData/");
@@ -16,11 +12,8 @@ public static class OptionSaver
     private static readonly LogHandler logger = Logger.Handler(nameof(OptionSaver));
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    /// <summary>形式に互換性のない変更 (キーの付け方・プリセット数など) を加える時に上げる</summary>
-    // 2: 秒の設定を 0.5 秒刻み・∞ の目盛りにした (1 の値は読む時に読み替える)
     public const int Version = 2;
 
-    /// <summary>初期値を変えた回数。上げて <see cref="AdoptNewDefaults"/> に組を足すと、前の初期値のままの人にも届く</summary>
     private const int DefaultsRevision = 2;
 
     public static void Initialize()
@@ -33,7 +26,6 @@ public static class OptionSaver
         }
     }
 
-    /// <summary>すべての設定を読み込む。全部の設定が作られた後に 1 回呼ぶ。</summary>
     public static void Load()
     {
         OptionItem.RetimeSeconds();
@@ -59,7 +51,6 @@ public static class OptionSaver
             data = null;
         }
 
-        // 1 の形 (秒の目盛りを替える前): 値を今の目盛りへ読み替えて読む (5 つの枠の書き出しより先に)
         bool upgraded = false;
         if (data != null && data.Version == 1)
         {
@@ -71,7 +62,6 @@ public static class OptionSaver
             logger.Info("前の版の設定 (秒の目盛りが違う) を今の目盛りに読み替えました");
         }
 
-        // 5 つの枠で保存していた頃のファイル: 枠ごとにプリセットのファイルへ書き出し、選んでいた枠を今の値にする
         bool migrated = false;
         if (data?.Presets != null && data.Presets.Length > 1)
         {
@@ -107,7 +97,6 @@ public static class OptionSaver
             {
                 if (!OptionItem.TryGetByKey(key, out var option)) continue;
                 if (option.IsSingleValue) option.SetValue(value, doSave: false);
-                // 前は全部のプリセットで 1 つの値だった設定 (役職に付ける属性)。その値から始める
                 else Array.Fill(option.AllValues, value);
             }
         }
@@ -129,17 +118,12 @@ public static class OptionSaver
         if (migrated || upgraded) WriteNow();
     }
 
-    // 前の版の値を今の目盛りへ (その場で書き換える)
     private static void Upgrade(Dictionary<string, int> values, int version)
     {
         if (values == null || version >= 2) return;
         foreach (var key in new List<string>(values.Keys)) values[key] = OptionItem.UpgradeLegacy(key, values[key]);
     }
 
-    /// <summary>
-    /// 初期値を変えた設定を、前の初期値のまま保存していた人にも 1 回だけ届ける。保存には全部の値が入るので、初期値を変えただけでは届かない。
-    /// 組の値がどれか 1 つでも前の初期値と違う時は、ホストが決めた値なので触らない。
-    /// </summary>
     private static void AdoptNewDefaults(int from)
     {
         if (from < 1)
@@ -147,11 +131,8 @@ public static class OptionSaver
                 ("Workaholic/doOverride/roleLongTasksNum", 3), ("Workaholic/doOverride/roleShortTasksNum", 3));
         if (from < 2)
         {
-            // 殺害までの時間と同じ 10 秒だと、遅くなる前に倒れて何も起きない
             AdoptGroup("ヴァンパイアの遅くなり始める時間", ("Vampire/VampireKillDelay", 9), ("Vampire/VampireSpeedDown/VampireSpeedDownCount", 10));
-            // 1 倍だと、標準の部屋では視界が広がらない
             AdoptGroup("ライターの最大視界", ("Lighter/LighterMaxVision", 10));
-            // 0% だと、普通のシェリフと同じ動きになる
             AdoptGroup("バカシェリフの誤認の確率", ("SillySheriff/SillySheriffProbability", 0));
         }
     }
@@ -171,10 +152,8 @@ public static class OptionSaver
         }
     }
 
-    // 5 つの枠を選んでいた設定の鍵 (枠を 1 つにする前の保存を読む時だけ使う)
     private const string OldPresetKey = "Preset";
 
-    // 保存にあって今は無い設定 (入れていない役職パックの物など)。消さずに、そのまま書き戻す
     private static Dictionary<string, int> keptSingle = new(), keptPreset = new();
     private static Dictionary<string, string> keptRoles = new();
 
@@ -218,7 +197,6 @@ public static class OptionSaver
         return new SaveData { Version = Version, DefaultsRevision = DefaultsRevision, Single = single, Presets = presets, Roles = roles };
     }
 
-    /// <summary>読めなかったファイルを上書きする前に残しておく</summary>
     private static void Backup()
     {
         try
@@ -232,10 +210,8 @@ public static class OptionSaver
         }
     }
 
-    /// <summary>今すぐ書く。書きかけで落ちても前のファイルが残るよう、別のファイルに書いてから置き換える。書けたら true。</summary>
     private static bool WriteNow()
     {
-        // 接続済みで、ホストでなければ保存しない
         if (AmongUsClient.Instance != null && !AmongUsClient.Instance.AmHost) return true;
         try
         {
@@ -261,24 +237,18 @@ public static class OptionSaver
         Flush();
     }
 
-    // ---- まとめて保存 ----
-    // 値を 1 つ変えるたびに書くと、プリセットの切り替えのような一括の変更で何千回も書くことになる。
-    // 変わった印だけ付けて、最後の変更から少し待ってから 1 回だけ書く。
     private const float SaveDelaySeconds = 1f;
-    // 書けなかった時 (他のアプリがファイルを掴んでいるなど) は、印を残して少し後にもう一度書く
     private const float RetryDelaySeconds = 5f;
     private static bool dirty;
     private static float saveAt = -1f;
 
     public static void RequestSave()
     {
-        // 接続済みで、ホストでなければ保存しない
         if (AmongUsClient.Instance != null && !AmongUsClient.Instance.AmHost) return;
         dirty = true;
         saveAt = UnityEngine.Time.realtimeSinceStartup + SaveDelaySeconds;
     }
 
-    /// <summary>毎フレーム呼ぶ。予約から時間が経っていれば書く。</summary>
     public static void Tick()
     {
         if (saveAt < 0f || UnityEngine.Time.realtimeSinceStartup < saveAt) return;
@@ -300,13 +270,9 @@ public static class OptionSaver
     public class SaveData
     {
         public int Version { get; set; }
-        /// <summary>保存した時の <see cref="OptionSaver.DefaultsRevision"/> (無い保存は 0)</summary>
         public int DefaultsRevision { get; set; }
-        /// <summary>シングルオプションの値 (キー → 値)</summary>
         public Dictionary<string, int> Single { get; set; }
-        /// <summary>プリセットごとの値 (キー → 値)</summary>
         public Dictionary<string, int>[] Presets { get; set; }
-        /// <summary>プリセットごとの、役職を選ぶ設定の役職の名前 (キー → 名前)。番号は役職が増えるとずれるので、読む時はこちらを使う</summary>
         public Dictionary<string, string>[] Roles { get; set; }
     }
 }

@@ -4,8 +4,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の短い動き (押した時に弾む・値の棒が伸び縮みする)。動いている物が無い間は何もしない。
-// 同じ物の同じ種類の動きは後から来た物で置き換える (つまみを引いている間は毎フレーム来る)。
 internal static class UiFx
 {
     private sealed class Run
@@ -20,7 +18,6 @@ internal static class UiFx
 
     public const int ChannelScale = 0, ChannelBar = 1, ChannelColor = 2, ChannelMove = 3;
 
-    // owner が生きている間 duration 秒かけて step(0→1) を呼ぶ。最後は必ず step(1)
     public static void Play(UnityEngine.Object owner, int channel, float duration, Action<float> step)
     {
         if (!owner || step == null) return;
@@ -34,13 +31,11 @@ internal static class UiFx
         step(0f);
     }
 
-    // 一度ふくらんで (amount > 0) か沈んで (amount < 0) 元の大きさへ戻る
     public static void Pop(Transform t, float amount, float duration = 0.18f)
     {
         if (!t) return;
         Play(t, ChannelScale, duration, p =>
         {
-            // 最初の 3 割で山まで行き、残りで元へ戻る (戻りは緩やかに)
             float k = p < 0.3f ? p / 0.3f : MathF.Cos((p - 0.3f) / 0.7f * MathF.PI / 2f);
             float s = 1f + amount * k;
             t.localScale = new Vector3(s, s, 1f);

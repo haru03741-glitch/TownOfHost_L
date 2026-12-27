@@ -9,7 +9,6 @@ namespace TownOfHostL.Modules.ClientOptions;
 
 public static class ModUnloaderScreen
 {
-    // ボタンへ渡す処理は 1 回だけ il2cpp の形へ変える (画面を作り直すたびに変えると、変えた分が残る)
     private static UnityEngine.Events.UnityAction cancelAction, unloadAction;
     public static SpriteRenderer Popup { get; private set; }
     public static TextMeshPro WarnText { get; private set; }
@@ -53,7 +52,6 @@ public static class ModUnloaderScreen
             Logger.Info("ModをUnloadします", nameof(ModUnloaderScreen));
             TownOfHostL.Core.VanillaHideAndSeek.UnpatchForUnload();
             TownOfHostL.Modules.Streaming.StreamHub.ShutdownForUnload();
-            // 外した後は番犬を扱えないので、ここで止める
             TownOfHostL.Modules.Watchdog.OnGameQuit("unload");
             Main.Instance.Unload();
         }));

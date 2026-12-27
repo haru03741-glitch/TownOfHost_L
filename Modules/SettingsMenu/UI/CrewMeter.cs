@@ -5,10 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 役職のカードの値を絵で見せる: 人数ぶんのクルーの人形と出現率の字、その下に出現率の棒。
-// 人形の並べ方は 2 通り。既定は小さめの人形を 5 人ずつの段で 15 人まで並べる。手元の設定で「人数を数字で」を選ぶと、
-// 大きめの人形を 3 人まで並べ、それより多い時は 1 体と ×人数 にする。並べきれない人数はどちらも 1 体と ×人数。
-// 出ない役職は人形も棒の塗りも無く OFF の字だけ。値が変わったら棒は伸び縮みし、人形は増えた分が弾む。
 internal sealed class CrewMeter : Widget
 {
     public const int PerRow = 5, MaxRows = 3, CompactMax = 3;
@@ -17,12 +13,12 @@ internal sealed class CrewMeter : Widget
     public float Width;
     public Color Color = Color.white;
     public float FontSize = 1.15f;
-    public bool Slim;   // 低く作る (働きの文と一緒に置くカード)
-    public const int SlimPerRow = 8;   // 低い時に 6 人から先を並べる 1 段の人数 (2 段で 15 人まで)
+    public bool Slim;
+    public const int SlimPerRow = 8;
     private bool SlimTwo => Slim && !_compact && _count > PerRow;
 
     private readonly bool _compact;
-    private readonly int _rows;          // 人形の欄に取った段の数 (隣のカードと高さを揃えるため、要る段より多いことがある)
+    private readonly int _rows;
     private bool _on;
     private int _chance, _count;
     private bool _hasCount;
@@ -48,7 +44,6 @@ internal sealed class CrewMeter : Widget
         _rows = compact ? 1 : Math.Clamp(rows, 1, MaxRows);
     }
 
-    // 人形の欄に要る段の数 (隣のカードと揃える時に使う)
     public static int RowsFor(bool compact, bool on, bool hasCount, int count)
     {
         if (compact) return 1;
@@ -57,7 +52,6 @@ internal sealed class CrewMeter : Widget
     }
 
     private static int MaxOf(bool compact) => compact ? CompactMax : PerRow * MaxRows;
-    // 並べられる人数までは人数ぶん、それより多い時は 1 体と「×人数」の字にする
     private static int FiguresFor(bool compact, bool on, bool hasCount, int count) =>
         !on || !hasCount ? 0 : count > MaxOf(compact) ? 1 : Math.Max(count, 0);
 
@@ -105,7 +99,6 @@ internal sealed class CrewMeter : Widget
     private float Target => _on ? Math.Clamp(_chance / 100f, 0f, 1f) : 0f;
     private int Figures => FiguresFor(_compact, _on, _hasCount, _count);
 
-    // 値を書き換える。animate なら棒を伸び縮みさせ、増えた人形を弾ませる
     public void Set(Color color, bool on, int chance, int count, bool animate)
     {
         if (color == Color && on == _on && chance == _chance && count == _count) return;
@@ -121,7 +114,6 @@ internal sealed class CrewMeter : Widget
         UiFx.Play(_fill, UiFx.ChannelBar, 0.22f, p => SetBar(from + (to - from) * UiFx.EaseOut(p)));
     }
 
-    // 開いた時に棒を 0 から伸ばす (delay 秒待ってから)
     public void GrowIn(float delay)
     {
         if (!_fill) return;
@@ -136,12 +128,10 @@ internal sealed class CrewMeter : Widget
         });
     }
 
-    // 人形は要る数だけ作る (一覧のカードが多いので、15 体ぶんを先に作っておかない)
     private SpriteRenderer Fig(int i)
     {
         while (_figs.Count <= i)
         {
-            // 弾ませる時は入れ物の大きさを変える (絵の大きさ合わせは中の絵に持たせる)
             var holder = Node("Crew", _root.transform, _layer);
             holder.SetActive(false);
             var sr = Node("Body", holder.transform, _layer).AddComponent<SpriteRenderer>();
@@ -164,7 +154,6 @@ internal sealed class CrewMeter : Widget
         int n = Figures;
         int perRow = _compact ? CompactMax : SlimTwo ? SlimPerRow : PerRow;
         int usedRows = Math.Max(1, (n + perRow - 1) / perRow);
-        // 使う段のまとまりを欄の真ん中に置く (隣に合わせて広げた欄でも字と人形の高さが揃う)
         float step = SlimTwo ? 0.01f : RowStep;
         float blockH = usedRows * FigH + (usedRows - 1) * step;
         float topY = _areaY + blockH / 2f - FigH / 2f;
@@ -185,8 +174,6 @@ internal sealed class CrewMeter : Widget
             if (holder.gameObject.activeSelf != show) holder.gameObject.SetActive(show);
             if (show && popFrom >= 0 && i >= popFrom) UiFx.Pop(holder, 0.35f, 0.22f);
         }
-        // 人形の後ろに字 (並べきれない時は ×人数)。出ない役職は OFF だけ
-        // 字の欄は人形の右から端まで (長い字はその幅に入るよう縮める)
         string text = !_on ? "OFF" : _hasCount && _count > MaxOf(_compact) ? $"×{_count}  {_chance}%" : $"{_chance}%";
         int cols = Math.Min(n, perRow);
         float left = cols > 0 ? cols * (FigW + FigGap) + 0.04f : 0f;
@@ -212,7 +199,6 @@ internal sealed class CrewMeter : Widget
     {
         _shownFrac = frac;
         if (!_fill) return;
-        // 丸い端の分より短い時は隠す (縮めた丸が潰れて見えるため)
         float w = Width * frac;
         bool show = w >= BarH;
         if (_fill.enabled != show) _fill.enabled = show;
@@ -220,8 +206,6 @@ internal sealed class CrewMeter : Widget
         _fill.size = new Vector2(w, BarH);
         _fill.transform.localPosition = new Vector3(-Width / 2f + w / 2f, _barY, -0.005f);
     }
-
-    // ---- クルーの人形 (白・色は SpriteRenderer.color で付ける)。右向き・左に背負い袋・顔の窓は半透明 ----
 
     private static Sprite _crewSprite;
     private const int CW = 32, CH = 40;
@@ -234,14 +218,12 @@ internal sealed class CrewMeter : Widget
         for (int x = 0; x < CW; x++)
         {
             float fx = x + 0.5f, fy = y + 0.5f;
-            // 胴 (上も下も丸い)・後ろと前の脚 (先が丸い短い柱)・背負い袋。脚の間は胴の丸い裾がアーチになる
             float torso = RoundBox(fx, fy, 8f, 27.5f, 8f, 38f, 9.75f);
             float back = RoundBox(fx, fy, 8f, 16.5f, 1.5f, 17f, 3.5f);
             float front = RoundBox(fx, fy, 19f, 27.5f, 1.5f, 17f, 3.5f);
             float pack = RoundBox(fx, fy, 3f, 10f, 14f, 31f, 3f);
             float d = Math.Min(Math.Min(torso, pack), Math.Min(back, front));
             float a = Math.Clamp(0.5f - d, 0f, 1f);
-            // 顔の窓 = 右寄りの横長の楕円。中は薄く (地の色が透けて窓に見える)
             float vx = (fx - 22.5f) / 6.8f, vy = (fy - 28f) / 4.4f;
             float visor = (MathF.Sqrt(vx * vx + vy * vy) - 1f) * 4.4f;
             float inVisor = Math.Clamp(0.5f - visor, 0f, 1f);
@@ -261,7 +243,6 @@ internal sealed class CrewMeter : Widget
         return _crewSprite;
     }
 
-    // 角の丸い四角 (x0..x1, y0..y1・角の半径 r) までの距離 (内側が負)
     private static float RoundBox(float x, float y, float x0, float x1, float y0, float y1, float r)
     {
         float cx = (x0 + x1) / 2f, cy = (y0 + y1) / 2f;

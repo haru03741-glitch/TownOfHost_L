@@ -46,7 +46,6 @@ public static class SpawnStore
         catch (Exception e) { _warn?.Invoke($"Spawn points could not be read: {e.Message}"); BackUpBroken(); }
 
         _library ??= new SpawnLibrary();
-        // 読めても中身が欠けたファイルで、スポーンの処理を止めない
         try { Sanitize(_library); }
         catch (Exception e)
         {
@@ -56,7 +55,6 @@ public static class SpawnStore
         }
     }
 
-    // 読めなかったファイルは、次の保存で消える前に写しを残す
     private static void BackUpBroken()
     {
         try { if (!string.IsNullOrEmpty(_path) && File.Exists(_path)) File.Copy(_path, _path + ".bad", true); }
@@ -81,7 +79,6 @@ public static class SpawnStore
         catch (Exception e) { _warn?.Invoke($"Spawn points could not be saved: {e.Message}"); }
     }
 
-    // Enabled points of the current preset for a map, or null when there are none.
     public static List<SpawnPoint> GetEnabledPoints(int mapId)
     {
         List<SpawnPoint> points = Library.Current.GetPoints(mapId, false);
@@ -132,8 +129,6 @@ public static class SpawnPicker
 {
     private static readonly Random Rng = new();
 
-    // Weighted draw over the custom points plus (when mixing) the built-in rooms, each room weighing
-    // SpawnPoint.DefaultRoomWeight. Returns false when a built-in room won the draw.
     public static bool TryPick(List<SpawnPoint> points, int defaultRoomCount, bool customOnly, out SpawnPoint picked)
     {
         picked = null;

@@ -29,7 +29,6 @@ public sealed class AntiAdminer : RoleBase, IImpostor
     )
     {
         CanCheckCamera = OptionCanCheckCamera.GetBool();
-        // 前の試合の見張りの印を持ち越さない
         IsAdminWatch = IsVitalWatch = IsDoorLogWatch = IsCameraWatch = false;
     }
 
@@ -132,9 +131,7 @@ public sealed class AntiAdminer : RoleBase, IImpostor
     }
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
-        //seerおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         if (isForMeeting) return "";

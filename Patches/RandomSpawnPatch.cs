@@ -20,7 +20,7 @@ namespace TownOfHostL
             {
                 if (!AmongUsClient.Instance.AmHost) return;
                 if (Core.CustomNetObject.Is(__instance.myPlayer)) return;
-                if (position == new Vector2(-25f, 40f)) return; //最初の湧き地点ならreturn
+                if (position == new Vector2(-25f, 40f)) return;
                 if (GameStates.IsInTask)
                 {
                     var player = Main.AllPlayerControls.Where(p => p.NetTransform == __instance).FirstOrDefault();
@@ -29,7 +29,7 @@ namespace TownOfHostL
                         Logger.Warn("プレイヤーがnullです", "RandomSpawn");
                         return;
                     }
-                    if (player.GetCustomRole().IsSpectator()) return; //観戦者は対象外に
+                    if (player.GetCustomRole().IsSpectator()) return;
                     if (FirstTP[player.PlayerId])
                     {
                         FirstTP[player.PlayerId] = false;
@@ -37,19 +37,18 @@ namespace TownOfHostL
                         state.IsBlackOut = false;
                         Utils.SyncAllSettings();
 
-                        if (!GameMap.IsAirship) return; //マップがエアシップじゃなかったらreturn
+                        if (!GameMap.IsAirship) return;
                         RoleHooks.OnAirshipSpawn(player);
                         Modules.Revive.OnSpawnChosen();
                         Modules.TaskTurnChat.OnSpawned(player);
                         player.RpcResetAbilityCooldown();
                         if (MeetingStates.FirstMeeting) Modules.InitialKillCooldown.Start(player);
-                        if (Options.RandomSpawn_Airship.GetBool()) //ランダムスポーン
+                        if (Options.RandomSpawn_Airship.GetBool())
                             new AirshipSpawnMap().RandomTeleport(player);
                     }
                 }
             }
         }
-        /// <summary>マップの湧き場所の表 (反転スケルドはスケルドの表を鏡に映した物)。表の無いマップは null</summary>
         public static SpawnMap ForMap(MapNames map) => GameMap.ToBase(map) switch
         {
             MapNames.Skeld => new SkeldSpawnMap(),
@@ -60,8 +59,6 @@ namespace TownOfHostL
             _ => null,
         };
         public static SpawnMap ForCurrentMap() => ForMap(GameMap.Current);
-
-        // ---- 次に出る場所を先に決めておく ----
 
         private static readonly Dictionary<byte, Vector2> planned = new();
         private static bool OnThisMap => GameMap.Base switch
@@ -74,14 +71,12 @@ namespace TownOfHostL
             _ => false,
         };
         public static void ForgetPlan() => planned.Clear();
-        /// <summary>会議の始めに、生きている人が次に出る場所を決める (設定が ON の時だけ。OFF なら出る時に決める)</summary>
         public static void Plan()
         {
             planned.Clear();
             if (!Options.ShowNextSpawn.GetBool() || !OnThisMap || ForCurrentMap() is not { } map) return;
             foreach (var pc in Main.AllAlivePlayerControls) planned[pc.PlayerId] = map.Pick();
         }
-        /// <summary>会議中に自分の名前へ付ける、次に出る部屋</summary>
         public static string NextRoomText(byte id)
             => planned.TryGetValue(id, out var pos) && Modules.ReplayRecorder.RoomAt(pos, null) is { Length: > 0 } room ? $"<size=60%><color=#9ae3bd>〔{room}〕</color></size>" : "";
 
@@ -99,11 +94,9 @@ namespace TownOfHostL
                 Logger.Info($"{player.Data.PlayerName}:{location}", "RandomSpawn");
                 TP(player.NetTransform, location);
             }
-            /// <summary>出る場所を 1 つ決める</summary>
             public Vector2 Pick()
             {
                 var location = Modules.SpawnEditor.TohlSpawnEditor.TryPick(this, out var custom) ? custom : GetLocation();
-                // 部屋の決まった位置も、壁や物に重なっていたら近くの立てる所へずらす (埋まり・壁抜けを防ぐ)
                 if (Modules.SpawnEditor.TohlSpawnEditor.TrySnap(location, out var snapped) && snapped != location)
                 {
                     Logger.Info($"湧く位置をずらす: {location} → {snapped}", "RandomSpawn");
@@ -142,7 +135,6 @@ namespace TownOfHostL
                 ["Security"] = new(-13.5f, -5.5f),
                 ["Reactor"] = new(-20.5f, -5.5f)
             };
-            // 反転スケルドでは表を鏡に映して持つ (湧く位置も部屋の選び方もそのまま使える)
             public SkeldSpawnMap()
             {
                 if (!GameMap.IsMirrored) return;

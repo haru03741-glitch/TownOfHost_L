@@ -23,9 +23,6 @@ internal static class LobbyTimerPatch
     }
 
 #if ANDROID
-    // Android の本編の HandleLobbyTimerExtensionRequest は残りの秒数しか読まず、受信処理は延長の可否・番号・秒数を読み捨てる
-    // (しかも this を入れずに末尾呼び出しで呼ぶ)。延長に要る値は、this の渡る受信処理 (HandleRpc) で RPC を複製して読む。
-    // RPC 60 の中身: 残りの秒数 (packed int)・延長できるか (bool)・できる時だけ ホスト・延長の番号・延長する秒数 (packed int)
     const byte LobbyTimerRpc = 60;
 
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.HandleRpc))]

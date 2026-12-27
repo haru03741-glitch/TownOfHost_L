@@ -159,7 +159,6 @@ public sealed class WolfBoy : PortedRole, IKiller, ISchrodingerCatOwner
 
             if (!CanBeKilledBy(target) || AlienTairo)
             {
-                //ターゲットが大狼かつ死因を変える設定なら死因を変える、それ以外はMisfire
                 PlayerState.GetByPlayerId(killer.PlayerId).DeathReason =
                         target.Is(CustomRoles.Tairou) && Tairou.TairoDeathReason ? CustomDeathReason.Counter :
                         target.Is(CustomRoles.Alien) && Alien.TairoDeathReason ? CustomDeathReason.Counter :
@@ -221,7 +220,6 @@ public sealed class WolfBoy : PortedRole, IKiller, ISchrodingerCatOwner
         if (Player.IsWinner(CustomWinner.Crewmate) && Player.IsLovers() is false &&
         Player.Is(CustomRoles.Amanojaku) is false)
         {
-            // 勝利に必要なキル数に届いていない場合
             if (CanwinKillcount > NowKillcount)
             {
                 CustomWinnerHolder.CantWinPlayerIds.Add(Player.PlayerId);

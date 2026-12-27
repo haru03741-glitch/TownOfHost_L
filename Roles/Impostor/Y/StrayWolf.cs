@@ -73,17 +73,17 @@ public sealed class StrayWolf : RoleBase, IImpostor
         if (!Is(info.AttemptKiller) || info.IsSuicide || !info.CanKill) return;
 
         (var killer, var target) = info.AttemptTuple;
-        if (!target.Is(CustomRoleTypes.Impostor)) return;   //インポスターじゃないならそのままtrueで返す
-        if (GetKillModes() == KillMode.Always) return;  //ガードしないのでそのままtrueで返す
-        if (useGuard.Contains(target.PlayerId))         //視認後
+        if (!target.Is(CustomRoleTypes.Impostor)) return;
+        if (GetKillModes() == KillMode.Always) return;
+        if (useGuard.Contains(target.PlayerId))
         {
             if(GetKillModes() == KillMode.None)
             {
-                info.DoKill = false; return;    //キルが起こらない
+                info.DoKill = false; return;
             }
-            else   //視認後
+            else
             {
-                return;     //ガードしないのでそのままtrueで返す
+                return;
             }
         }
 
@@ -96,7 +96,6 @@ public sealed class StrayWolf : RoleBase, IImpostor
         Logger.Info($"{killer.GetNameWithRole()} : インポスター({target.GetNameWithRole()})からのキルガード", "StrayWolf");
         Utils.NotifyRoles();
 
-        // 相手は斬られない
         info.CanKill = false;
         return;
     }
@@ -104,17 +103,17 @@ public sealed class StrayWolf : RoleBase, IImpostor
     {
         (var killer, var target) = info.AttemptTuple;
         if (killer.GetCustomRole().IsDirectKillRole()) return true;
-        if (!killer.Is(CustomRoleTypes.Impostor)) return true;  //インポスターじゃないならそのままtrueで返す
-        if (GetKillModes() == KillMode.Always) return true;  //ガードしないのでそのままtrueで返す
-        if (useGuard.Contains(killer.PlayerId))         //視認後
+        if (!killer.Is(CustomRoleTypes.Impostor)) return true;
+        if (GetKillModes() == KillMode.Always) return true;
+        if (useGuard.Contains(killer.PlayerId))
         {
             if (GetKillModes() == KillMode.None)
             {
-                info.DoKill = false; return false;    //キルが起こらない
+                info.DoKill = false; return false;
             }
-            else   //視認後
+            else
             {
-                return true;     //ガードしないのでそのままtrueで返す
+                return true;
             }
         }
 
@@ -127,7 +126,6 @@ public sealed class StrayWolf : RoleBase, IImpostor
         Logger.Info($"{target.GetNameWithRole()} : インポスター({killer.GetNameWithRole()})へのキルガード", "StrayWolf");
         Utils.NotifyRoles();
 
-        // 自身は斬られない
         info.CanKill = false;
         return true;
     }

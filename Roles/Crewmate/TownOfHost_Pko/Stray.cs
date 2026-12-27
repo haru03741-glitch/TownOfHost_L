@@ -8,11 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-/// <summary>
-/// 迷者。クルーだが誰でもキルできる。ただしキルは決めた回数だけ。
-/// キルを使い切った時、クルーを 1 人もキルしていなければ英雄に、1 人でもキルしていれば罪人になる。
-/// 使い切る前にクルーが決めた人数死ぬと弔人になる。迷者のまま試合が終わると勝てない。
-/// </summary>
 public sealed class Stray : RoleBase, IKiller, IUsePetButton
 {
     // 役職の元: TownOfHost_Pko
@@ -88,7 +83,6 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
         OptionCanSeeRoleCount = IntegerOptionItem.Create(RoleInfo, OptionName.MournerSeeRoleCount, new(1, 14, 1), 2, false)
             .SetValueFormat(OptionFormat.Players);
     }
-    // ---- ペットで撃つ (本人の画面でもクルーのまま) ----
     private static OptionItem ShootWithPet;
     public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     readonly PetKill petKill;
@@ -120,7 +114,6 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
         if (DeadCrewid.Count >= OptionMournerDeadCount.GetInt() && Player.IsAlive())
             Player.RpcChangeRole(CustomRoles.Mourner);
     }
-    // 迷者のままだと勝てない
     public override void CheckWinner(GameOverReason reason)
     {
         CustomWinnerHolder.CantWinPlayerIds.Add(Player.PlayerId);
@@ -136,11 +129,9 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
             info.DoKill = false;
         }
     }
-    // 守りで止められたキルは数えない
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (info.IsSuicide || KillCount <= 0) return;
-        // クルーを 1 人でも斬ったら英雄にはなれない
         if (info.AttemptTarget.Is(CustomRoleTypes.Crewmate)) CanChangeHero = false;
         --KillCount;
         if (KillCount > 0) return;
@@ -152,7 +143,6 @@ public sealed class Stray : RoleBase, IKiller, IUsePetButton
     }
 }
 
-/// <summary>英雄。タスクを決めた数終えないとクルーとして勝てない。死ぬと全員に役職が見える (設定で全員にキルフラッシュ)。</summary>
 public sealed class Hero : RoleBase
 {
     // 役職の元: TownOfHost_Pko
@@ -163,7 +153,7 @@ public sealed class Hero : RoleBase
             CustomRoles.Hero,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.Hamo + 39300, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 39300,
             null,
             "her",
             "#ffd700",
@@ -185,7 +175,6 @@ public sealed class Hero : RoleBase
     public override bool ShowsRoleTo(PlayerControl seer, bool isMeeting) => !Player.IsAlive();
 }
 
-/// <summary>罪人。タスクは無い。設定で、決めた死に方 (キル / 投票) で死なないとクルーが勝っても勝てない。</summary>
 public sealed class Sinner : RoleBase
 {
     // 役職の元: TownOfHost_Pko
@@ -196,7 +185,7 @@ public sealed class Sinner : RoleBase
             CustomRoles.Sinner,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.Hamo + 39400, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 39400,
             null,
             "sin",
             "#4d0505",
@@ -227,7 +216,6 @@ public sealed class Sinner : RoleBase
     }
 }
 
-/// <summary>弔人。タスクを決めた数終えないとクルーとして勝てない。死体の通報があると、その死体の役職を決めた人数まで知れる。</summary>
 public sealed class Mourner : RoleBase
 {
     // 役職の元: TownOfHost_Pko
@@ -238,7 +226,7 @@ public sealed class Mourner : RoleBase
             CustomRoles.Mourner,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.Hamo + 39500, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 39500,
             null,
             "Mou",
             "#5f7285",

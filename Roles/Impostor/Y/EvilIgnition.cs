@@ -43,10 +43,9 @@ public sealed class EvilIgnition : RoleBase, IImpostor
     }
     private static float KillCooldown;
     private static int IgnitionMaxCount;
-    private static bool FalseIgnition;//オフなら使用回数減る
+    private static bool FalseIgnition;
     private static bool IsCanBombTarget;
 
-    // 回数は 1 人ごと。爆破が起きたかは会議の表示に使う場の状態なので全体で 1 つ
     int ignitionCount;
     static bool OccurredBombed;
 
@@ -72,7 +71,6 @@ public sealed class EvilIgnition : RoleBase, IImpostor
     }
 
     public float CalculateKillCooldown() => KillCooldown;
-    // 使い切った後もふつうのキルはできるので、0 はキルボタンに出さない
     public override int? UsesRemaining => ignitionCount > 0 ? ignitionCount : null;
     public override string GetProgressText(bool comms = false) => Utils.ColorString(ignitionCount > 0 ? Palette.ImpostorRed : Color.gray, $"[{ignitionCount}]");
     public static bool CanBombTarget()
@@ -88,7 +86,6 @@ public sealed class EvilIgnition : RoleBase, IImpostor
     {
         if (!Is(info.AttemptKiller) || info.IsSuicide) return;
         if (ignitionCount <= 0) return;
-        // 守りで止まるキルは 1 回押しにしない (遅れて走る特殊キルは守りを通らないので、相手が死んでしまう)
         if (!info.CanKill || info.CheckHasGuard()) return;
 
         (var killer, var target) = info.AttemptTuple;
@@ -101,7 +98,6 @@ public sealed class EvilIgnition : RoleBase, IImpostor
         Kill.Force(killer, target);
         Logger.Info($"{killer.GetNameWithRole()}：発火 発火先→{target.GetNameWithRole()} || 残り{ignitionCount}回", "EvilFire");
 
-        //爆破処理はホストのみ
         if (AmongUsClient.Instance.AmHost)
         {
             (float d, PlayerControl pc) nearTarget = (2.5f, null);

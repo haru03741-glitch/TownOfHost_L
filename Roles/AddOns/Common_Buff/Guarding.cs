@@ -46,7 +46,6 @@ public static class Guarding
         ? (pc.Is(CustomRoles.Guarding) ? AddOnValues.Total(pc, CustomRoles.Guarding, AddOnValues.Guards) : 0) + extra.GetValueOrDefault(pc.PlayerId) - used.GetValueOrDefault(pc.PlayerId) : 0;
 
     private static readonly Dictionary<byte, int> extra = new();
-    /// <summary>属性を付けずに、守りだけを足す</summary>
     public static void AddGuards(PlayerControl pc, int count)
     {
         if (pc == null) return;
@@ -54,9 +53,6 @@ public static class Guarding
         Add(pc.PlayerId);
     }
 
-    /// <summary>
-    /// 使用する時true
-    /// </summary>
     public static bool OnCheckMurder(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;

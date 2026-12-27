@@ -40,21 +40,21 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
     }
     static OptionItem OptionKillCoolDown;
     static OptionItem OptionAbilityCoolDown;
-    static OptionItem OptionMinBoomDis;//最小の爆破範囲
+    static OptionItem OptionMinBoomDis;
     static float MinBoomDis;
-    static OptionItem OptionMaxBoomDis;//最大の爆破範囲
+    static OptionItem OptionMaxBoomDis;
     static float MaxBoomDis;
-    static OptionItem OptionChargeWalk;//どれくらい歩けば1たまるか
+    static OptionItem OptionChargeWalk;
     static float chargewakl;
-    static OptionItem OptionChargeStep;//どれくらいチャージされるか
+    static OptionItem OptionChargeStep;
     static float chargestep;
-    static OptionItem OptionAfterMeetingRemoveCharge;//会議後どれだけ空気が抜けるか
-    static OptionItem OptionSuicide;//爆破時、自殺するか
-    static OptionItem OptionTargetImpostor;//爆破時、味方を巻き込むか
+    static OptionItem OptionAfterMeetingRemoveCharge;
+    static OptionItem OptionSuicide;
+    static OptionItem OptionTargetImpostor;
 
-    float NowBoomDis;//現在の爆破範囲 0以下なら使用不可
-    float NowWalkCount;//歩数計
-    Vector2 OldPosition;//前チェックの位置
+    float NowBoomDis;
+    float NowWalkCount;
+    Vector2 OldPosition;
 
     enum OptionName
     {
@@ -83,7 +83,7 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         if (OldPosition == new Vector2(50f, 50f) || MaxBoomDis <= NowBoomDis
         || Player.inVent || Player.MyPhysics.Animations.IsPlayingEnterVentAnimation()
         || Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || Player.inMovingPlat
-        || !Player.CanMove)//歩行以外は除外
+        || !Player.CanMove)
         {
             OldPosition = player.GetTruePosition();
             return;
@@ -137,7 +137,6 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         NowWalkCount = 0;
     }
 
-    /// <summary>キルの判定を通さずに爆死させる (インポスター同士のキル無効に当たる味方と自分)</summary>
     void BombedDeath(PlayerControl target)
     {
         if (!target.IsAlive()) return;
@@ -171,13 +170,11 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
             if (IsInExplosionRange(Player, target, NowBoomDis))
             {
                 count++;
-                // インポスター同士のキルはキルの判定で無効になるので、巻き込む味方は後でまとめて死なせる
                 if (target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor()) teammates.Add(target);
                 else CustomRoleManager.OnCheckMurder(Player, target, target, target, true, false, 2, CustomDeathReason.Bombed);
             }
         }
         foreach (var mate in teammates) BombedDeath(mate);
-        // 自分が先に死ぬと、殺し手が死んでいるとして他の人へのキルが取り消されるので、最後に死ぬ
         if (OptionSuicide.GetBool()) BombedDeath(Player);
         if (OptionSuicide.GetBool() is false)
         {
@@ -190,7 +187,6 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
     private int countedDay = -1;
     public override void AfterMeetingTasks()
     {
-        // 会議 1 回につき 2 度呼ばれる
         if (!MeetingStates.OncePerDay(ref countedDay)) return;
         NowBoomDis = Mathf.Clamp(NowBoomDis - OptionAfterMeetingRemoveCharge.GetFloat(), MinBoomDis, MaxBoomDis);
         NowBoomDis = Mathf.Round(NowBoomDis * 100) / 100;

@@ -74,12 +74,10 @@ namespace TownOfHostL.Roles.Neutral
 
         public void OnCheckMurderAsKiller(MurderInfo info)
         {
-            // 守りで止まるキルでは確率の判定も演出もしない (止めるのは守りの側)
             if (!Is(info.AttemptKiller) || info.IsSuicide || !info.CanKill || info.CheckHasGuard()) return;
             (var killer, var target) = info.AttemptTuple;
 
             int chance = IRandom.Instance.Next(1, 101);
-            // chance は 1〜100 なので、確率 nowKillRate% で成功させるには nowKillRate を超えた時に失敗にする
             if (chance > nowKillRate)
             {
                 info.CanKill = false;
@@ -88,7 +86,6 @@ namespace TownOfHostL.Roles.Neutral
                 return;
             }
         }
-        // 次の確率はキルが成立した時に下げる (守りで止められたキルで下げない)
         public void OnMurderPlayerAsKiller(MurderInfo info)
         {
             if (info.IsSuicide) return;
@@ -103,14 +100,14 @@ namespace TownOfHostL.Roles.Neutral
             if (killer.GetCustomRole().IsDirectKillRole()) return true;
 
             int chance = IRandom.Instance.Next(1, 101);
-            if (chance > KilledGuardRate) return true; //そのままキル (確率 KilledGuardRate% で守る)
+            if (chance > KilledGuardRate) return true;
 
             killer.RpcProtectedMurderPlayer(target);
             target.RpcProtectedMurderPlayer(target);
             killer.ResetKillCooldown();
             target.ResetKillCooldown();
 
-            if (!killer.Is(CustomRoleTypes.Impostor)) //インポスター以外からのキル
+            if (!killer.Is(CustomRoleTypes.Impostor))
             {
                 Kill.Force(target, killer);
             }

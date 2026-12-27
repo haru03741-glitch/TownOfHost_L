@@ -159,13 +159,13 @@ public sealed class Fortuner : PortedRole, IKiller
                     player.RpcChangeRole(role);
                     Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "Fortuner");
                 }
-                else if (IsGiveOne)// いっこだけ!
+                else if (IsGiveOne)
                 {
                     role = giveadd[IRandom.Instance.Next(giveadd.Count())];
                     player.RpcChangeRole(role);
                     Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "Fortuner");
                 }
-                else//全部渡す!!
+                else
                 {
                     foreach (var addon in GiveAddons)
                     {

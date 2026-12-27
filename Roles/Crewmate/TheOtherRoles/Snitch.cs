@@ -34,7 +34,6 @@ public class Snitch : RoleBase
 
         Holdings.Subscribe(CustomRoleManager.MarkOthers, GetMarkOthers);
     }
-    // 共有の一覧は試合の開始で空にし、破棄では自分の分だけ外す (他のスニッチの露見まで消さない)
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void Init()
     {
@@ -71,7 +70,6 @@ public class Snitch : RoleBase
     private bool IsExposed = false;
     private bool IsComplete = false;
 
-    //複数Snitchで共有するためstatic
     private static HashSet<byte> TargetList = new();
     private static Dictionary<byte, Color> TargetColorlist = new();
     private static HashSet<byte> ExposedList = new();
@@ -86,38 +84,19 @@ public class Snitch : RoleBase
             .SetValueFormat(OptionFormat.Pieces);
         Options.OverrideTasksData.Create(RoleInfo);
     }
-    /// <summary>
-    /// スニッチのターゲットであるかの判定
-    /// Others系でも使うためstatic実装
-    /// </summary>
-    /// <param name="target">判定対象</param>
-    /// <returns></returns>
     private static bool IsSnitchTarget(PlayerControl target)
     {
         return target.Is(CustomRoleTypes.Impostor)
             || (CanFindNeutralKiller && target.IsCountedNeutralKiller());
     }
-    /// <summary>キル役の確認ができない設定では、会議でキル役の名前の色を見せない</summary>
     public override bool HidesNameColorInMeeting(PlayerControl target)
         => CannotConfirmKillRoles && (target.Is(CustomRoleTypes.Impostor) || target.IsCountedNeutralKiller());
 
-    /// <summary>
-    /// キラーから見たスニッチ警告マーク
-    /// キラーにはタスクが進んだスニッチを発見した警告マーク
-    /// スニッチにはキラーに発見された警告マーク
-    /// キラーが対象なためstatic実装
-    /// </summary>
-    /// <param name="seer">キラーの場合有効</param>
-    /// <param name="seen">キラー自身またはスニッチの場合有効</param>
-    /// <returns></returns>
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
-        //キラーじゃなければ無し
         if (!IsSnitchTarget(seer)) return "";
-        //タスクが進んでいなければ無し
         if (ExposedList.Count == 0) return "";
 
         if (seer.PlayerId == seen.PlayerId)
@@ -137,23 +116,13 @@ public class Snitch : RoleBase
         return "";
     }
 
-    /// <summary>
-    /// スニッチからキラーへの矢印
-    /// </summary>
-    /// <param name="seer">スニッチの場合有効</param>
-    /// <param name="seen">スニッチの場合有効</param>
-    /// <returns></returns>
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //矢印表示する必要がなければ無し
         if (!EnableTargetArrow || isForMeeting) return "";
 
-        //seenが省略の場合seer
         seen ??= seer;
 
-        //ともにスニッチでなければ無し (自分の名前の下だけに出す)
         if (!Is(seer) || !Is(seen)) return "";
-        //タスク終わってなければ無し
         if (!IsComplete) return "";
 
         var arrows = "";
@@ -164,14 +133,12 @@ public class Snitch : RoleBase
         }
         return arrows;
     }
-    // 試合の途中で就いた時も、もう条件を満たしていれば次のタスクを待たずに効かせる
     public override void OnAddedMidGame() => OnCompleteTask();
     public override bool OnCompleteTask()
     {
         var update = false;
         if (TargetList.Count == 0)
         {
-            //TargetListが未作成ならここで作る
             foreach (var target in Main.AllAlivePlayerControls)
             {
                 if (!IsSnitchTarget(target)) continue;

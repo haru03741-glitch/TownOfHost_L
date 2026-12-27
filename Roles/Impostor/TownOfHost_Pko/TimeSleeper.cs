@@ -49,7 +49,6 @@ public sealed class TimeSleeper : RoleBase, IImpostor, IUsePhantomButton
     static float RewindSpeed;
 
     const float RewindMinGap = 0.5f;
-    // 途中の歩のために使わず残しておく SnapTo の本数 (仕上げの全員分と他の役職の TP)
     const float RewindReserve = 30f;
     bool isRecording;
     bool isRewinding;

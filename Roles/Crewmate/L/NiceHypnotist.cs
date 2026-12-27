@@ -7,9 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// ナイス催眠術師: ペットを撫でて、タスクモードと催眠モードを切り替える (シェリフと同じ)。催眠モードではキルボタンで催眠をかける (キルはできない)。
-// 設定で、会議で自分に投票してかける形にもできる。かけられた人の票は、会議で自分と同じ所へ入る。
-// 票の移しと知らせは Hypnosis が持つ (マッド催眠術師と共通)。
 public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -46,9 +43,7 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
             .SetZeroNotation(OptionZeroNotation.Hyphen);
     }
 
-    // タスクモード (本人の画面でクルー・タスクができる) か、催眠モード (本人の画面でインポスター・キルボタンで催眠をかける) か
     private bool taskMode = true;
-    // 催眠のクール。タスクモードの間も減る (数え方だけを借りる)
     private readonly PetKill cooldown;
     private readonly RoleView.KillerMask killerMask = new();
     private int usesLeft;
@@ -66,7 +61,6 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
     public override void OnFixedUpdate(PlayerControl player) => cooldown.Tick();
 
     public override RoleTypes? CurrentSelfRole => taskMode ? RoleTypes.Crewmate : RoleTypes.Impostor;
-    // 会議の始めにタスクモードへ戻している
     public override RoleTypes? AfterMeetingRole => CurrentSelfRole;
     bool IKiller.GhostDoesTasks => true;
     public override bool CanTask() => (taskMode || !Player.IsAlive()) && base.CanTask();
@@ -83,13 +77,10 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
         return true;
     }
 
-    // ---- ペットでモードを切り替える ----
-    // 会議でだけかける設定の時は、切り替えずにずっとタスクモード
     bool IUsePetButton.UsesPet => settings.InTask;
     string IUsePetButton.PetButtonText => GetString("PetButtonSwitchMode");
     void IUsePetButton.OnPet()
     {
-        // もうかけられない時は、催眠モードへは入れない (タスクモードへは戻れる)
         if (!Player.IsAlive() || !settings.InTask || (taskMode && !CanCast)) return;
         if (!killerMask.TryToggle()) return;
         SwitchMode(!taskMode);
@@ -100,7 +91,6 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
     {
         taskMode = toTaskMode;
         if (!Player.IsAlive()) return;
-        // 催眠モードの間は本人の画面で本人がインポスターになるので、本人の画面でキル系の役職に見える人を科学者に見せる
         if (!toTaskMode) killerMask.Hide(Player, includeHost: true);
         RoleView.SendIfChanged(Player, Player, toTaskMode ? RoleTypes.Crewmate : RoleTypes.Impostor);
         if (toTaskMode) killerMask.Restore(Player);
@@ -108,7 +98,6 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
         Player.MarkDirtySettings();
         if (!toTaskMode)
         {
-            // 役職が客に届いてから、残りのクールをキルボタンへ入れる
             _ = After(() =>
             {
                 if (!taskMode && Player.IsAlive()) Player.SetKillCooldown(Mathf.Max(cooldown.Seconds, 0.1f), ForceProtect: true);
@@ -117,7 +106,6 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // キルボタンは催眠をかけるだけ。かけたらタスクモードへ戻る
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (!Is(info.AttemptKiller) || info.IsSuicide) return true;
@@ -133,7 +121,6 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
         return false;
     }
 
-    // ---- 会議で自分に投票してかける ----
     private bool CanCastInMeeting => settings.InMeeting && CanCast && SelfVoteManager.Canuseability();
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {

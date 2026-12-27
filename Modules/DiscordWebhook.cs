@@ -10,11 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ホストが自分で入れた Discord の Webhook へ、試合の結果 (勝者・全員の役職) を送る。ゲームログは添付のファイルにする。
-/// 送り先はホストの手元の設定 (BepInEx の設定 Other.WebhookURL) だけで、送るかどうかもホストが切り替える (初めは送らない)。
-/// 送り先は discord.com の Webhook の URL に限る。送信は別のスレッドで行い、試合の進行を待たせない。
-/// </summary>
 /// <remarks>試合結果を Discord の Webhook へ送る機能は TownOfHost-K (KYMario/TownOfHost-K@ca065c50 Modules/Debugger.cs Webhook.SendResult) を元にし、設定の画面は TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e WebhookSettingDialog.cs) を元にした。</remarks>
 public static class DiscordWebhook
 {
@@ -27,7 +22,6 @@ public static class DiscordWebhook
     public static bool HasUrl => IsValidUrl(Main.WebhookURL.Value);
     public static bool Enabled => HasUrl && Main.WebhookSendResult.Value;
 
-    /// <summary>送り先を入れる。正しい形でなければ false</summary>
     public static bool SetUrl(string url)
     {
         url = url?.Trim() ?? "";
@@ -36,7 +30,6 @@ public static class DiscordWebhook
         return true;
     }
 
-    /// <summary>/webhook URL・/webhook on|off|test・/webhook (今の状態)</summary>
     public static void Command(ChatCommandContext c)
     {
         void Reply(string text) => HostNote.Post(text);
@@ -75,7 +68,6 @@ public static class DiscordWebhook
         => !HasUrl ? GetString("Webhook.NoUrl")
             : string.Format(GetString("Webhook.Status"), GetString(Main.WebhookSendResult.Value ? "ColoredOn" : "ColoredOff"));
 
-    /// <summary>結果の画面が出た時に呼ぶ (ホストのみ)。返す処理に結果の画像の場所 (無ければ null) を渡すと送る</summary>
     public static Action<string> PrepareResult()
     {
         if (!Enabled || !AmongUsClient.Instance.AmHost) return null;
@@ -97,7 +89,6 @@ public static class DiscordWebhook
             var content = sb.ToString();
             if (content.Length > MaxContent) content = content[..MaxContent] + "…";
             var log = Plain(GameLog.LastText ?? "");
-            // 画像に全員の結果が載っているので、画像がある時は見出しだけにする
             return image => Post(image != null ? head : content, log.Length > 0 ? log : null, image != null ? new[] { image } : null);
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(DiscordWebhook)); return null; }
@@ -105,10 +96,8 @@ public static class DiscordWebhook
 
     static string Plain(string s) => Tags.Replace(s ?? "", "").Replace("\r", "");
 
-    /// <summary>短い文だけを送る。送り先が無ければ何もしない</summary>
     public static void PostText(string text) => PostWithFiles(text, null);
 
-    /// <summary>短い文と、手元のファイル (画像・動画など) を送る (バグ・要望の報告)。送り先が無ければ何もしない</summary>
     public static void PostWithFiles(string text, IReadOnlyList<string> paths)
     {
         if (!HasUrl) return;
@@ -117,11 +106,9 @@ public static class DiscordWebhook
         Post(content, null, paths);
     }
 
-    /// <summary>本文と、あればゲームログのファイルや手元のファイルを送る (別のスレッドで)</summary>
     static void Post(string content, string logText, IReadOnlyList<string> paths = null, string toUrl = null)
     {
         var url = toUrl ?? Main.WebhookURL.Value.Trim();
-        // 送る文の @everyone などで人を呼ばないようにする
         var payload = JsonSerializer.Serialize(new Dictionary<string, object>
         {
             ["content"] = content,
@@ -139,7 +126,7 @@ public static class DiscordWebhook
                 if (paths != null)
                     foreach (var p in paths)
                     {
-                        if (n >= 10) break; // Discord は 1 通 10 ファイルまで
+                        if (n >= 10) break;
                         try { form.Add(new ByteArrayContent(System.IO.File.ReadAllBytes(p)), $"files[{n++}]", System.IO.Path.GetFileName(p)); }
                         catch (Exception ex) { Logger.Warn($"添付の読み込みに失敗: {ex.Message}", nameof(DiscordWebhook)); }
                     }

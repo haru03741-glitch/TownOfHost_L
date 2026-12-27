@@ -7,11 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼの「鬼まね」。隠れる側の人がペットをかわいがると、少しの間だけ他の人の画面で鬼の姿になる。
-/// 鬼の画面でも仲間の鬼に見えるので、その間は襲われない。切れた時に鬼のそばにいると、すぐ捕まえられる。
-/// 鬼を隠す試合では、鬼からだけ仲間に見える。
-/// </summary>
 public static class VanillaHnsMimic
 {
     private static readonly Dictionary<byte, int> uses = new();
@@ -27,7 +22,6 @@ public static class VanillaHnsMimic
         readyAt.Clear();
     }
 
-    /// <summary>ペットをかわいがった時 (ホストのみ)。</summary>
     internal static void OnPet(PlayerControl pc)
     {
         if (!VanillaHnsRoleSwap.Active || VanillaHideAndSeekRoles.RoleOf(pc.PlayerId) != CustomRoles.HASMimic) return;

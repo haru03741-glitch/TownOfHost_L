@@ -5,8 +5,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の大きな 4 つの分かれ道 (あそび方・役職・ルール・プリセット)。左の列のいちばん上に、絵と名前の札で並べる。
-// 押すと、左の列のボタンがその中の頁だけになる。選んでいる札の下の筋は、選び直すと次の札へ滑る。
 internal enum MenuSection { Mode, Roles, Rules, Presets }
 
 internal static class MenuRail
@@ -63,7 +61,6 @@ internal static class MenuRail
         _bar.enabled = false;
     }
 
-    // コントローラーで選べるボタンに札を足す (左の列のボタンと同じ扱い)
     public static void AddSelectable(Il2CppSystem.Collections.Generic.List<UiElement> list)
     {
         foreach (var b in Buttons)
@@ -73,7 +70,6 @@ internal static class MenuRail
         }
     }
 
-    // 左の列のボタンの真ん中に合わせる (親の座標の x)
     public static void AlignTo(float x)
     {
         if (!_root) return;
@@ -92,7 +88,6 @@ internal static class MenuRail
         Array.Clear(Buttons, 0, Buttons.Length);
     }
 
-    // 今のモードで開く頁が無い札は暗くする (押すと、開けない理由を板の下に出す)
     public static void SetUsable(MenuSection section, bool usable)
     {
         int i = (int)section;
@@ -108,7 +103,6 @@ internal static class MenuRail
         foreach (var t in Buttons[i].BackRenderer.transform.parent.GetComponentsInChildren<TextMeshPro>(true)) t.alpha = a;
     }
 
-    // 選んだ札を目立たせる (null = どれも選ばない。検索の結果を出している間)
     public static void Select(MenuSection? section)
     {
         int to = section is MenuSection s ? (int)s : -1;
@@ -142,7 +136,6 @@ internal static class MenuRail
     }
 }
 
-// 板の下に出す、今の頁の操作の案内 (本編のマウスの絵と短い文)
 internal static class MenuHints
 {
     private static GameObject _root;
@@ -160,7 +153,6 @@ internal static class MenuHints
         _screen = new UiScreen(_root.transform) { MaxWidth = 7f, BaseOrder = 1 };
     }
 
-    // 右は画面を替えるボタン (MenuStyle.CreateSwitch) の場所なので、長い文は縮めてその手前に収める
     private const float Room = 4.2f;
     private static void Put(Widget w)
     {
@@ -178,7 +170,6 @@ internal static class MenuHints
         _shown = null;
     }
 
-    // その場の短い知らせ (次に頁を替えるまで)
     public static void Say(string text)
     {
         if (_screen == null || !_screen.Alive || string.IsNullOrEmpty(text)) return;
@@ -186,7 +177,6 @@ internal static class MenuHints
         Put(new Plate(new Label(text, 1.4f) { Bold = true, TextAlign = TextAlignmentOptions.Center }) { Padding = new Vector2(0.2f, 0.06f), Radius = 0.14f, Color = new Color(0.03f, 0.035f, 0.05f, 0.92f) });
     }
 
-    // key = 案内の文の訳のキー (「|」で区切って並べる)
     public static void Show(string key)
     {
         if (_screen == null || !_screen.Alive || key == _shown) return;

@@ -23,9 +23,6 @@ public static class TargetDeadArrow
 
     private static bool UsesArrows(RoleBase role) => role is IDeadBodyArrowSeer seer && seer.UsesDeadBodyArrows;
 
-    /// <summary>
-    /// 死体を数える。役職が変わって後から矢印を見る人が出ても、それまでの死体を指せるよう、役職の有無に関わらず毎回数える (キルの時だけなので軽い)
-    /// </summary>
     public static void UpdateDeadBody()
     {
         DeadBody[] AllBody = UnityEngine.Object.FindObjectsOfType<DeadBody>();
@@ -51,7 +48,6 @@ public static class TargetDeadArrow
         }
     }
 
-    // Seerが死体への矢印を表示できるようになった時にAddする
     public static void AddSeer(byte playerId)
     {
         SeerList.Add(playerId);
@@ -78,7 +74,6 @@ public static class TargetDeadArrow
         return arrows.Length == 0 ? string.Empty : Utils.ColorString(Palette.CrewmateBlue, arrows);
     }
 
-    /// <summary>その人の死体を矢印の対象から外す (生き返った人の残った死体)</summary>
     public static void RemoveBodiesOf(byte parentId)
     {
         DeadBodyList.RemoveWhere(b => b == null || b.ParentId == parentId);
@@ -130,12 +125,6 @@ public static class TargetDeadArrow
         "・"
     };
 
-    /// <summary>
-    /// 新たにターゲット矢印対象を登録
-    /// </summary>
-    /// <param name="seer"></param>
-    /// <param name="target"></param>
-    /// <param name="coloredArrow"></param>
     public static void TargetArrowAdd(byte seer, DeadBody target)
     {
         var arrowInfo = new ArrowInfo(seer, target);
@@ -144,10 +133,6 @@ public static class TargetDeadArrow
 
         Logger.Info($"TargetArrowAdd({seer}, targetBody)", "TargetDeadArrow");
     }
-    /// <summary>
-    /// タイプの同じターゲットの全削除
-    /// </summary>
-    /// <param name="seer"></param>
     public static void TargetArrowRemoveAllTarget(byte seer)
     {
         var removeList = new List<ArrowInfo>(TargetArrows.Keys.Where(k => k.From == seer));
@@ -156,11 +141,6 @@ public static class TargetDeadArrow
             TargetArrows.Remove(arrowInfo);
         }
     }
-    /// <summary>
-    /// ターゲット矢印を取得
-    /// </summary>
-    /// <param name="seer"></param>
-    /// <returns></returns>
     public static string TargetArrowGetArrows(PlayerControl seer, DeadBody target)
     {
         var arrows = "";
@@ -170,11 +150,6 @@ public static class TargetDeadArrow
         }
         return arrows;
     }
-    /// <summary>
-    /// FixedUpdate毎にターゲット矢印を確認
-    /// 更新があったらNotifyRolesを発行
-    /// </summary>
-    /// <param name="seer"></param>
     public static void OnFixedUpdate(PlayerControl seer)
     {
         if (!GameStates.IsInTask) return;
@@ -182,7 +157,6 @@ public static class TargetDeadArrow
         var seerId = seer.PlayerId;
         var seerIsDead = !seer.IsAlive();
 
-        // 全員の FixedUpdate から呼ばれるので、矢印が無い間は何も作らない
         if (TargetArrows.Count == 0) return;
         List<ArrowInfo> arrowList = null;
         foreach (var a in TargetArrows.Keys)
@@ -193,7 +167,6 @@ public static class TargetDeadArrow
         foreach (var arrowInfo in arrowList)
         {
             var target = arrowInfo.To;
-            // 溶け切ったヴァイパーの死体は、死体の物が残っても客の画面には無い
             if (seerIsDead || target == null || TownOfHostL.Modules.DeadBodyState.IsDissolved(target))
             {
                 TargetArrows.Remove(arrowInfo);
@@ -208,10 +181,6 @@ public static class TargetDeadArrow
             }
             else
             {
-                //-22.5～22.5度を0とするindexに変換
-                // 下が0度、左側が+180まで右側が-180まで
-                // 180度足すことで上が0度の時計回り
-                // 45度単位のindexにするため45/2を加算
                 var angle = Vector3.SignedAngle(Vector3.down, dir, Vector3.back) + 180 + 22.5;
                 index = ((int)(angle / 45)) % 8;
             }

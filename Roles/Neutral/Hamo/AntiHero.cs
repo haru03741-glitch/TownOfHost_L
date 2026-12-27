@@ -16,16 +16,6 @@ namespace TownOfHostL.Roles.Neutral;
 
 
 
-// ===== アンチヒーロー (AntiHero) =====
-
-// 陣営：第三陣営(インポスター判定でキル可能)
-
-// キルした対象の陣営によって勝利条件が変わり、最後にキルした陣営の勝利を乗っ取る。
-
-// どの陣営をキルしたかは(設定次第で)本人にも分からない。
-
-// キルせず試合が終了した場合はクルーメイト勝利に追加勝利する。
-
 public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 {
@@ -64,19 +54,9 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-    // 死んだ後に印だけ独立して残す/消すため、対象IDと「つけた本人のID」を静的辞書で管理する。
-
-    // (役職再割り当て等でインスタンスが複数生成されても安全なように、
-
-    //  マーク描画自体はプレイヤーIDベースの静的なリストを見るstaticメソッドで行う)
-
     private static readonly Dictionary<byte, byte> MarkedTargetOwners = new();
 
 
-
-    // CustomRoleManager.MarkOthersはゲーム開始のたびにClear()されるため、
-
-    // ゲームごとに毎回登録し直す必要がある(GameModuleInitializerはゲーム開始のたびに呼ばれる)。
 
     [Attributes.GameModuleInitializer]
 
@@ -137,8 +117,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
             .SetValueFormat(OptionFormat.Times);
 
-        // アンチヒーローの単独勝利優先度(専用ヘルパーで登録。既定値35)
-
         SoloWinOption.Create(RoleInfo, defo: 35);
 
         OptionMarkVisible = BooleanOptionItem.Create(RoleInfo, OptionName.AntiHeroMarkVisible, true, false);
@@ -152,16 +130,10 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
     private int remainingKillCount;
 
-    // 最後にキルした対象の勝利エントリ(=乗っ取る対象の勝利条件)
-
     private CustomWinner? lastKilledWinner;
-
-    // キルが成立してから経過した会議数(1ターン経過するまで勝利条件に反映しない)
 
     private int turnsSinceLastKill = int.MaxValue;
     private int countedDay = -1;
-
-    // 一度もキルしないまま試合が終わったかどうかの判定用
 
     private bool hasKilledEver;
 
@@ -189,10 +161,8 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-        // 残り回数はキルが成立した時に引く (守りで止められたキルで減らさない)
     }
 
-    // 守りなどでキルが止められた時は「キルした」ことにしない。キル無しの追加勝利・乗っ取る陣営・印は、キルが成立した時だけ変える
     public void OnMurderPlayerAsKiller(MurderInfo info)
     {
         if (info.AttemptTarget == null) return;
@@ -210,8 +180,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-        // キルした対象の勝利エントリを記録する(=乗っ取る勝利条件)
-
         lastKilledWinner = ResolveWinnerFor(targetRole);
 
 
@@ -228,15 +196,9 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-    /// 対象の役職から、乗っ取り判定に使う勝利エントリ(CustomWinner)を推定する。
-
-    /// 明確に対応するエントリが無い場合は、陣営全体の代表エントリにフォールバックする。
-
     private static CustomWinner? ResolveWinnerFor(CustomRoles role)
 
     {
-
-        // 役職名と同名のCustomWinnerエントリがあれば、それを最優先で使う
 
         if (System.Enum.TryParse<CustomWinner>(role.ToString(), out var exact))
 
@@ -249,8 +211,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
         if (role.IsCrewmate()) return CustomWinner.Crewmate;
 
 
-
-        // それ以外のニュートラル役職で個別エントリが無いものは判定不能として扱う
 
         return null;
 
@@ -280,8 +240,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-        // 一度もキルしていない場合、試合終了時にクルーメイト勝利へ追加勝利する
-
         if (!hasKilledEver)
         {
             if (OptionNoKillCrewWin?.GetBool() != false && CustomWinnerHolder.winners.Contains(CustomWinner.Crewmate))
@@ -300,8 +258,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
 
 
-        // キルしてから1ターン経過するまでは、まだ勝利条件に反映しない
-
         if (turnsSinceLastKill < 1) return false;
 
 
@@ -311,8 +267,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
         if (!CustomWinnerHolder.winners.Contains(winner)) return false;
 
 
-
-        // 最後にキルした陣営が勝利した場合、その勝利を乗っ取る(単独勝利として追加)
 
         if (CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.AntiHero, Player.PlayerId, hantrole: CustomRoles.AntiHero))
 
@@ -327,10 +281,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
     }
 
 
-
-    /// 全プレイヤーの画面で共通表示される印。CustomRoleManager.MarkOthersに登録して使う。
-
-    /// (RoleBase.GetMarkはseer自身の役職クラスでしか呼ばれないため、
 
     public static string GetMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
 
@@ -363,14 +313,6 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 }
 
 
-
-// ===== 手動ドア(Polus/MiraHQ等のドアコンソール)使用禁止 =====
-
-// AntiHeroはベース役職がRoleTypes.Impostorなため、素の状態だとネイティブに
-
-// ドアコンソールを使えてしまう(サボタージュボタンとは別の判定経路のため、
-
-// CanUseSabotageButtonをfalseにするだけでは防げない)。ここで直接ブロックする。
 
 [HarmonyLib.HarmonyPatch(typeof(DoorConsole), nameof(DoorConsole.Use))]
 

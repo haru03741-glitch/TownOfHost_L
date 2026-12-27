@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// 神隠し: 変身のボタンで選んだ人を、一番近いベントに吸い込んで閉じ込め、決めた時間の後にランダムな別のベントから出す。
-// 閉じ込められた人は周りから消え、ベントのボタンを持たなければ自分では出られない (VentCage)。
 public sealed class Kamikakushi : RoleBase, IImpostor
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -65,7 +63,6 @@ public sealed class Kamikakushi : RoleBase, IImpostor
 
         if (!VentCage.Trap(target, duration))
         {
-            // ベントの中・梯子の上などで吸い込めない時は、クールを使わずに知らせだけ出す
             var showing = failNoticeUntil > 0f;
             failNoticeUntil = Time.time + 3f;
             if (!showing) Utils.NotifyRoles(SpecifySeer: Player);

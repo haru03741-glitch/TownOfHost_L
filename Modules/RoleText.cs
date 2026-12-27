@@ -11,19 +11,12 @@ using TownOfHostL.Roles.AddOns.Hamo;
 namespace TownOfHostL;
 public static class RoleText
 {
-    /// <summary>
-    /// GetDisplayRoleNameDataからRoleNameを構築
-    /// </summary>
-    /// <param name="seer">見る側</param>
-    /// <param name="seen">見られる側</param>
-    /// <returns>構築されたRoleName</returns>
     public static string GetDisplayRoleName(bool isMeeting, PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;
         bool enabled = TownOfHostL.Core.NativeObject.Same(seer, seen)
             || seen.GetCustomRole().IsSpectator()
             || (Main.VisibleTasksCount && !seer.Is(CustomRoles.AsistingAngel) && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()));
-        //オーバーライドによる表示ではサブロールは見えないようにする/上記場合のみ表示
         var view = new RoleNameView(enabled);
 
         if (seen.GetRoleClass() is { } seenRole)
@@ -42,7 +35,6 @@ public static class RoleText
             seerRole.OverrideDisplayRoleNameAsSeer(seen, isMeeting, ref view);
         }
 
-        // 役職を忘れている人には、陣営だけを見せる
         if (seer.PlayerId == seen.PlayerId && seer.IsAlive() && HamoAddOns.Amnesia.Has(seer))
         {
             var (team, color) = HamoAddOns.Amnesia.TeamName(seer);
@@ -55,7 +47,6 @@ public static class RoleText
         var role = PlayerState.GetByPlayerId(playerId)?.GetNowMainRole() ?? CustomRoles.Crewmate;
         return color == Utils.GetRoleColor(role) && text == Utils.GetRoleName(role);
     }
-    /// <summary>役職名の欄を字にする。見えない時は字を組まない</summary>
     private static string Render(byte seenId, in RoleNameView view)
     {
         if (!view.Enabled) return "";
@@ -63,17 +54,10 @@ public static class RoleText
         if (view.MainChanged && !IsNowMainRole(seenId, view.MainColor, view.MainText))
         {
             var main = Utils.ColorString(view.MainColor, view.MainText);
-            // 差し替えた名前には、属性を書く指定がある時だけ属性を付ける (先頭の属性や前の役職から正体が分からないように)
             return view.Prefix + (view.MainShowAddons ? GetRoleNameText(seenId, showSubRole: true, mainRoleText: main) : main);
         }
         return view.Prefix + GetRoleNameText(seenId, showSubRole: view.ShowAddons);
     }
-    /// <summary>
-    /// GetTeamMarkから取得
-    /// </summary>
-    /// <param name="seer">見る側</param>
-    /// <param name="seen">見られる側</param>
-    /// <returns>TeamMark</returns>
     public static string GetDisplayTeamMark(PlayerControl seer, PlayerControl seen = null)
     {
         seen ??= seer;
@@ -81,22 +65,16 @@ public static class RoleText
 
         if (Options.DisplayTeamMark.GetBool())
         {
-            enabled = TownOfHostL.Core.NativeObject.Same(seer, seen) // 自分自身はtrue
-                || seen.GetCustomRole().IsSpectator() // 観戦者はtrue
-                || (Main.VisibleTasksCount && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool())); // 幽霊で役職見れるとき
+            enabled = TownOfHostL.Core.NativeObject.Same(seer, seen)
+                || seen.GetCustomRole().IsSpectator()
+                || (Main.VisibleTasksCount && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()));
         }
 
-        // 幽霊が陣営のみ見れる設定ならtrue
         enabled |= Main.VisibleTasksCount && !seer.IsAlive()
             && Options.GhostCantSeeOtherRoles.GetBool() && Options.GhostCanSeeOtherTeams.GetBool();
 
         return enabled ? Utils.GetTeamMark(seen.GetCustomRole(), 90) : "";
     }
-    /// <summary>
-    /// 引数の指定通りのRoleNameを表示
-    /// </summary>
-    /// <returns>RoleNameを構築する色とテキスト(Color, string)</returns>
-    /// <param name="mainRoleText">役職名の代わりに書く字 (null なら今の役職名)</param>
     public static string GetRoleNameText(byte playerId, bool allWrite = false, bool showSubRole = true, string mainRoleText = null)
     {
         StringBuilder roleText = new();
@@ -105,11 +83,9 @@ public static class RoleText
         var isTOHDisplay = Options.GetAddonShowModes() == AddonShowMode.TOH;
 
         var subRolesList = PlayerState.GetByPlayerId(playerId)?.SubRoles;
-        // Addonが先に表示されるので前に持ってくる
         if (subRolesList != null)
         {
             var count = subRolesList.Count;
-            // 必ず省略せずに先頭に表示させる属性
             foreach (var subRole in subRolesList.Where(role => role.IsFirstWriteAddOn()))
             {
                 var str = AddOnList.Get(subRole)?.PrefixKey ?? subRole.ToString();
@@ -117,15 +93,12 @@ public static class RoleText
                 if (TownOfHostL.Roles.Ghost.GhostRoles.IsGhostRole(subRole)) roleText.Append("<color=#ffffff>＋</color>");
                 count--;
             }
-            // 属性表示(Yオリジナル)
             if (showSubRole && !isTOHDisplay)
             {
-                // 二つ以上の属性がある場合は省略
                 if (count >= 2 && Options.GetAddonShowModes() == AddonShowMode.Default)
                 {
                     roleText.Insert(0, Utils.ColorString(Color.gray, "＋"));
                 }
-                // 属性数が1つ、または省略しない設定
                 else
                 {
                     int i = 0;
@@ -143,7 +116,6 @@ public static class RoleText
 
         roleText.Append(allWrite ? GetAllMainRoleText(playerId) : mainRoleText ?? GetDisplayMainRole(playerId));
 
-        // 属性表示(リザルト等、全テキスト表示)
         if (allWrite)
         {
             string subRoleMarks = GetSubRoleMarks(subRolesList);
@@ -152,12 +124,11 @@ public static class RoleText
                 roleText.Append($" / {GetSubRoleMarks(subRolesList)}");
             }
         }
-        // 属性表示(本家TOH仕様)
         else if (showSubRole && isTOHDisplay)
         {
             string subRoleMarks = GetSubRoleMarks(subRolesList);
             if (roleText.ToString() != string.Empty && subRoleMarks != string.Empty)
-                roleText.Append((subRolesList.Count >= 2) ? "\n" : " ").Append(subRoleMarks); //空じゃなければ空白を追加
+                roleText.Append((subRolesList.Count >= 2) ? "\n" : " ").Append(subRoleMarks);
         }
 
         return roleText.ToString();
@@ -201,7 +172,7 @@ public static class RoleText
         if (MainRoles == null) return "";
         var sb = new StringBuilder();
 
-        bool first = true; // 矢印は初め付けない
+        bool first = true;
         foreach (var role in MainRoles)
         {
             if (disableColor)

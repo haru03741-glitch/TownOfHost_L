@@ -2,7 +2,6 @@
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>役職の出どころ。移した元の MOD の表示 (From・クレジット) に従う。どの MOD が最初に考えたかの判定ではない。役職の説明の最後に「From:」で出す。</summary>
 /// <remarks>並びと色は TownOfHost-hamo の From に合わせる (rar006/TownOfHost-hamo@f7b00a9e Roles/Core/SimpleRoleInfo.cs・Modules/Utils/UtilsOption.cs)。</remarks>
 public enum From
 {
@@ -36,11 +35,8 @@ public enum From
 
 public static class RoleFrom
 {
-    /// <summary>
     /// 役職ごとの出どころ。TownOfHost-hamo から移した役職で hamo が From を持つ物はそれを使い、From の無い役職は役職の冒頭コメントと README のクレジットに合わせ、
     /// hamo に無い役職は TownOfHost_Y (L のフォーク元) の分け方 (TOH / Y / Default) から決めた。
-    /// 表に無い役職 (L で生まれた役職など) は出さない。
-    /// </summary>
     static readonly Dictionary<CustomRoles, From> Table = new()
     {
         [CustomRoles.Ambitioner] = From.TownOfHost_Y,
@@ -502,7 +498,6 @@ public static class RoleFrom
         [CustomRoles.Scratcher] = From.TownOfHost_Pko,
         [CustomRoles.Victim] = From.TownOfHost_Pko,
         [CustomRoles.Duelist] = From.TownOfHost_Y,
-        // hamo の属性と幽霊役職
         [CustomRoles.Amanojaku] = From.TownOfHost_K,
         [CustomRoles.Amnesia] = From.TownOfHost_K,
         [CustomRoles.AsistingAngel] = From.TownOfHost_K,

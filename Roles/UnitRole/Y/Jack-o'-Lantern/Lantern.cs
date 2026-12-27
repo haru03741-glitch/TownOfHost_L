@@ -16,7 +16,7 @@ public sealed class Lantern : RoleBase
             CustomRoles.Lantern,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
-            (int)Options.offsetId.UnitMix + 100,//使用しない
+            (int)Options.offsetId.UnitMix + 100,
             null,
             "ランタン",
             "#e5a323",
@@ -55,7 +55,6 @@ public sealed class Lantern : RoleBase
     {
         if (Player.IsAlive() && IsTaskFinished)
         {
-            /* タスク完了で死亡プレイヤーが持つクルー役職を付与する */
             List<CustomRoles> roleList = new(15);
 
             foreach (var pc in Main.AllDeadPlayerControls)
@@ -63,7 +62,6 @@ public sealed class Lantern : RoleBase
                 if (!pc.Is(CustomRoleTypes.Crewmate)) continue;
 
                 var role = pc.GetCustomRole();
-                // 観戦者 (GM) は役職を持たない
                 if (role.IsSpectator()) continue;
                 if (roleReceivedExcludeNormalCrewmate && role == CustomRoles.Crewmate) continue;
 
@@ -90,27 +88,22 @@ public sealed class Lantern : RoleBase
     {
         Logger.Info($"{player.GetNameWithRole()}：死亡者役職リストから{nextRole}を割り当てます", "Lantern");
         var nextRoleBaseTypes = nextRole.GetRoleTypes();
-        // 役職を替えてから、見え方を規則どおりに送る
         player.RpcSetCustomRole(nextRole);
         switch (nextRoleBaseTypes)
         {
             case RoleTypes.Crewmate:
-                // なにもしない
                 break;
             case RoleTypes.Scientist:
             case RoleTypes.Engineer:
             case RoleTypes.Tracker:
             case RoleTypes.Noisemaker:
             case RoleTypes.Detective:
-                // 全員の画面で本人の役職だけを替える (本人の画面の他の人は変えない)
                 RoleView.ApplyToEveryone(player);
                 break;
             case RoleTypes.Impostor:
             case RoleTypes.Shapeshifter:
             case RoleTypes.Phantom:
-                // ホストの手元では変身・消失のボタンに問題があるので、ホストだけ一旦インポスターにする
                 RoleView.ApplyBasisChange(player, player.PlayerId == PlayerControl.LocalPlayer.PlayerId ? RoleTypes.Impostor : null);
-                // クルーメイトから替わった客には初回のキルクールが入らず、すぐキルできてしまうので入れ直す (IntroSelfRole と同じ)
                 player.ResetKillCooldown();
                 player.SetKillCooldown(ForceProtect: true);
                 break;

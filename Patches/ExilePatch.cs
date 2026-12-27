@@ -44,8 +44,6 @@ namespace TownOfHostL
                 {
                     yield return original.Current;
                 }
-                // 追放の演出の終わりの印 (ExiledAnimate) を下ろす。本編が WrapUpAndSpawn を呼ばないので、ここで呼ぶ。
-                // 下ろさないと、会議明けの通報とボタンが「追放の演出の間」として預かられたまま通らなくなる
                 try { AirshipExileWrapUpStatePatch.Run(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "AirshipExileWrapUpState"); }
                 try
@@ -92,7 +90,6 @@ namespace TownOfHostL
                     if (role != CustomRoles.AntiComplete || PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason == CustomDeathReason.etc)
                         PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason = CustomDeathReason.Vote;
 
-                    // 途中で役職が替わっても回せるように写しで回し、1 人の役職の例外で後ろの追放の締めを止めない
                     foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values.ToArray())
                     {
                         try { roleClass.OnExileWrapUp(exiled, ref DecidedWinner); }
@@ -149,17 +146,11 @@ namespace TownOfHostL
             Modules.GhostAbility.AfterMeeting();
             HamoExperimental.AfterExile();
             FirstTurnMeeting.OnExileFinished();
-            // 会議と追放の間に客の画面で名前の色が役職の色 (インポスターの赤) に塗り直されることがある。
-            // 会議中と同じ名前だと送り済みと見なされて色が残るので、覚え書きを見ずに全員分を送り直す
             Utils.NotifyRoles(NoCache: true);
             Utils.SyncAllSettings();
         }
 
-        /// <summary>
         /// 暗転対策で伏せた追放者は、本人の画面の追放の演出に名前が出ないので、本編の追放の死 (Exiled) が本人の手元で走らない。
-        /// 死なせる前に本人へ Exiled を送り、本編の追放と同じ流れで幽霊にする。
-        /// 幽霊の役職だけを先に送ると、本人の画面で当たり判定が残ったり、動けなくなったりする
-        /// </summary>
         static void ExileOwnScreen(PlayerControl pc)
         {
             if (pc.AmOwner || pc.Data == null || pc.Data.Disconnected || pc.Data.IsDead || GameEndChecker.BlocksRoleSend) return;
@@ -183,7 +174,6 @@ namespace TownOfHostL
                         // 暗転対策で生きたクルーに見せている追放者は、客の締めの判定の後 (RevertFilledCrew) まで死なせない
                         var obj = exiled.Object;
                         if (AntiBlackout.IsDeathDeferred(exiled.PlayerId))
-                            // 戻し (RevertDelay) の少し後に死なせる
                             AntiBlackout.RunAfterRevert(() => _ = new LateTask(() =>
                             {
                                 if (obj == null) return;
@@ -199,7 +189,6 @@ namespace TownOfHostL
                 // 暗転対策の身代わりを戻すまでの間は、その後まで待たせる
                 _ = new LateTask(() => AntiBlackout.RunAfterRevert(() =>
                 {
-                    // 1 人分の例外で残りの人を死なせ損ね、記録が次の会議まで残って二度目の死を送らないように、1 人ずつ囲う
                     foreach (var (playerId, reason) in Main.AfterMeetingDeathPlayers.ToArray())
                     {
                         try
@@ -214,7 +203,6 @@ namespace TownOfHostL
                             state?.SetDead(reason);
                             if (requireResetCam)
                                 player?.ResetPlayerCam(1f);
-                            // エクスキューショナー・弁護士・ジャッカルは SetDead の「誰かが死んだ」の知らせで動く
                             player?.GetRoleClass()?.OnAfterMeetingDeath(reason);
                         }
                         catch (System.Exception ex) { Logger.Exception(ex, "AfterMeetingDeath"); }

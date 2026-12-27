@@ -46,7 +46,6 @@ internal sealed class SpawnMapView : Widget
         foreach (var s in SpawnPinEditor.Sheets) if (s.Id == id) sheet = s;
         if (sheet == null || !SpawnPinEditor.Load(sheet)) return null;
         var view = new SpawnMapView(sheet, rowW - OptEditor.PlatePad * 2f);
-        // 地図の下に、別の行で「ピンを全部消す」「初期の配置にする」 (どちらも 2 回押しで実行)
         float inner = rowW - OptEditor.PlatePad * 2f;
         return new Stack(false,
             OptEditor.Plated(view, rowW, 1),
@@ -57,7 +56,7 @@ internal sealed class SpawnMapView : Widget
 
     private const float ActBtnW = 1.5f, ActBtnH = 0.32f;
     private static readonly Color ActColor = new(1f, 0.72f, 0.3f, 1f), ConfirmColor = new(1f, 0.38f, 0.38f, 1f);
-    private string _pending;   // もう一度押すと実行する操作の名前
+    private string _pending;
 
     private Widget ActionRow(string name, float width, System.Action run)
     {
@@ -99,7 +98,6 @@ internal sealed class SpawnMapView : Widget
         [5] = new (string, float, float)[] { ("Kitchen", -17.8f, -7.3f), ("Beach", -21.3f, 3.0f), ("Cafeteria", -16.9f, 5.5f), ("RecRoom", -17.7f, 0.0f), ("Bonfire", -9.7f, 2.7f), ("Dropship", -7.6f, 10.4f), ("Storage", 2.3f, 4.3f), ("MeetingRoom", -4.2f, -2.2f), ("SleepingQuarters", 1.7f, -1.4f), ("Laboratory", -4.2f, -7.9f), ("Greenhouse", 9.2f, -11.8f), ("Reactor", 21.8f, -7.2f), ("JungleTop", 4.2f, -5.3f), ("JungleBottom", 15.9f, -14.8f), ("Lookout", 6.4f, 3.1f), ("MiningPit", 12.5f, 9.6f), ("Highlands", 15.5f, 3.9f), ("UpperEngine", 21.9f, 3.2f), ("Precipice", 19.8f, 7.3f), ("Comms", 20.9f, 13.4f) },
     };
 
-    // ピンを hamo のスポーン位置と同じ並びに置き直す
     private void ResetToDefault()
     {
         if (!HamoDefaults.TryGetValue(_sheet.Id, out var defs)) return;

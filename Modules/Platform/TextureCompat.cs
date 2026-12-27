@@ -5,14 +5,8 @@ using UnityEngine;
 
 namespace TownOfHostL.Platform;
 
-/// <summary>
-/// 絵の縮小。PC は GPU で (<c>Graphics.Blit</c> → <c>ReadPixels</c>)。
-/// Android の本編の Unity には <c>Graphics.Blit</c> が無いので、CPU で面積の平均をとって縮める
-/// (読み込んだ絵は CPU 側に画素が残っている前提: <c>ImageConversion.LoadImage(…, markNonReadable: false)</c>)。
-/// </summary>
 public static unsafe class TextureCompat
 {
-    /// <summary><paramref name="src"/> を w×h に縮めた新しい絵 (HideAndDontSave・Bilinear・Clamp)</summary>
     public static Texture2D Downscale(Texture2D src, int w, int h)
     {
         var dst = new Texture2D(w, h, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
@@ -34,13 +28,8 @@ public static unsafe class TextureCompat
         return dst;
     }
 
-    // il2cpp の配列の中身の先頭 (頭の欄 = クラス・モニター・範囲・長さ の 4 語の後)
     static byte* Data<T>(Il2CppArrayBase<T> a) => (byte*)IL2CPP.Il2CppObjectBaseToPtrNotNull(a) + 4 * IntPtr.Size;
 
-    /// <summary>
-    /// 面積の平均で縮める (32 bit RGBA を 1 チャンネルずつ足す)。
-    /// 縮める先の 1 画素が覆う元の画素の範囲を整数で切り、範囲の和を数で割る。拡大 (元より大きい) の時は近い画素をとる
-    /// </summary>
     public static void BoxFilter(uint* src, int sw, int sh, uint* dst, int dw, int dh)
     {
         for (int y = 0; y < dh; y++)

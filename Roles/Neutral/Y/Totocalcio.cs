@@ -35,7 +35,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
         if (AllPlayer > 3) Coolrate = (FinalCoolDown - InitialCoolDown) / (AllPlayer - 3);
         else Coolrate = (FinalCoolDown - InitialCoolDown) / AllPlayer;
     }
-    // 1 人ごとに持つ。相手は切断で破棄されるので PlayerControl ではなく番号で持つ
     byte betTargetId = byte.MaxValue;
     int betTargetCount;
 
@@ -65,7 +64,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
             .SetValueFormat(OptionFormat.Seconds);
     }
 
-    // 賭けた相手の追加勝利が出そろってから見る (追加勝利の段で見ると、並びが後ろの相手の勝ちを見落とす)
     public void CheckLateWin()
     {
         if (!BetTargetWon()) return;
@@ -78,7 +76,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
         var betTarget = Utils.GetPlayerById(betTargetId);
         if (betTarget == null) return false;
 
-        //トトカルチョ→トトカルチョの勝利連鎖は行わない
         if (betTarget.Is(CustomRoles.Totocalcio)) return false;
 
         return CustomWinnerHolder.WinnerIds.Contains(betTargetId) ||
@@ -99,7 +96,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
     public bool CanUseKillButton() => Player.IsAlive() && betTargetCount > 0;
     public bool CanUseImpostorVentButton() => false;
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(false);
-    // 賭けの押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         (var killer, var target) = info.AttemptTuple;
@@ -109,7 +105,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
         betTargetCount--;
         killer.RpcProtectedMurderPlayer(target);
         Logger.Info($"{killer.GetNameWithRole()} : {target.GetRealName(Options.GetNameChangeModes() == NameChange.Crew)}に賭けた (前の賭け: {(previous == byte.MaxValue ? "なし" : previous)}, 残り {betTargetCount})", "Totocalcio");
-        // 賭けを変えると前の賭けは取り消しになる。押したのが誰で、あと何回変えられるかを本人へ知らせる
         string name = target.GetRealName(Options.GetNameChangeModes() == NameChange.Crew);
         Utils.SendMessage(betTargetCount > 0
             ? string.Format(Translator.GetString("TotocalcioBetNotice"), name, betTargetCount)
@@ -126,7 +121,6 @@ public sealed class Totocalcio : RoleBase, IKiller, ILateWinner
     }
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (seen.PlayerId == betTargetId) return Utils.ColorString(RoleInfo.RoleColor, "▲");
 

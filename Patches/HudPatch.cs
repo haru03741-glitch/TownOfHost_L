@@ -33,18 +33,14 @@ class HudManagerPatch
         optionShowerText.transform.position = new Vector3(OptionShowerLeft(Vector3.zero), 2.85f, 1f);
     }
 
-    /// <summary>TOHL が休んでいる間に HudManager が作られた時に、戻ってから作る。</summary>
     public static void EnsureOptionShower(HudManager hud)
     {
         if (optionShowerText != null) return;
         CreateOptionShower(hud);
-        // HUD はカメラと一緒に動き、この時のカメラは原点にいない。Start の時と同じ見た目の位置になるよう HUD からの相対で置く
         var hudPos = hud.transform.position;
         optionShowerText.transform.position = new Vector3(OptionShowerLeft(hudPos), hudPos.y + 2.85f, 1f);
     }
 
-    // 設定の一覧の左端。文の枠の左端を置き場所に合わせ (CreateOptionShower で pivot の x を 0 に)、画面の左の端から少し内へ置く。
-    // 決まった座標に置くと、枠の幅と画面の縦横比によっては先頭の字が画面の外へ切れる
     static float OptionShowerLeft(Vector3 hudPos)
     {
         var cam = Camera.main;
@@ -90,18 +86,16 @@ class HudManagerPatch
             }
         }
         UpdateOptionShower();
-        //ゲーム中でなければ以下は実行されない
         if (!AmongUsClient.Instance.IsGameStarted)
         {
-            // 試合で書き換えたペットのボタンの字を、ロビーでは本編の字へ戻す
             RoleHud.ApplyPetLabel(__instance, null);
+            TriggerButton.Hide();
             return;
         }
         Modules.Net.ModClientSync.TickHud();
         UpdateInGame(__instance, player, TaskTextPrefix);
     }
 
-    /// <summary>ロビーの左上の設定の一覧 (ホストと、同じ版の TOHL のホストの部屋にいる客)</summary>
     public static void UpdateOptionShower()
     {
         if (optionShowerText == null) return;
@@ -123,7 +117,6 @@ class HudManagerPatch
                     optionText = warn + "\n" + optionText;
                 }
             }
-            // 中身が変わった時だけ書き込む (毎フレーム同じ長文をゲーム側へ写していた)
             if (!ReferenceEquals(optionText, lastOptionText) && !string.Equals(optionText, lastOptionText, StringComparison.Ordinal))
             {
                 lastOptionText = optionText;
@@ -144,7 +137,6 @@ class HudManagerPatch
 
     private static void UpdateInGame(HudManager __instance, PlayerControl player, string TaskTextPrefix)
     {
-        // 死亡・追放・開始の時は呼ぶ側が数え直すので、ここは取りこぼし (役職の入れ替わりなど) を拾うだけ。毎フレームは要らない
         if (Time.time >= nextAliveCountAt)
         {
             nextAliveCountAt = Time.time + 0.25f;
@@ -156,7 +148,6 @@ class HudManagerPatch
             if (player.IsAlive())
             {
                 var roleClass = player.GetRoleClass();
-                // 同じ版の TOHL の客へ送る物と同じ組み立て (RoleHud) を使う
                 var hud = RoleHud.Build(player, remote: false);
                 if (roleClass != null)
                 {
@@ -173,6 +164,7 @@ class HudManagerPatch
                 }
                 RoleHud.ApplyUses(__instance, hud);
                 RoleHud.ApplyPetLabel(__instance, hud.PetLabel);
+                TriggerButton.Apply(__instance, hud);
 
                 if (LowerInfoText == null)
                 {
@@ -187,7 +179,6 @@ class HudManagerPatch
                     LowerInfoText.fontSizeMax = 2.0f;
                 }
 
-                // 組み立ててから 1 回だけ書く (以前は書いては読み戻すのを毎フレーム 3 回していた)
                 string lowerText = VentEnterTask.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
                 if (lowerText != "") lowerText += "\n";
                 lowerText += roleClass?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
@@ -218,6 +209,7 @@ class HudManagerPatch
             }
             else
             {
+                TriggerButton.Hide();
                 RoleHud.ClearUses();
                 RoleHud.ApplyPetLabel(__instance, null);
                 __instance.ReportButton.Hide();
@@ -302,7 +294,6 @@ class SetHudActivePatch
         __instance.ReportButton.ToggleVisible(!GameStates.IsLobbyRoom && isActive);
         if (!GameStates.IsModHost) return;
         IsActive = isActive;
-        // プラクティスのボタンは本編のまま (TOHL の役職を付けずに、本編の役職だけを選んで試すこともある)
         if (GameStates.IsLobby) return;
         if (!isActive) return;
 
@@ -334,7 +325,6 @@ class MapBehaviourShowPatch
 [PatchBundle(PatchBundles.Standard)]
 class TaskPanelBehaviourPatch
 {
-    // タスク表示の文章が更新・適用された後に実行される
     public static void Postfix(TaskPanelBehaviour __instance)
     {
         if (GameStates.IsLobbyRoom) return;
@@ -372,7 +362,6 @@ class HudManagerCoShowIntroPatch
             && Cancel)
         {
             Logger.Warn("イントロの表示をキャンセルしました", "CoShowIntro");
-            // 本編の CoSetRole は戻り値をそのまま StartCoroutine に渡すので、null だと例外でその先が止まる
             __result = Empty().WrapToIl2Cpp();
             return false;
         }

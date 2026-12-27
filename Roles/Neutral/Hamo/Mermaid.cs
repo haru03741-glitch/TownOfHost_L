@@ -53,7 +53,7 @@ public sealed class Mermaid : PortedRole, ILNKiller, ISchrodingerCatOwner, IAddi
     public static OptionItem OptionNotify;
 
     static int chatcount;
-    static int Currentmode; //1=人魚(インポスター) 0=人間(クルーメイト)
+    static int Currentmode;
     static bool IsKilledImpostor;
     static bool cancangemode;
     int MeetingCount;
@@ -82,7 +82,6 @@ public sealed class Mermaid : PortedRole, ILNKiller, ISchrodingerCatOwner, IAddi
 
         RoleAddAddons.Create(RoleInfo);
     }
-    //にゃんこはその時の陣営にする。
     public SchrodingerCat.TeamType SchrodingerCatChangeTo => Currentmode == 1 ? SchrodingerCat.TeamType.Mad : SchrodingerCat.TeamType.Crew;
     public float CalculateKillCooldown() => KillCooldown;
     public override void Add()
@@ -181,7 +180,6 @@ public sealed class Mermaid : PortedRole, ILNKiller, ISchrodingerCatOwner, IAddi
     }
     protected override void OnChat()
     {
-        // インポスターをキルして姿が固まった後は変わらない
         if (IsKilledImpostor)
         {
             Currentmode = 1;

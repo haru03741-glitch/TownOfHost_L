@@ -87,12 +87,11 @@ public sealed class LoyalDoggy : RoleBase
             }
             else
             {
-                // 自分は主人にしない
                 var candidates = Main.AllAlivePlayerControls.Where(pc => pc != Player).ToArray();
                 Master = candidates.Length == 0 ? null : candidates[IRandom.Instance.Next(candidates.Length)];
                 Logger.Info($"マスターはランダムで選択({Player.GetNameWithRole()}) master:{Master?.GetNameWithRole()}", "LoyalDoggy");
             }
-            numVotes = 0;//投票を見えなくする
+            numVotes = 0;
             masterDecision = true;
             if (Master != null) TargetArrow.Add(Player.PlayerId, Master.PlayerId);
         }
@@ -108,7 +107,6 @@ public sealed class LoyalDoggy : RoleBase
             if (IgnoreTaskAfterDeadMaster && OptionIsClumsy.GetBool()) Player.RpcSetCustomRole(CustomRoles.Clumsy);
         }
     }
-    /// <summary>主人が死んだらタスクを免除する設定なら、主人を決めた忠犬のタスクを主人の死後に免除する</summary>
     private static bool IgnoreTask(NetworkedPlayerInfo p)
     {
         if (!IgnoreTaskAfterDeadMaster) return false;
@@ -126,7 +124,6 @@ public sealed class LoyalDoggy : RoleBase
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool _ = false)
     {
         if (!masterDecision) return string.Empty;
-        //seenが省略の場合seer
         seen ??= seer;
 
         if (seer == Player && seen == Master)
@@ -136,16 +133,13 @@ public sealed class LoyalDoggy : RoleBase
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         if (isForMeeting && !Player.IsAlive()) return "";
-        //seenが省略の場合seer
         seen ??= seer;
-        //seerおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
         if (isForMeeting && MeetingStates.FirstMeeting)
         {
             return Translator.GetString("SelectMaster").Color(RoleInfo.RoleColor);
         }
 
-        //矢印表示する必要がなければ無し
         if (!masterDecision || isForMeeting || masterIsDead) return string.Empty;
         if (Master == null || Master.Data.Disconnected) return string.Empty;
 

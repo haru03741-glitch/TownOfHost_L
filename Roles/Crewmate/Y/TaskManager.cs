@@ -43,9 +43,7 @@ public sealed class TaskManager : RoleBase
 
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         (int completetask, int alltask) = GetTasksState();

@@ -6,11 +6,6 @@ using TownOfHostL;
 
 namespace TownOfHostL.Core;
 
-/// <summary>
-/// 会議以外の NotifyRoles をフレームの終わりまで溜め、同じ見る人 (seer) への組み立てを 1 回にまとめる。
-/// キル 1 回で役職のフックから何度も呼ばれても、全員×全員の名前を組み立てるのはフレームに 1 回で済む。
-/// 送る順番が意味を持つ所 (会議の開始・試合の終了) の前では、溜まっている分を先に吐き出す。
-/// </summary>
 public static class NotifyRolesQueue
 {
     [Flags]
@@ -46,19 +41,16 @@ public static class NotifyRolesQueue
         flushing = true;
         try
         {
-            // 走らせている間に積まれた分は次の Flush に回すため、先に取り出して空にする
             var allMode = all;
             all = 0;
             flushBuffer.Clear();
             foreach (var (seer, mode) in bySeer)
             {
-                // 全員分の呼び出しで同じかそれ以上の指定が済むなら、個別には呼ばない
                 if (allMode != 0 && (mode & ~allMode) == 0) continue;
                 flushBuffer.Add((seer, mode));
             }
             bySeer.Clear();
 
-            // 1 つの呼び出しの例外で、残りの見る人の分まで捨てない
             if (allMode != 0)
                 Run(null, allMode);
             foreach (var (seerId, mode) in flushBuffer)
@@ -93,7 +85,6 @@ public static class NotifyRolesQueue
         bySeer.Clear();
     }
 
-    // 会議が始まると NotifyRoles は何もしなくなる。溜まっている分は会議の前に送る
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.StartMeeting))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class StartMeetingPatch

@@ -8,18 +8,6 @@ using TownOfHostL.Attributes;
 
 namespace TownOfHostL.Modules;
 
-// Unity プレイヤーのネイティブアロケータ設定 (boot.config の memorysetup-*) を上書きするファイルを用意する。
-// 同梱の doorstop_config.ini が `boot_config_override=BepInEx\config\TownOfHost_L.boot.config` を指しており、
-// Doorstop は起動時にゲームの boot.config の代わりにこのファイルを Unity へ読ませる (ファイルが無ければ素通り)。
-// 読まれるのは起動の最初だけなので、ここで書いた内容が効くのは次回起動から。
-//
-// 上書きは「置換」なので、ゲームの boot.config を毎回写してから鍵を足す (ゲーム更新で本編の行が変わっても追従する)。
-//
-// 足す鍵 (Unity 2022.3 プレイヤーの既定値と比べて):
-//   - bucket allocator (16〜128B の小物用) は既定 4MB×1 ブロックで足りず、溢れた小物が汎用ヒープへ落ちて断片化する。
-//     上限を 8 ブロックにすると実使用は 3 ブロック程度で収まる。
-//   - 汎用ヒープ (main / thread) のブロックを 16MB → 4MB にして、空いたブロックを手放しやすくする。
-// 同じロビーで試合を重ねた時のメモリの積み上がりが小さくなる (1 試合目は変わらない)。
 public static class UnityAllocatorSetup
 {
     public const string OverrideFileName = "TownOfHost_L.boot.config";
@@ -30,12 +18,8 @@ public static class UnityAllocatorSetup
         ("memorysetup-bucket-allocator-block-count", "8"),
         ("memorysetup-main-allocator-block-size", "4194304"),
         ("memorysetup-thread-allocator-block-size", "4194304"),
-        // Unity は CPU のコアの数だけ作業用スレッドを立てて待たせ続ける (16 コアなら 15 本)。
-        // Among Us は作業用スレッドをほとんど使わないので減らす (試合中の CPU が 4 割ほど減り、スレッドとメモリも減る)
         ("job-worker-count", "2"),
-        // 裏の作業用スレッド (既定はコアの数だけ) も 1 本で足りる
         ("background-job-worker-count", "1"),
-        // 描画と小物置き場のブロックも小さくする
         ("memorysetup-gfx-main-allocator-block-size", "4194304"),
         ("memorysetup-gfx-thread-allocator-block-size", "4194304"),
         ("memorysetup-cache-allocator-block-size", "1048576"),
@@ -46,7 +30,6 @@ public static class UnityAllocatorSetup
 
     private static readonly Regex OverrideLine = new(@"^[ \t]*boot_config_override[ \t]*=([^\r\n]*)", RegexOptions.Multiline);
 
-    // 切ると次の起動から上書きのファイルを消し、ゲームの boot.config のままになる
     static bool Enabled() => Main.Instance?.Config.Bind("Client Options", "Unity Allocator Tuning", true,
         "Give Unity a boot.config with smaller allocator blocks and fewer job worker threads (BepInEx/config/TownOfHost_L.boot.config) so CPU and memory use stay low. Takes effect from the next launch.").Value ?? true;
 
@@ -74,7 +57,6 @@ public static class UnityAllocatorSetup
 
             if (current != content)
             {
-                // 書き込み途中で終了しても半端な内容を Unity へ渡さないよう、別名で書いてから置き換える
                 string tmpPath = overridePath + ".tmp";
                 File.WriteAllText(tmpPath, content);
                 File.Move(tmpPath, overridePath, true);
@@ -90,8 +72,6 @@ public static class UnityAllocatorSetup
         }
     }
 
-    // MOD 側 (.NET) のヒープの隙間を詰めさせる行。配布 zip の doorstop_config.ini には入っているが、DLL だけ更新された環境には無いので足す。
-    // 同じ所に TOHL が置いた行 (GCgen0MaxBudget) がある時だけ、そのすぐ後ろに書く。効くのは次の起動から
     private static void EnsureGcConserve()
     {
         string ini = Path.Combine(Paths.GameRootPath, "doorstop_config.ini");
@@ -108,7 +88,6 @@ public static class UnityAllocatorSetup
         Log.LogInfo("UNITYALLOC: doorstop_config.ini now compacts the .NET heap (takes effect from the next launch)");
     }
 
-    // ゲームの行を写し、こちらで設定する鍵の行だけ差し替える (既に写し済みの物を読んでも結果は同じ)。
     private static string BuildOverride(string gameBootConfig)
     {
         var lines = gameBootConfig.Replace("\r\n", "\n").Split('\n')
@@ -120,8 +99,6 @@ public static class UnityAllocatorSetup
         return string.Join("\n", lines) + "\n";
     }
 
-    // doorstop_config.ini は配布 zip の物なので、DLL だけ更新された環境では行が空のまま残る。
-    // 空の時だけこのファイルを指すように書き足す (利用者が別の値を入れていれば触らない)。効くのは次回起動から。
     private static void EnsureDoorstopPointsHere()
     {
         string ini = Path.Combine(Paths.GameRootPath, "doorstop_config.ini");

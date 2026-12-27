@@ -40,7 +40,6 @@ public static partial class Utils
         if (ShipStatus.Instance == null) return false;
         if (ShipStatus.Instance.Systems == null) return false;
 
-        // 反転スケルドはスケルドと同じサボタージュを持つ
         MapNames map = GameMap.Base;
 
         switch (type)
@@ -186,9 +185,7 @@ public static partial class Utils
     }
     public static void ShowKillFlash(PlayerControl seer)
     {
-        // シーア・シーイングは元の役職の青い光 (出せない時は赤)
         if (!SeerFlash.Applies(seer) || !SeerFlash.TryShow(seer)) seer.KillFlash();
-        // 光と一緒に死体の絵札も出す (リアクターの発動中など、光が分かりにくい時の目印にもなる)
         TownOfHostL.Modules.SpiritGuideCards.Send(seer, TownOfHostL.Modules.SpiritGuideCards.DeadBody);
     }
     public static bool KillFlashCheck(MurderInfo info, PlayerControl seer)
@@ -204,7 +201,6 @@ public static partial class Utils
         if (seer.Data.IsDead || TownOfHostL.Core.NativeObject.Same(killer, seer) || TownOfHostL.Core.NativeObject.Same(target, seer)) return false;
         if (SuddenDeath.SeesKillFlash(seer)) return true;
 
-        // 死体への矢印を足す役職があるので、属性の光が見える人でも役職の処理は必ず通す (役職の条件が偽でも属性の光は消さない)
         bool byRole = seer.GetRoleClass() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
         return byRole || PlayerTraits.SeesKillFlash(seer);
     }
@@ -212,35 +208,27 @@ public static partial class Utils
     {
         bool ReactorCheck = IsActive(GetCriticalSabotageSystemType());
 
-        //キルフラッシュ(ブラックアウト+リアクターフラッシュ)の処理
-        // ホストは手元で、客の画面と同じ本編のリアクターの点滅を出す (本物のリアクターの最中は、客と同じく点滅を足さない)
         if (!ReactorCheck)
         {
             if (player.AmOwner) VanillaFlash(Color.red, Options.KillFlashDuration.GetFloat());
-            else player.ReactorFlash(0f);//リアクターフラッシュ
+            else player.ReactorFlash(0f);
         }
         player.KillFlashBlackOut();
     }
     public static void KillFlashBlackOut(this PlayerControl player)
     {
         var state = PlayerState.GetByPlayerId(player.PlayerId);
-        state.IsBlackOut = true;//ブラックアウト
+        state.IsBlackOut = true;
         player.MarkDirtySettings();
         _ = new LateTask(() =>
         {
-            state.IsBlackOut = false;//ブラックアウト解除
+            state.IsBlackOut = false;
             player.MarkDirtySettings();
         }, Options.KillFlashDuration.GetFloat(), "RemoveKillFlash");
     }
-    /// <summary>
-    /// seerが自分であるときのseenのRoleName + ProgressText
-    /// </summary>
-    /// <param name="seer">見る側</param>
-    /// <param name="seen">見られる側</param>
-    /// <returns>RoleName + ProgressTextを表示するか、構築する色とテキスト(bool, Color, string)</returns>
     public static (bool enabled, string text) GetRoleNameAndProgressTextData(bool isMeeting, PlayerControl seer, PlayerControl seen = null)
     {
-        seen ??= seer;// CO可否表示
+        seen ??= seer;
         var coDisplay = (TownOfHostL.Core.NativeObject.Same(seer, seen) && isMeeting) ? DisplayComingOut.GetString(seer.GetCustomRole()) : "";
         var teamMark = RoleText.GetDisplayTeamMark(seer, seen);
         var roleName = RoleText.GetDisplayRoleName(isMeeting, seer, seen);
@@ -250,7 +238,6 @@ public static partial class Utils
     }
     public static string GetRoleName(CustomRoles role)
     {
-        // 名前の組み立てから見る人 × 見られる人のぶん呼ばれる。列挙の名前 (リフレクション) は役職ごとに 1 回だけ引く
         if (!roleKeys.TryGetValue(role, out var key)) roleKeys[role] = key = Enum.GetName(typeof(CustomRoles), role);
         return GetRoleString(key);
     }
@@ -282,7 +269,6 @@ public static partial class Utils
     public static bool HasTasks(NetworkedPlayerInfo p, bool ForRecompute = true)
     {
         if (GameStates.IsLobbyRoom) return false;
-        //Tasksがnullの場合があるのでその場合タスク無しとする
         if (p.Tasks == null) return false;
         if (p.Role == null) return false;
         // 追放の後の戻し待ちまでは暗転対策が抜けた人の Disconnected も偽にしているので、控えの値も見る
@@ -292,7 +278,6 @@ public static partial class Utils
         var States = PlayerState.GetByPlayerId(p.PlayerId);
         if (p.Role.IsImpostor)
             hasTasks = false;
-        // プラクティスで TOHL の役職を付ける前は PlayerState が無い (数える先も無いので、タスク無しとする)
         if (States == null) return false;
         if (ModeCatalog.IsCatchCat)
         {
@@ -308,7 +293,6 @@ public static partial class Utils
             {
                 return false;
             }
-            // その試合の役職が登録した免除 (妖狐の死後タスクの免除・忠犬の主人の死後など)
             foreach (var isExempt in CustomRoleManager.TaskExemptionsOthers)
             {
                 bool exempt;
@@ -333,9 +317,7 @@ public static partial class Utils
                         break;
                 }
             }
-            // クラスを持たない役職 (GM など) は表の印で、インポスターは陣営で、タスクを持たない
             if (role.HasRoleFlag(RoleFlags.NoTasks) || role.IsImpostor()) hasTasks = false;
-            //タスクを勝利用にカウントしない
             foreach (var subRole in States.SubRoles)
                 if (subRole.HasRoleFlag(RoleFlags.TasksNotCountedForWin))
                     hasTasks &= !ForRecompute;
@@ -349,7 +331,6 @@ public static partial class Utils
                     || (Main.VisibleTasksCount && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeTaskProgress) : !seer.IsAlive() && !Options.GhostCantSeeOtherTasks.GetBool()))
                     || (seen.GetRoleClass()?.ShowsTaskProgressToAll ?? false)
                     || SpecialMode.KnowsTasks(seer);
-        // 上書きは text を読まずに差し替えるだけなので、既定の字は見える時だけ組む (null = 上書きされていない)
         string text = null;
 
         seer.GetRoleClass()?.OverrideProgressTextAsSeer(seen, ref enabled, ref text);
@@ -366,7 +347,6 @@ public static partial class Utils
 
         return text;
     }
-    /// <summary>結果の一覧に出す進み具合 (タスクと役職ごとの数)</summary>
     public static string GetProgressTextFor(byte playerId) => GetProgressText(playerId);
     private static string GetProgressText(byte playerId, bool comms = false)
     {
@@ -408,7 +388,6 @@ public static partial class Utils
         return ColorString(TextColor, $"({Completed}/{state.taskState.GetNeedCountOrAll()})");
 
     }
-    // Color.yellow などの static プロパティは呼ぶたびにゲーム側を通るので、値で持っておく (Unity の定義と同じ値)
     private static readonly Color ColorYellow = new() { r = 1f, g = 0.92156863f, b = 0.015686275f, a = 1f };
     private static readonly Color ColorGreen = new() { r = 0f, g = 1f, b = 0f, a = 1f };
     private static readonly Color ColorWhite = new() { r = 1f, g = 1f, b = 1f, a = 1f };
@@ -433,13 +412,10 @@ public static partial class Utils
     public static void ShowMyRoleInfo(PlayerControl player, byte PlayerId = byte.MaxValue)
     {
         if (!GameStates.IsInGame) return;
-        // /h r (役職辞典) と同じ形で出す: 大きな役職名 → イントロ → 陣営・置き換え役職・判定 → From → 説明 (1 文 1 行) → 設定
-        // 他の役職として見せる役職は、名前・色・説明・設定の一覧をその役職で出す
         var displayedRole = player.GetRoleClass()?.DisplayedRole;
         var myRole = displayedRole ?? player.GetCustomRole();
         var roleInfoLong = player.GetRoleInfo(true);
         var intro = player.GetRoleInfo(false);
-        // 役職を忘れている人には、陣営だけを答える
         if (player.IsAlive() && TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.Has(player))
         {
             var (team, teamColor) = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.TeamName(player);
@@ -453,7 +429,6 @@ public static partial class Utils
         foreach (var subRole in player.GetCustomSubRoles())
         {
             if (subRole == CustomRoles.NotAssigned) continue;
-            // 役職を預かる印の属性は、預かっている役職の説明を出す (その役職そのものなら出さない)
             var standsFor = AddOnList.Get(subRole)?.StandsFor ?? CustomRoles.NotAssigned;
             if (standsFor != CustomRoles.NotAssigned && myRole == standsFor) continue;
             var shown = standsFor != CustomRoles.NotAssigned ? standsFor : subRole;
@@ -463,10 +438,6 @@ public static partial class Utils
         }
     }
 
-    /// <summary>
-    /// 役職の説明を役職辞典 (/h r) と同じ形で送る。name は出す名前、intro は名前の下の一言 (無ければ null)、
-    /// infoLong は長い説明 (最後の From は上の行に出すので外す)。withSettings なら設定を別の通で送る
-    /// </summary>
     static void SendRoleCard(CustomRoles role, string name, string intro, string infoLong, byte PlayerId, bool withSettings, string title = "")
     {
         infoLong ??= "";
@@ -482,7 +453,6 @@ public static partial class Utils
         var color = GetRoleColor(role).ToReadableColor();
         string formatTag = "<size=75%><line-height=2.1pic>";
 
-        // 行の高さを決めると、大きな字の行が次の行と重なる。見出しの 2 行には行の高さを付けず、字の大きさに任せる
         var sb0 = new StringBuilder();
         sb0.Append("<size=75%><size=140%><b>").Append(name.Color(color)).Append("</b></size>\n");
         if (!string.IsNullOrEmpty(intro))
@@ -544,7 +514,6 @@ public static partial class Utils
     public static string FromLine(CustomRoles role)
     {
         var from = TownOfHostL.Roles.Core.RoleFrom.GetText(role);
-        // 役職のレアリティ (試合の後のアンケートの集計・Modules/RoleRarity)
         var packs = RoleSet.PackLine(role);
         return (from.Length == 0 ? "" : "\n" + from) + (packs.Length == 0 ? "" : "\n" + packs) + TownOfHostL.Modules.RoleRarity.Line(role);
     }
@@ -558,7 +527,6 @@ public static partial class Utils
 
     public static void ShowRoleInfoLong(CustomRoles role, byte PlayerId = byte.MaxValue)
     {
-        // 並び: 大きな役職名 → 少し大きなイントロ → 陣営・置き換え役職・判定の表 → From → 説明 (1 文 1 行) → 設定 (別の通)
         SendRoleInfoCard(role, PlayerId, !role.IsDontShowOptionRole() && (PlayerId == byte.MaxValue || !Options.HideGameSettings.GetBool()));
     }
 
@@ -569,16 +537,8 @@ public static partial class Utils
             GetRoleInfoLongText(r), PlayerId, withSettings);
     }
 
-    /// <summary>
-    /// true の間に送るシステムメッセージは、宛先によらず自分の画面にだけ足す (ホストでなくても出す。鯖へは送らない)
-    /// </summary>
     static bool localOnly;
 
-    /// <summary>
-    /// 役職の説明と今の設定を、/r 役職名 と同じ形のシステムメッセージで自分の画面にだけ出す (設定画面の「？」の右クリック・役職辞典)。
-    /// ホストは送信待ちの列を通して自分宛てに出し、ホストでない時は手元のチャットに直に足す。
-    /// 「ゲーム設定を隠す」の部屋では、ホストでない人には設定を出さない
-    /// </summary>
     public static void ShowRoleInfoToMe(CustomRoles role)
     {
         var me = PlayerControl.LocalPlayer;
@@ -591,7 +551,6 @@ public static partial class Utils
         finally { localOnly = false; }
     }
 
-    // 陣営の名前を陣営の色で (属性は「属性」)
     internal static string RoleTeamText(CustomRoles role)
     {
         if (role.IsAddOn() || role.IsOtherAddOn()) return "<#ffd98c>" + GetString("RoleDictionary.AddOn") + "</color>";
@@ -605,7 +564,6 @@ public static partial class Utils
         };
     }
 
-    // 本編のどの役職として動くか (置き換え役職)。属性には無いので「-」
     internal static string RoleBaseText(CustomRoles role)
     {
         if (role.IsAddOn() || role.IsOtherAddOn()) return "-";
@@ -635,15 +593,12 @@ public static partial class Utils
     }
     static readonly Color color2 = Color.white;
 
-    // 説明の頭の「(クルー陣営):」「[クルー陣営]」は陣営の行で出すので外す
     static readonly System.Text.RegularExpressions.Regex TeamPrefix = new(@"^\s*(\([^\n()]{1,20}\)\s*[:：]?|\[[^\n\[\]]{1,20}\]|【[^\n【】]{1,20}】)\s*\n?");
     static string StripTeamPrefix(string s) => string.IsNullOrEmpty(s) ? "" : TeamPrefix.Replace(s.Replace("\\n", "\n"), "", 1).Trim();
 
-    // 長い説明を 1 文ごとに改行する (「。」の後。括弧を閉じる前では切らない)
     static readonly System.Text.RegularExpressions.Regex SentenceEnd = new(@"。(?![\n」』）)】]|$)");
     static string SplitSentences(string s) => string.IsNullOrEmpty(s) ? "" : SentenceEnd.Replace(s, "。\n");
 
-    /// <summary>「ゲーム設定を隠す」で、参加者のコマンドには設定を見せない時に、その返事を送って true</summary>
     private static bool HideSettingsFrom(byte PlayerId)
     {
         if (!Options.HideGameSettings.GetBool() || PlayerId == byte.MaxValue || PlayerId == PlayerControl.LocalPlayer?.PlayerId) return false;
@@ -751,7 +706,6 @@ public static partial class Utils
             SendMessageAutoSplit($"{formatTag}{GetString("NoGameEndInfo")}", false, "", PlayerId, formatTag);
         }
     }
-    /// <param name="settingsOnly">true (/n s) なら役職の確率は出さず、アサインと設定だけを出す</param>
     public static void ShowActiveSettings(byte PlayerId = byte.MaxValue, bool settingsOnly = false)
     {
         bool roleAssignRandomMode = RoleAssignManager.OptionAssignMode.GetBool();
@@ -777,7 +731,6 @@ public static partial class Utils
                 formatTag = "<size=65%><line-height=1.82pic>";
                 if (PlayerCountComposition.IsOn)
                 {
-                    // 人数ごとの構成: 今の人数の分だけ出す
                     var players = PlayerCountComposition.CountedPlayers;
                     sb.AppendFormat("<size={0}>{1}\n<line-height=1.82pic>", "65%", SettingHead($"{PlayerCountComposition.Enabled.GetName(true)} ({players})"));
                     foreach (var type in new[] { CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Crewmate, CustomRoleTypes.Neutral })
@@ -806,12 +759,9 @@ public static partial class Utils
             formatTag = "<size=65%><line-height=1.82pic>";
             foreach (var opt in OptionItem.AllOptions.Where(x => x.GetBool() && x.Parent == null && x.IsFeatureOption && x.IsShown()))
             {
-                // 常時表示しないオプション
                 if (Options.NotShowOption(opt.Name)) continue;
-                // 人数ごとの構成は上で今の人数の分だけ出したので、ここでは人数ごとの表を並べない
                 if (opt == PlayerCountComposition.Enabled) continue;
 
-                // アクティブマップ毎に表示しないオプション
                 if (opt.Name == "MapOption_Skeld" && !Options.IsActiveSkeld) continue;
                 if (opt.Name == "MapOption_MiraHQ" && !Options.IsActiveMiraHQ) continue;
                 if (opt.Name == "MapOption_Polus" && !Options.IsActivePolus) continue;
@@ -847,7 +797,7 @@ public static partial class Utils
         sb.Append($"━━━━━━━━━━━━【{GetString("Roles")}】━━━━━━━━━━━━");
         foreach (var role in Options.CustomRoleCounts.OrderBy(kv => RoleOrder.Key(kv.Key)))
         {
-            if (!role.Key.IsEnable() || role.Key.IsHASRole() || role.Key.IsCCRole() /*|| role.Key.IsONRole()*/) continue;
+            if (!role.Key.IsEnable() || role.Key.IsHASRole() || role.Key.IsCCRole() ) continue;
 
             if (role.Key.IsAddOn() || role.Key.IsOtherAddOn())
                 sb.Append($"\n〖{GetRoleName(role.Key)}×{role.Key.GetCount()}〗\n");
@@ -869,13 +819,9 @@ public static partial class Utils
         sb.Append($"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
         ClipboardHelper.PutClipboardString(sb.ToString());
     }
-    /// <summary>
-    /// 有効な役職と、その設定を区分の見出し付きで送る (/n の中ほど)。only があればその区分だけ (/n i・/n c など)。送る役職が無ければ false
-    /// </summary>
     static bool SendRoleSettings(byte PlayerId, bool roleAssignRandomMode, TabGroup? only)
     {
         var sb = new StringBuilder();
-        // 区分の見出しを付けて設定画面と同じ順に並べ、1 通に入る分ずつ詰めて送る (役職の途中では割らない)
         var formatTag = "<size=65%><line-height=1.82pic>";
         var blocks = new List<string>();
         TabGroup? lastTab = null;
@@ -897,7 +843,6 @@ public static partial class Utils
             if (sb.Length > head)
             {
                 while (sb.Length > head && sb[^1] == '\n') sb.Length--;
-                // 設定の行の字の大きさは、各通の頭に付く formatTag に任せる (</size> で 1 つ前の大きさに戻る)
                 sb.Insert(head, "\n");
             }
             blocks.Add(sb.ToString());
@@ -907,7 +852,6 @@ public static partial class Utils
         return blocks.Count > 0;
     }
 
-    /// <summary>/n i・/n c など: 1 つの区分の有効な役職と、その設定だけを送る (全部の一覧は長く、途中で切れるので)</summary>
     public static void ShowActiveRolesOf(TabGroup tab, byte PlayerId = byte.MaxValue)
     {
         if (Options.HideGameSettings.GetBool() && PlayerId != byte.MaxValue)
@@ -935,7 +879,6 @@ public static partial class Utils
         {
             sb.AppendFormat("{0}{1} ：{2}</size>\n</line-height>", formatTag, $"<color={GetRoleColorCode(CustomRoles.GM)}>{GetRoleName(CustomRoles.GM)}</color>", Options.EnableGM.GetString());
         }
-        // TOHY独自のMODゲームモードがあるため各モードに分けてに書き換え
         if (!ModeCatalog.Current.UsesStandardRoles)
         {
             CustomRoles[] targetRoles = Array.Empty<CustomRoles>();
@@ -953,8 +896,6 @@ public static partial class Utils
         }
         else
         {
-            // 区分ごとに見出しを付け、区分の中は設定画面と同じ順。1 行 1 役職で、陣営の印は見出しに任せる
-            // (1 行のタグを減らすほど 1 通に多く入る)。1 通に入る分ずつ区分の境で詰めて送る
             var blocks = new List<string>();
             if (sb.Length > 0)
             {
@@ -964,7 +905,6 @@ public static partial class Utils
             if (MessageStyle.Now != null)
             {
                 foreach (var group in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Concat(CustomRolesHelper.AllAddOnRoles)).Where(r => r.IsEnable() && !r.IsVanilla()).GroupBy(RoleOrder.TabOf))
-                    // 1 区分が 1 通に入らない時に切れる所を作るため、8 つずつに分けて渡す
                     foreach (var (part, i) in group.Chunk(8).Select((part, i) => (part, i)))
                         blocks.Add((i == 0 && group.Key is TabGroup g ? MessageStyle.Now.Header(g) + "\n" : "") + MessageStyle.Now.RoleRows(part));
                 SendBlocks(blocks, $"【{GetString("Roles")}】".Color(Color.yellow), PlayerId, "<size=70%>");
@@ -975,7 +915,6 @@ public static partial class Utils
             foreach (var role in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Concat(CustomRolesHelper.AllAddOnRoles)))
             {
                 if (!role.IsEnable()) continue;
-                // バニラ役職(元)は反映させないので表示させない
                 if (role.IsVanilla()) continue;
                 var tab = RoleOrder.TabOf(role);
                 if (first || tab != lastTab)
@@ -996,14 +935,6 @@ public static partial class Utils
         }
     }
 
-    /// <summary>
-    /// 役職の出現率と人数の短い書き方 (「×1」「50%×1」)。出現率は 100% でない時に出す
-    /// (割り当てが固定でも 100% 未満は確率で抜けるので)。ランダム割り当ての時は 100% も出す
-    /// </summary>
-    /// <summary>
-    /// /h r (役職名なし) の案内。使い方と例だけを 1 通で出す (役職の一覧は /n r で見られると添える)。
-    /// 役職の名前を全部並べると何通にもなって流れるので、ここでは並べない
-    /// </summary>
     public static void ShowRoleHelpIndex(byte PlayerId = byte.MaxValue)
     {
         bool hide = Options.HideGameSettings.GetBool() && PlayerId != byte.MaxValue;
@@ -1016,8 +947,6 @@ public static partial class Utils
     }
     public static string RoleChanceCountColumns(CustomRoles role, bool alwaysChance = false)
     {
-        // 役職名の長さに関係なく、% と ×N が縦にそろうよう、決まった位置から書く。
-        // 出現率は数字と同じ幅の空白 (U+2007) で 3 桁にそろえ、位置の指定は 1 つで済ませる (1 通に入る行を減らさない)
         string chance = role.GetChance().ToString();
         var text = $"<pos=60%>{new string(' ', Math.Max(0, 3 - chance.Length))}{chance}%×{role.GetCount()}";
         return role.IsPairRole() ? text + GetString("Pair") : text;
@@ -1046,11 +975,8 @@ public static partial class Utils
     }
     static bool ShownInSettings(OptionItem opt)
     {
-        if (opt.Name == "Maximum") return false;//Maximumの項目は飛ばす
-        // 設定画面で隠れている項目 (他の項目の値で出したり隠したりする物) は出さない
+        if (opt.Name == "Maximum") return false;
         if (!(opt.EnabledCondition?.Invoke() ?? true)) return false;
-        // 役職を選ぶ設定は、選んである時だけ出す (「一緒に出る役職：未設定」が枠の数だけ並ばないように)。
-        // 枠をまとめて 1 行で出す物は、1 つ目の行に全部の枠の役職が並ぶ
         if (opt is FilterOptionItem pick)
         {
             if (pick.Linked == null) return pick.GetRole() != CustomRoles.NotAssigned;
@@ -1061,7 +987,6 @@ public static partial class Utils
             or "AddOnDebuffAssign%role%" or "SkinControle" or "DisableTasks" or "EvilHackerFixedRole") || opt.GetBool();
     }
     public static string SettingHead(string name) => $"<color=#ffe36e><b>■ {name}</b></color>";
-    /// <summary>設定の 1 行 (/n): 名前は白、値は水色にして見分けやすくする</summary>
     public static string SettingLine(string name, string value) => $"{name}：<color=#8fd3ff>{value}</color>";
     public static void ShowVanillaSetting(byte PlayerId = byte.MaxValue)
     {
@@ -1121,7 +1046,6 @@ public static partial class Utils
             SendMessageAutoSplit($"{formatTag}{GetString("CantUse.killlog")}", true, "", PlayerId, formatTag);
             return;
         }
-        // /kl k: キルだけの短い一覧 (誰が誰をどこで)
         var log = killsOnly && !string.IsNullOrEmpty(GameLog.LastKillsText) ? GameLog.LastKillsText : EndGamePatch.KillLog;
         SendMessageAutoSplit($"{formatTag}{log}", true, "", PlayerId, formatTag);
     }
@@ -1144,16 +1068,12 @@ public static partial class Utils
         sb.Clear();
     }
 
-    // 宛先ごとの送信待ちの上限。超えた分は送らない (返事の連打で、同じ宛先への送信が長く続かないようにする)。
-    // 宛先ごとに数えるので、試合の開始に全員へ役職の説明を送る時のように宛先が多くても削られない
     private const int MaxQueuedMessagesPerTarget = 20;
-    // 1 つの返事で同じ宛先へ送る数の上限。これより長い返事は途中で切る (全員宛てに何百通も積まれると、他の返事や会議の案内が出なくなる)
     private const int MaxMessagesPerReply = 60;
     private static void EnqueueMessage((string text, byte sendTo, string title, bool custom) message)
     {
         if (localOnly)
         {
-            // custom は本文を見出しの名前に入れ、チャットは改行だけにする形 (ChatUpdatePatch と同じ)
             if (message.custom) HostNote.PostSystem(message.text, "\n\n");
             else HostNote.PostSystem(message.title, message.text);
             return;
@@ -1162,12 +1082,9 @@ public static partial class Utils
         foreach (var x in Main.MessagesToSend)
         {
             if (x.Item2 != message.sendTo) continue;
-            // 同じ宛先への同じ文が送信待ちにあれば、重ねて送らない
             if (x.Item1 == message.text) return;
             queued++;
         }
-        // 1 つの返事 (/n r の役職一覧など何通にもなる物) は、頭の 1 通で上限を見て、通ったら最後まで送る。
-        // 1 通ずつ見ると、長い一覧が途中で切れる
         if (replyDepth > 0)
         {
             if (replyRejected.Contains(message.sendTo)) return;
@@ -1183,10 +1100,8 @@ public static partial class Utils
             }
             int sent = replySent.GetValueOrDefault(message.sendTo) + 1;
             replySent[message.sendTo] = sent;
-            // ホスト宛ては手元に出すだけで鯖を通らないので、数で切らない
             if (sent > MaxMessagesPerReply && message.sendTo != PlayerControl.LocalPlayer?.PlayerId)
             {
-                // 残りは取っておき、返事の終わりに「/more で続き」と 1 通だけ添える (ReplyScope.Dispose)
                 if (!replyHeld.TryGetValue(message.sendTo, out var held)) replyHeld[message.sendTo] = held = new();
                 held.Add(message);
                 return;
@@ -1206,9 +1121,7 @@ public static partial class Utils
     private static readonly HashSet<byte> replyAdmitted = new();
     private static readonly HashSet<byte> replyRejected = new();
     private static readonly Dictionary<byte, int> replySent = new();
-    // 今の返事で上限を超えて送らなかった分 (宛先ごと)
     private static readonly Dictionary<byte, List<(string text, byte sendTo, string title, bool custom)>> replyHeld = new();
-    // /more で出す続き (宛先ごと)。同じ宛先へ次に続きが出た時に置き換わる
     private static readonly Dictionary<byte, List<(string text, byte sendTo, string title, bool custom)>> replyRest = new();
     private sealed class ReplyScope : IDisposable
     {
@@ -1227,17 +1140,14 @@ public static partial class Utils
             {
                 replyRest[to] = held;
                 Logger.Info($"宛先 {to} への返事が {MaxMessagesPerReply} 通を超えたので、残り {held.Count} 通を /more まで取っておきます", "SendMessage");
-                // 返事の 60 通の後ろに並べる (送信待ちの上限で落ちないよう、数えずに足す)
                 Main.MessagesToSend.Add((string.Format(GetString("Reply.More"), held.Count), to, MessageStyle.DefaultTitle, false));
             }
             replyHeld.Clear();
         }
     }
-    /// <summary>上限で切った返事の続きを、宛先 <paramref name="sendTo"/> へ出す (/more)。返事の文 (出したら null)</summary>
     public static string SendReplyRest(byte sendTo)
     {
         bool own = replyRest.TryGetValue(sendTo, out var rest) && rest.Count > 0;
-        // 全員宛ての返事 (ホストの /n など) の続きは、打った人にだけコピーして出す (他の人の分は残す)
         if (!own && (sendTo == byte.MaxValue || !replyRest.TryGetValue(byte.MaxValue, out rest) || rest.Count == 0)) return GetString("Reply.NoMore");
         // 前の分がまだ送信待ちに残っている間は、続きを積むと上限で丸ごと落ちるので取っておく
         if (Main.MessagesToSend.Count(x => x.Item2 == sendTo || x.Item2 == byte.MaxValue) >= MaxQueuedMessagesPerTarget) return GetString("Reply.StillSending");
@@ -1246,15 +1156,9 @@ public static partial class Utils
             foreach (var m in rest) EnqueueMessage(m with { sendTo = sendTo });
         return null;
     }
-    /// <summary>試合の始まりに、取っておいた続きを捨てる (PlayerId は部屋の人が替わると別の人に使い回される)</summary>
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void ClearReplyRest() => replyRest.Clear();
-    /// <summary>抜けた人に取っておいた続きを捨てる (同じ PlayerId で入った別の人へ出さない)</summary>
     public static void ForgetReplyRest(byte playerId) => replyRest.Remove(playerId);
-    /// <summary>
-    /// この中で送るチャットを 1 つの返事として扱う (送信待ちの上限は頭の 1 通でだけ見る)。
-    /// コマンド 1 回の返事を囲う。入れ子にしてよい
-    /// </summary>
     public static IDisposable OneReply()
     {
         replyDepth++;
@@ -1263,29 +1167,24 @@ public static partial class Utils
 
     private static readonly System.Text.RegularExpressions.Regex HeightTagRe =
         new(@"<(/?)(size|line-height|u)(?:=([^>]*))?>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    /// <summary>
-    /// 行の高さ (line-height) を決めた中に、大きな字や下線の行があると、上下の行と重なる。
-    /// その行の上と下の改行だけ行の高さを外し (字の大きさに合った間になる)、次の行から元に戻す
-    /// </summary>
     public static string KeepTallLinesApart(string text)
     {
         if (string.IsNullOrEmpty(text) || text.IndexOf("<line-height", StringComparison.OrdinalIgnoreCase) < 0) return text;
         var lines = text.Split('\n');
         if (lines.Length < 2) return text;
-        string lineHeight = null;      // 今効いている <line-height=..> の値
-        float lhSize = 100f;           // 行の高さを決めた時の字の大きさ
+        string lineHeight = null;
+        float lhSize = 100f;
         var sizes = new Stack<float>();
         float curSize = 100f;
         var tall = new bool[lines.Length];
         var lhAtStart = new string[lines.Length];
-        var lineSize = new float[lines.Length];      // 行の中の一番大きな字
-        var lineUnder = new bool[lines.Length];      // 下線のある行
-        var lhSizeAtEnd = new float[lines.Length];   // 行の終わりで効いている行の高さを決めた時の字の大きさ
+        var lineSize = new float[lines.Length];
+        var lineUnder = new bool[lines.Length];
+        var lhSizeAtEnd = new float[lines.Length];
         bool any = false;
         for (int i = 0; i < lines.Length; i++)
         {
             lhAtStart[i] = lineHeight;
-            // 行の高さがまだ決まっていない行 (各通の頭) は、決める前の字の大きさ (100%) を数えない
             float maxSize = lineHeight == null ? 0f : curSize;
             bool underline = false;
             foreach (System.Text.RegularExpressions.Match m in HeightTagRe.Matches(lines[i]))
@@ -1312,7 +1211,6 @@ public static partial class Utils
                         break;
                 }
             }
-            // 各通の頭の行 (行の高さを決めた行) も見る。/n の役職名の見出し (下線付きの大きな字) は通の頭に来て、次の行に下線が重なっていた
             tall[i] = lineHeight != null && (underline || maxSize > lhSize + 5f);
             lineSize[i] = maxSize;
             lineUnder[i] = underline;
@@ -1323,12 +1221,9 @@ public static partial class Utils
         var sb = new StringBuilder(text.Length + 64);
         for (int i = 0; i < lines.Length; i++)
         {
-            // 大きい行の次の行の頭で、行の高さを戻す
             if (i > 0 && tall[i - 1] && !tall[i] && lhAtStart[i] != null) sb.Append("<line-height=").Append(lhAtStart[i]).Append('>');
             sb.Append(lines[i]);
             if (i == lines.Length - 1) break;
-            // 大きい行の上の改行と、大きい行の終わりの改行は、行の高さを字の大きさに合わせて広げて打つ
-            // (外すだけでは、次の行の字が小さいと下線や大きな字の下がまだ重なった)
             if ((tall[i] || tall[i + 1]) && lhAtStart[i + 1] != null)
             {
                 float factor = Math.Max(lineSize[i], lineSize[i + 1]) / Math.Max(1f, lhSizeAtEnd[i]);
@@ -1339,7 +1234,6 @@ public static partial class Utils
         }
         return sb.ToString();
     }
-    // <line-height=1.82pic> の数を factor 倍にしたタグ。数が読めない時は行の高さを外す
     private static string ScaledLineHeight(string value, float factor)
     {
         int end = 0;
@@ -1347,16 +1241,11 @@ public static partial class Utils
         if (end == 0 || !float.TryParse(value[..end], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) return "</line-height>";
         return "<line-height=" + (v * factor).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + value[end..] + ">";
     }
-    /// <summary>
-    /// 本文をそのまま 1 通送る (送り主の名前はお知らせの見出し)。装飾や分割を足さないので、短い決まった文だけに使う
-    /// </summary>
     public static void SendRawChat(string text, byte sendTo = byte.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost) return;
         EnqueueMessage((text, sendTo, MessageStyle.DefaultTitle, false));
     }
-    // 1 通の字数の上限。色などのタグは数えない (数えると 1 行ごとのタグで 4〜5 行しか入らず、/n が 40 通を超えて切れた)。
-    // 送れる量そのものはバイト数 (ChatSenderName.BodyBudget) で別に見る
     private const int MAX_LENGTH = 320;
     private static int VisibleLength(string text) => text.RemoveHtmlTags().Length;
     private const int MAX_LINES = 13;
@@ -1366,14 +1255,9 @@ public static partial class Utils
         => VisibleLength(fullText) <= MAX_LENGTH && fullText.Split('\n').Length <= MAX_LINES
             && Encoding.UTF8.GetByteCount(fullText) <= maxBytes;
 
-    /// <summary>見出しを付けたこの文が、分けずに 1 通で送れるか</summary>
     public static bool FitsWith(string title, string text)
         => FitsOneMessage($"{FORMAT_TAG_START}{title}\n{KeepTallLinesApart(text)}", TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender()));
 
-    /// <summary>
-    /// まとまり (区分の見出しと役職の行など) を、1 通に入る分ずつ詰めて送る。まとまりの途中では割らない
-    /// (1 つで 1 通に入らない時だけ SendMessageAutoSplit が割る)。見出しは最初の 1 通だけ。formatTag は各通の頭に付ける
-    /// </summary>
     public static void SendBlocks(IReadOnlyList<string> blocks, string title, byte sendTo, string formatTag)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -1387,7 +1271,6 @@ public static partial class Utils
             if (string.IsNullOrEmpty(block)) continue;
             if (cur.Length > 0)
             {
-                // 送る時に足す行の間のタグ (KeepTallLinesApart) の分も入れて見積もる。入れないと、詰めた役職の終わりが次の通へこぼれた
                 if (FitsOneMessage($"{FORMAT_TAG_START}{titleText}{KeepTallLinesApart($"{formatTag}{cur}\n{block}")}", maxBytes))
                 {
                     cur.Append('\n').Append(block);
@@ -1408,16 +1291,13 @@ public static partial class Utils
         if (!localOnly && !AmongUsClient.Instance.AmHost) return;
         if (!localOnly && sendTo == byte.MaxValue) Modules.Net.VcBotLink.OnSystem(showTitle ? title : "", text);
 
-        // 1 行が長すぎると下の分割では切れないので、バイト数でも割る。予算は戻す名前やホストの生死で変わる
         if (HamoExperimental.Monochrome) { text = text.RemoveColorTags(); title = title.RemoveColorTags(); }
-        // 大きな字・下線の行が上下と重ならないようにする (分ける前に入れる。分けた後も各通の頭の formatTag で戻る)
         text = KeepTallLinesApart(text);
         using var reply = OneReply();
 
         int MAX_LINE_BYTES = TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender());
 
         string titleText = (title == "") ? MessageStyle.DefaultTitle : title;
-        // 見出しが長いと、本文を分けても 1 通の大きさを超えて切断の元になる
         if (Encoding.UTF8.GetByteCount(titleText) > MAX_LINE_BYTES / 2)
             titleText = SplitLineByBytes(titleText.RemoveHtmlTags(), MAX_LINE_BYTES / 2)[0];
 
@@ -1431,7 +1311,6 @@ public static partial class Utils
             fullText = $"{FORMAT_TAG_START}{text}";
         }
 
-        // 一回の送信で収まる場合はそのまま送信
         if (FitsOneMessage(fullText, MAX_LINE_BYTES))
         {
             EnqueueMessage((fullText, sendTo, "", true));
@@ -1441,7 +1320,6 @@ public static partial class Utils
         var lines = new List<string>();
         foreach (var line in text.Split("\n"))
         {
-            // 1 行目には見出しも付くので、その分を引く
             int head = Encoding.UTF8.GetByteCount(FORMAT_TAG_START + formatTag) + (showTitle && lines.Count == 0 ? Encoding.UTF8.GetByteCount(titleText) + 1 : 0);
             lines.AddRange(SplitLineByBytes(line, Math.Max(100, MAX_LINE_BYTES - head)));
         }
@@ -1596,16 +1474,11 @@ public static partial class Utils
     public static void ApplySuffix()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // 部屋に入った直後は自分の PlayerInfo がまだ無いことがある (次の周で合わせる)
         if (PlayerControl.LocalPlayer == null || PlayerControl.LocalPlayer.Data == null || DataManager.player == null) return;
         string name = DataManager.player.Customization.Name;
         if (Main.nickName != "") name = Main.nickName;
-        // 試合中のホストの名前は NotifyRoles が見る人ごとに配る。ここで素の名前を全員へ送ると、その名前 (役職表示や隠した名前) を上書きし、
-        // 送った名前の覚え書きとも食い違うので、以後の NotifyRoles が送り直さなくなる。色モードの名前は試合開始時に全員分を送っている
         if (AmongUsClient.Instance.IsGameStarted) return;
 
-        // ボイスチャットのツール (AutoMuteUs・BetterCrewLink) と一緒に使う時は、名前に何も足さない。
-        // ツールは名前で人を見分けるので、ロビーだけの行や印が試合の始まりに外れると、ホストが「抜けた」ことになる (Modules/Net/VoiceChatTools)
         bool plain = Modules.Net.VoiceChatTools.Enabled;
         name = DevTag.Decorate(PlayerControl.LocalPlayer, name);
         // 部屋の行: (公開の部屋なら TOHL の版) ・ゲームモード ・GM なら GM。ホストが名前ごと送るので、Mod を入れていない人にも見える。
@@ -1641,15 +1514,10 @@ public static partial class Utils
             lastLobbyHeader = header;
         }
     }
-    /// <summary>今のホストの名前に実際に付いている部屋の行 (送らなかった周の行で覚えを書き換えない)</summary>
     static string lastLobbyHeader;
-    /// <summary>ホストの名前からロビーの部屋の行 (モード・GM) を外す。試合の名前に残さないよう、始まる時に使う</summary>
     public static string StripLobbyHeader(string name)
         => !string.IsNullOrEmpty(lastLobbyHeader) && name != null && name.EndsWith(lastLobbyHeader, StringComparison.Ordinal)
             ? name[..^lastLobbyHeader.Length] : StripHostHeader(name);
-    /// <summary>
-    /// ロビーの TOHL のホストの名前から、部屋の行 (モード・GM) を外す。客の画面でも使えるよう、行の形 (最後の行が小さい字の TOHL の色で始まる) で見分ける
-    /// </summary>
     public static string StripHostHeader(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
@@ -1658,22 +1526,14 @@ public static partial class Utils
         int end = nl > 0 && name[nl - 1] == '\r' ? nl - 1 : nl;
         return name[..end];
     }
-    /// <summary>
-    /// ロビーのチャットの吹き出しに出す 1 行の名前。部屋の行 (モード・GM)・開発者の印の行・下の行 (TOH_L の版など) を外す。
-    /// 本編の吹き出しは名前を 1 行分の高さで置くので、2 行以上あると下の行が本文に重なる
-    /// </summary>
     public static string LobbyChatName(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
-        // 準備OK の印 (◯) も外す。吹き出し・知らせ・ホストの欄では名前の前のただの丸に見えて紛らわしい
-        // 二つ名の行と客の開発者の目印の行も外す (1 行目が見えない字だけになり、名前が消えていた)
         var s = Modules.ReadyCheck.Strip(Modules.DevTag.StripGuest(Modules.DevTag.StripTitle(Modules.DevTag.StripHostTag(StripHostHeader(name)))));
         int nl = s.IndexOfAny(new[] { '\r', '\n' });
         return nl >= 0 ? s[..nl] : s;
     }
-    /// <summary>部屋の行の字の大きさ。名前より小さくして、チャットに重なりにくくする (この字の大きさで始まる行を部屋の行と見分ける)</summary>
     const string HeaderSize = "<size=75%>";
-    /// <summary>ロビーのホストの名前の下に出す部屋の行 (公開の部屋の TOHL の版・ゲームモード・GM)</summary>
     static string LobbyHeader()
     {
         var mode = ModeCatalog.Current.Id switch
@@ -1716,10 +1576,6 @@ public static partial class Utils
     private static StringBuilder SelfLower = new(20);
     private static StringBuilder TargetMark = new(20);
     private static StringBuilder TargetSuffix = new(20);
-    /// <summary>
-    /// 名前の表示を送り直す。会議以外の呼び出しはフレームの終わりにまとめて 1 回だけ組み立てる (NotifyRolesQueue)。
-    /// 会議用 (isForMeeting) はその場で組み立てて送る。
-    /// </summary>
     public static void NotifyRoles(bool isForMeeting = false, PlayerControl SpecifySeer = null, bool NoCache = false, bool ForceLoop = false)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -1728,7 +1584,6 @@ public static partial class Utils
             TownOfHostL.Core.NotifyRolesQueue.Enqueue(SpecifySeer, NoCache, ForceLoop);
             return;
         }
-        // 先に頼まれていた会議外の分を、会議用より前に送る
         TownOfHostL.Core.NotifyRolesQueue.Flush();
         NotifyRolesNow(isForMeeting, SpecifySeer, NoCache, ForceLoop);
     }
@@ -1750,17 +1605,13 @@ public static partial class Utils
 
         if (GameStates.IsMeeting) return;
 
-        // 終わりの送信で素の名前に戻しているので、役職の行などを送り直して結果画面の名前を崩さない
         if (GameEndChecker.EndingStarted) return;
 
-        if (MushroomMixupUpdateSystemPatch.InSabotage) return; //キノコカオス中は無効
-        // ロビーには役職も PlayerState も無いので、役職の名前を組まない (ロビーの名前は HostNameTick などが付ける)
+        if (MushroomMixupUpdateSystemPatch.InSabotage) return;
         if (GameStates.IsLobbyRoom) return;
 
         var logger = Logger.Handler("NotifyRoles");
-        // 1 回の NotifyRoles で見る人 × 見られる人のぶん呼ばれるので、記録が切られている時は名前を組まない
         bool loopLog = Logger.IsTagEnabled(logger.Tag);
-        // 呼び出し元を StackFrame で調べるのは重いので、ログが出る時だけにする
         if (Logger.IsTagEnabled(logger.Tag))
         {
             var callerMethod = new System.Diagnostics.StackFrame(1, false).GetMethod();
@@ -1770,7 +1621,6 @@ public static partial class Utils
         HudManagerPatch.LastSetNameDesyncCount = 0;
 
         bool everyoneNeedsSeenNames = NoCache || ForceLoop || TownOfHostL.Core.NameParts.EveryoneNeedsSeenNames();
-        // 他人の名前を隠すか (通信妨害のカモフラなど) は、この組み立ての間は変わらない
         bool hideSeenNames = TownOfHostL.Core.NameParts.HideSeenName(isForMeeting);
         var seerList = PlayerControl.AllPlayerControls;
         if (SpecifySeer != null)
@@ -1778,18 +1628,13 @@ public static partial class Utils
             seerList = new();
             seerList.Add(SpecifySeer);
         }
-        //seer:ここで行われた変更を見ることができるプレイヤー
-        //target:seerが見ることができる変更の対象となるプレイヤー
         foreach (var seer in seerList)
         {
-            // 1 人分の例外 (役職の印や接尾の組み立て) で、後ろの見る人の名前を配り損ねない
             try
             {
-            //seerが落ちているときに何もしない
             if (!TownOfHostL.Core.NativeObject.IsAlive(seer) || seer.Data == null || seer.Data.Disconnected) continue;
 
             string fontSize = isForMeeting ? "1.5" : Main.RoleTextSize.ToString();
-            // 練習の人形などは客の接続を持たない
             if (isForMeeting && (seer.GetClient()?.PlatformData?.Platform is Platforms.Playstation or Platforms.Switch)) fontSize = "70%";
             if (loopLog) logger.Info($"NotifyRoles-Loop1-{seer.GetNameWithRole()}:START");
 
@@ -1800,10 +1645,8 @@ public static partial class Utils
             SelfLower.Clear();
             TownOfHostL.Core.NameParts.AppendSelfLower(SelfLower, seer, isForMeeting);
 
-            //RealNameを取得 なければ現在の名前をRealNamesに書き込む
             string SeerRealName = GuessCommand.NumberPrefix(seer, seer, isForMeeting) + PlayerIdTag.Prefix(seer.PlayerId) + seer.GetRealName(isForMeeting);
 
-            //seerの役職名とSelfTaskTextとseerのプレイヤー名とSelfMarkを合成
             var (enabled, text) = GetRoleNameAndProgressTextData(isForMeeting, seer);
             string SelfRoleName = enabled ? $"<size={fontSize}>{text}</size>" : "";
             string SelfDeathReason = TownOfHostL.Core.NameParts.DeathReason(seer, seer);
@@ -1819,8 +1662,7 @@ public static partial class Utils
             Color SelfNameColor = seer.GetRoleColor();
 
             string t = "";
-            //trueRoleNameでColor上書きあればそれにする
-            seer.GetRoleClass()?.ApplyShownMainRole(ref SelfNameColor, ref t);//colorのみ
+            seer.GetRoleClass()?.ApplyShownMainRole(ref SelfNameColor, ref t);
             if (TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.TryGetSelfColor(seer, out var teamColor)) SelfNameColor = teamColor;
             SeerRealName = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Jumbo.Enlarge(seer, SeerRealName, isForMeeting);
 
@@ -1846,7 +1688,6 @@ public static partial class Utils
 
             if (!isForMeeting) SelfName.Append("\r\n");
 
-            // 会議では、最後の人の名前の下に装置の残り時間を出す (hamo と同じ)
             string plateText = isForMeeting ? TownOfHostL.Modules.DeviceTimer.MeetingPlateText(seer) : "";
             var plateTarget = plateText != "" ? TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer) : null;
             if (plateTarget != null && TownOfHostL.Core.NativeObject.Same(plateTarget, seer)) SelfName.Append("\r\n").Append(plateText);
@@ -1862,20 +1703,15 @@ public static partial class Utils
             if (topPlate != null && TownOfHostL.Core.NativeObject.Same(topPlate, seer)) name = MeetingDisplayText.AddTo(name);
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
-            //seerが死んでいる場合など、必要なときのみ第二ループを実行する。
-            // ただしホストの名前だけは全員へ必ず送る。ホストの手元の名前はホストから見た表示 (役職名入り) に書き換わっており、
-            // 一度も送らない人には、その名前がチャットの名前の戻しなどから届いて役職が透けることがある
             bool fullLoop = everyoneNeedsSeenNames || TownOfHostL.Core.NameParts.NeedsSeenNames(seer);
             if (fullLoop || !seer.AmOwner || plateTarget != null || topPlate != null)
             {
                 foreach (var target in Main.AllPlayerControls)
                 {
-                    //targetがseer自身の場合は何もしない
                     if (TownOfHostL.Core.NativeObject.Same(target, seer)) continue;
                     bool isPlateTarget = plateTarget != null && TownOfHostL.Core.NativeObject.Same(target, plateTarget);
                     bool isTopPlate = topPlate != null && TownOfHostL.Core.NativeObject.Same(target, topPlate);
                     if (!fullLoop && !target.AmOwner && !isPlateTarget && !isTopPlate) continue;
-                    // 見られる人 1 人分の例外 (その人の役職の表示や印) で、後ろの人の名前を配り損ねない
                     try
                     {
                         if (loopLog) logger.Info($"NotifyRoles-Loop2-{target.GetNameWithRole()}:START");
@@ -1883,32 +1719,25 @@ public static partial class Utils
                         TargetMark.Clear();
                         TownOfHostL.Core.NameParts.AppendMark(TargetMark, seer, target, isForMeeting);
 
-                        //他人の役職とタスクは幽霊が他人の役職を見れるようになっていてかつ、seerが死んでいる場合のみ表示されます。それ以外の場合は空になります。
                         var targetRoleData = GetRoleNameAndProgressTextData(isForMeeting, seer, target);
                         var TargetRoleText = targetRoleData.enabled ? $"<size={fontSize}>{targetRoleData.text}</size>\r\n" : "";
 
                         TargetSuffix.Clear();
                         TownOfHostL.Core.NameParts.AppendSeenSuffix(TargetSuffix, seer, target, isForMeeting);
-                        // 空でなければ先頭に改行を挿入
                         if (TargetSuffix.Length > 0)
                         {
                             TargetSuffix.Insert(0, $"\r\n<size={fontSize}>");
                             TargetSuffix.Append("</size>");
                         }
 
-                        //RealNameを取得 なければ現在の名前をRealNamesに書き込む
-                        // (名前変更モードの「クルー」も GetRealName が見る)
                         string TargetPlayerName = target.GetRealName(isForMeeting);
-                        // 変身中の人は本編が変身先の名前を出している。本名を送ると正体が見えるので、変身先の名前にする
                         if (!isForMeeting && Options.GetNameChangeModes() != NameChange.Crew && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var targetShifted) && targetShifted
                             && Main.ShapeshiftTarget.TryGetValue(target.PlayerId, out var shiftTo) && shiftTo != target.PlayerId
                             && Main.AllPlayerNames.TryGetValue(shiftTo, out var shiftName))
                             TargetPlayerName = shiftName;
 
                         TargetPlayerName = TargetPlayerName.ApplyNameColorData(seer, target, isForMeeting);
-                        // 属性のゲッサーには /bt の番号を名前の前に出す
                         TargetPlayerName = GuessCommand.NumberPrefix(seer, target, isForMeeting) + TargetPlayerName;
-                        // 設定「プレイヤーの ID を名前に付ける」。変身中は変身先の ID (本人の ID だと正体が分かる)
                         if (PlayerIdTag.On)
                         {
                             byte shownId = !isForMeeting && Main.CheckShapeshift.TryGetValue(target.PlayerId, out var idShifted) && idShifted
@@ -1952,8 +1781,6 @@ public static partial class Utils
     }
     public static void AfterMeetingTasks()
     {
-        // 天秤が 2 人を選んで会議を閉じた時は、日を進めず役職の会議明けの処理もせずに天秤会議を開く
-        // 会議明けの処理は 1 回の会議で 2 回来るので、天秤会議を開くまでの間に来た 2 回目も素通りさせる (天秤の状態を消さない)
         if (Balancer.Scheduled) return;
         GuessCommand.AfterMeeting();
         TownOfHostL.Roles.AddOns.Common.BountyGuesser.AfterMeeting();
@@ -1965,7 +1792,6 @@ public static partial class Utils
                 if (roleClass is Balancer balancer) balancer.BalancerAfterMeetingTasks();
             return;
         }
-        // マッドマジックの変身の期限は、その日の会議が終わる時に見る (日を進める前)
         var endOfDay = MeetingStates.Day;
         if (MeetingStates.TryEndDay() && AmongUsClient.Instance.AmHost)
         {
@@ -1982,10 +1808,9 @@ public static partial class Utils
         foreach (var pc in Main.AllAlivePlayerControls)
         {
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
-            state.IsBlackOut = false; //ブラックアウト解除
+            state.IsBlackOut = false;
         }
         if (!FirstTurnMeeting.InFirst) RoleHooks.ForEachRole(roleClass => roleClass.AfterMeetingTasks(), "AfterMeetingTasks");
-        // 天秤会議の途中で天秤が役職を失ったり抜けたりしても、次の天秤会議が開けるように戻す
         Balancer.AfterMeetingReset();
 
         ChainShifterAddon.AfterMeetingTasks();
@@ -2056,7 +1881,6 @@ public static partial class Utils
     }
     public static DirectoryInfo GetLogFolder()
         => Directory.CreateDirectory($"{Application.persistentDataPath}/TownOfHost_L/Logs");
-    /// <summary>今のログを Logs へ写して、エクスプローラーで見せる。</summary>
     public static void DumpLog()
     {
         var logs = GetLogFolder();
@@ -2074,7 +1898,6 @@ public static partial class Utils
         LogFile.CopyTail(0, fileName, null);
         return fileName;
     }
-    /// <summary>起動ごとのログのフォルダを開く (この起動のファイルを選んだ状態で)。</summary>
     public static void OpenLogFolder()
     {
         LogFile.Flush();
@@ -2086,25 +1909,16 @@ public static partial class Utils
         Process.Start("Explorer.exe", $"/select,{path}");
     }
     public static string SummaryTexts(byte id, bool isForChat) => SummaryTexts(id, isForChat, null);
-    /// <summary>結果の一覧の 1 行。<paramref name="progressText"/> を渡すと、手元で数えずにそれを進み具合として出す (客がホストから受けた物)</summary>
     public static string SummaryTexts(byte id, bool isForChat, string progressText)
     {
-        // 全プレイヤー中最長の名前の長さからプレイヤー名の後の水平位置を計算する
-        // 1em ≒ 半角2文字
-        // 空白は0.5emとする
-        // SJISではアルファベットは1バイト，日本語は基本的に2バイト
         var longestNameByteCount = Main.AllPlayerNames.Values.Select(name => name.GetByteCount()).OrderByDescending(byteCount => byteCount).FirstOrDefault();
-        //最大11.5emとする(★+日本語10文字分+半角空白)
-        var pos = Math.Min(((float)longestNameByteCount / 2) + 1.5f /* ★+末尾の半角空白 */ , 11.5f);
+        var pos = Math.Min(((float)longestNameByteCount / 2) + 1.5f , 11.5f);
 
         var builder = new StringBuilder();
         builder.Append(ColorString(Main.PlayerColors[id], Main.AllPlayerNames[id]));
         builder.AppendFormat("<pos={0}em>", pos).Append(isForChat ? (progressText ?? GetProgressText(id)).RemoveColorTags() : progressText ?? GetProgressText(id)).Append("</pos>");
-        // "(00/00) " = 4em
         pos += 4f;
         builder.AppendFormat("<pos={0}em>", pos).Append(GetVitalText(id)).Append("</pos>");
-        // "Lover's Suicide " = 8em
-        // "回線切断 " = 4.5em
         pos += DestroyableSingleton<TranslationController>.Instance.currentLanguage.languageID == SupportedLangs.English ? 8f : 4.5f;
         builder.AppendFormat("<pos={0}em>", pos);
         builder.Append(RoleText.GetRoleNameText(id, true));
@@ -2114,7 +1928,6 @@ public static partial class Utils
         return builder.ToString();
     }
     public static string RemoveHtmlTags(this string str) => Regex.Replace(str, "<[^>]*?>", "");
-    // 1 回の置換では、外したタグの前後が繋がって新しいタグが組み上がる (<<color=#f00>color=#f00> → <color=#f00>) ので、変わらなくなるまで外す
     public static string RemoveColorTags(this string str)
     {
         for (int i = 0; i < 8; i++)
@@ -2125,14 +1938,10 @@ public static partial class Utils
         }
         return str.Replace("<", "＜");
     }
-    // 本編のリアクターの点滅の板の色の α (HudManager.CoReactorFlash は (1, 0, 0, 0.3725) の板を 1 秒ごとに出し入れし、そのたびに警報音を鳴らす)
     public const float ReactorFlashAlpha = 0.372549f;
     private static int vanillaFlashGeneration;
 
-    /// <summary>
-    /// 本編のキルフラッシュ (リアクターの点滅の 1 回目) と同じ物を手元で出す。その色の板を長さの間だけ出し、警報音を鳴らす。
     /// 本編と同じく、板が消えても警報音は最後まで鳴らす。暗転 (視界 0) は呼んだ側で立てる。
-    /// </summary>
     public static void VanillaFlash(Color color, float duration)
     {
         var hud = DestroyableSingleton<HudManager>.Instance;
@@ -2153,11 +1962,8 @@ public static partial class Utils
         var renderer = obj.GetComponent<SpriteRenderer>();
         for (float time = 0f; time < duration; time += Time.deltaTime)
         {
-            // 後から来た回が板を引き継ぐ (前の回の終わりで消さない)
             if (obj == null || gen != vanillaFlashGeneration) yield break;
             obj.SetActive(true);
-            // 幽霊・GM がホイールで画面を引いている時は、UI のカメラも引かれるので、板を同じだけ大きくして画面全体を覆う
-            // (そのままだと画面の真ん中の一部だけが赤い四角になる)
             var uiCam = DestroyableSingleton<HudManager>.Instance?.UICamera;
             float zoom = uiCam != null ? Mathf.Max(1f, uiCam.orthographicSize / 3f) : 1f;
             obj.transform.localScale = new Vector3(baseScale.x * zoom, baseScale.y * zoom, baseScale.z);
@@ -2167,9 +1973,7 @@ public static partial class Utils
         if (obj != null && gen == vanillaFlashGeneration) obj.SetActive(false);
     }
 
-    // 同じ絵を開くたびに作り直すと Texture2D と Sprite が積み上がるので、作った物を使い回す
     private static readonly Dictionary<(string, float), Sprite> SpriteCache = new();
-    // mipmaps = 元の絵よりずっと小さく出す時に、輪郭がギザギザにならないよう縮小版も持つ
     public static Sprite LoadSprite(string path, float pixelsPerUnit = 1f, bool mipmaps = false)
     {
         if (SpriteCache.TryGetValue((path, pixelsPerUnit), out var cached) && cached != null) return cached;
@@ -2195,22 +1999,18 @@ public static partial class Utils
 
 
     public static string ColorString(Color32 color, string str) => $"<color=#{color.r:x2}{color.g:x2}{color.b:x2}{color.a:x2}>{str}</color>";
-    // Color → Color32 の変換 (Unity の暗黙変換と同じ丸め) をゲーム側を呼ばずに行う
     public static string ColorString(Color color, string str) => ColorString(ToColor32(color), str);
     public static Color32 ToColor32(Color c) => new() { r = ToByte(c.r), g = ToByte(c.g), b = ToByte(c.b), a = ToByte(c.a) };
     private static byte ToByte(float v) => (byte)Math.Round(v < 0f ? 0f : v > 1f ? 255f : v * 255f);
-    /// <summary>
-    /// Darkness:１の比率で黒色と元の色を混ぜる。マイナスだと白色と混ぜる。
-    /// </summary>
     public static Color ShadeColor(this Color color, float Darkness = 0)
     {
-        bool IsDarker = Darkness >= 0; //黒と混ぜる
+        bool IsDarker = Darkness >= 0;
         if (!IsDarker) Darkness = -Darkness;
-        float Weight = IsDarker ? 0 : Darkness; //黒/白の比率
+        float Weight = IsDarker ? 0 : Darkness;
         float R = (color.r + Weight) / (Darkness + 1);
         float G = (color.g + Weight) / (Darkness + 1);
         float B = (color.b + Weight) / (Darkness + 1);
-        return new Color { r = R, g = G, b = B, a = color.a }; // コンストラクタはゲーム側の呼び出しになるので項目を直接入れる
+        return new Color { r = R, g = G, b = B, a = color.a };
     }
 
     public static void Safe(Action action, string tag)
@@ -2238,9 +2038,6 @@ public static partial class Utils
     public static int PlayersCount(CountTypes countTypes) => PlayerState.AllPlayerStates.Values.Count(state => state.CountType == countTypes);
     public static int AlivePlayersCount(CountTypes countTypes) => Main.AllAlivePlayerControls.Count(pc => pc.Is(countTypes));
     private const string ActiveSettingsSize = "90%";
-    /// <summary>
-    /// 安全にキル可能距離を取得します。LogicOptions が null の場合はデフォルト値を返します。
-    /// </summary>
     public static float SafeGetKillDistance()
     {
         try

@@ -244,7 +244,6 @@ public sealed class Medium : PortedRole
         Utils.SendMessage(text, Player.PlayerId, title);
     }
 
-    /// <summary>/sp 番号: 会議中に、死んだ人の役職を霊視する</summary>
     public static void Command(PlayerControl pc, string id)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInGame || pc == null) return;

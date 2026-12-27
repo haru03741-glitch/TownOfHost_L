@@ -4,18 +4,10 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 第三陣営のイントロの陣営の画面に、同じ陣営の仲間も並べる (ジャッカルと波動砲ジャッカルなど)。
-/// 並べるのは、試合の中でも仲間だと見えている人だけ (見えない設定の仲間をイントロでばらさない)。
-/// MOD なしの客の画面は、本編が「その客の画面でインポスターの人」を並べるので、仲間をインポスターで送っておく。
-/// インポスターどうしは StandardIntroHelper が同じやり方で送っている。
-/// </summary>
 public static class IntroMates
 {
-    // 役職を送ってから客の役職の画面が終わるまでが約 8.5 秒
     private const float HoldSeconds = 9f;
 
-    /// <summary>seer のイントロに seen を仲間として並べるか (ホストのみ)</summary>
     public static bool Shows(PlayerControl seer, PlayerControl seen)
     {
         if (SuddenDeath.Active || seer == null || seen == null || seer.PlayerId == seen.PlayerId) return false;
@@ -23,7 +15,6 @@ public static class IntroMates
         return NameColorManager.KnowsMate(seer, seen);
     }
 
-    /// <summary>インポスターの仲間どうしとして、互いのイントロに並ぶか (ホストのみ)</summary>
     public static bool ImpostorPair(PlayerControl a, PlayerControl b)
     {
         if (a.PlayerId == b.PlayerId) return false;
@@ -39,7 +30,6 @@ public static class IntroMates
         return a.GetScreenRole().GetRoleInfo()?.IntroTeam is CustomRoles team && b.GetScreenRole().GetRoleInfo()?.IntroTeam == team;
     }
 
-    /// <summary>自分の画面に並べる仲間を足す。ホストは役職から、MOD を入れた客は、ホストが仲間として送ってきた人から選ぶ</summary>
     public static void AddTo(Il2CppSystem.Collections.Generic.List<PlayerControl> team)
     {
         var me = PlayerControl.LocalPlayer;
@@ -51,7 +41,6 @@ public static class IntroMates
         }
     }
 
-    /// <summary>seer の客の画面で、仲間をインポスターにする (ホストのみ)。いつもは別の見え方の仲間は、イントロの後で戻す</summary>
     public static void Send(PlayerControl seer)
     {
         foreach (var seen in Main.AllPlayerControls)

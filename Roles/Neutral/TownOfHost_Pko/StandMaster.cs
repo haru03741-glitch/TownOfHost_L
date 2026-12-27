@@ -54,7 +54,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
                 AssignCountRule = new(1, 1, 1)
 
             },
-            // スタンドマスター本人が生きている時だけ人数で勝つ。勝つのはスタンドマスターとスタンドの全員
             killingFaction: new(CountTypes.StandMaster, CustomWinner.StandMaster, 400,
                 canWin: () => Main.AllAlivePlayerControls.Any(p => p.Is(CustomRoles.StandMaster)),
                 addWinners: AddTeamWinners)
@@ -117,7 +116,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     public static float KillCooldown_;
 
     public static bool EnableKillAbility;
-    /// <summary>キルできる間 (キル能力 ON か、スタンドの特殊死亡でキル能力を得た後) だけ、本人もスタンドの陣営として数える</summary>
     public override bool CountsForGameEnd => EnableKillAbility || (standHadDied && StandDeathGrantsKill);
     private static void AddTeamWinners()
     {
@@ -163,7 +161,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
 
 
-    // この MOD に中身のある属性だけを並べる (名前だけの属性を引くと、付いても何も起きない)
     public static readonly CustomRoles[] BuffAddons =
     [
         CustomRoles.Autopsy, CustomRoles.AddLight, CustomRoles.Guesser, CustomRoles.TieBreaker,
@@ -413,7 +410,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
 
 
-    // スタンド作成の押しとキルを持たない押しはキルでないので、守りより前に振り分ける (押した相手の守りを使わせない)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -432,7 +428,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
     }
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
-        // ここへ来るのはキルの押しだけ
         var killer = info.AttemptKiller;
         killer.ResetKillCooldown();
         killer.SetKillCooldown(ForceProtect: true);
@@ -465,8 +460,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
         target.RpcChangeRole(CustomRoles.Stand);
 
-        // 見え方の表に残す (会議明けの配り直しで、この見え方へ戻す)。
-        // canOverride を false で送ると本編の客で roleAssigned が立ち、呼び出し時の Phantom などの役職替えが捨てられる
         target.RpcSetRoleNormal(RoleTypes.Crewmate, canOverrideRole: true);
 
 
@@ -478,7 +471,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
             if (target.GetRoleClass() is Stand stand)
             {
                 stand.SetOwner(Player.PlayerId);
-                // 主が決まって初めて、主とスタンドが互いの役職名を見られる。役職替えの時の名前は主が決まる前に組まれている
                 Utils.NotifyRoles();
             }
 
@@ -519,8 +511,7 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
     {
 
-        // スタンドを呼ばなかった時 (スタンドがいない・死んだ・呼び出し中) は、クールも使わせない
-        AdjustKillCooldown = true; // false だと、押した時にキルクールが 10 秒に戻る
+        AdjustKillCooldown = true;
         ResetCooldown = false;
         if (!Player.IsAlive() || !standCreated) return;
 
@@ -536,14 +527,12 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
         standSummoned = true;
 
-        // 0 秒を選んでも必ず戻るようにする (0 のままだと戻す判定に入らない)
         currentStayTimer = Mathf.Max(StandStayTime, 0.1f);
 
 
 
         stand.RpcSetRoleDesync(RoleTypes.Phantom, stand.GetClientId());
 
-        // 召喚の間は分身の画面で分身が Phantom (インポスター側) になるので、分身の画面でキル系の役職に見える人を科学者に見せる
         killerMask.Hide(stand, includeHost: true);
 
 
@@ -735,7 +724,6 @@ public sealed class StandMaster : RoleBase, ILNKiller, IUsePhantomButton
 
             var stand = GetStand();
 
-            // スタンドが抜けた (引けない) 時も死んだのと同じに扱う (会議明けの処理と揃える)
             if (stand == null || !stand.IsAlive())
 
             {

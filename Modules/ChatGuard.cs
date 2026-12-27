@@ -10,10 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ホストの端末で、届いたチャットを見て荒らしを部屋から出す。禁止語は TOHL_DATA/BanWords.txt (1 行 1 語・# で始まる行は飛ばす)。
-/// ロビーでの「開始」の催促も数えられる。決まった回数までは本人に注意を出し、達したらキックする。回数は部屋に入り直すまで覚える
-/// </summary>
 public static class ChatGuard
 {
     public static OptionItem Enabled;
@@ -39,21 +35,18 @@ public static class ChatGuard
     private static readonly string WordsPath = @"./TOHL_DATA/BanWords.txt";
     private static List<string> words;
     private static DateTime wordsStamp;
-    private static readonly Dictionary<int, int> strikes = new(); // clientId → 回数
+    private static readonly Dictionary<int, int> strikes = new();
 
-    // 「開始」の催促とみなす言葉 (文字と数字だけを残し、小文字にしてから全体で比べる)
     private static readonly HashSet<string> StartWords = new(StringComparer.Ordinal)
     {
         "start", "plsstart", "pleasestart", "startplease", "startpls",
         "開始", "開始して", "かいし", "はじめて", "始めて", "はよ", "はよはよ", "はやく", "早く", "すたーと", "スタート",
     };
 
-    /// <summary>部屋に入った時に呼ぶ</summary>
     public static void Reset() => strikes.Clear();
 
     private static List<string> Words()
     {
-        // 書き換えたら次のチャットから効くように、ファイルが変わった時だけ読み直す
         try
         {
             if (!File.Exists(WordsPath))
@@ -85,11 +78,9 @@ public static class ChatGuard
 
     public enum Result { None, Warned, Kicked }
 
-    /// <summary>客のチャットが届いた時に呼ぶ (ホストだけ)</summary>
     public static Result OnChat(PlayerControl sender, string text)
     {
         if (sender == null || sender.AmOwner || string.IsNullOrEmpty(text) || !AmongUsClient.Instance.AmHost || !Enabled.GetBool()) return Result.None;
-        // ホストが選んだモデレーターは数えない (荒らしを注意する側の書き込みで蹴られないように)
         if (Moderators.Is(sender)) return Result.None;
         string why = null;
         if (StartSpam.GetBool() && GameStates.IsLobby && StartWords.Contains(Normalize(text)))

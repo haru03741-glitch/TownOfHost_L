@@ -65,7 +65,6 @@ public class RoomTaskAssign
 
 
 
-    /// <summary>タスクターンの毎 fixed update で、プレイヤーごとに呼ぶ</summary>
     public static void OnFixedUpdate(PlayerControl player)
     {
         if (AllRoomTasker.Count == 0 || !AllRoomTasker.TryGetValue(player.PlayerId, out var tasker)) return;
@@ -77,7 +76,6 @@ public class RoomTaskAssign
         catch (System.Exception ex) { Logger.Exception(ex, nameof(RoomTaskAssign)); }
     }
 
-    // 行き先の印。矢印と同じ所に、本人の画面にだけ出す
     private void UpdateMark(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -100,8 +98,6 @@ public class RoomTaskAssign
 
 
 
-        //TaskRoomがnullの場合、再設定する
-
         if (!TaskRoom.HasValue)
 
         {
@@ -110,13 +106,13 @@ public class RoomTaskAssign
 
         }
 
-        else //ある場合
+        else
 
         {
 
             if (Mystate.HasSpawned) timer += Time.fixedDeltaTime;
 
-            if (timer <= 0.1f) return; //変わってすぐは処理しない...
+            if (timer <= 0.1f) return;
 
 
 
@@ -209,7 +205,7 @@ public class RoomTaskAssign
 
         RoomArrow = TaskPSR.transform.position;
 
-        if (GameMap.IsAirship)//矢印が変なところにある場所の応急手当。
+        if (GameMap.IsAirship)
 
         {
 

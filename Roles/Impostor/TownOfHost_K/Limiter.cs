@@ -8,10 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>
-/// リミッター。決めた日数・時間・キル数のどれかに届くと「限界」になり、次のキルボタンで周りを巻き込んで自爆する。
-/// 限界のまま会議が開かれると (設定で切れる) その場で爆発して死ぬ。ラストインポスターにはならない。
-/// </summary>
 public sealed class Limiter : RoleBase, IImpostor
 {
     // 役職の元: TownOfHost_K (TownOfHost-hamo 経由)
@@ -109,7 +105,6 @@ public sealed class Limiter : RoleBase, IImpostor
         if (Timer > OptionLimitTimer.GetFloat()) ReachLimit("時間", 0.3f);
     }
 
-    // 限界の時のキルボタンは爆発 (押した相手の守りは使わせず、範囲の全員を巻き込む)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (!Limit) return true;
@@ -124,7 +119,6 @@ public sealed class Limiter : RoleBase, IImpostor
         {
             if (target.PlayerId == Player.PlayerId) continue;
             if (Vector2.Distance(center, target.GetTruePosition()) > blastrange) continue;
-            // インポスター同士のキルはキルの判定で無効になるので、巻き込む仲間は直に死なせる
             if (target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
             {
                 PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Bombed;
@@ -181,7 +175,6 @@ public sealed class Limiter : RoleBase, IImpostor
         if (OptionLimitKill.GetInt() != 0) text += $"(Ⓚ{killcount}/{OptionLimitKill.GetInt()})";
         return text == "" ? "" : $"<size=60%>{Utils.ColorString(new Color32(255, 140, 0, 255), text)}</size>";
     }
-    // 限界のまま会議になると、その場で爆発して死ぬ (設定で切れる)
     public override void OnReportDeadBody(PlayerControl repo, NetworkedPlayerInfo target)
     {
         if (OptionLimitMeeting.GetBool() || !Limit || !Player.IsAlive()) return;

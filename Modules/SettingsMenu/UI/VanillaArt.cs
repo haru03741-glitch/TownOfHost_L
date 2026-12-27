@@ -5,9 +5,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面のアイコンに使う本編の絵 (役職のアイコン・能力のボタン・歯車など) を、絵の名前で引く。
-// 読み込まれている絵をメインメニューで 1 回なめて、要る物だけを控える (星など、部屋に入ると片付けられる絵があるため)。本編の絵なので、DLL に素材は増えない。
-// 見つからない絵は null を返す (使う側は絵なしで組む)
 internal static class VanillaArt
 {
     public const string Impostor = "ICON-Impostor", Shapeshifter = "ICON-ShapeshifterS", Phantom = "ICON-PhantomS", Viper = "ICON-ViperS",
@@ -25,7 +22,6 @@ internal static class VanillaArt
         Heart, Clock, Block, Copy, Cog, Sabotage, Report, Admin, Ghost, Star, Turn, Mouse, Lobby, CheckBox, CheckBoxOver, CheckMark, PresetCore, PresetRoles,
     };
 
-    // 元から色の付いた絵 (役職の色を掛けると濁るので、白のまま出す)
     private static readonly HashSet<string> Painted = new(StringComparer.Ordinal) { Runner, Heart, Block, Sabotage, Report, Admin, Ghost, Star };
 
     private static readonly Dictionary<string, Sprite> Found = new(StringComparer.Ordinal);
@@ -42,7 +38,6 @@ internal static class VanillaArt
         return Found.TryGetValue(name, out s) && s ? s : null;
     }
 
-    // メインメニューと、設定画面を開いた時に呼ぶ: 足りない絵 (まだ見つかっていない・捨てられた) があれば探し直す
     public static void Prepare()
     {
         foreach (var name in Wanted)
@@ -61,7 +56,6 @@ internal static class VanillaArt
             if (name == null || !Wanted.Contains(name) || Found.TryGetValue(name, out var have) && have) continue;
             var sp = o.TryCast<Sprite>();
             if (!sp) continue;
-            // シーンの切り替えで絵が捨てられないようにする
             sp.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             if (sp.texture) sp.texture.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             Found[name] = sp;
@@ -71,7 +65,6 @@ internal static class VanillaArt
         Logger.Info($"本編の絵 {live}/{Wanted.Count} 枚 ({n} 枚の中から・{sw.ElapsedMilliseconds}ms)", "VanillaArt");
     }
 
-    // w × h の中に収めたアイコン (色の付いた絵は白のまま・暗くする時だけ薄める)。絵が無ければ null
     public static Picture Icon(string name, float size, Color color, float alpha = 1f)
     {
         var sp = Get(name);

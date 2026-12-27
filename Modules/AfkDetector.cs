@@ -6,12 +6,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 一定時間動かない人 (放置) を見つける (ホストのみ)。
-/// ロビーではキックでき、試合中は本人に警告してから、設定の結果 (知らせるだけ・キック・自滅) を与える。
-/// 会議・イントロ・追放の演出の間は数えず、再開したら全員を「今動いた」として数え直す (会議で全員が移るため)。
-/// 足止めされて動けない人 (速度 0) は数えない。名前の書き換えは使わず、知らせはチャットで本人とホストにだけ送る。
-/// </summary>
 /// <remarks>
 /// 検出の流れは TownOfHost-hamo (rar006/TownOfHost-hamo@f7b00a9e Modules/AfkDetector.cs) を、
 /// 警告の猶予・結果の選択・足止め中を除く条件は EndlessHostRoles (Modules/AFKDetector.cs) を元にした。
@@ -26,7 +20,6 @@ public static class AfkDetector
     enum Result { Notify, Kick, Suicide }
     static readonly string[] results = { "AfkResult.Notify", "AfkResult.Kick", "AfkResult.Suicide" };
 
-    /// <summary>警告してから結果を与えるまでの猶予 (秒)</summary>
     const float WarningSeconds = 15f;
 
     public static void SetupCustomOption()
@@ -48,7 +41,6 @@ public static class AfkDetector
     {
         public Vector2 Position;
         public float StillSince;
-        /// <summary>警告した時刻 (まだなら -1)</summary>
         public float WarnedAt = -1f;
         public bool Done;
     }
@@ -56,7 +48,6 @@ public static class AfkDetector
     static float checkTimer;
     static bool wasCounting;
 
-    // ロビーの放置は、本編のかくれんぼの部屋でも見る (かくれんぼの試合中は InGame が立たないので、試合中の処分は動かない)
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     static class HudUpdatePatch
@@ -74,7 +65,7 @@ public static class AfkDetector
             if (!wasCounting) { tracks.Clear(); wasCounting = true; }
 
             checkTimer += Time.deltaTime;
-            if (checkTimer < 1f) return; // 1 秒に 1 回で足りる
+            if (checkTimer < 1f) return;
             checkTimer = 0f;
             try { Check(); }
             catch (System.Exception ex) { Logger.Exception(ex, nameof(AfkDetector)); }
@@ -86,7 +77,6 @@ public static class AfkDetector
         var limit = Seconds.GetInt();
         var now = Time.time;
         var lobby = GameStates.IsLobby;
-        // 処分 (キック・死亡) は 1 秒に 1 人まで。会議明けなどで何人も同時に期限を迎えても、送信をまとめて出さない
         var applied = false;
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
@@ -142,11 +132,9 @@ public static class AfkDetector
         }
     }
 
-    /// <summary>その人が動いていない秒数 (数えていなければ 0)。操作盤の表示用</summary>
     public static float StillSeconds(byte playerId)
         => tracks.TryGetValue(playerId, out var t) ? Time.time - t.StillSince : 0f;
 
-    /// <summary>退出した人の記録を消す (同じ PlayerId で別の人が入った時に引き継がない)</summary>
     public static void OnPlayerLeft(byte playerId) => tracks.Remove(playerId);
 
     static void OnAfkInLobby(PlayerControl pc, int limit)

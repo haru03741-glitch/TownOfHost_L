@@ -72,11 +72,9 @@ public sealed class Fugitive : PortedRole, ISelfVoter
 
     public override void OnStartMeeting()
     {
-        // 逃亡は会議が始まると解除される
         if (!AmongUsClient.Instance.AmHost) return;
         if (IsFleeing && fleeToKiller && Player.IsAlive())
         {
-            // キル可能な人外に逃亡していた → この会議で死亡
             MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Kill, Player.PlayerId);
         }
         if (IsFleeing && attackedWhileFleeing && OptionSenseKill.GetBool())

@@ -11,13 +11,6 @@ namespace TownOfHostL.Roles.Neutral;
 
 // 役職の元: SuperNewRoles (TownOfHost-hamo 経由)
 
-/// <summary>
-/// 三匹の子豚。キルのできない 3 人 1 組の第三陣営 (一番目・二番目・三番目の子豚)。同じ組の子豚は互いに役職が見える。
-/// 勝ち方: 3 人とも生きて試合が終わると、その勝ちを横取りする (単独勝利の役職の勝ちは除く)。
-/// 2 人か 1 人しか生きていない時は、キルのできる人外が全員死ぬと単独で勝つ。
-/// 一番目: タスクを決めた割合終えると、キルクールごとに画面が光る。二番目: 決めた回数キルを防ぐ。三番目: 決めた回数キルを防ぎ、キルした人を殺し返す。
-/// 子豚のタスクはクルーのタスクに含まれない。
-/// </summary>
 public static class LittlePigs
 {
     public static OptionItem OptionFirstClearTaskPercent;
@@ -28,7 +21,6 @@ public static class LittlePigs
     public static OptionItem OptionThirdClearTaskPercent;
     public static OptionItem OptionThirdMaxCounterCount;
 
-    // 組 (PlayerId 3 つ)
     static readonly List<byte[]> Teams = new();
     [Attributes.GameModuleInitializer]
     public static void Init() => Teams.Clear();
@@ -36,7 +28,6 @@ public static class LittlePigs
     public static bool IsLittlePig(PlayerControl pc)
         => pc != null && pc.GetCustomRole() is CustomRoles.TheFirstLittlePig or CustomRoles.TheSecondLittlePig or CustomRoles.TheThirdLittlePig;
 
-    /// <summary>配られた子豚を、一番目・二番目・三番目の 1 人ずつで組にする (1 回だけ)</summary>
     public static void BuildTeams()
     {
         if (Teams.Count > 0) return;
@@ -65,17 +56,12 @@ public static class LittlePigs
         return team != null && team.Contains(b);
     }
 
-    /// <summary>決めた割合のタスクの数 (切り上げ)</summary>
     public static int NeedTasks(PlayerControl pc, OptionItem percent)
     {
         var all = PlayerState.GetByPlayerId(pc.PlayerId)?.taskState?.AllTasksCount ?? 0;
         return Mathf.CeilToInt(all * (percent.GetInt() / 100f));
     }
 
-    /// <summary>
-    /// 試合の終わりの勝ちの横取り。3 人とも生きている組は横取りする。
-    /// 1〜2 人の組は、キルのできる人外が全員死んでいれば (クルーの勝ちになる所を) 単独で勝つ。
-    /// </summary>
     public static bool CheckWin(ref GameOverReason reason)
     {
         BuildTeams();
@@ -100,7 +86,6 @@ public static class LittlePigs
     }
 }
 
-/// <summary>子豚の 3 役職に共通の所 (組の人が見える・タスクの条件)</summary>
 public abstract class LittlePigBase : RoleBase
 {
     protected LittlePigBase(SimpleRoleInfo info, PlayerControl player) : base(info, player, () => HasTask.ForRecompute) { }
@@ -162,7 +147,6 @@ public sealed class TheFirstLittlePig : LittlePigBase
             .SetValueFormat(OptionFormat.Percent);
         LittlePigs.OptionThirdMaxCounterCount = IntegerOptionItem.Create(RoleInfo, OptionName.TheThirdLittlePigMaxCounterCount, new(1, 15, 1), 1, false)
             .SetValueFormat(OptionFormat.Times);
-        // 子豚のタスク (3 匹それぞれ)
         Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheFirstLittlePig).doOverride.SetKeyName("doOverride.TheFirstLittlePig");
         Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheSecondLittlePig).doOverride.SetKeyName("doOverride.TheSecondLittlePig");
         Options.OverrideTasksData.Create(RoleInfo, CustomRoles.TheThirdLittlePig).doOverride.SetKeyName("doOverride.TheThirdLittlePig");
@@ -170,7 +154,6 @@ public sealed class TheFirstLittlePig : LittlePigBase
     protected override OptionItem ClearTaskPercent => LittlePigs.OptionFirstClearTaskPercent;
 
     float timer;
-    // タスクを終えたら、キルクールごとに本人の画面だけ光らせる
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive()) return;
@@ -178,7 +161,7 @@ public sealed class TheFirstLittlePig : LittlePigBase
         timer -= Time.fixedDeltaTime;
         if (timer > 0f) return;
         timer = LittlePigs.OptionFirstUseCustomTimer.GetBool()
-            ? Math.Max(5f, LittlePigs.OptionFirstFlashTimer.GetFloat()) // 0 を選んでも、毎フレーム光らせて送信をあふれさせない
+            ? Math.Max(5f, LittlePigs.OptionFirstFlashTimer.GetFloat())
             : Math.Max(5f, Main.NormalOptions.KillCooldown);
         if (IsTaskConditionMet()) Player.KillFlash();
     }
@@ -194,7 +177,7 @@ public sealed class TheSecondLittlePig : LittlePigBase
             CustomRoles.TheSecondLittlePig,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Neutral,
-            (int)Options.offsetId.Hamo + 191510, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 191510,
             null,
             "tlp2",
             "#ff637b",
@@ -228,7 +211,7 @@ public sealed class TheThirdLittlePig : LittlePigBase
             CustomRoles.TheThirdLittlePig,
             () => RoleTypes.Crewmate,
             CustomRoleTypes.Neutral,
-            (int)Options.offsetId.Hamo + 191520, // 並び順だけに使う (メニューには出さない)
+            (int)Options.offsetId.Hamo + 191520,
             null,
             "tlp3",
             "#ff637b",
@@ -249,7 +232,7 @@ public sealed class TheThirdLittlePig : LittlePigBase
         var killer = info.AttemptKiller;
         Logger.Info($"{Player.GetNameWithRole()} がキルを防いで {killer.GetNameWithRole()} へカウンター (残り {count})", "LittlePigs");
         // カウンターのキルは起きたことの結果なので、役職が外れても走らせる
-        var self = Player; // 役職が外れると Player は空になるので控える
+        var self = Player;
         _ = new LateTask(() =>
         {
             if (killer == null || !killer.IsAlive()) return;

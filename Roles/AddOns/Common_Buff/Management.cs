@@ -46,7 +46,6 @@ public static class Management
 
     public static string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
         if (seer != seen) return "";
 

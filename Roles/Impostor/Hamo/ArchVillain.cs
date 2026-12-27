@@ -53,7 +53,6 @@ public sealed class ArchVillain : PortedRole, IImpostor
     public override void OnIntroEnd()
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // インポスターが自分だけなら、通常のインポスターになる
         var others = Main.AllPlayerControls.Any(p => p.PlayerId != Player.PlayerId && p.GetCustomRole().IsImpostor());
         if (!others)
         {
@@ -84,8 +83,6 @@ public sealed class ArchVillain : PortedRole, IImpostor
 
     public override void AfterMeetingTasks()
     {
-        // 無効化した次のターンはキルできない
-        // (この処理は日付が進む前に呼ばれるので、次の日 = day + 1。初手会議の直後だけは日付が進まない)
         var dayAdvances = !Options.firstturnmeeting || !MeetingStates.First;
         if (nullifiedThisTurn) cantKillDay = MeetingStates.Day + (dayAdvances ? 1 : 0);
         nullifiedThisTurn = false;
@@ -94,12 +91,10 @@ public sealed class ArchVillain : PortedRole, IImpostor
     protected override void OnTick(float seconds)
     {
         if (!Player.IsAlive()) return;
-        // 役職を配った直後(他の人の役職がまだ決まる前)や、試合が始まる前・会議中は判定しない。
-        // (以前はここで「仲間がいない」と判定され、試合が始まる前に死んでいた)
         if (!GameStates.IsInTask || GameStates.Intro || GameStates.CalledMeeting) return;
         if (Main.AllAlivePlayerControls.Any(p => p.PlayerId != Player.PlayerId && p.GetCustomRole().IsImpostor()))
         {
-            hadPartner = true; // 仲間がいたことを覚えておく(仲間が全滅した時だけ後追いする)
+            hadPartner = true;
             return;
         }
         if (!hadPartner) return;

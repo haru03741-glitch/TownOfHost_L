@@ -8,10 +8,6 @@ using TownOfHostL.Roles.AddOns.Impostor;
 
 namespace TownOfHostL.Roles.AddOns;
 
-/// <summary>
-/// 属性の登録の一覧。並びは設定のタブに出る順。属性を足す時はクラスに Info を持たせ、ここに 1 行足す。
-/// 属性のクラスの static 初期化は、この一覧を初めて引いた時に走る。そこで役職の色や分類 (RoleCatalog) を引かないこと。
-/// </summary>
 public static class AddOnList
 {
     private static AddOnInfo[] all;
@@ -31,7 +27,6 @@ public static class AddOnList
         if (all != null) return;
         if (building)
         {
-            // 組んでいる途中に属性のクラスの static 初期化から引かれた。ここで投げると一覧ごと使えなくなるので、その引きだけを空振りにする
             Logger.Error("属性の一覧を組んでいる途中で引かれました。属性のクラスの static 初期化で役職の色や分類を引かないでください", "AddOnList");
             return;
         }

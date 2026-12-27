@@ -11,12 +11,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>
 /// 妖狐 (Nebula on the Ship の Spectre)<br/>
-/// お揚げを食べて満腹度を保ちながら生き残る。満腹度が勝利に必要な量より多いまま生きていれば、
-/// サボタージュ以外の勝ちを乗っ取る。満腹度が尽きると餓死する。満腹度を使って透明化できる。<br/>
-/// 素の客で遊べるよう、皿は名前の文字で描いた物 (CNO) で置き、食べるのは皿のそばに少し立つことで行う。
-/// </summary>
 public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
 {
     // 役職の元: Nebula on the Ship
@@ -47,7 +42,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         () => HasTask.False
     )
     {
-        // 初めの満腹度も最大を超えさせない (設定の組み合わせで最大より大きくできる)
         LeftAliveTime = Mathf.Min(InitialSatiety, MaxSatiety) * SatietyRate;
         lastShown = "";
         killerIds.Clear();
@@ -71,7 +65,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     static OptionItem OptionAdrenaline;
     static OptionItem OptionAdrenalineRate;
 
-    // 子狐・背徳者の設定 (この役職の設定の下に並べる)
     internal static OptionItem OptionFollowerCanVent;
     internal static OptionItem OptionFollowerSatietyRate;
     internal static OptionItem OptionFollowerShowDishesOnMap;
@@ -189,7 +182,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         paired = false;
         SpectreDishes.Init();
     }
-    /// <summary>妖狐 1 人ごとに配る役職の組 (設定で子狐・背徳者を付ける)</summary>
     static CustomRoles[] GetAssignUnit()
     {
         CustomRoles? follower = (ImmoralistVariation)OptionImmoralistVariation.GetValue() switch
@@ -205,10 +197,8 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         return follower is CustomRoles f ? [CustomRoles.Spectre, f] : [CustomRoles.Spectre];
     }
 
-    /// <summary>子狐・背徳者 → その親の妖狐</summary>
     static readonly Dictionary<byte, byte> PairMap = new();
     static bool paired;
-    /// <summary>子狐・背徳者を親の妖狐と組にする (ホスト。全員の役職ができた後に 1 回)</summary>
     static void EnsurePaired()
     {
         if (paired || !AmongUsClient.Instance.AmHost) return;
@@ -234,7 +224,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         if (!PairMap.TryGetValue(followerId, out var id)) return null;
         return Utils.GetPlayerById(id)?.GetRoleClass() as Spectre;
     }
-    /// <summary>この子狐・背徳者の親が部屋を抜けた (組はあるのに親の PlayerControl が無い)</summary>
     internal static bool IsMySpectreGone(byte followerId)
     {
         EnsurePaired();
@@ -250,7 +239,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     #endregion
 
     #region 満腹度
-    /// <summary>残りの生存時間 (秒)。満腹度 = これ / お揚げ 1 個あたりの腹持ち</summary>
     public float LeftAliveTime { get; private set; }
     public float Satiety => LeftAliveTime / SatietyRate;
     public void AddSatiety(float satiety)
@@ -258,7 +246,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         LeftAliveTime = Mathf.Clamp(LeftAliveTime + satiety * SatietyRate, 0f, MaxSatiety * SatietyRate);
         RefreshDisplay(force: true);
     }
-    // 説明どおり「設定以上」で勝ち (ちょうど設定の値でも勝つ)
     bool Won => Player.IsAlive() && Satiety >= RequiredSatiety;
 
     string lastShown;
@@ -279,7 +266,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
 
     readonly HashSet<byte> killerIds = new();
     float killerRefreshTimer;
-    // 皿のそばに立っている時間 (食べるまで)
     internal static readonly Dictionary<byte, (int dishId, float time)> Eating = new();
     internal const float EatTime = 2.5f;
     internal const float EatRange = 0.9f;
@@ -287,7 +273,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     public override void OnFixedUpdate(PlayerControl _)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        // 動けないイントロの間は満腹度を減らさない
         if (!GameStates.IsInTask || GameStates.InMeetingWindow || GameStates.Intro) return;
         EnsurePaired();
         SpectreDishes.Update();
@@ -299,7 +284,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         }
         if (!Player.IsAlive()) return;
 
-        // 満腹度が減る (アドレナリンモードでは、キラーのそばで減りにくい)
         var rate = OptionAdrenaline.GetBool() && ThereIsKillerNearbyMe() ? OptionAdrenalineRate.GetFloat() : 1f;
         LeftAliveTime -= Time.fixedDeltaTime * rate;
         if (LeftAliveTime <= 0f)
@@ -367,7 +351,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
 
     public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __)
     {
-        // 会議の始めに、満腹度を最低 20 秒分にする
         LeftAliveTime = Mathf.Max(20f, LeftAliveTime);
         Eating.Clear();
         EndVanish();
@@ -379,9 +362,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     }
 
     #region 透明化 (ファントムのボタン)
-    // 素の客の手元では妖狐はクルーメイトなので、ファントムの消える電文が効かない。
-    // 隠れんぼの鬼 (VanillaHnsHiddenSeeker) と同じく、ほかの人にだけ「一番近いベントに入った」と送って姿を消し、
-    // 効果が切れたらベントから出して本当の位置へ戻す
     float vanishTimer;
     int vanishVent = -1;
     ushort sentSid;
@@ -390,7 +370,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
         AdjustKillCooldown = false;
-        // 満腹度を使っても、お揚げ 1 個分の満腹度を保てる時だけ
         if (vanishTimer > 0f || !Player.IsAlive() || Player.inVent || !((VanishCost + 1f) < Satiety))
         {
             ResetCooldown = false;
@@ -408,7 +387,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         if (vent == null) return;
         vanishVent = vent.Id;
         vanishTimer = OptionVanishDuration.GetFloat();
-        // 本編の客はベントに入る人をベントまで歩かせるので、先にベントの上へ置いてその場で入らせる
         SendSnapToOthers((Vector2)vent.transform.position - Player.Collider.offset);
         SendVentToOthers(RpcCalls.EnterVent, vanishVent);
         Utils.NotifyRoles(SpecifySeer: Player);
@@ -420,7 +398,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         vanishVent = -1;
         vanishTimer = 0f;
         SendVentToOthers(RpcCalls.ExitVent, ventId);
-        // 本編の客はベントから出す時に人をそのベントの上へ置くので、出し終えた頃に本当の位置へ戻す
         var target = Player;
         _ = new LateTask(() =>
         {
@@ -450,7 +427,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         {
             var net = Player.NetTransform;
             ushort sid = (ushort)(net.lastSequenceId + 3);
-            // 止まっているとホストの番号は進まないので、前に送った番号 + 入る・出るの 2 つ分より先にする
             if (hasSentSid && NetHelpers.SidGreaterThan((ushort)(sentSid + 3), sid)) sid = (ushort)(sentSid + 3);
             sentSid = sid;
             hasSentSid = true;
@@ -528,7 +504,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     #region 勝利
     static bool CheckSpectreWin(ref GameOverReason reason)
     {
-        // サボタージュによる終わりは乗っ取らない
         if (reason is GameOverReason.ImpostorsBySabotage) return false;
         var winners = CustomRoleManager.AllActiveRoles.Values.OfType<Spectre>().Where(s => s.Won).ToArray();
         if (winners.Length == 0) return false;
@@ -537,7 +512,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
         {
             CustomWinnerHolder.WinnerIds.Add(s.Player.PlayerId);
             CustomWinnerHolder.NeutralWinnerIds.Add(s.Player.PlayerId);
-            // 同じ組の子狐・背徳者も勝つ
             foreach (var id in s.TeamMemberIds()) CustomWinnerHolder.WinnerIds.Add(id);
         }
         reason = GameOverReason.ImpostorsByKill;
@@ -546,7 +520,6 @@ public sealed class Spectre : RoleBase, IKiller, IUsePhantomButton
     #endregion
 }
 
-/// <summary>妖狐のお揚げの皿 (ホストのみ)。皿は誰にでも見える (CNO)</summary>
 public static class SpectreDishes
 {
     public sealed class Dish
@@ -562,7 +535,6 @@ public static class SpectreDishes
     static float lastUpdate = -1f;
     static readonly float[] InitialRespawnCoeff = [1.0f, 0.6f, 0.2f, 0.5f, 0.8f, 0.3f, 0.7f, 0.4f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f];
 
-    // 絵の組み方は Core.VectorArt
     static readonly string FullSprite = Plate()
         .Bar(-0.08f, 0.03f, 0.5f, 0.22f, "#631").Bar(-0.08f, 0.04f, 0.44f, 0.16f, "#EA4")
         .Bar(0.1f, 0.12f, 0.46f, 0.22f, "#631").Bar(0.1f, 0.13f, 0.4f, 0.16f, "#FB5").Bar(0.06f, 0.17f, 0.24f, 0.035f, "#FE9").Build();
@@ -580,7 +552,6 @@ public static class SpectreDishes
 
     static RandomSpawn.SpawnMap GetSpawnMap() => RandomSpawn.ForCurrentMap();
 
-    /// <summary>皿を置く (試合で 1 回)。部屋の湧き場所から、互いに 7.5 以上離れた所を選ぶ</summary>
     static void Spawn()
     {
         spawned = true;
@@ -601,8 +572,6 @@ public static class SpectreDishes
         }
         foreach (var pos in picked)
         {
-            // 皿の絵 (CNO) を出せない時 (CNO は部屋全体で 80 体まで。ほかの役職の CNO で埋まっている時) は、その皿を置かない。
-            // 見えない皿が食べられてしまわないように、絵を作れた皿だけを使う
             var id = All.Count;
             var cno = CustomNetObject.Create(id % 2 == 0 ? FullSprite : EmptySprite, pos);
             if (cno == null)
@@ -635,7 +604,6 @@ public static class SpectreDishes
             if (role is Spectre or SpectreFollower or SpectreImmoralist) Utils.NotifyRoles(SpecifySeer: role.Player);
     }
 
-    /// <summary>1 フレームに 1 回だけ進める (妖狐が何人いても)</summary>
     public static void Update()
     {
         if (!spawned) Spawn();
@@ -653,7 +621,6 @@ public static class SpectreDishes
         => All.Where(d => d.Ate == ate && Vector2.Distance(pos, d.Position) <= range)
             .OrderBy(d => Vector2.Distance(pos, d.Position)).FirstOrDefault();
 
-    /// <summary>お揚げの載った皿のそばに <see cref="Spectre.EatTime"/> 秒立つと食べる</summary>
     public static void TryEat(PlayerControl pc, Action onEat)
     {
         if (pc.inVent || pc.inMovingPlat || pc.onLadder)
@@ -681,10 +648,8 @@ public static class SpectreDishes
         Logger.Info($"{pc.GetNameWithRole()}: お揚げを食べた (皿 {dish.Id})", "Spectre");
     }
 
-    /// <summary>部屋の名前を 3 つずつ折り返す (名前の下の文は折り返されず、頭上で横に長く伸びるため)</summary>
     private static string JoinRooms(string[] rooms)
         => string.Join("\n", rooms.Chunk(3).Select(line => string.Join(" / ", line)));
-    /// <summary>下の文字: 食べている途中の表示と、お揚げの載った (または空の) 皿のある部屋</summary>
     public static string LowerText(PlayerControl seer, bool showDishes, bool full)
     {
         var text = "";

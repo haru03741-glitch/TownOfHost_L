@@ -7,16 +7,11 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定の説明に使う本編の映像。Resources/Footage/<名前>.jpg (コマを格子に並べた 1 枚の絵) と <名前>.txt (大きさ・コマ数・fps・値) の組。
-// 使う時に初めて読み込み、設定画面を閉じたら捨てる (常には持たない)。
-// ゲームモードのカードの映像 (mode_) だけは、設定画面を開くたびに 4 本読み直すと il2cpp 側の配列が積み上がるので、
-// 圧縮した絵 (4 本で 3MB ほど) にして持ち続ける
 internal sealed class Footage
 {
     public int W, H, Cols, Count;
     public float Fps = 20f;
     public float[] Values = Array.Empty<float>();
-    // 値ごとの動画の時の、各値の始めのコマ (Values と同じ並び)。止め絵・1 本の動画の時は空
     public int[] Starts = Array.Empty<int>();
     private Texture2D _tex;
     private Sprite[] _frames;
@@ -28,11 +23,10 @@ internal sealed class Footage
         if (Loaded.TryGetValue(name, out var f) && (f == null || f._tex)) return f;
         f?.Release();
         f = Load(name);
-        Loaded[name] = f;   // 読めなかった時も null を覚え、開いている間は何度も試さない
+        Loaded[name] = f;
         return f;
     }
 
-    // name 以外の映像を捨てる (図を切り替えた時。持つのは今の図の 1 本だけ)。ゲームモードの札の映像 (mode_) は並べて出すので残す
     public static void KeepOnly(string name)
     {
         List<string> drop = null;
@@ -109,7 +103,6 @@ internal sealed class Footage
         }
     }
 
-    // i 番目のコマ (絵は上の段から並ぶ・Unity の絵は下が原点)。幅が 1 単位になる大きさで作る
     public Sprite Frame(int i)
     {
         if (_frames == null || !_tex) return null;
@@ -123,7 +116,6 @@ internal sealed class Footage
         return sp;
     }
 
-    // 値ごとの動画で、i 番目の値のコマの範囲 (始め・数)
     public (int start, int count) ClipOf(int i)
     {
         if (Starts.Length == 0) return (0, Count);
@@ -132,7 +124,6 @@ internal sealed class Footage
         return (Starts[i], Math.Max(end - Starts[i], 1));
     }
 
-    // 値ごとの止め絵・動画で、v にいちばん近い値の番号 (止め絵ならコマの番号と同じ)
     public int Nearest(float v)
     {
         int best = 0;

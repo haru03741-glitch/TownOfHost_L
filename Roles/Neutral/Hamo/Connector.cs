@@ -8,13 +8,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ===== コネクター (Connector) =====
-// イントロ：一心同体
-// 陣営：ニュートラル / 判定：クルーメイト
-// ゲーム開始時に他のプレイヤー1名を「相方」として設定する。コネクターは相方を知覚できる(常時)。
-// オプションで相方側からもコネクターを知覚できるようにできる(既定OFF)。
-// 相方が生存かつ勝利すると、コネクターも追加勝利できる。
-// (自身の死亡が勝利条件に必要な役職 = ExcludeFromPartner は相方の対象から除外する)
 public sealed class Connector : PortedRole, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -31,7 +24,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
             introSound: () => GetIntroSound(RoleTypes.Crewmate),
             assignInfo: new RoleAssignInfo(CustomRoles.Connector, CustomRoleTypes.Neutral)
             {
-                // ON/OFFのみ(1人まで)にする。2人以上は選べないようにする。
                 AssignCountRule = new(0, 1, 1)
             }
         );
@@ -69,7 +61,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
     public byte PartnerId = byte.MaxValue;
     private bool PartnerDead;
 
-    // 自身の死亡が勝利条件に必要な役職は相方の対象から除外する
     public static readonly CustomRoles[] ExcludeFromPartner =
     {
         CustomRoles.GM,
@@ -122,10 +113,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
     }
 
     // 相方が(通殺/RPC経由で)死亡したときの後追い死。コネクター本人が殺された場合も相方を道連れにする。
-    // ※ Lovers等と違い、これは「通常のMurderPlayerフロー」を通ったキルにしか反応しない。
-    //   タイマー即死・自滅・特殊な直接Deadセットなど、別経路で死ぬロールと組み合わさると
-    //   ここが発火せずコネクターの後追いが機能しないことがあるため、下の PollFollowDeath で
-    //   Data.IsDead を直接ポーリングして拾う (Loversの FixedUpdate 定期チェックと同じ考え方)。
     private static void OnMurderPlayerOthers(MurderInfo info)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -153,9 +140,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
         }
     }
 
-    // フォールバック: MurderPlayerのフローを通らない死亡(タイマーキル・自滅等の"別kill")を
-    // 拾うための定期ポーリング。FixedUpatePatch.cs から Lovers 系と同じタイミングで呼ばれる想定。
-    // 「一心同体」なので、コネクター→相方・相方→コネクターの両方向で後追いさせる。
     protected override void OnTick(float seconds) => PollFollowDeath();
     private static void PollFollowDeath()
     {
@@ -175,21 +159,17 @@ public sealed class Connector : PortedRole, IAdditionalWinner
 
             if (partnerDead && connector.Player?.IsAlive() == true)
             {
-                // 相方が先に死亡 → コネクターが後追い
                 connector.PartnerDead = true;
                 Kill.Suicide(connector.Player);
             }
             else if (connectorDead && partner.IsAlive())
             {
-                // コネクター自身が先に死亡 → 相方を道連れにする
                 connector.PartnerDead = true;
                 Kill.Suicide(partner);
             }
         }
     }
 
-    // 相方が会議で追放されたときの後追い死 (単独追放のケース)
-    // コネクター自身が追放された場合も、相方を道連れにする。
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -212,7 +192,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
         }
     }
 
-    /// <summary>相方が会議の道連れなどで死んだ時も後を追う (OnExileWrapUp は追放された 1 人しか見ない)</summary>
     public override void OnPlayerDead(PlayerControl player)
     {
         if (player != null && GameStates.IsMeeting) CheckExileDeath(player.PlayerId);
@@ -244,7 +223,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
         }
     }
 
-    // 知覚: コネクターは常に相方が分かる。オプションONなら相方側からもコネクターが分かる。
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool _ = false)
     {
         seen ??= seer;
@@ -258,7 +236,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
         return "";
     }
 
-    // 追加勝利: 相方が生存していて勝利すれば、コネクターも追加勝利する
     public bool CheckWin(ref CustomRoles winnerRole)
     {
         if (Player?.IsAlive() != true) return false;

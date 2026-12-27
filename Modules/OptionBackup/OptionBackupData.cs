@@ -19,7 +19,6 @@ namespace TownOfHostL
             }
             foreach (BoolOptionNames name in EnumHelper.GetAllValues<BoolOptionNames>())
             {
-                // GhostsDoTasks と Roles は V12 で読めても書けず、戻すたびに本編がエラーを出すので退避しない
                 if (option.TryGetBool(name, out var value) && name is not BoolOptionNames.GhostsDoTasks and not BoolOptionNames.Roles)
                     AllValues.Add(new BoolOptionBackupValue(name, value));
             }
@@ -33,9 +32,7 @@ namespace TownOfHostL
                 if (option.TryGetInt(name, out var value))
                     AllValues.Add(new IntOptionBackupValue(name, value));
             }
-            // [バニラ側バグ] GetIntで部屋の人数のみ取得できないため、別で取得する
             AllValues.Add(new IntOptionBackupValue(Int32OptionNames.MaxPlayers, option.MaxPlayers));
-            // TryGetUIntが実装されていないため、別で取得する
             AllValues.Add(new UIntOptionBackupValue(UInt32OptionNames.Keywords, (uint)option.Keywords));
 
             foreach (RoleTypes role in new RoleTypes[] { RoleTypes.Scientist, RoleTypes.Engineer, RoleTypes.Tracker, RoleTypes.Noisemaker, RoleTypes.GuardianAngel, RoleTypes.Shapeshifter, RoleTypes.Phantom, RoleTypes.Viper, RoleTypes.Detective, RoleTypes.Judge, RoleTypes.SpiritGuide })

@@ -20,7 +20,6 @@ namespace TownOfHostL
         private static StringBuilder Suffix = new(120);       
         private static float OptionsSendTimer = 1f;
         private const int NameUpdateInterval = 3;
-        // RoleText は名前の子に一度作られたら変わらないので、毎フレーム探し直さずに覚えておく (nameText の場所で引く)
         private static readonly System.Collections.Generic.Dictionary<IntPtr, TMPro.TextMeshPro> RoleTextCache = new();
         private static void PeriodicSendDirtyGameOptions()
         {
@@ -40,8 +39,7 @@ namespace TownOfHostL
         {
             try
             {
-                if (!TownOfHostL.Core.NativeObject.IsAlive(__instance)) return; // 安全ガード
-                // CNO (偽のプレイヤー) にも本編は FixedUpdate を呼ぶ
+                if (!TownOfHostL.Core.NativeObject.IsAlive(__instance)) return;
                 if (Core.CustomNetObject.Is(__instance)) return;
 
                 var player = __instance;
@@ -57,7 +55,6 @@ namespace TownOfHostL
 
                 if (AmongUsClient.Instance.AmHost)
                 {
-                    // 実行クライアントがホストの場合のみ実行
                     if (GameStates.IsInTask && !ReportDeadBodyPatch.CannotReportList.Contains(__instance.PlayerId) && ReportDeadBodyPatch.WaitReport[__instance.PlayerId].Count > 0)
                     {
                         var info = ReportDeadBodyPatch.WaitReport[__instance.PlayerId][0];
@@ -76,7 +73,6 @@ namespace TownOfHostL
                     if (GameStates.IsInGame && player.AmOwner)
                         DisableDevice.FixedUpdate();
 
-                    // 名前の印の合わせは Modules/HostNameTick (どのモードでも当たるホストの束)
                     if (__instance.AmOwner) PeriodicSendDirtyGameOptions();
                 }
 
@@ -94,13 +90,9 @@ namespace TownOfHostL
                     }
                 }
 
-                // 役職テキストの表示
-                // safety: cosmetics/nameText may be null in some states; check before use
                 var nameTextObj = __instance?.cosmetics?.nameText;
                 if (nameTextObj == null) return;
 
-                // 名前と役職表示の組み立ては重い (人数に比例する) ので、各プレイヤーにつき 3 回に 1 回 (約 10 回/秒) にする。
-                // PlayerId でずらして、同じ回に全員分が集中しないようにする。
                 int step = (int)Math.Round(Time.fixedTime / Time.fixedDeltaTime);
                 if ((step + __instance.PlayerId) % NameUpdateInterval != 0) return;
 
@@ -110,7 +102,6 @@ namespace TownOfHostL
                 var RoleTextTransform = RoleText is not null ? null : nameTextObj.transform.Find("RoleText");
                 if (RoleTextTransform != null)
                 {
-                    // GetComponent が null 参照を投げないようチェック
                     try
                     {
                         RoleText = RoleTextTransform.GetComponent<TMPro.TextMeshPro>();
@@ -129,18 +120,16 @@ namespace TownOfHostL
 
                 if (RoleText == null)
                 {
-                    // RoleText が null の場合は以降の表示処理を行わない
                     return;
                 }
 
-                // GameStates が null などの可能性を考慮して以降を保護
                 if (GameStates.IsLobby)
                 {
                     if (Main.playerVersion.TryGetValue(__instance.PlayerId, out var ver))
                     {
                         try
                         {
-                            if (Main.ForkId != ver.forkId) // フォークIDが違う場合
+                            if (Main.ForkId != ver.forkId)
                                 TextWriteCache.SetText(nameTextObj, $"<color=#ff0000><size=1.2>{ver.forkId}</size>\n{__instance?.name}</color>");
                             else if (Main.version.CompareTo(ver.version) != 0)
                                 TextWriteCache.SetText(nameTextObj, $"<color=#ff0000><size=1.2>v{ver.version}</size>\n{__instance?.name}</color>");
@@ -160,9 +149,7 @@ namespace TownOfHostL
 
                 if (GameStates.IsInGame)
                 {
-                    // まず seer (表示する側) を取得。LocalPlayer が null かもしれないので代替を用意
                     var seer = PlayerControl.LocalPlayer ?? __instance;
-                    // seer が null であればロール表示を諦める
                     if (!TownOfHostL.Core.NativeObject.IsAlive(seer))
                     {
                         RoleText.enabled = false;
@@ -170,7 +157,6 @@ namespace TownOfHostL
                         return;
                     }
 
-                    // Utils.GetRoleNameAndProgressTextData は内部で ShipStatus 等を参照するので例外を吸収して安全に扱う
                     bool enabled = false;
                     string roleTextStr = "";
                     try
@@ -189,20 +175,18 @@ namespace TownOfHostL
 
                     if (!AmongUsClient.Instance.IsGameStarted && AmongUsClient.Instance.NetworkMode != NetworkModes.FreePlay)
                     {
-                        RoleText.enabled = false; // ゲームが始まっておらずフリープレイでなければロールを非表示
+                        RoleText.enabled = false;
                         if (!__instance.AmOwner)
                         {
                             try { TextWriteCache.SetText(nameTextObj, __instance?.Data?.PlayerName); } catch { }
                         }
                     }
 
-                    // 以下は name display の組み立て（多くの参照に nullガードを入れる）
                     var target = __instance;
                     string RealName = target.GetRealName();
                     Mark.Clear();
                     Suffix.Clear();
 
-                    // NameColorManager 準拠の処理（安全第一でラップ）
                     try
                     {
                         RealName = RealName.ApplyNameColorData(seer, target, false);
@@ -212,16 +196,14 @@ namespace TownOfHostL
                         Logger.Warn($"ApplyNameColorData で例外: {ex.Message}", "FixedUpdatePatch");
                     }
 
-                    // trueRoleName の color 上書き（null 安全に）
                     try
                     {
-                        // Color.clear や Color の比較演算子はゲーム側を呼ぶので、成分を直接比べる
                         (Color c, string t) = (default(Color), "");
                         var targetRoleClass = target.GetRoleClass();
                         targetRoleClass?.ApplyShownMainRole(ref c, ref t);
                         if (c.r != 0f || c.g != 0f || c.b != 0f || c.a != 0f)
                         {
-                            RealName = RealName.Color(c); // 既存の Color 拡張を利用
+                            RealName = RealName.Color(c);
                         }
                     }
                     catch (Exception ex)
@@ -230,7 +212,6 @@ namespace TownOfHostL
                     }
 
                     RealName = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Jumbo.Enlarge(target, RealName, false);
-                    // Mark / Suffix の組み立て（null 安全に）
                     try
                     {
                         TownOfHostL.Core.NameParts.AppendMark(Mark, seer, target, false);
@@ -249,7 +230,6 @@ namespace TownOfHostL
                     }
                     catch (Exception ex)
                     {
-                        // Utils.IsActive で例外が出るケースがあるので吸収して続行
                         Logger.Warn($"IsActive チェックで例外: {ex.Message}", "FixedUpdatePatch");
                     }
 
@@ -278,7 +258,6 @@ namespace TownOfHostL
 
                     try
                     {
-                        // 書き込みは 1 回にまとめる (以前は書いた後に読み戻して足していた)
                         if (Suffix.Length != 0)
                         {
                             RoleText.transform.SetLocalY(0.45f);
@@ -297,13 +276,11 @@ namespace TownOfHostL
                 }
                 else
                 {
-                    // ゲーム中でない場合は RoleText 座標を初期に戻す
                     try { RoleText.transform.SetLocalY(0.3f); } catch { }
                 }
             }
             catch (Exception ex)
             {
-                // Postfix 全体での保険: ここで例外が出てもゲームループを止めない
                 Logger.Error($"FixedUpdatePatch.Postfix で例外: {ex.Message}", "FixedUpdatePatch");
                 Logger.Exception(ex, "FixedUpdatePatch");
             }

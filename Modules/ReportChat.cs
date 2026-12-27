@@ -9,18 +9,11 @@ using System.Threading.Tasks;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 自分が開発者へ送った報告と、その報告の中での運営とのやりとり。
-/// 報告は中継が Discord のフォーラムに投稿を作り、投稿の ID と、送った人だけが持つ合言葉を返す。
-/// それを TOHL_DATA/MyReports.json に残し、報告の窓の「やりとり」で、投稿の中の運営の返事を読み・返事を書く。
-/// 通信は裏で行い、結果はゲームの動いている側 (Pump) で反映する
-/// </summary>
 public static class ReportChat
 {
     public class Message
     {
         public string Id { get; set; } = "";
-        /// <summary>me = 自分 (ゲームから) / staff = 運営 / system = 状態のお知らせ</summary>
         public string From { get; set; } = "";
         public string Name { get; set; } = "";
         public string Text { get; set; } = "";
@@ -34,9 +27,7 @@ public static class ReportChat
         public string Title { get; set; } = "";
         public bool IsBug { get; set; }
         public long At { get; set; }
-        /// <summary>open (未対応) / read (既読) / doing (修正中) / fixed (修正済み)</summary>
         public string Status { get; set; } = "open";
-        /// <summary>最後に見た運営の返事の ID (これより新しい返事は「未読」)</summary>
         public string SeenId { get; set; } = "";
         public List<Message> Messages { get; set; } = new();
 
@@ -78,7 +69,6 @@ public static class ReportChat
         catch (Exception ex) { Logger.Warn($"MyReports.json を書けなかった: {ex.Message}", nameof(ReportChat)); }
     }
 
-    /// <summary>Discord の ID (数字) を比べる: a が b より新しいか</summary>
     static bool Newer(string a, string b)
     {
         if (string.IsNullOrEmpty(b)) return !string.IsNullOrEmpty(a);
@@ -86,7 +76,6 @@ public static class ReportChat
         return string.CompareOrdinal(a, b) > 0;
     }
 
-    /// <summary>中継が報告を受け取った時 (裏で呼ばれる)。自分の報告として残す</summary>
     internal static void Added(string id, string token, string text, bool isBug)
     {
         if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(token)) return;
@@ -102,7 +91,6 @@ public static class ReportChat
         });
     }
 
-    /// <summary>裏の通信の結果を反映する (報告の窓が毎フレーム呼ぶ)</summary>
     public static void Pump()
     {
         while (done.TryDequeue(out var a))
@@ -162,7 +150,6 @@ public static class ReportChat
         });
     }
 
-    /// <summary>返事を書いて送る。結果は onDone(エラーの理由 / 成功は null) で (ゲームの動いている側で) 返す</summary>
     public static void Send(Report r, string text, Action<string> onDone)
     {
         var url = BugReport.RelayUrl;
@@ -194,8 +181,6 @@ public static class ReportChat
         });
     }
 
-    // ---- みんなの報告の一覧 ----
-
     public class ListItem
     {
         public string Id = "", Title = "", Kind = "", Status = "", Summary = "";
@@ -208,7 +193,6 @@ public static class ReportChat
     static bool listBusy;
     static float nextListAt;
 
-    /// <summary>一覧を取りに行く (force でなければ 60 秒に 1 回まで)</summary>
     public static void RefreshList(float now, bool force = false)
     {
         var url = BugReport.RelayUrl;

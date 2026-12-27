@@ -16,7 +16,6 @@ public static partial class Options
         SetupSuddenDeathOptions();
     }
 
-    /// <summary>役職の設定 (確率・人数・子の設定) を、そのモードでだけ出す</summary>
     public static void MoveRoleOptionsToMode(CustomRoles role, CustomGameMode mode)
     {
         if (!CustomRoleSpawnChances.TryGetValue(role, out var spawn)) return;
@@ -38,7 +37,6 @@ public static class HamoModes
 
     public static bool IsHamoMode => Options.CurrentGameMode is CustomGameMode.TaskBattle or CustomGameMode.SuddenDeath;
 
-    /// <summary>通常の役職の仕組みを使わないモードの割り当ての後始末 (CatchCat と同じ)</summary>
     public static void FinishAssign(GameEndRuleSet rules)
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -59,7 +57,6 @@ public static class HamoModes
         SetColorPatch.IsAntiGlitchDisabled = false;
     }
 
-    /// <summary>通常の役職の仕組みで配った後に、モードの勝敗と仕組みに差し替える</summary>
     public static void AfterStandardAssign()
     {
         switch (Options.CurrentGameMode)

@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-// 初期値から変えた所の印 = 黒の縁の橙の丸 (カードと左の列のボタンの右上の角)
 internal static class ChangeDot
 {
     public static readonly Color Color = new(1f, 0.6f, 0.24f, 1f);

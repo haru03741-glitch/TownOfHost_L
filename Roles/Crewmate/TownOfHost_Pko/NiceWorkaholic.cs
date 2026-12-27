@@ -62,9 +62,7 @@ public sealed class NiceWorkaholic : RoleBase
         if (!IsTaskFinished) return true;
         if (!CanWinAtDeath && !Player.IsAlive()) return true;
 
-        // 終わりを送り始めた後 (ほかの勝ちが先に決まった) は勝者を上書きしない
         if (GameEndChecker.EndingStarted) return true;
-        // ここは終了判定を通らないので、役職の勝ちで終わらせない設定を自分で見る
         if (Options.NoGameEndByRole.GetBool()) return true;
         CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Crewmate);
         foreach (var pc in Main.AllPlayerControls)
@@ -77,7 +75,6 @@ public sealed class NiceWorkaholic : RoleBase
             $"{Player.ColoredName()} が全タスク完了！クルー陣営勝利！");
 
         GameManager.Instance.enabled = false;
-        // 試合の終わりの流れ (結果の画面に向けた幽霊の役職の配りと蘇生) を通してから終わりを送る
         GameEndChecker.StartEndGame(TownOfHostL.Core.Win.WinnerResolver.ResolveAdditional(GameOverReason.CrewmatesByTask));
 
         return true;

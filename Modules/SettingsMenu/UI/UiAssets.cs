@@ -9,11 +9,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 自前の画面の部品に使う本編の絵と字の型。本編の Twitch の窓 (どの場面にも常に居る・非表示) の子から抜く。
-// - Box = 白い縁の黒い箱 (本編の値の欄・窓の背景と同じ絵)。9 分割で伸ばし、色は SpriteRenderer.color で縁に付く。
-// - Blank = 1x1 の白 (幕・当たり判定の下地・スクロールの棒)。
-// - 字の型 = 窓の本文の TextMeshPro (本編の字の材質と、無い字の代わりのフォントの並びが付いている)。
-// 一度抜いたら捨てない (場面を跨いで使う)。Twitch の窓はメインメニューでしか見つからないので、メインメニューで抜いておく。
 [HarmonyPatch]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Settings)]
 internal static class UiAssets
@@ -34,11 +29,9 @@ internal static class UiAssets
     public static Sprite Blank => Load() ? _blank : null;
     public static TextMeshPro TextProto => Load() ? _textProto : null;
 
-    // 縁の滑らかな白い丸 (直径 1 単位)。変えた所の点とスライダーのつまみ。本編に合う丸の絵が無いので式から焼く
     private static Sprite _circle;
     public static Sprite Circle => _circle ? _circle : _circle = BakeCircle();
 
-    // 直径 1 単位・64 画素の丸を焼く (縁は半画素ぼかす)
     private static Sprite BakeCircle()
     {
         const int n = 64;
@@ -63,19 +56,15 @@ internal static class UiAssets
 
     private static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
 
-    // 本編のボタンの押した音と当てた音 (Twitch の窓の ExitGame のボタンの物)。無ければ鳴らさない
     public static AudioClip ClickSound { get; private set; }
     public static AudioClip HoverSound { get; private set; }
 
     public static bool Load()
     {
-        // 抜き終えた後は Unity の生存確認をしない (部品を作るたびに何度も呼ばれる)
         if (_loaded) return true;
-        // Instance は無い時に読むと空の物を作るので、置かれている物を名前で探す
         var tm = GameObject.Find("TwitchManager");
         var popup = tm && tm.transform.childCount > 0 ? tm.transform.GetChild(0) : null;
         if (!popup) return false;
-        // 子の並びは版で変わりうるので名前で探す
         var bg = popup.Find("Background");
         var blank = popup.Find("BackroundIgnore");
         var text = popup.Find("Text_TMP");
@@ -112,7 +101,6 @@ internal static class UiAssets
 
     private static readonly System.Collections.Generic.Dictionary<System.IntPtr, Material> Plain = new();
 
-    // 縁の無い字の材質。元の字には黒い縁があり、薄い色の札に濃い字を書くとつぶれるので使う (元の材質ごとに 1 つを全員で使う)
     public static Material PlainFont(Material src)
     {
         if (!src) return src;
@@ -127,13 +115,11 @@ internal static class UiAssets
         return m;
     }
 
-    // スクロール欄 (SpriteMask) の内側だけに字を描く材質。元の材質ごとに 1 つを全員で使う
     public static Material MaskedFont(Material src)
     {
         if (!src) return src;
         if (Masked.TryGetValue(src.Pointer, out var m) && m) return m;
         m = new Material(src) { name = src.name + " (TohlMasked)" };
-        // SpriteMask は型板 (stencil) に 1 を書く。その内側 = 1 以下と比べて通る所
         m.SetFloat(ShaderUtilities.ID_StencilID, 1f);
         m.SetFloat(ShaderUtilities.ID_StencilComp, 4f);
         m.hideFlags = HideFlags.DontUnloadUnusedAsset;

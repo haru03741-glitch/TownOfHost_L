@@ -268,10 +268,8 @@ public sealed class HydeImp : PortedRole, IKiller
     }
 }
 
-/// <summary>ジキルとハイドの共通の処理</summary>
 internal static class JekyllForm
 {
-    /// <summary>天秤・ニムロッド・暗殺の会議では姿を替えない</summary>
     internal static bool IsSpecialMeetingNoSwap()
     {
         if (Roles.Crewmate.Balancer.Id != byte.MaxValue

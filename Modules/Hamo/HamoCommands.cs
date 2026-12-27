@@ -21,9 +21,7 @@ public static class HamoCommands
 
     public static ChatCommand[] Build() => new ChatCommand[]
     {
-        // ゲッサー (属性・撃ち方をコマンドにした役職) の撃ち方。打った文は他の人に見せない
         new("/bt", "/guess") { Hidden = true, Usage = "CommandUsage.Guess", Host = GuessCommand.Run, Remote = GuessCommand.Run },
-        // バウンティゲッサーの推測 (番号か色)。打った文は他の人に見せない
         new("/bg") { Hidden = true, Usage = "CommandUsage.BountyGuess", Host = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run, Remote = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run },
         new("/rule", "/rl") { Host = c => ShowRule(byte.MaxValue), Remote = c => ShowRule(c.Player.PlayerId), Restrictable = true },
         new("/s", "/set") { ForModerator = true, Usage = "CommandUsage.SetRule", Host = SetRule },
@@ -43,8 +41,14 @@ public static class HamoCommands
     static string RuleFilePath => Path.Combine(Environment.CurrentDirectory, "TOHL_Rule.txt");
     static string ruleText;
 
-    /// <summary>今の部屋のルールの文 (/rule。無ければ空)。入ってきた人に見せる時に使う (Modules/RoomRules)</summary>
-    public static string CurrentRuleText => RuleText;
+    public static string CurrentRuleText
+    {
+        get
+        {
+            var free = string.Join("\n", new[] { Modules.AbilityTrigger.ListText(), Modules.FreeRules.ListText() }.Where(t => t.Length > 0));
+            return free.Length == 0 ? RuleText : $"{(RuleText.Trim().Length > 0 ? RuleText + "\n\n" : "")}{GetString("FreeRule.Title")}\n{free}";
+        }
+    }
     static string RuleText
     {
         get
@@ -66,22 +70,17 @@ public static class HamoCommands
 
     static void ShowRule(byte to)
     {
-        if (RuleText == "") Utils.SendMessage(GetString("Hamo.RuleNotSet"), to == byte.MaxValue ? PlayerControl.LocalPlayer.PlayerId : to);
-        else Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString("Hamo.Rule")}</color>\n{RuleText}</size>", to);
+        var text = CurrentRuleText;
+        if (text == "") Utils.SendMessage(GetString("Hamo.RuleNotSet"), to == byte.MaxValue ? PlayerControl.LocalPlayer.PlayerId : to);
+        else Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString("Hamo.Rule")}</color>\n{text}</size>", to);
     }
 
-    /// <summary>
-    /// /s: 「/s r 文」「/s rule 文」で部屋のルールを書く。それ以外 (「/s シェリフ キル 20」) は設定の変更 (/cs と同じ)。
-    /// 「/s r ワーカホリック 死亡した時勝利できない オン」のように、r の後ろが設定の名前と値として読める時も設定の変更にする
-    /// (モデレーターが設定を変えるつもりで打って、部屋のルールが書き換わっていたので)。「rule」と書いた時はいつもルール
-    /// </summary>
     static void SetRule(ChatCommandContext c)
     {
         var sub = c.Arg(1).ToLowerInvariant();
         bool asSetting = sub != "rule" && (sub != "r" || Modules.SettingCommand.LooksLikeChange(c.Player, c.Args.Skip(2).ToArray()));
         if (asSetting && c.Args.Length > 1)
         {
-            // モデレーターに /cs を使わせない設定なら、/s からも変えさせない
             if (c.Player != null && !c.Player.AmOwner && ChatCommandTable.Find("/cs")?.StoppedFor(c.Player) == true)
             {
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: c.Player.PlayerId);
@@ -96,7 +95,6 @@ public static class HamoCommands
             return;
         }
         var text = string.Join(" ", c.Args.Skip(2)).Trim();
-        // 文の無い「/s r」でルールを消さない (消すのは /d r)
         if (text.Length == 0)
         {
             ReplyTo(c, GetString("Hamo.SetUsage"));
@@ -158,7 +156,6 @@ public static class HamoCommands
 
     static void NameSize(ChatCommandContext c)
     {
-        // 文字の大きさは 25〜300% に収める (大きすぎる名前は全員の画面を覆う)
         if (!float.TryParse(c.Arg(1), out var size) || !float.IsFinite(size)) return;
         size = Mathf.Clamp(size, 25f, 300f);
         PlayerControl.LocalPlayer.RpcSetNameEx($"<size={size}%>{RawName}</size>");
@@ -174,11 +171,9 @@ public static class HamoCommands
     static void EightBall(ChatCommandContext c)
     {
         if (c.Args.Length < 2) return;
-        // 客の入力をホストの名前で全員へ流すので、色や大きさのタグは外す
         var question = string.Join(" ", c.Args.Skip(1)).RemoveHtmlTags();
         var answer = EightBallAnswers[IRandom.Instance.Next(EightBallAnswers.Length)];
         var text = $"8ball {c.Player.GetPlainName()}「{question}」\n→ {answer}";
-        // 幽霊が打った時は幽霊だけに見せる
         ChatCommandTable.SendToSpeakerAudience(c.Player, to => Utils.SendMessage(text, to));
     }
 
@@ -189,7 +184,6 @@ public static class HamoCommands
         var spec = IsDice(c.Arg(0)) ? c.Arg(0) : "/" + c.Arg(1);
         var m = DicePattern.Match(spec);
         int min = 1, max = 6;
-        // 桁あふれと Next(min, max + 1) のあふれを避けて、0〜1000000 に収める
         if (m.Success && int.TryParse(m.Groups[1].Value, out var a) && int.TryParse(m.Groups[2].Value, out var b))
         {
             min = Math.Clamp(a, 0, MaxDice);
@@ -199,7 +193,6 @@ public static class HamoCommands
         var result = IRandom.Instance.Next(min, max + 1);
         var colorName = Palette.GetColorName(c.Player.Data.DefaultOutfit.ColorId);
         var text = string.Format(GetString("Hamo.DiceResult"), c.Player.GetPlainName(), colorName, min, max, result);
-        // 幽霊が振った時は幽霊だけに見せる
         ChatCommandTable.SendToSpeakerAudience(c.Player, to => Utils.SendMessage(text, to));
     }
 
@@ -260,7 +253,6 @@ public static class HamoCommands
             return;
         }
         var reporter = c.Player != null && c.Player.IsAlive() ? c.Player : Main.AllAlivePlayerControls.FirstOrDefault();
-        // 一時的な幽霊・鬼の体を戻してから開く経路を通す
         reporter?.NoCheckStartMeeting(null);
     }
 
@@ -268,7 +260,6 @@ public static class HamoCommands
     {
         if (!GameStates.IsInGame) return;
         var target = c.Player;
-        // 番号が読めない・いない時に、打った本人を生き返らせない (番号を書かなければ本人)
         if (c.Arg(1) != "")
         {
             target = byte.TryParse(c.Arg(1), out var id) ? Utils.GetPlayerById(id) : null;
@@ -278,7 +269,6 @@ public static class HamoCommands
                 return;
             }
         }
-        // 観戦者 (GM) は生き返らせない
         if (target != null && target.GetCustomRole().IsSpectator())
         {
             Utils.SendMessage(GetString("Hamo.CannotNow"), c.Player.PlayerId);

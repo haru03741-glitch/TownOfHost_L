@@ -118,7 +118,7 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
     {
         if (!AmongUsClient.Instance.AmHost) return;
 
-        if (GameStates.IsInTask && TargetInfo != null)//アーソニストが誰かを塗っているとき
+        if (GameStates.IsInTask && TargetInfo != null)
         {
             if (!Player.IsAlive())
             {
@@ -127,29 +127,29 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
             }
             else
             {
-                var ar_target = Utils.GetPlayerById(TargetInfo.TargetId);//塗られる人
-                var ar_time = TargetInfo.Timer;//塗った時間
+                var ar_target = Utils.GetPlayerById(TargetInfo.TargetId);
+                var ar_time = TargetInfo.Timer;
                 if (!ar_target.IsAlive())
                 {
                     TargetInfo = null;
                 }
-                else if (ar_time >= DouseTime)//時間以上一緒にいて塗れた時
+                else if (ar_time >= DouseTime)
                 {
                     Player.SetKillCooldown();
-                    TargetInfo = null;//塗が完了したのでTupleから削除
-                    IsDoused[ar_target.PlayerId] = true;//塗り完了
+                    TargetInfo = null;
+                    IsDoused[ar_target.PlayerId] = true;
                     if (OptionFireByButton.GetBool() && IsDouseDone(Player)) Player.RpcResetAbilityCooldown(sync: true);
-                    Utils.NotifyRoles();//名前変更
+                    Utils.NotifyRoles();
                 }
                 else
                 {
                     float dis;
-                    dis = Vector2.Distance(Player.transform.position, ar_target.transform.position);//距離を出す
-                    if (dis <= OptionRange.GetFloat())//一定の距離にターゲットがいるならば時間をカウント
+                    dis = Vector2.Distance(Player.transform.position, ar_target.transform.position);
+                    if (dis <= OptionRange.GetFloat())
                     {
                         TargetInfo.Timer += Time.fixedDeltaTime;
                     }
-                    else//それ以外は削除
+                    else
                     {
                         TargetInfo = null;
                         Utils.NotifyRoles(SpecifySeer: Player);
@@ -164,7 +164,6 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
     {
         if (GameStates.IsInGame && IsDouseDone(Player) && !OptionFireByButton.GetBool())
         {
-            // 勝った時に全員を焼かない (勝利優先度で、同時に勝った陣営と比べられるように)
             RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
             CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Arsonist, Player.PlayerId);
             return true;
@@ -187,12 +186,11 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
 
     public override string GetMark(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
-        //seenが省略の場合seer
         seen ??= seer;
 
-        if (IsDousedPlayer(seen.PlayerId)) //seerがtargetに既にオイルを塗っている(完了)
+        if (IsDousedPlayer(seen.PlayerId))
             return Utils.ColorString(RoleInfo.RoleColor, "▲");
-        if (!isForMeeting && TargetInfo?.TargetId == seen.PlayerId) //オイルを塗っている対象がtarget
+        if (!isForMeeting && TargetInfo?.TargetId == seen.PlayerId)
             return Utils.ColorString(RoleInfo.RoleColor, "△");
 
         return "";
@@ -201,9 +199,7 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
     {
         if (!Player.IsAlive()) return "";
         if (isForMeeting) return "";
-        //seenが省略の場合seer
         seen ??= seer;
-        //seeおよびseenが自分である場合以外は関係なし
         if (!Is(seer) || !Is(seen)) return "";
 
         return IsDouseDone(Player) ? Utils.ColorString(RoleInfo.RoleColor, GetString(OptionFireByButton.GetBool() ? "UseOnclick" : "EnterVentToWin")) : "";
@@ -218,14 +214,12 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
     public (int, int) GetDousedPlayerCount()
     {
         int doused = 0, all = 0;
-        //多分この方がMain.isDousedでforeachするより他のアーソニストの分ループ数少なくて済む
         foreach (var pc in Main.AllAlivePlayerControls)
         {
-            if (pc.PlayerId == Player.PlayerId) continue; //アーソニストは除外
+            if (pc.PlayerId == Player.PlayerId) continue;
 
             all++;
             if (IsDoused.TryGetValue(pc.PlayerId, out var isDoused) && isDoused)
-                //塗れている場合
                 doused++;
         }
 

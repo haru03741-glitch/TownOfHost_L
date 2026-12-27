@@ -33,7 +33,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
     )
     { }
 
-    // 猫が途中でこの役職になるたびに作られるので、まだ切り替わっていない他の猫の予定を消さないよう試合の始めにだけ空にする
     [GameModuleInitializer]
     public static void Init()
     {
@@ -109,9 +108,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
             TeamType.Impostor => CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor,
             TeamType.Jackal => CustomWinnerHolder.WinnerTeam == CustomWinner.Jackal,
             TeamType.Egoist => CustomWinnerHolder.WinnerTeam == CustomWinner.Egoist,
-            //TeamType.DarkHide => CustomWinnerHolder.WinnerTeam == CustomWinner.DarkHide,
-            //TeamType.Ogre => CustomWinnerHolder.AdditionalWinnerRoles.Contains(CustomRoles.Ogre),
-            //TeamType.Opportunist => Player.IsAlive(),
             _ => null,
         };
         if (!won.HasValue)
@@ -131,9 +127,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
             TeamType.Crew => Utils.GetRoleColor(CustomRoles.Crewmate),
             TeamType.Jackal => Utils.GetRoleColor(CustomRoles.Jackal),
             TeamType.Egoist => Utils.GetRoleColor(CustomRoles.Egoist),
-            //TeamType.DarkHide => Utils.GetRoleColor(CustomRoles.DarkHide),
-            //TeamType.Opportunist => Utils.GetRoleColor(CustomRoles.Opportunist),
-            //TeamType.Ogre => Utils.GetRoleColor(CustomRoles.Ogre),
             _ => null,
         };
         if (!color.HasValue)
@@ -158,9 +151,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
             case TeamType.Impostor:
             case TeamType.Jackal:
             case TeamType.Egoist:
-            //case TeamType.DarkHide:   ダークハイドは対象外
-            //case TeamType.Opportunist:   オポチュニストは対象外
-            //case TeamType.Ogre:   鬼は対象外
                 break;
             default:
                 return;
@@ -232,7 +222,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         Kill.Suicide(owner);
         logger.Info($"OwnerDead owner: {owner?.name} cat: {cat?.name}");
 
-        //ゲームが終了しないようにCountTypeのみ先にセットする
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);
         logger.Info($"ChangeCountType cat: {cat?.name} countType: => {countType}");
 
@@ -244,7 +233,6 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
     {
         logger.Info($"AssignCatKiller cat:{cat?.name} =>SchrodingerCatKiller({team}) by {ownerRole}");
 
-        // 役職と陣営の数え方を替えてから、猫と全員の見え方を規則どおりに送る (同じ陣営のキルを持つ人どうしはインポスターに見える)
         cat.RpcSetCustomRole(CustomRoles.SchrodingerCatKiller);
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);
         RoleView.ApplyBasisChange(cat);

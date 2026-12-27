@@ -95,7 +95,7 @@ public sealed class ShrineMaiden : PortedRole, ISelfVoter
     }
     public override void AfterMeetingTasks()
     {
-        IsReport = false;//いらない気がするけど一応保険
+        IsReport = false;
         OnikuId = byte.MaxValue;
     }
     public override void OnStartMeeting() => MeetingUsedcount = 0;
@@ -153,7 +153,6 @@ public sealed class ShrineMaiden : PortedRole, ISelfVoter
         var t1 = role1.GetCustomRoleTypes();
         var t2 = role2.GetCustomRoleTypes();
         var madmate = Options.MadTellOpt().GetCustomRoleTypes();
-        //マッドならimpにする
         if (role1 is not CustomRoles.Hyde && t1 == CustomRoleTypes.Madmate) t1 = madmate is CustomRoleTypes.Madmate ? CustomRoleTypes.Impostor : madmate;
         if (role2 is not CustomRoles.Hyde && t2 == CustomRoleTypes.Madmate) t2 = madmate is CustomRoleTypes.Madmate ? CustomRoleTypes.Impostor : madmate;
 

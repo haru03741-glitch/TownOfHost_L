@@ -27,7 +27,6 @@ public class SpawnPinEditor : MonoBehaviour
         public Vector2 ToShip(float px, float py) => new(Ax * px + Bx, Ay * py + By);
         public Vector2 ToPixel(float x, float y) => new((x - Bx) / Ax, (y - By) / Ay);
 
-        // 地図の絵で床の色の所か。learned なら、マップに入った時に覚えた立てる所 (置物・入れない所を除く) にも入っているかを見る
         public bool Inside(int px, int py, bool learned = true)
         {
             if (Mask == null || px < 0 || py < 0 || px >= W || py >= H) return false;
@@ -138,7 +137,6 @@ public class SpawnPinEditor : MonoBehaviour
     static bool Walkable(Color32 c, int mapId)
     {
         if (c.a < 128) return false;
-        // エアシップの薄い色の所は床の外 (下の階・吹き抜け・はしご) なので、濃い赤だけを床にする
         if (mapId == 4) return c.r >= 200 && c.g <= 100 && c.b <= 100;
         if (c.r >= 230 && c.g <= 235 && c.b <= 235) return true;
         if (c.r >= 200 && c.g >= 190 && c.b >= 130 && c.b <= 190 && c.r - c.b >= 40) return true;
@@ -259,7 +257,6 @@ public class SpawnPinEditor : MonoBehaviour
             }
             else if (e.button == 0)
             {
-                // Shift を押しながらピンを押すと外す (ふつうに押すと動かすだけで、うっかり外さない)
                 if (hovered >= 0 && e.shift)
                 {
                     points.RemoveAt(hovered);

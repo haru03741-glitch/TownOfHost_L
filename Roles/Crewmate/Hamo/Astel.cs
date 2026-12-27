@@ -81,7 +81,6 @@ public sealed class Astel : PortedRole
     }
 }
 
-/// <summary>アステルが置く星。設定の秒数で消える</summary>
 public sealed class AstelStar : PortedObject
 {
     private readonly byte ownerId;

@@ -345,7 +345,6 @@ public sealed class NiceTrapper : PortedRole
 
 }
 
-/// <summary>ナイストラッパーの罠。通知の罠と、まだ動いていない罠は本人にだけ見せる</summary>
 public sealed class TrapNetObject : PortedObject
 {
     public TrapNetObject(Vector2 position, NiceTrapperTrapType type, PlayerControl owner, bool activated)

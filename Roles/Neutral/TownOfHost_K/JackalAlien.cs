@@ -105,7 +105,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
         }
         BittenPlayers.Clear();
         stopCount = true;
-        // 時間切れ状態で会議を迎えたらはしご中でも構わずキルする
         if (AbductVictim != null && AbductTimer <= 0f)
             Kill.Force(Player, AbductVictim);
         if (MeetingKill)
@@ -128,7 +127,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             var aliveplayers = Main.AllAlivePlayerControls.OrderBy(x => x.PlayerId).ToArray();
             var deadplayers = Main.AllPlayerControls.Where(x => !x.IsAlive()).OrderBy(x => x.PlayerId).ToArray();
             var list = aliveplayers.AddRangeToArray(deadplayers);
-            // 送信するメッセージを生成
             foreach (var admin in admins)
             {
                 var entry = admin.Value;
@@ -136,7 +134,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 builder.Append(DestroyableSingleton<TranslationController>.Instance.GetString(entry.Room));
                 builder.Append(": ");
                 builder.Append(entry.TotalPlayers);
-                // 死体があったら死体の数を書く
                 if (entry.NumDeadBodies > 0)
                 {
                     builder.Append('(').Append(GetString("Deadbody"));
@@ -159,7 +156,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     public override CustomRoles TellResults(PlayerControl player) => mode == AlienMode.Tairo ? CustomRoles.Crewmate : CustomRoles.JackalAlien;
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        // 既定値
         var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
 
         if (Options.firstturnmeeting && Options.FirstTurnMeetingCantability.GetBool() && MeetingStates.FirstMeeting) return (votedForId, numVotes, doVote);
@@ -188,7 +184,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                     + RateTairo + RateMayor + RateMole + RateProgresskiller + RateNekokabocha + RateInsider
                     + RatePenguin + RateComebaker + RateNomal;
         int chance = IRandom.Instance.Next(1, Count);
-        //ランダム
         ChengeMode(chance);
     }
     #endregion
@@ -197,7 +192,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     public void OnCheckMurderAsKiller(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
-        if (mode == AlienMode.Limiter)//爆弾最優先
+        if (mode == AlienMode.Limiter)
         {
             var Targets = new List<PlayerControl>(Main.AllAlivePlayerControls);
             info.DoKill = false;
@@ -218,11 +213,10 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             }
             return;
         }
-        if (AbductVictim != null)//会議明けでのペングインを考えてこっち優先。
+        if (AbductVictim != null)
         {
             if (target != AbductVictim)
             {
-                //拉致中は拉致相手しか切れない
                 Kill.Force(Player, AbductVictim);
                 Player.ResetKillCooldown();
                 info.DoKill = false;
@@ -303,10 +297,10 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                     Utils.AllPlayerKillFlash();
             return;
         }
-        if (mode == AlienMode.TimeThief)//タイムシーフはタイムシーフモード中じゃないと会議時間を減らさない。
+        if (mode == AlienMode.TimeThief)
         {
             if (!info.IsSuicide && info.CanKill && info.DoKill)
-                Count++;//キルが成功したらカウントを1増やす。
+                Count++;
             return;
         }
         if (mode == AlienMode.Insider)
@@ -315,7 +309,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 InsiderCansee.Add(info.AttemptTarget.PlayerId);
             return;
         }
-        if (mode == AlienMode.Penguin)//拉致中処理は上でしてる。
+        if (mode == AlienMode.Penguin)
         {
             info.DoKill = false;
             PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = MyState.CanUseMovingPlatform = false;
@@ -332,9 +326,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     {
         if (mode == AlienMode.NekoKabocha)
         {
-            // 普通のキルじゃない．もしくはキルを行わない時はreturn
             if (GameStates.IsMeeting || info.IsAccident || info.IsSuicide || !info.CanKill || !info.DoKill || IsDead) return;
-            // 殺してきた人を殺し返す
             if (!GameStates.CalledMeeting && MyState.DeathReason is CustomDeathReason.Revenge) return;
             Logger.Info("ネコカボチャの仕返し", "JJAlien");
             var killer = info.AttemptKiller;
@@ -411,7 +403,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                             float Swariai = (VampireKillDelay - Spped - (timer - Spped)) / x;
                             float Sp = tmpSpeed * Swariai;
 
-                            if (VampireKillDelay - timer <= 0.5f) Sp = Main.MinSpeed;//これは残り0,5sになったら静止させてｳｸﾞｯ...ｺｺﾏﾃﾞｶｯ...ってするやつ。
+                            if (VampireKillDelay - timer <= 0.5f) Sp = Main.MinSpeed;
 
                             if (Sp >= Main.MinSpeed && Sp < tmpSpeed)
                             {
@@ -433,8 +425,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             }
             return;
         }
-        //会議でキルを通さなかった時があるため..
-        //if (modepenguin)
         {
             if (!GameStates.IsInTask) return;
             if (!stopCount)
@@ -449,10 +439,8 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 }
                 if (AbductTimer <= 0f && !Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                 {
-                    // 先にIsDeadをtrueにする(はしごチェイス封じ)
                     AbductVictim.Data.IsDead = true;
                     GameData.Instance.DirtyAllData();
-                    // ペンギン自身がはしご上にいる場合，はしごを降りてからキルする
                     if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                     {
                         var abductVictim = AbductVictim;
@@ -482,7 +470,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                         RemoveVictim();
                     }
                 }
-                // はしごの上にいるプレイヤーにはSnapToRPCが効かずホストだけ挙動が変わるため，一律でテレポートを行わない
                 else if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                 {
                     int div = 3;
@@ -537,7 +524,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             }
             else
             {
-                var puppetPos = puppet.transform.position;//puppetの位置
+                var puppetPos = puppet.transform.position;
                 Dictionary<PlayerControl, float> targetDistance = new();
                 foreach (var pc in Main.AllAlivePlayerControls.ToArray())
                 {
@@ -549,7 +536,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 }
                 if (targetDistance.Keys.Count <= 0) return;
 
-                var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();//一番値が小さい
+                var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();
                 var target = min.Key;
                 var KillRange = NormalGameOptionsV12.KillDistances[Mathf.Clamp(Main.NormalOptions.KillDistance, 0, 2)];
                 if (min.Value <= KillRange && puppet.CanMove && target.CanMove)
@@ -682,7 +669,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 {
                     _ = new LateTask(() =>
                     {
-                        // 演出待ちの間に相手・自分が死んだ時や会議が始まった時はキルしない(死んでいる人の二重キル防止)
                         if (target == null || !target.IsAlive() || target.Data == null || target.Data.IsDead) return;
                         if (!user.IsAlive() || !GameStates.IsInTask || GameStates.CalledMeeting) return;
                         target.SetRealKiller(user);
@@ -702,7 +688,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 return !OptionKillAnimation.GetBool();
             }
         }
-        if (mode == AlienMode.Mole)//モグラ
+        if (mode == AlienMode.Mole)
         {
             After(() =>
             {
@@ -964,7 +950,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             Logger.Info("Alienはカムバッカーになりました。", "JAlien");
             mode = AlienMode.Comebacker;
         }
-        else//どれにもあてはまらないならとりあえずノーマル
+        else
         {
             Logger.Info("ｴｰﾘｱﾝﾜﾀｼｴｰﾘｱﾝ", "JAlien");
             mode = AlienMode.Normal;
@@ -1014,7 +1000,6 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     }
     #region  Options
     public static HashSet<JackalAlien> Aliens = new();
-    //ヴァンパイア
     static OptionItem OptionModeVampire;
     static OptionItem OptionVampireKillDelay;
     static OptionItem SpeedDown;
@@ -1024,30 +1009,24 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     static float tmpSpeed;
     static float VampireKillDelay;
     static int RateVampire;
-    //イビルハッカー
     static OptionItem OptionModeEvilHacker;
     static int RateEvilHacker;
     static Dictionary<byte, string> NameAddmin = new();
-    //リミッター
     static OptionItem OptionModeLimiter;
     static OptionItem Optionblastrange;
     static int RateLimiter;
     static float Limiterblastrange;
-    //ノーマル
     static OptionItem OptionModeNomal;
     static int RateNomal;
-    //パペッティア
     static OptionItem PuppetCool;
     static Dictionary<byte, float> PuppetCooltime = new(15);
     static Dictionary<byte, JackalAlien> Puppets = new(15);
     static OptionItem OptionModePuppeteer;
     static int RatePuppeteer;
-    //リモートキラー
     static OptionItem OptionModeRemotekiller;
     public static OptionItem OptionKillAnimation;
     static int RateRemotekiller;
     byte Remotekillertarget;
-    //ステルス
     static OptionItem OptionModeStealth;
     static int RateStealth;
     static OptionItem OptionStealthDarkenDuration;
@@ -1055,12 +1034,10 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     float darkenTimer;
     PlayerControl[] darkenedPlayers;
     SystemTypes? darkenedRoom = null;
-    //ノーティファー
     static OptionItem OptionModeNotifier;
     static OptionItem OptionNotifierProbability;
     static int RateNotifier;
     static int NotifierCance;
-    //タイムシーフ
     static OptionItem OptionModeTimeThief;
     static OptionItem OptionTimeThiefDecreaseMeetingTime;
     static int RateTimeThief;
@@ -1069,27 +1046,22 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     static bool TimeThiefReturnStolenTimeUponDeath;
     public bool RevertOnDie => TimeThiefReturnStolenTimeUponDeath;
     static int Count;
-    //大狼
     static OptionItem OptionModeTairo;
     static OptionItem OptionTairoDeathReason;
     static int RateTairo;
     public static bool TairoDeathReason;
-    //メイヤー
     static OptionItem OptionModeMayor;
     static OptionItem OptionAdditionalVote;
     static int RateMayor;
     static int AdditionalVote;
-    //モグラ
     static OptionItem OptionModeMole;
     static int RateMole;
-    //プログレスキラー
     static OptionItem OptionModeProgresskiller;
     static OptionItem OptionProgressKillerMadseen;
     static OptionItem OptionProgressWorkhorseseen;
     static int RateProgresskiller;
     static bool ProgressKillerMadseen;
     public static bool ProgressWorkhorseseen;
-    //ネコカボチャ
     static OptionItem OptionModeNekokabocha;
     static BooleanOptionItem optionImpostorsGetRevenged;
     static BooleanOptionItem optionMadmatesGetRevenged;
@@ -1101,11 +1073,9 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     static bool NeutralsGetRevenged;
     static bool revengeOnExile;
     bool IsDead;
-    //インサイダー
     static OptionItem OptionModeInsider;
     List<byte> InsiderCansee = new();
     static int RateInsider;
-    //ペンギン
     static OptionItem OptionModePenguin;
     static OptionItem OptionAbductTimerLimit;
     static OptionItem OptionMeetingKill;
@@ -1116,16 +1086,13 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     bool stopCount;
     bool MeetingKill;
 
-    //カムバッカー
     static OptionItem OptionModeComebaker;
     static int RateComebaker;
     private Vector2 Tp;
 
-    //秘匿設定
     static OptionItem FirstAbility;
     static OptionItem OptionAlienHideAbility;
     static bool AlienHideAbility;
-    /* JackalOption*/
     public static OptionItem OptionKillCooldown;
     private static OptionItem OptionCooldown;
     public static OptionItem OptionCanUseSabotage;
@@ -1160,7 +1127,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
         AlienCPenguin, PenguinAbductTimerLimit, PenguinMeetingKill,
         AlienCComebacker
     }
-    static void SetupOptionItem()//NowMax : 52
+    static void SetupOptionItem()
     {
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 30f, false)
                 .SetValueFormat(OptionFormat.Seconds);

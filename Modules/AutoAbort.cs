@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 試合中に生きていた人が設定の人数だけ切断したら、自動で廃村にする。
-/// 切断が続いて遊べなくなった部屋を、ホストが操作しなくても片付けるため。
-/// </summary>
 public static class AutoAbort
 {
     public static OptionItem Enabled;
@@ -27,7 +23,6 @@ public static class AutoAbort
     [GameModuleInitializer]
     public static void Initialize() => disconnectedAlive = 0;
 
-    /// <summary>試合中に、生きていた人が切断した時に呼ぶ (ホストだけ)。</summary>
     public static void OnAliveDisconnected()
     {
         if (!AmongUsClient.Instance.AmHost || !Enabled.GetBool()) return;

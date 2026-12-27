@@ -8,13 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 運営からのお知らせ。運営が Discord の bot との DM で /notice send を打つと、報告の鯖 (GET /notice) に載り、
-/// TOHL を入れている人 (ホストでなくても) が数分のうちに引いて、自分の画面に出す。
-/// ・メニューの画面では小窓、部屋の中ではチャット欄 (自分にだけ見える) に出す
-/// ・同じお知らせは 1 回だけ (見た印は TOHL_DATA/notice_seen.txt に覚えるので、起動し直しても二度は出ない)
-/// ・期限の過ぎたお知らせは出さない
-/// </summary>
 public static class ServerNotice
 {
     private const string Tag = "ServerNotice";
@@ -25,7 +18,6 @@ public static class ServerNotice
 
     static float nextPoll = 5f;
     static bool fetching;
-    /// <summary>引いたが、まだ出していないお知らせ (別のスレッドから入れる)</summary>
     static volatile string pendingId, pendingText;
     static string seenId;
 
@@ -74,7 +66,6 @@ public static class ServerNotice
         finally { fetching = false; }
     }
 
-    /// <summary>毎フレーム (メニューでも部屋の中でも) 呼ぶ</summary>
     static void Tick(bool inMenu)
     {
         Addons.Poll();
@@ -96,8 +87,6 @@ public static class ServerNotice
         }
         else
         {
-            // 部屋の中: 自分のチャット欄にだけ足す。欄が隠れている間 (試合中など) は出せるまで待つ
-            // (HostNote に溜めると、出す前に部屋を出た時に捨てられ、見た印だけが残る)
             if (PlayerControl.LocalPlayer == null || !HudManager.InstanceExists || HudManager.Instance.Chat == null
                 || !HudManager.Instance.Chat.gameObject.activeInHierarchy) return;
             HostNote.Post(body);

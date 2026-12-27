@@ -12,7 +12,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.AddOns.Hamo;
 
-/// <summary>ほかのインポスターと互いに仲間だと分からない</summary>
 public sealed class OneWolfAddOn : HamoAddOn
 {
     private enum Mode { NoChange, Guard, Remove, GuardAndRemove }
@@ -29,7 +28,6 @@ public sealed class OneWolfAddOn : HamoAddOn
     }
     protected override void OnGiven(byte playerId) => CustomRoleManager.AddKillGuard(5, Guard);
 
-    /// <summary>この 2 人は、インポスター同士でも仲間として見えないか</summary>
     public bool Separates(PlayerControl a, PlayerControl b)
         => InUse && a != null && b != null && a.PlayerId != b.PlayerId && (Has(a) || Has(b));
 
@@ -89,7 +87,6 @@ public sealed class SlowStarterAddOn : HamoAddOn
     }
 }
 
-/// <summary>名前の色で、クルーだと全員に分かる</summary>
 public sealed class SymbolAddOn : HamoAddOn
 {
     private const string NameColor = "#ffe066";
@@ -105,7 +102,6 @@ public sealed class SymbolAddOn : HamoAddOn
     private string ColorOf(PlayerControl seer, PlayerControl seen, string color) => Has(seen) && seer.PlayerId != seen.PlayerId ? NameColor : color;
 }
 
-/// <summary>人が減って最後に残ったクルーに付き、しばらくキルを 1 度守る</summary>
 public sealed class LastCrewmateAddOn : HamoAddOn
 {
     private OptionItem optionAlive, optionTurns;
@@ -140,7 +136,6 @@ public sealed class LastCrewmateAddOn : HamoAddOn
     }
 }
 
-/// <summary>死ぬと、次の会議で別のクルーへ移る</summary>
 public sealed class InheritanceAddOn : HamoAddOn
 {
     private OptionItem optionKill, optionExile, optionNotify, optionVisible;
@@ -162,7 +157,6 @@ public sealed class InheritanceAddOn : HamoAddOn
         CustomRoleManager.EveryoneNeedsSeenNamesOthers.Add(AllSee);
     }
     private bool AllSee() => optionVisible.GetBool();
-    // 自分の印は属性の表示で付くので、他の人の分だけ
     private string Mark(PlayerControl seer, PlayerControl seen, bool isMeeting)
         => optionVisible.GetBool() && seen != null && seen.PlayerId != seer.PlayerId && Has(seen) ? Colored("I") : "";
     public override void OnMeetingStart()
@@ -182,7 +176,6 @@ public sealed class InheritanceAddOn : HamoAddOn
     }
 }
 
-/// <summary>自分以外のクルーがいなくなると勝つクルー。クルー陣営の勝ちには入らない</summary>
 public sealed class MurderAddOn : HamoAddOn
 {
     private OptionItem optionAlive, optionReflect, optionTask;
@@ -216,7 +209,6 @@ public sealed class MurderAddOn : HamoAddOn
     }
 }
 
-/// <summary>クルーが減ると 1 人に付くゲッサー。決めた数を当てないと勝てない</summary>
 public sealed class BetrayGuesserAddOn : HamoAddOn
 {
     private OptionItem optionWinDead, optionExile, optionDeath, optionGuess, optionChance, optionNeed;
@@ -256,7 +248,6 @@ public sealed class BetrayGuesserAddOn : HamoAddOn
             else died++;
         }
         if (!(optionExile.GetInt() > 0 && exiled >= optionExile.GetInt()) && !(optionDeath.GetInt() > 0 && died >= optionDeath.GetInt())) return;
-        // 条件を満たした時に 1 回だけ引く
         tried = true;
         if (IRandom.Instance.Next(100) >= optionChance.GetInt()) return;
         var list = Main.AllAlivePlayerControls.Where(pc => pc.Is(CustomRoleTypes.Crewmate) && !pc.Is(CustomRoles.King) && !pc.Is(CustomRoles.Walkure) && !pc.Is(CustomRoles.Guesser)).ToList();
@@ -275,7 +266,6 @@ public sealed class BetrayGuesserAddOn : HamoAddOn
     }
 }
 
-/// <summary>第三陣営が 1 人だけになると付く</summary>
 public sealed class LastNeutralAddOn : HamoAddOn
 {
     private OptionItem optionCooldownMode, optionCooldown, optionOpportunist, optionCrewWin, optionTaskWin, optionPowerful;
@@ -330,7 +320,6 @@ public sealed class LastNeutralAddOn : HamoAddOn
     }
 }
 
-/// <summary>途中の会議の後に付き、クルー以外の陣営が勝つと勝つ</summary>
 public sealed class AmanojakuAddOn : HamoAddOn
 {
     private OptionItem optionDay, optionSurvive, optionLights, optionComms;
@@ -343,7 +332,6 @@ public sealed class AmanojakuAddOn : HamoAddOn
         optionSurvive = Bool("AmanojakuSurvivetoWin", true);
         optionLights = Bool("MadmateCanFixLightsOut", true);
         optionComms = Bool("MadmateCanFixComms", true);
-        // 選んだ陣営が勝った時だけ勝つ。オンの役職の分だけ画面に出す
         AddWinner(CustomWinner.Impostor, CustomRoles.Impostor, null);
         foreach (var role in SoloWinOption.AllData.Keys.OrderBy(r => (int)r))
             if (role.IsNeutral()) AddWinner((CustomWinner)role, role, () => role.IsEnable());
@@ -385,7 +373,6 @@ public sealed class AmanojakuAddOn : HamoAddOn
     }
 }
 
-/// <summary>選んだ第三陣営が手を組み、誰かが勝つと全員が勝つ</summary>
 public sealed class FactionAddOn : HamoAddOn
 {
     private OptionItem optionSees, optionNoKill;
@@ -434,7 +421,6 @@ public sealed class FactionAddOn : HamoAddOn
     }
 }
 
-/// <summary>双子・三つ子。互いに相手が分かり、設定で一緒に死んだり勝ったりする</summary>
 public sealed class SiblingsAddOn : HamoAddOn
 {
     private readonly int size;
@@ -492,7 +478,6 @@ public sealed class SiblingsAddOn : HamoAddOn
         if (groups.Count == 0 || !AmongUsClient.Instance.AmHost || !optionFollow.GetBool() || !GameStates.IsInGame) return;
         foreach (var group in groups.ToArray())
         {
-            // 双子は片方が、三つ子は 2 人が死んだら、残った 1 人が後を追う
             var fallen = group.Where(id => !Utils.GetPlayerById(id).IsAlive()).ToList();
             if (fallen.Count < size - 1 || !followed.Add(group)) continue;
             var dead = Utils.GetPlayerById(fallen[^1]);

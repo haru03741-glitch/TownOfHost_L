@@ -6,27 +6,16 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// ドアのサボタージュを使えない人に、ドアのボタンを押させない (ホストのみ)。
-/// ドアを閉める RPC には送り主が無く、届いてから止められないので、本人の画面でだけボタンを待ち時間中にする。
-/// </summary>
-/// <remarks>
-/// - ポーラス以降 (DoorsSystemType) は、部屋ごとの待ち時間を状態と一緒に送れる。全員への送りで戻るので送り直す。
-/// - スケルド (AutoDoorsSystemType) の待ち時間は客の手元にしか無く、ドアが閉まると 30 秒になる。
-///   「閉」と「開」を 1 つのパケットで送る。ドアの動きと音が出るので、その部屋のドアが全部、本人から見えない距離の時だけ送る。
-/// </remarks>
 public static class DoorButtonLock
 {
     const float CooldownSeconds = 30f;
     const float RefreshInterval = 15f;
     const float TickInterval = 0.5f;
-    // 画面に映る範囲 (中心から) に、ドアの大きさの分を足した物
     const float SightX = 8f;
     const float SightY = 5f;
 
     static float nextTick;
     static bool overwritten;
-    // ポーラス以降は人ごと、スケルドは人と部屋ごとの、次に送る時刻
     static readonly Dictionary<(byte, SystemTypes), float> nextSend = new();
 
     static void Reset()
@@ -36,7 +25,6 @@ public static class DoorButtonLock
         nextSend.Clear();
     }
 
-    /// <summary>この人の画面で、ドアのボタンを待ち時間中にしているか (ドアの状態を送る所が、待ち時間を合わせるのに使う)</summary>
     public static bool Locks(PlayerControl pc) => Minimum.BlocksSabotage(pc) && pc.IsAlive();
 
     static void Update()
@@ -77,7 +65,6 @@ public static class DoorButtonLock
             if (door == null) continue;
             if (!rooms.TryGetValue(door.Room, out var list)) rooms[door.Room] = list = new();
             list.Add(i);
-            // 閉まっているドアと、見える距離のドアには触らない
             if (!door.IsOpen || PersonalDoors.IsClosedFor(pc.PlayerId, i)
                 || (Mathf.Abs(pos.x - door.transform.position.x) < SightX && Mathf.Abs(pos.y - door.transform.position.y) < SightY)) skip.Add(door.Room);
         }
@@ -123,7 +110,6 @@ public static class DoorButtonLock
         public static void Postfix() => Reset();
     }
 
-    // 全員へドアの状態を送ると、本人の画面の待ち時間が本物に戻る
     [HarmonyPatch(typeof(DoorsSystemType), nameof(DoorsSystemType.Serialize))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class SerializePatch
@@ -147,7 +133,6 @@ public static class DoorButtonLock
         }
     }
 
-    // ホスト自身の操作は、手元で止める
     [HarmonyPatch(typeof(MapRoom), nameof(MapRoom.SabotageDoors))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class LocalPatch

@@ -185,7 +185,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
     void ApplyModeDesync(bool toBeamMode)
     {
         if (!Player.IsAlive()) return;
-        // ビームモードの間は本人の画面で本人が Phantom (インポスター側) になるので、本人の画面でキル系の役職に見える人を科学者に見せる
         if (toBeamMode) killerMask.Hide(Player, includeHost: true);
         RoleView.SendIfChanged(Player, Player, toBeamMode ? RoleTypes.Phantom : RoleTypes.Engineer);
         if (!toBeamMode) killerMask.Restore(Player);
@@ -204,8 +203,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         if (nowcool > 0f) return;
         if (!IsBeamUnlocked) return;
 
-        // 背中側に壁がある時は、その場で壁へ向き直ってもホストに届かないので、動いて向きを決めてからためる
-        // 壁が無くても、遅れて届く振り向きの動きを待ってからためる (すぐ向きを決めると逆へ撃つことがあった)
         if (beam?.Busy == true) return;
         if (beam != null)
         {
@@ -231,12 +228,10 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         Utils.NotifyRoles(ForceLoop: true);
     }
 
-    /// <summary>撃つたび・状態を戻すたびに進める。会議で戻した後に、前の発射の後処理 (当たらなかった時の自爆など) を走らせない</summary>
     int fireGeneration;
 
     void ResetBeamState()
     {
-        // 撃っている途中の後処理 (LateTask) を捨てる
         fireGeneration++;
         hits.Cancel();
         IsCharging = false;
@@ -311,7 +306,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         {
             chargeTimer += Time.fixedDeltaTime;
             beam?.Charging(ChargeTime - chargeTimer);
-            // ★が客の画面に出るまで (会議明けの待ちなど) は撃たない。見えないビームで倒さないため
             if (chargeTimer >= ChargeTime && (beam?.Ready ?? true)) FireBeam();
         }
     }
@@ -337,7 +331,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         ApplyBeamHit();
 
         var generation = ++fireGeneration;
-        // 片付けの間に役職が外れると Player は空になるので、番号を控えておく
         var firerId = Player.PlayerId;
         // 撃ち終わりの片付けなので役職が外れても走らせる
         _ = new LateTask(() =>
@@ -394,7 +387,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         var myPos = Player.GetTruePosition();
         Vector2 dir = facingLeft ? Vector2.left : Vector2.right;
 
-        // キルの判定で相手が死ぬと生存者の一覧が変わるので、写しを回す
         foreach (var target in Main.AllAlivePlayerControls.ToArray())
         {
             if (!Player.IsAlive()) break;
@@ -486,7 +478,6 @@ public sealed class SheriffHadouHo : RoleBase, IUsePhantomButton, IUsePetButton
         return "";
     }
 
-    // ビームのモードの外では能力ボタンが通気孔なので、弾数はビームのモードの間だけ出す
     public override int? UsesRemaining => IsBeamUnlocked && beamMode ? ShotLimit : null;
     public override string GetProgressText(bool comms = false)
     {

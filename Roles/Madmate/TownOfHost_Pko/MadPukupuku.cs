@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Madmate;
 
-/// <summary>追放された後にタスクを全部終えると、自分に投票した人を道連れにする</summary>
 public sealed class MadPukupuku : PortedRole, IKillFlashSeeable, IDeathReasonSeeable, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -92,7 +91,6 @@ public sealed class MadPukupuku : PortedRole, IKillFlashSeeable, IDeathReasonSee
                 foreach (var id in ids) Utils.SendMessage(string.Format(GetString("MadPukuPukuNotifyText"), Player.ColoredName()), id);
             }, 1f, "MadPukupuku.Notify");
         }
-        // 生きている間に全部終えていた時は、追放された後にもう一度やり直す
         if (IsTaskFinished) After(() => Player.GiveNewTasks(), 2f, "MadPukupuku.TasksAfterExile");
     }
 
@@ -112,7 +110,6 @@ public sealed class MadPukupuku : PortedRole, IKillFlashSeeable, IDeathReasonSee
     static bool IsTarget(byte id) => Utils.GetPlayerById(id) is { } pc && pc.IsAlive() && (!pc.Is(CustomRoleTypes.Impostor) || OptionRevengeImpostor.GetBool());
     void Revenge()
     {
-        // 会議の間に終えた分は、会議が終わってから
         if (GameStates.IsMeeting || GameStates.ExiledAnimate || GameStates.CalledMeeting)
         {
             After(Revenge, 1f);
@@ -123,7 +120,6 @@ public sealed class MadPukupuku : PortedRole, IKillFlashSeeable, IDeathReasonSee
         {
             if (rest <= 0) break;
             var pc = Utils.GetPlayerById(id);
-            // 死んだ人が起こす死なので、キルの判定 (生きているキラーだけが通る) は通さない
             PlayerState.GetByPlayerId(id).DeathReason = CustomDeathReason.Poisoned;
             pc.SetRealKiller(Player);
             Kill.Suicide(pc);
@@ -135,7 +131,6 @@ public sealed class MadPukupuku : PortedRole, IKillFlashSeeable, IDeathReasonSee
         After(() => Player.GiveNewTasks(), 0.3f, "MadPukupuku.NewTasks");
     }
 
-    // 追放した人には、設定で正体が分かる
     protected override void RoleNameAsSeen(PlayerControl seer, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
         if (seer.PlayerId == Player.PlayerId || !exiled || !OptionNotify.GetBool() || !voters.Contains(seer.PlayerId)) return;

@@ -13,12 +13,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 部屋の設定を短くして渡す。
-/// ・コードをコピー: 長いコードを鯖に預けて、短いコード (TOHL-XXXX-XXXX) をもらう。最後に使ってから 1 年残る。鯖につながらなければ長いコードのまま
-/// ・番号: 「番号を作る」で設定のコードを鯖に預けて番号をもらい (7 日で消える・同じ設定なら同じ番号)、
-/// 友達はその番号を入れて読み込む。鯖の側は tools/ReportRelay の /share
-/// </summary>
 public static class SettingShare
 {
     private const string Tag = "SettingShare";
@@ -26,14 +20,12 @@ public static class SettingShare
     private static readonly ConcurrentQueue<Action> mainQueue = new();
     private static bool busy;
 #if DEBUG
-    /// <summary>試験用: 本物のクリップボードの代わりに使う (DevBridge の clip)</summary>
     internal static string DebugClipboard;
     internal static string Clipboard { get => DebugClipboard ?? GUIUtility.systemCopyBuffer; set { if (DebugClipboard != null) DebugClipboard = value; else GUIUtility.systemCopyBuffer = value; } }
 #else
     internal static string Clipboard { get => GUIUtility.systemCopyBuffer; set => GUIUtility.systemCopyBuffer = value; }
 #endif
 
-    /// <summary>打たれた文字が番号なら 6 桁の数字にする (全角・空白・- は直す)。番号でなければ null</summary>
     public static string NumberOf(string s)
     {
         if (string.IsNullOrWhiteSpace(s) || s.Length > 20) return null;
@@ -47,11 +39,9 @@ public static class SettingShare
         return sb.Length == 6 ? sb.ToString() : null;
     }
 
-    // Discord などの文の中に混ざっていても見つける
     private static readonly Regex ShortCode = new(@"TOHL-([2-9A-HJ-NP-Z]{4})-?([2-9A-HJ-NP-Z]{4})(?![A-Z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex LongCode = new(@"TOHL[12]\.[\w\-]{8,}", RegexOptions.CultureInvariant);
 
-    // 鯖に聞く時の形 (c=短いコード・n=番号)。どちらでもなければ null
     private static string QueryOf(string s)
     {
         if (string.IsNullOrEmpty(s) || s.Length > 4000) return null;
@@ -61,15 +51,12 @@ public static class SettingShare
 
     private static readonly System.Collections.Generic.Dictionary<string, string> made = new();
 
-    /// <summary>コードをコピーする。まず長いコードを入れておき、鯖から短いコードが来たら入れ替える。今出す文を返す</summary>
-    /// <param name="preset">保存してあるプリセットのコードなら、その名前</param>
     public static string Copy(string code, string preset, Action<string> later)
     {
         Clipboard = code;
         string Long() => (preset == null ? string.Format(GetString("SettingCode.Copied"), code.Length) : string.Format(GetString("SettingCode.CopiedPreset"), preset, code.Length)) + (code.Length > 1900 ? " " + GetString("SettingShare.TooLong") : "");
         string Short(string s)
         {
-            // 待っている間に、ほかの物をコピーしていたら触らない
             if (Clipboard == code) Clipboard = s;
             return string.Format(GetString(s.Length > 7 ? "SettingShare.Copied" : "SettingShare.CopiedNumber"), s);
         }
@@ -85,7 +72,6 @@ public static class SettingShare
                 using var content = new StringContent(body, Encoding.UTF8, "application/json");
                 using var res = await http.PostAsync(BugReport.RelayUrl + "/share", content).ConfigureAwait(false);
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
-                // 前の版の鯖は、短いコードの代わりに 7 日で消える番号を返す
                 if (res.IsSuccessStatusCode)
                     got = doc.RootElement.TryGetProperty("id", out var id) && ShortCode.IsMatch("TOHL-" + id.GetString()) ? $"TOHL-{id.GetString()[..4]}-{id.GetString()[4..]}" : NumberOf(doc.RootElement.GetProperty("num").GetString());
             }
@@ -101,7 +87,6 @@ public static class SettingShare
         return GetString("SettingShare.Shortening");
     }
 
-    /// <summary>コピーしてある文から設定のコードを取り出して then に渡す。短いコードと番号は鯖に聞くので、その時の文は later へ来る</summary>
     public static string Resolve(string copied, Func<string, string> then, Action<string> later)
     {
         copied = copied?.Trim() ?? "";
@@ -109,7 +94,6 @@ public static class SettingShare
         return Fetch(query, code => later(then(code)), later) ?? GetString("SettingShare.Loading");
     }
 
-    // 鯖からコードを取る。始められなければその訳を返す
     private static string Fetch(string query, Action<string> got, Action<string> fail)
     {
         if (!BugReport.SendsToDeveloper) return GetString("SettingShare.NoServer");
@@ -138,7 +122,6 @@ public static class SettingShare
 
     private static string Pretty(string num) => num[..3] + " " + num[3..];
 
-    /// <summary>今の設定の番号を作る。done には知らせの文と番号 (作れなければ null)</summary>
     public static void Make(Action<string, string> done)
     {
         if (!BugReport.SendsToDeveloper) { done(GetString("SettingShare.NoServer"), null); return; }
@@ -170,8 +153,6 @@ public static class SettingShare
         });
     }
 
-    /// <summary>番号か短いコードの設定を読み込む (ロビーのホストだけ)。前の設定は SettingRewind.Undo で戻せる</summary>
-    /// <param name="popup">足りないパックを入れるかを、小窓で聞く (そうでなければチャットで答えてもらう)</param>
     public static void Load(string text, Action<string> done, bool popup)
     {
         if (!SettingsPages.HostCanEdit()) { done(GetString("PresetPage.OnlyHost")); return; }
@@ -200,7 +181,6 @@ public static class SettingShare
         _ => "SettingShare.ServerError",
     });
 
-    /// <summary>/share: 今の設定の番号を作る。/share 123456: その番号の設定を読み込む。/share undo: 読み込む前に戻す</summary>
     public static void Command(ChatCommandContext c)
     {
         var word = string.Concat(c.Args.Skip(1));
@@ -210,7 +190,6 @@ public static class SettingShare
         else Make((msg, _) => HostNote.Post(msg));
     }
 
-    // 通信の続きはワーカーのスレッドなので、ゲームの物に触る所はここで動かす
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class UpdatePatch

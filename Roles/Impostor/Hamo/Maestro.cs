@@ -6,13 +6,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// ===== マエストロ (Maestro) =====
-// カラーコード: #FF1919
-// イントロ：【その死に様すら糧にして】
-// 陣営：インポスター / 置き換え：インポスター
-//
-// セルフ通報をする度にキルクールが減少するインポスター。
-// キルクール減少は、設定値(下限)に到達するまで累積し続ける。
 public sealed class Maestro : RoleBase, IImpostor
 {
     // 役職の元: TownOfHost-hamo
@@ -53,7 +46,6 @@ public sealed class Maestro : RoleBase, IImpostor
     private readonly float reductionPerSelfReport;
     private readonly float minKillCooldown;
 
-    // 累積された減少分を反映した、現在有効なキルクール秒数
     private float currentKillCooldown;
 
     static void SetupOptionItem()
@@ -73,7 +65,6 @@ public sealed class Maestro : RoleBase, IImpostor
     {
         if (!Is(reporter) || target is null) return;
 
-        // 自分がキルした死体を、自分自身で通報した場合のみ「セルフ通報」とみなす。
         var realKiller = target.Object?.GetRealKiller();
         if (realKiller == null || realKiller.PlayerId != Player.PlayerId) return;
 
@@ -88,16 +79,10 @@ public sealed class Maestro : RoleBase, IImpostor
             string.Format(GetString("MaestroCooldownReducedLog"), Player.ColoredName(), currentKillCooldown));
     }
 
-    // IKiller.CalculateKillCooldown()のデフォルト実装(Options.DefaultKillCooldownを返すだけ)
-    // のままだと、セルフ通報で減らしたcurrentKillCooldownの値がキルボタンの実際の
-    // クールダウン計算に反映されない(見た目のメッセージだけ変わって実質何も変わらない)
-    // 不具合があったため、明示的にオーバーライドする。
     public float CalculateKillCooldown() => currentKillCooldown;
 
     public override void ApplyGameOptions(IGameOptions opt)
     {
-        // ゲーム開始時点のキルクールにも、baseKillCooldownの設定値を反映する
-        // (未オーバーライドのままだとバニラのデフォルトキルクールで開始されてしまう)。
         AURoleOptions.KillCooldown = currentKillCooldown;
     }
 

@@ -6,16 +6,9 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.Modules.Streaming;
 
-/// <summary>
-/// 画面の左下の「観客席」。2 段のひな壇に、コメントした視聴者がクルー (色と帽子はチャンネルごとに決まる) として座る。
-/// コメントするとその子が跳ねて頭の上に吹き出しが出る。吹き出しは新しい物ほど頭のすぐ上に積み、古い物は上へ押し上げて消す。
-/// 干渉のコマンドの吹き出しは干渉の色で縁取り、実際に発動するとその子が大きく跳ねて一回転し、光る。
-/// 席を譲った子は右へ歩いて去る。絵はすべて HUD のカメラに置く (IMGUI は使わない)。
-/// </summary>
 /// <remarks>観客席の作り (席の並び・入場と退場・仕草・跳ね・光り方の数値) は End K not (waffle-ful/Aeterna-End-K-not Modules/YouTubeChat/AudienceSeats.cs) を元にした。</remarks>
 sealed class AudienceSeats
 {
-    // 前列 5 席・後列 4 席 (後列は前列の間に半席ずらして座る)
     const int FrontSeats = 5;
     const int MaxSeats = 9;
     const float Step = 74f;
@@ -31,7 +24,6 @@ sealed class AudienceSeats
     const float StepsPerSecond = 4.5f;
     const float SpinSeconds = 0.55f;
     const float PicoGap = 0.12f;
-    /// <summary>PoolablePlayer を大きさ 1 で置いた時の、帽子を除いた体の高さ (本編の単位)</summary>
     const float CrewUnitHeight = 1.6f;
 
     enum Fidget : byte { None, LookAround, Hop, Lean, Wiggle }
@@ -48,7 +40,6 @@ sealed class AudienceSeats
         public float BubbleStart = -10f;
         public float GlowStart = -10f;
         public Color Glow;
-        // 絵 (毎フレーム触るので Transform と出し入れの状態は手元に持つ。壊れたかは台 1 つで見る)
         public PoolablePlayer Crew;
         public Transform Tf;
         public SpriteRenderer GlowSr;
@@ -60,7 +51,6 @@ sealed class AudienceSeats
         public float SpinStart = -10f;
         public float RetrySpawnAt;
         public int BubbleSerial;
-        /// <summary>出している吹き出し (出していなければ null) と、その高さ (押し上げを滑らかにするため人ごとに持つ)</summary>
         public Bubble Bubble;
         public float BubbleY;
         public bool HasBubbleY;
@@ -73,7 +63,6 @@ sealed class AudienceSeats
         public float X, Y, Z, K, Start;
     }
 
-    /// <summary>吹き出し 1 つぶんの絵 (使い回す)</summary>
     sealed class Bubble
     {
         public GameObject Root;
@@ -103,23 +92,18 @@ sealed class AudienceSeats
     Transform root;
 
     public float BenchWidth => (FrontSeats * Step + 30f) * s;
-    /// <summary>台の下端 (前の札の下端)</summary>
     public float Bottom => floor - 53f * s;
     public float Top => floor + RowLift * s + CrewHeight + 8f * s;
     float CrewHeight => 64f * s;
     float NameH => 20f * s;
 
-    /// <summary>前の札の範囲 (画面の画素・下から)。押すと板を畳む</summary>
     public Area SignRect => new(left + BenchWidth * 0.5f - 62f * s, floor - 51f * s, 124f * s, 30f * s);
-
-    // ===== コメントを受ける =====
 
     public void OnArrived(StreamHub.Entry e, float now)
     {
         var seat = Find(e.Id);
         if (seat == null)
         {
-            // 空席 (前列から)、無ければ一番長くコメントしていない人の席を譲ってもらう
             var pick = -1;
             for (var i = 0; i < MaxSeats; i++)
             {
@@ -128,7 +112,6 @@ sealed class AudienceSeats
             }
             if (seats[pick] != null) StartLeaving(seats[pick], pick, now);
             seat = seats[pick] = new Seat { Id = e.Id, Look = e.Look };
-            // 台の左端の外から自分の席まで歩いてくる (同時に何人も来たら 0.35 秒ずつ間を空ける)
             seat.WalkFrom = -40f * s - (SeatX(pick) - left);
             seat.WalkStart = Fx.Max(now, nextWalkSlot);
             nextWalkSlot = seat.WalkStart + 0.35f;
@@ -142,14 +125,12 @@ sealed class AudienceSeats
         seat.IsCommand = e.Accent.a > 0f;
         seat.Accent = seat.IsCommand ? e.Accent : Fx.Rgba(0.10f, 0.10f, 0.12f);
         seat.BubbleSerial = e.Serial;
-        // 吹き出しは席に着いてから出す (歩いている子について横に動かさない)
         seat.BubbleStart = Fx.Max(now, seat.WalkStart + seat.WalkSeconds);
         seat.LastActive = now;
         seat.HopStart = now;
         seat.HopHeight = seat.IsPaid ? 24f : 14f;
         if (seat.IsPaid) { seat.GlowStart = now; seat.Glow = Fx.Rgba(1f, 0.83f, 0.25f); }
 
-        // 来た合図の「ピコッ」。立て続けに来ても間を空ける。コマンドは少し低く
         if (StreamHub.Sound.Value && now - lastPico >= PicoGap)
         {
             lastPico = now;
@@ -177,8 +158,6 @@ sealed class AudienceSeats
     }
 
     static string Trim(string str, int max) => str.Length <= max ? str : str[..(max - 1)] + "…";
-
-    // ===== 席の並び (画面の画素・下から) =====
 
     float SeatX(int i) => i < FrontSeats
         ? left + (15f + Step * 0.5f + i * Step) * s
@@ -225,7 +204,6 @@ sealed class AudienceSeats
         seat.NextFidget = now + seat.FidgetSeconds + Fx.Range(2.5f, 6f);
     }
 
-    // 傾き (度)。歩いている間は左右に揺れ、仕草で傾き、発動した時は一回転する
     static float CrewTilt(Seat seat, float now)
     {
         var w = now - seat.WalkStart;
@@ -236,7 +214,6 @@ sealed class AudienceSeats
         if (f >= 1f) return 0f;
         return seat.Fidget switch
         {
-            // 傾けて少し止まり、戻す
             Fidget.Lean => seat.LeanDir * 9f * Fx.Sin(Fx.Min(f * 3f, 1f) * Fx.PI * 0.5f) * (f > 0.75f ? (1f - f) * 4f : 1f),
             Fidget.Wiggle => Fx.Sin(f * Fx.PI * 6f) * 8f * (1f - f),
             _ => 0f,
@@ -270,9 +247,6 @@ sealed class AudienceSeats
         DestroySeatObjects(old);
     }
 
-    // ===== 絵 =====
-
-    /// <summary>毎フレーム。大きさと置き場所を受け取り、台・クルー・吹き出しを動かす</summary>
     public void Update(HudSpace space, float scale, float benchLeft, float benchFloor, float now)
     {
         root = space.Root.transform;
@@ -280,7 +254,6 @@ sealed class AudienceSeats
         left = benchLeft;
         floor = benchFloor;
 
-        // HUD ごと作り直されると絵も消えるので、参照を捨てる
         if (stand == null && builtScale > 0f)
         {
             builtScale = -1f;
@@ -308,7 +281,6 @@ sealed class AudienceSeats
             var tf = seat.Tf;
             tf.localPosition = space.Px(cx, cy, z);
             tf.localRotation = Fx.RotZ(CrewTilt(seat, now));
-            // ゆっくりした呼吸で縦にわずかに伸び縮みする。入場の順番待ちの間は見せない
             var breath = 1f + 0.025f * Fx.Sin(now * 2.2f + seat.Look.Phase);
             var k = now < seat.WalkStart ? 0f : CrewHeight / CrewUnitHeight;
             tf.localScale = Fx.V3(FacesLeft(seat, now) ? -k : k, k * breath, 1f);
@@ -342,7 +314,6 @@ sealed class AudienceSeats
         foreach (var b in bubbles) if (b?.Root != null && !on) { b.Root.SetActive(false); b.Active = false; }
     }
 
-    /// <summary>札を作り直したので文字を入れ直す必要がある</summary>
     public bool SignStale { get; private set; }
 
     public void SetSign(string text)
@@ -350,14 +321,12 @@ sealed class AudienceSeats
         if (signText == null) return;
         signText.text = text;
         SignStale = false;
-        // 札の幅を文字に合わせる (縁と板の 2 枚)
         var sw = Fx.Max(120f * s, signText.GetPreferredValues(text).x + 24f * s);
         signEdge.size = Fx.V2(sw + 4f * s, signEdge.size.y);
         signFill.size = Fx.V2(sw, signFill.size.y);
         signText.rectTransform.sizeDelta = Fx.V2(sw, signFill.size.y);
     }
 
-    /// <summary>吹き出しを出すか (板を観客席の上に積んだ時は、板の文を隠さないよう出さない)</summary>
     public bool Bubbles = true;
 
     void TickLeavers(HudSpace space, float now)
@@ -385,7 +354,6 @@ sealed class AudienceSeats
 
     void BuildStand()
     {
-        // 吹き出しの字の大きさも作る時に決まるので、一緒に作り直す
         foreach (var seat in seats) if (seat != null) Release(seat);
         for (var i = 0; i < MaxBubbles; i++)
         {
@@ -405,7 +373,6 @@ sealed class AudienceSeats
             var stepH = 14f * s;
             var lift = RowLift * s;
 
-            // ひな壇: 後ろの段 → 前の段 (段の上面は明るく、側面は暗く)
             var side = Fx.Rgba(0.16f, 0.17f, 0.22f, 0.95f);
             var topFace = Fx.Rgba(0.36f, 0.38f, 0.46f, 1f);
             var backTop = Fx.Rgba(0.30f, 0.32f, 0.40f, 1f);
@@ -414,7 +381,6 @@ sealed class AudienceSeats
             Art.Quad(t, side, w * 0.5f, -stepH * 0.5f, w, stepH * 2f, -38);
             Art.Quad(t, topFace, w * 0.5f, 0f, w, stepH * 0.45f, -37);
 
-            // 座席の背もたれ (前列は赤、後列は青のスタジアムの椅子)
             float seatW = 40f * s, seatH = 34f * s;
             for (var i = 0; i < MaxSeats; i++)
             {
@@ -426,13 +392,11 @@ sealed class AudienceSeats
                 Art.Panel(t, 6f * s, col, x, y, seatW, seatH, -33 + back);
             }
 
-            // 前の手すり (細い棒と支柱)。クルーの足元より手前
             var rail = Fx.Rgba(0.82f, 0.84f, 0.90f, 1f);
             var railY = -stepH * 1.5f;
             Art.Quad(t, rail, w * 0.5f, railY + 18f * s, w, 4f * s, 60);
             for (var k = 0; k <= 5; k++) Art.Quad(t, rail, w * k / 5f, railY + 9f * s, 3f * s, 18f * s, 60);
 
-            // 前の札 (金の縁取りの紺の板)
             float sw = 120f * s, sh = 26f * s;
             var sy = railY - sh * 0.5f - 2f * s;
             signEdge = Art.Panel(t, 7f * s, Fx.Rgba(1f, 0.80f, 0.18f, 1f), w * 0.5f, sy, sw + 4f * s, sh + 4f * s, 61);
@@ -510,11 +474,8 @@ sealed class AudienceSeats
         seat.GlowOn = false;
     }
 
-    // ===== 吹き出し =====
-
     void UpdateBubbles(HudSpace space, float now)
     {
-        // 出ている吹き出しを新しい順に並べ、新しい物ほど下 (頭のすぐ上) に積む。上限を超えた古い物は出さない
         var n = 0;
         for (var i = 0; i < MaxSeats; i++)
         {
@@ -550,7 +511,6 @@ sealed class AudienceSeats
 
             var target = cursor;
             cursor += b.H + gap;
-            // 積み直しで位置が変わる時は滑らかに寄せる (押し上げられる見え方)
             if (!seat.HasBubbleY) { seat.BubbleY = target - 10f * s; seat.HasBubbleY = true; }
             seat.BubbleY += (target - seat.BubbleY) * Fx.Min(1f, dt * 12f);
 
@@ -586,7 +546,6 @@ sealed class AudienceSeats
         b.Serial = -1;
     }
 
-    /// <summary>新しい物ほど手前に描く</summary>
     static void SetRank(Bubble b, int rank)
     {
         b.Rank = rank;
@@ -633,7 +592,6 @@ sealed class AudienceSeats
         }
     }
 
-    /// <summary>吹き出しの中身を入れ、大きさを測る (中身が変わった時だけ)</summary>
     void Fill(Bubble b, Seat seat)
     {
         b.Serial = seat.BubbleSerial;
@@ -655,10 +613,8 @@ sealed class AudienceSeats
         var bd = seat.IsCommand || seat.IsPaid ? 3.6f * s : 2f * s;
         b.Edge.size = Fx.V2(b.W + bd * 2f, b.H + bd * 2f);
         b.Fill.size = Fx.V2(b.W, b.H);
-        // 行の高さより低い枠にすると、省く設定の文字は行ごと消えるので、字の大きさより十分高くする
         b.Name.rectTransform.sizeDelta = Fx.V2(b.W - pad * 2f, NameH * 1.4f);
         b.Body.rectTransform.sizeDelta = Fx.V2(b.W - pad * 2f, b.BodyH + 2f);
-        // 中の物の位置は大きさが決まった時だけ置く
         b.EdgeTf.localPosition = Fx.V3(b.W * 0.5f, b.H * 0.5f, 0f);
         b.FillTf.localPosition = Fx.V3(b.W * 0.5f, b.H * 0.5f, 0f);
         b.NameTf.localPosition = Fx.V3(b.W * 0.5f, b.H - pad * 0.6f - NameH * 0.5f, 0f);
@@ -670,11 +626,8 @@ sealed class AudienceSeats
     {
         if (!b.Active) { b.Active = true; b.Root.SetActive(true); }
         var pad = 9f * s;
-        // 観客席の幅の内側に収める (右隣のコメントの板やロビーの開始のボタンに掛けない)
         var bx = Fx.Clamp(headX - b.W * 0.5f, Fx.Max(4f * s, left), Fx.Max(left, left + BenchWidth - b.W));
-        // 吹き出しの中心を根の座標で置き、中の物は吹き出しの左下からの位置で置く
         b.RootTf.localPosition = space.Px(bx, by, -0.3f - index * 0.01f);
-        // 吹き出しから自分の頭まで細い線を下ろす (誰の発言かが分かる)
         var lineBottom = headTop + 2f * s - by;
         var showTail = lineBottom < 0f;
         if (showTail != b.TailOn) { b.TailOn = showTail; b.Tail.enabled = showTail; }
@@ -691,8 +644,6 @@ sealed class AudienceSeats
         b.Name.alpha = alpha;
         b.Body.alpha = alpha;
     }
-
-    // ===== 片付け =====
 
     public void Destroy()
     {

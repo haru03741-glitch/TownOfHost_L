@@ -51,17 +51,14 @@ public sealed class Gemini : RoleBase
     private static int maxClones;
     private static bool walks;
 
-    // 置いた所からこれだけ離れるまで、次を置かない
     private const float RePlaceRange = 2f;
     private const float MoveThreshold = 0.01f;
-    // 歩いた道を覚える点の間隔と数。1 点でこれより飛んだらテレポートなので、覚え直す
     private const float PathSpacing = 0.25f;
     private const int PathPoints = 40;
     private const float PathJump = 1.5f;
     private const float NoticeTime = 3f;
     private const float PlacedNoticeDelay = 1.5f;
 
-    // 追加順 (上限に達したら最古から消す)
     private readonly List<DecoyClone> clones = new();
     private readonly List<Vector2> path = new();
     private float stillTimer;
@@ -102,7 +99,6 @@ public sealed class Gemini : RoleBase
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask || GameStates.InMeetingUntilRevert || !Player.IsAlive()) return;
         Vector2 now = Player.transform.position;
-        // ベント・はしご・動く床の間は、歩いた道も静止も数えない
         if (Player.inVent || Player.walkingToVent || Player.onLadder || Player.inMovingPlat || TempGhost.IsGhost(Player))
         {
             path.Clear();
@@ -118,7 +114,6 @@ public sealed class Gemini : RoleBase
             graceTimer -= Time.fixedDeltaTime;
             return;
         }
-        // 会議の後などに、動き出す前から数えない
         if (moving) moveStarted = true;
         if (!moveStarted) return;
         if (lastPlaced is { } at && Vector2.Distance(at, now) > RePlaceRange) lastPlaced = null;
@@ -158,7 +153,6 @@ public sealed class Gemini : RoleBase
         clone.Killed = () => Notice("GeminiCloneKilled");
         clones.Add(clone);
         lastPlaced = at;
-        // 分身は出た時の名前の表示を写すので、知らせは出し終える頃に出す
         _ = After(() => { if (!clone.IsGone) Notice("GeminiClonePlaced"); }, PlacedNoticeDelay, "GeminiPlaced");
     }
 
@@ -175,7 +169,6 @@ public sealed class Gemini : RoleBase
         }, NoticeTime, "GeminiNotice");
     }
 
-    // 分身そのものは、会議が決まった時に DecoyClone が消す
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         clones.Clear();

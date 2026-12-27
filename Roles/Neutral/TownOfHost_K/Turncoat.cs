@@ -22,8 +22,6 @@ public sealed class Turncoat : PortedRole, IKiller
             SetupOptionItem,
             "Tu",
             "#371a1a",
-            // シェイプシフター(インポスター側の役職)として動くので、本物のインポスターが仲間に見えないようにする。
-            // (付いていないと、シェイプシフトの画面などでインポスターが分かってしまっていた)
             isDesyncImpostor: true
         );
     public Turncoat(PlayerControl player)
@@ -66,7 +64,6 @@ public sealed class Turncoat : PortedRole, IKiller
 
         RoleAddAddons.Create(RoleInfo);
     }
-    //ターゲットの選択
     public override void Add()
     {
         targetid = byte.MaxValue;
@@ -74,7 +71,6 @@ public sealed class Turncoat : PortedRole, IKiller
 
         if (!AmongUsClient.Instance.AmHost) return;
 
-        //設定に準じた奴。
         var list = Main.AllPlayerControls.Where(pc =>
         {
             if (pc.PlayerId == Player.PlayerId) return false;
@@ -94,21 +90,17 @@ public sealed class Turncoat : PortedRole, IKiller
             };
         });
 
-        //もし仮にターゲットリストが空の場合、自身以外全員いれる。
         if (!list.Any())
             list = Main.AllPlayerControls.Where(pc => pc.PlayerId != Player.PlayerId && !pc.Is(CustomRoles.GM));
 
-        //それでも0の場合、ターゲット無しにする
         if (!list.Any())
         {
             Logger.Error($"{Player?.Data?.PlainName() ?? "???"}のターゲットが存在しません", "Turncoat");
             return;
         }
 
-        //シャッフル！
         list = list.OrderBy(_ => Guid.NewGuid()).ToArray();
 
-        //リストの中からランダムでプレイヤーを選び、その人をターゲットに
         PlayerControl RandomPlayer = list.ToArray()[IRandom.Instance.Next(list.Count())];
         targetid = RandomPlayer.PlayerId;
         TargetColorcode = $"#{ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[RandomPlayer.cosmetics.ColorId])}";
@@ -120,13 +112,11 @@ public sealed class Turncoat : PortedRole, IKiller
 
         PlayerControl target = Utils.GetPlayerById(targetid);
 
-        //回線切断時。いくらなんでもなのでオポチュに
         if (target?.Data?.Disconnected is true or null)
         {
             Player.RpcChangeRole(CustomRoles.Opportunist);
             return;
         }
-        //死亡時
         if (!target.IsAlive())
         {
             IsTargetDied = true;
@@ -135,10 +125,9 @@ public sealed class Turncoat : PortedRole, IKiller
     }
     public override void CheckWinner(GameOverReason reason)
     {
-        //生きてないなら負け。
         if (!Player.IsAlive()) return;
 
-        if (Utils.GetPlayerById(targetid) is null)//相手が回線落ちの場合の特別処理
+        if (Utils.GetPlayerById(targetid) is null)
         {
             Logger.Info($"{targetid} is null.", "Turncoat_Wincheck");
             var role = targetid.GetPlayerState().GetNowMainRole();
@@ -156,16 +145,13 @@ public sealed class Turncoat : PortedRole, IKiller
             if (role.IsCrewmate() && CustomWinnerHolder.WinnerTeam is CustomWinner.Crewmate) return;
             if ((CountTypes == TownOfHostL.CountTypes.Jackal || role is CustomRoles.Jackaldoll) && CustomWinnerHolder.WinnerTeam is CustomWinner.Jackal) return;
             if (role.IsImpostorTeam() && CustomWinnerHolder.WinnerTeam is CustomWinner.Impostor) return;
-            //↑陣営勝利しているかのチェック ↓ 単独勝利してるのかのチェック。
-            if ((CustomWinner)role == CustomWinnerHolder.WinnerTeam && //念のため役職名とWinnerTeamが同じなのかのチェック
+            if ((CustomWinner)role == CustomWinnerHolder.WinnerTeam &&
             role.ToString() == CustomWinnerHolder.WinnerTeam.ToString()) return;
 
-            //どこかで除外されていない場合、勝利
             Win();
             return;
         }
 
-        //勝利IDに含まれていないかつ、勝利役職に含まれてない場合 → かち！
         if (!CustomWinnerHolder.WinnerIds.Contains(targetid)
         && !CustomWinnerHolder.WinnerRoles.Contains(Utils.GetPlayerById(targetid)?.GetCustomRole() ?? CustomRoles.Emptiness))
         {
@@ -173,13 +159,11 @@ public sealed class Turncoat : PortedRole, IKiller
             return;
         }
 
-        //何が何でも負けるリストに含まれている場合 → かち！
         if (CustomWinnerHolder.CantWinPlayerIds.Contains(targetid))
         {
             Win();
             return;
         }
-        //上記2つに含まれないなら負け。
         return;
     }
     public void Win()
@@ -187,8 +171,6 @@ public sealed class Turncoat : PortedRole, IKiller
         CustomWinnerHolder.AdditionalWinnerRoles.Add(CustomRoles.Turncoat);
         CustomWinnerHolder.WinnerIds.Add(Player.PlayerId);
     }
-    //死亡時だけ役職情報を開示する
-    //スタンダードなら白位置にねじ込んでキルさせる、強引に吊りに行く等誘導してもらいたい
     protected override void RoleNameAsSeer(PlayerControl seen, ref bool enabled, ref Color roleColor, ref string roleText, ref bool addon)
     {
         if (seen.PlayerId == targetid && IsTargetDied)
@@ -202,7 +184,6 @@ public sealed class Turncoat : PortedRole, IKiller
         seen ??= seer;
 
         if (Is(seer) && seen.PlayerId == targetid) return $"<color={RoleInfo.RoleColorCode}>★</color>";
-        //if (seer.PlayerId == seen.PlayerId) return $"<color={TargetColorcode}>★</color>";
 
         return "";
     }
@@ -224,7 +205,7 @@ public sealed class Turncoat : PortedRole, IKiller
 
     bool IKiller.CanUseImpostorVentButton() => false;
     bool IKiller.CanUseKillButton() => false;
-    bool IKiller.CanUseSabotageButton() => false;//サボタージュ使えてもいい気がする。
+    bool IKiller.CanUseSabotageButton() => false;
     public override void ApplyGameOptions(IGameOptions opt)
     {
         AURoleOptions.ShapeshifterCooldown = cooldown;

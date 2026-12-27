@@ -32,8 +32,8 @@ public sealed class SpeedBooster : RoleBase
         BoostTarget = byte.MaxValue;
     }
 
-    private static OptionItem OptionUpSpeed; //加速値
-    private static OptionItem OptionTaskTrigger; //効果を発動するタスク完了数
+    private static OptionItem OptionUpSpeed;
+    private static OptionItem OptionTaskTrigger;
     enum OptionName
     {
         SpeedBoosterUpSpeed,
@@ -51,7 +51,6 @@ public sealed class SpeedBooster : RoleBase
         OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, OptionName.SpeedBoosterTaskTrigger, new(1, 99, 1), 5, false)
             .SetValueFormat(OptionFormat.Pieces);
     }
-    // 試合の途中で就いた時も、もう条件を満たしていれば次のタスクを待たずに効かせる
     public override void OnAddedMidGame() => OnCompleteTask();
     public override bool OnCompleteTask()
     {
@@ -59,7 +58,7 @@ public sealed class SpeedBooster : RoleBase
         if (Player.IsAlive()
             && BoostTarget == byte.MaxValue
             && MyTaskState.HasCompletedEnoughCountOfTasks(TaskTrigger))
-        {   //ｽﾋﾟﾌﾞが生きていて、SpeedBoostTargetに登録済みでなく、全タスク完了orトリガー数までタスクを完了している場合
+        {
             var rand = IRandom.Instance;
             List<PlayerControl> targetPlayers = new();
             targetPlayers.AddRange(Main.AllAlivePlayerControls.ToArray());
@@ -71,7 +70,7 @@ public sealed class SpeedBooster : RoleBase
                 TownOfHostL.Modules.PlayerSpeed.Multiply(BoostTarget, $"SpeedBooster{playerId}", UpSpeed); // 役職が外れても残す (相手に渡した加速)
                 target.MarkDirtySettings();
             }
-            else //ターゲットが0ならアップ先をプレイヤーをnullに
+            else
             {
                 BoostTarget = byte.MaxValue;
                 Logger.SendInGame("Error.SpeedBoosterNullException");

@@ -5,12 +5,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// プリセットの説明文。説明文はプリセットのファイル (TOHL_DATA/Presets/名前.txt) の「#desc=」の行に入れるので、書き出し・コードで渡しても付いていく
-/// (古い版は # の行を読み飛ばす)。プリセットの頁の「説明文」の欄に書いて保存するか、/pdesc 名前 文 で付ける。
-/// 設定「プリセットを読み込んだ時に説明文をチャットに出す」(PresetDescriptionOnChange) が ON なら、ロビーでプリセットを読み込んだ時に全員へ出す。
-/// 続けて読み込んだ時は、最後の物だけを出す
-/// </summary>
 public static class PresetDescription
 {
     const string Tag = "PresetDescription";
@@ -19,7 +13,6 @@ public static class PresetDescription
 
     static bool On => Options.PresetDescriptionOnChange?.GetBool() != false;
 
-    /// <summary>プリセットを読み込んだ時 (PresetStore.Load)。ロビーのホストだけ、少し待ってから全員へ出す</summary>
     public static void OnLoaded(string name)
     {
         try
@@ -53,10 +46,6 @@ public static class PresetDescription
             ?? names.FirstOrDefault(n => string.Equals(n, word, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>
-    /// /pdesc 名前: その説明文を見る。/pdesc 名前 文: 説明文を付ける。/pdesc 名前 clear: 消す。/pdesc 名前 show: 全員に出す。
-    /// 引数なしは、プリセットごとの説明文の一覧
-    /// </summary>
     public static void Command(ChatCommandContext c)
     {
         void Reply(string text)

@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ギャンブラー: 会議で自分に投票して賭けのモードにし、続けて誰かに投票すると「その人が追放される」に賭ける (設定でスキップにも賭けられる)。
-// 当たるとチップが増え、決めた数まで貯めると勝つ (単独勝利か、生き残って勝った陣営に相乗り)。外れの罰は設定で決める。
 public sealed class Gambler : RoleBase, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -80,12 +78,10 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
             .SetValueFormat(OptionFormat.Pieces);
         OptionMissesToDie = IntegerOptionItem.Create(RoleInfo, OptionName.GamblerMissesToDie, new(1, 10, 1), 3, false, OptionPenalty)
             .SetValueFormat(OptionFormat.Times);
-        // 0 = 賭けなくても減らない
         OptionNoBetLoss = IntegerOptionItem.Create(RoleInfo, OptionName.GamblerNoBetLoss, new(0, 5, 1), 0, false)
             .SetValueFormat(OptionFormat.Pieces);
         OptionWinMode = StringOptionItem.Create(RoleInfo, OptionName.GamblerWinMode, WinModes, WinSolo, false);
         OptionLooksCrew = BooleanOptionItem.Create(RoleInfo, OptionName.GamblerLooksCrew, true, false);
-        // 会議の後に、自分の名前の下でスロットを回して賭けの結果を見せる。チップの数も名前の下に出す
         OptionSlot = BooleanOptionItem.Create(RoleInfo, OptionName.GamblerSlot, true, false);
         SoloWinOption.Create(RoleInfo, defo: 30);
     }
@@ -143,7 +139,6 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
         }
     }
 
-    // 会議の画面が消えた時と追放の演出の後の 2 回呼ばれるので、1 回目で決める (追放された人は LastExiledId で分かる)
     public override void AfterMeetingTasks()
     {
         if (resolved || !AmongUsClient.Instance.AmHost) return;
@@ -190,7 +185,6 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
             + (left > 0 ? "\n" + string.Format(GetString("GamblerMissLeft"), left) : ""), Player.PlayerId, Title);
     }
 
-    // ---------------------------------------------------------------- スロット (名前の下)
     private static readonly string[] Reel = { "7", "★", "◆", "●", "$" };
     private static readonly string[] SlotHit = { "7", "7", "7" };
     private static readonly string[] SlotSkipHit = { "★", "★", "★" };
@@ -225,7 +219,6 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
         if (GameStates.IsMeeting || !Player.IsAlive()) { slotFrame = -1; slotShown = ""; return; }
         if (slotFrame < SlotSpinFrames)
         {
-            // 回っている間は、左のリールから順に止まっていく
             var stopped = slotFrame * 3 / SlotSpinFrames;
             var reels = new string[3];
             for (var i = 0; i < 3; i++) reels[i] = i < stopped ? slotFinal[i] : Reel[IRandom.Instance.Next(Reel.Length)];
@@ -256,7 +249,6 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
         if (slotShown.Length > 0) text = slotShown;
         else
         {
-            // チップの数を ● で (多い時は数で)
             var goal = OptionGoal.GetInt();
             text = goal <= 10
                 ? "$ " + new string('●', Mathf.Min(chips, goal)) + $"<color=#555>{new string('○', Mathf.Max(0, goal - chips))}</color>"
@@ -275,7 +267,6 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
         }
     }
 
-    /// <summary>相乗りの形: 生きていて、チップを貯めきっていれば勝った陣営と一緒に勝つ</summary>
     public bool CheckWin(ref CustomRoles winnerRole)
         => OptionWinMode.GetValue() != WinSolo && Player.IsAlive() && chips >= OptionGoal.GetInt();
 

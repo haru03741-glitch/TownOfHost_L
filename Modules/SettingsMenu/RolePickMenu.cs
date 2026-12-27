@@ -6,11 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>
-/// 役職を選ぶ設定 (FilterOptionItem) の一覧。± で 1 つずつ送る代わりに、選べる役職を陣営ごとのタブに並べ、押して ON/OFF する。
-/// 枠が複数ある設定 (ジャッカルウルフの「併せ持つ役職」2 つ・役職の組み合わせなど) は、まとめて 1 つの一覧で選ぶ (枠の数まで ON にできる)。
-/// 一覧は頁で送る (スクロール欄は設定画面の切り抜きと重なって中身が見えなくなるので使わない)。
-/// </summary>
 internal static class RolePickMenu
 {
     private const int Cols = 6, Rows = 8, PerPage = Cols * Rows;
@@ -27,7 +22,6 @@ internal static class RolePickMenu
     private static MenuOpt _from;
     private static Action<MenuOpt, int> _apply;
     private static int _team, _page;
-    // ON/OFF の設定を並べて選ぶ時 (役職に付ける属性など)。null なら役職を選ぶ設定 (FilterOptionItem) の枠
     private static List<(CustomRoles role, OptionItem opt)> _toggles;
     private static bool ToggleMode => _toggles != null;
 
@@ -61,14 +55,12 @@ internal static class RolePickMenu
         _toggles = null;
     }
 
-    /// <summary>設定画面が無くなったら閉じる。Esc でも閉じる (開いている間は後ろを透明な幕で覆うので、頁は替えられない)</summary>
     public static void Tick()
     {
         if (_from == null) return;
         if (_panel == null || !_panel.Alive || Input.GetKeyDown(KeyCode.Escape)) Close();
     }
 
-    /// <summary>opt の一覧を開く。apply(opt, index) で値を書く (取り消しの履歴・画面の作り直しは呼んだ側)</summary>
     public static void Open(MenuOpt opt, Action<MenuOpt, int> apply)
     {
         if (opt?.Item is not FilterOptionItem || _panel == null || !_panel.Alive) return;
@@ -78,10 +70,6 @@ internal static class RolePickMenu
         Begin();
     }
 
-    /// <summary>
-    /// ON/OFF の設定を並べた一覧を開く (opt.Item.PickToggles の物)。押すと ON/OFF を切り替える。
-    /// 子に ON/OFF がずらっと並ぶ設定 (役職に付けるバフ・デバフ属性) を、下へ流さずにこの一覧で選ぶ
-    /// </summary>
     public static void OpenToggles(MenuOpt opt, Action<MenuOpt, int> apply)
     {
         var list = opt?.Item?.PickToggles?.Invoke();
@@ -92,10 +80,73 @@ internal static class RolePickMenu
         Begin();
     }
 
+    public const int ManyChoices = 4;
+
+    public static bool HasChoices(MenuOpt opt) => opt.Item is StringOptionItem and not FilterOptionItem && opt.Count > ManyChoices;
+
+    public static void OpenChoices(MenuOpt opt, Action<MenuOpt, int> apply)
+    {
+        if (opt == null || !HasChoices(opt) || _panel == null || !_panel.Alive) return;
+        _from = opt;
+        _apply = apply;
+        _toggles = null;
+        BringToFront();
+        Shade();
+        _page = Math.Max(0, opt.Index) / ChoicesPerPage;
+        BuildChoices();
+    }
+
+    private const int ChoiceCols = 4, ChoiceRows = 9, ChoicesPerPage = ChoiceCols * ChoiceRows;
+
+    private static void BuildChoices()
+    {
+        float innerW = PanelW - Pad * 2f, w = (innerW - Gap * (ChoiceCols - 1)) / ChoiceCols;
+        var opt = _from;
+        var col = new Stack(false) { Gap = 0.09f, Width = innerW, Align = Align.Start };
+        col.Add(new Label($"<b>{opt.PlainLabel}</b>", 1.5f) { Width = innerW, NoWrap = true, MinFontSize = 0.8f, Color = Ink });
+        col.Add(new Label(Translator.GetString("RolePick.HintChoice"), 1.0f) { Width = innerW, Color = Sub });
+        int pages = (opt.Count + ChoicesPerPage - 1) / ChoicesPerPage, first = _page * ChoicesPerPage;
+        int count = Math.Min(opt.Count - first, ChoicesPerPage), rows = (count + ChoiceCols - 1) / ChoiceCols;
+        for (int r = 0; r < rows; r++)
+        {
+            var line = new Stack(true) { Gap = Gap, Width = innerW, Align = Align.Start };
+            for (int c = 0; c < ChoiceCols; c++)
+            {
+                int n = first + c * rows + r;
+                if (n >= first + count) { line.Add(new Spacer(w, ItemH)); continue; }
+                bool on = n == opt.Index;
+                line.Add(Small((on ? "<color=#5f5>●</color> " : "") + opt.DisplayAt(n), () =>
+                {
+                    var (from, apply) = (_from, _apply);
+                    Close();
+                    if (from != null) apply?.Invoke(from, n);
+                }, w, on ? OptEditor.OnColor : Line, on ? OnFill : Fill, 1.2f));
+            }
+            col.Add(line);
+        }
+        var foot = new Stack(true) { Gap = 0.1f, Width = innerW, Align = Align.Start };
+        if (pages > 1)
+        {
+            foot.Add(Small("◀", () => { if (_page > 0) { _page--; BuildChoices(); } }, 0.6f, _page > 0 ? Line : Fill, Fill));
+            foot.Add(new Label($"{_page + 1} / {pages}", 1.2f) { Width = 0.8f, TextAlign = TextAlignmentOptions.Center, Color = Ink });
+            foot.Add(Small("▶", () => { if (_page < pages - 1) { _page++; BuildChoices(); } }, 0.6f, _page < pages - 1 ? Line : Fill, Fill));
+        }
+        foot.Add(new Spacer(innerW - 1.7f - 0.1f - (pages > 1 ? 0.6f * 2f + 0.8f + 0.3f : 0f), 0.1f));
+        foot.Add(Small(Translator.GetString("RolePick.Close"), Close, 1.7f, Line, Fill));
+        col.Add(foot);
+        _panel.Set(new Box(col) { Padding = new Vector2(Pad, Pad), Color = Line, Fill = PanelFill });
+    }
+
+    private static void Shade()
+    {
+        var shade = new Button(new Spacer(20f, 12f), Close) { Size = new Vector2(20f, 12f), Padding = Vector2.zero, Color = Color.clear, Hollow = true };
+        shade.OnHover = () => { if (shade.BackRenderer) shade.BackRenderer.color = Color.clear; };
+        _shade.Set(shade);
+    }
+
     private static void Begin()
     {
         BringToFront();
-        // 最初に出すタブ: 選んである役職の陣営 (無ければ候補のある最初の陣営)
         var groups = Groups();
         _team = -1;
         foreach (var r in Chosen()) { _team = TeamOf(r); break; }
@@ -113,8 +164,6 @@ internal static class RolePickMenu
         _panel?.Clear();
     }
 
-    // 後ろの頁の行 (スクロール欄の中は手前へずらしてある) より手前に置く。押す所は z の小さい物が勝つので、
-    // 設定画面の中のいちばん手前の当たり判定よりさらに手前へ
     private static void BringToFront()
     {
         var root = _panel.Root.parent;
@@ -132,7 +181,6 @@ internal static class RolePickMenu
         _panel.Root.position = new Vector3(pp.x, pp.y, Mathf.Min(pp.z, minZ - 3f));
     }
 
-    // 一緒に選ぶ枠 (並びは設定の順)
     private static List<FilterOptionItem> Slots()
     {
         var self = (FilterOptionItem)_from.Item;
@@ -148,7 +196,6 @@ internal static class RolePickMenu
         _ => 2,
     };
 
-    // 今 ON の役職 (枠に入っている役職・ON の属性)
     private static List<CustomRoles> Chosen()
     {
         var list = new List<CustomRoles>();
@@ -200,26 +247,17 @@ internal static class RolePickMenu
         int total = ToggleMode ? _toggles.Count : slots.Count;
         var groups = Groups();
 
-        if (first)
-        {
-            // ボタンはマウスが乗ると縁の色を不透明な緑に塗り替える。中が黒い箱だと、一覧の隙間や外にマウスが乗るたびに
-            // 画面いっぱいが黒くなって点滅していたので、中を透かした箱にし、乗っても透明のままにする
-            var shade = new Button(new Spacer(20f, 12f), Close) { Size = new Vector2(20f, 12f), Padding = Vector2.zero, Color = Color.clear, Hollow = true };
-            shade.OnHover = () => { if (shade.BackRenderer) shade.BackRenderer.color = Color.clear; };
-            _shade.Set(shade);
-        }
+        if (first) Shade();
 
         float innerW = PanelW - Pad * 2f;
         var col = new Stack(false) { Gap = 0.09f, Width = innerW, Align = Align.Start };
         col.Add(new Label($"<b>{_from.PlainLabel}</b>   <size=80%>{string.Format(Translator.GetString("RolePick.Count"), chosen.Count, total)}</size>", 1.5f)
         { Width = innerW, NoWrap = true, MinFontSize = 0.8f, Color = Ink });
-        // 枠が複数ある時は、今の中身を枠の順に (役職の組み合わせは「出たら → 一緒に出る」の向きがある)
         if (!ToggleMode && slots.Count > 1)
             col.Add(new Label(self.LinkedDisplay(), 1.2f) { Width = innerW, NoWrap = true, MinFontSize = 0.7f, Color = Ink });
         string hint = ToggleMode ? "RolePick.HintToggle" : self.PickHintKey ?? (slots.Count > 1 ? "RolePick.HintMulti" : "RolePick.Hint");
         col.Add(new Label(Translator.GetString(hint), 1.0f) { Width = innerW, Color = Sub });
 
-        // 陣営のタブ (候補が 1 つも無い陣営は出さない。役職の組み合わせなら属性のタブは無い)
         var shown = new List<int>();
         for (int i = 0; i < TeamKeys.Length; i++) if (groups[i].Count > 0) shown.Add(i);
         if (shown.Count == 0) shown.Add(_team);
@@ -229,14 +267,13 @@ internal static class RolePickMenu
         {
             int t = i;
             int on = groups[i].FindAll(chosen.Contains).Count;
-            string text = $"{Translator.GetString(TeamKeys[i])} <size=75%>({groups[i].Count}){(on > 0 ? $" <color=#5f5>✔{on}</color>" : "")}</size>";
+            string text = $"{Translator.GetString(TeamKeys[i])} <size=75%>({groups[i].Count}){(on > 0 ? $" <color=#5f5>●{on}</color>" : "")}</size>";
             if (groups[i].Count == 0) text = $"<color=#777>{Translator.GetString(TeamKeys[i])}</color>";
             tabs.Add(Small(text, () => { if (groups[t].Count == 0) return; _team = t; _page = 0; Build(false); }, tabW,
                 i == _team ? OptEditor.OnColor : Line, i == _team ? TabFill : Fill, 1.15f));
         }
         col.Add(tabs);
 
-        // 役職 (頁で送る)
         var roles = groups[_team];
         int pages = Math.Max(1, (roles.Count + PerPage - 1) / PerPage);
         _page = Math.Clamp(_page, 0, pages - 1);
@@ -254,7 +291,7 @@ internal static class RolePickMenu
             if (n >= roles.Count) { line.Add(new Spacer(ItemW, ItemH)); continue; }
             var role = roles[n];
             bool on = chosen.Contains(role);
-            string text = (on ? "<color=#5f5>✔</color> " : "") + Utils.GetRoleColorAndName(role);
+            string text = (on ? "<color=#5f5>●</color> " : "") + Utils.GetRoleColorAndName(role);
             line.Add(Small(text, () => Toggle(role), ItemW, on ? OptEditor.OnColor : Line, on ? OnFill : Fill, Font));
         }
         col.Add(grid);
@@ -264,7 +301,6 @@ internal static class RolePickMenu
         foot.Add(new Label($"{_page + 1} / {pages}", 1.2f) { Width = 0.8f, TextAlign = TextAlignmentOptions.Center, Color = Ink });
         foot.Add(Small("▶", () => { if (_page < pages - 1) { _page++; Build(false); } }, 0.6f, _page < pages - 1 ? Line : Fill, Fill));
         foot.Add(new Spacer(innerW - 0.6f * 2f - 0.8f - 1.7f * 2f - 0.1f * 5f, 0.1f));
-        // 1 つでも ON なら「全部 OFF」、全部 OFF なら「全部 ON」(今のタブの頁の頭から、枠の数まで ON にする)
         if (chosen.Count > 0) foot.Add(Small(Translator.GetString("RolePick.Clear"), ClearAll, 1.7f, OptEditor.OffColor, Fill));
         else foot.Add(Small(Translator.GetString("RolePick.All"), FillAll, 1.7f, OptEditor.OnColor, Fill));
         foot.Add(Small(Translator.GetString("RolePick.Close"), Close, 1.7f, Line, Fill));
@@ -273,7 +309,6 @@ internal static class RolePickMenu
         _panel.Set(new Box(col) { Padding = new Vector2(Pad, Pad), Color = Line, Fill = PanelFill });
     }
 
-    // 押した役職を ON/OFF。ON の役職を押すと外し、OFF の役職は空いている枠 (無ければ開いた枠) に入れる
     private static void Toggle(CustomRoles role)
     {
         if (_from == null || _apply == null) return;

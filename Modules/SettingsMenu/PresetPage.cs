@@ -8,28 +8,20 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の「プリセット」の頁。上の 4 つのボタンで中身を切り替える (見せるボタンを、今やりたい事の分だけにする)
-//   保存した物: 名前と説明文の欄・保存したプリセットの枠 (今の設定のままの物は金の縁)・今の設定を保存・前の試合と同じ設定に戻す (Modules/SettingRewind)
-//   渡す・もらう: 番号 (Modules/SettingShare)・コード・ファイル (他の MOD からも = ForeignImport)
-//   おまかせ: 方針・作る・整える・毎試合入れ替え (Modules/AutoPreset)
-//   バックアップ: 一覧から選んで戻す・★ で消えないようにする (Modules/PresetBackup)
-// 消す・プリセットも戻すは 2 回押した時だけ動く。押すたびに頁を作り直す (スクロールの位置は残す)
 internal static class PresetPage
 {
     public static readonly Color TabColor = new(0.45f, 0.85f, 0.6f);
 
-    // 頁の置き場 (ほかの頁と同じ)
     private static float H => PageLook.H;
     private const float W = 6.3f;
-    private const float NameW = 1.9f, DescW = 4.05f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.3f, BarH = 0.4f;
+    private const float NameW = 1.9f, DescW = 4.05f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.46f, BarH = 0.4f;
     private const int Cols = 3;
-    private const int MaxNote = 60;   // 枠に出す取り込みの結果の長さ
+    private const int MaxNote = 60;
 
     private static readonly Color SubText = new(0.78f, 0.8f, 0.86f, 1f);
     private static readonly Color Gold = new(1f, 0.82f, 0.2f, 1f);
     private static readonly Color Dim = new(0.42f, 0.42f, 0.45f, 1f);
-    private static readonly Color Blue = new(0.4f, 0.75f, 1f), Green = new(0.45f, 0.9f, 0.55f), Red = new(1f, 0.45f, 0.45f);
-    // 枠に置く絵 (左の列のクルーの絵を並び順で回す。同じような名前の並びでも、絵で見分けられるように)
+    private static readonly Color Blue = new(0.4f, 0.75f, 1f), Green = new(0.45f, 0.9f, 0.55f), Red = new(1f, 0.45f, 0.45f), Orange = new(1f, 0.63f, 0.35f);
     private static readonly string[] SlotArt = { "Presets", "Game", "ImpostorRoles", "CrewmateRoles", "NeutralRoles", "MadmateRoles", "UnitRoles", "Addons", "ModMainSettings" };
 
     private static GameObject _root;
@@ -37,12 +29,14 @@ internal static class PresetPage
     private static IntPtr _menu;
     private static string _nameText = "";
     private static string _descText = "";
-    private static string _armedFile, _wasArmed;   // 「プリセットも戻す」を 1 回押したバックアップ
-    private static string _numText = "";   // 友達の番号 (作った時は自分の番号)
+    private static string _armedFile, _wasArmed;
+    private static string _numText = "";
     private static string _status = "";
     private static List<string> _names = new();
-    private static string _current;   // 今の値と同じプリセット (無ければ null)
+    private static string _current;
     private static int _armed = -1;
+    private static HashSet<string> _picks;
+    private static HashSet<string> _lastPicks = new();
 
     public static bool Built => _root && _screen != null && _screen.Alive;
 
@@ -55,6 +49,8 @@ internal static class PresetPage
         _menu = IntPtr.Zero;
         _armed = -1;
         _armedFile = null;
+        if (GameSettingMenuPatch.Restyling) return;
+        _picks = null;
         _status = "";
         _nameText = "";
         _descText = "";
@@ -63,11 +59,9 @@ internal static class PresetPage
 
     public static void Build(GameOptionsMenu m)
     {
-        // 同じ画面を出し直しただけなら、中身だけ新しくする (外でプリセットのファイルが増えているかもしれない)
         if (Built && m && _menu == m.Pointer) { Refresh(); return; }
         Forget();
         if (!m || !UiAssets.Box) return;
-        // 画面の元の中身 (本編の行の一覧・スクロール) は使わない。コントローラーで閉じるボタンだけ残す
         for (int i = 0; i < m.transform.childCount; i++)
         {
             var c = m.transform.GetChild(i);
@@ -79,19 +73,19 @@ internal static class PresetPage
         SettingsCover.Add(_root);
         _menu = m.Pointer;
         _screen = new UiScreen(_root.transform) { MaxWidth = W, BaseOrder = 1 };
-        TownOfHostL.Modules.PresetBackup.Daily();
-        TownOfHostL.Modules.AutoPreset.FetchStats();
+        if (!Remote)
+        {
+            TownOfHostL.Modules.PresetBackup.Daily();
+            TownOfHostL.Modules.AutoPreset.FetchStats();
+        }
         Refresh();
     }
 
-    // 外 (ほかの頁・コマンド・取り消し) で値を変えた後: 金の縁を付け直す
-    // (見えていない間は何もしない。出す時に Show が付け直す)
     public static void RefreshFromOutside()
     {
         if (Built && _root.activeInHierarchy) Refresh();
     }
 
-    // 頁を出した時 (別の頁で値を変えていたかもしれない)
     public static void Show()
     {
         if (Built) Refresh();
@@ -100,11 +94,71 @@ internal static class PresetPage
     private static void Refresh()
     {
         if (!Built) return;
+        if (Remote) { _screen.Set(RemotePage()); return; }
         _names = PresetStore.Names();
         _current = null;
         foreach (var n in _names)
             if (PresetStore.Matches(n)) { _current = n; break; }
         _screen.Set(Page());
+    }
+
+    private static bool Remote => TownOfHostL.Modules.Net.RemoteSettings.Allowed;
+
+    private static Widget RemotePage()
+    {
+        _names = TownOfHostL.Modules.Net.RemoteSettings.HostPresets.ToList();
+        bool vote = TownOfHostL.Modules.Net.RemoteSettings.MayVote && _names.Count > 1;
+        float slotW = (ListW - Gap * (Cols - 1)) / Cols, h = H - StatusH - Pad - (vote ? BarH + Pad : 0f);
+        var grid = new Stack(false) { Gap = Gap, Width = ListW, Align = Align.Start };
+        Stack row = null;
+        for (int i = 0; i < _names.Count; i++)
+        {
+            if (i % Cols == 0) { row = new Stack(true) { Gap = Gap, Align = Align.Start }; grid.Add(row); }
+            row.Add(RemoteSlot(_names[i], i, slotW));
+        }
+        var page = new Stack(false,
+            new Label(_status.Length > 0 ? _status : Tr(_names.Count == 0 ? "RemoteSettings.NoPresets" : "RemoteSettings.PresetInfo"), 1.5f) { Color = _status.Length > 0 ? Gold : SubText, Width = Inner, MaxLines = 2, MinFontSize = 1f },
+            new ScrollView(new Vector2(W, h), Indent(grid)) { Tag = "remotepresets" }) { Gap = Pad, Width = W, Align = Align.Start };
+        if (!vote) return page;
+        if (_picks == null) page.Add(BarButton(Tr("PresetPage.Vote"), Inner, Green, PickForVote));
+        else
+        {
+            float bw = (Inner - 0.1f) / 2f;
+            bool enough = _picks.Count is >= 2 and <= TownOfHostL.Modules.LobbyPoll.MaxChoices;
+            page.Add(new Stack(true,
+                BarButton(string.Format(Tr("PresetPage.VoteStart"), _picks.Count), bw, enough ? Green : Dim, () =>
+                {
+                    if (!enough) return;
+                    _lastPicks = _picks;
+                    TownOfHostL.Modules.Net.RemoteSettings.SendPresetVote(_names.Where(_picks.Contains).ToList());
+                    _picks = null;
+                    Say(Tr("RemoteSettings.VoteAsked"));
+                }),
+                BarButton(Tr("Packs.NeedCancel"), bw, Dim, () => { _picks = null; _status = ""; })) { Gap = 0.1f });
+        }
+        return page;
+    }
+
+    private static Widget RemoteSlot(string name, int n, float w)
+    {
+        var slot = new Layers(w, SlotH);
+        slot.Add(new Box(null) { Size = new Vector2(w, SlotH), Color = Color.white, Fill = PageLook.Panel }, 0f, 0f);
+        var sp = GameSettingMenuPatch.CrewArt(SlotArt[n % SlotArt.Length]);
+        if (sp) slot.Add(new Picture(sp, 0.75f, 0.68f) { Fit = true, Color = new Color(1f, 1f, 1f, 0.9f) }, 0.06f, 0.06f, true);
+        var text = new Stack(false, new Label($"{n + 1}. {name}", 1.8f) { Bold = true, Width = w - 0.8f, MinFontSize = 1.1f, Align = Align.Start }) { Gap = 0f, Width = w - 0.2f };
+        if (TownOfHostL.Modules.Net.RemoteSettings.DescOf(name) is { Length: > 0 } desc) text.Add(new Label(desc, 0.95f) { Color = SubText, Width = w - 0.92f, MinFontSize = 0.6f, MaxLines = 3, Align = Align.Start });
+        slot.Add(text, 0.1f, 0.1f);
+        if (_picks != null)
+        {
+            bool on = _picks.Contains(name);
+            slot.Add(SmallAct(Tr(on ? "PresetPage.VoteIn" : "PresetPage.VoteOut"), w - 0.2f, on ? Green : Dim, () => { if (!_picks.Remove(name)) _picks.Add(name); }), 0.1f, 0.1f, false, true);
+        }
+        else if (TownOfHostL.Modules.Net.RemoteSettings.MayPreset) slot.Add(SmallAct(Tr("RemoteSettings.PresetUse"), w - 0.2f, Green, () =>
+        {
+            TownOfHostL.Modules.Net.RemoteSettings.SendPreset(name);
+            Say(string.Format(Tr("RemoteSettings.PresetAsked"), name));
+        }), 0.1f, 0.1f, false, true);
+        return slot;
     }
 
     private enum View { Saved, Share, Auto, Backup }
@@ -124,7 +178,6 @@ internal static class PresetPage
             page.Add(new Label(status, 1.5f) { Color = Gold, Width = Inner, MaxLines = 2, MinFontSize = 1f });
             h -= StatusH + Pad;
         }
-        // 中身が短い時も、上のタブの位置が動かないように、残りの高さの枠に入れる
         page.Add(new Layers(W, h).Add(_view switch { View.Share => ShareView(h), View.Auto => new ScrollView(new Vector2(W, h), AutoView()) { Tag = "auto" }, View.Backup => BackupView(h), _ => SavedView(h) }, 0f, 0f));
         return page;
     }
@@ -142,19 +195,15 @@ internal static class PresetPage
         };
     }
 
-    // ---- 保存した物 ----
-
     private static Widget SavedView(float h)
     {
         var field = new TextField(new Vector2(NameW, NameH), _nameText, Tr("PresetPage.NameHint")) { MaxLength = 30, OnChange = s => _nameText = s ?? "", OnSubmit = () => Click(0), OnCancel = TextField.Blur };
-        // 説明文の欄: 保存する時にプリセットへ付く (空なら前の説明文を残す)。読み込んだ時にチャットへ出す (Modules/PresetDescription)
         var desc = new TextField(new Vector2(DescW, NameH), _descText, Tr("PresetPage.DescHint")) { MaxLength = TownOfHostL.Modules.PresetDescription.MaxLength, OnChange = s => _descText = s ?? "", OnSubmit = () => Click(0), OnCancel = TextField.Blur };
         var col = new Stack(false, new Stack(true, field, desc) { Gap = 0.15f }) { Gap = Pad, Width = W, Align = Align.Start };
         h -= NameH + Pad;
 
-        // 前の試合と違う設定にしている時・戻した後だけ出す
         bool restore = TownOfHostL.Modules.SettingRewind.CanRestore, undo = TownOfHostL.Modules.SettingRewind.CanUndo;
-        if (restore || undo) h -= BarH + Pad;
+        h -= BarH + Pad;
 
         float slotW = (ListW - Gap * (Cols - 1)) / Cols;
         var grid = new Stack(false) { Gap = Gap, Width = ListW, Align = Align.Start };
@@ -166,21 +215,46 @@ internal static class PresetPage
         }
         col.Add(new ScrollView(new Vector2(W, h), Indent(grid)) { Tag = "presets" });
 
-        if (restore || undo)
+        var bar = new List<(string text, Color c, Action act)>();
+        if (TownOfHostL.Modules.LobbyPoll.Active) bar.Add((Tr("PresetPage.VoteEnd"), Gold, TownOfHostL.Modules.LobbyPoll.Finish));
+        else if (_picks != null)
         {
-            float bw = restore && undo ? (Inner - 0.1f) / 2f : Inner;
-            var bar = new Stack(true) { Gap = 0.1f };
-            if (restore) bar.Add(BarButton(Tr("SettingRewind.Button"), bw, Gold, () => Say(TownOfHostL.Modules.SettingRewind.Restore())));
-            if (undo) bar.Add(BarButton(Tr("SettingRewind.UndoButton"), bw, Blue, () => Say(TownOfHostL.Modules.SettingRewind.Undo())));
-            col.Add(bar);
+            bool enough = _picks.Count is >= 2 and <= TownOfHostL.Modules.LobbyPoll.MaxChoices;
+            bar.Add((string.Format(Tr("PresetPage.VoteStart"), _picks.Count), enough ? Green : Dim, StartVote));
+            bar.Add((Tr("Packs.NeedCancel"), Dim, () => { _picks = null; _status = ""; }));
         }
+        else if (_names.Count > 1) bar.Add((Tr("PresetPage.Vote"), Green, PickForVote));
+        if (_picks == null && restore) bar.Add((Tr("SettingRewind.Button"), Gold, () => Say(TownOfHostL.Modules.SettingRewind.Restore())));
+        if (_picks == null && undo) bar.Add((Tr("SettingRewind.UndoButton"), Blue, () => Say(TownOfHostL.Modules.SettingRewind.Undo())));
+        var line = new Stack(true) { Gap = 0.1f };
+        foreach (var (text, c, act) in bar) line.Add(BarButton(text, (Inner - 0.1f * (bar.Count - 1)) / bar.Count, c, act));
+        col.Add(line);
         return col;
     }
 
-    // 一覧の左の端を、上のタブと同じ所にそろえる
-    private static Widget Indent(Widget list) => new Stack(true, new Spacer(0.1f, 0.01f), list) { Gap = 0f, Align = Align.Start };
+    private static void PickForVote()
+    {
+        _picks = _names.Where(n => _lastPicks.Contains(n) && (Remote || TownOfHostL.Modules.PackNeeds.MissingOf(n).Length == 0)).ToHashSet();
+        Say(string.Format(Tr("PresetPage.VotePick"), TownOfHostL.Modules.LobbyPoll.MaxChoices));
+    }
 
-    // ---- 渡す・もらう ----
+    private static void StartVote()
+    {
+        if (_picks.Count is < 2 or > TownOfHostL.Modules.LobbyPoll.MaxChoices) { Say(string.Format(Tr("PresetPage.VotePick"), TownOfHostL.Modules.LobbyPoll.MaxChoices)); return; }
+        TownOfHostL.Modules.LobbyPoll.StartPresetVote(null, _names.Where(_picks.Contains).ToList());
+        _lastPicks = _picks;
+        _picks = null;
+        Say(Tr(TownOfHostL.Modules.LobbyPoll.Active ? "PresetPage.VoteOn" : "LobbyPoll.LobbyOnly"));
+    }
+
+    public static void OnVoteClosed()
+    {
+        if (!Built) return;
+        _status = Tr("LobbyPoll.Closed");
+        RefreshFromOutside();
+    }
+
+    private static Widget Indent(Widget list) => new Stack(true, new Spacer(0.1f, 0.01f), list) { Gap = 0f, Align = Align.Start };
 
     private static Widget ShareView(float h)
     {
@@ -202,7 +276,6 @@ internal static class PresetPage
                 BarButton(Tr("PresetPage.ImportMods"), w3, Green, () => Say(ForeignImport.ImportAll())))) { Gap = Pad, Width = W, Align = Align.Start };
     }
 
-    // 見出し・1 行の説明・ボタンを 1 つの枠にまとめる
     private static Widget Section(float h, Color c, string key, params Widget[] buttons)
     {
         var box = new Layers(Inner, h);
@@ -233,8 +306,6 @@ internal static class PresetPage
         TownOfHostL.Modules.SettingShare.Load(_numText, SayLater, true);
         Refresh();
     }
-
-    // ---- おまかせ ----
 
     private static Widget AutoView()
     {
@@ -270,7 +341,6 @@ internal static class PresetPage
             TownOfHostL.Modules.RandomPreset.Enabled = !TownOfHostL.Modules.RandomPreset.Enabled;
             _status = "";
         }));
-        // 役職の出現率と、全部の設定をまとめて変える
         float bw = (Inner - 0.1f * 3) / 4f;
         col.Add(new Stack(true,
             BarButton(Tr("PresetPage.AllRandom"), bw, Blue, () => Bulk(() => SettingsPages.SetChances(null))),
@@ -289,12 +359,9 @@ internal static class PresetPage
     private static bool _resetAsk, _wasResetAsk;
     private static void Bulk(Func<string> change) => Say(SettingsPages.HostCanEdit() ? change() : Tr("PresetPage.OnlyHost"));
 
-    // ボタンと、その右に何が起きるかの説明
     private static Widget Line(string text, Color c, string info, Action act) => new Stack(true,
         BarButton(text, 1.75f, c, act),
         new Label(Tr(info), 1.2f) { Color = SubText, Width = Inner - 1.75f - 0.15f, MaxLines = 2, MinFontSize = 0.85f }) { Gap = 0.15f };
-
-    // ---- バックアップ ----
 
     private const float BackupH = 0.5f;
 
@@ -308,7 +375,6 @@ internal static class PresetPage
         var files = TownOfHostL.Modules.PresetBackup.List();
         var list = new Stack(false) { Gap = 0.07f, Width = ListW, Align = Align.Start };
         if (files.Count == 0) list.Add(new Label(Tr("PresetBackup.None"), 1.4f) { Color = SubText, Width = Inner });
-        // ★ を付けた物を上に集める (それぞれ新しい順)
         foreach (var f in files.OrderByDescending(TownOfHostL.Modules.PresetBackup.IsStarred)) list.Add(BackupRow(f));
         return new Stack(false, top, new ScrollView(new Vector2(W, h - BarH - Pad), Indent(list)) { Tag = "backups" }) { Gap = Pad, Width = W, Align = Align.Start };
     }
@@ -358,33 +424,45 @@ internal static class PresetPage
 
         float textW = w - 0.2f;
         var at = PresetStore.SavedAt(name);
-        var text = new Stack(false, new Label(name, 1.8f) { Bold = true, Width = textW - 0.6f, MinFontSize = 1.1f, Align = Align.Start }) { Gap = 0f, Width = textW };
-        // くじの印のボタンを置く間は、日付と説明文の行を空ける
+        var text = new Stack(false, new Label($"{n + 1}. {name}", 1.8f) { Bold = true, Width = textW - 0.6f, MinFontSize = 1.1f, Align = Align.Start }) { Gap = 0f, Width = textW };
         bool lottery = TownOfHostL.Modules.RandomPreset.Enabled;
-        if (current) text.Add(new Label(Tr("PresetPage.Current"), 1.0f) { Color = Gold, Width = textW, Align = Align.Start });
+        string packs = TownOfHostL.Modules.PackNeeds.MissingOf(name);
+        if (packs.Length > 0) text.Add(new Label(string.Format(Tr("Preset.NeedsPack"), packs), 1.0f) { Color = Orange, Width = textW - 0.72f, MinFontSize = 0.7f, MaxLines = 2, Align = Align.Start });
+        else if (current) text.Add(new Label(Tr("PresetPage.Current"), 1.0f) { Color = Gold, Width = textW, Align = Align.Start });
         else if (!lottery && at is DateTime t) text.Add(new Label(string.Format(Tr("PresetPage.SavedAt"), t.ToString("M/d HH:mm")), 1.0f) { Color = SubText, Width = textW, Align = Align.Start });
         var d = PresetStore.Description(name);
-        if (lottery) { }
-        else if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.9f) { Color = SubText, Width = textW, MinFontSize = 0.6f, Align = Align.Start });
-        // 説明文の無い物は、他の MOD から取り込んだ時の結果 (無い役職など) を、絵に重ならない幅で出す。全文は読み込んだ時に出る
+        if (lottery || packs.Length > 0) { }
+        else if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.95f) { Color = SubText, Width = textW - 0.72f, MinFontSize = 0.6f, MaxLines = 3, Align = Align.Start });
         else if (PresetStore.ImportNote(name) is { Length: > 0 } note)
             text.Add(new Label(note.Length > MaxNote ? note[..MaxNote] + "…" : note, 0.9f) { Color = SubText, Width = textW - 0.75f, MinFontSize = 0.6f, Align = Align.Start });
         slot.Add(text, 0.1f, 0.1f);
-        // くじ引きが ON の間は、この物をくじに入れるかを選べる
-        if (lottery)
+        if (lottery && _picks == null)
         {
             bool inside = TownOfHostL.Modules.RandomPreset.Includes(name);
             slot.Add(SmallAct(Tr(inside ? "RandomPreset.In" : "RandomPreset.Out"), 0.8f, inside ? Green : Dim, () => TownOfHostL.Modules.RandomPreset.Toggle(name)), 0.1f, 0.5f, false, true);
         }
 
+        if (_picks != null)
+        {
+            bool on = _picks.Contains(name);
+            slot.Add(packs.Length > 0 ? SmallAct(Tr("PresetPage.VoteLocked"), w - 0.2f, Dim, () => Say(string.Format(Tr("Packs.MustGet"), packs)))
+                : SmallAct(Tr(on ? "PresetPage.VoteIn" : "PresetPage.VoteOut"), w - 0.2f, on ? Green : Dim, () => { if (!_picks.Remove(name)) _picks.Add(name); }), 0.1f, 0.1f, false, true);
+            return slot;
+        }
+
         int id = 100 + n * 4;
         float bw = (w - 0.2f - 0.06f * 3) / 4f;
         string del = _armed == n ? Tr("PresetPage.Really") : Tr("PresetPage.Delete");
-        var buttons = new Stack(true,
-            SmallButton(Tr("PresetPage.Load"), id, bw, Green),
-            SmallButton(Tr("PresetPage.Export"), id + 1, bw, Dim),
-            SmallButton(Tr("PresetPage.Code"), id + 3, bw, Blue),
-            SmallButton(del, id + 2, bw, Red)) { Gap = 0.06f };
+        var buttons = packs.Length > 0
+            ? new Stack(true,
+                SmallButton(Tr("PresetPage.GetPack"), id, bw * 2 + 0.06f, Orange),
+                SmallButton(Tr("PresetPage.Code"), id + 3, bw, Blue),
+                SmallButton(del, id + 2, bw, Red)) { Gap = 0.06f }
+            : new Stack(true,
+                SmallButton(Tr("PresetPage.Load"), id, bw, Green),
+                SmallButton(Tr("PresetPage.Export"), id + 1, bw, Dim),
+                SmallButton(Tr("PresetPage.Code"), id + 3, bw, Blue),
+                SmallButton(del, id + 2, bw, Red)) { Gap = 0.06f };
         slot.Add(buttons, 0.1f, 0.1f, false, true);
         return slot;
     }
@@ -407,7 +485,6 @@ internal static class PresetPage
             Fill = PageLook.Fill(c),
         };
 
-    // 大きなボタン (字は枠に収まるまで縮める)
     private static Button BarButton(string text, float w, Color c, Action act) =>
         new(new Label(text, 1.4f) { Width = w - 0.16f, MinFontSize = 0.9f, TextAlign = TextAlignmentOptions.Center }, () => Act(act))
         {
@@ -417,7 +494,6 @@ internal static class PresetPage
             Fill = PageLook.Fill(c),
         };
 
-    // 押した時の仕事をして、頁を作り直す。2 回押す物の印は、ほかの所を押したら外れる
     private static void Act(Action act)
     {
         _armed = -1;
@@ -443,10 +519,8 @@ internal static class PresetPage
         Logger.Info($"プリセット: {s}", "PresetPage");
     }
 
-    // 鯖の返事やパックの受け取りの後で出す文
     private static void SayLater(string s) { Say(s); Refresh(); }
 
-    // 長い知らせ: 頁には 1 行目だけ出し、全部はホストのチャットへ出す
     private static void SayLong(string s)
     {
         s ??= "";
@@ -461,7 +535,6 @@ internal static class PresetPage
         catch (Exception e) { Logger.Exception(e, "PresetPage"); }
     }
 
-    // 枠のボタン: 0 = 今の設定を保存・100 + 枠 * 4 + (0 読み込む・1 書き出す・2 消す・3 コード)
     private static void DoClick(int id)
     {
         int armed = _armed;

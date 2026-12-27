@@ -4,8 +4,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドカインド: タスクを終わらせると、インポスターとは勝てなくなる代わりにクルーメイトとして勝てるマッドメイト。
-// 死亡した時は、その時点でタスクが終わっていればクルーメイトとして、終わっていなければインポスター陣営として勝てる。
 public sealed class MadKind : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -33,7 +31,6 @@ public sealed class MadKind : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
     private static OptionItem OptionCanVent;
     private static bool canSeeKillFlash;
     private static bool canSeeDeathReason;
-    // 死亡した時にタスクが終わっていたか(生きている間は null)
     private bool? diedWithTasksDone;
 
     public bool? CheckKillFlash(MurderInfo info) => canSeeKillFlash;
@@ -43,11 +40,9 @@ public sealed class MadKind : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
     private static void SetupOptionItem()
     {
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
-        // コモン3・ロング3・ショート4
         Options.OverrideTasksData.Create(RoleInfo, RoleInfo.RoleName, tasks: (true, 3, 3, 4));
     }
 
-    // クルーメイト側に寝返ったか(生きていれば今のタスク、死んでいれば死んだ時のタスクで決まる)
     private bool IsCrewSide => diedWithTasksDone ?? IsTaskFinished;
 
     public override void OnPlayerDead(PlayerControl player)
@@ -64,7 +59,7 @@ public sealed class MadKind : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
 
     public override void CheckWinner(GameOverReason reason)
     {
-        if (!IsCrewSide) return; // タスクが終わっていなければ、普通のマッドメイトと同じ
+        if (!IsCrewSide) return;
         var id = Player.PlayerId;
         if (CustomWinnerHolder.WinnerTeam == CustomWinner.Impostor)
         {

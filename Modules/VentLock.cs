@@ -32,17 +32,12 @@ public static class VentLock
     static readonly Dictionary<byte, string> LastSent = new();
     static float nextRefresh;
     public static bool ResendAll;
-    // 全員向けの送りから外した間に、本当の状態を 1 人ずつ送り直す客 (送る順)
     static readonly List<byte> Pending = new();
     static float nextPendingAt;
     static bool pickVentedTurn;
-    // 1 人ずつの送り直しは、全部の客を合わせて 1 秒にこの本数まで (待つ間の変化は送る時の状態で 1 本にまとまる)。
-    // 同じ種類の Reliable を毎秒十数本出し続けると公式サーバーに切られるので、人数に比例させない
     const float PendingInterval = 1f / 6f;
-    // 偽の状態を持つ客への念のための送り直しの間隔 (全員向けの送りから外している間は上書きされないので長めでよい)
     const float RefreshInterval = 2f;
 
-    // マップの区切りか、ベントの中で隣へ移れない人 (ロッカー・設定で移れない役職) がいる間だけ動かす
     public static bool IsActive() => HasPairs() || LastSent.Count > 0 || AnyImmobileInVent();
 
     static bool IsImmobile(PlayerControl pc, int ventId)
@@ -82,7 +77,6 @@ public static class VentLock
 
     static bool IsClient(PlayerControl pc) => pc != null && !pc.AmOwner && pc.Data != null && !pc.Data.Disconnected;
 
-    // ホスト以外の誰かがベントの中にいるか。いる間は、全員向けの送りがその人の偽の状態を上書きするので、ベントの状態を 1 人ずつ送る
     static bool AnyClientInVent(VentilationSystem vs)
     {
         foreach (var kv in vs.PlayersInsideVents)
@@ -109,14 +103,11 @@ public static class VentLock
         var vs = GetSystem();
         if (vs == null) return;
 
-        // 全員向けに換気の系統が出た直後 (上書きされた) は、偽の状態をすぐ送り直す。時間ごとの念押しは列へ回す
         var overwritten = ResendAll;
         var refresh = Time.time >= nextRefresh;
         if (refresh) nextRefresh = Time.time + RefreshInterval;
         ResendAll = false;
 
-        // ふさぐ向きが変わった客には、すぐ送る (その人の操作で変わるので本数はその人のベントの出入りの数まで)。
-        // 念のための送り直しは、1 人ずつの列へ回す
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
             if (!IsClient(pc)) continue;
@@ -135,8 +126,6 @@ public static class VentLock
             Pending.Remove(pc.PlayerId);
         }
 
-        // 全員向けの送りから外した変化を、1 人ずつ順に送る。
-        // 1 本ごとに「ベントの中の客 (ふさぎが見た目に効く)」と「一番長く待っている客」を交互に選び、どちらも待たせ続けない
         if (Pending.Count == 0 || Time.time < nextPendingAt) return;
         var pick = 0;
         pickVentedTurn = !pickVentedTurn;
@@ -153,7 +142,6 @@ public static class VentLock
         else LastSent.Remove(target.PlayerId);
     }
 
-    // 全員向けの送りから換気の系統を外し、送り直す客の列に積む (もう並んでいる客は、送る時の状態で 1 本にまとまる)
     static void Defer(VentilationSystem vs)
     {
         vs.IsDirty = false;
@@ -179,7 +167,6 @@ public static class VentLock
             next++;
         }
 
-        // 書く途中で例外が出ても、借りた書き手を必ず返す
         var w = MessageWriter.Get(SendOption.Reliable);
         try
         {
@@ -218,8 +205,6 @@ public static class VentLock
         public static void Postfix() => ResendAll = true;
     }
 
-    // 全員向けの船の状態は ShipStatus.Serialize で書かれ、換気の系統は印 (IsDirty) が立っている時だけ入る。
-    // ホスト以外の誰かがベントの中にいる間は印を下ろして全員向けから外し、1 人ずつ送る (客の画面でふさいだベントが一瞬開いて見えないように)
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Serialize))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ShipSerializePatch
@@ -237,7 +222,6 @@ public static class VentLock
         }
     }
 
-    // 全員向けに換気の系統が送られた時 (ベントの中に客がいない時) は、同じフレームのうちに偽の状態を送り直す
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class AfterStreamPatch

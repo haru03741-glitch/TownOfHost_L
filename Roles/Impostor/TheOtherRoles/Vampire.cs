@@ -59,29 +59,24 @@ namespace TownOfHostL.Roles.Impostor
         }
         public void OnCheckMurderAsKiller(MurderInfo info)
         {
-            // キル出来ない相手・守りで止まるキルは噛まない (噛んだ後の死は守りを通らないので、守りが働いても相手が死んでしまう)
             if (!info.CanKill || info.CheckHasGuard()) return;
             var (killer, target) = info.AttemptTuple;
 
             if (target.Is(CustomRoles.Bait)) return;
             if (info.IsFakeSuicide) return;
 
-            // 噛んだ直後の押しは通さない。噛みのクールは守りの演出で始めるので、客の画面で数え始めるまでに
-            // 通信の往復分の隙があり、その間に別の人を押すと 2 人目も噛めてしまう
             if (Time.time - lastBiteAt < BiteGuardSeconds)
             {
                 info.DoKill = false;
                 return;
             }
 
-            //誰かに噛まれていなければ登録
             if (!BittenPlayers.ContainsKey(target.PlayerId))
             {
                 lastBiteAt = Time.time;
                 Crewmate.Jizo.NoteKill(killer);
                 killer.SetKillCooldown();
                 BittenPlayers.Add(target.PlayerId, 0f);
-                // プレイヤーがプラットフォームに乗ることを防ぐ
                 PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = false;
             }
             info.DoKill = false;
@@ -107,19 +102,15 @@ namespace TownOfHostL.Roles.Impostor
         }
         public override void OnDestroy()
         {
-            // 噛んだ人が死ぬ前に役職が替わった時は、ヴァンパイアの死後と同じく噛まれた本人の死として起こす
-            // (残すと、噛まれた人が死なないまま動く床にも乗れなくなる)。試合の終わりの後始末では起こさない
             if (BittenPlayers.Count == 0 || !GameStates.IsInTask || GameEndChecker.EndingStarted) return;
             var vampireId = Player.PlayerId;
             var bitten = new List<byte>(BittenPlayers.Keys);
             BittenPlayers.Clear();
-            // 役職の替わりの途中でキルを送らないよう、次のフレームで起こす
             _ = new LateTask(() => KillBittenAfterRoleChange(vampireId, bitten), 0f, "Vampire.BittenAfterRoleChange");
         }
         private static void KillBittenAfterRoleChange(byte vampireId, List<byte> bitten)
         {
             if (!GameStates.IsInGame || GameEndChecker.EndingStarted) return;
-            // 会議の窓の間は客へ死を送らないので、明けるまで待つ (試合が閉じれば遅らせた処理ごと捨てられる)
             if (GameStates.InMeetingWindow)
             {
                 _ = new LateTask(() => KillBittenAfterRoleChange(vampireId, bitten), 1f, "Vampire.BittenAfterRoleChange");
@@ -154,12 +145,10 @@ namespace TownOfHostL.Roles.Impostor
 
         public float CalculateKillCooldown() => RoleKillCooldown.Get(OptionKillCooldown);
         string SpeedKey => $"Vampire{Player.PlayerId}";
-        // 噛まれてから決めた時間が過ぎたら、キルされる時に止まるまで少しずつ遅くする
         void SlowDown(byte targetId, float timer)
         {
             float from = OptionSpeedDownCount.GetFloat();
             if (!OptionSpeedDown.GetBool() || timer < from || KillDelay <= from) return;
-            // 設定の送り直しを増やさないよう、1 割ずつ変える
             int step = Mathf.FloorToInt((timer - from) / (KillDelay - from) * 10f);
             if (step == Mathf.FloorToInt((timer - Time.fixedDeltaTime - from) / (KillDelay - from) * 10f)) return;
             Holdings.MultiplySpeed(targetId, SpeedKey, Mathf.Max(0.05f, 1f - step / 10f));
@@ -168,19 +157,16 @@ namespace TownOfHostL.Roles.Impostor
         private void KillBitten(PlayerControl target, bool isButton = false)
         {
             var vampire = Player;
-            // 噛まれた人が抜けた時は何もしない (null のまま下へ進むと、毎フレーム例外になる)
             if (target == null) return;
             if (OptionSpeedDown.GetBool())
             {
                 Holdings.RemoveSpeed(target.PlayerId, SpeedKey);
                 target.MarkDirtySettings();
             }
-            // 噛んだ時に止めた動く床を戻す (守りやベントでキルが通らず生き残った時も、試合の最後まで乗れないままにしない)
             PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = true;
             if (target.IsAlive())
             {
 
-                // 梯子の上の人と、ヴァンパイアがもう死んでいる時 (殺し手が死んでいるキルの判定は取り消される) は、噛まれた本人の死として起こす
                 if (target.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || !vampire.IsAlive())
                 {
                     PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Bite;

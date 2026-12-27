@@ -82,8 +82,6 @@ public sealed class Victim : PortedRole, IKiller, IAdditionalWinner
             abuserId = abuser.Player.PlayerId;
     }
 
-    // 覚醒前でも、加虐者から押し付けられた自動キルの実行中だけは
-    // 共通キル検証を通過できるようにする。
     public bool CanKill => mode == VictimMode.Awakened || performingForcedKill;
     public bool CanUseKillButton() => (mode == VictimMode.Awakened || performingForcedKill) && Player.IsAlive();
     public float CalculateKillCooldown() => Abuser.VictimKillCooldown?.GetFloat() ?? 30f;
@@ -229,7 +227,6 @@ public sealed class Victim : PortedRole, IKiller, IAdditionalWinner
 
     private static IEnumerable<Victim> AwakenedVictims
         => CustomRoleManager.AllActiveRoles.Values.ToArray().OfType<Victim>().Where(v => v.mode == VictimMode.Awakened && v.Player.IsAlive());
-    /// <summary>目覚めた被虐者は残り 2 人になった時に 1 人で勝つので、それまで人数での勝ち負けを止める</summary>
     private static bool HoldsGameEnd() => AwakenedVictims.Any(v => !v.CanWinNow());
     private static bool CheckInstantWin(TownOfHostL.Core.Win.GameEndCounts counts)
         => AwakenedVictims.Any(v => v.TryWinNow());

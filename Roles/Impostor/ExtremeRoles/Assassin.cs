@@ -45,16 +45,11 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         Holdings.Subscribe(CustomRoleManager.GameEndCountAdjustersOthers, CountWaitingAssassins);
         Holdings.Subscribe(CustomRoleManager.GameEndByCountHoldersOthers, IsMerlinCollected);
     }
-    /// <summary>マーリンを当てている間は人数で終わらない</summary>
     private static bool IsMerlinCollected() => AnyInState(AssassinMeeting.Collected);
-    /// <summary>どれかのアサシンがその段階にいるか (アサシンは何人でも出せる)</summary>
     private static bool AnyInState(params AssassinMeeting[] states)
         => CustomRoleManager.AllActiveRoles.Values.Any(r => r is Assassin a && states.Contains(a.NowState));
-    /// <summary>アサシン会議の間か (開くところも含む)</summary>
-    /// <summary>マーリンを当てる会議の途中か、その後始末の間</summary>
     public static bool IsGuessing => AnyInState(AssassinMeeting.Guessing, AssassinMeeting.Collected, AssassinMeeting.DieWait);
     public static bool InAssassinMeeting => AnyInState(AssassinMeeting.Guessing, AssassinMeeting.CallMetting);
-    /// <summary>死んだアサシンの会議を待っている間は、インポスターが残っているものとして数える</summary>
     private static void CountWaitingAssassins(GameEndCounts counts)
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -65,7 +60,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         }
     }
     byte GuessId;
-    // アサシン会議の間。全員の自分投票の能力を止めるので、試合の始めに必ず戻す (アサシンがいない試合にも残さない)
     public static bool NowUse;
     [Attributes.GameModuleInitializer]
     public static void InitStatic()
@@ -172,7 +166,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         }
         AddRole = null;
         haverole = CustomRoles.NotAssigned;
-        // ほかのアサシンの会議の途中なら、その会議の記録は残す
         if (NowState is AssassinMeeting.Guessing or AssassinMeeting.CallMetting || !InAssassinMeeting)
         {
             NowUse = false;
@@ -202,7 +195,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
             NowState = AssassinMeeting.CallMetting;
             Logger.Info("死んじゃった。", "Assassin");
 
-            //この先ホストのみ実行
             if (!AmongUsClient.Instance.AmHost)
             {
                 NowState = AssassinMeeting.Guessing;
@@ -212,15 +204,12 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
             // アサシン会議の段取りなので役職が外れても走らせる
             _ = new LateTask(() =>
             {
-                // 待つ 1 秒の間に別の会議が始まった時は、全員を生きているとして送らず、その会議が明けてから開き直す
-                // (会議中に送ると、その会議の死者が生きて見え、控えの生死が次の会議まで残る)
                 if (GameStates.IsMeeting || GameStates.CalledMeeting || GameStates.ExiledAnimate || !GameStates.IsInTask
                     || CustomWinnerHolder.WinnerTeam is not CustomWinner.Default)
                 {
                     if (NowState is AssassinMeeting.CallMetting) NowState = AssassinMeeting.WaitMeeting;
                     return;
                 }
-                // 待つ間にアサシンが抜けた時は開かない (全員を生きているとして送った後、開く人がいない)
                 if (HasLeft())
                 {
                     NowState = AssassinMeeting.EndMeeting;
@@ -324,28 +313,23 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                     }, 2.5f, "");
                     // アサシン会議の段取りなので役職が外れても走らせる
                     _ = new LateTask(() =>
-                    {//ホストだけSetRoleして復活させる。
+                    {
                         if (AbortIfLeft()) return;
                         Main.AllPlayerControls.DoIf(pc => !pc.AmOwner && pc.PlayerId != Player.PlayerId && pc.GetClientId() >= 0,
                         ShowHostAsCrew);
                         ReportDeadBodyPatch.ExReportDeadBody(Player, null, false, "AssassinMeeting", "#ff1919");
                     }, 3, "");
                 }
-            }//, 0.5f, "AssassinShori");
+            }
         }
     }
-    // アサシン会議の間、ホストを生きたクルーとして送った見る人。会議明けに戻す
     static readonly HashSet<byte> hostShownTo = new();
     static void ShowHostAsCrew(PlayerControl seer)
     {
-        // 会議の間だけの見え方なので、生きている時の見え方の表には書かない
         RoleView.Send(PlayerControl.LocalPlayer, seer, RoleTypes.Crewmate, transient: true);
         hostShownTo.Add(seer.PlayerId);
     }
-    /// <summary>
-    /// アサシン会議でクルーに見せたホストを、元の見え方 (死者・GM は幽霊) へ戻す。
     /// 暗転対策の会議明けの幽霊の送りは、自分がキル役の人には送らないので、ここで戻さないと生き返って見えたまま残る
-    /// </summary>
     public static void RestoreHostView()
     {
         if (hostShownTo.Count == 0) return;
@@ -355,7 +339,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         {
             var seer = Utils.GetPlayerById(id);
             if (seer == null || seer.Data == null || seer.Data.Disconnected) continue;
-            // もう別の役職を送ってある画面は触らない
             if (!RoleView.TryGetOnScreen(seer, host, out var now) || now != RoleTypes.Crewmate) continue;
             sent |= RoleView.SendIfChanged(host, seer, host.IsAlive() ? RoleView.Living(host, seer) : RoleView.Ghost(host, seer));
         }
@@ -363,10 +346,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         if (sent) Revive.BeginSettling();
     }
     bool HasLeft() => Player == null || Player.Data == null || Player.Data.Disconnected;
-    /// <summary>
-    /// 全員を生きているとして送った後、会議を開く前にアサシンが抜けた時は、控えた生死を戻してアサシン会議を取りやめる
-    /// (抜けた人を通報者にした会議は捨てられ、全員が生き返って見えたまま残る)。待つ間に役職が外れた (Player が空の) 時も同じく取りやめる
-    /// </summary>
     bool AbortIfLeft()
     {
         if (!HasLeft()) return false;
@@ -385,7 +364,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         AntiBlackout.SendGameData();
         GameDataSerializePatch.SerializeMessageCount--;
         RestoreHostView();
-        // 役職名の見え方は NowState で変わるので出し直す
         Utils.NotifyRoles();
         return true;
     }
@@ -403,10 +381,8 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                     if (info == null) continue;
                     if (isDeadCache.TryGetValue(info.PlayerId, out var val))
                     {
-                        // 控えを取った後に死んだ人 (待ちの間の遅延のキルなど) は、控えの「生きている」へ戻さない
                         info.IsDead = val.isDead
                             || (info.PlayerId != selfId && PlayerState.GetByPlayerId(info.PlayerId)?.IsDead == true);
-                        // 控えを取った後に抜けた人も、つながっているように戻さない
                         info.Disconnected = val.Disconnected || PlayerState.GetByPlayerId(info.PlayerId)?.DeathReason == CustomDeathReason.Disconnected;
                     }
                 }
@@ -416,7 +392,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
                 AntiBlackout.SendGameData();
                 GameDataSerializePatch.SerializeMessageCount--;
 
-            }, Modules.Net.ChatShield.MeetingDelay, "Assassin-SetDie"); // 本編の客の投票欄ができてから戻す (欄より先に届くと、死んだ人の欄が死亡のまま作られる)
+            }, Modules.Net.ChatShield.MeetingDelay, "Assassin-SetDie");
         }
         else AddRole?.OnStartMeeting();
     }
@@ -548,7 +524,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     public float CalculateKillCooldown() => AddRole is IImpostor impostor ? impostor.CalculateKillCooldown() : Options.DefaultKillCooldown;
     public bool CanUseSabotageButton() => AddRole is IImpostor impostor ? impostor.CanUseSabotageButton() : true;
     public bool CanUseImpostorVentButton() => AddRole is IImpostor impostor ? impostor.CanUseImpostorVentButton() : true;
-    // 中の役職のキル以外の押しも、守りより前に振り分ける。2 回押しが押しを取る時は中の役職へ回さない (キルの判定がそちらを先に振り分ける)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
         => AddRole is not IImpostor impostor || (Player.CanDoubleTrigger() && CheckAction) || impostor.OnCheckMurderBeforeGuards(info);
     public void OnCheckMurderAsKiller(MurderInfo info) { if (AddRole is IImpostor impostor) impostor.OnCheckMurderAsKiller(info); }
@@ -565,7 +540,6 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
         return false;
     }
 
-    // 中の役職の能力・表示の窓口 (渡さないと、中の役職の能力が働かない・残り回数が出ない)
     public override bool RevengesOnExile => AddRole?.RevengesOnExile ?? false;
     public override bool CanRevengeOn(PlayerControl candidate) => AddRole?.CanRevengeOn(candidate) ?? true;
     public override bool ShowsRoleColorToAll(bool isMeeting) => AddRole?.ShowsRoleColorToAll(isMeeting) ?? false;

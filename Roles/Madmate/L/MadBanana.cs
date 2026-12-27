@@ -12,10 +12,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-// マッドバナナ: タスクを決めた数こなすと、決めた本数のバナナがもらえる。ペットを撫でると、足元にバナナ (CNO) を置く。
-// バナナはインポスターだけが食べられる。そばに来たインポスターは食べ始め、食べ終わるまでその場から動けない。
-// 食べ終わると、そのインポスターのキルクールがずっと短くなる (重ねられる・下限あり)。
-// 食べた後にはバナナの皮が残り、皮に触れた人は決めた秒数だけ足が遅くなる。
 public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDeathReasonSeeable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -131,7 +127,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         OptionMaxOnMap = IntegerOptionItem.Create(RoleInfo, OptionName.MadBananaMaxOnMap, new(1, 10, 1), 3, false)
             .SetValueFormat(OptionFormat.Pieces);
         OptionVisibility = StringOptionItem.Create(RoleInfo, OptionName.MadBananaVisibility, VisibilityNames, 0, false);
-        // 置いた後しばらく体がバナナの色になる (0 秒で無し)。その間に会議が始まると、その会議のプレートもバナナらしい物になる
         OptionExposeTime = FloatOptionItem.Create(RoleInfo, OptionName.MadBananaExposeTime, new(0f, 60f, 1f), 10f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionExposePlate = BooleanOptionItem.Create(RoleInfo, OptionName.MadBananaExposePlate, true, false);
@@ -168,7 +163,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     #region 絵 (CNO の名前の絵。組み方は Core.VectorArt)
     private const string Line = "#112", Skin = "#FD3", Shade = "#DB2", Tip = "#853";
-    // 弓形の文字を太らせて、黒いふちの三日月に見せる
     private static VectorArt BananaShape() => new VectorArt()
         .Glyph(')', 0f, 0f, 0.46f, 0.86f, Line)
         .Glyph(')', 0f, 0f, 0.38f, 0.74f, Skin)
@@ -179,7 +173,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         .Bar(-0.17f, 0.38f, 0.13f, 0.13f, Line)
         .Bar(-0.17f, 0.38f, 0.08f, 0.08f, Tip)
         .Build();
-    // 食べている間は、皮を両わきへめくって実を出す
     private static readonly string EatingSprite = new VectorArt()
         .Dot(0f, 0.2f, 0.72f, Line, 0.45f)
         .Dot(0f, -0.2f, 0.74f, Line, 0.5f)
@@ -192,7 +185,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         .Glyph('\\', 0.19f, -0.02f, 0.24f, 0.26f, Shade)
         .Dot(-0.05f, -0.2f, 0.38f, "#FF9", 0.18f)
         .Build();
-    // 上に軸、左右と手前へ垂れた 3 枚の皮
     private static readonly string PeelSprite = new VectorArt()
         .Glyph('/', -0.2f, -0.08f, 0.56f, 0.5f, Line)
         .Glyph('\\', 0.2f, -0.08f, 0.56f, 0.5f, Line)
@@ -220,11 +212,8 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         public float PeelRemainAtMeeting;
     }
     private static readonly List<Banana> All = new();
-    // 食べてキルクールが減った秒数 (インポスターごと)
     private static readonly Dictionary<byte, float> Reduced = new();
-    // 皮で遅くなっている人と、戻す時刻
     private static readonly Dictionary<byte, float> Slipped = new();
-    // 食べ終わった直後の人は、自分の皮で滑らない
     private static readonly Dictionary<byte, float> Grace = new();
     private static float lastUpdate = -1f;
     private const string EatKey = "MadBananaEat";
@@ -242,7 +231,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         lastUpdate = -1f;
     }
 
-    /// <summary>食べたインポスターのキルクールを減らす (ResetKillCooldown から呼ぶ)</summary>
     public static void AdjustKillCooldown(PlayerControl player)
     {
         if (player == null || !Reduced.TryGetValue(player.PlayerId, out var dec)) return;
@@ -269,7 +257,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     void IUsePetButton.OnPet()
     {
         if (held <= 0 || CooldownLeft > 0f || OnMapCount >= maxOnMap) return;
-        // 撫でている間に置く (撫でる動きが見えてから、足元に出す)
         var pos = Player.GetTruePosition();
         held--;
         lastPlacedAt = Time.time;
@@ -326,7 +313,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     private static void UpdateAll()
     {
         float now = Time.time;
-        // 皮で遅くなっていた人を戻す
         foreach (var (id, until) in Slipped.ToArray())
         {
             if (now < until) continue;
@@ -387,7 +373,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
             if (eater != null) Utils.NotifyRoles(SpecifySeer: eater);
             return;
         }
-        // 食べ終わった: キルクールをずっと短くし、皮を残す
         Reduced[eaterId] = (Reduced.TryGetValue(eaterId, out var v) ? v : 0f) + reduce;
         if (eater != null)
         {
@@ -402,7 +387,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     private static void TurnIntoPeel(Banana banana)
     {
-        // 見える人を変えるので、バナナの CNO は消して、皮は誰にでも見える CNO で出し直す
         banana.Cno?.Despawn();
         banana.Cno = CustomNetObject.Create(PeelSprite, banana.Position);
         banana.IsPeel = true;
@@ -410,7 +394,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         banana.PeelEndsAt = peelLifetime > 0f ? Time.time + peelLifetime : float.MaxValue;
         if (banana.Cno == null)
         {
-            // 皮の絵を出せない時は、見えない皮で滑らないように皮を残さない
             Logger.Warn("皮の絵 (CNO) を出せないので皮を残さない", nameof(MadBanana));
             All.Remove(banana);
         }
@@ -458,10 +441,8 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     public override void OnStartMeeting()
     {
-        // 会議の前に、食べている途中と滑っている途中を止める (バナナと皮は残す)
         foreach (var banana in All.Where(b => b.Eater != byte.MaxValue).ToArray())
             StopEating(banana, finished: false);
-        // 会議の間は皮の時間を進めない (残りを控えて、会議明けに戻す)
         float now = Time.time;
         foreach (var peel in All.Where(b => b.IsPeel && b.PeelEndsAt != float.MaxValue))
             peel.PeelRemainAtMeeting = Mathf.Max(0f, peel.PeelEndsAt - now);
@@ -475,8 +456,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
-        // バナナの色の間に会議が決まったら、この会議のプレートをバナナらしい物にする。
-        // 会議の画面は作る時にプレートを読むので、会議が始まる前 (通報の時) に送る
         if (exposedUntil > 0f && exposePlate && Player.Data != null && !Player.Data.Disconnected)
         {
             SendNamePlate(BananaPlate);
@@ -497,9 +476,8 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     #endregion
 
     #region バナナの色 (置いた人だと分かる弱み)
-    // バナナらしいプレート (本編にバナナのプレートは無いので、黄色い果物のレモン)
     private const string BananaPlate = "nameplate_Lemon";
-    private const byte BananaColor = 5; // 黄色
+    private const byte BananaColor = 5;
     private float exposedUntil = -1f;
     private bool plateShown;
 
@@ -507,7 +485,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
     {
         if (exposeTime <= 0f) return;
         exposedUntil = Time.time + exposeTime;
-        // カモフラ中は色を送らない (送るとカモフラの色を上書きし、誰が置いたか以上に分かってしまう)
         if (!Camouflage.IsCamouflage) Player.RpcSetColor(BananaColor);
         Logger.Info($"{Player.GetNameWithRole()}: {exposeTime} 秒バナナの色になる", nameof(MadBanana));
     }
@@ -539,14 +516,9 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     public override void OnDestroy()
     {
-        // 試合の途中で役職が替わった時は、色とプレートを残さない
         if (exposedUntil > 0f || plateShown) EndExpose();
     }
 
-    /// <summary>
-    /// 本編の会議の欄は、試合の途中で替えたプレートの絵を読まずに無地のまま作る。
-    /// バナナのプレートの人の欄だけ、会議の画面ができた後に読み直す (MOD を入れた人の画面それぞれで)
-    /// </summary>
     [HarmonyLib.HarmonyPatch(typeof(MeetingHud), nameof(MeetingHud.Start))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     private static class MeetingPlatePatch
@@ -559,7 +531,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
                 {
                     var data = Utils.GetPlayerById(pva.PlayerId)?.Data;
                     if (data?.DefaultOutfit?.NamePlateId != BananaPlate) continue;
-                    // 読み直しは着せ替えの見本の処理なので、欄のキャラの絵などを隠す。隠れた物は元に戻す
                     var shown = new List<GameObject>();
                     foreach (var t in pva.GetComponentsInChildren<Transform>(false)) shown.Add(t.gameObject);
                     pva.PreviewNameplate(BananaPlate);
@@ -587,7 +558,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
         return Utils.ColorString(RoleInfo.RoleColor, text);
     }
 
-    /// <summary>食べている人・滑った人の名前の下の字 (本人にだけ)</summary>
     private static string GetLowerOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {
         seen ??= seer;

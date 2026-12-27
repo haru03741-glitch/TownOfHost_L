@@ -17,7 +17,7 @@ public sealed class Elder : RoleBase
             (int)Options.offsetId.CrewY + 1900,
             SetupOptionItem,
             "長老",
-            "#2B6442"//千歳緑
+            "#2B6442"
         );
     public Elder(PlayerControl player)
     : base(
@@ -35,7 +35,6 @@ public sealed class Elder : RoleBase
     private static OptionItem OptionTimeMoveMeeting;
     private bool IsUseGuard;
     private static bool DiaInLife;
-    // 1 人ずつ持つ (static だと長老が 2 人いる時に倍の速さで減る)
     private float Lifetime;
     private static bool TimeMoveMeeting;
 
@@ -65,7 +64,7 @@ public sealed class Elder : RoleBase
 
         if (IsTaskFinished)
         {
-            PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.CounterAttack; //死因：反撃
+            PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.CounterAttack;
             Kill.Force(target, killer);
             return true;
         }
@@ -79,24 +78,18 @@ public sealed class Elder : RoleBase
             return true;
         }
 
-        // 既にガードを使用している場合はキルされる
-        // クルー陣営はみんなクルーメイトになる
         ChangeRole();
         return true;
     }
     public override void OnExileWrapUp(NetworkedPlayerInfo exiled, ref bool DecidedWinner)
     {
-        // 長老でない時は関係ない
         if (Utils.GetPlayerInfoById(Player.PlayerId) != exiled) return;
-        // タスクが完了している時は何もない
         if (PlayerState.GetByPlayerId(Player.PlayerId).GetTaskState().IsTaskFinished) return;
 
         _ = new LateTask(() => ChangeRole(), 0.5f, "ElderChangeRoleByExile");
     }
-    // 会議の後の死 (道連れなど) の処理
     public override void OnAfterMeetingDeath(CustomDeathReason reason)
     {
-        // タスクが完了している時は何もない
         if (MyState.GetTaskState().IsTaskFinished) return;
 
         ChangeRole();
@@ -104,22 +97,17 @@ public sealed class Elder : RoleBase
     bool senilityStarted;
     public override void OnFixedUpdate(PlayerControl player)
     {
-        // 老衰設定でない、または長老が死んでいる時は関係ない
         if (!DiaInLife || !Player.IsAlive() || senilityStarted) return;
-        // 会議時間中に変化しない設定の場合はタスクターン以外返す
         if (!GameStates.IsInTask && !TimeMoveMeeting) return;
-        // 動けないイントロの間は寿命を減らさない
         if (GameStates.Intro) return;
 
         Lifetime -= Time.fixedDeltaTime;
 
         if (Lifetime <= 0f)
         {
-            MyState.DeathReason = CustomDeathReason.Senility; //死因：老衰
-            // 死が届くまでの数フレームに、キルの予約と役職替えを重ねない (死を送れなかった時は次のフレームでもう一度)
+            MyState.DeathReason = CustomDeathReason.Senility;
             senilityStarted = Kill.Suicide(Player);
             if (!senilityStarted) return;
-            // タスクが終わっていない場合、クルーメイトにする
             if (!IsTaskFinished) {
                 ChangeRole();
             }

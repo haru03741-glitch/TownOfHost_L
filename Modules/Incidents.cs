@@ -12,15 +12,8 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
 /// 試合や部屋で起きた「いつもと違う出来事」の控え (ホストのみ)。暗転からの救出・アンチチート・キック・BAN・変な切断・ホストの切断など。
-/// ・ログには「【出来事:種類】」で始まる行で書く (探しやすいように)
-/// ・TOHL_DATA/Incidents.txt に日時・何試合目・場面と一緒に書き足す (試合をまたいで残る)。起動ごとのログのファイル名と位置も添え、そのログは長めに残す
-/// ・直前の通信と全員の状態も、続けてログに書く (NetTrace)
-/// ・試合中なら試合の記録 (/l) にも短く載せる (フレンドコードなどの細かい事は載せない)
-/// ・/inc でホストの画面に最近の物を出す。バグの報告の zip にも incidents.txt として付く
 /// キックと BAN は、どこから呼ばれたか (放置・入室の見張り・アンチチートなど) を呼び出し元から見分けて書く。
-/// </summary>
 public static class Incidents
 {
     public enum Kind { Blackout, AntiCheat, Kick, Ban, Leave, Server, Network }
@@ -45,7 +38,6 @@ public static class Incidents
         return "-";
     }
 
-    /// <summary>出来事を 1 件残す。text はみんなに見せてよい短い文、detail はホストだけの控え (フレンドコード・呼び出し元など)</summary>
     public static void Add(Kind kind, string text, string detail = null)
     {
         try
@@ -55,7 +47,6 @@ public static class Incidents
             Logger.Warn($"【出来事:{LabelOf(kind)}】{e.Text}{(string.IsNullOrEmpty(detail) ? "" : $" ({detail})")}", "Incident");
             entries.Add(e);
             if (entries.Count > Keep) entries.RemoveAt(0);
-            // この起動のログを長めに残し、控えの行にどのファイルのどこかを添える (前後のログをすぐ引けるように)
             LogStore.MarkIncident();
             // 直前に何を送って何が届いていたかと、今の全員の状態をログへ。ロビーのキックと BAN は入室の検査で普通に起きるので書かない
             if (GameSession.Current != null || kind is not (Kind.Kick or Kind.Ban)) NetTrace.Dump($"{LabelOf(kind)}: {e.Text}");
@@ -66,7 +57,6 @@ public static class Incidents
                 File.AppendAllText(FilePath, Line(e) + at + Environment.NewLine, Encoding.UTF8);
             }
             catch { }
-            // 試合中は試合の記録にも (キックや切断は誰が抜けたかが分かれば足りるので、細かい事は書かない)
             if (GameStates.IsInGame) GameLog.Add("Incident", $"{LabelOf(kind)}: {e.Text}");
         }
         catch (Exception ex) { Logger.Exception(ex, "Incident"); }
@@ -75,14 +65,12 @@ public static class Incidents
     static string Line(Entry e)
         => $"[{e.At:yyyy-MM-dd HH:mm:ss}] [{string.Format(GetString("Incident.GameNo"), e.Game)}・{e.Scene}] [{LabelOf(e.Kind)}] {e.Text}{(string.IsNullOrEmpty(e.Detail) ? "" : $" ({e.Detail})")}";
 
-    /// <summary>最近の出来事 (報告の zip・/inc 用)</summary>
     public static string RecentText(int max = 100)
     {
         if (entries.Count == 0) return GetString("Incident.None");
         return string.Join("\n", entries.Skip(Math.Max(0, entries.Count - max)).Select(Line));
     }
 
-    /// <summary>/inc: ホストの画面に、最近の出来事を出す (フレンドコードなども出る)</summary>
     public static void Command(ChatCommandContext c)
     {
         var list = entries.Skip(Math.Max(0, entries.Count - 15)).ToList();
@@ -93,8 +81,6 @@ public static class Incidents
         sb.Append('\n').Append(GetString("Incident.FileNote"));
         HostNote.Post(sb.ToString());
     }
-
-    // ===== 呼び出し元からキックの理由を見分ける =====
 
     static readonly (string Type, string Key)[] KickSources =
     {
@@ -129,7 +115,6 @@ public static class Incidents
             }
         }
         catch { }
-        // TOHL のどこからでもない = 本編の画面でホストが手でキックした
         return GetString("Incident.By.Vanilla");
     }
 

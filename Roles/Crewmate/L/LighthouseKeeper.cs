@@ -10,8 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-// 灯台守: ベント (設定でペット) で灯をともす。ともしている間は自分の視界が広がり (停電も無視できる)、
-// 光の届く所にいるクルーの視界も広がる。光の中でキルが起きると、キルした人への矢印か名前で知らせる。
 public sealed class LighthouseKeeper : RoleBase, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -64,7 +62,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         LighthouseShowLight,
     }
 
-    /// <summary>光の中のキルの知らせ方: 知らせない / キルした人への矢印 / キルした人の名前 / 両方</summary>
     private static readonly string[] AlertModes = { "LighthouseAlert.Off", "LighthouseAlert.Arrow", "LighthouseAlert.Name", "LighthouseAlert.Both" };
 
     private static void SetupOptionItem()
@@ -83,13 +80,11 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         OptionIgnoreLightsOut = BooleanOptionItem.Create(RoleInfo, OptionName.LighthouseIgnoreLightsOut, true, false);
         OptionRadius = FloatOptionItem.Create(RoleInfo, OptionName.LighthouseRadius, new(0.5f, 10f, 0.5f), 3f, false)
             .SetValueFormat(OptionFormat.Multiplier);
-        // 0 = 周りの人の視界は変えない
         OptionNearVision = FloatOptionItem.Create(RoleInfo, OptionName.LighthouseNearVision, new(0f, 3f, 0.25f), 1.5f, false)
             .SetValueFormat(OptionFormat.Multiplier);
         OptionKillAlert = StringOptionItem.Create(RoleInfo, OptionName.LighthouseKillAlert, AlertModes, 1, false);
         OptionArrowSeconds = FloatOptionItem.Create(RoleInfo, OptionName.LighthouseArrowSeconds, new(1f, 30f, 1f), 8f, false, OptionKillAlert)
             .SetValueFormat(OptionFormat.Seconds);
-        // ともした時の光のドット絵と、ほかの人の名前の下の印 (灯台守が光っている・自分が光の中にいる)
         OptionShowLight = BooleanOptionItem.Create(RoleInfo, OptionName.LighthouseShowLight, true, false);
     }
 
@@ -101,7 +96,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
     private string alertText = "";
     private float alertLeft;
     private readonly HashSet<byte> arrowTargets = new();
-    // ベントから押し出してからともすまでの間 (Busker と同じ考え)
     private const float AfterBootDelay = 0.6f;
 
     private static readonly HashSet<byte> NearLit = new();
@@ -111,7 +105,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
 
     private bool IsLit => litLeft > 0f;
 
-    // ---------------------------------------------------------------- 発動
     bool IUsePetButton.UsesPet => OptionUsePet.GetBool();
     string IUsePetButton.PetButtonText => GetString("LighthouseButtonText");
     void IUsePetButton.OnPet()
@@ -179,7 +172,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         }
     }
 
-    /// <summary>光の中にいるクルー視界の人を数え直し、入った人・出た人の視界を送り直す</summary>
     private void UpdateNear(bool clear)
     {
         if (OptionNearVision.GetFloat() <= 0f) return;
@@ -193,7 +185,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
                 if (Vector2.Distance(pc.transform.position, Player.transform.position) <= radius) now.Add(pc.PlayerId);
             }
         }
-        // 灯台守が何人いても光の中の人は 1 つの組で持つ (同時にともすのはまれなので、重なった時は後から数えた方に合わせる)
         foreach (var id in NearLit.Where(id => !now.Contains(id)).ToArray())
         {
             NearLit.Remove(id);
@@ -219,7 +210,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         arrowTargets.Clear();
     }
 
-    // ---------------------------------------------------------------- 視界
     public override void ApplyGameOptions(IGameOptions opt)
     {
         if (!OptionUsePet.GetBool())
@@ -229,12 +219,10 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         }
         if (!IsLit) return;
         var vision = Main.DefaultCrewmateVision * OptionSelfVision.GetFloat();
-        // 停電の間は本編がクルーの視界を絞るので、その分を戻す (ライターと同じ考え)
         if (OptionIgnoreLightsOut.GetBool() && Utils.IsActive(SystemTypes.Electrical)) vision *= 5f;
         opt.SetFloat(FloatOptionNames.CrewLightMod, vision);
     }
 
-    /// <summary>光の中にいる人の視界を広げる (PlayerGameOptionsSender から全員の分で呼ぶ)</summary>
     public static void ApplyGameOptionsByOther(byte id, IGameOptions opt)
     {
         if (NearLit.Count == 0 || !NearLit.Contains(id)) return;
@@ -242,7 +230,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         opt.SetFloat(FloatOptionNames.CrewLightMod, Mathf.Max(now, Main.DefaultCrewmateVision * nearVisionMul));
     }
 
-    // ---------------------------------------------------------------- 光の中のキル
     private void OnMurderOthers(MurderInfo info)
     {
         if (!IsLit || !Player.IsAlive() || info.IsSuicide || OptionKillAlert.GetValue() == 0) return;
@@ -264,7 +251,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ---------------------------------------------------------------- 回数・表示
     public override bool OnCompleteTask()
     {
         var per = OptionTasksPerUse.GetInt();
@@ -282,7 +268,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
     {
         if (uses <= 0) return false;
         uses--;
-        // 0 回になった時は、255 秒の待ち時間が届いてから数え直す (数え直さないと、客の手元で使えるままのボタンが残る)
         if (uses == 0 && !OptionUsePet.GetBool()) Player.RpcResetAbilityCooldown(sync: true);
         else Player.MarkDirtySettings();
         return true;
@@ -303,7 +288,6 @@ public sealed class LighthouseKeeper : RoleBase, IUsePetButton
         return isForHud ? $"<color={RoleInfo.RoleColorCode}>{text}</color>" : $"<size=60%><color={RoleInfo.RoleColorCode}>{text}</color></size>";
     }
 
-    /// <summary>ともしている間: ほかの人から見た灯台守の名前の下に印、光の中にいる人の自分の名前の下に「灯台の光の中」</summary>
     private string GetLowerTextOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {
         seen ??= seer;

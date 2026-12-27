@@ -76,7 +76,6 @@ public sealed class King : RoleBase
         OptCanBeGuessed = BooleanOptionItem.Create(RoleInfo, OptionName.KingCanGuesser, true, false);
     }
 
-    /// <summary>ゲッサーで撃てない君臨者か (設定「ゲッサーで撃ち抜けれる」が OFF)</summary>
     public static bool IsGuessImmune(PlayerControl target)
         => target != null && target.GetRoleClass() is King && OptCanBeGuessed?.GetBool() == false;
 
@@ -108,7 +107,6 @@ public sealed class King : RoleBase
     public override void OnPlayerDead(PlayerControl player)
     {
         if (player.PlayerId != Player.PlayerId) return;
-        // 試合中に抜けただけの死では罰を起こさない (追放の後に抜けた時は OnPlayerLeft が遅らせて起こす)
         if (!isExiled && MyState.DeathReason is CustomDeathReason.Disconnected) return;
         TriggerPenalty();
     }
@@ -147,7 +145,6 @@ public sealed class King : RoleBase
             .Where(pc => pc != null && pc != Player && pc.IsAlive() && pc.Is(CustomRoleTypes.Crewmate))
             .ToList();
 
-        // 後追い (選ばれた人は、属性・役職を失う対象から外れる)
         for (var i = 0; i < OptExileCrewDies.GetInt(); i++)
         {
             var target = TakeRandom(crews, rand, remove: true);
@@ -207,12 +204,10 @@ public sealed class King : RoleBase
             Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} は会議の後に後追いする", "King");
             return;
         }
-        // 君臨者はもう死んでいるので、君臨者を殺し手にしたキルの判定は通らない。後追いする本人の死として起こす
         var state = PlayerState.GetByPlayerId(target.PlayerId);
         if (state != null) state.DeathReason = reason;
         if (GameStates.ExiledAnimate || AntiBlackout.IsCached)
         {
-            // 追放の形は 1 人ごとに全員の情報を送り直すので、同じフレームに何人も送らないよう 0.3 秒ずつ空ける
             if (order == 0) target.RpcExileV3(reason);
             else _ = new LateTask(() => { if (target != null && target.IsAlive()) target.RpcExileV3(reason); }, 0.3f * order, "KingFollowExile");
         }

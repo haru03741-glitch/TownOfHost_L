@@ -53,7 +53,6 @@ static class Common
         return mark;
     }
 
-    /// <summary>leaderRoleとcatRoleが同じ陣営であるかを返す</summary>
     public static bool IsSameCamp_LederCat(CustomRoles leaderRole, CustomRoles catRole)
     {
         switch (leaderRole)
@@ -71,7 +70,6 @@ static class Common
         return false;
     }
 
-    /// <summary>各条件に合ったプレイヤーの人数を取得し、配列に同順で格納します。</summary>
     public static int[] CountLivingPlayersByPredicates(params Predicate<PlayerControl>[] predicates)
     {
         int[] counts = new int[predicates.Length];

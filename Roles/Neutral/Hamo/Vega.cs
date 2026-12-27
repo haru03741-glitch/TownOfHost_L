@@ -157,10 +157,8 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
     {
         info.DoKill = false;
 
-        //なにしようとしてるの?だめだよ?
         if (info.AttemptTarget != Altair) return;
 
-        //既にそのターンにしているならブロック
         if (Rendezvoused) return;
         RpcRendezvous();
         Player.SetKillCooldown(255, target: info.AttemptTarget, delay: true);
@@ -173,12 +171,10 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
 
         if (BuffThreshold <= RendezvousCount)
         {
-            //バフを与えましょう
             GiveBuff();
         }
         if (KillCooldownThreshold <= RendezvousCount)
         {
-            //キルクールを下げてあげましょう
             KillCooldown -= KillCooldownAmount;
             if (MinimumKillCooldown > KillCooldown)
             {
@@ -187,7 +183,6 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
         }
         if (RKFThreshold <= RendezvousCount)
         {
-            //見えるようにしてあげましょう
             if (RevealKillableFactions && !CanSeeKiller)
             {
                 CanSeeKiller = true;
@@ -223,7 +218,6 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
 
     private void GiveBuff()
     {
-        //ホスト以外は処理しない
         if (!AmongUsClient.Instance.AmHost) return;
         if (Altair == null && SetAltair() == null) return;
         if (!Altair.IsAlive()) return;
@@ -247,13 +241,10 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
     {
         Rendezvoused = false;
 
-        //既に死亡しているなら処理しない
         if (!Player.IsAlive()) return;
 
-        //ホストのみ処理
         if (AmongUsClient.Instance.AmHost)
         {
-            //死亡or切断済みor役職が変化している
             if (Altair == null || target == Altair || !Altair.IsAlive() || Altair.GetCustomRole() != CustomRoles.Altair)
             {
                 MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.FollowingSuicide, Player.PlayerId);

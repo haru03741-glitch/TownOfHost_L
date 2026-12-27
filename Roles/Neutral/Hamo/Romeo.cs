@@ -4,9 +4,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// ロミオとジュリエット: 第三陣営の2人1組。お互いの位置が矢印で分かり、2人だけの秘匿チャット(/rj)を使える。
-// 片方が死んだ後、残った方が設定した死に方(キル・追放)で死ぬと2人で単独勝利する。
-// 2人が同じタスクターンの間に死んだ時と、設定以外の死に方をした時は勝てない。
 public sealed class Romeo : PortedRole
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -48,7 +45,6 @@ public sealed class Romeo : PortedRole
     private static void SetupOptionItem()
     {
         SoloWinOption.Create(RoleInfo, defo: 1);
-        // ロミオから見たジュリエットの矢印 = 「ジュリエットの気配」
         OptionJulietArrow = BooleanOptionItem.Create(RoleInfo, OptionName.JulietArrow, true, false);
         OptionRomeoArrow = BooleanOptionItem.Create(RoleInfo, OptionName.RomeoArrow, true, false);
         OptionCanUseChat = BooleanOptionItem.Create(RoleInfo, OptionName.RomeoCanUseChat, true, false);
@@ -98,12 +94,9 @@ public sealed class Juliet : PortedRole
         => RomeoJuliet.GetMark(Player, seer, seen);
 }
 
-// ロミオとジュリエットで共通の処理
 public static class RomeoJuliet
 {
-    // 今が何回目のタスクターンか(会議が終わるたびに増える)
     private static int turn;
-    // 先に死んだ方の PlayerId と、死んだタスクターン
     private static byte firstDeadId = byte.MaxValue;
     private static int firstDeadTurn = -1;
     private static bool won;
@@ -130,18 +123,16 @@ public static class RomeoJuliet
 
     public static void AfterMeeting() => turn++;
 
-    // 死んだ(死に方に関わらず)。先に死んだ方を覚える
     public static void OnDead(PlayerControl self, PlayerControl dead)
     {
         if (dead != self || firstDeadId != byte.MaxValue) return;
         var partner = GetPartner(self);
-        if (partner != null && !partner.IsAlive()) return; // 相方が先に死んでいる(この人は2人目)
+        if (partner != null && !partner.IsAlive()) return;
         firstDeadId = self.PlayerId;
         firstDeadTurn = turn;
         Utils.NotifyRoles();
     }
 
-    // 残った方がキルされた
     public static void OnKilled(PlayerControl self)
     {
         if (!AmongUsClient.Instance.AmHost || won || !Romeo.OptionWinByKill.GetBool()) return;
@@ -149,7 +140,6 @@ public static class RomeoJuliet
         Win(self);
     }
 
-    // 残った方が追放された
     public static void OnExiled(PlayerControl self, NetworkedPlayerInfo exiled, ref bool decidedWinner)
     {
         if (!AmongUsClient.Instance.AmHost || won || exiled == null || exiled.PlayerId != self.PlayerId) return;
@@ -164,7 +154,6 @@ public static class RomeoJuliet
         var partner = GetPartner(self);
         if (partner == null || partner.IsAlive()) return false;
         if (firstDeadId != partner.PlayerId) return false;
-        // 同じタスクターンの間に2人とも死んだ時は勝てない
         if (sameTurnCheck && firstDeadTurn == turn) return false;
         return true;
     }
@@ -190,7 +179,6 @@ public static class RomeoJuliet
         seen ??= seer;
         if (!arrow || isForMeeting || seer != self || seen != self) return "";
         var partner = GetPartner(self);
-        // どちらかが死んだら矢印は消える
         if (partner == null || !self.IsAlive() || !partner.IsAlive()) return "";
         return Utils.ColorString(Utils.GetRoleColor(partner.GetCustomRole()), TargetArrow.GetArrows(self, partner.PlayerId));
     }
@@ -204,7 +192,6 @@ public static class RomeoJuliet
         return Utils.ColorString(Utils.GetRoleColor(CustomRoles.Romeo), "♡");
     }
 
-    // 秘匿チャット(/rj 本文)。送れた時は true
     public static bool TrySendChat(PlayerControl player, string[] args)
     {
         if (!AmongUsClient.Instance.AmHost || player == null || !GameStates.InGame) return false;
@@ -217,7 +204,6 @@ public static class RomeoJuliet
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc == null) continue;
-            // 2人と、死んでいる人(幽霊)に見せる
             if (!IsPair(pc) && pc.IsAlive()) continue;
             if (pc != PlayerControl.LocalPlayer && pc.GetClientId() == -1) continue;
             Utils.SendMessage(send.Mark(color), pc.PlayerId, title);

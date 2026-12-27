@@ -226,7 +226,6 @@ public sealed class Sage : RoleBase, IUsePetButton
 
         {
 
-            // 送る設定のクールは cooldownTimer から作るので、先に戻してから、設定が届いた後に数え直す
             cooldownTimer = BarrierCooldown;
 
             Player.RpcResetAbilityCooldown(sync: true);
@@ -241,7 +240,6 @@ public sealed class Sage : RoleBase, IUsePetButton
 
 
 
-    // 障壁の間はその場に留める。ずれを直す TP は 0.2 秒以上あけ、0.3 以上ずれた時だけ送る (毎フレーム送ると SnapTo の予算が尽きる)
     const float ResnapInterval = 0.2f, ResnapMinDrift = 0.3f;
     float nextResnapAt;
 
@@ -335,7 +333,6 @@ public sealed class Sage : RoleBase, IUsePetButton
 
 
 
-        // 役職が外れた後は Player が null になるので、記録に出す名前を先に取っておく
         var selfName = Player.ColoredName();
         // 反射のキルは起きたことの結果なので、役職が外れても走らせる
         _ = new LateTask(() =>

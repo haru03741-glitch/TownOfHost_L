@@ -80,8 +80,6 @@ public sealed class DoubleKiller : PortedRole, IImpostor, IUsePhantomButton
         if (usedPhantomCount < OptionPhantomUsageCount.GetInt())
             AURoleOptions.PhantomCooldown = cooldownOverride > 0f ? cooldownOverride : PhantomCooldown;
     }
-    // 2つ目のキルボタン(ファントム)のクールは、ゲーム側ではベントの中でも減ってしまうので、
-    // ベントにいた時間だけ、出た時に戻す(キルクールと同じく、ベントの中では減らない)
     float abilityReadyAt = -1f;
     float ventEnteredAt = -1f;
     float cooldownOverride;
@@ -98,7 +96,6 @@ public sealed class DoubleKiller : PortedRole, IImpostor, IUsePhantomButton
         if (ventEnteredAt < 0f) return;
         var entered = ventEnteredAt;
         ventEnteredAt = -1f;
-        // 入った時にもう溜まっていたなら、何もしない
         if (abilityReadyAt <= entered) return;
         abilityReadyAt += Time.time - entered;
         var left = abilityReadyAt - Time.time;
@@ -116,9 +113,9 @@ public sealed class DoubleKiller : PortedRole, IImpostor, IUsePhantomButton
     {
         if (!AmongUsClient.Instance.AmHost) return;
         if (player == Player) KeepCooldownInVent();
-        if (!CanSubkill) //サブキルが押せないバグがあったのでこれで様子見かな。
+        if (!CanSubkill)
         {
-            if (PhantomCooldown < 1f) //キルク1未満でも一秒待たない。
+            if (PhantomCooldown < 1f)
             {
                 _ = new LateTask(() =>
                 {
@@ -170,7 +167,7 @@ public sealed class DoubleKiller : PortedRole, IImpostor, IUsePhantomButton
                 abilityReadyAt = Time.time + PhantomCooldown;
             }
         }
-        if (PhantomCooldown < 1f) //キルク1未満でも一秒待たない。
+        if (PhantomCooldown < 1f)
         {
             _ = new LateTask(() =>
             {
@@ -185,7 +182,6 @@ public sealed class DoubleKiller : PortedRole, IImpostor, IUsePhantomButton
             }, 1f, "", true);
         }
     }
-    //念のためRPC送っとく
     public override string GetProgressText(bool comms = false)
     {
         int remaining = Mathf.Max(0, OptionPhantomUsageCount.GetInt() - usedPhantomCount);

@@ -9,19 +9,12 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼの氷鬼。捕まった人は死なずに凍り、仲間がそばに立つと溶ける。全員が凍ったら鬼の勝ち。
-/// 凍った人は、砕けるまでの時間が尽きると死ぬ (何もできない時間に終わりを付ける)。この時間は溶けても戻らない。
-/// 鬼が近くにいる間は砕ける時間が進まないので、鬼は凍った人のそばで待っていても得をしない。
-/// </summary>
 public static class VanillaHnsFreeze
 {
     private const float HelpRange = 1.2f;
     private const float GuardRange = 3f;
-    // 境目に立つ人で知らせが点滅しないように
     private const float GuardMargin = 0.4f;
     private const float ShowInterval = 0.5f;
-    // 何度も凍った人でも、これだけは助けを待てる
     private const float MinLife = 10f;
     private const float TickInterval = 0.1f;
     private const float EndDelay = 1.5f;
@@ -32,7 +25,6 @@ public static class VanillaHnsFreeze
 
     private const byte ColorCyan = 10;
 
-    // 氷の塊 (中の人が少し透ける) と、その上に溶け具合の目盛り 4 つ
     private static string Sprite(int bars)
     {
         var art = new VectorArt()
@@ -46,7 +38,6 @@ public static class VanillaHnsFreeze
         return art.Build();
     }
 
-    // 出し終えた後にも見た目を送り直す (画面が 0.5 秒ほど止まった客では、出す時の送り直しも間に合わない)
     private static readonly float[] RefreshDelays = [1.5f, 4f];
 
     private sealed class Ice
@@ -61,7 +52,6 @@ public static class VanillaHnsFreeze
     }
 
     private static readonly Dictionary<byte, Ice> frozen = new();
-    // 砕けるまでの残り。溶けても戻らない
     private static readonly Dictionary<byte, float> life = new();
     private static readonly Dictionary<byte, float> boostUntil = new();
     private static readonly Dictionary<byte, (string Text, float At)> helping = new();
@@ -95,7 +85,6 @@ public static class VanillaHnsFreeze
         VanillaHnsSpeed.Clear(id, WhyRescue);
         VanillaHnsSpeed.Set(id, Why, 0f);
         ice.Object = CustomNetObject.Create(Sprite(0), target.GetTruePosition(), ColorCyan);
-        // 長く残る物なので、客の画面が止まった時に借りた人の姿のまま残らないよう送り直す
         ice.Object?.ResendSprite();
         foreach (var delay in RefreshDelays)
             _ = new LateTask(() => ice.Object?.RefreshSprite(), delay, "VanillaHnsFreeze.Refresh");
@@ -112,16 +101,13 @@ public static class VanillaHnsFreeze
         return DestroyableSingleton<TranslationController>.Instance.GetString(room ? room.RoomId : SystemTypes.Hallway);
     }
 
-    /// <summary>凍った人を狙ったキルを、キルの届く所にいる凍っていない人へ替える (溶かしに来た人が凍った人の陰に隠れられないように)。いなければ null。</summary>
     internal static PlayerControl Redirect(PlayerControl seeker, PlayerControl target)
     {
         if (!IsFrozen(target.PlayerId)) return target;
         Vector2 from = seeker.GetTruePosition();
-        // 客の画面で届いていた相手を取りこぼさないよう、送られてくる間に動く分を足す
         float range = GameManager.Instance.LogicOptions.GetKillDistance() + 0.4f;
         return Players.All
             .Where(pc => IsFreeHider(pc) && !pc.inVent && !pc.onLadder && !pc.inMovingPlat)
-            // 守られている人と、殺すと勝ってしまうトロールへは替えない
             .Where(pc => !VanillaHnsAbilities.IsGuarded(pc.PlayerId) && VanillaHideAndSeekRoles.RoleOf(pc.PlayerId) != CustomRoles.HASTroll)
             .Where(pc => Vector2.Distance(pc.GetTruePosition(), from) <= range
                 && !PhysicsHelpers.AnythingBetween(from, pc.GetTruePosition(), Constants.ShipAndObjectsMask, false))
@@ -162,7 +148,6 @@ public static class VanillaHnsFreeze
             }
             PullBack(pc, ice);
             var near = helpers.Where(h => Vector2.Distance(h.transform.position, ice.Position) <= HelpRange).ToList();
-            // 大勢で囲めば鬼の前でもすぐ溶かせる、とならないよう、鬼が近い間は何人いても 1 人分
             float guardRange = ice.Guarded ? GuardRange + GuardMargin : GuardRange;
             bool guarded = ice.Guarded = seekers.Any(s => Vector2.Distance(s.transform.position, ice.Position) <= guardRange);
             int hands = Math.Min(near.Count, guarded ? 1 : 2);
@@ -180,7 +165,6 @@ public static class VanillaHnsFreeze
                 continue;
             }
             int bars = Math.Min(4, (int)(ice.Progress * 4f) + (near.Count > 0 ? 1 : 0));
-            // 目盛りは氷の絵に出す。氷が出せていない間だけ文に付ける
             ice.Object?.ChangeSprite(Sprite(bars));
             var gauge = ice.Object?.IsLive == true ? "" : new string('■', bars) + new string('□', 4 - bars);
             var text = bars > 0 ? string.Format(GetString("VanillaHns.Thawing"), gauge)
@@ -217,7 +201,6 @@ public static class VanillaHnsFreeze
         GameManager.Instance.RpcEndGame(GameOverReason.HideAndSeek_ImpostorsByKills, false);
     }
 
-    // 足を止めても、ベント・梯子・ポータルでは動けるので、凍った場所へ戻す
     private static void PullBack(PlayerControl pc, Ice ice)
     {
         if (Now < ice.NextPullBack || pc.onLadder || pc.inMovingPlat) return;
@@ -245,7 +228,6 @@ public static class VanillaHnsFreeze
             VanillaHnsIntroNotice.ShowOwn(r, string.Format(GetString("VanillaHns.Rescued"), pc.Data.PlayerName), 3f);
             VanillaHnsDash.Refill(r.PlayerId);
         }
-        // 助けた人も助けられた人も、その場から一緒に逃げられるように速くする
         foreach (var p in rescuers.Append(pc)) Boost(p.PlayerId);
         Logger.Info($"{pc.Data.PlayerName} が溶けた (助けた人 {string.Join(", ", rescuers.Select(r => r.Data.PlayerName))})", nameof(VanillaHnsFreeze));
     }
@@ -263,11 +245,9 @@ public static class VanillaHnsFreeze
         frozen.Remove(id);
         VanillaHnsSpeed.Clear(id, Why);
         ice.Object?.Despawn();
-        // 「凍っている」の知らせを消す。溶けた時はこの後の知らせが上書きする
         VanillaHnsIntroNotice.ClearOwn(Players.ById(id));
     }
 
-    // 終わった後に凍らせたり砕いたりしない。凍っている人は、結果の判定 (狐) が読むので残す
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.RpcEndGame)), PatchBundle(PatchBundles.VanillaHideAndSeek)]
     private static class EndPatch
     {

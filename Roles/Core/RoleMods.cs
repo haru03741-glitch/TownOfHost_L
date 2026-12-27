@@ -7,7 +7,6 @@ using TownOfHostL.Roles.Core;
 namespace TownOfHostL;
 
 /// <summary>どの役職が、どの役職パック (TOH-L・TOH-Pko・TOH-hamo) に入るか。役職パックはこの表で役職を出す</summary>
-/// <remarks>From (元になった MOD) ではなく、その MOD で実際に遊べた役職かどうかで決める。役職を足したら、居た MOD の一覧へ入れる (どれにも無ければ TOH-L だけの役職)</remarks>
 public static class RoleMods
 {
     [Flags]
@@ -15,10 +14,8 @@ public static class RoleMods
 
     private static Dictionary<CustomRoles, Mods> table;
 
-    /// <summary>その役職が居た MOD</summary>
     public static Mods Of(CustomRoles role) => (table ??= Make()).GetValueOrDefault(role, Mods.L);
 
-    /// <summary>その MOD に居た役職の数。L だけの役職は表に無いので、今ある役職から数える</summary>
     public static int CountOf(Mods mod) => CustomRoleManager.AllRolesInfo.Keys.Count(r => (Of(r) & mod) != 0 && Array.IndexOf(Shared, r) < 0 && Packs.OwnerOf(r) == null);
 
     private static Dictionary<CustomRoles, Mods> Make()
@@ -122,7 +119,6 @@ public static class RoleMods
         CustomRoles.Surrender, CustomRoles.Surviving,
     };
 
-    // TOH-L には居なかった (hamo などから移した)
     private static readonly CustomRoles[] NotInL =
     {
         CustomRoles.NoisePsychic, CustomRoles.Shyboy, CustomRoles.Huntman, CustomRoles.Gatekeeper, CustomRoles.Sentry, CustomRoles.Sweetgifter, CustomRoles.Juggler, CustomRoles.Predator, CustomRoles.Siren, CustomRoles.SmokeMaker, CustomRoles.Soulbinder, CustomRoles.SoulSlave,
@@ -168,7 +164,6 @@ public static class RoleMods
         CustomRoles.SilverBuzzer, CustomRoles.News, CustomRoles.Notice, CustomRoles.Surrender, CustomRoles.Stamina, CustomRoles.Jumbo, CustomRoles.Surviving,
     };
 
-    // 本編そのままの役職や、ほかの役職から変わる役職。どのパックでも使える
     private static readonly CustomRoles[] Shared =
     {
         CustomRoles.Archenemy, CustomRoles.GM, CustomRoles.NormalDetective, CustomRoles.NormalEngineer, CustomRoles.NormalImpostor, CustomRoles.NormalJudge,

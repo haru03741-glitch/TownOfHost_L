@@ -11,15 +11,10 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL;
 
-/// <summary>
-/// RoleBase のうち、本編のパッチから全員の役職へ配るフック (湧き・サボタージュ・ベント・投票・会議の文) の配り口。ホストのみ
-/// </summary>
 public static class RoleHooks
 {
-    /// <summary>今動いている役職の写し (配る途中で役職が替わっても回せるように)</summary>
     static RoleBase[] AllRoles => CustomRoleManager.AllActiveRoles.Values.ToArray();
 
-    /// <summary>全員の役職に配る。1 人の役職の例外で残りの人や本編の処理を止めない</summary>
     public static void ForEachRole(System.Action<RoleBase> action, string tag)
     {
         foreach (var role in AllRoles)
@@ -29,11 +24,8 @@ public static class RoleHooks
         }
     }
 
-    /// <summary>ClearAndExile 系で会議を終えている途中か (VotingResults に渡す)</summary>
     public static bool InClearAndExile;
-    /// <summary>今いるベントの番号 (ベントに入った人だけ)</summary>
     public static readonly Dictionary<byte, byte> NowVentId = new();
-    /// <summary>次の会議の始めに送る文 (送り先, 文, 題)。役職が会議の前に積む</summary>
     public static readonly List<(byte sendTo, string text, string title)> MeetingStartMessages = new();
 
     [GameModuleInitializer]
@@ -57,12 +49,12 @@ public static class RoleHooks
             ForEachRole(r => r.OnIntroEnd(), "OnIntroEnd");
             Roles.Core.PortedRole.RefreshColors();
             Modules.AddonRules.OnGameStart();
+            Modules.AbilityTrigger.OnGameStart();
             foreach (var pc in Main.AllPlayerControls)
             {
                 try
                 {
                     (pc.GetRoleClass() as IUsePhantomButton)?.Init(pc);
-                    // エアシップは湧き位置を選んだ時に呼ぶ
                     if (!GameMap.IsAirship) pc.GetRoleClass()?.OnSpawn(true);
                 }
                 catch (System.Exception ex) { Logger.Exception(ex, "OnIntroEnd.OnSpawn"); }
@@ -75,7 +67,6 @@ public static class RoleHooks
         if (!AmongUsClient.Instance.AmHost) return;
         if (!airship)
         {
-            // 1 人の例外で、残りの人の湧きの処理と下の会議明けの役職の送り直しを飛ばさない
             foreach (var pc in Main.AllPlayerControls)
             {
                 try { pc.GetRoleClass()?.OnSpawn(); }
@@ -86,11 +77,9 @@ public static class RoleHooks
         _ = new LateTask(() => AntiBlackout.RunAfterRevert(ApplyAfterMeetingRoles), airship ? 0.5f : 1.0f, "RoleHooks.AfterMeetingRole");
     }
 
-    /// <summary>AfterMeetingRole を持つ役職の、本人の画面の本人の役職を送る (見え方の表に残る)</summary>
     static void ApplyAfterMeetingRoles()
     {
         if (!AmongUsClient.Instance.AmHost || GameStates.IsMeeting || !GameStates.IsInGame) return;
-        // アサシン会議のために、ホストを生きたクルーとして送った画面を戻す
         try { TownOfHostL.Roles.Impostor.Assassin.RestoreHostView(); }
         catch (System.Exception ex) { Logger.Exception(ex, "Assassin.RestoreHostView"); }
         foreach (var pc in Main.AllPlayerControls)
@@ -100,7 +89,6 @@ public static class RoleHooks
             {
                 if (pc.GetRoleClass()?.AfterMeetingRole is not RoleTypes role) continue;
                 if ((pc.GetRoleClass() as IUsePhantomButton)?.IsPhantomRole is false && role is RoleTypes.Phantom) role = RoleTypes.Impostor;
-                // 会議明けの役職の戻しで既に同じ役職になっていれば送らない (同じ役職でも送ると役職が作り直され、能力のクールが 0 に戻る)
                 RoleView.SendIfChanged(pc, pc, role);
             }
             catch (System.Exception ex) { Logger.Exception(ex, "AfterMeetingRole"); }
@@ -118,7 +106,6 @@ public static class RoleHooks
     {
         if (!AmongUsClient.Instance.AmHost) return;
         if (Main.SabotageType is SystemTypes.Hallway) return;
-        // 修理の電文とホスト自身のサボのタスクの完了の両方から呼ばれるので、2 度目 (もう直っている) は何もしない
         if (!Main.IsActiveSabotage) return;
         GameLog.OnSabotageFixed(Main.SabotageType);
         Main.IsActiveSabotage = false;
@@ -143,10 +130,6 @@ public static class RoleHooks
         => !TownOfHostL.Roles.AddOns.Common.Locker.Has(physics?.myPlayer)
            && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true);
 
-    /// <summary>
-    /// 全員の役職の CheckAnyVote を呼ぶ。どれかが false なら投票を取り消す。
-    /// 天秤の会議中は、天秤の対象以外への投票を天秤だけが見る
-    /// </summary>
     public static bool CheckAnyVote(byte srcPlayerId, byte suspectPlayerId, PlayerControl voter)
     {
         var balancer = Roles.Crewmate.Balancer.Id;
@@ -163,7 +146,6 @@ public static class RoleHooks
         return true;
     }
 
-    /// <summary>投票結果の書き換え。どれかが true を返すと同数時の特殊な決め方を使わない</summary>
     public static bool VotingResults(ref NetworkedPlayerInfo exiled, ref bool isTie, Dictionary<byte, int> votedCounts, byte[] mostVotedPlayers)
     {
         var skip = false;
@@ -179,8 +161,6 @@ public static class RoleHooks
         return skip;
     }
 
-    /// <summary>会議の始め: 役職が積んだ文・役職の MeetingAddMessage・投票結果の文を、少し待ってから送る。
-    /// 役職の OnStartMeeting の後に呼ぶ (そこで積まれた文も同じ会議で送る)</summary>
     public static void OnMeetingStart()
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -210,7 +190,6 @@ public static class RoleHooks
 
 public partial class Main
 {
-    // サボタージュの記録 (RoleHooks の配り口が書く。偽のサボタージュなどが見る)
     public static bool IsActiveSabotage;
     public static SystemTypes SabotageType;
     public static byte LastSab = byte.MaxValue;
@@ -229,11 +208,12 @@ static class ExitVentHookPatch
         {
             Modules.VentCage.OnExitVent(__instance);
             Modules.AbilityCooldownClock.OnExitVent(__instance.myPlayer);
+            var left = __instance.myPlayer;
+            _ = new LateTask(() => { if (left && GameStates.IsInTask) Modules.AbilityTrigger.On(Modules.AbilityTrigger.Kind.Vent, left); }, 0.7f, "AbilityTrigger.Vent");
         }
     }
 }
 
-// ===== サボタージュ =====
 [HarmonyPatch(typeof(SabotageSystemType), nameof(SabotageSystemType.UpdateSystem))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class SabotageStartHookPatch
@@ -247,7 +227,6 @@ static class SabotageStartHookPatch
     public static void Postfix([HarmonyArgument(0)] PlayerControl player, (byte type, bool wasActive) __state, bool __runOriginal)
     {
         if (!__runOriginal || !AmongUsClient.Instance.AmHost || player == null) return;
-        // 本編が始めなかった頼み (クールの途中・ほかのサボの最中・既に動いている種類) で、サボの記録と始めた人を書き換えない
         if (__state.wasActive || !Utils.IsActive((SystemTypes)__state.type)) return;
         if (!Main.IsActiveSabotage) GameLog.OnSabotage(player, (SystemTypes)__state.type);
         Main.SabotageType = (SystemTypes)__state.type;
@@ -285,8 +264,6 @@ static class FixSabotageHookPatch
     {
         if (!__runOriginal) return;
         RoleHooks.OnFixSabotage(player, __state);
-        // ホストが直す作業を持っていない時 (修理の電文だけを受けた時) は、作業の完了 (Complete) が呼ばれない。
-        // 直した結果そのサボタージュがもう動いていなければ、ここで直り切った扱いにする (2 回目は IsActiveSabotage で弾かれる)
         if (AmongUsClient.Instance.AmHost && Main.IsActiveSabotage && !Utils.IsActive(Main.SabotageType)) RoleHooks.CompleteSabotage();
     }
 }
@@ -307,7 +284,6 @@ static class SabotageCompleteHookPatch
     public static void Postfix() => RoleHooks.CompleteSabotage();
 }
 
-// ===== ベント =====
 [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.UpdateSystem))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
 static class VentilationSystemHookPatch

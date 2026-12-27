@@ -3,28 +3,18 @@ using UnityEngine;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 1 つのゲームモードの決まり。モードで変わる所は、各所がモードの名前を見て分けるのではなく、ここへ問い合わせる。
-/// 既定の値は通常モードの決まりにしてある。
-/// </summary>
 public abstract class GameMode
 {
     public abstract CustomGameMode Id { get; }
 
-    /// <summary>
-    /// このモードの間に当てておく TOHL のパッチの束。常駐の物 (名乗り・/mode・モードの切り替え) は束の外にあり、いつも当たっている。
-    /// </summary>
     public virtual PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.Host | PatchBundles.Standard;
 
-    /// <summary>通常モードの役職の仕組み (デシンクの割り当て・イントロ・会議中の名前の保留・通常の勝敗) で試合を回すか。</summary>
     public virtual bool UsesStandardRoles => true;
 
     public virtual bool AllowsDoorSabotage => true;
     public virtual bool AllowsSabotage => true;
     public virtual bool AllowsReport(PlayerControl reporter, NetworkedPlayerInfo target) => true;
-    /// <summary>会議が開くことがあるか。無いモードでは、会議と投票の設定を画面に出さない。</summary>
     public virtual bool HasMeetings => true;
-    /// <summary>試合中に色を変えたプレイヤーを死なせるか (色で陣営を見分けるモード)。</summary>
     public virtual bool KillsOnColorChange => false;
 
     public virtual bool ShowsOption(OptionItem option)
@@ -40,24 +30,11 @@ public abstract class GameMode
         return true;
     }
 
-    /// <summary>
-    /// 通常の役職の仕組みを使わないモードの割り当て。<see cref="UsesStandardRoles"/> が false の時だけ呼ばれる。
-    /// 本編の割り当ての代わりに走る。
-    /// </summary>
     public virtual void SelectRoles() { }
 
-    /// <summary>
-    /// 試合後の結果の画面に勝者として出す人を、モードの決まりで決め直す。引き分け・勝者なしの時は呼ばれない。
-    /// 渡すのは勝者の ID・勝つ役職・勝てない人から組んだ一覧で、既定ではそのまま返す。
-    /// </summary>
     public virtual List<PlayerControl> ResolveOutroWinners(List<PlayerControl> winners) => winners;
 
-    /// <summary>
-    /// このモードだけのチャットコマンド。通常のコマンドの表より先に見る。<paramref name="player"/> は打った人 (ホスト自身も)、
-    /// <paramref name="args"/> は /cmd を外した物。受けたら true
-    /// </summary>
     public virtual bool TryRunCommand(PlayerControl player, string[] args) => false;
 
-    /// <summary>ロビーの右上に出すモードの名前。null なら出さない。</summary>
     public virtual (string Key, Color Color)? Label => null;
 }

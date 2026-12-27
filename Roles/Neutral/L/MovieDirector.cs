@@ -7,8 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// 映画監督: キルボタンで 1 人目に「主役」、2 人目に「悪役」を選ぶ (キルはできない)。悪役が投票で追放された時に、主役が生きていれば勝ち。
-// 主役か悪役が追放以外で死ぬと、決めた回数まで、空いた役を選び直せる。抜けた人の分は回数を使わない。
 public sealed class MovieDirector : RoleBase, IKiller, IAdditionalWinner
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -50,7 +48,6 @@ public sealed class MovieDirector : RoleBase, IKiller, IAdditionalWinner
     private const byte Nobody = byte.MaxValue;
     private byte lead = Nobody, villain = Nobody;
     private int recastsLeft;
-    // 選び直しの回数が尽きた / 映画が完成した
     private bool failed, finished;
 
     private bool CanCast => Player.IsAlive() && !failed && !finished && (lead == Nobody || villain == Nobody);
@@ -66,7 +63,6 @@ public sealed class MovieDirector : RoleBase, IKiller, IAdditionalWinner
         return true;
     }
 
-    // キルボタンは役を決めるだけ
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         var target = info.AttemptTarget;
@@ -97,12 +93,10 @@ public sealed class MovieDirector : RoleBase, IKiller, IAdditionalWinner
             CustomWinnerHolder.WinnerIds.Add(lead);
     }
 
-    /// <summary>追加勝利の設定の時と、ほかの勝者が先に決まっていた時は、その勝ちに乗る (単独で勝った時は、二重に数えない)</summary>
     public bool CheckWin(ref CustomRoles winnerRole) => finished && CustomWinnerHolder.WinnerTeam != CustomWinner.Default && !CustomWinnerHolder.WinnerIds.Contains(Player.PlayerId);
 
     public override void OnPlayerDead(PlayerControl player)
     {
-        // 追放で死んだ人は、勝ちを決めた後 (会議明け) に見る
         if (player == null || player.PlayerId == CustomRoleManager.ExileWrapUpPlayerId) return;
         Lose(player.PlayerId, true);
     }
@@ -125,7 +119,6 @@ public sealed class MovieDirector : RoleBase, IKiller, IAdditionalWinner
         else villain = Nobody;
         Logger.Info($"{Player.GetNameWithRole()} の配役が欠けた (選び直し 残り{recastsLeft}, 失敗: {failed})", nameof(MovieDirector));
         if (!AmongUsClient.Instance.AmHost || !Player.IsAlive() || !GameStates.IsInTask || GameStates.IsMeeting) return;
-        // 役が埋まっていた間は消えていたキルボタンを、また使えるようにする
         if (CanCast) Player.SetKillCooldown();
         Utils.NotifyRoles(SpecifySeer: Player);
     }

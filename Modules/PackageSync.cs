@@ -14,14 +14,6 @@ using BepInEx.Configuration;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// DLL だけを入れた・更新した環境の BepInEx 一式 (Doorstop・core・dotnet・patcher・設定) を、配布 zip と同じ物に揃える。
-///
-/// 配布 zip には目録 BepInEx/TownOfHost_L.package.txt (バージョンと、各ファイルの sha256) が入っている (tools/package.ps1 が作る)。
-/// 手元の目録のバージョンが自分と違えば、同じバージョンのリリースの zip を取り寄せ、中身の違うファイルだけを入れ替える。
-/// 使用中の DLL は上書きできないが改名はできるので、隣に書き出して照合してから、元を改名して入れ替える。効くのは次の起動から。
-/// 目録は最後に書くので、途中で止まっても次の起動でやり直す。目録に無いファイル (他のプラグイン・interop・利用者のデータ) には触らない。
-/// </summary>
 public static class PackageSync
 {
     private const string ManifestPath = "BepInEx/TownOfHost_L.package.txt";
@@ -42,7 +34,6 @@ public static class PackageSync
     private static Task<Result> task;
     private static bool noticePending;
 
-    /// <summary>入れ替えの結果。ManifestText が null なら何もしていない</summary>
     public sealed class Result
     {
         public int Changed;
@@ -50,7 +41,6 @@ public static class PackageSync
         internal Manifest Next, Prev;
     }
 
-    /// <summary>メインメニューの最初に 1 回。前回の退避物を消し、目録が合わなければ揃え始める</summary>
     public static void OnMenuStart()
     {
         if (started) return;
@@ -68,13 +58,12 @@ public static class PackageSync
             if (!enabled.Value) return;
             if (Main.IsPrivateBuild)
             {
-                Log.LogInfo("private build, not syncing"); // 0.0.0 のリリースは無い
+                Log.LogInfo("private build, not syncing");
                 return;
             }
 
             string source = null;
 #if DEBUG
-            // 開発用のビルドはネットから取らない。手元の zip を渡した時だけ動く
             source = Environment.GetEnvironmentVariable("TOHL_PACKAGE_ZIP");
             if (string.IsNullOrEmpty(source)) return;
 #endif
@@ -98,7 +87,6 @@ public static class PackageSync
         }
     }
 
-    /// <summary>メインメニューの LateUpdate。終わった処理を主スレッドで締め、再起動を知らせる (試合中に終わったら次にメニューへ戻った時)</summary>
     public static void OnMenuUpdate()
     {
         if (task is { IsCompleted: true })
@@ -121,7 +109,6 @@ public static class PackageSync
         }
     }
 
-    /// <summary>BepInEx がゲームのフォルダの中に普通の形で入っている、Windows の 64bit だけ (配布 zip が x64 のため)</summary>
     public static bool Supported(out string why)
     {
         why = null;
@@ -133,7 +120,6 @@ public static class PackageSync
         return why == null;
     }
 
-    /// <summary>指定のバージョンの zip を取り寄せて入れ替える (スレッドプールで動く。管理コードだけを使う)</summary>
     public static async Task<Result> SyncAsync(string version, string source)
     {
         string download = null;
@@ -148,18 +134,15 @@ public static class PackageSync
                 zip = download = Path.Combine(CacheDir, $"TownOfHost_L.package-{version}.zip");
                 await DownloadAsync(url, zip).ConfigureAwait(false);
             }
-            // ネットに繋がらない・まだ公開されていない時は数えない。取れた後の失敗だけを数える
             Directory.CreateDirectory(CacheDir);
             WriteAttempts(ReadAttempts(version) + 1, version);
             var result = Apply(zip, version);
-            // 目録の無い・別のバージョンの zip は、何度取っても同じなので取り直さない
             if (result.ManifestText == null) WriteAttempts(MaxAttempts, version);
             return result;
         }
         finally { if (download != null) TryDelete(download); }
     }
 
-    /// <summary>主スレッドで呼ぶ。設定を合わせ、最後に目録を書く。再起動が要るなら true</summary>
     public static bool Finish(Result result)
     {
         if (result?.ManifestText == null) return false;
@@ -183,7 +166,6 @@ public static class PackageSync
         }
         response.EnsureSuccessStatusCode();
         string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-        // Newtonsoft は本編の il2cpp の物で裏のスレッドでは使えないので、URL だけを抜き出す
         var match = Regex.Match(body, "\"browser_download_url\"\\s*:\\s*\"(https://github\\.com/[^\"]+/TownOfHost_L[^\"/]*\\.zip)\"");
         if (!match.Success) Log.LogInfo($"release v{version} has no package zip");
         return match.Success ? match.Groups[1].Value : null;
@@ -249,7 +231,6 @@ public static class PackageSync
                 throw;
             }
 
-            // 退避先は入れ替える前に書いておく (途中で落ちても次の起動で片付けられる)
             string tag = $"{OldSuffix}-{DateTime.UtcNow.Ticks}";
             File.AppendAllLines(CleanupPath, plan.Concat(stale).Select(rel => rel + tag));
             var moved = new List<(string Full, bool HadOld)>();
@@ -288,8 +269,6 @@ public static class PackageSync
         }
     }
 
-    // BepInEx.cfg は利用者も BepInEx も書き換えるのでファイルごとは替えず、配布側で変わった値だけを入れる。
-    // 前の配布物と同じ値の項目と、前の配布の値から利用者が変えた項目には触らない (目録が無い初回は全部入れる)
     private static int ApplyConfig(Manifest prev, Manifest next)
     {
         int changed = 0;
@@ -323,8 +302,6 @@ public static class PackageSync
         return ConfigFile.CoreConfig.ContainsKey(definition) ? ConfigFile.CoreConfig[definition] : null;
     }
 
-    // 入れ替える前の物は使用中で消せないので、次の起動で消す。
-    // 本体が無いのに退避物だけがあるなら入れ替えの途中で止まっているので、配布物に載っている物は戻す
     private static void Cleanup()
     {
         try
@@ -378,7 +355,6 @@ public static class PackageSync
         return Convert.ToHexString(sha.ComputeHash(fs)).ToLowerInvariant();
     }
 
-    // 目録に書かれていても、ゲームのフォルダの外と、plugins・config には書かない
     private static bool IsSafe(string rel)
         => rel.Length > 0 && !Path.IsPathRooted(rel) && !rel.Contains(':') && !rel.Contains('\\')
            && rel.Split('/').All(s => s.Length > 0 && s != "." && s != "..")
@@ -398,7 +374,6 @@ public static class PackageSync
         public readonly Dictionary<string, string> Files = new(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, string> Config = new();
 
-        // "version=<バージョン>" / "config <節>|<キー>=<値>" / "<sha256> <パス>"
         public static Manifest Parse(string text)
         {
             var m = new Manifest();

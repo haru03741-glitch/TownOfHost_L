@@ -7,10 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// /rs 役職 …: 役職の ON/OFF と細かい設定を、番号で見て変える (ロビーだけ。ホストと、使わせているモデレーター)。
-/// ・/rs シェリフ → 設定の一覧 (番号つき)　・/rs シェリフ on / off / 50 → 出現率　・/rs シェリフ 3 25 → 3 番を 25 に
-/// </summary>
 public static class RoleSettingCommand
 {
     public static void Command(ChatCommandContext c)
@@ -25,7 +21,6 @@ public static class RoleSettingCommand
         var words = SettingCommand.Words(c.Args.Skip(1).ToArray());
         if (words.Length == 0) { Reply(GetString("RoleSetting.Usage")); return; }
 
-        // 「役職 番号 値」→「役職 値」→「役職」の順に読む (役職の名前に数字や空白が入っていてもよいように)
         if (words.Length >= 3 && int.TryParse(words[^2], out int number) && Find(words[..^2]) is [var one])
         {
             var rows = RowsOf(one);
@@ -63,7 +58,6 @@ public static class RoleSettingCommand
     private static List<CustomRoles> Find(string[] words)
         => ChatCommands.FindRoles(string.Join(" ", words)).Where(r => Options.CustomRoleSpawnChances.TryGetValue(r, out var o) && o.IsShown()).ToList();
 
-    // 出現率と、その下で今出ている設定 (画面に並ぶ順)
     private static List<OptionItem> RowsOf(CustomRoles role)
     {
         var rows = new List<OptionItem>();

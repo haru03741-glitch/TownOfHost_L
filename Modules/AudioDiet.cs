@@ -8,16 +8,12 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-// 本編は曲と効果音を、鳴らすかどうかに関係なく全部展開して持ち続ける (試合中で 90MB ほど)。
-// その場面で鳴らない長い音の中身だけを手放す (試合中で 40MB ほど減る)。音そのものは残るので、鳴らす時は Unity が読み直す。
-//   メニューの曲: ロビーと試合の間 / 本編のかくれんぼの曲と音: かくれんぼでない間 / 役職の発表の音: イントロが終わった後から試合が終わるまで
-// 役職の発表の音は、ロビーに戻ったら 1 つずつ読み直しておく (イントロで引っかからないように)
 static class AudioDiet
 {
     enum Phase { None, Menu, Lobby, Match }
 
     const int MinBytes = 200 * 1024;
-    const float MatchDelay = 15f; // イントロが終わってから手放すまで
+    const float MatchDelay = 15f;
     const float LobbyDelay = 5f;
 
     static Phase phase;
@@ -31,7 +27,7 @@ static class AudioDiet
         if (!client || !client.AmConnected) return Phase.Menu;
         if (LobbyBehaviour.Instance) return Phase.Lobby;
         if (ShipStatus.Instance && client.IsGameStarted && !GameStates.InIntroScreen) return Phase.Match;
-        return Phase.None; // 読み込み中・イントロ・結果の画面では触らない
+        return Phase.None;
     }
 
     static void Tick()
@@ -83,7 +79,6 @@ static class AudioDiet
             var clip = o.Cast<AudioClip>();
             long bytes = (long)clip.samples * clip.channels * 2;
             if (bytes < MinBytes || clip.loadType != AudioClipLoadType.DecompressOnLoad) continue;
-            // TOHL が作った音は読み直す元が無いので触らない (作った音は preloadAudioData が付かない)
             if (!clip.preloadAudioData) continue;
             var state = clip.loadState;
             var name = clip.name;

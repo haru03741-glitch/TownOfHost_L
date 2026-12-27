@@ -12,12 +12,10 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.AddOns.Hamo;
 
-/// <summary>自分の役職を忘れている。思い出すまで陣営しか分からず、能力も使えない</summary>
 public sealed class AmnesiaAddOn : HamoAddOn
 {
     private OptionItem optionNoAbility, optionDay, optionDayCount, optionTask, optionTaskCount, optionKill, optionKillCount, optionImpostors;
     private OptionItem optionDefaultCooldown;
-    /// <summary>勝敗の判定の間は、忘れていても役職の勝ち方を見る</summary>
     public static bool Suspended;
 
     public AmnesiaAddOn() : base(CustomRoles.Amnesia, AddOnGroup.Debuff, "#4682b4") { }
@@ -36,17 +34,14 @@ public sealed class AmnesiaAddOn : HamoAddOn
     }
     protected override void Init() => Suspended = false;
 
-    /// <summary>忘れている人に見せる役職 (忘れていなければ NotAssigned)</summary>
     public CustomRoles Shown(PlayerControl pc)
         => !Has(pc) ? CustomRoles.NotAssigned : pc.Is(CustomRoleTypes.Impostor) ? CustomRoles.Impostor : CustomRoles.Crewmate;
-    /// <summary>本人に見せる陣営の名前</summary>
     public (string name, Color color) TeamName(PlayerControl pc) => pc.GetCustomRole().GetCustomRoleTypes() switch
     {
         CustomRoleTypes.Impostor => (GetString("TeamImpostor"), Palette.ImpostorRed),
         CustomRoleTypes.Crewmate => (GetString("TeamCrewmate"), Palette.CrewmateBlue),
         _ => (GetString("Neutral"), Palette.DisabledGrey),
     };
-    /// <summary>本人の名前の色。役職の色を出すと正体が分かるので、陣営の色にする</summary>
     public bool TryGetSelfColor(PlayerControl pc, out Color color)
     {
         color = Color.white;
@@ -54,7 +49,6 @@ public sealed class AmnesiaAddOn : HamoAddOn
         color = TeamName(pc).color;
         return true;
     }
-    /// <summary>能力が止まっているか (役職のクラスを無い物として扱う)</summary>
     public bool Forgets(byte playerId) => InUse && !Suspended && optionNoAbility.GetBool() && Has(playerId);
     public void AdjustKillCooldown(PlayerControl pc)
     {
@@ -69,7 +63,6 @@ public sealed class AmnesiaAddOn : HamoAddOn
     }
     public void OnKill(PlayerControl pc)
     {
-        // 今のキルはまだ数に入っていない
         if (InUse && optionKill.GetBool() && Has(pc) && PlayerState.GetByPlayerId(pc.PlayerId).GetKillCount(true) + 1 >= optionKillCount.GetInt()) Realize(pc);
     }
     public override void AfterMeeting(int endedDay)
@@ -117,7 +110,6 @@ public sealed class NotvoterAddOn : HamoAddOn
     public NotvoterAddOn() : base(CustomRoles.Notvoter, AddOnGroup.Debuff, "#6c848d", "Ｖ") { }
 }
 
-/// <summary>会議でスキップに投票できない (MeetingHudPatch の CastVote から)</summary>
 public sealed class ElectorAddOn : HamoAddOn
 {
     public ElectorAddOn() : base(CustomRoles.Elector, AddOnGroup.Debuff, "#544a47", "Ｅ") { }
@@ -139,19 +131,16 @@ public sealed class SealerAddOn : HamoAddOn
     protected override bool CanHave(PlayerControl pc) => LAddOnAssign.CanVent(pc);
 }
 
-/// <summary>リアクターと酸素を直せない</summary>
 public sealed class SlackerAddOn : HamoAddOn
 {
     public SlackerAddOn() : base(CustomRoles.Slacker, AddOnGroup.Debuff, "#980098", "ＳＬ") { }
 }
 
-/// <summary>停電を直せない</summary>
 public sealed class WaterAddOn : HamoAddOn
 {
     public WaterAddOn() : base(CustomRoles.Water, AddOnGroup.Debuff, "#003f8e", "Ｗ") { }
 }
 
-/// <summary>死体が通報されない</summary>
 public sealed class TransparentAddOn : HamoAddOn
 {
     public TransparentAddOn() : base(CustomRoles.Transparent, AddOnGroup.Debuff, "#7b7c7d", "Ｔ") { }
@@ -159,7 +148,6 @@ public sealed class TransparentAddOn : HamoAddOn
         => body != null && Has(body.PlayerId) && !HamoAddOns.Reporting.SeesThrough(reporter);
 }
 
-/// <summary>死体に近付くと勝手に通報する</summary>
 public sealed class ReportingAddOn : HamoAddOn
 {
     private const float Interval = 0.2f;
@@ -196,7 +184,6 @@ public sealed class ReportingAddOn : HamoAddOn
     }
 }
 
-/// <summary>持っている人がいることを、最初の会議で全員に知らせる</summary>
 public sealed class SilverBuzzerAddOn : HamoAddOn
 {
     private OptionItem optionLater, optionCount;
@@ -244,7 +231,6 @@ public sealed class SilverBuzzerAddOn : HamoAddOn
     private static string Silver(string text) => $"<size=80%><#C0C0C0>{text}</color></size>";
 }
 
-/// <summary>生きている間、決めた日か人数になると、会議で役職を全員に知らせる</summary>
 public sealed class NewsAddOn : HamoAddOn
 {
     private OptionItem optionDay, optionDayEvery, optionPlayers, optionPlayersEvery;
@@ -272,7 +258,6 @@ public sealed class NewsAddOn : HamoAddOn
     }
 }
 
-/// <summary>死体が通報されると、通報した人に役職が知られる</summary>
 public sealed class NoticeAddOn : HamoAddOn
 {
     private OptionItem optionTeam, optionEveryone;
@@ -304,7 +289,6 @@ public sealed class NoticeAddOn : HamoAddOn
     }
 }
 
-/// <summary>殺した人に役職が知られる</summary>
 public sealed class SurrenderAddOn : HamoAddOn
 {
     private OptionItem optionOnGuard;
@@ -334,7 +318,6 @@ public sealed class SurrenderAddOn : HamoAddOn
     }
 }
 
-/// <summary>動き続けると疲れて遅くなり、止まると戻る</summary>
 public sealed class StaminaAddOn : HamoAddOn
 {
     private const float Interval = 0.25f;
@@ -368,7 +351,6 @@ public sealed class StaminaAddOn : HamoAddOn
         var passed = now - s.time;
         if (passed < Interval) return;
         var moved = Vector2.Distance(at, s.at) / passed;
-        // テレポートは動いた内に入れない
         bool drains = moved > 0.15f && moved < 20f;
         var left = Mathf.Clamp(s.left + passed * (drains ? -optionDrain.GetFloat() : optionRecover.GetFloat()), 0f, optionMax.GetFloat());
         states[id] = (left, at, now, s.speed);
@@ -376,9 +358,7 @@ public sealed class StaminaAddOn : HamoAddOn
     }
     private void Apply(PlayerControl pc, float ratio)
     {
-        // 決めた割合を切るまでは息切れしない
         ratio = optionThreshold.GetFloat() is > 0f and var from ? Mathf.Clamp01(ratio / from) : 1f;
-        // 設定の送り直しを減らすため、10 段で変える
         var speed = Mathf.Lerp(optionSlow.GetFloat(), optionFast.GetFloat(), Mathf.Round(ratio * 10f) / 10f);
         var s = states[pc.PlayerId];
         if (Mathf.Approximately(s.speed, speed)) return;
@@ -388,7 +368,6 @@ public sealed class StaminaAddOn : HamoAddOn
     }
 }
 
-/// <summary>時間がたつと名前が大きくなっていく</summary>
 public sealed class JumboAddOn : HamoAddOn
 {
     private const int Steps = 12;
@@ -430,15 +409,12 @@ public sealed class JumboAddOn : HamoAddOn
         if (AmongUsClient.Instance.AmHost) Utils.NotifyRoles(ForceLoop: true);
     }
     private int Percent => 100 + (optionSize.GetInt() - 100) * step / Steps;
-    /// <summary>名前を囲む大きさ (会議では大きくしない)</summary>
     public string Enlarge(PlayerControl seen, string name, bool isMeeting)
         => !InUse || isMeeting || step == 0 || !Has(seen) || !seen.IsAlive() ? name : $"<size={Percent}%>{name}</size>";
     private string Mark(PlayerControl seer, PlayerControl seen, bool isMeeting)
         => !isMeeting && Has(seen ?? seer) && Has(seer) ? $"<size=60%><#ffcc00>({Percent}%)</color></size>" : "";
 }
 
-/// <summary>決めた日より前に死ぬと、陣営が勝っても負ける</summary>
-/// <summary>決めた人数をキルしないと勝てない。キルすれば、陣営が負けても勝つ</summary>
 public sealed class BorderAddOn : HamoAddOn
 {
     private OptionItem optionCooldown, optionKills;

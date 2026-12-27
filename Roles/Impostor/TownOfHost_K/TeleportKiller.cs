@@ -37,9 +37,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         TeleportKillerVentgaaa = OptionTeleportKillerVentgaaa.GetBool();
         TeleportKillerPlatformFall = OptionTeleportKillerPlatformFall.GetBool();
         TeleportKillerLadderFall = OptionTeleportKillerLadderFall.GetBool();
-        //ZiplineFall = OptionZiplineFall.GetBool(); ziplineってどうやってチェックするの..
         TeleportKillerDokkaaaan = OptionTeleportKillerDokkaaaan.GetBool();
-        //LeaveSkin = OptionLeaveSkin.GetBool();
         TeleportKillerKillCooldownReset = OptionTeleportKillerKillCooldownReset.GetBool();
         DeathReason = OptionDeathReason.GetBool();
         usecount = 0;
@@ -58,9 +56,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         TeleportKillerVentgaaa,
         TeleportKillerPlatformFall,
         TeleportKillerLadderFall,
-        //ZiplineFall,
         TeleportKillerDokkaaaan,
-        //LeaveSkin,
         TeleportKillerKillCooldownReset,
         TeleportKillerChangeDeathReason
     }
@@ -72,9 +68,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
     static OptionItem OptionTeleportKillerVentgaaa;
     static OptionItem OptionTeleportKillerPlatformFall;
     static OptionItem OptionTeleportKillerLadderFall;
-    //static OptionItem OptionZiplineFall;
     static OptionItem OptionTeleportKillerDokkaaaan;
-    //static OptionItem OptionLeaveSkin;
     static OptionItem OptionTeleportKillerKillCooldownReset;
     static OptionItem OptionDeathReason;
     static float KillCooldown;
@@ -82,12 +76,10 @@ public sealed class TeleportKiller : PortedRole, IImpostor
     static float Maximum;
     int usecount;
     static float Duration;
-    static bool TeleportKillerVentgaaa; //↓ターゲットが使ってると自爆する系
+    static bool TeleportKillerVentgaaa;
     static bool TeleportKillerPlatformFall;
     static bool TeleportKillerLadderFall;
-    //static bool ZiplineFall;
-    static bool TeleportKillerDokkaaaan; //ターゲットが死んでいると自爆する
-    //static bool LeaveSkin;
+    static bool TeleportKillerDokkaaaan;
     static bool TeleportKillerKillCooldownReset;
     static bool DeathReason;
     List<byte> TeleportandKill;
@@ -108,9 +100,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         OptionTeleportKillerVentgaaa = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerVentgaaa, false, false, OptionTeleportKillerFall);
         OptionTeleportKillerPlatformFall = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerPlatformFall, false, false, OptionTeleportKillerFall);
         OptionTeleportKillerLadderFall = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerLadderFall, false, false, OptionTeleportKillerFall);
-        //OptionZiplineFall = BooleanOptionItem.Create(RoleInfo, OptionName.ZiplineFall, false, false,OptionTeleportKillerFall);
         OptionTeleportKillerDokkaaaan = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerDokkaaaan, false, false, OptionTeleportKillerFall);
-        //OptionLeaveSkin = BooleanOptionItem.Create(RoleInfo, OptionName.LeaveSkin, false, false);
         OptionTeleportKillerKillCooldownReset = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerKillCooldownReset, false, false);
         OptionDeathReason = BooleanOptionItem.Create(RoleInfo, OptionName.TeleportKillerChangeDeathReason, false, false);
     }
@@ -188,7 +178,6 @@ public sealed class TeleportKiller : PortedRole, IImpostor
             Logger.Info($"この我を殺そうなど無謀な。ガッハッハ Killer:{Player.name} Target:{target.name}", "TeleportKiller");
             return;
         }
-        //キラーのTP
         var position = Player.transform.position;
         var check = TPCheck(target);
         if ((target.inVent || target.MyPhysics.Animations.IsPlayingEnterVentAnimation()) && !TeleportKillerVentgaaa)
@@ -204,7 +193,6 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         }
         if (check)
         {
-            //ターゲットのTP
             target.RpcSnapTo(position);
             After(() =>
             {
@@ -250,7 +238,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         {
             var (start, goal, t) = AnimationData;
             t += Time.deltaTime / 2.0f;
-            AnimationData.Item3 = (t > 1.0f) ? 1.0f : t; // 上限は1.0
+            AnimationData.Item3 = (t > 1.0f) ? 1.0f : t;
             Player.RpcSnapTo(Vector2.Lerp(start, goal, t));
             if (t >= 1)
             {
@@ -274,12 +262,10 @@ public sealed class TeleportKiller : PortedRole, IImpostor
     public override void ApplyGameOptions(IGameOptions opt)
     {
         AURoleOptions.ShapeshifterCooldown = Cooldown;
-        //AURoleOptions.ShapeshifterLeaveSkin = LeaveSkin;
         AURoleOptions.ShapeshifterDuration = Duration;
         AURoleOptions.KillCooldown = KillCooldown;
     }
 
-    /// <summary>はしごを登り降りしている人の、下の端の位置</summary>
     [HarmonyPatch(typeof(PlayerPhysics), nameof(PlayerPhysics.ClimbLadder))]
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     class LadderPatch

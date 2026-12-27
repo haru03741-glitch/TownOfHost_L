@@ -5,14 +5,8 @@ using System.Text.RegularExpressions;
 
 namespace TownOfHostL;
 
-/// <summary>
-/// 設定の説明をやさしくする所。
-///   ・Words … 説明の下に出す「ことばの説明」。名前か説明文に出てくるゲームの言葉 (アドミン・ベントなど) の意味を、翻訳の Word.◯◯ から出す
-///   ・OldNames … 前の名前 (キルクール など)。名前をわかりやすく変えた後も、前の名前で検索や /cs が当たるように、探す対象へ足す
-/// </summary>
 public static class PlainWords
 {
-    // 翻訳の Word.<印>.Match (見つける語を | で区切る) と Word.<印> (説明)
     static readonly string[] Keys =
     {
         "Cooldown", "Vent", "Admin", "Camera", "Vital", "DoorLog", "Sabotage", "Comms", "Reactor", "KillFlash", "Addon", "Neutral", "Madmate", "Impostor",
@@ -20,12 +14,10 @@ public static class PlainWords
     };
     const int Most = 4;
 
-    /// <summary>name と desc に出てくる言葉の説明 (無ければ空)</summary>
     public static string Words(string name, string desc)
     {
         var sb = new StringBuilder();
         int n = 0;
-        // 名前に出る言葉を先に見る
         var used = new HashSet<string>();
         foreach (var text in new[] { name, desc })
         {
@@ -44,13 +36,11 @@ public static class PlainWords
         return sb.ToString();
     }
 
-    // 英字の語は単語として見る (vent が prevent に、CO が cooldown に当たらないように)
     static bool Hits(string plain, string word)
         => word.Length > 0 && (word.All(c => c < 128)
             ? Regex.IsMatch(plain, "(?<![A-Za-z])" + Regex.Escape(word) + "(s|es|ed|ing)?(?![A-Za-z])", RegexOptions.IgnoreCase)
             : plain.Contains(word, System.StringComparison.Ordinal));
 
-    /// <summary>探す対象に足す、前の名前。text は設定の名前か「親 > 子」</summary>
     public static string OldNames(string text)
     {
         if (string.IsNullOrEmpty(text)) return "";
@@ -65,7 +55,6 @@ public static class PlainWords
         return r == text ? "" : r;
     }
 
-    /// <summary>打たれた字の「クールタイム」などを、OldNames が作る形 (クールダウン) にそろえる</summary>
     public static string SameWords(string s) => s.Replace("クールタイム", "クールダウン").Replace("のクールダウン", "クールダウン");
 
     static readonly Dictionary<string, string> Old = new()

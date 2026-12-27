@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>会議で自分に投票してから 2 人に投票すると、会議の後でその 2 人の役職が入れ替わる。使い切って生き残ると勝つ</summary>
 public sealed class Moira : PortedRole, ISelfVoter
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -46,7 +45,6 @@ public sealed class Moira : PortedRole, ISelfVoter
     byte first = Nobody;
     byte second = Nobody;
     bool Decided => first != Nobody && second != Nobody;
-    /// <summary>役職を入れ替えた人の、最初の役職</summary>
     readonly Dictionary<byte, CustomRoles> original = new();
 
     bool CanSwap => swapsLeft > 0 && Player.IsAlive() && !Decided;
@@ -77,7 +75,6 @@ public sealed class Moira : PortedRole, ISelfVoter
             Utils.NotifyRoles(SpecifySeer: Player);
             return false;
         }
-        // 2 人目を選ぶまで、自分に投票し直さなくてよい
         SelfVoteManager.SetMode(Player, true);
         return false;
     }
@@ -123,7 +120,6 @@ public sealed class Moira : PortedRole, ISelfVoter
         Announce(string.Format(GetString("MoiraRevealed"), Player.ColoredName()));
         if (OptionInstantWin.GetBool()) Win();
     }
-    // モイラが追放されると、入れ替えた役職は全部もとに戻る
     void Revert()
     {
         first = second = Nobody;
@@ -133,7 +129,6 @@ public sealed class Moira : PortedRole, ISelfVoter
         original.Clear();
         Announce(string.Format(GetString("MoiraExiledRevert"), Player.ColoredName()));
     }
-    // 追放の演出の間はチャットが見えないので、会議が閉じてから流す
     static void Announce(string text)
         => _ = new LateTask(() => Utils.SendMessage(text, title: Utils.ColorString(RoleInfo.RoleColor, $"【{Translator.GetString("Mode.Moira")}】")), 1f, "Moira.Announce");
 

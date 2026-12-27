@@ -6,10 +6,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-/// <summary>
-/// ホオジロザメ。止まり続けると死ぬインポスター (マグロのインポスター版)。
-/// ファントムのボタンは押しても何も起きず、ボタンのクールが「死ぬまでの残り秒数」になる。ベントの中では止まった秒数を数えない。
-/// </summary>
 public sealed class Whiteshark : RoleBase, IImpostor, IUsePhantomButton
 {
     // 役職の元: TownOfHost-Pko (TownOfHost-hamo 経由)
@@ -43,7 +39,6 @@ public sealed class Whiteshark : RoleBase, IImpostor, IUsePhantomButton
     Vector2 lastPosition;
     bool positionInitialized;
     float spawnTimer;
-    // ボタンのクールに出している残り秒数と、最後に出し直した時刻
     float shownCooldown;
     float lastShownAt;
     static float KillCooldown => OptionKillCooldown?.GetFloat() ?? 17.5f;
@@ -100,7 +95,6 @@ public sealed class Whiteshark : RoleBase, IImpostor, IUsePhantomButton
         spawnTimer = 0f;
     }
 
-    /// <summary>ファントムのボタンのクールを、死ぬまでの残り秒数に合わせる (送りすぎないよう 0.5 秒に 1 回まで)</summary>
     void ShowRemaining()
     {
         var remaining = Mathf.Max(0.25f, StopTime - stopTimer);
@@ -114,7 +108,6 @@ public sealed class Whiteshark : RoleBase, IImpostor, IUsePhantomButton
         Player.RpcResetAbilityCooldown();
     }
 
-    // エアシップで湧く所を選んでいる間 (動けないので数えない)
     bool choosingSpawn;
     public override void OnIntroEnd() => choosingSpawn = GameMap.IsAirship;
     public override void OnStartMeeting() => choosingSpawn = GameMap.IsAirship;
@@ -151,7 +144,6 @@ public sealed class Whiteshark : RoleBase, IImpostor, IUsePhantomButton
         lastPosition = currentPos;
         if (moved < 0.01f)
         {
-            // ベントの中では止まった秒数を増やさない
             if (!player.inVent)
             {
                 stopTimer += Time.fixedDeltaTime;

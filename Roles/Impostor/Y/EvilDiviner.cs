@@ -37,7 +37,6 @@ public sealed class EvilDiviner : RoleBase, IImpostor
     private static float KillCooldown;
     private static int DivinationMaxCount;
 
-    // 1 人ごとに持つ (複数人いる時に回数と占った相手が混ざらないように)
     int divinationCount;
     readonly HashSet<byte> divinationTargets = new();
 
@@ -55,7 +54,6 @@ public sealed class EvilDiviner : RoleBase, IImpostor
     }
 
     public float CalculateKillCooldown() => KillCooldown;
-    // 使い切った後もふつうのキルはできるので、0 はキルボタンに出さない
     public override int? UsesRemaining => divinationCount > 0 ? divinationCount : null;
     public override string GetProgressText(bool comms = false) => Utils.ColorString(divinationCount > 0 ? Palette.ImpostorRed : Color.gray, $"[{divinationCount}]");
 
@@ -72,7 +70,6 @@ public sealed class EvilDiviner : RoleBase, IImpostor
     }
     void SetDivination(PlayerControl killer, PlayerControl target)
     {
-        // 1 回押しの待ちの間にどちらかが死んだ・抜けた時は占わない (回数を使わない)
         if (!killer.IsAlive() || !target.IsAlive()) return;
         if (divinationTargets.Add(target.PlayerId))
         {

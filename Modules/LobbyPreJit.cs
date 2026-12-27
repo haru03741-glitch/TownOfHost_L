@@ -7,23 +7,16 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules;
 
-// 試合で初めて通る処理は、その場で JIT コンパイルされるので試合開始の瞬間に 100ms 級の引っかかりになる
-// (4 人の実測で開始直後に約 1,400 関数・300ms)。ロビーで待っている間に、メインスレッドで 1 フレームあたり
-// 数 ms ずつ先にコンパイルしておく。
-// 裏スレッドでコンパイルすると、型の静的初期化子がメインスレッド以外で走り、ゲーム側を呼ぶ初期化子で
 // 落ちる恐れがあるため、あえてメインスレッドで少しずつ行う。
-// 対象は役職以外のコードすべてと、ロビーで有効になっている役職のクラス (中のラムダ等を含む)。
-// 無効な役職のクラスも、全役職をなめる共通処理から呼ばれる静的関数だけは先にコンパイルする。
-// 型の静的初期化子もここで (メインスレッドで) 走らせる。試合の状態を読む初期化子は無いことを確認済み。
 public static class LobbyPreJit
 {
-    const float StartDelaySec = 5f;   // ロビーに入ってから始めるまで
-    const double BudgetMs = 2.0;      // 1 フレームあたりの持ち時間
-    const float RoleRescanSec = 2f;   // 有効な役職の見直し間隔
+    const float StartDelaySec = 5f;
+    const double BudgetMs = 2.0;
+    const float RoleRescanSec = 2f;
 
     static readonly Queue<(Type type, bool staticOnly)> Pending = new();
-    static readonly HashSet<Type> Queued = new();       // 全部の関数を積んだ型
-    static readonly HashSet<Type> StaticQueued = new(); // 静的関数だけ積んだ型
+    static readonly HashSet<Type> Queued = new();
+    static readonly HashSet<Type> StaticQueued = new();
     static readonly HashSet<Type> CctorDone = new();
     static readonly HashSet<CustomRoles> RolesQueued = new();
     static Dictionary<Type, CustomRoles> roleOfType;
@@ -68,7 +61,6 @@ public static class LobbyPreJit
         }
     }
 
-    /// <summary>役職パックが足された時に、新しい型も積み直させる (作り終えた関数は、もう 1 度作っても一瞬で済む)</summary>
     public static void Restart()
     {
         baseQueued = false;
@@ -84,7 +76,6 @@ public static class LobbyPreJit
 
         allTypes = Packs.AllTypes;
         foreach (var t in allTypes)
-            // 役職のクラスは有効なものだけ後で全部積む。ただし役職情報の登録で作られるラムダ (<>c) は全役職分を呼ばれるので全部積む
             Enqueue(t, staticOnly: OwnerRole(t, out _) && !t.Name.StartsWith("<>c", StringComparison.Ordinal));
     }
 
@@ -106,7 +97,6 @@ public static class LobbyPreJit
         }
     }
 
-    // t が役職のクラスそのもの、またはその中に入れ子になった型 (ラムダ・イテレーター) なら true
     static bool OwnerRole(Type t, out CustomRoles role)
     {
         for (var cur = t; cur != null; cur = cur.DeclaringType)

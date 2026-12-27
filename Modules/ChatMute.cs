@@ -8,11 +8,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// 決めた時間、客の書き込みを止める (ホストだけ)。書き込みそのものは本編のサーバーが全員へ配るので止められない。
-/// ミュート中の人が書くと、コマンドとして扱わず、チャット欄を空白で押し出してそれまでの会話を送り直す。
-/// 押し出しと本人への知らせは間を空けて送る (連投で送信待ちの列を埋めないように)
-/// </summary>
 public static class ChatMute
 {
     private const int DefaultMinutes = 5;
@@ -20,11 +15,10 @@ public static class ChatMute
     private const float PushOutInterval = 3f;
     private const float NoticeInterval = 5f;
 
-    private static readonly Dictionary<int, float> until = new();    // clientId → 解ける時刻 (realtimeSinceStartup)
+    private static readonly Dictionary<int, float> until = new();
     private static readonly Dictionary<int, float> noticedAt = new();
     private static float pushedAt = -100f;
 
-    /// <summary>部屋に入った時に呼ぶ</summary>
     public static void Reset()
     {
         until.Clear();
@@ -43,15 +37,12 @@ public static class ChatMute
 
     public static bool IsMuted(PlayerControl pc) => Remaining(pc) > 0f;
 
-    /// <summary>客の書き込みが届いた時に呼ぶ (ホストだけ)。ミュート中なら書き込みを片づけて true を返す</summary>
     public static bool OnChat(PlayerControl sender)
     {
         if (sender == null || sender.AmOwner || !AmongUsClient.Instance.AmHost) return false;
         float left = Remaining(sender);
         if (left <= 0f) return false;
         float now = Time.realtimeSinceStartup;
-        // 押し出すのは、書き込みが生きている人にも見える時 (ロビー・会議中の生きている人) だけ。
-        // 死んだ人の書き込みは本編が死んだ人にしか見せない
         bool visibleToAll = !GameStates.IsInGame || (GameStates.IsMeeting && sender.IsAlive());
         if (visibleToAll && now - pushedAt >= PushOutInterval)
         {
@@ -66,7 +57,6 @@ public static class ChatMute
         return true;
     }
 
-    /// <summary>/mute 相手 [分]・/mute だけで今のミュートの一覧</summary>
     public static void MuteCommand(ChatCommandContext c)
     {
         void Reply(string text)
@@ -97,7 +87,6 @@ public static class ChatMute
         Utils.SendMessageAutoSplit(string.Format(GetString("Mute.Notice"), minutes * 60), true, sendTo: target.PlayerId);
     }
 
-    /// <summary>操作盤のボタン: ミュート中なら解き、そうでなければ既定の時間ミュートする</summary>
     public static void Toggle(PlayerControl target)
     {
         if (target == null || target.AmOwner || !AmongUsClient.Instance.AmHost) return;
@@ -145,7 +134,6 @@ public static class ChatMute
             reply(string.Format(GetString("Message.SelectRolesNoPlayer"), arg));
             return null;
         }
-        // モデレーターは自分や、自分と同じか上のモデレーターをミュートできない
         if (Moderators.Guards(target, c.Player))
         {
             reply(GetString("Mute.CannotMuteModerator"));

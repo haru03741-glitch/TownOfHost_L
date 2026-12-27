@@ -40,7 +40,6 @@ public sealed class Workaholic : RoleBase
     private static OptionItem OptionCannotWinAtDeath;
     private static OptionItem OptionVentCooldown;
     private static OptionItem OptionCanVent, OptionRevealIfIdle, OptionRevealDelay;
-    // 一定の時間タスクをしないでいて、役職が見えている間か
     private bool revealed;
     private float idleTime;
     private static Options.OverrideTasksData Tasks;
@@ -72,7 +71,6 @@ public sealed class Workaholic : RoleBase
         OptionRevealIfIdle = BooleanOptionItem.Create(RoleInfo, OptionName.WorkaholicRevealIfIdle, false, false);
         OptionRevealDelay = FloatOptionItem.Create(RoleInfo, OptionName.WorkaholicRevealDelay, new(5f, 60f, 5f), 20f, false, OptionRevealIfIdle)
                 .SetValueFormat(OptionFormat.Seconds);
-        // クルーより多いタスクを終えるのがこの役職の勝ち方なので、初めから専用の数にしておく
         Tasks = Options.OverrideTasksData.Create(RoleInfo, CustomRoles.Workaholic, DefaultTasks);
     }
 
@@ -100,21 +98,11 @@ public sealed class Workaholic : RoleBase
     public override bool OnCompleteTask()
     {
         if (AmongUsClient.Instance.AmHost) Reveal(false);
-        // 終わりを送り始めた後 (ほかの勝ちや、同時に終えたもう 1 人のワーカホリック) は、終わりの流れを重ねない
         if (IsTaskFinished && !(CannotWinAtDeath && !Player.IsAlive()) && !GameEndChecker.EndingStarted)
-        {   //全タスク完了で、死亡後勝利無効でない場合
+        {
 
-            //    otherPlayer.SetRealKiller(Player);
-            //    Kill.Suicide(otherPlayer);
-            //    var playerState = PlayerState.GetByPlayerId(otherPlayer.PlayerId);
-            //    playerState.DeathReason = CustomDeathReason.Bombed;
-            //    playerState.SetDead();
-            //}
-            // ここは終了判定を通らないので、役職の勝ちで終わらせない設定を自分で見る
             if (Options.NoGameEndByRole.GetBool()) return true;
-            // 勝利優先度で、先に決まった勝者に負けている時は勝たない
             if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Workaholic, Player.PlayerId)) return true;
-            // 公証人に公証されていれば、勝ちを取り消して試合を続ける (ここは終了判定を通らないので、自分で見る)
             if (TownOfHostL.Roles.Crewmate.Notary.TryCancelDirectWin()) return true;
             GameManager.Instance.enabled = false;
             if (!AmongUsClient.Instance.AmHost) return true;

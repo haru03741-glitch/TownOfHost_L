@@ -7,10 +7,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-// グール: 最初はふつうのインポスターとして見える。決めた回数キルすると覚醒し、キルは「捕食」になる。
-// 捕食: キルボタンで相手を選び、決めた秒数だけ相手の近くにいると、死体を残さず喰らう。
-// 飢餓: 覚醒から飢餓のタイマーが動く。会議か捕食で戻る。残りが決めた秒数を切ると視界がとても狭くなり、0 で餓死する。
-// ファントムのボタンで残りの秒数を見られる。
 public sealed class Ghoul : RoleBase, IImpostor, IUsePhantomButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -87,7 +83,6 @@ public sealed class Ghoul : RoleBase, IImpostor, IUsePhantomButton
             .SetValueFormat(OptionFormat.Multiplier);
     }
 
-    // 覚醒するまではふつうのインポスターとして見える
     public override CustomRoles? DisplayedRole => awakened ? null : CustomRoles.Impostor;
 
     public float CalculateKillCooldown() => awakened ? preyCooldown : Options.DefaultKillCooldown;
@@ -118,7 +113,6 @@ public sealed class Ghoul : RoleBase, IImpostor, IUsePhantomButton
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // 覚醒の後は、キルボタンは捕食の相手を選ぶだけ (近くにいた秒数で喰らう)
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
     {
         if (!awakened) return true;
@@ -131,7 +125,6 @@ public sealed class Ghoul : RoleBase, IImpostor, IUsePhantomButton
 
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {
-        // 押しても、キルボタンのクールは変えない
         AdjustKillCooldown = true;
         ResetCooldown = true;
         showHungerUntil = Time.time + 3f;

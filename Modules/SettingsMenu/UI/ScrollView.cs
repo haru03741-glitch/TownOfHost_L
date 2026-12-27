@@ -8,9 +8,6 @@ using UnityEngine.Rendering;
 
 namespace TownOfHostL.SettingsUI;
 
-// 縦にスクロールする欄。欄の外は SpriteMask で切り抜き、ホイールとドラッグは本編の Scroller で動かす。
-// 中身は Inner の UiScreen で作り直せる (欄そのものは作り直さない)。
-// Tag を付けると、作り直しても前のスクロールの位置へ戻す (位置は作り直す時と閉じる時に控える)。
 internal sealed class ScrollView : Widget
 {
     public Vector2 Size;
@@ -22,6 +19,8 @@ internal sealed class ScrollView : Widget
     private const float WheelSpeed = 0.3f;
 
     private bool _filled;
+    private float _keep;
+    private float MaxY(float h) => Math.Max(Math.Max(0f, h - Size.y), _keep < h ? _keep : 0f);
     private Transform _view;
     private Renderer[] _renderers;
     private int _seenVersion = -1;
@@ -29,16 +28,11 @@ internal sealed class ScrollView : Widget
     private float _nextFull;
     private static readonly List<ScrollView> Live = new();
 
-    // 欄の中身の描く物が 4096 個ほどを超えると、欄の描く順と切り抜きが壊れて、欄が真っ黒になる
-    // (2026-11-26 実機: 描いた後に数えて 3989 個は正常・4365 個で崩れる。組んだ後に数を減らしても戻らない)。
-    // 中身が多い時は中身を行のまとまりに分け、見えている所の前後のまとまりだけを有効にして、描く前から数を少なく保つ。
-    // 組んだ直後に数えると、字の網の分かれ (TMP の SubMesh) が描く時に後から足される分だけ少ない (同じ日の実機で 0.55〜0.6 倍。
-    // 字によって分かれは増える) ので、分ける境目は低く取る
     private const int SplitAbove = 600;
     private const int CellMax = 300;
     private Transform _content;
     private readonly List<Transform> _cells = new();
-    private readonly List<Vector2> _cellSpans = new(); // 中身の根から見た (下端, 上端)
+    private readonly List<Vector2> _cellSpans = new();
 
     public UiScreen Inner { get; private set; }
     public Scroller Scroller { get; private set; }
@@ -51,11 +45,14 @@ internal sealed class ScrollView : Widget
 
     public float BarW = 0.08f;
     public Color BarColor = new(0.62f, 0.68f, 0.78f, 1f);
-    public bool Rail; // 溝を細い線にする
+    public bool Rail;
     private const float BarGap = 0.06f;
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
     {
+        if (Tag != null)
+            foreach (var old in Live)
+                if (old != this && old.Tag == Tag && old._filled && old.Scroller) { old.Remember(); _keep = RememberedY(Tag); }
         var view = Node("ScrollView", parent, ctx.Layer);
         _view = view.transform;
         _renderers = null;
@@ -69,12 +66,10 @@ internal sealed class ScrollView : Widget
         maskGo.transform.localPosition = new Vector3(-(BarW + BarGap) / 2f, 0f, 0f);
         var mask = maskGo.AddComponent<SpriteMask>();
         mask.sprite = UiAssets.Blank;
-        // 欄の中の物 (順 1 以上) より先に型板を書く
         mask.sortingOrder = 0;
         var mb = mask.sprite ? mask.sprite.bounds.size : Vector3.one;
         maskGo.transform.localScale = new Vector3(innerW / Math.Max(mb.x, 0.0001f), Size.y / Math.Max(mb.y, 0.0001f), 1f);
 
-        // 当たり判定 (ホイールとドラッグ・欄の外の押下を止める) は Scroller より先に付ける
         var scrollGo = Node("Scroller", view.transform, ctx.Layer);
         scrollGo.transform.localPosition = new Vector3(0f, 0f, 0.05f);
         var hit = scrollGo.AddComponent<BoxCollider2D>();
@@ -102,7 +97,6 @@ internal sealed class ScrollView : Widget
         barSr.sortingOrder = 2;
         bar.AddComponent<BoxCollider2D>().size = new Vector2(BarW * 2f, barH);
         var sb = bar.AddComponent<Scrollbar>();
-        // 本編のボタンの管理役は当てた物すべての OnMouseOver/Out を呼ぶので、空でも作っておく
         sb.OnMouseOver = new UnityEngine.Events.UnityEvent();
         sb.OnMouseOut = new UnityEngine.Events.UnityEvent();
         sb.graphic = barSr;
@@ -116,8 +110,6 @@ internal sealed class ScrollView : Widget
         scroller.allowY = true;
         scroller.active = true;
         scroller.MouseMustBeOverToScroll = true;
-        // 本編の Scroller は ClickMask があれば毎フレームそれでマウスが欄の上かを見る。無いとボタンの管理役が
-        // 欄を「いちばん手前」に選んだ時しかホイールが効かず、欄の中のボタンや背景に取られて一度も効かない (実測)
         scroller.ClickMask = hit;
         scroller.ScrollWheelSpeed = WheelSpeed;
         scroller.ScrollbarY = sb;
@@ -136,8 +128,7 @@ internal sealed class ScrollView : Widget
     public void SetContent(Widget content)
     {
         if (Inner == null || !Inner.Alive) return;
-        // 組んだ直後 (中身がまだ無い) は位置が 0 なので控えない (控えると前の位置を消してしまう)
-        if (_filled) Remember();
+        if (_filled) { Remember(); _keep = RememberedY(Tag); }
         _filled = true;
         _bottom = float.NaN;
         Content = content;
@@ -151,25 +142,19 @@ internal sealed class ScrollView : Widget
         BuildCells(go ? go.transform : null);
         var s = Scroller;
         if (!s) { ApplyCells(); return; }
-        s.SetBounds(new FloatRange(0f, Math.Max(0f, h - Size.y)), null);
+        s.SetBounds(new FloatRange(0f, MaxY(h)), null);
         float y = Tag != null && Positions.TryGetValue(Tag, out var p) ? p : 0f;
         var ip = s.Inner.localPosition;
-        s.Inner.localPosition = new Vector3(ip.x, Math.Clamp(y, 0f, Math.Max(0f, h - Size.y)), ip.z);
+        s.Inner.localPosition = new Vector3(ip.x, Math.Clamp(y, 0f, MaxY(h)), ip.z);
         s.UpdateScrollBars();
         if (s.ScrollbarY) s.ScrollbarY.gameObject.SetActive(h > Size.y);
         ApplyCells();
     }
 
-    // 前に控えた位置 (Tag ごと)。無ければ 0
     public static float RememberedY(string tag) => tag != null && Positions.TryGetValue(tag, out var p) ? p : 0f;
 
-    // 足した物の下端 (中身の根から見た y)。NaN = まだ足していない
     private float _bottom = float.NaN;
 
-    /// <summary>
-    /// 中身の下に w を作り足す (中身は作り直さない)。中身は縦に並べる箱で、w は同じ幅・同じ揃えで並ぶ物を渡す。
-    /// 設定画面を開いた時に、見える所だけ先に作り、残りを次のフレームから少しずつ足すのに使う
-    /// </summary>
     public void Append(Widget w, float gap)
     {
         if (Inner == null || !Inner.Alive || !_content || w == null) return;
@@ -183,7 +168,7 @@ internal sealed class ScrollView : Widget
         BuildCells(_content);
         var s = Scroller;
         if (!s) { ApplyCells(); return; }
-        s.SetBounds(new FloatRange(0f, Math.Max(0f, h - Size.y)), null);
+        s.SetBounds(new FloatRange(0f, MaxY(h)), null);
         s.UpdateScrollBars();
         if (s.ScrollbarY) s.ScrollbarY.gameObject.SetActive(h > Size.y);
         ApplyCells();
@@ -198,7 +183,6 @@ internal sealed class ScrollView : Widget
         for (int i = 0; i < root.childCount; i++) Collect(root, root.GetChild(i));
     }
 
-    // 物が多いまとまりは子に分ける (分けた親が自分で持つ絵は、いつも有効のまま)
     private void Collect(Transform root, Transform t)
     {
         var rs = t.GetComponentsInChildren<Renderer>(true);
@@ -211,7 +195,6 @@ internal sealed class ScrollView : Widget
         float lo = float.MaxValue, hi = float.MinValue;
         foreach (var r in rs)
         {
-            // 字の網がまだ作られていない物は大きさが 0 (位置もあてにならない) なので、置き場の位置で数える
             var b = r.bounds;
             float min, max;
             if (b.size.sqrMagnitude > 0f) { min = b.min.y; max = b.max.y; }
@@ -224,8 +207,6 @@ internal sealed class ScrollView : Widget
         _cellSpans.Add(new Vector2(root.InverseTransformPoint(new Vector3(p.x, lo, p.z)).y, root.InverseTransformPoint(new Vector3(p.x, hi, p.z)).y));
     }
 
-    // 欄の上下に欄 1 つ分ずつの余白を取り、その中に掛かるまとまりだけを有効にする。
-    // 組んでいる最中は欄の置き場がまだ決まっていないので、欄の中の座標 (スクロールの量と中身の置き場) で求める
     private void ApplyCells()
     {
         if (_cells.Count == 0 || !_content || !Scroller) return;
@@ -288,7 +269,6 @@ internal sealed class ScrollView : Widget
         }
     }
 
-    // 中身の上端からの位置 y を欄の上端に (端で止める)
     public void ScrollTo(float y)
     {
         var s = Scroller;
@@ -300,13 +280,11 @@ internal sealed class ScrollView : Widget
         ApplyCells();
     }
 
-    // 今のスクロールの位置を控える (画面を閉じる前に呼ぶ)
     public void Remember()
     {
         if (Tag != null && Scroller) Positions[Tag] = Scroller.Inner.localPosition.y;
     }
 
-    // 欄の中の絵と字を、欄の内側だけに描くようにする
     internal static void Masked(Transform root)
     {
         foreach (var sr in root.GetComponentsInChildren<SpriteRenderer>(true))

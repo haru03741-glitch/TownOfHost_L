@@ -7,7 +7,6 @@ using static TownOfHostL.Options;
 
 namespace TownOfHostL;
 
-/// <summary>見出し用の設定。子の設定をまとめるだけで、値は持たない</summary>
 public class ObjectOptionitem : TextOptionItem
 {
     public bool IsHedderObject;
@@ -35,22 +34,16 @@ public class ObjectOptionitem : TextOptionItem
     public override string GetString() => ValueOverride != null ? ValueOverride() : base.GetString();
 }
 
-/// <summary>役職選択の設定。役職を順に切り替える</summary>
 public partial class FilterOptionItem : StringOptionItem
 {
     public List<CustomRoles> Sele;
     public Func<CustomRoles[]> NotAssin;
-    // 一緒に 1 つの一覧で選ぶ枠 (自分も入る)。null なら 1 枠だけ
     public List<FilterOptionItem> Linked;
     public static void Link(params FilterOptionItem[] items)
     {
         var list = new List<FilterOptionItem>(items);
         foreach (var i in items) i.Linked = list;
     }
-    /// <summary>
-    /// 枠をまとめて 1 行で出す (2 つ目からの枠は画面に出さず、1 つ目の行に全部の枠の役職を joiner で並べる)。
-    /// 一覧の案内の字は hintKey (null なら既定)
-    /// </summary>
     public static void LinkCollapsed(string joiner, string hintKey, params FilterOptionItem[] items)
     {
         Link(items);
@@ -63,7 +56,6 @@ public partial class FilterOptionItem : StringOptionItem
     }
     public string LinkJoiner;
     public string PickHintKey;
-    /// <summary>枠の役職を枠の順に並べた字 (未設定の枠は「未設定」)</summary>
     public string LinkedDisplay(int max = int.MaxValue)
     {
         if (Linked == null) return GetSingle();
@@ -73,7 +65,6 @@ public partial class FilterOptionItem : StringOptionItem
             foreach (var o in Linked) parts.Add(o.GetSingle());
             return string.Join(LinkJoiner ?? " / ", parts);
         }
-        // 枠が多い時は選んだ役職だけ並べる。順番に意味がある組 (→) は 1 つ目の枠を必ず先頭に (空なら「未設定」)
         bool ordered = LinkJoiner == " → ";
         if (ordered) parts.Add(Linked[0].GetSingle());
         for (int i = ordered ? 1 : 0; i < Linked.Count; i++)
@@ -103,7 +94,6 @@ public partial class FilterOptionItem : StringOptionItem
         NotAssin = notassing;
         roles = (imp, mad, crew, neu, addon);
     }
-    // 選べる役職の一覧はどの設定も同じなので、1 つだけ作って全部で使い回す (設定は 4000 個以上あり、別々に持つと 20MB ほどになる)。中身は変えない
     static readonly List<CustomRoles> SharedRoles = BuildRoles();
     static readonly string[] SharedNames = SharedRoles.Select(r => r.ToString()).ToArray();
     static List<CustomRoles> BuildRoles()
@@ -128,10 +118,8 @@ public partial class FilterOptionItem : StringOptionItem
         if (!RoleSet.Has(role)) return false;
         if ((NotAssin?.Invoke() ?? Array.Empty<CustomRoles>()).Contains(role)) return false;
         if (role.AliasOf() != CustomRoles.NotAssigned) return false;
-        // 本編の役職は Normal 版 (インポスター → 通常インポスター) と同じ働きなので、名前が違っても Normal 版だけを出す
         if (role.IsVanilla() && Enum.TryParse<CustomRoles>("Normal" + role, out var normal) && CustomRoleManager.AllRolesInfo.ContainsKey(normal)) return false;
         if (role > CustomRoles.StartAddon) return roles.addon;
-        // 役職のクラスを持たない物 (別のモードの役職など) は選んでも能力が付かない
         if (!CustomRoleManager.AllRolesInfo.ContainsKey(role)) return false;
         return role.GetCustomRoleTypes() switch
         {
@@ -151,14 +139,9 @@ public partial class FilterOptionItem : StringOptionItem
         var role = GetRole();
         return role is CustomRoles.NotAssigned ? Translator.GetString("Unsettled") : Utils.GetRoleColorAndName(role);
     }
-    // ---- 保存 ----
-    // 番号は役職が増えるとずれるので、保存には役職の名前を添える
 
-    /// <summary>保存に添える役職の名前</summary>
     public string NameAt(int index) => index >= 0 && index < Selections.Length ? Selections[index] : Selections[0];
-    /// <summary>設定のコード (SettingCode) の名前の印から、選べる役職の名前を引く。無ければ null</summary>
     public string NameByHash(uint hash) => Array.Find(Selections, n => SettingsUI.SettingCode.NameHash(n) == hash);
-    /// <summary>保存した番号と名前から、今の番号を出す。名前が無い保存 (v1.0.8 まで) は、その頃の並びで引く。今は無い役職は「未設定」</summary>
     public int Restore(int index, string name)
         => System.Math.Max(0, Array.IndexOf(Selections, name ?? (index >= 0 && index < OrderV108.Length ? OrderV108[index] : "")));
 
@@ -185,14 +168,12 @@ public partial class FilterOptionItem : StringOptionItem
     }
 }
 
-/// <summary>設定の名前と説明の「%role%」を、色つきの役職名にする表</summary>
 public static class RoleNameReplacement
 {
     public static Dictionary<string, string> Of(CustomRoles role)
         => new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)) } };
 }
 
-/// <summary>単独勝利の優先度</summary>
 public class SoloWinOption
 {
     public static Dictionary<CustomRoles, SoloWinOption> AllData = new();
@@ -204,23 +185,19 @@ public class SoloWinOption
         var rolename = roleName == CustomRoles.NotAssigned ? role : roleName;
         OptionWin = IntegerOptionItem.Create("SoloWinOption", new(0, 50, 1), defo, tab, false)
             .SetParent(parent ?? CustomRoleSpawnChances[role]);
-        // 1 つの役職が 2 つ持つ時 (恋人の組の分など) に、保存のキーが重ならないようにする
         if (rolename != role) OptionWin.SetKeyName($"SoloWin{rolename}");
         OptionWin.ReplacementDictionary = RoleNameReplacement.Of(rolename);
         AllData.TryAdd(rolename, this);
     }
-    /// <summary>属性 (恋人の組など) の分</summary>
     public static SoloWinOption Create(TabGroup tab, CustomRoles role, int defo) => new(tab, role, defo: defo);
     public static SoloWinOption Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned, Func<bool> show = null, int defo = 0)
         => new(roleInfo.Tab, roleInfo.RoleName, rolename, defo);
 }
 
-/// <summary>キル距離の上書き設定</summary>
 public class OverrideKilldistance
 {
     public static Dictionary<CustomRoles, OverrideKilldistance> AllData = new();
     public OptionItem Killdistance;
-    /// <summary>KDRoom は本編の「キル可能距離」のまま</summary>
     public enum KillDistance { KDShort, KDMidium, KDLong, KDRoom }
     public OverrideKilldistance(TabGroup tab, CustomRoles role)
     {
@@ -231,7 +208,6 @@ public class OverrideKilldistance
     }
     public static OverrideKilldistance Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned)
         => new(roleInfo.Tab, roleInfo.RoleName);
-    /// <summary>役職のキル距離の上書きがあれば返す</summary>
     public static bool TryGet(CustomRoles role, out int distance)
     {
         distance = 0;
@@ -241,7 +217,6 @@ public class OverrideKilldistance
     }
 }
 
-/// <summary>役職ごとのキルクール。0 (OFF) なら本編の「キルクールダウン」を使う</summary>
 public static class RoleKillCooldown
 {
     public static OptionItem Create(SimpleRoleInfo roleInfo)
@@ -249,7 +224,6 @@ public static class RoleKillCooldown
     public static float Get(OptionItem option) => option?.GetFloat() is > 0f and var own ? own : DefaultKillCooldown;
 }
 
-/// <summary>「根拠の薄いキルは禁止」の注意を出すかの設定</summary>
 public static class SaruWarningOption
 {
     private static readonly Dictionary<CustomRoles, OptionItem> PerRoleOption = new();
@@ -263,10 +237,6 @@ public static class SaruWarningOption
     public static bool ShouldWarn(CustomRoles role) => PerRoleOption.TryGetValue(role, out var opt) && opt.GetBool();
 }
 
-/// <summary>
-/// 「役職に属性を付ける」設定。
-/// TOH_L にある属性だけを設定に出し、ゲーム開始時にその役職の人へ付与する。
-/// </summary>
 public class RoleAddAddons
 {
     public static Dictionary<CustomRoles, RoleAddAddons> AllData = new();
@@ -274,7 +244,6 @@ public class RoleAddAddons
     public OptionItem GiveAddons;
     readonly List<(CustomRoles addon, OptionItem option)> grants = new();
 
-    /// <summary>この役職に addon を付ける設定か</summary>
     public bool Gives(CustomRoles addon) => GiveAddons.GetBool() && RoleSet.Has(addon) && grants.Exists(g => g.addon == addon && g.option.GetBool());
 
     static readonly (CustomRoles addon, string name, bool impostorOk)[] Addons =
@@ -333,19 +302,15 @@ public class RoleAddAddons
     public static RoleAddAddons Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned, bool NeutralKiller = false, bool MadMate = false, bool DefaaultOn = false)
         => new(roleInfo.Tab, roleInfo.RoleName, NeutralKiller, MadMate, DefaaultOn);
 
-    /// <summary>役職に付ける属性</summary>
     public IEnumerable<CustomRoles> GetGrantAddons()
         => GiveAddons.GetBool() ? grants.Where(g => RoleSet.Has(g.addon) && g.option.GetBool()).Select(g => g.addon) : Enumerable.Empty<CustomRoles>();
 
-    /// <summary>ゲーム開始時、設定された属性をその役職の人へ付ける</summary>
     public static void GrantAll()
     {
         foreach (var pc in Main.AllPlayerControls)
         {
-            // GM には属性を付けない
             if (pc.Is(CustomRoles.GM)) continue;
             if (!AllData.TryGetValue(pc.GetCustomRole(), out var data)) continue;
-            // 条件を満たしてから付く役職は、満たした時に GrantTo で付ける
             if (pc.GetRoleClass() is Roles.Crewmate.Stolener { ICanUseaddon: false } or Roles.Madmate.MadWare { CanUseAddon: false }) continue;
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             foreach (var addon in data.GetGrantAddons())
@@ -359,7 +324,6 @@ public class RoleAddAddons
         }
     }
 
-    /// <summary>試合の途中で、role の設定にある属性を pc へ付ける</summary>
     public static void GrantTo(PlayerControl pc, CustomRoles role)
     {
         if (pc == null || !AllData.TryGetValue(role, out var data)) return;
@@ -368,7 +332,6 @@ public class RoleAddAddons
     }
 }
 
-/// <summary>守護者などの、ゲッサーへの守り</summary>
 public static class GuessShield
 {
     public enum Mode { None, Block, Reflect }

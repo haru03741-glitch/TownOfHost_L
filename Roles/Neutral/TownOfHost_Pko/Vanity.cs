@@ -7,7 +7,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-/// <summary>自分をシェリフだと思い込んでいる。誤射はせず誰でも撃ててしまい、クルーを撃ったかで勝ち方が変わる。動きと設定はシェリフと同じ</summary>
 public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditionalWinner, IUsePetButton
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -59,7 +58,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
     bool realized;
     readonly RoleView.KillerMask killerMask = new();
 
-    /// <summary>クルーを撃って、独りで全員を狙う側になったか</summary>
     bool Solo => killedCrew && OptionSoloKiller.GetBool();
     bool NeedsTasks => Sheriff.RequiresTasks && !realized;
     bool InTaskMode => NeedsTasks && taskMode;
@@ -79,7 +77,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
     public bool CanUseSabotageButton() => false;
     public override void ApplyGameOptions(IGameOptions opt) => opt.SetVision(false);
 
-    // ---- ペット (シェリフと同じ) ----
     bool IUsePetButton.UsesPet => NeedsTasks || Sheriff.ShootsWithPet;
     string IUsePetButton.PetButtonText => GetString(NeedsTasks ? "PetButtonSwitchMode" : "KillButtonText");
     bool IUsePetButton.PetReplacesKillButton => !Sheriff.RequiresTasks;
@@ -109,7 +106,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
         Utils.NotifyRoles(SpecifySeer: Player);
     }
 
-    // ---- 撃つ ----
     public bool OnCheckMurderBeforeGuards(MurderInfo info)
         => !Is(info.AttemptKiller) || info.IsSuicide || (CanShoot && !InTaskMode && !(CountsCooldown && cooldown > 0f));
     public void OnCheckMurderAsKiller(MurderInfo info)
@@ -125,7 +121,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
         if (!Is(info.AttemptKiller) || info.IsSuicide || !info.AttemptTarget.Is(CustomRoleTypes.Crewmate) || killedCrew) return;
         killedCrew = true;
         if (Solo) MyState.SetCountType(CountTypes.Vanity);
-        // 独りで狙う側になった人は、気付かないままだと弾切れで止まるので必ず気付く
         if (OptionRealizeByKill.GetBool() || Solo) Realize();
     }
     void Realize()
@@ -168,7 +163,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
         shownCooldown = Mathf.CeilToInt(seconds);
     }
 
-    // ---- 勝ち方 ----
     static void AddWinners()
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -177,7 +171,6 @@ public sealed class Vanity : PortedRole, IKiller, ISchrodingerCatOwner, IAdditio
     public bool CheckWin(ref CustomRoles winnerRole)
     {
         if (Solo || (!Player.IsAlive() && !OptionWinWhenDead.GetBool())) return false;
-        // クルーを撃っていなければクルーと、撃っていればクルーが負けた時に勝つ
         return CustomWinnerHolder.WinnerTeam == CustomWinner.Crewmate != killedCrew;
     }
 

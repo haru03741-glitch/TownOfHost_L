@@ -76,7 +76,6 @@ public sealed class CandleLighter : PortedRole
     {
         float Vision = 0f;
 
-        // 初めの変化待機時間中は最大視界
         if (visionTimer > endVisionTime)
         {
             Vision = startVision;
@@ -86,13 +85,11 @@ public sealed class CandleLighter : PortedRole
             Vision = startVision * (visionTimer / endVisionTime);
         }
 
-        // 視界が設定最小視界より小さくなった時は強制
         if (Vision <= endVision)
         {
             Vision = endVision;
         }
 
-        // 停電は無効
         if (Utils.IsActive(SystemTypes.Electrical))
         {
             opt.SetFloat(FloatOptionNames.CrewLightMod, Vision * 5);
@@ -107,7 +104,6 @@ public sealed class CandleLighter : PortedRole
     {
         if (Player.IsAlive() && IsTaskFinished)
         {
-            // タスク完了で視界を一番広く(更新時間をリセット)する
             visionTimer = endVisionTime;
         }
 

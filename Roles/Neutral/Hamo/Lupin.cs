@@ -144,7 +144,7 @@ public sealed class Lupin : PortedRole, IKiller, ISelfVoter
         var lupin = Instance;
         if (lupin == null || !lupin.Player.IsAlive()) return false;
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Crewmate) return false;
-        if (reason == GameOverReason.CrewmatesByTask) return false; // タスク勝ちはキラーが残っているので奪わない
+        if (reason == GameOverReason.CrewmatesByTask) return false;
         if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.Lupin, lupin.Player.PlayerId)) return false;
         CustomWinnerHolder.NeutralWinnerIds.Add(lupin.Player.PlayerId);
         if (lupin.arseneId != byte.MaxValue)

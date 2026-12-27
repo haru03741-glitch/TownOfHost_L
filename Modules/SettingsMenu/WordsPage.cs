@@ -8,8 +8,6 @@ using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
 
-// 設定画面の「文の書き換え」の頁。役職の名前・説明・そのほかの文を、ゲームの中で書き換える (Translator.SetCustom が Language フォルダへ保存する)。
-// 一覧: 種類のボタンと探す欄・行 (今の文と「変える」)。変える: 元の文と打ち込む欄。使えない文は保存する前に理由を出す (LangGuard)
 internal static class WordsPage
 {
     public static readonly Color TabColor = new(1f, 0.72f, 0.42f);
@@ -69,10 +67,7 @@ internal static class WordsPage
         if (Built) _screen.Set(new Layers(W, H).Add(_editing != null ? EditView() : ListView(), 0f, 0f));
     }
 
-    // 役職の名前だけは、ほかの文と違う言語で出す設定がある
     private static SupportedLangs LangOf(string key) => RoleOf(key) == key ? Translator.RoleNameLang : Translator.EditLang;
-
-    // ---- 一覧 ----
 
     private static Widget ListView()
     {
@@ -131,7 +126,6 @@ internal static class WordsPage
         return role == key ? Kind.Names : Kind.Infos;
     }
 
-    // 役職の名前・説明のキーなら、その役職の名前のキー
     private static string RoleOf(string key)
     {
         var role = key.EndsWith("InfoLong", StringComparison.Ordinal) ? key[..^8] : key.EndsWith("Info", StringComparison.Ordinal) ? key[..^4] : key;
@@ -167,8 +161,6 @@ internal static class WordsPage
         row.Add(parts, 0.12f, 0.06f);
         return row;
     }
-
-    // ---- 変える ----
 
     private static Widget EditView()
     {

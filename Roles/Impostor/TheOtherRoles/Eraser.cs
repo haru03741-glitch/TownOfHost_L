@@ -56,10 +56,10 @@ public sealed class Eraser : PortedRole, IImpostor, IUsePhantomButton
 
     static OptionItem OptionDeltimingAfterMeeting; static bool DeltimingAfterMeeting;
 
-    int UseCount;//使用回数
-    List<byte> EraseTargets = new();//消す用。
-    List<byte> EraseMarkTargets = new();//消す予定の人のマーク
-    List<byte> TryedEraseds = new();//消したと思ってる人のマーク
+    int UseCount;
+    List<byte> EraseTargets = new();
+    List<byte> EraseMarkTargets = new();
+    List<byte> TryedEraseds = new();
     public static List<byte> Erasedtargets = new();
 
     static List<CustomRoles> IsSheriffRole =
@@ -110,8 +110,8 @@ public sealed class Eraser : PortedRole, IImpostor, IUsePhantomButton
         ResetCooldown = true;
         UseCount++;
 
-        EraseMarkTargets.Add(target.PlayerId);//マークつける用
-        EraseTargets.Add(target.PlayerId);//消す予定の人
+        EraseMarkTargets.Add(target.PlayerId);
+        EraseTargets.Add(target.PlayerId);
 
         After(() =>
             Player.SetKillCooldown(target: target), Main.LagTime, "EraserNoyatu");
@@ -130,25 +130,18 @@ public sealed class Eraser : PortedRole, IImpostor, IUsePhantomButton
             Logger.Info($"{Player?.Data?.PlainName()} => {player?.Data?.PlainName()}を消そうとしてる！", "Eraser");
 
             var role = player.GetCustomRole();
-            //インポスターならキャンセル
             if (player.IsTeammate(Player) && !SuddenDeath.Active) continue;
-            if (player.IsAlive() is false) continue;//既に死んでたら役職を消さない。
+            if (player.IsAlive() is false) continue;
 
-            //消したと思ってるリスト
             TryedEraseds.Add(player.PlayerId);
-            //クルーでクルー消せないなら
             if (role.IsCrewmate() && !CanDelCrew) continue;
-            //シェリフ系役職で消せないなら
             if (IsSheriffRole.Contains(role) && !CanDelSheriffRole) continue;
-            //マッドメイト系でマッドメイト消せないなら
             if (role.IsMadmate() && !CanDelMad) continue;
-            //ニュートラルでニュートラル消せないなら
             if (role.IsNeutral() && !CanDelNeu) continue;
 
             Utils.AddGameLog("Eraser", string.Format(GetString("EraserMeg"), Player.ColoredName(), player.ColoredName()));
             Logger.Info($"{Player?.Data?.PlainName()} => {player?.Data?.PlainName()}をのロールをクルーに", "Eraser");
 
-            //ホストのみ実行
             if (AmongUsClient.Instance.AmHost)
             {
                 if (Walkure.TryRejectRoleChange(Player, player, Walkure.RoleChangeSource.Impostor)) break;
@@ -170,13 +163,10 @@ public sealed class Eraser : PortedRole, IImpostor, IUsePhantomButton
     {
         seen ??= seer;
 
-        //消された人
         if (TryedEraseds.Contains(seen.PlayerId)) return "<color=#ff1919>□</color>";
 
-        //死んでたら消す予定の人の処理をしない
         if (!Player.IsAlive()) return "";
 
-        //消す予定の人
         if (EraseMarkTargets.Contains(seen.PlayerId)) return "<color=#ff1919>■</color>";
         return "";
     }

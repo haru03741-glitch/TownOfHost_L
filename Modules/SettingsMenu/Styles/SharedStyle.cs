@@ -16,27 +16,20 @@ namespace TownOfHostL.SettingsUI;
 internal abstract class SharedStyle : MenuStyle
 {
     protected const float ArmSeconds = 3f;
-    // 画面の縦 450 を本編の座標の 6 と見て、元の MOD の画面から測った所をそのまま書く
     protected const float Px = 1f / 75f;
 
     public abstract RowLook Row { get; }
-    /// <summary>役職の頁の設定の行: 役職の色を暗くした札に白い字</summary>
     public RowLook RoleRow(Color role)
     {
         var plate = Color.Lerp(new Color(0.12f, 0.12f, 0.14f), role, 0.45f);
-        // 白い字が読める暗さまで落とす
         float lum = plate.r * 0.3f + plate.g * 0.59f + plate.b * 0.11f;
         if (lum > 0.3f) plate = new Color(plate.r * 0.3f / lum, plate.g * 0.3f / lum, plate.b * 0.3f / lum);
         return new() { Plate = (_, _, _) => plate, Name = (_, _, _) => Color.white };
     }
-    /// <summary>役職を五十音の行ごとに畳むか</summary>
     public abstract bool Folds { get; }
     public abstract string TitleOf(TabGroup tab);
-    /// <summary>役職の行の「?」の左に置くボタン</summary>
     public abstract Button SideButton(RoleEntry entry, Action open);
-    /// <summary>役職の行の右端に置く、L の役職のアイコン</summary>
     public static Picture MarkOf(RoleEntry e) => e.Role is CustomRoles role ? VanillaArt.Icon(RoleStyles.Icon(role), 0.32f, RowLook.Dark(e.Color)) : null;
-    /// <summary>全般の頁に、モードと配役の設定もまとめて並べるか</summary>
     public virtual bool OneMainPage => false;
 
     public override bool Built => StylePage.Built;
@@ -49,8 +42,6 @@ internal abstract class SharedStyle : MenuStyle
         StylePage.Tick();
         TickRoom();
     }
-
-    // ---- 板の上のボタンの列 ----
 
     private static UiScreen bar;
     private static float resetAt = -100f, nextRoom;
@@ -79,7 +70,6 @@ internal abstract class SharedStyle : MenuStyle
         bar = null;
     }
 
-    // 画面の左上から測った所に置く
     protected static void Put(Layers all, Widget w, float x, float y) => all.Add(w, x * Px, y * Px);
 
     protected void DrawBar()
@@ -98,7 +88,6 @@ internal abstract class SharedStyle : MenuStyle
         nextRoom = 0f;
     }
 
-    /// <summary>戻す・写す・貼ると人数の右に置く物</summary>
     protected abstract void BarParts(Layers all);
 
     protected Button OnlyOnButton(float w, float h) => Text(Tr(StylePage.OnlyOn ? "MenuStyle.OnlyOn" : "MenuStyle.OnlyOff"), w * Px,
@@ -109,7 +98,6 @@ internal abstract class SharedStyle : MenuStyle
     private static Label RoomLabel() => new("", 1.35f) { Bold = true, NoWrap = true, Width = 62 * Px, MinFontSize = 0.8f, TextAlign = TextAlignmentOptions.Center };
     private static Widget RoomBox(Label text) => new Box(text) { Size = new Vector2(74 * Px, 20 * Px), Padding = Vector2.zero, Color = new Color(0.3f, 0.32f, 0.34f), Fill = new Color(0.03f, 0.03f, 0.04f), Radius = 0.03f };
 
-    // 部屋の人数と、部屋が閉じるまでの時間 (ローカルの部屋には無い)
     private static void TickRoom()
     {
         if (people == null || Time.unscaledTime < nextRoom) return;
@@ -127,7 +115,6 @@ internal abstract class SharedStyle : MenuStyle
         if (label.Content != text) label.SetText(text);
     }
 
-    // 灰色の枠に、絵と短い字を入れた四角いボタン
     private static Button Tool(string icon, string name, string info, Color fill, Action act)
     {
         Button b = null;
@@ -156,12 +143,9 @@ internal abstract class SharedStyle : MenuStyle
         MenuHints.Say(string.Format(Tr("MenuStyle.ResetDone"), n));
     }
 
-    // ---- 部品 ----
-
     protected static string Tr(string key) => Translator.GetString(key);
     protected static int TabNum(TabGroup tab) => ModGameOptionsMenu.FirstModTab + (int)tab;
 
-    /// <summary>上に並べる四角い絵の札 (L のクルーの絵か本編のアイコン・名前付き)。押すとその頁を開く</summary>
     protected static Button Tile(string crew, string icon, string name, Color color, int tab, bool on)
     {
         const float inner = TileSize - 0.03f;

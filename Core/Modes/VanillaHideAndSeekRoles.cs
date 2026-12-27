@@ -10,12 +10,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Core.Modes;
 
-/// <summary>
-/// 本編のかくれんぼ (TOHL が休んでいる間) で、隠れる側に狐とトロールを載せる。
-/// 本編の役職 (鬼 = Impostor・隠れる側 = Engineer) と勝敗はそのままにし、TOHL は誰がどの役職かを覚えて帽子で印を付け、
-/// ロビーに戻ってきた人ごとに、狐とトロールを含めた勝者をチャットで知らせる。
-/// 人数と確率は、本編のかくれんぼの設定にある各役職の設定を使う。
-/// </summary>
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHideAndSeekRoles
 {
@@ -24,16 +18,12 @@ public static class VanillaHideAndSeekRoles
         (CustomRoles.HASFox, "hat_claws_foxOrange"),
         (CustomRoles.HASTroll, "hat_clown_purple"),
         (CustomRoles.HASPortalMaker, "hat_pk05_Wizardhat"),
-        // 帽子で印を付けると、化けた時に見破られるので付けない
         (CustomRoles.HASMimic, null),
     ];
-    // ポータルメーカー・鬼まね・本気を出す鬼はペットのボタンを使うので、ペットを持っていなければ持たせる
     private const float PetInterval = 0.2f;
     private const string PortalMakerPet = "pet_UFO";
 
     private const float MarkDelay = 8f;
-    // 客は結果画面から好きな時にロビーへ戻ってくるので、戻ってきた人ごとに知らせる。
-    // 戻ってから画面が落ち着くのを待って送り、結果は試合の後しばらくだけ覚えておく
     private const float AnnounceDelay = 2.5f;
     private const float ResultKeepSeconds = 120f;
 
@@ -66,7 +56,6 @@ public static class VanillaHideAndSeekRoles
                 assigned[pc.PlayerId] = role;
             }
         }
-        // 激怒・ダッシュの使い手と、ファントムの鬼 (ペットで姿を出す・VanillaHnsAbilities.OnPet) にペットを持たせる
         _ = new LateTask(() =>
         {
             if (!AmongUsClient.Instance.IsGameStarted) return;
@@ -75,7 +64,6 @@ public static class VanillaHideAndSeekRoles
             {
                 bool seeker = VanillaHnsRoleSwap.IsSeeker(pc);
                 if (!((VanillaHnsFury.Enabled && seeker) || VanillaHnsDash.CanDash(pc) || (seeker && pc.Data.Role.Role == AmongUs.GameOptions.RoleTypes.Phantom))) continue;
-                // 同じ RPC を一度に送らない
                 var target = pc;
                 _ = new LateTask(() => EnsurePet(target), PetInterval * n++, "VanillaHideAndSeekRoles.EnsurePet");
             }
@@ -101,7 +89,6 @@ public static class VanillaHideAndSeekRoles
         }
     }
 
-    /// <summary>ペットで能力を使う人が、ペットを持っていなければ持たせる。ロビーに戻ったら外す。</summary>
     internal static void EnsurePet(PlayerControl pc)
     {
         if (!pc || pc.Data == null || pc.Data.Disconnected) return;
@@ -111,13 +98,8 @@ public static class VanillaHideAndSeekRoles
         SetPet(pc, PortalMakerPet);
     }
 
-    // 帽子とペットの電文には通し番号が付き、受け手は手元の番号より新しい物しか受け付けない。
-    // 本人が自分で外見を送った分をホストの手元の番号が数えていないことがあり、そのまま送ると本人の画面で捨てられる。
-    // 送る前にホストの手元の番号を先へ進めておく (番号は 1 バイトで、差が 127 までなら新しいと見なされる)
     private const byte CosmeticSequenceSkip = 16;
 
-    // 電文は手元を変える前にすぐ送る。手元を先に変えると PlayerInfo の同期 (同じ番号) が電文より先に届くことがあり、
-    // 客は同期で外見の値だけを受け取って画面を変えず、後から来た電文を古い番号として捨てる (2026-11-08 実機)
     private static void SetHat(PlayerControl pc, string hatId)
     {
         var outfit = pc.Data.DefaultOutfit;
@@ -144,14 +126,11 @@ public static class VanillaHideAndSeekRoles
         AmongUsClient.Instance.FinishRpcImmediately(writer);
     }
 
-    /// <summary>今の試合で TOHL が配った役職。配っていなければ NotAssigned。</summary>
     public static CustomRoles RoleOf(byte playerId) => assigned.TryGetValue(playerId, out var role) ? role : CustomRoles.NotAssigned;
 
     private static void Judge(GameOverReason reason)
     {
         var hiddenSeekers = VanillaHnsHiddenSeeker.SeekerNames.ToList();
-        // 鬼を隠した試合は、役職を配っていなくても結果を知らせる (隠れる側の結果画面では鬼も勝者に並ぶ)
-        // 鬼ごっこは、最後に鬼だった人を知らせる
         var lastSeekers = VanillaHnsRoleSwap.Active && VanillaHnsCatch.Tag
             ? Players.All.Where(VanillaHnsRoleSwap.IsSeeker).Select(pc => pc.Data.PlayerName).ToList() : new List<string>();
         if (assigned.Count == 0 && hiddenSeekers.Count == 0 && lastSeekers.Count == 0) return;
@@ -184,7 +163,6 @@ public static class VanillaHideAndSeekRoles
         Logger.Info($"結果 ({reason}): {pendingResult.Replace("\n", " / ")}", "VanillaHideAndSeekRoles");
     }
 
-    // 1 通の SendChat に入れる長さ。公式鯖は 1 通 1200 バイト前後で切断するので、ヘッダの分を残して切る
     private const int MaxResultBytes = 800;
 
     private static string Truncate(string text, int maxBytes)
@@ -206,7 +184,6 @@ public static class VanillaHideAndSeekRoles
 
     private static void OnLobby()
     {
-        // 試合の中で付けた帽子を、元の帽子に戻す
         foreach (var (id, hat) in originalHats)
         {
             var pc = Players.ById(id);
@@ -228,9 +205,7 @@ public static class VanillaHideAndSeekRoles
         VanillaHnsPortalMaker.Reset();
         VanillaHnsGameEnd.Reset();
         if (pendingResult == null) return;
-        // 前の試合の結果を、別の部屋や次のロビーで出し直さない
         if (UnityEngine.Time.realtimeSinceStartup > resultUntil) { pendingResult = null; return; }
-        // ホストは自分のチャット欄に出すだけ (送らない)。ロビーに入った直後に足すと本編がチャット欄を作り直して消えるので、客と同じだけ遅らせる
         var hostText = pendingResult;
         _ = new LateTask(() =>
         {
@@ -247,7 +222,6 @@ public static class VanillaHideAndSeekRoles
         _ = new LateTask(() => SendChatTo(clientId, text), AnnounceDelay, "VanillaHideAndSeekRoles.Announce", outlivesSession: true);
     }
 
-    /// <summary>ホストの発言として、1 人の客にだけチャットを送る。長すぎる分は切る。</summary>
     internal static void SendChatTo(int clientId, string text)
     {
         var client = AmongUsClient.Instance;
@@ -257,7 +231,6 @@ public static class VanillaHideAndSeekRoles
         client.FinishRpcImmediately(writer);
     }
 
-    // 本編の割り当て (鬼と隠れる側) が済んだ後に選ぶ
     [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
     private static class AssignPatch
     {

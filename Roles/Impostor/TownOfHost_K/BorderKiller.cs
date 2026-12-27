@@ -45,7 +45,6 @@ public sealed class BorderKiller : PortedRole, IImpostor
     public override void CheckWinner(GameOverReason reason)
     {
         bool IsJacw = Player.Is(CustomRoles.JackalWolf);
-        //目標キルカウント ＞ 現在のキルカウント
         if (OptionMissionKillcount.GetInt() > MyState.GetKillCount(false) && Player.IsWinner(IsJacw ? CustomWinner.Jackal : CustomWinner.Impostor))
         {
             CustomWinnerHolder.CantWinPlayerIds.Add(Player.PlayerId);
