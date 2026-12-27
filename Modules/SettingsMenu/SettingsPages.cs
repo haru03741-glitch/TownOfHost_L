@@ -185,6 +185,11 @@ internal static class SettingsPages
     private static readonly Dictionary<string, string> SectionStarts = new()
     {
         ["AutoDisplayLastResult"] = "SettingsUI.Sec.AfterGame",
+        ["LadderDeath"] = "Head.Other",
+        ["AutoAbortOnDisconnect"] = "SettingsUI.Sec.RoomFlow",
+        ["AfkDetect"] = "SettingsUI.Sec.Entry",
+        ["AnnounceVotingTime"] = "SettingsUI.Sec.Notices",
+        ["Whisper"] = "SettingsUI.Sec.ChatRules",
         ["SuffixMode"] = "SettingsUI.Sec.Names",
         ["AddonShowMode"] = "SettingsUI.Sec.Display",
         ["AntiCheat"] = "SettingsUI.Sec.Safety",

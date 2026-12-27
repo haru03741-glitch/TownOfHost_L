@@ -42,7 +42,7 @@ public partial class Main : BasePlugin
     public const string PluginVersion = "10.0.1";
     public static bool IsPrivateBuild => PluginVersion == "0.0.0";
     public static readonly string LowestSupportedVersion = "2026.9.29";
-    public static bool IsPrerelease { get; } = false;
+    public static bool IsPrerelease { get; } = true;
     public const string PluginSubVersion = "β";
     public const string PluginVersionName = "";
 

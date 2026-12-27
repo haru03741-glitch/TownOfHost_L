@@ -269,6 +269,8 @@ public static class SettingCommand
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }
 
+    internal static bool KeptOnLoad(string key) => HostOnly(key) || PresetAutoVote.Kept(key);
+
     internal static bool HostOnly(string key) =>
         key.StartsWith("RestrictGuestCommands", StringComparison.Ordinal) || key.StartsWith("RestrictCommand.", StringComparison.Ordinal)
         || key.StartsWith("RestrictModeratorCommands", StringComparison.Ordinal) || key.StartsWith("RestrictModCommand.", StringComparison.Ordinal)

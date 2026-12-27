@@ -325,7 +325,7 @@ internal static class PresetStore
                     if (count > 0) target = Math.Clamp(target, 0, count - 1);
                     int before = o.CurrentValue;
                     if (target == before) continue;
-                    if (!exact && TownOfHostL.Modules.SettingCommand.HostOnly(o.Key)) continue;
+                    if (!exact && TownOfHostL.Modules.SettingCommand.KeptOnLoad(o.Key)) continue;
                     o.SetValue(target);
                     OptHistory.Push(MenuOpt.Of(o), before);
                     changed++;
@@ -394,7 +394,7 @@ internal static class PresetStore
             {
                 if (LacksAddons(o, values, seen)) continue;
                 int want = values.TryGetValue(o.Key, out int v) ? v : o.DefaultValue;
-                if (o.CurrentValue != want && !TownOfHostL.Modules.SettingCommand.HostOnly(o.Key)) return false;
+                if (o.CurrentValue != want && !TownOfHostL.Modules.SettingCommand.KeptOnLoad(o.Key)) return false;
             }
             return true;
         }

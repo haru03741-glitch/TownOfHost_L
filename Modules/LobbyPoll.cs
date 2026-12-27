@@ -14,7 +14,7 @@ namespace TownOfHostL.Modules;
 public static class LobbyPoll
 {
     public const int MaxChoices = 9;
-    public const float Seconds = 30f;
+    public static int Seconds => PresetAutoVote.Seconds;
 
     public static bool Active { get; private set; }
     public static string Question { get; private set; } = "";
@@ -99,11 +99,11 @@ public static class LobbyPoll
         votes.Clear();
         endAt = Time.time + Seconds;
         gameId = AmongUsClient.Instance.GameId;
-        announcedTen = false;
+        announcedTen = Seconds <= 15;
         var sb = new StringBuilder();
         sb.Append(question).Append('\n');
         for (var i = 0; i < choices.Count; i++) sb.Append($"{i + 1}: {choices[i]}{(preset ? PresetCommand.DescLine(choices[i]) : "")}\n");
-        sb.Append(string.Format(GetString("LobbyPoll.HowTo"), (int)Seconds));
+        sb.Append(string.Format(GetString("LobbyPoll.HowTo"), Seconds));
         Utils.SendMessageAutoSplit(sb.ToString(), true, GetString("LobbyPoll.Title"));
         Logger.Info($"投票を始めた: {question} [{string.Join(", ", choices)}]", nameof(LobbyPoll));
     }

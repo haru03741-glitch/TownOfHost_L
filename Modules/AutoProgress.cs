@@ -31,6 +31,7 @@ public static class AutoProgress
             .SetValueFormat(OptionFormat.Seconds)
             .SetGameMode(CustomGameMode.All);
         AutoRehost.SetupEveryGamesOption(ReturnToLobby);
+        PresetAutoVote.SetupCustomOption();
         AutoStart = StringOptionItem.Create("AutoStartGame", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.All)
@@ -139,7 +140,7 @@ public static class AutoProgress
         if (GameStartManager.InstanceExists && GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) return null;
         int need = AutoStartMinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
         if (need > 0) return string.Format(GetString("AutoStart.NeedPlayers"), need);
-        int left = Mathf.CeilToInt(Mathf.Max(0f, lastLimit - lobbyTimer));
+        int left = Mathf.CeilToInt(Mathf.Max(PresetAutoVote.HoldLeft, lastLimit - lobbyTimer));
         return string.Format(GetString("AutoStart.Remaining"), $"{left / 60:00}:{left % 60:00}");
     }
 
@@ -186,7 +187,7 @@ public static class AutoProgress
             var full = max != null && count >= max;
             var limit = full ? Mathf.Min(AutoStartFullWait.GetInt(), AutoStartWait.GetInt()) : AutoStartWait.GetInt();
             lastLimit = limit;
-            if (lobbyTimer < limit || !IsReadyToStart(count)) return;
+            if (PresetAutoVote.HoldsStart() || lobbyTimer < limit || !IsReadyToStart(count)) return;
 
             lobbyTimer = 0f;
             Logger.Info($"ロビーで {limit} 秒経ち {count} 人が揃ったので始める", "AutoStart");

@@ -188,7 +188,7 @@ namespace TownOfHostL
 
                     if (__instance.StartButton != null && __instance.StartButton.buttonText != null)
                     {
-                        var auto = AutoProgress.AutoStartLine();
+                        var auto = PresetAutoVote.Line() ?? AutoProgress.AutoStartLine();
                         TextWriteCache.SetText(__instance.StartButton.buttonText, GetString("Start") + countDown
                             + (auto != null ? $"\n<size=45%>{auto}</size>" : ""));
                     }

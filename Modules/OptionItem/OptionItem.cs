@@ -446,6 +446,7 @@ namespace TownOfHostL
         day,
         Set,
         Games,
+        Minutes,
     }
     public enum OptionZeroNotation
     {

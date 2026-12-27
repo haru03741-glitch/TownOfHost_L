@@ -192,7 +192,7 @@ public static class ReadyCheck
             return;
         }
 
-        if (!everyone || waitForChange || counting || count < Options.ReadyAutoStartMinPlayers.GetInt()) return;
+        if (!everyone || waitForChange || counting || PresetAutoVote.VotingNow || count < Options.ReadyAutoStartMinPlayers.GetInt()) return;
         if (gsm.startState != GameStartManager.StartingStates.NotStarting) return;
 
         int delay = Options.ReadyAutoStartDelay.GetInt();
