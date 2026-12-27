@@ -189,7 +189,7 @@ public static class PackShop
         var wanted = Packs.FilesOf(id);
         foreach (var w in wanted)
             try { Packs.TakeBack(w); } catch (Exception e) { Logger.Warn($"{w} を戻せません: {e.Message}", Tag); }
-        var jobs = wanted.Where(w => Packs.Of(w) != Packs.State.Loaded || !File.Exists(Packs.FileOf(w)) || HasUpdate(w)).Select(w => (path: Packs.FileOf(w), url: UrlOf(w), sha: Find(w)?.Sha ?? "", stale: Packs.Of(w) == Packs.State.OldVersion)).ToArray();
+        var jobs = wanted.Where(w => Packs.Of(w) != Packs.State.Loaded || !File.Exists(Packs.FileOf(w)) || HasUpdate(w)).Select(w => (path: Packs.FileOf(w), url: UrlOf(w), sha: Find(w)?.Sha ?? "", stale: Packs.Of(w) == Packs.State.OldVersion || IsOfficial(w) && File.Exists(Packs.FileOf(w)) && Packs.MadeFor(Packs.FileOf(w)) != Main.PluginVersion)).ToArray();
         install = Task.Run(async () =>
         {
             RemoteZip zip = null;

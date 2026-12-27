@@ -166,6 +166,7 @@ public static class Packs
     {
         if (Get(id)?.Assembly != null || !File.Exists(file)) return;
         var pack = packs[id] = new Pack { Id = id };
+        if (pack.Official && MadeFor(file) is { Length: > 0 } old && old != Main.PluginVersion) { pack.For = old; Fail(pack, State.OldVersion, $"本体 {Main.PluginVersion} 用ではありません ({old})"); return; }
         if (pack.Official && FilesOf(id).TakeWhile(f => f != id).FirstOrDefault(f => Of(f) != State.Loaded) is { } missing) { Fail(pack, State.Broken, $"一緒に使う DLL ({missing}) がありません"); return; }
         if (!pack.Official && PackShop.IsStopped(id)) { Fail(pack, State.Stopped, "緊急停止中です"); return; }
         try
@@ -252,6 +253,12 @@ public static class Packs
         return reader.ReadToEnd();
     }
 #endif
+
+    public static string MadeFor(string file)
+    {
+        try { return System.Diagnostics.FileVersionInfo.GetVersionInfo(file).ProductVersion?.Trim() ?? ""; }
+        catch (Exception e) { Logger.Warn($"{Path.GetFileName(file)} の版を読めません: {e.Message}", Tag); return ""; }
+    }
 
     public static Kind KindFrom(string word) => word switch { "ui" => Kind.UI, "other" => Kind.Other, _ => Kind.Role };
 
