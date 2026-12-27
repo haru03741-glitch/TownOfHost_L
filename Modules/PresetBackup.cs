@@ -178,7 +178,7 @@ public static class PresetBackup
     /// <summary>その時の設定だけを今の設定に当てる (プリセットはそのまま)。やめる時は SettingRewind.Undo</summary>
     public static string RestoreSettings(string file)
     {
-        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
         try
         {
             string text;

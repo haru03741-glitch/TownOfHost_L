@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup><PackName>UI</PackName></PropertyGroup>
+	<Import Project="..\Pack.targets" />
+	<ItemGroup><Compile Include="@(PackUI)" /></ItemGroup>
+</Project>

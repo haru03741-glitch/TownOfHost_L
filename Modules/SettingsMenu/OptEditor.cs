@@ -232,6 +232,85 @@ internal sealed class OptEditor
         return row;
     }
 
+    // 画面パックの行。大きさと並びは TOH-K の設定画面の行と同じ (画面の 1 = 本編の座標の 1)
+    // sub = 役職の行の名前の下に小さく出す物 (入っているパックと出どころ)・open = 名前を押した時・side = 「?」の左に置く小さなボタン
+    public Widget StyleRow(RowLook look, MenuOpt opt, bool editable, float pitch, int depth, string label = null, Color? color = null,
+        Widget sub = null, Action open = null, Button side = null, Picture mark = null)
+    {
+        opt.Sync();
+        editable &= !opt.Fixed;
+        var c = color ?? opt.NameColor;
+        bool own = color != null;
+        float shrink = look.Slab ? 1f : RowLook.Shrink[Math.Min(depth, RowLook.Shrink.Length - 1)];
+        float plateW = look.PlateW * shrink, plateX = look.PlateX + (look.Slab ? 0f : (look.PlateW - plateW) / 2f);
+        string plain = (label ?? opt.PlainLabel).RemoveHtmlTags();
+        var info = InfoButton(opt);
+        const float sq = RowLook.Square, gap = 0.03f;
+        float used = 0.05f + (info != null ? sq + gap : 0f) + (side != null ? sq + gap : 0f) + (mark != null ? mark.Size.x + gap : 0f);
+        var ink = look.Name(depth, c, own);
+        var name = new Label(plain + (opt.Changed ? ChangedMark : ""), (plain.Length >= 30 && sub == null ? 1.05f : sub != null ? 1.7f : own || depth == 0 ? 1.65f : 1.5f) * look.Font)
+        {
+            Width = plateW - used - 0.1f, Bold = !look.Slab, NoWrap = sub != null || plain.Length < 30, MinFontSize = 0.85f,
+            Color = ink, Plain = ink.r * 0.3f + ink.g * 0.59f + ink.b * 0.11f < 0.5f, TextAlign = look.Slab ? TextAlignmentOptions.Right : TextAlignmentOptions.Left,
+        };
+        _labels[name] = plain;
+        Widget text = sub == null ? name : new Stack(false, name, sub) { Gap = 0f, Width = name.Width };
+        if (sub != null) { name.Align = Align.Start; sub.Align = Align.Start; }
+        var face = new Stack(true, text) { Gap = gap, Align = Align.Start };
+        if (side != null) face.Add(side);
+        if (info != null)
+        {
+            info.Size = new Vector2(sq, sq);
+            info.Radius = 0.03f;
+            info.Color = Color.white;
+            info.Fill = Color.white;
+            if (info.Content is Label q) { q.Color = Color.black; q.Bold = true; q.Plain = true; q.FontSize = 1.8f; }
+            face.Add(info);
+        }
+        if (mark != null) face.Add(mark);
+        var plate = look.Plate(depth, c, own);
+        Box bar = open != null
+            ? new Button(face, open) { Hover = Color.Lerp(plate, Color.white, 0.35f) }
+            : new Box(face);
+        float barH = sub != null ? RowLook.WideH : RowLook.H;
+        bar.Size = new Vector2(plateW, look.Slab ? pitch + 0.01f : barH);
+        bar.Padding = new Vector2(0.06f, 0f);
+        bar.Color = plate;
+        bar.Fill = plate;
+        bar.Radius = look.Slab ? 0.02f : 0.08f;
+
+        float top = pitch - RowLook.Pitch;
+        var row = new Layers(RowLook.W, pitch);
+        row.Add(bar, plateX, look.Slab ? 0f : top + (RowLook.Pitch - barH) / 2f);
+        void Put(Widget w, float x, float h) => row.Add(w, x, top + (RowLook.Pitch - h) / 2f);
+
+        var val = new Label(opt.Display(), 1.65f) { Width = look.ValueW - 0.12f, TextAlign = TextAlignmentOptions.Center, Bold = true, NoWrap = true, MinFontSize = 0.7f };
+        bool picks = editable && opt.Item is FilterOptionItem, toggles = editable && opt.Item?.PickToggles != null && opt.Index != 0;
+        if (editable && !picks) Typable(opt, val, RowLook.H);
+        Put(new Box(val) { Size = new Vector2(look.ValueW, RowLook.ValueH), Padding = new Vector2(0.06f, 0.02f), Color = Color.white, Fill = Color.black, Radius = 0.045f }, look.ValueX, RowLook.ValueH);
+        if (!editable)
+        {
+            _rows.Add((opt, name, val, null, null, null, null));
+            return row;
+        }
+        // 役職を選ぶ項目は、左で空にして、右で一覧を開く
+        const string pick = "<rotate=-20>ρ</rotate>";
+        var minus = StyleSquare(picks ? "←" : "-", picks ? () => Picked(opt, 0) : () => Changed(opt, -1), picks ? 0f : RepeatSeconds);
+        var plus = picks ? StyleSquare(pick, () => { if (_canEdit == null || _canEdit()) RolePickMenu.Open(opt, Picked); })
+            : toggles ? StyleSquare(pick, () => { if (_canEdit == null || _canEdit()) RolePickMenu.OpenToggles(opt, Picked); })
+            : StyleSquare("+", () => Changed(opt, 1), RepeatSeconds);
+        Put(minus, look.MinusX, sq);
+        Put(plus, look.PlusX, sq);
+        bool marks = !picks && !toggles;
+        _rows.Add((opt, name, val, null, marks ? minus : null, marks ? plus : null, null));
+        return row;
+    }
+
+    /// <summary>画面パックの白い小さな四角のボタン</summary>
+    public static Button StyleSquare(string text, Action act, float repeat = 0f) =>
+        new(new Label(text, 1.8f) { Bold = true, Plain = true, Color = Color.black, TextAlign = TextAlignmentOptions.Center }, act)
+        { Size = new Vector2(RowLook.Square, RowLook.Square), Padding = Vector2.zero, Color = Color.white, Fill = Color.white, Repeat = repeat, Radius = 0.03f };
+
     private const float InfoW = 0.3f;
 
     private static readonly Color PickColor = new(0.55f, 0.8f, 1f, 1f);

@@ -17,9 +17,9 @@ namespace TownOfHostL.Roles.Neutral
         public static readonly SimpleRoleInfo RoleInfo =
             SimpleRoleInfo.Create(
                 typeof(Jackal),
-                player => new Jackal(player),
+                player => RoleSet.IsHamo ? new HamoJackal(player) : new Jackal(player),
                 CustomRoles.Jackal,
-                () => RoleTypes.Impostor,
+                () => RoleSet.IsHamo && OptionCanCreateSidekick.GetBool() ? RoleTypes.Phantom : RoleTypes.Impostor,
                 CustomRoleTypes.Neutral,
                 (int)Options.offsetId.NeuJackal + 0,
                 SetupOptionItem,
@@ -34,7 +34,8 @@ namespace TownOfHostL.Roles.Neutral
                 flags: RoleFlags.FixedCount | RoleFlags.DontSelectLoyalty | RoleFlags.AddAddOn | RoleFlags.NeutralKiller | RoleFlags.CountedAsKiller,
                 introTeam: CustomRoles.Jackal,
                 killingFaction: new(CountTypes.Jackal, CustomWinner.Jackal, 100,
-                    [CustomRoles.JackalHadouHo, CustomRoles.JackalWolf, CustomRoles.JackalBusker, CustomRoles.Tama, CustomRoles.Jackal, CustomRoles.JClient, CustomRoles.JSidekick])
+                    [CustomRoles.JackalHadouHo, CustomRoles.JackalWolf, CustomRoles.JackalBusker, CustomRoles.Tama, CustomRoles.Jackal, CustomRoles.JClient, CustomRoles.JSidekick,
+                    CustomRoles.JackalMafia, CustomRoles.JackalAlien, CustomRoles.Jackaldoll])
             );
         public Jackal(PlayerControl player)
         : base(
@@ -62,12 +63,12 @@ namespace TownOfHostL.Roles.Neutral
             new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedByDead");
         }
 
-        private static OptionItem OptionKillCooldown;
+        public static OptionItem OptionKillCooldown;
         public static OptionItem OptionCanVent;
         public static OptionItem OptionCanUseSabotage;
-        private static OptionItem OptionHasImpostorVision;
+        public static OptionItem OptionHasImpostorVision;
         public static OptionItem OptionCanSeeNameMushroomMixup;
-        private static OptionItem OptionCanCreateSidekick;
+        public static OptionItem OptionCanCreateSidekick;
         enum OptionName
         {
             JackalCanSeeNameMushroomMixup,
@@ -82,7 +83,9 @@ namespace TownOfHostL.Roles.Neutral
 
         private int canSidekickCount;
         private readonly List<byte> sidekickTarget = new();
-        public static CustomRoles[] AdditionalRoles => canCreateSidekick ? [CustomRoles.JSidekick] : [];
+        public static CustomRoles[] AdditionalRoles => RoleSet.IsHamo
+            ? OptionCanCreateSidekick.GetBool() ? [CustomRoles.Jackaldoll] : []
+            : canCreateSidekick ? [CustomRoles.JSidekick] : [];
 
         public SchrodingerCat.TeamType SchrodingerCatChangeTo => SchrodingerCat.TeamType.Jackal;
 
@@ -95,6 +98,7 @@ namespace TownOfHostL.Roles.Neutral
             OptionHasImpostorVision = BooleanOptionItem.Create(RoleInfo, GeneralOption.ImpostorVision, true, false);
             OptionCanSeeNameMushroomMixup = BooleanOptionItem.Create(RoleInfo, OptionName.JackalCanSeeNameMushroomMixup, true, false);
             OptionCanCreateSidekick = BooleanOptionItem.Create(RoleInfo, OptionName.JackalCanCreateSidekick, true, false);
+            HamoJackal.SetupOptionItem();
             Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
         }
         public override void Add()

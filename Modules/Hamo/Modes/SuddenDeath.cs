@@ -105,7 +105,10 @@ public static class SuddenDeath
     };
 
     static CustomRoles[] teamRoleList;
-    public static CustomRoles[] TeamRoleList => teamRoleList ??= CustomRolesHelper.AllStandardRoles.Where(role => !InvalidRoles.Contains(role) && !role.IsVanilla()).ToArray();
+    public static void ForgetRoles() => teamRoleList = null;
+    public static CustomRoles[] TeamRoleList => teamRoleList ??= EnumHelper.GetAllValues<CustomRoles>()
+        .Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles() && !InvalidRoles.Contains(role) && !role.IsVanilla() && (role < CustomRoles.Extra001 || TownOfHostL.Core.RoleCatalog.IsKnown(role)))
+        .OrderBy(role => role >= CustomRoles.Extra001 ? 2 : RoleSet.IsHamoOnly(role) ? 1 : 0).ToArray(); // 選んだ役職は番号で保存されるので、パックの有無で並びを変えない
 
     public static bool Active => Options.CurrentGameMode == CustomGameMode.SuddenDeath;
     public static bool TeamMode => Active && Options.SuddenTeam.GetBool();
@@ -143,6 +146,12 @@ public static class SuddenDeath
         roundTime = Options.SuddenDeathTimeLimit.GetFloat();
         for (var i = 0; i < remaining.Length; i++)
             remaining[i] = roundTime <= remainingAt[i] ? null : false;
+    }
+
+    /// <summary>仲間にされた人を、仲間にした人のチームへ入れる</summary>
+    public static void JoinTeam(PlayerControl player, PlayerControl owner)
+    {
+        if (Teams.TryGetValue(owner.PlayerId, out var team)) Teams[player.PlayerId] = team;
     }
 
     public static bool SameTeam(byte a, byte b)
@@ -346,7 +355,8 @@ public static class SuddenDeath
     static string GetLowerTextOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {
         seen ??= seer;
-        if (!Active || seer != seen || !Options.SuddenPlayerArrow.GetBool() || !showArrow) return "";
+        if (!Active || seer != seen) return "";
+        if (!Options.SuddenPlayerArrow.GetBool() || !showArrow) return "";
         string arrows;
         if (Options.SuddenArrowSenddis.GetFloat() == 0)
             arrows = TargetArrow.GetArrows(seer, Main.AllAlivePlayerControls.Select(pc => pc.PlayerId).ToArray());

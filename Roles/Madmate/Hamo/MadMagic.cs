@@ -33,6 +33,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
 
     static CustomRoles[] Candidates => CustomRolesHelper.AllRoles
         .Where(r => r.GetRoleInfo()?.CustomRoleType == CustomRoleTypes.Madmate && r is not (CustomRoles.MadWorker or CustomRoles.MadMagic or CustomRoles.SKMadmate))
+        .OrderBy(RoleSet.IsHamoOnly) // 選んだ役職は番号で保存されるので、hamo の役職は後ろに足す
         .ToArray();
 
     static void SetupOptionItem()
@@ -69,7 +70,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
         choices.Clear();
         var pool = Candidates.ToList();
         // 子狼は親狼と組でないと能力が手に入らないので、ランダムでは選ばない (設定の並びは変えない)
-        var lots = pool.Where(c => c is not CustomRoles.ChildWolf).ToList();
+        var lots = pool.Where(c => c is not CustomRoles.ChildWolf && RoleSet.Has(c)).ToList();
         foreach (var opt in OptionChoices)
         {
             var v = opt.GetValue();

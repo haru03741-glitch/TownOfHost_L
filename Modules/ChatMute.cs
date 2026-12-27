@@ -145,8 +145,8 @@ public static class ChatMute
             reply(string.Format(GetString("Message.SelectRolesNoPlayer"), arg));
             return null;
         }
-        // モデレーターは自分や他のモデレーターをミュートできない
-        if (c.Player != null && !c.Player.AmOwner && (target == c.Player || Moderators.Is(target)))
+        // モデレーターは自分や、自分と同じか上のモデレーターをミュートできない
+        if (Moderators.Guards(target, c.Player))
         {
             reply(GetString("Mute.CannotMuteModerator"));
             return null;

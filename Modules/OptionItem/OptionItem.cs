@@ -38,6 +38,26 @@ namespace TownOfHostL
         #region static
         public static IReadOnlyList<OptionItem> AllOptions => _allOptions;
         private static readonly List<OptionItem> _allOptions = new(1024);
+        /// <summary>作り直すために全部を忘れる (<see cref="Options.Rebuild"/>)</summary>
+        public static void ForgetAll()
+        {
+            _allOptions.Clear();
+            byKey = null;
+            rolesInGame.Clear();
+            signature = 0;
+        }
+        private static int signature;
+        /// <summary>設定の数と並びの印。入れている役職パックが同じ人どうしだけ同じになる (<see cref="Index"/> で値をやり取りしてよいかを見る)</summary>
+        public static int Signature
+        {
+            get
+            {
+                if (signature != 0) return signature;
+                uint h = 2166136261;
+                foreach (var o in _allOptions) foreach (var c in o.Name) h = (h ^ c) * 16777619;
+                return signature = (int)((h ^ (uint)_allOptions.Count) & 0x7fffffff) | 1;
+            }
+        }
         public static int CurrentPreset { get; set; }
         /// <summary>保存のキーが重なった設定がある (DEBUG ビルドでだけ立てる)</summary>
         public static bool KeyDuplicated { get; private set; } = false;
@@ -297,6 +317,8 @@ namespace TownOfHostL
 
         public virtual void SetValue(int afterValue, bool doSave, bool doSync = true)
         {
+            // 客の間に読み書きするのはホストの設定 (モデレーターの設定画面)。自分の設定には書かない
+            if (HasRemoteValues) { Modules.Net.RemoteSettings.Change(this, afterValue); return; }
             int beforeValue = CurrentValue;
             var beforeText = Modules.SettingChangeNotice.Wants(this) ? GetString() : null;
             if (IsSingleValue)
@@ -478,6 +500,7 @@ namespace TownOfHostL
         NeutralRoles,
         UnitRoles,
         Addons,
+        GhostRoles,
     }
 
     public enum OptionFormat
@@ -493,6 +516,8 @@ namespace TownOfHostL
         Pair,
         Turns,
         day,
+        Set,
+        Games,
     }
     /// <summary>値が 0 の時の表示</summary>
     public enum OptionZeroNotation

@@ -56,7 +56,7 @@ namespace TownOfHostL.Roles
             "AssignAlgorithm.Fixed",
             "AssignAlgorithm.Random"
         };
-        private static readonly CustomRoles[] AllMainRoles = CustomRolesHelper.AllMainRoles;
+        private static CustomRoles[] AllMainRoles => CustomRolesHelper.AllMainRoles;
         public static OptionItem OptionAssignMode;
         private static Dictionary<CustomRoleTypes, RandomAssignOptions> RandomAssignOptionsCollection = new(CustomRolesHelper.AllRoleTypes.Length);
         private static Dictionary<CustomRoleTypes, int> AssignCount = new(CustomRolesHelper.AllRoleTypes.Length);
@@ -205,6 +205,8 @@ namespace TownOfHostL.Roles
             }
 
             ApplyComboRules();
+            if (AssignRoleList.Contains(CustomRoles.LoversBreaker) && Roles.Neutral.LoversBreaker.ShouldRemoveFromAssignment(AssignRoleList.Concat(LaterAddOnList)))
+                AssignRoleList.RemoveAll(role => role == CustomRoles.LoversBreaker);
             // 固定のアサインの枠数は配る役職から数えたので、組み合わせで変えた後に数え直す
             if (!PlayerCountComposition.IsOn && AssignMode == AssignAlgorithm.Fixed)
                 foreach (var roleType in CustomRolesHelper.AllRoleTypes)

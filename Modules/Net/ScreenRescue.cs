@@ -222,20 +222,18 @@ public static class ScreenRescue
         // (生きている人が少ない時は、死んだクルーを演出の間だけ本人の画面で生きていることにして、頭数を足す)
         var dummies = new List<PlayerControl>();
         bool ready = SoloExile.Prepare(pc, dummies, out var ghosts);
-        // それでもそろえられない (生きている人が 2 人以下など) 時は、演出を通さずに見え方だけ直す
-        if (!ready)
-        {
-            Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} の画面の頭数をそろえられないので、見え方だけ直す", Tag);
-            Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
-            return true;
-        }
         if (ghosts.Count > 0) SendPlayers(pc, ghosts, asAlive: true);
         if (!SendCloseMeeting(pc))
         {
             if (ghosts.Count > 0) SendRealPlayers(pc);
             Utils.NotifyRoles(SpecifySeer: pc, ForceLoop: true);
         }
-        else SoloExile.Begin(pc, dummies, ghosts, inMeeting: false);
+        else
+        {
+            SoloExile.Begin(pc, dummies, ghosts, inMeeting: false);
+            // 生きている人が 2 人以下などでそろえられない時は、本人の画面にだけ見えない人数を足す
+            if (!ready) _ = new LateTask(() => { if (GameStates.IsInTask && !MeetingHud.Instance && pc != null) SoloExile.Fill(pc, dummies); }, HeadcountFiller.AfterClose, "ScreenRescue.Fill");
+        }
         return true;
     }
 

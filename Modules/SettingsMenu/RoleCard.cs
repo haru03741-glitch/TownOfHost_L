@@ -94,7 +94,13 @@ internal sealed class RoleCard : Widget
         // 役職のカードは右上に「?」を置くので、名前 (簡易表示では値も) をその分だけ左へ寄せる
         bool info = Entry.Role is CustomRoles;
         float infoW = info ? InfoCol : 0f;
-        _name = new Label(Entry.Title, _compact ? 1.4f : 1.55f) { Width = textW - valueW - infoW, MinFontSize = _compact ? 0.7f : 0.95f, Bold = true, NoWrap = true };
+        // どのパックの役職か (L・hm・全)。名前の右の決まった所に小さく置く (簡易表示では絵の右下)
+        string tag = Entry.Role is CustomRoles owned ? RoleSet.OriginTag(owned, true) : "";
+        float tagW = tag.Length > 0 && !_compact ? tag.RemoveHtmlTags().Length > 2 ? 0.36f : 0.2f : 0f;
+        if (tag.Length > 0)
+            new Label(tag, _compact ? 0.7f : 0.85f) { Width = Mathf.Max(tagW, 0.2f), NoWrap = true, Bold = true, MinFontSize = 0.4f, TextAlign = TextAlignmentOptions.Center }.Build(t, ctx, 0.4f, out _)
+                .transform.localPosition = _compact ? new Vector3(left + 0.57f, -h / 2f + 0.075f, -0.03f) : new Vector3(_w / 2f - Pad - infoW - tagW / 2f, h / 2f - 0.16f, -0.02f);
+        _name = new Label(Entry.Title, _compact ? 1.4f : 1.55f) { Width = textW - valueW - infoW - tagW, MinFontSize = _compact ? 0.7f : 0.95f, Bold = true, NoWrap = true };
         var nameGo = _name.Build(t, ctx, textW, out var ns);
         nameGo.transform.localPosition = new Vector3(textL + ns.x / 2f, _compact ? 0f : h / 2f - 0.06f - ns.y / 2f, -0.02f);
         if (_compact)

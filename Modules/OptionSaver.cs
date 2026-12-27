@@ -100,6 +100,7 @@ public static class OptionSaver
             return;
         }
 
+        Keep(data);
         if (data.Single != null)
         {
             foreach (var (key, value) in data.Single)
@@ -173,6 +174,26 @@ public static class OptionSaver
     // 5 つの枠を選んでいた設定の鍵 (枠を 1 つにする前の保存を読む時だけ使う)
     private const string OldPresetKey = "Preset";
 
+    // 保存にあって今は無い設定 (入れていない役職パックの物など)。消さずに、そのまま書き戻す
+    private static Dictionary<string, int> keptSingle = new(), keptPreset = new();
+    private static Dictionary<string, string> keptRoles = new();
+
+    private static void Keep(SaveData data)
+    {
+        keptSingle = new(); keptPreset = new(); keptRoles = new();
+        if (data.Single != null)
+            foreach (var (key, value) in data.Single)
+                if (key != OldPresetKey && !OptionItem.TryGetByKey(key, out _)) keptSingle[key] = value;
+        if (data.Presets is not { Length: > 0 } || data.Presets[0] == null) return;
+        var roles = data.Roles is { Length: > 0 } ? data.Roles[0] : null;
+        foreach (var (key, value) in data.Presets[0])
+        {
+            if (OptionItem.TryGetByKey(key, out _)) continue;
+            keptPreset[key] = value;
+            if (roles != null && roles.TryGetValue(key, out var name)) keptRoles[key] = name;
+        }
+    }
+
     private static SaveData Generate()
     {
         var single = new Dictionary<string, int>();
@@ -191,6 +212,9 @@ public static class OptionSaver
                     if (option is FilterOptionItem f && option.AllValues[i] != 0) roles[i][option.Key] = f.NameAt(option.AllValues[i]);
                 }
         }
+        foreach (var (key, value) in keptSingle) single.TryAdd(key, value);
+        foreach (var (key, value) in keptPreset) presets[0].TryAdd(key, value);
+        foreach (var (key, value) in keptRoles) roles[0].TryAdd(key, value);
         return new SaveData { Version = Version, DefaultsRevision = DefaultsRevision, Single = single, Presets = presets, Roles = roles };
     }
 

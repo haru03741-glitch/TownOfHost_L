@@ -202,7 +202,7 @@ public static class FirstMeetingChatBlock
         }
         hiding = true;
         ResendMeetingNames(0.3f);
-        Logger.Info("初手会議のチャット無効化: 本編の客の画面で他の全員を死亡扱いにした", "FirstMeetingChatBlock");
+        Logger.Info("初手会議のチャット無効化: 本編のプレイヤーの画面で他の全員を死亡扱いにした", "FirstMeetingChatBlock");
     }
 
     /// <summary>

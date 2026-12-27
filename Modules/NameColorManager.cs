@@ -24,6 +24,8 @@ namespace TownOfHostL
                 else if (JackalTeamSees(seer, target, isMeeting))
                     colorCode = Utils.GetRoleColorCode(CustomRoles.Jackal);
             }
+            if (seer.PlayerId == target.PlayerId && TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.TryGetSelfColor(seer, out var team))
+                colorCode = TownOfHostL.Platform.HtmlColor.ToRgb(team);
             // 役職に関わらない色の上書き (ジャニターの対象など)。登録はその試合の役職が行う
             colorCode = CustomRoleManager.ApplyNameColorOthers(seer, target, colorCode);
 
@@ -44,11 +46,16 @@ namespace TownOfHostL
         {
             return TownOfHostL.Core.NativeObject.Same(seer, target)
                 || target.GetCustomRole().IsSpectator()
-                || (seer.Is(CustomRoleTypes.Impostor) && target.Is(CustomRoleTypes.Impostor) && !seer.GetCustomRole().IsLoneImpostor() && !target.GetCustomRole().IsLoneImpostor())
+                || (seer.Is(CustomRoleTypes.Impostor) && target.Is(CustomRoleTypes.Impostor) && !seer.IsLoneImpostor() && !target.IsLoneImpostor())
                 || (target.GetRoleClass()?.ShowsRoleColorToAll(isMeeting) ?? false)
                 || HamoMadmate.SeesImpostor(seer, target)
+                || TownOfHostL.Roles.AddOns.Common.LoverPair.KnowsRoleOf(seer, target)
+                || (seer.Is(CountTypes.MilkyWay) && target.Is(CountTypes.MilkyWay))
                 || (seer.GetRoleClass()?.KnowsRoleColorOf(target, isMeeting) ?? false);
         }
+        /// <summary>試合の始めから、seer が target を仲間だと分かっているか</summary>
+        public static bool KnowsMate(PlayerControl seer, PlayerControl target)
+            => KnowTargetRoleColor(seer, target, false) || JackalTeamSees(seer, target, false) || (seer.GetRoleClass()?.KnowsRoleOf(target, false) ?? false);
         /// <summary>ジャッカル陣営 (人数でジャッカルに数える役) の仲間同士か。ジャッカルウルフは自分の「見える・見せる」設定に従う</summary>
         private static bool JackalTeamSees(PlayerControl seer, PlayerControl target, bool isMeeting)
         {

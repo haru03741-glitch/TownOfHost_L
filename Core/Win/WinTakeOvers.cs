@@ -41,6 +41,8 @@ public static class WinTakeOvers
 {
     /// <summary>段ごとの並び (WinTakeOverStage の値で引く)。null の間はまだ組んでいない</summary>
     private static WinTakeOver[][] byStage;
+    /// <summary>役職が後から足された時に、次に使う時に組み直させる</summary>
+    public static void Forget() => byStage = null;
 
     /// <summary>役職の登録 (SimpleRoleInfo) は起動時に揃うので、最初に使う時に 1 回だけ組む (static 初期化から役職を引かない)</summary>
     private static WinTakeOver[] Get(WinTakeOverStage stage)

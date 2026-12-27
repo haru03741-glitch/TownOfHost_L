@@ -48,6 +48,8 @@ public static class Guesser
     public static OptionItem NCanGuessTaskDoneSnitch;
     public static OptionItem NCanWhiteCrew;
     public static OptionItem TellerCannotGuess;
+    /// <summary>TOHL を入れている人は、会議の照準で撃てる (<see cref="GuessSight"/>)。属性のゲッサー全部に効く</summary>
+    public static OptionItem Sight;
 
     // 占い系の役職 (占いとゲッサーで自分だけで答えが出せてしまうので、設定で止められるようにする)。L にある物だけ
     static readonly CustomRoles[] TellerRoles = { CustomRoles.FortuneTeller };
@@ -91,6 +93,7 @@ public static class Guesser
         NCanGuessTaskDoneSnitch = Bool("N", "CanGuessTaskDoneSnitch", false, spawn, neu);
         NCanWhiteCrew = Bool("N", "CanWhiteCrew", false, spawn, neu);
         TellerCannotGuess = BooleanOptionItem.Create("GuesserTellerCannotGuess", false, TabGroup.Addons, false).SetParent(spawn);
+        Sight = BooleanOptionItem.Create("GuesserSight", true, TabGroup.Addons, false).SetParent(spawn);
     }
 
     [GameModuleInitializer]

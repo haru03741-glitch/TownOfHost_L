@@ -288,6 +288,11 @@ public static class DeviceTimer
     }
 
     // ホストは自分の画面で装置を開いているので、尽きたら閉じる
+    /// <summary>ホストが開いている情報機器を全部閉じる</summary>
+    public static void CloseHostDevices()
+    {
+        foreach (var kind in new[] { Kind.Admin, Kind.Camera, Kind.Vital }) CloseHostDevice(kind);
+    }
     static void CloseHostDevice(Kind kind)
     {
         if (!IsHostDeviceOpen(kind)) return;

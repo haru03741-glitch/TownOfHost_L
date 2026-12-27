@@ -627,7 +627,7 @@ public sealed class EvilLinkerDummy
 
     public void Despawn() => cno?.Despawn();
 
-    static string PortalSprite(int colorId)
+    internal static string PortalSprite(int colorId)
     {
         var colors = Palette.PlayerColors;
         var shadows = Palette.ShadowColors;

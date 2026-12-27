@@ -1,0 +1,333 @@
+using System.Collections.Generic;
+using System.Drawing;
+using AmongUs.GameOptions;
+using Hazel;
+using InnerNet;
+using MS.Internal.Xml.XPath;
+using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
+
+namespace TownOfHostL.Roles.Impostor;
+
+public sealed class Experiencer : PortedRole, IImpostor
+{
+    public static readonly SimpleRoleInfo RoleInfo =
+        SimpleRoleInfo.Create(
+            typeof(Experiencer),
+            player => new Experiencer(player),
+            CustomRoles.Experiencer,
+            () => RoleTypes.Impostor,
+            CustomRoleTypes.Impostor,
+            (int)Options.offsetId.Hamo + 95600,
+            SetupOptionItem,
+            "ex"
+        );
+    public Experiencer(PlayerControl player)
+    : base(
+        RoleInfo,
+        player
+    )
+    {
+        KillPoint = OptionKillPoint.GetInt();
+        TaskPoint = OptionTaskPoint.GetInt();
+        DelayTime = OptDelayTime.GetFloat();
+        CantReportPlayers.Clear();
+    }
+    public override void Add()
+    {
+        KillCool = KillCoolDown.GetFloat();
+
+        Point = 0;
+        Delay = false;
+        NoDeadbody = false;
+        NoReport = false;
+        EGuesser = false;
+        Magic = false;
+        Tansyuku = false;
+    }
+    static HashSet<byte> CantReportPlayers = new();
+
+    #region オプション
+    enum OptionName
+    {
+        ExperiencerKillPoint,
+        ExperiencerTaskPoint,
+        ExperiencerTansyukuPoint,
+        ExperiencerGuesserPoint,
+        ExperiencerMagicPoint,
+        ExperiencerMagicDistance,
+        ExperiencerDelayPoint,
+        ExperiencerNoreportPoint,
+        ExperiencerNoDeadBodyPoint,
+        VampireKillDelay,
+        BountyGuesserSuccessKillCooldown,
+    }
+    static OptionItem KillCoolDown;
+    static OptionItem OptionKillPoint;
+    static OptionItem OptionTaskPoint;
+    static OptionItem Tansuku;
+    static OptionItem Guesser;
+    static OptionItem Magich;
+    static OptionItem MagicDistance;
+    static OptionItem DelayPoint;
+    static OptionItem NoreportKill;
+    static OptionItem ExileKill;
+    static OptionItem OptDelayTime;
+    static OptionItem GensyoKillcool;
+    static int KillPoint;
+    static int TaskPoint;
+    static float DelayTime;
+    int Point;
+    bool Delay;
+    bool NoReport;
+    bool NoDeadbody;
+    bool EGuesser;
+    bool Magic;
+    bool Tansyuku;
+    float KillCool;
+    public override void ApplyGameOptions(AmongUs.GameOptions.IGameOptions opt)
+    {
+        if (Magic) opt.SetInt(AmongUs.GameOptions.Int32OptionNames.KillDistance, MagicDistance.GetValue());
+    }
+    private static void SetupOptionItem()
+    {
+        KillCoolDown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0, 180, 0.5f), 30f, false)
+            .SetValueFormat(OptionFormat.Seconds);
+
+        OptionKillPoint = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerKillPoint, new(0, 200, 1), 10, false);
+        OptionTaskPoint = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerTaskPoint, new(0, 200, 1), 5, false);
+
+        Tansuku = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerTansyukuPoint, new(0, 200, 1), 25, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+        GensyoKillcool = FloatOptionItem.Create(RoleInfo, OptionName.BountyGuesserSuccessKillCooldown, new(0f, 180f, 0.5f), 30f, false, Tansuku)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetEnabled(() => Tansuku.GetInt() > 0);
+
+        Guesser = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerGuesserPoint, new(0, 200, 1), 40, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+        Magich = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerMagicPoint, new(0, 200, 1), 10, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+
+        MagicDistance = StringOptionItem.Create(RoleInfo, OptionName.ExperiencerMagicDistance, new[] { "KDShort", "KDMidium", "KDLong" }, 2, false, Magich);
+
+        DelayPoint = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerDelayPoint, new(0, 200, 1), 40, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+        OptDelayTime = FloatOptionItem.Create(RoleInfo, OptionName.VampireKillDelay, new(0f, 180f, 0.5f), 10f, false, DelayPoint)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetEnabled(() => DelayPoint.GetInt() > 0);
+
+        NoreportKill = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerNoreportPoint, new(0, 200, 1), 55, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+        ExileKill = IntegerOptionItem.Create(RoleInfo, OptionName.ExperiencerNoDeadBodyPoint, new(0, 200, 1), 70, false)
+            .SetZeroNotation(OptionZeroNotation.Off);
+    }
+    public float CalculateKillCooldown() => KillCoolDown.GetFloat();
+    #endregion
+    public void OnCheckMurderAsKiller(MurderInfo info)
+    {
+        var (killer, target) = info.AttemptTuple;
+        if (!Is(killer)) return;
+
+        if (NoDeadbody && info.GuardPower < 1)
+        {
+            info.DoKill = false;
+            target.RpcExileV3(CustomDeathReason.etc, keepExisting: true);
+            Player.SetKillCooldown();
+
+            Point = Point + KillPoint;
+            RPC.PlaySound(killer.PlayerId, Sounds.TaskComplete);
+            if (NoReport)
+            {
+                CantReportPlayers.Add(target.PlayerId);
+            }
+        }
+    }
+    public void OnMurderPlayerAsKiller(MurderInfo info)
+    {
+        var (killer, target) = info.AttemptTuple;
+        if (!Is(killer)) return;
+
+        Point += KillPoint;
+        RPC.PlaySound(killer.PlayerId, Sounds.TaskComplete);
+        if (NoReport)
+        {
+            CantReportPlayers.Add(target.PlayerId);
+        }
+    } 
+    public override bool OnCompleteTask()
+    {
+        Point += TaskPoint;
+        return true;
+    }
+    public override bool CancelReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target, ref DontReportReason reportreson)
+    {
+        // 緊急会議ボタンの時は死体が無い(target が null)。以前はここで落ちて、会議もキルも止まっていた
+        if (target != null && CantReportPlayers.Contains(target.PlayerId))
+        {
+            reportreson = DontReportReason.Impostor;
+            return true;
+        }
+        return false;
+    }
+
+    public static void Tryentrant(int id, PlayerControl player)
+    {
+        if (player.GetRoleClass() is not Experiencer experiencer) return;
+        if (id > 6 || id < 1)
+        {
+            Utils.SendMessage(GetString("ExperiencerInvalidEnchant"), player.PlayerId);
+            return;
+        }
+        if (!GameStates.IsMeeting)
+        {
+            Utils.SendMessage(GetString("ExperiencerMeetingOnly"), player.PlayerId);
+            return;
+        }
+
+        switch (id)
+        {
+            case 1:
+                if (Tansuku.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Tansyuku)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < Tansuku.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), Tansuku.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.Tansyuku = true;
+                experiencer.Point = experiencer.Point - Tansuku.GetInt();
+                experiencer.KillCool = experiencer.KillCool - GensyoKillcool.GetFloat();
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, Tansuku.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                Main.AllPlayerKillCooldown[player.PlayerId] = experiencer.KillCool;
+                player.SyncSettings();
+                player.RpcProtectedMurderPlayer();
+                break;
+            case 2:
+                if (Guesser.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.EGuesser)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < Guesser.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), Guesser.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.EGuesser = true;
+                experiencer.Point = experiencer.Point - Guesser.GetInt();
+                player.RpcChangeRole(CustomRoles.Guesser);
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, Guesser.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                player.RpcProtectedMurderPlayer();
+                break;
+            case 3:
+                if (Magich.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Magic)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < Magich.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), Magich.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.Magic = true;
+                experiencer.Point = experiencer.Point - Magich.GetInt();
+                player.SyncSettings();
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, Magich.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                player.RpcProtectedMurderPlayer();
+                break;
+            case 4:
+                if (DelayPoint.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Delay)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < DelayPoint.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), DelayPoint.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.Delay = true;
+                experiencer.Point = experiencer.Point - DelayPoint.GetInt();
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, DelayPoint.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                player.RpcProtectedMurderPlayer();
+                break;
+            case 5:
+                if (NoreportKill.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.NoReport)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < NoreportKill.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), NoreportKill.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.NoReport = true;
+                experiencer.Point = experiencer.Point - NoreportKill.GetInt();
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, NoreportKill.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                player.RpcProtectedMurderPlayer();
+                break;
+            case 6:
+                if (ExileKill.GetInt() == 0)
+                {
+                    Utils.SendMessage(GetString("ExperiencerOff"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.NoDeadbody)
+                {
+                    Utils.SendMessage(GetString("ExperiencerAlreadyHave"), player.PlayerId);
+                    break;
+                }
+                if (experiencer.Point < ExileKill.GetInt())
+                {
+                    Utils.SendMessage(string.Format(GetString("ExperiencerNotEnoughPoints"), ExileKill.GetInt(), experiencer.Point), player.PlayerId);
+                    break;
+                }
+                experiencer.NoDeadbody = true;
+                experiencer.Point = experiencer.Point - ExileKill.GetInt();
+                Utils.SendMessage(string.Format(GetString("ExperiencerEnchantSuccess"), id, ExileKill.GetInt(), experiencer.Point), player.PlayerId);
+                RPC.PlaySound(player.PlayerId, Sounds.TaskComplete);
+                player.RpcProtectedMurderPlayer();
+                break;
+        }
+    }
+
+    public override string GetProgressText(bool comms = false)
+    {
+        return $"<#ff1919>({Point})</color>";
+    }
+}

@@ -105,6 +105,9 @@ public static class DiscordWebhook
 
     static string Plain(string s) => Tags.Replace(s ?? "", "").Replace("\r", "");
 
+    /// <summary>短い文だけを送る。送り先が無ければ何もしない</summary>
+    public static void PostText(string text) => PostWithFiles(text, null);
+
     /// <summary>短い文と、手元のファイル (画像・動画など) を送る (バグ・要望の報告)。送り先が無ければ何もしない</summary>
     public static void PostWithFiles(string text, IReadOnlyList<string> paths)
     {

@@ -7,6 +7,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TownOfHostL.Attributes;
 using TownOfHostL.Roles.Core;
 using UnityEngine;
+using TownOfHostL.Roles.AddOns.Hamo;
 
 namespace TownOfHostL.Modules;
 
@@ -328,10 +329,12 @@ public static class IntroRolePage
     // 縦の値は画面の高さを 180 とした時の、上からの文の下端
     private static string Compose(PlayerControl pc)
     {
-        var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
+        var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetScreenRole();
+        bool forgets = HamoAddOns.Amnesia.Has(pc);
         string head = $"<font=\"{FontName}\"><line-height=0><size={CoverSize}%><color=#000>█</color></size><br><color={Readable(Utils.GetRoleColor(role))}>"
             + Line(Translator.GetString("IntroRolePage.Title"), 357, 40.3f)
-            + Line(Utils.GetRoleName(role), 640, 70.5f);
+            + Line(forgets ? HamoAddOns.Amnesia.TeamName(pc).name : Utils.GetRoleName(role), 640, 70.5f);
+        if (forgets) return head;
         string info = Translator.GetString($"{role}Info").RemoveHtmlTags();
         if (string.IsNullOrWhiteSpace(info) || info.Contains("INVALID")) return head;
         string text = head + Line(info, 218, 146f);

@@ -100,7 +100,7 @@ public static class GuestRename
             }
         }
         Names[pc.OwnerId] = name;
-        Logger.Info($"客の名前を変えました: {pc.PlayerId} → \"{name}\"", nameof(GuestRename));
+        Logger.Info($"プレイヤーの名前を変えました: {pc.PlayerId} → \"{name}\"", nameof(GuestRename));
         // 開発者の目印や二つ名は DevTag.UpdateGuests がこの後に付け直す
         pc.RpcSetName(name);
         Reply(string.Format(GetString("Rename.Done"), name), to);

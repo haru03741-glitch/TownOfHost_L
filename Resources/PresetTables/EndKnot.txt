@@ -38,11 +38,13 @@
 648600		S	0	RoleOff|RoleRate		Rr648602	ご病気
 14700		S	0	RoleOff|RoleRate		Rr14702	二重カウント
 710600		S	0	RoleOff|RoleRate		Rr710602	エクリプス
-20460		S	0	RoleOff|RoleRate		Rr20462	徒党
+20460		S	0	RoleOff|RoleRate	Faction	Rr20462	徒党
+20461	20460	I	0	1,15,1	Faction/Maximum
 706200		S	0	RoleOff|RoleRate		Rr706202	集中
 14020		S	0	RoleOff|RoleRate		Rr14022	グロー
 645740		S	0	RoleOff|RoleRate		Rr645742	ぼっち
-20480		S	0	RoleOff|RoleRate		Rr20482	ラストニュートラル
+20480		S	0	RoleOff|RoleRate	LastNeutral	Rr20482	ラストニュートラル
+20481	20480	I	0	1,15,1	LastNeutral/Maximum
 656500		S	0	RoleOff|RoleRate		Rr656502	ルーター
 16200		S	0	RoleOff|RoleRate	Lovers	R	ラバーズ
 16202	16200	I	10	0,100,5
@@ -65,9 +67,11 @@
 14300		S	0	RoleOff|RoleRate		Rr14302	ラッキー
 15800		S	0	RoleOff|RoleRate		RNr15802	マッドメイト
 20120		S	0	RoleOff|RoleRate		Rr20122	魔の手
-20240		S	0	RoleOff|RoleRate		Rr20242	オープナー
+20240		S	0	RoleOff|RoleRate	Opener	Rr20242	オープナー
+20241	20240	I	0	1,15,1	Opener/Maximum
 658900		S	0	RoleOff|RoleRate		Rr658902	リロール
-20500		S	0	RoleOff|RoleRate		Rr20502	スタック
+20500		S	0	RoleOff|RoleRate	Stack	Rr20502	スタック
+20501	20500	I	0	1,15,1	Stack/Maximum
 14900		S	0	RoleOff|RoleRate	TieBreaker	Rr14902	タイブレイカー
 14901	14900	I	0	1,15,1	TieBreaker/Maximum
 14902	14900	I	13	0,100,5
@@ -77,7 +81,8 @@
 14906	14900	B	1		TieBreaker/AssignByTeam/TeamCrewmateMaximum
 14907	14900	B	1
 708600		S	0	RoleOff|RoleRate		Rr708602	乗り換え
-20440		S	0	RoleOff|RoleRate		Rr20442	双子
+20440		S	0	RoleOff|RoleRate	Twins	Rr20442	双子
+20441	20440	I	0	1,15,1	Twins/Maximum
 645670		S	0	RoleOff|RoleRate		Rr645672	アブソーバー
 644592		S	0	RoleOff|RoleRate		Rr644594	練達
 13600		S	0	RoleOff|RoleRate	Autopsy	Rr13602	オートプシー
@@ -109,7 +114,8 @@
 14100		S	0	RoleOff|RoleRate		Rr14102	レイジー
 653800		S	0	RoleOff|RoleRate		Rr653802	リスナー
 19692		S	0	RoleOff|RoleRate		Rr19694	マグネット
-649392		S	0	RoleOff|RoleRate		Rr649394	メッセンジャー
+649392		S	0	RoleOff|RoleRate	Messenger	Rr649394	メッセンジャー
+649393	649392	I	0	1,15,1	Messenger/Maximum
 20140		S	0	RoleOff|RoleRate		Rr20142	月光
 14400		S	0	RoleOff|RoleRate		Rr14402	ネクロビュー
 15640		S	0	RoleOff|RoleRate		Rr15642	器用
@@ -158,8 +164,10 @@
 15915	15900	I	3	5,95,5
 1600		S	0	RoleOff|RoleRate		RNr1602	メアー
 16000		S	0	RoleOff|RoleRate		Rr16002	ミミック
-20420		S	0	RoleOff|RoleRate		Rr20422	一匹狼
-710700		S	0	RoleOff|RoleRate		Rr710702	プログレスキラー
+20420		S	0	RoleOff|RoleRate	OneWolf	Rr20422	一匹狼
+20421	20420	I	0	1,15,1	OneWolf/Maximum
+710700		S	0	RoleOff|RoleRate	ProgressKiller	Rr710702	プログレスキラー
+710701	710700	I	0	1,15,1	ProgressKiller/Maximum
 14120		S	0	RoleOff|RoleRate		Rr14122	合言葉
 16100		S	0	RoleOff|RoleRate		Rr16102	泥棒
 16050		S	0	RoleOff|RoleRate		Rr16052	疾風
@@ -183,9 +191,11 @@
 19207	19200	B	1
 654980		S	0	RoleOff|RoleRate		Rr654982	喜び
 649291		S	0	RoleOff|RoleRate		Rr649293	デッドライン
-15300		S	0	RoleOff|RoleRate		Rr15302	トランスパレント
+15300		S	0	RoleOff|RoleRate	Transparent	Rr15302	トランスパレント
+15301	15300	I	0	1,15,1	Transparent/Maximum
 658180		S	0	RoleOff|RoleRate		Rr658182	ディジー
-20040		S	0	RoleOff|RoleRate		Rr20042	イレクター
+20040		S	0	RoleOff|RoleRate	Elector	Rr20042	イレクター
+20041	20040	I	0	1,15,1	Elector/Maximum
 658080		S	0	RoleOff|RoleRate		Rr658082	エントゥームド
 645332		S	0	RoleOff|RoleRate		Rr645334	フラジャイル
 656600		S	0	RoleOff|RoleRate		Rr656602	匿名
@@ -207,7 +217,8 @@
 20186	20180	B	1		NonReport/AssignByTeam/TeamCrewmateMaximum
 20187	20180	B	1
 20190	20180	S	0	NonReportMode.NotButton|NonReportMode.NotReport|NonReportMode.Both
-20200		S	0	RoleOff|RoleRate		Rr20202	ノットヴォウター
+20200		S	0	RoleOff|RoleRate	Notvoter	Rr20202	ノットヴォウター
+20201	20200	I	0	1,15,1	Notvoter/Maximum
 15600		S	0	RoleOff|RoleRate		Rr15602	ラスカル
 649592		S	0	RoleOff|RoleRate		Rr649594	ルーキー
 645890		S	0	RoleOff|RoleRate		Rr645892	シャイ
@@ -274,18 +285,25 @@
 412	410	I	20	0,60,0.5	NormalViper/ViperDissolveTime
 659000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アシストエンジェル
 649400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ブラッドムーン
-650500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デーモンクラッシャー
-650900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デーモンサポーター
-650300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デーモントラッカー
-650200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デーモンベンター
+650500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	DemonicCrusher	R	デーモンクラッシャー
+650501	650500	I	0	1,15,1	DemonicCrusher/Maximum
+650900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	DemonicSupporter	R	デーモンサポーター
+650901	650900	I	0	1,15,1	DemonicSupporter/Maximum
+650300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	DemonicTracker	R	デーモントラッカー
+650301	650300	I	0	1,15,1	DemonicTracker/Maximum
+650200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	DemonicVenter	R	デーモンベンター
+650201	650200	I	0	1,15,1	DemonicVenter/Maximum
 654600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ファシリテーター
 707800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	守護霊
 649600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ガーディアンエンジェル
-650800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ゴーストボタナー
-650600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ゴーストノイズセンダー
+650800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Ghostbuttoner	R	ゴーストボタナー
+650801	650800	I	0	1,15,1	Ghostbuttoner/Maximum
+650600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	GhostNoiseSender	R	ゴーストノイズセンダー
+650601	650600	I	0	1,15,1	GhostNoiseSender/Maximum
 650700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ゴーストルーマー
 649300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	呪霊
-707900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	インフルエンサー
+707900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	GhostInfluencer	R	インフルエンサー
+707901	707900	I	0	1,15,1	GhostInfluencer/Maximum
 658600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ミーティングエンジェル
 649000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ミニオン
 649100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	妖怪
@@ -304,7 +322,8 @@
 700611	700600	I	2	1,99,1	AntiReporter/AntiReporterMaximum
 700612	700600	B	1		AntiReporter/AntiReporterResetMeeting
 700613	700600	I	20	0,999,1	AntiReporter/AntiReporterResetse
-701000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アーチャー
+701000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Archer	R	アーチャー
+701001	701000	I	0	1,15,1	Archer/Maximum
 649250		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	看破者
 706700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アトラス
 649700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	オーグメンター
@@ -355,7 +374,8 @@
 1207	1200	B	0
 699600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルジャンパー
 700100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルマジシャン
-699900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルテラー
+699900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilTeller	R	イビルテラー
+699901	699900	I	0	1,15,1	EvilTeller/Maximum
 2800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	FireWorks	Rti	花火師
 2801	2800	I	0	1,15,1	FireWorks/Maximum
 2810	2800	I	2	1,10,1	FireWorks/FireWorksMaxCount
@@ -389,7 +409,8 @@
 12332		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	オーバーヒート
 700200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	プロボウラー
 653700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サイコパス
-699200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クイックキラー
+699200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	QuickKiller	R	クイックキラー
+699201	699200	I	0	1,15,1	QuickKiller/Maximum
 1800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	マガジナー
 709400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	リプレイ
 703780		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	リップタイド
@@ -403,7 +424,8 @@
 1913	1912	B	0		Sniper/SniperAimAssist/SniperAimAssistOneshot
 1914	1900	B	1		Sniper/SniperCanKill
 1915	1900	I	9	1,30,1
-700300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	テレポートキラー
+700300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	TeleportKiller	R	テレポートキラー
+700301	700300	I	0	1,15,1	TeleportKiller/Maximum
 16500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トラップスター
 645350		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スズメバチ
 703500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	HadouHo	Rti	波動砲
@@ -429,12 +451,15 @@
 705800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ワードキラー
 16400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	ゾンビ
 12190		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	恐喝者
-2500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	カモフラージャー
+2500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Camouflager	R	カモフラージャー
+2501	2500	I	0	1,15,1	Camouflager/Maximum
 16600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	資本主義者
-656700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	カタリスト
+656700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Catalyst	R	カタリスト
+656701	656700	I	0	1,15,1	Catalyst/Maximum
 655700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	セントラライザー
 658380		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	チェインバインダー
-2600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クリーナー
+2600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Cleaner	R	クリーナー
+2601	2600	I	0	1,15,1	Cleaner/Maximum
 643560		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	指揮官
 700400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	コネクトセイバー
 642400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	封じの美姫
@@ -449,7 +474,8 @@
 700811	700800	I	35	10,90,1	EvilBlender/EvilBlenderSabotageLimittime
 700812	700800	I	40	0,180,0.5	EvilBlender/KillCooldown
 16800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルイレイサー
-699800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	イビルサテライト
+699800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilSatellite	R	イビルサテライト
+699801	699800	I	0	1,15,1	EvilSatellite/Maximum
 647195		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	フレーマー
 643530		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	フリーザー
 2900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ギャングスター
@@ -495,7 +521,8 @@
 4400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ツイスター
 649650		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	腹話術師
 3400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ヴィンディケーター
-642870		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	陰陽師
+642870		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Onmyoji	R	陰陽師
+642871	642870	I	0	1,15,1	Onmyoji/Maximum
 655200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンブッシャー
 2200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アノニマス
 642850		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デュエリスト
@@ -636,10 +663,12 @@
 5800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スーパー無敵
 705300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	マップエクステンダー
 707200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ミラージュ
-64400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	モグラ
+64400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Mole	R	モグラ
+64401	64400	I	0	1,15,1	Mole/Maximum
 642630		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ナイトメア
 705700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ポータルボタン
-652800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ポータルメーカー
+652800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	HASPortalMaker	R	ポータルメーカー
+652801	652800	I	0	1,15,1	HASPortalMaker/Maximum
 640100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	リコシェット
 6000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スーパースター
 658100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タール
@@ -661,9 +690,11 @@
 643100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	分析者
 655300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	キャプテン
 648650		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	キャッチャー
-6300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	カメレオン
+6300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Chameleon	R	カメレオン
+6301	6300	I	0	1,15,1	Chameleon/Maximum
 644970		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	千里眼の主
-6400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	検死官
+6400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Coroner	R	検死官
+6401	6400	I	0	1,15,1	Coroner/Maximum
 5600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Doctor	Rtc	ドクター
 5601	5600	I	0	1,15,1	Doctor/Maximum
 5610	5600	I	90	0,300,1	Doctor/DoctorHasVital/DoctorTaskCompletedBatteryCharge
@@ -710,7 +741,8 @@
 642640		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	会議マネージャー
 7400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	葬儀屋
 706800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ニュースキャスター
-701200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ナイスロガー
+701200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NiceLogger	R	ナイスロガー
+701201	701200	I	0	1,15,1	NiceLogger/Maximum
 7500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	オブサーバー
 7600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	神託者
 702700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	法医
@@ -724,12 +756,14 @@
 643335	643333	I	3	0,90,1	Rabbit/doOverride/roleLongTasksNum
 643336	643333	I	3	0,90,1	Rabbit/doOverride/roleShortTasksNum
 659500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	レヴナント
-702100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サテライト
+702100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Satellite	R	サテライト
+702101	702100	I	0	1,15,1	Satellite/Maximum
 8300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スカウト
 656900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	センサー
 11370		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	衛兵
 5594		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	シフトガード
-702400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	巫女
+702400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	ShrineMaiden	R	巫女
+702401	702400	I	0	1,15,1	ShrineMaiden/Maximum
 8000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Snitch	Rtc	スニッチ
 8001	8000	I	0	1,15,1	Snitch/Maximum
 8010	8000	B	1		Snitch/SnitchEnableTargetArrow
@@ -748,13 +782,16 @@
 640400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スパイ
 2350		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	テレコミュニケーション
 703000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	テラー
-701300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ベントマスター
+701300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	VentMaster	R	ベントマスター
+701301	701300	I	0	1,15,1	VentMaster/Maximum
 649550		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ウィスパー
 8550		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	証人
 640200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	エイド
 645850		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アルトルイスト
-701600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンドロイド
-642620		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	独裁者
+701600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Android	R	アンドロイド
+701601	701600	I	0	1,15,1	Android/Maximum
+642620		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Autocrat	R	独裁者
+642621	642620	I	0	1,15,1	Autocrat/Maximum
 642600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ベイン
 651900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	バッテリー
 643480		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ビーコン
@@ -762,7 +799,8 @@
 657200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	授与者
 8400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ボディーガード
 706000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	バウンサー
-648750		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	シェフ
+648750		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Chef	R	シェフ
+648751	648750	I	0	1,15,1	Chef/Maximum
 23420		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クレンザー
 643350		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	召喚士
 20050		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クルセイダー
@@ -775,9 +813,11 @@
 643070		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ゴロワ
 647250		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	グラップラー
 6800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	グレネーダー
-702600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ガードマスター
+702600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	GuardMaster	R	ガードマスター
+702601	702600	I	0	1,15,1	GuardMaster/Maximum
 651300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	助っ人
-702800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	インセンダー
+702800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	InSender	R	インセンダー
+702801	702800	I	0	1,15,1	InSender/Maximum
 63420		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	看守
 643370		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	数学者
 7100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	メディック
@@ -821,12 +861,15 @@
 8215	8213	I	3	0,90,1	TimeManager/doOverride/roleLongTasksNum
 8216	8213	I	3	0,90,1	TimeManager/doOverride/roleShortTasksNum
 652100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タイムマスター
-701500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トイレファン
+701500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	ToiletFan	R	トイレファン
+701501	701500	I	0	1,15,1	ToiletFan/Maximum
 6200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トランスポーター
 646900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンシフター
-701400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ベントオープナー
+701400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	VentOpener	R	ベントオープナー
+701401	701400	I	0	1,15,1	VentOpener/Maximum
 5525		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ベントガード
-702900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ウォーカー
+702900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Walker	R	ウォーカー
+702901	702900	I	0	1,15,1	Walker/Maximum
 648250		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ウィザード
 642500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドレイナー
 9300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	MeetingSheriff	Rtc	ミーティングシェリフ
@@ -1034,7 +1077,8 @@
 710115	710100	S	0	SheriffHadouHoBeamColorYellow|SheriffHadouHoBeamColorCyan|SheriffHadouHoBeamColorRainbow
 710116	710100	I	0	0,10,1	SheriffHadouHo/SheriffHadouHoBeamUnlockTask
 710117	710100	B	1
-703300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	狼少年
+703300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	WolfBoy	R	狼少年
+703301	703300	I	0	1,15,1	WolfBoy/Maximum
 648300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アドレナリン
 11330		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	冒険者
 703760		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	あかづきん
@@ -1069,11 +1113,13 @@
 9517	9516	B	1
 9518	9516	I	3	0,90,1	Mayor/doOverride/roleLongTasksNum
 9519	9516	I	3	0,90,1	Mayor/doOverride/roleShortTasksNum
-5580		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ナイスイレイサー
+5580		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	NiceEraser	R	ナイスイレイサー
+5581	5580	I	0	1,15,1	NiceEraser/Maximum
 647700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	オキシマン
 647850		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	プレジデント
 652500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スピードランナー
-7680		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サバイバー
+7680		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Survivor	R	サバイバー
+7681	7680	I	0	1,15,1	Survivor/Maximum
 642680		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スワッパー
 649350		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	テレキネシス
 647100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンキロサウルス
@@ -1087,9 +1133,11 @@
 64420		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トルネード
 655100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	木
 692112001		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	エージェント
-35000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	記憶喪失者
+35000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Amnesiac	R	記憶喪失者
+35001	35000	I	0	1,15,1	Amnesiac/Maximum
 649150		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	バックスタバー
-703700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	バンカー
+703700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Banker	R	バンカー
+703701	703700	I	0	1,15,1	Banker/Maximum
 69211801		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ダッシャー
 651800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ディーラー
 69211601		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	ディテクター
@@ -1104,11 +1152,13 @@
 9818	9800	B	1
 9820	9800	B	1
 69211301		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	フォックス
-11300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	爆ぜ師
+11300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	LoversBreaker	R	爆ぜ師
+11301	11300	I	0	1,15,1	LoversBreaker/Maximum
 651100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	インパーシャル
 652600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	投資家
 69211701		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジェット
-69211501		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジャンパー
+69211501		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Jumper	R	ジャンパー
+69211502	69211501	I	0	1,15,1	Jumper/Maximum
 9900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Lawyer	Rtn	弁護士
 9901	9900	I	0	1,15,1	Lawyer/Maximum
 9910	9900	B	0
@@ -1121,7 +1171,8 @@
 9917	9900	S	2	<#00000000>Crewmate</color>|<#00000000>Jester</color>|<#00000000>Opportunist</color>|<#00000000>Convict</color>|<#00000000>Super Star</color>|<#00000000>Bodyguard</color>|<#00000000>Dictator</color>|<#00000000>Mayor</color>|<#00000000>Doctor</color>|<#00000000>Amnesiac</color>
 69211901		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ロケーター
 10000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	マーベリック
-704300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ミッショナー
+704300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Missioneer	R	ミッショナー
+704301	704300	I	0	1,15,1	Missioneer/Maximum
 703800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	モノクローマー
 647125		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ネクロゲッサー
 10100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Opportunist	Rtn	オポチュニスト
@@ -1146,7 +1197,8 @@
 9850		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ロマンチック
 645100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ルームラッシャー
 705400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	金庫破り
-704600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サンタクロース
+704600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	SantaClaus	R	サンタクロース
+704601	704600	I	0	1,15,1	SantaClaus/Maximum
 13840		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	SchrodingerCat	Rtn	シュレディンガーの猫
 13841	13840	I	0	1,15,1	SchrodingerCat/Maximum
 13842	13840	B	1		SchrodingerCat/CanBeforeSchrodingerCatWinTheCrewmate
@@ -1160,7 +1212,8 @@
 646950		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タンク
 692113001		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タスキネーター
 646450		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	技術者
-69211401		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	トロール
+69211401		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	HASTroll	R	トロール
+69211402	69211401	I	0	1,15,1	HASTroll/Maximum
 705100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Tuna	Rtn	マグロ
 705101	705100	I	0	1,15,1	Tuna/Maximum
 705102	705100	I	3	0,180,1	Tuna/TunaStopTime
@@ -1248,7 +1301,8 @@
 11726	11700	I	14	0.1,3,0.1
 645300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	傍聴人
 654800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クラーク
-645450		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	カーサー
+645450		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Curser	R	カーサー
+645451	645450	I	0	1,15,1	Curser/Maximum
 645400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	行政官
 645800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	裁縫師
 645600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スピリット
@@ -1265,9 +1319,11 @@
 643220		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	バブル
 17670		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	化学者
 13860		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	チェロキアス
-704200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	カースメーカー
+704200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	CurseMaker	R	カースメーカー
+704201	704200	I	0	1,15,1	CurseMaker/Maximum
 10600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	悪魔
-648100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドッペルゲンガー
+648100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	DoppelGanger	R	ドッペルゲンガー
+648101	648100	I	0	1,15,1	DoppelGanger/Maximum
 654700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	デュアリティ
 643200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	エンダーマン
 644500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	エボルバー
@@ -1281,7 +1337,8 @@
 12200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジンクス
 12300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ジャガーノート
 641300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	マジシャン
-704700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	マスメディア
+704700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	MassMedia	R	マスメディア
+704701	704700	I	0	1,15,1	MassMedia/Maximum
 12400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	メデューサ
 643210		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	菌学者
 643450		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ネクロマンサー
@@ -1298,7 +1355,8 @@
 657800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クォーリー
 10890		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	クイズマスター
 640500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	無謀者
-704000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	リモートキラー
+704000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Remotekiller	R	リモートキラー
+704001	704000	I	0	1,15,1	Remotekiller/Maximum
 13000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	儀式師
 644300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ローグ
 647500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ルーレットグランジャー
@@ -1308,11 +1366,13 @@
 12845		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サイモン
 652900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スレンダーマン
 657400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ソウルコレクター
-657500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スパイダー
+657500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Spider	R	スパイダー
+657501	657500	I	0	1,15,1	Spider/Maximum
 13400		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スピリットコーラー
 643240		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スプレイヤー
 12900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ストーカー
-704100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	藁人形
+704100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Strawdoll	R	藁人形
+704101	704100	I	0	1,15,1	Strawdoll/Maximum
 11200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サキュバス
 654200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	サノス
 18125		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	グリッチ
@@ -1345,10 +1405,12 @@
 650110		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	タイムロード
 650050		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ブードゥーマスター
 650150		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ウルド
-707500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドライバー
+707500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Driver	R	ドライバー
+707501	707500	I	0	1,15,1	Driver/Maximum
 710300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ケモノ
 710200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	光
-707600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	織姫
+707600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Vega	R	織姫
+707601	707600	I	0	1,15,1	Vega/Maximum
 12100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Jackal	Rtj	ジャッカル
 12101	12100	I	0	1,15,1	Jackal/Maximum
 12102	12100	I	45	0,180,0.5	Jackal/KillCooldown

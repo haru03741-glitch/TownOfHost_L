@@ -332,7 +332,6 @@ class SelectRolesPatch
                 if (CustomRoles.jO.IsPresent())
                     adjustedNumImpostors--;
 
-
                 int alreadyAssignedImpostors = Main.AllPlayerControls.Count(pc =>
                 {
                     var role = PlayerState.GetByPlayerId(pc.PlayerId)?.GetNowMainRole() ?? CustomRoles.NotAssigned;
@@ -470,6 +469,7 @@ class SelectRolesPatch
         // ラバーズは 2 人で 1 組。出るかどうかは配る前の抽選 (RoleAssignManager の属性の抽選・確率どおり) で決まっている。相手がいない時は配らない
         if (!CustomRoles.PlatonicLover.IsEnable() && CustomRoles.Lovers.IsPresent() && allPlayersbySub.Count >= 2)
             AssignCustomSubRolesFromList(CustomRoles.Lovers, allPlayersbySub, 2);
+        TownOfHostL.Roles.AddOns.Common.LoverPair.AssignColors(allPlayersbySub);
         // 属性のゲッサーは陣営ごとの人数で配る (hamo と同じ)
         TownOfHostL.Roles.AddOns.Common.Guesser.Assign(allPlayersbySub);
         foreach (var info in TownOfHostL.Roles.AddOns.AddOnList.All)
@@ -496,7 +496,7 @@ class SelectRolesPatch
             {
                 foreach (var Addon in CustomRolesHelper.AllAddOnRoles)
                 {
-                    if (Options.AddOnRoleOptions.TryGetValue((pc.GetCustomRole(), Addon), out var option) && option.GetBool())
+                    if (RoleSet.Has(Addon) && Options.AddOnRoleOptions.TryGetValue((pc.GetCustomRole(), Addon), out var option) && option.GetBool())
                     {
                         TownOfHostL.Roles.AddOns.AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                         pc.RpcSetCustomRole(Addon);
@@ -892,7 +892,7 @@ public static class StandardIntroHelper
             // 1 人分の例外で、後ろの人の役職の送りとイントロを止めない
             try
             {
-                var role = pc.GetCustomRole();
+                var role = pc.GetScreenRole();
                 var roleInfo = role.GetRoleInfo();
                 var roleType = role.GetRoleTypes();
 
@@ -927,18 +927,14 @@ public static class StandardIntroHelper
                     pc.RpcSetRoleDesync(roleType, pc.GetClientId());
                     IntroSelfRole.HoldForPage(pc);
                     IntroTeamLabel.Begin(pc, roleType);
+                    IntroMates.Send(pc);
                 }
 
 
                 // インポスターの仲間を、本人の画面でインポスターに見せる (基底がファントムの人にも。見せないとキルボタンが仲間を狙う)
                 foreach (var seen in Main.AllPlayerControls)
                 {
-                    if (role.GetCustomRoleTypes() != CustomRoleTypes.Impostor) continue;
-                    if (seen.GetCustomRole().GetCustomRoleTypes() != CustomRoleTypes.Impostor) continue;
-                    if (role.GetRoleInfo()?.IsDesyncImpostor == true) continue;
-                    if (seen.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true) continue;
-
-                    if (seen.PlayerId == pc.PlayerId) continue;
+                    if (!IntroMates.ImpostorPair(pc, seen)) continue;
                     var capPc = pc;
                     var capSeen = seen;
                     _ = new LateTask(WhileInGame(() =>
@@ -956,7 +952,7 @@ public static class StandardIntroHelper
                 pc.cosmetics.nameText.text = pc.name;
             PlayerControl.LocalPlayer.StopAllCoroutines();
 
-            var hostCustomRole = PlayerControl.LocalPlayer.GetCustomRole();
+            var hostCustomRole = PlayerControl.LocalPlayer.GetScreenRole();
             var hostRoleInfo = hostCustomRole.GetRoleInfo();
             var hostRoleType = (hostRoleInfo?.IsDesyncImpostor == true) ? RoleTypes.Crewmate : hostCustomRole.GetRoleTypes();
             if (hostRoleType != RoleTypes.Crewmate)
@@ -972,7 +968,7 @@ public static class StandardIntroHelper
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
                 if (pc.GetClientId() == -1) continue;
-                if (pc.GetCustomRole().GetRoleTypes() != RoleTypes.Phantom) continue;
+                if (pc.GetScreenRole().GetRoleTypes() != RoleTypes.Phantom) continue;
                 foreach (var viewer in Main.AllPlayerControls)
                 {
                     int viewerClientId = viewer.GetClientId();
@@ -1004,7 +1000,7 @@ public static class StandardIntroHelper
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
                 if (pc.GetClientId() == -1) continue;
 
-                var role = pc.GetCustomRole();
+                var role = pc.GetScreenRole();
                 var roleInfo = role.GetRoleInfo();
                 var roleType = role.GetRoleTypes();
 
@@ -1041,7 +1037,7 @@ public static class StandardIntroHelper
                     foreach (var phantom in Main.AllPlayerControls)
                     {
                         if (phantom.PlayerId == pc.PlayerId || phantom.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
-                        if (phantom.GetCustomRole().GetRoleTypes() != RoleTypes.Phantom) continue;
+                        if (phantom.GetScreenRole().GetRoleTypes() != RoleTypes.Phantom) continue;
                         phantom.RpcSetRoleDesync(RoleTypes.Phantom, pc.GetClientId());
                     }
                 }
@@ -1057,7 +1053,7 @@ public static class StandardIntroHelper
     private static bool SeesAsKillerAtIntro(PlayerControl viewer)
     {
         if (viewer.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false; // ホストの手元のデシンクはクルーの形 (上の hostRoleType)
-        var role = viewer.GetCustomRole();
+        var role = viewer.GetScreenRole();
         return RoleView.IsDesync(viewer) || (role.IsNeutral() && !role.IsImpostor());
     }
 
@@ -1065,14 +1061,14 @@ public static class StandardIntroHelper
     private static RoleTypes PhantomViewAtIntro(PlayerControl phantom, PlayerControl viewer)
     {
         if (viewer.PlayerId == phantom.PlayerId) return RoleTypes.Phantom;
-        var vr = viewer.GetCustomRole();
+        var vr = viewer.GetScreenRole();
         if ((vr.IsImpostor() || vr.JoinsImpostorTeam()) && !(vr.GetRoleInfo()?.IsDesyncImpostor ?? false))
         {
             // インポスターの画面でファントムに見えるとインポスターの仲間になる (イントロの相方・赤い名前)。
             // 基底がファントムでもインポスターの組でない人 (妖狐などの第三陣営のデシンク) は、クルーの形で見せる
-            var pr = phantom.GetCustomRole();
+            var pr = phantom.GetScreenRole();
             bool phantomIsTeammate = (pr.IsImpostor() || pr.JoinsImpostorTeam()) && !(pr.GetRoleInfo()?.IsDesyncImpostor ?? false);
-            return phantomIsTeammate ? RoleTypes.Phantom : RoleTypes.Crewmate;
+            return phantomIsTeammate && !Roles.AddOns.Hamo.HamoAddOns.OneWolf.Separates(phantom, viewer) ? RoleTypes.Phantom : RoleTypes.Crewmate;
         }
         if (!SeesAsKillerAtIntro(viewer))
             return RoleTypes.Phantom;
@@ -1116,7 +1112,7 @@ public static class StandardIntroHelper
             {
                 if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId && Options.EnableGM.GetBool()) continue;
 
-                var role = pc.GetCustomRole();
+                var role = pc.GetScreenRole();
                 var roleInfo = role.GetRoleInfo();
 
 

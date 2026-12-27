@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup><PackName>L</PackName></PropertyGroup>
+	<Import Project="..\Pack.targets" />
+	<ItemGroup><Compile Include="@(PackL)" /></ItemGroup>
+</Project>

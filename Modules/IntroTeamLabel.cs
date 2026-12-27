@@ -48,8 +48,8 @@ public static class IntroTeamLabel
     {
         if (Options.CurrentGameMode != CustomGameMode.Standard || pc.AmOwner || pc.IsModClient()) return;
         if (!RoleView.IsKillerRole(shownRole)) return;
-        var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetCustomRole();
-        if (!pc.GetCustomRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor()) return;
+        var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetScreenRole();
+        if (!pc.GetScreenRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor()) return;
 
         labels[pc.PlayerId] = Compose(pc, role);
         pc.RpcSetNamePrivate(NameNow(pc), true, pc, force: true);

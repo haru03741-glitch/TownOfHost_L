@@ -46,8 +46,9 @@ public static partial class AntiBlackout
         {
             if (info == null) continue;
             isDeadCache[info.PlayerId] = (info.IsDead, info.Disconnected);
+            // もう抜けている人は、そのまま数に入れない。つながっているように見せると、抜けたキル役がその客の画面で生きたキル役に数えられる
+            if (info.Disconnected) continue;
             info.IsDead = false;
-            info.Disconnected = false;
         }
         IsCached = true;
         if (doSend) SendGameData();
@@ -70,8 +71,8 @@ public static partial class AntiBlackout
         Logger.Info($"RecognizeType {pc?.name}, {countType}, {customRole}({customRole.GetRoleInfo()?.CountType})", "AntiBlackout");
         return type switch
         {
-            RecognizeType.Impostor => countType == CountTypes.Impostor && !customRole.IsLoneImpostor(),
-            RecognizeType.StrayWolf => countType == CountTypes.Impostor && customRole.IsLoneImpostor(),
+            RecognizeType.Impostor => countType == CountTypes.Impostor && !pc.IsLoneImpostor(),
+            RecognizeType.StrayWolf => countType == CountTypes.Impostor && pc.IsLoneImpostor(),
             RecognizeType.Jackal => countType == CountTypes.Jackal,
             RecognizeType.Pirate => countType == CountTypes.Pirate,
             RecognizeType.OtherKiller => GameEndCounts.IsKillerSide(countType),
@@ -111,6 +112,18 @@ public static partial class AntiBlackout
     // ホストの演出はクライアントより先に終わるので、その死者の IsDead を戻して送るのも RevertFilledCrew まで待つ。
     // 謝辞: 死者を見た目だけ生き返らせて頭数をそろえる方法は Endless Host Roles (Gurge44, GPL-3.0) に倣った。
     private static readonly Dictionary<int, List<PlayerControl>> filledCrew = new();
+    // 見えない人数を足す画面 (会議の画面が閉じてから送る)
+    private static readonly List<(PlayerControl seer, int crew, bool killer)> fillers = new();
+
+    /// <summary>会議の画面が閉じた。足りない画面へ、見えない人数を足す</summary>
+    public static void SendFillers()
+    {
+#if DEBUG
+        if (Modules.Net.BlackoutWatch.MakeBlack) { fillers.Clear(); return; }
+#endif
+        foreach (var (seer, crew, killer) in fillers) Modules.Net.HeadcountFiller.Add(seer, crew, killer);
+        fillers.Clear();
+    }
     private static readonly Dictionary<byte, (bool isDead, bool Disconnected)> deferredDead = new();
     // デシンクの人の画面に送った身代わり (演出の後で RoleView の見え方へ戻す)
     private static readonly Dictionary<int, (PlayerControl seer, List<PlayerControl> dummies)> desyncDummies = new();
@@ -200,7 +213,12 @@ public static partial class AntiBlackout
             // 身代わりのインポスターの外に、生きたキル役が既に見えている画面 (役職の能力でキル役になった本人・その仲間) には身代わりを足さない。
             // 足すとその画面の生存インポスターが増え、追放の演出の締めで試合が終わったとみなして暗転する (2026-11-09 実機で確認)。
             // 死者を幽霊のクルーにする分は送る (会議中は全員を生きているとして送るので、死んだキル役の ImpostorGhost も生存インポスターに数えられる)
-            bool noDummies = selfKiller || SeesOtherKiller(pc, list, fillCrew);
+            var dummies = list;
+            bool noDummies = selfKiller || SeesOtherKiller(pc, dummies, fillCrew);
+            // キル陣営が 1 人も生きていない (試合を終わらせない設定・追加の勝利条件などで続く時)。生きたキル役が 0 人の画面は必ず暗転するので、
+            // 誰か 1 人を演出の間だけインポスターに見せる
+            if (fillCrew && !noDummies && dummies.Count == 0)
+                dummies = Main.AllAlivePlayerControls.Where(x => x.PlayerId != ExiledPlayerId && x.PlayerId != pc.PlayerId).Take(1).ToList();
 
             var clientId = pc.GetClientId();
             if (clientId == -1) continue;
@@ -210,10 +228,33 @@ public static partial class AntiBlackout
             var count = 0;
 
             // 自分の画面で自分がキル役でない身代わり (犬のいるパブロフのオーナーなど) には、他に身代わりがいれば自分を送らない (キルのボタンが出る)
-            bool skipSelf = list.Count > 1 && list.Contains(pc) && !RoleView.IsKillerRole(ViewAtCheck(pc, pc, fillCrew));
-            foreach (var dummy in list)
+            bool skipSelf = dummies.Count > 1 && dummies.Contains(pc) && !RoleView.IsKillerRole(ViewAtCheck(pc, pc, fillCrew));
+            int lacking = 0;
+            // 身代わりが多すぎて、死者を生きたクルーに見せても足りない時は、余った身代わりを演出の間だけクルーに見せる (1 人は必ず残す)
+            var demoted = new HashSet<byte>();
+            if (fillCrew && !noDummies)
+            {
+                lacking = dummies.Count + 1 - Main.AllAlivePlayerControls.Count(x => x.PlayerId != ExiledPlayerId && !dummies.Contains(x));
+                int supply = deadPlayers.Count + (exiledForFill != null ? 1 : 0);
+                foreach (var extra in dummies)
+                {
+                    if (lacking <= supply || dummies.Count - demoted.Count <= (skipSelf ? 2 : 1)) break;
+                    if (extra.PlayerId == pc.PlayerId) continue;
+                    demoted.Add(extra.PlayerId);
+                    lacking -= 2;
+                }
+            }
+            foreach (var dummy in dummies)
             {
                 if (noDummies) break;
+                if (demoted.Contains(dummy.PlayerId))
+                {
+                    sender.WriteSetRole(dummy, pc, RoleTypes.Crewmate, transient: true);
+                    count++;
+                    if (!desyncDummies.TryGetValue(clientId, out var plain)) desyncDummies[clientId] = plain = (pc, new());
+                    if (!plain.dummies.Contains(dummy)) plain.dummies.Add(dummy);
+                    continue;
+                }
                 if (isKiller && dummy.PlayerId == pc.PlayerId) continue;
                 if (skipSelf && dummy.PlayerId == pc.PlayerId) continue;
                 // 本編の役職がキル役でない身代わりは、インポスターとして送る
@@ -241,17 +282,8 @@ public static partial class AntiBlackout
                 sender.WriteSetRole(hiddenExiled, pc, RoleTypes.Crewmate, transient: true);
                 count++;
             }
-            int lacking = 0;
-            if (fillCrew)
-            {
-                filledCrew.Remove(clientId);
-            }
-            if (fillCrew && !noDummies)
-            {
-                int aliveCrew = Main.AllAlivePlayerControls.Count(x => x.PlayerId != ExiledPlayerId && !list.Contains(x));
-                lacking = list.Count + 1 - aliveCrew;
-            }
-            else if (fillCrew)
+            if (fillCrew) filledCrew.Remove(clientId);
+            if (fillCrew && noDummies)
             {
                 // 身代わりを送らない画面でも、見えているキル役 (自分・仲間) が生きたクルー以上なら、追放の演出の締めで試合が終わったとみなして暗転する
                 // (ジャッカルとサイドキックの 2 人・インポスター・クルーが残った会議の後、ジャッカルの画面が 2 対 2 で暗転した。2026-11-21 実機で確認)
@@ -283,9 +315,27 @@ public static partial class AntiBlackout
                 filled.Add(exiledForFill);
                 lacking--;
             }
-            // 死者も追放者も足りず頭数をそろえられない (総人数 2 人の卓など)。本編の客はこの会議の後で暗転し、操作が戻らない
-            if (lacking > 0 && !pc.IsModClient())
-                logger.Warn($"{pc.name} の画面で生きたクルーが {lacking} 人足りない (会議の後で暗転する)");
+            // 死者も追放者も足りない (残りが 2 人の時など) 画面には、見えない人数を足す (足さないと、本編の客はこの会議の後で暗転する)。
+            // 身代わりにできる人もいない時は、キル役の分も足す。
+            // 身代わりを戻した後の見え方でも数えておき、足りない分も足す。通信の遅れた客は、ホストが見え方を戻した後で演出の締めを迎えることがあり、
+            // その時の画面で数えられる (見え方の戻しより長く残す)
+            if (fillCrew && !Modules.Net.BlackoutWatch.IsSafe(pc))
+            {
+                int killers = 0, crew = 0;
+                foreach (var t in Main.AllAlivePlayerControls)
+                {
+                    if (t.PlayerId == ExiledPlayerId) continue;
+                    if (RoleView.IsKillerRole(RoleView.Living(t, pc))) killers++;
+                    else crew++;
+                }
+                bool needKiller = killers == 0 || !noDummies && dummies.Count == 0;
+                int need = Math.Max(lacking + (needKiller ? 1 : 0), (killers == 0 ? 1 : killers) + 1 - crew);
+                if (need > 0 || needKiller)
+                {
+                    logger.Info($"{pc.name} の画面に見えない人数を足す (クルー {Math.Max(need, 0)}{(needKiller ? "・キル役 1" : "")}。今の見え方で {lacking} 人・戻した後でキル役 {killers} 対 クルー {crew})");
+                    fillers.Add((pc, Math.Max(need, 0), needKiller));
+                }
+            }
 
             if (count > 0)
             {
@@ -430,6 +480,9 @@ public static partial class AntiBlackout
     // 追放の演出の締めで各クライアントが判定を終えた後に呼ぶ
     public static void RevertFilledCrew()
     {
+        fillers.Clear();
+        // 通信の遅れた客の演出の締めを待ってから消す (その前に会議が開く時は、開く前に消す)
+        _ = new LateTask(Modules.Net.HeadcountFiller.ClearAll, 10f, "HeadcountFiller.ClearAll");
         try { RevertFilledCrewCore(); }
         finally
         {
@@ -587,6 +640,7 @@ public static partial class AntiBlackout
         recognizeType = RecognizeType.Impostor;
         ExiledPlayerId = -1;
         filledCrew.Clear();
+        fillers.Clear();
         deferredDead.Clear();
         desyncDummies.Clear();
         afterRevert.Clear();

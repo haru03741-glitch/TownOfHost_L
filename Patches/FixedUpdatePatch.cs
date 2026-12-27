@@ -82,7 +82,7 @@ namespace TownOfHostL
 
                 if (__instance.AmOwner)
                 {
-                    if (GameStates.IsInTask && !((__instance.Is(CustomRoleTypes.Impostor) && !__instance.GetCustomRole().IsLoneImpostor()) || __instance.GetCustomRole().JoinsImpostorTeam()) && __instance.HasKillButtonOnScreen() && !__instance.Data.IsDead)
+                    if (GameStates.IsInTask && !((__instance.Is(CustomRoleTypes.Impostor) && !__instance.IsLoneImpostor()) || __instance.GetCustomRole().JoinsImpostorTeam()) && __instance.HasKillButtonOnScreen() && !__instance.Data.IsDead)
                     {
                         var players = __instance.GetPlayersInAbilityRangeSorted(false);
                         PlayerControl closest = players.Count <= 0 ? null : players[0];
@@ -229,6 +229,7 @@ namespace TownOfHostL
                         Logger.Warn($"OverrideShowMainRoleText で例外: {ex.Message}", "FixedUpdatePatch");
                     }
 
+                    RealName = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Jumbo.Enlarge(target, RealName, false);
                     // Mark / Suffix の組み立て（null 安全に）
                     try
                     {
@@ -250,6 +251,18 @@ namespace TownOfHostL
                     {
                         // Utils.IsActive で例外が出るケースがあるので吸収して続行
                         Logger.Warn($"IsActive チェックで例外: {ex.Message}", "FixedUpdatePatch");
+                    }
+
+                    var temporaryName = PortedRole.TemporaryName(seer, target, false, RealName, out var temporaryAlone);
+                    if (temporaryName != null)
+                    {
+                        RealName = temporaryName;
+                        if (temporaryAlone)
+                        {
+                            Mark.Clear();
+                            Suffix.Clear();
+                            RoleText.enabled = false;
+                        }
                     }
 
                     string DeathReason = "";

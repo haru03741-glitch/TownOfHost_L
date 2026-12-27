@@ -162,7 +162,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
     private void ChangeTeamOnKill(PlayerControl killer)
     {
         killer.RpcProtectedMurderPlayer(Player);
-        if (killer.GetRoleClass() is ISchrodingerCatOwner catOwner)
+        if (Crewmate.MagicalGirl.TryGetEffectiveRole<ISchrodingerCatOwner>(killer, out var catOwner))
         {
             var team = catOwner.SchrodingerCatChangeTo;
 
@@ -290,6 +290,13 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             TeamType.DarkHide => CustomWinnerHolder.WinnerTeam == CustomWinner.DarkHide,
             TeamType.Ogre => CustomWinnerHolder.AdditionalWinnerRoles.Contains(CustomRoles.Ogre),
             TeamType.Pavlov => CustomWinnerHolder.WinnerTeam == CustomWinner.Pavlov,
+            TeamType.CountKiller => CustomWinnerHolder.WinnerTeam == CustomWinner.CountKiller,
+            TeamType.Remotekiller => CustomWinnerHolder.WinnerTeam == CustomWinner.Remotekiller,
+            TeamType.DoppelGanger => CustomWinnerHolder.WinnerTeam == CustomWinner.DoppelGanger,
+            TeamType.MilkyWay => CustomWinnerHolder.WinnerTeam == CustomWinner.MilkyWay,
+            TeamType.Betrayer => CustomWinnerHolder.WinnerTeam == CustomWinner.MadBetrayer,
+            TeamType.Frust => CustomWinnerHolder.WinnerTeam == CustomWinner.Frust,
+            TeamType.Vanity => CustomWinnerHolder.WinnerTeam == CustomWinner.Vanity,
             _ => null,
         };
         if (!won.HasValue)
@@ -322,6 +329,14 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         DarkHide,
         Ogre,
         Pavlov,
+        CountKiller,
+        Remotekiller,
+        DoppelGanger,
+        MilkyWay,
+        Betrayer,
+        Opportunist,
+        Frust,
+        Vanity,
     }
     public static Color GetCatColor(TeamType catType)
     {
@@ -335,6 +350,14 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             TeamType.DarkHide => Utils.GetRoleColor(CustomRoles.DarkHide),
             TeamType.Ogre => Utils.GetRoleColor(CustomRoles.Ogre),
             TeamType.Pavlov => Utils.GetRoleColor(CustomRoles.PavlovOwner),
+            TeamType.CountKiller => Utils.GetRoleColor(CustomRoles.CountKiller),
+            TeamType.Remotekiller => Utils.GetRoleColor(CustomRoles.Remotekiller),
+            TeamType.DoppelGanger => Utils.GetRoleColor(CustomRoles.DoppelGanger),
+            TeamType.MilkyWay => Utils.GetRoleColor(CustomRoles.Vega),
+            TeamType.Betrayer => Utils.GetRoleColor(CustomRoles.MadBetrayer),
+            TeamType.Opportunist => Utils.GetRoleColor(CustomRoles.Opportunist),
+            TeamType.Frust => Utils.GetRoleColor(CustomRoles.Frust),
+            TeamType.Vanity => Utils.GetRoleColor(CustomRoles.Vanity),
             _ => null,
         };
         if (!color.HasValue)

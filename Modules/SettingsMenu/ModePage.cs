@@ -14,7 +14,6 @@ internal static class ModePage
 {
     public static readonly Color TabColor = new(0.5f, 0.85f, 0.75f, 1f);
 
-    private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
     private const float W = 6.3f, H = 4.15f, SideW = 2.1f, ListW = W - SideW - 0.15f;
     private const float Gap = 0.09f, CardH = 1.4f, PicH = 1.03f;
     private static readonly Color SubText = new(0.78f, 0.81f, 0.87f, 1f), Line = new(0.3f, 0.32f, 0.37f, 1f);
@@ -69,7 +68,7 @@ internal static class ModePage
             if (c.name != "CloseButton") c.gameObject.SetActive(false);
         }
         _root = Widget.Node("Tohl_modeselect", m.transform, m.gameObject.layer);
-        _root.transform.localPosition = Center;
+        PageLook.Place(_root, true);
         _root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 5;
         SettingsCover.Add(_root);
         _menu = m.Pointer;

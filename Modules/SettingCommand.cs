@@ -111,7 +111,7 @@ public static class SettingCommand
         return found.Hits.Any(o => TryParseValue(o, words[^1], out _));
     }
 
-    static string[] Words(string[] args)
+    internal static string[] Words(string[] args)
         => args.SelectMany(a => a.Split(new[] { ' ', '　', '\t' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
 
     sealed class Found
@@ -152,7 +152,7 @@ public static class SettingCommand
         {
             if (!Settable(opt)) continue;
             // プレイヤーとモデレーターのコマンドの制限 (親と、コマンドごとの子) はホストだけが変える
-            if (by != null && !by.AmOwner && IsCommandRestriction(opt.Key)) continue;
+            if (by != null && !by.AmOwner && HostOnly(opt.Key)) continue;
             // 親の名前も探す対象に入れる (役職の名前 + 設定の名前で指せるように)
             var path = Path(opt);
             all.Add((opt, path));
@@ -238,7 +238,7 @@ public static class SettingCommand
         var t = raw.TrimEnd('%').TrimEnd('s', '秒', '人', 'x', '倍', '回', '個');
         return float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) && float.IsFinite(f) ? f : null;
     }
-    static bool? OnOff(string raw) => raw switch
+    internal static bool? OnOff(string raw) => raw switch
     {
         "on" or "1" or "true" or "おん" or "有効" or "あり" or "オン" => true,
         "off" or "0" or "false" or "おふ" or "無効" or "なし" or "オフ" => false,
@@ -295,19 +295,21 @@ public static class SettingCommand
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }
 
-    static bool IsCommandRestriction(string key) =>
+    /// <summary>ホストだけが変えられる設定 (人に使わせるコマンドの選び方)</summary>
+    internal static bool HostOnly(string key) =>
         key.StartsWith("RestrictGuestCommands") || key.StartsWith("RestrictCommand.")
-        || key.StartsWith("RestrictModeratorCommands") || key.StartsWith("RestrictModCommand.");
+        || key.StartsWith("RestrictModeratorCommands") || key.StartsWith("RestrictModCommand.")
+        || key.StartsWith("MiniModeratorCommands") || key.StartsWith("MiniModCommand.");
 
     static bool Settable(OptionItem opt)
         => opt is not TextOptionItem and not PresetOptionItem && !opt.IsFixValue && opt.IsShown()
            && (opt.Parent == null || opt.Parent.IsShown());
 
-    static string Plain(string s) => Tags.Replace(s ?? "", "").Trim();
-    static string PlainName(OptionItem opt) => Plain(opt.GetName(disableColor: true));
+    internal static string Plain(string s) => Tags.Replace(s ?? "", "").Trim();
+    internal static string PlainName(OptionItem opt) => Plain(opt.GetName(disableColor: true));
 
     // 「親 > 子」の名前 (見出しは含めない)
-    static string Path(OptionItem opt)
+    internal static string Path(OptionItem opt)
     {
         var names = new List<string>();
         for (var o = opt; o != null; o = o.Parent) names.Add(PlainName(o));
@@ -315,7 +317,7 @@ public static class SettingCommand
         return string.Join(" > ", names);
     }
 
-    static bool TryParseValue(OptionItem opt, string text, out int index)
+    internal static bool TryParseValue(OptionItem opt, string text, out int index)
     {
         index = 0;
         var raw = SettingsSearch.Normalize(text).TrimEnd('%');
@@ -365,7 +367,7 @@ public static class SettingCommand
         return false;
     }
 
-    static string Choices(OptionItem opt) => opt switch
+    internal static string Choices(OptionItem opt) => opt switch
     {
         FloatOptionItem { Rule: SecondsValueRule s } => $"0〜{SecondsValueRule.Top} ({s.Step} 刻み) / ∞",
         IntegerOptionItem { Rule: CountValueRule } => $"0〜{CountValueRule.Top} / ∞",

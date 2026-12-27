@@ -350,7 +350,7 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
                 continue;
             }
             nextHitKillAt = Time.time + HitKillInterval;
-            if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
+            if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
             {
                 // インポスター同士のキルはキルの判定で無効になるので、仲間に当てる設定の時は判定を通さずに死なせる
                 PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Evaporation;
@@ -360,9 +360,6 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
             else CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
             return;
         }
-    }
-    public void OnCheckMurderAsKiller(MurderInfo info)
-    {
     }
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {

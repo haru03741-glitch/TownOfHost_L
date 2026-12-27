@@ -32,7 +32,7 @@ class SetUpRoleTextPatch
         Modules.IntroFx.OnShowRole(__instance);
         _ = new LateTask(() =>
         {
-            CustomRoles role = PlayerControl.LocalPlayer.GetRoleClass()?.DisplayedRole ?? PlayerControl.LocalPlayer.GetCustomRole();
+            CustomRoles role = PlayerControl.LocalPlayer.GetRoleClass()?.DisplayedRole ?? PlayerControl.LocalPlayer.GetScreenRole();
 
             if (!role.IsVanilla())
             {
@@ -146,20 +146,31 @@ class BeginCrewmatePatch
 {
     public static void Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
     {
-        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.GetCustomRole().IsLoneImpostor()
-            || PlayerControl.LocalPlayer.GetCustomRole().IsCCLeaderRoles()
+        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.IsLoneImpostor()
+            || PlayerControl.LocalPlayer.GetScreenRole().IsCCLeaderRoles()
             // GM もニュートラルと同じく自分だけを並べる
-            || PlayerControl.LocalPlayer.GetCustomRole() == CustomRoles.GM)
+            || PlayerControl.LocalPlayer.GetScreenRole() == CustomRoles.GM)
         {
             var soloTeam = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
             soloTeam.Add(PlayerControl.LocalPlayer);
+            // 第三陣営の仲間 (ジャッカルどうしなど) は一緒に並べる
+            Modules.IntroMates.AddTo(soloTeam);
             teamToDisplay = soloTeam;
+        }
+        // ホストの画面の本編の役職は仲間の分がまだ届いていないことがあり、インポスターの仲間が並ばないので、配った役職から並べる
+        else if (AmongUsClient.Instance.AmHost && !SuddenDeath.Active && PlayerControl.LocalPlayer.GetScreenRole().GetCustomRoleTypes() == CustomRoleTypes.Impostor)
+        {
+            var team = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
+            team.Add(PlayerControl.LocalPlayer);
+            foreach (var pc in Main.AllPlayerControls)
+                if (Modules.IntroMates.ImpostorPair(PlayerControl.LocalPlayer, pc)) team.Add(pc);
+            teamToDisplay = team;
         }
     }
 
     public static void Postfix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
     {
-        CustomRoles role = PlayerControl.LocalPlayer.GetCustomRole();
+        CustomRoles role = PlayerControl.LocalPlayer.GetScreenRole();
 
         if (role.GetRoleInfo()?.IntroSound is AudioClip introSound)
         {
@@ -377,7 +388,7 @@ class BeginImpostorPatch
 {
     public static bool Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)
     {
-        if (PlayerControl.LocalPlayer.GetCustomRole().GetRoleInfo()?.IntroAsCrewmate == true)
+        if (PlayerControl.LocalPlayer.GetScreenRole().GetRoleInfo()?.IntroAsCrewmate == true)
         {
             yourTeam = new Il2CppSystem.Collections.Generic.List<PlayerControl>();
             yourTeam.Add(PlayerControl.LocalPlayer);
@@ -390,7 +401,7 @@ class BeginImpostorPatch
             return false;
         }
 
-        var localRole = PlayerControl.LocalPlayer.GetCustomRole();
+        var localRole = PlayerControl.LocalPlayer.GetScreenRole();
         if (localRole.GetCustomRoleTypes() == CustomRoleTypes.Impostor || localRole.IsLoneImpostor())
         {
             BeginCrewmatePatch.Prefix(__instance, ref yourTeam);
@@ -403,7 +414,7 @@ class BeginImpostorPatch
 
     public static void Postfix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> yourTeam)
     {
-        var role = PlayerControl.LocalPlayer.GetCustomRole();
+        var role = PlayerControl.LocalPlayer.GetScreenRole();
         if (role.GetCustomRoleTypes() != CustomRoleTypes.Impostor && !role.IsLoneImpostor())
         {
             BeginCrewmatePatch.Postfix(__instance, ref yourTeam);
@@ -444,7 +455,7 @@ class IntroCutsceneDestroyPatch
                 }, 2f, "FixKillCooldownTask");
             }
 
-            if (PlayerControl.LocalPlayer.GetCustomRole().IsSpectator())
+            if (PlayerControl.LocalPlayer.GetScreenRole().IsSpectator())
             {
                 PlayerControl.LocalPlayer.RpcExile();
                 PlayerState.GetByPlayerId(PlayerControl.LocalPlayer.PlayerId).SetDead(CustomDeathReason.etc);
@@ -478,7 +489,7 @@ class IntroCutsceneDestroyPatch
                     break;
             }
 
-            var roleInfo = PlayerControl.LocalPlayer.GetCustomRole().GetRoleInfo();
+            var roleInfo = PlayerControl.LocalPlayer.GetScreenRole().GetRoleInfo();
             var amDesyncImpostor = roleInfo?.IsDesyncImpostor == true;
             if (amDesyncImpostor)
             {
@@ -497,7 +508,7 @@ class IntroCutsceneDestroyPatch
         }
         else
         {
-            var roleInfo = PlayerControl.LocalPlayer.GetCustomRole().GetRoleInfo();
+            var roleInfo = PlayerControl.LocalPlayer.GetScreenRole().GetRoleInfo();
             var amDesyncImpostor = roleInfo?.IsDesyncImpostor == true;
             if (amDesyncImpostor)
             {

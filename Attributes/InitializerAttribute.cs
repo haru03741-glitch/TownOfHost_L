@@ -21,16 +21,38 @@ public abstract class InitializerAttributeBase : Attribute
     internal static void ScanOnce()
     {
         if (scanned) return;
-        foreach (var type in Assembly.GetExecutingAssembly().GetTypes())
+        Scan(TownOfHostL.Modules.Packs.AllTypes);
+        // 走査が途中で投げた時は、途中まで集めた分で黙って進まないよう、済みの印は最後に付ける
+        scanned = true;
+    }
+
+    /// <summary>後から読んだ役職パックの初期化メソッドを足し、起動の時の分はその場で呼ぶ</summary>
+    internal static void Add(IEnumerable<Type> types)
+    {
+        if (!scanned) return;
+        foreach (var (attribute, method) in Scan(types))
+        {
+            if (attribute is not PluginModuleInitializerAttribute) continue;
+            try { method.Invoke(null, null); }
+            catch (Exception ex) { Logger.Exception(ex.InnerException ?? ex, $"Initializer {method.DeclaringType?.Name}.{method.Name}"); }
+        }
+    }
+
+    private static List<(InitializerAttributeBase attribute, MethodInfo method)> Scan(IEnumerable<Type> types)
+    {
+        var found = new List<(InitializerAttributeBase, MethodInfo)>();
+        foreach (var type in types)
         {
             foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
                 foreach (var attribute in method.GetCustomAttributes<InitializerAttributeBase>(false))
+                {
                     attribute.Bind(method);
+                    found.Add((attribute, method));
+                }
             }
         }
-        // 走査が途中で投げた時は、途中まで集めた分で黙って進まないよう、済みの印は最後に付ける
-        scanned = true;
+        return found;
     }
 }
 
@@ -52,6 +74,7 @@ public abstract class InitializerAttribute<T> : InitializerAttributeBase
     {
         targetMethod = method;
         found.Add(this);
+        allInitializers = null;
     }
 
     private static void FindInitializers()

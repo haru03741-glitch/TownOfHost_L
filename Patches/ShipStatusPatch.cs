@@ -76,7 +76,7 @@ namespace TownOfHostL
     {
         public static bool Prefix(ShipStatus __instance)
         {
-            return ModeCatalog.Current.AllowsDoorSabotage && !Options.DisableSabotageDoors.GetBool();
+            return ModeCatalog.Current.AllowsDoorSabotage && !Options.DisableSabotageDoors.GetBool() && !Modules.DoorSabotageHold.InGrace;
         }
     }
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]

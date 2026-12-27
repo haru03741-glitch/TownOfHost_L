@@ -39,7 +39,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (!ModeCatalog.Current.AllowsSabotage) return false;
         if (FirstTurnMeeting.BeforeFirstMeeting) return false;
         if (IsDisabledType(nextSabotage)) return false;
-        if (Options.DeadImpostorCannotSabotage.GetBool() && !player.IsAlive()) return false;
+        if (Options.DeadImpostorCannotSabotage.GetBool() && !player.IsAlive() && !Roles.Ghost.DemonicSupporter.CanSabotage(player)) return false;
         if (!CustomRoleManager.OnSabotage(player, nextSabotage))
         {
             return false;
@@ -47,7 +47,8 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(player)) return false;
         var roleClass = player.GetRoleClass();
         bool allowed;
-        if (roleClass is IKiller killer)
+        if (Roles.Ghost.DemonicSupporter.CanSabotage(player)) allowed = true;
+        else if (roleClass is IKiller killer)
         {
             if (!killer.CanUseSabotageButton()) return false;
             //その他処理が必要であれば処理
@@ -81,11 +82,12 @@ public static class SabotageSystemTypeUpdateSystemPatch
     }
     public static void Postfix(SabotageSystemType __instance, bool __runOriginal /* Prefixの結果，本体処理が実行されたかどうか */ )
     {
-        if (!__runOriginal || !isCooldownModificationEnabled || !AmongUsClient.Instance.AmHost)
+        var reduction = TownOfHostL.Roles.Madmate.MadWare.RemoveSabotageCooldown;
+        if (!__runOriginal || (!isCooldownModificationEnabled && reduction == 0f) || !AmongUsClient.Instance.AmHost)
         {
             return;
         }
-        __instance.Timer = modifiedCooldownSec;
+        __instance.Timer = UnityEngine.Mathf.Max(0f, (isCooldownModificationEnabled ? modifiedCooldownSec : __instance.Timer) + reduction);
         __instance.IsDirty = true;
     }
 }

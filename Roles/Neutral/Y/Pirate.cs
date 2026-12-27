@@ -44,10 +44,9 @@ public sealed class Pirate : RoleBase, IKiller
         CanMadmateBeGang = OptionCanMadmateBeGang.GetBool();
         CanNeutralBeGang = OptionCanNeutralBeGang.GetBool();
 
-        if (BuffAddonAssignTarget.GetValue() == 0)//Random
+        if (BuffAddonAssignTarget.GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget.GetValue() - 1]))//Random
         {
-            int chance = IRandom.Instance.Next(0, BuffAddonRoles.Length);
-            grantAddonRole = BuffAddonRoles[chance];
+            grantAddonRole = RandomAddon();
             Logger.Info($"ランダム付与属性決定：{grantAddonRole}", "Pirate");
         }
         else
@@ -85,7 +84,14 @@ public sealed class Pirate : RoleBase, IKiller
     private static int TurnNumber;
     public static CustomRoles grantAddonRole = CustomRoles.NotAssigned;
 
-    static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).ToArray();
+    // 選んだ属性は番号で保存されるので、hamo の属性は後ろに足す
+    static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).OrderBy(RoleSet.IsHamoOnly).ToArray();
+    // 今の組の属性からくじで選ぶ。選んだ属性が今の組に無い時も同じ
+    static CustomRoles RandomAddon()
+    {
+        var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
+        return pool[IRandom.Instance.Next(0, pool.Length)];
+    }
     static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.ToString()).ToArray();
     static string[] randArrays = { "Random" };
     static string[] selectStringArray = randArrays.Concat(buffRoleArrays).ToArray();

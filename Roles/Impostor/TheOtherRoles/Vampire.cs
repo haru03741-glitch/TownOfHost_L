@@ -78,6 +78,7 @@ namespace TownOfHostL.Roles.Impostor
             if (!BittenPlayers.ContainsKey(target.PlayerId))
             {
                 lastBiteAt = Time.time;
+                Crewmate.Jizo.NoteKill(killer);
                 killer.SetKillCooldown();
                 BittenPlayers.Add(target.PlayerId, 0f);
                 // プレイヤーがプラットフォームに乗ることを防ぐ

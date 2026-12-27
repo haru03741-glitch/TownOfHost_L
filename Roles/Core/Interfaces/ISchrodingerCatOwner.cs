@@ -22,4 +22,6 @@ public interface ISchrodingerCatOwner
     /// シュレディンガーの猫をキルした際に追加で実行するアクション
     /// </summary>
     public void OnSchrodingerCatKill(SchrodingerCat schrodingerCat) { }
+    /// <summary>化け猫をキルした時に足す処理</summary>
+    public void OnBakeCatKill(BakeCat bakeCat) { }
 }

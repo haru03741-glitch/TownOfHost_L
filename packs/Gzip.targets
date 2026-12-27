@@ -1,0 +1,33 @@
+<Project>
+	<!-- 資料を gzip にして埋める (本体と役職アニメーションパックで使う)。TohlGzipText に入れた文は、元の名前 + ".gz" で埋まる -->
+	<UsingTask TaskName="TohlGzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<OutDir ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.IO" />
+			<Using Namespace="System.IO.Compression" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+Directory.CreateDirectory(OutDir);
+foreach (var f in Files)
+{
+    string src = f.GetMetadata("FullPath");
+    string dst = Path.Combine(OutDir, Path.GetFileName(src) + ".gz");
+    if (File.Exists(dst) && File.GetLastWriteTimeUtc(dst) >= File.GetLastWriteTimeUtc(src)) continue;
+    using (var o = File.Create(dst))
+    using (var gz = new GZipStream(o, (CompressionLevel)3)) // SmallestSize (.NET 6 から)
+    using (var i = File.OpenRead(src))
+        i.CopyTo(gz);
+}
+]]></Code>
+		</Task>
+	</UsingTask>
+	<Target Name="TohlGzipTexts" BeforeTargets="BeforeBuild" Condition="'@(TohlGzipText)' != ''">
+		<TohlGzipFiles Files="@(TohlGzipText)" OutDir="$(IntermediateOutputPath)packed\Files" />
+		<ItemGroup>
+			<_TohlFileGz Include="@(TohlGzipText->'$(IntermediateOutputPath)packed\Files\%(Filename)%(Extension).gz')" />
+			<EmbeddedResource Include="@(_TohlFileGz)" LogicalName="%(_TohlFileGz.Filename)%(_TohlFileGz.Extension)" />
+		</ItemGroup>
+	</Target>
+</Project>

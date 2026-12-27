@@ -130,7 +130,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         string msg;
         if (OptionTakeProgress.GetBool())
         {
-            var took = SlaveDriver.ReplaceTasks(pc, n);
+            var took = ReplaceTasks(pc, n);
             if (took <= 0) return;
             msg = string.Format(GetString("PresentThiefStolenProgress"), took);
         }
@@ -161,7 +161,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         if (!CustomRoleManager.LowerOthers.Contains(f)) CustomRoleManager.LowerOthers.Add(f); // 役職が外れても残す (確かめ用の命令だけで使う。同じ関数なので 2 回は足さない)
         var st = pc.GetPlayerTaskState();
         var before = $"{st.CompletedTasksCount}/{st.AllTasksCount}";
-        var r = take ? SlaveDriver.ReplaceTasks(pc, n) : AddTasks(pc, n);
+        var r = take ? ReplaceTasks(pc, n) : AddTasks(pc, n);
         var msg = string.Format(GetString(take ? "PresentThiefStolenProgress" : "PresentThiefStolenTasks"), r);
         Stolen[pc.PlayerId] = msg;
         Utils.NotifyRoles(SpecifySeer: pc);
@@ -235,5 +235,135 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         if (!isForMeeting || !Is(seer) || !Is(seen) || !Player.IsAlive()) return "";
         if (target != byte.MaxValue) return string.Format(GetString("PresentThiefTarget"), Utils.GetPlayerById(target)?.GetRealName() ?? "?").Color(RoleInfo.RoleColor);
         return usesLeft > 0 ? GetString("PresentThiefVote").Color(RoleInfo.RoleColor) : "";
+    }
+
+    /// <summary>済んだタスクを最大 num 個、同じ種類 (共通・ロング・ショート) の新しいタスクに戻す。戻した数を返す</summary>
+
+    private static int ReplaceTasks(PlayerControl pc, int num)
+
+    {
+
+        var ship = ShipStatus.Instance;
+
+        if (ship == null) return 0;
+
+        var tasks = pc.Data.Tasks.ToArray();
+
+        var types = tasks.Select(t => t.TypeId).ToList();
+
+        var replaced = new HashSet<uint>();
+
+
+
+        foreach (var task in tasks.OrderBy(_ => IRandom.Instance.Next(int.MaxValue)))
+
+        {
+
+            if (replaced.Count >= num) break;
+
+            if (!task.Complete) continue;
+
+
+
+            NormalPlayerTask[] pool;
+
+            if (ship.CommonTasks.Any(t => t.Index == task.TypeId)) pool = ship.CommonTasks;
+
+            else if (ship.LongTasks.Any(t => t.Index == task.TypeId)) pool = ship.LongTasks;
+
+            else if (ship.ShortTasks.Any(t => t.Index == task.TypeId)) pool = ship.ShortTasks;
+
+            else continue;
+
+            if (pool.Length == 0) continue;
+
+
+
+            var candidates = pool.Where(t => !types.Contains((byte)t.Index)).ToArray();
+
+            if (candidates.Length == 0) candidates = pool;
+
+            var newType = (byte)candidates[IRandom.Instance.Next(candidates.Length)].Index;
+
+
+
+            types[tasks.ToList().IndexOf(task)] = newType;
+
+            replaced.Add(task.Id);
+
+        }
+
+        if (replaced.Count == 0) return 0;
+
+
+
+        // 残すべき済みタスク (配り直すと全部未完了になるので、後で済みに戻す)
+
+        var keepCompleted = tasks
+
+            .Select((t, i) => (t, i))
+
+            .Where(x => x.t.Complete && !replaced.Contains(x.t.Id))
+
+            .Select(x => (uint)x.i)
+
+            .ToArray();
+
+
+
+        var state = pc.GetPlayerTaskState();
+
+        state.CompletedTasksCount = Mathf.Max(0, state.CompletedTasksCount - replaced.Count);
+
+
+
+        RpcSetTasksPatch.SkipPatch = true;
+
+        try { pc.Data.RpcSetTasks(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(types.ToArray())); }
+
+        finally { RpcSetTasksPatch.SkipPatch = false; }
+
+
+
+        // 配り直した後、残す済みタスクを済みに戻す (数えはしない)
+
+        _ = new LateTask(() =>
+
+        {
+
+            if (pc == null || pc.Data == null) return;
+
+            PlayerControlCompleteTaskPatch.Silent = true;
+
+            try
+
+            {
+
+                foreach (var idx in keepCompleted)
+
+                {
+
+                    var info = pc.Data.FindTaskById(idx);
+
+                    if (info != null && !info.Complete) pc.RpcCompleteTask(idx);
+
+                }
+
+            }
+
+            finally { PlayerControlCompleteTaskPatch.Silent = false; }
+
+            GameData.Instance.RecomputeTaskCounts();
+
+            Utils.NotifyRoles();
+
+        }, 1f, "PresentThief.ReCompleteTasks");
+
+
+
+        Logger.Info($"{pc.GetNameWithRole()}: {replaced.Count} 個のタスクを戻した", "PresentThief");
+
+        return replaced.Count;
+
     }
 }

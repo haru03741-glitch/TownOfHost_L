@@ -25,6 +25,17 @@ public static class RoleShare
         return true;
     }
 
+    /// <summary>役職の説明を全員へ送れるか (ホストだけ。ロビーでも試合中でも)</summary>
+    public static bool CanAll => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && PlayerControl.LocalPlayer != null && !GameStates.IsFreePlay;
+
+    /// <summary>役職辞典の「全員に見せる」。チャットの /h r 役職名 と同じ物を全員へ送る</summary>
+    public static bool ToAll(CustomRoles role)
+    {
+        if (!CanAll || role == CustomRoles.NotAssigned || Time.realtimeSinceStartup < nextAt) return false;
+        Post(role);
+        return true;
+    }
+
     /// <summary>
     /// 設定画面の役職のカードの「?」を右クリックした時: ホストは部屋の全員へ (ロビーでも試合中でも)、ホストでない時は自分にだけ出す。
     /// 連打でチャットが流れないよう、Send と同じ間をあける

@@ -69,6 +69,7 @@ public static partial class Camouflage
                 // バニラのペットバグの対応
                 if (!IsCamouflage) PetAbility.RemovePet(pc);
             }
+            if (!IsCamouflage) Roles.Core.PortedRole.RefreshColors();
             Utils.NotifyRoles(NoCache: true);
         }
     }

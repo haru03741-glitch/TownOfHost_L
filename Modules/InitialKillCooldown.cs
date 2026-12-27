@@ -12,6 +12,8 @@ namespace TownOfHostL.Modules;
 public static class InitialKillCooldown
 {
     private static readonly Dictionary<CustomRoles, OptionItem> OptionOf = new();
+    /// <summary>設定を作り直す前に、前の設定を忘れる</summary>
+    public static void Forget() => OptionOf.Clear();
 
     public static void CreateOption(SimpleRoleInfo info)
     {

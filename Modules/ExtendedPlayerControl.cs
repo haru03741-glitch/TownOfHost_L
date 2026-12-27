@@ -18,10 +18,11 @@ using AmongUs.Data;
 
 using TownOfHostL.Core;
 using TownOfHostL.Core.Modes;
+using TownOfHostL.Roles.AddOns.Hamo;
 
 namespace TownOfHostL;
 
-static partial class ExtendedPlayerControl
+public static partial class ExtendedPlayerControl
 {
     public static void RpcSetCustomRole(this PlayerControl player, CustomRoles role)
     {
@@ -44,6 +45,8 @@ static partial class ExtendedPlayerControl
         {
             if (role < CustomRoles.StartAddon)
             {
+                // 役職が変われば、忘れていた前の役職は関係なくなる
+                HamoAddOns.Amnesia.Clear(player.PlayerId);
                 var roleClass = player.GetRoleClass();
                 if (roleClass != null)
                 {
@@ -620,6 +623,7 @@ static partial class ExtendedPlayerControl
     {
         if (!pc.IsAlive() || pc.Data.Role.Role == RoleTypes.GuardianAngel) return false;
         if (pc.GetCustomRole().IsCCLeaderRoles()) return true;
+        if (HamoAddOns.NoKill(pc)) return false;
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseKillButton();
 
@@ -638,15 +642,16 @@ static partial class ExtendedPlayerControl
         if (pc.GetCustomRole().IsCCLeaderRoles()) return !CatchCat.Option.LeaderIgnoreVent.GetBool();
 
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseImpostorVentButton();
-        if (roleCanUse == true && TownOfHostL.Roles.AddOns.Common.Minimum.BlocksVent(pc)) return false;
-        return roleCanUse ?? false;
+        if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksVent(pc) || HamoAddOns.NoVent(pc))) return false;
+        return roleCanUse ?? HamoAddOns.ForgetfulImpostor(pc);
     }
     public static bool CanUseSabotageButton(this PlayerControl pc)
     {
+        if (TownOfHostL.Roles.Ghost.DemonicSupporter.CanSabotage(pc)) return true;
         var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseSabotageButton();
-        if (roleCanUse == true && TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(pc)) return false;
+        if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(pc) || HamoAddOns.NoSabotage(pc))) return false;
 
-        return roleCanUse ?? false;
+        return roleCanUse ?? HamoAddOns.ForgetfulImpostor(pc);
     }
     public static void ResetKillCooldown(this PlayerControl player)
     {
@@ -661,6 +666,7 @@ static partial class ExtendedPlayerControl
         TownOfHostL.Roles.Madmate.MadBanana.AdjustKillCooldown(player);
         TownOfHostL.Roles.Madmate.MadContractor.AdjustKillCooldown(player);
         TownOfHostL.Roles.Impostor.Sacrificer.AdjustKillCooldown(player);
+        HamoAddOns.AdjustKillCooldown(player);
         TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);
 
@@ -761,6 +767,8 @@ static partial class ExtendedPlayerControl
             // ほかの役職の SetRole (時間切れで幽霊から戻ったなど) が落ち着く前も待つ (通報の経路は Revive が預かる)
             // (ほかの役職が SetRole を出し続けても会議が来なくならないよう、待つのは 8 回まで)
             if (Revive.IsSettling && noCheckMeetingSettleWaits < 8) hold = true;
+            // 暗転対策で客の画面に足した見えない人数は、会議の前に消す
+            if (Modules.Net.HeadcountFiller.FlushForMeeting()) hold = true;
             // 会議明けの暗転対策の戻しが終わるまでも待つ (通報の経路は Revive が預かる。この間に開くと、戻しの予約が次の会議の中で走る)
             if (Revive.InAfterMeetingWindow && noCheckMeetingSettleWaits < 8) hold = true;
             // 誰かの画面で、画面の戻しの見えない会議を閉じた後の演出が走っている間も待つ (その途中の客に会議が届くと、会議の画面に入れない)
@@ -819,7 +827,7 @@ static partial class ExtendedPlayerControl
         return rangePlayers;
     }
     public static bool IsNeutralKiller(this PlayerControl player)
-        => player.GetCustomRole().IsNeutralKiller();
+        => (player.GetRoleClass() as Roles.Core.PortedRole)?.KillsAsNeutral ?? player.GetCustomRole().IsNeutralKiller();
     public static bool IsCrewKiller(this PlayerControl player)
         => player.GetCustomRole().IsCrewKiller();
     public static bool IsCountedNeutralKiller(this PlayerControl player)
@@ -833,24 +841,26 @@ static partial class ExtendedPlayerControl
         {
             return false;
         }
-        if (EvilIgnition.CanBombTarget() &&
-            PlayerState.GetByPlayerId(seen.PlayerId).DeathReason == CustomDeathReason.IgnitionBombed)
-        {
-            return true;
-        }
         if (GmOptions.IsGM(seer)) return GmOptions.Get(GmOptions.CanSeeDeathReason);
         if (!seer.IsAlive() && Options.GhostCanSeeDeathReason.GetBool())
         {
             return true;
         }
 
+        if (EvilIgnition.CanBombTarget() &&
+            PlayerState.GetByPlayerId(seen.PlayerId).DeathReason == CustomDeathReason.IgnitionBombed)
+        {
+            return true;
+        }
         // 属性などの印は、役職ごとの条件より先に見る
-        if (PlayerTraits.SeesDeathReason(seer)) return true;
+        if (PlayerTraits.SeesDeathReason(seer) || TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Medicalrecord.Has(seen)) return true;
         return seer.GetRoleClass() is IDeathReasonSeeable deathReasonSeeable && deathReasonSeeable.CheckSeeDeathReason(seen);
     }
     public static string GetRoleInfo(this PlayerControl player, bool InfoLong = false)
     {
-        var role = player.GetCustomRole().VanillaRoleConversion();
+        // ほかの役職だと思い込んでいる間は、説明もその役職の物にする (正体の説明では気付いてしまう)
+        var believed = player.GetRoleClass()?.DisplayedRole;
+        var role = (believed ?? player.GetCustomRole()).VanillaRoleConversion();
         var text = role.ToString();
 
         if (role.IsVanilla())
@@ -862,7 +872,7 @@ static partial class ExtendedPlayerControl
             return "\n" + GetString(role is CustomRoles.Crewmate or CustomRoles.Impostor ? $"{text}Blurb" : $"{text}BlurbLong");
         }
 
-        text = player.GetRoleClass()?.GetRoleKey(InfoLong) ?? text;
+        if (believed == null) text = player.GetRoleClass()?.GetRoleKey(InfoLong) ?? text;
         var info = GetString($"{text}{(InfoLong ? "InfoLong" : "Info")}");
         return InfoLong && SaruWarningOption.ShouldWarn(role) ? $"{info}\n<color=#ff3333>{GetString("SaruWarningText")}</color>" : info;
     }
@@ -911,6 +921,7 @@ static partial class ExtendedPlayerControl
         if (State == null) return;
         if (State.RealKiller.Item1 != DateTime.MinValue && NotOverRide) return; //既に値がある場合上書きしない
         byte killerId = killer == null ? byte.MaxValue : killer.PlayerId;
+        if (AmongUsClient.Instance.AmHost && target.IsAlive()) State.KillRoom = target.GetShipRoomName();
         RPC.SetRealKiller(target.PlayerId, killerId);
     }
     public static PlayerControl GetRealKiller(this PlayerControl target)

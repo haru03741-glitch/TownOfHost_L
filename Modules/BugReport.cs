@@ -78,10 +78,11 @@ public static class BugReport
 
         // /req は要望 (ログを付けない)。/bug・/report はバグ (ログを自動で付ける)
         bool isBug = !c.Arg(0).Equals("/req", StringComparison.OrdinalIgnoreCase) && !c.Arg(0).Equals("req", StringComparison.OrdinalIgnoreCase);
-        var name = Submit(c.Player, text, Array.Empty<string>(), isBug);
+        var pack = Packs.GuessFor(c.Player, text);
+        var name = Submit(c.Player, text, Array.Empty<string>(), isBug, pack: pack);
         // 開発者の鯖が断った時は、後から理由を返す
         NoticeRelayFailure(LastRelay, Reply);
-        Reply(Say("Report.Thanks") + (SendsToDeveloper ? "\n" + Say("Report.DevNote") : ""));
+        Reply(Say("Report.Thanks") + (SendsToDeveloper ? "\n" + Say("Report.DevNote") + (PackShop.ReportsToMaker(pack) ? "\n" + string.Format(Say("Report.PackDm"), PackShop.NameOf(pack)) : "") : ""));
         // ホストへは、誰から何が届いたかを知らせる
         if (!host) HostNote.Post(string.Format(GetString("Report.ToHost"), name, text));
     }
@@ -96,7 +97,7 @@ public static class BugReport
         }, 1f, "");
     }
 
-    static string Submit(PlayerControl pc, string text, IReadOnlyList<string> files, bool isBug, string fcOverride = null)
+    static string Submit(PlayerControl pc, string text, IReadOnlyList<string> files, bool isBug, string fcOverride = null, string pack = "")
     {
         var name = pc?.GetPlainName() ?? "?";
         var fc = string.IsNullOrEmpty(fcOverride) ? FriendCodeOf(pc) : fcOverride;
@@ -155,7 +156,7 @@ public static class BugReport
         // ほかの人の報告には、ホストが断っていなければホストのログを付けて送る
         bool own = pc == null || pc == PlayerControl.LocalPlayer;
         if (!own && !SendsHostLog) saved.RemoveAll(f => Path.GetFileName(f).Equals("log.zip", StringComparison.OrdinalIgnoreCase));
-        LastRelay = SendToDeveloper(pc, name, fc, text, saved, isBug);
+        LastRelay = SendToDeveloper(pc, name, fc, text, saved, isBug, pack: pack);
         return name;
     }
 
@@ -224,7 +225,7 @@ public static class BugReport
             if (!string.IsNullOrEmpty(GameLog.LastText)) AddText("gamelog.txt", GameLog.LastText);
             // 暗転・アンチチート・キックなどの出来事の控え
             AddText("incidents.txt", Incidents.RecentText());
-            AddText("info.txt", $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit})\nAmong Us {UnityEngine.Application.version}\n{DateTime.Now:yyyy-MM-dd HH:mm:ss}\n");
+            AddText("info.txt", $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit})\nAmong Us {UnityEngine.Application.version}\n使用パック: {Packs.Summary()}\n{DateTime.Now:yyyy-MM-dd HH:mm:ss}\n");
             return zipPath;
         }
         catch (Exception ex)
@@ -294,7 +295,7 @@ public static class BugReport
     public static Task<string> SendTroll(PlayerControl pc, string text)
         => SendToDeveloper(pc, pc?.GetPlainName() ?? "?", FriendCodeOf(pc), text, Array.Empty<string>(), false, "troll");
 
-    static Task<string> SendToDeveloper(PlayerControl pc, string name, string fc, string text, IReadOnlyList<string> saved, bool isBug, string type = null)
+    static Task<string> SendToDeveloper(PlayerControl pc, string name, string fc, string text, IReadOnlyList<string> saved, bool isBug, string type = null, string pack = "")
     {
         if (string.IsNullOrEmpty(DevRelayUrl) || fc.Length == 0) return null;
         bool fromSelf = pc != null && pc == PlayerControl.LocalPlayer;
@@ -311,6 +312,9 @@ public static class BugReport
             ["situation"] = Situation(pc),
             ["version"] = Main.PluginVersion,
             ["commit"] = ThisAssembly.Git.Commit,
+            ["packs"] = Packs.Summary(),
+            // ほかの人のパックのバグなら、そのパック (鯖が製作者の DM へも届ける)
+            ["pack"] = pack ?? "",
             ["gameVersion"] = GameVersion,
             ["platform"] = Platform,
             // 報告の言語: 文が日本語か英語かで決める (決まらない時はゲームの言語)。Discord の投稿に「日本語」「English」のタグが付く
@@ -335,7 +339,7 @@ public static class BugReport
             {
                 using var form = new System.Net.Http.MultipartFormDataContent { { new System.Net.Http.StringContent(payload, Encoding.UTF8), "payload" } };
                 foreach (var f in upload) form.Add(new System.Net.Http.ByteArrayContent(File.ReadAllBytes(f)), "files", Path.GetFileName(f));
-                using var res = await relayHttp.PostAsync(DevRelayUrl.TrimEnd('/') + "/report", form);
+                using var res = await relayHttp.PostAsync(RelayUrl + "/report", form);
                 var body = await res.Content.ReadAsStringAsync();
                 if (res.IsSuccessStatusCode)
                 {
@@ -388,7 +392,7 @@ public static class BugReport
         }
     }
 
-    static string Versions => $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit}) / Among Us {GameVersion}{(Platform.Length > 0 ? $" {Platform}" : "")}";
+    static string Versions => $"TOHL {Main.PluginVersion} ({ThisAssembly.Git.Commit}) / Among Us {GameVersion}{(Platform.Length > 0 ? $" {Platform}" : "")} / 使用パック: {Packs.Summary()}";
 
     public static string RelayMessage(string error) => error switch
     {
@@ -478,7 +482,7 @@ public static class BugReport
     /// 窓で書いた報告を送る。ホスト (または 1 人で遊んでいる時) はこの PC に残して Webhook・開発者へ。
     /// 客は自分のログを付けて開発者へ直接送る (中継が無い時は、文だけをチャットの /bug でホストへ送る)
     /// </summary>
-    public static bool SendFromWindow(string text, IReadOnlyList<string> files, bool isBug, out string message, out Task<string> relay)
+    public static bool SendFromWindow(string text, IReadOnlyList<string> files, bool isBug, string pack, out string message, out Task<string> relay)
     {
         relay = null;
         if (text.Length > MaxLengthForm) text = text[..MaxLengthForm];
@@ -492,7 +496,7 @@ public static class BugReport
         try
         {
             LastRelay = null;
-            Submit(PlayerControl.LocalPlayer, text, files, isBug, fc);
+            Submit(PlayerControl.LocalPlayer, text, files, isBug, fc, pack);
             relay = LastRelay;
             if (AmHostOrAlone)
                 message = SendsToDeveloper ? GetString("Report.SentDev") : DiscordWebhook.HasUrl ? GetString("Report.SentWebhook") : GetString("Report.Saved");

@@ -665,7 +665,7 @@ public static class ClientBodySync
             sent++;
             Logger.Info($"{pc.PlayerId} の画面の死体を合わせ直しました ({(dead ? $"死者・{RoleView.Ghost(pc, pc)}" : role.ToString())}・能力のクール {ability:0.0}・残す死体 {keep.Count}・位置 {snaps}・{length} バイト)", Tag);
         }
-        if (sent == 0) Logger.Info("死体の合わせ直しは、送れる客がいなかったので次へ回します", Tag);
+        if (sent == 0) Logger.Info("死体の合わせ直しは、送れるプレイヤーがいなかったので次へ回します", Tag);
         else SendSeatFix(synced);
         return sent;
     }

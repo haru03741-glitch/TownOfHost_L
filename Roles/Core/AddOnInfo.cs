@@ -12,6 +12,8 @@ public enum AddOnGroup
     Neutral,
     Buff,
     Debuff,
+    /// <summary>死んだ人に付く役職 (Roles/Ghost)</summary>
+    Ghost,
 }
 
 /// <summary>
@@ -79,7 +81,7 @@ public sealed class AddOnInfo
         {
             AddOnGroup.Buff => RoleFlags.BuffAddOn,
             AddOnGroup.Debuff => RoleFlags.DebuffAddOn,
-            AddOnGroup.Impostor or AddOnGroup.Crewmate or AddOnGroup.Neutral => RoleFlags.OtherAddOn,
+            AddOnGroup.Impostor or AddOnGroup.Crewmate or AddOnGroup.Neutral or AddOnGroup.Ghost => RoleFlags.OtherAddOn,
             _ => RoleFlags.None,
         };
     }

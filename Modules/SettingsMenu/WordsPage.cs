@@ -14,8 +14,8 @@ internal static class WordsPage
 {
     public static readonly Color TabColor = new(1f, 0.72f, 0.42f);
 
-    private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
-    private const float W = 6.3f, H = 4.15f, Inner = W - 0.2f, ListW = Inner - 0.1f;
+    private static float H => PageLook.H;
+    private const float W = 6.3f, Inner = W - 0.2f, ListW = Inner - 0.1f;
     private const float TabH = 0.4f, BarH = 0.4f, Pad = 0.1f, StatusH = 0.28f, RowH = 0.5f;
     private const int MaxRows = 40;
     private static readonly Color SubText = new(0.78f, 0.8f, 0.86f, 1f), Gold = new(1f, 0.82f, 0.2f, 1f), Dim = new(0.42f, 0.42f, 0.45f, 1f);
@@ -54,7 +54,7 @@ internal static class WordsPage
             if (c.name != "CloseButton") c.gameObject.SetActive(false);
         }
         _root = Widget.Node("Tohl_wordspage", m.transform, m.gameObject.layer);
-        _root.transform.localPosition = Center;
+        PageLook.Place(_root);
         _root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 5;
         SettingsCover.Add(_root);
         _menu = m.Pointer;
@@ -156,12 +156,12 @@ internal static class WordsPage
         const float editW = 0.85f, backW = 0.95f;
         bool changed = refused != null || Translator.IsChanged(key, LangOf(key)), role = RoleOf(key) == key;
         var row = new Layers(ListW, RowH);
-        row.Add(new Box(null) { Size = new Vector2(ListW, RowH), Color = refused != null ? Red : changed ? Gold : Dim, Fill = changed ? new Color(0.16f, 0.13f, 0.04f) : Color.black }, 0f, 0f);
+        row.Add(new Box(null) { Size = new Vector2(ListW, RowH), Color = refused != null ? Red : changed ? Gold : Dim, Fill = PageLook.Row(changed ? new Color(0.16f, 0.13f, 0.04f) : Color.black, refused != null ? Red : changed ? Gold : default) }, 0f, 0f);
         float textW = ListW - editW - (changed ? backW + 0.08f : 0f) - 0.35f;
         string sub = refused ?? (role ? (changed ? string.Format(Tr("WordsPage.Was"), OneLine(Translator.Original(key, LangOf(key)), 30)) : OneLine(Translator.GetString(key + "Info", Translator.EditLang), 40)) : RoleOf(key) == null ? key : OneLine(Translator.GetString(key, LangOf(key)), 60));
         var parts = new Stack(true, new Stack(false,
-            new Label(OneLine(Title(key), 40), 1.45f) { Bold = true, NoWrap = true, Width = textW, MinFontSize = 0.85f },
-            new Label(sub, 1.1f) { Color = refused != null ? Red : SubText, NoWrap = true, Width = textW, MinFontSize = 0.7f }) { Gap = 0f, Width = textW, Align = Align.Start }) { Gap = 0.08f };
+            new Label(OneLine(Title(key), 40), 1.45f) { Color = PageLook.Ink(Color.white), Plain = PageLook.On, Bold = true, NoWrap = true, Width = textW, MinFontSize = 0.85f },
+            new Label(sub, 1.1f) { Color = refused != null && !PageLook.On ? Red : PageLook.SubInk(SubText), Plain = PageLook.On, NoWrap = true, Width = textW, MinFontSize = 0.7f }) { Gap = 0f, Width = textW, Align = Align.Start }) { Gap = 0.08f };
         if (changed) parts.Add(Btn(Tr("WordsPage.Back"), backW, 0.36f, Blue, () => Save(key, null)));
         parts.Add(Btn(Tr("WordsPage.Edit"), editW, 0.36f, Green, () => { _editing = key; _text = refused != null ? Translator.Original(key, LangOf(key)) : Translator.GetString(key, LangOf(key)); _status = ""; }));
         row.Add(parts, 0.12f, 0.06f);
@@ -176,10 +176,10 @@ internal static class WordsPage
         bool longText = original.Length > 40 || original.Contains('\n');
         var page = new Stack(false, new Label(OneLine(Title(key), 40), 1.9f) { Bold = true, NoWrap = true, Color = TabColor, Width = Inner, MinFontSize = 1f }) { Gap = Pad, Width = W, Align = Align.Start };
         page.Add(new Label(Tr("WordsPage.OriginalText"), 1.15f) { Color = SubText, Width = Inner });
-        float oldH = longText ? 0.95f : 0.32f;
+        float oldH = longText ? PageLook.On ? 0.7f : 0.95f : 0.32f;
         page.Add(new ScrollView(new Vector2(Inner, oldH), new Label(original.Replace("<", "<\u200b"), 1.25f) { Width = Inner - 0.25f, MaxLines = 60 }) { Tag = "wordsold" });
         page.Add(new Label(Tr("WordsPage.NewText"), 1.15f) { Color = SubText, Width = Inner });
-        page.Add(new TextField(new Vector2(Inner, longText ? 1.1f : BarH), _text, "") { MaxLength = 1500, Multiline = longText, FontSize = 1.3f, OnChange = s => _text = s ?? "", OnSubmit = () => Act(() => Save(key, _text)), OnCancel = TextField.Blur });
+        page.Add(new TextField(new Vector2(Inner, longText ? PageLook.On ? 0.85f : 1.1f : BarH), _text, "") { MaxLength = 1500, Multiline = longText, FontSize = 1.3f, OnChange = s => _text = s ?? "", OnSubmit = () => Act(() => Save(key, _text)), OnCancel = TextField.Blur });
         string note = _status.Length > 0 ? _status : slots.Length > 0 ? string.Format(Tr("WordsPage.KeepSlots"), slots) : Tr("WordsPage.Tip");
         page.Add(new Label(note, 1.25f) { Color = _status.Length > 0 && _bad ? Red : Gold, Width = Inner, MaxLines = 2, MinFontSize = 0.85f });
         float bw = (Inner - 0.2f) / 3f;
@@ -221,7 +221,7 @@ internal static class WordsPage
             Size = new Vector2(w, h),
             Padding = new Vector2(0.05f, 0.02f),
             Color = c,
-            Fill = fill,
+            Fill = fill ?? PageLook.Fill(c),
         };
 
     private static void Act(Action act)

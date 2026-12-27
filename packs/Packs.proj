@@ -1,0 +1,7 @@
+<Project DefaultTargets="Build">
+	<!-- 本体と役職パックを全部作る: dotnet build packs/Packs.proj -c Release。出来た物は bin/packs/<構成>/ -->
+	<PropertyGroup><Configuration Condition="'$(Configuration)' == ''">Debug</Configuration></PropertyGroup>
+	<ItemGroup><P Include="$(MSBuildThisFileDirectory)L\L.csproj;$(MSBuildThisFileDirectory)HM\HM.csproj;$(MSBuildThisFileDirectory)UIHM\UIHM.csproj;$(MSBuildThisFileDirectory)UIK\UIK.csproj;$(MSBuildThisFileDirectory)ANIM\ANIM.csproj" /></ItemGroup>
+	<Target Name="Restore"><MSBuild Projects="@(P)" Targets="Restore" Properties="Configuration=$(Configuration);R=1" /></Target>
+	<Target Name="Build"><MSBuild Projects="@(P)" Targets="Build" Properties="Configuration=$(Configuration)" BuildInParallel="true" /></Target>
+</Project>

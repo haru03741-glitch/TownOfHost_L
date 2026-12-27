@@ -115,6 +115,10 @@ public static class WelcomeMessage
         text = Replace(text, "host", (PlayerControl.LocalPlayer?.GetPlainName() ?? "").RemoveHtmlTags());
         // 文に {title} が無くても、二つ名を持っていれば一言足す
         if (!wroteTitle && title != null) text += "\n" + string.Format(GetString("Welcome.TitleLine"), title);
+        var addon = Addons.LobbyText();
+        if (addon.Length > 0) text += "\n\n" + addon;
+        // 手元の版で遊んでいる時は、運営の文でも決まりの文でも最初に知らせる
+        if (Main.IsPrivateBuild) text = GetString("Welcome.PrivateBuild") + "\n" + text.Trim();
         // フレンドコードを使うことのお知らせ (運営の文でも決まりの文でも、いつも最後に付ける)
         text = text.Trim() + "\n\n" + GetString("Welcome.FriendCodeNotice");
         return text.Trim();

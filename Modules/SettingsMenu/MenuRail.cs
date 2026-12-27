@@ -157,7 +157,16 @@ internal static class MenuHints
         _root.transform.localPosition = center;
         _root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 5;
         SettingsCover.Add(_root);
-        _screen = new UiScreen(_root.transform) { MaxWidth = 9f, BaseOrder = 1 };
+        _screen = new UiScreen(_root.transform) { MaxWidth = 7f, BaseOrder = 1 };
+    }
+
+    // 右は画面を替えるボタン (MenuStyle.CreateSwitch) の場所なので、長い文は縮めてその手前に収める
+    private const float Room = 4.2f;
+    private static void Put(Widget w)
+    {
+        _screen.Set(w);
+        float s = Mathf.Min(1f, Room / Mathf.Max(_screen.LastSize.x, 0.1f));
+        _root.transform.localScale = new Vector3(s, s, 1f);
     }
 
     public static void Forget()
@@ -169,6 +178,14 @@ internal static class MenuHints
         _shown = null;
     }
 
+    // その場の短い知らせ (次に頁を替えるまで)
+    public static void Say(string text)
+    {
+        if (_screen == null || !_screen.Alive || string.IsNullOrEmpty(text)) return;
+        _shown = "";
+        Put(new Plate(new Label(text, 1.4f) { Bold = true, TextAlign = TextAlignmentOptions.Center }) { Padding = new Vector2(0.2f, 0.06f), Radius = 0.14f, Color = new Color(0.03f, 0.035f, 0.05f, 0.92f) });
+    }
+
     // key = 案内の文の訳のキー (「|」で区切って並べる)
     public static void Show(string key)
     {
@@ -178,6 +195,6 @@ internal static class MenuHints
         var row = new Stack(true) { Gap = 0.3f };
         foreach (var part in Translator.GetString(key).Split('|'))
             row.Add(new Stack(true, VanillaArt.Icon(VanillaArt.Mouse, 0.22f, new Color(0.85f, 0.88f, 0.94f)), new Label(part.Trim(), 1.3f) { NoWrap = true, Color = new Color(0.9f, 0.92f, 0.96f) }) { Gap = 0.06f });
-        _screen.Set(new Plate(row) { Padding = new Vector2(0.2f, 0.06f), Radius = 0.14f, Color = new Color(0.03f, 0.035f, 0.05f, 0.88f) });
+        Put(new Plate(row) { Padding = new Vector2(0.2f, 0.06f), Radius = 0.14f, Color = new Color(0.03f, 0.035f, 0.05f, 0.88f) });
     }
 }

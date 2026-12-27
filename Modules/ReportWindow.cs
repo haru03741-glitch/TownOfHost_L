@@ -76,6 +76,9 @@ public class ReportWindow : MonoBehaviour
     static int cursor;
     static bool selAll;
     static bool isBug = true;
+    // どのパックのバグか。選ぶまでは、文と自分の役職から決める ("" = TOH-L)
+    static string packPick;
+    static string PackNow() => !BugReport.SendsToDeveloper ? "" : packPick is { Length: > 0 } && !Packs.IsLoaded(packPick) ? "" : packPick ?? Packs.GuessFor(PlayerControl.LocalPlayer, text);
     static readonly List<string> files = new();
     static readonly List<(string text, int cursor)> undo = new();
     static float lastUndoAt;
@@ -340,7 +343,7 @@ public class ReportWindow : MonoBehaviour
         if (!CanSend) { Snack(GetString("Report.WinEmpty"), true); return; }
         if (BugReport.LocalFriendCode().Length == 0) { Snack(GetString("Report.NoFriendCode"), true); return; }
         if (relaying != null) return;
-        if (BugReport.SendFromWindow(text.Trim(), files.ToArray(), isBug, out var message, out var relay))
+        if (BugReport.SendFromWindow(text.Trim(), files.ToArray(), isBug, PackNow(), out var message, out var relay))
         {
             // 開発者へ送る時は、中継の返事 (1 日の回数の上限など) を待ってから閉じる
             if (relay != null) { relaying = relay; relayMessage = message; Snack(GetString("Report.Sending")); return; }
@@ -766,6 +769,43 @@ public class ReportWindow : MonoBehaviour
         }
         GUI.Label(new Rect(cx + 8f * S, y, wx + ww - pad - cx - 8f * S, chipH), isBug ? GetString("Report.WinLog") : "", sLabelSmall);
         y += chipH + 30f * S;
+
+        // ほかの人のパックを入れている時だけ: どのパックの事か
+        var extras = BugReport.SendsToDeveloper ? Packs.Extras.Where(p => !p.Test && Packs.IsLoaded(p.Id)).Select(p => p.Id).ToArray() : Array.Empty<string>();
+        if (extras.Length > 0)
+        {
+            y -= 16f * S;
+            var now = PackNow();
+            var question = GetString("Report.PackAsk");
+            GUI.Label(new Rect(x0, y, cw, chipH), question, sLabelSmall);
+            cx = x0 + Width(sLabelSmall, question) + 16f * S;
+            int rows = 1;
+            foreach (var id in extras.Prepend(""))
+            {
+                var on = now == id;
+                var label = (on ? "✓  " : "") + (id.Length == 0 ? "TOH-L" : PackShop.NameOf(id));
+                var w = Mathf.Min(Width(sChip, label) + 40f * S, cw);
+                if (cx + w > x0 + cw)
+                {
+                    if (++rows > 3) break;
+                    cx = x0;
+                    y += chipH + 8f * S;
+                }
+                var r = new Rect(cx, y, w, chipH);
+                if (on) Fill(r, Hover(r) ? Hex(0x41506a) : cChipOn, chipH / 2f);
+                else Outline(r, cLine, Hover(r) ? cHover : cBg, chipH / 2f, Mathf.Max(1f, S));
+                var st = sChip;
+                var old = st.normal.textColor;
+                st.normal.textColor = on ? Hex(0xd2e3fc) : cText;
+                GUI.Label(r, label, st);
+                st.normal.textColor = old;
+                if (Click(r)) packPick = id;
+                cx = r.xMax + 12f * S;
+            }
+            y += chipH + 4f * S;
+            if (PackShop.ReportsToMaker(now)) GUI.Label(new Rect(x0, y, cw, 28f * S), string.Format(GetString("Report.PackDm"), PackShop.NameOf(now)), sLabelSmall);
+            y += 28f * S + 18f * S;
+        }
 
         var footH = 52f * S;
         var footY = wy + wh - pad * 0.8f - footH;

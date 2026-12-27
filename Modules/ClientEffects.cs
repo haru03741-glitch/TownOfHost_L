@@ -12,7 +12,7 @@ namespace TownOfHostL.Modules;
 public static class ClientEffects
 {
     // 送る演出の種類。番号は送る中身の形と結び付くので、並べ替えずに後ろへ足す
-    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash }
+    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash, GuessSight }
     // 番号は音の乱数の種に使うので、詰めずに残す (0 と 1 は使っていない)
     public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank, HadouHoFire }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
@@ -68,6 +68,9 @@ public static class ClientEffects
         }
         Net.ModClientSync.SendEffect(w => { w.Write((byte)kind); write(w); }, key, onlyClientId);
     }
+
+    /// <summary>ゲッサーの照準を出してよいか (<see cref="Modules.GuessSight"/>)。演出の設定に依らず送る</summary>
+    internal static void TellGuessSight(PlayerControl pc, bool on) => Send(Kind.GuessSight, w => w.Write(on), KeyOf(Kind.GuessSight, 0), pc);
 
     const int MaxSentTitle = 200;
 
@@ -592,6 +595,7 @@ public static class ClientEffects
                         ShowBind(id, duration, reader.ReadByte() / 100f);
                         break;
                     }
+                case Kind.GuessSight: Modules.GuessSight.Set(reader.ReadBoolean()); break;
                 case Kind.Flash:
                     {
                         var color = ReadColor(reader);

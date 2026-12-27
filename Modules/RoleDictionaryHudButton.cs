@@ -156,6 +156,7 @@ public static class RoleDictionaryHudButton
         }
         else if (reportButton && reportButton.activeSelf) reportButton.SetActive(false);
 
+        // 画面パックの設定画面では、板の上のボタンの列と重なるので隠す (設定画面の「L の機能」から開ける)
         if (InLobby && lobbyButton && lobbyButton.activeSelf)
         {
             if (!lobbyPassive) lobbyPassive = lobbyButton.GetComponent<PassiveButton>();
@@ -220,7 +221,7 @@ public static class RoleDictionaryHudButton
 
     private static void UpdateLobbyButton(HudManager hud, PassiveButton source)
     {
-        if (!InLobby)
+        if (!InLobby || GameSettingMenuPatch.StyledOpen)
         {
             if (lobbyButton && lobbyButton.activeSelf) lobbyButton.SetActive(false);
             return;

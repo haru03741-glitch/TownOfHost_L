@@ -82,7 +82,7 @@ public static class HamoCommands
         if (asSetting && c.Args.Length > 1)
         {
             // モデレーターに /cs を使わせない設定なら、/s からも変えさせない
-            if (c.Player != null && !c.Player.AmOwner && ChatCommandTable.Find("/cs")?.IsModeratorRestricted == true)
+            if (c.Player != null && !c.Player.AmOwner && ChatCommandTable.Find("/cs")?.StoppedFor(c.Player) == true)
             {
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: c.Player.PlayerId);
                 return;

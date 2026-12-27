@@ -54,6 +54,11 @@ public static class DeadBodyEraser
         erasedOnClients.Clear();
     }
 
+    /// <summary>from から range の中で一番近い、まだ消していない死体 (無ければ null)</summary>
+    public static DeadBody FindNearestBody(Vector2 from, float range)
+        => Object.FindObjectsOfType<DeadBody>().Where(body => body != null && !erasedBodies.Contains(body.ParentId) && Vector2.Distance(from, body.TruePosition) <= range)
+            .OrderBy(body => Vector2.Distance(from, body.TruePosition)).FirstOrDefault();
+
     public static bool KillWithoutBody(PlayerControl killer, PlayerControl target, CustomDeathReason reason, bool force = true)
     {
         if (!AmongUsClient.Instance.AmHost || killer == null || target == null || !target.IsAlive()) return false;

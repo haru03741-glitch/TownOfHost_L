@@ -111,7 +111,7 @@ public static class VoiceChatTools
             auto = localTool || peer;
             if (auto && !was)
             {
-                Logger.Info($"ボイスチャットのツールが動いているので、一緒に使う形にした (この PC: {localTool} / 客: {peer})", "VoiceChatTools");
+                Logger.Info($"ボイスチャットのツールが動いているので、一緒に使う形にした (この PC: {localTool} / プレイヤー: {peer})", "VoiceChatTools");
                 if (!toldHost && !(Options.VoiceChatToolSupport?.GetBool() ?? false))
                 {
                     toldHost = true;

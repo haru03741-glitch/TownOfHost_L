@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup><PackName>ANIM</PackName></PropertyGroup>
+	<Import Project="..\Pack.targets" />
+	<ItemGroup>
+		<Compile Include="@(PackANIM)" />
+		<EmbeddedResource Include="$(MSBuildThisFileDirectory)*.png" LogicalName="%(Filename)%(Extension)" />
+		<TohlGzipText Include="$(MSBuildThisFileDirectory)*.txt" />
+	</ItemGroup>
+	<Import Project="..\Gzip.targets" />
+</Project>

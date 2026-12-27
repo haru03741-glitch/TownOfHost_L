@@ -222,7 +222,7 @@ public static class DeadBodyMover
             SnapToBudget.Record();
             sent++;
         }
-        Logger.Info($"{move.ParentId} の死体を作り直しました (客 {sent})", Tag);
+        Logger.Info($"{move.ParentId} の死体を作り直しました (プレイヤー {sent})", Tag);
         new LateTask(() =>
         {
             Finish(move);

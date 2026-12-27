@@ -1,4 +1,4 @@
-// Based on https://github.com/haru03741-glitch/More-Roles-Plus src/Options/PresetStore.cs and src/Options/SettingCode.cs (GPL-3.0)
+﻿// Based on https://github.com/haru03741-glitch/More-Roles-Plus src/Options/PresetStore.cs and src/Options/SettingCode.cs (GPL-3.0)
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -49,7 +49,7 @@ internal static class PresetStore
 
     public static bool Exists(string name) => ValidName(name) && File.Exists(PathOf(name));
 
-    private static bool CanLoad => SettingsPages.CanEdit();
+    private static bool CanLoad => SettingsPages.HostCanEdit();
 
     // 保存した日時 (読めなければ null)
     public static DateTime? SavedAt(string name)
@@ -111,6 +111,7 @@ internal static class PresetStore
         var sb = new StringBuilder();
         sb.Append(Header).Append('\n');
         AppendDescription(sb, description);
+        sb.Append(TownOfHostL.Modules.PackNeeds.Line());
         foreach (var o in Stored())
             if (o.CurrentValue != o.DefaultValue) AppendValue(sb, o.Key, o.CurrentValue);
         var vanilla = VanillaLine();
@@ -546,7 +547,16 @@ internal static class PresetStore
         int changed = Apply(values, vanilla, spawns);
         TownOfHostL.Modules.PresetDescription.OnLoaded(name);
         var note = NoteOf(text, ImportKey);
-        return string.Format(Tr("PresetStore.Loaded"), name, changed) + (note.Length > 0 ? " " + note : "");
+        return string.Format(Tr("PresetStore.Loaded"), name, changed) + (note.Length > 0 ? " " + note : "") + TownOfHostL.Modules.PackNeeds.MissingNote(text);
+    }
+
+    /// <summary>自分で選んで読み込む時。足りないパックがあれば、受け取るかを小窓で聞いてから読み込む</summary>
+    public static string LoadAsking(string name, Action<string> later)
+    {
+        string text = null;
+        try { if (Exists(name)) text = File.ReadAllText(PathOf(name)); }
+        catch (Exception) { }
+        return text == null ? Load(name) : TownOfHostL.Modules.PackNeeds.Run(text, () => Load(name), later, true);
     }
 
     public static string Delete(string name)
@@ -607,37 +617,34 @@ internal static class PresetStore
 
     // ---- 設定のコード (短い形 TOHL2. = SettingCode・前の形 TOHL1. = 中身を縮めて base64 にした物。どちらも読める) ----
 
-    public static string CopyCode()
+    /// <summary>コードをコピーする。鯖につながれば短い形 (TOHL-XXXX-XXXX) に替わり、その時の文は later へ来る</summary>
+    public static string CopyCode(Action<string> later)
     {
-        try
-        {
-            var code = Encode(MakeText());
-            GUIUtility.systemCopyBuffer = code;
-            return string.Format(Tr("SettingCode.Copied"), code.Length);
-        }
+        try { return TownOfHostL.Modules.SettingShare.Copy(Encode(MakeText()), null, later); }
         catch (Exception e) { return string.Format(Tr("SettingCode.CouldntMake"), e.Message); }
     }
 
     // 保存したプリセットのコード (読み込まずに、ファイルの中身から作る)
-    public static string CopyCode(string name)
+    public static string CopyCode(string name, Action<string> later)
     {
         if (!Exists(name)) return string.Format(Tr("PresetStore.NoPreset"), name);
         try
         {
             var text = File.ReadAllText(PathOf(name));
             if (!Parse(text, out _, out _)) return string.Format(Tr("PresetStore.CouldntRead"), name);
-            var code = Encode(text);
-            GUIUtility.systemCopyBuffer = code;
-            return string.Format(Tr("SettingCode.CopiedPreset"), name, code.Length);
+            return TownOfHostL.Modules.SettingShare.Copy(Encode(text), name, later);
         }
         catch (Exception e) { return string.Format(Tr("SettingCode.CouldntMake"), e.Message); }
     }
 
     // コピーしてあるコードを、今の設定に当てずにプリセットとして保存する。
     // 名前が空なら「Code」「Code_2」… と空いている名前を付ける。同じ名前が既にあれば上書きしない
-    public static string SaveCode(string name)
+    public static string SaveCode(string name, Action<string> later)
+        => TownOfHostL.Modules.SettingShare.Resolve(TownOfHostL.Modules.SettingShare.Clipboard, code => SaveCodeNow(name, code), later);
+
+    private static string SaveCodeNow(string name, string copied)
     {
-        string text = Pasted(out var foreign, out var label);
+        string text = Pasted(copied, out var foreign, out var label);
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
         if (string.IsNullOrEmpty(name))
         {
@@ -650,6 +657,7 @@ internal static class PresetStore
         var sb = new StringBuilder();
         sb.Append(Header).Append('\n');
         AppendDescription(sb, DescriptionOf(text));
+        sb.Append(TownOfHostL.Modules.PackNeeds.LineOf(text));
         if (foreign != null) sb.Append(ImportKey).Append(Uri.EscapeDataString(NoteOf(text, ImportKey))).Append('\n');
         foreach (var (key, value) in values)
             AppendValue(sb, key, value);
@@ -696,6 +704,8 @@ internal static class PresetStore
     }
 
     private static Dictionary<uint, string> _keyOfHash;
+    /// <summary>設定を作り直した時 (パックを足した後など)</summary>
+    internal static void ForgetKeys() => _keyOfHash = null;
     private static string KeyOfHash(uint hash)
     {
         if (_keyOfHash == null)
@@ -720,22 +730,28 @@ internal static class PresetStore
     }
 
     // コピーしてあるコードを読む (ロビーのホストだけ)
-    public static string PasteCode()
+    public static string PasteCode(Action<string> later)
     {
         if (!CanLoad) return Tr("PresetPage.OnlyHost");
-        string text = Pasted(out var foreign, out _);
+        return TownOfHostL.Modules.SettingShare.Resolve(TownOfHostL.Modules.SettingShare.Clipboard, code => TownOfHostL.Modules.PackNeeds.Run(Pasted(code, out _, out _), () => PasteCodeNow(code), later, true), later);
+    }
+
+    // パックを入れた後は読める設定が増えるので、コードから読み直す
+    private static string PasteCodeNow(string code)
+    {
+        if (!CanLoad) return Tr("PresetPage.OnlyHost");
+        string text = Pasted(code, out var foreign, out _);
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
         int changed = Apply(values, vanilla, spawns);
         return string.Format(Tr("SettingCode.Loaded"), changed) + (foreign != null ? " " + foreign : "");
     }
 
     // コピーしてある物を中身の文へ。TOHL のコードでなければ、他の MOD の書き出しの文字列として読む (foreign = 写した結果・label = どの MOD か)
-    private static string Pasted(out string foreign, out string label)
+    private static string Pasted(string copied, out string foreign, out string label)
     {
         foreign = label = null;
         try
         {
-            var copied = GUIUtility.systemCopyBuffer;
             return Decode(copied) ?? ForeignImport.FromString(copied, out foreign, out label);
         }
         catch (Exception) { return null; }

@@ -186,7 +186,12 @@ public static class OptionSerializer
         // 試合の間は今の設定が試合用の写しなので、部屋の設定は置き換えない (試合を出る時に入った時の値へ戻る)
         if (RoomOptions.Entered) { Logger.Warn("試合の間は本編の設定を読み込みません", "OptionSerializer"); return; }
         var bytes = Convert.FromBase64String(source);
-        var options = GameOptionsManager.Instance.gameOptionsFactory.FromBytes(bytes);
+        LoadVanillaOptions(GameOptionsManager.Instance.gameOptionsFactory.FromBytes(bytes));
+    }
+
+    /// <summary>部屋の本編の設定を置き換えて、全員へ送る</summary>
+    public static void LoadVanillaOptions(AmongUs.GameOptions.IGameOptions options)
+    {
         // 今のモードと違う設定は読み込まない (試合を回す GameManager と設定の型が食い違う)
         if (options == null || options.GameMode != GameOptionsManager.Instance.CurrentGameOptions.GameMode) { Logger.Warn("今のモードと違う本編の設定なので読み込みません", "OptionSerializer"); return; }
         // 人が入った時に本編のおすすめの値で上書きされないように

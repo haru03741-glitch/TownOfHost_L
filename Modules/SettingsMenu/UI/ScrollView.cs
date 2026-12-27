@@ -49,7 +49,10 @@ internal sealed class ScrollView : Widget
         Content = content;
     }
 
-    private const float BarW = 0.08f, BarGap = 0.06f;
+    public float BarW = 0.08f;
+    public Color BarColor = new(0.62f, 0.68f, 0.78f, 1f);
+    public bool Rail; // 溝を細い線にする
+    private const float BarGap = 0.06f;
 
     public override GameObject Build(Transform parent, BuildCtx ctx, float maxWidth, out Vector2 size)
     {
@@ -84,18 +87,18 @@ internal sealed class ScrollView : Widget
         track.transform.localPosition = new Vector3(Size.x / 2f - BarW / 2f, 0f, -0.02f);
         var trackSr = track.AddComponent<SpriteRenderer>();
         trackSr.sprite = UiAssets.Blank;
-        trackSr.color = new Color(1f, 1f, 1f, 0.07f);
+        trackSr.color = new Color(1f, 1f, 1f, Rail ? 0.6f : 0.07f);
         trackSr.sortingOrder = 1;
-        track.transform.localScale = new Vector3(BarW / Math.Max(mb.x, 0.0001f), Size.y / Math.Max(mb.y, 0.0001f), 1f);
+        track.transform.localScale = new Vector3((Rail ? 0.018f : BarW) / Math.Max(mb.x, 0.0001f), Size.y / Math.Max(mb.y, 0.0001f), 1f);
 
         var bar = Node("Bar", view.transform, ctx.Layer);
         bar.transform.localPosition = new Vector3(Size.x / 2f - BarW / 2f, 0f, -0.04f);
         var barSr = bar.AddComponent<SpriteRenderer>();
-        barSr.sprite = MenuArt.Round(BarW / 2f);
+        barSr.sprite = MenuArt.Round(Rail ? 0.02f : BarW / 2f);
         barSr.drawMode = SpriteDrawMode.Sliced;
-        float barH = Math.Max(Size.y * 0.25f, 0.3f);
+        float barH = Rail ? 0.48f : Math.Max(Size.y * 0.25f, 0.3f);
         barSr.size = new Vector2(BarW, barH);
-        barSr.color = new Color(0.62f, 0.68f, 0.78f, 1f);
+        barSr.color = BarColor;
         barSr.sortingOrder = 2;
         bar.AddComponent<BoxCollider2D>().size = new Vector2(BarW * 2f, barH);
         var sb = bar.AddComponent<Scrollbar>();

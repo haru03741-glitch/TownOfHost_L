@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Linq;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -41,6 +42,36 @@ public static partial class Options
         var watch = System.Diagnostics.Stopwatch.StartNew();
         Load();
         Logger.Info($"Options.Load {watch.ElapsedMilliseconds}ms", "Options");
+    }
+    /// <summary>設定を全部作り直し、保存した値を読み直す (役職パックを足した時)。前の OptionItem は使えなくなる</summary>
+    public static void Rebuild()
+    {
+        if (!IsLoaded) return;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        OptionSaver.Flush();
+        // 起動の時と同じ「まだ何も無い」所から作る (親を作るより先に子を作る役職があり、前の設定が残っていると親を取り違える)
+        var had = new List<FieldInfo>();
+        foreach (var type in Packs.AllTypes)
+        {
+            if (type.ContainsGenericParameters) continue;
+            foreach (var field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                if (!field.IsInitOnly && !field.IsLiteral && typeof(OptionItem).IsAssignableFrom(field.FieldType) && field.GetValue(null) != null) { field.SetValue(null, null); had.Add(field); }
+        }
+        OptionItem.ForgetAll();
+        AddOnRoleOptions.Clear();
+        AddOnBuffAssign.Clear();
+        AddOnDebuffAssign.Clear();
+        OverrideTasksData.AllData.Clear();
+        SoloWinOption.AllData.Clear();
+        OverrideKilldistance.AllData.Clear();
+        RoleAddAddons.AllData.Clear();
+        InitialKillCooldown.Forget();
+        SettingsUI.PresetStore.ForgetKeys();
+        IsLoaded = false;
+        Load();
+        var lost = had.Where(f => f.GetValue(null) == null).Select(f => $"{f.DeclaringType.Name}.{f.Name}").ToArray();
+        if (lost.Length > 0) Logger.Error($"作り直されなかった設定があります ({lost.Length}): {string.Join(", ", lost)}", "Options");
+        Logger.Info($"設定を作り直しました {watch.ElapsedMilliseconds}ms ({OptionItem.AllOptions.Count} 個)", "Options");
     }
     [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start)), HarmonyPostfix]
     public static void WaitOptionsLoad()
@@ -167,6 +198,7 @@ public static partial class Options
     public static OptionItem DisableDevicesIgnoreAfterAnyoneDied;
 
     public static OptionItem RandomMapsMode;
+    public static OptionItem ShowNextSpawn;
     public static OptionItem AddedTheSkeld;
     public static OptionItem AddedMiraHQ;
     public static OptionItem AddedDleks;
@@ -292,6 +324,7 @@ public static partial class Options
     public static OptionItem DisableSabotageMushroom;
     public static OptionItem DisableSabotageDoors;
     public static OptionItem DoorSabotageDuration;
+    public static OptionItem DoorSabotageGrace;
     public static OptionItem DeadImpostorCannotSabotage;
 
     public static OptionItem SkinControle;
@@ -328,6 +361,7 @@ public static partial class Options
     public static OptionItem AutoDisplayKillLog;
     public static OptionItem SuffixMode;
     public static OptionItem VoiceChatToolSupport;
+    public static OptionItem BlackoutAutoRescue;
     public static OptionItem HideGameSettings;
     public static OptionItem NameChangeMode;
     public static OptionItem ChangeNameToRoleInfo;
@@ -410,7 +444,7 @@ public static partial class Options
 
     public static int GetRoleChance(CustomRoles role)
     {
-        return CustomRoleSpawnChances.TryGetValue(role, out var option) ? option.GetInt() : 0;
+        return RoleSet.Has(role) && CustomRoleSpawnChances.TryGetValue(role, out var option) ? option.GetInt() : 0;
     }
     public static void Load()
     {
@@ -422,6 +456,7 @@ public static partial class Options
             .SetColor(new Color32(204, 204, 0, 255))
             .SetHeader(true)
             .SetGameMode(CustomGameMode.All);
+        RoleSet.Setup();
 
         OptionItem.CreatingFeatures = true;
         HideGameSettings = StringOptionItem.Create("HideGameSettings", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
@@ -504,6 +539,9 @@ public static partial class Options
 
         TextOptionItem.Create("Head.DebuffAddOn", TabGroup.Addons).SetColor(Palette.Purple);
         AddOnList.SetupOptions(AddOnGroup.Debuff);
+
+        TextOptionItem.Create("Head.GhostRole", TabGroup.GhostRoles).SetColor(new Color32(140, 160, 200, 255));
+        AddOnList.SetupOptions(AddOnGroup.Ghost);
         #endregion
 
         TextOptionItem.Create("Head.RoleAssign", TabGroup.ModMainSettings).SetColor(Palette.LightBlue);
@@ -620,6 +658,8 @@ public static partial class Options
         //CatchCat.Option.SetupCustomOption();
 
         TextOptionItem.Create("Head.Map", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.All);
+        // 始まる場所をばらばらにするマップで、次に出る場所を会議中に本人へ知らせる (Patches/RandomSpawnPatch)
+        ShowNextSpawn = BooleanOptionItem.Create("ShowNextSpawn", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.All);
         /**************** SKELD ****************/
         MapOption_Skeld = StringOptionItem.Create("MapOption_Skeld", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
@@ -825,6 +865,9 @@ public static partial class Options
         // スケルドのドアのサボタージュで閉まっている時間 (本編は 10 秒)
         DoorSabotageDuration = FloatOptionItem.Create("DoorSabotageDuration", new(10f, 120f, 5f), 10f, TabGroup.ModMainSettings, false)
             .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.DoorSabotage);
+        // タスクの時間が始まってから、しばらくドアを閉められない (Modules/DoorSabotageHold)
+        DoorSabotageGrace = FloatOptionItem.Create("DoorSabotageGrace", new(0f, 300f, 1f), 0f, TabGroup.ModMainSettings, false)
+            .SetValueFormat(OptionFormat.Seconds).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.DoorSabotage);
         int sabotageRest = OptionItem.AllOptions.Count;
         // 死んだインポスターのサボタージュを受け付けない
         DeadImpostorCannotSabotage = StringOptionItem.Create("DeadImpostorCannotSabotage", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
@@ -964,6 +1007,7 @@ public static partial class Options
         Modules.AutoAbort.SetupCustomOption();
         Modules.AutoProgress.SetupCustomOption();
         Modules.AutoRehost.SetupCustomOption();
+        Modules.RoomRebuild.SetupCustomOption();
         Modules.Streaming.Audience.SetupCustomOption();
         Modules.AfkDetector.SetupCustomOption();
         Modules.JoinGuard.SetupCustomOption();
@@ -1070,6 +1114,9 @@ public static partial class Options
         // AutoMuteUs・BetterCrewLink と一緒に使う (Modules/Net/VoiceChatTools)。ロビーの名前に行や印を足さず、試合中もホストの手元の PlayerInfo の名前を本当の名前に保つ
         VoiceChatToolSupport = StringOptionItem.Create("VoiceChatToolSupport", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
+        // 暗転したまま動けない人をホストが自動で戻す (Modules/Net/BlackoutWatch)
+        BlackoutAutoRescue = StringOptionItem.Create("BlackoutAutoRescue", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+            .SetGameMode(CustomGameMode.All);
         NameChangeMode = StringOptionItem.Create("NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         ChangeNameToRoleInfo = StringOptionItem.Create("ChangeNameToRoleInfo", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
@@ -1159,7 +1206,8 @@ public static partial class Options
             .SetColor(Utils.GetRoleColor(role))
             .SetValueFormat(OptionFormat.Percent)
             .SetHeader(true, roleInfo)
-            .SetGameMode(customGameMode) as IntegerOptionItem;
+            .SetGameMode(customGameMode)
+            .SetEnabled(() => RoleSet.Has(role)) as IntegerOptionItem;
         var countOption = IntegerOptionItem.Create("Maximum", assignCountRule, assignCountRule.Step, tab, false)
             .SetParent(spawnOption)
             .SetValueFormat(role.IsPairRole() ? OptionFormat.Pair : OptionFormat.Players)
@@ -1191,7 +1239,7 @@ public static partial class Options
         foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsBuffAddOn()))
         {
             // 2 人 1 組の属性は、1 人だけに付けても働かない
-            if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure or CustomRoles.Mistletoe) continue;
+            if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure or CustomRoles.Mistletoe or CustomRoles.Connecting or CustomRoles.Stack) continue;
             if (Addon == CustomRoles.Loyalty && PlayerRole.IsDontSelectLoyaltyRole()) continue;
             if (Addon == CustomRoles.Revenger && PlayerRole is CustomRoles.MadNimrod) continue;
 
@@ -1224,7 +1272,7 @@ public static partial class Options
         foreach (var addon in CustomRolesHelper.AllAddOnRoles)
             if (AddOnRoleOptions.TryGetValue((playerRole, addon), out var opt) && opt.Parent == parent) list.Add((addon, opt));
         foreach (var (_, opt) in list) opt.SetHidden(true);
-        parent.PickToggles = () => list;
+        parent.PickToggles = () => list.FindAll(x => RoleSet.Has(x.role));
     }
     public static void SetUpAddOnRoleOption(CustomRoles PlayerRole, TabGroup tab, CustomRoles role, bool defaultValue = false, OptionItem parent = null)
     {

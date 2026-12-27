@@ -54,7 +54,7 @@ internal static class RoleCatalog
     public static readonly TabGroup[] Tabs =
     {
         TabGroup.ImpostorRoles, TabGroup.MadmateRoles, TabGroup.CrewmateRoles,
-        TabGroup.NeutralRoles, TabGroup.UnitRoles, TabGroup.Addons,
+        TabGroup.NeutralRoles, TabGroup.UnitRoles, TabGroup.Addons, TabGroup.GhostRoles,
     };
 
     private static readonly Dictionary<TabGroup, List<RoleEntry>> Cache = new();
@@ -467,6 +467,7 @@ internal sealed class RoleBrowser
         TabGroup.NeutralRoles => VanillaArt.Star,
         TabGroup.UnitRoles => VanillaArt.Crowd,
         TabGroup.Addons => VanillaArt.Camera,
+        TabGroup.GhostRoles => VanillaArt.Ghost,
         _ => VanillaArt.Cog,
     };
 
@@ -1162,7 +1163,7 @@ internal sealed class RoleBrowser
     {
         bool edit = Editable;
         var back = new Button("<<", () => { _open = null; Rebuild(); }, 1.9f) { Size = new Vector2(0.7f, 0.5f) };
-        var title = new Label(e.Title, 2.6f) { Bold = true, Color = e.Color };
+        var title = new Label(e.Title + (e.Role is CustomRoles tagged && RoleSet.OriginTag(tagged) is { Length: > 0 } tag ? $" <size=60%>{tag}</size>" : ""), 2.6f) { Bold = true, Color = e.Color };
         var head = new Stack(true, back, title) { Gap = 0.2f, Align = Align.Start };
 
         var rows = new Stack(false) { Gap = 0.1f, Width = W - 0.3f };

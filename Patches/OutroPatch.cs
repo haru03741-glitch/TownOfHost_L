@@ -38,6 +38,7 @@ class EndGamePatch
             }
 
             Main.ShowChangeMainRole.Clear();
+            Modules.MessageStyle.KeepTasks();
 
             // 記録の例外で、下の勝者の組み立てと設定・送信器の戻しを飛ばさない (飛ぶとロビーに試合の設定が残る)
             static void Record(Action action, string tag)

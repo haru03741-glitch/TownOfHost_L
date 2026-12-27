@@ -55,6 +55,8 @@ public static class RoleHooks
         _ = new LateTask(() =>
         {
             ForEachRole(r => r.OnIntroEnd(), "OnIntroEnd");
+            Roles.Core.PortedRole.RefreshColors();
+            Modules.AddonRules.OnGameStart();
             foreach (var pc in Main.AllPlayerControls)
             {
                 try
@@ -109,6 +111,7 @@ public static class RoleHooks
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
         player.GetRoleClass()?.OnSpawn(MeetingStates.FirstMeeting);
+        _ = new LateTask(() => Roles.AddOns.Hamo.HamoAddOns.AntiTeleporter.Return(player.PlayerId), 0.8f, "AntiTeleporter.Airship");
     }
 
     public static void CompleteSabotage()
@@ -181,6 +184,8 @@ public static class RoleHooks
     public static void OnMeetingStart()
     {
         if (!AmongUsClient.Instance.AmHost) return;
+        Roles.Ghost.GhostRoles.OnMeetingStart();
+        Roles.AddOns.Hamo.HamoAddOns.OnMeetingStart();
         var sends = MeetingStartMessages.ToArray();
         MeetingStartMessages.Clear();
         var messages = new List<string>();

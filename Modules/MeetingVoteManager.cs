@@ -158,6 +158,7 @@ public class MeetingVoteManager
         numVotes = Mistletoe.OnVote(voter, numVotes);
         // ミニマムは投票できない (0 票)
         numVotes = Minimum.OnVote(voter, numVotes);
+        numVotes = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.VoteCount(voter, numVotes);
         TieBreaker.OnVote(voter, voteFor);
 
         if (doVote)
@@ -204,6 +205,8 @@ public class MeetingVoteManager
     }
 
     private const int MaxShownVotes = 99;
+    /// <summary>前の会議で誰が誰に入れたか</summary>
+    public static readonly Dictionary<byte, byte> LastVotes = new();
 
     /// 無条件で会議を終了します
     /// <param name="applyVoteMode">スキップと同数投票の設定を適用するかどうか</param>
@@ -266,6 +269,8 @@ public class MeetingVoteManager
         catch (Exception ex) { Logger.Exception(ex, "ReplayRecorder.OnVotes"); }
         if (exiled != null) AntiBlackout.ExiledPlayerId = exiled.PlayerId;
         LastExiledId = exiled?.PlayerId ?? byte.MaxValue;
+        LastVotes.Clear();
+        foreach (var (voterId, vote) in AllVotes) LastVotes[voterId] = vote.VotedFor;
         LastWasTie = exiled == null && result.IsTie && result.VotedCounts.Values.Any(n => n > 0);
         Logger.Info($"ExiledPlayerIdSet exiled: {exiled?.name}", "AntiBlackout");
         // SetIsDead は MeetingHud.OnDestroy (会議終了ログの直後) で呼ばれるため、

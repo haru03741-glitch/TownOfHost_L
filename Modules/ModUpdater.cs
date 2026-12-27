@@ -36,6 +36,8 @@ namespace TownOfHostL
             // スマホではランチャーが目録から更新を配る。ここで落とすと PC 用の DLL でランチャーの置いた物を上書きしてしまう
             isChecked = true;
 #endif
+            // 手元の版は、公開中の版で上書きしないように問い合わせない
+            if (Main.IsPrivateBuild && Main.BetaBuildURL.Value == "") isChecked = true;
             // 問い合わせはメインスレッドで待たず、終わったらメニューの LateUpdate で読んでボタンへ反映する
             if (!isChecked && checkTask == null)
             {
@@ -98,7 +100,10 @@ namespace TownOfHostL
         private static void PulseUpdateButton()
         {
             var button = MainMenuManagerPatch.UpdateButton;
-            if (Templates.SimpleButton.IsNullOrDestroyed(button) || !button.Button.gameObject.activeSelf) return;
+            bool shown = !Templates.SimpleButton.IsNullOrDestroyed(button) && button.Button.gameObject.activeSelf;
+            // 同じ場所のあいさつは、ボタンが出ている間だけ隠す
+            if (CredentialsPatch.Greeting && CredentialsPatch.Greeting.gameObject.activeSelf == shown) CredentialsPatch.Greeting.gameObject.SetActive(!shown);
+            if (!shown) return;
             float s = 1f + 0.035f * Mathf.Sin(Time.time * 3.2f);
             button.Button.transform.localScale = new Vector3(s, s, 1f);
         }

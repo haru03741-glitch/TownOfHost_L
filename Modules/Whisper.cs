@@ -49,7 +49,7 @@ public static class Whisper
     {
         var from = c.Player;
         if (from == null) return;
-        string system = $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>";
+        string system = MessageStyle.DefaultTitle;
         if (!Enabled.GetBool())
         {
             Tell(from, system, GetString("Whisper.Disabled"));

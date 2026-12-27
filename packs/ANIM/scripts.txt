@@ -1,0 +1,612 @@
+# 役職の使い方の動く絵の台本。1 行に 1 役職「役職名: 出る人 | メモ = 動き ; 動き | …」。「=役職名」はその役職と同じ
+# 画面に字は出さない (どこの国の人でも、見るだけで分かるように)。メモは台本を書く人のための物
+# 出る人は 名前+位置(0-100)+種類(i インポスター m マッド n 第三 x だれか d 死体 g 幽霊 h 隠れている s 守り)+:しるしの絵。me が自分、v はベント
+# 絵は art.txt の名前。+ でつなぐと並ぶ。@a はその人の顔、#1/3 は丸の数。動きは ; で順番に、& で同時に。一覧は Modules/RoleAnim/Stage.cs の Do
+_Impostor: me22 a55 b74 | サボタージュで混乱させる = btn sabo ; sabo & say a ex+q & say b ex+q | すきを見てキルする = fix ; btn kill ; go me a ; kill me a | 見つかる前に離れる = go me 14 fast | インポスター陣営が勝つと勝ち = win
+_Madmate: me22 a48i b72 | クルーに見えるが、インポスターの味方 = say me devil+heart ; ic me devil | インポスターをこっそり助ける = go me a ; ic a good | インポスター陣営が勝つと勝ち = win
+_Neutral: me22 a50 b72i | どちらの陣営でもない、自分だけの勝ちを目指す = say a q & say b q ; ic me spark | 勝つ条件は下の説明で確かめよう = go me a ; pace me 1.5
+_Crewmate: me22 a50 b72i | タスクを進める = btn use ; task me 0 3 3 | あやしい人を会議で追放する = meet ; v me b & v a b ; exile b | クルー陣営が勝つと勝ち = win
+_AddOn: me30 a65 | ほかの役職と一緒に付く、おまけの力 = ic me puzzle ; tag me plus+puzzle | 力の中身は下の説明で確かめよう = pace me 1.5
+NotAssigned: =_Crewmate
+Crewmate: =_Crewmate
+TaskPlayerB: =_Crewmate
+Impostor: =_Impostor
+NormalImpostor: =_Impostor
+NormalShapeshifter: me20 a45 b72 | 変身ボタンで、姿を借りる相手を選ぶ = btn shift ; ic a eye | 選んだ人の姿になる = as me a | その姿のままキルすると… = go me b ; btn kill ; kill me b | 罪を着せられる = meet ; say a x+sad ; v b a & v me a ; exile a
+Shapeshifter: me20 a45 b72 | 変身ボタンで、姿を借りる相手を選ぶ = btn shift ; ic a eye | 選んだ人の姿になる = as me a | その姿のままキルすると… = go me b ; btn kill ; kill me b | 罪を着せられる = meet ; say a x+sad ; v b a & v me a ; exile a
+NormalPhantom: me20 a62 | ファントムボタンで透明になる = btn phantom ; fade me | 周りからは見えないまま近づく = go me a slow | もう一度押すと姿が戻る = btn phantom ; show me | すぐにキルして逃げる = btn kill ; kill me a ; go me 16 fast
+Phantom: me20 a62 | ファントムボタンで透明になる = btn phantom ; fade me | 周りからは見えないまま近づく = go me a slow | もう一度押すと姿が戻る = btn phantom ; show me | すぐにキルして逃げる = btn kill ; kill me a ; go me 16 fast
+NormalViper: me22 a50 b78 | ふつうにキルする = btn kill ; go me a ; kill me a | 死体は時間がたつと溶けていく = go me 14 ; prop virus a 2 ; w 1 | 溶けきると消えて、通報できない = gone a & prop- virus ; go b 52 ; say b q+person
+Viper: me22 a50 b78 | ふつうにキルする = btn kill ; go me a ; kill me a | 死体は時間がたつと溶けていく = go me 14 ; prop virus a 2 ; w 1 | 溶けきると消えて、通報できない = gone a & prop- virus ; go b 52 ; say b q+person
+NormalEngineer: me25 a60i v25 v75 | ベントのボタンを押す = btn vent ; in me | 船の中を素早く移動できる = ic a q ; w .6 ; out me 75 | ベントに居られる時間には限りがある = ic me sand
+Engineer: me25 a60i v25 v75 | ベントのボタンを押す = btn vent ; in me | 船の中を素早く移動できる = ic a q ; w .6 ; out me 75 | ベントに居られる時間には限りがある = ic me sand
+NormalScientist: me25 a70 b84i | バイタルのボタンで、生きている人を確かめる = btn vital ; msg @a,heart_person,heart | 誰かがキルされると… = kill b a | どこに居てもすぐ気づける = btn vital ; msg @a,skull ; ic me ex | タスクで電池がたまる = task me 1 3 3 ; ic me battery
+Scientist: me25 a70 b84i | バイタルのボタンで、生きている人を確かめる = btn vital ; msg @a,heart_person,heart | 誰かがキルされると… = kill b a | どこに居てもすぐ気づける = btn vital ; msg @a,skull ; ic me ex | タスクで電池がたまる = task me 1 3 3 ; ic me battery
+NormalTracker: me22 a55i | 追跡ボタンで、相手に目印を付ける = btn track ; go me a ; ic a pin | 離れていても居場所が分かる = go me 12 ; go a 80 ; arrow me a | しばらくすると目印は消える = ic me sand
+Tracker: me22 a55i | 追跡ボタンで、相手に目印を付ける = btn track ; go me a ; ic a pin | 離れていても居場所が分かる = go me 12 ; go a 80 ; arrow me a | しばらくすると目印は消える = ic me sand
+NormalNoisemaker: me50 a22i b80 | 自分がキルされると… = kill a me | 死んだ場所が、みんなに音で知らされる = ic me bell ; flash yellow ; arrow b me | 駆けつけた人が犯人を見つけやすい = go b me ; say b eye+knife
+Noisemaker: me50 a22i b80 | 自分がキルされると… = kill a me | 死んだ場所が、みんなに音で知らされる = ic me bell ; flash yellow ; arrow b me | 駆けつけた人が犯人を見つけやすい = go b me ; say b eye+knife
+NormalDetective: me20 a50d b72i c84 | 死体を通報すると、手帳に手がかりが書かれる = go me a ; btn note ; ic me book | 会議で聞き込みをして絞り込む = meet ; say b person+q ; ic b q | あやしい人を見つけて追放する = v me b & v c b ; exile b
+Detective: me20 a50d b72i c84 | 死体を通報すると、手帳に手がかりが書かれる = go me a ; btn note ; ic me book | 会議で聞き込みをして絞り込む = meet ; say b person+q ; ic b q | あやしい人を見つけて追放する = v me b & v c b ; exile b
+NormalJudge: me c60i a80 | 決めた割合のタスクを終える = task me 0 4 4 | 会議で、裁きたい人の木づちを押す = meet ; aim c ; ic c gavel | 裁ける相手なら、その場で死ぬ = out! c | 間違えると、自分が裁かれる = ic a gavel ; w .4 ; out! me
+Judge: me c60i a80 | 決めた割合のタスクを終える = task me 0 4 4 | 会議で、裁きたい人の木づちを押す = meet ; aim c ; ic c gavel | 裁ける相手なら、その場で死ぬ = out! c | 間違えると、自分が裁かれる = ic a gavel ; w .4 ; out! me
+GuardianAngel: me30 a55 b80i | 死んだ後に守護天使になる = die me ; ghost me | 守護ボタンで、クルーを守る = go me a ; btn guard ; sh a | 守っている間のキルを防ぐ = go b a ; kill b a | 何度でも助けられる = ic a ok ; say a heart+ok
+GhostGuardianAngel: me30 a55 b80i | 死んだ後に守護天使になる = die me ; ghost me | 守護ボタンで、クルーを守る = go me a ; btn guard ; sh a | 守っている間のキルを防ぐ = go b a ; kill b a | 何度でも助けられる = ic a ok ; say a heart+ok
+CustomImpostor: me22 a55 | ホストが選んだ属性の力を持つインポスター = tag me plus+puzzle | 力を生かしてキルする = btn kill ; go me a ; kill me a
+EvilWatcher: me b a60 c80 | 会議で、みんなの投票先が見える = meet ; v a b & v b c & v c b | 匿名投票でも、誰が誰に入れたか分かる = ic me eyes | 票の動きから、次に狙う人を決める = say me bulb
+NiceWatcher: me b a60 c80 | 会議で、みんなの投票先が見える = meet ; v a b & v b c & v c b | 匿名投票でも、誰が誰に入れたか分かる = ic me eyes | 票の動きから、あやしい人を探す = say me bulb
+AddWatch: =NiceWatcher
+BountyHunter: me18 a45 b72 | 標的が 1 人表示される = ic+ b pistol ; arrow me b | 標的をキルすると… = btn kill ; go me b ; kill me b | 次のキルがすぐできる = cd kill 25 3 | 標的でない人をキルすると、待ち時間が長くなる = go me a ; kill me a ; cd kill 25 60
+FireWorks: me18 a42 b64 c80 | 変身ボタンで、花火を置いていく = btn shift ; prop rocket 18 ; go me 42 ; prop rocket 42 | 決めた数を全部置く = go me 66 ; prop rocket 66 ; ic me ok | 最後の 1 人になったら、もう一度ボタン = go me 8 ; btn shift | 一斉に爆発して大勢を倒す = boom 42 a & boom 66 b c ; prop- rocket
+Mafia: me18 b42i a70 | 仲間が生きている間は、キルできない = btn kill ; ic me lock | サボタージュなどで仲間を助ける = sabo ; kill b a | 仲間が全員いなくなると… = fix ; meet ; exile b ; tp a 70 0 ; rev a | 自分もキルできるようになる = ic me unlock ; btn kill ; go me a ; kill me a
+SerialKiller: me15 a40 b65 | キルの待ち時間がとても短い = cd kill 25 10 | 次々とキルできる = go me a fast ; kill me a ; go me b fast ; kill me b | でも、時間内にキルしないと… = ic me bomb ; bar me 100 0 clock | 自爆してしまう = boom me me
+ShapeMaster: me20 a45 b70 | 変身の待ち時間が無い = btn shift ; as me a | すぐ別の人にもなれる = btn shift ; as me b | 姿をころころ変えて混乱させる = btn shift ; as me a ; say b person+q
+Sniper: me20 a78 | 変身ボタンを押した所が、照準の始まり = btn shift ; ic me scope | 狙う方へ歩いて、変身を解く = go me 34 ; btn shift | 延長線の上に居る、一番近い人を撃ち抜く = shoot me a | 遠くからなので、気づかれにくい = go me 15 ; ic me good
+Vampire: me20 a48 b70 | キルボタンで、かみつく = btn kill ; go me a ; ic a drop | 相手はしばらく気づかず動ける = go me 12 ; go a 66 ; ic a clock | 時間がたつと、その場で倒れる = die a ; say b ex+q | 自分は遠くに居るので疑われない = ic me good
+Witch: me18 a46 b72 | キルと呪いを切り替えて使う = btn vent ; tag me skull | 呪いの番にキルボタンで、相手を呪う = btn kill ; go me a ; ic+ a skull | 会議では、呪われた人に印が見える = meet ; v b me | 会議で自分が追放されなければ、呪われた人が死ぬ = meet- ; die a
+Warlock: me15 a42 b56 c80 | キルボタンで、相手に呪いをかける = btn kill ; go me a ; ic+ a skull | 離れてから変身ボタンを押す = go me 10 ; btn shift | 呪われた人が、近くの人をキルする = kill a b | 自分は手を汚さずに倒せる = say c @a+knife ; ic me good
+Mare: me18 a60 | 明るい間はキルできない = btn kill ; ic me lock | 停電を起こすと… = btn sabo ; dark me 14 | 足が速くなり、キルもできる = go me a fast ; kill me a | ただし停電中は、名前が赤く見える = name me knife+eye ; ic me ex
+Penguin: me18 a40 b78 | キルボタンで、相手をつかむ = btn kill ; go me a | そのまま連れ回せる = carry me a 68 | もう一度押すか、時間が来るとキル = btn kill ; kill me a | 2 回続けて押せば、すぐキルもできる = go me 12 ; ic me ok
+Puppeteer: me15 a40 b70 | キルボタンで、相手を操る = btn kill ; go me a ; ic+ a doll | 操られた人は、ふつうに動き回る = go me 10 ; go a b | 次に近づいた人をキルしてしまう = kill a b | 自分は遠くに居られる = say a ex+q
+TimeThief: me20 a50 b72 | キルすると… = btn kill ; go me a ; kill me a | 次の会議の時間が短くなる = meet ; ic me clock ; msg clock,minus | 話し合う時間を奪える = say b clock+sad | 自分が死ぬと、時間は元に戻る = exile me ; ic b clock
+EvilTracker: me15 b40i a78 | 仲間の位置が、矢印で分かる = arrow me b | 変身ボタンで、追う人を 1 人選ぶ = btn shift ; ic a pin | その人の位置も分かるようになる = go a 60 ; arrow me a | 仲間のキルも、画面の光で分かる = kill b a ; flash red
+Stealth: me18 a45 b60 c74 | 人が居る部屋でキルしても… = btn kill ; go me a ; kill me a | 同じ部屋の人は、少しの間なにも見えない = dark ; say b no+eye & say c no+eye | その間に逃げる = go me 10 fast ; light
+NekoKabocha: me55 a20 | 誰かにキルされると… = btn kill ; kill a me | 相手も一緒に倒れる = die a ; ic a cat | 怪しまれてキルされそうな時ほど強い = w 1
+Insider: me18 a48 b75i | キルした相手の役職が分かる = btn kill ; go me a ; kill me a ; tag a gun | 仲間の役職と力も見える = tag b bat | 決めた回数キルすると、マッドメイトも分かる = ic me eye
+EvilNekomata: me a50 b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | インポスター以外の誰か 1 人を道連れにする = ic a cat ; die a | 追放されても、ただでは終わらない = say b ex+q
+AntiAdminer: me18 a70 | アドミンなどの前に人が居ると… = prop pc 76 6 1.2 ; ic a eye | 自分の名前の下に知らせが出る = tag me pc+ex ; ic me ex | 見られていない時を狙ってキルする = go a 45 ; tag me ; btn kill ; go me a ; kill me a
+CursedWolf: me55 a20 | キルされそうになると… = go a me ; sh me ; kill a me | 守りが働いて、逆に相手を呪い殺す = ic me wolf ; die a | 守れるのは決めた回数まで = tag me #1/3
+Ambitioner: me12 a35 b55 c74 | キルするたびに、待ち時間が短くなる = go me a ; kill me a ; cd kill 25 15 | もっと短くなる = go me b fast ; kill me b ; cd kill 15 7 | 勢いに乗って続けてキル = go me c fast ; kill me c | 会議をはさむと、元の長さに戻る = meet ; ic me cycle
+Scavenger: me18 a50 b78 | ふつうにキルする = btn kill ; go me a ; kill me a | 死体は、その場で溶けて消える = gone a ; prop spark a 3 | 誰にも見つけられず、通報されない = go me 14 ; go b 52 ; say b q+q
+EvilDiviner: me18 a48 b75 | キルボタンを 1 回押すと、相手の役職を占う = btn kill ; go me a ; ic a orb ; tag a gun | 2 回続けて押すと、キルになる = btn kill ; kill me a | 占いも、キルの待ち時間を使う = cd kill 0 25
+Telepathisters: me18 b45i a75 | 2 人で組むインポスター。相方の位置が分かる = arrow me b | 相方がキルすると、画面が光って分かる = go b a ; kill b a ; flash red | 息を合わせて動こう = go b 45 ; link me b spark
+ShapeKiller: me18 a45 b75d | 変身ボタンで、姿を借りる = btn shift ; as me a | その姿で死体を通報すると… = go me b ; btn report | 変身した相手が通報したことになる = meet ; msg @a,horn ; say a x+sad
+StrayWolf: me18 b45i a75 | 仲間のインポスターが誰か分からない = ic me q ; ic b q | 仲間からも、自分は分からない = say b person+q | 仲間をキルしないように気を付けよう = btn kill ; go me a ; kill me a
+EvilIgnition: me15 a45 b54 c80 | キルボタンを 1 回押すと、相手が燃える = btn kill ; go me a ; ic a fire | そばに居た人が 1 人、爆発に巻き込まれる = go me 14 ; boom b b | 2 回続けて押すと、ふつうのキル = btn kill ; go me a ; kill me a
+Escalationer: me15 a40 b65 c80 | キルすると、全員の足が速くなる = go me a ; kill me a ; ic me dash & ic b dash & ic c dash | 自分のキルの待ち時間も短くなる = cd kill 25 18 | キルするほど、試合が速くなっていく = go me b fast ; kill me b ; go c 20 fast
+BestieWolf: me15 b35i a60 c78 | 仲間が居る間は、キルで仲間を助ける = btn kill ; go me a ; kill me a ; ic b plus | 仲間が居なくなると… = meet ; exile b | さびしさで暴走して、自分が強くなる = ic me angry ; cd kill 25 10 ; go me c fast ; kill me c
+EvilGuesser: me a55 b75 | 会議で、相手の役職を推測する = meet ; ic me q ; aim a | 当たれば、その場で相手が死ぬ = tag a gun ; out! a | 外れると、自分が死ぬ = aim b ; ic b x ; out! me
+NiceGuesser: me a55 b75 | 会議で、相手の役職を推測する = meet ; ic me q ; aim a | 当たれば、その場で相手が死ぬ = tag a gun ; out! a | 外れると、自分が死ぬ = aim b ; ic b x ; out! me
+MadGuesser: me a55 b75 | 会議で、相手の役職を推測する = meet ; ic me q ; aim a | 当たれば、その場で相手が死ぬ = tag a gun ; out! a | 外れると、自分が死ぬ = aim b ; ic b x ; out! me
+Guesser: me a55 b75 | 会議で、相手の役職を推測する = meet ; ic me q ; aim a | 当たれば、その場で相手が死ぬ = tag a gun ; out! a | 外れると、自分が死ぬ = aim b ; ic b x ; out! me
+BountyGuesser: me a55 b75 | 会議で、標的の人が 1 人決まる = meet ; ic+ a pistol | 標的の役職を推測して当てると… = aim a ; tag a ballot ; out! a | 会議の後のキルの待ち時間が短くなる = meet- ; cd kill 25 10 | 外れると、自分が死ぬ = die me
+BetrayGuesser: me a45 b62 c80i | 仲間が何人も居なくなると… = die a ; die b | 推測の力が目覚める = ic me spark | 会議で役職を当てて、相手を倒す = meet ; aim c ; tag c bat ; out! c | 外れると、自分が死ぬ = ic me ex
+SelfBomber: me15 a42 b50 c58 | 人が集まっている所へ行く = go me 47 | ファントムボタンで自爆する = btn phantom ; ic me bomb | 周りの人を、仲間も含めて巻き込む = boom me me a b c
+Charger: me12 a40 b60 | キルボタンで、力をためる = btn kill ; bar me 0 50 bolt ; btn kill ; bar me 50 100 bolt | ファントムボタンで、ためた分だけキル = btn phantom ; go me a fast ; kill me a | 2 人目からは、すぐに続けられる = go me b fast ; kill me b
+Chaser: me12 a74 v66 | 変身ボタンで、近づきたい人を選ぶ = btn shift ; ic a pin | その人に一番近いベントへワープ = tp me 66 ; ic me dash | ベントから出たように見える = say a ex+q ; btn kill ; kill me a
+CharismaStar: me15 a40 b75 v20 | キルボタンを 1 回押して、集める人を選ぶ = btn kill ; go me a ; ic+ a star | ファントムボタンで、近いベントへ集める = go me 24 ; btn phantom ; tp a 32 ; ic me spark | 2 回続けて押すと、ふつうのキル = btn kill ; kill me a
+EvilHacker: me15 a75 | ファントムボタンで、アドミンの前へワープ = prop pc 60 6 1.3 ; btn phantom ; tp me 54 | みんなの居場所を確かめる = btn admin ; msg map,person,person_pin,person | 1 人で居る人を狙おう = go me a ; btn kill ; kill me a
+Telekinetic: me20 a70 b84 | キルしても、体が動かない = btn kill ; ic me spiral | 離れた所から、念力で倒す = ic a spiral ; die a | そばに居ないので疑われにくい = say b person+q ; ic me good
+Jack: me18 a50 b75 | キルボタンを 1 回押すと、能力付きのキル = btn kill ; go me a ; kill me a | 相手がクルーなら、役職も奪う = tag a wrench | 2 回続けて押すと、ふつうのキル = go me b ; kill me b
+Evilgambler: me15 a40 b68 | キルすると、賭けになる = btn kill ; go me a ; kill me a ; ic me slot | 当たると、次のキルがすぐできる = ic me coin ; cd kill 25 2 | 外れると、待ち時間が長くなる = go me b ; kill me b ; ic me x ; cd kill 25 50
+Samurai: me15 a40 b50 c60 | ファントムボタンを押すと… = btn phantom ; ic me dagger | 前に居る人を、まとめて切る = go me 34 fast ; die a & die b & die c | 使えるのは 1 試合に 1 回 = tag me #1/3
+HadouHo: me15 a50 b68 | ファントムボタンで、力をためる = btn phantom ; bar me 0 100 bolt | ためている間の光は、みんなに見える = ic me spark ; say b spark+ex | 向いている方へ、まっすぐビームを撃つ = beam me 1 a b | ベントの中の人には当たらない = go me 10
+Pusher: me20 a55 v88 | がけのそばに居る人を見つける = prop hole 66 -1 1.6 | 近づいて、ファントムボタンを押す = go me a ; btn phantom | がけから突き落とす。死体は残らない = go a 66 fast ; die a gone | 使える場所はマップごとに決まっている = ic me map
+HateKiller: me a50 b72 | 会議で、自分に票が入ると… = meet ; v a me ; v b me | 1 票ごとに、キルの待ち時間が短くなる = meet- ; cd kill 25 11 | 疑われた時ほど強くなる = go me a fast ; kill me a
+Framer: me15 a40 b68 | キルボタンで、姿の元にする人を選ぶ = btn kill ; go me a ; ic a eye | ファントムボタンで、近くの人をその姿に変える = go me 60 ; btn phantom ; as b a | 同じ姿の人が 2 人になって混乱する = say a @a+@a+q
+Surrogate: me20 a48 b75 | ファントムボタンで、身代わりの仲間を作る = btn phantom ; go me a ; ic a mask ; name a mask | 仲間が代わりにキルしてくれる = go a b ; as a me ; kill a b | 自分が死ぬと、仲間も後を追う = die me ; die a
+Maestro: me20 a50 b75 | キルして、自分で通報する = btn kill ; go me a ; kill me a ; btn report | そのたびに、待ち時間が短くなる = cd kill 30 22 | くり返すほど、キルが速くなる = cd kill 22 12 ; ic me music
+TimeSleeper: me18 a45 b70 | ファントムボタンで、記録を始める = btn phantom ; ic me film | その間に、キルなどをする = go me a ; kill me a ; go b 56 | 時間が来ると、みんなの位置が巻き戻る = ic me cycle ; tp me 18 & tp b 70 ; say b q
+Bomber: me15 a45 b54 c80 | ファントムボタンで、近くの人に爆弾を付ける = go me 38 ; btn phantom ; ic+ a bomb | 離れて待つ = go me 12 ; ic me clock | 時間が来ると爆発して、周りも巻き込む = ic- a ; boom a a b
+EvilLinker: me15 a76 | ファントムボタンで、人形を置く = btn phantom ; prop teddy 15 3 1.2 | もう 1 つ置くと、2 つがつながる = go me 60 ; btn phantom ; prop teddy 60 3 1.2 | 触れると、もう片方へワープする = tp me 15 ; ic me dash | キルした後の逃げ道に使おう = ic me good
+NiceLinker: me15 a76 | ペットをなでて、人形を置く = btn pet ; prop teddy 15 3 1.2 | もう 1 つ置くと、2 つがつながる = go me 60 ; btn pet ; prop teddy 60 3 1.2 | 触れると、もう片方へワープする = tp me 15 ; ic me dash | みんなの移動に使ってもらおう = ic me good
+Tairou: me25 a60 | 役職を調べられても… = go a me ; ic a orb | ふつうのクルーに見える = tag me wrench ; say a good | だまして、すきを突く = ic me wolf ; btn kill ; kill me a
+EvilBlender: me18 a45 b65 c80 | ファントムボタンで、毒ガスのサボタージュ = btn phantom ; sabo ; prop fog 45 6 1.6 ; prop fog 65 6 1.6 | 直されないと、クルーが危ない = ic a sick ; ic b sick ; ic c sick | 使えるのは 1 試合に 1 回 = ic me tube
+Ballooner: me12 a48 b58 c82 | 歩くほど、風船がふくらむ = ic+ me balloon ; go me 24 ; go me 14 ; go me 40 ; zone me 22 | ファントムボタンで、風船を割る = btn phantom ; ic- me | 大きいほど、広く巻き込む = boom me a b
+AntiReporter: me18 a45 b72d | ファントムボタンで、近くの人のメガホンを壊す = go me 38 ; btn phantom ; ic+ a no | その人は、死体を見つけても… = go a b | 通報も緊急会議もできない = btn report ; say a horn+no
+EvilAddoer: =CustomImpostor
+SlaveDriver: me18 a48 | ファントムボタンで、近くの人に印を付ける = go me 40 ; btn phantom ; ic a anger | その人の終わったタスクが… = task a 3 3 4 | 元に戻ってしまう = bar a 75 25 wrench ; say a sad+ex
+Assassin: me a50 b72 | 自分が追放されると… = meet ; v a me & v b me | アサシン会議が始まる = msg wand,q | マーリンを当てれば、逆転できる = aim b ; tag b wand ; out! b ; win
+EvilCommander: me15 b40i a75 | ファントムボタンを押すと… = btn phantom ; ic me horn! | 仲間全員のキルの待ち時間が短くなる = ic b up ; cd kill 30 20 | 仲間がすぐ動ける = go b a fast ; kill b a
+Magician: me15 a40 b60 c80 | ファントムボタンで、手品をする = btn phantom ; ic me tophat | みんなの居場所が入れ替わる = swap a c ; tp b 30 | どこに居たのか分からなくなる = say a map+q & say b q
+Evolver: me18 a50 b80 | キルした死体のそばで… = go me a ; kill me a | ファントムボタンで、死体を食べる = btn phantom ; bar me 0 100 steak | 食べるほど、キルの待ち時間が短くなる = gone a ; cd kill 25 14 | 途中で離れると、失敗する = ic me ex
+Destroyer: me20 a50 b80 | キルボタンで、相手をつかんで押しつぶす = btn kill ; go me a ; ic a hammer | つぶしている間は、2 人とも動けない = bar me 0 100 hammer ; big a .5 | 死体は残らない = die a gone ; boom 50 | つぶした時、画面が揺れて周りにばれることがある = say b ex+q
+Nova: me15 a50 b68 | ファントムボタンで、力をためる = btn phantom ; bar me 0 100 bolt | 歩く向きのキーで、狙う方向を決める = arrow me b | 一直線にビームを撃つ = beam me 1 a b | ためている間は動けない = ic me ex
+Reloader: me15 a42 b68 | キルした後に… = btn kill ; go me a ; kill me a ; cd kill 0 25 | ファントムボタンを押すと、待ち時間が短くなる = btn phantom ; cd kill 25 5 | すぐに次のキルができる = go me b fast ; kill me b
+Whiteshark: me15 a50 b75 | 止まっていると、残り時間が減っていく = bar me 100 20 clock ; ic me shark | 動き続ければ大丈夫 = go me 40 ; go me 15 ; bar me 20 100 clock | 止まったままだと、死んでしまう = bar me 60 0 clock ; die me
+Limiter: me12 a35 b55 c62 | キルの待ち時間がとても短い = cd kill 25 8 ; go me a fast ; kill me a | でも、体に限界が来る = bar me 60 100 bomb ; ic me sweat | 限界が来ると、自爆するしかない = go me 58 ; boom me me b c
+Berserker: me15 a45 b70 | ファントムボタンで、暴走する = btn phantom ; ic+ me angry ; big me 1.3 | 足が速くなり、キルもすぐできる = go me a fast ; kill me a ; go me b fast ; kill me b | ただし、正体が全員に丸見え = name me knife+eye
+Confiner: me15 a55 b78 | 変身ボタンで、閉じ込める人を選ぶ = btn shift ; ic a lock | その人の画面だけ、ドアが閉まる = prop door 46 6 1.6 ; prop door 66 6 1.6 ; say a door+lock | ほかの人には、開いて見える = go b 40 ; say b q | 1 人になった所をねらう = go me 46 ; kill me a
+Kamikakushi: me12 a45 b80 v45 v76 | 変身ボタンで、消したい人を選ぶ = btn shift ; ic a spiral | 一番近いベントに吸い込まれる = in a ; say b q+cloud | しばらくすると、別のベントから出てくる = w .8 ; out a 76 ; say a map+q
+Dollmaster: me15 a50 b80 | 変身ボタンで、操る人を選ぶ = btn shift ; ic+ a doll | 自分が歩くと、相手も同じように歩く = go me 30 & go a 65 ; go me 15 & go a 50 | 操られた人は、自分では動けない = say a doll+ex
+Pacemaker: me15 a45 b78 | ふつうにキルする = btn kill ; go me a ; kill me a | バイタルを見ても、OK と出る = go me 12 ; prop pc 84 6 1.2 ; btn vital ; msg @a,heart | しばらくの間、死んだことがばれない = say b heart+good
+Ghoul: me15 a40 b65 | はじめは、ふつうにキルする = go me a ; kill me a | 決めた回数で、怪物が目を覚ます = ic me devil ; flash red | そばに居続けると、死体も残さず食べる = go me b ; bar me 0 100 steak ; die b gone
+EvilChainer: me12 a38 b56 c74 | ファントムボタンで、人を鎖でつなぐ = go me 32 ; btn phantom ; ic a chain ; go me 50 ; btn phantom ; ic b chain | つながれた人は、運命が一緒 = link a b chain | 1 人をキルすると… = btn kill ; kill me a | つながれた人も、みんな死ぬ = die b
+Ruiner: me a50 b72 | 決めた数だけキルする = go me a ; kill me a | 会議で自分に投票すると… = meet ; v me me | 会議をすぐに終わらせられる = msg talk,x ; meet- ; say b talk+x
+ParentWolf: me20 b40m:baby a72 | 子狼と組みで出る = link me b heart | 親子で協力してキルする = go me a ; kill me a | 子狼が死ぬと、後を追ってしまう = die b ; ic me broken ; die me
+ChildWolf: me20 b45i:wolf a75 | はじめはマッドメイト。親狼が誰か分かる = link me b heart | 親狼が死ぬと、タスクが配られる = die b ; task me 0 4 4 | 全部終えると、キルできるようになる = ic me wolf ; btn kill ; go me a ; kill me a
+Sacrificer: me b50i a72 | 会議で自分に投票すると… = meet ; v me me | 自分は弱くなり… = ic me down | その分、仲間のインポスターが強くなる = ic b up ; meet- ; go b a fast ; kill b a
+TimeBomber: me15 a45 b53 c80 | キルボタンで、相手に時限爆弾を付ける = btn kill ; go me a ; ic+ a clock | 相手は知らずに歩く = go me 12 ; go a 58 | 時間が来ると爆発する = ic- a ; boom a a b
+DoubleKiller: me12 a40 b65 | キルボタンでキルする = btn kill ; go me a ; kill me a | 待たずに、ファントムボタンでもキルできる = btn phantom ; go me b fast ; kill me b | 2 つのボタンの待ち時間は別々 = cd kill 0 25 ; cd phantom 0 25
+Rocket: me15 a38 b55 | キルボタンで、人を次々とつかむ = btn kill ; go me a ; carry me a 47 | 何人でも連れて行ける = btn kill ; ic b rope | まとめて空へ打ち上げる = btn phantom ; ic a rocket ; ic b rocket ; die a gone ; die b gone
+EvilMoving: me15 a75 | ペットをなでて、ワープ先を決める = btn pet ; prop flag 15 4 | 離れた所でキルする = go me a ; btn kill ; kill me a | もう一度なでると、ワープ先へ飛ぶ = btn pet ; tp me 15 ; ic me good
+Moving: me15 a75i | ペットをなでて、ワープ先を決める = btn pet ; prop flag 15 4 | 危なくなったら… = go me 55 ; go a 65 ; ic me ex | もう一度なでて、ワープで逃げる = btn pet ; tp me 15 ; say a q+cloud
+Teleporter: me15 a40 b60 c80 | ペットをなでるか、ファントムボタンを押すと… = btn phantom | 全員が、誰か 1 人の所へ集まる = tp me 50 ; tp a 42 ; tp b 58 ; tp c 66 | 集まった所をねらおう = btn kill ; kill me a
+NiceTeleporter: me15 a40 b60i c80d | ペットをなでると… = btn pet | 全員が、誰か 1 人の所へ集まる = tp me 50 ; tp a 42 ; tp b 70 | キルした直後の人を見つけられるかも = say a skull+@b ; ic b ex
+Minimalist: me15 a40 b65 | ベントとサボタージュは使えない = btn vent ; ic me no ; btn sabo ; ic me no | その分、キルの待ち時間が短い = cd kill 25 12 | 次々とキルしよう = go me a fast ; kill me a ; go me b fast ; kill me b
+Conjurer: me15 a38 b52 c84 | ファントムボタンで、しるしを 3 つ置く = btn phantom ; prop candle 15 4 ; go me 66 ; prop candle 66 4 ; go me 44 ; prop candle 44 9 | もう一度押すと、三角の中の人を全員キル = btn phantom ; flash orange ; die a ; die b | 外に居る人は無事 = say c sweat+ex
+Swooper: me20 a65 v20 | ベントに入ると… = btn vent ; fade me | しばらくの間、透明になれる = go me a slow | 気づかれずにキルできる = btn kill ; kill me a ; go me 30 ; show me
+Spider: me15 a78 | ペットをなでて、クモの巣を張る = btn pet ; prop web 15 1 1.5 ; ic me spider ; go me 30 | 踏んだ人は、しばらく動けない = go a 16 ; ic a ex ; say a stop+foot | 捕まった方向が、矢印で分かる = arrow me a ; go me a ; kill me a
+TeleportKiller: me15 a75 b25 | 変身ボタンで、相手を選ぶ = btn shift ; ic a pistol | 相手をキルして、場所が入れ替わる = swap me a ; die a | 一瞬で遠くへ行ける = ic me dash ; say b ex+q
+Notifier: me15 a40 b65 | キルの待ち時間が短い = cd kill 25 12 ; go me a ; kill me a | でも、たまに全員の画面が光ってしまう = flash red ; say b skull+ex | ばれる前に、次へ = go me 20 fast
+Decrescendo: me15 a40 b65 | はじめは元気にキルできる = go me a ; kill me a ; cd kill 25 20 | キルを重ねると弱っていく = go me b ; kill me b ; cd kill 25 45 | だんだん視界や足も弱くなる = ic me down ; big me .8
+Curser: me15 a45 b75 | 変身ボタンで、相手を呪う = btn shift ; ic+ a skull ; tag a skull | 呪った相手をキルすると… = btn kill ; go me a ; kill me a | 次のキルがすぐできる = cd kill 25 5 | 呪える回数には限りがある = tag me #1/3
+Alien: me20 a50 b75 | ターンごとに、力がくじ引きで変わる = ic me dice ; tag me bat | 次の会議で、今の力が分かる = meet ; msg alien,bomb ; tag me bomb | その力でキルする = meet- ; go me a ; boom a a
+JackalAlien: me20 a50 b75 | ターンごとに、力がくじ引きで変わる = ic me dice ; tag me bat | 次の会議で、今の力が分かる = meet ; msg alien,bomb ; tag me bomb | ジャッカルとして、その力でキルする = meet- ; go me a ; boom a a
+AlienHijack: me20 b45n:alien a75 | エイリアンに力を植え付けられたインポスター = ic me alien ; link me b spark | もらった力でキルする = go me a ; ic a drop ; w .5 ; die a | 時間がたつと、元の役職に戻る = ic me cycle
+SpeedStar: me12 a45 b75 | ファントムボタンを押すと… = btn phantom ; ic me dash | 全員の足が、とても速くなる = go me 60 fast ; go a 15 fast ; go b 40 fast | 速さを生かしてキルして逃げる = go me b fast ; kill me b ; go me 12 fast
+EvilTeller: me15 a50 b78 | ファントムボタンで、占う相手を選ぶ = go me 38 ; btn phantom | しばらくそばに居ると… = bar me 0 100 orb ; ic a orb | 相手の役職が分かる = tag a gun ; btn kill ; kill me a
+ProgressKiller: me15 a45 b72 | 決めた回数キルすると… = go me a ; kill me a | タスクの進み具合が見えるようになる = bar b 60 80 wrench ; ic me eye | 働き者からねらおう = go me b ; kill me b
+Mole: me15 a70 v15 v62 v84 | ベントに入ると… = btn vent ; in me | どのベントから出るかは運しだい = ic a q ; w .6 ; out me 62 ; say me pin+ex | 思わぬ所からキルできる = btn kill ; kill me a
+Jumper: me12 a40 b78 | ファントムボタンで、行き先を決める = btn phantom ; prop flag 80 4 | もう一度押すと、何度も跳んで進む = btn phantom ; tp me 32 ; tp me 56 ; tp me 80 | 着地した所に居る人を巻き込む = boom 40 a ; ic me rabbit
+EarnestWolf: me15 a50 b75 | ファントムボタンで、キルのしかたを切り替える = btn phantom ; tag me skull+skull | 遠くからでもキルできる = btn kill ; go me 32 ; kill me a | 死体が増えて、とても目立つ = prop skull 44 2 ; prop skull 58 2 ; say b sweat+ex
+OverKiller: me15 a50 b78 | キルすると… = btn kill ; go me a ; kill me a | 死体が何人分にも増える = prop skull 42 2 ; prop skull 58 2 ; prop skull 50 6 | どれを通報しても、同じ人の通報になる = go b 66 ; btn report ; say b skull+q
+Amnesiac: me18 a50 b75 | 自分をシェリフだと思いこんでいる = tag me gun+q | でも、誰を撃っても自分は死なない = btn kill ; go me a ; kill me a ; ic me q | 本当はインポスターだった = ic me ex ; tag me knife
+Camouflager: me15 a38 b58 c78 | ファントムボタンを押すと… = btn phantom | 全員が灰色になって、見分けがつかない = col me gray ; col a gray ; col b gray ; col c gray | その間にキルしても、誰か分からない = go me b ; kill me b ; say c knife+q
+ConnectSaver: me a45 b72 | 会議で自分に投票してから、2 人に投票する = meet ; v me me ; v me a ; v me b | 2 人がつながる = meet- ; link a b chain | 次のターンに片方をキルすると… = go me a ; kill me a | もう片方も死ぬ = die b
+EvilSatellite: me a50 b75 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | その人が通った部屋が分かる = msg pin,foot,pin,foot,pin ; ic me sat | ウソを見抜いて、疑いを向けよう = say me pin+eye
+Satellite: me a50 b75 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | その人が入った部屋が 1 つ分かる = msg pin,foot ; ic me sat | ウソを見抜いて、疑いを向けよう = say me pin+eye
+ProBowler: me15 a48 b78 | ファントムボタンで、穴を掘る = btn phantom ; ic me pick ; prop hole 15 0 1.5 ; go me 38 | キルボタンで、相手を穴に落とす = btn kill ; ic me bowl ; go a 15 fast ; die a gone | 会議の後、穴は埋まる = meet ; meet- ; prop- hole
+EvilMaker: me18 a50 b75 | ファントムボタンで、近くの人を仲間にする = go me 40 ; btn phantom ; ic a devil ; name a devil | おたがいに仲間だと分かる = link me a heart | 2 人でクルーを追いつめよう = go me b ; kill me b
+Eraser: me18 a50 | ファントムボタンで、相手の役職を消す = go me 40 ; tag a gun ; btn phantom | ただのクルーになってしまう = tag a wrench ; ic a x ; say a wand+no | 強い役職からねらおう = ic me good
+QuickKiller: me12 a35 b52 c70 | 人が多い間にキルすると… = btn kill ; go me a ; kill me a | 少しの間、待たずにキルできる = cd kill 25 0 ; go me b fast ; kill me b ; go me c fast ; kill me c | 人数が減ると、使えなくなる = ic me lock
+BorderKiller: me12 a35 b55 c75 | 勝つには、決めた人数を自分でキルする = ic me pistol ; tag me #0/3 | 1 人ずつ数を重ねる = go me a ; kill me a ; tag me #1/3 ; go me b fast ; kill me b ; tag me #2/3 | 足りないと、仲間が勝っても自分は負け = go me c fast ; kill me c ; tag me #3/3 ; win
+Border: me12 a35 b55 c75 | 決めた人数をキルすると勝てる属性 = ic me pistol ; tag me #0/3 | 数を重ねていく = go me a ; kill me a ; tag me #1/3 ; go me b fast ; kill me b ; tag me #2/3 | 足りないと、陣営が勝っても負け = go me c fast ; kill me c ; tag me #3/3 ; win
+CountKiller: me12 a35 b55 c75i | 決めた人数をキルすれば、それだけで勝ち = tag me #0/3 | 誰でもキルできる = go me a ; kill me a ; tag me #1/3 ; go me b fast ; kill me b ; tag me #2/3 | 数がそろった時点で勝ち = go me c fast ; kill me c ; tag me #3/3 ; win
+Archer: me30 a78 | ファントムボタンで、弓を構える = btn phantom ; ic me bow | 撃ちたい方と逆へ歩いて、引きしぼる = go me 16 slow | もう一度押すと、矢を放つ = btn phantom ; shoot me a bow | 遠くの相手もねらえる = ic me good
+UnFortuner: me18 a50 | ファントムボタンで、相手を選ぶ = go me 40 ; btn phantom ; ic a gift | 次の会議の始めに、悪い属性が付く = meet ; tag a shades | 相手はやりにくくなる = meet- ; dark a 9 ; say a eye+down
+Fortuner: me18 a50 | タスクを全部終えると、キルボタンが使える = task me 0 4 4 | 相手に押して、贈り物をする = go me a ; btn kill ; ic a gift | 次の会議の始めに、良い属性が付く = meet ; tag a bulb | 仲間を強くしよう = meet- ; ic a spark ; say a smile+spark
+MassMurder: me15 a45 b75 | ファントムボタンで、今の部屋を決める = btn phantom ; zone 34 20 red ; prop skull 34 1 | その部屋でキルすると、待ち時間が短くなる = go me a ; kill me a ; cd kill 25 12 | ほかの部屋でのキルは、おすすめしない = go me b ; kill me b ; cd kill 25 40
+EvilStandMaster: me15 b78i a24 | ファントムボタンで、仲間を呼び出す = btn phantom ; tp b 34 ; ic b ex | 呼ばれた仲間がキルすると… = kill b a | 仲間は元の場所へ戻る = tp b 78 ; ic me good
+BeginnerImpostor: me15 a40:robot b78 | ファントムボタンで、ダミーをキルして練習 = go me a ; btn phantom ; kill me a | そのたびに、キルの待ち時間が短くなる = cd kill 40 32 ; ic me up | 強くなったら本番 = go me b ; btn kill ; kill me b
+Experiencer: me18 a45 b75 | キルやタスクで、ポイントがたまる = go me a ; kill me a ; tag me coin+coin | 会議で、力と交換できる = meet ; msg coin,coin,clock,minus ; tag me up+up | どんどん強くなる = meet- ; cd kill 25 15 ; go me b ; kill me b
+Professional: me15 a48 b78 | ファントムボタンで、特別なキルをする = go me a ; btn phantom ; kill me a | その死体は、誰も通報できない = go me 12 ; go b 58 ; btn report ; ic b no | しばらくすると、死んだ本人が通報する = w .6 ; msg ghost,horn
+VillainWolf: me15 a42 b70 | はじめは、キルした死体に印が付く = go me a ; kill me a ; prop skull 42 5 | 決めた数キルするか、時間がたつと目覚める = ic me wolf ; flash red | キルの待ち時間が短くなる = cd kill 25 12 ; go me b ; kill me b
+BlackVisioner: me18 a45 b72 | 自分には、みんなが真っ黒に見える = col a black ; col b black ; say me person+q | 1 人をマッドメイトにできる = go me a ; btn phantom ; ic a devil ; name a devil | 仲間とは、本当の色が見える = col a own ; link me a heart
+StepBomber: me15 a45 b80 | キルボタンで、時限爆弾をこっそり付ける = btn kill ; go me a ; ic me bomb | 会議の後から、カウントが始まる = meet ; w .5 ; meet- ; ic+ a clock | 歩いているうちに爆発する = go a 62 ; ic- a ; boom a a
+Infect: me45 a20 b75 | 自分の死体を、誰かが通報すると… = kill a me ; go b me ; btn report | その人が、数ターン後に感染する = ic b virus | マッドメイトに変わって、味方になる = name b virus ; ic b devil
+Infected: me25 a60 | 感染してマッドメイトになった人 = ic me virus | 決めた数のタスクを終えると、感染の力が付く = task me 0 3 3 | 自分の死体を通報した人も感染する = die me ; go a me ; ic a virus
+Survivor: me18 a45 b72 | ふつうにキルできる = go me a ; kill me a | でも、最後まで生きていないと勝てない = ic me heart | 追放されたら、仲間が勝っても負け = meet ; exile me ; lose
+Hyde: me15 a45 b70i | 1 ターンに決めた回数だけキルできる = go me a ; kill me a ; tag me #1/3 | インポスターをキルすると… = go me b ; kill me b | ハイドのまま固定されて、もっと強くなる = ic me up ; tag me angry
+HydeImp: me15 a45 b70i | 1 ターンに決めた回数だけキルできる = go me a ; kill me a ; tag me #1/3 | インポスターをキルすると… = go me b ; kill me b | ハイドのまま固定されて、もっと強くなる = ic me up ; tag me angry
+Administer: me a50 b75 | 会議の前に、みんなが居た部屋が分かる = meet ; msg @a,pin_@b,pin | 自分に投票すると、もう一度見られる = v me me ; ic me map | ウソをつきやすくなる = say me @b+pin
+ArchVillain: me45 a20 b72i | 仲間から、あるじとして見える = ic me crown ; ic b hand | キルされても死なない = kill a me ; sh me ; ic me shield | 追放もされない = meet ; v a me ; msg ballot,no ; w .5 | 自分の道連れや誤爆だけは防げない = ic me ex
+LonelyWolf: me18 b45i a75m | 仲間のインポスターが誰か分からない = ic me q | 人でない役職をキルしようとすると… = go me a ; btn kill | 代わりに、マッドメイトにして仲間にする = ic a devil ; name a devil ; link me a heart
+Clockworker: me15 a45 b72 | キルできるのにしないと、ゼンマイが減る = bar me 100 40 clock ; ic me clock | キルすると、また動ける = go me a ; kill me a | ゼンマイが切れると、クルーになってしまう = bar me 40 0 clock ; name me wrench | タスクを終えると、またキルできる = task me 0 3 3 ; go me b ; kill me b
+Abductor: me15 a40 | キルボタンで、相手をつかむ = btn kill ; go me a | 決められた部屋まで運ぶ = zone 72 10 purple ; carry me a 74 | しばらく居ると、死体を残さず消せる = bar me 0 100 sand ; die a gone
+Bloodlust: me15 a42 b70 | キルしないでいると、時間が減っていく = bar me 100 0 clock | 0 になると、名前が全員に赤く見える = name me knife+eye ; say b @me+knife | キルすると、時間が元に戻る = go me a ; kill me a ; bar me 0 100 clock
+EvilButtoner: me18 a48 b75 | キルボタンで、相手を決める = go me a ; btn kill ; ic a horn | ファントムボタンで、その人の名前で会議を開く = btn phantom ; meet ; msg @a,siren | 身に覚えのない人が疑われる = say a x+sad
+Slugger: me18 a42 b78 | ファントムボタンで、力をためる = btn phantom ; bar me 0 100 bolt | もう一度押して構える = btn phantom ; ic me cricket | 前に居る人を、遠くへ飛ばす = go a 104 fast ; die a gone ; say b ex+q
+Cleaner: me18 a48 b78 | キルした後… = go me a ; kill me a | 死体のそばで、ファントムボタンを押す = btn phantom ; ic me spark | 死体が消えて、誰も通報できない = gone a ; go b 50 ; say b q
+Gimlet: me12 a38 b55 c70 | ファントムボタンで、ドリルになって突進 = btn phantom ; ic+ me tornado | 触れた人を、みんな倒して進む = go me 82 fast & die a & die b & die c | 向きは、直前に歩いていた方 = ic- me
+Trauma: me18 b45i a72 | 2 人で組むインポスター = link me b spark | 相手がキルされた記憶をよみがえらせる = ic a spiral ; say a brain+ex | 2 人で力を合わせてキルする = go me a ; kill me a
+Surmount: me18 b45i a72 | 2 人で組むインポスター = link me b spark | 相手がキルされた記憶をよみがえらせる = ic a spiral ; say a brain+ex | 2 人で力を合わせてキルする = go me a ; kill me a
+Catalyst: me18 b45i:music a62 | ふつうのキルボタンは使えない = btn kill ; ic me lock | ファントムボタンで、相方の近くの人をキル = btn phantom ; ic b spark ; die a | 自分は、その場所へワープする = tp me 70
+Conductor: me45 b18i:spark a62 | カタリストは、自分の近くの人をキルする = ic b spark ; go me 50 | 仲間を巻き込みたくない時は、ファントムボタン = btn phantom ; ic me music | 少しの間、共鳴を止められる = ic b no | 相方が死ぬと、自分も死ぬ = die b ; die me
+Driver: me18 b45m:dagger a75 | ブレイドと組みで出るインポスター = link me b spark | ブレイドがタスクを終えると… = task b 0 4 4 | 自分に、いろいろな力が付く = ic me up ; cd kill 25 12 ; go me a fast ; kill me a
+Braid: me18 b45i:wrench+up a75 | ドライバーを助けるマッドメイト = ic me good | タスクを終えると… = task me 0 4 4 | ドライバーに力が付く = link me b spark ; ic b up ; go b a fast ; kill b a
+Vega: me18 b70i:star a45 | 彦星と組みで出る織姫 = ic me hp | 彦星と会って、キルボタンを押す = go me b ; btn kill ; link me b heart | 会うほど、彦星が強くなる = ic b up ; tag b plus+puzzle
+Altair: me18 b45i:hp a75 | 織姫と組みで出る彦星 = link me b heart | 会うと、良い属性がもらえる = go me b ; ic me gift ; tag me plus+puzzle | その力でキルする = go me a fast ; kill me a
+Abuser: me18 b45n:sad a75 | 被虐者が誰か、自分だけが分かる = ic b eye | ファントムボタンで、力を使わせる = go me 36 ; btn phantom ; ic b anger | やりすぎると、仕返しされる = ic b angry ; ic me ex
+Victim: me45 b18i:anger a75 | 加虐者に弱みをにぎられている = ic me sad | 加虐者がキルされそうになると… = go a b ; kill a b & sh b | 目が覚めて、キルできるようになる = ic me angry ; btn kill ; go me b ; kill me b
+Soulbinder: me15 a42 b72 | 最初にキルした人の魂をしばる = btn kill ; go me a ; kill me a ; ghost a ; name a ghost+chain | その人が幽霊でタスクを終えるたびに… = task a 0 3 3 | 自分のキルの待ち時間が短くなる = cd kill 25 14 ; go me b ; kill me b
+SoulSlave: me25 b60i:chain | ソウルバインダーにキルされた人がなる = kill b me ; ghost me | 配り直されたタスクを終える = task me 0 3 3 | ソウルバインダーのキルが速くなる = ic b up ; cd kill 25 14
+Predator: me12 a40 b68n | キルした相手の陣営で、次の待ち時間が変わる = go me a ; kill me a ; tag a wrench | 短くなることも… = cd kill 25 10 | 長くなることもある = go me b ; kill me b ; cd kill 25 45 | 獲物をよく見きわめよう = ic me eye
+Siren: me20 a78 b50 | 変身の画面で、相手を選ぶ = btn shift ; ic me music | 今いる部屋へ誘う = zone 20 14 blue ; arrow a me | 時間内に来なければ… = bar a 100 0 clock | おぼれて死ぬ = ic a wave ; die a
+Juggler: me15 a38 b58 c78 | ファントムボタンを押すと… = btn phantom ; ic me card | 全員の姿と名前が入れ替わる = as a b & as b c & as c me | 誰が誰だか分からない = say a @b+q ; go me b ; kill me b | 会議が始まると、元に戻る = ic me cycle
+SmokeMaker: me15 a45 b78 | ペットをなでて、スモークを置く = btn pet ; prop box 45 6 | ファントムボタンで、煙を出す = btn phantom ; prop- box ; prop fog 40 6 2 ; prop fog 50 6 2 | 煙の中なら、キルしても見えない = go me a ; kill me a ; say b no+eye
+LastImpostor: me15 a45 b70 | 最後の 1 人になったインポスターに付く属性 = ic me ex | キルの待ち時間が短くなる = cd kill 25 12 | 一気に追い上げよう = go me a fast ; kill me a ; go me b fast ; kill me b
+OneWolf: me18 b45i a75 | 仲間のインポスターが分からなくなる属性 = ic me q | 仲間からも、自分が仲間だと分からない = say b person+q | 1 人でがんばろう = go me a ; kill me a
+SlowStarter: me15 b40i a72 | 仲間が多い間は、キルできない属性 = btn kill ; ic me zzz | 仲間が減ると… = meet ; exile b | ようやくキルできる = btn kill ; go me a ; kill me a
+Madmate: me22 a48i b72 v22 v66 | クルーに見えるが、インポスターの味方 = ic me devil | ベントが使える = btn vent ; in me ; w .4 ; out me 66 | 会議で、クルーを疑わせる = meet ; say me @b+q ; v a b & v me b | インポスター陣営が勝つと勝ち = win
+SKMadmate: me22 a48i b72 v22 v66 | クルーに見えるが、インポスターの味方 = ic me devil | ベントが使える = btn vent ; in me ; w .4 ; out me 66 | 会議で、クルーを疑わせる = meet ; say me @b+q ; v a b & v me b | インポスター陣営が勝つと勝ち = win
+MadGuardian: me45 a18 b72i | タスクを全部終えると… = task me 0 4 4 | 守りが付いて、キルされない = sh me ; kill a me | 守った相手には、マッドメイトだと分かる = say a devil+ex | インポスター陣営が勝つと勝ち = win
+MadSnitch: me20 a50x b75x | 決めた数のタスクを終えると… = task me 0 4 4 | インポスターが誰か分かる = name b knife ; arrow me b | 味方になって助ける = go me b ; ic b good | インポスター陣営が勝つと勝ち = win
+MadSheriff: me20 a50 b75 | シェリフのようにキルボタンを押すと… = btn kill ; go me a | 誰が相手でも、自分が死ぬ = die me | シェリフのふりをして、クルーを混乱させる = say b @a+q
+Dictator: me a50 b72 | 会議で自分に投票すると、準備ができる = meet ; v me me ; ic me crown | 次に投票した人を、その場で追放する = v me a ; exile a | 自分も死ぬ。会議はそこで終わる = die me
+MadDictator: me a50 b72 | 会議で自分に投票すると、準備ができる = meet ; v me me ; ic me crown | 次に投票した人を、その場で追放する = v me a ; exile a | 自分も死ぬ。クルーを道連れにしよう = die me
+Nimrod: me a50 b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | もう一度、会議が開かれる = meet ; msg hand,q | 1 人を選んで、一緒に連れて行く = v me a ; out! a
+MadNimrod: me a50 b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | もう一度、会議が開かれる = meet ; msg hand,q | 1 人を選んで、一緒に連れて行く = v me a ; out! a
+MadScientist: me22 a50 b72i | バイタルが見られるマッドメイト = btn vital ; msg @a,heart_@b,skull | 死体の場所を知って… = arrow me b | インポスターを助ける = say me @a+knife | インポスター陣営が勝つと勝ち = win
+MadJester: me a50 b72 | タスクを全部終える = task me 0 4 4 | そのまま会議で追放されると… = meet ; v a me & v b me ; exile me | インポスター陣営の勝ち = win
+MadConnecter: me20 a55x b75 | 特別なタスクを終えると、インポスターが分かる = task me 0 3 3 ; name a knife | インポスターにキルボタンを押す = go me a ; btn kill | 相手にも、味方だと伝わる = link me a shake ; ic a good
+MadProxy: me45 b18i:mask a72 | サロゲートに作られた仲間 = link me b mask | 自分がキルすると… = btn kill ; go me a ; kill me a | 少しの間、サロゲートの姿になる = as me b | サロゲートが死ぬと、自分も死ぬ = die b ; die me
+jO: me18 b45i:dagger a75 | ジャックや仲間が誰か、最初から分かる = link me b spark | キルボタンで、相手の役職を調べる = btn kill ; go me a ; tag a gun | 調べた結果は、ジャックに伝わる = ic b mail ; go b a ; kill b a
+MadMagic: me a50 b72 | 会議で自分に投票すると、変身の準備 = meet ; v me me ; ic me wand | 好きなマッドメイトの役職を選ぶ = msg devil,eye_devil,gun_devil,q ; tag me devil+eye | 数ターンの間、その力が使える = meet- ; ic me spark
+MadKaiser: me50 a22 b76 | 自分をクルーだと思いこんでいる = say me wrench+good | 周りからは、あやしい肩書きで見える = name me crown+q ; ic a q ; ic b q | キルされれば、ふつうに死ぬ = kill a me
+MadAvenger: me18 b45id a72 | タスクを全部終えておく = task me 0 4 4 | インポスターが全滅した時… = ic b rose ; ic me sad | 会議で、残りの人の役職を当てていく = meet ; aim a ; out! a | 全員当てると、逆転で勝ち = win
+MadWorker: me25 a60 b80i | 生きているうちにタスクを全部終えると… = task me 0 6 6 | その時点で、インポスター陣営の勝ち = win | クルーは、早く見つけて止めよう = ic a ex
+MadChanger: me15 a45 b75 | キルボタンで、2 人を選ぶ = btn kill ; go me a ; ic a pin ; go me b ; ic b pin | 変身ボタンを押すと… = btn shift | 2 人の場所が入れ替わる = swap a b ; say a ex+q
+MadCorrode: me15 a45 b75i | キルボタンで、相手をくさらせる = btn kill ; go me a ; ic a virus | インポスターにも、印が見える = ic a ex ; ic b eye | その人がキルされると、死体が溶けて消える = go b a ; kill b a ; gone a
+MadCharisma: me15 a40 b60 v20 | キルボタンで、集める人に印を付ける = btn kill ; go me a ; ic+ a star ; go me b ; ic+ b star | ファントムボタンで、近いベントへ全員集合 = btn phantom ; tp me 20 ; tp a 28 ; tp b 36 | 誰も選んでいない時も、ふりができる = say a q+anger
+MadMayor: me a50 b72 | 決めた数のタスクを終える = task me 0 4 4 | 自分の票が増える = meet ; v me a ; v me a ; v me a | クルーを追放しよう = exile a
+MadDevote: me18 b50x a75 | キルボタンを、インポスターだと思う人に押す = btn kill ; go me b | 当たると、自分は死ぬ代わりに… = die me | 相手のキルが、ずっと速くなる = name b knife ; ic b up ; go b a fast ; kill b a | はずれても、自分は死ぬ = ic a q
+MadBanana: me18 a55i b78 | タスクをこなすと、バナナがもらえる = task me 0 3 3 ; ic me banana | ペットをなでて、足元に置く = btn pet ; prop banana 18 1 ; go me 6 | インポスターが食べると、力が付く = go a 20 ; prop- banana ; ic a up | どんどん食べてもらおう = go a b fast ; kill a b
+MadHypnotist: me a45 b62 c80 | キルボタンで、催眠をかける = btn kill ; go me a ; ic a spiral | 会議で、その人の票を操れる = meet ; ic a spiral ; v me b ; v a b | 票をまとめて、クルーを追い出そう = exile b
+MadContractor: me b50i a72 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | その人に懸賞金がかかる = ic+ a money | インポスターがその人をキルすると… = meet- ; go b a ; kill b a | 次のキルが速くなる = cd kill 25 8
+BlackCat: me22 a50i b72 | インポスターの味方のクルー = ic me cat | インポスターが勝てば勝ち。生き死には関係ない = win | 追放されると、誰かを道連れにすることも = meet ; exile me ; die b
+BlackSanta: me18 a50i b75 | ペットをなでて、プレゼントのモードにする = btn pet ; ic me santa | キルボタンで、近くの人に役職を贈る = go me a ; btn kill ; throw me a gift | もらった力で、インポスターが強くなる = tag a gift+up ; go a b ; kill a b
+MadTeller: me a50x b72 | タスクを全部終えると、占えるようになる = task me 0 4 4 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | その人の役職が分かる = ic a orb ; tag a bat | 味方を見つけて助けよう = ic me good
+MadBait: me50 a20 b78 | キルされると… = kill a me | キルした人が、すぐ通報してしまう = btn report ; say a q+sweat | クルー側のキルする役職が疑われる = meet ; v b a
+Bait: me50 a20i b78 | キルされると… = kill a me | キルした人が、すぐ通報してしまう = btn report ; say a q+sweat | 犯人だと、ばればれになる = meet ; v b a ; exile a
+AddBait: me50 a20i b78 | キルされると、相手が通報してしまう属性 = kill a me ; btn report | 犯人だと、ばればれになる = meet ; v b a ; exile a
+MadReduced: me a45 b72i | 会議で誰かに投票すると… = meet ; v a b ; v me b | その人の票が減る = v- a ; ic b down | インポスターを追放から守れる = say a q
+MadTracker: me18 a50 b75i | 追跡ボタンで、相手に目印を付ける = btn track ; go me a ; ic a pin | 離れても、居場所が分かる = go a 80 ; arrow me a | インポスターの助けになる = go b a ; ic b good
+MadSuicide: me25 a55 b78 | キルボタンで、自分が死ぬ = btn kill ; die me | シェリフが間違えたように見える = say a gun+x | クルーを混乱させよう = ic b q
+MadBetrayer: me18 b50i a75 | タスクを全部終えると… = task me 0 4 4 | インポスターをキルできる = btn kill ; go me b ; kill me b | 裏切って、全員が相手になる = tag me broken+knife ; go me a ; kill me a
+Nue: me a45n:doll b72 | タスクを決めた数終える = task me 0 3 3 | 会議で自分に投票してから、愚か者を探す = meet ; v me me ; aim a | 愚か者を当てると、力を吸収できる = out! a ; ic me up
+MadHacker: me25 a55d b78 | 変身の画面で、死んだ人の情報が見られる = btn shift ; ic a glass | 場所や死因も分かることがある = arrow me a ; msg @a,knife,skull | 会議で、うまくウソをつこう = meet ; say me @b+knife
+MadWare: me25 a55i b78 | サボタージュを直すと、ポイントがたまる = sabo ; go me 40 ; fix ; tag me coin | たまると、力がもらえる = tag me coin+coin+coin ; ic me gift | インポスターが分かるなど、助けやすくなる = arrow me a
+MadPsycho: me50 a20 b78 | キルされそうになると… = go a me ; sh me ; kill a me | 逆に相手を倒す = die a | 会議で能力を使われた時も、仕返しする = meet ; ic b x ; out! b
+MadCount: me20 a50x b75x | インポスターのそばに居た時間を数える = pace me ; bar me 0 60 clock | 会議で、その秒数が分かる = meet ; msg people,clock | 誰がインポスターか、見当がつく = ic a q ; ic a ex
+BlackMadMate: me45 b18i:shades a72 | ブラックビジョナーの仲間になった人 = link me b heart | ほかの人は、真っ黒に見える = col a black ; say me person+q | 相方だけは、本当の色が見える = ic b eye
+MadKind: me25 a50 b75i | はじめはインポスターの味方 = ic me devil | でも、タスクを全部終えると… = task me 0 5 5 | クルー陣営の味方になる = ic me angel ; link me a heart ; win
+MadScream: me20 a65 | ペットをなでて、目印を置く = btn pet ; prop flag 20 4 | 自分がキルされると… = go me 56 ; kill a me | 目印の場所で死んで、音が鳴る = tp me 20 ; ic me bell ; flash yellow | 関係のない場所に、人を集められる = say a ex+q
+MadParasite: me50 a20 b78 | 自分をキルした人が… = kill a me | マッドパラサイトに変わる = ic a virus ; name a virus | インポスターの味方が増える = ic a devil
+MadInvisible: me25 a55 b78i | とても影がうすいマッドメイト = fade me .4 | 会議で投票しても、票に数えられない = meet ; v me a ; v- me | 生存人数にも数えられない = meet- ; msg person,person_@me,x
+MadSender: me a50 b72 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | 次のチャットが、その人にだけ届く = say me eye+@b ; ic a mail | 誰から来たかは分からない = say a mail+q
+Sender: me a50 b72 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | 次のチャットが、その人にだけ届く = say me eye+@b ; ic a mail | 誰から来たかは分からない = say a mail+q
+Messenger: me a50 b72 | 会議中に、コマンドで秘密の手紙を送る = meet ; say me mail | その人にだけ届く = ic a mail | 誰から来たかも分かる。返事はできない = say a mail+@me
+MadPukupuku: me a50 b72 | 会議で追放されても… = meet ; v a me & v b me ; exile me | 幽霊になってタスクを全部終えると… = ghost me ; task me 0 4 4 | 自分に投票した人を道連れにする = die a ; die b
+CustomCrewmate: me22 a50 b72i | ホストが選んだ属性の力を持つクルー = tag me plus+puzzle ; ic me spark | 力を生かしてタスクを進める = task me 0 4 4 | あやしい人を会議で追放する = meet ; v me b & v a b ; exile b
+NiceAddoer: me22 a50 b72i | ホストが選んだ属性の力を持つクルー = tag me plus+puzzle ; ic me spark | 力を生かしてタスクを進める = task me 0 4 4 | あやしい人を会議で追放する = meet ; v me b & v a b ; exile b
+Lighter: me25 a50i b80 | 停電になると、ふつうは周りが見えない = dark me 9 | 条件を満たすと、広く見える = ic me bulb ; dark me 26 | 停電の中でも、犯人を見つけられる = go a b ; kill a b ; say me eye+good
+AddLight: me25 a60 | 周りが広く見えるようになる属性 = dark me 10 ; ic me bulb ; dark me 26 | 停電でも見えることがある = sabo ; ic me ok
+Moon: me25 a60 | 停電が起きても… = sabo | ふつうに見える属性 = fix ; ic me moon ; say me moon+good
+Sunglasses: me25 a60 | 周りが見えにくくなる属性 = ic me shades ; dark me 9 | 人が近くに来ても、気づきにくい = go a me ; say me ex
+Mayor: me a45 b62i c80 | 会議で、何票も入れられる = meet ; v me b ; v me b ; v me b | 1 人でも、大きな力になる = v a c ; exile b | 設定で、ベントから緊急会議も開ける = btn vent ; ic me horn
+SabotageMaster: me20 a50 b78 | サボタージュが起きたら… = sabo | 1 人で直せる = go me 50 ; btn use ; fix ; ic me wrench | ドアも、部屋ごとまとめて開く = prop door 70 6 1.6 ; w .4 ; prop- door ; ic me ok
+Sheriff: me18 a50i b75 | あやしい人に、キルボタンを押す = btn kill ; go me a | インポスターなら倒せる = kill me a | クルーを撃つと、自分が死んでしまう = go me b ; btn kill ; die me ; ic b x
+Snitch: me20 a50x b75 | タスクを全部終える = task me 0 5 5 | インポスターの名前が赤く見える = name a knife ; ic me ex | 終わる直前は、相手にも自分がばれる = ic me star ; go a 34 ; arrow a me
+SpeedBooster: me20 a45 b70 | 決めた数のタスクを終えると… = task me 0 4 4 | 生きている誰か 1 人の足が速くなる = ic b dash ; go b 20 fast ; go b 80 fast
+Trapper: me50 a20i b80 | キルされると… = kill a me | キルした人が、しばらく動けない = ic a trap ; say a stop+foot | その間に見つけてもらえる = go b 62 ; btn report ; ic b ex
+Doctor: me25 a55d b78i | 死んだ人の死因が分かる = go me a ; ic a skull ; tag a bat+skull | どこでもバイタルを見られる = btn vital ; msg @a,skull_person,heart | 死因から、犯人の役職をしぼれる = meet ; say me bat+ex
+Autopsy: me a50d b72 | 会議の時、死んだ人の死因が分かる属性 = meet ; tag a bat+skull ; ic me book | 死因から、犯人の役職をしぼれる = say me bat+ex
+Seer: me20 a55i b75 | 誰かがキルされると… = kill a b | 離れていても、画面が光って分かる = flash red ; ic me ex | いつ死んだかを、会議で伝えよう = meet ; say me clock+ex
+AddSeer: me20 a55i b75 | 誰かがキルされると… = kill a b | 離れていても、画面が光って分かる = flash red ; ic me ex | いつ死んだかを、会議で伝えよう = meet ; say me clock+ex
+TimeManager: me25 a55 b78 | タスクを終えるたびに… = task me 0 3 3 | 会議の時間が延びる = meet ; ic me clock ; msg clock,plus | 自分が死ぬと、元に戻る = out! me
+Bakery: me25 a50 b72 | 会議の始めに、パン屋からの一言が流れる = meet ; msg bread,bread,heart ; ic a bread ; ic b bread | 生きているあかしになる = say a bread+heart | まれに、毒パンを配る第三陣営に変わる = ic me devil ; ic a sick
+TaskManager: me25 a50 b75 | みんなのタスクの合計が分かる = task a 0 2 5 & task b 0 3 5 ; tag me ok+#5/10 | タスク勝ちまで、あと少しかが分かる = tag me #1/3
+Management: me25 a50 b75 | みんなのタスクの合計が分かる = task a 0 2 5 & task b 0 3 5 ; tag me ok+#5/10 | タスク勝ちまで、あと少しかが分かる = tag me #1/3
+SillySheriff: me18 a45i b72 | シェリフだけど、調子が悪い = btn kill ; go me a ; ic me dizzy | 悪い人を撃っても、自分が死ぬことがある = die me ; ic a q | クルーを撃っても、生きていることがある = rev me ; go me b ; kill me b
+Hunter: me15 a42 b68i | 誰でもキルできる。回数に限りあり = btn kill ; go me a ; kill me a ; tag me #1/3 | クルーの味方なので、相手はよく選ぼう = go me b ; ic b q | 設定で、敵だったかどうかが分かる = kill me b ; ic me ok
+Nekomata: me a50i b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | 誰か 1 人を道連れにする = ic a cat ; die a | 追放する人は、よく考えよう = say b ex+q
+NiceNekomata: me a50i b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | 誰か 1 人を道連れにする = ic a cat ; die a | 追放する人は、よく考えよう = say b ex+q
+Revenger: me a50i b72 | 会議で追放されると… = meet ; v a me & v b me ; exile me | 誰か 1 人を道連れにする = ic a cat ; die a | 追放する人は、よく考えよう = say b ex+q
+Chairman: me20 a55 v30 | ベントに入ると… = go me 30 ; btn vent ; in me | 会議が開く = meet ; msg siren,talk | 会議では、早く終わらせることもできる = msg talk,stop | サボタージュ中は使えない = meet- ; out me ; sabo ; ic me no
+Express: me15 a50i | とにかく足が速い = ic me dash ; go me 82 fast ; go me 15 fast | インポスターからも逃げられる = go a 25 ; go me 80 fast ; say a dash+ex
+SeeingOff: me a50i b72 | 誰かが追放されると… = meet ; v me a & v b a ; exile a | インポスターだったかどうかが分かる = msg @a,knife ; ic me eye
+Sending: me a50i b72 | 誰かが追放されると… = meet ; v me a & v b a ; exile a | インポスターだったかどうかが分かる = msg @a,knife ; ic me eye
+Rainbow: me30 a55 b75 | 体の色が、次々と変わる = col me rainbow ; ic me star | 全員から、誰か分かる = say a star+good & say b star+good | まぶしく動き回ろう = dance me 1.6
+UltraStar: me30 a55 b75 | 体の色が、次々と変わる = col me rainbow ; ic me star | 全員から、誰か分かる = say a star+good & say b star+good | まぶしく動き回ろう = dance me 1.6
+Sympathizer: me20 b50 a75 | 2 人で組むクルー = ic me ring ; ic b ring | 2 人とも決めた数のタスクを終えると… = task me 0 3 3 ; task b 0 3 3 | おたがいがクルーだと分かる = link me b spark ; tag b ring
+Blinder: me50 a20i b80 | 自分をキルした人は… = kill a me | 視界が、とてもせまくなる = dark a 8 ; say a no+eye | その後も、動きにくくなる = go a 60 slow
+FortuneTeller: me a50i b72 | 決めた数のタスクを終える = task me 0 5 5 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; ic me orb ; v me a | 次の会議で、その人の役職が分かる = meet- ; meet ; tag a bat ; say me @a+knife
+PonkotuTeller: me a50i b72 | 決めた数のタスクを終える = task me 0 5 5 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; ic me orb ; v me a | 役職が分かる…けれど = tag a gun ; say me @a+good | たまに、うその結果が出る = ic me dizzy ; tag a bat
+SuspiciousTeller: me a50i b72 | 決めた数のタスクを終える = task me 0 5 5 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; ic me orb ; v me a | その人の役職が分かる = tag a bat ; ic a orb | でも、相手にもうらなったことがばれるかも = ic a eye ; ic me sweat
+AmateurTeller: me a50i b72 | 決めた数のタスクを終える = task me 0 5 5 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; ic me orb ; v me a | 占いには 1 ターンかかる = ic me sand ; meet- | 次の会議で、結果が分かる = meet ; tag a bat | 調べたことは、相手に伝わる = ic a ex
+ShrineMaiden: me a55 b75d | タスクを終えてから、会議で自分に投票する = task me 0 4 4 ; meet ; v me me ; ic me torii | 続けて投票した人と、死んだ人の陣営を比べる = v me a | 同じ陣営かどうかが分かる = msg @a,ok,@b ; ic a spark ; ic b spark
+Psychic: me20 a55d v35 | ベントで、死んだ人を選ぶ = go me 35 ; btn vent ; ic a ghost | その人の役職が分かる = tag a gun ; ic me orb | シェリフが死んだなら、今のシェリフは偽物! = meet ; say me mask+ex
+Medium: me a50d b72 | 会議中に、コマンドを打つ = meet ; say me ghost+q | 死んだ人の役職が、自分にだけ分かる = tag a gun ; ic me orb | 生きている人は調べられない = ic b no
+Detector: me15 a75 b85i | 決めた数のタスクを終える = task me 0 4 4 | 誰かが死ぬと、画面が光って矢印が出る = kill b a ; flash red ; arrow me a | まっすぐ向かって通報しよう = go me a fast ; btn report
+LoyalDoggy: me a50 b72i | 最初の会議で、ご主人を 1 人選ぶ = meet ; v me a ; ic a crown ; ic me dog | ご主人の場所が、矢印で分かる = meet- ; go a 80 ; arrow me a | ご主人がキルされると、犯人が分かる = kill b a ; ic b paw ; ic me angry
+Rabbit: me20 a75i | 決めた数のタスクを終えた後… = task me 3 4 5 ; ic me rabbit | タスクを 1 つ終えるたびに、矢印が出る = task me 4 5 5 ; arrow me a red | インポスターの居る方向が、5 秒だけ分かる = say me eye+knife
+VentManager: me20 v30 v55 v80 | ベントを次々と掃除する = go me 30 ; ic me spark ; go me 55 ; ic me spark ; go me 80 ; ic me spark | ただ、それだけ! = say me spark+smile ; dance me 1
+Elder: me50 a20i b80 | タスクが終わるまで、1 回だけキルを防ぐ = sh me ; kill a me ; ic me ok | 先に自分が死ぬと… = kill a me | クルー全員が、ただのクルーになってしまう = ic b x ; say b wand+x | タスクを終えてからは、寿命で死ぬことも = ic me sand
+Lantern: me20 a55d b78 | 停電でも、少し広く見える = dark me 20 ; ic me lantern | タスクを全部終えると… = light ; task me 0 5 5 | 死んだ人の役職を受け取れる = throw a me spark ; tag me gun
+Sage: me45 a18i | ペットをなでると、守りを張る = btn pet ; sh me ; ic me shield | キルしてきた人を、はね返して倒す = kill a me ; die a | 張っている間は動けない = ic me stop
+MeetingSheriff: me a50i b72 | 決めた数のタスクを終える = task me 0 4 4 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; ic me pistol ; aim a | インポスターなら、その場で死ぬ = out! a | 間違えると、自分が死ぬ = aim b ; out! me
+Balancer: me a45 b62i c80 | 会議で自分に投票してから、2 人に投票する = meet ; v me me ; ic me scale ; v me a ; v me b | 2 人だけを選べる会議が始まる = msg @a,scale,@b | どちらか 1 人が、必ず追放される = v a b ; v c b ; exile b
+VillageChief: me18 a50 b75 | ペットをなでて、任命のモードにする = btn pet ; ic me scroll | キルボタンで、近くの人をシェリフにする = go me a ; btn kill ; tag a gun | 仲間が増えて、心強い = say a gun+good ; go a b | インポスターを選ぶと、失敗してしまう = ic me ex
+NiceHacker: me20 a60 | ペットをなでて、ハックのモードにする = btn pet ; ic me pc | 変身の画面を開くと、アドミンが見られる = btn shift ; msg map,person,person_pin,person | どこに居ても、人の居場所が分かる = ic me map
+Guardian: me a50 b72i | 会議で自分に投票してから、守る人に投票する = meet ; v me me ; v me a ; ic a shield | 次のターン、その人をキルから守る = meet- ; sh a ; go b a ; kill b a | 守られた人は無事 = say a heart+ok
+Walkure: me a50 b72 | 会議で自分に投票すると、名乗りの準備 = meet ; v me me ; ic me feather | 次に投票した人に、正体を名乗り出る = v me a ; ic a mail ; tag me feather | 信じてもらえると、加護がもらえる = ic me shield ; link me a spark
+King: me45 a18i b75 | ふつうのキルでは死なない = kill a me ; sh me ; ic me crown | でも、会議で票が集まると追放される = meet ; v a me & v b me ; exile me | 君臨者が死ぬと、クルーは大損害 = ic b ex ; die b
+Repeater: me a50 b72 | タスクを終えて、会議で自分に投票する = task me 0 5 5 ; meet ; v me me | その会議は、誰も追放されない = v a b ; msg ballot,cycle | もう一度、よく話し合おう = v- ; ic me cycle
+NiceWorkaholic: me25 a55 b80i | ほかのクルーよりタスクが多い = task me 0 3 9 ; ic me sweat | 生きているうちに全部終えると… = task me 6 9 9 | その時点で、クルー陣営の勝ち = win
+Workaholic: me25 a55 b80i | とてもたくさんのタスクがある = task me 0 3 12 ; ic me sweat | 誰か、どこまで進んだかが全員に見える = say a ok+ex & say b stop+ex | 全部終えると、1 人だけの勝ち = task me 9 12 12 ; win
+SheriffHadouHo: me15 a52i b72 | ペットをなでて、波動砲のモードにする = btn pet ; ic me spark | ファントムボタンで、力をためる = btn phantom ; bar me 0 100 bolt | まっすぐビームを撃って、人外を倒す = beam me 1 a | クルーに当てると、自分が危ない = ic me ex
+JackalHadouHo: me15 a50 b68 | ファントムボタンで、力をためる = btn phantom ; bar me 0 100 bolt | まっすぐビームを撃つ = beam me 1 a b | ペットをなでると、ふつうのキルに切り替わる = btn pet ; tag me knife
+Tama: me50 b18n:wolf+bolt a75 c86 | 波動砲ジャッカルの味方 = link me b spark | ジャッカルにキルボタンを押すと… = go me b ; btn kill | 弾として装填される = ic b up ; in me | 超波動砲が撃たれる。自分は死ぬ = beam b 1 a c
+Analyzer: me20 a55i b78 v35 | 一定のタスクを終えてから… = task me 0 4 4 | 陣営ごとに決まったベントに入る = go me 35 ; btn vent ; in me ; w .4 ; out me | 次の会議で、その陣営の生き残りの数が分かる = meet ; msg knife,person
+Merlin: me b50i:knife a72 | インポスターの名前が、最初から見える = ic me eye ; name b knife | 気づかれないように、みんなへ伝える = meet ; say me @b+q | 最後にアサシンに当てられると負け = aim me ; out! me ; lose
+Fanatic: me25 a55i b78 | 自分をマッドメイトだと思いこんでいる = ic me devil ; say me knife+heart | 本当は、ただのクルー = ic me angel | タスクは、クルーの数に入らない = task me 0 2 4 ; ic me x
+Pukupuku: me40 a18i b75 | タスクを全部終えると、力が使える = task me 0 4 4 ; sh me | キルを防いだり… = kill a me ; ic me ok | 死んだ後に、キルした人を道連れにもできる = kill a me ; ghost me ; ic me fish ; die a
+Busker: me20 a62i v20 | ベントに入ると、しばらく幽霊になれる = btn vent ; ghost me ; fade me .5 | 壁を抜けて歩け、誰からも見えない = go me 80 ; say a q+q | 時間が来ると、元に戻る = rev me ; show me
+EvilBusker: me20 a62 | ファントムボタンで、しばらく幽霊になれる = btn phantom ; ghost me ; fade me .5 | 壁を抜けて、誰にも見えずに近づく = go me a | 元に戻ってから、キルする = rev me ; show me ; btn kill ; kill me a
+JackalBusker: =EvilBusker
+Mourner: me20 a50d b78i | 自分のタスクを終えないと、クルーが勝っても負け = task me 0 5 5 | 死体が通報されると… = go me a ; btn report | その人の役職が分かる = meet ; tag a gun ; ic me rose
+Hero: me25 a55 b78i | 決めた数のタスクを終えないと勝てない = task me 0 5 5 ; ic me medal | 死ぬと、全員に役職が知られる = go b me ; kill b me ; tag me medal | 正義のために、最後まで働こう = ic a rose
+Sinner: me50 a20i b78 | タスクの無いクルー = ic me handcuff | 決めた死に方をしていないと、クルーが勝っても負け = kill a me | 罪をつぐなえば、一緒に勝てる = ghost me ; ic me angel ; win
+Stray: me15 a42i b70 | 誰でもキルできる。回数は決まっている = btn kill ; go me a ; kill me a ; tag me #1/3 | クルーを殺していなければ、英雄になる = tag me medal ; ic me medal | クルーを殺していると、別の道へ = go me b ; kill me b ; tag me handcuff ; ic me sad
+HomeSecurityGuard: me50 a80 | 特別な力は無い。タスクも無い = prop house 50 9 1.8 ; ic me zzz | 家を守っている = pace me 1.5 ; say me ok+good
+Truant: me a50 b72 | 会議で自分に投票すると… = meet ; v me me | 自分だけ、会議を抜けて船へ戻る = meet- ; ic me foot | みんなが話している間に、タスクができる = task me 0 3 3 | 抜けた会議では、もう話せない = ic me mute
+Gemini: me25 a75i b60h | しばらく立ち止まっていると… = ic me clock ; w .6 | その場に、自分そっくりの分身を置く = prop spark 25 14 ; tp b 25 ; col b #38d9d9 ; name b @me+mask ; show b ; go me 55 | キルした人は、分身だと気づく = go a b ; kill a b ; say a mask+ex
+LighthouseKeeper: me35 a60 b80i v35 | ベントで、明かりをともす = dark me 9 ; btn vent ; ic+ me torch | 自分と、近くの人の視界が広がる = dark me 28 ; ic a ok | 光の中でキルが起きると… = go b a ; kill b a | 知らせが来る = ic me ex ; arrow me b
+Stargazer: me a45 b62 c80i | 会議で自分に投票してから、2 人に投票する = meet ; v me me ; ic me star ; v me a ; v me c | 2 人が同じ陣営かどうかが分かる = msg @a,x,@c | どちらかが敵だ! = ic a q ; ic c q
+Archivist: me20 a55d b75i | 死体を自分で通報すると… = go me a ; btn report | 死ぬ前に、そばに居た人の数が分かる = meet ; msg skull,person ; ic me book | 名前は分からない。話と合わせて考えよう = ic b q
+PoisonTaster: me50 a20i b80 | 自分をキルした人に… = kill a me ; ic a tube | しばらくして、毒が回る = ic a sick ; prop blood 20 4 | 動けず、通報もできなくなる = say a stop+foot ; go b 60 ; ic b ex
+Signaler: me20 a50 b75 | ペットをなでると… = btn pet ; ic me bell | 全員の名前の下に、自分の方を指す矢印が出る = arrow a me ; arrow b me | 助けを呼んだり、人を集めたりできる = go a me ; go b 38 | 矢印は、インポスターにも見える = ic me ex
+GoPlayer: me a45 b62 c80i | 会議で自分に投票してから、2 人に石を置く = meet ; v me me ; v me a ; v me b ; ic+ a black ; ic+ b white | 次の会議で、2 人とも生きていれば… = meet- ; w .5 ; meet | 自分の票が増える = v me c ; v me c ; v me c
+RunningMate: me a50 b78i | 会議で自分に投票してから、1 人を選ぶ = meet ; v me me ; v me a ; ic a shake | 次のターン、そばを走っている間… = meet- ; go me a | その人へのキルを止める = go b 62 ; sh a ; kill b a ; ic me ok
+Stamper: me a50i b72 | 会議で自分に投票してから、1 人に印を押す = meet ; v me me ; v me a ; ic a red | その人がタスク中にキルすると… = meet- ; go a b ; kill a b | 次の会議で、キルしたことが分かる = meet ; msg red,hand,knife ; ic a ex
+Waymarker: me20 a60 b80d | タスクを終えておく = task me 0 4 4 | 誰かが死体を通報すると… = go a b ; btn report | 通報した人に、手がかりの道が見える = prop foot 50 1 ; prop foot 62 1 ; prop foot 38 1 ; ic a glass
+Notary: me a50n:star b72 | タスクを終えると、目が覚める = task me 0 4 4 | 会議で自分に投票してから、1 人に投票する = meet ; v me me ; v me a ; ic a scroll | その人が横取りで勝とうとしても… = meet- ; ic a cup | 勝ちが無効になる = ic a no ; win
+Witness: me25 a55n b78 | 第三陣営の、勝ちの進み具合が見える = ic me eye ; bar a 0 60 cup | もうすぐ勝ちそうな時に気づける = bar a 60 90 cup ; ic me ex | 会議で、みんなに知らせよう = meet ; say me star+cup ; v me a
+NiceHypnotist: me a45 b62i c80 | ペットをなでて、催眠のモードにする = btn pet ; ic me spiral | キルボタンで、催眠をかける = go me a ; btn kill ; ic a spiral | 会議で、かけた人の票をまとめる = meet ; ic a spiral ; v me b ; v a b ; exile b
+WolfBoy: me18 a45i b72 | キルできるクルー。タスクは無い = btn kill ; go me a ; kill me a | ほかの人からは、インポスターに見える = tag me knife ; say b wolf+ex | 大狼をキルしようとすると、返り討ち = ic me ex | 言い訳をがんばろう = say me heart+sweat
+VentMaster: me20 a60i v70 v30 | 誰かがベントに入ると… = go a 70 ; in a | 画面が光って分かる = flash yellow ; ic me ear | 自分も、何度でもベントに入れる = go me 30 ; btn vent ; in me ; w .3 ; out me
+ToiletFan: me20 v35 a75 | エアシップのトイレの前で… = prop toilet 60 3 1.3 ; prop door 60 6 1.5 | ベントに入ると… = go me 35 ; btn vent | トイレのドアが全部開く = prop- door ; ic me toilet ; say a smile+good
+TaskStar: me25 a55 b78 | タスクを全部終えると… = task me 0 5 5 | 全員から、★が見えるようになる = ic me star ; tag me star ; say a good & say b good | みんなに信じてもらえる = ic me medal
+GuardMaster: me45 a18i b78 | タスクを全部終えると… = task me 0 4 4 ; ic me shield | キルを防げる = sh me ; kill a me | いつ防いだかも分かる = flash cyan ; say me shield+ex
+Comebacker: me20 v20 v75 | 1 回目は、入ったベントを覚える = btn vent ; in me ; w .3 ; out me ; ic me pin | 次に別のベントに入ると… = go me 75 ; btn vent ; in me | 前のベントへ戻る = w .3 ; out me 20 ; say me smile
+WhiteHacker: me a50 b72i | 決めた数のタスクを終える = task me 0 4 4 | 会議で投票した人に、GPS を付ける = meet ; v me a ; ic a sat | 次の会議で、最後に居た場所が分かる = meet- ; go a 80 ; meet ; msg @a,pin
+InSender: me50 a20i b78 | キルされると… = kill a me | 自分で自分の死体を通報する = btn report ; ic me horn | すぐに会議が始まる = meet ; msg skull,horn,@me
+Staff: me25 a55i | 生きているうちにタスクを終えないと… = task me 0 2 6 ; ic me sweat | クルーが勝っても、自分は負け = ic me x | 最後までがんばって終わらせよう = task me 2 6 6 ; ic me ok ; win
+Efficient: me25 a60 | ふつうのクルーより、タスクが多い = task me 0 2 8 | 運が良いと、もう 1 つ一緒に終わる = task me 2 4 8 ; ic me spark | どんどん片付けよう = task me 4 8 8 ; ic me ok
+NiceLogger: me20 a75i | ファントムボタンで、ドアにセンサーを付ける = prop door 45 6 1.6 ; go me 38 ; btn phantom ; prop dish 45 14 | そのドアを誰かが通ると… = go me 12 ; go a 30 | 次の会議で知らされる = meet ; msg door,foot,@a
+NiceEraser: me a50i b72 | タスクを終えて、会議で自分に投票する = task me 0 4 4 ; meet ; v me me ; ic me angel | 相手に投票すると… = v me a | その人の役職を消して、更生させる = meet- ; name a wrench ; ic a smile
+Android: me20 v45 v80 a65 | タスクをすると、電池がたまる = task me 0 3 5 ; ic me battery | 電池があるほど、ベントを長く使える = go me 45 ; btn vent ; in me ; w .5 ; out me 80 | サボタージュ中は使えない = sabo ; ic me no
+Cakeshop: me20 a50 b75 | 会議の後、全員にケーキを配る = meet ; msg cake,cake,cake ; meet- ; ic me cake | 次の会議まで、全員に属性が 1 つ付く = throw me a cake ; tag a bulb ; tag b eye | 良い属性も、悪い属性もある = ic b q
+Snowman: me25 a70 | 歩くと雪が落ち、止まっていると溶ける = ic me snowman ; pace me ; bar me 100 40 snow | 雪が減るほど、視界がせまくなる = dark me 9 | タスクを全部終えると、もう溶けない = light ; task me 0 4 4 ; ic me snow
+CandleLighter: me25 a70 | ろうそくのように、視界がだんだんせまくなる = ic me candle ; dark me 24 ; w .4 ; dark me 9 | 停電には強い = ic me fire | タスクを終えると、新しいろうそくがもらえる = task me 0 4 4 ; dark me 26
+Stolener: me50 a20i b78 | 自分に付いている属性は… = tag me shades | キルした人に移る = kill a me ; tag me ; tag a shades | 相手を困らせよう = dark a 8 ; say a x+sad
+VentOpener: me20 a60 v30 v60 v80 | 一定のタスクを終えてから… = task me 0 4 4 ; in a | ベントに入ると、全員を追い出す = go me 30 ; btn vent | 隠れていた人が出てくる = flash yellow ; out a ; say a sweat+ex ; ic me eye
+VentHunter: me20 a70i v35 v55 | 一定のタスクを終えてから… = task me 0 4 4 | ベントに入って、罠を仕掛ける = go me 35 ; btn vent ; prop trap 35 5 ; go me 12 | そのベントに入った人は死ぬ = go a 35 ; in a ; boom 35 ; say me trap+ok
+Walker: me15 a75 | 決められた部屋へ行くタスクが増える = prop flag 70 4 ; arrow me 70 | 歩いて行くだけで終わる = go me 70 ; task me 0 1 3 | ふつうのタスクも、忘れずに = task me 1 3 3
+Inspector: me a50 b72i | 会議で自分に投票してから、1 人に投票する = meet ; v me me ; ic me glass ; v me a | 次のターン、その人を調べる = meet- ; arrow me a | その人が死ぬと、犯人の役職などが分かる = go b a ; kill b a ; ic me ex ; tag b bat
+AllArounder: me25 a55 b78i | ターンごとに、力がくじ引きで変わる = ic me dice ; tag me gun | その力で活躍する = btn kill ; go me b ; kill me b | 次のターンは、また別の役職 = meet ; meet- ; ic me dice ; tag me orb
+Observer: me a50 b72i | 会議で投票した人を、見張る = meet ; v me a ; ic a eye | その人が死ぬと… = meet- ; go b a ; kill b a | 全員の画面が光って知らせる = flash red ; ic me ex
+Apprentice: me20 b45:hammer a75i | 最初に、親方が 1 人決まる = link me b spark | 親方のそばに居たり、タスクをしたりして学ぶ = go me b ; task me 0 4 4 | 条件がそろうと、親方と同じ役職になれる = ic me up ; tag me gun
+Milkman: me18 a45 b70 | ペットをなでて、配達のモードにする = btn pet ; ic me milk | キルボタンで、牛乳を配る = go me a ; btn kill ; throw me a milk | 配った人に、良いことや悪いことが起こる = ic a spark ; go me b ; throw me b milk ; ic b sick
+Jailer: me18 a50i b75 | ペットのボタンと特別なボタンで、檻を出す = btn pet ; go me 40 ; btn phantom | 相手を、しばらく閉じこめる = ic+ a handcuff ; prop lock 50 14 ; say a handcuff+sad | その間は動けない。みんなで確かめよう = go b 60 ; ic b eye
+BoostLighter: me25 a70 | ふだんの視界 = dark me 12 | ペットをなでると、しばらく明るくなる = btn pet ; ic me bulb ; dark me 30 | 停電の時に使うのがおすすめ = ic me good
+Jizo: me40 a20 b70i | ペットをなでると、お地蔵さまになる = btn pet ; ic me yin ; col me gray | 同じ部屋で起きたことを感じ取れる = go b a ; kill b a ; ic me ex | 相手にも、気づかれたことが伝わる = ic b sweat
+Jekyll: me20 a50i b75 | はじめは、ふつうのクルー = task me 0 4 4 | 全部終えて、ペットをなでると… = btn pet ; ic me spiral | 1 度だけ、キルできるハイドに変われる = tag me angry ; go me a ; kill me a
+JekyllandHyde: me20 a50 b75 | クルーのジキルから始まる = tag me smile ; task me 0 2 4 | 会議のたびに、もう 1 人の自分と入れ替わる = meet ; ic me spiral ; meet- | ハイドの番は、インポスターとして動く = tag me angry ; go me a ; kill me a
+Arcana: me25 a55 b78i | タスクを終えると、生きているクルーの数が分かる = task me 0 4 4 ; tag me person+person | 役職を変えられそうになっても… = go b 40 ; ic me card | はね返して、相手を倒すことがある = sh me ; ic b x ; die b
+President: me a50i b72 | 会議で自分に投票してから、相手を決める = meet ; v me me ; ic me crown ; v me a | みんなの票に関係なく… = v b me ; v a me | 1 度だけ、その人を追放できる = msg crown,ballot,@a ; exile a
+Locksmith: me20 a70i v45 | ベントを使って、封印できる = go me 45 ; btn vent ; prop lock 45 3 ; ic me key | 封印されたベントには、誰も入れない = go me 20 ; go a 45 ; ic a no | 閉まったドアも、すぐに開けられる = prop door 32 6 1.5 ; go me 28 ; prop- door ; ic me unlock
+Coroner: me20 a55d b78i | 死体を通報すると… = go me a ; btn report | いくつかの手がかりが分かる = meet ; msg skull,clock_skull,pin ; ic me needle | 犯人の陣営が分かることもある = msg knife,eye ; v me b
+Typewriter: me a50 b72 | 会議で、たくさんチャットをする = meet ; say me pen ; w .3 ; say me pen+pen+pen | 次の会議で、打った回数が公開される = meet- ; meet ; msg pen,pen,pen,talk | 条件を満たすと、1 人だけで勝ち = v a me ; win
+Astel: me25 a75 | 一定のタスクを終えると… = task me 0 4 4 | ペットをなでて、足元に星を出せる = btn pet ; prop star 25 1 1.4 ; go me 55 ; btn pet ; prop star 55 1 1.4 | 目印は、しばらくすると消える = ic me sand ; w .5 ; prop- star
+LegendStar: me50 a20i b78 | キルされると… = kill a me ; ic me star | レジェンドスターだったと、全員に知らされる = msg star,skull ; tag me star+star | それまでに死んだ人の役職も、全部公開 = meet ; ic b book
+Nautilus: me50 a20i b78 | 前の会議で、誰かに投票しておく = meet ; v me b | キルされると… = meet- ; kill a me | 投票した人を、道連れにする = ic b wave ; die b | 投票した相手が犯人だと、勝てなくなる = ic a ex
+Resulter: me a50i b72 | 会議で自分に投票して、準備する = meet ; v me me ; ic me news | 誰かが追放されると… = v me a & v b a ; exile a | その人の役職が、全員に公開される = msg @a,bat
+Corexis: me a50 b72 | 会議で自分に投票してから、2 人に投票する = meet ; v me me ; v me a ; v me b | 2 人は、おたがいの場所が分かる = meet- ; link a b spark ; arrow a b | 片方に何かあれば、すぐ気づける = ic b eye
+Tomorrow: me25 a50 b75 | サボタージュ中でない時、ペットをなでる = btn pet ; ic me sun | 1 度だけ、特別な緊急会議が開ける = meet ; msg siren,sun | ボタンの残り回数は減らない = ic me ok
+Reversal: me a50i b72 | 追放されそうになっても… = task me 0 4 4 ; meet ; v a me & v b me | タスクを終えていれば、逆転会議が始まる = msg cycle,talk ; v- ; ic me cycle | インポスターを当てれば、助かる = v me a ; exile a
+Fugitive: me a50 b78i | 会議で自分に投票してから、誰かに投票する = meet ; v me me ; v me a | 次の会議まで、その人の所へ逃げこむ = meet- ; tp me 50 ; fade me .3 ; ic a house | その間は、キルされない = go b 60 ; ic b q
+MemoryRestorer: me a50:brain+q b72 | 思いこんでいる人などに、印が見える = meet ; ic a brain | 会議で自分に投票してから、印の人に投票する = v me me ; v me a | 本当の役職を思い出させる = ic a bulb ; say a brain+bulb
+MagicalGirl: me a50i b72 | タスクを終えて、会議で自分に投票する = task me 0 4 4 ; meet ; v me me | 変身のモードになる = ic me wand ; say me wand+spark | 数ターンの間、別の役職の力が使える = meet- ; col me pink ; tag me gun ; go me a ; kill me a
+Gasp: me50 a20i b78 | 決めた数のタスクを終えておく = task me 0 4 4 | 誰かにキルされると… = kill a me | 次の会議まで、キルした人に★が付く = tag a star ; go b 62 ; say b @a+star
+Santa: me18 a45 b72 | ペットをなでて、プレゼントのモードにする = btn pet ; ic me santa | キルボタンで、近くの人に役職を贈る = go me a ; btn kill ; throw me a gift | 仲間が強くなる = tag a gun ; say a heart+smile
+NiceTrapper: me18 a72i | ペットをなでて、罠を置く = btn pet ; prop trap 18 1 1.2 ; go me 42 | 罠は 3 種類。足止めや知らせに使える = btn pet ; prop bell 42 1 ; go me 28 | 踏んだ人を、足止めしたり見つけたりできる = go a 44 ; ic a ex ; say a sweat+ex ; flash yellow
+NoisePsychic: me20 a65 b80i | 誰かがキルされると… = kill b a | 決めた確率で、その場所から音が届く = ic a bell ; flash yellow ; arrow me a | 急いで見に行こう = go me a fast ; btn report
+Gatekeeper: me20 a75 b86i v30 | ベントを使うと、その部屋の見張りを始める = go me 30 ; btn vent ; zone 30 14 cyan | 見張った部屋で死体が出ると、音が鳴る = go me 62 ; go a 26 ; go b a fast ; kill b a ; flash yellow | 音が鳴っている間は、すぐに戻れる = btn vent ; tp me 34 ; say me eye+ex
+Sentry: me20 a70 b84i | ペットをなでて、見張る場所を決める = go me 60 ; btn pet ; prop scope 60 3 ; go me 15 | もう一度なでると、そこの様子が見られる = btn pet ; ic me eye | 見ている間は動けない = zone 65 20 cyan ; kill b a ; ic me ex
+Sweetgifter: me18 a45 b72i v18 | ベントで、お菓子を配るモードにする = btn vent ; ic me candy | キルボタンで、お菓子を渡す = go me a ; btn kill ; throw me a candy | お菓子を持った人に何かあると、知らせが来る = go b a ; kill b a ; ic me ex
+Arsonist: me15 a42 b68 v88 | キルボタンで、相手に油を塗る = btn kill ; go me a | 塗り終わるまで、そばに居続ける = bar me 0 100 oil ; ic+ a oil | 生きている全員に塗る = go me b ; bar me 0 100 oil ; ic+ b oil | ベントに入ると、火がついて勝ち = go me 88 ; btn vent ; flash orange ; ic a fire ; ic b fire ; die a ; die b ; win
+Egoist: me20 b50i a75 | インポスターとおたがいに誰か分かる = link me b spark | 協力してクルーを倒す = go me a ; kill me a | 味方が全員死んで、自分だけ生き残っていて… = die b | インポスターが勝つと、自分だけの勝ち = win
+Jester: me a50 b72 | タスクはせずに、あやしく動く = dance me 1 ; ic me mask | 会議で、みんなに疑ってもらう = meet ; say me @me+knife ; v a me ; v b me | 追放されると、1 人だけの勝ち = exile me ; win | キルされると負け = lose
+FakeJester: me a50 b72 | はじめは、ジェスターだと思っている = tag me mask ; say me @me+ballot | 数回目の会議で、偽物だと気づく = meet ; ic me ex ; tag me mask+x | 最後まで生き残ると勝ち = meet- ; win
+Opportunist: me20 a50i b75 | 力は無い。ただ生き残ればいい = ic me heart | 危ない人からは逃げよう = kill a b ; go me 12 fast | 誰が勝っても、生きていれば一緒に勝ち = win
+SchrodingerCat: me50 a20i b78 | はじめは、どの陣営でもない = ic me cat ; ic me q | キルされても死なずに… = kill a me ; sh me ; w .3 ; sh- me | キルしてきた人の仲間になる = name me knife+cat ; link me a heart | その陣営が勝つと勝ち = win
+SchrodingerCatKiller: me25 a50i:heart b75 | キルしてきた人の仲間になった猫 = ic me cat ; link me a heart | 自分もキルできる = btn kill ; go me b ; kill me b | 加わった陣営が勝つと勝ち = win
+BakeCat: me50 a20i b78 | はじめは、みんなからクルーに見える = ic me cat ; say b good | キルされると、死なずに相手の仲間になる = kill a me ; sh me ; link me a heart | その後は、自分もキルできる = btn kill ; go me b ; kill me b | 仲間が決まらないままなら、クルーと一緒に勝つ = win
+Terrorist: me45 a18i b75 | タスクを全部終える = task me 0 5 5 ; ic me bomb | その後にキルか追放をされると… = kill a me ; boom me | 1 人だけの勝ち = win | 終わる前に死ぬと負け = lose
+Executioner: me a50:pistol b72 | 標的に、自分だけに見える◆が付く = tag a gem ; ic me gavel | 会議で、標的を追放させよう = meet ; say me @a+q ; v me a & v b a | 標的が追放されると、1 人だけの勝ち = exile a ; win | 標的がキルされると、別の役職に変わる = ic me cycle
+Jackal: me15 a40 b58i c80 | 誰でもキルできる = btn kill ; go me a ; kill me a | 1 回押すと、相棒を作れる設定もある = go me c ; btn kill ; ic c wolf ; name c paw | インポスターも倒そう = go me b ; kill me b | まわりをすべて倒せば勝ち = win
+JSidekick: me18 b45n:wolf a75 | ジャッカルの相棒 = link me b spark | ジャッカルが死ぬと… = die b | 代わりにキルできるようになる = ic me up ; btn kill ; go me a ; kill me a
+JClient: me20 b55n:wolf a78 | ジャッカルの味方をするクルー = ic me q | タスクを全部終えると、ジャッカルが分かる = task me 0 5 5 ; name b wolf | ジャッカルが勝つと勝ち = go me b ; link me b shake ; win
+Jackaldoll: me18 b45n:wolf a75 | ジャッカルとおたがいに誰か分かる = link me b spark ; ic me doll | そばで助けよう = go b a ; kill b a | ジャッカルが全滅すると、別の役職になる = die b ; ic me cycle
+JackalMafia: me18 b45n:wolf a75 | ジャッカルが生きている間は、キルできない = btn kill ; ic me lock | ジャッカルが死ぬと… = die b | 自分がキルできるようになる = ic me unlock ; btn kill ; go me a ; kill me a
+JackalWolf: me15 a42 b70 | 誰でもキルできるジャッカル = btn kill ; go me a ; kill me a ; ic me wolf | インポスターの力も、1 つ持っている = ic me spark ; tag me plus+wand | 力を使って、残りも倒す = go me b fast ; kill me b | まわりをすべて倒せば勝ち = win
+AntiComplete: me a50 b72 | 会議で自分に投票してから、相手を選ぶ = meet ; v me me ; ic me scroll ; v me a | その人がタスクを全部終えていれば… = msg @a,wrench,#5/5 | 1 人だけの勝ち = win | 終わっていなければ、自分が死ぬ = lose
+DarkHide: me15 a45i b72 | 誰でもキルできる = btn kill ; go me a | キルすると、停電が起きる = kill me a ; dark me 12 | インポスターをキルした上で、インポスターが勝てば… = ic me bat | 自分だけの勝ちになる = win
+LoveCutter: me50 a20i b80n | キルされそうになると、守って数える = kill a me ; sh me ; tag me #1/3 | 何度でもキルされに行こう = sh me ; kill b me ; tag me #2/3 | 決めた回数になると、1 人だけの勝ち = sh me ; kill a me ; tag me #3/3 ; win
+PlatonicLover: me20 a50 b75i | キルボタンを、好きな人に押す = btn kill ; go me a | 2 人は恋人になる = link me a heart | 2 人とも生き残れば勝ち = win | 片方が死ぬと、もう片方も死ぬ = die a ; die me ; ic me broken
+Lawyer: me a50i:money b72 | 依頼人が 1 人決まる = ic a money ; link me a shake | 会議で、依頼人をかばう = meet ; v b a ; say me @a+angel | 依頼人が勝てば、自分も勝ち = meet- ; win | 依頼人が死ぬと、追跡者に変わる = die a ; name me shield
+Pursuer: me45 b20d a75i | 依頼人が死んで、弁護士から変わった役職 = ic me sad | 決めた回数だけ、キルを防げる = go a me ; sh me ; kill a me | 最後まで生き残ると一緒に勝てる = win
+Totocalcio: me18 a50i b75 | キルボタンで、勝ちそうな人に賭ける = btn kill ; go me a ; ic a coin | 応援しながら、自分も生き残る = go a b ; kill a b ; ic me good | 賭けた人が勝つと、一緒に勝ち = link me a spark ; win
+God: me a45i b62 c80n | 全員の役職が見える = ic me eye ; name a knife ; name b gun ; name c wolf | タスクを終えて… = task me 0 5 5 | 最後まで生き残ると、勝ちをうばう = ic me angel ; win
+Ogre: me15 a40 b68 | キルできる。でも成功するほど失敗しやすくなる = btn kill ; go me a ; kill me a ; tag me dice+down | 失敗することもある = go me b ; btn kill ; ic me x ; say b sweat+ex | インポスターが生き残り、自分も生きていれば勝ち = win
+Pirate: me15 b32n:boat a55 c78 | キルボタンで、仲間を増やす = btn kill ; go me a ; name a boat ; ic a boat | 一味と協力して、船を乗っ取る = go me c ; go b 68 | 海賊団で勝とう = ic me flag ; win
+Gang: me18 b45n:flag a75 | 海賊の船長の仲間 = link me b spark ; ic b flag | 船長を守りながら戦う = go b a ; kill b a | 船長が勝つと勝ち = win
+ChainShifter: me18 a50 b75 | この役職のまま終わると、負けになる = ic me skull ; ic me sad | ほかの人のそばにしばらく居ると… = go me a ; bar me 0 100 skull | 次の会議の後に、相手へ移る = meet ; meet- ; ic a skull ; ic me smile | 新しくなった役職で勝ちを目指そう = win
+ChainShifterAddon: me18 a50 b75 | この属性を持ったまま終わると、負けになる = ic me skull | ほかの人のそばにしばらく居ると… = go me a ; bar me 0 100 skull | 相手へ移せる = ic a skull ; ic me smile
+Spelunker: me15 a80 v45 | ちょっとした事で死んでしまう = ic me lantern ; prop ladder 70 7 1.6 | ベントのそばを通るだけでも危ない = go me 45 ; ic me sweat | ドア、はしご、リフトにも注意 = go me 70 ; die me | 無事に最後まで生き残ると勝ち = rev me ; win
+Tuna: me15 a75 | 止まると死んでしまう = ic me fish ; go me 70 fast ; go me 20 fast | 動き続けよう = go me 60 fast ; say me dash+sweat | 少し止まると… = bar me 100 0 clock ; die me | 生き残れば、1 人だけの勝ち = rev me ; win
+Vulture: me18 a42d b65d | 死体のそばで、通報ボタンを押す = go me a ; btn report | 通報せずに、つまみぐいする = ic me eagle ; gone a ; tag me #1/2 | 決めた回数食べると勝ち = go me b ; btn report ; gone b ; tag me #2/2 ; win
+PavlovDog: me18 b42n:bell a72 | オーナーに作られた犬。キルできる = link me b heart ; go me a ; kill me a | オーナーが死ぬと、暴走する = die b ; ic me angry | 時間内にキルし続けないと… = bar me 100 0 clock | 自爆してしまう = boom me me
+PavlovOwner: me18 a50 b78 | キルボタンで、相手を自分の犬にする = btn kill ; go me a ; ic a dog ; name a dog | 犬が、代わりにキルしてくれる = ic me bell ; go a b ; kill a b | 犬が死ぬまで、次の犬は作れない = link me a heart | インポスターに使うと、自爆することも = ic me bomb
+PavlovDogImprint: me25 b55n:bell | オーナーから、犬になるように刷り込まれた = go b me ; ic me dog | もうすぐ、パブロフの犬になる = link me b heart ; name me dog
+Onmyoji: me15 a42 b68i | キルできる人は、名前の色で分かる = name b knife ; ic me star | ペットをなでて、指名のモードにする = btn pet ; ic me yin | キルボタンで、近くの人を式神にする = go me a ; btn kill ; name a yin | 式神と一緒に勝とう = link me a spark ; win
+Shikigami: me18 b45n:torii a75 | 陰陽師の位置が、矢印で分かる = arrow me b | ボタン 1 つで、陰陽師の姿になれる = btn shift ; as me b | ペットをなでると、自分から死ねる = btn pet ; die me ; ic b good | 死体の場所も分かる = ic b eye
+Freeter: me18 a50i:suit b75 | キルボタンで、近くの人に就職する = btn kill ; go me a ; ic a shake | 就職先が勝つと、一緒に勝ち = link me a money ; win | 就職先が死んだら、次を探す = die a ; go me b ; btn kill ; ic b shake | ずっと無職だと死んでしまう = ic me sweat
+AntiHero: me15 a42i b72 | 決めた回数だけ、誰でもキルできる = btn kill ; go me a ; kill me a | キルした人には、全員に見える印が付く = tag a gem | 最後にキルした人の陣営で、勝ち方が変わる = go me b ; kill me b ; ic me cycle | その陣営の勝ちをうばう = win
+StandMaster: me15 a48 b78 | キルボタンで、1 人をスタンドにする = btn kill ; go me a ; name a fire ; ic a fire | 離れていても… = go a 85 ; go me 30 | ファントムボタンで、そばに呼び出す = btn phantom ; tp a 40 | 呼ばれている間、スタンドがキルできる = go a b ; kill a b ; tp a 85
+Stand: me82 b20n:hand a45 | ふだんはキルできない = btn kill ; ic me lock | マスターに呼ばれると、ワープする = tp me 32 ; ic me fire | その間だけキルできる = btn kill ; go me a ; kill me a | 終わると、元の場所へ戻る = tp me 82
+Zombie: me50 a20i b78 | キルされると… = kill a me | 相手にうつって、ゾンビにする = ic a virus ; name a virus+skull ; col a #6f9a5a | ゾンビが生き残っていて、クルーが勝つと… = rev me | ゾンビの勝ちになる = win
+Eater: me15 a42 b70 | ファントムボタンで、食べるモードにする = btn phantom ; ic me bat | 丸のみすると、死体が残らない = go me a ; btn kill ; eat me a | 死体を通報すると、それも食べられる = go me b ; kill me b ; btn report ; gone b | 残さず食べて勝とう = win
+Spectre: me20 a75i | お皿のお揚げを食べる = prop steak 48 2 ; go me 46 ; prop- steak ; bar me 40 90 steak | 時間がたつと、おなかがすく = bar me 90 50 steak ; ic me fox | 満腹度をたもって… = prop steak 25 2 ; go me 27 ; prop- steak ; bar me 50 95 steak | 最後まで生き残ると、勝ちをうばう = win
+SpectreFollower: me20 b60n:fox+ex | 妖狐と満腹度を分け合う子狐 = link me b fox | お揚げを食べると、妖狐も満腹になる = prop steak 42 2 ; go me 40 ; prop- steak ; bar b 30 80 steak | 妖狐が勝つと勝ち = win | 妖狐が死ぬと、後を追う = die b ; die me
+SpectreImmoralist: me20 b72n:fox+ex | 空のお皿のそばに立つと、お揚げが出る = prop bowl 44 2 ; go me 40 ; prop- bowl ; prop steak 44 2 | 妖狐に食べてもらう = go b 48 ; prop- steak ; bar b 30 80 steak | ペットをなでると、自分から死ねる = btn pet ; die me | 妖狐が勝つと勝ち = win
+PlagueDoctor: me15 a40 b60 c80 | キルボタンで、最初の 1 人に感染させる = btn kill ; go me a ; ic+ a virus | 感染した人のそばに居ると、うつっていく = go a b ; bar b 0 100 virus ; ic+ b virus | どんどん広がる = go b c ; ic+ c virus | 全員が感染すると勝ち = win
+Muter: me a50 b72 | 会議で、チャットを打ちすぎると死ぬ = meet ; say me mute ; ic me mute | うっかり話しすぎに注意 = say me talk+sweat ; out! me | だまって最後まで生き残ると勝ち = meet- ; rev me ; win
+Dracula: me15 a42 b70 | キルボタンで、血を吸う = btn kill ; go me a ; ic me bat ; ic a drop | 吸わないでいると死んでしまう = bar me 100 20 drop | 吸われた人は、死ぬことも、仲間になることもある = go me b ; ic b drop ; die b ; name a bat ; link me a heart | まわりをすべて倒せば勝ち = win
+SilentKiller: me15 a45 b75 | 動いている人は、自分には見えない = fade a .15 ; go a 55 ; fade b .15 | 少し止まった人だけ見える = show a ; ic me eye | 見えた人だけキルできる = btn kill ; go me a ; kill me a | じっとしている所をねらおう = show b
+TheFirstLittlePig: me25 a50n:pig b72n:pig | 3 人 1 組の仔豚。仲間が分かる = prop house 25 9 1.6 ; link a b pig ; ic me pig | タスクを終えると、キルの待ち時間が光で分かる = task me 0 4 4 ; flash yellow | 3 人とも最後まで生き残れば勝ち = win
+TheSecondLittlePig: me25 a50n:pig b72n:pig | 3 人 1 組の仔豚。仲間が分かる = prop wood 25 9 1.6 ; link a b pig ; ic me pig | タスクを終えると、キルを防げる = task me 0 4 4 ; sh me ; ic me shield | 3 人とも最後まで生き残れば勝ち = win
+TheThirdLittlePig: me45 a75n:pig b18i | 3 人 1 組の仔豚。仲間が分かる = prop brick 45 9 1.6 ; ic me pig ; ic a pig | タスクを終えると、キルを防いで… = task me 0 4 4 ; sh me ; kill b me | 相手をやり返す = die b | 3 人とも最後まで生き残れば勝ち = win
+PresentThief: me a50 b72 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | その人のプレゼントを盗む = ic me gift ; tag me #1/3 | 盗まれた人は、タスクが増える = meet- ; bar a 100 40 wrench ; say a q+anger | 決めた数だけ盗むと勝ち = tag me #3/3 ; win
+Antithesis: me a50 b72 | 会議で自分に票が入るほど、強くなる = meet ; v a me ; v b me ; ic me up | 自分の票が増えたり、守りが付いたりする = tag me ballot+ballot ; sh me | たまると、キルもできる = meet- ; btn pet ; ic me pistol ; go me a ; kill me a
+Melos: me12 a45 b85 | 走り続けないと死んでしまう = ic me dash ; go me 80 fast ; go me 15 fast | 友のために走ろう = go me 78 fast ; go me 20 fast | 生きたまま試合が終わると、クルーが勝つ = ic me sun ; win
+Yandere: me15 a55:heart b72 | 想い人が 1 人決まる = ic a heart ; arrow me a purple | 想い人のそばに居る人が、邪魔者 = go b 63 ; ic b anger ; arrow me b white | 邪魔者だけキルできる = btn kill ; go me b ; kill me b | 想い人が死ぬと、誰でもキルできる = die a ; ic me broken
+Depraver: me a50 b72 | 会議で自分に投票してから、相手に投票する = link a b heart ; meet ; v me me ; v me a | 恋人がいる人なら、その仲を引きさく = meet- ; unlink ; die b | 自分が新しい恋人になる = link me a heart | 恋人がいない人を選ぶと失敗 = ic me x
+ShiftApprove: me45 a75 b18i | 近くに人が居ると、数字が上がる = go a 54 ; bar me 30 90 wrench | 居ないと下がる = go a 85 ; bar me 90 20 devil | 数字によって、陣営が変わる = tag me wrench ; tag me star ; tag me devil | 会議の時の陣営で決まり。その陣営が勝てば勝ち = meet ; w .5 ; win
+KillMe: me a50i b72 | 会議で自分に投票してから、相手に投票する = meet ; v me me ; v me a | 相手には、こっそり知らせが届く = ic a mail ; say a knife+q | その人にキルされると、1 人だけの勝ち = meet- ; go a me ; kill a me ; win
+Gambler: me a50 b72 | 会議で自分に投票してから、追放されそうな人に賭ける = meet ; v me me ; ic me dice ; v me a | 当たると、チップが増える = v b a ; exile a ; tag me coin+coin | 決めた数まで貯めると勝ち = ic me coin ; win
+Drifter: me15 v35 v60 v85 a72 | 決まった時間で、どこかのベントへ流される = ic me wave ; tp me 60 | ちがう部屋をまわるほど、勝ちに近づく = tag me #2/4 ; w .4 ; tp me 35 ; tag me #3/4 | 決めた数だけまわると、勝ちの条件がそろう = tp me 85 ; tag me #4/4 ; win
+Thief: me15 a48:gun b78 | ふつうのキルは、待ち時間が長い = cd kill 50 40 | ファントムボタンで、近くの人の力を盗む = go me a ; btn phantom ; ic me mask ; ic a down | 盗むと、キルの待ち時間が短くなる = cd kill 40 15 ; go me b ; kill me b
+StrayCat: me a50i b72 | 最後に投票してくれた人に、なつく = meet ; ic me paw ; v a me | 別の人が入れると、そっちへ替わる = v b me ; meet- ; link me b heart | なついた人が勝っていれば、一緒に勝ち = ic me cat ; win
+MovieDirector: me18 a45 b72 | キルボタンで、1 人目を主役に選ぶ = btn kill ; go me a ; tag a star | 2 人目を悪役に選ぶ = btn kill ; go me b ; tag b devil | 会議で、悪役を追放させよう = meet ; ic me film ; v a b & v me b ; exile b | 主役が生きていれば、映画の完成。1 人だけの勝ち = win
+TreasureHunter: me20 a78 | ファントムボタンで、宝の方向が一瞬分かる = btn phantom ; arrow me 60 ; ic me compass | そばに居ると、宝箱が見える = go me 56 ; prop box 62 3 1.2 | 立っていると、宝が手に入る = bar me 0 100 pick ; prop- box ; ic me gem | 決めた数を集めると勝ち = tag me #3/3 ; win
+Pacifist: me a50 b72i | 誰も追放されない会議を続けよう = meet ; say me shake+heart ; msg ballot,x_shake ; tag me #1/3 | 誰かが追放されると、数え直し = v a b ; v- ; ic me hw | 決めた回数続いて、生き残っていれば一緒に勝ち = tag me #3/3 ; win
+NgWorder: me a50 b72 | 言ってはいけない言葉が決まる = tag me talk+x | 会議で、その言葉を言わせるように話す = meet ; say me talk+sweat | 言ってしまった人は死ぬ = say a map+q ; w .3 ; out! a ; ic me talk
+Null: me30 a80 b88 | 誰かのそばに、決めた時間だけ居る = go me 72 ; bar me 0 100 people | 次は、1 人きりで決めた時間を過ごす = go me 15 ; bar me 0 100 person | 条件がそろったまま試合が終わると勝ち = ic me ok ; win
+RaccoonParent: me12 a35 b78 | キルボタンで、相手をつかむ = btn kill ; go me a ; ic me raccoon | つかんだまま部屋をまわって調べる = carry me a 60 | ファントムボタンで、クルーなら子にできる = btn phantom ; name a raccoon ; link me a heart | もう一度キルボタンを押すと、キルになる = go me b ; btn kill ; kill me b
+RaccoonChild: me20 b45n:raccoon a75 | はじめは、変えられたことに気づかない = ic me q | 次の会議の後に、目が覚める = meet ; meet- ; ic me raccoon ; link me b heart | 親と同じように、つかんでキルできる = btn kill ; go me a ; kill me a
+Cupid: me15 a48 b72 | キルボタンで、2 人を選ぶ = btn kill ; go me a ; ic a bow ; go me b ; ic b bow | 2 人は恋人になる = link a b heart | 恋人たちが勝つと、一緒に勝ち = ic me heart ; win
+Autocrat: me45 a18i b75 | ふつうのキルでは死なない = kill a me ; sh me ; ic me crown | でも、会議で票が集まると追放される = meet ; v a me & v b me ; exile me | 死ぬと、第三陣営が大損害 = ic b skull ; ic a ok
+Suicider: me25 a75 v50 | 時間がなくなると、自爆してしまう = bar me 100 30 clock ; ic me bomb | タスクをすると、時間が延びる = task me 0 3 5 ; bar me 30 90 clock | タスクを全部終えて、生き残ると勝ち = task me 3 5 5 ; win
+Duelist: me a50 b72 | 会議で自分に投票してから、宿敵を選ぶ = meet ; v me me ; ic me swords ; v me a ; ic a swords | 宿敵には、誰が決闘者か分かる = tag a swords ; meet- | 宿敵が死んで、自分が生きていれば勝ち = go b a ; kill b a ; win
+Archenemy: me50 a20n:swords b78 | 決闘者に、勝負を申し込まれた = ic a swords ; ic me swords | 決闘者が誰か分かる = arrow me a | 決闘者が死んで、自分が生きていれば勝ち = go b a ; kill b a ; win
+Remotekiller: me15 a45 v75 | キルボタンで、相手を決める = btn kill ; go me a ; ic a pistol | 離れた所のベントへ = go me 75 | ベントに入ると、遠くの相手が死ぬ = btn vent ; in me ; die a | まわりをすべて倒せば勝ち = win
+Chef: me15 a42 b68 | キルボタンで、料理を渡す = btn kill ; go me a ; throw me a steak ; ic+ a pan | 全員に渡そう = go me b ; btn kill ; throw me b steak ; ic+ b pan | その後に追放されると、1 人だけの勝ち = meet ; v a me & v b me ; exile me ; win
+GrimReaper: me15 a42 b70 | キルボタンで、1 ターンに 1 人呪う = btn kill ; go me a ; ic+ a skull | 呪われた人は、次の会議で死ぬ = meet ; out! a | 力を失っていく中で… = meet- ; go me b ; ic b skull | 最後まで残ると、1 人だけの勝ち = win
+Madonna: me a50 b72 | 会議で自分に投票すると、告白のモード = meet ; v me me ; ic me rose | 好きな人に投票して、告白する = v me a ; say me heart ; ic a heart | 恋人になって、2 人で生き残れば勝ち = meet- ; link me a heart ; win | 相手に恋人がいると、ふられて死ぬことも = ic me broken
+Monochromer: me20 a48 b72i | みんなが灰色に見える = col a gray ; col b gray | 誰がキルしたのか、見分けられない = go b a ; kill b a ; say me knife+q | クルーが勝って、自分も生きていれば勝ち = win
+DoppelGanger: me15 a45 b75 | 変身ボタンで、相手の姿になる = btn shift ; as me a | 変身した相手だけキルできる = go me a ; btn kill ; kill me a | その人のふりをして過ごすと、数がたまる = pace me ; bar me 0 100 mask | 決めた数までたまっていれば、一緒に勝ち = win
+MassMedia: me15 a48 b75i | キルボタンで、追いかける人を選ぶ = btn kill ; go me a ; ic a camera | 位置は分かるけれど、近いと何も見えない = arrow me a ; dark | その人がキルされたら、すぐ通報する = light ; go b a ; kill b a ; btn report | 会議で犯人を当てると、特ダネで勝ち = meet ; v me b ; ic me news ; win
+Chameleon: me40 a18 b70i | ターンごとに、味方する陣営が変わる = col me green ; tag me wrench | 次のターンは、別の陣営 = meet ; meet- ; col me red ; tag me knife | 終わった時の陣営が勝っていれば、勝ち = ic me palette ; win
+Banker: me18 a75 v40 | タスクやキルで、ポイントがたまる = task me 0 3 5 ; tag me coin+coin | ベントで、キルのモードに切り替える = go me 40 ; btn vent ; tag me coin ; ic me pistol | ポイントは、ターンの始めにも減る = go me a ; kill me a ; tag me coin+coin+coin | 決めたポイントを持って終わると勝ち = ic me coin ; win
+Emptiness: me50 a20 b80i | 役職も、陣営も、味方も無い = ic me box | 勝ち方も無い = ic me hole ; say me mute | それでも、そこに居る = pace me 1.5
+CurseMaker: me15 a42 b68 c84 | キルボタンを押して、そばに居ると呪える = btn kill ; go me a ; bar me 0 100 skull ; ic+ a doll | 2 人目も呪う = go me b ; bar me 0 100 skull ; ic+ b doll | ボタン 1 つで、自分ごと全員キル = btn phantom ; die a & die b & die me | その後、試合が終わると 1 人だけの勝ち = win
+PhantomThief: me15 a50i b75 | キルボタンで、盗む相手を決める = btn kill ; go me a ; ic a mail | 次の会議で、予告状が届く = meet ; msg mail,tophat,cup ; ic a sweat | 2 人とも生き残って、相手が勝ちそうになると… = meet- ; ic me tophat | その勝ちを盗む = win
+Fox: me20 a55 b80i | タスクを終えるたびに、守りが付く = task me 0 3 5 ; sh me | 人のそばに長く居ると、正体がばれる = go a 28 ; ic a ex ; tag me fox+ex | 人をさけて生き残ると、1 人だけの勝ち = go me 8 fast ; ic me fox ; win
+Turncoat: me a50:pistol b72 | 標的に、★が付いている = tag a star | 標的が負けるように動こう = meet ; say me @a+knife ; v me a & v b a ; exile a | 標的が負けて、自分が生きていれば勝ち = win
+SantaClaus: me18 a80 v55 | タスクを全部終えて、プレゼントを作る = task me 0 4 4 ; ic me gift | 決められたベントへ行く = arrow me 55 ; go me 55 | ベントに入って、プレゼントを配る = btn vent ; in me ; prop gift 55 8 1.2 ; tag me #1/3 ; w .3 ; out me | 決めた数だけ配ると勝ち = ic me santa ; win
+Missioneer: me a50 b72 | 会議で自分に投票して、ミッションを選ぶ = meet ; v me me ; msg door,#0/3_wrench,#0/3 ; ic me scroll | ミッションをこなすと、ポイントがもらえる = meet- ; vent 45 ; go me 45 ; btn vent ; tag me coin+coin | 決めたポイントで勝ち = tag me money+ok ; win
+Strawdoll: me15 a50 b80i | キルボタンで、姿を借りる相手を決める = btn kill ; go me a ; ic a pin ; go me 25 | ファントムボタンで、その人の姿になる = btn phantom ; as me a | その姿で、わざとキルされに行く = go me 66 ; sh me ; kill b me | 本物が身代わりになって死ぬ。決めた回数で勝ち = die a ; win
+SwitchSheriff: me18 a72i v42 | はじめは、タスクのモード = task me 0 2 4 | ベントに入ると、シェリフのモードになる = go me 42 ; btn vent ; ic me pistol | インポスターを撃てる = go me a ; btn kill ; kill me a | 間違えると、自分が死ぬ = ic me ex
+Fool: me20 a50i b75 | 体がインポスターになってしまった = ic me pistol | キルできる人を、1 人キルする = btn kill ; go me a ; kill me a | クルーが勝つと、一緒に勝ち = win
+Chatter: me a50 b72 | チャットをしないでいると… = meet ; bar me 100 20 clock | 死んでしまう = ic me sweat | とにかく話し続けて生き残ると勝ち = say me sun ; w .3 ; say me sun+smile ; meet- ; win
+BatGirl: me a50:crown b72 | 会議で自分に投票してから、王子様を選ぶ = meet ; v me me ; ic me heart ; v me a | 王子様に近づく人には… = meet- ; go b a ; ic b anger | 次の会議の始めに、罰が当たる = meet ; ic b skull ; out! b | 2 人で勝とう = meet- ; link me a bat ; win
+Scratcher: me a50 b72 | タスクを終えるたびに、くじがもらえる = task me 0 3 5 ; ic me ticket | 会議で、コマンドで削る = meet ; say me ticket | 当たりを決めた数だけ引くと、1 人だけの勝ち = msg slot,spark ; ic me slot ; win
+Mermaid: me a50 b72 | 会議で、決めた回数チャットをすると… = meet ; say me music ; w .3 ; say me music+music | 次のターンに、姿が変わる = meet- ; ic me mermaid ; tag me mermaid | 人間の姿ならクルーと、人魚の姿ならインポスターと勝つ = ic me wave ; win
+Amateras: me a50 b72 | 会議で自分に投票してから、相手を選ぶ = meet ; v me me ; v me a | その人が、願いを選ぶ = ic a star ; say a wrench+down | タスクを終えると、次の会議で願いをかなえる = meet- ; task me 0 4 4 ; ic a spark | 決めた数だけかなえると勝ち = ic me sun ; win
+Ruler: me a50 b72 | タスクを終えて、会議で 1 人を選ぶ = task me 0 4 4 ; meet ; v me me ; v me a | その人が、3 つの中からルールを決める = say a people+dash | 次のターンだけ、そのルールになる = meet- ; ic me scroll ; go a 25 fast ; go b 40 fast | 決めた回数つくると勝ち = win
+Romeo: me30 b60:rose | 二人は、最初からおたがいが分かる = link me b rose | いつも、矢印で居場所が分かる = go b 85 ; arrow me b | 会議では、2 人だけのチャットもできる = meet ; say me heart ; ic b mail | 一緒に最期をむかえると勝ち = meet- ; go b 42 ; die me & die b ; win
+Juliet: me30 b60:rose | 二人は、最初からおたがいが分かる = link me b rose | いつも、矢印で居場所が分かる = go b 85 ; arrow me b | 会議では、2 人だけのチャットもできる = meet ; say me heart ; ic b mail | 一緒に最期をむかえると勝ち = meet- ; go b 42 ; die me & die b ; win
+Pharaoh: me a50 b72 | 残りの数を持って始まる = tag me #3/3 | 自分に投票されると数が減り、相手に印が付く = meet ; v a me ; ic a eye ; tag me #2/3 | 印の人をキルできるなど、罰を与える = meet- ; go me a ; kill me a | 0 のまま会議になると死ぬ = tag me #0/3 ; ic me coffin
+DarkSheriff: me15 a40i b60 c80 | はじめは、自分をシェリフだと思っている = tag me gun ; go me a ; kill me a | 決めた数をキルすると、目が覚める = go me b ; kill me b ; ic me devil ; tag me devil+gun | 最後の 2 人になると、1 人だけの勝ち = win
+Monika: me18 a48 b75 | キルボタンで、相手を「ゴミ箱」へ送る = btn kill ; go me a ; ic a trash ; fade a .25 | 送られた人は、話も投票もできない = meet ; ic a mute | ゴミ箱に居ない人が減ると、特別な会議で勝ちを決める = meet- ; ic me heart ; win
+LoversBreaker: me15 a48 b62 | 恋人たちを探す = link a b heart ; ic me angry | 恋人をキルしよう = btn kill ; go me a ; unlink ; boom a a b | 恋人でない人をキルしようとすると、自爆する = ic me bomb | 決めた数だけ倒すと勝ち = win
+Connector: me20 b50:link a75i | 相方が 1 人決まっている = link me b chain ; tag b link | 相方を守ろう = go me b | 相方が生きたまま勝つと、一緒に勝ち = win
+Sleeper: me25 a75 v50 | だんだん眠くなっていく = bar me 20 80 zzz ; ic me zzz | ベントに入って眠ると、すっきりする = go me 50 ; btn vent ; in me ; w .5 ; out me ; bar me 80 10 zzz | 眠さがいっぱいになると、死んでしまう = ic me coffin | 最後まで生き残ると、1 人だけの勝ち = win
+Daoshi: me18 a50d b78 | ペットをなでて、能力のモードにする = btn pet ; ic me torii | 死体を通報すると、キョンシーにできる = go me a ; btn report ; ghost a ; name a torii | キョンシーが教えてくれた人だけ、色が見える = col b white ; ic a hand ; col b own | 一緒に勝とう = link me a spark ; win
+Jiangshi: me35 b18n:torii a72 | ダオシーに起こされた幽霊 = ghost me ; ic b torii | 守護ボタンを押すと、その人がダオシーに見える = btn guard ; ic a eye ; arrow b a | ダオシーが勝つと、一緒に勝ち = win
+HathorSekhmet: me18 a50 b75i | 最初はクルー = tag me wrench ; ic me sun | 会議が終わるたびに、陣営が変わる = meet ; meet- ; tag me star ; ic me fire | 第三陣営の時だけキルできる = btn kill ; go me a ; kill me a | 終わった時の陣営で勝とう = win
+Mario: me20 v30 v60 v85 | ベントに入るたびに、数が減る = tag me #3/3 ; go me 30 ; btn vent ; ic me up ; tag me #2/3 | すぐに外へ出る。どんどん入ろう = go me 60 ; btn vent ; tag me #1/3 | 0 になると、その場で 1 人だけの勝ち = go me 85 ; btn vent ; tag me #0/3 ; win
+Obolus: me15 a45i b72i | インポスターを探して、キルする = btn kill ; go me a ; kill me a ; tag me #1/2 | キルできるのは、1 ターンに 1 回 = btn kill ; ic me lock | 決めた数だけ倒すと勝ち = meet ; meet- ; go me b ; kill me b ; tag me #2/2 ; win
+Flatfish: me40 a75 | 動きすぎると… = ic me flat ; go me 65 ; bar me 0 100 foot | 次の会議で、カレイだとばらされる = meet ; msg @me,flat ; ic a ex | じっとして生き残ると勝ち = meet- ; go me 40 ; ic me zzz ; win
+Lupin: me a50 b72i | 会議で自分に投票してから、相手を選ぶ = meet ; v me me ; v me a | その人が死ぬと、アルセーヌになる = meet- ; go b a ; kill b a ; ghost a ; name a tophat | アルセーヌの守護で、しばらく目が覚める = ic me tophat ; sh me | その間だけキルできる = btn kill ; go me b ; kill me b
+Arsene: me35 b18n:tophat a72 | ルパンに選ばれて死んだ人がなる = ghost me | ルパンに守護ボタンを押す = btn guard ; sh b ; ic b up | ルパンが、しばらくキルできる = go b a ; kill b a | ルパンが勝つと、一緒に勝ち = win
+Parity: me a50 b72 | 会議で、自分に入った票の数を数える = meet ; v a me ; tag me #1/1 | 奇数の時は、キルできる = meet- ; btn kill ; go me a ; kill me a | 偶数の時は、キルできないけれど… = tag me #0/2 ; ic me scale | 生き残って終わると勝ち = win
+Informant: me15 a45:gun b72i | ボタンを押して、1 人目を調べる = go me a ; btn phantom ; ic a glass | 2 人目に押すと、その人へ知らせる = go me b ; btn phantom ; throw me b mail | 次の会議で、相手に役職が伝わる = meet ; ic b mail ; say b gun+eye | 情報を売って勝とう = win
+LifeSaver: me45 a18i b75 | 守りのモードと、勝ちのモードがある = tag me shield ; sh me | 守りの間は死なないが、勝てない = kill a me ; ic me ok | 会議のたびに入れ替わる = meet ; meet- ; tag me cup ; ic me cup | 勝ちのモードで試合が終わると勝ち = win
+Shyboy: me45 a80 b86 | 近くに人が居ると、だんだん限界になる = go a 54 ; bar me 100 25 sweat ; ic me sweat | 1 人になると、落ち着く = go me 10 ; bar me 25 100 sweat | がまんが切れると、死んでしまう = ic me ex | 最後まで生き残ると勝ち = win
+PokerFace: me20 a50n:card b75n:card | 3 人で始まり、おたがいを知っている = link a b card ; ic me mask | ほかの 2 人が居なくなって… = die a ; meet ; exile b | 1 人だけ残って生きていれば勝ち = win
+Betrayer: me15 b42n:wolf a72 | ジャッカルを裏切った後の姿 = kill me b ; ic me devil | 全員が敵。誰でもキルできる = btn kill ; go me a ; kill me a | まわりをすべて倒せば勝ち = win
+Dancer: me40 a55 b80i | その場で動き続けると、踊ったことになる = dance me 1.3 ; ic me music | 周りの人に、死の予言がかかる = zone me 20 purple ; ic+ a skull | その間に相手が死ぬと、当たり = go b a ; kill b a ; tag me #1/3 | 決めた数だけ当てると勝ち = tag me #3/3 ; win
+Decolor: me15 a42 b70 | キルボタンで、相手の色を抜く = btn kill ; go me a ; ic a drop | 次の会議から、真っ白になる = meet ; col a white ; meet- | 全員の色を抜く = go me b ; btn kill ; ic b drop ; meet ; col b white | みんな白くなった会議で勝ち = win
+Frust: me45 a18i b75 | 近づかれてキルされると… = kill a me ; sh me | 守られて、相手をやり返す = die a ; flash red | その後は、キルできるようになる = ic me angry ; btn kill ; go me b ; kill me b | キルされないまま生き残っても勝ち = win
+Huntman: me15 a70 b84 | 変身の画面で、獲物を決める = btn shift ; ic a paw ; ic me scope | 近づくと、飛び付いてキルする = go me 48 ; go me a fast ; kill me a | 周りは一瞬真っ暗。自分は足が速くなる = dark ; say b no+eye ; go me 15 fast ; light | その代わり、しばらく名前の色がばれる = name me paw+eye
+DollBetrayer: me18 b50n:wolf a75 | はじめは、ジャッカルの味方 = link me b doll | タスクを全部終えると、裏切れる = task me 0 5 5 ; ic me devil | ジャッカルをキルする = unlink ; btn kill ; go me b ; kill me b | 次の会議の後、ベトレイヤーになる = meet ; meet- ; tag me broken+knife
+Moira: me a50:gun b72i:bat | 会議で自分に投票してから、2 人に投票する = meet ; v me me ; ic me cycle ; v me a ; v me b | 会議の後、2 人の役職が入れ替わる = meet- ; link a b spiral ; name a bat ; name b gun | 決めた回数だけ、運命を変えると勝ち = ic me ok ; win
+Vanity: me15 a45i b72 | 自分をシェリフだと思いこんでいる = tag me gun+q ; go me a ; kill me a | でも、間違えて撃っても死なない = go me b ; kill me b ; ic me q | クルーを撃っていなければ、クルーと一緒に勝つ = ic me angel | 撃ってしまったら、クルーが負けると勝つ = ic me devil
+GM: me50g a20 b78i | ホストが、はじめから幽霊で見守る = tag me eye+star ; ic me eye | 試合には、何もしない = go a 60 ; kill b a | 全員に、誰が GM か分かる = say b eye+star
+JackOLantern: me25 a55 b78i | ハロウィンのかぼちゃ = ic+ me pumpkin | みんなをおどろかせよう = go me a ; say a ex ; dance me 1
+CCRedLeader: me15 a42:cat b68:cat | キルボタンで、猫を仲間にする = btn kill ; go me a ; col a red ; name a cat | どんどん増やそう = go me b ; btn kill ; col b red ; name b cat | 全員が赤陣営になると勝ち = win
+CCBlueLeader: me15 a42:cat b68:cat | キルボタンで、猫を仲間にする = btn kill ; go me a ; col a blue ; name a cat | どんどん増やそう = go me b ; btn kill ; col b blue ; name b cat | 全員が青陣営になると勝ち = win
+CCYellowLeader: me15 a42:cat b68:cat | キルボタンで、猫を仲間にする = btn kill ; go me a ; col a yellow ; name a cat | どんどん増やそう = go me b ; btn kill ; col b yellow ; name b cat | 全員が黄陣営になると勝ち = win
+CCNoCat: me50 a18:crown b78:crown | まだ、どの陣営でもない猫 = ic me cat ; col a red ; col b blue | リーダーに斬られると… = go a me ; ic a dagger | その陣営の仲間になる = col me red ; link me a heart
+CCRedCat: me25 a50:crown b75:cat | 赤陣営に入った猫 = col me red ; col a red ; ic me cat | リーダーを助けて、仲間を増やす = go a b ; col b red | 赤陣営が勝つと勝ち = win
+CCBlueCat: me25 a50:crown b75:cat | 青陣営に入った猫 = col me blue ; col a blue ; ic me cat | リーダーを助けて、仲間を増やす = go a b ; col b blue | 青陣営が勝つと勝ち = win
+CCYellowCat: me25 a50:crown b75:cat | 黄陣営に入った猫 = col me yellow ; col a yellow ; ic me cat | リーダーを助けて、仲間を増やす = go a b ; col b yellow | 黄陣営が勝つと勝ち = win
+HASFox: me20 a50i:knife b75 | 鬼から逃げて、生き残る = ic me fox ; go me 85 fast ; go a b ; kill a b | どちらかの陣営が勝った時に生きていれば、一緒に勝ち = win
+HASTroll: me45 a18i:knife b75 | 鬼に、わざとつかまりに行く = say me hand+smile ; go me 32 | 鬼にキルされると、1 人だけの勝ち = kill a me ; win
+HASPortalMaker: me20 a45i:knife | ペットをなでて、ポータルを置く = btn pet ; prop spiral 20 4 1.5 | 2 つ目を置くとつながる = go me 78 ; btn pet ; prop spiral 78 4 1.5 | 乗ると、もう片方へ飛べる = go a 60 ; tp me 20 ; say a cloud+q
+HASMimic: me25 a75i:knife | ペットをなでると、鬼の姿に見える = btn pet ; as me a | 鬼からも仲間に見えて、襲われない = go a 38 ; ic a q | 元に戻る前に離れよう = go me 8 fast ; un me
+CompleteCrew: me25 a65 | タスクを全部終えた人に、早い順に付く属性 = task me 0 5 5 ; ic me medal | 決められた属性が、まとめて付く = tag me plus+puzzle ; ic me spark ; sh me
+Lovers: me30 a55 b80i:knife | ランダムに選ばれた 2 人が、恋人になる = link me a heart | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+MadonnaLovers: me30 a55 b80i:knife | マドンナの告白で、恋人になった 2 人 = link me a hk | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+CupidLovers: me30 a55 b80i:knife | キューピッドに結ばれた 2 人 = link me a heart ; ic me bow | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+RedLovers: me30 a55 b80i:knife | 赤色のハートの恋人 2 人組 = link me a heart | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+YellowLovers: me30 a55 b80i:knife | 黄色のハートの恋人 2 人組 = link me a hy | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+BlueLovers: me30 a55 b80i:knife | 青色のハートの恋人 2 人組 = link me a hb | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+GreenLovers: me30 a55 b80i:knife | 緑色のハートの恋人 2 人組 = link me a hg | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+WhiteLovers: me30 a55 b80i:knife | 白色のハートの恋人 2 人組 = link me a hw | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+PurpleLovers: me30 a55 b80i:knife | 紫色のハートの恋人 2 人組 = link me a hp | 2 人とも最後まで生き残れば勝ち = pace me ; win | 片方が死ぬと… = go b a ; kill b a | もう片方も、後を追ってしまう = ic me broken ; die me
+OneLove: me30 a60 b80 | 片思い。相手は気づいていない = ic me heart ; ic a q | 相手が最後まで生き残れば勝ち = win | 相手が死ぬと、自分も死ぬ = die a ; ic me broken ; die me
+Workhorse: me25 a60 b80 | 生きてタスクを一番に終えると… = task me 0 4 4 | もっとタスクが増える属性 = task me 4 4 7 ; ic me sweat | がんばって終わらせよう = task me 4 7 7 ; ic me ok
+VIP: me50 a20i b78 | 自分がキルされると… = kill a me | 全員の画面が光る属性 = flash red ; ic b ex ; say b crown+ex
+TieBreaker: me a45 b62 c80 | 票が同じ数で並んだ時… = meet ; v b a ; v c b ; v a b ; v me a | 自分が入れた方に決まる属性 = ic me scale ; exile a
+Loyalty: me25 a60i b80 | 同じ陣営の親が、誰か分かる属性 = name a knife ; ic me eye | 味方を助けよう = go me a ; ic a good
+PlusVote: me a50 b72 | 会議で投票すると… = meet ; v me a | 票が 1 つ増える属性 = v me a ; ic me plus
+Guarding: me50 a20i b78 | 決めた回数だけ… = sh me | キルを防げる属性 = kill a me ; ic me shield ; say a shield+sweat | 使い切ると、もう防げない = kill a me
+Refusing: me a50 b72 | 追放されそうになっても… = meet ; v a me & v b me | 1 度だけ、船に残れる属性 = msg @me,ballot,no ; ic me no | 次は、もう残れない = meet- ; meet ; v a me ; exile me
+Revealer: me a50 b72 | 追放された時… = meet ; v a me & v b me ; exile me | 自分の役職を、みんなに知らせる属性 = msg @me,ballot,crown ; ic a ex
+Clumsy: me20 a75 | 停電や通信妨害が起きても… = sabo ; go me 50 ; btn use | 自分では直せない属性 = ic me no ; say me wrench+no | ほかの人に頼もう = go a 60 ; fix ; ic a wrench
+InfoPoor: me25 a70 | アドミンやカメラ、バイタルなどを… = prop pc 45 6 1.3 ; go me 38 ; btn admin | 使えない属性 = ic me no ; say me eye+no | 人から聞こう = go a 50 ; ic a talk
+NonReport: me20 a50d b78 | 死体を見つけても… = go me a ; btn report | 通報できない属性 = ic me no ; say me horn+no | 誰かを呼んでこよう = go b 60 ; btn report ; ic b ok
+Locker: me25 v30 v75 a60 | ベントに入れる役職に付く = go me 30 ; btn vent ; in me | となりのベントへ、移れない属性 = ic me lock ; w .5 ; out me ; ic me lock ; say me stop+foot
+MechanicalDeafness: me25 a70 | サボタージュを起こすと… = btn sabo ; say me bulb+x | 別のサボタージュになることがある属性 = sabo ; ic me q ; say me q+ex
+Bipolar: me25 a65i | 陣営のちがう 2 人に付く属性 = ic me scale ; ic a scale | 決めたターンがたつと… = meet ; meet- | おたがいが誰か分かる = link me a spiral ; tag a scale
+Suspect: me a50 b72 | 自分に 1 票でも入ると… = meet ; v a me | 決めた数だけ、票が足されてしまう属性 = v b me ; ic me sweat ; tag me ballot+ballot | 疑われないように気をつけよう = exile me
+MagicBarrier: me a50 b72 | 会議で、役職を当てられても… = meet ; aim me | 死なない属性 = ic me shield ; ic a x | 当てようとした人には、知らせが届く = say a shield+sad
+Exposure: me25 a60 b82i | 2 人に付く属性 = link me a card | 片方が死ぬと… = go b a ; kill b a | 残った方が、死んだ人の役職を知る = tag a gun ; ic me ex
+Minimum: me18 a50 b75 | キルできる人に付く属性 = ic me feather | ベントとサボタージュが使えず、票も 0 になる = btn vent ; ic me no ; btn sabo ; ic me no | その分、キルの待ち時間が短い = cd kill 25 12 ; go me a ; kill me a
+Mistletoe: me25 a70 | 2 人に付く属性 = ic me ring ; ic a ring | しばらく一緒に居ると、約束が結ばれる = go me a ; bar me 0 100 ring ; link me a heart | 次の会議で、2 人の票が増える = meet ; v me a ; v me a ; ic me plus ; ic a plus
+Ghostbuttoner: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | 守護ボタンを押すと… = btn guard ; ic me bell | 緊急会議を開ける = meet ; msg siren,talk ; ic a ok
+GhostNoiseSender: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | 守護ボタンで、1 人を選ぶ = btn guard ; ic a bell | その人が死ぬと、大きな音で知らせる = go b a ; kill b a ; flash yellow ; ic a horn
+GhostReseter: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | キルしそうな人に、守護ボタンを押す = go b 55 ; btn guard ; ic b clock | 相手のキルの待ち時間が、始めに戻る = cd kill 3 25 ; ic b sad ; say a heart+ok
+GhostRumour: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | 守護ボタンで、1 人を選ぶ = btn guard ; ic b talk | 次の会議で生きていれば、役職が全員に知らされる = meet ; msg @b,bat
+GhostFloodlight: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | 停電の中で、仲間に守護ボタンを押す = dark a 9 ; btn guard ; ic a bulb | その人の視界が、しばらく広がる = dark a 28 ; say a eye+smile
+GhostSaboteur: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | サボタージュが起きたら、誰かに守護ボタン = sabo ; btn guard ; ic a spark | サボタージュが直る = fix ; ic me wrench
+GhostInfluencer: me40 a65 b20i | 死んだクルーがなる、幽霊の役職 = die me ; ghost me | 守護ボタンで、生きている人を導く = btn guard ; ic a hand ; arrow a me | みんなを、正しい方へ動かそう = go a 48 ; ic a ok
+AsistingAngel: me40 a65 b20i | 死んだクルーや第三陣営がなる、幽霊の役職 = die me ; ghost me | 最初の守護ボタンで、応援する人を選ぶ = btn guard ; ic a heart ; link me a feather | その後は、その人を守れる = btn guard ; sh a ; go b a ; kill b a | 応援した人が勝つと、一緒に勝ち = win
+DemonicTracker: me40 a65 b20i | 死んだマッドメイトがなる、幽霊の役職 = die me ; ghost me | 守護ボタンで、1 人を選ぶ = btn guard ; ic a pin | その人の居場所が、インポスターに分かる = arrow b a red ; go b a ; kill b a
+DemonicCrusher: me40 a65 b20i | 死んだマッドメイトがなる、幽霊の役職 = die me ; ghost me | 守護ボタンを押すと… = btn guard ; ic me boom | しばらく、全員がカメラなどを使えない = prop pc 76 6 1.3 ; ic a no ; say a pc+x
+DemonicVenter: me40 a65 b20i | 死んだマッドメイトがなる、幽霊の役職 = die me ; ghost me | 守護ボタンを押すと… = btn guard ; ic a tornado | 相手に一番近いベントが開く = vent 74 ; ic b ok ; go b 74
+DemonicSupporter: me40 a65 b20i | 死んだマッドメイトがなる、幽霊の役職 = die me ; ghost me | 死んだ後も… = ic me devil | サボタージュを起こせる = btn sabo ; sabo ; say a siren+ex ; go b a ; kill b a
+Symbol: me30 a60 b80i | 名前が黄色くかがやく属性 = name me sun ; ic me sun | クルーだと信じてもらえる = say a good ; ic a ok
+LastCrewmate: me45 a18i b75d | 生きている人が少なくなると… = ic me ex | クルーの 1 人に付く属性 = sh me ; ic me shield | 決めたターンの間、キルを防げる = kill a me ; say a shield+sweat
+Inheritance: me45 a75 b18i | この属性の人が死ぬと… = ic me scroll ; kill b me | 次の会議で、別のクルーに受け継がれる = meet ; meet- ; ic a scroll ; tag a plus+puzzle
+Murder: me20 a50 b72 | ほかのクルーが全滅すると、一緒に勝てる属性 = ic me devil | タスクは、全体の数に入らない = task me 0 2 4 ; ic me x | クルーの数が減るほど、勝ちに近づく = die a ; die b ; win
+LastNeutral: me18 a48 b75 | 最後の 1 人になった第三陣営に付く属性 = ic me ex | キルの待ち時間が短くなる = cd kill 25 12 | 生き残れば、一緒に勝てることもある = go me a ; kill me a ; win
+Amanojaku: me25 a55 b78i | 決めた日の会議の後に付く属性 = meet ; meet- ; ic me spiral | クルーが負けると、一緒に勝ち = go b a ; kill b a ; win | クルーが勝つと、負けになる = lose
+Faction: me20 a48n b75n | 決められた役職に付く、徒党の属性 = tag me shake ; tag a shake ; tag b shake | 誰か 1 人が勝つと、全員で勝ち = link a b shake ; ic me shake ; win
+Twins: me35 a62 | 2 人 1 組のクルーに付く属性 = link me a spark | おたがいが双子だと分かる = tag me people ; tag a people | 信じ合って動こう = go me a ; ic me shake
+Triplets: me25 a50 b75 | 3 人 1 組のクルーに付く属性 = link me a spark ; link a b spark | 三つ子だと、おたがいに分かる = tag me people ; tag a people ; tag b people
+Speeding: me15 a40 | ほかの人より、足が速くなる属性 = ic me dash ; go me 85 fast & go a 60 ; go me 15 fast & go a 40
+Opener: me20 a75 | ドアを 1 つ開けると… = prop door 45 6 1.5 ; prop door 62 6 1.5 ; go me 38 ; btn use | その部屋のドアが全部開く属性 = prop- door ; ic me key ; say a door+ok
+Powerful: me18 a52 b78 | キルできる人に付く属性 = ic me muscle | 守りのある相手にも、力で押し切れる = sh a ; go me a ; btn kill ; sh- a ; kill me a | 強い守りも、2 枚分やぶれる = ic me muscle ; say b shield+x
+MagicHand: me18 a55 | キルできる距離が変わる属性 = ic me hand ; zone me 24 purple | 遠くからでも手が届く = go me 30 ; btn kill ; kill me a
+Serial: me15 a42 b68 | キルの待ち時間が短くなる属性 = cd kill 25 12 | 続けてキルしよう = go me a fast ; kill me a ; go me b fast ; kill me b
+BerserkerAddon: me20 a55 | キルの待ち時間が短い属性 = cd kill 25 12 ; ic me angry | キルせずに、人のそばに居ると… = go me a ; bar me 0 100 sweat | 勝手にキルしてしまう = say me hand+sweat ; kill me a
+Absorb: me50 a20i b78 | 決めた日数や人数までの間… = sh me ; ic me shield | ずっとキルを防ぐ属性 = kill a me ; kill a me ; say a shield+sweat | その後は、ふつうに死ぬ = sh- me ; kill a me
+ToughGuy: me50 a20i b78 | 1 回だけ、キルを防ぐ属性 = sh me ; kill a me ; sh- me ; ic me muscle | でも、決めたターンの後に… = meet ; meet- ; ic me sick | 力つきて死ぬ = die me
+Damudo: me50 a20i b78 | キルされても死なない属性 = kill a me ; rev me ; ic me skull | 代わりに、別の役職に変わる = tag me devil ; ic me devil | キルした人には、変わった役職が見える = ic a eye
+AntiTeleporter: me25 a75 | ふつうは、会議の後に全員が集められる = meet ; meet- ; tp a 50 | この属性の人は、元の場所から始まる = ic me pin ; say me pin
+Connecting: me25 a50i b78 | インポスター側に付く、Ψ の属性 = tag me link ; tag a link | 同じ印の人は、仲間だと分かる = link me a spark | 狼少年にも付くので、信じすぎに注意 = ic me q
+Comorbidity: me20 a50i b75 | 最後まで生き残ると… = kill a b ; go me 10 fast | 誰が勝っても、一緒に勝てる属性 = ic me heart ; win
+Stack: me40 | 決めた属性が、始めにまとめて付く = tag me bulb ; ic me bulb ; tag me shield ; sh me ; tag me dash ; ic me dash
+Amnesia: me40 a70 | 自分の役職が分からなくなる属性 = tag me q+q ; ic me dizzy | 決めた日の会議が終わるか、タスクをすると… = meet ; meet- ; task me 0 3 3 | 役職を思い出す = tag me gun ; ic me bulb
+Notvoter: me a50 b72 | 会議で投票しても… = meet ; v me a | 0 票になる属性 = v- me ; ic me x ; say me ballot+x | 投票で使う力は使える = ic me ok
+Elector: me a50 b72 | 会議で、スキップができない属性 = meet ; say me ballot+q ; ic me no | 必ず、誰かに投票しよう = v me a
+Securer: me25 a65 | サボタージュのボタンを押しても… = btn sabo | 起こせない属性 = ic me no ; say me siren+no
+Sealer: me25 v50 a75 | ベントの前に来ても… = go me 50 ; btn vent | 入れない属性 = ic me lock ; say me door+lock
+Slacker: me20 a78 | リアクターや酸素のサボタージュが起きても… = sabo ; go me 50 ; btn use | 自分では直せない属性 = ic me zzz ; go a 60 ; fix ; ic a ok
+Water: me20 a78 | 停電が起きても… = dark me 10 ; go me 48 ; btn use | 感電するので、直せない属性 = ic me bolt ; say me bolt+dizzy | ほかの人に頼もう = go a 58 ; light ; ic a wrench
+Transparent: me50 a20i b80 | 自分の死体は… = kill a me ; go a 8 fast | 誰も通報できない属性 = go b me ; btn report ; ic b no ; say b horn+no
+Reporting: me20 a55d b80 | 死体のそばを通ると… = go me a | 必ず通報してしまう属性 = btn report ; ic me horn ; say me horn+sweat | 会議が始まる = meet ; msg skull,horn
+SilverBuzzer: me a50 b72 | この属性の人が居ると… = ic me bell | 最初の会議で、全員に知らされる = meet ; msg bell,ex ; ic a ex ; ic b ex
+News: me a50 b72 | 条件を満たして生きていると… = ic me news | 役職が生きていることを、会議で知らされる属性 = meet ; msg news,gun,heart ; ic a eye ; ic b eye
+Notice: me50 a20i b78 | キルされて、死体が通報されると… = kill a me ; go b me ; btn report | 自分の役職が、みんなに伝わる属性 = meet ; msg mail,@me,ballot ; ic b mail
+Surrender: me50 a20i b78 | キルされた時… = kill a me | 相手に、自分の役職を教えてしまう属性 = ic a talk ; tag me gun ; say a gun+ex
+Stamina: me12 a80 | 走り続けると… = go me 70 fast ; bar me 100 10 dash | 息切れして、遅くなる属性 = ic me sweat ; go me 55 slow | 休むと、元に戻る = bar me 10 100 dash ; go me 15 fast
+Jumbo: me40 a78 | 時間がたつと、名前がどんどん大きくなる属性 = big me 1.25 ; w .3 ; big me 1.5 | 遠くからでも、見つかってしまう = say a eye+ex ; ic a eye | 会議が始まると、元に戻る = meet ; meet- ; big me 1
+Surviving: me45 a18i b75 | 決めた日数まで生きていないと、負けになる属性 = tag me heart+#1/3 ; ic me heart | 会議をのりこえる = meet ; meet- ; tag me heart+#2/3 ; meet ; meet- ; tag me heart+ok | その後は、死んでも陣営が勝てば勝ち = kill a me ; win
+Medicalrecord: me50 a20i b78 | 死ぬと… = kill a me | 死因が、全員に見える属性 = go b me ; tag me bat+skull ; ic b book

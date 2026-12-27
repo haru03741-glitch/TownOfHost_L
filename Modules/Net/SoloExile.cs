@@ -50,18 +50,33 @@ internal static class SoloExile
     internal static bool Prepare(PlayerControl pc, List<PlayerControl> dummies, out List<NetworkedPlayerInfo> ghosts)
     {
         ghosts = new();
-        if (MeetingEscape.PrepareView(pc, dummies)) return true;
+        // もう足してある見えない人数の分
+        int clientId = pc.GetClientId(), extra = HeadcountFiller.CrewOf(clientId);
+        if (HeadcountFiller.HasImpostor(clientId)) return true;
+        if (MeetingEscape.PrepareView(pc, dummies, extra)) return true;
         var dead = Main.AllPlayerControls
             .Where(t => t != null && t.PlayerId != pc.PlayerId && t.Data != null && !t.Data.Disconnected && t.Data.IsDead
                         && !TownOfHostL.Core.CustomNetObject.Is(t) && LooksCrewGhost(t, pc))
             .Select(t => t.Data).ToList();
         for (int n = 1; n <= dead.Count; n++)
         {
-            if (!MeetingEscape.PrepareView(pc, dummies, n)) continue;
+            if (!MeetingEscape.PrepareView(pc, dummies, extra + n)) continue;
             ghosts = dead.Take(n).ToList();
             return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 残りが少なすぎて <see cref="Prepare"/> でそろえられない時に、本人の画面にだけ見えない人数を足してそろえる (<see cref="HeadcountFiller"/>)。
+    /// 本人の会議の画面が閉じてから呼ぶ。足した物は <see cref="End"/> で消える
+    /// </summary>
+    internal static bool Fill(PlayerControl pc, List<PlayerControl> dummies)
+    {
+        for (int n = 1; n <= 2; n++)
+            if (MeetingEscape.PrepareView(pc, dummies, n)) return HeadcountFiller.Add(pc, n);
+        // 身代わりにできる人がいない: キル役 1 人とクルー 2 人を足せば、本人がどう見えていても足りる
+        return HeadcountFiller.Add(pc, 2, impostor: true);
     }
 
     // 本人の画面で、クルーの幽霊に見えている (生きていることにした時にクルーとして数えられる)
@@ -78,7 +93,9 @@ internal static class SoloExile
     /// <summary>本人の演出が終わった。生きていることにした死者を、本人の画面で本当の生死へ戻す</summary>
     public static void End(byte playerId)
     {
-        if (!watches.Remove(playerId, out var w) || w.Ghosts.Count == 0) return;
+        if (!watches.Remove(playerId, out var w)) return;
+        if (w.Seer != null) HeadcountFiller.Clear(w.Seer.GetClientId());
+        if (w.Ghosts.Count == 0) return;
         if (CanSend(w)) SendGhosts(w.Seer, w.Ghosts, asAlive: false);
     }
 

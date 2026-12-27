@@ -60,10 +60,18 @@ public sealed class ChatCommand
     public ChatCommand(params string[] names) => Names = names;
     /// <summary>モデレーターに使わせない設定 (ForModerator のコマンドだけ)</summary>
     public OptionItem ModeratorRestrictOption;
+    /// <summary>ミニモデレーターに使わせない設定</summary>
+    public OptionItem MiniRestrictOption;
     /// <summary>他の人がこのコマンドを使えないよう、ホストが止めているか</summary>
     public bool IsRestricted => RestrictOption != null && RestrictOption.GetBool();
-    /// <summary>モデレーターがこのコマンドを使えないよう、ホストが止めているか</summary>
-    public bool IsModeratorRestricted => ModeratorRestrictOption != null && ModeratorRestrictOption.GetBool();
+    /// <summary>その人 (モデレーターかミニモデレーター) がこのコマンドを使えないか</summary>
+    public bool StoppedFor(PlayerControl pc) => Modules.Moderators.LevelOf(pc) switch
+    {
+        Modules.Moderators.Level.Full => ModeratorRestrictOption != null && ModeratorRestrictOption.GetBool(),
+        // ミニモデレーターは、選ぶ設定が OFF でも初めの決まりで絞る
+        Modules.Moderators.Level.Mini => MiniRestrictOption == null || (ChatCommandTable.MiniHead?.GetBool() == true ? MiniRestrictOption.IsOn : MiniRestrictOption.DefaultValue != 0),
+        _ => true,
+    };
     public string UsageText => Usage == null ? "" : GetString(Usage);
     /// <summary>/help の一覧に出す説明 (翻訳のキー CmdHelp.名前)</summary>
     public string HelpText
@@ -136,21 +144,33 @@ public static class ChatCommandTable
                 .SetGameMode(CustomGameMode.All);
             if (cmd.AnyMode) cmd.RestrictOption.SetAnyMode(withChildren: false);
         }
-        var modHead = StringOptionItem.Create("RestrictModeratorCommands", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+        // モデレーターとミニモデレーターにできることは、1 つずつ「できる・できない」で選ぶ (0 = できる)
+        OptionItem PowerHead(string name) => StringOptionItem.Create(name, new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.CrewmateBlue)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode(withChildren: false);
-        foreach (var cmd in All)
+        OptionItem Power(string prefix, ChatCommand cmd, OptionItem parent, bool can)
         {
-            if (!cmd.ForModerator || cmd.Host == null) continue;
             var label = string.Join(" ", cmd.Names);
-            cmd.ModeratorRestrictOption = StringOptionItem.Create("RestrictModCommand." + cmd.Names[0].TrimStart('/'), new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-                .SetParent(modHead)
-                .SetOptionName(() => string.Format(GetString("RestrictCommand"), label))
+            var option = StringOptionItem.Create(prefix + cmd.Names[0].TrimStart('/'), new string[] { "ModeratorPower.Can", "ModeratorPower.Cannot" }, can ? 0 : 1, TabGroup.ModMainSettings, false)
+                .SetParent(parent)
+                .SetOptionName(() => cmd.HelpText is { Length: > 0 } help ? $"{help} <size=70%>{cmd.Names[0]}</size>" : label)
                 .SetGameMode(CustomGameMode.All);
-            if (cmd.AnyMode) cmd.ModeratorRestrictOption.SetAnyMode(withChildren: false);
+            if (cmd.AnyMode) option.SetAnyMode(withChildren: false);
+            return option;
         }
+        var powers = All.Where(cmd => cmd.ForModerator && cmd.Host != null).ToArray();
+        var modHead = PowerHead("RestrictModeratorCommands");
+        foreach (var cmd in powers) cmd.ModeratorRestrictOption = Power("RestrictModCommand.", cmd, modHead, true);
+        MiniHead = PowerHead("MiniModeratorCommands");
+        foreach (var cmd in powers) cmd.MiniRestrictOption = Power("MiniModCommand.", cmd, MiniHead, MiniCan(cmd.Names[0]));
     }
+
+    /// <summary>ミニモデレーターにできることを自分で選ぶ設定</summary>
+    public static OptionItem MiniHead { get; private set; }
+
+    // ミニモデレーターが初めから使えるコマンド (部屋の見回りと投票だけ。試合を始める・終える、追い出す、設定を変えるは使えない)
+    private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
 
     /// <summary>
     /// 打ちかけの名前 (/ から空白の前まで) に合う、今の自分が使えるコマンド。同じ名前があればそれ、無ければ表の順で前方が一致する最初の名前。
@@ -194,6 +214,7 @@ public static class ChatCommandTable
         new("/v", "/version") { AnyMode = true, Local = _ => ShowVersions() },
         // 設定画面のチュートリアル (開いていれば今・無ければ次に開いた時に出す)
         new("/tutorial", "/tut", "/チュートリアル") { AnyMode = true, Local = SettingsUI.SettingsTour.Command },
+        new("/addon", "/addons", "/アドオン") { AnyMode = true, Usage = "CommandUsage.Addon", ForModerator = true, Host = Modules.Addons.Command },
         new("/sr", "/setrole") { Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args) },
         new("/id", "/ids")
         {
@@ -203,6 +224,7 @@ public static class ChatCommandTable
             Remote = c => Utils.SendMessageAutoSplit(PlayerIdList(), true, sendTo: c.Player.PlayerId),
         },
         new("/start") { AnyMode = true, Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
+        new("/rehost", "/remake", "/立て直し") { AnyMode = true, Usage = "CommandUsage.Start", ForModerator = true, Host = Modules.RoomRebuild.Command },
         new("/end", "/abort", "/fe", "/forceend") { ForModerator = true, Host = c => EndAsDraw(c.Player) },
         new("/mt", "/endmeeting", "/mf", "/ms") { ForModerator = true, Host = _ => { if (GameStates.IsMeeting) MeetingHud.Instance.RpcClose(); } },
         new("/kick") { AnyMode = true, Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
@@ -220,8 +242,10 @@ public static class ChatCommandTable
         new("/yt", "/youtube") { AnyMode = true, Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
         new("/audience") { AnyMode = true, Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
         new("/mod", "/moderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
+        new("/minimod", "/mmod", "/minimoderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.MiniCommand },
         // 設定を名前で探して変える (ロビーだけ)
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
+        new("/rs", "/roleset", "/役職設定") { Usage = "CommandUsage.RoleSetting", ForModerator = true, Host = Modules.RoleSettingCommand.Command },
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
         // 設定を番号で渡す・もらう / 前の試合と同じ設定に戻す
         new("/share") { AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
@@ -319,6 +343,15 @@ public static class ChatCommandTable
             Remote = c => { if (Utils.SendReplyRest(c.Player.PlayerId) is { } note) Utils.SendRawChat(note, c.Player.PlayerId); },
         },
         new("/mode") { Usage = "CommandUsage.Mode", Host = c => Core.VanillaHideAndSeek.Command(c.Args) },
+        new("/sp")
+        {
+            Hidden = true,
+            Usage = "CommandUsage.Spirit",
+            Host = c => Roles.Crewmate.Medium.Command(c.Player, c.Arg(1)),
+            Remote = c => Roles.Crewmate.Medium.Command(c.Player, c.Arg(1)),
+        },
+        new("/sh") { Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, false), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, false) },
+        new("/sha") { Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, true), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, true) },
         new("/w") { Usage = "CommandUsage.ForceWin", Host = ForceWin },
         new("/dis") { Host = ForceDisconnectEnd },
         new("/h", "/help")
@@ -348,6 +381,26 @@ public static class ChatCommandTable
             Hidden = true,
             Host = c => Roles.Neutral.Muter.HandleRemainingChatCommand(PlayerControl.LocalPlayer),
             Remote = c => Roles.Neutral.Muter.HandleRemainingChatCommand(c.Player),
+        },
+        // 支配者のルールを選ぶ
+        new("/ruler") { Hidden = true, Host = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args) },
+        // アマテラスに願いを伝える
+        new("/wi", "/wish") { Hidden = true, Host = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args) },
+        // エクスペリエンサーのエンチャント
+        new("/en")
+        {
+            Hidden = true,
+            Host = c => { if (int.TryParse(c.Arg(1), out var id)) Roles.Impostor.Experiencer.Tryentrant(id, c.Player); },
+            Remote = c => { if (int.TryParse(c.Arg(1), out var id)) Roles.Impostor.Experiencer.Tryentrant(id, c.Player); },
+        },
+        // ロミオとジュリエットの内緒話
+        new("/rj", "/rjchat") { Hidden = true, Host = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args), Remote = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args) },
+        // メッセンジャーの伝言
+        new("/mes")
+        {
+            Hidden = true,
+            Host = c => (c.Player.GetRoleClass() as Roles.Crewmate.Messenger)?.HandleCommand(c.Args),
+            Remote = c => (c.Player.GetRoleClass() as Roles.Crewmate.Messenger)?.HandleCommand(c.Args),
         },
         // マッドマジックの変身先を選ぶ (会議で自投票した後)
         new("/mm")
@@ -398,7 +451,7 @@ public static class ChatCommandTable
                 if (c.Args.Length <= 1) return;
                 var title = c.Player == null || c.Player.AmOwner
                     ? $"<color=#ff0000>{GetString("MessageFromTheHost")}</color>"
-                    : $"<color=#ffaa00>{string.Format(GetString("MessageFromModerator"), c.Player.GetPlainName())}</color>";
+                    : $"<color=#ffaa00>{string.Format(GetString(Modules.Moderators.LevelOf(c.Player) == Modules.Moderators.Level.Mini ? "MessageFromMiniModerator" : "MessageFromModerator"), c.Player.GetPlainName())}</color>";
                 Utils.SendMessageAutoSplit(c.Args.Skip(1).Join(delimiter: " "), true, title);
             },
         },
@@ -629,6 +682,10 @@ public static class ChatCommandTable
             case "addons":
                 Utils.ShowActiveRolesOf(TabGroup.Addons, sendTo);
                 break;
+            case "g":
+            case "ghost":
+                Utils.ShowActiveRolesOf(TabGroup.GhostRoles, sendTo);
+                break;
             default:
                 Utils.ShowActiveSettings(sendTo);
                 break;
@@ -682,7 +739,7 @@ public static class ChatCommandTable
             }
             else
             {
-                if (moderator && ForModeratorOnly(cmd)) { if (cmd.IsModeratorRestricted) continue; who = 1; }
+                if (moderator && ForModeratorOnly(cmd)) { if (cmd.StoppedFor(to)) continue; who = 1; }
                 else if (cmd.Remote == null || cmd.IsRestricted) continue;
                 else who = 0;
             }
@@ -932,10 +989,10 @@ public static class ChatCommandTable
         "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
         "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
         "/me" or "/rw" or "/title" or "/tih" or "/link" or "/survey" or "/rolepoll" or "/rr" => 3,
-        "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" => 4,
+        "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" or "/addon" => 4,
         // ゲームの操作 (ホスト・モデレーター)
-        "/start" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
-        "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
+        "/start" or "/rehost" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
+        "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/minimod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
         "/poll" or "/pv" or "/pe" => 7,
         "/pdesc" or "/share" or "/again" => 5,
         "/webhook" or "/vc" or "/yt" or "/audience" or "/obs" => 8,

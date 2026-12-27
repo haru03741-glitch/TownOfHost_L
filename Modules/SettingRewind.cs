@@ -51,7 +51,7 @@ public static class SettingRewind
 
     public static string Restore()
     {
-        if (!SettingsPages.CanEdit()) return GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return GetString("PresetPage.OnlyHost");
         if (Last == null) return GetString("SettingRewind.None");
         if (!CanRestore) return GetString("SettingRewind.Same");
         PresetBackup.Auto("rewind");
@@ -63,7 +63,7 @@ public static class SettingRewind
 
     public static string Undo()
     {
-        if (!SettingsPages.CanEdit()) return GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return GetString("PresetPage.OnlyHost");
         if (before == null) return GetString("AutoPreset.NothingToUndo");
         var text = before;
         before = null;

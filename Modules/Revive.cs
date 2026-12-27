@@ -138,6 +138,8 @@ public static class Revive
         bool selecting = !ignoreSelecting && ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
         // 誰かの画面で、画面の戻しの見えない会議を閉じた後の演出が走っている間も預かる (その途中の客に会議が届くと、会議の画面に入れない)
         bool rescue = Net.ScreenRescue.InCutscene;
+        // 暗転対策で客の画面に足した見えない人数は、会議の前に消す
+        if (Net.HeadcountFiller.FlushForMeeting()) BeginSettling();
         if (!IsSettling && !window && !selecting && !rescue) return false;
         // 役職の能力で確認なしに開く会議の旗は、預かった通報と一緒に預かる (立てたままにすると次の通報が素通りする)
         bool force = ReportDeadBodyPatch.ForceReport;

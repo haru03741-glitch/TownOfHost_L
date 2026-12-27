@@ -495,6 +495,11 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
         if (!AmongUsClient.Instance.AmHost) return false;
         if (actor == null || target == null) return false;
         if (actor.PlayerId == target.PlayerId) return false;
+        if (target.GetRoleClass() is Arcana && Arcana.ReflectRoleChangeEnabled)
+        {
+            Arcana.ReflectKillRoleChanger(actor, target);
+            return true;
+        }
         if (target.GetRoleClass() is not Walkure walkure) return false;
         if (!walkure.CanReflect(source)) return false;
 

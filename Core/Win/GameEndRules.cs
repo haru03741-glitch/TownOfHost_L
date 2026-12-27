@@ -67,6 +67,8 @@ public static class GameEndRules
     public static KillingFaction FactionOf(CountTypes type) => System.Array.Find(KillingFactions, f => f.CountType == type);
 
     private static KillingFaction[] killingFactions;
+    /// <summary>役職が後から足された時に、次に使う時に組み直させる</summary>
+    public static void Forget() => killingFactions = null;
     /// <summary>判定の順に並べた陣営。役職の登録は起動時に揃うので、最初に使う時に 1 回だけ組む (static 初期化から役職を引かない)</summary>
     private static KillingFaction[] KillingFactions => killingFactions ??= BuildKillingFactions();
 
@@ -132,6 +134,9 @@ public static class GameEndRules
         var killers = c.KillerSide;
         var crew = c.CrewSide;
 
+        foreach (var check in CustomRoleManager.InstantWinsOthers)
+            if (SafeHook(() => check(counts), "InstantWin")) return true;
+
         if (killers == 0 && crew == 0) //全滅
         {
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.None);
@@ -142,6 +147,7 @@ public static class GameEndRules
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Lovers);
             return true;
         }
+        if (Roles.AddOns.Common.LoverPair.CheckLivingWin()) return true;
         foreach (var faction in KillingFactions)
         {
             var mine = c[faction.CountType];

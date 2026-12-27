@@ -278,7 +278,7 @@ namespace TownOfHostL.Modules
 
             if (Main.AllPlayerKillCooldown.TryGetValue(player.PlayerId, out var killCooldown))
             {
-                AURoleOptions.KillCooldown = Mathf.Max(0f, killCooldown);
+                AURoleOptions.KillCooldown = Roles.Neutral.Ruler.ApplyKillCooldownRule(killCooldown);
             }
 
             AURoleOptions.PlayerSpeedMod = Mathf.Clamp(PlayerSpeed.Get(player.PlayerId), Main.MinSpeed, 3f);
@@ -297,6 +297,8 @@ namespace TownOfHostL.Modules
             {
                 opt.SetInt(Int32OptionNames.EmergencyCooldown, 3600);
             }
+            Roles.Ghost.GhostFloodlight.ApplyVision(player, opt);
+            Roles.Neutral.Ruler.ApplyVisionRule(player, opt);
             // 暗転 (キルの閃光・通報・ステルス) は、視界を書き換える役職や属性 (ライター・ブラインダー・サングラスなど) より後に書く
             if (state?.IsBlackOut == true)
             {

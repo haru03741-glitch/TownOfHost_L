@@ -4,7 +4,7 @@ using TownOfHostL.Core;
 
 namespace TownOfHostL.Modules
 {
-    class LogHandler : ILogHandler
+    public class LogHandler : ILogHandler
     {
         public string Tag { get; }
         public LogHandler(string tag)

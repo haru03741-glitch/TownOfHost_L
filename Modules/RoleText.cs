@@ -6,6 +6,7 @@ using TownOfHostL.Roles.AddOns.Common;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.AddOns;
 using TownOfHostL.Core;
+using TownOfHostL.Roles.AddOns.Hamo;
 
 namespace TownOfHostL;
 public static class RoleText
@@ -21,7 +22,7 @@ public static class RoleText
         seen ??= seer;
         bool enabled = TownOfHostL.Core.NativeObject.Same(seer, seen)
             || seen.GetCustomRole().IsSpectator()
-            || (Main.VisibleTasksCount && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()));
+            || (Main.VisibleTasksCount && !seer.Is(CustomRoles.AsistingAngel) && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeRoles) : !seer.IsAlive() && !Options.GhostCantSeeOtherRoles.GetBool()));
         //オーバーライドによる表示ではサブロールは見えないようにする/上記場合のみ表示
         var view = new RoleNameView(enabled);
 
@@ -31,7 +32,9 @@ public static class RoleText
             seenRole.OverrideDisplayRoleNameAsSeen(seer, isMeeting, ref view);
         }
         view.Enabled |= Revealer.ShowsRoleTo(seen);
+        view.Enabled |= HamoAddOns.Damudo.ShowsRole(seer, seen);
         view.Enabled |= SpecialMode.KnowsRole(seer, seen);
+        view.Enabled |= TownOfHostL.Roles.AddOns.Common.LoverPair.KnowsRoleOf(seer, seen);
 
         if (seer.GetRoleClass() is { } seerRole)
         {
@@ -39,6 +42,12 @@ public static class RoleText
             seerRole.OverrideDisplayRoleNameAsSeer(seen, isMeeting, ref view);
         }
 
+        // 役職を忘れている人には、陣営だけを見せる
+        if (seer.PlayerId == seen.PlayerId && seer.IsAlive() && HamoAddOns.Amnesia.Has(seer))
+        {
+            var (team, color) = HamoAddOns.Amnesia.TeamName(seer);
+            view.SetMainRole(color, team, showAddons: true);
+        }
         return Render(seen.PlayerId, view);
     }
     private static bool IsNowMainRole(byte playerId, Color color, string text)
@@ -105,6 +114,7 @@ public static class RoleText
             {
                 var str = AddOnList.Get(subRole)?.PrefixKey ?? subRole.ToString();
                 roleText.Append(Utils.ColorString(Utils.GetRoleColor(subRole), Translator.GetRoleString(str)));
+                if (TownOfHostL.Roles.Ghost.GhostRoles.IsGhostRole(subRole)) roleText.Append("<color=#ffffff>＋</color>");
                 count--;
             }
             // 属性表示(Yオリジナル)

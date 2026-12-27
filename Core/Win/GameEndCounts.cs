@@ -40,9 +40,9 @@ public sealed class GameEndCounts
         }
     }
 
-    /// <summary>クルー・妖狐・数えない人以外の陣営は、生きている間クルーの勝ちを止める</summary>
+    /// <summary>クルー・妖狐・死神・モニカ・数えない人以外の陣営は、生きている間クルーの勝ちを止める</summary>
     public static bool IsKillerSide(CountTypes type)
-        => type is not (CountTypes.OutOfGame or CountTypes.None or CountTypes.Crew or CountTypes.Fox);
+        => type is not (CountTypes.OutOfGame or CountTypes.None or CountTypes.Crew or CountTypes.Fox or CountTypes.GrimReaper or CountTypes.Monika);
 
     internal void Clear() => Array.Clear(alive, 0, alive.Length);
 }

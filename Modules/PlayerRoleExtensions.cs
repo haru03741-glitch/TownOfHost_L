@@ -30,11 +30,15 @@ public static partial class StringHelper
         if (!code.StartsWith("#")) code = "#" + code;
         return TownOfHostL.Platform.HtmlColor.TryParse(code, out var c) ? c : UnityEngine.Color.white;
     }
+    public static string RemoveSizeTags(this string str) => SizeTagRegex.Replace(str, "");
     static readonly System.Text.RegularExpressions.Regex SizeTagRegex = new("</?size[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
 }
 
 public static partial class Utils
 {
+    /// <summary>追加勝利が決まった印。生きていないと勝てない時は AdditionalAliveWinnerMark</summary>
+    public const string AdditionalWinnerMark = "<#dddd00>★</color>";
+    public const string AdditionalAliveWinnerMark = "<#349121>★</color>";
     /// <summary>チャットに文を送る (ホストのみ)。sendTo を省くと全員へ。title が空なら題を付けない ("NonTitle" も空と同じ)</summary>
     public static void SendMessage(string text, byte sendTo = byte.MaxValue, string title = "")
     {

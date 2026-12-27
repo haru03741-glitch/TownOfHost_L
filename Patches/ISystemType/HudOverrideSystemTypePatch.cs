@@ -23,8 +23,8 @@ public static class HudOverrideSystemTypeUpdateSystemPatch
 
         var playerRole = player.GetRoleClass();
         var isMadmate = PlayerTraits.IsMadmateForSabotage(player, playerRole);
-        if ((amount & HudOverrideSystemType.DamageBit) <= 0 && ((isMadmate && !Options.MadmateCanFixComms.GetBool())
-                                                                || PlayerTraits.IsClumsy(player)))
+        if ((amount & HudOverrideSystemType.DamageBit) <= 0 && ((isMadmate && !Options.MadmateCanFixComms.GetBool() && playerRole is not TownOfHostL.Roles.Madmate.MadWare)
+                                                                || PlayerTraits.IsClumsy(player) || !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.Comms)))
         {
             return false;
         }

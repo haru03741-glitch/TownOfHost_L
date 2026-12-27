@@ -68,6 +68,13 @@ public static class LobbyPreJit
         }
     }
 
+    /// <summary>役職パックが足された時に、新しい型も積み直させる (作り終えた関数は、もう 1 度作っても一瞬で済む)</summary>
+    public static void Restart()
+    {
+        baseQueued = false;
+        roleOfType = null;
+    }
+
     static void QueueBase()
     {
         baseQueued = true;
@@ -75,7 +82,7 @@ public static class LobbyPreJit
         foreach (var kvp in CustomRoleManager.AllRolesInfo)
             if (kvp.Value?.ClassType != null) roleOfType[kvp.Value.ClassType] = kvp.Key;
 
-        allTypes = typeof(Main).Assembly.GetTypes();
+        allTypes = Packs.AllTypes;
         foreach (var t in allTypes)
             // 役職のクラスは有効なものだけ後で全部積む。ただし役職情報の登録で作られるラムダ (<>c) は全役職分を呼ばれるので全部積む
             Enqueue(t, staticOnly: OwnerRole(t, out _) && !t.Name.StartsWith("<>c", StringComparison.Ordinal));

@@ -16,6 +16,7 @@ using TownOfHostL.Roles.AddOns.Common;
 using TownOfHostL.Roles.AddOns;
 
 using TownOfHostL.Core.Modes;
+using TownOfHostL.Roles.AddOns.Hamo;
 
 namespace TownOfHostL.Roles.Core;
 
@@ -28,7 +29,8 @@ public static partial class CustomRoleManager
 
     public static SimpleRoleInfo GetRoleInfo(this CustomRoles role) => AllRolesInfo.TryGetValue(role, out var info) ? info : null;
     public static RoleBase GetRoleClass(this PlayerControl player) => GetByPlayerId(player.PlayerId);
-    public static RoleBase GetByPlayerId(byte playerId) => AllActiveRoles.TryGetValue(playerId, out var roleBase) ? roleBase : null;
+    public static RoleBase GetByPlayerId(byte playerId)
+        => AllActiveRoles.TryGetValue(playerId, out var roleBase) && !HamoAddOns.Amnesia.Forgets(playerId) ? roleBase : null;
     public static void Do<T>(this List<T> list, Action<T> action) => list.ToArray().Do(action);
     public static Dictionary<byte, MurderInfo> CheckMurderInfos = new();
     /// <summary>
@@ -61,7 +63,11 @@ public static partial class CustomRoleManager
         bool? force, bool? DontRoleAbility = false, int Killpower = 1,
         CustomDeathReason deathReason = CustomDeathReason.Kill, bool noBody = false)
     {
+        // 占い師系が占いモードでキルボタンを押した時は、キルにせず占いを始める
+        if (TaskTurnFortune.TryHandleKill(attemptKiller, attemptTarget)) return false;
         var killerMyselfInvoke = force == true;
+        // パワフルのキルは、ふつうの守り (1) を破る
+        if (Killpower == 1 && !killerMyselfInvoke && (HamoAddOns.Powerful.Has(attemptKiller) || HamoAddOns.LastNeutral.GivesPower(attemptKiller))) Killpower = 2;
         Logger.Info($"Attempt  :{attemptKiller.GetNameWithRole()} => {attemptTarget.GetNameWithRole()}", "CheckMurder");
         if (appearanceKiller != attemptKiller || appearanceTarget != attemptTarget)
             Logger.Info($"Apperance:{appearanceKiller.GetNameWithRole()} => {appearanceTarget.GetNameWithRole()}", "CheckMurder");
@@ -77,7 +83,7 @@ public static partial class CustomRoleManager
         // インポスター同士のキル無効 (はぐれ狼のように仲間に数えないインポスターは、殺す側でも殺される側でも、その役職の判定に任せる。
         // 今は仲間もキルできる状態の役職 (ITeammateKiller) が殺す側なら止めない)
         if (!SuddenDeath.Active && attemptKiller.GetCustomRole().IsImpostor() && attemptTarget.GetCustomRole().IsImpostor()
-            && !attemptKiller.GetCustomRole().IsLoneImpostor() && !attemptTarget.GetCustomRole().IsLoneImpostor()
+            && !attemptKiller.IsLoneImpostor() && !attemptTarget.IsLoneImpostor()
             && attemptKiller.GetRoleClass() is not ITeammateKiller { CanKillTeammates: true }) return false;
         if (SuddenDeath.BlocksKill(attemptKiller, attemptTarget)) return false;
         // 役職によって今キルできない状態 (ゴッドファーザーのロック・ペンギンの拉致など)
@@ -100,6 +106,8 @@ public static partial class CustomRoleManager
             var doubleTriggerHandled = false;
             if (killer.IsKiller)
             {
+                // 一途な狼の必殺は、相手の守りや能力より先に決まる
+                if (killerRole is Impostor.EarnestWolf earnestWolf && earnestWolf.OnCheckMurderAsEarnestWolf(info)) return true;
                 // 押されたこと自体への相手の反応 (シュレディンガーの猫など) は、押し方の振り分けより先に通す
                 // (キル以外の押しでも、これまで通り相手が反応する)
                 if (!killerMyselfInvoke && info.DontRoleAbility is not true
@@ -151,6 +159,15 @@ public static partial class CustomRoleManager
             // キルを捨てた時 (会議の直後・連打・ガード) に見た目の役職の電文を出さないよう、通すと決めた後で送る。
             // 役職が起こす自滅に見せたキル (範囲のキルで同じフレームに何人も) では送らない (見る人ごとの電文が人数分重なる)
             if (!info.IsFakeSuicide) CheckMurderPatch.RevealVisualRoleBeforeMurder(appearanceKiller, appearanceTarget);
+            if (!noBody)
+            {
+                TownOfHostL.Roles.Ghost.GhostNoiseSender.BeforeMurder(appearanceTarget);
+                foreach (var before in BeforeMurderOthers)
+                {
+                    try { before(appearanceTarget); }
+                    catch (Exception ex) { Logger.Exception(ex, "BeforeMurderOthers"); }
+                }
+            }
             bool killerIsViper = appearanceKiller.Is(RoleTypes.Viper);
             if (killerIsViper)
             {
@@ -243,6 +260,7 @@ public static partial class CustomRoleManager
 
         Utils.CountAlivePlayers(true);
 
+        if (attemptKiller != attemptTarget && !info.IsMeeting) Modules.AddonRules.Fire("kill", attemptKiller, attemptTarget);
         Utils.TargetDies(info);
                 
         if (!AmongUsClient.Instance.IsGameOver)
@@ -263,6 +281,7 @@ public static partial class CustomRoleManager
         if (GameStates.IsInTask)
         {
             player.GetRoleClass()?.OnFixedUpdate(player);
+            if (player.AmOwner) PortedRole.TickAll();
             RoomTaskAssign.OnFixedUpdate(player);
             //その他視点処理があれば実行
             // 1 つの例外で、残りと FixedUpdate の後ろ (通報の待ち・設定の定期送信など) を止めない
@@ -332,6 +351,8 @@ public static partial class CustomRoleManager
         OnFixedUpdateOthers.Clear();
         OnEnterVentOthers.Clear();
         GameEndCountAdjustersOthers.Clear();
+        InstantWinsOthers.Clear();
+        BeforeMurderOthers.Clear();
         GameEndByCountHoldersOthers.Clear();
         TaskWinBlockersOthers.Clear();
         RoleHoldings.ResetShared();
@@ -497,6 +518,10 @@ public static partial class CustomRoleManager
     /// 同じ役職が何人いても 1 回だけ効くよう、static メソッドで登録する
     /// </summary>
     public static HashSet<Action<TownOfHostL.Core.Win.GameEndCounts>> GameEndCountAdjustersOthers = new();
+    /// <summary>人数の判定より先に調べる、役職ごとの即時の勝ち。勝者を入れたら true を返す。捕まえる物の無いラムダか static メソッドで登録する</summary>
+    public static HashSet<Func<TownOfHostL.Core.Win.GameEndCounts, bool>> InstantWinsOthers = new();
+    /// <summary>死体の残るキルを送る直前 (ホスト)。死ぬ時の役職をノイズメーカーにして音を鳴らすなどに使う。捕まえる物の無いラムダか static メソッドで登録する</summary>
+    public static HashSet<Action<PlayerControl>> BeforeMurderOthers = new();
     /// <summary>true の間は人数による終了判定をしない (アサシンがマーリンを当てている間など)。捕まえる物の無いラムダか static メソッドで登録する</summary>
     public static HashSet<Func<bool>> GameEndByCountHoldersOthers = new();
     /// <summary>true の間はタスクでの勝利をしない (化け狐の設定など)。捕まえる物の無いラムダか static メソッドで登録する</summary>
@@ -522,6 +547,8 @@ public static partial class CustomRoleManager
             catch (Exception ex) { Logger.Exception(ex, "OnPlayerDeadOthers"); }
         }
         if (!GameStates.IsInGame || Utils.GetPlayerById(playerId) is not PlayerControl player) return;
+        var killer = PlayerState.GetByPlayerId(playerId)?.RealKiller;
+        Modules.AddonRules.Fire("death", player, killer is { } k && k.Item1 != DateTime.MinValue && k.Item2 != playerId ? Utils.GetPlayerById(k.Item2) : null);
         foreach (var role in AllActiveRoles.Values.ToArray())
         {
             try { role.OnPlayerDead(player); }
@@ -577,6 +604,7 @@ public static partial class CustomRoleManager
         var (attemptKiller, attemptTarget) = info.AttemptTuple;
         info.IsGuard = true;
         info.CanKill = false;
+        HamoAddOns.Surrender.OnGuarded(attemptKiller, attemptTarget);
         if (guardianGuarded)
         {
             var guardian = TownOfHostL.Roles.Crewmate.Guardian.FindGuardianFor(attemptTarget.PlayerId);
@@ -692,8 +720,7 @@ public enum CustomRoles
     NormalShapeshifter,
     NormalPhantom,
     NormalViper,
-    CustomImpostor,
-    EvilWatcher,
+    CustomImpostor, EvilWatcher,
     BountyHunter,
     FireWorks,
     Mafia,
@@ -710,39 +737,19 @@ public enum CustomRoles
     EvilTracker,
     Stealth,
     NekoKabocha,
-    Insider,
-    EvilNekomata,
-    AntiAdminer,
-    CursedWolf,
-    Ambitioner,
-    Scavenger,
-    EvilDiviner,
-    Telepathisters,
-    ShapeKiller,
-    StrayWolf,
-    EvilIgnition,
-    Escalationer,
-    BestieWolf,
+    Insider, EvilNekomata, AntiAdminer, CursedWolf, Ambitioner, Scavenger, EvilDiviner, Telepathisters,
+    ShapeKiller, StrayWolf, EvilIgnition, Escalationer, BestieWolf,
     EvilGuesser,
-    SelfBomber,
-    Charger,
+    SelfBomber, Charger,
     Chaser,
     CharismaStar,
-    EvilHacker,
-    Telekinetic,
-    Jack,
+    EvilHacker, Telekinetic, Jack,
     Madmate,
     MadGuardian,
     MadSnitch,
-    MadSheriff,
-    MadDictator,
-    MadNimrod,
-    MadScientist,
-    MadJester,
-    MadGuesser,
-    MadConnecter,
-    MadProxy,
-    jO,
+    MadSheriff, MadDictator, MadNimrod, MadScientist,
+    MadJester, MadGuesser, MadConnecter,
+    MadProxy, jO,
     SKMadmate,
     //Crewmate(Vanilla)
     Engineer,
@@ -758,8 +765,7 @@ public enum CustomRoles
     NormalNoisemaker,
     NormalDetective,
     NormalJudge,
-    CustomCrewmate,
-    NiceWatcher,
+    CustomCrewmate, NiceWatcher,
     Bait,
     Lighter,
     Mayor,
@@ -772,27 +778,14 @@ public enum CustomRoles
     Doctor,
     Seer,
     TimeManager,
-    Bakery,
-    TaskManager,
-    SillySheriff,
-    Hunter,
-    Nekomata,
-    Chairman,
-    Express,
-    SeeingOff,
-    Rainbow,
-    Sympathizer,
-    Blinder,
+    Bakery, TaskManager, SillySheriff,
+    Hunter, Nekomata, Chairman,
+    Express, SeeingOff, Rainbow, Sympathizer, Blinder,
     FortuneTeller,
     Psychic,
-    Nimrod,
-    Detector,
-    LoyalDoggy,
-    Rabbit,
-    VentManager,
-    NiceGuesser,
-    Elder,
-    Lantern,
+    Nimrod, Detector, LoyalDoggy,
+    Rabbit, VentManager,
+    NiceGuesser, Elder, Lantern,
     Arsonist,
     Egoist,
     Jester,
@@ -801,22 +794,15 @@ public enum CustomRoles
     SchrodingerCatKiller,
     Terrorist,
     Executioner,
-    Jackal,
-    JSidekick,
-    JClient,
-    AntiComplete,
+    Jackal, JSidekick, JClient, AntiComplete,
     Workaholic,
-    DarkHide,
-    LoveCutter,
-    PlatonicLover,
+    DarkHide, LoveCutter, PlatonicLover,
     Lawyer,
-    Pursuer,
-    Totocalcio,
+    Pursuer, Totocalcio,
     God,
     Ogre,
     Pirate,
-    Gang,
-    ChainShifter,
+    Gang, ChainShifter,
 
     // TownOfHost-hamo から移植
     Evilgambler, Samurai, HadouHo, Pusher, HateKiller, Framer, Surrogate, Maestro, TimeSleeper, Bomber,
@@ -826,11 +812,10 @@ public enum CustomRoles
     Sage, MeetingSheriff, Balancer, VillageChief, NiceHacker, Guardian, Walkure, King, Repeater, NiceWorkaholic,
     SheriffHadouHo, Analyzer, UltraStar, NiceAddoer, Merlin, Fanatic, Pukupuku,
     Spelunker, Tuna, Vulture, PavlovDog, PavlovOwner, PavlovDogImprint, JackalHadouHo, Tama, Onmyoji, Shikigami,
-    Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor, Muter,
+    Freeter, AntiHero, StandMaster, Stand, Zombie, JackalWolf, Eater, Spectre, SpectreFollower, SpectreImmoralist, PlagueDoctor, Muter, EvilBusker, Busker, JackalBusker,
 
-    EvilBusker, Busker, JackalBusker,
-    Dracula, SilentKiller, Stray, Hero, Sinner, Mourner,
-    OverKiller, HomeSecurityGuard, TheFirstLittlePig, TheSecondLittlePig, TheThirdLittlePig,
+    Dracula, SilentKiller, Stray, Hero, Sinner, Mourner, OverKiller, HomeSecurityGuard,
+    TheFirstLittlePig, TheSecondLittlePig, TheThirdLittlePig,
 
     Berserker, Confiner, Kamikakushi, Dollmaster, Pacemaker, Truant, Gemini,
     Ghoul, EvilChainer, Ruiner, ParentWolf, ChildWolf, Sacrificer, TimeBomber,
@@ -844,22 +829,75 @@ public enum CustomRoles
 
     // TownOfHost-hamo から戻した役職
     Null, RaccoonParent, RaccoonChild,
+    DoubleKiller, Rocket, EvilMoving, Teleporter, Minimalist, Conjurer, Swooper, Spider,
+    TeleportKiller, Notifier, Decrescendo, Curser, Alien, AlienHijack, SpeedStar, EvilTeller,
+    ProgressKiller, Mole, Jumper, EarnestWolf, Amnesiac, Camouflager, ConnectSaver, EvilSatellite,
+    ProBowler, EvilMaker, Eraser, QuickKiller, BorderKiller, Archer, UnFortuner,
+    MassMurder, EvilStandMaster, BeginnerImpostor, Experiencer, Professional, VillainWolf,
+    BlackVisioner, StepBomber, Infect, Survivor, HydeImp, Administer, ArchVillain,
+    LonelyWolf, Clockworker, Abductor, Bloodlust, EvilButtoner, Slugger, Cleaner, Gimlet,
+    BlackCat, BlackSanta, MadTeller, MadBait, MadReduced, MadTracker, MadSuicide, MadBetrayer,
+    Nue, MadHacker, MadWare, MadPsycho, Hyde, MadCount, BlackMadMate, MadKind,
+    MadScream, MadParasite, Infected, MadInvisible, MadSender, Santa, NiceTrapper, Moving,
+    NiceTeleporter, MagicalGirl, SuspiciousTeller, NiceNekomata, Gasp, VentMaster,
+    ToiletFan, TaskStar, PonkotuTeller, GuardMaster, ShrineMaiden, Comebacker, WhiteHacker, WolfBoy,
+    InSender, Staff, Efficient, NiceLogger, NiceEraser, Android, AmateurTeller,
+    Cakeshop, Snowman, Stolener, VentOpener, VentHunter, Walker, CandleLighter, Inspector,
+    Fortuner, AllArounder, Observer, Satellite, Medium, NiceLinker, Apprentice,
+    Milkman, Jailer, BoostLighter, Jizo, Jekyll, JekyllandHyde, Arcana,
+    President, Locksmith, Coroner, Typewriter, Astel,
+    LegendStar, Nautilus, Resulter, Corexis, Tomorrow, Reversal, Messenger, Fugitive,
+    MemoryRestorer, Sender, Cupid, Autocrat, Suicider, Duelist, Remotekiller,
+    Chef, JackalMafia, CountKiller, GrimReaper, Madonna, Jackaldoll, Monochromer, DoppelGanger,
+    MassMedia, Chameleon, Banker, BakeCat, Emptiness, JackalAlien, CurseMaker, PhantomThief,
+    Fox, Turncoat, SantaClaus, Missioneer, Strawdoll, SwitchSheriff, Fool, Chatter, BatGirl,
+    Scratcher, Mermaid, Amateras, Ruler,
+    Romeo, Juliet, FakeJester, Pharaoh, DarkSheriff, Monika, LoversBreaker,
+    Connector, Sleeper, Daoshi, HathorSekhmet, Mario, Obolus, Flatfish, Lupin,
+    Parity, Informant, LifeSaver, Driver, Braid, Vega,
+    Altair, Abuser, Victim, Trauma, Surmount, Catalyst, Conductor,
 
-    GM,
-    JackOLantern,
+    // TOH-K・TOH-Pko に居て、L に無かった役職
+    NoisePsychic, Shyboy, Gatekeeper, Sentry, Sweetgifter, Juggler, Predator, Siren, SmokeMaker, Soulbinder,
+    SoulSlave, PokerFace, Betrayer, Dancer, Decolor, Frust, Huntman, DollBetrayer, Moira, Vanity, MadPukupuku,
+
+    GM, JackOLantern,
+
+    // ほかの人が作った役職パックの役職に配る番号 (Modules/ExtraPacks.cs)。番号と役職の組は bot が決め、一度配った番号は使い回さない。
+    // 配った DLL の中に番号がそのまま入るので、上に役職を足しても動かないよう 690 から始める
+    Extra001 = 690, Extra002, Extra003, Extra004, Extra005, Extra006, Extra007, Extra008, Extra009, Extra010,
+    Extra011, Extra012, Extra013, Extra014, Extra015, Extra016, Extra017, Extra018, Extra019, Extra020,
+    Extra021, Extra022, Extra023, Extra024, Extra025, Extra026, Extra027, Extra028, Extra029, Extra030,
+    Extra031, Extra032, Extra033, Extra034, Extra035, Extra036, Extra037, Extra038, Extra039, Extra040,
+    Extra041, Extra042, Extra043, Extra044, Extra045, Extra046, Extra047, Extra048, Extra049, Extra050,
+    Extra051, Extra052, Extra053, Extra054, Extra055, Extra056, Extra057, Extra058, Extra059, Extra060,
+    Extra061, Extra062, Extra063, Extra064, Extra065, Extra066, Extra067, Extra068, Extra069, Extra070,
+    Extra071, Extra072, Extra073, Extra074, Extra075, Extra076, Extra077, Extra078, Extra079, Extra080,
+    Extra081, Extra082, Extra083, Extra084, Extra085, Extra086, Extra087, Extra088, Extra089, Extra090,
+    Extra091, Extra092, Extra093, Extra094, Extra095, Extra096, Extra097, Extra098, Extra099, Extra100,
+    Extra101, Extra102, Extra103, Extra104, Extra105, Extra106, Extra107, Extra108, Extra109, Extra110,
+    Extra111, Extra112, Extra113, Extra114, Extra115, Extra116, Extra117, Extra118, Extra119, Extra120,
+    Extra121, Extra122, Extra123, Extra124, Extra125, Extra126, Extra127, Extra128, Extra129, Extra130,
+    Extra131, Extra132, Extra133, Extra134, Extra135, Extra136, Extra137, Extra138, Extra139, Extra140,
+    Extra141, Extra142, Extra143, Extra144, Extra145, Extra146, Extra147, Extra148, Extra149, Extra150,
+    Extra151, Extra152, Extra153, Extra154, Extra155, Extra156, Extra157, Extra158, Extra159, Extra160,
+    Extra161, Extra162, Extra163, Extra164, Extra165, Extra166, Extra167, Extra168, Extra169, Extra170,
+    Extra171, Extra172, Extra173, Extra174, Extra175, Extra176, Extra177, Extra178, Extra179, Extra180,
+    Extra181, Extra182, Extra183, Extra184, Extra185, Extra186, Extra187, Extra188, Extra189, Extra190,
+    Extra191, Extra192, Extra193, Extra194, Extra195, Extra196, Extra197, Extra198, Extra199, Extra200,
     MaxMain,
     /************/
 
-    ONStart = 400,
+    ONStart = 900,
 
     MaxON,
 
-    HamoModeStart = 420,
+    HamoModeStart = 920,
     TaskPlayerB,
     MaxHamoMode,
     /************/
 
-    CCStart = 480,
+    CCStart = 980,
     CCRedLeader,
     CCBlueLeader,
     CCYellowLeader,
@@ -871,7 +909,7 @@ public enum CustomRoles
     MaxCC,
     /************/
 
-    HASStart = 490,
+    HASStart = 990,
     HASFox,
     HASTroll,
     HASPortalMaker,
@@ -880,7 +918,7 @@ public enum CustomRoles
     MaxHAS,
     /************/
 
-    StartAddon = 500,
+    StartAddon = 1000,
     LastImpostor,
     CompleteCrew,
     Lovers,
@@ -907,8 +945,7 @@ public enum CustomRoles
     InfoPoor,
     NonReport,
 
-    Archenemy,
-    ChainShifterAddon,
+    Archenemy, ChainShifterAddon,
     Guesser,
     Locker,
     MechanicalDeafness,
@@ -919,17 +956,38 @@ public enum CustomRoles
     Minimum,
     Mistletoe,
     BountyGuesser,
+    MadonnaLovers,
+    CupidLovers,
+    Jiangshi,
+    Arsene,
+
+    // 幽霊役職 (Roles/Ghost)
+    Ghostbuttoner,
+    GhostNoiseSender,
+    GhostReseter,
+    GhostRumour,
+    GhostFloodlight,
+    GhostSaboteur,
+    GhostGuardianAngel,
+    GhostInfluencer,
+    AsistingAngel,
+    DemonicTracker,
+    DemonicCrusher,
+    DemonicVenter,
+    DemonicSupporter,
+
+    // hamo の属性 (Roles/AddOns/Hamo)
+    OneWolf, SlowStarter,
+    Symbol, LastCrewmate, Inheritance, Murder, BetrayGuesser,
+    LastNeutral, Amanojaku, Faction, Twins, Triplets,
+    RedLovers, YellowLovers, BlueLovers, GreenLovers, WhiteLovers, PurpleLovers, OneLove,
+    Speeding, Opener, Moon, Powerful, MagicHand, Serial, BerserkerAddon, Absorb, ToughGuy, Damudo, AntiTeleporter, Connecting, Comorbidity, Stack,
+    Amnesia, Notvoter, Elector, Securer, Sealer, Slacker, Water, Transparent, Reporting, SilverBuzzer, News, Notice, Surrender, Stamina, Jumbo, Surviving,
+    Medicalrecord, Border,
 
     MaxAddon,
 
     DummyNext = 10000,
-
-    // 役職から名前だけ参照される、配られない役職
-    HamoOnlyStart = 20000,
-    Alien, AlienHijack, Amanojaku, Amnesia, Amnesiac, Autocrat, ConnectSaver, CountKiller, DoppelGanger, Elector,
-    EvilSatellite, GrimReaper, JackalAlien, JackalMafia, Jackaldoll, Jumbo, LastNeutral,
-    MagicHand, Moon, Opener, Powerful, Remotekiller, Serial, Speeding, Stack, Stamina,
-    Strawdoll, SwitchSheriff, Water, WolfBoy,
 }
 public enum CustomRoleTypes
 {

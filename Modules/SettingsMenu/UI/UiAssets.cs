@@ -110,6 +110,23 @@ internal static class UiAssets
         return _loaded;
     }
 
+    private static readonly System.Collections.Generic.Dictionary<System.IntPtr, Material> Plain = new();
+
+    // 縁の無い字の材質。元の字には黒い縁があり、薄い色の札に濃い字を書くとつぶれるので使う (元の材質ごとに 1 つを全員で使う)
+    public static Material PlainFont(Material src)
+    {
+        if (!src) return src;
+        if (Plain.TryGetValue(src.Pointer, out var m) && m) return m;
+        m = new Material(src) { name = src.name + " (TohlPlain)" };
+        m.DisableKeyword("OUTLINE_ON");
+        m.DisableKeyword("UNDERLAY_ON");
+        m.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+        m.SetFloat(ShaderUtilities.ID_FaceDilate, 0f);
+        m.hideFlags = HideFlags.DontUnloadUnusedAsset;
+        Plain[src.Pointer] = m;
+        return m;
+    }
+
     // スクロール欄 (SpriteMask) の内側だけに字を描く材質。元の材質ごとに 1 つを全員で使う
     public static Material MaskedFont(Material src)
     {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -17,7 +17,8 @@ namespace TownOfHostL.Modules;
 /// </summary>
 /// <remarks>
 /// 見せ方の案は役職の説明画面 (KYMario/TownOfHost-K@c2afccd3 Modules/RoleInfoShower.cs を TownOfHost-hamo rar006/TownOfHost-hamo@f7b00a9e が広げた物) で、IMGUI で一から描く。
-/// 窓の見た目と OnGUI の扱いは <see cref="HostPanel"/> に合わせる (閉じている間は OnGUI ごと止め、中身の組み直しは選び直した時だけ)。
+/// 白い紙の見た目・タブの並び・各部の大きさは、TownOfHost-hamo の役職ガイドと同じ。OnGUI の扱いは <see cref="HostPanel"/> と同じ (閉じている間は OnGUI ごと止め、中身の組み直しは選び直した時だけ)。
+/// 役職の使い方の動く絵は <see cref="RoleAnimView"/> (アニメーションパック)。
 /// </remarks>
 public class RoleDictionary : MonoBehaviour
 {
@@ -48,7 +49,14 @@ public class RoleDictionary : MonoBehaviour
         open = value;
         if (!value && typing) SetTyping(false);
         if (Instance != null) Instance.enabled = value;
-        if (value) { listDirty = true; detailDirty = true; FocusMine(); RoleDicText.Refresh(); }
+        if (!value) { RoleAnimView.Close(); return; }
+        listDirty = detailDirty = true;
+        scroll = scrollShown = 0f;
+        busyWith = Busy();
+        // 部屋の中では、hamo と同じく今入っている役職だけを並べる (押すと全部に切り替わる)
+        onlyEnabled = InRoom && Options.CustomRoleSpawnChances.Keys.Any(SafeEnabled);
+        FocusMine();
+        RoleDicText.Refresh();
     }
 
     public void Awake()
@@ -58,8 +66,22 @@ public class RoleDictionary : MonoBehaviour
         enabled = false;
     }
 
+    // 会議・チャット・タスクの画面・試合の終わりが始まったら、hamo と同じく閉じる (その間に開いた物はそのまま)
+    static int busyWith;
+    static int Busy()
+    {
+        int b = MeetingHud.Instance ? 1 : 0;
+        if (HudManager.InstanceExists && HudManager.Instance.Chat && HudManager.Instance.Chat.IsOpenOrOpening) b |= 2;
+        if (Minigame.Instance) b |= 4;
+        if (AmongUsClient.Instance && AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Ended) b |= 8;
+        return b;
+    }
+
     public void Update()
     {
+        int busy = Busy();
+        if ((busy & ~busyWith) != 0) { SetOpen(false); return; }
+        busyWith = busy;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (typing) SetTyping(false);
@@ -68,11 +90,12 @@ public class RoleDictionary : MonoBehaviour
         }
         if (!typing)
         {
-            // 矢印キー: ↑↓ で役職を選び、←→ で陣営のタブを替える。/ で検索欄へ
+            // 矢印キー: ↑↓ で役職を選び、←→ で左のタブを替える。/ で検索欄へ。スペースで絵を止める
             if (Input.GetKeyDown(KeyCode.DownArrow)) MoveSelection(1);
             else if (Input.GetKeyDown(KeyCode.UpArrow)) MoveSelection(-1);
             else if (Input.GetKeyDown(KeyCode.RightArrow)) MoveTab(1);
             else if (Input.GetKeyDown(KeyCode.LeftArrow)) MoveTab(-1);
+            else if (Input.GetKeyDown(KeyCode.Space) && RoleAnimView.Now is { } view) view.Paused = !view.Paused;
             else if (Input.GetKeyDown(KeyCode.Slash) || Input.GetKeyDown(KeyCode.KeypadDivide)) SetTyping(true);
             return;
         }
@@ -88,7 +111,7 @@ public class RoleDictionary : MonoBehaviour
         }
         var ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
         if (ctrl && Input.GetKeyDown(KeyCode.V)) { sb.Append((GUIUtility.systemCopyBuffer ?? "").Replace("\n", " ")); if (sb.Length > 30) sb.Length = 30; changed = true; }
-        if (changed) { search = sb.ToString(); listDirty = true; }
+        if (changed) { search = sb.ToString(); listDirty = true; cmdText = null; }
     }
 
     static bool typing;
@@ -128,17 +151,8 @@ public class RoleDictionary : MonoBehaviour
     static void MoveSelection(int delta)
     {
         if (listDirty) BuildList();
-        if (tab == Tab.Command)
-        {
-            if (cmdShown.Count == 0) return;
-            int ci = cmdShown.FindIndex(x => x.Name == selectedCmd);
-            ci = ci < 0 ? 0 : Mathf.Clamp(ci + delta, 0, cmdShown.Count - 1);
-            selectedCmd = cmdShown[ci].Name;
-            detailDirty = true;
-            scrollToSelected = true;
-            return;
-        }
-        if (shown.Count == 0) return;
+        if (tab == Tab.Command) { StepCommand(delta); return; }
+        if (tab == Tab.Mine && !mineAddons || shown.Count == 0) return;
         int at = shown.FindIndex(x => x.Role == selected);
         at = at < 0 ? 0 : Mathf.Clamp(at + delta, 0, shown.Count - 1);
         selected = shown[at].Role;
@@ -148,13 +162,8 @@ public class RoleDictionary : MonoBehaviour
 
     static void MoveTab(int delta)
     {
-        var tabs = MyRoles().Count > 0 ? Tabs : TabsNoMine;
-        int at = Array.IndexOf(tabs, tab);
-        at = ((at < 0 ? 0 : at) + delta + tabs.Length) % tabs.Length;
-        tab = tabs[at];
-        listDirty = true;
-        detailDirty = true;
-        listScroll = 0;
+        int at = Mathf.Max(0, Array.FindIndex(Heads, h => h.tab == tab));
+        Go(Heads[(at + delta + Heads.Length) % Heads.Length].tab);
     }
 
     public static void CheckHotkey()
@@ -169,23 +178,23 @@ public class RoleDictionary : MonoBehaviour
     }
 
 
-    enum Tab { Mine, All, Crewmate, Impostor, Madmate, Neutral, Unit, AddOn, Command }
-    static readonly Tab[] Tabs = (Tab[])Enum.GetValues(typeof(Tab));
-    static readonly Tab[] TabsNoMine = Tabs.Where(t => t != Tab.Mine).ToArray();
-    static readonly Dictionary<Tab, int> teamCounts = new();
+    // 並びは hamo の役職ガイドと同じ
+    enum Tab { Mine, All, Impostor, Madmate, Crewmate, Neutral, Unit, Ghost, AddOn, Command }
     static readonly List<CustomRoles> mine = new();
     static Texture2D bar;
     static Tab tab = Tab.All;
+    /// <summary>自分の役職の欄で、属性の方を見ているか</summary>
+    static bool mineAddons;
     static bool onlyEnabled;
     static string search = "";
     static CustomRoles selected = CustomRoles.NotAssigned;
+    static bool InRoom => HudManager.InstanceExists && PlayerControl.LocalPlayer != null;
 
     sealed class Entry
     {
         public CustomRoles Role;
         public string Name;
-        public string Shown;
-        /// <summary>一覧の名前の下に薄く出す、ひとことの説明 (無ければ空)</summary>
+        /// <summary>ひとことの説明 (無ければ空)。検索でも使う</summary>
         public string Summary;
         public Tab Team;
         public Color Color;
@@ -194,20 +203,19 @@ public class RoleDictionary : MonoBehaviour
     static List<Entry> all;
     // コマンドの欄 (ホスト用のコマンドもここで見る。/h ではホスト用をチャットに出さない)
     static List<ChatCommandTable.DictionaryCommand> cmds;
-    static readonly List<ChatCommandTable.DictionaryCommand> cmdShown = new();
-    // コマンドの一覧の行。cmd が null の行は「誰が使えるか」の見出し
-    static readonly List<(ChatCommandTable.DictionaryCommand cmd, int audience, int count)> cmdRows = new();
-    static string selectedCmd;
     static readonly Dictionary<CustomRoles, Entry> extra = new();
     static readonly List<Entry> shown = new();
-    // 一覧に並べる行。Entry が null の行は陣営の見出し (「すべて」と検索の時に陣営の境へ入れる)
+    // 一覧に並べる行。Entry が null の行は陣営の見出し
     static readonly List<(Entry entry, Tab team, int count)> rows = new();
+    // 陣営の見出しと、一覧の中での高さ (I・M・C などのボタンで飛ぶ)
+    static readonly List<(Tab team, float y)> heads = new();
     static bool scrollToSelected;
     static bool listDirty = true, detailDirty = true;
-    static GUIContent detailContent = GUIContent.none;
-    static float detailHeight;
-    static float listScroll, detailScroll;
     static (SupportedLangs, int) builtLang;
+    static int builtPacks;
+    /// <summary>役職パックが変わった時に、次に描く時に一覧を作り直させる</summary>
+    public static void Forget() => builtPacks = -1;
+    static int PackState => (int)RoleSet.On;
     // 表を作った時の言語と、翻訳ファイルの読み直しの回数
     static (SupportedLangs, int) CurrentLang()
         => (TranslationController.InstanceExists && TranslationController.Instance.currentLanguage != null ? TranslationController.Instance.currentLanguage.languageID : (SupportedLangs)(-1), Translator.Revision);
@@ -224,9 +232,8 @@ public class RoleDictionary : MonoBehaviour
             Role = role,
             Name = name,
             Summary = summary,
-            Shown = $"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(Readable(color))}>{name}</color>",
             Team = TeamOf(role),
-            Color = color,
+            Color = Bright(color),
         };
     }
 
@@ -266,8 +273,8 @@ public class RoleDictionary : MonoBehaviour
             return;
         }
         tab = Tab.Mine;
+        mineAddons = false;
         selected = roles[0];
-        listScroll = 0;
     }
 
     static void BuildAll()
@@ -280,6 +287,7 @@ public class RoleDictionary : MonoBehaviour
         {
             try
             {
+                if (!RoleSet.Has(role)) continue;
                 if (role.IsDontShowOptionRole() && !role.IsVanilla()) continue;
                 if (role.AliasOf() != CustomRoles.NotAssigned) continue;
                 if (!Translator.HasString(role.ToString())) continue;
@@ -292,17 +300,16 @@ public class RoleDictionary : MonoBehaviour
             ? (a, b) => ja.Compare(a.Name, b.Name, CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth | CompareOptions.IgnoreCase)
             : (a, b) => string.CompareOrdinal(a.Name, b.Name);
         all.Sort((a, b) => a.Team != b.Team ? ((int)a.Team).CompareTo((int)b.Team) : cmp(a, b));
-        teamCounts.Clear();
-        teamCounts[Tab.All] = all.Count;
-        foreach (var e in all) teamCounts[e.Team] = teamCounts.TryGetValue(e.Team, out var c) ? c + 1 : 1;
         cmds = null;
-        try { teamCounts[Tab.Command] = (cmds = ChatCommandTable.ForDictionary()).Count; }
+        try { cmds = ChatCommandTable.ForDictionary(); }
         catch (Exception ex) { Logger.Warn($"役職辞典にコマンドを入れられませんでした: {ex.Message}", nameof(RoleDictionary)); cmds = new(); }
         builtLang = CurrentLang();
+        builtPacks = PackState;
     }
 
     static Tab TeamOf(CustomRoles role)
     {
+        if (Roles.Ghost.GhostRoles.IsGhostRole(role)) return Tab.Ghost;
         if (role.IsAddOn() || role.IsOtherAddOn() || role == CustomRoles.Lovers) return Tab.AddOn;
         return role.GetCustomRoleTypes() switch
         {
@@ -320,21 +327,19 @@ public class RoleDictionary : MonoBehaviour
         if (all == null) BuildAll();
         shown.Clear();
         rows.Clear();
+        heads.Clear();
+        if (tab == Tab.Command) return;
         var q = (search ?? "").Trim();
-        if (tab == Tab.Command) { BuildCmdList(q); return; }
         if (tab == Tab.Mine)
         {
-            foreach (var r in MyRoles())
+            foreach (var r in MyRoles().Skip(1))
                 if (EntryOf(r) is { } me) { shown.Add(me); rows.Add((me, me.Team, 0)); }
-            if (shown.Count > 0 && !shown.Any(e => e.Role == selected)) { selected = shown[0].Role; detailDirty = true; }
-            listScroll = 0f;
             return;
         }
         // 名前で当たる物を先に、説明の文で当たる物 (「キル」「タスク」など) を後に並べる
         var bySummary = new List<Entry>();
         foreach (var e in all)
         {
-            if (tab != Tab.All && e.Team != tab) continue;
             if (onlyEnabled && !SafeEnabled(e.Role)) continue;
             if (q.Length > 0 && e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && e.Role.ToString().IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
             {
@@ -343,70 +348,34 @@ public class RoleDictionary : MonoBehaviour
             }
             shown.Add(e);
         }
-        // 見出しは陣営の境へ (名前で当たった物・説明で当たった物、それぞれ陣営順のまま)
-        void AddRows(List<Entry> list)
+        float y = 0f;
+        for (int i = 0; i < shown.Count; i++)
         {
-            for (int i = 0; i < list.Count; i++)
+            var e = shown[i];
+            if (i == 0 || shown[i - 1].Team != e.Team)
             {
-                var e = list[i];
-                if (tab == Tab.All && (i == 0 || list[i - 1].Team != e.Team))
-                {
-                    int n = 0;
-                    for (int j = i; j < list.Count && list[j].Team == e.Team; j++) n++;
-                    rows.Add((null, e.Team, n));
-                }
-                rows.Add((e, e.Team, 0));
+                int n = 0;
+                for (int j = i; j < shown.Count && shown[j].Team == e.Team; j++) n += onlyEnabled ? Mathf.Max(1, CountOf(shown[j].Role)) : 1;
+                rows.Add((null, e.Team, n));
+                heads.Add((e.Team, y));
+                y += CategoryH;
             }
+            rows.Add((e, e.Team, 0));
+            y += ItemH;
         }
-        AddRows(shown);
         if (bySummary.Count > 0)
         {
             rows.Add((null, Tab.All, -bySummary.Count)); // 「説明で当たった役職」の見出し
             foreach (var e in bySummary) rows.Add((e, e.Team, 0));
             shown.AddRange(bySummary);
         }
-        if (shown.Count > 0 && !shown.Any(e => e.Role == selected)) { selected = shown[0].Role; detailDirty = true; }
-        listScroll = Mathf.Min(listScroll, Mathf.Max(0f, ListHeight() - 1f));
     }
 
-    static void BuildCmdList(string q)
-    {
-        cmds ??= ChatCommandTable.ForDictionary();
-        cmdShown.Clear();
-        cmdRows.Clear();
-        foreach (var c in cmds)
-        {
-            if (q.Length > 0
-                && c.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0
-                && !c.Aliases.Any(a => a.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
-                && Plain(c.Help).IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
-                continue;
-            cmdShown.Add(c);
-        }
-        for (int i = 0; i < cmdShown.Count; i++)
-        {
-            var c = cmdShown[i];
-            if (i == 0 || cmdShown[i - 1].Audience != c.Audience)
-            {
-                int n = 0;
-                for (int j = i; j < cmdShown.Count && cmdShown[j].Audience == c.Audience; j++) n++;
-                cmdRows.Add((null, c.Audience, n));
-            }
-            cmdRows.Add((c, c.Audience, 0));
-        }
-        if (cmdShown.Count > 0 && !cmdShown.Any(c => c.Name == selectedCmd)) { selectedCmd = cmdShown[0].Name; detailDirty = true; }
-        listScroll = Mathf.Min(listScroll, Mathf.Max(0f, ListHeight() - 1f));
-    }
-
-    static ChatCommandTable.DictionaryCommand SelectedCmd => cmdShown.FirstOrDefault(c => c.Name == selectedCmd);
-
-    static int RowCount => tab == Tab.Command ? cmdRows.Count : rows.Count;
-    static bool IsHeadRow(int i) => tab == Tab.Command ? cmdRows[i].cmd == null : rows[i].entry == null;
-    static float RowHeight(int i) => IsHeadRow(i) ? HeadRowH : RowH;
+    static float RowHeight(int i) => rows[i].entry == null ? CategoryH : ItemH;
     static float ListHeight()
     {
         float h = 0f;
-        for (int i = 0; i < RowCount; i++) h += RowHeight(i);
+        for (int i = 0; i < rows.Count; i++) h += RowHeight(i);
         return h;
     }
 
@@ -415,145 +384,18 @@ public class RoleDictionary : MonoBehaviour
         try { return role.IsEnable(); } catch { return false; }
     }
 
-    // タブの幅は等分なので、長い陣営名 (インポスター陣営など) は中央寄せのまま両端が切れて数も隠れる。
-    // 入らない時だけ、そのタブの字を幅に合うまで小さくする。測るのは字・数・幅が変わった時だけ
-    static readonly Dictionary<Tab, (string key, float width, string label)> tabLabels = new();
-    static string TabLabel(Tab t, int num, float width, GUIStyle style)
-    {
-        var name = $"{(t == Tab.Mine ? "★ " : "")}{TeamName(t)}";
-        var key = $"{name}|{num}|{Font}";
-        if (tabLabels.TryGetValue(t, out var c) && c.key == key && Mathf.Abs(c.width - width) < 0.5f) return c.label;
-        var color = TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(t));
-        string Make(float f) => $"<size={Mathf.Max(8, Mathf.RoundToInt(Font * f))}><color=#{color}>{name}</color></size> <size={Mathf.Max(7, Mathf.RoundToInt(Font * 0.75f * f))}><color=#8f9ab3>{num}</color></size>";
-        var label = Make(1f);
-        var room = width - style.padding.horizontal - 4f;
-        var need = ImguiCompat.CalcSize(style, new GUIContent(label)).x - style.padding.horizontal;
-        if (room > 0f && need > room) label = Make(room / need);
-        tabLabels[t] = (key, width, label);
-        return label;
-    }
-
-    static string TeamName(Tab t) => t switch
-    {
-        Tab.Mine => GetString("RoleDictionary.Mine"),
-        Tab.All => GetString("RoleDictionary.All"),
-        Tab.Crewmate => GetString("TeamCrewmate"),
-        Tab.Impostor => GetString("TeamImpostor"),
-        Tab.Madmate => GetString("Madmate"),
-        Tab.Neutral => GetString("Neutral"),
-        Tab.Unit => GetString("RoleDictionary.Unit"),
-        Tab.AddOn => GetString("RoleDictionary.AddOn"),
-        Tab.Command => GetString("RoleDictionary.Command"),
-        _ => "",
-    };
-
     static Color TeamColor(Tab t) => t switch
     {
-        Tab.Crewmate => new Color(0.55f, 0.85f, 1f),
-        Tab.Impostor => new Color(1f, 0.35f, 0.35f),
-        Tab.Madmate => new Color(1f, 0.45f, 0.25f),
-        Tab.Neutral => new Color(0.85f, 0.65f, 1f),
-        Tab.Unit => new Color(0.6f, 1f, 0.6f),
-        Tab.AddOn => new Color(1f, 0.85f, 0.4f),
-        Tab.Mine => new Color(1f, 0.95f, 0.55f),
-        Tab.Command => new Color(0.5f, 0.86f, 1f),
-        _ => Color.white,
+        Tab.Impostor => new Color(0.87f, 0.16f, 0.16f),
+        Tab.Madmate => new Color(0.74f, 0.33f, 0.16f),
+        Tab.Crewmate => new Color(0.03f, 0.49f, 0.55f),
+        Tab.Neutral => new Color(0.18f, 0.18f, 0.18f),
+        Tab.Unit => new Color(0.10f, 0.42f, 0.70f),
+        Tab.Ghost => new Color(0.38f, 0.31f, 0.64f),
+        Tab.AddOn => new Color(0.01f, 0.45f, 0.31f),
+        _ => new Color(0.05f, 0.45f, 0.72f),
     };
-
-    static void BuildDetail(float width)
-    {
-        detailDirty = false;
-        var sb = new StringBuilder();
-        var roles = tab == Tab.Mine ? MyRoles() : null;
-        if (tab == Tab.Command)
-        {
-            if (SelectedCmd is not { } c) { detailContent = GUIContent.none; detailHeight = 0; return; }
-            AppendCommand(sb, c);
-        }
-        else if (roles != null && roles.Count > 0)
-        {
-            sb.Append($"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(Tab.Mine))}><b>★ {GetString("RoleDictionary.MineTitle")}</b></color>\n");
-            for (var i = 0; i < roles.Count; i++)
-            {
-                sb.Append(i == 0 ? "\n" : "\n<color=#3a4566>────────────────────────</color>\n\n");
-                AppendRole(sb, roles[i]);
-            }
-        }
-        else if (selected != CustomRoles.NotAssigned) AppendRole(sb, selected);
-        else { detailContent = GUIContent.none; detailHeight = 0; return; }
-        detailContent = new GUIContent(sb.ToString());
-        detailHeight = sDetail.CalcHeight(detailContent, width);
-        detailScroll = 0f;
-    }
-
-    static void AppendRole(StringBuilder sb, CustomRoles role)
-    {
-        var team = TeamOf(role);
-        var isMine = MyRoles().Contains(role);
-        var c = Readable(Utils.GetRoleColor(role));
-        sb.Append($"<size={Mathf.RoundToInt(BigFont)}><b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(c)}>{Plain(Utils.GetRoleName(role))}</color></b></size>\n");
-        if (isMine) sb.Append($"<color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(Tab.Mine))}>★ {GetString(role.IsAddOn() || role.IsOtherAddOn() || role == CustomRoles.Lovers ? "RoleDictionary.MyAddOn" : "RoleDictionary.MyRole")}</color>   ");
-        sb.Append($"<b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(TeamColor(team))}>■ {TeamName(team)}</color></b>");
-        var from = RoleFrom.GetText(role);
-        if (from.Length > 0) sb.Append("   ").Append(Rich(from));
-        sb.Append('\n');
-        try
-        {
-            if (Options.CustomRoleSpawnChances.TryGetValue(role, out var opt))
-            {
-                var chance = role.GetChance();
-                var count = role.GetCount();
-                var state = count > 0 && chance > 0
-                    ? $"<color=#7dff9a>{string.Format(GetString("RoleDictionary.On"), chance, count)}</color>"
-                    : $"<color=#9aa3b5>{GetString("RoleDictionary.Off")}</color>";
-                sb.Append(state).Append('\n');
-            }
-        }
-        catch { }
-        try
-        {
-            var win = PlayerStats.RoleWinLine(role);
-            if (win != null) sb.Append($"<color=#9fd7ff>{GetString("RoleDictionary.WinRate")}</color> ").Append(Rich(win)).Append('\n');
-        }
-        catch { }
-        // サイトの役職辞典で直した文があれば、そちらを出す
-        var intro = RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : "");
-        if (intro.Length > 0)
-            sb.Append('\n').Append(Heading("RoleDictionary.Summary")).Append("<b>").Append(Rich(intro)).Append("</b>\n");
-        // 本編の役職を元にした役職 (ジャッジなど) の説明は、本編の役職名で入っている
-        var infoKey = (Translator.HasString(role + "InfoLong") ? role : role.VanillaRoleConversion()) + "InfoLong";
-        var info = RoleDicText.Detail(role, infoKey) ?? (Translator.HasString(infoKey) ? GetString(infoKey) : "");
-        if (info.Length > 0) sb.Append('\n').Append(Heading("RoleDictionary.Detail")).Append(Rich(info)).Append('\n');
-        if (RoleDicText.Tips(role) is { } tips) sb.Append('\n').Append(Heading("RoleDictionary.Tips")).Append(Rich(tips)).Append('\n');
-
-        try
-        {
-            if (Options.CustomRoleSpawnChances.TryGetValue(role, out var opt) && opt.Children.Count > 0)
-            {
-                var set = new StringBuilder();
-                Utils.ShowChildrenSettings(opt, ref set);
-                if (set.Length > 0)
-                    sb.Append('\n').Append(Heading("RoleDictionary.Settings")).Append(Rich(set.ToString()));
-            }
-        }
-        catch { }
-    }
-
-
-    static void AppendCommand(StringBuilder sb, ChatCommandTable.DictionaryCommand c)
-    {
-        sb.Append($"<size={Mathf.RoundToInt(BigFont)}><b><color=#7fdcff>{c.Name}</color></b></size>\n");
-        sb.Append($"<b><color=#{c.AudienceColor}>★ {Plain(c.AudienceName)}</color></b>   <color=#{c.CategoryColor}>■ {Plain(c.CategoryName)}</color>\n");
-        if (c.Aliases.Length > 0)
-            sb.Append($"<color=#9fd7ff>{GetString("RoleDictionary.CmdAliases")}</color> ").Append(string.Join("  ", c.Aliases)).Append('\n');
-        sb.Append('\n').Append(Heading("RoleDictionary.CmdUsage"))
-            .Append("<color=#7fdcff>").Append(c.Name).Append("</color>");
-        if (c.Usage.Length > 0) sb.Append(' ').Append(Rich(c.Usage));
-        sb.Append('\n');
-        if (c.Help.Length > 0) sb.Append('\n').Append(Heading("RoleDictionary.CmdHelp")).Append(Rich(c.Help)).Append('\n');
-    }
-
-    static string Heading(string key) => $"<b><color=#9fd7ff>▍{GetString(key)}</color></b>\n";
+    static string TeamMark(Tab t) => t switch { Tab.Impostor => "I", Tab.Madmate => "M", Tab.Crewmate => "C", Tab.Neutral => "N", Tab.Unit => "U", Tab.Ghost => "G", _ => "A" };
 
     static readonly Regex HexTag = new(@"<#([0-9a-fA-F]{6,8})>", RegexOptions.Compiled);
     static readonly Regex ColorEq = new(@"<color=#([0-9a-fA-F]{6,8})>", RegexOptions.Compiled);
@@ -578,23 +420,22 @@ public class RoleDictionary : MonoBehaviour
         return TownOfHostL.Platform.HtmlColor.ToRgb(Readable(c));
     }
 
+    // 白い紙の上で読めるように、明るい色は暗くする
     static Color Readable(Color c)
     {
         var l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
-        if (l >= 0.42f) return c;
-        var k = 0.42f / Mathf.Max(0.05f, l);
-        return new Color(Mathf.Min(1f, c.r * k + 0.15f), Mathf.Min(1f, c.g * k + 0.15f), Mathf.Min(1f, c.b * k + 0.15f));
+        if (l <= 0.40f) return c;
+        var k = 0.40f / l;
+        return new Color(c.r * k, c.g * k, c.b * k);
     }
 
+    // 黒いふちの中で見えるように、暗い色は明るくする
+    static Color Bright(Color c)
+    {
+        var l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+        return l >= 0.22f ? c : Color.Lerp(c, Color.white, 0.32f - l);
+    }
 
-    static float sw, sh, scale = -1f;
-    static float Scale => sw / 1920f;
-    static int Font => Mathf.Max(12, Mathf.RoundToInt(22f * Scale));
-    static float BigFont => Font * 1.6f;
-    static float RowH => 64f * Scale;
-    static float HeadRowH => 36f * Scale;
-    static float Pad => 10f * Scale;
-    static GUIStyle sWindow, sTitle, sRow, sRowOn, sTab, sTabOn, sDetail, sField, sFieldOn, sSmall, sClose, sPanel, sOnChip;
     static Texture2D Bar
     {
         get
@@ -606,306 +447,616 @@ public class RoleDictionary : MonoBehaviour
             return bar;
         }
     }
-    static float wx = -1, wy, ww, wh;
+
+    // ---- 画面。大きさ・位置・色は TownOfHost-hamo の役職ガイド (rar006/TownOfHost-hamo) と同じ数字で置く ----
+    // 1 単位 = 画面の高さの 1/6 (本編の画面の座標と同じ)。真ん中が (0, 0) で、上がプラス
+
+    const float PanelW = 8.6f, PanelH = 5.6f;
+    const float ListLeft = -4.08f, ListW = 1.65f, RoleListTop = -0.97f, RoleListH = 1.55f, ItemH = 0.33f, CategoryH = 0.22f;
+    const float DetailX = -1.86f, DetailW = 5.72f;
+
+    static readonly Color Ink = new(0.10f, 0.12f, 0.14f), Rule = new(0.15f, 0.17f, 0.18f, 0.8f), Line = new(0.13f, 0.15f, 0.16f), Row = new(0.84f, 0.86f, 0.87f), Dark = new(0.035f, 0.045f, 0.055f);
+
+    static float sw, sh, scale = -1f, U, cx, cy;
+    static float Unit => Mathf.Min(Screen.height / 6f, Screen.width / 8.9f);
+    static Vector2 offset;
     static bool dragging;
-    static float dragDx, dragDy;
+    static Vector2 dragFrom;
+    static Event ev;
+    static EventType type;
+
+    /// <summary>真ん中の位置と大きさから</summary>
+    static Rect C(float x, float y, float w, float h) => new(cx + (x - w / 2f) * U, cy - (y + h / 2f) * U, w * U, h * U);
+    /// <summary>左上の位置と大きさから</summary>
+    static Rect L(float x, float y, float w, float h) => new(cx + x * U, cy - y * U, w * U, h * U);
+
+    static void Fill(Rect r, Color c)
+    {
+        if (type != EventType.Repaint) return;
+        var old = GUI.color; GUI.color = c; ImguiTex.Draw(r, Bar); GUI.color = old;
+    }
+
+    static readonly Dictionary<(int size, int look), GUIStyle> fonts = new();
+    // look: 1 太字 / 2 折り返す / 上下左右は 4 の倍数で (0 左上 / 1 まん中 / 2 右上 / 3 左のまん中)
+    static GUIStyle Font(float size, bool bold = true, bool wrap = false, int at = 0)
+    {
+        int px = Mathf.Max(7, Mathf.RoundToInt(size * 0.1f * U));
+        var key = (px, (bold ? 1 : 0) | (wrap ? 2 : 0) | at << 2);
+        if (fonts.TryGetValue(key, out var s) && s != null) return s;
+        s = new GUIStyle { fontSize = px, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = at switch { 1 => TextAnchor.MiddleCenter, 2 => TextAnchor.UpperRight, 3 => TextAnchor.MiddleLeft, _ => TextAnchor.UpperLeft } };
+        s.normal.textColor = Color.white;
+        s.wordWrap = wrap;
+        return fonts[key] = s.Rich();
+    }
+
+    static void Text(Rect r, string text, GUIStyle style, Color c)
+    {
+        if (type != EventType.Repaint || string.IsNullOrEmpty(text)) return;
+        var old = GUI.color; GUI.color = c; GUI.Label(r, text, style); GUI.color = old;
+    }
+
+    static readonly (float, float)[] Around = { (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1) };
+    /// <summary>黒いふちの付いた役職の名前。入らない時は字を小さくする</summary>
+    static void Outlined(Rect r, string text, float size, Color color, float offsetUnits)
+    {
+        if (type != EventType.Repaint) return;
+        var style = Font(size);
+        float need = ImguiCompat.CalcSize(style, new GUIContent(text)).x;
+        if (need > r.width) style = Font(size * r.width / need);
+        float o = Mathf.Max(1f, offsetUnits * U);
+        foreach (var (dx, dy) in Around) Text(new Rect(r.x + dx * o, r.y + dy * o, r.width + 20f, r.height), text, style, Color.black);
+        Text(new Rect(r.x, r.y, r.width + 20f, r.height), text, style, color);
+    }
+
+    static bool Over(Rect r) => !dragging && !barDrag && r.Contains(ev.mousePosition);
+    static bool Hit(Rect r)
+    {
+        if (type != EventType.MouseDown || ev.button != 0 || !r.Contains(ev.mousePosition)) return false;
+        ev.Use();
+        return true;
+    }
+
+    /// <summary>hamo の形のボタン (黒いふち・白い面・下に色の線)</summary>
+    static bool PaperButton(Rect r, string text, float size, Color accent, bool on, float under = 0.035f)
+    {
+        float b = 0.027f * U;
+        Fill(r, Line);
+        var face = new Rect(r.x + b, r.y + b, r.width - b * 2f, r.height - b * 2f);
+        Fill(face, on ? Color.white : Over(r) ? new Color(0.88f, 0.88f, 0.82f) : new Color(0.92f, 0.92f, 0.92f));
+        float lw = face.width * 0.92f, lh = under * U;
+        Fill(new Rect(face.x + (face.width - lw) / 2f, face.yMax - lh * 1.5f, lw, lh), accent);
+        var style = Font(size, at: 1);
+        float need = type == EventType.Repaint ? ImguiCompat.CalcSize(style, new GUIContent(text)).x : 0f;
+        if (need > face.width * 0.96f) style = Font(size * face.width * 0.96f / need, at: 1);
+        Text(new Rect(face.x, face.y - lh * 0.6f, face.width, face.height), text, style, on ? new Color(0.12f, 0.14f, 0.16f) : new Color(0.28f, 0.29f, 0.28f));
+        return Hit(r);
+    }
+
+    static Texture2D fold;
+    const int FoldN = 160;
+    // 右下の折れた角 (0.66 四方)。左上は紙、対角線から右下は折り返した紙
+    static Texture2D Fold
+    {
+        get
+        {
+            if (fold != null) return fold;
+            fold = new Texture2D(FoldN, FoldN, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[FoldN * FoldN];
+            Color crease = new(0.68f, 0.68f, 0.63f), tip = new(0.86f, 0.85f, 0.78f), line = new(0.10f, 0.12f, 0.13f), light = new(0.96f, 0.94f, 0.85f);
+            for (int iy = 0; iy < FoldN; iy++)
+                for (int ix = 0; ix < FoldN; ix++)
+                {
+                    float x = (ix + 0.5f) / FoldN * 0.66f, y = (iy + 0.5f) / FoldN * 0.66f, d = (y - x - 0.06f) * 0.7071f;
+                    Color c = d > 0f ? Color.white : Dark;
+                    if (d <= 0f && x < 0.59f && y > 0.07f) c = Color.Lerp(crease, tip, Mathf.Clamp01((x - y + 0.06f) / 0.58f));
+                    if (Mathf.Abs(d + 0.0283f) < 0.009f) c = Color.Lerp(c, light, 0.72f);
+                    if (Mathf.Abs(d) < 0.02f) c = line;
+                    if (d > 0f && y < 0.07f) c = Dark;
+                    px[iy * FoldN + ix] = c;
+                }
+            fold.SetPixels32(px);
+            fold.Apply(false, true);
+            return fold;
+        }
+    }
+
+    static float shownAt = -9f;
+    static readonly Color Blue = new(0.31f, 0.77f, 0.97f), Red = new(1f, 0.4f, 0.4f), Green = new(0.55f, 0.85f, 0.45f);
 
     public void OnGUI()
     {
         sw = Screen.width; sh = Screen.height;
         if (!open) { enabled = false; return; }
-        if (!Mathf.Approximately(scale, Scale)) BuildStyles();
-        var e = Event.current;
-        var type = e.type;
+        U = Unit;
+        if (!Mathf.Approximately(scale, U)) { scale = U; fonts.Clear(); detailDirty = true; cmdText = null; }
+        ev = Event.current;
+        type = ev.type;
+        cx = sw / 2f + offset.x; cy = sh / 2f + offset.y;
 
-        ww = Mathf.Min(sw * 0.9f, 1400f * Scale);
-        wh = Mathf.Min(sh * 0.86f, 860f * Scale);
-        if (wx < 0 || type == EventType.Layout && (wx + ww > sw || wy + wh > sh)) { wx = (sw - ww) / 2f; wy = (sh - wh) / 2f; }
+        // 紙と外枠
+        if (type == EventType.Repaint)
+        {
+            Fill(C(0f, 0.33f, PanelW + 0.14f, PanelH + 0.14f - 0.66f), Dark);
+            Fill(L(-PanelW / 2f - 0.07f, -PanelH / 2f + 0.59f, PanelW + 0.14f - 0.66f, 0.66f), Dark);
+            Fill(C(0f, 0.295f, PanelW, PanelH - 0.59f), Color.white);
+            Fill(L(-PanelW / 2f, -PanelH / 2f + 0.59f, PanelW + 0.07f - 0.66f, 0.59f), Color.white);
+            var old = GUI.color; GUI.color = Color.white;
+            ImguiTex.Draw(L(PanelW / 2f + 0.07f - 0.66f, -PanelH / 2f + 0.59f, 0.66f, 0.66f), Fold);
+            GUI.color = old;
+        }
+        Fill(C(0f, 2.45f, PanelW, 0.65f), new Color(0.16f, 0.20f, 0.24f));
+        Text(L(-3.95f, 2.70f, 6.8f, 0.5f), GetString("RoleDictionary.Guide"), Font(2.25f), Color.white);
+        var close = C(3.95f, 2.45f, 0.48f, 0.48f);
+        Fill(close, Over(close) ? new Color(0.78f, 0.15f, 0.18f) : new Color(0.38f, 0.09f, 0.12f, 0.98f));
+        Text(close, "×", Font(2.8f, at: 1), Color.white);
+        if (Hit(close)) { SetOpen(false); return; }
 
-        var titleH = 56f * Scale;
-        if (type == EventType.MouseDown && e.button == 0 && Inside(e.mousePosition, wx, wy, ww * 0.22f, titleH)) { dragging = true; dragDx = e.mousePosition.x - wx; dragDy = e.mousePosition.y - wy; e.Use(); }
-        else if (type == EventType.MouseDrag && dragging) { wx = e.mousePosition.x - dragDx; wy = e.mousePosition.y - dragDy; e.Use(); }
+        // 題の帯をつかむと動かせる
+        if (type == EventType.MouseDown && ev.button == 0 && C(0f, 2.45f, PanelW, 0.65f).Contains(ev.mousePosition)) { dragging = true; dragFrom = ev.mousePosition - offset; ev.Use(); }
+        else if (type == EventType.MouseDrag && dragging) { offset = ev.mousePosition - dragFrom; ev.Use(); }
         else if (type == EventType.MouseUp) dragging = false;
-        wx = Mathf.Clamp(wx, 0f, Mathf.Max(0f, sw - ww));
-        wy = Mathf.Clamp(wy, 0f, Mathf.Max(0f, sh - wh));
+        offset.x = Mathf.Clamp(offset.x, -sw * 0.45f, sw * 0.45f); offset.y = Mathf.Clamp(offset.y, -sh * 0.45f, sh * 0.45f);
 
-        GUI.Box(new Rect(wx, wy, ww, wh), GUIContent.none, sWindow);
-        GUI.Label(new Rect(wx + Pad * 2, wy, ww * 0.4f, titleH), GetString("RoleDictionary.Title"), sTitle);
-        var cs = titleH * 0.7f;
-        if (GUI.Button(new Rect(wx + ww - cs - Pad * 1.5f, wy + (titleH - cs) / 2f, cs, cs), "×", sClose)) { SetOpen(false); return; }
-
-        var fw = ww * 0.24f;
-        var fx = wx + ww - cs - Pad * 3f - fw;
-        var fh = titleH * 0.62f;
-        GUI.Label(new Rect(fx - 70f * Scale, wy + (titleH - fh) / 2f, 70f * Scale, fh), GetString("RoleDictionary.Search"), sSmall);
-        var fieldRect = new Rect(fx, wy + (titleH - fh) / 2f, fw, fh);
-        if (type == EventType.MouseDown && e.button == 0)
+        // 左のタブ
+        Fill(C(-2.21f, -0.15f, 0.035f, 4.85f), Line);
+        float tabY = 1.72f;
+        foreach (var (key, t, color) in Heads)
         {
-            var hit = fieldRect.Contains(e.mousePosition);
-            if (hit != typing) SetTyping(hit);
-        }
-        var comp = typing ? Input.compositionString ?? "" : "";
-        var caret = typing && (int)(Time.unscaledTime * 2f) % 2 == 0 ? "|" : "";
-        var fieldText = (search ?? "") + (comp.Length > 0 ? $"<color=#9fd7ff>{comp}</color>" : "") + caret;
-        if (fieldText.Length == 0) fieldText = $"<color=#5a6478>{GetString("RoleDictionary.SearchHint")}</color>";
-        GUI.Box(fieldRect, fieldText, typing ? sFieldOn : sField);
-        var ow = 230f * Scale;
-        var ox = fx - 80f * Scale - ow;
-        if (GUI.Button(new Rect(ox, wy + (titleH - fh) / 2f, ow, fh), (onlyEnabled ? "☑ " : "☐ ") + GetString("RoleDictionary.OnlyEnabled"), onlyEnabled ? sTabOn : sTab)) { onlyEnabled = !onlyEnabled; listDirty = true; }
-        // 選んだ役職の説明を、自分のチャットにだけ出す
-        if (tab != Tab.Command && selected != CustomRoles.NotAssigned)
-        {
-            var mw = 220f * Scale;
-            if (GUI.Button(new Rect(ox - Pad - mw, wy + (titleH - fh) / 2f, mw, fh), GetString("RoleDictionary.PostToMe"), sTabOn))
-                PostRoleInfo(selected);
-            ox -= Pad + mw;
-        }
-        // ロビーのホストは、選んだ役職の説明を全員へ送れる (/r 役職名 と同じ)
-        if (tab != Tab.Command && RoleShare.Available(selected))
-        {
-            var sw = 220f * Scale;
-            if (GUI.Button(new Rect(ox - Pad - sw, wy + (titleH - fh) / 2f, sw, fh), GetString("SettingsUI.ShareRole"), sTabOn))
-                RoleShare.Send(selected);
-            ox -= Pad + sw;
-        }
-        if (FreePlayRole.Available && tab != Tab.Command && selected != CustomRoles.NotAssigned)
-        {
-            var pw = 220f * Scale;
-            if (GUI.Button(new Rect(ox - Pad - pw, wy + (titleH - fh) / 2f, pw, fh), "▶ " + GetString("RoleDictionary.PlayAs"), sTabOn))
-            {
-                var role = selected;
-                SetOpen(false);
-                FreePlayRole.Become(role);
-                return;
-            }
+            if (PaperButton(C(-3.25f, tabY, 1.76f, 0.66f), GetString(key), 1.55f, color, t == tab, 0.055f) && t != tab) Go(t);
+            tabY -= 0.78f;
         }
 
+        if (RoleDicText.TakeChanged() || all == null || builtLang != CurrentLang() || builtPacks != PackState) { all = null; listDirty = true; detailDirty = true; cmdText = null; }
         if (all == null) BuildAll();
-        var hasMine = MyRoles().Count > 0;
-        if (!hasMine && tab == Tab.Mine) { tab = Tab.All; listDirty = true; }
-        var tabs = hasMine ? Tabs : TabsNoMine;
-        var ty = wy + titleH;
-        var th = 44f * Scale;
-        var tw = (ww - Pad * 2f) / tabs.Length;
-        for (var i = 0; i < tabs.Length; i++)
-        {
-            var t = tabs[i];
-            var num = t == Tab.Mine ? mine.Count : teamCounts.TryGetValue(t, out var tc) ? tc : 0;
-            var tr = new Rect(wx + Pad + tw * i + 2f, ty, tw - 4f, th);
-            var label = TabLabel(t, num, tr.width, t == tab ? sTabOn : sTab);
-            if (GUI.Button(tr, label, t == tab ? sTabOn : sTab)) { tab = t; listDirty = true; detailDirty = true; listScroll = 0; }
-            // タブの下に陣営の色の帯 (選んでいるタブは太く濃く)
-            if (type == EventType.Repaint)
-            {
-                var old = GUI.color;
-                var tcol = TeamColor(t);
-                bool on = t == tab;
-                GUI.color = new Color(tcol.r, tcol.g, tcol.b, on ? 1f : 0.35f);
-                var bh = (on ? 5f : 3f) * Scale;
-                ImguiTex.Draw(new Rect(tr.x + 6f * Scale, tr.yMax - bh - 2f * Scale, tr.width - 12f * Scale, bh), Bar);
-                GUI.color = old;
-            }
-        }
-
-        if (RoleDicText.TakeChanged() || all == null || builtLang != CurrentLang()) { all = null; listDirty = true; detailDirty = true; }
         if (listDirty) BuildList();
 
-        var top = ty + th + Pad;
-        var keysH = 30f * Scale;
-        var bodyH = wy + wh - top - Pad - keysH;
-        GUI.Label(new Rect(wx + Pad * 2f, wy + wh - keysH - Pad * 0.5f, ww - Pad * 4f, keysH), GetString("RoleDictionary.Keys"), sSmall);
-        var lx = wx + Pad; var lw = ww * 0.32f;
-        GUI.Box(new Rect(lx, top, lw, bodyH), GUIContent.none, sPanel);
-        var listH = ListHeight();
-        var maxL = Mathf.Max(0f, listH - bodyH + Pad);
+        if (tab == Tab.Command) { DrawSearch(); DrawCommands(); }
+        else
+        {
+            if (tab == Tab.Mine) { if (typing) SetTyping(false); DrawMineButtons(); }
+            else { DrawSearch(); DrawJump(); }
+            if (tab == Tab.Mine && !mineAddons) { }
+            else DrawList();
+            if (!open) return;
+            DrawDetail();
+        }
+        // 紙の上は、後ろの画面へ通さない
+        if (type == EventType.MouseDown && C(0f, 0f, PanelW, PanelH).Contains(ev.mousePosition)) ev.Use();
+    }
+
+    static readonly (string key, Tab tab, Color color)[] Heads = { ("RoleDictionary.TabMine", Tab.Mine, Blue), ("RoleDictionary.TabRoles", Tab.All, Red), ("RoleDictionary.TabCommand", Tab.Command, Green) };
+    static void Go(Tab t)
+    {
+        tab = t; listDirty = true; detailDirty = true; scroll = scrollShown = 0f;
+        if (t == Tab.Mine) { mineAddons = false; var r = MyRoles(); selected = r.Count > 0 ? r[0] : CustomRoles.NotAssigned; }
+    }
+
+    // 自分の役職の「役職」「属性」
+    static void DrawMineButtons()
+    {
+        void Pick(bool addons)
+        {
+            mineAddons = addons; listDirty = true; detailDirty = true; scroll = scrollShown = 0f;
+            var r = MyRoles();
+            selected = addons ? r.Count > 1 ? r[1] : CustomRoles.NotAssigned : r.Count > 0 ? r[0] : CustomRoles.NotAssigned;
+        }
+        if (PaperButton(C(DetailX + 0.40f, 1.96f, 0.80f, 0.35f), GetString("RoleDictionary.ViewRole"), 1.08f, Blue, !mineAddons) && mineAddons) Pick(false);
+        if (PaperButton(C(DetailX + 1.26f, 1.96f, 0.80f, 0.35f), GetString("RoleDictionary.AddOn"), 1.08f, new Color(0.45f, 0.82f, 0.50f), mineAddons) && !mineAddons) Pick(true);
+    }
+
+    static void DrawSearch()
+    {
+        float all = tab == Tab.Command ? 0f : 0.46f, w = ListW - 0.12f - all;
+        var box = C(ListLeft + w / 2f, -0.42f, w, 0.34f);
+        float b = 0.02f * U;
+        Fill(new Rect(box.x - b, box.y - b, box.width + b * 2f, box.height + b * 2f), Line);
+        Fill(box, Over(box) ? new Color(0.90f, 0.95f, 1f) : Color.white);
+        if (type == EventType.MouseDown && ev.button == 0)
+        {
+            var hit = box.Contains(ev.mousePosition);
+            if (hit != typing) SetTyping(hit);
+            if (hit) ev.Use();
+        }
+        var comp = typing ? Input.compositionString ?? "" : "";
+        var caret = typing && Time.unscaledTime % 1f < 0.5f ? "<color=#007f9e>|</color>" : "";
+        var text = (search ?? "") + comp + caret;
+        var inner = new Rect(box.x + 0.07f * U, box.y, box.width - 0.1f * U, box.height);
+        GUI.BeginGroup(inner);
+        Text(new Rect(0f, 0f, 4000f, inner.height), text.Length == 0 && !typing ? $"<color=#666666>{GetString("RoleDictionary.SearchHint")}</color>" : text, Font(1.15f, false, at: 3), Ink);
+        GUI.EndGroup();
+        // 全部の役職と、今入っている役職だけの切り替え
+        if (all > 0f && PaperButton(C(ListLeft + w + 0.02f + all / 2f, -0.42f, all - 0.02f, 0.38f), GetString(onlyEnabled ? "RoleDictionary.InUse" : "RoleDictionary.All"), 0.95f, onlyEnabled ? new Color(0.45f, 0.82f, 0.50f) : Red, true)) { onlyEnabled = !onlyEnabled; listDirty = true; scroll = scrollShown = 0f; }
+    }
+
+    static void DrawJump()
+    {
+        if (heads.Count == 0) return;
+        const float gap = 0.025f;
+        float w = (ListW - 0.08f - gap * (heads.Count - 1)) / heads.Count;
+        for (int i = 0; i < heads.Count; i++)
+        {
+            var (team, y) = heads[i];
+            var r = C(ListLeft + 0.04f + w / 2f + i * (w + gap), -0.79f, w, 0.27f);
+            Fill(r, Over(r) ? new Color(0.72f, 0.78f, 0.84f) : new Color(0.88f, 0.89f, 0.90f));
+            var c = TeamColor(team);
+            Fill(new Rect(r.x + r.width * 0.09f, r.yMax - 0.0375f * U, r.width * 0.82f, 0.035f * U), c);
+            Text(new Rect(r.x, r.y - 0.02f * U, r.width, r.height), TeamMark(team), Font(0.9f, at: 1), c);
+            if (Hit(r)) scroll = scrollShown = Mathf.Clamp(y, 0f, maxScroll);
+        }
+    }
+
+    // ---- 一覧の送り方 (1 行ずつ止まる・つかんで動かせる) ----
+
+    static float scroll, scrollShown, maxScroll, scrolledAt;
+    static bool barDrag, listDrag, listMoved;
+    static float dragY, dragScroll;
+
+    static void Smooth()
+    {
+        scroll = Mathf.Clamp(scroll, 0f, maxScroll);
+        if (type != EventType.Repaint) return;
+        float now = Time.realtimeSinceStartup, dt = Mathf.Min(0.1f, now - scrolledAt);
+        scrolledAt = now;
+        scrollShown = Mathf.Abs(scrollShown - scroll) < 0.002f ? scroll : Mathf.Lerp(scrollShown, scroll, Mathf.Clamp01(dt * 12f));
+    }
+
+    static void ScrollBar(float x, float top, float h, float content, Action<int> step)
+    {
+        Fill(C(x, top - h / 2f, 0.10f, h), new Color(0.1f, 0.1f, 0.2f, 0.9f));
+        float th = maxScroll > 0f ? Mathf.Max(0.3f, h * h / Mathf.Max(content, h + maxScroll)) : h, track = h - th;
+        var thumb = C(x, top - th / 2f - (maxScroll > 0f ? scrollShown / maxScroll : 0f) * track, 0.07f, th);
+        var grab = new Rect(thumb.x - 0.05f * U, thumb.y, thumb.width + 0.1f * U, thumb.height);
+        Fill(thumb, barDrag || Over(grab) ? new Color(0.7f, 0.8f, 1f) : new Color(0.5f, 0.6f, 0.9f, 0.95f));
+        foreach (int dir in Dirs)
+        {
+            var r = C(x, dir < 0 ? top + 0.125f : top - h - 0.125f, 0.26f, 0.25f);
+            Fill(r, Over(r) ? new Color(0.4f, 0.4f, 0.7f) : new Color(0.2f, 0.2f, 0.4f, 0.9f));
+            Text(r, dir < 0 ? "▲" : "▼", Font(0.85f, at: 1), Color.white);
+            if (Hit(r)) step(dir);
+        }
+        if (maxScroll > 0f && Hit(grab)) { barDrag = true; dragY = ev.mousePosition.y; dragScroll = scroll; }
+        if (barDrag && type == EventType.MouseDrag && track > 0.001f) { scroll = scrollShown = Mathf.Clamp(dragScroll + (ev.mousePosition.y - dragY) / U / track * maxScroll, 0f, maxScroll); ev.Use(); }
+        if (type == EventType.MouseUp) barDrag = false;
+    }
+    static readonly int[] Dirs = { -1, 1 };
+
+    // 1 行ぶん送る。dir は下が 1
+    static void StepRow(int dir)
+    {
+        float y = 0f, next = dir > 0 ? maxScroll : 0f;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (dir > 0 && y > scroll + 0.001f) { next = y; break; }
+            if (dir < 0 && y < scroll - 0.001f) next = y;
+            if (dir < 0 && y >= scroll - 0.001f) break;
+            y += RowHeight(i);
+        }
+        scroll = Mathf.Clamp(next, 0f, maxScroll);
+    }
+
+    static void DrawList()
+    {
+        const float top = RoleListTop, h = RoleListH;
+        float content = ListHeight();
+        // 最後の陣営の見出しも、いちばん上まで送れるように
+        maxScroll = Mathf.Max(Mathf.Max(0f, content - h), heads.Count > 1 ? heads[^1].y : 0f);
         if (scrollToSelected)
         {
-            // ↑↓ で選んだ役職が見える所まで一覧を送る
             scrollToSelected = false;
             float y0 = 0f;
-            for (int i = 0; i < RowCount; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                bool hit = tab == Tab.Command ? cmdRows[i].cmd != null && cmdRows[i].cmd.Name == selectedCmd
-                    : rows[i].entry != null && rows[i].entry.Role == selected;
-                if (hit)
+                if (rows[i].entry != null && rows[i].entry.Role == selected)
                 {
-                    float want = i > 0 && IsHeadRow(i - 1) ? y0 - HeadRowH : y0;
-                    if (want < listScroll) listScroll = want;
-                    else if (y0 + RowH > listScroll + bodyH - Pad) listScroll = y0 + RowH - bodyH + Pad;
+                    float want = i > 0 && rows[i - 1].entry == null ? y0 - CategoryH : y0;
+                    if (want < scroll) scroll = want;
+                    else if (y0 + ItemH > scroll + h) scroll = y0 + ItemH - h;
                     break;
                 }
                 y0 += RowHeight(i);
             }
         }
-        if (type == EventType.ScrollWheel && Inside(e.mousePosition, lx, top, lw, bodyH)) { listScroll += e.delta.y * RowH; e.Use(); }
-        listScroll = Mathf.Clamp(listScroll, 0f, maxL);
-        if (maxL > 0f) listScroll = GUI.VerticalScrollbar(new Rect(lx + lw - 16f * Scale, top, 16f * Scale, bodyH), listScroll, bodyH, 0f, listH + Pad);
+        var area = L(ListLeft, top, ListW, h);
+        if (type == EventType.ScrollWheel && L(ListLeft, 0f, ListW + 0.25f, 2.7f).Contains(ev.mousePosition)) { StepRow(ev.delta.y > 0f ? 1 : -1); ev.Use(); }
+        Smooth();
+
+        bool click = false;
+        if (type == EventType.MouseDown && ev.button == 0 && area.Contains(ev.mousePosition)) { listDrag = true; listMoved = false; dragY = ev.mousePosition.y; dragScroll = scroll; ev.Use(); }
+        else if (listDrag && type == EventType.MouseDrag)
         {
-            float y = top + Pad * 0.5f - listScroll;
-            var rw = lw - Pad - 18f * Scale;
-            if (tab == Tab.Command) DrawCmdRows(type, lx, top, bodyH, rw, y);
-            else for (var i = 0; i < rows.Count; i++)
+            float d = (dragY - ev.mousePosition.y) / U;
+            if (Mathf.Abs(d) >= 0.05f) listMoved = true;
+            if (listMoved) scroll = scrollShown = Mathf.Clamp(dragScroll + d, 0f, maxScroll);
+            ev.Use();
+        }
+        else if (listDrag && type == EventType.MouseUp) { listDrag = false; click = !listMoved; }
+
+        if (rows.Count == 0) Text(L(ListLeft + 0.1f, top, ListW - 0.2f, 1f), GetString(tab == Tab.Mine ? "RoleDictionary.NoAddOns" : "RoleDictionary.None"), Font(1f, wrap: true), Ink);
+        GUI.BeginGroup(area);
+        var mouse = ev.mousePosition;
+        float y = -scrollShown, iw = ListW - 0.12f;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            float rh = RowHeight(i);
+            if (y + rh > 0f && y < h)
             {
-                var h = RowHeight(i);
-                if (y < top) { y += h; continue; }
-                if (y + h > top + bodyH) break;
                 var (en, team, count) = rows[i];
                 if (en == null)
                 {
-                    var hr = new Rect(lx + Pad * 0.5f, y + 2f * Scale, rw, h - 4f * Scale);
-                    var hc = count < 0 ? new Color(0.62f, 0.84f, 1f) : TeamColor(team);
-                    if (type == EventType.Repaint)
-                    {
-                        var old = GUI.color;
-                        GUI.color = new Color(hc.r, hc.g, hc.b, 0.18f);
-                        ImguiTex.Draw(hr, Bar);
-                        GUI.color = hc;
-                        ImguiTex.Draw(new Rect(hr.x, hr.yMax - 2f * Scale, hr.width, 2f * Scale), Bar);
-                        GUI.color = old;
-                    }
-                    var title = count < 0 ? GetString("RoleDictionary.SummaryHits") : TeamName(team);
-                    GUI.Label(new Rect(hr.x + Pad, hr.y, hr.width - Pad * 2f, hr.height),
-                        $"<b><color=#{TownOfHostL.Platform.HtmlColor.ToRgb(hc)}>■ {title}</color></b>  <color=#8f9ab3>{Math.Abs(count)}</color>", sSmall);
+                    var name = count < 0 ? GetString("RoleDictionary.SummaryHits") : "☆" + GetString("RoleDictionary.Head." + team);
+                    Text(new Rect(0f, y * U, ListW * U, rh * U), $"{name} <size={Font(0.79f).fontSize}><color=#111111>({Math.Abs(count)})</color></size>", Font(1.05f), TeamColor(team));
                 }
                 else
                 {
-                    var r = new Rect(lx + Pad * 0.5f, y, rw, h - 4f * Scale);
-                    // 名前と、その下にひとことの説明 (押さなくても何をする役職か分かるように)
-                    var text = en.Summary.Length > 0
-                        ? $"  {en.Shown}\n  <size={Mathf.RoundToInt(Font * 0.72f)}><color=#9aa6c0>{en.Summary}</color></size>"
-                        : "  " + en.Shown;
-                    if (GUI.Button(r, text, en.Role == selected ? sRowOn : sRow)) { selected = en.Role; detailDirty = true; }
-                    if (type == EventType.Repaint)
-                    {
-                        var old = GUI.color;
-                        GUI.color = Readable(en.Color);
-                        ImguiTex.Draw(new Rect(r.x + 4f * Scale, r.y + r.height * 0.15f, 6f * Scale, r.height * 0.7f), Bar);
-                        if (SafeEnabled(en.Role))
-                        {
-                            GUI.color = new Color(0.45f, 1f, 0.6f);
-                            GUI.Label(new Rect(r.xMax - 60f * Scale, r.y, 54f * Scale, r.height), "ON", sOnChip);
-                        }
-                        GUI.color = old;
-                    }
+                    bool on = en.Role == selected;
+                    var r = new Rect(0f, (y - 0.03f + ItemH * 0.06f) * U + 0.03f * U, iw * U, ItemH * 0.88f * U);
+                    bool over = !listMoved && r.Contains(mouse) && mouse.y >= 0f && mouse.y <= h * U;
+                    Fill(r, on ? over ? new Color(0.55f, 0.72f, 0.92f) : new Color(0.62f, 0.76f, 0.92f) : over ? new Color(0.74f, 0.82f, 0.90f) : Row);
+                    int n = CountOf(en.Role);
+                    Outlined(new Rect(0.1f * U, r.y + r.height / 2f - 0.075f * U, (ListW - (n > 0 ? 0.47f : 0.27f)) * U, ItemH * U), en.Name, 1.12f, en.Color, 0.012f);
+                    if (n > 0) Text(new Rect(0f, r.y + r.height / 2f - 0.065f * U, (ListW - 0.16f) * U, ItemH * U), "x" + n, Font(0.95f, at: 2), new Color(0.07f, 0.07f, 0.07f));
+                    if (click && over) { selected = en.Role; detailDirty = true; }
                 }
-                y += h;
             }
+            y += rh;
         }
-        if ((tab == Tab.Command ? cmdShown.Count : shown.Count) == 0) GUI.Label(new Rect(lx + Pad, top + Pad, lw - Pad * 2, RowH), GetString("RoleDictionary.None"), sSmall);
-
-        var dx = lx + lw + Pad; var dw = wx + ww - Pad - dx;
-        GUI.Box(new Rect(dx, top, dw, bodyH), GUIContent.none, sPanel);
-        if (type == EventType.Repaint && (tab == Tab.Command ? SelectedCmd != null : selected != CustomRoles.NotAssigned))
-        {
-            var old = GUI.color;
-            var rc = tab == Tab.Command
-                ? (TownOfHostL.Platform.HtmlColor.TryParse("#" + SelectedCmd.AudienceColor, out var ac) ? ac : Color.white)
-                : Readable(Utils.GetRoleColor(selected));
-            GUI.color = new Color(rc.r, rc.g, rc.b, 0.9f);
-            ImguiTex.Draw(new Rect(dx + Pad * 0.5f, top + Pad, 6f * Scale, bodyH - Pad * 2f), Bar);
-            GUI.color = old;
-        }
-        var textW = dw - Pad * 4f - 16f * Scale;
-        if (detailDirty) BuildDetail(textW);
-        var maxD = Mathf.Max(0f, detailHeight - bodyH + Pad * 2f);
-        if (type == EventType.ScrollWheel && Inside(e.mousePosition, dx, top, dw, bodyH)) { detailScroll += e.delta.y * RowH; e.Use(); }
-        detailScroll = Mathf.Clamp(detailScroll, 0f, maxD);
-        if (maxD > 0f) detailScroll = GUI.VerticalScrollbar(new Rect(dx + dw - 16f * Scale, top, 16f * Scale, bodyH), detailScroll, bodyH, 0f, detailHeight + Pad * 2f);
-        GUI.BeginGroup(new Rect(dx + Pad * 2f, top + Pad, textW, bodyH - Pad * 2f));
-        GUI.Label(new Rect(0, -detailScroll, textW, detailHeight + 4f), detailContent, sDetail);
         GUI.EndGroup();
+        ScrollBar(-2.36f, top, h, content, StepRow);
     }
 
-    static void DrawCmdRows(EventType type, float lx, float top, float bodyH, float rw, float y)
+    static int CountOf(CustomRoles role)
     {
-        for (var i = 0; i < cmdRows.Count; i++)
+        try { return tab != Tab.Mine && role.IsEnable() ? role.GetCount() : 0; } catch { return 0; }
+    }
+
+    // ---- 右側 ----
+
+    static string roleName = "", roleBlurb = "", roleMeta = "", roleBody = "", leftSet = "", rightSet = "", spawn = "";
+    static Color roleColor;
+    static int setLines, setChars;
+    static float bodyScroll, setScroll;
+
+    static void BuildDetail()
+    {
+        detailDirty = false;
+        bodyScroll = setScroll = 0f;
+        var role = selected;
+        if (role == CustomRoles.NotAssigned) return;
+        bool addon = TeamOf(role) is Tab.AddOn or Tab.Ghost;
+        roleName = Plain(Utils.GetRoleName(role));
+        roleColor = Utils.GetRoleColor(role);
+        // サイトの役職辞典で直した文があれば、そちらを出す
+        roleBlurb = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : ""));
+        roleMeta = addon
+            ? string.Format(GetString("RoleDictionary.MetaAddOn"), GetString(TeamOf(role) == Tab.Ghost ? "RoleDictionary.Head.Ghost" : "RoleDictionary.AddOn"),
+                GetString(role.IsDebuffAddon() ? "RoleDictionary.Debuff" : role.IsBuffAddon() ? "RoleDictionary.Buff" : "RoleDictionary.Common"),
+                tab == Tab.Mine ? GetString("RoleDictionary.Given") : "-")
+            : string.Format(GetString("RoleDictionary.Meta"), Plain(Utils.RoleTeamText(role)), Plain(Utils.RoleCountText(role)), Plain(Utils.RoleBaseText(role)));
+
+        // 本編の役職を元にした役職 (ジャッジなど) の説明は、本編の役職名で入っている
+        var infoKey = (Translator.HasString(role + "InfoLong") ? role : role.VanillaRoleConversion()) + "InfoLong";
+        var sb = new StringBuilder(Rich(RoleDicText.Detail(role, infoKey) ?? (Translator.HasString(infoKey) ? GetString(infoKey) : GetString("RoleDictionary.NoText"))).Trim());
+        if (RoleDicText.Tips(role) is { } tips) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.Tips")).Append("</b></color> ").Append(Rich(tips).Trim());
+        try { if (PlayerStats.RoleWinLine(role) is { } win) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.WinRate")).Append("</b></color> ").Append(Rich(win)); } catch { }
+        var from = RoleFrom.GetText(role);
+        if (from.Length > 0) sb.Append('\n').Append(Rich(from));
+        if (RoleSet.PackLine(role) is { Length: > 0 } packs) sb.Append('\n').Append(Rich(packs));
+        roleBody = sb.ToString();
+
+        spawn = leftSet = rightSet = "";
+        setLines = setChars = 0;
+        try
         {
-            var h = RowHeight(i);
-            if (y < top) { y += h; continue; }
-            if (y + h > top + bodyH) break;
-            var (c, audience, count) = cmdRows[i];
-            if (c == null)
+            if (!Options.CustomRoleSpawnChances.TryGetValue(role, out var opt)) return;
+            int chance = role.GetChance(), count = role.GetCount();
+            spawn = count > 0 && chance > 0 ? $"<color=#0f7a35>{string.Format(GetString("RoleDictionary.On"), chance, count)}</color>" : $"<color=#6b727c>{GetString("RoleDictionary.Off")}</color>";
+            var set = new StringBuilder();
+            Utils.ShowChildrenSettings(opt, ref set);
+            var lines = AnyTag.Replace(set.ToString(), "").Split('\n').Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+            int half = lines.Count <= 1 ? lines.Count : (lines.Count + 1) / 2;
+            leftSet = string.Join("\n", lines.Take(half));
+            rightSet = string.Join("\n", lines.Skip(half));
+            setLines = half;
+            setChars = lines.Count == 0 ? 0 : lines.Max(l => l.Length);
+        }
+        catch (Exception e) { Logger.Warn($"{role} の設定を出せませんでした: {e.Message}", nameof(RoleDictionary)); }
+        finally { if (leftSet.Length == 0) { leftSet = GetString("RoleDictionary.NoSettings"); setLines = 1; } }
+    }
+
+    static void DrawDetail()
+    {
+        if (tab == Tab.Mine && MyRoles().Count == 0) { Text(L(DetailX, 0.8f, DetailW, 0.6f), GetString("RoleDictionary.NoInfo"), Font(1.9f, at: 1), Ink); return; }
+        if (selected == CustomRoles.NotAssigned)
+        {
+            Text(L(DetailX, 0.8f, DetailW, 0.6f), GetString(tab == Tab.Mine ? "RoleDictionary.NoAddOns" : "RoleDictionary.Pick"), Font(1.5f, at: 1), new Color(0.33f, 0.33f, 0.33f));
+            return;
+        }
+        if (detailDirty) BuildDetail();
+        bool addon = TeamOf(selected) is Tab.AddOn;
+        float d = tab == Tab.Mine ? -0.28f : 0f; // 上に「役職・属性」のボタンがある分だけ下げる
+        Outlined(L(DetailX, 1.86f + d, 4.05f, 0.45f), roleName, 2.4f, Bright(roleColor), 0.015f);
+        var blurb = Font(1.25f);
+        float need = type == EventType.Repaint ? ImguiCompat.CalcSize(blurb, new GUIContent(roleBlurb)).x : 0f;
+        if (need > 4.05f * U) blurb = Font(Mathf.Max(0.8f, 1.25f * 4.05f * U / need));
+        Text(L(DetailX, 1.45f + d, 4.1f, 0.35f), roleBlurb, blurb, Ink);
+        Fill(C(2.35f, 1.62f + d, 0.24f, 0.62f), roleColor);
+        Text(L(2.55f, 1.90f + d, 1.6f, 0.9f), roleMeta, Font(1.05f, false), Ink);
+        float rule = 1.12f + d;
+        Fill(C(0.98f, rule, DetailW, 0.025f), Rule);
+
+        // 使い方の動く絵。ON の時は、説明の上に舞台が入る
+        var view = RoleAnimView.Now;
+        float head = rule - 0.14f, setRule = -0.91f;
+        if (view != null)
+        {
+            if (view.Role != selected) view.Show(selected);
+            float h = rule - 0.08f + 0.68f, w = Mathf.Min(h * RoleAnimView.Aspect, DetailW - 0.68f);
+            h = w / RoleAnimView.Aspect;
+            var r = L(DetailX, rule - 0.08f, w, h);
+            float b = 0.02f * U;
+            Fill(new Rect(r.x - b, r.y - b, r.width + b * 2f, r.height + b * 2f), Line);
+            if (type == EventType.Repaint) view.Draw(r);
+            if (Hit(r)) view.Paused = !view.Paused;
+            float bx = DetailX + w + 0.08f, bw = DetailX + DetailW - bx, bh = (h - 0.12f) / 3f, by = rule - 0.08f;
+            if (PaperButton(L(bx, by, bw, bh), "|◀", 1.3f, Blue, true)) view.Skip(-1);
+            if (PaperButton(L(bx, by - bh - 0.06f, bw, bh), view.Paused ? "▶" : "II", 1.3f, Green, true)) view.Paused = !view.Paused;
+            if (PaperButton(L(bx, by - (bh + 0.06f) * 2f, bw, bh), "▶|", 1.3f, Blue, true)) view.Skip(1);
+            head = rule - 0.08f - h - 0.10f;
+            setRule = -1.72f;
+        }
+
+        // 説明
+        Text(L(DetailX, head, 2f, 0.3f), GetString(addon ? "RoleDictionary.AddOnDetail" : "RoleDictionary.RoleDetail"), Font(1.45f), Ink);
+        DrawActions(head);
+        if (!open) return;
+        Pane(L(DetailX, head - 0.29f, DetailW, head - 0.29f - setRule - 0.03f), ref bodyScroll, (w, h) =>
+        {
+            // 入らない時は、読める大きさまで字を小さくする。それでも入らなければ送って読む
+            var c = new GUIContent(roleBody);
+            for (float s = 1.22f; ; s -= 0.06f)
             {
-                var hr = new Rect(lx + Pad * 0.5f, y + 2f * Scale, rw, h - 4f * Scale);
-                var first = cmds?.FirstOrDefault(x => x.Audience == audience);
-                var hex = first?.AudienceColor ?? "ffffff";
-                var hc = TownOfHostL.Platform.HtmlColor.TryParse("#" + hex, out var parsed) ? parsed : Color.white;
-                if (type == EventType.Repaint)
-                {
-                    var old = GUI.color;
-                    GUI.color = new Color(hc.r, hc.g, hc.b, 0.18f);
-                    ImguiTex.Draw(hr, Bar);
-                    GUI.color = hc;
-                    ImguiTex.Draw(new Rect(hr.x, hr.yMax - 2f * Scale, hr.width, 2f * Scale), Bar);
-                    GUI.color = old;
-                }
-                GUI.Label(new Rect(hr.x + Pad, hr.y, hr.width - Pad * 2f, hr.height),
-                    $"<b><color=#{hex}>★ {Plain(first?.AudienceName ?? "")}</color></b>  <color=#8f9ab3>{count}</color>", sSmall);
+                var f = Font(s, false, true);
+                float th = f.CalcHeight(c, w);
+                if (th <= h || s <= 1.0f) return (f, th);
             }
-            else
+        }, roleBody);
+
+        // 設定
+        Fill(C(0.98f, setRule, DetailW, 0.025f), Rule);
+        Text(L(DetailX, setRule - 0.07f, 2f, 0.3f), GetString("RoleDictionary.Settings"), Font(1.45f), Ink);
+        Text(L(DetailX + 1f, setRule - 0.10f, DetailW - 1f, 0.3f), spawn, Font(1.1f), Color.white);
+        float size = Mathf.Clamp(1.08f * Mathf.Min(1f, Mathf.Min(7f / Mathf.Max(setLines, 7), 26f / Mathf.Max(setChars, 26))), 0.85f, 1.08f);
+        bool two = rightSet.Length > 0;
+        float top = setRule - 0.35f, sh2 = top + PanelH / 2f - 0.10f, cw = two ? (DetailW - 0.22f) / 2f : DetailW;
+        var style = Font(size, false);
+        float need2 = 0f;
+        if (type is EventType.Repaint or EventType.ScrollWheel) need2 = style.CalcHeight(new GUIContent(leftSet), 9999f);
+        var area = L(DetailX, top, DetailW - (setRule < -1f ? 0.5f : 0f), sh2);
+        Wheel(area, need2, ref setScroll);
+        GUI.BeginGroup(area);
+        Text(new Rect(0f, -setScroll, cw * U, need2 + 4f), leftSet, style, Ink);
+        if (two) { Fill(new Rect(cw * U + 0.1f * U, 0f, Mathf.Max(1f, 0.012f * U), area.height), new Color(0.55f, 0.55f, 0.55f, 0.55f)); Text(new Rect((cw + 0.22f) * U, -setScroll, cw * U, need2 + 4f), rightSet, style, Ink); }
+        GUI.EndGroup();
+        More(area, need2, setScroll);
+    }
+
+    static void Wheel(Rect r, float content, ref float at)
+    {
+        float max = Mathf.Max(0f, content - r.height);
+        if (type == EventType.ScrollWheel && r.Contains(ev.mousePosition)) { at = Mathf.Clamp(at + Mathf.Sign(ev.delta.y) * 0.28f * U, 0f, max); ev.Use(); }
+    }
+
+    // 続きがある時だけ、右端に細い棒を出す
+    static void More(Rect r, float content, float at)
+    {
+        if (type != EventType.Repaint || content <= r.height + 1f) return;
+        float w = 0.035f * U, h = r.height * r.height / content;
+        Fill(new Rect(r.xMax - w, r.y, w, r.height), new Color(0.84f, 0.86f, 0.87f));
+        Fill(new Rect(r.xMax - w, r.y + at / (content - r.height) * (r.height - h), w, h), new Color(0.5f, 0.6f, 0.9f));
+    }
+
+    static void Pane(Rect r, ref float at, Func<float, float, (GUIStyle, float)> measure, string text)
+    {
+        if (type is not (EventType.Repaint or EventType.ScrollWheel)) return;
+        var (style, h) = measure(r.width - 0.06f * U, r.height);
+        Wheel(r, h, ref at);
+        GUI.BeginGroup(r);
+        Text(new Rect(0f, -at, r.width - 0.06f * U, h + 4f), text, style, Ink);
+        GUI.EndGroup();
+        More(r, h, at);
+    }
+
+    // 説明の見出しの右に並べるボタン
+    static void DrawActions(float head)
+    {
+        float x = DetailX + DetailW;
+        bool Act(string text, Color accent, bool on = true)
+        {
+            const float w = 1.06f;
+            x -= w;
+            return PaperButton(L(x + 0.03f, head + 0.03f, w - 0.03f, 0.29f), text, 0.95f, accent, on);
+        }
+        if (!RoleAnimView.On) { if (Act(GetString("RoleAnim.OffLabel"), new Color(0.6f, 0.6f, 0.6f), false)) RoleAnimView.On = true; }
+        else if (RoleAnimView.Installed) { if (Act(GetString("RoleAnim.OnLabel"), Green)) { RoleAnimView.On = false; RoleAnimView.Close(); } }
+        else if (PackShop.Busy) Act(PackShop.Status, Blue, false);
+        else if (!GameStates.IsInGame && Act(GetString("RoleAnim.Get"), Blue)) PackShop.Install(Packs.Anim);
+        // 全員へ送れるのはホストだけ (/h r 役職名 と同じ。ロビーでも試合中でも)
+        if (RoleShare.CanAll)
+        {
+            bool sent = Time.realtimeSinceStartup - shownAt < 2.5f;
+            if (Act(GetString(sent ? "RoleDictionary.Shown" : "RoleDictionary.ShowAll"), sent ? Green : Red) && RoleShare.ToAll(selected)) shownAt = Time.realtimeSinceStartup;
+        }
+        // 選んだ役職の説明を、自分のチャットにだけ出す
+        if (InRoom && Act(GetString("RoleDictionary.PostToMe"), Blue)) PostRoleInfo(selected);
+        if (FreePlayRole.Available && Act(GetString("RoleDictionary.PlayAs"), new Color(0.45f, 0.82f, 0.50f)))
+        {
+            var role = selected;
+            SetOpen(false);
+            FreePlayRole.Become(role);
+        }
+    }
+
+    // ---- コマンド説明 ----
+
+    static List<(string text, float h)> cmdText;
+    const float CmdTop = 1.33f, CmdH = ContentH - 0.22f, ContentH = 4.2f, CmdSize = 1.35f;
+
+    static void DrawCommands()
+    {
+        Text(L(DetailX, 1.86f, DetailW, 0.45f), GetString("RoleDictionary.TabCommand"), Font(2.0f), Ink);
+        Fill(C(DetailX + DetailW * 0.5f, 1.55f, DetailW, 0.025f), Rule);
+        var style = Font(CmdSize, false, true);
+        const float w = DetailW - 0.35f;
+        if (cmdText == null)
+        {
+            if (type != EventType.Repaint) return;
+            cmdText = new();
+            var q = (search ?? "").Trim();
+            int audience = -1;
+            void Line(string s) => cmdText.Add((s, style.CalcHeight(new GUIContent(s), w * U) / U + 0.03f));
+            foreach (var c in cmds ??= ChatCommandTable.ForDictionary())
             {
-                var r = new Rect(lx + Pad * 0.5f, y, rw, h - 4f * Scale);
-                var help = Plain(c.Help);
-                if (help.Length > 34) help = help[..33] + "…";
-                var small = Mathf.RoundToInt(Font * 0.72f);
-                var name = $"<color=#7fdcff>{c.Name}</color>" + (c.Aliases.Length > 0 ? $" <size={small}><color=#8f9ab3>{string.Join(" ", c.Aliases)}</color></size>" : "");
-                var text = help.Length > 0
-                    ? $"  {name}\n  <size={small}><color=#9aa6c0>{help}</color></size>"
-                    : "  " + name;
-                if (GUI.Button(r, text, c.Name == selectedCmd ? sRowOn : sRow)) { selectedCmd = c.Name; detailDirty = true; }
-                if (type == EventType.Repaint && TownOfHostL.Platform.HtmlColor.TryParse("#" + c.CategoryColor, out var cc))
+                if (q.Length > 0 && c.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && !c.Aliases.Any(a => a.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0)
+                    && Plain(c.Help).IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (c.Audience != audience)
                 {
-                    var old = GUI.color;
-                    GUI.color = cc;
-                    ImguiTex.Draw(new Rect(r.x + 4f * Scale, r.y + r.height * 0.15f, 6f * Scale, r.height * 0.7f), Bar);
-                    GUI.color = old;
+                    audience = c.Audience;
+                    Line($"<b><color=#{Lighten(c.AudienceColor)}>☆ {Plain(c.AudienceName)}</color></b>");
                 }
+                var usage = c.Usage.Length > 0 ? " " + Plain(c.Usage) : "";
+                var alias = c.Aliases.Length > 0 ? $"  <color=#6b727c>{string.Join(" ", c.Aliases)}</color>" : "";
+                Line($"<b><color=#0d5f93>{c.Name}</color>{usage}</b>{alias}" + (c.Help.Length > 0 ? "\n" + Rich(c.Help).Trim() : ""));
             }
+            if (cmdText.Count == 0) Line(GetString("RoleDictionary.None"));
+        }
+        float content = 0f;
+        foreach (var (_, h) in cmdText) content += h;
+        maxScroll = Mathf.Max(0f, content - CmdH);
+        var area = L(DetailX + 0.05f, CmdTop, w, CmdH);
+        if (type == EventType.ScrollWheel && area.Contains(ev.mousePosition)) { StepCommand(ev.delta.y > 0f ? 1 : -1); ev.Use(); }
+        Smooth();
+        GUI.BeginGroup(area);
+        float y = -scrollShown;
+        foreach (var (text, h) in cmdText)
+        {
+            if (y + h > 0f && y < CmdH) Text(new Rect(0f, y * U, w * U, h * U + 4f), text, style, Ink);
             y += h;
         }
+        GUI.EndGroup();
+        ScrollBar(DetailX + DetailW - 0.15f, CmdTop - 0.1f, CmdH - 0.35f, content, StepCommand);
     }
 
-    static bool Inside(Vector2 p, float x, float y, float w, float h) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
-
-    static void BuildStyles()
+    static void StepCommand(int dir)
     {
-        scale = Scale;
-        var k = Mathf.Max(0.5f, scale);
-        var r = Mathf.RoundToInt(10f * k) * 2;
-        var br = Mathf.RoundToInt(6f * k) * 2;
-        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) } }.Border(r);
-        sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.09f, 0.11f, 0.21f, 1f), br) } }.Border(br);
-        sTitle = Text(Font + 6, FontStyle.Bold, TextAnchor.MiddleLeft, new Color(0.45f, 0.92f, 1f));
-        sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(0.75f, 0.8f, 0.9f));
-        sDetail = Text(Font + 1, FontStyle.Normal, TextAnchor.UpperLeft, new Color(0.93f, 0.95f, 1f));
-        sOnChip = Text(Mathf.Max(10, Font - 6), FontStyle.Bold, TextAnchor.MiddleRight, Color.white);
-        sDetail.wordWrap = true;
-        sRow = Btn(new Color(0, 0, 0, 0), new Color(0.2f, 0.26f, 0.45f), br, TextAnchor.MiddleLeft);
-        sRowOn = Btn(new Color(0.18f, 0.30f, 0.55f), new Color(0.24f, 0.38f, 0.66f), br, TextAnchor.MiddleLeft);
-        sTab = Btn(new Color(0.12f, 0.15f, 0.28f), new Color(0.2f, 0.26f, 0.45f), br, TextAnchor.MiddleCenter);
-        sTabOn = Btn(new Color(0.20f, 0.33f, 0.58f), new Color(0.26f, 0.40f, 0.68f), br, TextAnchor.MiddleCenter);
-        sClose = Btn(new Color(0.38f, 0.08f, 0.08f), new Color(0.6f, 0.12f, 0.12f), br, TextAnchor.MiddleCenter);
-        sField = new GUIStyle
+        if (cmdText == null) return;
+        float y = 0f, next = dir > 0 ? maxScroll : 0f;
+        foreach (var (_, h) in cmdText)
         {
-            fontSize = Font - 2,
-            alignment = TextAnchor.MiddleLeft,
-            normal = { background = HostPanel.RoundTex(new Color(0.02f, 0.03f, 0.07f), br), textColor = Color.white },
-            focused = { background = HostPanel.RoundTex(new Color(0.04f, 0.06f, 0.14f), br), textColor = Color.white },
-        }.Border(br).Padding(Mathf.Max(4, br / 2)).Clip().Rich();
-        sFieldOn = new GUIStyle(sField) { normal = { background = HostPanel.RoundTex(new Color(0.06f, 0.10f, 0.22f), br), textColor = Color.white } };
-        detailDirty = true;
+            if (dir > 0 && y > scroll + 0.001f) { next = y; break; }
+            if (dir < 0 && y < scroll - 0.001f) next = y;
+            if (dir < 0 && y >= scroll - 0.001f) break;
+            y += h;
+        }
+        scroll = Mathf.Clamp(next, 0f, maxScroll);
     }
-
-    static GUIStyle Text(int size, FontStyle fs, TextAnchor anchor, Color color)
-        => new GUIStyle { fontSize = size, fontStyle = fs, alignment = anchor, normal = { textColor = color } }.Rich();
-
-    static GUIStyle Btn(Color normal, Color hover, int r, TextAnchor anchor) => new GUIStyle()
-    {
-        fontSize = Font - 1,
-        fontStyle = FontStyle.Bold,
-        alignment = anchor,
-        normal = { background = HostPanel.RoundTex(normal, r), textColor = Color.white },
-        hover = { background = HostPanel.RoundTex(hover, r), textColor = Color.white },
-        active = { background = HostPanel.RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, Mathf.Max(normal.a, 0.5f)), r), textColor = Color.white },
-    }.Rich().Clip().Border(r).Padding(Mathf.Max(4, r / 2));
 }

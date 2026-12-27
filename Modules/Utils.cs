@@ -264,8 +264,8 @@ public static partial class Utils
     {
         return GetString("DeathReason." + Enum.GetName(typeof(CustomDeathReason), status));
     }
-    public static Color GetRoleColor(CustomRoles role) => TownOfHostL.Core.RoleCatalog.Get(role).Color;
-    public static string GetRoleColorCode(CustomRoles role) => TownOfHostL.Core.RoleCatalog.Get(role).ColorCode;
+    public static Color GetRoleColor(CustomRoles role) => Addons.TryColor(role, out var c, out _) ? c : TownOfHostL.Core.RoleCatalog.Get(role).Color;
+    public static string GetRoleColorCode(CustomRoles role) => Addons.TryColor(role, out _, out var code) ? code : TownOfHostL.Core.RoleCatalog.Get(role).ColorCode;
     public static string GetVitalText(byte playerId, bool RealKillerColor = false)
     {
         var state = PlayerState.GetByPlayerId(playerId);
@@ -434,11 +434,18 @@ public static partial class Utils
     {
         if (!GameStates.IsInGame) return;
         // /h r (役職辞典) と同じ形で出す: 大きな役職名 → イントロ → 陣営・置き換え役職・判定 → From → 説明 (1 文 1 行) → 設定
-        // 他の役職として見せる役職は、名前・色・設定の一覧をその役職で出す。長い説明は正体を書いているので、短い説明を出す
+        // 他の役職として見せる役職は、名前・色・説明・設定の一覧をその役職で出す
         var displayedRole = player.GetRoleClass()?.DisplayedRole;
         var myRole = displayedRole ?? player.GetCustomRole();
-        var roleInfoLong = player.GetRoleInfo(displayedRole == null);
-        var intro = displayedRole == null ? player.GetRoleInfo(false) : null;
+        var roleInfoLong = player.GetRoleInfo(true);
+        var intro = player.GetRoleInfo(false);
+        // 役職を忘れている人には、陣営だけを答える
+        if (player.IsAlive() && TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.Has(player))
+        {
+            var (team, teamColor) = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.TeamName(player);
+            SendMessage(ColorString(teamColor, team), PlayerId, ColorString(teamColor, GetString("RoleInfoTitle")));
+            return;
+        }
         var roleName = player.GetRoleClass()?.GetRoleKey(true) ?? myRole.ToString();
         var title = ColorString(GetRoleColor(myRole), GetString("RoleInfoTitle"));
         SendRoleCard(myRole, GetString(roleName), intro, roleInfoLong, PlayerId, !myRole.IsDontShowOptionRole(), title);
@@ -452,7 +459,7 @@ public static partial class Utils
             var shown = standsFor != CustomRoles.NotAssigned ? standsFor : subRole;
             var key = shown.ToString();
             SendRoleCard(shown, GetString(key), Translator.HasString(key + "Info") ? GetString(key + "Info") : null,
-                GetString($"{key}InfoLong"), PlayerId, false);
+                GetString($"{key}InfoLong"), PlayerId, false, ColorString(GetRoleColor(shown), GetString("AddonInfoTitle")));
         }
     }
 
@@ -465,6 +472,13 @@ public static partial class Utils
         infoLong ??= "";
         foreach (var tail in new[] { FromLine(role), FromLine(role.VanillaRoleConversion()) })
             if (tail.Length > 0 && infoLong.EndsWith(tail)) infoLong = infoLong[..^tail.Length];
+        if (MessageStyle.Now != null)
+        {
+            var settings = new StringBuilder();
+            if (withSettings && Options.CustomRoleSpawnChances.TryGetValue(role, out var chance)) ShowChildrenSettings(chance, ref settings);
+            MessageStyle.Now.SendRoleCard(role, name, intro, StripTeamPrefix(infoLong), settings.ToString(), PlayerId, title);
+            return;
+        }
         var color = GetRoleColor(role).ToReadableColor();
         string formatTag = "<size=75%><line-height=2.1pic>";
 
@@ -479,6 +493,7 @@ public static partial class Utils
         sb0.Append(RoleTeamText(role)).Append("<pos=34%>").Append(RoleBaseText(role)).Append("<pos=68%>").Append(RoleCountText(role)).Append('\n');
         var from = Roles.Core.RoleFrom.GetText(role);
         if (!string.IsNullOrEmpty(from)) sb0.Append(from).Append('\n');
+        if (RoleSet.PackLine(role) is { Length: > 0 } packs) sb0.Append(packs).Append('\n');
         var detail = SplitSentences(StripTeamPrefix(infoLong));
         if (detail.Length > 0)
             sb0.Append("<#7fdcff>■ ").Append(GetString("RoleDictionary.Description")).Append("</color>\n").Append(detail);
@@ -530,7 +545,8 @@ public static partial class Utils
     {
         var from = TownOfHostL.Roles.Core.RoleFrom.GetText(role);
         // 役職のレアリティ (試合の後のアンケートの集計・Modules/RoleRarity)
-        return (from.Length == 0 ? "" : "\n" + from) + TownOfHostL.Modules.RoleRarity.Line(role);
+        var packs = RoleSet.PackLine(role);
+        return (from.Length == 0 ? "" : "\n" + from) + (packs.Length == 0 ? "" : "\n" + packs) + TownOfHostL.Modules.RoleRarity.Line(role);
     }
 
     public static string GetRoleInfoLongWithColor(CustomRoles role)
@@ -590,7 +606,7 @@ public static partial class Utils
     }
 
     // 本編のどの役職として動くか (置き換え役職)。属性には無いので「-」
-    static string RoleBaseText(CustomRoles role)
+    internal static string RoleBaseText(CustomRoles role)
     {
         if (role.IsAddOn() || role.IsOtherAddOn()) return "-";
         var rt = role.GetRoleTypes();
@@ -600,7 +616,7 @@ public static partial class Utils
         return $"<#{col}>{name}</color>";
     }
 
-    static string RoleCountText(CustomRoles role)
+    internal static string RoleCountText(CustomRoles role)
     {
         var info = role.GetRoleInfo();
         if (info == null) return "-";
@@ -871,10 +887,10 @@ public static partial class Utils
             }
             var tab = RoleOrder.TabOf(role);
             if (only != null && tab != only) continue;
-            if (tab is TabGroup t && tab != lastTab) sb.Append("<size=85%>").Append(RoleOrder.Header(t)).Append("</size>\n");
+            if (tab is TabGroup t && tab != lastTab) sb.Append("<size=85%>").Append(MessageStyle.Now != null ? MessageStyle.Now.Header(t) : RoleOrder.Header(t)).Append("</size>\n");
             lastTab = tab;
 
-            sb.Append("<size=85%>").Append($"<u><b>{GetRoleName(role)}</b></u>".Color(GetRoleColor(role).ToReadableColor()))
+            sb.Append("<size=85%>").Append(MessageStyle.Now != null ? MessageStyle.Now.RoleName(role) : $"<u><b>{GetRoleName(role)}</b></u>".Color(GetRoleColor(role).ToReadableColor()))
                 .Append(' ').Append(RoleChanceCount(role, roleAssignRandomMode)).Append("</size>");
             int head = sb.Length;
             ShowChildrenSettings(Options.CustomRoleSpawnChances[role], ref sb);
@@ -944,6 +960,15 @@ public static partial class Utils
             {
                 blocks.Add(sb.ToString());
                 sb.Clear();
+            }
+            if (MessageStyle.Now != null)
+            {
+                foreach (var group in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Concat(CustomRolesHelper.AllAddOnRoles)).Where(r => r.IsEnable() && !r.IsVanilla()).GroupBy(RoleOrder.TabOf))
+                    // 1 区分が 1 通に入らない時に切れる所を作るため、8 つずつに分けて渡す
+                    foreach (var (part, i) in group.Chunk(8).Select((part, i) => (part, i)))
+                        blocks.Add((i == 0 && group.Key is TabGroup g ? MessageStyle.Now.Header(g) + "\n" : "") + MessageStyle.Now.RoleRows(part));
+                SendBlocks(blocks, $"【{GetString("Roles")}】".Color(Color.yellow), PlayerId, "<size=70%>");
+                return;
             }
             TabGroup? lastTab = null;
             bool first = true;
@@ -1060,6 +1085,7 @@ public static partial class Utils
             SendMessageAutoSplit(GetString("CantUse.lastresult"), true, sendTo: PlayerId);
             return;
         }
+        if (MessageStyle.Now != null) { MessageStyle.Now.SendLastResult(PlayerId); return; }
         var sb = new StringBuilder();
         var winnerColor = ((CustomRoles)CustomWinnerHolder.WinnerTeam).GetRoleInfo()?.RoleColor ?? Palette.DisabledGrey;
 
@@ -1202,7 +1228,7 @@ public static partial class Utils
                 replyRest[to] = held;
                 Logger.Info($"宛先 {to} への返事が {MaxMessagesPerReply} 通を超えたので、残り {held.Count} 通を /more まで取っておきます", "SendMessage");
                 // 返事の 60 通の後ろに並べる (送信待ちの上限で落ちないよう、数えずに足す)
-                Main.MessagesToSend.Add((string.Format(GetString("Reply.More"), held.Count), to, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", false));
+                Main.MessagesToSend.Add((string.Format(GetString("Reply.More"), held.Count), to, MessageStyle.DefaultTitle, false));
             }
             replyHeld.Clear();
         }
@@ -1327,7 +1353,7 @@ public static partial class Utils
     public static void SendRawChat(string text, byte sendTo = byte.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        EnqueueMessage((text, sendTo, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", false));
+        EnqueueMessage((text, sendTo, MessageStyle.DefaultTitle, false));
     }
     // 1 通の字数の上限。色などのタグは数えない (数えると 1 行ごとのタグで 4〜5 行しか入らず、/n が 40 通を超えて切れた)。
     // 送れる量そのものはバイト数 (ChatSenderName.BodyBudget) で別に見る
@@ -1339,6 +1365,10 @@ public static partial class Utils
     private static bool FitsOneMessage(string fullText, int maxBytes)
         => VisibleLength(fullText) <= MAX_LENGTH && fullText.Split('\n').Length <= MAX_LINES
             && Encoding.UTF8.GetByteCount(fullText) <= maxBytes;
+
+    /// <summary>見出しを付けたこの文が、分けずに 1 通で送れるか</summary>
+    public static bool FitsWith(string title, string text)
+        => FitsOneMessage($"{FORMAT_TAG_START}{title}\n{KeepTallLinesApart(text)}", TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender()));
 
     /// <summary>
     /// まとまり (区分の見出しと役職の行など) を、1 通に入る分ずつ詰めて送る。まとまりの途中では割らない
@@ -1386,7 +1416,7 @@ public static partial class Utils
 
         int MAX_LINE_BYTES = TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender());
 
-        string titleText = (title == "") ? $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>" : title;
+        string titleText = (title == "") ? MessageStyle.DefaultTitle : title;
         // 見出しが長いと、本文を分けても 1 通の大きさを超えて切断の元になる
         if (Encoding.UTF8.GetByteCount(titleText) > MAX_LINE_BYTES / 2)
             titleText = SplitLineByBytes(titleText.RemoveHtmlTags(), MAX_LINE_BYTES / 2)[0];
@@ -1791,6 +1821,8 @@ public static partial class Utils
             string t = "";
             //trueRoleNameでColor上書きあればそれにする
             seer.GetRoleClass()?.ApplyShownMainRole(ref SelfNameColor, ref t);//colorのみ
+            if (TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Amnesia.TryGetSelfColor(seer, out var teamColor)) SelfNameColor = teamColor;
+            SeerRealName = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Jumbo.Enlarge(seer, SeerRealName, isForMeeting);
 
             if (Options.IsSyncColorMode && Options.SCM_NothingMeetingNameColor.GetBool() && isForMeeting && seer.IsAlive() &&
                 !seer.Is(CustomRoleTypes.Impostor) &&
@@ -1818,6 +1850,12 @@ public static partial class Utils
             string plateText = isForMeeting ? TownOfHostL.Modules.DeviceTimer.MeetingPlateText(seer) : "";
             var plateTarget = plateText != "" ? TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer) : null;
             if (plateTarget != null && TownOfHostL.Core.NativeObject.Same(plateTarget, seer)) SelfName.Append("\r\n").Append(plateText);
+
+            if (PortedRole.TemporaryName(seer, seer, isForMeeting, SeerRealName, out var selfAlone) is { } selfTemporary)
+            {
+                if (selfAlone) SelfName.Clear().Append(selfTemporary);
+                else SelfName.Replace(SeerRealName, selfTemporary);
+            }
 
             var topPlate = isForMeeting ? MeetingDisplayText.TopPlate() : null;
             string name = SelfName.ToString();
@@ -1878,12 +1916,15 @@ public static partial class Utils
                             TargetPlayerName = PlayerIdTag.Tag(shownId) + TargetPlayerName;
                         }
 
+                        TargetPlayerName = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Jumbo.Enlarge(target, TargetPlayerName, isForMeeting);
+
                         string TargetDeathReason = TownOfHostL.Core.NameParts.DeathReason(seer, target);
 
                         if (hideSeenNames || (!isForMeeting && TownOfHostL.Modules.Net.SeerCamouflage.IsActive(seer.PlayerId)))
                             TargetPlayerName = $"<size=0%>{TargetPlayerName}</size>";
 
-                        string TargetName = $"{TargetRoleText}{TargetPlayerName}{TargetDeathReason}{TargetMark}{TargetSuffix}";
+                        var temporary = PortedRole.TemporaryName(seer, target, isForMeeting, TargetPlayerName, out var alone);
+                        string TargetName = alone && temporary != null ? temporary : $"{TargetRoleText}{temporary ?? TargetPlayerName}{TargetDeathReason}{TargetMark}{TargetSuffix}";
                         if (isPlateTarget) TargetName += "\r\n" + plateText;
 
                         if (isTopPlate) TargetName = MeetingDisplayText.AddTo(TargetName);
@@ -1935,6 +1976,8 @@ public static partial class Utils
             Roles.Madmate.MadContractor.AfterMeeting();
             try { Roles.Madmate.MadMagic.AfterMeeting(endOfDay); }
             catch (Exception ex) { Logger.Exception(ex, "MadMagic.AfterMeeting"); }
+            TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.AfterMeeting(endOfDay);
+            _ = new LateTask(() => AddonRules.Fire("round", null), 1.5f, "AddonRules.Round");
         }
         foreach (var pc in Main.AllAlivePlayerControls)
         {
@@ -1948,6 +1991,7 @@ public static partial class Utils
         ChainShifterAddon.AfterMeetingTasks();
         TownOfHostL.Roles.AddOns.Common.Mistletoe.AfterMeetingTasks();
         VentEnterTask.AfterMeetingTasks();
+        PortedRole.RefreshColors();
 
         if (Options.AirShipVariableElectrical.GetBool())
             AirShipElectricalDoors.Initialize();
@@ -1988,6 +2032,7 @@ public static partial class Utils
             Main.AliveImpostorCount = AliveImpostorCount;
             LastImpostor.SetSubRole();
         }
+        TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.OnAliveChanged();
 
         if (sendLog)
         {

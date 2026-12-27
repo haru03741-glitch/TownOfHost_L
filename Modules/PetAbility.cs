@@ -66,6 +66,7 @@ public static class PetAbility
 
         if (FirstTurnMeeting.BeforeFirstMeeting) return;
 
+        AddonRules.Fire("pet", pc);
         if (pc.GetRoleClass() is not IUsePetButton user || !user.UsesPet || !pc.IsAlive()) return;
         Logger.Info($"{data.PlayerName} がペットの能力を使った", "PetAbility");
         if (TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(pc, "ペットの能力")) return;

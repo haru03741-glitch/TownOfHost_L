@@ -23,6 +23,7 @@ public static class DoorsSystemTypeUpdateSystemPatch
         {
             return false;
         }
+        if (AmongUsClient.Instance.AmHost && TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Opener.Has(player)) OpenWholeRoom(amount);
         return true;
     }
 

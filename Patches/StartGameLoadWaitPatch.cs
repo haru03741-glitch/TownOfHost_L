@@ -66,7 +66,7 @@ static class StartGameLoadWaitPatch
                 loggedCutoff = false;
                 firstReadyAt = default;
                 sawWaitStep = false;
-                Logger.Info("客の読み込み待ちを開始", "StartGameLoadWait");
+                Logger.Info("プレイヤーの読み込み待ちを開始", "StartGameLoadWait");
             }
 
             var now = Il2CppSystem.DateTime.Now;
@@ -91,7 +91,7 @@ static class StartGameLoadWaitPatch
                 cutoffReason = $"開始から {ServerDeadlineSeconds} 秒";
             else if (firstReadyAt != default
                 && (nowManaged - firstReadyAt).TotalSeconds >= (largeMap ? ClientWaitSecondsLargeMap : ClientWaitSeconds) - ClientMarginSeconds)
-                cutoffReason = "読み込みの済んだ客が抜ける前";
+                cutoffReason = "読み込みの済んだプレイヤーが抜ける前";
 
             if (!loggedOverVanilla && elapsed >= vanillaLimit && cutoffReason == null)
             {

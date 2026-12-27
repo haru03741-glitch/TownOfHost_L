@@ -32,7 +32,7 @@ internal static class Log
 }
 
 [InterpolatedStringHandler]
-internal ref struct LogText
+public ref struct LogText
 {
     private DefaultInterpolatedStringHandler inner;
     public bool Enabled { get; }

@@ -33,6 +33,7 @@ class CheckProtectPatch
         Logger.Info("CheckProtect発生: " + __instance.GetNameWithRole() + "=>" + target.GetNameWithRole(), "CheckProtect");
         // 一時的に幽霊になっている人 (役職は守護天使) は守護できない
         if (TempGhost.IsGhost(__instance)) return false;
+        if (GhostAbility.TryUse(__instance, target)) return false;
         // 本人の画面だけインポスターのクルー・マッドメイト (シェリフ系など) は、死んだ後に守護できない
         var role = __instance.GetCustomRole();
         if (role.GetRoleInfo()?.IsDesyncImpostor == true && (role.IsCrewmate() || role.IsMadmate()))
@@ -466,6 +467,7 @@ class ShapeshiftPatch
         {
             _ = new LateTask(() =>
             {
+                PortedRole.RefreshColors();
                 Utils.NotifyRoles(NoCache: true);
             },
             1.2f, "ShapeShiftNotify");
@@ -681,7 +683,7 @@ public static class PhantomRoleUseAbilityPatch
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
 [PatchBundle(PatchBundles.Standard)]
-partial class ReportDeadBodyPatch
+public partial class ReportDeadBodyPatch
 {
     public static NetworkedPlayerInfo reporter;
     public static NetworkedPlayerInfo ReportTarget;
@@ -733,7 +735,7 @@ partial class ReportDeadBodyPatch
             Logger.Info("DisableButton InMushroomMixup", "ReportDeadBody");
             return false;
         }
-        if (target != null ? TownOfHostL.Core.PlayerTraits.CannotReport(reporter.Object, target.Object) : TownOfHostL.Core.PlayerTraits.CannotPressButton(reporter.Object))
+        if (target != null ? TownOfHostL.Core.PlayerTraits.CannotReport(reporter.Object, target.Object) || TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Transparent.Hides(reporter.Object, target) : TownOfHostL.Core.PlayerTraits.CannotPressButton(reporter.Object))
         {
             // 印を外す 5 秒後には static の reporter が次の通報者に替わっているので、今の通報者を写して使う
             var marked = reporter;
@@ -756,7 +758,7 @@ partial class ReportDeadBodyPatch
             {
                 DontReportMarkList.Remove(marked.PlayerId);
                 Utils.NotifyRoles(SpecifySeer: marked.Object);
-            }, 5f, "Scavenger DontReportMark Remove");
+            }, 5f, "CannotReportBody Mark Remove");
             return false;
         }
 
@@ -864,6 +866,7 @@ partial class ReportDeadBodyPatch
         }
 
         HamoFall.OnReportDeadBody();
+        TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.OnReport(__instance, target);
         MushroomMixupDeterioratePatch.RestorName();
 
         // 通報の時に起こす役職のキル (吸血鬼の噛んだ相手など) は、会議の呼び出し直後の止めを通す
@@ -889,6 +892,7 @@ partial class ReportDeadBodyPatch
         Step(AbilityCooldownClock.ClearAll, "AbilityCooldownClock.ClearAll");
         // キルフラッシュの青い四角を、会議の名前を送る前に外す (会議の札に残らないように)
         Step(SeerFlash.ClearAll, "SeerFlash.ClearAll");
+        Step(RandomSpawn.Plan, "ReportDeadBody.PlanSpawn");
         Step(() => Utils.NotifyRoles(isForMeeting: true, NoCache: true), "ReportDeadBody.NotifyRoles");
         Step(Utils.SyncAllSettings, "ReportDeadBody.SyncAllSettings");
     }
@@ -967,6 +971,7 @@ class CoEnterVentPatch
 
     public static void OnEnterVent(PlayerPhysics physics, int id)
     {
+        if (physics && physics.myPlayer) AddonRules.Fire("vent", physics.myPlayer, vent: id);
         var user = physics.myPlayer;
         if (user == null) return;
         RoleHooks.NowVentId[user.PlayerId] = (byte)id;
@@ -1077,9 +1082,11 @@ class PlayerControlCompleteTaskPatch
         //属性クラスの扱いを決定するまで仮置き
         ret &= Workhorse.OnCompleteTask(pc);
         CompreteCrew.OnCompleteTask(pc);
+        TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.OnTask(pc);
 
         if (ModeCatalog.IsCatchCat) CatchCat.CatPlayer.OnCompleteTask(pc, taskState);
         HamoModes.OnCompleteTask(pc, taskState);
+        AddonRules.Fire("task", pc);
 
         Utils.NotifyRoles();
         return ret;

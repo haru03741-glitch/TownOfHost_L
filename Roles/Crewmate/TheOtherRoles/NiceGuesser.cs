@@ -53,5 +53,6 @@ public sealed class NiceGuesser : VoteGuesser
         SetupLimits(RoleInfo);
         SaruWarningOption.AddTo(RoleInfo);
         OptionGuessMethod = StringOptionItem.Create(RoleInfo, "GuesserGuessMethod", GuessMethodSelections, 0, false);
+        SetupSight(RoleInfo);
     }
 }

@@ -314,6 +314,9 @@ public static class ModClientSync
         foreach (var id in new List<int>(peers.Keys)) EnqueueOptionPairs(id, pairs, reset: false);
     }
 
+    /// <summary>1 人の客へ設定を全部送り直す (手元で変えた値を断った時に、本当の値へ戻す)</summary>
+    public static void ResendOptions(int clientId) => EnqueueFullOptions(clientId);
+
     private static void EnqueueFullOptions(int clientId)
     {
         var pairs = new List<(int, int)>();
@@ -336,8 +339,8 @@ public static class ModClientSync
             Enqueue(clientId, CustomRPC.ModClientOptions, w =>
             {
                 w.Write(first);
-                // 設定の番号は作った順の位置なので、数が違えば並びも違う。客は数が合わなければ使わない
-                if (first) w.WritePacked(OptionItem.AllOptions.Count);
+                // 設定の番号は作った順の位置なので、役職パックが違えば並びも違う。客は印が合わなければ使わない
+                if (first) w.WritePacked(OptionItem.Signature);
                 w.WritePacked(count);
                 for (int i = from; i < from + count; i++)
                 {
@@ -592,7 +595,7 @@ public static class ModClientSync
         var client = AmongUsClient.Instance;
         if (!client || client.HostId != linkedHostId)
         {
-            Logger.Info("ホストが替わったので、TOHL の画面をやめて本編の客に戻ります", "ModClientSync");
+            Logger.Info("ホストが替わったので、TOHL の画面をやめて本編のプレイヤーに戻ります", "ModClientSync");
             Reset();
         }
     }
@@ -607,6 +610,7 @@ public static class ModClientSync
         endProgress.Clear();
         RemoteHud = RoleHudState.None;
         ModClientView.ForgetHud();
+        RemoteSettings.Reset();
         OptionItem.EndRemoteValues();
         // 自分がホストだった試合の役職のインスタンスを、客の画面の描き方 (別の役職としての見せ方など) に拾わせない
         CustomRoleManager.AllActiveRoles.Clear();
@@ -659,9 +663,9 @@ public static class ModClientSync
         if (reader.ReadBoolean())
         {
             int total = reader.ReadPackedInt32();
-            if (total != OptionItem.AllOptions.Count)
+            if (total != OptionItem.Signature)
             {
-                Logger.Warn($"ホストの設定の数 ({total}) が手元 ({OptionItem.AllOptions.Count}) と違うので、TOHL の画面をやめます", "ModClientSync");
+                Logger.Warn("ホストと入れている役職パックが違うので、TOHL の画面をやめます", "ModClientSync");
                 Reset();
                 return;
             }
@@ -672,8 +676,10 @@ public static class ModClientSync
         {
             int index = reader.ReadPackedInt32();
             int value = reader.ReadPackedInt32();
-            OptionItem.SetRemoteValue(index, value);
+            if (!RemoteSettings.IsPending(index)) OptionItem.SetRemoteValue(index, value);
         }
+        // モデレーターが設定画面を開いていれば、ホストの今の値を写す
+        SettingsUI.SettingsPages.RefreshAllSafe();
     }
 
     private static void ReadPlayer(MessageReader reader, byte id)

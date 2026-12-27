@@ -259,6 +259,7 @@ namespace TownOfHostL
                                 PlayerState.GetByPlayerId(lovers.PlayerId)?.RemoveSubRole(CustomRoles.Lovers);
                             }
                         }
+                        if (wasAlive) LoverPair.OnDisconnected(playerId);
                         if (wasAlive) GameLog.OnDisconnected(playerId);
                         // 生きていた人は死因を「切断」にして死なせる (止められたキルの前書きなどで死因が残っていても、生存者に数え続けない)。
                         // 死んでいた人の死因はそのまま

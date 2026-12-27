@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TownOfHostL
 {
-    static class GetArrow
+    public static class GetArrow
     {
         class ArrowInfo
         {

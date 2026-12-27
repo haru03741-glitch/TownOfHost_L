@@ -270,8 +270,4 @@ public sealed class Samurai : RoleBase, IImpostor, IUsePhantomButton
 
     public override string GetAbilityButtonText() => GetString("SamuraiAbilityButtonText");
 
-    public void OnCheckMurderAsKiller(MurderInfo info)
-    {
-    }
-
 }

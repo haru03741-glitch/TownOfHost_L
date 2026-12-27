@@ -30,13 +30,13 @@ namespace TownOfHostL
             if (ControllerManagerUpdatePatch.GetKeysDown(KeyCode.F5, KeyCode.T))
             {
                 Logger.Info("Reload Custom Translation File", "KeyCommand");
-                LangWatcher.Reload();
+                LangWatcher.Reload(byKey: true);
             }
             if (ControllerManagerUpdatePatch.GetKeysDown(KeyCode.F5, KeyCode.X))
             {
                 Logger.Info("Export Custom Translation File", "KeyCommand");
                 Translator.ExportCustomTranslation();
-                Logger.SendInGame("Exported Custom Translation File");
+                Logger.SendInGame(Translator.GetString("LangExported"));
             }
             if (ModHotkeys.DumpLog.Down())
             {

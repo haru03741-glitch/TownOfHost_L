@@ -156,6 +156,12 @@ namespace TownOfHostL.Modules
                 FixedTimeMeeting = true;
                 return;
             }
+            if (Roles.Crewmate.Reversal.IsAnyReversalMeeting())
+            {
+                VotingOnly(Roles.Crewmate.Reversal.GetMeetingSeconds());
+                FixedTimeMeeting = true;
+                return;
+            }
             if (Options.AllAliveMeeting.GetBool() && Utils.IsAllAlive)
             {
                 DiscussionTime = 0;

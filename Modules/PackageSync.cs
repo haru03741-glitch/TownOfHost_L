@@ -66,6 +66,11 @@ public static class PackageSync
             }
             Cleanup();
             if (!enabled.Value) return;
+            if (Main.IsPrivateBuild)
+            {
+                Log.LogInfo("private build, not syncing"); // 0.0.0 のリリースは無い
+                return;
+            }
 
             string source = null;
 #if DEBUG

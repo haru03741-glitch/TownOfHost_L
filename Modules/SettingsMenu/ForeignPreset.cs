@@ -101,10 +101,12 @@ internal static class ForeignPreset
 
     // ---- 表 ----
 
-    public static Table ParseTable(string text)
+    public static Table ParseTable(string text) => ParseTable(text.Split('\n'));
+
+    public static Table ParseTable(System.Collections.Generic.IEnumerable<string> rows)
     {
         var t = new Table();
-        foreach (var raw in text.Split('\n'))
+        foreach (var raw in rows)
         {
             var f = raw.TrimEnd('\r').Split('\t');
             if (f[0] == TableHeader) { t.Label = f[1]; t.Version = f[2]; continue; }

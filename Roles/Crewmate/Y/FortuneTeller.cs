@@ -40,12 +40,12 @@ public sealed class FortuneTeller : RoleBase
         ForecastResult = new();
     }
 
-    private static OptionItem OptionNumOfForecast;
-    private static OptionItem OptionForecastTaskTrigger;
+    public static OptionItem OptionNumOfForecast;
+    public static OptionItem OptionForecastTaskTrigger;
     private static OptionItem OptionCanForecastNoDeadBody;
-    private static OptionItem OptionConfirmCamp;
+    public static OptionItem OptionConfirmCamp;
     private static OptionItem OptionKillerOnly;
-    private static OptionItem OptionVoteMode;
+    public static OptionItem OptionVoteMode;
     enum OptionName
     {
         FortuneTellerNumOfForecast,

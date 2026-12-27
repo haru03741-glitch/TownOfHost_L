@@ -51,6 +51,8 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     private static bool AnyInState(params AssassinMeeting[] states)
         => CustomRoleManager.AllActiveRoles.Values.Any(r => r is Assassin a && states.Contains(a.NowState));
     /// <summary>アサシン会議の間か (開くところも含む)</summary>
+    /// <summary>マーリンを当てる会議の途中か、その後始末の間</summary>
+    public static bool IsGuessing => AnyInState(AssassinMeeting.Guessing, AssassinMeeting.Collected, AssassinMeeting.DieWait);
     public static bool InAssassinMeeting => AnyInState(AssassinMeeting.Guessing, AssassinMeeting.CallMetting);
     /// <summary>死んだアサシンの会議を待っている間は、インポスターが残っているものとして数える</summary>
     private static void CountWaitingAssassins(GameEndCounts counts)

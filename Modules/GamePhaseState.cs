@@ -177,5 +177,8 @@ static class SpawnState
         // エアシップで湧き位置を選べないまま止まった人を見張る (湧く場面の始まりから数える)
         if (spawned) Modules.Net.SpawnStuckWatch.Begin();
         else Modules.Net.SpawnStuckWatch.End();
+        // 暗転したまま動けない人を見張る
+        if (spawned) Modules.Net.BlackoutWatch.Begin();
+        else Modules.Net.BlackoutWatch.End();
     }
 }

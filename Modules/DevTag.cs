@@ -64,7 +64,7 @@ public static class DevTag
     public static string Strip(string name)
     {
         name = StripTitle(name);
-        return PlayerIdTag.Strip(ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name)?.Replace(ModeratorMark, ""));
+        return PlayerIdTag.Strip(ReadyCheck.Strip(name != null && name.Contains(Label, StringComparison.Ordinal) ? name.Replace(HostTag, "").Replace(GuestTag, "") : name)?.Replace(ModeratorMark, "").Replace(MiniMark, ""));
     }
 
     // ---- 二つ名 (Modules/TitleSystem) ----
@@ -87,7 +87,7 @@ public static class DevTag
     public static string StripHostTag(string name) => name?.Replace(HostTag, "");
 
     /// <summary>モデレーターの印。ホストが名前ごと送るので、Mod を入れていない人にも見える</summary>
-    private const string ModeratorMark = "<color=#ffd84d>★</color>";
+    private const string ModeratorMark = "<color=#ffd84d>★</color>", MiniMark = "<color=#9fd8ff>☆</color>";
 
     /// <summary>吹き出しで名前が占める行の数を数える時の名前。客の目印は行を増やさない</summary>
     public static string StripGuest(string name) => name?.Replace(GuestTag, "");
@@ -98,8 +98,8 @@ public static class DevTag
         // ボイスチャットのツールと一緒に使う時は印を付けない (ツールは名前で人を見分けるので、印の付け外しで「抜けた」ことになる)。
         // 付いている印は UpdateGuests が外す
         if (VoiceChatTools.Enabled) return name;
-        // モデレーターは名前のすぐ前に★ (ロビーだけ。試合の名前は Strip で外してから覚える)
-        if (name != null && GameStates.IsLobby && Moderators.Is(pc)) name = ModeratorMark + name;
+        // モデレーターは名前のすぐ前に★・ミニモデレーターは☆ (ロビーだけ。試合の名前は Strip で外してから覚える)
+        if (name != null && GameStates.IsLobby && Moderators.LevelOf(pc) is var level and not Moderators.Level.None) name = (level == Moderators.Level.Full ? ModeratorMark : MiniMark) + name;
         // 設定「プレイヤーの ID を名前に付ける」(ロビーだけ。試合の名前は Strip で外してから覚え、表示の所で付ける)
         if (name != null && GameStates.IsLobby && PlayerIdTag.On) name = PlayerIdTag.Tag(pc.PlayerId) + name;
         // 準備OK の印 (Modules/ReadyCheck) も、名前を合わせるこの流れで付ける

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup><PackName>UIK</PackName></PropertyGroup>
+	<Import Project="..\Pack.targets" />
+	<ItemGroup><Compile Include="@(PackUIK)" /></ItemGroup>
+</Project>

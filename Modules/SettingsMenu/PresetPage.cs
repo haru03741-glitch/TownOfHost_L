@@ -19,8 +19,8 @@ internal static class PresetPage
     public static readonly Color TabColor = new(0.45f, 0.85f, 0.6f);
 
     // 頁の置き場 (ほかの頁と同じ)
-    private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
-    private const float W = 6.3f, H = 4.15f;
+    private static float H => PageLook.H;
+    private const float W = 6.3f;
     private const float NameW = 1.9f, DescW = 4.05f, NameH = 0.42f, Gap = 0.12f, SlotH = 1.3f, BarH = 0.4f;
     private const int Cols = 3;
     private const int MaxNote = 60;   // 枠に出す取り込みの結果の長さ
@@ -74,7 +74,7 @@ internal static class PresetPage
             if (c.name != "CloseButton") c.gameObject.SetActive(false);
         }
         _root = Widget.Node("Tohl_presetpage", m.transform, m.gameObject.layer);
-        _root.transform.localPosition = Center;
+        PageLook.Place(_root);
         _root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 5;
         SettingsCover.Add(_root);
         _menu = m.Pointer;
@@ -125,7 +125,7 @@ internal static class PresetPage
             h -= StatusH + Pad;
         }
         // 中身が短い時も、上のタブの位置が動かないように、残りの高さの枠に入れる
-        page.Add(new Layers(W, h).Add(_view switch { View.Share => ShareView(h), View.Auto => AutoView(), View.Backup => BackupView(h), _ => SavedView(h) }, 0f, 0f));
+        page.Add(new Layers(W, h).Add(_view switch { View.Share => ShareView(h), View.Auto => new ScrollView(new Vector2(W, h), AutoView()) { Tag = "auto" }, View.Backup => BackupView(h), _ => SavedView(h) }, 0f, 0f));
         return page;
     }
 
@@ -138,7 +138,7 @@ internal static class PresetPage
             Size = new Vector2(w, TabH),
             Padding = new Vector2(0.06f, 0.02f),
             Color = on ? TabColor : Dim,
-            Fill = on ? Color.Lerp(Color.black, TabColor, 0.25f) : null,
+            Fill = on ? Color.Lerp(Color.black, TabColor, 0.25f) : PageLook.Fill(Dim),
         };
     }
 
@@ -186,16 +186,16 @@ internal static class PresetPage
     {
         float sh = (h - Pad * 2) / 3f;
         float w3 = (Inner - 0.24f - 0.1f * 2) / 3f;
-        var number = new TextField(new Vector2(w3, BarH), _numText, Tr("SettingShare.Hint")) { MaxLength = 9, OnChange = s => _numText = s ?? "", OnSubmit = LoadNumber, OnCancel = TextField.Blur };
+        var number = new TextField(new Vector2(w3, BarH), _numText, Tr("SettingShare.Hint")) { MaxLength = 16, OnChange = s => _numText = s ?? "", OnSubmit = LoadNumber, OnCancel = TextField.Blur };
         return new Stack(false,
             Section(sh, Gold, "PresetPage.ByNumber",
                 BarButton(Tr("SettingShare.Make"), w3, Gold, MakeNumber),
                 number,
                 BarButton(Tr("SettingShare.Load"), w3, Green, LoadNumber)),
             Section(sh, Blue, "PresetPage.ByCode",
-                BarButton(Tr("PresetPage.CopyCode"), w3, Blue, () => Say(PresetStore.CopyCode())),
-                BarButton(Tr("PresetPage.PasteCode"), w3, Green, () => Say(PresetStore.PasteCode())),
-                BarButton(Tr("PresetPage.SaveCode"), w3, Dim, () => Say(PresetStore.SaveCode(_nameText.Trim())))),
+                BarButton(Tr("PresetPage.CopyCode"), w3, Blue, () => Say(PresetStore.CopyCode(SayLater))),
+                BarButton(Tr("PresetPage.PasteCode"), w3, Green, () => Say(PresetStore.PasteCode(SayLater))),
+                BarButton(Tr("PresetPage.SaveCode"), w3, Dim, () => Say(PresetStore.SaveCode(_nameText.Trim(), SayLater)))),
             Section(sh, Dim, "PresetPage.ByFile",
                 BarButton(Tr("PresetPage.OpenFolder"), w3, Dim, () => Say(PresetStore.OpenShare())),
                 BarButton(Tr("PresetPage.Import"), w3, Green, () => Say(PresetStore.Import())),
@@ -206,7 +206,7 @@ internal static class PresetPage
     private static Widget Section(float h, Color c, string key, params Widget[] buttons)
     {
         var box = new Layers(Inner, h);
-        box.Add(new Box(null) { Size = new Vector2(Inner, h), Color = Color.Lerp(c, Color.black, 0.45f), Fill = Color.black }, 0f, 0f);
+        box.Add(new Box(null) { Size = new Vector2(Inner, h), Color = Color.Lerp(c, Color.black, 0.45f), Fill = PageLook.Panel }, 0f, 0f);
         var row = new Stack(true) { Gap = 0.1f };
         foreach (var b in buttons) row.Add(b);
         box.Add(new Stack(false,
@@ -230,7 +230,7 @@ internal static class PresetPage
     private static void LoadNumber()
     {
         Say(Tr("SettingShare.Loading"));
-        TownOfHostL.Modules.SettingShare.Load(_numText, s => { Say(s); Refresh(); });
+        TownOfHostL.Modules.SettingShare.Load(_numText, SayLater, true);
         Refresh();
     }
 
@@ -252,7 +252,7 @@ internal static class PresetPage
             {
                 Size = new Vector2(cw, 0.86f),
                 Color = on ? TabColor : Dim,
-                Fill = on ? Color.Lerp(Color.black, TabColor, 0.25f) : null,
+                Fill = on ? Color.Lerp(Color.black, TabColor, 0.25f) : PageLook.Fill(Dim),
             });
         }
         bool reroll = TownOfHostL.Modules.AutoPreset.RerollEachGame;
@@ -264,10 +264,30 @@ internal static class PresetPage
                 TownOfHostL.Modules.AutoPreset.RerollEachGame = !TownOfHostL.Modules.AutoPreset.RerollEachGame;
                 Say(Tr(TownOfHostL.Modules.AutoPreset.RerollEachGame ? "AutoPreset.RerollOnInfo" : "AutoPreset.RerollOffInfo"));
             })) { Gap = Pad, Width = W, Align = Align.Start };
+        bool lottery = TownOfHostL.Modules.RandomPreset.Enabled;
+        col.Add(Line(Tr(lottery ? "RandomPreset.On" : "RandomPreset.Off"), lottery ? Green : Dim, "RandomPreset.Info", () =>
+        {
+            TownOfHostL.Modules.RandomPreset.Enabled = !TownOfHostL.Modules.RandomPreset.Enabled;
+            _status = "";
+        }));
+        // 役職の出現率と、全部の設定をまとめて変える
+        float bw = (Inner - 0.1f * 3) / 4f;
+        col.Add(new Stack(true,
+            BarButton(Tr("PresetPage.AllRandom"), bw, Blue, () => Bulk(() => SettingsPages.SetChances(null))),
+            BarButton(Tr("PresetPage.All100"), bw, Green, () => Bulk(() => SettingsPages.SetChances(100))),
+            BarButton(Tr("PresetPage.All0"), bw, Dim, () => Bulk(() => SettingsPages.SetChances(0))),
+            BarButton(Tr(_resetAsk ? "PresetPage.ResetReally" : "PresetPage.ResetAll"), bw, Red, () =>
+            {
+                if (!_wasResetAsk) { _resetAsk = true; return; }
+                Bulk(() => string.Format(Tr("PresetPage.ResetDone"), SettingsPages.ResetAll()));
+            })) { Gap = 0.1f });
         if (TownOfHostL.Modules.AutoPreset.CanUndo)
             col.Add(Line(Tr("AutoPreset.Undo"), Blue, "AutoPreset.UndoInfo", () => Say(TownOfHostL.Modules.AutoPreset.Undo())));
         return col;
     }
+
+    private static bool _resetAsk, _wasResetAsk;
+    private static void Bulk(Func<string> change) => Say(SettingsPages.HostCanEdit() ? change() : Tr("PresetPage.OnlyHost"));
 
     // ボタンと、その右に何が起きるかの説明
     private static Widget Line(string text, Color c, string info, Action act) => new Stack(true,
@@ -298,7 +318,7 @@ internal static class PresetPage
         const float starW = 0.42f, setW = 1.35f, allW = 1.35f;
         bool star = TownOfHostL.Modules.PresetBackup.IsStarred(file);
         var row = new Layers(ListW, BackupH);
-        row.Add(new Box(null) { Size = new Vector2(ListW, BackupH), Color = star ? Gold : Dim, Fill = star ? new Color(0.16f, 0.13f, 0.04f) : Color.black }, 0f, 0f);
+        row.Add(new Box(null) { Size = new Vector2(ListW, BackupH), Color = star ? Gold : Dim, Fill = star ? new Color(0.16f, 0.13f, 0.04f) : PageLook.Panel }, 0f, 0f);
         float textW = ListW - starW - setW - allW - 0.4f;
         row.Add(new Stack(true,
             new Button(new Label("★", 1.7f) { Width = starW - 0.08f, Color = star ? Gold : new Color(0.32f, 0.32f, 0.35f), TextAlign = TextAlignmentOptions.Center }, () => Act(() =>
@@ -332,21 +352,30 @@ internal static class PresetPage
         string name = _names[n];
         bool current = name == _current;
         var slot = new Layers(w, SlotH);
-        slot.Add(new Box(null) { Size = new Vector2(w, SlotH), Color = current ? Gold : Color.white, Fill = current ? new Color(0.16f, 0.13f, 0.04f) : Color.black }, 0f, 0f);
+        slot.Add(new Box(null) { Size = new Vector2(w, SlotH), Color = current ? Gold : Color.white, Fill = current ? new Color(0.16f, 0.13f, 0.04f) : PageLook.Panel }, 0f, 0f);
         var sp = GameSettingMenuPatch.CrewArt(SlotArt[n % SlotArt.Length]);
         if (sp) slot.Add(new Picture(sp, 0.75f, 0.68f) { Fit = true, Color = new Color(1f, 1f, 1f, 0.9f) }, 0.06f, 0.06f, true);
 
         float textW = w - 0.2f;
         var at = PresetStore.SavedAt(name);
         var text = new Stack(false, new Label(name, 1.8f) { Bold = true, Width = textW - 0.6f, MinFontSize = 1.1f, Align = Align.Start }) { Gap = 0f, Width = textW };
+        // くじの印のボタンを置く間は、日付と説明文の行を空ける
+        bool lottery = TownOfHostL.Modules.RandomPreset.Enabled;
         if (current) text.Add(new Label(Tr("PresetPage.Current"), 1.0f) { Color = Gold, Width = textW, Align = Align.Start });
-        else if (at is DateTime t) text.Add(new Label(string.Format(Tr("PresetPage.SavedAt"), t.ToString("M/d HH:mm")), 1.0f) { Color = SubText, Width = textW, Align = Align.Start });
+        else if (!lottery && at is DateTime t) text.Add(new Label(string.Format(Tr("PresetPage.SavedAt"), t.ToString("M/d HH:mm")), 1.0f) { Color = SubText, Width = textW, Align = Align.Start });
         var d = PresetStore.Description(name);
-        if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.9f) { Color = SubText, Width = textW, MinFontSize = 0.6f, Align = Align.Start });
+        if (lottery) { }
+        else if (d.Length > 0) text.Add(new Label(d.Replace("\n", " "), 0.9f) { Color = SubText, Width = textW, MinFontSize = 0.6f, Align = Align.Start });
         // 説明文の無い物は、他の MOD から取り込んだ時の結果 (無い役職など) を、絵に重ならない幅で出す。全文は読み込んだ時に出る
         else if (PresetStore.ImportNote(name) is { Length: > 0 } note)
             text.Add(new Label(note.Length > MaxNote ? note[..MaxNote] + "…" : note, 0.9f) { Color = SubText, Width = textW - 0.75f, MinFontSize = 0.6f, Align = Align.Start });
         slot.Add(text, 0.1f, 0.1f);
+        // くじ引きが ON の間は、この物をくじに入れるかを選べる
+        if (lottery)
+        {
+            bool inside = TownOfHostL.Modules.RandomPreset.Includes(name);
+            slot.Add(SmallAct(Tr(inside ? "RandomPreset.In" : "RandomPreset.Out"), 0.8f, inside ? Green : Dim, () => TownOfHostL.Modules.RandomPreset.Toggle(name)), 0.1f, 0.5f, false, true);
+        }
 
         int id = 100 + n * 4;
         float bw = (w - 0.2f - 0.06f * 3) / 4f;
@@ -366,6 +395,7 @@ internal static class PresetPage
             Size = new Vector2(w, 0.32f),
             Padding = new Vector2(0.04f, 0.02f),
             Color = c,
+            Fill = PageLook.Fill(c),
         };
 
     private static Button SmallAct(string text, float w, Color c, Action act) =>
@@ -374,6 +404,7 @@ internal static class PresetPage
             Size = new Vector2(w, 0.36f),
             Padding = new Vector2(0.04f, 0.02f),
             Color = c,
+            Fill = PageLook.Fill(c),
         };
 
     // 大きなボタン (字は枠に収まるまで縮める)
@@ -383,6 +414,7 @@ internal static class PresetPage
             Size = new Vector2(w, BarH),
             Padding = new Vector2(0.06f, 0.03f),
             Color = c,
+            Fill = PageLook.Fill(c),
         };
 
     // 押した時の仕事をして、頁を作り直す。2 回押す物の印は、ほかの所を押したら外れる
@@ -391,6 +423,8 @@ internal static class PresetPage
         _armed = -1;
         _wasArmed = _armedFile;
         _armedFile = null;
+        _wasResetAsk = _resetAsk;
+        _resetAsk = false;
         try { act(); }
         catch (Exception e) { Logger.Exception(e, "PresetPage"); }
         Refresh();
@@ -408,6 +442,9 @@ internal static class PresetPage
         _status = s ?? "";
         Logger.Info($"プリセット: {s}", "PresetPage");
     }
+
+    // 鯖の返事やパックの受け取りの後で出す文
+    private static void SayLater(string s) { Say(s); Refresh(); }
 
     // 長い知らせ: 頁には 1 行目だけ出し、全部はホストのチャットへ出す
     private static void SayLong(string s)
@@ -440,9 +477,9 @@ internal static class PresetPage
                 int n = (id - 100) / 4, kind = (id - 100) % 4;
                 if (n < 0 || n >= _names.Count) break;
                 string name = _names[n];
-                if (kind == 0) Say(PresetStore.Load(name));
+                if (kind == 0) Say(PresetStore.LoadAsking(name, SayLater));
                 else if (kind == 1) Say(PresetStore.Export(name));
-                else if (kind == 3) Say(PresetStore.CopyCode(name));
+                else if (kind == 3) Say(PresetStore.CopyCode(name, SayLater));
                 else if (kind == 2)
                 {
                     if (armed != n) { _armed = n; Say(string.Format(Tr("PresetPage.PressAgain"), name)); }

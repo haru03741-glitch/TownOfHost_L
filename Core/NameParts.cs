@@ -26,6 +26,7 @@ public static class NameParts
         sb.Append(seer.GetRoleClass()?.GetMark(seer, seen, isMeeting));
         sb.Append(CustomRoleManager.GetMarkOthers(seer, seen, isMeeting));
         sb.Append(Lovers.GetMark(seer, seen));
+        sb.Append(LoverPair.GetMark(seer, seen));
         return sb;
     }
     /// <summary>自分の名前に付けるマーク。通報できなかった時の印を足す</summary>
@@ -54,6 +55,7 @@ public static class NameParts
             var getSuffix = AddOnList.Get(subRole)?.GetSuffix;
             if (getSuffix != null) sb.Append(getSuffix(seer, seen, isMeeting));
         }
+        if (isMeeting && (seen == null || NativeObject.Same(seer, seen))) sb.Append(RandomSpawn.NextRoomText(seer.PlayerId));
         if (!isMeeting)
         {
             sb.Append(TargetDeadArrow.GetDeadBodiesArrow(seer, seen ?? seer));
@@ -138,7 +140,8 @@ public static class NameParts
     {
         if ((Utils.IsActive(SystemTypes.Comms) && Options.CommsCamouflage.GetBool())
             || ModeCatalog.IsCatchCat
-            || Options.GetNameChangeModes() == NameChange.Crew) return true;
+            || Options.GetNameChangeModes() == NameChange.Crew
+            || PortedRole.AnyTemporaryName) return true;
         foreach (var needs in CustomRoleManager.EveryoneNeedsSeenNamesOthers)
             if (needs()) return true;
         return false;

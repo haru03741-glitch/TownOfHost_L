@@ -36,7 +36,7 @@ public static class SwitchSystemUpdateSystemPatch
             return true;
         }
         var isMadmate = PlayerTraits.IsMadmateForSabotage(player, player.GetRoleClass());
-        if ((isMadmate && !Options.MadmateCanFixLightsOut.GetBool()) || PlayerTraits.IsClumsy(player))
+        if ((isMadmate && !Options.MadmateCanFixLightsOut.GetBool() && player.GetRoleClass() is not TownOfHostL.Roles.Madmate.MadWare) || PlayerTraits.IsClumsy(player) || !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.Electrical))
         {
             return false;
         }

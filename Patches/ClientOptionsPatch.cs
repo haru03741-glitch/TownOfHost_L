@@ -24,6 +24,7 @@ namespace TownOfHostL
         private static ClientActionItem Record;
         private static ClientActionItem InstantReplay;
         private static ClientActionItem OpenRecordFolder;
+        private static ClientOptionItem UseAddons;
         private static ClientActionItem SaveCpuInBackground;
         private static ClientActionItem TrimMemory;
 
@@ -69,6 +70,10 @@ namespace TownOfHostL
             if (CompactCrewMeter == null || CompactCrewMeter.ToggleButton == null)
             {
                 CompactCrewMeter = ClientOptionItem.Create("CompactCrewMeter", Main.CompactCrewMeter, __instance, TownOfHostL.SettingsUI.RolePage.RebuildCards);
+            }
+            if (UseAddons == null || UseAddons.ToggleButton == null)
+            {
+                UseAddons = ClientOptionItem.Create("UseAddons", Main.UseAddons, __instance, SettingsUI.AddonsPage.Show);
             }
             if (HideSnow == null || HideSnow.ToggleButton == null)
             {

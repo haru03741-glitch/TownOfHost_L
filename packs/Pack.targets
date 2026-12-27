@@ -1,0 +1,33 @@
+<Project>
+	<!-- 役職パック 1 つ分の作り方 (どれも同じ)。本体の DLL を参照し、packs.props のファイルだけを入れる -->
+	<Import Project="packs.props" />
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<LangVersion>preview</LangVersion>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Optimize>true</Optimize>
+		<DebugType>none</DebugType>
+		<NoWarn>MSB3246</NoWarn>
+		<AssemblyName>TOHLPack.$(PackName)</AssemblyName>
+		<RootNamespace>TownOfHostL</RootNamespace>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<!-- 本体と同じ版の物だけを読むので、main.cs の版を焼き込む (Modules/Packs.cs が見る) -->
+		<InformationalVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\main.cs')), `PluginVersion = "([0-9.]+)"`).Groups[1].Value)</InformationalVersion>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+		<PathMap>$(MSBuildThisFileDirectory)..\=TownOfHost_L</PathMap>
+		<OutputPath>$(MSBuildThisFileDirectory)..\bin\packs\$(Configuration)\</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Include="$(MSBuildThisFileDirectory)PackGlobals.cs" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)..\TownOfHost.csproj" Private="false" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Basic\Basic.csproj" Private="false" Condition="'$(PackName)' == 'L' Or '$(PackName)' == 'Pko' Or '$(PackName)' == 'HM'" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Pko\Pko.csproj" Private="false" Condition="'$(PackName)' == 'HM'" />
+		<ProjectReference Include="$(MSBuildThisFileDirectory)UI\UI.csproj" Private="false" Condition="'$(PackName)' == 'UIHM' Or '$(PackName)' == 'UIK'" />
+		<PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.9.29" PrivateAssets="all" />
+		<PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" />
+		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" Private="false" ExcludeAssets="runtime;native" />
+	</ItemGroup>
+</Project>

@@ -37,6 +37,7 @@ namespace TownOfHostL
         }
         public override void SetValue(int afterValue, bool doSave, bool doSync = true)
         {
+            if (HasRemoteValues) return;
             int presetIndex = Rule.RepeatIndex(afterValue);
             base.SetValue(presetIndex, doSave, doSync);
             SwitchPreset(presetIndex);

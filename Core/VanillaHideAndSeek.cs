@@ -49,6 +49,12 @@ public static class VanillaHideAndSeek
     /// <summary>客の間に当てておく束。画面の表示と、部屋の作り・探しにしか効かず、電文を送らない物だけ</summary>
     private const Modes.PatchBundles ClientBundles = Modes.PatchBundles.Core;
 
+    /// <summary>客の間に当てる束を足す (モデレーターが設定画面を開く時)。部屋を出ると元に戻る</summary>
+    internal static void AddClientBundle(Modes.PatchBundles bundle)
+    {
+        if (state == State.Client) Modes.PatchBundleSet.Apply(Modes.PatchBundleSet.Live | bundle);
+    }
+
     /// <summary>TOHL の PatchAll より前に 1 回だけ呼ぶ。</summary>
     public static void Init(Main plugin)
     {
@@ -86,6 +92,8 @@ public static class VanillaHideAndSeek
     /// <summary>本編のモードの切り替えを予約する (できない時は理由を知らせて false)。設定画面のゲームモードと /mode から呼ぶ</summary>
     public static bool Request(GameModes target)
     {
+        // モデレーターの設定画面から: ホストに切り替えてもらう
+        if (Modules.Net.RemoteSettings.Allowed) return Modules.Net.RemoteSettings.SendMode(target);
         var error = CanSwitch(target);
         if (error != null) { Say(GetString(error)); return false; }
         // 外す・当て直すのは、TOHL のパッチの中 (今のチャットの処理) を抜けてから、次のフレームで行う
@@ -420,7 +428,7 @@ public static class VanillaHideAndSeek
         resumeAfterSpawn = false;
         normalSince = -1f;
         // 溜まっているのは部屋に入った時の TOHL の処理なので、束を外した後には走らせない
-        if (LateTask.Tasks.Count > 0) Logger.Info($"客になる前に LateTask を {LateTask.Tasks.Count} 件捨てます", "ClientMode");
+        if (LateTask.Tasks.Count > 0) Logger.Info($"プレイヤーになる前に LateTask を {LateTask.Tasks.Count} 件捨てます", "ClientMode");
         LateTask.Tasks.Clear();
         // 部屋に入った時の TOHL の処理 (OnGameJoined) より先に切り替わるので、前の部屋の版の記録はここで捨てる
         Main.playerVersion = new();
@@ -428,7 +436,7 @@ public static class VanillaHideAndSeek
         GameStates.InGame = false;
         Modes.PatchBundleSet.Apply(ClientBundles);
         state = State.Client;
-        Logger.Info("客として部屋に入ったので、TOHL のホストの処理を外して本編の客のまま遊びます", "ClientMode");
+        Logger.Info("プレイヤーとして部屋に入ったので、TOHL のホストの処理を外してMOD なしのプレイヤーのまま遊びます", "ClientMode");
     }
 
     private static void LeaveClient()
@@ -436,7 +444,7 @@ public static class VanillaHideAndSeek
         Modules.Net.ModClientSync.Reset();
         state = State.Live;
         Modes.PatchBundleSet.Apply(Modes.ModeCatalog.Standard.LiveBundles);
-        Logger.Info("客の間に外していた TOHL の処理を戻しました", "ClientMode");
+        Logger.Info("プレイヤーの間に外していた TOHL の処理を戻しました", "ClientMode");
         if (LobbyBehaviour.Instance) ResumeLobby();
     }
 

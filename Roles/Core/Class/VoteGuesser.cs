@@ -61,7 +61,13 @@ public abstract class VoteGuesser : RoleBase
     public static readonly string[] GuessMethodSelections = { "GuessMethodVote", "GuessMethodCommand", "GuessMethodBoth" };
     public bool UsesVote => GuessMethod != 1;
     public bool UsesCommand => GuessMethod != 0;
-    public bool CanCommandGuess => UsesCommand && Player != null && Player.IsAlive() && NumOfGuess > 0 && !UsedUpInMeeting;
+    public bool CanCommandGuess => UsesCommand && CanGuessNow;
+    private bool CanGuessNow => Player != null && Player.IsAlive() && NumOfGuess > 0 && !UsedUpInMeeting;
+    // 照準で撃てるか (役職ごとの設定)。撃ち方の設定とは別に使える
+    private static readonly System.Collections.Generic.Dictionary<CustomRoles, OptionItem> SightOf = new();
+    protected static void SetupSight(SimpleRoleInfo info) => SightOf[info.RoleName] = BooleanOptionItem.Create(info, "GuesserSight", true, false);
+    /// <summary>会議の照準 (<see cref="TownOfHostL.Modules.GuessSight"/>) で、今撃てるか</summary>
+    public bool CanSightGuess => CanGuessNow && SightOf.TryGetValue(Player.GetCustomRole(), out var sight) && sight.GetBool();
     /// <summary>まだ弾が残っているか (会議の名前の前に、ロビーと同じ ID を出す。撃ち方を問わない)</summary>
     public bool ShowsNumbers => Player != null && Player.IsAlive() && NumOfGuess > 0;
 
@@ -230,7 +236,7 @@ public abstract class VoteGuesser : RoleBase
                 return;
             }
 
-            var shield = GuessShield.Of(targetGuess);
+            var shield = GuessShield.Of(targetGuess, Player);
             if (shield is GuessShield.Mode.Block)
             {
                 Utils.SendMessage(GetString("GuessShieldBlocked"), Player.PlayerId);
@@ -258,10 +264,10 @@ public abstract class VoteGuesser : RoleBase
         }
         SendGuessedMessage(target);
     }
-    public bool TryCommandGuess(PlayerControl target, CustomRoles role, out string error)
+    public bool TryCommandGuess(PlayerControl target, CustomRoles role, out string error, bool sight = false)
     {
         error = "";
-        if (!CanCommandGuess)
+        if (!(sight ? CanSightGuess : CanCommandGuess))
         {
             error = GetString(UsesCommand ? "GuessercountError" : "GuessErrorVoteOnly");
             return false;
@@ -348,6 +354,46 @@ public abstract class VoteGuesser : RoleBase
     }
     public void RpcGuesserMurderPlayer(PlayerControl target, CustomDeathReason reason)
         => GuessCommand.Kill(Player, target, reason);
+    /// <summary>ゲッサーが選べる役職 (この部屋で出る役職と、そこから変わる役職)</summary>
+    /// <param name="withVanilla">ただのクルー・インポスターも先頭に入れる (/bt では名前で撃てる)</param>
+    public static List<CustomRoles> GuessRoles(bool withVanilla = false)
+    {
+        var roleList = new List<CustomRoles>();
+        if (withVanilla) { roleList.Add(CustomRoles.Crewmate); roleList.Add(CustomRoles.Impostor); }
+        // 設定画面と同じ順 (区分ごと) に並べる。組の役職から出る役職は、元の役職の所に並ぶ
+        foreach (CustomRoles enabled in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Where(r => r.IsEnable())))
+        {
+            // 別の役職の姿は元の役職として並べる (同じ名前が 2 つ並ばないように)
+            var alias = enabled.AliasOf();
+            var role = alias != CustomRoles.NotAssigned ? alias : enabled;
+            var assign = role.GetRoleAssignInfo()?.AssignUnitRoles;
+            if (assign != null)
+            {
+                foreach (var targetRole in assign)
+                {
+                    if (targetRole != CustomRoles.Crewmate && targetRole != CustomRoles.Impostor && !roleList.Contains(targetRole))
+                        roleList.Add(targetRole);
+                }
+            }
+            foreach (var targetRole in GetAdditionalRole(role))
+            {
+                if (targetRole != CustomRoles.Crewmate && targetRole != CustomRoles.Impostor && !roleList.Contains(targetRole))
+                    roleList.Add(targetRole);
+            }
+        }
+        return roleList;
+    }
+    private static CustomRoles[] GetAdditionalRole(CustomRoles role)
+    {
+        switch (role)
+        {
+            case CustomRoles.ChainShifter: return ChainShifter.AdditionalRoles;
+            case CustomRoles.Jackal: return Jackal.AdditionalRoles;
+            case CustomRoles.Executioner: return Executioner.AdditionalRoles;
+            case CustomRoles.Lawyer: return Lawyer.AdditionalRoles;
+        }
+        return Array.Empty<CustomRoles>();
+    }
     private class GuesserInfo
     {
         public Dictionary<byte, int> PlayerNumbers;
@@ -378,42 +424,7 @@ public abstract class VoteGuesser : RoleBase
             // /bt の番号と同じ物 (ロビーと同じ ID)
             PlayerNumbers = new(GuessCommand.Numbers);
         }
-        private void SetRoleList()
-        {
-            roleList = new();
-            // 設定画面と同じ順 (区分ごと) に並べる。組の役職から出る役職は、元の役職の所に並ぶ
-            foreach (CustomRoles enabled in RoleOrder.Sort(CustomRolesHelper.AllStandardRoles.Where(r => r.IsEnable())))
-            {
-                // 別の役職の姿は元の役職として並べる (同じ名前が 2 つ並ばないように)
-                var alias = enabled.AliasOf();
-                var role = alias != CustomRoles.NotAssigned ? alias : enabled;
-                var assign = role.GetRoleAssignInfo()?.AssignUnitRoles;
-                if (assign != null)
-                {
-                    foreach (var targetRole in assign)
-                    {
-                        if (targetRole != CustomRoles.Crewmate && targetRole != CustomRoles.Impostor && !roleList.Contains(targetRole))
-                            roleList.Add(targetRole);
-                    }
-                }
-                foreach (var targetRole in GetAdditionalRole(role))
-                {
-                    if (targetRole != CustomRoles.Crewmate && targetRole != CustomRoles.Impostor && !roleList.Contains(targetRole))
-                        roleList.Add(targetRole);
-                }
-            }
-        }
-        public CustomRoles[] GetAdditionalRole(CustomRoles role)
-        {
-            switch (role)
-            {
-                case CustomRoles.ChainShifter: return ChainShifter.AdditionalRoles;
-                case CustomRoles.Jackal: return Jackal.AdditionalRoles;
-                case CustomRoles.Executioner: return Executioner.AdditionalRoles;
-                case CustomRoles.Lawyer: return Lawyer.AdditionalRoles;
-            }
-            return Array.Empty<CustomRoles>();
-        }
+        private void SetRoleList() => roleList = GuessRoles();
         private void SetDispList()
         {
             CustomRoles role;

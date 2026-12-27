@@ -66,6 +66,7 @@ public sealed class MadGuesser : VoteGuesser
         OptionHideMisfire = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserHideMisfire, false, false);
         OptionGuessAfterVote = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserGuessAfterVote, false, false);
         OptionGuessMethod = StringOptionItem.Create(RoleInfo, "GuesserGuessMethod", GuessMethodSelections, 0, false);
+        SetupSight(RoleInfo);
         Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
     }
 

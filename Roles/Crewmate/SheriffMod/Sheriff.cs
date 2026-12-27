@@ -42,13 +42,13 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         lastCooltime = (int)nowcool;
     }
 
-    private static OptionItem KillCooldown;
-    private static OptionItem ShotLimitOpt;
+    public static OptionItem KillCooldown;
+    public static OptionItem ShotLimitOpt;
     private static OptionItem OptionIsInfoPoor;
     private static OptionItem OptionIsClumsy;
     public override bool IsInfoPoor => OptionIsInfoPoor.GetBool();
     public override bool IsClumsy => OptionIsClumsy.GetBool();
-    private static OptionItem CanKillAllAlive;
+    public static OptionItem CanKillAllAlive;
     private static OptionItem OptionMisfireKillsTarget;
     private static OptionItem OptionCanKillLovers;
     public static OptionItem CanKillNeutrals;
@@ -128,7 +128,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         if (parent == null) parent = RoleInfo.RoleOption;
         var roleName = Utils.GetRoleName(role);
         Dictionary<string, string> replacementDic = new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), roleName) } };
-        KillTargetOptions[role] = BooleanOptionItem.Create(OptionName.SheriffCanKill + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.SheriffCanKill}.{role}");
+        KillTargetOptions[role] = BooleanOptionItem.Create(OptionName.SheriffCanKill + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.SheriffCanKill}.{role}").SetEnabled(() => RoleSet.Has(role));
         KillTargetOptions[role].ReplacementDictionary = replacementDic;
     }
     public static void SetUpSchrodingerCatKillTargetOption(SchrodingerCat.TeamType catType, bool defaultValue = true, OptionItem parent = null)

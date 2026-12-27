@@ -17,7 +17,7 @@ public static class AddOnValues
         Percent = "PercentGage", Rough = "RoughPercentage", MeetingOnly = "CanseeMeeting", ReportMode = "ConverMode", Vision = "SunglassesVisionmagnification",
         OwnTargets = "RevengerOwnTargets", ToImpostor = "NekoKabochaImpostorsGetRevenged", ToCrewmate = "RevengeToCrewmate", ToMadmate = "NekoKabochaMadmatesGetRevenged", ToNeutral = "RevengeToNeutral",
         GuessTimes = "CanGuessTime", GuessTimesInMeeting = "OwnCanGuessTime", AddShots = "AddShotLimit",
-        GuessVanilla = "CanGuessVanilla", GuessNakama = "CanGuessNakama", GuessSnitch = "CanGuessTaskDoneSnitch", GuessWhite = "CanWhiteCrew";
+        GuessVanilla = "CanGuessVanilla", GuessNakama = "CanGuessNakama", GuessSnitch = "CanGuessTaskDoneSnitch", GuessWhite = "CanWhiteCrew", Speed = "AddSpeed";
 
     /// <summary>使えない招集 (ConverMode の選択肢の順)</summary>
     public enum NoReport { Button, Report, All }
@@ -28,7 +28,7 @@ public static class AddOnValues
     // 無作為に配られた上に、役職のスイッチでも付いた人 (回数を足し合わせる設定で使う)
     private static readonly HashSet<(byte id, CustomRoles addon)> Stacked = new();
 
-    private static readonly CustomRoles[] Givers = { CustomRoles.LastImpostor, CustomRoles.CompleteCrew };
+    private static readonly CustomRoles[] Givers = { CustomRoles.LastImpostor, CustomRoles.CompleteCrew, CustomRoles.LastNeutral };
 
     [Attributes.GameModuleInitializer]
     public static void Init() => Stacked.Clear();
@@ -59,6 +59,9 @@ public static class AddOnValues
                 break;
             case CustomRoles.PlusVote:
                 Int(ExtraVotes, 99, 1, OptionFormat.Votes);
+                break;
+            case CustomRoles.Speeding:
+                made[Speed] = FloatOptionItem.Create(Speed, new(0.25f, 10f, 0.25f), 0.5f, tab, false).SetParent(parent).SetValueFormat(OptionFormat.Multiplier);
                 break;
             case CustomRoles.Guarding:
                 Int(Guards, 10, 1, OptionFormat.Times);

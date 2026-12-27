@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup><PackName>UIHM</PackName></PropertyGroup>
+	<Import Project="..\Pack.targets" />
+	<ItemGroup><Compile Include="@(PackUIHM)" /></ItemGroup>
+</Project>

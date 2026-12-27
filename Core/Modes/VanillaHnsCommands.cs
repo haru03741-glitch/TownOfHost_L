@@ -33,7 +33,7 @@ public static class VanillaHnsCommands
             }
             if (!TownOfHostL.Modules.Moderators.Is(player)) return false;
             // ホストが /end をモデレーターに使わせないようにしている時は、通常モードと同じく断る
-            if (ChatCommandTable.Find("/end")?.IsModeratorRestricted == true)
+            if (ChatCommandTable.Find("/end")?.StoppedFor(player) == true)
             {
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
                 return true;

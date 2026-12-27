@@ -145,7 +145,7 @@ public static class AutoPreset
     };
     static readonly CustomRoleTypes[] MainTeams = { CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Crewmate, CustomRoleTypes.Neutral };
 
-    static bool InStandard(OptionItem o) => o != null && !o.IsHidden && (o.GameMode == CustomGameMode.Standard || o.GameMode == CustomGameMode.All);
+    static bool InStandard(OptionItem o) => o != null && !o.IsHidden && (o.EnabledCondition?.Invoke() ?? true) && (o.GameMode == CustomGameMode.Standard || o.GameMode == CustomGameMode.All);
 
     /// <summary>おまかせで選べる役職 (通常モードで出る・本編そのままの役職と組の役職は入れない)</summary>
     static List<Cand> Candidates(Style s)
@@ -281,7 +281,7 @@ public static class AutoPreset
 
     public static string Generate(bool rolesOnly = false)
     {
-        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
         var s = CurrentStyle;
         var rnd = new Random();
         var cands = Candidates(s);
@@ -289,7 +289,7 @@ public static class AutoPreset
         var v = new Dictionary<string, int>(before);
         // 役職と属性の出現率を全部 0 にしてから選ぶ (組の役職・本編そのままの役職も止める)
         foreach (var (role, opt) in Options.CustomRoleSpawnChances)
-            if (InStandard(opt) && opt.Tab is TabGroup.ImpostorRoles or TabGroup.MadmateRoles or TabGroup.CrewmateRoles or TabGroup.NeutralRoles or TabGroup.UnitRoles or TabGroup.Addons)
+            if (InStandard(opt) && opt.Tab is TabGroup.ImpostorRoles or TabGroup.MadmateRoles or TabGroup.CrewmateRoles or TabGroup.NeutralRoles or TabGroup.UnitRoles or TabGroup.Addons or TabGroup.GhostRoles)
                 v[opt.Key] = 0;
         var picked = new List<Cand>();
         foreach (var team in MainTeams)
@@ -317,7 +317,7 @@ public static class AutoPreset
     /// <summary>今の役職を残したまま、方針に合わせて整える。知らせの文を返す</summary>
     public static string Rebalance()
     {
-        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
         var s = CurrentStyle;
         var rnd = new Random();
         var cands = Candidates(s);
@@ -367,7 +367,7 @@ public static class AutoPreset
     /// <summary>おまかせ・整えるの前の設定へ戻す</summary>
     public static string Undo()
     {
-        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
         if (undo == null) return Translator.GetString("AutoPreset.NothingToUndo");
         int changed = PresetStore.ApplyValues(undo);
         undo = null;
@@ -400,7 +400,7 @@ public static class AutoPreset
             {
                 try
                 {
-                    if (!RerollEachGame || !SettingsPages.CanEdit()) return;
+                    if (!RerollEachGame || !SettingsPages.HostCanEdit()) return;
                     var text = Generate(rolesOnly: true);
                     Utils.SendMessage(text, PlayerControl.LocalPlayer.PlayerId, Translator.GetString("AutoPreset.RerollTitle"));
                 }

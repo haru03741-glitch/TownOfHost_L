@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -21,6 +21,8 @@ namespace TownOfHostL
     public static class CredentialsPatch
     {
         public static SpriteRenderer TohLogo { get; private set; }
+        /// <summary>ロゴの下のあいさつ (更新のボタンが出ている間は隠す)</summary>
+        internal static TextMeshPro Greeting;
 
         // 自分の画面に描くだけなので、本編のかくれんぼで休んでいる間も出す
         [PatchBundle(PatchBundles.Core)]
@@ -30,6 +32,7 @@ namespace TownOfHostL
             static StringBuilder sb = new();
             /// <summary>ロビーの警告を宣言した役職。役職の登録は起動時に揃うので、最初に使う時に 1 回だけ組む</summary>
             static SimpleRoleInfo[] rolesWithLobbyWarning;
+            static int warningRoleCount;
             static PingTracker aspectOwner;
             static AspectPosition aspect;
             static bool aspectSaved;
@@ -159,7 +162,11 @@ namespace TownOfHostL
                 if (GameStates.IsLobby && !asClient)
                 {
                     // 役職が宣言したロビーの警告 (SimpleRoleInfo.LobbyWarning)
-                    rolesWithLobbyWarning ??= CustomRoleManager.AllRolesInfo.Values.Where(info => info.LobbyWarning != null).ToArray();
+                    if (rolesWithLobbyWarning == null || warningRoleCount != CustomRoleManager.AllRolesInfo.Count)
+                    {
+                        warningRoleCount = CustomRoleManager.AllRolesInfo.Count;
+                        rolesWithLobbyWarning = CustomRoleManager.AllRolesInfo.Values.Where(info => info.LobbyWarning != null).ToArray();
+                    }
                     foreach (var info in rolesWithLobbyWarning)
                     {
                         if (!info.RoleName.IsEnable() || info.LobbyWarning() is not { } key) continue;
@@ -178,7 +185,7 @@ namespace TownOfHostL
                 "11/20がLのリリース日らしい",
             };
 
-            static TextMeshPro SpecialEventText;
+            static TextMeshPro SpecialEventText { get => Greeting; set => Greeting = value; }
             static void Postfix(VersionShower __instance)
             {
                 TMPTemplate.SetBase(__instance.text);
@@ -228,7 +235,7 @@ namespace TownOfHostL
                     SpecialEventText.name = "SpecialEventText";
                     SpecialEventText.fontSizeMin = 3f;
                     SpecialEventText.alignment = TextAlignmentOptions.Center;
-                    SpecialEventText.transform.localPosition = new Vector3(0f, -1.2f, 0f);
+                    SpecialEventText.transform.localPosition = new Vector3(0f, -0.87f, 0f);
                 }
                 if (SpecialEventText != null)
                 {
@@ -273,12 +280,20 @@ namespace TownOfHostL
                     if (CultureInfo.CurrentCulture.Name == "ja-JP")
                         SpecialEventText.text += "<size=60%>\n新インポスター、アドミニスター登場！</size>";
                 }
+                else if (Modules.WinterEffects.IsNewYear)
+                {
+                    var today = DateTime.Today;
+                    bool soon = today.Month == 12;
+                    SpecialEventText.color = Color.yellow;
+                    SpecialEventText.text = $"★{GetString(soon ? "Home.NewYearSoon" : "Home.NewYear")}★\n<size=55%>{(soon ? string.Format(GetString("Home.NewYearDays"), today.Year + 1, (new DateTime(today.Year + 1, 1, 1) - today).Days) : GetString("Home.NewYearSub"))}</size>";
+                }
                 else if (CultureInfo.CurrentCulture.Name == "ja-JP")
                 {
                     var num = IRandom.Instance.Next(mainManuText.Length);
                     SpecialEventText.text = $"★TOH-Lへようこそ！★\n<size=55%>{mainManuText[num]}</size>";
                     SpecialEventText.color = Color.yellow;
                 }
+                SpecialEventText.fontSize = SpecialEventText.fontSizeMax = 2.6f;
             }
         }
 
@@ -298,7 +313,7 @@ namespace TownOfHostL
                 var logoTransform = logoObject.transform;
                 TohLogo = logoObject.AddComponent<SpriteRenderer>();
                 logoTransform.parent = rightpanel;
-                logoTransform.localPosition = new(0f, 0.18f, 1f);
+                logoTransform.localPosition = new(0f, 0.346f, 1f);
                 TohLogo.sprite = Utils.LoadSprite("TownOfHost_L.Resources.TownOfHostL-Logo.png", 485f);
                 Modules.WinterEffects.OnMainMenu(__instance);
             }

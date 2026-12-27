@@ -66,8 +66,15 @@ public static class PatchBundleSet
             harmonies[bundle] = bundle == PatchBundles.Standard ? standard : new Harmony($"{Main.PluginGuid}.{bundle}");
             types[bundle] = new();
         }
+        Sort(TownOfHostL.Modules.Packs.AllTypes);
+    }
+
+    // パッチのクラスを束ごとに分けて覚え、分けた物を返す
+    private static List<(PatchBundles bundle, Type type)> Sort(IEnumerable<Type> from)
+    {
+        var sorted = new List<(PatchBundles, Type)>();
         var undeclared = new List<string>();
-        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Main).Assembly))
+        foreach (var type in from)
         {
             // パッチではないクラス (数千個) は Harmony に渡さない。渡すだけで起動が遅くなる (TownOfHost-hamo の DeferredPatcher を元にした)。
             if (!IsPatchClass(type)) continue;
@@ -81,9 +88,18 @@ public static class PatchBundleSet
             if (!types.TryGetValue(bundle.Value, out var list))
                 throw new InvalidOperationException($"{type.FullName} の束 {bundle} は 1 つの束ではありません");
             list.Add(type);
+            sorted.Add((bundle.Value, type));
         }
         if (undeclared.Count > 0)
             Logger.Error($"束を名乗っていないパッチが {undeclared.Count} 個あります ([PatchBundle] を付ける): {string.Join(", ", undeclared)}", "PatchBundles");
+        return sorted;
+    }
+
+    /// <summary>後から読んだ役職パックのパッチを足す。今当てている束の分は、その場で当てる</summary>
+    public static void Add(IEnumerable<Type> from)
+    {
+        foreach (var (bundle, type) in Sort(from))
+            if (Live.HasFlag(bundle)) harmonies[bundle].CreateClassProcessor(type).Patch();
     }
 
     private static bool IsPatchClass(Type type)

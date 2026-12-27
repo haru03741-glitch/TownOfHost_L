@@ -29,7 +29,7 @@ public static class UpdateNotice
 #if ANDROID
         return; // スマホではランチャーが目録から新しい版を入れる (ここで知らせると PC 用の更新のボタンが出る)
 #endif
-        if (Main.BetaBuildURL.Value != "") return;
+        if (Main.BetaBuildURL.Value != "" || Main.IsPrivateBuild) return;
 
         // 問い合わせの返事を読む (読むのはメインスレッド。ModUpdater と同じ決まり)
         if (task is { IsCompleted: true })

@@ -44,12 +44,23 @@ public static partial class MeetingHudPatch
             if (voter == null) return false;
             // 締めた後 (結果の表示の間) に遅れて届いた票で、役職の能力 (ゲッサーの撃ちなど) を走らせない
             if (AmongUsClient.Instance.AmHost && __instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
-            // 初手会議で能力を使えない時は、誰に入れても飛ばしとして数える。
-            // ロイヤルドギーの初手会議の票は能力ではなく主人の指名で、票としては数えないので通す
-            if (AmongUsClient.Instance.AmHost && FirstTurnMeeting.CantAbilityNow && voter.GetRoleClass() is not TownOfHostL.Roles.Crewmate.LoyalDoggy)
+            // 初手会議で能力を使えない時は、誰に入れても飛ばしとして数える
+            if (AmongUsClient.Instance.AmHost && FirstTurnMeeting.CantAbilityNow)
             {
                 MeetingVoteManager.Instance?.SetVote(srcPlayerId, MeetingVoteManager.Skip);
                 return true;
+            }
+            // モニカのゴミ箱に入れられた人は投票できない
+            if (Monika.IsTrashed(voter))
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                return false;
+            }
+            if (AmongUsClient.Instance.AmHost && suspectPlayerId == MeetingVoteManager.Skip && TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Elector.Has(voter))
+            {
+                __instance.RpcClearVote(voter.PlayerId);
+                Utils.SendMessage(Translator.GetString("ElectorNoSkip"), voter.PlayerId);
+                return false;
             }
             if (voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false)
             {
@@ -70,6 +81,14 @@ public static partial class MeetingHudPatch
                 __instance.RpcClearVote(voter.PlayerId);
                 Utils.SendMessage(Translator.GetString("SelfVoterCancelMessage"), voter.PlayerId);
                 return true;
+            }
+
+            // 逆転会議で相手を選んでいる間の票は、投票ではなく選択に使う
+            if (AmongUsClient.Instance.AmHost && voted != null && TownOfHostL.Roles.Crewmate.Reversal.IsInReversalMeeting(voter.PlayerId) && !TownOfHostL.Roles.Crewmate.Reversal.IsSelectionLocked(voter.PlayerId))
+            {
+                TownOfHostL.Roles.Crewmate.Reversal.OnSelfVoteGuess(voter, voted);
+                __instance.RpcClearVote(voter.PlayerId);
+                return false;
             }
 
             MeetingVoteManager.Instance?.SetVote(srcPlayerId, suspectPlayerId);
@@ -158,10 +177,10 @@ public static partial class MeetingHudPatch
             try
             {
                 Main.AllPlayerControls.Do(x => { if (ReportDeadBodyPatch.WaitReport.TryGetValue(x.PlayerId, out var wait)) wait.Clear(); });
-                ChainShifterAddon.OnStartMeeting();
                 foreach (var tm in Main.AllAlivePlayerControls.Where(TownOfHostL.Core.PlayerTraits.RefreshesNameOnMeetingStart))
                     Utils.NotifyRoles(true, tm);
                 TargetDeadArrow.OnStartMeeting();
+                AddonRules.Fire("meeting", null);
 
                 Sending.OnStartMeeting();
                 Modules.ExileScreenText.ClearReserved();
@@ -247,6 +266,8 @@ public static partial class MeetingHudPatch
             try { PhantomButton.OnStartMeeting(); }
             catch (System.Exception ex) { Logger.Exception(ex, "PhantomButton.OnStartMeeting"); }
             RoleHooks.ForEachRole(role => role.OnStartMeeting(), "OnStartMeeting");
+            PortedRole.SendRoleInfoNotices();
+            InfectedTracker.OnMeetingStart();
             RoomTaskAssign.OnStartMeetingAll();
             // 役職が OnStartMeeting で積んだ知らせを送るので、その後に呼ぶ
             RoleHooks.OnMeetingStart();
@@ -402,6 +423,7 @@ public static partial class MeetingHudPatch
         {
             if (!AmongUsClient.Instance.AmHost) return;
             Roles.Crewmate.Balancer.CheckTargetLoss(__instance);
+            PortedRole.UpdateMeeting(__instance);
             // 出だしの演出や話し合いの間に見送った締めの判定を、投票の段階に入ったらやり直す
             if (MeetingVoteManager.Instance is { } pending
                 && (pending.PendingCheck || pending.PendingEnd != null)
@@ -451,6 +473,8 @@ public static partial class MeetingHudPatch
             if (AmongUsClient.Instance.AmHost)
             {
                 if (!AntiBlackout.IsCached) AntiBlackout.SetIsDead();
+                // 客の手元で追放の演出が始まってから (ここは閉じる電文の約 1 秒後)
+                _ = new LateTask(AntiBlackout.SendFillers, Modules.Net.HeadcountFiller.AfterClose - 1f, "AntiBlackout.SendFillers");
                 Utils.AfterMeetingTasks();
 
                 // 会議を抜けた人は、会議の終わりに追放の演出も湧き位置の選択も通らない (抜けた時に済ませている) ので待たない。
@@ -529,6 +553,7 @@ public static partial class MeetingHudPatch
         foreach (var playerId in playerIds)
         {
             Lovers.VoteSuicide(playerId);
+            LoverPair.OnVotedOut(playerId);
             RevengeOnExile(playerId, deathReason);
         }
     }

@@ -122,6 +122,8 @@ namespace TownOfHostL
             // バイタルの嘘を本物へ戻してから終わりの送信を始める
             try { Modules.Net.VitalsMask.EndAll(); }
             catch (System.Exception ex) { Logger.Exception(ex, "CoEndGame.VitalsMask"); }
+            try { Modules.Net.HeadcountFiller.ClearAll(); }
+            catch (System.Exception ex) { Logger.Exception(ex, "CoEndGame.HeadcountFiller"); }
             List<byte> ReviveRequiredPlayerIds = new();
             var winner = CustomWinnerHolder.WinnerTeam;
             foreach (var pc in Main.AllPlayerControls)

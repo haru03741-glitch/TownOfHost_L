@@ -76,7 +76,7 @@ namespace TownOfHostL.Roles.AddOns.Impostor
                     {
                         foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsAddOn()))
                         {
-                            if (AddOnRoleOptions.TryGetValue((CustomRoles.LastImpostor, Addon), out var option) && option.GetBool())
+                            if (RoleSet.Has(Addon) && AddOnRoleOptions.TryGetValue((CustomRoles.LastImpostor, Addon), out var option) && option.GetBool())
                             {
                                 AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                                 pc.RpcSetCustomRole(Addon);

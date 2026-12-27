@@ -55,7 +55,7 @@ namespace TownOfHostL.Roles.AddOns.Crewmate
                 {
                     foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsAddOn()))
                     {
-                        if (Options.AddOnRoleOptions.TryGetValue((CustomRoles.CompleteCrew, Addon), out var option) && option.GetBool())
+                        if (RoleSet.Has(Addon) && Options.AddOnRoleOptions.TryGetValue((CustomRoles.CompleteCrew, Addon), out var option) && option.GetBool())
                         {
                             AddOnValues.NoteGranted(pc.PlayerId, Addon, pc.Is(Addon));
                             pc.RpcSetCustomRole(Addon);

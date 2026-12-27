@@ -30,6 +30,8 @@ public partial class PlayerState
         }
     }
     public (DateTime, byte) RealKiller;
+    /// <summary>キルされた部屋の名前 (分からなければ空)</summary>
+    public string KillRoom;
     public PlainShipRoom LastRoom;
     public Dictionary<byte, string> TargetColorData;
     public PlayerState(byte playerId)
@@ -43,6 +45,7 @@ public partial class PlayerState
         taskState = new();
         IsBlackOut = false;
         RealKiller = (DateTime.MinValue, byte.MaxValue);
+        KillRoom = "";
         LastRoom = null;
         TargetColorData = new();
     }
@@ -138,6 +141,7 @@ public partial class PlayerState
         IsDead = false;
         DeathReason = CustomDeathReason.etc;
         RealKiller = (DateTime.MinValue, byte.MaxValue);
+        KillRoom = "";
     }
     /// <summary>
     /// ホストの死後のタスク免除。残りのタスクを終えたことにする (タスクの合計からは外さない)。

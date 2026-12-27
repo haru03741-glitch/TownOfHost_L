@@ -7,7 +7,7 @@ namespace TownOfHostL.Modules;
 
 /// <summary>
 /// 冬 (12〜2 月) の飾り。タイトルとロビーでは画面に雪を降らせ、画面の下とボタン (当たり判定のある UI) の上に積もらせる。
-/// タイトルでは本編の流れるクルーの代わりに、冬の服を着たクルーを流す。試合中は出さない。見た目だけで、他の人には何も送らない。
+/// タイトルでは本編の流れるクルーの代わりに、冬の服 (12/26〜1/7 はお正月の服) を着たクルーを流し、下の方で雪だるまを作らせる (SnowmanScene)。試合中は出さない。見た目だけで、他の人には何も送らない。
 /// 軽くするために: 雪は数を決めて使い回す・積もる所は 1 秒ごとに数えるだけ・当たりは「上の辺を通り過ぎたか」だけを見る
 /// </summary>
 internal static class WinterEffects
@@ -65,6 +65,20 @@ internal static class WinterEffects
     }
 
     const int CrewCount = 7;
+    /// <summary>12/26〜1/7 (お正月の服を着せる間)</summary>
+    public static bool IsNewYear => DateTime.Now is { Month: 12, Day: >= 26 } or { Month: 1, Day: <= 7 };
+    // お正月の服の組: 着物・はっぴ・年越しの帽子とめがね・獅子舞・十二支
+    static readonly (string skin, string visor, string[] hats)[] NewYearOutfits =
+    {
+        ("skin_hanami_kimono", "visor_EmptyVisor", new[] { "hat_hanami_mochi", "hat_hanami_blossom", "hat_hanami_crown", "hat_lny_goat", "hat_lny_rabbit" }),
+        ("skin_hanami_kimono", "visor_EmptyVisor", new[] { "hat_hanami_pigtails", "hat_hanami_matcha", "hat_lny_lantern", "hat_lny_cat" }),
+        ("skin_hanami_matsuri", "visor_EmptyVisor", new[] { "hat_hanami_hachimaki", "hat_hanami_dango", "hat_hanami_mochi", "hat_lny_lantern" }),
+        ("skin_hanami_cardigan", "visor_EmptyVisor", new[] { "hat_lny_goat", "hat_hanami_matcha", "hat_hanami_dango" }),
+        ("skin_lny_dragonDancer", "visor_EmptyVisor", new[] { "hat_lny_dancerHead", "hat_lny_dancerBody", "hat_lny_dancerTail", "hat_lny_dragon" }),
+        ("skin_SuitB", "visor_2027nye", new[] { "hat_2026nye", "hat_NewYear2025", "hat_partyhat" }),
+        ("skin_SuitW", "visor_2027nye", new[] { "hat_triplePartyHat", "hat_NewYear2024", "hat_tophat" }),
+        ("skin_hanami_kimono", "visor_2027nye", new[] { "hat_NoHat" }),
+    };
     // 服の組 (肌着・バイザー・帽子の候補)。帽子は候補から 1 つ選ぶ
     static readonly (string skin, string visor, string[] hats)[] Outfits =
     {
@@ -418,14 +432,14 @@ internal static class WinterEffects
             {
                 var p = Object.Instantiate(prefab, crewRoot.transform);
                 var cr = new Crew { P = p };
-                Dress(cr);
-                foreach (var sr in p.GetComponentsInChildren<SpriteRenderer>(true))
-                    sr.sortingOrder = crewOrder + Mathf.Clamp(sr.sortingOrder, -50, 50);
+                Dress(cr.P);
+                p.GetComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = crewOrder;
                 Respawn(cr, c, w, h, true);
                 crews.Add(cr);
             }
         }
         if (time >= nextHide) { nextHide = time + 1f; HideVanillaCrew(); }
+        int n = 0; // 重なった時に、いつも同じ人が前に来るように
         foreach (var cr in crews)
         {
             if (cr.P == null) continue;
@@ -434,13 +448,14 @@ internal static class WinterEffects
             if (cr.Pos.x > c.x + w / 2f + 1.5f || cr.Pos.y > c.y + h / 2f + 1.5f || cr.Pos.y < c.y - h / 2f - 1.5f)
             {
                 Respawn(cr, c, w, h, false);
-                Dress(cr);
+                Dress(cr.P);
             }
             var t = cr.P.transform;
-            t.position = new Vector3(cr.Pos.x, cr.Pos.y, crewZ);
+            t.position = new Vector3(cr.Pos.x, cr.Pos.y, crewZ + 0.02f * n++);
             t.localRotation = Quaternion.Euler(0f, 0f, cr.Rot);
             t.localScale = new Vector3(cr.Scale, cr.Scale, 1f);
         }
+        SnowmanScene.Tick(menu, CredentialsPatch.TohLogo ? CredentialsPatch.TohLogo.transform : null, crewZ - 0.5f, crewOrder, dt);
     }
 
     static float nextHide;
@@ -455,11 +470,33 @@ internal static class WinterEffects
         catch (Exception ex) { Logger.Exception(ex, nameof(WinterEffects)); }
     }
 
-    static void Dress(Crew cr)
+    // 同じ服ばかりにならないように、混ぜた順に 1 組ずつ使う
+    static readonly List<int> order = new();
+    static int Next(int count)
+    {
+        if (order.Count == 0) for (int i = 0; i < count; i++) order.Insert(rnd.Next(order.Count + 1), i);
+        int n = order[^1];
+        order.RemoveAt(order.Count - 1);
+        return n < count ? n : rnd.Next(count);
+    }
+
+    // 体・服・帽子は、ごくわずかな奥行きの差だけで並んでいる。小さくしたり重ねたりすると服が体に隠れたり、ほかの人の服と混ざるので、
+    // 1 人ずつまとめて (SortingGroup) その中の順番を、元の奥行きの順のまま数で決める
+    static void SetOrders(PoolablePlayer p)
+    {
+        if (!p.GetComponent<UnityEngine.Rendering.SortingGroup>()) p.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+        var root = p.transform;
+        foreach (var sr in p.GetComponentsInChildren<SpriteRenderer>(true))
+            sr.sortingOrder = Mathf.Clamp(Mathf.RoundToInt(-root.InverseTransformPoint(sr.transform.position).z * 2000f), -100, 100);
+    }
+
+    /// <summary>季節の服を 1 組着せる (色も選び直す)</summary>
+    internal static void Dress(PoolablePlayer p)
     {
         try
         {
-            var o = Outfits[rnd.Next(Outfits.Length)];
+            var from = IsNewYear ? NewYearOutfits : Outfits;
+            var o = from[Next(from.Length)];
             var outfit = new NetworkedPlayerInfo.PlayerOutfit
             {
                 PlayerName = "",
@@ -470,9 +507,10 @@ internal static class WinterEffects
                 PetId = "pet_EmptyPet",
                 NamePlateId = "nameplate_NoPlate",
             };
-            cr.P.UpdateFromPlayerOutfit(outfit, PlayerMaterial.MaskType.None, false, false);
-            cr.P.ToggleName(false);
-            cr.P.TogglePet(false);
+            p.UpdateFromPlayerOutfit(outfit, PlayerMaterial.MaskType.None, false, false);
+            p.ToggleName(false);
+            p.TogglePet(false);
+            SetOrders(p);
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(WinterEffects)); }
     }
@@ -493,5 +531,6 @@ internal static class WinterEffects
         if (crewRoot != null) Object.Destroy(crewRoot);
         crewRoot = null;
         crews.Clear();
+        SnowmanScene.Clear();
     }
 }

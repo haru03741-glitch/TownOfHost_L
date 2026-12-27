@@ -28,6 +28,8 @@ public static class ModGameOptionsMenu
     // 文の書き換え (役職の名前や説明などを自分の言葉に変える頁)
     public static readonly int WordsTab = EasyTab + 1;
     public static int TabIndex = 0;
+    public static readonly int AddonTab = WordsTab + 1;
+
     public static bool IsModTab(int tabNum) => tabNum >= FirstModTab;
 }
 
@@ -73,7 +75,9 @@ public static class GameOptionsMenuPatch
         // 全般と役職・検索の結果は行を並べず、自前の頁にする (この画面は頁の置き場)
         try
         {
-            if (GameSettingMenuPatch.IsPresetHost(__instance)) SettingsUI.PresetPage.Build(__instance);
+            if (GameSettingMenuPatch.IsStyleHost(__instance)) SettingsUI.MenuStyle.Now?.Build(__instance);
+            else if (GameSettingMenuPatch.IsAddonHost(__instance)) SettingsUI.AddonsPage.Build(__instance);
+            else if (GameSettingMenuPatch.IsPresetHost(__instance)) SettingsUI.PresetPage.Build(__instance);
             else if (GameSettingMenuPatch.IsRoleHost(__instance)) SettingsUI.RolePage.Build(__instance);
             else if (GameSettingMenuPatch.IsModTabMenu(__instance)) SettingsUI.SettingsPages.General.Build(__instance);
             else if (GameSettingMenuPatch.IsModeHost(__instance)) SettingsUI.SettingsPages.Mode.Build(__instance);

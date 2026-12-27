@@ -34,6 +34,7 @@ public static class WinnerResolver
     /// <returns>終わり方 (役職が書き換えた時はその値)</returns>
     public static GameOverReason Resolve(GameOverReason reason)
     {
+        Roles.AddOns.Hamo.AmnesiaAddOn.Suspended = true;
         var ctx = new Context(CustomWinnerHolder.WinnerTeam, reason);
 
         AddBaseTeamWinners(ctx);
@@ -59,6 +60,7 @@ public static class WinnerResolver
     /// </summary>
     public static GameOverReason ResolveAdditional(GameOverReason reason)
     {
+        Roles.AddOns.Hamo.AmnesiaAddOn.Suspended = true;
         // 1 人分の例外で、残りの人の追加勝利や後の NeverWins の除外を飛ばさない
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -92,6 +94,12 @@ public static class WinnerResolver
             try { pc.GetRoleClass()?.CheckWinner(reason); }
             catch (Exception ex) { Logger.Exception(ex, "CheckWinner"); }
         }
+        try { Roles.Ghost.GhostRoles.CheckWin(); }
+        catch (Exception ex) { Logger.Exception(ex, "GhostRoles.CheckWin"); }
+        Roles.AddOns.Common.LoverPair.AddBeloved();
+        Roles.AddOns.Hamo.HamoAddOns.CheckWin(reason);
+        // 支配者の「全員空気」「全員勝利」は、ほかの勝ち負けが全部決まった後に当てる
+        Roles.Neutral.Ruler.ApplyGameEndRules();
         return reason;
     }
 
@@ -99,6 +107,8 @@ public static class WinnerResolver
     private static void AddBaseTeamWinners(Context ctx)
     {
         var team = ctx.Original;
+        // サドンデスは残った人 (かチーム) だけの勝ち。足りない役職を埋めたインポスターが残っても、同じ陣営の人は入れない
+        if (SuddenDeath.Active) return;
         // 役職が宣言した乗っ取り (WinTakeOverStage.BaseTeamWin)。奪った時は勝者がその役職に置き換わっている
         if (team is CustomWinner.Crewmate or CustomWinner.Impostor && WinTakeOvers.RunBaseTeamWin(ref ctx.Reason, team)) return;
         switch (team)

@@ -15,10 +15,10 @@ namespace TownOfHostL.SettingsUI;
 internal static class SettingsPages
 {
     public static readonly SectionPage General = new("generalpage", () => Translator.GetString("MenuCat.ModMainSettings"),
-        GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings), GeneralGroups);
+        GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings), () => GeneralGroups());
 
     public static readonly SectionPage Game = new("gamepage", () => Translator.GetString("MenuCat.Game"),
-        GameSettingMenuPatch.CatColor(null), GameGroups, null, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
+        GameSettingMenuPatch.CatColor(null), () => GameGroups(true), null, VanillaGame.Rebuild, TopKey) { HeroSub = MapName, HasPreview = true };
 
     // 今のモードだけの設定の頁。題と色は今のモードで替わる (通常モードでは出す設定が無く、左の列にも出さない)
     public static readonly SectionPage Mode = new("modepage", ModeTitle, ModeColor, ModeGroups, SeekerTop, null, () => SeekerKey());
@@ -27,7 +27,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built;
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built;
 
     // ゲームの頁を作った本編の画面 (マップの絵を借りる)
     public static GameOptionsMenu GameTab;
@@ -46,6 +46,9 @@ internal static class SettingsPages
         ModePage.Forget();
         EasyPage.Forget();
         RolePage.Forget();
+        MenuStyle.ForgetAll();
+        PageLook.Forget();
+        AddonsPage.Forget();
         PresetPage.Forget();
         WordsPage.Forget();
         Footage.ReleaseAll();
@@ -82,6 +85,36 @@ internal static class SettingsPages
         Assign.RefreshFromOutside();
         ModePage.RefreshFromOutside();
         EasyPage.RefreshFromOutside();
+        MenuStyle.Now?.RefreshFromOutside();
+    }
+
+    /// <summary>全部の設定を初期値に戻す (前の設定はバックアップに残る)。戻した数を返す</summary>
+    public static int ResetAll()
+    {
+        Modules.PresetBackup.Auto("auto");
+        int n = 0;
+        Batch(() =>
+        {
+            foreach (var o in OptionItem.AllOptions)
+                if (MenuOpt.IsEnabled(o) && MenuOpt.Of(o).Changed && MenuOpt.Of(o).ResetToDefault()) n++;
+        });
+        return n;
+    }
+
+    /// <summary>全部の役職の出現率をまとめて決める (null = でたらめ)。結果の文を返す</summary>
+    public static string SetChances(int? percent)
+    {
+        Modules.PresetBackup.Auto("auto");
+        int changed = 0;
+        Batch(() =>
+        {
+            foreach (var opt in Options.CustomRoleSpawnChances.Values)
+            {
+                if (opt.Tab == TabGroup.ModMainSettings || !MenuOpt.IsEnabled(opt)) continue;
+                if (MenuOpt.Of(opt).Restore((percent ?? IRandom.Instance.Next(0, 11) * 10) / 10)) changed++;
+            }
+        });
+        return string.Format(Translator.GetString("MenuStyle.Changed"), changed);
     }
 
     // 値をまとめて書き換える間 (設定の文字列の読み込みなど) は値ごとに頁を書き直さず、終わった後に 1 回だけ書き直す
@@ -132,7 +165,8 @@ internal static class SettingsPages
         OptionItem curHead = null;
         foreach (var option in OptionItem.AllOptions)
         {
-            if (option.Tab != TabGroup.ModMainSettings) continue;
+            // 役職パックの ON/OFF は、ほかのパックとまとめて「パック」の節に出す (PackOpt)
+            if (option.Tab != TabGroup.ModMainSettings || RoleSet.IsSwitch(option)) continue;
             bool section = option is TextOptionItem && option.Parent == null;
             if (section || option.IsHeader)
             {
@@ -215,6 +249,7 @@ internal static class SettingsPages
     internal static List<SectionPage.Group> GeneralGroups()
     {
         var list = new List<SectionPage.Group>();
+        if (PackOpt.Group() is { } packs) list.Add(packs);
         foreach (var (g, head) in TohlSections())
             if (IsGeneral(head)) list.Add(g);
         return list;
@@ -230,9 +265,11 @@ internal static class SettingsPages
 
     // ---- ゲーム: ゲームモードの節 → 本編の設定の節 (本編の並びのまま) → TOHL のゲームのルールの節 ----
 
-    internal static List<SectionPage.Group> GameGroups()
+    // packs = 全般と同じ「パック」の節も一番上に置くか (検索では 2 回出ないように置かない)
+    internal static List<SectionPage.Group> GameGroups(bool packs = false)
     {
         var list = new List<SectionPage.Group>();
+        if (packs && PackOpt.Group() is { } mine) list.Add(mine);
         var tohl = TohlSections();
         var rest = new List<SectionPage.Group>();
         foreach (var (g, head) in tohl)
@@ -274,7 +311,7 @@ internal static class SettingsPages
     private const int SeekerColumns = 5;
     private static readonly Color SeekerOn = new(1f, 0.35f, 0.35f, 1f);
 
-    private static Widget SeekerTop(bool edit)
+    internal static Widget SeekerTop(bool edit)
     {
         if (!InVanillaHns) return null;
         const float gap = 0.06f;
@@ -375,15 +412,21 @@ internal static class SettingsPages
 
     // 値を変えられるのは、ホストがロビーにいる間だけ (画面を開いたまま試合が始まった時に書かせない)
     // モードの切り替えの途中は、頁の本編の行が前のモードの物なので書かせない
-    public static bool CanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame
+    // モデレーターは、許されていれば自分の画面からホストの設定を変えられる (RemoteSettings)
+    public static bool CanEdit() => HostCanEdit() || Modules.Net.RemoteSettings.Allowed;
+
+    /// <summary>自分がホストで、ロビーにいて、設定を変えられる (プリセットなど、ホストの PC にある物に触る所はこちら)</summary>
+    public static bool HostCanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame
         && !TownOfHostL.Core.VanillaHideAndSeek.IsSwitching;
 
     // 本編のマップ選びと同じ設定の欄へ書く (同期と保存は画面を閉じた時に本編の仕組みで)
+    internal static void PickMap(int id) => SelectMap(id);
     private static void SelectMap(int id)
     {
         var o = GameOpts;
         if (o == null || !CanEdit() || (int)GameMap.Current == id) return;
         DleksMap.SetLobbyMap(o, (byte)id);
+        Modules.Net.RemoteSettings.PickedMap = (byte)id;
         VanillaGame.Dirty = true;
         RefreshAll();
     }
@@ -397,7 +440,7 @@ internal static class SettingsPagesTick
     [HarmonyPatch(nameof(HudManager.Update)), HarmonyPostfix]
     public static void Postfix()
     {
-        if (!SettingsPages.AnyBuilt) return;
+        if (!SettingsPages.AnyBuilt && !GameSettingMenuPatch.RestylePending) return;
         GameSettingMenuPatch.Tick();
         // 画面を閉じた (本編のモードが変わった) 時は、ここで終わり
         if (!SettingsPages.AnyBuilt) return;
@@ -411,9 +454,11 @@ internal static class SettingsPagesTick
         ModePage.Tick();
         EasyPage.Tick();
         RolePage.Tick();
+        MenuStyle.Now?.Tick();
         SettingsCover.Tick();
         JumpMenu.Tick();
         RolePickMenu.Tick();
+        AskBox.Tick();
         OptEditor.Tick();
         RoleCard.Tick();
         SettingsTour.Tick();

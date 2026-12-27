@@ -199,7 +199,7 @@ public static class NetTrace
         float gap = now - lastInbound;
         // 画面が止まっていた間の空きは、そちらの行 (ホストの画面が止まっていた) で書く
         if (lastInbound >= 0f && gap >= InboundGapSeconds && now - lastFrame < gap - 1f)
-            Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・生きている客 {AliveClients()} 人・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
+            Logger.Warn($"鯖からの受信が {gap:F1} 秒途切れていた (この間もホストの画面は動いていた・生きているプレイヤー {AliveClients()} 人・今の Ping {AmongUsClient.Instance.Ping}ms・直前の 10 秒: {PingText(10)})", Tag);
         lastInbound = now;
     }
 
@@ -496,7 +496,7 @@ public static class NetTrace
         var sb = new StringBuilder(8192);
         sb.Append($"---- 直前 {DumpSeconds:F0} 秒の通信 ({reason}) ----\n");
         sb.Append($"ping (1 秒ごと): {PingText(15)}\n");
-        sb.Append("客ごとの最後の様子:\n");
+        sb.Append("プレイヤーごとの最後の様子:\n");
         foreach (var id in peers.Keys.OrderBy(x => x)) sb.Append("  ").Append(PeerLine(id, now)).Append('\n');
 
         sb.Append("1 秒ごとの送信 (何秒前: パケット数/バイト):");

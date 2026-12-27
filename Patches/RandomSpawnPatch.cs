@@ -61,6 +61,30 @@ namespace TownOfHostL
         };
         public static SpawnMap ForCurrentMap() => ForMap(GameMap.Current);
 
+        // ---- 次に出る場所を先に決めておく ----
+
+        private static readonly Dictionary<byte, Vector2> planned = new();
+        private static bool OnThisMap => GameMap.Base switch
+        {
+            MapNames.Skeld => Options.RandomSpawn_Skeld.GetBool(),
+            MapNames.MiraHQ => Options.RandomSpawn_MiraHQ.GetBool(),
+            MapNames.Polus => Options.RandomSpawn_Polus.GetBool(),
+            MapNames.Airship => Options.RandomSpawn_Airship.GetBool(),
+            MapNames.Fungle => Options.RandomSpawn_Fungle.GetBool(),
+            _ => false,
+        };
+        public static void ForgetPlan() => planned.Clear();
+        /// <summary>会議の始めに、生きている人が次に出る場所を決める (設定が ON の時だけ。OFF なら出る時に決める)</summary>
+        public static void Plan()
+        {
+            planned.Clear();
+            if (!Options.ShowNextSpawn.GetBool() || !OnThisMap || ForCurrentMap() is not { } map) return;
+            foreach (var pc in Main.AllAlivePlayerControls) planned[pc.PlayerId] = map.Pick();
+        }
+        /// <summary>会議中に自分の名前へ付ける、次に出る部屋</summary>
+        public static string NextRoomText(byte id)
+            => planned.TryGetValue(id, out var pos) && Modules.ReplayRecorder.RoomAt(pos, null) is { Length: > 0 } room ? $"<size=60%><color=#9ae3bd>〔{room}〕</color></size>" : "";
+
         public static void TP(CustomNetworkTransform nt, Vector2 location)
         {
             if (!Modules.Net.SnapToBudget.CanSend()) return;
@@ -71,6 +95,13 @@ namespace TownOfHostL
         {
             public virtual void RandomTeleport(PlayerControl player)
             {
+                if (!planned.Remove(player.PlayerId, out var location)) location = Pick();
+                Logger.Info($"{player.Data.PlayerName}:{location}", "RandomSpawn");
+                TP(player.NetTransform, location);
+            }
+            /// <summary>出る場所を 1 つ決める</summary>
+            public Vector2 Pick()
+            {
                 var location = Modules.SpawnEditor.TohlSpawnEditor.TryPick(this, out var custom) ? custom : GetLocation();
                 // 部屋の決まった位置も、壁や物に重なっていたら近くの立てる所へずらす (埋まり・壁抜けを防ぐ)
                 if (Modules.SpawnEditor.TohlSpawnEditor.TrySnap(location, out var snapped) && snapped != location)
@@ -78,8 +109,7 @@ namespace TownOfHostL
                     Logger.Info($"湧く位置をずらす: {location} → {snapped}", "RandomSpawn");
                     location = snapped;
                 }
-                Logger.Info($"{player.Data.PlayerName}:{location}", "RandomSpawn");
-                TP(player.NetTransform, location);
+                return location;
             }
             public abstract int MapId { get; }
             public abstract Dictionary<string, Vector2> Positions { get; }

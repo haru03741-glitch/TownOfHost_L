@@ -103,6 +103,7 @@ namespace TownOfHostL
 
         public static bool IsPoorEnableSafe()
         {
+            if (Roles.Ghost.DemonicCrusher.Active) return true;
             try
             {
                 var list = Main.AllAlivePlayerControls; // 型名で直接参照
@@ -126,20 +127,22 @@ namespace TownOfHostL
             frame = frame == 3 ? 0 : ++frame;
             if (frame != 0) return;
 
-            if (!DoDisable) return;
+            // 止めていた装置が使えるようになった人の画面は、止めが全部外れた後もここで戻す
+            if (!DoDisable && DesyncComms.Count == 0) return;
 
             var allPlayers = Main.AllPlayerControls; // 型名で直接参照
             if (allPlayers == null) return;
 
             foreach (var pc in allPlayers)
             {
-                bool PcIsPoor = IsInfoPoor(pc);
+                bool crushed = Roles.Ghost.DemonicCrusher.Active;
+                bool PcIsPoor = crushed || IsInfoPoor(pc);
 
                 try
                 {
                     bool doComms = false;
                     Vector2 PlayerPos = pc.GetTruePosition();
-                    bool ignore = IgnoredByConditions(pc);
+                    bool ignore = !crushed && IgnoredByConditions(pc);
 
                     // 使える時間の上限 (ホストも数える。ホストの画面は DeviceTimer が閉じる)
                     bool timeUp = !ignore && Modules.DeviceTimer.Track(pc, PlayerPos);
@@ -231,16 +234,18 @@ namespace TownOfHostL
             UpdateDisableDevices();
         }
 
-        public static void UpdateDisableDevices()
+        public static void UpdateDisableDevices(bool force = false)
         {
             var player = PlayerControl.LocalPlayer;
             if (player == null) return;
 
-            bool PcIsPoor = DisableDevice.IsInfoPoor(player);
+            bool crushed = Roles.Ghost.DemonicCrusher.Active;
+            bool PcIsPoor = crushed || DisableDevice.IsInfoPoor(player);
 
             bool ignore = player.GetCustomRole().IsSpectator() ||
                 !player.IsAlive() ||
-                DisableDevice.IgnoredByConditions(player);
+                (!crushed && DisableDevice.IgnoredByConditions(player));
+            bool Off(OptionItem option) => (option?.GetBool() ?? false) || PcIsPoor;
 
             var admins = GameObject.FindObjectsOfType<MapConsole>(true);
             var consoles = GameObject.FindObjectsOfType<SystemConsole>(true);
@@ -249,47 +254,47 @@ namespace TownOfHostL
             switch (GameMap.Base)
             {
                 case MapNames.Skeld:
-                    if ((Options.DisableAdmin_Skeld?.GetBool() ?? false) || PcIsPoor)
+                    if (force || Off(Options.DisableAdmin_Skeld))
                     {
                         if (admins.Length > 0)
-                            admins[0].gameObject.GetComponent<CircleCollider2D>().enabled = ignore;
+                            admins[0].gameObject.GetComponent<CircleCollider2D>().enabled = ignore || !Off(Options.DisableAdmin_Skeld);
                     }
-                    if ((Options.DisableCamera_Skeld?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "SurvConsole", x => x.gameObject.GetComponent<PolygonCollider2D>().enabled = ignore);
+                    if (force || Off(Options.DisableCamera_Skeld))
+                        consoles.DoIf(x => x.name == "SurvConsole", x => x.gameObject.GetComponent<PolygonCollider2D>().enabled = ignore || !Off(Options.DisableCamera_Skeld));
                     break;
                 case MapNames.MiraHQ:
-                    if ((Options.DisableAdmin_MiraHQ?.GetBool() ?? false) || PcIsPoor)
+                    if (force || Off(Options.DisableAdmin_MiraHQ))
                     {
                         if (admins.Length > 0)
-                            admins[0].gameObject.GetComponent<CircleCollider2D>().enabled = ignore;
+                            admins[0].gameObject.GetComponent<CircleCollider2D>().enabled = ignore || !Off(Options.DisableAdmin_MiraHQ);
                     }
-                    if ((Options.DisableDoorLog_MiraHQ?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "SurvLogConsole", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore);
+                    if (force || Off(Options.DisableDoorLog_MiraHQ))
+                        consoles.DoIf(x => x.name == "SurvLogConsole", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableDoorLog_MiraHQ));
                     break;
                 case MapNames.Polus:
-                    if ((Options.DisableAdmin_Polus?.GetBool() ?? false) || PcIsPoor)
-                        admins.Do(x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore);
-                    if ((Options.DisableCamera_Polus?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "Surv_Panel", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore);
-                    if ((Options.DisableVital_Polus?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore);
+                    if (force || Off(Options.DisableAdmin_Polus))
+                        admins.Do(x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableAdmin_Polus));
+                    if (force || Off(Options.DisableCamera_Polus))
+                        consoles.DoIf(x => x.name == "Surv_Panel", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableCamera_Polus));
+                    if (force || Off(Options.DisableVital_Polus))
+                        consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableVital_Polus));
                     break;
                 case MapNames.Airship:
                     admins.Do(x =>
                     {
-                        if (((Options.DisableCockpitAdmin_Airship?.GetBool() ?? false) || PcIsPoor) && x.name == "panel_cockpit_map")
-                            x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore;
-                        if (((Options.DisableRecordsAdmin_Airship?.GetBool() ?? false) || PcIsPoor) && x.name == "records_admin_map")
-                            x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore && !HamoDevices.ForceRecords;
+                        if ((force || Off(Options.DisableCockpitAdmin_Airship)) && x.name == "panel_cockpit_map")
+                            x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableCockpitAdmin_Airship);
+                        if ((force || Off(Options.DisableRecordsAdmin_Airship)) && x.name == "records_admin_map")
+                            x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore && !HamoDevices.ForceRecords || (!Off(Options.DisableRecordsAdmin_Airship) && !HamoDevices.ForceRecords);
                     });
-                    if ((Options.DisableCamera_Airship?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "task_cams", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore);
-                    if ((Options.DisableVital_Airship?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<CircleCollider2D>().enabled = ignore);
+                    if (force || Off(Options.DisableCamera_Airship))
+                        consoles.DoIf(x => x.name == "task_cams", x => x.gameObject.GetComponent<BoxCollider2D>().enabled = ignore || !Off(Options.DisableCamera_Airship));
+                    if (force || Off(Options.DisableVital_Airship))
+                        consoles.DoIf(x => x.name == "panel_vitals", x => x.gameObject.GetComponent<CircleCollider2D>().enabled = ignore || !Off(Options.DisableVital_Airship));
                     break;
                 case MapNames.Fungle:
-                    if ((Options.DisableVital_Fungle?.GetBool() ?? false) || PcIsPoor)
-                        consoles.DoIf(x => x.name == "VitalsConsole", x => x.GetComponent<Collider2D>().enabled = ignore);
+                    if (force || Off(Options.DisableVital_Fungle))
+                        consoles.DoIf(x => x.name == "VitalsConsole", x => x.GetComponent<Collider2D>().enabled = ignore || !Off(Options.DisableVital_Fungle));
                     break;
             }
         }

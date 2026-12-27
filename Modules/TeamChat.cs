@@ -93,6 +93,11 @@ public static class TeamChat
                     break;
                 }
             case Team.Lovers:
+                if (LoverPair.MatesOf(from) is { } mates)
+                {
+                    list.AddRange(mates);
+                    break;
+                }
                 if (!Lovers.playersList.Any(p => p != null && p.PlayerId == from.PlayerId)) return list;
                 list.AddRange(Lovers.playersList.Where(p => p != null && p.IsAlive()));
                 break;
@@ -147,7 +152,7 @@ public static class TeamChat
         if (from == null) return;
         if (Unify == null || !Unify.GetBool() || Enabled == null || !Enabled.GetBool())
         {
-            Tell(from, $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>", GetString("TeamChat.CommonOff"));
+            Tell(from, MessageStyle.DefaultTitle, GetString("TeamChat.CommonOff"));
             return;
         }
         Command(c, Team.Impostor);
@@ -157,7 +162,7 @@ public static class TeamChat
     {
         var from = c.Player;
         if (from == null) return;
-        string system = $"<color=#aaaaff>{GetString("DefaultSystemMessageTitle")}</color>";
+        string system = MessageStyle.DefaultTitle;
         // 秘匿のラバーズ (/lc) は統一に入れず、いつもラバーズだけのチャットのまま
         bool unify = Unify != null && Unify.GetBool() && team != Team.Lovers;
         if (unify && Enabled != null && Enabled.GetBool())

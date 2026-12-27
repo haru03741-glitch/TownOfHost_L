@@ -24,8 +24,8 @@ public static class HqHudSystemTypeUpdateSystemPatch
         var tags = (HqHudSystemType.Tags)(amount & HqHudSystemType.TagMask);
         var playerRole = player.GetRoleClass();
         var isMadmate = PlayerTraits.IsMadmateForSabotage(player, playerRole);
-        if (tags == HqHudSystemType.Tags.FixBit && ((isMadmate && !Options.MadmateCanFixComms.GetBool())
-                                                    || PlayerTraits.IsClumsy(player)))
+        if (tags == HqHudSystemType.Tags.FixBit && ((isMadmate && !Options.MadmateCanFixComms.GetBool() && playerRole is not TownOfHostL.Roles.Madmate.MadWare)
+                                                    || PlayerTraits.IsClumsy(player) || !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.Comms)))
         {
             return false;
         }

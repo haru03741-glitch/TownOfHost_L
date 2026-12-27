@@ -33,6 +33,7 @@ public static class Guarding
     {
         playerIdList = new();
         used.Clear();
+        extra.Clear();
     }
     public static void Add(byte playerId)
     {
@@ -42,7 +43,16 @@ public static class Guarding
     }
 
     private static int Left(PlayerControl pc) => playerIdList.Contains(pc.PlayerId)
-        ? AddOnValues.Total(pc, CustomRoles.Guarding, AddOnValues.Guards) - used.GetValueOrDefault(pc.PlayerId) : 0;
+        ? (pc.Is(CustomRoles.Guarding) ? AddOnValues.Total(pc, CustomRoles.Guarding, AddOnValues.Guards) : 0) + extra.GetValueOrDefault(pc.PlayerId) - used.GetValueOrDefault(pc.PlayerId) : 0;
+
+    private static readonly Dictionary<byte, int> extra = new();
+    /// <summary>属性を付けずに、守りだけを足す</summary>
+    public static void AddGuards(PlayerControl pc, int count)
+    {
+        if (pc == null) return;
+        extra[pc.PlayerId] = extra.GetValueOrDefault(pc.PlayerId) + count;
+        Add(pc.PlayerId);
+    }
 
     /// <summary>
     /// 使用する時true

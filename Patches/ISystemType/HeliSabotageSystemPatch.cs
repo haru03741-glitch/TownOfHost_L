@@ -18,6 +18,7 @@ public static class HeliSabotageSystemUpdateSystemPatch
             newReader.Recycle();
         }
 
+        if ((HeliSabotageSystem.Tags)(amount & HeliSabotageSystem.TagMask) != HeliSabotageSystem.Tags.DamageBit && !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.HeliSabotage)) return false;
         if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateHeliSabotageSystem(__instance, amount))
         {
             return false;

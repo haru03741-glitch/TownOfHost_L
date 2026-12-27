@@ -29,6 +29,8 @@ public static class NetTraffic
     /// <summary>直近 1 秒に送ったバイト数 (DevBridge の traffic で見る)</summary>
     public static int LastSecondBytes { get; private set; }
     public static int LastSecondPackets { get; private set; }
+    /// <summary>今の秒に入ってから送ったバイト数</summary>
+    public static int ThisSecondBytes => secondStamp == (int)Time.realtimeSinceStartup ? secBytes : 0;
     // LastSecondBytes がどの秒の物か
     static int lastStamp = -1;
 

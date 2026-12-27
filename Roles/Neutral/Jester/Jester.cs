@@ -28,6 +28,7 @@ public sealed class Jester : RoleBase
     private static OptionItem OptionCanVent, OptionRequireTask;
     private static bool RequiresTasks => OptionRequireTask?.GetBool() ?? false;
     enum OptionName { JesterRequireTask }
+    public static bool CanVent => OptionCanVent?.GetBool() ?? false;
     private static void SetupOptionItem()
     {
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);

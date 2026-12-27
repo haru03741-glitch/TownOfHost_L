@@ -8,16 +8,24 @@ namespace TownOfHostL;
 
 static partial class CustomRolesHelper
 {
-    public static readonly CustomRoles[] AllRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => !role.IsNotAssignedRoles()).ToArray();
     public static readonly CustomRoleTypes[] AllRoleTypes = EnumHelper.GetAllValues<CustomRoleTypes>();
 
     /// <summary>すべてのメイン役職(ゲームモードも含む、属性は含まない)</summary>
-    public static readonly CustomRoles[] AllMainRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllMainRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
     public static readonly CustomRoles[] AllAddOnRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role > CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
-    public static readonly CustomRoles[] AllStandardRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllStandardRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles()).ToArray();
     public static readonly CustomRoles[] AllHASRoles = { CustomRoles.HASFox, CustomRoles.HASTroll, CustomRoles.HASPortalMaker, CustomRoles.HASMimic };
     // static 初期化は RoleCatalog.Build より先に走る。ここで分類を引けるのは、表 (Unclassed) だけで決まる役職に限る
     public static readonly CustomRoles[] AllCCRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role.IsCCRole()).ToArray();
+
+    /// <summary>一覧から、中身の無い役職 (入れていない役職パックの物) を外す。役職の分類の表を組み直すたびに呼ぶ</summary>
+    internal static void Refresh()
+    {
+        AllRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => !role.IsNotAssignedRoles() && RoleCatalog.IsKnown(role)).ToArray();
+        AllMainRoles = AllRoles.Where(role => role < CustomRoles.StartAddon).ToArray();
+        AllStandardRoles = AllRoles.Where(role => role < CustomRoles.MaxMain).ToArray();
+    }
 
     // 分類は役職ごとの定義 (SimpleRoleInfo.Create の flags と RoleCatalog の表) から引く
     private static RoleDef Def(this CustomRoles role) => RoleCatalog.Get(role);
@@ -216,4 +224,6 @@ public enum CountTypes
     Dracula,
     // TownOfHost-hamo から移植 (アライグマの親・子)
     Raccoon,
+    Remotekiller, GrimReaper, MilkyWay, Victim, Monika, Daoshi, MadBetrayer,
+    Huntman, Frust, Vanity,
 }

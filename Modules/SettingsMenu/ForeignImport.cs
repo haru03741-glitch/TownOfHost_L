@@ -1,4 +1,6 @@
 using System;
+using TownOfHostL.Roles.Core;
+using TownOfHostL.Modules;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -38,10 +40,8 @@ internal static class ForeignImport
     private static ForeignPreset.Table TableOf(string label)
     {
         if (Tables.TryGetValue(label, out var t)) return t;
-        using var stream = TownOfHostL.Modules.EmbeddedText.Open($"TownOfHost_L.Resources.PresetTables.{label}.txt");
-        if (stream == null) return Tables[label] = null;
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        return Tables[label] = ForeignPreset.ParseTable(reader.ReadToEnd());
+        var rows = TownOfHostL.Modules.EmbeddedText.Table(label);
+        return Tables[label] = rows == null ? null : ForeignPreset.ParseTable(rows);
     }
 
     private sealed class Target : ForeignPreset.ITarget
@@ -218,6 +218,10 @@ internal static class ForeignImport
         var sb = new StringBuilder();
         foreach (var (key, value) in result.Values.OrderBy(v => v.Key, StringComparer.Ordinal))
             if (OptionItem.TryGetByKey(key, out var o) && value != o.DefaultValue) PresetStore.AppendValue(sb, key, value);
+        // 出る役職に L に居なかった物があれば、それを持つパックも ON にする (OFF のままだと出てこない)
+        var on = result.Values.Where(v => v.Value > 0 && Enum.TryParse<CustomRoles>(v.Key, out _)).Select(v => Enum.Parse<CustomRoles>(v.Key)).ToArray();
+        var need = on.Where(RoleSet.IsHamoOnly).ToArray();
+        if (need.Length > 0 && RoleSet.PackFor(need) is { } pack) PresetStore.AppendValue(sb, RoleSet.OptionOf(pack).Key, 1);
         // 書き出しの文字列には本編の設定が丸ごと入っているので、そちらを優先する
         PresetStore.AppendVanilla(sb, string.IsNullOrEmpty(vanilla) ? VanillaPatch.Write(result.Vanilla) : vanilla);
         PresetStore.AppendSpawns(sb, result.Spawns.ToDictionary(m => m.Key, m => m.Value.Select((p, i) => new SpawnEditorKit.SpawnPoint
@@ -274,6 +278,8 @@ internal static class ForeignImport
     /// <summary>表の行き先が今の設定に全部あるかを確かめる (設定の鍵を変えた時に、表が黙って外れないように)</summary>
     public static void Verify()
     {
+        // 役職パックが揃っていない時は、行き先が無くて当たり前
+        if (Packs.Officials.Any(o => o.Kind == Packs.Kind.Role && !Packs.IsLoaded(o.Id))) return;
         foreach (var label in AllLabels)
         {
             var t = TableOf(label);

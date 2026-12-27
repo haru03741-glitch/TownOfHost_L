@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace TownOfHostL
 {
-    static partial class TargetArrow
+    public static partial class TargetArrow
     {
         class ArrowInfo
         {

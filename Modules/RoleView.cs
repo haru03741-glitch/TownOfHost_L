@@ -146,7 +146,7 @@ public static class RoleView
     public static RoleTypes SelfRole(PlayerControl pc)
     {
         if (pc.GetRoleClass()?.CurrentSelfRole is RoleTypes current) return current;
-        var role = pc.GetCustomRole();
+        var role = pc.GetScreenRole();
         return role.GetRoleInfo()?.BaseRoleType?.Invoke() ?? role.GetRoleTypes();
     }
 
@@ -192,7 +192,7 @@ public static class RoleView
     static bool CrewWithTasks(PlayerControl pc)
         => pc.Is(CustomRoleTypes.Crewmate) && pc.GetRoleClass() is { } role && role.HasTasks != HasTask.False;
 
-    public static bool IsDesync(PlayerControl pc) => SuddenDeath.Active || pc.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
+    public static bool IsDesync(PlayerControl pc) => SuddenDeath.Active || pc.GetScreenRole().GetRoleInfo()?.IsDesyncImpostor == true;
 
     private static bool IsDead(PlayerControl pc) => PlayerState.GetByPlayerId(pc.PlayerId)?.IsDead ?? !pc.IsAlive();
 
@@ -206,6 +206,7 @@ public static class RoleView
         if (type is CountTypes.Crew or CountTypes.None or CountTypes.OutOfGame || type != b.GetCountTypes()) return false;
         // 数がインポスターでも、インポスターの組でない第三陣営 (ヤンデレなど) はインポスターの仲間に見せない
         // (仲間にすると、イントロでインポスターが相方に見え、名前も赤くなる)
+        if (Roles.AddOns.Hamo.HamoAddOns.OneWolf.Separates(a, b)) return false;
         if (type == CountTypes.Impostor && (!(InImpostorTeam(a) && InImpostorTeam(b)) || IsNeutralDesync(a) || IsNeutralDesync(b))) return false;
         return IsKillerRole(SelfRole(a)) && IsKillerRole(SelfRole(b));
     }

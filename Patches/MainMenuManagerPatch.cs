@@ -13,55 +13,27 @@ namespace TownOfHostL
         private static SimpleButton discordButton;
         private static SimpleButton roleDictionaryButton;
         private static SimpleButton gitHubButton;
+        private static SimpleButton siteButton;
         public static SimpleButton UpdateButton { get; private set; }
 
         [HarmonyPatch(nameof(MainMenuManager.Start)), HarmonyPostfix, HarmonyPriority(Priority.Normal)]
         public static void StartPostfix(MainMenuManager __instance)
         {
             SimpleButton.SetBase(__instance.quitButton);
+            // 上に横長の 1 つ、下に 2 つ。名前の下に、押すと何があるかを小さく書く
+            if (SimpleButton.IsNullOrDestroyed(siteButton))
+                siteButton = CreateCard("SiteButton", -1, 0, new(38, 118, 88, byte.MaxValue), () => Application.OpenURL("https://toh-l.nkzk.win"), Translator.GetString("Home.Site"), "Home.SiteInfo");
             if (SimpleButton.IsNullOrDestroyed(discordButton))
-            {
-                discordButton = CreateButton(
-                    "DiscordButton",
-                    new(-0.2f, -2.7f, 1f),
-                    new(86, 98, 246, byte.MaxValue),
-                    new(173, 179, 244, byte.MaxValue),
-                    () => Application.OpenURL(Main.DiscordInviteUrl),
-                    "Discord",
-                    new(1.85f, 0.5f),
-                    isActive: Main.ShowDiscordButton);
-            }
-
+                discordButton = CreateCard("DiscordButton", 0, 1, new(78, 88, 204, byte.MaxValue), () => Application.OpenURL(Main.DiscordInviteUrl), "Discord", "Home.DiscordInfo", Main.ShowDiscordButton);
             if (SimpleButton.IsNullOrDestroyed(gitHubButton))
-            {
-                gitHubButton = CreateButton(
-                    "GitHubButton",
-                    new(0.7f, -2.1f, 1f),
-                    new(153, 153, 153, byte.MaxValue),
-                    new(209, 209, 209, byte.MaxValue),
-                    () => Application.OpenURL("https://github.com/haru03741-glitch/TownOfHost_L"),
-                    "GitHub",
-                    new(1.85f, 0.5f));
-            }
+                gitHubButton = CreateCard("GitHubButton", 1, 1, new(82, 86, 96, byte.MaxValue), () => Application.OpenURL("https://github.com/haru03741-glitch/TownOfHost_L"), "GitHub", "Home.GitHubInfo");
 
-            if (SimpleButton.IsNullOrDestroyed(roleDictionaryButton))
-            {
-                roleDictionaryButton = CreateButton(
-                    "RoleDictionaryButton",
-                    new(-1.1f, -2.1f, 1f),
-                    new(60, 150, 210, byte.MaxValue),
-                    new(150, 215, 255, byte.MaxValue),
-                    RoleDictionary.Toggle,
-                    Translator.GetString("RoleDictionary.Title"),
-                    new(1.85f, 0.5f));
-            }
-
-            // 更新のボタン: ロゴの上の空いた所に、角の丸い緑の帯で出す (ロゴ・その下のイベントの文・ボタンを隠さない)
+            // 更新のボタン: ロゴの下のあいさつの場所に、角の丸い緑の帯で出す (出ている間は、あいさつを隠す)
             if (SimpleButton.IsNullOrDestroyed(UpdateButton))
             {
                 UpdateButton = CreateButton(
                     "UpdateButton",
-                    new(0f, 0.9f, -10f),
+                    new(0f, -0.88f, -10f),
                     new(38, 186, 96, byte.MaxValue),
                     new(72, 222, 132, byte.MaxValue),
                     () =>
@@ -85,6 +57,24 @@ namespace TownOfHostL
                 UpdateButton.Label.outlineColor = new Color32(12, 70, 36, byte.MaxValue);
             }
 
+        }
+
+        private const float CardW = 2.75f, CardH = 0.6f;
+        private static SimpleButton CreateCard(string name, int column, int row, Color32 color, Action action, string label, string info, bool isActive = true)
+        {
+            // column が -1 なら 2 列ぶんの幅
+            float w = column < 0 ? CardW * 2f + 0.18f : CardW, x = column < 0 ? 0f : (column - 0.5f) * 2.45f;
+            var button = CreateButton(name, new(-0.02f + x, -1.47f - row * 0.58f, 0.5f),
+                color, Color32.Lerp(color, new Color32(255, 255, 255, byte.MaxValue), 0.25f), action,
+                $"<b>{label}</b>\n<size=56%>{Translator.GetString(info)}</size>", new(w, CardH), isActive);
+            button.NormalSprite.sprite = button.HoverSprite.sprite = RoundedSprite();
+            button.NormalSprite.drawMode = button.HoverSprite.drawMode = SpriteDrawMode.Sliced;
+            button.Scale = new(w, CardH);
+            button.Label.enableWordWrapping = false;
+            button.Label.lineSpacing = -22f;
+            button.Label.color = Color.white;
+            button.FontSize = 2.7f;
+            return button;
         }
 
         private static Sprite roundedSprite;

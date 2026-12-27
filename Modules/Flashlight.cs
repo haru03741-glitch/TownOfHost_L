@@ -333,7 +333,7 @@ public static class Flashlight
             lastArmAt[pc.PlayerId] = now;
             introHeld.Add(pc.PlayerId);
         }
-        if (introHeld.Count > 0) Logger.Info($"スマホの客 {introHeld.Count} 人へ、イントロの終わりまでかくれんぼ型の設定を送る", nameof(Flashlight));
+        if (introHeld.Count > 0) Logger.Info($"スマホのプレイヤー {introHeld.Count} 人へ、イントロの終わりまでかくれんぼ型の設定を送る", nameof(Flashlight));
     }
 
     private static void OnHostIntroEnd()

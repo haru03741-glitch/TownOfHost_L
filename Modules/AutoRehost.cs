@@ -322,6 +322,7 @@ public static class AutoRehost
             if (seq != mySeq || !GameStates.IsLobby || !AmongUsClient.Instance.AmHost) return;
             if (restorePublic && !AmongUsClient.Instance.IsGamePublic) AmongUsClient.Instance.ChangeGamePublic(true);
             Logger.SendInGame(GetString("AutoRehost.Done"));
+            RoomRebuild.OnRebuilt();
         }, 2f, "AutoRehost.Done", true);
         if (wasHideNSeek)
         {

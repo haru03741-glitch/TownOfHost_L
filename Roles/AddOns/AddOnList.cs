@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.AddOns.Common;
@@ -46,6 +47,10 @@ public static class AddOnList
 
                 Lovers.Info,
                 ChainShifterAddon.Info,
+                LoverPair.Madonna.Info,
+                LoverPair.Cupid.Info,
+                Modules.GhostAbility.JiangshiInfo,
+                Modules.GhostAbility.ArseneInfo,
 
                 AddLight.Info,
                 Management.Info,
@@ -78,7 +83,7 @@ public static class AddOnList
                 Exposure.Info,
                 Minimum.Info,
                 Mistletoe.Info,
-            };
+            }.Concat(LoverPair.Colors.Select(p => p.Info)).Concat(Hamo.HamoAddOns.Infos).Concat(TownOfHostL.Roles.Ghost.GhostRoles.Infos).ToArray();
             var map = new Dictionary<CustomRoles, AddOnInfo>(list.Length);
             foreach (var info in list)
                 if (!map.TryAdd(info.Role, info))

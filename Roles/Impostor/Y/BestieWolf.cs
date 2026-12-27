@@ -35,10 +35,9 @@ public sealed class BestieWolf : RoleBase, IImpostor
 
         for (int i = 0; i < 5; i++)
         {
-            if (BuffAddonAssignTarget[i].GetValue() == 0)//Random
+            if (BuffAddonAssignTarget[i].GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget[i].GetValue() - 1]))//Random
             {
-                int chance = IRandom.Instance.Next(0, BuffAddonRoles.Length);
-                grantAddonRole[i] = BuffAddonRoles[chance];
+                grantAddonRole[i] = RandomAddon();
                 Logger.Info($"ランダム付与属性決定：{grantAddonRole[i]}", "BestieWolf");
             }
             else
@@ -85,7 +84,14 @@ public sealed class BestieWolf : RoleBase, IImpostor
     int killCount = 0;
     bool isChainKilling = false;
 
-    static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).ToArray();
+    // 選んだ属性は番号で保存されるので、hamo の属性は後ろに足す
+    static CustomRoles[] BuffAddonRoles = CustomRolesHelper.AllAddOnRoles.Where(role => role.IsBuffAddOn() && role != CustomRoles.Loyalty).OrderBy(RoleSet.IsHamoOnly).ToArray();
+    // 今の組の属性からくじで選ぶ。選んだ属性が今の組に無い時も同じ
+    static CustomRoles RandomAddon()
+    {
+        var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
+        return pool[IRandom.Instance.Next(0, pool.Length)];
+    }
     static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.ToString()).ToArray();
     static string[] randArrays = { "Random" };
     static string[] selectStringArray = randArrays.Concat(buffRoleArrays).ToArray();

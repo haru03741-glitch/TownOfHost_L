@@ -212,7 +212,8 @@
 22101	22100	I	0	1,3,1	Telekinetic/Maximum
 22110	22100	I	12	0,180,2.5	Telekinetic/KillCooldown
 22111	22100	B	0		Telekinetic/TelekineticChangeDeathReason
-22200		I	0	0,100,10		R	アドミニスター
+22200		I	0	0,100,10	Administer	R	アドミニスター
+22201	22200	I	0	1,15,1	Administer/Maximum
 28500		I	0	0,100,10	Madmate	R	マッドメイト
 28501	28500	I	0	1,15,1	Madmate/Maximum
 28510	28500	B	0		Madmate/AddOnBuffAssign
@@ -733,7 +734,8 @@
 40801	40800	I	0	1,15,1	Blinder/Maximum
 40810	40800	I	10	0,5,0.05	Blinder/BlinderVision
 40900		I	0	0,100,10		R	メディック
-41000		I	0	0,100,10		R	キャンドルライター
+41000		I	0	0,100,10	CandleLighter	R	キャンドルライター
+41001	41000	I	0	1,15,1	CandleLighter/Maximum
 41100		I	0	0,100,10	FortuneTeller	R	占い師
 41101	41100	I	0	1,15,1	FortuneTeller/Maximum
 41110	41100	I	1	1,20,1	FortuneTeller/FortuneTellerNumOfForecast
@@ -839,7 +841,8 @@
 51167	51154	B	0		JClient/AddOnDebuffAssign/NonReport
 51200		I	0	0,100,10	JSidekick	R	サイドキック
 51201	51200	I	0	1,15,1	JSidekick/Maximum
-51800		I	0	0,100,10		R	妖狐
+51800		I	0	0,100,10	Fox	R	妖狐
+51801	51800	I	0	1,15,1	Fox/Maximum
 51900		I	0	0,100,10		R	背徳者
 52000		I	0	0,100,10	Jester	R	ジェスター
 52001	52000	I	0	1,15,1	Jester/Maximum
@@ -928,7 +931,8 @@
 60610	60600	I	12	0,180,2.5	Totocalcio/TotocalcioInitialCoolDown
 60611	60600	I	0	0,10,1	Totocalcio/TotocalcioBetChangeCount
 60612	60600	I	24	0,180,2.5	Totocalcio/TotocalcioFinalCoolDown
-60700		I	0	0,100,10		R	決闘者
+60700		I	0	0,100,10	Duelist	R	決闘者
+60701	60700	I	0	1,15,1	Duelist/Maximum
 60800		I	0	0,100,10	God	R	神
 60801	60800	I	0	1,15,1	God/Maximum
 60810	60800	B	1		God/GodTaskCompleteToWin

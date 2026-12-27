@@ -98,6 +98,8 @@ internal sealed class Label : Widget
         FontSize = fontSize;
     }
 
+    public bool Plain; // 字の黒い縁を消す (薄い色の札の上の濃い字)
+
     // 1 行で幅に入らない時だけ字を小さくする (MinFontSize より小さくはしない)
     private void Fit(TextMeshPro t, string text)
     {
@@ -133,6 +135,7 @@ internal sealed class Label : Widget
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         t.enableAutoSizing = false;
         t.margin = Vector4.zero;
+        if (Plain) t.fontSharedMaterial = UiAssets.PlainFont(t.fontSharedMaterial);
         t.fontSize = FontSize;
         t.fontStyle = Bold ? FontStyles.Bold : FontStyles.Normal;
         t.color = Color;
@@ -280,6 +283,8 @@ internal class Box : Widget
     public bool Hollow;   // 中を透かす (縁だけ・後ろに敷いた絵を見せる)
     public bool Badge;    // 右上の角に変えた所の点を置く (出すかは BadgeOn・後から SetBadge で切り替える)
     public bool BadgeOn;
+    public float? Radius; // 角の丸み (null = 箱の高さに合わせる)
+    public Sprite Skin;   // 箱の代わりに出す絵 (大きさに合わせて伸ばす)。Fill と縁は無し
     private GameObject _badge;
 
     public Box(Widget content) { Content = content; }
@@ -317,12 +322,25 @@ internal class Box : Widget
         var bg = Node(UiScreen.BackName, go.transform, ctx.Layer);
         Back = bg.AddComponent<SpriteRenderer>();
         // 角の丸みは箱の高さに合わせる (低い箱で丸みが重ならないように)
-        float radius = Math.Clamp(MathF.Round(Math.Min(s.x, s.y) * 0.28f, 2), 0.04f, MaxRadius);
-        Back.sprite = Hollow ? MenuArt.Ring(radius, EdgeW) : MenuArt.Round(radius);
-        Back.drawMode = SpriteDrawMode.Sliced;
-        Back.size = s;
+        float radius = Radius ?? Math.Clamp(MathF.Round(Math.Min(s.x, s.y) * 0.28f, 2), 0.04f, MaxRadius);
+        if (Skin)
+        {
+            Back.sprite = Skin;
+            var b = Skin.bounds.size;
+            float sx = s.x / Math.Max(b.x, 0.001f), sy = s.y / Math.Max(b.y, 0.001f);
+            bg.transform.localScale = new Vector3(sx, sy, 1f);
+            // 真ん中が起点でない絵もあるので、箱の真ん中へ寄せる
+            var mid = Skin.bounds.center;
+            bg.transform.localPosition -= new Vector3(mid.x * sx, mid.y * sy, 0f);
+        }
+        else
+        {
+            Back.sprite = Hollow ? MenuArt.Ring(radius, EdgeW) : MenuArt.Round(radius);
+            Back.drawMode = SpriteDrawMode.Sliced;
+            Back.size = s;
+        }
         Back.color = Color;
-        if ((Fill ?? (Hollow ? null : Ground)) is Color fill)
+        if (!Skin && (Fill ?? (Hollow ? null : Ground)) is Color fill)
         {
             var f = Node(UiScreen.FillName, bg.transform, ctx.Layer);
             f.transform.localPosition = new Vector3(0f, 0f, -0.01f);
@@ -400,6 +418,7 @@ internal class Button : Box
     public Action OnClick;
     public Action OnHover;
     public Action OnUnhover;
+    public Color? Hover;   // 当てた時の色 (null = 緑)
 
     // 押し続けると OnClick を繰り返す間隔 (秒・0 = 繰り返さない)。本編の数値の ± と同じ仕組みを使う
     public float Repeat;
@@ -438,7 +457,7 @@ internal class Button : Box
         {
             if (sound) PlayHover();
             _over = true;
-            if (Back) Back.color = HoverColor;
+            if (Back) Back.color = Hover ?? HoverColor;
             hover?.Invoke();
         }, ctx.Slots));
         pb.OnMouseOut.AddListener(UiActions.Take(() =>

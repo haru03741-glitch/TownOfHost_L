@@ -37,7 +37,7 @@ public sealed class SettingsSearchBox
     }
 
     // 幅 width・高さ height (親の座標の単位) の欄を parent の pos に作る。作れなければ null
-    public static SettingsSearchBox Create(Transform parent, Vector3 pos, float width, float height, string hintText, Action<string> changed)
+    public static SettingsSearchBox Create(Transform parent, Vector3 pos, float width, float height, string hintText, Action<string> changed, float bigger = 1f)
     {
         var chat = DestroyableSingleton<HudManager>.InstanceExists ? DestroyableSingleton<HudManager>.Instance.Chat : null;
         if (chat == null || chat.freeChatField == null) return null;
@@ -105,6 +105,7 @@ public sealed class SettingsSearchBox
             {
                 var rt = textArea.outputText.rectTransform;
                 rt.sizeDelta = new Vector2(w - 0.4f / s, rt.sizeDelta.y);
+                if (bigger != 1f) textArea.outputText.fontSize *= bigger; // 低い欄は字も縮むので、その分だけ戻す
             }
 
             TextMeshPro hintTmp = null;

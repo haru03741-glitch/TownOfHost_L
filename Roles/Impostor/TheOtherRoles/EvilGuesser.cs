@@ -51,5 +51,6 @@ public sealed class EvilGuesser : VoteGuesser, IImpostor
         OptionGuessAfterVote = BooleanOptionItem.Create(RoleInfo, OptionName.GuesserGuessAfterVote, false, false);
         SetupLimits(RoleInfo);
         OptionGuessMethod = StringOptionItem.Create(RoleInfo, "GuesserGuessMethod", GuessMethodSelections, 0, false);
+        SetupSight(RoleInfo);
     }
 }

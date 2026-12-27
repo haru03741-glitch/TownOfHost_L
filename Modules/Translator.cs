@@ -115,17 +115,16 @@ namespace TownOfHostL
         {
             var map = new Dictionary<string, string>(StringComparer.Ordinal);
             var code = LangFile.CodeOf(id);
-            using (var stream = Modules.EmbeddedText.Open($"TownOfHost_L.Resources.Lang.{code}.jsonc"))
+            foreach (var (key, value) in Modules.EmbeddedText.Lang(code))
             {
-                if (stream != null)
-                {
-                    using var reader = new StreamReader(stream, Encoding.UTF8);
-                    Merge(t, map, reader.ReadToEnd(), $"{code}.jsonc", addKeys);
-                }
+                if (addKeys) t.Keys.Add(key);
+                map[key] = value;
             }
 #if DEBUG
             MergeFile(t, map, Path.Combine(LangWatcher.SourceDir, code + ".jsonc"), addKeys);
 #endif
+            Modules.Packs.ApplyTexts(map, code);
+            if (id == (int)SupportedLangs.Japanese) Modules.Addons.ApplyTexts(map);
             return map;
         }
 
@@ -302,9 +301,13 @@ namespace TownOfHostL
         public static bool HasString(string str) => tables is { } t && (t.Keys.Contains(str) || literals.ContainsKey(str));
 
         public static string GetString(string str, SupportedLangs langId)
+            => RoleSet.NameMark(str) is { } mark ? Look(str, langId) + mark : Look(str, langId);
+
+        private static string Look(string str, SupportedLangs langId)
         {
             // 名前の組み立てなどで頻繁に呼ばれる。見つかった時は文字列を余計に作らない
             string res = null;
+            str = RoleSet.TextKey(str);
             var t = tables;
             // 訳のある時は 1 回引くだけで済ませる
             bool found = Lang(t, (int)langId) is { } map && map.TryGetValue(str, out res);
@@ -602,10 +605,20 @@ namespace TownOfHostL
             Reload();
         }
 
-        public static void Reload()
+        static string shownErrors = "";
+        /// <summary>
+        /// 翻訳を読み直す。ファイルが変わって自動で読み直した時は、うまくいったら画面には何も出さない
+        /// (赤い知らせなので、保存のたびに出るとエラーに見える)。byKey = F5+T で自分で読み直した時だけ、読めたことも出す
+        /// </summary>
+        public static void Reload(bool byKey = false)
         {
             var errors = Translator.LoadLangs();
-            if (errors.Count == 0) Logger.SendInGame("Reloaded Custom Translation File");
+            Logger.Info($"翻訳を読み直しました (読めない物 {errors.Count} 個)", "Translator");
+            if (byKey && errors.Count == 0) Logger.SendInGame(Translator.GetString("LangReloaded"));
+            // 同じエラーは、直すまで 1 回だけ出す
+            var all = string.Join("\n", errors);
+            if (!byKey && all == shownErrors) return;
+            shownErrors = all;
             foreach (var error in errors.Take(3)) Logger.SendInGame(error);
         }
     }

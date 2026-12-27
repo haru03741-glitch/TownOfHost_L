@@ -125,7 +125,7 @@ public sealed class Limiter : RoleBase, IImpostor
             if (target.PlayerId == Player.PlayerId) continue;
             if (Vector2.Distance(center, target.GetTruePosition()) > blastrange) continue;
             // インポスター同士のキルはキルの判定で無効になるので、巻き込む仲間は直に死なせる
-            if (target.GetCustomRole().IsImpostor() && !target.GetCustomRole().IsLoneImpostor())
+            if (target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
             {
                 PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Bombed;
                 target.SetRealKiller(Player);

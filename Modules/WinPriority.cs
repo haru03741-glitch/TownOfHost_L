@@ -21,6 +21,8 @@ public static class WinPriority
     [
         CustomRoles.Opportunist, CustomRoles.Pursuer, CustomRoles.SchrodingerCat, CustomRoles.SchrodingerCatKiller,
         CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.Ogre, CustomRoles.Totocalcio, CustomRoles.StrayCat,
+        CustomRoles.Autocrat, CustomRoles.BakeCat, CustomRoles.Banker, CustomRoles.Chameleon, CustomRoles.Connector, CustomRoles.Cupid,
+        CustomRoles.Duelist, CustomRoles.Fool, CustomRoles.LifeSaver, CustomRoles.Obolus, CustomRoles.Pharaoh,
     ];
 
     /// <summary>役職の設定を作った後に呼ぶ。第三陣営で、まだ優先度の設定が無ければ作る</summary>
@@ -80,7 +82,7 @@ public static class WinPriority
         var all = c.Args.Skip(1).Any(a => a is "all" or "a" or "全部" or "全");
         var neutrals = CustomRoleManager.AllRolesInfo.Values
             .Where(i => i.CustomRoleType == CustomRoleTypes.Neutral && IsListed(i))
-            .Where(i => all || i.RoleName.IsEnable())
+            .Where(i => RoleSet.Has(i.RoleName) && (all || i.RoleName.IsEnable()))
             .ToArray();
 
         var sb = new StringBuilder();

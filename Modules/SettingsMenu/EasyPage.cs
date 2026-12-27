@@ -16,7 +16,6 @@ internal static class EasyPage
 {
     public static readonly Color TabColor = new(1f, 0.82f, 0.35f, 1f);
 
-    private static readonly Vector3 Center = new(4.41f, -2.2f, -6f);
     private const float W = 6.3f, H = 4.15f, SideW = 2.1f, ListW = W - SideW - 0.15f;
     private const float Gap = 0.08f, HeadH = 0.27f, CardH = 0.8f, PaceH = 0.4f;
     private static readonly Color SubText = new(0.78f, 0.81f, 0.87f, 1f), Line = new(0.3f, 0.32f, 0.37f, 1f);
@@ -75,7 +74,7 @@ internal static class EasyPage
         }
         if (VanillaGame.All.Count == 0) VanillaGame.Rebuild();
         _root = Widget.Node("Tohl_easypage", m.transform, m.gameObject.layer);
-        _root.transform.localPosition = Center;
+        PageLook.Place(_root, true);
         _root.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 5;
         SettingsCover.Add(_root);
         _menu = m.Pointer;
@@ -296,7 +295,7 @@ internal static class EasyPage
         else Say(true, string.Format(Tr("EasyPage.Imp"), imp));
         int roles = 0;
         foreach (var o in Options.CustomRoleSpawnChances.Values)
-            if (o.Tab != TabGroup.Addons && o.IsShown() && o.GetInt() > 0) roles++;
+            if (o.Tab is not (TabGroup.Addons or TabGroup.GhostRoles) && o.IsShown() && o.GetInt() > 0) roles++;
         Say(roles > 0, string.Format(Tr(roles > 0 ? "EasyPage.Roles" : "EasyPage.NoRoles"), roles));
         float kill = Value(Find(StringNames.GameKillCooldown));
         if (kill < 10f) Say(false, Tr("EasyPage.FastKill"));

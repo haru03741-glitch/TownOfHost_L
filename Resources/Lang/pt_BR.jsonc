@@ -265,10 +265,6 @@
     "Quando todos os Impostores morrerem, você ganha sozinho assumindo o papel de Impostor. ",
     "Você e os Impostores sabem quem são uns aos outros."
   ],
-  "JackalInfoLong": [
-    "Você pode matar todos os jogadores. ",
-    "Ganhe quando não existirem mais Impostores, e o número de Chacais for maior que o de Tripulantes."
-  ],
 
   // ==== HideAndSeek ====
   "HASFox": "Raposa",
@@ -1011,8 +1007,16 @@
   "Bloodlust": "Sanguinário",
   "BloodlustInfo": "Mate antes do prazo",
   "BloodlustTimeUntilRed": "Tempo até o nome ficar vermelho",
-
-  // ==== 一時的に幽霊になる役職 ====
   "Busker": "Astral",
-  "BuskerInfo": "Torne-se um Fantasma Temporariamente"
+  "BuskerInfo": "Torne-se um Fantasma Temporariamente",
+
+  // ==== 新規の役職・属性 (2026-11-30 アンケート) ====
+  "JackalInfoLong": [
+    "Você pode matar todos os jogadores. ",
+    "Ganhe quando não existirem mais Impostores, e o número de Chacais for maior que o de Tripulantes."
+  ],
+  "JackalHamoInfoLong": [
+    "Você pode matar todos os jogadores. ",
+    "Ganhe quando não existirem mais Impostores, e o número de Chacais for maior que o de Tripulantes."
+  ]
 }

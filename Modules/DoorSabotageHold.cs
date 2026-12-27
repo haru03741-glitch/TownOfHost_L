@@ -23,6 +23,13 @@ public static class DoorSabotageHold
     // 10 秒より短い間隔で送り直す
     const float ResendInterval = 4f;
 
+    // ---- 始まってすぐは閉められない ----
+
+    // タスクの時間が始まった時刻 (会議・追放の演出・イントロの間は進め続ける)
+    static float turnStartedAt;
+    /// <summary>タスクの時間が始まってすぐで、ドアを閉められないか</summary>
+    public static bool InGrace => Options.DoorSabotageGrace.GetFloat() is > 0f and var grace && UnityEngine.Time.time - turnStartedAt < grace;
+
     static void Record(SystemTypes room)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -88,7 +95,12 @@ public static class DoorSabotageHold
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
     static class ResetPatch
     {
-        public static void Postfix() => Clear();
+        public static void Postfix()
+        {
+            Clear();
+            turnStartedAt = UnityEngine.Time.time;
+            RandomSpawn.ForgetPlan();
+        }
     }
 
     // 会議の間と後は本編どおり (会議の後は閉めたドアを持ち越さない)
@@ -105,7 +117,9 @@ public static class DoorSabotageHold
     {
         public static void Postfix(PlayerControl __instance)
         {
-            if (until.Count == 0 || __instance != PlayerControl.LocalPlayer || !AmongUsClient.Instance.AmHost) return;
+            if (__instance != PlayerControl.LocalPlayer || !AmongUsClient.Instance.AmHost) return;
+            if (GameStates.Intro || MeetingHud.Instance || ExileController.Instance) turnStartedAt = UnityEngine.Time.time;
+            if (until.Count == 0) return;
             Tick();
         }
     }

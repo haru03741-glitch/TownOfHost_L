@@ -85,12 +85,20 @@ namespace TownOfHostL
                 FirstMeetingChatBlock.ShowLocalNotice();
                 return false;
             }
+            // センダーが相手を選んだ後の次の一言は、その相手だけに送る
+            if (AmongUsClient.Instance.AmHost && command == null && !text.TrimStart().StartsWith('/') && TrySendPrivately(PlayerControl.LocalPlayer, text))
+            {
+                Main.isChatCommand = false;
+                __instance.freeChatField.textArea.Clear();
+                return false;
+            }
             if (AmongUsClient.Instance.AmHost && command == null) ChatPushOut.Record(PlayerControl.LocalPlayer, text);
             if (AmongUsClient.Instance.AmHost && command == null) Modules.LobbyPoll.TryVote(PlayerControl.LocalPlayer, text);
             if (AmongUsClient.Instance.AmHost && command == null && !text.TrimStart().StartsWith('/'))
             {
                 Modules.Net.VcBotLink.OnChat(PlayerControl.LocalPlayer, text);
                 TownOfHostL.Roles.Impostor.NgWorder.OnChat(PlayerControl.LocalPlayer, text);
+                PortedRole.NotifyChat(PlayerControl.LocalPlayer);
             }
 
             // 自分の画面だけで動くコマンド (ホストでなくても使える) と、ホストの処理
@@ -407,8 +415,8 @@ namespace TownOfHostL
                 Reply(string.Format(GetString("Message.SelectRolesNoPlayer"), arg));
                 return;
             }
-            // モデレーターは自分や他のモデレーターを追い出せない
-            if (by != null && !by.AmOwner && (target == by || Modules.Moderators.Is(target)))
+            // モデレーターは自分や、自分と同じか上のモデレーターを追い出せない
+            if (Modules.Moderators.Guards(target, by))
             {
                 Reply(GetString("Moderator.CannotKickModerator"));
                 return;
@@ -440,7 +448,7 @@ namespace TownOfHostL
                 yield return GetString(key, SupportedLangs.Japanese);
                 yield return GetString(key, SupportedLangs.English);
             }
-            var candidates = roleCommands.Where(r => (int)r.Key >= 0)
+            var candidates = roleCommands.Where(r => (int)r.Key >= 0 && RoleSet.Has(r.Key))
                 .Select(r => (r.Key, Names(r.Key), (IEnumerable<string>)new[] { r.Value }));
             return RoleSearch.Find(input, candidates);
         }
@@ -570,7 +578,7 @@ namespace TownOfHostL
         internal static bool TryRunAsModerator(PlayerControl player, ChatCommand command, string[] args, string text)
         {
             if (command == null || !command.ForModerator || command.Host == null || !Modules.Moderators.Is(player)) return false;
-            if (command.IsModeratorRestricted)
+            if (command.StoppedFor(player))
             {
                 if (command.Remote != null) return false;
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
@@ -599,6 +607,14 @@ namespace TownOfHostL
             try { using (Utils.OneReply()) command.Remote(new ChatCommandContext(args, player, null)); }
             catch (Exception ex) { Logger.Exception(ex, "ChatCommand.Remote"); }
         }
+        /// <summary>全員には見せず、決まった人にだけ届ける書き込みか (届けたら true)</summary>
+        private static bool TrySendPrivately(PlayerControl player, string text) => player.GetRoleClass() switch
+        {
+            Sender sender when sender.TryIntercept(text) => true,
+            TownOfHostL.Roles.Madmate.MadSender sender when sender.TryIntercept(text) => true,
+            _ => TownOfHostL.Roles.Neutral.Monika.TrySendTrashChat(player, text),
+        };
+
         public static void OnReceiveChat(PlayerControl player, string text)
         {
             if (player != null)
@@ -621,12 +637,21 @@ namespace TownOfHostL
             // モードだけのコマンド (本編のかくれんぼの /h など)。押し出しの控えと中継に入れる前に受ける。返事の間隔はモードの側で見る
             if (text.TrimStart().StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
             var command = ChatCommandTable.FindLive(args[0]);
+            if (command == null && !viaCmd && !text.TrimStart().StartsWith('/') && TrySendPrivately(player, text))
+            {
+                ChatPushOut.PushOutForHiddenCommand(player);
+                return;
+            }
             // 初手会議のチャット無効化で、本編の客の画面の死亡扱いがまだ効いていない間の書き込みは押し出す (控えに入れない)
             bool pushedBlocked = command == null && FirstMeetingChatBlock.PushOutBeforeHiding(player, text);
             // 注意を受けた書き込み (禁止語など) は送り直さない
             if (command == null && guard == ChatGuard.Result.None && !pushedBlocked) ChatPushOut.Record(player, text);
             if (command == null && guard == ChatGuard.Result.None && !pushedBlocked && !viaCmd && !text.TrimStart().StartsWith('/')) Modules.Net.VcBotLink.OnChat(player, text);
-            if (command == null && !pushedBlocked && !viaCmd && !text.TrimStart().StartsWith('/')) TownOfHostL.Roles.Impostor.NgWorder.OnChat(player, text);
+            if (command == null && !pushedBlocked && !viaCmd && !text.TrimStart().StartsWith('/'))
+            {
+                TownOfHostL.Roles.Impostor.NgWorder.OnChat(player, text);
+                PortedRole.NotifyChat(player);
+            }
             // ロビーのコマンド隠しの間は、客同士の書き込みはホストにしか見えない。コマンドでない物だけ送り直す
             bool shielded = Modules.Net.ChatShield.Active;
             if (shielded && guard == ChatGuard.Result.None && !viaCmd && Modules.Net.ChatShield.ShouldRelay(text))

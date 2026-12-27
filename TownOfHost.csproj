@@ -65,7 +65,7 @@
 
 	<ItemGroup>
 		<!-- tools/ の補助プログラムを本体 DLL に混ぜない -->
-		<Compile Remove="tools/**" />
+		<Compile Remove="tools/**;packs/**" />
 		<EmbeddedResource Include=".\Resources\*.png" />
 		<AssemblyMetadata Include="LangSourceDir" Value="$(MSBuildProjectDirectory)\Resources\Lang" Condition="'$(Configuration)' == 'Debug'" />
 		<!-- 他の MOD の設定の番号から TOHL の設定を引く表 (Modules/SettingsMenu/ForeignImport.cs が読む) -->
@@ -86,26 +86,80 @@
 	<!-- 訳 (Resources/Lang) と他の MOD の表 (Resources/PresetTables) と効果音は、gzip にして埋める (DLL を軽くする)。
 	     Brotli の方が縮むが、BepInEx に付く dotnet には Brotli の部品が無い物があり、訳が 1 つも読めなくなるので使わない。
 	     名前は元の名前 + ".gz"。読む側は Modules/EmbeddedText.cs (.gz が無ければ元の名前を読む) -->
-	<UsingTask TaskName="TohlGzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+	<Import Project="packs\Gzip.targets" />
+	<!-- 訳は「キーの一覧 (keys) + 言語ごとの訳を同じ並びで 1 行ずつ」に、他の MOD の表は 1 つに重ねて (行の頭の 16 進は、どの MOD の行か) から gzip にする。
+	     同じキー・同じ行を何度も持たないので、そのまま gzip にするより小さく、読むのも速い。読む側は Modules/EmbeddedText.cs -->
+	<UsingTask TaskName="TohlPackLang" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
 		<ParameterGroup>
 			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<Tables ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
 			<OutDir ParameterType="System.String" Required="true" />
 		</ParameterGroup>
 		<Task>
 			<Using Namespace="System.IO" />
 			<Using Namespace="System.IO.Compression" />
+			<Using Namespace="System.Collections.Generic" />
+			<Using Namespace="System.Linq" />
+			<Using Namespace="System.Text" />
 			<Code Type="Fragment" Language="cs"><![CDATA[
 Directory.CreateDirectory(OutDir);
-foreach (var f in Files)
+Action<string, string> save = (name, text) =>
 {
-    string src = f.GetMetadata("FullPath");
-    string dst = Path.Combine(OutDir, Path.GetFileName(src) + ".gz");
-    if (File.Exists(dst) && File.GetLastWriteTimeUtc(dst) >= File.GetLastWriteTimeUtc(src)) continue;
-    using (var o = File.Create(dst))
+    using (var o = File.Create(Path.Combine(OutDir, name + ".gz")))
     using (var gz = new GZipStream(o, (CompressionLevel)3)) // SmallestSize (.NET 6 から)
-    using (var i = File.OpenRead(src))
-        i.CopyTo(gz);
-}
+    {
+        var b = new UTF8Encoding(false).GetBytes(text);
+        gz.Write(b, 0, b.Length);
+    }
+};
+// "キー": "訳" と "キー": ["1 行目", …] だけの並びを読む (形の確認は tools/check-lang-keys.ps1 と CI がする)
+Func<string, string, Dictionary<string, string>> read = (path, s) =>
+{
+    var map = new Dictionary<string, string>();
+    string key = null; List<string> lines = null; int i = 0;
+    while (i < s.Length)
+    {
+        char c = s[i];
+        if (c == '/' && i + 1 < s.Length && s[i + 1] == '/') { while (i < s.Length && s[i] != '\n') i++; continue; }
+        if (c == '/' && i + 1 < s.Length && s[i + 1] == '*') { i = s.IndexOf("*/", i + 2) + 2; if (i < 2) break; continue; }
+        if (c == '[') lines = new List<string>();
+        else if (c == ']') { map[key] = string.Join("\n", lines); key = null; lines = null; }
+        else if (c == '"')
+        {
+            var sb = new StringBuilder();
+            for (i++; i < s.Length && s[i] != '"'; i++)
+            {
+                if (s[i] != '\\') { sb.Append(s[i]); continue; }
+                char e = s[++i];
+                if (e == 'u') { sb.Append((char)Convert.ToInt32(s.Substring(i + 1, 4), 16)); i += 4; }
+                else sb.Append(e == 'n' ? '\n' : e == 't' ? '\t' : e == 'r' ? '\r' : e == 'b' ? '\b' : e == 'f' ? '\f' : e);
+            }
+            if (key == null) key = sb.ToString();
+            else if (lines != null) lines.Add(sb.ToString());
+            else { map[key] = sb.ToString(); key = null; }
+        }
+        i++;
+    }
+    if (key != null || map.Count == 0) throw new Exception(path + " を読めません");
+    return map;
+};
+var langs = Files.Select(f => f.GetMetadata("FullPath")).OrderBy(p => Path.GetFileName(p) == "ja_JP.jsonc" ? 0 : 1).ThenBy(p => p, StringComparer.Ordinal)
+    .Select(p => new { Code = Path.GetFileNameWithoutExtension(p), Map = read(p, File.ReadAllText(p)) }).ToList();
+var keys = langs.SelectMany(l => l.Map.Keys).Distinct().ToList();
+save("keys", string.Join("\n", keys));
+foreach (var l in langs)
+    save(l.Code, string.Join("\n", keys.Select(k => l.Map.TryGetValue(k, out var v) ? v.Replace("\\", "\\\\").Replace("\r", "").Replace("\n", "\\n") : "")));
+var rows = new Dictionary<string, int>(); var heads = new List<string>();
+var files = Tables.Select(t => t.GetMetadata("FullPath")).OrderBy(p => p, StringComparer.Ordinal).ToList();
+for (int n = 0; n < files.Count; n++)
+    foreach (var raw in File.ReadAllLines(files[n]))
+    {
+        if (raw.Length == 0) continue;
+        rows.TryGetValue(raw, out var m); rows[raw] = m | 1 << n;
+    }
+Func<string, int> id = r => int.TryParse(r.Split('\t')[0], out var x) ? x : -1;
+save("tables", string.Join("\n", new[] { string.Join(",", files.Select(p => Path.GetFileNameWithoutExtension(p))) }
+    .Concat(rows.OrderBy(r => id(r.Key)).ThenBy(r => r.Key, StringComparer.Ordinal).Select(r => r.Value.ToString("x") + "\t" + r.Key))));
 ]]></Code>
 		</Task>
 	</UsingTask>
@@ -115,19 +169,31 @@ foreach (var f in Files)
 			<_TohlTable Include=".\Resources\PresetTables\*.txt" />
 			<_TohlSound Include=".\Resources\Sounds\*.wav" />
 		</ItemGroup>
-		<TohlGzipFiles Files="@(_TohlLang)" OutDir="$(IntermediateOutputPath)packed\Lang" />
-		<TohlGzipFiles Files="@(_TohlTable)" OutDir="$(IntermediateOutputPath)packed\PresetTables" />
+		<TohlPackLang Files="@(_TohlLang)" Tables="@(_TohlTable)" OutDir="$(IntermediateOutputPath)packed\Text" Condition="'$(DesignTimeBuild)' != 'true'" />
 		<TohlGzipFiles Files="@(_TohlSound)" OutDir="$(IntermediateOutputPath)packed\Sounds" />
 		<!-- 中で %(Filename) をそのまま書くと EmbeddedResource 全体で分けて回されるので、名前を付けた物を足す -->
 		<ItemGroup>
-			<_TohlLangGz Include="@(_TohlLang->'$(IntermediateOutputPath)packed\Lang\%(Filename)%(Extension).gz')" />
-			<_TohlTableGz Include="@(_TohlTable->'$(IntermediateOutputPath)packed\PresetTables\%(Filename)%(Extension).gz')" />
+			<_TohlTextGz Include="@(_TohlLang->'$(IntermediateOutputPath)packed\Text\%(Filename).gz');$(IntermediateOutputPath)packed\Text\keys.gz;$(IntermediateOutputPath)packed\Text\tables.gz" />
 			<_TohlSoundGz Include="@(_TohlSound->'$(IntermediateOutputPath)packed\Sounds\%(Filename)%(Extension).gz')" />
 			<EmbeddedResource Include="@(_TohlSoundGz)" LogicalName="TownOfHost_L.Resources.Sounds.%(_TohlSoundGz.Filename)%(_TohlSoundGz.Extension)" />
-			<EmbeddedResource Include="@(_TohlLangGz)" LogicalName="TownOfHost_L.Resources.Lang.%(_TohlLangGz.Filename)%(_TohlLangGz.Extension)" />
-			<EmbeddedResource Include="@(_TohlTableGz)" LogicalName="TownOfHost_L.Resources.PresetTables.%(_TohlTableGz.Filename)%(_TohlTableGz.Extension)" />
+			<EmbeddedResource Include="@(_TohlTextGz)" LogicalName="TownOfHost_L.Text.%(_TohlTextGz.Filename)%(_TohlTextGz.Extension)" />
 		</ItemGroup>
 	</Target>
+
+	<!-- 役職は役職パック (packs/) の DLL に分ける。スマホ版と -p:AllInOne=true の時は、今までどおり 1 つの DLL にまとめる -->
+	<PropertyGroup>
+		<AllInOne Condition="'$(AllInOne)' == '' And '$(Configuration)' == 'Android'">true</AllInOne>
+		<DefineConstants Condition="'$(AllInOne)' == 'true'">$(DefineConstants);ALLINONE</DefineConstants>
+	</PropertyGroup>
+	<Import Project="packs\packs.props" Condition="'$(AllInOne)' != 'true'" />
+	<!-- 役職アニメーションパックの絵と台本。1 つにまとめる時は本体に入れる -->
+	<ItemGroup Condition="'$(AllInOne)' == 'true'">
+		<EmbeddedResource Include="packs\ANIM\*.png" LogicalName="%(Filename)%(Extension)" />
+		<TohlGzipText Include="packs\ANIM\*.txt" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(AllInOne)' != 'true'">
+		<Compile Remove="@(PackBasic);@(PackL);@(PackPko);@(PackHM);@(PackUI);@(PackUIHM);@(PackUIK);@(PackANIM)" />
+	</ItemGroup>
 
 	<Import Project="tools\Deploy.targets" />
 	<Target Name="Copy" AfterTargets="Build" Condition="'$(AmongUs)' != '' And '$(Configuration)' == 'Debug'" DependsOnTargets="DeployPluginToGames" />

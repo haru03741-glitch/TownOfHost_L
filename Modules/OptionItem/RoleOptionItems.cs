@@ -125,6 +125,7 @@ public partial class FilterOptionItem : StringOptionItem
     public bool IsSelectable(CustomRoles role)
     {
         if (role is CustomRoles.NotAssigned) return true;
+        if (!RoleSet.Has(role)) return false;
         if ((NotAssin?.Invoke() ?? Array.Empty<CustomRoles>()).Contains(role)) return false;
         if (role.AliasOf() != CustomRoles.NotAssigned) return false;
         // 本編の役職は Normal 版 (インポスター → 通常インポスター) と同じ働きなので、名前が違っても Normal 版だけを出す
@@ -164,7 +165,7 @@ public partial class FilterOptionItem : StringOptionItem
     public CustomRoles GetRole()
     {
         var index = Rule.GetValueByIndex(CurrentValue);
-        return index >= 0 && index < Sele.Count ? Sele[index] : CustomRoles.NotAssigned;
+        return index >= 0 && index < Sele.Count && RoleSet.Has(Sele[index]) ? Sele[index] : CustomRoles.NotAssigned;
     }
     public void SetRoleValue(CustomRoles role)
     {
@@ -203,9 +204,13 @@ public class SoloWinOption
         var rolename = roleName == CustomRoles.NotAssigned ? role : roleName;
         OptionWin = IntegerOptionItem.Create("SoloWinOption", new(0, 50, 1), defo, tab, false)
             .SetParent(parent ?? CustomRoleSpawnChances[role]);
+        // 1 つの役職が 2 つ持つ時 (恋人の組の分など) に、保存のキーが重ならないようにする
+        if (rolename != role) OptionWin.SetKeyName($"SoloWin{rolename}");
         OptionWin.ReplacementDictionary = RoleNameReplacement.Of(rolename);
         AllData.TryAdd(rolename, this);
     }
+    /// <summary>属性 (恋人の組など) の分</summary>
+    public static SoloWinOption Create(TabGroup tab, CustomRoles role, int defo) => new(tab, role, defo: defo);
     public static SoloWinOption Create(SimpleRoleInfo roleInfo, CustomRoles rolename = CustomRoles.NotAssigned, Func<bool> show = null, int defo = 0)
         => new(roleInfo.Tab, roleInfo.RoleName, rolename, defo);
 }
@@ -269,6 +274,9 @@ public class RoleAddAddons
     public OptionItem GiveAddons;
     readonly List<(CustomRoles addon, OptionItem option)> grants = new();
 
+    /// <summary>この役職に addon を付ける設定か</summary>
+    public bool Gives(CustomRoles addon) => GiveAddons.GetBool() && RoleSet.Has(addon) && grants.Exists(g => g.addon == addon && g.option.GetBool());
+
     static readonly (CustomRoles addon, string name, bool impostorOk)[] Addons =
     {
         (CustomRoles.Guesser, "GiveGuesser", true),
@@ -285,6 +293,19 @@ public class RoleAddAddons
         (CustomRoles.NonReport, "GiveNonReport", true),
         (CustomRoles.Clumsy, "GiveClumsy", true),
         (CustomRoles.Sunglasses, "GiveSunglasses", true),
+        (CustomRoles.Speeding, "GiveSpeeding", true),
+        (CustomRoles.Opener, "GiveOpener", true),
+        (CustomRoles.Moon, "GiveMoon", false),
+        (CustomRoles.Notvoter, "GiveNotvoter", true),
+        (CustomRoles.Elector, "GiveElector", true),
+        (CustomRoles.Transparent, "GiveTransparent", true),
+        (CustomRoles.Water, "GiveWater", true),
+        (CustomRoles.Slacker, "GiveSlacker", true),
+        (CustomRoles.Stamina, "GiveStamina", true),
+        (CustomRoles.Jumbo, "GiveJumbo", true),
+        (CustomRoles.Securer, "GiveSecurer", true),
+        (CustomRoles.Sealer, "GiveSealer", true),
+        (CustomRoles.SilverBuzzer, "GiveSilverBuzzer", true),
     };
 
     public RoleAddAddons(TabGroup tab, CustomRoles role, bool NeutralKiller = false, bool MadMate = false, bool DefaaultOn = false)
@@ -303,7 +324,7 @@ public class RoleAddAddons
                 CustomRoles.Clumsy => MadMate,
                 _ => false,
             };
-            var give = BooleanOptionItem.Create(name, defo, tab, false).SetParent(GiveAddons);
+            var give = BooleanOptionItem.Create(name, defo, tab, false).SetParent(GiveAddons).SetEnabled(() => RoleSet.Has(addon));
             grants.Add((addon, give));
             Roles.AddOns.AddOnValues.SetupForRole(role, addon, tab, give);
         }
@@ -314,7 +335,7 @@ public class RoleAddAddons
 
     /// <summary>役職に付ける属性</summary>
     public IEnumerable<CustomRoles> GetGrantAddons()
-        => GiveAddons.GetBool() ? grants.Where(g => g.option.GetBool()).Select(g => g.addon) : Enumerable.Empty<CustomRoles>();
+        => GiveAddons.GetBool() ? grants.Where(g => RoleSet.Has(g.addon) && g.option.GetBool()).Select(g => g.addon) : Enumerable.Empty<CustomRoles>();
 
     /// <summary>ゲーム開始時、設定された属性をその役職の人へ付ける</summary>
     public static void GrantAll()
@@ -324,6 +345,8 @@ public class RoleAddAddons
             // GM には属性を付けない
             if (pc.Is(CustomRoles.GM)) continue;
             if (!AllData.TryGetValue(pc.GetCustomRole(), out var data)) continue;
+            // 条件を満たしてから付く役職は、満たした時に GrantTo で付ける
+            if (pc.GetRoleClass() is Roles.Crewmate.Stolener { ICanUseaddon: false } or Roles.Madmate.MadWare { CanUseAddon: false }) continue;
             var state = PlayerState.GetByPlayerId(pc.PlayerId);
             foreach (var addon in data.GetGrantAddons())
             {
@@ -335,6 +358,14 @@ public class RoleAddAddons
             }
         }
     }
+
+    /// <summary>試合の途中で、role の設定にある属性を pc へ付ける</summary>
+    public static void GrantTo(PlayerControl pc, CustomRoles role)
+    {
+        if (pc == null || !AllData.TryGetValue(role, out var data)) return;
+        foreach (var addon in data.GetGrantAddons())
+            if (!pc.Is(addon)) pc.RpcSetCustomRole(addon);
+    }
 }
 
 /// <summary>守護者などの、ゲッサーへの守り</summary>
@@ -342,5 +373,10 @@ public static class GuessShield
 {
     public enum Mode { None, Block, Reflect }
     public static readonly string[] Selections = { "GuessShieldNone", "GuessShieldBlock", "GuessShieldReflect" };
-    public static Mode Of(PlayerControl target) => Roles.Crewmate.Guardian.GuessShieldFor(target);
+    public static Mode Of(PlayerControl target, PlayerControl killer)
+    {
+        var mode = Roles.Crewmate.Guardian.GuessShieldFor(target);
+        if (mode != Mode.None || target.GetRoleClass() is not PortedRole role) return mode;
+        return role.CheckGuess(killer) switch { null => Mode.Block, false => Mode.Reflect, _ => Mode.None };
+    }
 }

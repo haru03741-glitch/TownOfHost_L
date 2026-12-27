@@ -46,14 +46,22 @@ public static class GuessCommand
 
     /// <summary>属性のゲッサーで、まだ撃てるか (番号を見せるか)</summary>
     static bool AddonCanStillGuess(PlayerControl pc)
-        => pc != null && pc.IsAlive() && pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole())
+        => pc != null && pc.IsAlive() && HasAddon(pc)
             && Count(guessed, pc.PlayerId) < GuessLimit(pc);
+
+    /// <summary>属性のゲッサーで、この会議でまだ撃てるか</summary>
+    internal static bool AddonReady(PlayerControl pc) => AddonCanStillGuess(pc) && Count(meetingGuessed, pc.PlayerId) < MeetingLimit(pc);
+    static int MeetingLimit(PlayerControl pc) => (Own(pc, AddOnValues.GuessTimesInMeeting) ?? Guesser.OwnCanGuessTime).GetInt();
+
+    static bool HasAddon(PlayerControl pc) => Betrayer.Has(pc) || (pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole()));
+    static Roles.AddOns.Hamo.BetrayGuesserAddOn Betrayer => Roles.AddOns.Hamo.HamoAddOns.BetrayGuesser;
 
     /// <summary>役職のスイッチで付いた人の値 (付いていなければ null)</summary>
     static OptionItem Own(PlayerControl pc, string name) => AddOnValues.ForRole(pc, CustomRoles.Guesser, name);
     /// <summary>1 試合で撃てる回数。「弾丸を補充する」なら、無作為に配られた分に足す</summary>
     static int GuessLimit(PlayerControl pc)
     {
+        if (Betrayer.Has(pc)) return Betrayer.GuessLimit;
         if (Own(pc, AddOnValues.GuessTimes) is not { } own) return Guesser.CanGuessTime.GetInt();
         bool add = AddOnValues.IsStacked(pc.PlayerId, CustomRoles.Guesser) && Own(pc, AddOnValues.AddShots).GetBool();
         return own.GetInt() + (add ? Guesser.CanGuessTime.GetInt() : 0);
@@ -93,36 +101,51 @@ public static class GuessCommand
         var pc = c.Player;
         if (pc == null || !GameStates.IsInGame) return;
         if (!pc.IsAlive()) return;
-
-        var roleClass = pc.GetRoleClass() as VoteGuesser;
-        bool addon = pc.Is(CustomRoles.Guesser) && !Guesser.IsBlockedTeller(pc.GetCustomRole());
-        if (roleClass == null && !addon)
-        {
-            Utils.SendMessage(GetString("NotGuesserError"), pc.PlayerId, Utils.ColorString(Palette.AcceptedGreen, GetString("NotGuesserErrortitle")));
-            return;
-        }
-        if (!GameStates.IsMeeting || MeetingHud.Instance == null)
-        {
-            Error(pc, "GuessErrorNotMeeting");
-            return;
-        }
-        if (GameStates.ExiledAnimate
-            || MeetingHud.Instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding)
-        {
-            Utils.SendMessage(GetString("GuessErrorTuiho"), pc.PlayerId, $"<#ab80c2>{GetString("GuessErrorTuihoTitle")}</color>");
-            return;
-        }
-        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では撃てない
-        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability())
-        {
-            Error(pc, "MeetingTime.CannotUse");
-            return;
-        }
+        if (!Ready(pc)) return;
         if (!TryParse(c.Arg(1), c.Arg(2), out var target, out var role, out var parseError))
         {
             Utils.SendMessage(parseError, pc.PlayerId, "<#e6b422>" + GetString("GuessErrortitle") + "</color>");
             return;
         }
+        Fire(pc, target, role);
+    }
+
+    // 今、当てられる場面か。だめな時は本人に理由を送って false
+    static bool Ready(PlayerControl pc)
+    {
+        var roleClass = pc.GetRoleClass() as VoteGuesser;
+        if (roleClass == null && !HasAddon(pc))
+        {
+            Utils.SendMessage(GetString("NotGuesserError"), pc.PlayerId, Utils.ColorString(Palette.AcceptedGreen, GetString("NotGuesserErrortitle")));
+            return false;
+        }
+        if (!GameStates.IsMeeting || MeetingHud.Instance == null)
+        {
+            Error(pc, "GuessErrorNotMeeting");
+            return false;
+        }
+        if (GameStates.ExiledAnimate
+            || MeetingHud.Instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding)
+        {
+            Utils.SendMessage(GetString("GuessErrorTuiho"), pc.PlayerId, $"<#ab80c2>{GetString("GuessErrorTuihoTitle")}</color>");
+            return false;
+        }
+        // 能力を使えない会議 (初手強制会議・革命会議・アサシン会議) では撃てない
+        if (!TownOfHostL.Modules.SelfVoteManager.Canuseability())
+        {
+            Error(pc, "MeetingTime.CannotUse");
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>相手と役職が決まった後の、撃つ処理 (/bt と会議の照準)</summary>
+    /// <param name="sight">会議の照準 (<see cref="Modules.GuessSight"/>) から撃った</param>
+    internal static void Fire(PlayerControl pc, PlayerControl target, CustomRoles role, bool sight = false)
+    {
+        if (sight && !Ready(pc)) return;
+        var roleClass = pc.GetRoleClass() as VoteGuesser;
+        bool addon = HasAddon(pc);
         // 自分には撃てない (撃たずに知らせるだけ。回数も使わない)
         if (target.PlayerId == pc.PlayerId)
         {
@@ -131,9 +154,9 @@ public static class GuessCommand
         }
 
         // 役職のゲッサーで、撃ち方にコマンドが入っていて、まだ撃てる時は役職のほうで撃つ
-        if (roleClass != null && roleClass.CanCommandGuess)
+        if (roleClass != null && (sight ? roleClass.CanSightGuess : roleClass.CanCommandGuess))
         {
-            if (!roleClass.TryCommandGuess(target, role, out var error))
+            if (!roleClass.TryCommandGuess(target, role, out var error, sight))
                 Utils.SendMessage(error, pc.PlayerId, "<#e6b422>" + GetString("GuessErrortitle") + "</color>");
             return;
         }
@@ -154,7 +177,7 @@ public static class GuessCommand
             Tell(pc, GetString("GuessercountError"), Palette.AcceptedGreen, "GuessercountErrorT");
             return;
         }
-        if (Count(meetingGuessed, pc.PlayerId) >= (Own(pc, AddOnValues.GuessTimesInMeeting) ?? Guesser.OwnCanGuessTime).GetInt())
+        if (Count(meetingGuessed, pc.PlayerId) >= MeetingLimit(pc))
         {
             Tell(pc, GetString("GuesserMTGcountError"), Palette.AcceptedGreen, "GuesserMTGcountErrorT");
             return;
@@ -199,7 +222,7 @@ public static class GuessCommand
                 Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} はマジックバリアでゲスが効かなかった", "Guesser");
                 return;
             }
-            var shield = GuessShield.Of(target);
+            var shield = GuessShield.Of(target, pc);
             if (shield is GuessShield.Mode.Block)
             {
                 Utils.SendMessage(GetString("GuessShieldBlocked"), pc.PlayerId);
@@ -216,6 +239,7 @@ public static class GuessCommand
         guessed[pc.PlayerId] = Count(guessed, pc.PlayerId) + 1;
         meetingGuessed[pc.PlayerId] = Count(meetingGuessed, pc.PlayerId) + 1;
 
+        if (!suicide) Betrayer.OnGuessed(pc);
         var dead = suicide ? pc : target;
         Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} が {target.GetNameWithRole().RemoveHtmlTags()} を {role} でゲス → {dead.GetNameWithRole().RemoveHtmlTags()} が死ぬ", "Guesser");
         var roleText = Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
@@ -305,7 +329,7 @@ public static class GuessCommand
     public static bool Hits(PlayerControl target, CustomRoles role)
     {
         var actual = target.GetCustomRole();
-        return target.Is(role) || actual.AliasOf() == role || VanillaBase(actual) == VanillaBase(role);
+        return target.Is(role) || actual.AliasOf() == role || VanillaBase(actual) == VanillaBase(role) || Roles.Crewmate.MagicalGirl.IsMatchedGuess(target, role);
     }
 
     /// <summary>

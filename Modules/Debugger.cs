@@ -9,7 +9,7 @@ using TownOfHostL.Modules;
 
 namespace TownOfHostL
 {
-    class Logger
+    public class Logger
     {
         static Logger()
         {

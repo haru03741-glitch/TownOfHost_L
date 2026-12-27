@@ -34,6 +34,8 @@ public sealed class Bait : RoleBase
         BaitWaitTime,
         BaitMaxDelay
     }
+    /// <summary>通信妨害の間もベイトが通報するか</summary>
+    public static bool WorksInComms => OptionActiveComms.GetBool();
     private static float WaitTime;
     private static void SetUpOptionItem()
     {

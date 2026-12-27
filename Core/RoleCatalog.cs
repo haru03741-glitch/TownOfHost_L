@@ -82,7 +82,12 @@ public static class RoleCatalog
         for (int i = 0; i < Size; i++)
             table[i] = Compose((CustomRoles)(i - Offset));
         defs = table;
+        outside.Clear();
+        CustomRolesHelper.Refresh();
     }
+
+    /// <summary>今の本体と役職パックに中身がある役職か (入れていないパックの役職・使っていない番号は false)</summary>
+    public static bool IsKnown(CustomRoles role) => role.GetRoleInfo() != null || AddOnList.Get(role) != null || unclassedMap.ContainsKey(role);
 
     public static RoleDef Get(CustomRoles role)
     {

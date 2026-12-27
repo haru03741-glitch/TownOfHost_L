@@ -66,7 +66,8 @@ static class SystemChatStylePatch
         int id = __instance.GetInstanceID();
         var text = name.text ?? "";
         if (restyledText.TryGetValue(id, out var done) && done == text) return;
-        bool system = text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal);
+        // 画面パックの見た目では、送られてきた字 (白い字に黒いふち) のまま出す
+        bool system = Modules.MessageStyle.Now == null && text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal);
         if (!system)
         {
             restyledText.Remove(id);

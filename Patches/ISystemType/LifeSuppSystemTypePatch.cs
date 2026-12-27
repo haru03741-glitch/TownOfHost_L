@@ -23,6 +23,7 @@ public static class LifeSuppSystemUpdateSystemPatch
         // 弾いた時や進行中のサボに、時間の書き換えを当てない
         __state = amount == StartCountdown && !__instance.IsActive;
 
+        if (amount != StartCountdown && !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.Reactor)) return false;
         if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateLifeSuppSystem(__instance, amount))
         {
             return false;

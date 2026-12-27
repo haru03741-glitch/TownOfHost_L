@@ -35,9 +35,6 @@ namespace TownOfHostL.Roles.Impostor
             BomberExplosionPlayers.Clear();
             BomberExplosion = OptionBomberExplosion.GetInt();
             Cooldown = OptionCooldown.GetFloat();
-            maxbomb = 0;
-            IsDetectioned = false;
-            Bombed = false;
         }
 
         static OptionItem OptionKillDelay;
@@ -55,9 +52,7 @@ namespace TownOfHostL.Roles.Impostor
         static float Blastrange;
         static float Cooldown;
         int BomberExplosion;
-        bool Bombed;
 
-        public static bool IsDetectioned;
         public bool CanBeLastImpostor { get; } = false;
         Dictionary<byte, float> BomberExplosionPlayers = new(14);
 
@@ -77,6 +72,7 @@ namespace TownOfHostL.Roles.Impostor
             var target = Player.GetKillTarget(true);
             Logger.Info($"{Player?.Data?.PlayerName ?? "???"} => {target?.Data?.PlayerName ?? "失敗"}", "Bomber");
             if (target == null || BomberExplosionPlayers.ContainsKey(target?.PlayerId ?? byte.MaxValue)) return;
+            TownOfHostL.Roles.Crewmate.Jizo.NoteBomb(Player);
             AdjustKillCooldown = false;
             if (!BomberExplosionPlayers.TryAdd(target.PlayerId, 0f)) return;
             BomberExplosion--;
@@ -95,10 +91,7 @@ namespace TownOfHostL.Roles.Impostor
             {
                 if (KillDelay <= timer)
                 {
-                    if (IsDetectioned)
-                    {
-                    }
-                    Bombed = true;
+                    TownOfHostL.Roles.Crewmate.Jizo.NoteExplosion(Player);
                     var target = Utils.GetPlayerById(targetId);
                     if (target.IsAlive())
                     {
@@ -115,7 +108,6 @@ namespace TownOfHostL.Roles.Impostor
                                 RPC.PlaySound(Player.PlayerId, Sounds.KillSound);
                                 Logger.Info($"{target2.name}を爆発させました。", "bomber");
                             }
-                            if (maxbomb <= count) maxbomb = count;
                         }
                     }
 
@@ -130,11 +122,6 @@ namespace TownOfHostL.Roles.Impostor
 
         public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __)
         {
-            if (!Bombed)
-            {
-            }
-            Bombed = false;
-
             BomberExplosionPlayers.Clear();
         }
         public override string GetAbilityButtonText()
@@ -142,12 +129,6 @@ namespace TownOfHostL.Roles.Impostor
         public override void ApplyGameOptions(IGameOptions opt)
         {
             AURoleOptions.PhantomCooldown = BomberExplosion <= 0 ? 200f : Cooldown;
-        }
-
-        public override void AfterMeetingTasks()
-        {
-            IsDetectioned = false;
-            Bombed = false;
         }
 
         public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
@@ -158,13 +139,6 @@ namespace TownOfHostL.Roles.Impostor
             if (HidesUsage(isForHud)) return "";
             if (isForHud) return GetString("PhantomButtonKilltargetLowertext");
             return $"<size=50%>{GetString("PhantomButtonKilltargetLowertext")}</size>";
-        }
-        public override void CheckWinner(GameOverReason reason)
-        {
-        }
-        int maxbomb;
-        public void OnCheckMurderAsKiller(MurderInfo info)
-        {
         }
 }
 }

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- 作り方は「作り方.md」。ビルド: dotnet build -c Release -->
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<LangVersion>preview</LangVersion>
+		<!-- パックの ID (英数字と _ で 2〜24 字)。公開した後は変えない -->
+		<AssemblyName>MyPack</AssemblyName>
+		<RootNamespace>MyPack</RootNamespace>
+		<!-- TownOfHost_L.dll の場所 -->
+		<TOHL Condition="'$(TOHL)' == ''">TownOfHost_L.dll</TOHL>
+		<Optimize>true</Optimize>
+		<DebugType>none</DebugType>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+	</PropertyGroup>
+	<ItemGroup>
+		<Reference Include="TownOfHost_L"><HintPath>$(TOHL)</HintPath><Private>false</Private></Reference>
+		<PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.9.29" PrivateAssets="all" />
+		<PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.1.0-rc.1" PrivateAssets="all" />
+		<PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" ExcludeAssets="runtime;native" PrivateAssets="all" />
+		<EmbeddedResource Include="pack.json;lang.json" LogicalName="%(Filename)%(Extension)" />
+	</ItemGroup>
+</Project>

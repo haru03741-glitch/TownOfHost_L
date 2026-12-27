@@ -338,7 +338,7 @@ public sealed class NgWorder : RoleBase, IImpostor
         else if (pc.Is(CustomRoleTypes.Impostor)) { if (!OptionHitImpostor.GetBool()) return false; }
         else if (pc.Is(CustomRoleTypes.Madmate) && !OptionHitMadmate.GetBool()) return false;
         return !OptionShield.GetBool()
-            || !(Crewmate.King.IsGuessImmune(pc) || MagicBarrier.Has(pc) || GuessShield.Of(pc) != GuessShield.Mode.None);
+            || !(Crewmate.King.IsGuessImmune(pc) || MagicBarrier.Has(pc) || GuessShield.Of(pc, Player) != GuessShield.Mode.None);
     }
 
     private static CustomDeathReason Reason => OptionHideReason.GetBool() ? CustomDeathReason.Kill : CustomDeathReason.NgWord;

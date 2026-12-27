@@ -155,6 +155,9 @@ public class MenuOpt
     public int IndexForInput(string input)
     {
         if (!Numeric || !NumberInput.TryParse(input, out double v)) return -1;
+        // いちばん上が ∞ (9999) の目盛りは等間隔ではないので、目盛りの側に探させる
+        if (Item is IntegerOptionItem i1) return i1.Rule.GetNearestIndex((int)Math.Round(Math.Clamp(v, -99999, 99999), MidpointRounding.AwayFromZero));
+        if (Item is FloatOptionItem f1) return f1.Rule.GetNearestIndex((float)Math.Clamp(v, -99999, 99999));
         int n = Count;
         double lo = ValueAt(0).Value, hi = ValueAt(n - 1).Value;
         if (n <= 1 || hi == lo) return 0;

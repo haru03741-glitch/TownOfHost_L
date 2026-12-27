@@ -1,5 +1,6 @@
 // 会議の画面の左上に日数と会議の理由を出す。並べ方は TownOfHost-K と End K not を参考にしたが、
-// 見た目 (オレンジの Day.N・★ と下線) は似ないよう TOH_L の形 (水色の「◇ N日目」・■ の印) にしている
+// 見た目 (オレンジの Day.N・★ と下線) は似ないよう TOH_L の形 (水色の「◇ N日目」・■ の印) にしている。
+// hamo の画面パックを入れて「会議の画面」を ON にした時だけ、hamo と同じ形 (Day.N・★ と下線) で出す
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -35,17 +36,20 @@ public static class MeetingDisplayText
         return width * size <= FitChars * 100f ? size : (int)(FitChars * 100f / width);
     }
 
+    /// <summary>hamo の形 (オレンジの Day.N・★ と下線・小さい /bt の案内) で出すか。ホストの設定で、全員の会議の画面に出る</summary>
+    private static bool Hamo => Main.MeetingStyle?.Value == Packs.UIHM && Packs.UiOn(Packs.UIHM);
+
     private static List<string> Lines()
     {
         var lines = new List<string>();
         string reason = Reason();
-        string day = $"<color={DayColor}>{string.Format(GetString("MDisplay.Day"), MeetingStates.Day)}</color>";
+        string day = Hamo ? $"<#fc9003>Day.{MeetingStates.Day}</color>" : $"<color={DayColor}>{string.Format(GetString("MDisplay.Day"), MeetingStates.Day)}</color>";
         // パン屋の生存は、名前の欄が狭いので日数の横に印で添える
         int bakeries = Main.AllAlivePlayerControls.Count(p => p.Is(CustomRoles.Bakery));
         if (bakeries > 0)
             day += $" <color={Utils.GetRoleColorCode(CustomRoles.Bakery)}>§</color>" + (bakeries > 1 ? $"<color=#ffffff>×{bakeries}</color>" : "");
         lines.Add(day);
-        if (reason != "") lines.Add(reason);
+        if (reason != "") lines.Add(Hamo ? $"<u>{reason}</u>" : reason);
 
         void Add(string text)
         {
@@ -54,10 +58,11 @@ public static class MeetingDisplayText
         }
         Add(EvilIgnition.AddMeetingDisplay().Item1);
         Add(Revenge());
+        if (Hamo) Add($"<color=#999900>{GetString("MDisplay.GuessInfo")}</color>");
         return lines;
     }
     private const string DayColor = "#8fdcff";
-    private static string Mark(UnityEngine.Color color) => Utils.ColorString(color, "■") + " ";
+    private static string Mark(UnityEngine.Color color) => Utils.ColorString(color, Hamo ? "★" : "■") + (Hamo ? "" : " ");
 
     private static string Reason()
     {
@@ -110,8 +115,11 @@ public static class MeetingDisplayText
         var sb = new StringBuilder("<line-height=0>");
         int count = System.Math.Min(lines.Count, MaxLines);
         var (daySize, size, step) = Scale(count);
+        if (Hamo) daySize = size;
+        // hamo の形では、最後の行 (/bt の案内) を小さく添える
+        int SizeOf(int i) => i == 0 ? daySize : Hamo && i == lines.Count - 1 ? size * 6 / 10 : size;
         for (int i = 0; i < count; i++)
-            sb.Append("<voffset=").Append(Em(lift + step * (count - 1 - i))).Append("><size=").Append(FitSize(lines[i], i == 0 ? daySize : size)).Append("%>").Append(lines[i]).Append("</size></voffset>\n");
+            sb.Append("<voffset=").Append(Em(lift + step * (count - 1 - i))).Append("><size=").Append(FitSize(lines[i], SizeOf(i))).Append("%>").Append(lines[i]).Append("</size></voffset>\n");
         sb.Append("</line-height>").Append(name);
         // 下にも同じ高さを足して、名前が名札の真ん中から下がらないようにする
         sb.Append("<line-height=0>\n<voffset=").Append(Em(-(lift + step * (count - 1)))).Append("><size=").Append(size).Append("%>ㅤ</size></voffset></line-height>");

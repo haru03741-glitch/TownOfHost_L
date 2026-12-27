@@ -59,7 +59,7 @@ class DisplayComingOut
 
             var roleName = Utils.GetRoleName(role);
             Dictionary<string, string> replacementDic = new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), roleName) } };
-            EachRoles[role] = StringOptionItem.Create("displayComingOut%role%", displayComingOut, 0, TabGroup.ModMainSettings, true).SetParent(EachTypes[type]).SetKeyName($"displayComingOut.{role}");
+            EachRoles[role] = StringOptionItem.Create("displayComingOut%role%", displayComingOut, 0, TabGroup.ModMainSettings, true).SetParent(EachTypes[type]).SetKeyName($"displayComingOut.{role}").SetEnabled(() => RoleSet.Has(role));
             EachRoles[role].ReplacementDictionary = replacementDic;
         }
     }

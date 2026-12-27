@@ -1,0 +1,14 @@
+{
+  "ja_JP": {
+    "Snare": "足止め役",
+    "SnareInfo": "キルした人の足を止めよう",
+    "SnareInfoLong": "キルされると、キルした人がしばらく動けなくなる。",
+    "SnareTime": "足止めの秒数"
+  },
+  "en_US": {
+    "Snare": "Snare",
+    "SnareInfo": "Hold your killer in place",
+    "SnareInfoLong": "When killed, the killer cannot move for a while.",
+    "SnareTime": "Hold Time"
+  }
+}

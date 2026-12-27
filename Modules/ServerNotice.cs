@@ -54,6 +54,8 @@ public static class ServerNotice
     {
         if (fetching || !BugReport.SendsToDeveloper) return;
         fetching = true;
+        Addons.Refresh();
+        PackShop.Refresh();
         try
         {
             using var res = await http.GetAsync(BugReport.RelayUrl + "/notice").ConfigureAwait(false);
@@ -75,6 +77,9 @@ public static class ServerNotice
     /// <summary>毎フレーム (メニューでも部屋の中でも) 呼ぶ</summary>
     static void Tick(bool inMenu)
     {
+        Addons.Poll();
+        PackShop.Poll();
+        AddonStats.Poll();
         if (Time.realtimeSinceStartup >= nextPoll)
         {
             nextPoll = Time.realtimeSinceStartup + PollSeconds;

@@ -178,9 +178,9 @@ public static class ReplayRecorder
         catch (Exception ex) { Logger.Warn($"死因を調べられませんでした: {ex.Message}", Tag); return null; }
     }
 
-    static string RoomLabel(SystemTypes id)
+    static string RoomLabel(SystemTypes id, SupportedLangs? lang = SupportedLangs.Japanese)
     {
-        var name = Translator.GetString(id.ToString(), SupportedLangs.Japanese);
+        var name = lang is { } l ? Translator.GetString(id.ToString(), l) : Translator.GetString(id.ToString());
         if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*'))
         {
             try { name = DestroyableSingleton<TranslationController>.Instance.GetString(id); } catch { name = id.ToString(); }
@@ -188,14 +188,15 @@ public static class ReplayRecorder
         return (name ?? "").RemoveHtmlTags();
     }
 
-    static string RoomAt(Vector2 pos)
+    /// <summary>その場所の部屋の名前。部屋の外なら近い部屋の名前。lang が null なら今の言語</summary>
+    internal static string RoomAt(Vector2 pos, SupportedLangs? lang = SupportedLangs.Japanese)
     {
         try
         {
             var all = ShipStatus.Instance?.AllRooms;
             if (all == null) return null;
             var room = pos.GetPlainShipRoom();
-            if (room != null && room.RoomId != SystemTypes.Hallway) return RoomLabel(room.RoomId);
+            if (room != null && room.RoomId != SystemTypes.Hallway) return RoomLabel(room.RoomId, lang);
             PlainShipRoom nearest = null;
             float best = float.MaxValue;
             foreach (var r in all)
@@ -205,7 +206,7 @@ public static class ReplayRecorder
                 var d = Vector2.Distance(pos, c);
                 if (d < best) { best = d; nearest = r; }
             }
-            return nearest == null ? null : RoomLabel(nearest.RoomId) + "付近";
+            return nearest == null ? null : RoomLabel(nearest.RoomId, lang) + (lang == SupportedLangs.Japanese ? "付近" : Translator.GetString("NearRoom"));
         }
         catch (Exception ex) { Logger.Warn($"部屋を調べられませんでした: {ex.Message}", Tag); return null; }
     }

@@ -51,7 +51,9 @@ public partial class Main : BasePlugin
 
     //Sorry for many Japanese comments.
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
-    public const string PluginVersion = "2.1.0";
+    public const string PluginVersion = "10.0.1";
+    /// <summary>配っていない手元の版 (0.0.0)。公開中の版より古く見えるので、更新の確認と BepInEx 一式の取り寄せをしない</summary>
+    public static bool IsPrivateBuild => PluginVersion == "0.0.0";
     public static readonly string LowestSupportedVersion = "2026.9.29";
     public static bool IsPrerelease { get; } = false;
     public const string PluginSubVersion = "β";
@@ -76,6 +78,15 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> SleepAccountMenu { get; private set; }
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
+    public static ConfigEntry<string> SettingsStyle { get; private set; }
+    /// <summary>OFF にしてある UI パック (コンマ区切り)</summary>
+    public static ConfigEntry<string> UiPacksOff { get; private set; }
+    public static ConfigEntry<string> MessageStyle { get; private set; }
+    /// <summary>役職辞典で、役職の使い方の動く絵を見せる</summary>
+    /// <summary>会議の画面の文字をどの画面パックの形で出すか (空なら L)</summary>
+    public static ConfigEntry<string> MeetingStyle { get; private set; }
+    public static ConfigEntry<bool> RoleAnim { get; private set; }
+    public static ConfigEntry<bool> UseAddons { get; private set; }
     public static ConfigEntry<bool> CompactRoleCards { get; private set; }
     /// <summary>冬の雪を出さない</summary>
     public static ConfigEntry<bool> HideSnow { get; private set; }
@@ -167,6 +178,18 @@ public partial class Main : BasePlugin
             "Find Game lists only lobbies hosted with TOHL (official servers only). When off, TOHL lobbies are not listed.");
         CompactCrewMeter = Config.Bind("Client Options", "Compact Crew Meter", false,
             "Role cards in the settings menu show up to 3 crew figures and write larger counts as a number, instead of lining up to 15 small figures.");
+        UseAddons = Config.Bind("Client Options", "Use Addons", true,
+            "Use the add-ons made by the TOHL developers (each one can also be turned off in the settings screen).");
+        SettingsStyle = Config.Bind("Client Options", "Settings Screen Style", "",
+            "Which UI pack draws the settings screen (UIHM or UIK). Empty = the TOH-L screen.");
+        UiPacksOff = Config.Bind("Client Options", "UI Packs Off", "",
+            "UI packs that are installed but turned off, separated by commas (UIHM, UIK).");
+        MessageStyle = Config.Bind("Client Options", "System Message Style", "",
+            "Which UI pack draws the system messages (UIHM or UIK). Empty = the TOH-L style.");
+        MeetingStyle = Config.Bind("Client Options", "Meeting Screen Style", "",
+            "Which UI pack writes the day and the reason on the meeting screen of rooms you host (UIHM). Empty = the TOH-L style.");
+        RoleAnim = Config.Bind("Client Options", "Role Animations", true,
+            "Show how a role works as a short animation in the role dictionary (needs the Role Animation Pack).");
         CompactRoleCards = Config.Bind("Client Options", "Compact Role Cards", false,
             "Role cards in the settings menu show only the icon, the switch and the name, so more roles fit on the screen.");
         HideSnow = Config.Bind("Client Options", "Hide Snow", false,
@@ -212,6 +235,8 @@ public partial class Main : BasePlugin
         LastShapeshifterCooldown = Config.Bind("Other", "LastShapeshifterCooldown", (float)30);
 
         var bootWatch = System.Diagnostics.Stopwatch.StartNew();
+        // 役職パックは、役職・初期化・パッチを集めるより前に読む
+        TownOfHostL.Modules.Packs.Load();
         PluginModuleInitializerAttribute.InitializeAll();
         long bootInit = bootWatch.ElapsedMilliseconds;
 
@@ -223,14 +248,12 @@ public partial class Main : BasePlugin
         {
             var type = typeof(RoleBase);
             var roleClassArray =
-            CustomRoleManager.AllRolesClassType = Assembly.GetAssembly(type)
-                .GetTypes()
+            CustomRoleManager.AllRolesClassType = TownOfHostL.Modules.Packs.AllTypes
                 .Where(x => x.IsSubclassOf(type)).ToArray();
 
-            foreach (var roleClassType in roleClassArray)
-                roleClassType.GetField("RoleInfo")?.GetValue(type);
+            TownOfHostL.Modules.Packs.CollectRoles(roleClassArray);
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (ex is ArgumentException || ex.InnerException is ArgumentException)
         {
             TownOfHostL.Logger.Error("エラー:Dictionaryの値の重複を検出しました", "LoadDictionary");
             TownOfHostL.Logger.Exception(ex, "LoadDictionary");
@@ -333,6 +356,8 @@ public enum CustomDeathReason
     Starved,
     // NGワーダーの言葉を言った
     NgWord,
+    //セイレーンに誘われた部屋へ間に合わなかった
+    Drowning,
 
     Win,
     etc = -1
@@ -381,10 +406,66 @@ public enum CustomWinner
     Zombie = CustomRoles.Zombie,
     PlagueDoctor = CustomRoles.PlagueDoctor,
     CountKiller = CustomRoles.CountKiller,
+    FakeJester = CustomRoles.FakeJester,
+    Daoshi = CustomRoles.Daoshi,
+    Romeo = CustomRoles.Romeo,
+    MadonnaLovers = CustomRoles.MadonnaLovers,
+    CupidLovers = CustomRoles.CupidLovers,
+    RedLovers = CustomRoles.RedLovers,
+    YellowLovers = CustomRoles.YellowLovers,
+    BlueLovers = CustomRoles.BlueLovers,
+    GreenLovers = CustomRoles.GreenLovers,
+    WhiteLovers = CustomRoles.WhiteLovers,
+    PurpleLovers = CustomRoles.PurpleLovers,
+    OneLove = CustomRoles.OneLove,
+    Mermaid = CustomRoles.Mermaid,
+    Remotekiller = CustomRoles.Remotekiller,
+    Chef = CustomRoles.Chef,
+    Monochromer = CustomRoles.Monochromer,
+    GrimReaper = CustomRoles.GrimReaper,
+    MassMedia = CustomRoles.MassMedia,
+    SantaClaus = CustomRoles.SantaClaus,
+    DoppelGanger = CustomRoles.DoppelGanger,
+    CurseMaker = CustomRoles.CurseMaker,
+    Fox = CustomRoles.Fox,
+    PhantomThief = CustomRoles.PhantomThief,
+    MilkyWay = CustomRoles.Vega,
+    MadBetrayer = CustomRoles.MadBetrayer,
+    Strawdoll = CustomRoles.Strawdoll,
+    Missioneer = CustomRoles.Missioneer,
+    Flatfish = CustomRoles.Flatfish,
+    Lupin = CustomRoles.Lupin,
+    Catalyst = CustomRoles.Catalyst,
+    Parity = CustomRoles.Parity,
+    DarkSheriff = CustomRoles.DarkSheriff,
+    Monika = CustomRoles.Monika,
+    LoversBreaker = CustomRoles.LoversBreaker,
+    Chatter = CustomRoles.Chatter,
+    Suicider = CustomRoles.Suicider,
+    BatGirl = CustomRoles.BatGirl,
+    Scratcher = CustomRoles.Scratcher,
+    Victim = CustomRoles.Victim,
+    Amateras = CustomRoles.Amateras,
+    Ruler = CustomRoles.Ruler,
+    Sleeper = CustomRoles.Sleeper,
+    Informant = CustomRoles.Informant,
+    Typewriter = CustomRoles.Typewriter,
+    VillainWolf = CustomRoles.VillainWolf,
+    Mario = CustomRoles.Mario,
 
     MovieDirector = CustomRoles.MovieDirector,
     TreasureHunter = CustomRoles.TreasureHunter,
     Pacifist = CustomRoles.Pacifist,
+
+    // TOH-K・TOH-Pko から
+    Shyboy = CustomRoles.Shyboy,
+    PokerFace = CustomRoles.PokerFace,
+    Dancer = CustomRoles.Dancer,
+    Decolor = CustomRoles.Decolor,
+    Frust = CustomRoles.Frust,
+    Huntman = CustomRoles.Huntman,
+    Moira = CustomRoles.Moira,
+    Vanity = CustomRoles.Vanity,
 }
 public enum SuffixModes
 {

@@ -33,6 +33,10 @@ namespace TownOfHostL
         TitleTradeNote = 98,
         // 逆向き: 同じ版の TOHL の客が、自分の PC で AutoMuteUs・BetterCrewLink などを動かしているかをホストにだけ知らせる (VoiceChatTools)
         VoiceToolNote = 99,
+        // 逆向き: 同じ版の TOHL の客が、会議の照準で撃った相手と役職をホストにだけ宛てる (GuessSight)
+        GuessSightShot = 100,
+        // モデレーターが自分の設定画面からホストの設定を変える: ホスト → 客は「変えてよいか」、客 → ホストは変更 (RemoteSettings)
+        SettingsEdit = 101,
     }
     public enum Sounds
     {
@@ -53,6 +57,7 @@ namespace TownOfHostL
         public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] MessageReader reader, bool __runOriginal)
         {
             if (!__runOriginal || reader == null) return;
+            if (GameStates.IsInGame) Modules.Net.BlackoutWatch.OnRpc(__instance, callId);
             // ロビーのコマンド隠しの間は、客の定型文もホストにしか見えないので送り直す
             if ((RpcCalls)callId == RpcCalls.SendQuickChat && Modules.Net.ChatShield.Active)
             {
@@ -250,7 +255,7 @@ namespace TownOfHostL
             }
         }
     }
-    static partial class RPC
+    public static partial class RPC
     {
         public static void ExileAsync(PlayerControl player)
         {

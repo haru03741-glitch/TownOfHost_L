@@ -5,7 +5,7 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL;
 
-partial class ReportDeadBodyPatch
+public partial class ReportDeadBodyPatch
 {
     public static bool ForceReport;
     static (string info, string color)? meetingInfo;
@@ -74,6 +74,9 @@ partial class ReportDeadBodyPatch
         var State = PlayerState.GetByPlayerId(reporter.PlayerId);
         if (State.NumberOfRemainingButtons <= 0 && target is null && Cancelcheck is not false) return;
 
+        // 本編は、サボタージュの間は死体の無い会議を開かずに捨てる。前置きだけが走ると、全員が消えたまま会議が始まらない
+        if (target is null && SabotageBlocksMeeting) { Logger.Info("サボタージュの間なので、会議を開きません", "ExReportDeadBody"); return; }
+
         GameStates.CalledMeeting = true;
         if (!string.IsNullOrEmpty(Meetinginfo)) meetingInfo = BannerInfo = (Meetinginfo, colorcode);
         ForceReport = Cancelcheck is false;
@@ -86,6 +89,17 @@ partial class ReportDeadBodyPatch
             && target?.PlayerId != reporter.PlayerId)
         {
             ClearCalledMeeting();
+        }
+    }
+
+    /// <summary>本編が死体の無い会議を断る時か (ホストの手元にサボタージュの修理が出ている)</summary>
+    public static bool SabotageBlocksMeeting
+    {
+        get
+        {
+            if (PlayerControl.LocalPlayer == null) return false;
+            foreach (var task in PlayerControl.LocalPlayer.myTasks) if (task != null && PlayerTask.TaskIsEmergency(task)) return true;
+            return false;
         }
     }
 
