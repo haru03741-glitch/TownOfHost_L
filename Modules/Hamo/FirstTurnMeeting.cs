@@ -47,9 +47,10 @@ public static class FirstTurnMeeting
 {
     const float Step = 0.25f;
     // AirShip は湧く場所を選んでいる途中に始めてよい (会議が選ぶ画面を閉じる)。追放の演出を重ねると暗転する
-    static float MaxWait => GameMap.IsAirship ? 3f : 20f;
+    const float MaxWait = 20f;
     const float MaxWaitRescue = 65f;
     public const float IntroGrace = 1.5f;
+    const float AirshipGrace = 0.5f;
 
     public static bool InFirst => Options.firstturnmeeting && MeetingStates.First;
     public static bool BeforeFirstMeeting => Options.firstturnmeeting && MeetingStates.FirstMeeting && !GameStates.IsMeeting;
@@ -90,7 +91,7 @@ public static class FirstTurnMeeting
             && (!(PlayerState.GetByPlayerId(pc.PlayerId)?.HasSpawned ?? true) || Revive.IsChoosingSpawn(pc))).ToList();
         var notSpawned = waiting.Count;
         bool rescuing = Modules.Net.SpawnStuckWatch.Rescuing;
-        if ((notSpawned > 0 || rescuing) && (waited < MaxWait || (rescuing && waited < MaxWaitRescue)))
+        if ((notSpawned > 0 && !GameMap.IsAirship || rescuing) && (waited < MaxWait || (rescuing && waited < MaxWaitRescue)))
         {
             if (waited % 2f < Step)
                 Logger.Info($"湧くのを待っている ({waited:0.0} 秒): {string.Join(", ", waiting.Select(pc => pc.GetRealName()))}", "FirstTurnMeeting");
@@ -114,7 +115,7 @@ public static class FirstTurnMeeting
         public static void Postfix()
         {
             if (!GameStates.IsInGame || !AmongUsClient.Instance.AmHost || !Options.firstturnmeeting) return;
-            _ = new LateTask(() => StartWhenSpawned(0f), IntroGrace + Main.LagTime, "FirstTurnMeeting.Start");
+            _ = new LateTask(() => StartWhenSpawned(0f), (GameMap.IsAirship ? AirshipGrace : IntroGrace) + Main.LagTime, "FirstTurnMeeting.Start");
         }
     }
 }

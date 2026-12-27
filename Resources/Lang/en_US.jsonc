@@ -1087,7 +1087,7 @@
   "IntroRolePageInfoLong": [
     "After the intro, shows the real role on a black screen.",
     "\"Sheriff etc.\" covers only Crewmates and Madmates whose vanilla role is Impostor, after a Crewmate intro. \"Everyone\" also covers the others, after their usual intro.",
-    "Unmodded clients only. They cannot move while it is shown (about 2.5 seconds, up to about 6 with many players). On The Airship it is shown after choosing where to spawn (only to quick pickers when the first meeting is on). Modded players wait in place meanwhile."
+    "Unmodded clients only. They cannot move while it is shown (about 2.5 seconds, up to about 6 with many players). On The Airship it is shown after choosing where to spawn. With the first meeting on, the role is told in the meeting chat instead. Modded players wait in place meanwhile."
   ],
   "IntroRolePage.Some": "Sheriff etc.",
   "IntroRolePage.Everyone": "Everyone",
@@ -1539,7 +1539,7 @@
   "LightsOutSpecialSettingsInfoLong": "Special rules for lights out.",
   "LightOutDonttouchInfoLong": "When ON, lights can't be fixed for a while after the sabotage.",
   "LightOutDonttouchTimeInfoLong": "Seconds during which lights can't be fixed.",
-  "FirstTurnMeetingInfoLong": "When ON, a meeting is called right after the game starts.",
+  "FirstTurnMeetingInfoLong": "When ON, a meeting is called right after the game starts. On The Airship the first spawn is picked automatically; you choose after the meeting.",
   "FirstTurnMeetingCantabilityInfoLong": "When ON, abilities can't be used in that first meeting.",
   "MeetingAndVoteOptInfoLong": "Settings for meeting time limits and how ejections are shown.",
   "LowerLimitVotingTimeInfoLong": "Meetings (discussion plus voting) never get shorter than this. Balancer, Assassin and all-alive meetings are not affected. In games with a Time Thief, that role's setting is used instead.",
