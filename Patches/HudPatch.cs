@@ -180,6 +180,7 @@ class HudManagerPatch
                 }
 
                 string lowerText = VentEnterTask.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
+                if (lowerText == "") lowerText = Modules.IntroRolePage.HudWaitText;
                 if (lowerText != "") lowerText += "\n";
                 lowerText += roleClass?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
                 TextWriteCache.SetText(LowerInfoText, lowerText);

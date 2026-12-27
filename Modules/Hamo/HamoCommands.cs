@@ -45,14 +45,6 @@ public static class HamoCommands
     {
         get
         {
-            var free = Modules.AbilityTrigger.ListText();
-            return free.Length == 0 ? RuleText : $"{(RuleText.Trim().Length > 0 ? RuleText + "\n\n" : "")}<color=#8fd3ff>{GetString("Head.AbilityTrigger")}</color>\n{free}";
-        }
-    }
-    static string RuleText
-    {
-        get
-        {
             if (ruleText != null) return ruleText;
             try { ruleText = File.Exists(RuleFilePath) ? File.ReadAllText(RuleFilePath) : ""; }
             catch (Exception ex) { Logger.Exception(ex, "HamoCommands.LoadRule"); ruleText = ""; }
@@ -100,9 +92,9 @@ public static class HamoCommands
             ReplyTo(c, GetString("Hamo.SetUsage"));
             return;
         }
-        var existed = RuleText != "";
-        RuleText = text;
-        Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString(existed ? "Hamo.RuleChanged" : "Hamo.RuleSet")}</color>\n{RuleText}</size>");
+        var existed = CurrentRuleText != "";
+        CurrentRuleText = text;
+        Utils.SendMessage($"<size=90%><color=#ff0000>📋 {GetString(existed ? "Hamo.RuleChanged" : "Hamo.RuleSet")}</color>\n{CurrentRuleText}</size>");
     }
 
     static void ReplyTo(ChatCommandContext c, string text)
@@ -114,12 +106,12 @@ public static class HamoCommands
     static void DeleteRule(ChatCommandContext c)
     {
         if (!IsRuleSub(c)) return;
-        if (RuleText == "")
+        if (CurrentRuleText == "")
         {
             Utils.SendMessage(GetString("Hamo.RuleNotSet"), c.Player.PlayerId);
             return;
         }
-        RuleText = "";
+        CurrentRuleText = "";
         Utils.SendMessage($"<color=#ff0000>📋 {GetString("Hamo.RuleDeleted")}</color>");
     }
 

@@ -140,7 +140,7 @@ internal static class SettingsPages
         if (item is PresetOptionItem) GameSettingMenuPatch.NotifyPresetChanged();
     }
 
-    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation", "Head.AbilityTrigger" };
+    private static readonly HashSet<string> GeneralHeads = new() { "Head.System", "Head.Participation" };
 
     internal static List<(SectionPage.Group group, OptionItem head)> TohlSections()
     {

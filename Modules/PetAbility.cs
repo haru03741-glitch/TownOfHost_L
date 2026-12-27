@@ -51,7 +51,7 @@ public static class PetAbility
         if (FirstTurnMeeting.BeforeFirstMeeting) return;
 
         AddonRules.Fire("pet", pc);
-        if (AbilityTrigger.PetWorks(pc)) Activate(pc);
+        Activate(pc);
     }
 
     public static void Activate(PlayerControl pc)

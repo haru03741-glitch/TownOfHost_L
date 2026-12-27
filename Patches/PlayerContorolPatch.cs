@@ -968,7 +968,6 @@ class PlayerControlCompleteTaskPatch
         if (ModeCatalog.IsCatchCat) CatchCat.CatPlayer.OnCompleteTask(pc, taskState);
         HamoModes.OnCompleteTask(pc, taskState);
         AddonRules.Fire("task", pc);
-        AbilityTrigger.On(AbilityTrigger.Kind.Task, pc);
         if (taskState.IsTaskFinished) AddonRules.Fire("alltask", pc);
 
         Utils.NotifyRoles();

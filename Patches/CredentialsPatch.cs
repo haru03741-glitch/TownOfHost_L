@@ -70,7 +70,6 @@ namespace TownOfHostL
                     suffix = BuildSuffix();
                 }
                 __instance.text.text += suffix;
-                NewYearCountdown.Tick(__instance);
             }
             static bool shiftedForButtons;
             static Vector3 shiftedDist;
@@ -134,7 +133,6 @@ namespace TownOfHostL
                 if (DebugModeManager.IsDebugMode) sb.Append("\r\n").Append(Utils.ColorString(Color.green, "デバッグモード"));
 
                 if (GameStates.IsLobby) sb.Append("\r\n").Append(LobbyClock.Text);
-                if (NewYearCountdown.Line() is { } newYear) sb.Append("\r\n").Append(newYear);
 
                 if (GameStates.IsLobby && !asClient)
                 {
@@ -175,9 +173,6 @@ namespace TownOfHostL
                         Main.credentialsText += $"\r\n<#F39C12>{Main.PluginVersionName}</color>";
                     }
                 }
-#if DEBUG
-                Main.credentialsText += $"\r\n<color={Main.ModColor}>{ThisAssembly.Git.Branch}({ThisAssembly.Git.Commit})</color>";
-#endif
                 var credentials = TMPTemplate.Create(
                     "TOHCredentialsText",
                     Main.credentialsText.Replace("\r\n", "  "),

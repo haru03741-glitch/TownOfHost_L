@@ -638,7 +638,6 @@ public static partial class Options
         // CC: 今の試合開始の流れ (StandardIntroHelper) に載っておらず、客にイントロが届かず暗転するので選べないままにする
         //CatchCat.Option.SetupCustomOption();
 
-        AbilityTrigger.SetupCustomOption();
 
         TextOptionItem.Create("Head.Map", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.All);
         ShowNextSpawn = BooleanOptionItem.Create("ShowNextSpawn", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.All);

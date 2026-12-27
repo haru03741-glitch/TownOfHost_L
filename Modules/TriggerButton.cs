@@ -55,7 +55,7 @@ public static class TriggerButton
         Paint(me);
         var press = button.GetComponent<PassiveButton>();
         press.OnClick = new Button.ButtonClickedEvent();
-        press.OnClick.AddListener((Action)(() => AbilityTrigger.Press(AbilityTrigger.Kind.Screen)));
+        press.OnClick.AddListener((Action)(() => AbilityTrigger.Press()));
     }
 
     private static bool Red(PlayerControl me) => me.Data.Role && me.Data.Role.IsImpostor;

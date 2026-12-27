@@ -49,7 +49,6 @@ public static class RoleHooks
             ForEachRole(r => r.OnIntroEnd(), "OnIntroEnd");
             Roles.Core.PortedRole.RefreshColors();
             Modules.AddonRules.OnGameStart();
-            Modules.AbilityTrigger.OnGameStart();
             foreach (var pc in Main.AllPlayerControls)
             {
                 try
@@ -208,8 +207,6 @@ static class ExitVentHookPatch
         {
             Modules.VentCage.OnExitVent(__instance);
             Modules.AbilityCooldownClock.OnExitVent(__instance.myPlayer);
-            var left = __instance.myPlayer;
-            _ = new LateTask(() => { if (left && GameStates.IsInTask) Modules.AbilityTrigger.On(Modules.AbilityTrigger.Kind.Vent, left); }, 0.7f, "AbilityTrigger.Vent");
         }
     }
 }

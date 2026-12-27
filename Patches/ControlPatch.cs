@@ -44,7 +44,6 @@ namespace TownOfHostL
             {
                 Utils.OpenDirectory(System.Environment.CurrentDirectory);
             }
-            AbilityTrigger.CheckKey();
             if (Modules.Recording.ScreenRecorder.IsSupported)
             {
                 if (ModHotkeys.Record.Down()) Modules.Recording.ScreenRecorder.Toggle();

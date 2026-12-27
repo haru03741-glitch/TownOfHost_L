@@ -17,12 +17,17 @@ public static class IntroRolePage
 
     private const float ShowAt = 5.6f;
     private const float NamesAt = 0.3f;
-    private const float EndAt = 11f;
+    private const float EndAt = 12f;
+    private const float EndAtBeforeMeeting = 14.5f;
+    private const float AfterSpawn = 3.5f;
+    private const float MaxSpawnWait = 60f;
+    private const float MaxModWait = 40f;
     private const float Stagger = 0.15f;
     private const float EndStagger = 0.25f;
     private const float SendGap = 0.07f;
     private const float EndGap = 0.2f;
     private const float MaxOutfitHold = 25f;
+    private const float MaxOutfitHoldAirship = 75f;
     private const float RetryGap = 0.25f;
     private const float ResendGap = 0.3f;
 
@@ -37,6 +42,9 @@ public static class IntroRolePage
     private static readonly HashSet<byte> showing = new();
     private static readonly HashSet<byte> keepRole = new();
     private static readonly HashSet<byte> resending = new();
+    private static readonly Dictionary<byte, float> spawnedAt = new();
+    private static readonly HashSet<byte> waitingMods = new();
+    private static float nextWaitCheck;
     private static int plannedCount;
     private static float plannedAt;
     private static readonly List<(float due, float gap, Action run)> jobs = new();
@@ -58,6 +66,9 @@ public static class IntroRolePage
         showing.Clear();
         keepRole.Clear();
         resending.Clear();
+        spawnedAt.Clear();
+        waitingMods.Clear();
+        nextWaitCheck = 0f;
         plannedCount = 0;
         plannedAt = 0f;
         jobs.Clear();
@@ -73,12 +84,13 @@ public static class IntroRolePage
     public static bool HoldsNames(byte seerId) => showing.Contains(seerId) && GameStates.IsInGame && !GameStates.IsMeeting;
 
     public static bool HoldsOutfits
-        => showing.Count > 0 && GameStates.IsInGame && !GameStates.IsMeeting && Time.realtimeSinceStartup < plannedAt + MaxOutfitHold;
+        => showing.Count > 0 && GameStates.IsInGame && !GameStates.IsMeeting && Time.realtimeSinceStartup < plannedAt + (GameMap.IsAirship ? MaxOutfitHoldAirship : MaxOutfitHold);
 
     public static void Tick()
     {
-        if (jobs.Count == 0) return;
         float now = Time.realtimeSinceStartup;
+        if (waitingMods.Count > 0 && now >= nextWaitCheck) CheckWaiting(now);
+        if (jobs.Count == 0) return;
         if (now < nextJobAt || now < jobs[0].due) return;
         var job = jobs[0];
         jobs.RemoveAt(0);
@@ -119,11 +131,14 @@ public static class IntroRolePage
     public static bool Plan(PlayerControl pc, bool keepsRole)
     {
         if (Enabled == null || Enabled.GetValue() == 0 || pc.AmOwner || pc.IsModClient()) return false;
-        if (GameMap.IsAirship) return false;
         if (Flashlight.Has(pc)) return false;
 
         int index = plannedCount++;
-        if (index == 0) plannedAt = Time.realtimeSinceStartup;
+        if (index == 0)
+        {
+            plannedAt = Time.realtimeSinceStartup;
+            HoldMods();
+        }
         byte id = pc.PlayerId;
         int gen = generation;
         planned.Add(id);
@@ -132,7 +147,7 @@ public static class IntroRolePage
         float show = now + ShowAt + index * Stagger;
         Enqueue(show, SendGap, () => Run(id, Show));
         Enqueue(show + NamesAt, SendGap, () => Run(id, SendNames));
-        Enqueue(now + EndAt + index * EndStagger, EndGap, () => Finish(id, gen));
+        Enqueue(now + (Options.firstturnmeeting ? EndAtBeforeMeeting : EndAt) + index * EndStagger, EndGap, () => Finish(id, gen));
         return true;
     }
 
@@ -144,7 +159,63 @@ public static class IntroRolePage
             Enqueue(Time.realtimeSinceStartup + RetryGap, 0f, () => Finish(id, gen));
             return;
         }
+        if (pc != null && WaitsSpawn(pc))
+        {
+            Enqueue(Time.realtimeSinceStartup + RetryGap, 0f, () => Finish(id, gen));
+            return;
+        }
         IntroSelfRole.ReleaseOne(id);
+    }
+
+    // MOD を入れた人は役職画面が出ないので、出ている人が動けるようになるまで一緒に待つ
+    private static void HoldMods()
+    {
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator() || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
+            if (!pc.AmOwner && !pc.IsModClient()) continue;
+            waitingMods.Add(pc.PlayerId);
+            PlayerGameOptionsSender.SetDirty(pc.PlayerId);
+        }
+        if (waitingMods.Count > 0) CustomRoleManager.LowerOthers.Add(WaitText);
+    }
+
+    private static void CheckWaiting(float now)
+    {
+        nextWaitCheck = now + 0.1f;
+        if (!GameStates.IsInGame) return;
+        foreach (var id in new List<byte>(waitingMods))
+        {
+            var pc = Utils.GetPlayerById(id);
+            if (pc != null && planned.Count > 0 && now < plannedAt + MaxModWait && !GameStates.IsMeeting) continue;
+            waitingMods.Remove(id);
+            if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
+            PlayerGameOptionsSender.SetDirty(id);
+            if (!GameStates.IsMeeting) Utils.NotifyRoles(SpecifySeer: pc);
+        }
+        if (waitingMods.Count == 0) CustomRoleManager.LowerOthers.Remove(WaitText);
+    }
+
+    public static string HudWaitText => waitingMods.Count > 0 && !GameStates.IsMeeting && PlayerControl.LocalPlayer && waitingMods.Contains(PlayerControl.LocalPlayer.PlayerId)
+        ? $"<color=#bfe6ff>{Translator.GetString("IntroRolePage.Waiting")}</color>" : "";
+
+    private static string WaitText(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
+        => isForMeeting || seer == null || seen != null && seen != seer || seer.AmOwner || !waitingMods.Contains(seer.PlayerId) ? ""
+            : $"<size=80%><color=#bfe6ff>{Translator.GetString("IntroRolePage.Waiting")}</color></size>";
+
+    private static bool StillPicking(byte id, float now)
+    {
+        if (!GameMap.IsAirship) return true;
+        if (RandomSpawn.CustomNetworkTransformPatch.FirstTP.TryGetValue(id, out var waiting) && waiting) return true;
+        if (!spawnedAt.TryGetValue(id, out var at)) spawnedAt[id] = at = now;
+        return now < at + AfterSpawn;
+    }
+
+    private static bool WaitsSpawn(PlayerControl pc)
+    {
+        if (!GameMap.IsAirship || pc.Data == null || pc.Data.Disconnected || !pc.IsAlive() || !planned.Contains(pc.PlayerId)) return false;
+        float now = Time.realtimeSinceStartup;
+        return now < plannedAt + MaxSpawnWait && StillPicking(pc.PlayerId, now);
     }
 
     private static void At(float time, int gen, Action action)
@@ -271,7 +342,9 @@ public static class IntroRolePage
 
     public static void ApplyGameOptions(byte playerId, IGameOptions opt)
     {
-        if (!showing.Contains(playerId) || !GameStates.IsInGame || GameStates.IsMeeting) return;
+        if (!GameStates.IsInGame || GameStates.IsMeeting) return;
+        if (waitingMods.Contains(playerId)) opt.SetFloat(FloatOptionNames.PlayerSpeedMod, 0f);
+        if (!showing.Contains(playerId)) return;
         opt.SetFloat(FloatOptionNames.PlayerSpeedMod, 0f);
         opt.SetInt(Int32OptionNames.TaskBarMode, (int)TaskBarMode.Invisible);
     }

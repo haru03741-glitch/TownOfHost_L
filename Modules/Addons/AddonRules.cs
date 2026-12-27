@@ -12,7 +12,7 @@ public static class AddonRules
 {
     private const string Tag = "AddonRules";
     private const float MinTimer = 10f, MinGap = 1f, SettleSeconds = 1.2f;
-    private static readonly HashSet<string> Personal = new() { "task", "kill", "vent", "pet", "alltask", "sabotage", "shake", "still", "touch", "key", "exitvent" };
+    private static readonly HashSet<string> Personal = new() { "task", "kill", "vent", "pet", "alltask", "sabotage" };
     private static List<Addons.Part> rules = new();
     private static readonly Dictionary<(Addons.Part, byte), float> firedAt = new();
     private static readonly Dictionary<(Addons.Part, byte), int> used = new();
@@ -39,8 +39,6 @@ public static class AddonRules
         Fire("start", null);
         foreach (var r in rules.Where(r => r.When == "timer" && r.Seconds < 9999f)) Arm(r, game);
     }
-
-    public static bool Uses(string when) => Ready && rules.Exists(r => r.When == when);
 
     private static void Arm(Addons.Part rule, int id)
     {

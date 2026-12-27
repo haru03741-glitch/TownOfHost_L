@@ -209,7 +209,6 @@ public static partial class CustomRoleManager
         if (attemptKiller != attemptTarget && !info.IsMeeting)
         {
             Modules.AddonRules.Fire("kill", attemptKiller, attemptTarget);
-            Modules.AbilityTrigger.On(Modules.AbilityTrigger.Kind.Kill, attemptKiller);
         }
         Utils.TargetDies(info);
                 

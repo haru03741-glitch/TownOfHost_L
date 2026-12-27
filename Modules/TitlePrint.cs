@@ -336,7 +336,7 @@ public static partial class TitleSystem
             var ghost = Print.Text(sheet, Print.Plain(got), new Vector2(-W / 2f + 0.55f, 0.35f), 9f, ghostInk, 7, TextAlignmentOptions.Left, W - 1.1f, 1.6f, true);
             Print.Fit(ghost, 3f, 9f);
             string tierWord = GetString(tier switch { 2 => "Title.FxEpic", 1 => "Title.FxRare", _ => "Title.FxDrew" });
-            var info = note != null ? note : got.Chance > 0 ? string.Format(GetString("Title.FxChance"), got.Chance.ToString("0.##")) : "";
+            var info = note != null ? note : got.Chance > 0 ? string.Format(GetString("Title.FxChance"), got.Chance.ToString(got.Chance < 0.01 ? "0.######" : "0.##")) : "";
             var sub = Print.Text(sheet, $"{tierWord}　<size=80%>{info}</size>", new Vector2(-W / 2f + 0.6f, -0.85f), 3.2f, onInk, 8, TextAlignmentOptions.Left, W - 1.2f, 0.6f, true);
             TextMeshPro dup = null;
             SpriteRenderer dupBlock = null;

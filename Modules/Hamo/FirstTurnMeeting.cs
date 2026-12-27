@@ -46,8 +46,10 @@ public sealed class ChatBlockSecondsOptionItem : IntegerOptionItem
 public static class FirstTurnMeeting
 {
     const float Step = 0.25f;
-    const float MaxWait = 15f;
-    const float MaxWaitRescue = 40f;
+    // 湧き選びが終わっていない人がいるうちに会議を始めると、その人は暗転する
+    static float MaxWait => GameMap.IsAirship ? 50f : 20f;
+    const float MaxWaitRescue = 65f;
+    const float AfterSpawnAirship = 1.5f;
     public const float IntroGrace = 1.5f;
 
     public static bool InFirst => Options.firstturnmeeting && MeetingStates.First;
@@ -102,7 +104,7 @@ public static class FirstTurnMeeting
             if (notSpawned > 0) Modules.Revive.IgnoreSpawnSelectOnce = true;
             try { ReportDeadBodyPatch.ExReportDeadBody(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.Data, false, "Firstmeetinginfo", "#23dbc0"); }
             finally { Modules.Revive.IgnoreSpawnSelectOnce = false; }
-        }, waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
+        }, GameMap.IsAirship ? AfterSpawnAirship : waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
     }
 
     [HarmonyPatch]

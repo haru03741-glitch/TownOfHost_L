@@ -490,7 +490,7 @@ public static partial class TitleSystem
                     bool has = counts.TryGetValue(t.Id, out var cnt);
                     sb.Append(worn ? "★ " : has ? "○ " : "・ ").Append(Colored(t));
                     if (has && cnt > 1) sb.Append($" <color=#ffd84d>×{ShortCount(cnt)}</color>");
-                    if (t.Chance > 0) sb.Append($" <size=80%><color=#aaaaaa>{t.Chance:0.##}%</color></size>");
+                    if (t.Chance > 0) sb.Append($" <size=80%><color=#aaaaaa>{t.Chance.ToString(t.Chance < 0.01 ? "0.######" : "0.##")}%</color></size>");
                     sb.Append(WebMark(t)).Append(GachaMark(t));
                     sb.Append('\n');
                 }

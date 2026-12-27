@@ -499,7 +499,7 @@ public static class ChatCommandTable
     {
         string versionText = "";
         foreach (var kvp in Main.playerVersion.OrderBy(pair => pair.Key))
-            versionText += $"{kvp.Key}:{Utils.GetPlayerById(kvp.Key)?.GetPlainName()}:{kvp.Value.forkId}/{kvp.Value.version}({kvp.Value.tag})\n";
+            versionText += $"{kvp.Key}:{Utils.GetPlayerById(kvp.Key)?.GetPlainName()}:{kvp.Value.forkId}/{kvp.Value.version}\n";
         if (versionText != "") Modules.HostNote.Post(versionText);
     }
 

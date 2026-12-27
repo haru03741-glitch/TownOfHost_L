@@ -61,7 +61,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (allowed)
         {
             Modules.AddonRules.Fire("sabotage", player);
-            Modules.AbilityTrigger.On(Modules.AbilityTrigger.Kind.Sabotage, player);
         }
         return allowed;
     }
