@@ -13547,7 +13547,7 @@
   "Packs.InPacks": "<#9aa4b2>パック:</color> {0}",
   "Moderator.MiniAdded": "{0} をミニモデレーターにしました。",
   "Moderator.MiniRemoved": "{0} をミニモデレーターから外しました。",
-  "Moderator.Usage": "/mod ID でモデレーター、/minimod ID でミニモデレーターにする・外す。できることは設定の「モデレーターができることを選ぶ」「ミニモデレーターができることを選ぶ」で決められます。",
+  "Moderator.Usage": "/mod ID でモデレーター、/minimod ID でミニモデレーターにする・外す。できることは、設定の「プリセット」の中の「モデの設定」で決められます。",
   "Moderator.CannotKickModerator": "自分や、自分と同じか上のモデレーターは追い出せません。",
   "Mute.CannotMuteModerator": "自分や、自分と同じか上のモデレーターはミュートできません。",
   "Moderator.None": "(この部屋にモデレーターはいません)",
@@ -13994,7 +13994,6 @@
   "PackNotice.GettingTitle": "パックを受け取っています",
   "PackNotice.AddedTitle": "パックを入れました",
   "PackNotice.FailedTitle": "入れられないパックがあります",
-  "SettingsUI.Sec.Moderators": "モデレーター",
   "CommandPick.Summary": "できる {0} / {1}",
   "CommandPick.Hint": "押すたびに「できる」と「できない」が変わります。",
   "CommandPick.SameNow": "今は「ミニモデレーターもモデレーターと同じにする」が ON なので、ここは使われません。OFF にすると、ここで選んだ通りになります。",
@@ -14023,5 +14022,10 @@
   "CommandPick.Name.rolepoll": "役職のアンケートに答える",
   "CommandPick.Name.rr": "役職のレアリティに答える",
   "CommandPick.Name.ss": "ロビーで他の人の姿に変身する",
-  "CommandPick.Name.rn": "自分の名前を変える"
+  "CommandPick.Name.rn": "自分の名前を変える",
+  "ModeratorPage.Keep": "ここの設定は、プリセットを変えても、全部の設定を初期値に戻しても変わりません。",
+  "ModeratorPage.HowTo": "モデレーターにする時は、部屋の「操作盤」で名前の横の「モデ」を押すか、チャットに /mod 番号 と打ちます。ミニモデレーターは /minimod 番号 です。番号は /id で見られます。",
+  "MenuCat.Moderator": "モデの設定",
+  "MenuDescriptionText.Moderator": "モデレーターとミニモデレーターができることを選ぶ。プリセットを変えても変わらない。",
+  "ModeratorPage.Title": "モデレーターの設定"
 }

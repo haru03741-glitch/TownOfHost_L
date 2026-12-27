@@ -24,6 +24,7 @@ public static class ModGameOptionsMenu
     public static int TabIndex = 0;
     public static readonly int AddonTab = WordsTab + 1;
     public static readonly int FreeTab = AddonTab + 1;
+    public static readonly int ModeratorTab = FreeTab + 1;
 
     public static bool IsModTab(int tabNum) => tabNum >= FirstModTab;
 }
@@ -70,6 +71,7 @@ public static class GameOptionsMenuPatch
         {
             if (GameSettingMenuPatch.IsStyleHost(__instance)) SettingsUI.MenuStyle.Now?.Build(__instance);
             else if (GameSettingMenuPatch.IsAddonHost(__instance)) SettingsUI.AddonsPage.Build(__instance);
+            else if (GameSettingMenuPatch.IsModeratorHost(__instance)) SettingsUI.ModeratorsPage.Build(__instance);
             else if (GameSettingMenuPatch.IsPresetHost(__instance)) SettingsUI.PresetPage.Build(__instance);
             else if (GameSettingMenuPatch.IsRoleHost(__instance)) SettingsUI.RolePage.Build(__instance);
             else if (GameSettingMenuPatch.IsModTabMenu(__instance)) SettingsUI.SettingsPages.General.Build(__instance);

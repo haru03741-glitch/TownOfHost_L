@@ -1146,6 +1146,9 @@ internal sealed class RoleBrowser
         foreach (var g in SettingsPages.FreeGroups())
             yield return (Join(free, g.Title), g.Color, g.Opts);
 
+        var moderators = SettingsPages.ModeratorGroup();
+        yield return (Join(Tr("MenuCat.Presets"), moderators.Title), moderators.Color, moderators.Opts);
+
         string general = Tr("MenuCat.ModMainSettings");
         var generalColor = GameSettingMenuPatch.CatColor(TabGroup.ModMainSettings);
         foreach (var g in SettingsPages.GeneralGroups())

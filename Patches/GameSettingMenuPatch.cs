@@ -64,6 +64,7 @@ public class GameSettingMenuPatch
     static GameOptionsMenu FreeHost;
     static GameOptionsMenu StyleHost;
     static GameOptionsMenu AddonHost;
+    static GameOptionsMenu ModeratorHost;
     static SettingsSearchBox SearchBox;
     static string searchQuery = "";
     static GameSettingMenu OpenMenu;
@@ -101,6 +102,7 @@ public class GameSettingMenuPatch
         public bool Free;
         public bool Active;
         public bool Addon;
+        public bool Moderator;
         public TextMeshPro Label;
         public string Shown;
         public Transform Art;
@@ -135,6 +137,7 @@ public class GameSettingMenuPatch
         : cat.Words ? Translator.GetString("MenuCat.Words")
         : cat.Free ? Translator.GetString("MenuCat.Free")
         : cat.Addon ? Translator.GetString("MenuCat.Addon")
+        : cat.Moderator ? Translator.GetString("MenuCat.Moderator")
         : cat.Active ? ActiveLabel()
         : CategoryLabel(cat.Tab);
 
@@ -150,7 +153,7 @@ public class GameSettingMenuPatch
 
     static SettingsUI.MenuSection SectionOf(int tab)
     {
-        if (tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.AddonTab) return SettingsUI.MenuSection.Presets;
+        if (tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab) return SettingsUI.MenuSection.Presets;
         if (tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.EasyTab) return SettingsUI.MenuSection.Mode;
         if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.FreeTab || tab == ModGameOptionsMenu.FirstModTab + (int)TabGroup.ModMainSettings) return SettingsUI.MenuSection.Rules;
         return SettingsUI.MenuSection.Roles;
@@ -202,14 +205,14 @@ public class GameSettingMenuPatch
     internal static bool StyledOpen => OpenMenu && SettingsUI.MenuStyle.On;
 
     static bool RemotePresets => Modules.Net.RemoteSettings.MayPreset || Modules.Net.RemoteSettings.MayVote;
-    static bool HostTab(int tab) => tab == ModGameOptionsMenu.EasyTab || tab == ModGameOptionsMenu.PresetTab && !RemotePresets || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.WordsTab;
+    static bool HostTab(int tab) => tab == ModGameOptionsMenu.EasyTab || tab == ModGameOptionsMenu.PresetTab && !RemotePresets || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab || tab == ModGameOptionsMenu.WordsTab;
     static bool Remote => Modules.Net.RemoteSettings.Allowed;
 
     internal static bool Available(int tab)
     {
         if (Remote && HostTab(tab)) return false;
         if (tab == 0) return SettingsUI.MenuStyle.On;
-        if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.AddonTab) return true;
+        if (tab == 1 || tab == ModGameOptionsMenu.PlayTab || tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab) return true;
         if (tab == ModGameOptionsMenu.FreeTab) return FreeUsable;
         if (tab < ModGameOptionsMenu.FirstModTab || tab == ModGameOptionsMenu.SearchTab) return false;
         if (tab == ModGameOptionsMenu.EasyTab) return SettingsUI.EasyPage.Usable;
@@ -245,7 +248,7 @@ public class GameSettingMenuPatch
     static string HintOf(int tab)
     {
         if (SettingsUI.MenuStyle.On) return null;
-        if (tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.AddonTab) return null;
+        if (tab == ModGameOptionsMenu.PresetTab || tab == ModGameOptionsMenu.WordsTab || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab) return null;
         if (tab == ModGameOptionsMenu.PlayTab) return "MenuHint.Play";
         if (tab == ModGameOptionsMenu.EasyTab) return "MenuHint.Easy";
         if (tab == ModGameOptionsMenu.SearchTab || tab == 1 || tab == ModGameOptionsMenu.ModeTab || tab == ModGameOptionsMenu.AssignTab || tab == ModGameOptionsMenu.FreeTab
@@ -304,8 +307,9 @@ public class GameSettingMenuPatch
     internal static bool IsFreeHost(GameOptionsMenu menu) => menu && FreeHost && menu.Pointer == FreeHost.Pointer;
     internal static bool IsWordsHost(GameOptionsMenu menu) => menu && WordsHost && menu.Pointer == WordsHost.Pointer;
     internal static bool IsAddonHost(GameOptionsMenu menu) => menu && AddonHost && menu.Pointer == AddonHost.Pointer;
+    internal static bool IsModeratorHost(GameOptionsMenu menu) => menu && ModeratorHost && menu.Pointer == ModeratorHost.Pointer;
     internal static bool IsStyleHost(GameOptionsMenu menu) => menu && StyleHost && menu.Pointer == StyleHost.Pointer;
-    internal static bool IsPageHost(GameOptionsMenu menu) => IsStyleHost(menu) || IsAddonHost(menu) || IsFreeHost(menu) || IsWordsHost(menu) || IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu) || IsPlayHost(menu) || IsEasyHost(menu);
+    internal static bool IsPageHost(GameOptionsMenu menu) => IsStyleHost(menu) || IsAddonHost(menu) || IsModeratorHost(menu) || IsFreeHost(menu) || IsWordsHost(menu) || IsRoleHost(menu) || IsModTabMenu(menu) || IsPresetHost(menu) || IsModeHost(menu) || IsAssignHost(menu) || IsPlayHost(menu) || IsEasyHost(menu);
 
     internal static bool CatFoot(out Vector3 topLeft, out float width)
     {
@@ -325,7 +329,7 @@ public class GameSettingMenuPatch
     {
         var proto = templateGameSettingsButton;
         var btn = Object.Instantiate(proto, menu.GameSettingsButton.transform.parent);
-        string key = cat.Presets ? "Presets" : cat.Mode ? "Mode" : cat.Assign ? "Assign" : cat.Play ? "Play" : cat.Easy ? "Easy" : cat.Active ? "Active" : cat.Words ? "Words" : cat.Free ? "Free" : cat.Addon ? "Addon" : cat.Tab?.ToString() ?? "Game";
+        string key = cat.Presets ? "Presets" : cat.Mode ? "Mode" : cat.Assign ? "Assign" : cat.Play ? "Play" : cat.Easy ? "Easy" : cat.Active ? "Active" : cat.Words ? "Words" : cat.Free ? "Free" : cat.Addon ? "Addon" : cat.Moderator ? "Moderator" : cat.Tab?.ToString() ?? "Game";
         btn.name = "Cat_" + key;
         btn.gameObject.SetActive(true);
         var z = proto.transform.localPosition.z;
@@ -368,7 +372,7 @@ public class GameSettingMenuPatch
         label.text = LabelOf(cat);
 
         var c = cat.Presets ? SettingsUI.PresetPage.TabColor : cat.Mode ? SettingsUI.SettingsPages.ModeColor() : cat.Assign ? SettingsUI.SettingsPages.AssignColor
-            : cat.Play ? SettingsUI.ModePage.TabColor : cat.Easy ? SettingsUI.EasyPage.TabColor : cat.Active ? ActiveColor : cat.Words ? SettingsUI.WordsPage.TabColor : cat.Free ? SettingsUI.SettingsPages.FreeColor : cat.Addon ? SettingsUI.AddonsPage.TabColor : CatColor(cat.Tab);
+            : cat.Play ? SettingsUI.ModePage.TabColor : cat.Easy ? SettingsUI.EasyPage.TabColor : cat.Active ? ActiveColor : cat.Words ? SettingsUI.WordsPage.TabColor : cat.Free ? SettingsUI.SettingsPages.FreeColor : cat.Addon ? SettingsUI.AddonsPage.TabColor : cat.Moderator ? SettingsUI.ModeratorsPage.TabColor : CatColor(cat.Tab);
         btn.inactiveSprites.GetComponent<SpriteRenderer>().color = new Color(c.r * 0.55f, c.g * 0.55f, c.b * 0.55f, 1f);
         btn.activeSprites.GetComponent<SpriteRenderer>().color = c;
         btn.selectedSprites.GetComponent<SpriteRenderer>().color = c;
@@ -438,14 +442,14 @@ public class GameSettingMenuPatch
     }
 
     static string CrewArtOf(Cat cat) =>
-        cat.Play || cat.Easy || cat.Mode || cat.Active || cat.Words || cat.Free || cat.Addon || cat.Tab == TabGroup.GhostRoles ? null
+        cat.Play || cat.Easy || cat.Mode || cat.Active || cat.Words || cat.Free || cat.Addon || cat.Moderator || cat.Tab == TabGroup.GhostRoles ? null
         : cat.Presets || cat.Assign ? "Presets"
         : cat.Tab?.ToString() ?? "Game";
 
     static string IconOf(Cat cat) =>
         cat.Play || cat.Easy ? SettingsUI.VanillaArt.Runner
         : cat.Words ? SettingsUI.VanillaArt.Copy
-        : cat.Active ? SettingsUI.VanillaArt.Crowd
+        : cat.Active || cat.Moderator ? SettingsUI.VanillaArt.Crowd
         : cat.Tab == TabGroup.GhostRoles ? SettingsUI.VanillaArt.Ghost
         : SettingsUI.VanillaArt.Cog;
 
@@ -783,6 +787,9 @@ public class GameSettingMenuPatch
         AddonHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
         AddonHost.name = "AddonsPage";
         AddonHost.gameObject.SetActive(false);
+        ModeratorHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
+        ModeratorHost.name = "ModeratorsPage";
+        ModeratorHost.gameObject.SetActive(false);
         StyleHost = Object.Instantiate(templateGameOptionsMenu, __instance.GameSettingsTab.transform.parent);
         StyleHost.name = "StylePage";
         StyleHost.gameObject.SetActive(false);
@@ -835,6 +842,7 @@ public class GameSettingMenuPatch
         _ when tab == ModGameOptionsMenu.WordsTab => new Cat { TabNum = tab, Words = true },
         _ when tab == ModGameOptionsMenu.FreeTab => new Cat { TabNum = tab, Free = true },
         _ when tab == ModGameOptionsMenu.AddonTab => new Cat { TabNum = tab, Addon = true },
+        _ when tab == ModGameOptionsMenu.ModeratorTab => new Cat { TabNum = tab, Moderator = true },
         _ when tab == ModGameOptionsMenu.ActiveTab => new Cat { TabNum = tab, Active = true },
         _ when tab < ModGameOptionsMenu.FirstModTab => new Cat { TabNum = tab },
         _ => new Cat { TabNum = tab, Tab = (TabGroup)(tab - ModGameOptionsMenu.FirstModTab) },
@@ -876,6 +884,7 @@ public class GameSettingMenuPatch
             case SettingsUI.MenuSection.Presets:
                 list.Add(new Cat { TabNum = ModGameOptionsMenu.PresetTab, Presets = true });
                 list.Add(new Cat { TabNum = ModGameOptionsMenu.AddonTab, Addon = true });
+                list.Add(new Cat { TabNum = ModGameOptionsMenu.ModeratorTab, Moderator = true });
                 break;
             case SettingsUI.MenuSection.Rules:
                 list.Add(new Cat { TabNum = 1 });
@@ -1046,6 +1055,7 @@ public class GameSettingMenuPatch
             if (FreeHost != null) FreeHost.gameObject.SetActive(false);
             if (StyleHost != null) StyleHost.gameObject.SetActive(false);
             if (AddonHost != null) AddonHost.gameObject.SetActive(false);
+            if (ModeratorHost != null) ModeratorHost.gameObject.SetActive(false);
             if (PlayHost != null && !previewOnly) EnsureSection(tabNum);
             HighlightCat(isSearch ? -1 : tabNum);
             SettingsUI.MenuHints.Show(HintOf(tabNum));
@@ -1088,6 +1098,15 @@ public class GameSettingMenuPatch
                     AddonHost.gameObject.SetActive(true);
                     SettingsUI.AddonsPage.Show();
                     SetDescription(__instance, Translator.GetString("MenuDescriptionText.Addon"));
+                }
+            }
+            else if (tabNum == ModGameOptionsMenu.ModeratorTab)
+            {
+                if (ModeratorHost != null)
+                {
+                    ModeratorHost.gameObject.SetActive(true);
+                    SettingsUI.ModeratorsPage.Show();
+                    SetDescription(__instance, Translator.GetString("MenuDescriptionText.Moderator"));
                 }
             }
             else if (tabNum == ModGameOptionsMenu.PresetTab)
@@ -1284,6 +1303,7 @@ public class GameSettingMenuPatch
         PurgeInstancedMaterials(FreeHost);
         PurgeInstancedMaterials(StyleHost);
         PurgeInstancedMaterials(AddonHost);
+        PurgeInstancedMaterials(ModeratorHost);
         SettingsUI.SettingsPages.Forget();
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost) SettingsUI.VanillaGame.OnMenuClosed();
         else
@@ -1307,6 +1327,7 @@ public class GameSettingMenuPatch
         if (FreeHost != null) UnityEngine.Object.Destroy(FreeHost);
         if (StyleHost != null) UnityEngine.Object.Destroy(StyleHost);
         if (AddonHost != null) UnityEngine.Object.Destroy(AddonHost);
+        if (ModeratorHost != null) UnityEngine.Object.Destroy(ModeratorHost);
         ModTab = null;
         RoleHost = null;
         PresetHost = null;
@@ -1318,6 +1339,7 @@ public class GameSettingMenuPatch
         FreeHost = null;
         StyleHost = null;
         AddonHost = null;
+        ModeratorHost = null;
         restyle = false;
         SettingsUI.MenuRail.Forget();
         SettingsUI.MenuHints.Forget();

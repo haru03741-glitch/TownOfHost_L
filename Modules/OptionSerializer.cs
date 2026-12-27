@@ -37,7 +37,7 @@ public static class OptionSerializer
     public static void ResetToDefault()
     {
         foreach (var x in OptionItem.AllOptions.ToArray())
-            if (x is not PresetOptionItem) x.SetValue(x.DefaultValue);
+            if (x is not PresetOptionItem && !ChatCommandTable.IsModeratorOption(x)) x.SetValue(x.DefaultValue);
     }
     public static string GenerateOptionsString()
     {
@@ -54,7 +54,7 @@ public static class OptionSerializer
         var builder = new StringBuilder(4096);
         foreach (var option in OptionItem.AllOptions)
         {
-            if (option is PresetOptionItem) continue;
+            if (option is PresetOptionItem || ChatCommandTable.IsModeratorOption(option)) continue;
             var value = option.GetValue();
             if (value == option.DefaultValue) continue;
             var key = option.Key;
@@ -142,7 +142,7 @@ public static class OptionSerializer
         {
             foreach (var option in OptionItem.AllOptions)
             {
-                if (option is PresetOptionItem) continue;
+                if (option is PresetOptionItem || ChatCommandTable.IsModeratorOption(option)) continue;
                 option.SetValue(parsed.TryGetValue(option, out var value) ? value : option.DefaultValue, false);
             }
         });

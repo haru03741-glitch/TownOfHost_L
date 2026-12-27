@@ -13136,7 +13136,7 @@
   "Packs.InPacks": "<#9aa4b2>Pack:</color> {0}",
   "Moderator.MiniAdded": "{0} is now a mini moderator.",
   "Moderator.MiniRemoved": "{0} is no longer a mini moderator.",
-  "Moderator.Usage": "/mod <ID> adds or removes a moderator, /minimod <ID> a mini moderator. What each can do is chosen in the settings.",
+  "Moderator.Usage": "/mod <ID> adds or removes a moderator, /minimod <ID> a mini moderator. What each can do is chosen in the settings, under Presets > Moderators.",
   "Moderator.CannotKickModerator": "You cannot kick yourself or a moderator of the same or a higher rank.",
   "Mute.CannotMuteModerator": "You cannot mute yourself or a moderator of the same or a higher rank.",
   "Moderator.None": "(no moderators here)",
@@ -13583,7 +13583,6 @@
   "PackNotice.GettingTitle": "Downloading packs",
   "PackNotice.AddedTitle": "Packs added",
   "PackNotice.FailedTitle": "Some packs could not be added",
-  "SettingsUI.Sec.Moderators": "Moderators",
   "CommandPick.Summary": "Allowed {0} / {1}",
   "CommandPick.Hint": "Press an item to switch between allowed and not allowed.",
   "CommandPick.SameNow": "\"Mini moderators can do the same as moderators\" is ON, so these choices are not used now. Turn it OFF to use them.",
@@ -13612,5 +13611,10 @@
   "CommandPick.Name.rolepoll": "Answer the role survey",
   "CommandPick.Name.rr": "Rate a role's rarity",
   "CommandPick.Name.ss": "Take another player's look in the lobby",
-  "CommandPick.Name.rn": "Change your own name"
+  "CommandPick.Name.rn": "Change your own name",
+  "ModeratorPage.Keep": "These settings stay the same when you change presets or reset all settings.",
+  "ModeratorPage.HowTo": "To make someone a moderator, press the moderator button next to their name in the room's control panel, or type /mod and their number in chat. Mini moderators use /minimod. See the numbers with /id.",
+  "MenuCat.Moderator": "Moderators",
+  "MenuDescriptionText.Moderator": "Choose what moderators and mini moderators can do. Presets never change this.",
+  "ModeratorPage.Title": "Moderator settings"
 }

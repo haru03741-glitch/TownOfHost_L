@@ -103,7 +103,7 @@ public static class ChatCommandTable
 
     public static ChatCommand Find(string name) => name != null && byName.TryGetValue(name, out var cmd) ? cmd : (HamoCommands.IsDice(name) ? byName.GetValueOrDefault("/dice") : null);
 
-    private static OptionItem PowerHead(string name) => StringOptionItem.Create(name, new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+    private static OptionItem PowerHead(string name, bool keep) => StringOptionItem.Create(name, new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, keep)
         .SetColor(Palette.CrewmateBlue)
         .SetGameMode(CustomGameMode.All)
         .SetAnyMode(withChildren: false);
@@ -111,7 +111,7 @@ public static class ChatCommandTable
     private static OptionItem Power(string prefix, ChatCommand cmd, OptionItem parent, bool can)
     {
         var label = string.Join(" ", cmd.Names);
-        var option = StringOptionItem.Create(prefix + cmd.Names[0].TrimStart('/'), new string[] { "ModeratorPower.Can", "ModeratorPower.Cannot" }, can ? 0 : 1, TabGroup.ModMainSettings, false)
+        var option = StringOptionItem.Create(prefix + cmd.Names[0].TrimStart('/'), new string[] { "ModeratorPower.Can", "ModeratorPower.Cannot" }, can ? 0 : 1, TabGroup.ModMainSettings, parent.IsSingleValue)
             .SetParent(parent)
             .SetHidden(true)
             .SetOptionName(() => cmd.HelpText is { Length: > 0 } help ? $"{help} <size=70%>{cmd.Names[0]}</size>" : label)
@@ -124,7 +124,7 @@ public static class ChatCommandTable
 
     public static void SetupGuestOption()
     {
-        var head = PowerHead("RestrictGuestCommands");
+        var head = PowerHead("RestrictGuestCommands", false);
         foreach (var cmd in All)
             if (cmd.Remote != null && !cmd.DeveloperOnly) cmd.RestrictOption = Power("RestrictCommand.", cmd, head, true);
         head.Commands.Sort();
@@ -133,17 +133,20 @@ public static class ChatCommandTable
     public static void SetupCustomOption()
     {
         var powers = All.Where(cmd => cmd.ForModerator && cmd.Host != null).ToArray();
-        var modHead = PowerHead("RestrictModeratorCommands");
+        var modHead = PowerHead("RestrictModeratorCommands", true);
         foreach (var cmd in powers) cmd.ModeratorRestrictOption = Power("RestrictModCommand.", cmd, modHead, true);
         modHead.Commands.Sort();
-        MiniSame = PowerHead("MiniModeratorCommandsSame");
-        var miniHead = PowerHead("MiniModeratorCommands");
+        MiniSame = PowerHead("MiniModeratorCommandsSame", true);
+        var miniHead = PowerHead("MiniModeratorCommands", true);
         foreach (var cmd in powers) cmd.MiniRestrictOption = Power("MiniModCommand.", cmd, miniHead, MiniCan(cmd.Names[0]));
         miniHead.Commands.Sort();
         miniHead.Commands.Note = () => MiniSame.GetBool() ? GetString("CommandPick.SameNow") : null;
+        ModeratorHeads = new[] { modHead, MiniSame, miniHead };
     }
 
     public static OptionItem MiniSame { get; private set; }
+    public static OptionItem[] ModeratorHeads { get; private set; } = Array.Empty<OptionItem>();
+    public static bool IsModeratorOption(OptionItem option) => Array.IndexOf(ModeratorHeads, option.Parent ?? option) >= 0;
 
     private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
 

@@ -52,7 +52,7 @@ internal static class StylePage
 
     public static bool Handles(int tab) => tab == 1 || tab == PresetTab
         || (tab >= ModGameOptionsMenu.FirstModTab && tab != ModGameOptionsMenu.PresetTab && tab != ModGameOptionsMenu.PlayTab
-            && tab != ModGameOptionsMenu.EasyTab && tab != ModGameOptionsMenu.WordsTab && tab != ModGameOptionsMenu.AddonTab);
+            && tab != ModGameOptionsMenu.EasyTab && tab != ModGameOptionsMenu.WordsTab && tab != ModGameOptionsMenu.AddonTab && tab != ModGameOptionsMenu.ModeratorTab);
 
     public static void Build(GameOptionsMenu m)
     {
@@ -457,6 +457,7 @@ internal static class StylePage
         Page(VanillaArt.Cog, "Assign", ModGameOptionsMenu.AssignTab);
         Page(VanillaArt.Cog, "Free", ModGameOptionsMenu.FreeTab);
         Page(VanillaArt.Cog, "Addon", ModGameOptionsMenu.AddonTab);
+        Page(VanillaArt.Crowd, "Moderator", ModGameOptionsMenu.ModeratorTab);
         Page(VanillaArt.Copy, "Words", ModGameOptionsMenu.WordsTab);
         Page(VanillaArt.Copy, "Presets", ModGameOptionsMenu.PresetTab);
         if (GameSettingMenuPatch.Available(ModGameOptionsMenu.ModeTab)) list.Add((VanillaArt.Cog, SettingsPages.ModeTitle(), Tr("MenuDescriptionText.Mode"), () => GameSettingMenuPatch.Open(ModGameOptionsMenu.ModeTab)));
@@ -636,7 +637,7 @@ internal static class StylePage
             }
         }
         VanillaGame.Rebuild();
-        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()))
+        foreach (var g in SettingsPages.GameGroups().Concat(SettingsPages.GeneralGroups()).Concat(SettingsPages.ModeGroups()).Concat(SettingsPages.AssignGroups()).Concat(SettingsPages.FreeGroups()).Append(SettingsPages.ModeratorGroup()))
         {
             if (HitCount >= MaxHits) break;
             var hits = g.Opts.Where(o => !o.IsText && o.Shown && SettingsSearch.AllIn(tokens, SettingsSearch.Haystack(o))).Take(MaxHits - HitCount).ToList();

@@ -106,8 +106,16 @@ public static class OptionSaver
             {
                 if (data.Presets[i] == null) continue;
                 foreach (var (key, value) in data.Presets[i])
-                    if (OptionItem.TryGetByKey(key, out var option) && !option.IsSingleValue)
+                {
+                    if (!OptionItem.TryGetByKey(key, out var option)) continue;
+                    if (!option.IsSingleValue)
                         option.AllValues[i] = option is FilterOptionItem f ? f.Restore(value, i < data.Roles?.Length ? data.Roles[i]?.GetValueOrDefault(key) : null) : value;
+                    else if (i == 0 && data.Single?.ContainsKey(key) != true)
+                    {
+                        option.SetValue(value, doSave: false);
+                        migrated = true;
+                    }
+                }
             }
         }
         if (data.DefaultsRevision < DefaultsRevision)
@@ -139,6 +147,11 @@ public static class OptionSaver
             foreach (var head in OptionItem.AllOptions)
             {
                 if (head.Commands == null) continue;
+                if (head.IsSingleValue)
+                {
+                    if (!head.IsOn) foreach (var (_, option) in head.Commands.Items) option.SetValue(option.DefaultValue, doSave: false);
+                    continue;
+                }
                 for (int i = 0; i < OptionItem.NumPresets; i++)
                     if (head.AllValues[i] == 0)
                         foreach (var (_, option) in head.Commands.Items) option.AllValues[i] = option.DefaultValue;

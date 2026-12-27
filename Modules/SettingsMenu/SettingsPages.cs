@@ -26,7 +26,7 @@ internal static class SettingsPages
     internal static readonly Color FreeColor = new(1f, 0.69f, 0.37f, 1f);
     public static readonly SectionPage Free = new("freepage", () => Translator.GetString("MenuCat.Free"), () => FreeColor, FreeGroups);
 
-    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || Free.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built;
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || Free.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built || ModeratorsPage.Built;
 
     public static GameOptionsMenu GameTab;
 
@@ -46,6 +46,7 @@ internal static class SettingsPages
         MenuStyle.ForgetAll();
         PageLook.Forget();
         AddonsPage.Forget();
+        ModeratorsPage.Forget();
         PresetPage.Forget();
         WordsPage.Forget();
         Footage.ReleaseAll();
@@ -83,6 +84,7 @@ internal static class SettingsPages
         ModePage.RefreshFromOutside();
         EasyPage.RefreshFromOutside();
         MenuStyle.Now?.RefreshFromOutside();
+        ModeratorsPage.RefreshFromOutside();
     }
 
     public static int ResetAll()
@@ -92,7 +94,7 @@ internal static class SettingsPages
         Batch(() =>
         {
             foreach (var o in OptionItem.AllOptions)
-                if (MenuOpt.IsEnabled(o) && MenuOpt.Of(o).Changed && MenuOpt.Of(o).ResetToDefault()) n++;
+                if (!ChatCommandTable.IsModeratorOption(o) && MenuOpt.IsEnabled(o) && MenuOpt.Of(o).Changed && MenuOpt.Of(o).ResetToDefault()) n++;
         });
         return n;
     }
@@ -152,7 +154,7 @@ internal static class SettingsPages
         OptionItem curHead = null;
         foreach (var option in OptionItem.AllOptions)
         {
-            if (option.Tab != TabGroup.ModMainSettings || RoleSet.IsSwitch(option)) continue;
+            if (option.Tab != TabGroup.ModMainSettings || RoleSet.IsSwitch(option) || ChatCommandTable.IsModeratorOption(option)) continue;
             bool section = option is TextOptionItem && option.Parent == null;
             if (section || option.IsHeader)
             {
@@ -194,9 +196,15 @@ internal static class SettingsPages
         ["AddonShowMode"] = "SettingsUI.Sec.Display",
         ["AntiCheat"] = "SettingsUI.Sec.Safety",
         ["TeamChat"] = "SettingsUI.Sec.TeamChat",
-        ["RestrictModeratorCommands"] = "SettingsUI.Sec.Moderators",
         ["RoleComboNotTogether"] = "SettingsUI.Sec.RoleCombo",
     };
+
+    internal static SectionPage.Group ModeratorGroup()
+    {
+        var g = new SectionPage.Group { Title = Translator.GetString("MenuCat.Moderator"), Color = ModeratorsPage.TabColor };
+        foreach (var head in ChatCommandTable.ModeratorHeads) g.Opts.Add(MenuOpt.Of(head));
+        return g;
+    }
 
     private static bool IsGeneral(OptionItem head) => head != null && GeneralHeads.Contains(head.Name);
 
