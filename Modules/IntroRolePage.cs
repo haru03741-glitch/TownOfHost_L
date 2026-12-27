@@ -19,7 +19,7 @@ public static class IntroRolePage
     private const float NamesAt = 0.3f;
     private const float EndAt = 12f;
     private const float EndAtBeforeMeeting = 14.5f;
-    private const float AfterSpawn = 3.5f;
+    private const float AfterSpawn = 3f;
     private const float MaxSpawnWait = 60f;
     private const float MaxModWait = 40f;
     private const float Stagger = 0.15f;
@@ -187,7 +187,7 @@ public static class IntroRolePage
         foreach (var id in new List<byte>(waitingMods))
         {
             var pc = Utils.GetPlayerById(id);
-            if (pc != null && planned.Count > 0 && now < plannedAt + MaxModWait && !GameStates.IsMeeting) continue;
+            if (pc != null && planned.Count > 0 && now < plannedAt + MaxModWait && !GameStates.IsMeeting && !SpawnedLongAgo(pc, now)) continue;
             waitingMods.Remove(id);
             if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;
             PlayerGameOptionsSender.SetDirty(id);
@@ -195,6 +195,10 @@ public static class IntroRolePage
         }
         if (waitingMods.Count == 0) CustomRoleManager.LowerOthers.Remove(WaitText);
     }
+
+    // AirShip は選ぶ時間が人ごとに違うので、全員を待たずに、自分が選んでから役職画面と同じだけ止まる
+    private static bool SpawnedLongAgo(PlayerControl pc, float now)
+        => GameMap.IsAirship && !Options.firstturnmeeting && !StillPicking(pc.PlayerId, now);
 
     public static string HudWaitText => waitingMods.Count > 0 && !GameStates.IsMeeting && PlayerControl.LocalPlayer && waitingMods.Contains(PlayerControl.LocalPlayer.PlayerId)
         ? $"<color=#bfe6ff>{Translator.GetString("IntroRolePage.Waiting")}</color>" : "";

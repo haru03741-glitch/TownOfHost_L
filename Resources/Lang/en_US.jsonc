@@ -1087,7 +1087,7 @@
   "IntroRolePageInfoLong": [
     "After the intro, shows the real role on a black screen.",
     "\"Sheriff etc.\" covers only Crewmates and Madmates whose vanilla role is Impostor, after a Crewmate intro. \"Everyone\" also covers the others, after their usual intro.",
-    "Unmodded clients only. They cannot move while it is shown (about 2.5 seconds, up to about 6 with many players). On The Airship it is shown after choosing where to spawn. Modded players wait in place meanwhile."
+    "Unmodded clients only. They cannot move while it is shown (about 2.5 seconds, up to about 6 with many players). On The Airship it is shown after choosing where to spawn (only to quick pickers when the first meeting is on). Modded players wait in place meanwhile."
   ],
   "IntroRolePage.Some": "Sheriff etc.",
   "IntroRolePage.Everyone": "Everyone",

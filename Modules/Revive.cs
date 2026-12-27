@@ -23,6 +23,7 @@ public static class Revive
     private static NetworkedPlayerInfo heldTarget;
     private static bool hasHeldReport;
     private static bool heldForce;
+    private static bool heldIgnoresSelecting;
     private static float heldAt;
     private const float MaxHoldSeconds = 15f;
     private const float MaxHoldWithRescueSeconds = 30f;
@@ -97,6 +98,7 @@ public static class Revive
             heldReporter = reporter;
             heldTarget = target;
             heldForce = force;
+            heldIgnoresSelecting = ignoreSelecting;
             hasHeldReport = true;
             heldAt = Time.realtimeSinceStartup;
             string why = window ? "会議明けの暗転対策の戻しの前" : rescue ? "画面の戻しの演出中" : "役職の SetRole の直後";
@@ -111,6 +113,7 @@ public static class Revive
         heldTarget = null;
         hasHeldReport = false;
         heldForce = false;
+        heldIgnoresSelecting = false;
     }
 
     private static void FlushHeldReport()
@@ -118,6 +121,7 @@ public static class Revive
         var reporter = heldReporter;
         var target = heldTarget;
         bool force = heldForce;
+        bool ignoresSelecting = heldIgnoresSelecting;
         ClearHeldReport();
         bool targetGone = target != null && target.PlayerId != reporter?.PlayerId
             && (target.Disconnected || (!force && !(PlayerState.GetByPlayerId(target.PlayerId)?.IsDead ?? false)));
@@ -131,8 +135,9 @@ public static class Revive
         }
         Logger.Info($"預かった通報を通す: {reporter.GetNameWithRole()}", "Revive");
         ReportDeadBodyPatch.ForceReport = force;
+        IgnoreSpawnSelectOnce = ignoresSelecting;
         try { reporter.ReportDeadBody(target); }
-        finally { ReportDeadBodyPatch.ForceReport = false; }
+        finally { ReportDeadBodyPatch.ForceReport = false; IgnoreSpawnSelectOnce = false; }
         if (!MeetingStates.MeetingCalled && !GameStates.IsMeeting && !hasHeldReport && target?.PlayerId != reporter.PlayerId)
             ReportDeadBodyPatch.ClearCalledMeeting();
     }
@@ -151,7 +156,7 @@ public static class Revive
         if (MeetingHud.Instance || ExileController.Instance) lastMeetingAt = now;
         if (MeetingHud.Instance && hasHeldReport) ClearHeldReport();
         if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && !Net.ScreenRescue.InCutscene && GameStates.IsInTask && !GameStates.IsMeeting
-            && !(heldForce && SpawnSelecting(now))) FlushHeldReport();
+            && !(heldForce && !heldIgnoresSelecting && SpawnSelecting(now))) FlushHeldReport();
         else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
             && !MeetingHud.Instance && !ExileController.Instance
             && (!Net.ScreenRescue.InCutscene || now - heldAt >= MaxHoldWithRescueSeconds))

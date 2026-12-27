@@ -46,10 +46,9 @@ public sealed class ChatBlockSecondsOptionItem : IntegerOptionItem
 public static class FirstTurnMeeting
 {
     const float Step = 0.25f;
-    // 湧き選びが終わっていない人がいるうちに会議を始めると、その人は暗転する
-    static float MaxWait => GameMap.IsAirship ? 50f : 20f;
+    // AirShip は湧く場所を選んでいる途中に始めてよい (会議が選ぶ画面を閉じる)。追放の演出を重ねると暗転する
+    static float MaxWait => GameMap.IsAirship ? 3f : 20f;
     const float MaxWaitRescue = 65f;
-    const float AfterSpawnAirship = 1.5f;
     public const float IntroGrace = 1.5f;
 
     public static bool InFirst => Options.firstturnmeeting && MeetingStates.First;
@@ -98,13 +97,13 @@ public static class FirstTurnMeeting
             _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "");
             return;
         }
-        if (notSpawned > 0) Logger.Warn($"湧いていない人が {notSpawned} 人いますが、{MaxWait} 秒待ったので 1 ターン目の会議を始めます", "FirstTurnMeeting");
+        if (notSpawned > 0 && !GameMap.IsAirship) Logger.Warn($"湧いていない人が {notSpawned} 人いますが、{MaxWait} 秒待ったので 1 ターン目の会議を始めます", "FirstTurnMeeting");
         _ = new LateTask(() =>
         {
-            if (notSpawned > 0) Modules.Revive.IgnoreSpawnSelectOnce = true;
+            Modules.Revive.IgnoreSpawnSelectOnce = GameMap.IsAirship || notSpawned > 0;
             try { ReportDeadBodyPatch.ExReportDeadBody(PlayerControl.LocalPlayer, PlayerControl.LocalPlayer.Data, false, "Firstmeetinginfo", "#23dbc0"); }
             finally { Modules.Revive.IgnoreSpawnSelectOnce = false; }
-        }, GameMap.IsAirship ? AfterSpawnAirship : waited > 0f ? 0.5f : 0f, "FirstTurnMeeting");
+        }, waited > 0f && !GameMap.IsAirship ? 0.5f : 0f, "FirstTurnMeeting");
     }
 
     [HarmonyPatch]
