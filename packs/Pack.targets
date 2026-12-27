@@ -5,6 +5,7 @@
 		<TargetFramework>net6.0</TargetFramework>
 		<LangVersion>preview</LangVersion>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<DefineConstants>$(DefineConstants);PACK_$(PackName)</DefineConstants>
 		<Optimize>true</Optimize>
 		<DebugType>none</DebugType>
 		<NoWarn>MSB3246</NoWarn>
@@ -22,6 +23,7 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="$(MSBuildThisFileDirectory)PackGlobals.cs" />
+		<Compile Include="$(MSBuildThisFileDirectory)PackAlone.cs" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)..\TownOfHost.csproj" Private="false" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)Basic\Basic.csproj" Private="false" Condition="'$(PackName)' == 'L' Or '$(PackName)' == 'Pko' Or '$(PackName)' == 'HM'" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)Pko\Pko.csproj" Private="false" Condition="'$(PackName)' == 'HM'" />
