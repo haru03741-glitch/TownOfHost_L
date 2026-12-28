@@ -472,20 +472,8 @@ public static partial class Options
             JackOLantern.RoleInfo.OptionCreator?.Invoke();
         }
 
-        sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(info =>
-        {
-            SetupRoleOptions(info);
-            info.OptionCreator?.Invoke();
-            WinPriority.EnsureOption(info);
-            InitialKillCooldown.CreateOption(info);
-        });
-        sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(info =>
-        {
-            SetupRoleOptions(info);
-            info.OptionCreator?.Invoke();
-            WinPriority.EnsureOption(info);
-            InitialKillCooldown.CreateOption(info);
-        });
+        sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(CreateRoleOptions);
+        sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(CreateRoleOptions);
 
         TextOptionItem.Create("Head.CommonImpostor", TabGroup.ImpostorRoles);
         DefaultShapeshiftCooldown = FloatOptionItem.Create("DefaultShapeshiftCooldown", new(5f, 999f, 5f), 15f, TabGroup.ImpostorRoles, false)
@@ -1141,6 +1129,22 @@ public static partial class Options
                         or "CheatIllegalRpc"
                         or "ChangeIntro"
                         or "AddonShowMode";
+    }
+    // 別作者のパックの役職が設定を作れなくても、残りの設定の読み込みは続ける
+    private static void CreateRoleOptions(SimpleRoleInfo info)
+    {
+        try
+        {
+            SetupRoleOptions(info);
+            info.OptionCreator?.Invoke();
+            WinPriority.EnsureOption(info);
+            InitialKillCooldown.CreateOption(info);
+        }
+        catch (System.Exception e) when (Packs.OwnerOf(info.RoleName) is { } pack)
+        {
+            Logger.Exception(e, "Options");
+            Packs.MarkBroken(pack, $"{info.ClassType.Name}: {e.Message}");
+        }
     }
     public static void SetupRoleOptions(SimpleRoleInfo info) =>
     SetupRoleOptions(info.Tab, info.RoleName, info.AssignInfo.AssignCountRule);

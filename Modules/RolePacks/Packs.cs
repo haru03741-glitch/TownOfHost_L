@@ -129,7 +129,7 @@ public static class Packs
     public static IEnumerable<Pack> Extras => packs.Values.Where(p => !p.Official);
     public static Pack OwnerOf(CustomRoles role) => extraRoles.GetValueOrDefault(role);
 
-    public static Type[] AllTypes => types ??= typeof(Main).Assembly.GetTypes().Concat(packs.Values.Where(p => p.Assembly != null).SelectMany(p => p.Assembly.GetTypes())).ToArray();
+    public static Type[] AllTypes => types ??= typeof(Main).Assembly.GetTypes().Concat(packs.Values.Where(p => p.Assembly != null && p.State == State.Loaded).SelectMany(p => p.Assembly.GetTypes())).ToArray();
 
     public static void Load()
     {
@@ -319,7 +319,7 @@ public static class Packs
         CollectRoles(added);
         TownOfHostL.Core.RoleCatalog.Build();
         Translator.LoadLangs();
-        TownOfHostL.Core.Modes.PatchBundleSet.Add(added);
+        TownOfHostL.Core.Modes.PatchBundleSet.Add(added.Where(t => ExtraOf(t) is not { State: State.Broken }).ToArray());
         LobbyPreJit.Restart();
         RefreshOptions();
         Logger.Info($"役職パックを足しました: {string.Join("・", got.Select(p => p.Id))} ({watch.ElapsedMilliseconds}ms)", Tag);
@@ -342,9 +342,30 @@ public static class Packs
         foreach (var type in from)
         {
             if (!type.IsSubclassOf(typeof(RoleBase))) continue;
-            try { type.GetField("RoleInfo")?.GetValue(null); }
-            catch (TypeInitializationException e) when (e.InnerException is not ArgumentException) { Logger.Error($"{type.Name} を登録できません: {e.InnerException?.Message}", Tag); }
+            try { type.GetField("RoleInfo", BindingFlags.Public | BindingFlags.Static)?.GetValue(null); }
+            catch (Exception e)
+            {
+                // 静的な初期化で出た例外は、リフレクション越しだと二重に包まれて届く
+                var why = e;
+                while (why is TargetInvocationException or TypeInitializationException && why.InnerException != null) why = why.InnerException;
+                Logger.Error($"{type.Name} を登録できません: {why.Message}", Tag);
+                // 番号の重なり (ArgumentException) は本体と公式のパックの不具合なので、起動時に知らせる。別作者のパックは、そのパックだけ使わない
+                if (ExtraOf(type) is { } pack) MarkBroken(pack, $"{type.Name}: {why.Message}");
+                else if (why is ArgumentException) throw new ArgumentException(why.Message, e);
+            }
         }
+    }
+
+    /// <summary>その型が入っている別作者のパック。本体と公式のパックの型は null</summary>
+    public static Pack ExtraOf(Type type) => packs.Values.FirstOrDefault(p => !p.Official && p.Assembly != null && p.Assembly == type.Assembly);
+
+    /// <summary>読み込んだ後で動かないと分かった別作者のパックを、役職ごと使わないようにする</summary>
+    public static void MarkBroken(Pack pack, string why)
+    {
+        pack.State = State.Broken;
+        pack.Error = why ?? "";
+        types = null;
+        Logger.Error($"{pack.Id}: 使いません: {why}", Tag);
     }
 
     public static void Remove(string id)
@@ -393,12 +414,13 @@ public static class Packs
         if (!Activate() && (back || OfficialOf(id) != null)) RefreshOptions();
     }
 
-    public static void ApplyTexts(Dictionary<string, string> map, string lang)
+    public static void ApplyTexts(Dictionary<string, string> map, string lang, ICollection<string> keys = null)
     {
         foreach (var pack in packs.Values)
         {
             if (pack.State != State.Loaded || pack.Texts.Count == 0) continue;
             var texts = pack.Texts.GetValueOrDefault(lang) ?? pack.Texts.GetValueOrDefault("ja_JP") ?? pack.Texts.Values.First();
+            if (texts == null) continue;
             foreach (var (key, value) in texts)
             {
                 if (string.IsNullOrEmpty(value)) continue;
@@ -406,6 +428,7 @@ public static class Packs
                 foreach (var (name, role) in pack.Slots)
                     if (key == name || key == name + "Info" || key == name + "InfoLong") to = role + key[name.Length..];
                 map.TryAdd(to, value);
+                keys?.Add(to);
             }
         }
     }

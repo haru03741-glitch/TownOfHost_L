@@ -109,7 +109,7 @@ namespace TownOfHostL
 #if DEBUG
             MergeFile(t, map, Path.Combine(LangWatcher.SourceDir, code + ".jsonc"), addKeys);
 #endif
-            Modules.Packs.ApplyTexts(map, code);
+            Modules.Packs.ApplyTexts(map, code, addKeys ? t.Keys : null);
             if (id == (int)SupportedLangs.Japanese) Modules.Addons.ApplyTexts(map);
             return map;
         }
