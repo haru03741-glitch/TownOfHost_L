@@ -221,7 +221,9 @@ public static class AutoPreset
     }
 
     static Dictionary<string, int> undo;
-    public static bool CanUndo => undo != null;
+    static int undoRoom;
+    static int Room => AmongUsClient.Instance.AmHost ? 0 : AmongUsClient.Instance.GameId;
+    public static bool CanUndo => undo != null && undoRoom == Room;
 
     static void SetComposition(Dictionary<string, int> v, Style s)
     {
@@ -255,7 +257,7 @@ public static class AutoPreset
 
     public static string Generate(bool rolesOnly = false)
     {
-        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
         var s = CurrentStyle;
         var rnd = new Random();
         var cands = Candidates(s);
@@ -272,8 +274,8 @@ public static class AutoPreset
         foreach (var c in picked) TurnOn(v, c, 10);
         foreach (var c in addons) TurnOn(v, c, ach);
         SetComposition(v, s);
-        if (!rolesOnly) PresetBackup.Auto("auto");
-        undo = before;
+        if (!rolesOnly && AmongUsClient.Instance.AmHost) PresetBackup.Auto("auto");
+        (undo, undoRoom) = (before, Room);
         int changed = PresetStore.ApplyValues(v);
         var sb = new StringBuilder();
         sb.AppendFormat(Translator.GetString("AutoPreset.Made"), StyleName(s), changed);
@@ -324,7 +326,7 @@ public static class AutoPreset
         }
         SetComposition(v, s);
         PresetBackup.Auto("rebalance");
-        undo = before;
+        (undo, undoRoom) = (before, Room);
         int changed = PresetStore.ApplyValues(v);
         var sb = new StringBuilder();
         sb.AppendFormat(Translator.GetString("AutoPreset.Rebalanced"), StyleName(s), changed);
@@ -336,8 +338,8 @@ public static class AutoPreset
 
     public static string Undo()
     {
-        if (!SettingsPages.HostCanEdit()) return Translator.GetString("PresetPage.OnlyHost");
-        if (undo == null) return Translator.GetString("AutoPreset.NothingToUndo");
+        if (!SettingsPages.CanEdit()) return Translator.GetString("PresetPage.OnlyHost");
+        if (!CanUndo) return Translator.GetString("AutoPreset.NothingToUndo");
         int changed = PresetStore.ApplyValues(undo);
         undo = null;
         return string.Format(Translator.GetString("AutoPreset.Undone"), changed);

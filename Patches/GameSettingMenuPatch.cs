@@ -163,7 +163,7 @@ public class GameSettingMenuPatch
     static void PickSection(SettingsUI.MenuSection to)
     {
         if (!OpenMenu) return;
-        if (Remote && !RemotePresets && to == SettingsUI.MenuSection.Presets) { SettingsUI.MenuHints.Say(Translator.GetString("RemoteSettings.HostPage")); return; }
+        if (Remote && !RemotePresets && to == SettingsUI.MenuSection.Presets) { SettingsUI.MenuHints.Say(Translator.GetString(SettingsUI.SettingsViewer.On ? "SettingsViewer.Locked" : "RemoteSettings.HostPage")); return; }
         if (to == SettingsUI.MenuSection.Roles && !RolesUsable()) { SettingsUI.MenuHints.Show("MenuHint.NoRoles"); return; }
         int tab = lastTabOf.TryGetValue(to, out int t) && Available(t) ? t : to switch
         {
@@ -178,6 +178,7 @@ public class GameSettingMenuPatch
     internal static void Open(int tab)
     {
         if (OpenMenu && Available(tab)) OpenMenu.ChangeTab(tab, false);
+        else if (OpenMenu && SettingsUI.SettingsViewer.On) SettingsUI.MenuHints.Say(SettingsUI.SettingsPages.CannotEdit);
     }
 
     static bool RolesUsable()
@@ -201,9 +202,9 @@ public class GameSettingMenuPatch
 
     internal static bool StyledOpen => OpenMenu && SettingsUI.MenuStyle.On;
 
-    static bool RemotePresets => Modules.Net.RemoteSettings.MayPreset || Modules.Net.RemoteSettings.MayVote;
-    static bool HostTab(int tab) => tab == ModGameOptionsMenu.EasyTab || tab == ModGameOptionsMenu.PresetTab && !RemotePresets || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab || tab == ModGameOptionsMenu.WordsTab;
-    static bool Remote => Modules.Net.RemoteSettings.Allowed;
+    static bool RemotePresets => !SettingsUI.SettingsViewer.On && (Modules.Net.RemoteSettings.MayPreset || Modules.Net.RemoteSettings.MayVote);
+    static bool HostTab(int tab) => tab == 0 && SettingsUI.SettingsViewer.On || tab == ModGameOptionsMenu.EasyTab && SettingsUI.SettingsViewer.On || tab == ModGameOptionsMenu.PresetTab && !RemotePresets || tab == ModGameOptionsMenu.AddonTab || tab == ModGameOptionsMenu.ModeratorTab || tab == ModGameOptionsMenu.WordsTab;
+    static bool Remote => Modules.Net.RemoteSettings.Allowed || SettingsUI.SettingsViewer.On;
 
     internal static bool Available(int tab)
     {
@@ -596,6 +597,7 @@ public class GameSettingMenuPatch
         if (desc == null || SettingsUI.MenuStyle.On) return;
         desc.DestroyTranslator();
         LayoutDescription(desc, below);
+        if (SettingsUI.SettingsViewer.On) text = Translator.GetString("SettingsViewer.Locked");
         desc.text = text + (PresetChanged ? PresetChangedWarning : "");
         FitDescription(desc);
     }

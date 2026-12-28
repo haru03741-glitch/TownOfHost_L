@@ -34,6 +34,7 @@ public sealed class ChatCommand
     public bool Hidden;
     public string Usage;
     public bool ForModerator;
+    public bool NotesToUser;
     public bool AnyMode;
     public bool Restrictable;
     public bool DeveloperOnly;
@@ -134,7 +135,7 @@ public static class ChatCommandTable
     {
         var powers = All.Where(cmd => cmd.ForModerator && cmd.Host != null).ToArray();
         var modHead = PowerHead("RestrictModeratorCommands", true);
-        foreach (var cmd in powers) cmd.ModeratorRestrictOption = Power("RestrictModCommand.", cmd, modHead, true);
+        foreach (var cmd in powers) cmd.ModeratorRestrictOption = Power("RestrictModCommand.", cmd, modHead, !Strong(cmd.Names[0]));
         modHead.Commands.Sort();
         MiniSame = PowerHead("MiniModeratorCommandsSame", true);
         var miniHead = PowerHead("MiniModeratorCommands", true);
@@ -147,6 +148,10 @@ public static class ChatCommandTable
     public static OptionItem MiniSame { get; private set; }
     public static OptionItem[] ModeratorHeads { get; private set; } = Array.Empty<OptionItem>();
     public static bool IsModeratorOption(OptionItem option) => Array.IndexOf(ModeratorHeads, option.Parent ?? option) >= 0;
+
+    internal static bool Strong(string command) => command is "/sr" or "/rev" or "/exile" or "/kill" or "/minimod";
+
+    internal static IEnumerable<string> PowersOf(PlayerControl pc) => All.Where(c => c.ForModerator && c.Host != null && !c.StoppedFor(pc)).Select(c => c.Names[0]);
 
     private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/mv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
 
@@ -188,7 +193,7 @@ public static class ChatCommandTable
         new("/v", "/version") { AnyMode = true, Local = _ => ShowVersions() },
         new("/tutorial", "/tut", "/チュートリアル") { AnyMode = true, Local = SettingsUI.SettingsTour.Command },
         new("/addon", "/addons", "/アドオン") { AnyMode = true, Usage = "CommandUsage.Addon", ForModerator = true, Host = Modules.Addons.Command },
-        new("/sr", "/setrole") { Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args) },
+        new("/sr", "/setrole") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args, c.Player) },
         new("/id", "/ids")
         {
             AnyMode = true,
@@ -211,25 +216,27 @@ public static class ChatCommandTable
         new("/yt", "/youtube") { AnyMode = true, Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
         new("/audience") { AnyMode = true, Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
         new("/mod", "/moderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
-        new("/minimod", "/mmod", "/minimoderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.MiniCommand },
+        new("/minimod", "/mmod", "/minimoderator") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.MiniCommand },
         new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         new("/rs", "/roleset", "/役職設定") { Usage = "CommandUsage.RoleSetting", ForModerator = true, Host = Modules.RoleSettingCommand.Command },
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
         new("/getpacks", "/getpack") { AnyMode = true, Local = Modules.Net.PackNotice.Command },
-        new("/share") { AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
-        new("/again", "/lastsettings") { AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
-        new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
+        new("/share") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
+        new("/again", "/lastsettings") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
+        new("/pdesc", "/presetdesc") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Usage = "CommandUsage.PresetVote", Host = Modules.LobbyPoll.PresetVoteCommand },
         new("/mv", "/mapvote", "/マップ投票") { AnyMode = true, ForModerator = true, Usage = "CommandUsage.MapVote", Host = Modules.MapPoll.Command },
         new("/preset", "/pr", "/プリセット") { AnyMode = true, Usage = "CommandUsage.Preset", ForModerator = true, Host = Modules.PresetCommand.Command },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },
-        new("/offhat") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, false, false, false) },
-        new("/offskin") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, true, false, false) },
-        new("/offvisor") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, false, true, false) },
-        new("/offpet") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, false, false, true) },
-        new("/offskinall") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, true, true, true) },
+        new("/offhat") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, false, false, false) },
+        new("/offskin") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, true, false, false) },
+        new("/offvisor") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, false, true, false) },
+        new("/offpet") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, false, false, true) },
+        new("/offskinall") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, true, true, true) },
         new("/win", "/winner")
         {
+            ForModerator = true,
+            NotesToUser = true,
             Host = _ => Utils.SendMessageAutoSplit("Winner: " + string.Join(",", Main.winnerList.Select(b => Main.AllPlayerNames[b])), true),
         },
         new("/l", "/lastresult")
@@ -296,7 +303,7 @@ public static class ChatCommandTable
             Host = _ => { if (Utils.SendReplyRest(byte.MaxValue) is { } note) Utils.SendRawChat(note, PlayerControl.LocalPlayer.PlayerId); },
             Remote = c => { if (Utils.SendReplyRest(c.Player.PlayerId) is { } note) Utils.SendRawChat(note, c.Player.PlayerId); },
         },
-        new("/mode") { Usage = "CommandUsage.Mode", Host = c => Core.VanillaHideAndSeek.Command(c.Args) },
+        new("/mode") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.Mode", Host = c => Core.VanillaHideAndSeek.Command(c.Args) },
         new("/sp")
         {
             Hidden = true,
@@ -401,11 +408,15 @@ public static class ChatCommandTable
         },
         new("/exile")
         {
+            ForModerator = true,
+            NotesToUser = true,
             Usage = "CommandUsage.PlayerId",
             Host = c => { if (c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) Utils.GetPlayerById(id)?.RpcExileV3(CustomDeathReason.etc, keepExisting: true); },
         },
         new("/kill")
         {
+            ForModerator = true,
+            NotesToUser = true,
             Usage = "CommandUsage.PlayerId",
             Host = c => { if (c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) TownOfHostL.Roles.Core.Kill.Suicide(Utils.GetPlayerById(id)); },
         },

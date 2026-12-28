@@ -29,6 +29,16 @@ public static class RemoteSettings
     public static bool MayVote { get; private set; }
     public static string AskedPreset { get; private set; }
 
+    private static readonly HashSet<string> powers = new();
+    private static readonly Dictionary<int, string> toldPowers = new();
+    public static bool HasPower(string command) => powers.Contains(command) && ModClientSync.IsLinked;
+    public static bool HasPowers => powers.Count > 0 && ModClientSync.IsLinked;
+
+    public static void SendCommand(string text)
+    {
+        if (HasPowers) Send(w => { w.Write((byte)5); w.Write(text); });
+    }
+
     public static void SendPreset(string name)
     {
         if (!Allowed || !MayPreset) return;
@@ -51,6 +61,8 @@ public static class RemoteSettings
         changes.Clear();
         told.Clear();
         refusedAt.Clear();
+        powers.Clear();
+        toldPowers.Clear();
         PickedMap = null;
     }
 
@@ -157,6 +169,12 @@ public static class RemoteSettings
 
     private static void ReceiveGrant(MessageReader reader)
     {
+        if (reader.ReadBoolean())
+        {
+            powers.Clear();
+            for (int left = reader.ReadByte(); left > 0; left--) powers.Add(reader.ReadString());
+            return;
+        }
         bool now = reader.ReadBoolean();
         bool more = now && reader.BytesRemaining > 3;
         bool may = more && reader.ReadBoolean(), mayVote = more && reader.ReadBoolean(), first = !more || reader.ReadBoolean();
@@ -199,25 +217,44 @@ public static class RemoteSettings
     }
     private static float nextCheck;
     public static void CheckSoon() => nextCheck = 0f;
-    public static void Forget(int clientId) => told.Remove(clientId);
+    public static void Forget(int clientId)
+    {
+        told.Remove(clientId);
+        toldPowers.Remove(clientId);
+    }
 
     internal static bool May(PlayerControl pc)
         => pc && !pc.AmOwner && Moderators.Is(pc) && ChatCommandTable.Find("/cs") is { } cs && !cs.StoppedFor(pc);
 
     private static void HostTick()
     {
-        if (Time.realtimeSinceStartup < nextCheck || !GameStates.IsLobby) return;
+        if (Time.realtimeSinceStartup < nextCheck) return;
         nextCheck = Time.realtimeSinceStartup + 1f;
-        if (!ModClientSync.HasPeers) { told.Clear(); return; }
+        if (!ModClientSync.HasPeers) { told.Clear(); toldPowers.Clear(); return; }
         if (PresetStore.State() is var state && state != namesState) { namesState = state; names = PresetStore.Names().Take(MaxNames).Select(n => n + "\t" + PresetCommand.ShortDesc(n).Replace('\t', ' ')).ToList(); }
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
             if (!pc || pc.AmOwner) continue;
-            if (!ModClientSync.IsPeer(pc.OwnerId)) { told.Remove(pc.OwnerId); continue; }
+            if (!ModClientSync.IsPeer(pc.OwnerId)) { Forget(pc.OwnerId); continue; }
+            SendPowers(pc);
+            if (!GameStates.IsLobby) continue;
             string may = GrantOf(pc);
             if (told.TryGetValue(pc.OwnerId, out var last) && last == may) continue;
             SendGrant(pc.OwnerId, may);
         }
+    }
+
+    private static void SendPowers(PlayerControl pc)
+    {
+        string now = Moderators.Is(pc) ? string.Join(" ", ChatCommandTable.PowersOf(pc)) : "";
+        if (toldPowers.GetValueOrDefault(pc.OwnerId, "") == now) return;
+        toldPowers[pc.OwnerId] = now;
+        var list = now.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var w = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SettingsEdit, SendOption.Reliable, pc.OwnerId);
+        w.Write(true);
+        w.Write((byte)list.Length);
+        foreach (var name in list) w.Write(name);
+        AmongUsClient.Instance.FinishRpcImmediately(w);
     }
 
     private static void SendGrant(int clientId, string may)
@@ -230,6 +267,7 @@ public static class RemoteSettings
             int from = at, size = 0;
             while (at < list.Length && (at == from || size + list[at].Length * 3 < 700)) size += list[at++].Length * 3;
             var w = AmongUsClient.Instance.StartRpcImmediately(PlayerControl.LocalPlayer.NetId, (byte)CustomRPC.SettingsEdit, SendOption.Reliable, clientId);
+            w.Write(false);
             w.Write(may.Length > 0);
             if (may.Length > 0)
             {
@@ -253,6 +291,12 @@ public static class RemoteSettings
     private static void ReceiveEdit(PlayerControl pc, MessageReader reader)
     {
         if (!pc || !ModClientSync.IsPeer(pc.OwnerId)) return;
+        byte kind = reader.ReadByte();
+        if (kind == 5)
+        {
+            ChatCommands.RunFromPanel(pc, reader.ReadString());
+            return;
+        }
         if (!May(pc) || !SettingsPages.HostCanEdit())
         {
             Logger.Warn($"{pc.Data?.PlayerName} からの設定の変更を断った", Tag);
@@ -263,7 +307,7 @@ public static class RemoteSettings
             if (GameManager.Instance) GameManager.Instance.LogicOptions.SyncOptions();
             return;
         }
-        switch (reader.ReadByte())
+        switch (kind)
         {
             case 1:
                 byte map = reader.ReadByte();

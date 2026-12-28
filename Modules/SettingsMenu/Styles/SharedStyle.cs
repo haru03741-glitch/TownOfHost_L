@@ -78,7 +78,7 @@ internal abstract class SharedStyle : MenuStyle
         var all = new Layers(8f, 1f);
         Put(all, Tool(VanillaArt.Turn, "MenuStyle.Reset", "MenuStyle.ResetInfo", new Color(0.5f, 0.14f, 0.14f), ResetAll), 36, 30);
         Put(all, Tool(VanillaArt.Copy, "MenuStyle.Copy", "MenuStyle.CopyInfo", new Color(0.14f, 0.33f, 0.52f), () => MenuHints.Say(PresetStore.CopyCode(MenuHints.Say))), 85.5f, 30);
-        Put(all, Tool(VanillaArt.Copy, "MenuStyle.Load", "MenuStyle.LoadInfo", new Color(0.14f, 0.42f, 0.24f), () => { MenuHints.Say(PresetStore.PasteCode(s => { MenuHints.Say(s); StylePage.Rebuild(); })); StylePage.Rebuild(); }), 135, 30);
+        Put(all, Tool(VanillaArt.Copy, "MenuStyle.Load", "MenuStyle.LoadInfo", new Color(0.14f, 0.42f, 0.24f), () => { if (SettingsViewer.On) { MenuHints.Say(SettingsPages.CannotEdit); return; } MenuHints.Say(PresetStore.PasteCode(s => { MenuHints.Say(s); StylePage.Rebuild(); })); StylePage.Rebuild(); }), 135, 30);
         people = RoomLabel();
         clock = RoomLabel();
         Put(all, RoomBox(people), 187, 30);
@@ -130,7 +130,7 @@ internal abstract class SharedStyle : MenuStyle
 
     private static void ResetAll()
     {
-        if (!SettingsPages.CanEdit()) { MenuHints.Say(Tr("PresetPage.OnlyHost")); return; }
+        if (!SettingsPages.CanEdit()) { MenuHints.Say(SettingsPages.CannotEdit); return; }
         if (Time.unscaledTime - resetAt > ArmSeconds)
         {
             resetAt = Time.unscaledTime;

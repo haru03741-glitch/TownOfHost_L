@@ -382,7 +382,9 @@ internal static class SettingsPages
         return n.HasValue ? TranslationController.Instance.GetString(n.Value) : "";
     }
 
-    public static bool CanEdit() => HostCanEdit() || Modules.Net.RemoteSettings.Allowed;
+    public static bool CanEdit() => !SettingsViewer.On && (HostCanEdit() || Modules.Net.RemoteSettings.Allowed);
+
+    public static string CannotEdit => Translator.GetString(SettingsViewer.On ? "SettingsViewer.Locked" : "PresetPage.OnlyHost");
 
     public static bool HostCanEdit() => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby && !GameStates.IsInGame
         && !TownOfHostL.Core.VanillaHideAndSeek.IsSwitching;

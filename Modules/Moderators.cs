@@ -103,6 +103,11 @@ public static class Moderators
     {
         if (c.Args.Length > 1 && byte.TryParse(c.Args[1], out var id) && Utils.GetPlayerById(id) is { } target && !target.AmOwner)
         {
+            if (c.Player != null && !c.Player.AmOwner && (LevelOf(c.Player) != Level.Full || target == c.Player || LevelOf(target) == Level.Full))
+            {
+                HostNote.Post(GetString("Message.CommandRestricted"));
+                return;
+            }
             Set(target, LevelOf(target) == level ? Level.None : level);
             return;
         }

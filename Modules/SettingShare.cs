@@ -122,7 +122,7 @@ public static class SettingShare
 
     private static string Pretty(string num) => num[..3] + " " + num[3..];
 
-    public static void Make(Action<string, string> done)
+    public static void Make(Action<string, string> done, bool copy = true)
     {
         if (!BugReport.SendsToDeveloper) { done(GetString("SettingShare.NoServer"), null); return; }
         if (busy) { done(GetString("SettingShare.Busy"), null); return; }
@@ -146,9 +146,9 @@ public static class SettingShare
             {
                 busy = false;
                 if (num == null) { done(ErrorText(error), null); return; }
-                Clipboard = num;
+                if (copy) Clipboard = num;
                 Logger.Info($"設定の番号を作りました: {num}", Tag);
-                done(string.Format(GetString("SettingShare.Made"), Pretty(num)), num);
+                done(string.Format(GetString(copy ? "SettingShare.Made" : "SettingShare.MadeOnly"), Pretty(num)), num);
             });
         });
     }
@@ -187,8 +187,9 @@ public static class SettingShare
         var word = string.Concat(c.Args.Skip(1));
         if (word.ToLowerInvariant() is "undo" or "u") { HostNote.Post(SettingRewind.Undo()); return; }
         if (PackNeeds.Waiting && word.ToLowerInvariant() is "add" or "skip") { HostNote.Post(word.ToLowerInvariant() == "add" ? PackNeeds.Accept() : PackNeeds.Skip()); return; }
-        if (word.Length > 0) Load(word, HostNote.Post, false);
-        else Make((msg, _) => HostNote.Post(msg));
+        var say = HostNote.Sender();
+        if (word.Length > 0) Load(word, say, false);
+        else Make((msg, _) => say(msg), c.Player == null || c.Player.AmOwner);
     }
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]

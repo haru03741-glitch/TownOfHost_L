@@ -263,7 +263,7 @@ internal static class StylePage
         if (main)
         {
             Queue.Add(() => Head(Look.TitleOf(TabGroup.ModMainSettings), new Color(0f, 0.757f, 1f), below: 0.1f));
-            if (!Modules.Net.RemoteSettings.Allowed || Modules.Net.RemoteSettings.MayPreset) Queue.Add(() => PresetRow(edit));
+            if (!SettingsViewer.On && (!Modules.Net.RemoteSettings.Allowed || Modules.Net.RemoteSettings.MayPreset)) Queue.Add(() => PresetRow(edit));
             if (Look.OneMainPage) groups = SettingsPages.ModeGroups().Concat(groups).Concat(SettingsPages.AssignGroups()).ToList();
         }
         if (_tab == ModGameOptionsMenu.ModeTab || main && Look.OneMainPage) Queue.Add(() => SettingsPages.SeekerTop(edit) ?? new Spacer(0.1f, 0.02f));
@@ -483,6 +483,7 @@ internal static class StylePage
 
     private static void Undo()
     {
+        if (SettingsViewer.On) { MenuHints.Say(SettingsPages.CannotEdit); return; }
         if (!SettingsPages.CanEdit() || !OptHistory.Any) { MenuHints.Say(Tr("MenuStyle.NoUndo")); return; }
         OptEditor.Busy++;
         List<MenuOpt> done;
@@ -579,7 +580,7 @@ internal static class StylePage
             var all = new Layers(ListW, RowLook.Pitch);
             all.Add(Head(e.Title, e.Color, fill: Color.Lerp(HeadFill, team, 0.16f)), 0f, 0f);
             all.Add(MenuStyle.Text(Tr("MenuStyle.Back"), 0.9f, Teal, back, 0.3f), 1.35f, 0.13f, right: true);
-            all.Add(MenuStyle.Text(Tr("MenuStyle.ResetRole"), 1.2f, new Color(0.45f, 0.3f, 0.1f), () => ResetRole(e), 0.3f), 0.1f, 0.13f, right: true);
+            if (edit) all.Add(MenuStyle.Text(Tr("MenuStyle.ResetRole"), 1.2f, new Color(0.45f, 0.3f, 0.1f), () => ResetRole(e), 0.3f), 0.1f, 0.13f, right: true);
             if (edit && RoleBrowser.CanReword(e)) all.Add(MenuStyle.Text(Tr("SettingsUI.Reword"), 0.9f, new Color(0.35f, 0.24f, 0.1f), () => RoleBrowser.Reword(e), 0.3f), 2.3f, 0.13f, right: true);
             return all;
         });
@@ -679,7 +680,7 @@ internal static class StylePage
 
     public static void Bulk(Func<string> act)
     {
-        if (!SettingsPages.CanEdit()) { MenuHints.Say(Tr("PresetPage.OnlyHost")); return; }
+        if (!SettingsPages.CanEdit()) { MenuHints.Say(SettingsPages.CannotEdit); return; }
         if (_armed?.Method != act.Method || Time.unscaledTime - _armedAt > ArmSeconds)
         {
             _armed = act;

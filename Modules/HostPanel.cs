@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using TownOfHostL.Platform;
 using UnityEngine;
@@ -313,7 +314,8 @@ public class HostPanel : MonoBehaviour
         var amHost = AmongUsClient.Instance.AmHost;
         if (!amHost)
         {
-            Label(ref y, w, GetString("HostPanel.NotHost"));
+            if (Net.RemoteSettings.HasPowers) ModeratorSection(ref y, w);
+            else Label(ref y, w, GetString("HostPanel.NotHost"));
             LogSection(ref y, w);
             return;
         }
@@ -324,6 +326,75 @@ public class HostPanel : MonoBehaviour
         PlayersSection(ref y, w);
         ReportSection(ref y, w);
         LogSection(ref y, w);
+    }
+
+    void ModeratorSection(ref float y, float w)
+    {
+        static bool Can(string command) => Net.RemoteSettings.HasPower(command);
+        static void Do(string text) => Net.RemoteSettings.SendCommand(text);
+        var cells = new List<(string, GUIStyle, Action)>();
+        void Cell(string command, string key, GUIStyle style, bool arm = false, string text = null)
+        {
+            if (!Can(command)) return;
+            text ??= command;
+            var label = GetString(key);
+            cells.Add(arm ? (Armed("m" + text, label), style, () => Arm("m" + text, () => Do(text))) : (label, style, () => Do(text)));
+        }
+        void Flush(ref float at)
+        {
+            bool Wide((string text, GUIStyle style, Action) c)
+            {
+                bool wrap = c.style.wordWrap;
+                c.style.wordWrap = false;
+                float size = c.style.CalcSize(new GUIContent(c.text)).x;
+                c.style.wordWrap = wrap;
+                return size > w / 2f - 4f;
+            }
+            foreach (var c in cells.Where(Wide)) Button(ref at, w, c.Item1, c.Item2, c.Item3);
+            var half = cells.Where(c => !Wide(c)).ToList();
+            for (var i = 0; i < half.Count; i += 2)
+                if (i + 1 < half.Count) Row(ref at, w, half[i], half[i + 1]);
+                else Button(ref at, w, half[i].Item1, half[i].Item2, half[i].Item3);
+            cells.Clear();
+        }
+
+        Section(ref y, w, GetString("HostPanel.Moderator"));
+        if (GameStates.IsLobby)
+        {
+            if (Net.RemoteSettings.Allowed)
+                cells.Add((GetString("HostPanel.EditSettings"), sHost, () => { IsOpen = false; Net.RemoteSettings.Open(); }));
+            if (GameStates.IsCountDown) Cell("/start", "HostPanel.CancelStart", sDanger, text: "/start cancel");
+            else Cell("/start", "HostPanel.StartGame", sHost);
+            Cell("/mv", "HostPanel.StartMapVote", sAction);
+            Cell("/pv", "HostPanel.StartPresetVote", sAction);
+            Cell("/pe", "HostPanel.EndPoll", sAction);
+            Cell("/again", "HostPanel.LastSettings", sAction, true);
+            Cell("/apt", "HostPanel.GatherAll", sAction);
+            Cell("/aj", "HostPanel.AllowThisLobby", sAction);
+            if (GameStates.IsOnlineGame) Cell("/rehost", "HostPanel.Rehost", sDanger, true);
+        }
+        else
+        {
+            if (GameStates.IsMeeting) Cell("/mt", "HostPanel.EndMeeting", sHost, true);
+            else Cell("/fm", "HostPanel.CallMeeting", sHost, true);
+            Cell("/brackout", "HostPanel.FixScreens", sAction);
+            Cell("/end", "HostPanel.Abort", sDanger, true);
+        }
+        Flush(ref y);
+        if (!Can("/mute") && !Can("/unmute") && !Can("/kick") && !Can("/ban")) return;
+        Section(ref y, w, GetString("HostPanel.Players"));
+        foreach (var pc in PlayerControl.AllPlayerControls)
+        {
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.AmOwner || pc.OwnerId == AmongUsClient.Instance.HostId) continue;
+            var id = pc.PlayerId;
+            cells.Add((pc.GetPlainName() ?? pc.Data.PlayerName, sSmall, null));
+            Cell("/mute", "HostPanel.MuteOff", sAction, text: $"/mute {id}");
+            Cell("/unmute", "HostPanel.Unmute", sAction, text: $"/unmute {id}");
+            Cell("/kick", "HostPanel.Kick", sDanger, true, $"/kick {id}");
+            Cell("/ban", "HostPanel.Ban", sDanger, true, $"/ban {id}");
+            Row(ref y, w, cells.ToArray());
+            cells.Clear();
+        }
     }
 
     void ReportSection(ref float y, float w)

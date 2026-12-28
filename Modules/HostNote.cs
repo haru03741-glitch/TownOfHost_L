@@ -11,15 +11,33 @@ public static class HostNote
 
     public static void Reset() => pending.Clear();
 
+    private static PlayerControl to;
+
+    public static void RunFor(PlayerControl player, System.Action act)
+    {
+        to = player;
+        try { act(); }
+        finally { to = null; }
+    }
+
+    public static System.Action<string> Sender()
+    {
+        if (to == null) return Post;
+        var player = to;
+        return text => { if (player) Utils.SendMessageAutoSplit(text, true, sendTo: player.PlayerId); };
+    }
+
     public static void Post(string text)
     {
         if (string.IsNullOrEmpty(text)) return;
+        if (to != null) { Utils.SendMessageAutoSplit(text, true, sendTo: to.PlayerId); return; }
         Enqueue((null, text));
     }
 
     public static void PostSystem(string title, string text)
     {
         if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(text)) return;
+        if (to != null) { Utils.SendMessageAutoSplit(text ?? "", true, title ?? "", sendTo: to.PlayerId); return; }
         Enqueue((title ?? "", string.IsNullOrEmpty(text) ? "\n\n" : text));
     }
 

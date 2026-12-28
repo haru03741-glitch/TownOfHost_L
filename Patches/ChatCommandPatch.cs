@@ -263,7 +263,7 @@ namespace TownOfHostL
             if (GameStates.IsInGame) Utils.NotifyRoles();
         }
 
-        internal static void SelectRolesCommand(string[] args)
+        internal static void SelectRolesCommand(string[] args, PlayerControl by = null)
         {
             static void Reply(string text) => HostNote.Post(text);
             static void ReplyWithIds(string text) => Reply(text + "\n" + GetString("Message.SelectRolesIdHeader") + "\n" + ChatCommandTable.PlayerIdList());
@@ -321,7 +321,7 @@ namespace TownOfHostL
                 roleArg = target != null ? args[^1] : string.Join(" ", args[1..]);
                 if (target == null)
                 {
-                    target = PlayerControl.LocalPlayer;
+                    target = by != null ? by : PlayerControl.LocalPlayer;
                     if (nameArg != "" && !TryGetRoleByName(roleArg, out _, out _))
                     {
                         ReplyWithIds(string.Format(GetString("Message.SelectRolesNoPlayer"), nameArg));
@@ -531,9 +531,23 @@ namespace TownOfHostL
                 return true;
             }
             Logger.Info($"モデレーター {player.Data?.PlayerName}: {Modules.WebLink.ForLog(text)}", "Moderator");
-            try { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
+            void Run() { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
+            try
+            {
+                if (command.NotesToUser) HostNote.RunFor(player, Run);
+                else Run();
+            }
             catch (Exception ex) { Logger.Exception(ex, "Moderator"); }
+            if (ChatCommandTable.Strong(command.Names[0])) HostNote.Post(string.Format(GetString("Moderator.Used"), player.GetPlainName(), command.Names[0]));
             return true;
+        }
+
+        internal static void RunFromPanel(PlayerControl player, string text)
+        {
+            if (text.Length is 0 or > 80 || text[0] != '/' || Modules.ChatMute.IsMuted(player) || !Modules.Moderators.Is(player)) return;
+            var args = SplitArgs(text);
+            if (TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
+            TryRunAsModerator(player, ChatCommandTable.FindLive(args[0]), args, text);
         }
 
         internal static void RunRemote(PlayerControl player, ChatCommand command, string[] args, bool hintCmd = false)

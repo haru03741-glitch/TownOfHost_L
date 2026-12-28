@@ -30,12 +30,12 @@ public static class HamoCommands
         new("/ns") { Usage = "CommandUsage.NameSize", Host = c => NameSize(c) },
         new("/8ball") { Restrictable = true, Host = EightBall, Remote = EightBall },
         new("/dice", "/roll") { Restrictable = true, Usage = "CommandUsage.Dice", Host = Dice, Remote = Dice },
-        new("/kc") { Usage = "CommandUsage.KillCooldown", Host = LobbyKillCooldown },
-        new("/apt", "/allplayertp") { Host = _ => AllPlayerTp() },
+        new("/kc") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.KillCooldown", Host = LobbyKillCooldown },
+        new("/apt", "/allplayertp") { ForModerator = true, NotesToUser = true, Host = _ => AllPlayerTp() },
         new("/timer", "/tr") { Restrictable = true, Host = _ => ShowTimer(byte.MaxValue), Remote = c => ShowTimer(c.Player.PlayerId) },
         new("/sw") { ForModerator = true, Usage = "CommandUsage.SetWinner", Host = SetWinner },
         new("/fm", "/callmeeting", "/cm") { ForModerator = true, Host = ForceMeeting },
-        new("/rev", "/revive") { Usage = "CommandUsage.Revive", Host = ReviveCommand },
+        new("/rev", "/revive") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.Revive", Host = ReviveCommand },
     };
 
     static string RuleFilePath => Path.Combine(Environment.CurrentDirectory, "TOHL_Rule.txt");
