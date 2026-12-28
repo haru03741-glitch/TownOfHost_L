@@ -27,7 +27,7 @@ public static class PresetAutoVote
     private static int votedGame;
 
     public static int Seconds => Mathf.Max(10, VoteTime?.GetInt() ?? 30);
-    public static bool Kept(string key) => key.StartsWith("PresetAutoVote", StringComparison.Ordinal) || key.StartsWith("PresetVoteTime", StringComparison.Ordinal);
+    public static bool Kept(string key) => key.StartsWith("PresetAutoVote", StringComparison.Ordinal) || key.StartsWith("PresetVoteTime", StringComparison.Ordinal) || MapPoll.Kept(key);
 
     public static void SetupCustomOption()
     {
@@ -48,6 +48,7 @@ public static class PresetAutoVote
             .SetGameMode(CustomGameMode.All);
         EveryLobby = StringOptionItem.Create("PresetAutoVoteEveryLobby", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(Enable)
             .SetGameMode(CustomGameMode.All);
+        MapPoll.SetupCustomOption();
     }
 
     public static IReadOnlyList<string> Picks
@@ -80,25 +81,25 @@ public static class PresetAutoVote
     private static bool Done => lobbyDone || !EveryLobby.GetBool() && votedRoom && votedGame == AmongUsClient.Instance.GameId;
     private static float Elapsed => Time.realtimeSinceStartup - startedAt;
     private static float Left => Mathf.Max(0f, Wait.GetFloat() * 60f - Elapsed);
-    private static bool WillVote => Pending && PlayerControl.AllPlayerControls.Count >= MinPlayers.GetInt();
+    public static bool WillVote => Pending && PlayerControl.AllPlayerControls.Count >= MinPlayers.GetInt();
 
-    public static bool VotingNow => Voting;
+    public static bool VotingNow => LobbyPoll.Active && LobbyPoll.Current != LobbyPoll.Kind.Question;
     public static bool HoldsStart()
     {
-        if (Voting || WillVote) heldUntil = Time.time + AfterVote;
+        if (VotingNow || WillVote || MapPoll.WillVote) heldUntil = Time.time + AfterVote;
         return Time.time < heldUntil;
     }
-    public static float HoldLeft => Voting ? LobbyPoll.Remaining + AfterVote : WillVote ? Left + Seconds + AfterVote : Mathf.Max(0f, heldUntil - Time.time);
+    public static float HoldLeft => VotingNow ? LobbyPoll.Remaining + AfterVote : WillVote ? Left + Seconds + AfterVote : MapPoll.WillVote ? MapPoll.Left + Seconds + AfterVote : Mathf.Max(0f, heldUntil - Time.time);
 
     public static string Line()
     {
         if (LobbyPoll.Active) return string.Format(GetString("PresetAutoVote.Voting"), Clock(LobbyPoll.Remaining));
-        if (!Pending) return null;
+        if (!Pending) return MapPoll.Line();
         int need = MinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
         return need > 0 && Left <= 0f ? string.Format(GetString("PresetAutoVote.NeedPlayers"), need) : string.Format(GetString("PresetAutoVote.Remaining"), Clock(Left));
     }
 
-    private static string Clock(float seconds) { int s = Mathf.CeilToInt(Mathf.Max(0f, seconds)); return $"{s / 60:00}:{s % 60:00}"; }
+    public static string Clock(float seconds) { int s = Mathf.CeilToInt(Mathf.Max(0f, seconds)); return $"{s / 60:00}:{s % 60:00}"; }
 
     private static void Tick()
     {
@@ -134,6 +135,7 @@ public static class PresetAutoVote
     {
         public static void Postfix()
         {
+            MapPoll.OnLobby(newRoom: !afterGame);
             if (!afterGame) votedRoom = false;
             afterGame = lobbyDone = false;
             heldUntil = 0f;
@@ -147,7 +149,9 @@ public static class PresetAutoVote
     {
         public static void Postfix()
         {
-            if (AmongUsClient.Instance.AmHost && Enable != null) Tick();
+            if (!AmongUsClient.Instance.AmHost || Enable == null) return;
+            Tick();
+            MapPoll.Tick();
         }
     }
 }

@@ -148,7 +148,7 @@ public static class ChatCommandTable
     public static OptionItem[] ModeratorHeads { get; private set; } = Array.Empty<OptionItem>();
     public static bool IsModeratorOption(OptionItem option) => Array.IndexOf(ModeratorHeads, option.Parent ?? option) >= 0;
 
-    private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
+    private static bool MiniCan(string command) => command is "/mute" or "/unmute" or "/say" or "/kp" or "/aj" or "/poll" or "/pv" or "/mv" or "/pe" or "/timer" or "/rule" or "/brackout" or "/cstop";
 
     public static bool Suggest(string typed, out string name, out string usage)
     {
@@ -220,6 +220,7 @@ public static class ChatCommandTable
         new("/again", "/lastsettings") { AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
         new("/pdesc", "/presetdesc") { AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Usage = "CommandUsage.PresetVote", Host = Modules.LobbyPoll.PresetVoteCommand },
+        new("/mv", "/mapvote", "/マップ投票") { AnyMode = true, ForModerator = true, Usage = "CommandUsage.MapVote", Host = Modules.MapPoll.Command },
         new("/preset", "/pr", "/プリセット") { AnyMode = true, Usage = "CommandUsage.Preset", ForModerator = true, Host = Modules.PresetCommand.Command },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },
         new("/offhat") { Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, false, false, false) },
@@ -880,7 +881,7 @@ public static class ChatCommandTable
         "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" or "/addon" => 4,
         "/start" or "/rehost" or "/end" or "/mt" or "/w" or "/dis" or "/exile" or "/kill" or "/rev" or "/fm" or "/apt" or "/kc" or "/sw" or "/mode" or "/sr" or "/s" or "/d" or "/cs" => 5,
         "/kick" or "/mute" or "/unmute" or "/ban" or "/kp" or "/aj" or "/mod" or "/minimod" or "/rn" or "/offhat" or "/offskin" or "/offvisor" or "/offpet" or "/offskinall" => 6,
-        "/poll" or "/pv" or "/pe" => 7,
+        "/poll" or "/pv" or "/mv" or "/pe" => 7,
         "/pdesc" or "/preset" or "/share" or "/again" => 5,
         "/webhook" or "/vc" or "/yt" or "/audience" or "/obs" => 8,
         "/8ball" or "/dice" => 9,

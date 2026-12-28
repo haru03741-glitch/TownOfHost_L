@@ -518,6 +518,7 @@ public class HostPanel : MonoBehaviour
         if (!LobbyPoll.Active)
         {
             Button(ref y, w, GetString("HostPanel.StartPresetVote"), sAction, LobbyPoll.StartPresetVote);
+            Button(ref y, w, GetString("HostPanel.StartMapVote"), sAction, MapPoll.Start);
             return;
         }
         Label(ref y, w, $"{LobbyPoll.Question}  ({(int)LobbyPoll.Remaining}s)");

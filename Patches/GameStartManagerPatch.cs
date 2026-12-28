@@ -232,7 +232,7 @@ namespace TownOfHostL
             public static bool PrepareStart()
             {
                 TownOfHostL.Modules.SettingRewind.Take();
-                if (!TownOfHostL.Modules.Streaming.MapVote.Decided) SelectRandomMap();
+                if (!TownOfHostL.Modules.Streaming.MapVote.Decided && !MapPoll.Decided) SelectRandomMap();
 
                 var invalidColor = Main.AllPlayerControls.Where(p => p.Data.DefaultOutfit.ColorId < 0 || Palette.PlayerColors.Length <= p.Data.DefaultOutfit.ColorId);
                 if (invalidColor.Any())
@@ -255,7 +255,7 @@ namespace TownOfHostL
                 try { RoleAssignManager.CheckRoleCount(); }
                 catch (Exception ex) { Logger.Exception(ex, "CheckRoleCount"); }
 
-                TownOfHostL.Modules.Streaming.MapVote.ApplyAtGameStart();
+                if (!MapPoll.Decided) TownOfHostL.Modules.Streaming.MapVote.ApplyAtGameStart();
                 TownOfHostL.Modules.Streaming.MapVote.EndStart();
 
                 RoomOptions.Enter();

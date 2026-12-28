@@ -19,7 +19,10 @@ public static class LobbyPoll
     public static bool Active { get; private set; }
     public static string Question { get; private set; } = "";
     public static IReadOnlyList<string> Choices => choices;
-    public static bool IsPresetVote { get; private set; }
+    public enum Kind { Question, Preset, Map }
+    public static Kind Current { get; private set; }
+    public static bool IsPresetVote => Current == Kind.Preset;
+    public static float ClosedAt { get; private set; } = -10f;
     public static float Remaining => Active ? Mathf.Max(0f, endAt - Time.time) : 0f;
 
     static readonly List<string> choices = new();
@@ -46,7 +49,7 @@ public static class LobbyPoll
             Reply(c.Player, GetString("LobbyPoll.Usage"));
             return;
         }
-        Start(words[0], words.Skip(1).Take(MaxChoices).ToArray(), preset: false, c.Player);
+        Start(words[0], words.Skip(1).Take(MaxChoices).ToArray(), Kind.Question, c.Player);
     }
 
     public static void StartPresetVote() => StartPresetVote(null);
@@ -75,24 +78,24 @@ public static class LobbyPoll
             return;
         }
         if (names.Count > MaxChoices) Reply(by, string.Format(GetString("LobbyPoll.TooMany"), MaxChoices));
-        Start(GetString("LobbyPoll.PresetQuestion"), names.Take(MaxChoices).ToArray(), preset: true, by);
+        Start(GetString("LobbyPoll.PresetQuestion"), names.Take(MaxChoices).ToArray(), Kind.Preset, by);
     }
 
-    public static void Start(string question, string[] options, bool preset, PlayerControl by = null)
+    public static bool Start(string question, string[] options, Kind kind, PlayerControl by = null)
     {
-        if (!AmongUsClient.Instance.AmHost) return;
+        if (!AmongUsClient.Instance.AmHost) return false;
         if (!GameStates.IsLobby)
         {
             Reply(by, GetString("LobbyPoll.LobbyOnly"));
-            return;
+            return false;
         }
         if (Active)
         {
             Reply(by, GetString("LobbyPoll.AlreadyRunning"));
-            return;
+            return false;
         }
         Active = true;
-        IsPresetVote = preset;
+        Current = kind;
         Question = question;
         choices.Clear();
         choices.AddRange(options);
@@ -102,10 +105,11 @@ public static class LobbyPoll
         announcedTen = Seconds <= 15;
         var sb = new StringBuilder();
         sb.Append(question).Append('\n');
-        for (var i = 0; i < choices.Count; i++) sb.Append($"{i + 1}: {choices[i]}{(preset ? PresetCommand.DescLine(choices[i]) : "")}\n");
+        for (var i = 0; i < choices.Count; i++) sb.Append($"{i + 1}: {choices[i]}{(kind == Kind.Preset ? PresetCommand.DescLine(choices[i]) : "")}\n");
         sb.Append(string.Format(GetString("LobbyPoll.HowTo"), Seconds));
         Utils.SendMessageAutoSplit(sb.ToString(), true, GetString("LobbyPoll.Title"));
         Logger.Info($"投票を始めた: {question} [{string.Join(", ", choices)}]", nameof(LobbyPoll));
+        return true;
     }
 
     public static bool TryVote(PlayerControl player, string text)
@@ -128,16 +132,23 @@ public static class LobbyPoll
     {
         if (!Active) return;
         Active = false;
+        ClosedAt = Time.time;
         PresetPage.OnVoteClosed();
         Utils.SendMessageAutoSplit(Tally(final: true), true, GetString("LobbyPoll.Title"));
-        if (!IsPresetVote || votes.Count == 0) return;
+        if (Current == Kind.Question || votes.Count == 0) return;
         var best = Enumerable.Range(0, choices.Count).Select(i => (choice: i, count: CountOf(i))).ToList();
         var max = best.Max(b => b.count);
         if (max == 0) return;
         var top = best.Where(b => b.count == max).Select(b => b.choice).ToList();
         var pick = top[IRandom.Instance.Next(top.Count)];
+        if (Current == Kind.Map)
+        {
+            Utils.SendMessageAutoSplit(MapPoll.Win(pick), true, GetString("LobbyPoll.Title"));
+            return;
+        }
         PresetBackup.Auto("load");
         var result = PresetStore.Load(choices[pick]);
+        MapPoll.Apply();
         SettingsPages.RefreshAllSafe();
         Utils.SendMessageAutoSplit(result, true, GetString("LobbyPoll.Title"));
     }
@@ -163,7 +174,7 @@ public static class LobbyPoll
         return sb.ToString();
     }
 
-    static void Reply(PlayerControl by, string text)
+    internal static void Reply(PlayerControl by, string text)
     {
         if (by == null || by.AmOwner) TownOfHostL.Modules.HostNote.Post(text);
         else Utils.SendMessageAutoSplit(text, true, sendTo: by.PlayerId);
