@@ -63,7 +63,7 @@ public static class TeamChat
 
 
     private static bool IsCountMember(PlayerControl pc, CountTypes type)
-        => pc != null && pc.GetCountTypes() == type;
+        => pc != null && (pc.GetCountTypes() == type || (type == CountTypes.Jackal && pc.GetCustomRole() is CustomRoles.Jackaldoll or CustomRoles.Tama));
 
     private static List<PlayerControl> Members(PlayerControl from, Team team)
     {
