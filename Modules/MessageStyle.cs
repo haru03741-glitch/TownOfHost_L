@@ -37,7 +37,7 @@ internal abstract class MessageStyle
 
     public static MessageStyle Now => Main.SettingsStyle?.Value is { Length: > 0 } id ? Choices.FirstOrDefault(s => s.Pack == id) : null;
 
-    public static string DefaultTitle => $"<color={Now?.TitleColor ?? "#aaaaff"}>{GetString("DefaultSystemMessageTitle")}</color>";
+    public static string DefaultTitle => Looks.Now(LookKind.Message) is var look && Looks.TitleChanged(look) ? Looks.TitleOf(look, Now?.TitleColor) : $"<color={Now?.TitleColor ?? "#aaaaff"}>{GetString("DefaultSystemMessageTitle")}</color>";
 
     public static (int done, int all) LastTasks { get; private set; }
     public static void KeepTasks()

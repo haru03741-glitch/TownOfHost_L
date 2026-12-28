@@ -37,12 +37,21 @@ public class HostPanel : MonoBehaviour
     const float ArmSeconds = 3f;
 
     float scale = -1f;
+    static int look = -1;
+    GUIStyle sPicture;
+    static LookDesign Look => Looks.Now(LookKind.Ui);
+    static Color Ground(Color usual)
+    {
+        var c = Look.Color("base") ?? usual;
+        c.a = usual.a * Look.Number("alpha") / 100f;
+        return c;
+    }
     float sw, sh;
     GUIStyle sWindow, sTitle, sSection, sLabel, sAction, sHost, sDanger, sOn, sSmall;
     GUIContent titleContent;
 
     float Scale => sw / 1920f * Platform.PlatformInfo.UiScale;
-    int Font => Mathf.Max(12, Mathf.RoundToInt(22f * Scale));
+    int Font => Mathf.Max(12, Mathf.RoundToInt(22f * Scale * Look.Number("size") / 100f));
     float RowH => 52f * Scale;
     float Pad => 8f * Scale;
     float Width => 460f * Scale;
@@ -80,7 +89,7 @@ public class HostPanel : MonoBehaviour
             return;
         }
         if (AmongUsClient.Instance == null) return;
-        if (!Mathf.Approximately(scale, Scale)) BuildStyles();
+        if (!Mathf.Approximately(scale, Scale) || look != Looks.Version) BuildStyles();
         if (!HostPanelButton.InRoom)
         {
             DrawRehostStatus();
@@ -128,6 +137,7 @@ public class HostPanel : MonoBehaviour
         wy = Mathf.Clamp(wy, 0f, sh - wh);
 
         GUI.Box(new Rect(wx, wy, ww, wh), GUIContent.none, sWindow);
+        if (sPicture != null) GUI.Box(new Rect(wx + 3f, wy + 3f, ww - 6f, wh - 6f), GUIContent.none, sPicture);
         titleContent ??= new GUIContent(GetString("HostPanel.Title"));
         GUI.Label(new Rect(wx, wy + Pad * 0.5f, ww, titleH), titleContent, sTitle);
         var cs = titleH * 0.8f;
@@ -779,20 +789,31 @@ public class HostPanel : MonoBehaviour
     void BuildStyles()
     {
         scale = Scale;
+        look = Looks.Version;
         var k = Mathf.Max(0.5f, scale);
-        var winR = Mathf.RoundToInt(11f * k) * 2;
-        var btnR = Mathf.RoundToInt(RowH * 0.15f) * 2;
-        sWindow = new GUIStyle { normal = { background = RoundTex(new Color(0.06f, 0.07f, 0.15f, 1f), winR) } }.Border(winR);
-        sTitle = Text(Font + 3, FontStyle.BoldAndItalic, TextAnchor.MiddleCenter, new Color(0.72f, 0.90f, 1f));
-        sSection = Text(Font, FontStyle.BoldAndItalic, TextAnchor.MiddleLeft, new Color(0.58f, 0.82f, 1f));
-        sLabel = Text(Font - 2, FontStyle.Normal, TextAnchor.UpperLeft, Color.white);
+        var round = Look.Number("round") / 100f;
+        var winR = Mathf.Max(1, Mathf.RoundToInt(11f * k * round)) * 2;
+        var btnR = Mathf.Max(1, Mathf.RoundToInt(RowH * 0.15f * Mathf.Min(round, 1.6f))) * 2;
+        var ground = Ground(new Color(0.06f, 0.07f, 0.15f, 1f));
+        var ink = Look.Color("base") == null && Look.Color("ink") == null ? Color.white : Looks.TextOn(ground, Look.Color("ink"));
+        var head = Look.Color("head") is { } picked ? Looks.TextOn(ground, picked) : Looks.Lum(ground) > 0.5f ? ink : (Color?)null;
+        sWindow = new GUIStyle { normal = { background = RoundTex(ground, winR) } }.Border(winR);
+        sTitle = Text(Font + 3, FontStyle.BoldAndItalic, TextAnchor.MiddleCenter, head ?? new Color(0.72f, 0.90f, 1f));
+        sSection = Text(Font, FontStyle.BoldAndItalic, TextAnchor.MiddleLeft, head ?? new Color(0.58f, 0.82f, 1f));
+        sLabel = Text(Font - 2, FontStyle.Normal, TextAnchor.UpperLeft, ink);
         sLabel.wordWrap = true;
-        sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, Color.white);
+        sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, ink);
         sSmall.Clip();
-        sAction = Btn(new Color(0.15f, 0.19f, 0.35f), new Color(0.24f, 0.30f, 0.52f), Font, btnR);
+        sAction = Look.Color("button") is { } button ? Btn(button, Looks.Shift(button, 0.12f), Font, btnR) : Btn(new Color(0.15f, 0.19f, 0.35f), new Color(0.24f, 0.30f, 0.52f), Font, btnR);
         sHost = Btn(new Color(0.07f, 0.22f, 0.40f), new Color(0.12f, 0.36f, 0.62f), Font, btnR);
         sOn = Btn(new Color(0.08f, 0.36f, 0.22f), new Color(0.12f, 0.50f, 0.32f), Font, btnR);
         sDanger = Btn(new Color(0.38f, 0.07f, 0.07f), new Color(0.60f, 0.12f, 0.12f), Font, btnR);
+        sPicture = LookImages.Texture(Look.Text("panelimg")) is { } picture ? new GUIStyle { normal = { background = picture } } : null;
+        if (LookImages.Texture(Look.Text("btnimg")) is { } face)
+        {
+            sAction = Btn(Color.black, Color.black, Font, 1);
+            sAction.normal.background = sAction.hover.background = sAction.active.background = face;
+        }
         titleContent = null;
         foreach (var it in items) it.MeasuredW = -1f;
         dirty = true;
@@ -807,9 +828,9 @@ public class HostPanel : MonoBehaviour
         fontStyle = FontStyle.Bold,
         alignment = TextAnchor.MiddleCenter,
         wordWrap = true,
-        normal = { background = RoundTex(normal, r), textColor = Color.white },
-        hover = { background = RoundTex(hover, r), textColor = Color.white },
-        active = { background = RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, normal.a), r), textColor = Color.white },
+        normal = { background = RoundTex(normal, r), textColor = Looks.TextOn(normal, Look.Color("ink")) },
+        hover = { background = RoundTex(hover, r), textColor = Looks.TextOn(normal, Look.Color("ink")) },
+        active = { background = RoundTex(new Color(normal.r * 0.7f, normal.g * 0.7f, normal.b * 0.7f, normal.a), r), textColor = Looks.TextOn(normal, Look.Color("ink")) },
     }.Rich().Border(r).Padding(Mathf.Max(2, r / 3));
 
     static readonly Dictionary<(Color, int), Texture2D> textures = new();

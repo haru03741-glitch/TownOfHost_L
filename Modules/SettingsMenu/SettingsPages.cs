@@ -23,7 +23,7 @@ internal static class SettingsPages
     internal static readonly Color AssignColor = new(0.55f, 0.75f, 1f, 1f);
     public static readonly SectionPage Assign = new("assignpage", () => Translator.GetString("MenuCat.Assign"), () => AssignColor, AssignGroups);
 
-    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built || ModeratorsPage.Built;
+    public static bool AnyBuilt => ModePage.Built || EasyPage.Built || PresetPage.Built || WordsPage.Built || LookPage.Built || General.Built || Game.Built || Mode.Built || Assign.Built || RolePage.Built || (MenuStyle.Now?.Built ?? false) || AddonsPage.Built || ModeratorsPage.Built;
 
     public static GameOptionsMenu GameTab;
 
@@ -45,6 +45,7 @@ internal static class SettingsPages
         ModeratorsPage.Forget();
         PresetPage.Forget();
         WordsPage.Forget();
+        LookPage.Forget();
         Footage.ReleaseAll();
         Tooltip.Hide();
         OptHistory.Clear();
@@ -421,6 +422,7 @@ internal static class SettingsPagesTick
         SettingsPages.Assign.Tick();
         ModePage.Tick();
         EasyPage.Tick();
+        LookPage.Tick();
         RolePage.Tick();
         MenuStyle.Now?.Tick();
         SettingsCover.Tick();

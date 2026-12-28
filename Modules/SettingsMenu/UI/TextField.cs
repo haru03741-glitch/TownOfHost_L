@@ -5,6 +5,7 @@ using System.Text;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using TownOfHostL.Modules;
 using UnityEngine.Events;
 
 namespace TownOfHostL.SettingsUI;
@@ -57,14 +58,14 @@ internal sealed class TextField : Widget
         edge.sprite = MenuArt.Round(r);
         edge.drawMode = SpriteDrawMode.Sliced;
         edge.size = Size;
-        edge.color = Edge;
+        edge.color = Looks.Line(Edge);
         _edge = edge;
         var fill = Node(UiScreen.FillName, edge.transform, ctx.Layer).AddComponent<SpriteRenderer>();
         fill.transform.localPosition = new Vector3(0f, 0f, -0.01f);
         fill.sprite = MenuArt.Round(Math.Max(r - 0.03f, 0.01f));
         fill.drawMode = SpriteDrawMode.Sliced;
         fill.size = new Vector2(Size.x - 0.06f, Size.y - 0.06f);
-        fill.color = Field;
+        fill.color = Looks.Fill(Field);
 
         var proto = UiAssets.TextProto;
         if (proto)
@@ -215,7 +216,7 @@ internal sealed class TextField : Widget
     {
         if (!_text) return;
         bool focused = _focused == this;
-        if (_edge) _edge.color = focused ? EdgeFocus : Edge;
+        if (_edge) _edge.color = focused ? EdgeFocus : Looks.Line(Edge);
         string comp = focused ? Input.compositionString ?? "" : "";
         if (Value.Length == 0 && comp.Length == 0 && !focused)
         {

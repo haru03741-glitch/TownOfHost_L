@@ -19,7 +19,7 @@ namespace TownOfHostL
             {
                 if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Impostor) && Options.ImpostorOperateVisibility.GetBool()) return;
 
-                float scroll = TownOfHostL.Modules.RoleDictionary.IsOpen || TownOfHostL.Modules.ReportWindow.IsOpen || !Application.isFocused ? 0f : Input.mouseScrollDelta.y;
+                float scroll = TownOfHostL.Modules.RoleDictionary.IsOpen || TownOfHostL.Modules.ReportWindow.IsOpen || TownOfHostL.Modules.LookLayout.Editing || !Application.isFocused ? 0f : Input.mouseScrollDelta.y;
                 if (scroll != 0f)
                 {
                     float size = Camera.main.orthographicSize;

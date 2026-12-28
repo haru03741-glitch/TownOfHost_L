@@ -156,7 +156,7 @@ public class SpawnPinEditor : MonoBehaviour
     {
         sw = Screen.width; sh = Screen.height;
         if (!open) { enabled = false; return; }
-        if (!Mathf.Approximately(scale, Scale)) BuildStyles();
+        if (!Mathf.Approximately(scale, Scale) || look != Looks.Version) BuildStyles();
         var e = Event.current;
         var type = e.type;
 
@@ -333,18 +333,20 @@ public class SpawnPinEditor : MonoBehaviour
         GUI.Label(new Rect(wx + Pad * 2f, wy + wh - footH - Pad, ww - Pad * 4f, footH), foot, sSmall);
     }
 
+    static int look = -1;
     static void BuildStyles()
     {
         scale = Scale;
+        look = Looks.Version;
         var k = Mathf.Max(0.5f, scale);
         var r = Mathf.RoundToInt(10f * k) * 2;
         var br = Mathf.RoundToInt(6f * k) * 2;
-        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.05f, 0.06f, 0.13f, 0.97f), r) } }.Border(r);
+        sWindow = new GUIStyle { normal = { background = HostPanel.RoundTex(Looks.Fill(new Color(0.05f, 0.06f, 0.13f, 0.97f)), r) } }.Border(r);
         sPanel = new GUIStyle { normal = { background = HostPanel.RoundTex(new Color(0.93f, 0.94f, 0.97f, 1f), br) } }.Border(br);
         sTitle = Text(Font + 6, FontStyle.Bold, TextAnchor.MiddleLeft, new Color(0.45f, 0.92f, 1f));
         sSmall = Text(Font - 2, FontStyle.Normal, TextAnchor.MiddleLeft, new Color(0.82f, 0.86f, 0.95f));
         sPinText = Text(Mathf.Max(10, Font - 6), FontStyle.Bold, TextAnchor.MiddleCenter, new Color(0.08f, 0.08f, 0.12f));
-        sTab = Btn(new Color(0.12f, 0.15f, 0.28f), new Color(0.2f, 0.26f, 0.45f), br);
+        sTab = Btn(Looks.Fill(new Color(0.12f, 0.15f, 0.28f), true), new Color(0.2f, 0.26f, 0.45f), br);
         sTabOn = Btn(new Color(0.20f, 0.40f, 0.68f), new Color(0.26f, 0.48f, 0.78f), br);
         sClose = Btn(new Color(0.38f, 0.08f, 0.08f), new Color(0.6f, 0.12f, 0.12f), br);
         sDanger = Btn(new Color(0.34f, 0.10f, 0.10f), new Color(0.55f, 0.14f, 0.14f), br);

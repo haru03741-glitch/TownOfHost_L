@@ -19,6 +19,7 @@ static class SystemChatStylePatch
         public readonly Color Color;
         public readonly float LineSpacing;
         public readonly FontStyles Style;
+        public readonly float Size;
         public Original(TextMeshPro t)
         {
             Font = t.font;
@@ -26,6 +27,7 @@ static class SystemChatStylePatch
             Color = t.color;
             LineSpacing = t.lineSpacing;
             Style = t.fontStyle;
+            Size = t.fontSize;
         }
         public void Restore(TextMeshPro t)
         {
@@ -39,6 +41,7 @@ static class SystemChatStylePatch
             }
             t.lineSpacing = LineSpacing;
             t.fontStyle = Style;
+            t.fontSize = Size;
         }
     }
 
@@ -56,8 +59,10 @@ static class SystemChatStylePatch
         if (name == null || __instance.TextArea == null) return;
         int id = __instance.GetInstanceID();
         var text = name.text ?? "";
+        var look = Modules.Looks.Now(Modules.LookKind.Message);
         if (restyledText.TryGetValue(id, out var done) && done == text) return;
-        bool system = Modules.MessageStyle.Now == null && text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal);
+        bool own = look.Color("ink") != null || look.Number("size") != 100;
+        bool system = (own || Modules.MessageStyle.Now == null) && text.StartsWith(Utils.FORMAT_TAG_START, System.StringComparison.Ordinal);
         if (!system)
         {
             restyledText.Remove(id);
@@ -75,7 +80,8 @@ static class SystemChatStylePatch
         name.fontStyle = FontStyles.Normal;
         name.color = Color.white;
         name.lineSpacing = 0f;
-        name.text = Restyle(text);
+        name.fontSize = styled[id].Size * look.Number("size") / 100f;
+        name.text = Restyle(text, look.Color("ink"));
         restyledText[id] = name.text;
         Realign(__instance);
     }
@@ -90,15 +96,21 @@ static class SystemChatStylePatch
     static readonly Regex LineHeight = new(@"</?line-height[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     static readonly Regex ColorTag = new(@"<(color=)?(#[0-9a-fA-F]{3,8}|white|yellow|red|green|blue|orange|purple|black)>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    internal static string Restyle(string text)
+    internal static string Restyle(string text, Color? ink = null)
     {
         text = LineHeight.Replace(text, "");
         return ColorTag.Replace(text, m =>
         {
             var spec = m.Groups[2].Value;
             if (!TownOfHostL.Platform.HtmlColor.TryParse(spec, out var c)) return m.Value;
-            return $"<#{TownOfHostL.Platform.HtmlColor.ToRgba(Readable(c))}>";
+            return $"<#{TownOfHostL.Platform.HtmlColor.ToRgba(ink is { } plain && IsPlain(c) ? Modules.Looks.TextOn(Color.white, plain) : Readable(c))}>";
         });
+    }
+
+    static bool IsPlain(Color c)
+    {
+        Color.RGBToHSV(c, out _, out var s, out var v);
+        return s < 0.2f && v >= 0.95f;
     }
 
     internal static Color Readable(Color c)

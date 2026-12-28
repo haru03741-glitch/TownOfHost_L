@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using TownOfHostL.Modules;
 using UnityEngine.Events;
 using Object = UnityEngine.Object;
 
@@ -91,6 +92,7 @@ internal sealed class Label : Widget
     }
 
     public bool Plain;
+    public bool Raw;
 
     private void Fit(TextMeshPro t, string text)
     {
@@ -127,7 +129,7 @@ internal sealed class Label : Widget
         if (Plain) t.fontSharedMaterial = UiAssets.PlainFont(t.fontSharedMaterial);
         t.fontSize = FontSize;
         t.fontStyle = Bold ? FontStyles.Bold : FontStyles.Normal;
-        t.color = Color;
+        t.color = Raw || Plain ? Color : Looks.Ink(Color);
         t.alignment = TextAlign;
         t.enableWordWrapping = !NoWrap;
         t.richText = true;
@@ -270,6 +272,7 @@ internal class Box : Widget
     public bool Badge;
     public bool BadgeOn;
     public float? Radius;
+    public bool Raw;
     public Sprite Skin;
     private GameObject _badge;
 
@@ -308,6 +311,7 @@ internal class Box : Widget
         var bg = Node(UiScreen.BackName, go.transform, ctx.Layer);
         Back = bg.AddComponent<SpriteRenderer>();
         float radius = Radius ?? Math.Clamp(MathF.Round(Math.Min(s.x, s.y) * 0.28f, 2), 0.04f, MaxRadius);
+        if (!Raw) radius = Math.Max(0.02f, Math.Min(radius * Looks.Round, Math.Min(s.x, s.y) / 2f));
         if (Skin)
         {
             Back.sprite = Skin;
@@ -323,7 +327,7 @@ internal class Box : Widget
             Back.drawMode = SpriteDrawMode.Sliced;
             Back.size = s;
         }
-        Back.color = Color;
+        Back.color = Raw || Skin ? Color : Looks.Line(Color);
         if (!Skin && (Fill ?? (Hollow ? null : Ground)) is Color fill)
         {
             var f = Node(UiScreen.FillName, bg.transform, ctx.Layer);
@@ -332,7 +336,12 @@ internal class Box : Widget
             fr.sprite = MenuArt.Round(Math.Max(radius - EdgeW, 0.02f));
             fr.drawMode = SpriteDrawMode.Sliced;
             fr.size = new Vector2(Math.Max(s.x - EdgeW * 2f, 0.04f), Math.Max(s.y - EdgeW * 2f, 0.04f));
-            fr.color = fill;
+            fr.color = Raw ? fill : Looks.Fill(fill, this is Button { OnClick: not null });
+            if (!Raw && this is Button { OnClick: not null } && Looks.ButtonImage is { } picture)
+            {
+                fr.sprite = picture;
+                fr.color = Color.white;
+            }
             FillRenderer = fr;
         }
         if (Badge)
@@ -384,7 +393,7 @@ internal sealed class Plate : Widget
         bg.sprite = MenuArt.Round(Radius);
         bg.drawMode = SpriteDrawMode.Sliced;
         bg.size = s;
-        bg.color = Color;
+        bg.color = Looks.Fill(Color);
         BuiltBack = bg;
         size = s;
         return go;
@@ -442,7 +451,7 @@ internal class Button : Box
         pb.OnMouseOut.AddListener(UiActions.Take(() =>
         {
             _over = false;
-            if (Back) Back.color = Color;
+            if (Back) Back.color = Raw || Skin ? Color : Looks.Line(Color);
             unhover?.Invoke();
         }, ctx.Slots));
     }
@@ -459,7 +468,7 @@ internal class Button : Box
     public void SetColor(Color c)
     {
         Color = c;
-        if (Back && !_over) Back.color = c;
+        if (Back && !_over) Back.color = Raw || Skin ? c : Looks.Line(c);
     }
 }
 

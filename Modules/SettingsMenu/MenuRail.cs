@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using TownOfHostL.Modules;
 using Object = UnityEngine.Object;
 
 namespace TownOfHostL.SettingsUI;
@@ -115,7 +116,7 @@ internal static class MenuRail
             if (b == null || !b.BackRenderer) continue;
             bool on = i == to;
             b.SetColor(on ? Items[i].color : Line);
-            if (b.FillRenderer) b.FillRenderer.color = on ? Color.Lerp(Color.black, Items[i].color, 0.32f) : Ground;
+            if (b.FillRenderer) b.FillRenderer.color = on ? Color.Lerp(Color.black, Items[i].color, 0.32f) : Looks.Fill(Ground, true);
         }
         _bar.enabled = to >= 0;
         if (to < 0) return;

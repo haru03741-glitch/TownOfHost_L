@@ -555,6 +555,7 @@ public class ReportWindow : MonoBehaviour
     static int F(float px) => Mathf.Max(9, Mathf.RoundToInt(px * S));
     static GUIStyle sTitle, sSub, sSubRight, sLabelSmall, sPlaceholder, sText, sChip, sBtn, sBtnDark, sTileName, sTileSub, sSnack, sCenter;
     static readonly Dictionary<(Color, int), GUIStyle> fills = new();
+    static int look = -1;
 
     static void Fill(Rect r, Color c, float radius)
     {
@@ -562,7 +563,7 @@ public class ReportWindow : MonoBehaviour
         var px = Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f)));
         if (!fills.TryGetValue((c, px), out var st) || st == null)
         {
-            st = new GUIStyle { normal = { background = HostPanel.RoundTex(c, px) } }.Border(px);
+            st = new GUIStyle { normal = { background = HostPanel.RoundTex(Looks.Fill(c), px) } }.Border(px);
             fills[(c, px)] = st;
         }
         GUI.Box(r, GUIContent.none, st);
@@ -575,11 +576,13 @@ public class ReportWindow : MonoBehaviour
     }
 
     static GUIStyle Style(int size, Color color, TextAnchor anchor, bool bold = false, bool wrap = false, bool rich = false)
-        => new GUIStyle { fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = anchor, wordWrap = wrap, normal = { textColor = color } }.Rich(rich).Clip();
+        => new GUIStyle { fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, alignment = anchor, wordWrap = wrap, normal = { textColor = Looks.Ink(color) } }.Rich(rich).Clip();
 
     static void BuildStyles()
     {
         scale = S;
+        look = Looks.Version;
+        fills.Clear();
         sTitle = Style(F(30), cText, TextAnchor.MiddleLeft);
         sSub = Style(F(17), cSub, TextAnchor.MiddleLeft, wrap: true);
         sSubRight = Style(F(16), cSub, TextAnchor.MiddleRight);
@@ -645,7 +648,7 @@ public class ReportWindow : MonoBehaviour
         sw = Screen.width; sh = Screen.height;
         if (!open) { enabled = false; return; }
         if (shotState > 0) return;
-        if (!Mathf.Approximately(scale, S)) BuildStyles();
+        if (!Mathf.Approximately(scale, S) || look != Looks.Version) BuildStyles();
         ev = Event.current;
         var type = ev.type;
 

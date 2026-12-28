@@ -257,6 +257,7 @@ public static class ChatCommandTable
         new("/rr", "/rarity", "/レアリティ") { AnyMode = true, Usage = "CommandUsage.RoleRarity", Local = Modules.RoleRarity.LocalCommand, Remote = Modules.RoleRarity.RemoteCommand },
         new("/rolepoll", "/rpoll", "/役職アンケート") { Usage = "CommandUsage.RolePoll", Local = Modules.RolePoll.LocalCommand, Remote = Modules.RolePoll.RemoteCommand },
         new("/welcome", "/wm") { AnyMode = true, Host = Modules.WelcomeMessage.Command },
+        new("/layout", "/配置") { AnyMode = true, Local = Modules.LookLayout.Command },
         new("/obs") { AnyMode = true, Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
         new("/ss", "/変身") { AnyMode = true, Usage = "CommandUsage.LobbyShapeshift", Host = Modules.LobbyShapeshift.Command, Remote = Modules.LobbyShapeshift.Command },
         new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },

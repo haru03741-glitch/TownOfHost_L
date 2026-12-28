@@ -21,7 +21,7 @@ internal static class WordsPage
 
     private enum Kind { Roles, Intro, Others, Changed }
 
-    private static readonly string[] IntroTexts = { "Intro.CrewTitle", "Intro.ImpostorTitle", "Neutral", "NeutralInfo", "Madmate", "Impostor" };
+    private static readonly string[] IntroTexts = { "Intro.CrewTitle", "Intro.ImpostorTitle", "Neutral", "NeutralInfo", "Madmate", "Impostor", "IntroTeamLabel.Not", "Intro.SuddenTitle", "SuddenDeathIntro" };
     private const string ShortEnd = "Info", LongEnd = "InfoLong";
 
     private static GameObject _root;

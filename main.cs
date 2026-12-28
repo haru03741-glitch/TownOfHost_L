@@ -66,6 +66,8 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
     public static ConfigEntry<string> SettingsStyle { get; private set; }
+    public static ConfigEntry<string> UiLook { get; private set; }
+    public static ConfigEntry<string> MessageLook { get; private set; }
     public static ConfigEntry<string> UiPacksOff { get; private set; }
     public static ConfigEntry<bool> RoleAnim { get; private set; }
     public static ConfigEntry<bool> UseAddons { get; private set; }
@@ -158,6 +160,8 @@ public partial class Main : BasePlugin
             "Use the add-ons made by the TOHL developers (each one can also be turned off in the settings screen).");
         SettingsStyle = Config.Bind("Client Options", "Settings Screen Style", "",
             "Which UI pack draws the settings screen, the system messages and the meeting text (UIHM or UIK). Empty = the TOH-L look.");
+        UiLook = Config.Bind("Client Options", "UI Look", "", "The design used for the windows and the settings screen. Empty = the usual look.");
+        MessageLook = Config.Bind("Client Options", "System Message Look", "", "The design used for system messages. Empty = the usual look.");
         UiPacksOff = Config.Bind("Client Options", "UI Packs Off", "",
             "UI packs that are installed but turned off, separated by commas (UIHM, UIK).");
         RoleAnim = Config.Bind("Client Options", "Role Animations", true,
@@ -252,6 +256,7 @@ public partial class Main : BasePlugin
         TownOfHostL.Core.VanillaHideAndSeek.Init(this);
         AddComponent<TownOfHostL.Modules.HostPanel>();
         AddComponent<TownOfHostL.Modules.HostPanelButton>();
+        AddComponent<TownOfHostL.Modules.LookLayoutHost>();
         AddComponent<TownOfHostL.Modules.RoleDictionary>();
         AddComponent<TownOfHostL.Modules.ReportWindow>();
         TownOfHostL.Modules.ModHotkeys.Init(Config);
