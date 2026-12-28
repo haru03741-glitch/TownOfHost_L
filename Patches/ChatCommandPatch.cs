@@ -20,6 +20,7 @@ namespace TownOfHostL
     class ChatCommands
     {
         private static Dictionary<CustomRoles, string> roleCommands;
+        internal static void ForgetRoles() => roleCommands = null;
 
         public static string[] SplitArgs(string text)
         {

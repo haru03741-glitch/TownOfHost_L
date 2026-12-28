@@ -332,6 +332,9 @@ public static class Packs
         TownOfHostL.Core.Win.WinTakeOvers.Forget();
         TownOfHostL.Core.Win.GameEndRules.Forget();
         SuddenDeath.ForgetRoles();
+        SettingChangeNotice.ForgetRoles();
+        HamoConvenient.ForgetRoles();
+        ChatCommands.ForgetRoles();
         Options.Rebuild();
         RoleDictionary.Forget();
         GameSettingMenuPatch.Restyle();

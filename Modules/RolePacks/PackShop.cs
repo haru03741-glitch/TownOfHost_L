@@ -96,7 +96,8 @@ public static class PackShop
                 catch (Exception e) { Logger.Warn($"役職パックの一覧を読めません: {e.Message}", Tag); }
         }
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby) Refresh();
-        if (install is { IsCompleted: true }) FinishInstall();
+        // 受け取っている間に試合が始まったら、試合が終わってから足す
+        if (install is { IsCompleted: true } && !GameStates.IsInGame) FinishInstall();
         PackNeeds.Tick();
         if (UnityEngine.Time.realtimeSinceStartup >= nextCatchUp && Options.IsLoaded && !Busy && !GameStates.IsInGame)
         {
@@ -236,8 +237,7 @@ public static class PackShop
         install = null;
         Busy = false;
         var id = installing;
-        if (ok && GameStates.IsInGame) Status = Translator.GetString("Packs.InGame");
-        else if (ok)
+        if (ok)
         {
             bool again = Packs.Get(id) is { Assembly: not null } old;
             try
