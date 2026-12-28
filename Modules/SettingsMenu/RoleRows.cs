@@ -17,12 +17,12 @@ internal static class RoleRows
 
     private static readonly Dictionary<CustomRoles, int> Kanji = new()
     {
-        [CustomRoles.FortuneTeller] = 0, [CustomRoles.Ogre] = 0, [CustomRoles.Gang] = 0, [CustomRoles.TheFirstLittlePig] = 0,
+        [CustomRoles.FortuneTeller] = 0, [CustomRoles.TheFirstLittlePig] = 0,
         [CustomRoles.OneWolf] = 0, [CustomRoles.Onmyoji] = 0, [CustomRoles.EarnestWolf] = 0, [CustomRoles.VillainWolf] = 0,
         [CustomRoles.WolfBoy] = 0, [CustomRoles.Turncoat] = 0, [CustomRoles.Fool] = 0, [CustomRoles.Amanojaku] = 0,
         [CustomRoles.Signaler] = 0, [CustomRoles.HASMimic] = 0, [CustomRoles.ParentWolf] = 0, [CustomRoles.Stamper] = 0,
         [CustomRoles.MovieDirector] = 0,
-        [CustomRoles.Scientist] = 1, [CustomRoles.God] = 1, [CustomRoles.Pirate] = 1, [CustomRoles.Sage] = 1, [CustomRoles.LonelyWolf] = 1,
+        [CustomRoles.Scientist] = 1, [CustomRoles.God] = 1, [CustomRoles.Sage] = 1, [CustomRoles.LonelyWolf] = 1,
         [CustomRoles.BlackCat] = 1, [CustomRoles.Milkman] = 1, [CustomRoles.MemoryRestorer] = 1, [CustomRoles.HASFox] = 1, [CustomRoles.King] = 1,
         [CustomRoles.Amnesiac] = 1, [CustomRoles.Observer] = 1, [CustomRoles.Apprentice] = 1, [CustomRoles.Locksmith] = 1, [CustomRoles.Coroner] = 1,
         [CustomRoles.Duelist] = 1, [CustomRoles.Emptiness] = 1, [CustomRoles.PhantomThief] = 1, [CustomRoles.Abuser] = 1,
@@ -46,10 +46,10 @@ internal static class RoleRows
         [CustomRoles.Fox] = 7, [CustomRoles.Snowman] = 7,
         [CustomRoles.Medium] = 8,
         [CustomRoles.Strawdoll] = 9,
-        [CustomRoles.Hero] = 0, [CustomRoles.Sympathizer] = 1, [CustomRoles.SpectreFollower] = 1, [CustomRoles.CursedWolf] = 2,
-        [CustomRoles.HomeSecurityGuard] = 2, [CustomRoles.PlatonicLover] = 2, [CustomRoles.Sinner] = 2, [CustomRoles.Elder] = 3,
-        [CustomRoles.Mourner] = 3, [CustomRoles.Dollmaster] = 4, [CustomRoles.Nekomata] = 4, [CustomRoles.SpectreImmoralist] = 5,
-        [CustomRoles.SeeingOff] = 6, [CustomRoles.Stray] = 6, [CustomRoles.Spectre] = 7,
+        [CustomRoles.Hero] = 0, [CustomRoles.SpectreFollower] = 1, 
+        [CustomRoles.HomeSecurityGuard] = 2, [CustomRoles.Sinner] = 2, 
+        [CustomRoles.Mourner] = 3, [CustomRoles.Dollmaster] = 4, [CustomRoles.SpectreImmoralist] = 5,
+        [CustomRoles.Stray] = 6, [CustomRoles.Spectre] = 7,
     };
 
     public static int Of(CustomRoles role, string title)

@@ -749,11 +749,6 @@ public static partial class ExtendedPlayerControl
             return true;
         }
 
-        if (EvilIgnition.CanBombTarget() &&
-            PlayerState.GetByPlayerId(seen.PlayerId).DeathReason == CustomDeathReason.IgnitionBombed)
-        {
-            return true;
-        }
         if (PlayerTraits.SeesDeathReason(seer) || TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Medicalrecord.Has(seen)) return true;
         return seer.GetRoleClass() is IDeathReasonSeeable deathReasonSeeable && deathReasonSeeable.CheckSeeDeathReason(seen);
     }

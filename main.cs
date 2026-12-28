@@ -341,14 +341,11 @@ public enum CustomWinner
     Egoist = CustomRoles.Egoist,
     Jackal = CustomRoles.Jackal,
 
-    AntiComplete = CustomRoles.AntiComplete,
     DarkHide = CustomRoles.DarkHide,
     NBakery = CustomRoles.Bakery,
     Workaholic = CustomRoles.Workaholic,
-    LoveCutter = CustomRoles.LoveCutter,
     Lawyer = CustomRoles.Lawyer,
     God = CustomRoles.God,
-    Pirate = CustomRoles.Pirate,
 
     RedL = CustomRoles.CCRedLeader,
     BlueL = CustomRoles.CCBlueLeader,

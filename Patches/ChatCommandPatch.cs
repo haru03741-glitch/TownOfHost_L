@@ -610,7 +610,7 @@ namespace TownOfHostL
             if (pushedOut) ChatPushOut.PushOutForHiddenCommand(player);
             else if (hiddenCommand) ChatPushOut.PushOutForHiddenCommand(player, Modules.Net.ChatShield.UnshieldedViewers(player));
 
-            bool isNimrodMeeting = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && (Nimrod.IsExecutionMeeting() || MadNimrod.IsExecutionMeeting());
+            bool isNimrodMeeting = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && Nimrod.IsExecutionMeeting();
             if (TryRunAsModerator(player, command, args, text)) return;
             if (Modules.LobbyPoll.TryVote(player, text)) return;
             if (!isNimrodMeeting && !text.StartsWith("/")) return;

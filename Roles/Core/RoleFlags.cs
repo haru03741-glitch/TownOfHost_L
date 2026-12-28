@@ -26,7 +26,6 @@ public enum RoleFlags : ulong
     CrewKiller = 1UL << 17,
     CountedAsKiller = 1UL << 26,
 
-    LearnsExiledTeam = 1UL << 18,
     CannotReport = 1UL << 19,
     ReportableByAll = 1UL << 20,
     KeepsTasksWhenDead = 1UL << 21,

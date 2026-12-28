@@ -13,7 +13,7 @@ public static class WinPriority
     private static readonly HashSet<CustomRoles> RideOnly =
     [
         CustomRoles.Opportunist, CustomRoles.Pursuer, CustomRoles.SchrodingerCat, CustomRoles.SchrodingerCatKiller,
-        CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.Ogre, CustomRoles.Totocalcio, CustomRoles.StrayCat,
+        CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.StrayCat,
         CustomRoles.Autocrat, CustomRoles.BakeCat, CustomRoles.Banker, CustomRoles.Chameleon, CustomRoles.Connector, CustomRoles.Cupid,
         CustomRoles.Duelist, CustomRoles.Fool, CustomRoles.LifeSaver, CustomRoles.Obolus, CustomRoles.Pharaoh,
     ];

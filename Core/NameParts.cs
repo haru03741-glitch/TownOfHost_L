@@ -54,7 +54,6 @@ public static class NameParts
     }
     private static void AppendOwnNotice(StringBuilder sb, PlayerControl seer)
     {
-        if (PlayerTraits.LearnsExiledTeam(seer)) AppendLine(sb, Sending.ExiledTeamText());
         if (ModeCatalog.IsCatchCat || (!seer.AmOwner && MeetingStates.FirstMeeting && Options.ChangeNameToRoleInfo.GetBool()))
             AppendLine(sb, Utils.ColorString(seer.GetRoleColor(), seer.GetRoleInfo()));
     }

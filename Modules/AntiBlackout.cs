@@ -9,7 +9,6 @@ using TownOfHostL.Modules;
 using TownOfHostL.Roles.Impostor;
 using TownOfHostL.Roles.Neutral;
 using TownOfHostL.Roles.Core;
-using TownOfHostL.Roles.Unit;
 
 using TownOfHostL.Core.Modes;
 using TownOfHostL.Core.Win;
@@ -20,8 +19,7 @@ public static partial class AntiBlackout
 {
     public static bool OverrideExiledPlayer
         => Options.NoGameEndByCount.GetBool()
-        || Jackal.RoleInfo.IsEnable || StrayWolf.RoleInfo.IsEnable
-        || Pirate.RoleInfo.IsEnable || JackOLantern.RoleInfo.IsEnable
+        || Jackal.RoleInfo.IsEnable
         || ModeCatalog.IsCatchCat;
 
     public static bool IsCached { get; private set; } = false;
@@ -55,9 +53,8 @@ public static partial class AntiBlackout
     private enum RecognizeType
     {
         Impostor,
-        StrayWolf,
+        LoneImpostor,
         Jackal,
-        Pirate,
         // 上のどれも生きていない時の残りのキル陣営 (パブロフ・スタンド・イーターなど)。
         // 本編の客の画面で生存インポスターが 0 人になると、追放の演出の締めでクルーの勝ちとみなして暗転する
         OtherKiller,
@@ -71,9 +68,8 @@ public static partial class AntiBlackout
         return type switch
         {
             RecognizeType.Impostor => countType == CountTypes.Impostor && !pc.IsLoneImpostor(),
-            RecognizeType.StrayWolf => countType == CountTypes.Impostor && pc.IsLoneImpostor(),
+            RecognizeType.LoneImpostor => countType == CountTypes.Impostor && pc.IsLoneImpostor(),
             RecognizeType.Jackal => countType == CountTypes.Jackal,
-            RecognizeType.Pirate => countType == CountTypes.Pirate,
             RecognizeType.OtherKiller => GameEndCounts.IsKillerSide(countType),
             _ => false,
         };

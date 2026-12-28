@@ -316,9 +316,6 @@ class SelectRolesPatch
                 IGameOptions currentGameOptions = GameOptionsManager.Instance.CurrentGameOptions;
                 int adjustedNumImpostors = GameOptionsManager.Instance.CurrentGameOptions.GetAdjustedNumImpostors(playerInfos.Count);
 
-                if (CustomRoles.jO.IsPresent())
-                    adjustedNumImpostors--;
-
                 int alreadyAssignedImpostors = Main.AllPlayerControls.Count(pc =>
                 {
                     var role = PlayerState.GetByPlayerId(pc.PlayerId)?.GetNowMainRole() ?? CustomRoles.NotAssigned;
@@ -460,7 +457,7 @@ class SelectRolesPatch
         {
             if (!pc.GetCustomRole().IsSpectator() && !pc.Is(CustomRoles.GM)) allPlayersbySub.Add(pc);
         }
-        if (!CustomRoles.PlatonicLover.IsEnable() && CustomRoles.Lovers.IsPresent() && allPlayersbySub.Count >= 2)
+        if (CustomRoles.Lovers.IsPresent() && allPlayersbySub.Count >= 2)
             AssignCustomSubRolesFromList(CustomRoles.Lovers, allPlayersbySub, 2);
         TownOfHostL.Roles.AddOns.Common.LoverPair.AssignColors(allPlayersbySub);
         TownOfHostL.Roles.AddOns.Common.Guesser.Assign(allPlayersbySub);

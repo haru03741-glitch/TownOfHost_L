@@ -232,8 +232,8 @@ namespace TownOfHostL
                 }
                 else if (Main.IsAprilFool)
                 {
-                    SpecialEventText.text = "★happy Halloween★<size=60%>\n本日限定：ジャック・オー・ランタン復刻登場！</size>";
-                    SpecialEventText.color = Utils.GetRoleColor(CustomRoles.JackOLantern);
+                    SpecialEventText.text = "★happy Halloween★";
+                    SpecialEventText.color = StringHelper.CodeColor("#e5a323");
                 }
                 else if (Main.IsInitialRelease)
                 {
@@ -243,9 +243,7 @@ namespace TownOfHostL
                 else if (Main.IsHalloween)
                 {
                     SpecialEventText.text = "★happy Halloween★";
-                    if (CultureInfo.CurrentCulture.Name == "ja-JP")
-                        SpecialEventText.text += "<size=60%>\n期間限定：ジャック・オー・ランタン登場！</size>";
-                    SpecialEventText.color = Utils.GetRoleColor(CustomRoles.JackOLantern);
+                    SpecialEventText.color = StringHelper.CodeColor("#e5a323");
                 }
                 else if (Main.IsChristmas)
                 {

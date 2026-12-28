@@ -472,7 +472,7 @@ public class MeetingVoteManager
             if (!isAntiComp)
             {
                 (IsTie, Exiled) = TieBreaker.BreakingVote(IsTie, Exiled, votedCounts, maxVoteNum);
-                if (Refusing.EscapesExile(Exiled) || Nimrod.EscapesExile(Exiled) || MadNimrod.EscapesExile(Exiled))
+                if (Nimrod.EscapesExile(Exiled))
                 {
                     escaped = Exiled;
                     Exiled = null;
@@ -482,11 +482,7 @@ public class MeetingVoteManager
             var skipVoteMode = RoleHooks.VotingResults(ref Exiled, ref IsTie, votedCounts, mostVotedPlayers);
 
             if (escaped != null && Exiled == null && !skipVoteMode)
-            {
-                if (Refusing.EscapesExile(escaped)) Refusing.OnEscapedExile(escaped);
-                else if (Nimrod.EscapesExile(escaped)) Nimrod.OnEscapedExile(escaped);
-                else MadNimrod.OnEscapedExile(escaped);
-            }
+                Nimrod.OnEscapedExile(escaped);
 
             if (IsTie && Options.VoteMode.GetBool() && !skipVoteMode && maxVoteNum > 0)
             {

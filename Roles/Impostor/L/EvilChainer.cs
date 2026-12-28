@@ -181,7 +181,7 @@ public sealed class EvilChainer : RoleBase, IImpostor, IUsePhantomButton
         Utils.NotifyRoles();
     }
 
-    private static bool IsBait(PlayerControl pc) => pc.Is(CustomRoles.Bait) || pc.Is(CustomRoles.AddBait);
+    private static bool IsBait(PlayerControl pc) => pc.Is(CustomRoles.Bait);
 
     private void Trap()
     {

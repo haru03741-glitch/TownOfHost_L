@@ -88,16 +88,13 @@ namespace TownOfHostL
 
                     // 暗転対策で生きたクルーに見せている追放者は、客の締めの判定が済むまで死を送らない
                     if (!AntiBlackout.DeferDeathIfFilled(exiled.PlayerId)) exiled.IsDead = true;
-                    if (role != CustomRoles.AntiComplete || PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason == CustomDeathReason.etc)
-                        PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason = CustomDeathReason.Vote;
+                    PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason = CustomDeathReason.Vote;
 
                     foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values.ToArray())
                     {
                         try { roleClass.OnExileWrapUp(exiled, ref DecidedWinner); }
                         catch (System.Exception ex) { Logger.Exception(ex, "OnExileWrapUp"); }
                     }
-                    try { Sending.OnExileWrapUp(exiled.Object); }
-                    catch (System.Exception ex) { Logger.Exception(ex, "Sending.OnExileWrapUp"); }
 
                     if (CustomWinnerHolder.WinnerTeam != CustomWinner.Terrorist) CustomRoleManager.SetDeadByExile(exiled.PlayerId);
                 }

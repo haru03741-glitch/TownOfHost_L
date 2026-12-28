@@ -141,9 +141,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
 
         if (info.IsSuicide) return true;
 
-        if (killer.GetRoleClass() is PlatonicLover) return true;
-
-        if (Team == TeamType.None && !killer.Is(CustomRoles.Pirate))
+        if (Team == TeamType.None)
         {
             info.CanKill = false;
             ChangeTeamOnKill(killer);
@@ -226,7 +224,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             case TeamType.Jackal: roleText = "(Jack)" + roleText; break;
             case TeamType.Egoist: roleText = "(Ego)" + roleText; break;
             case TeamType.DarkHide: roleText = "(Dark)" + roleText; break;
-            case TeamType.Ogre: roleText = "(Ogre)" + roleText; break;
             case TeamType.Pavlov: roleText = "(Pav)" + roleText; break;
         }
 
@@ -260,10 +257,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         {
             candidates.Add(TeamType.DarkHide);
         }
-        if (CustomRoles.Ogre.IsPresent())
-        {
-            candidates.Add(TeamType.Ogre);
-        }
         var team = candidates[rand.Next(candidates.Count)];
         SetTeam(team);
     }
@@ -277,7 +270,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             TeamType.Jackal => CustomWinnerHolder.WinnerTeam == CustomWinner.Jackal,
             TeamType.Egoist => CustomWinnerHolder.WinnerTeam == CustomWinner.Egoist,
             TeamType.DarkHide => CustomWinnerHolder.WinnerTeam == CustomWinner.DarkHide,
-            TeamType.Ogre => CustomWinnerHolder.AdditionalWinnerRoles.Contains(CustomRoles.Ogre),
             TeamType.Pavlov => CustomWinnerHolder.WinnerTeam == CustomWinner.Pavlov,
             TeamType.CountKiller => CustomWinnerHolder.WinnerTeam == CustomWinner.CountKiller,
             TeamType.Remotekiller => CustomWinnerHolder.WinnerTeam == CustomWinner.Remotekiller,
@@ -310,8 +302,7 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
         Jackal = 50,
         Egoist,
         DarkHide,
-        Ogre,
-        Pavlov,
+        Pavlov = DarkHide + 2,
         CountKiller,
         Remotekiller,
         DoppelGanger,
@@ -330,7 +321,6 @@ public sealed class SchrodingerCat : RoleBase, IAdditionalWinner, IDeathReasonSe
             TeamType.Jackal => Utils.GetRoleColor(CustomRoles.Jackal),
             TeamType.Egoist => Utils.GetRoleColor(CustomRoles.Egoist),
             TeamType.DarkHide => Utils.GetRoleColor(CustomRoles.DarkHide),
-            TeamType.Ogre => Utils.GetRoleColor(CustomRoles.Ogre),
             TeamType.Pavlov => Utils.GetRoleColor(CustomRoles.PavlovOwner),
             TeamType.CountKiller => Utils.GetRoleColor(CustomRoles.CountKiller),
             TeamType.Remotekiller => Utils.GetRoleColor(CustomRoles.Remotekiller),

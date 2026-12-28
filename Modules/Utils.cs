@@ -196,7 +196,6 @@ public static partial class Utils
         if (CheckKillFlashAfterDead(seer) && seer != target) return true;
         if (HamoGhost.SeesKillFlash(seer, target)) return true;
         if (PlayerTraits.KillFlashToAll(target)) return true;
-        if (target == BestieWolf.EnableKillFlash) return true;
 
         if (seer.Data.IsDead || TownOfHostL.Core.NativeObject.Same(killer, seer) || TownOfHostL.Core.NativeObject.Same(target, seer)) return false;
         if (SuddenDeath.SeesKillFlash(seer)) return true;
@@ -1813,7 +1812,6 @@ public static partial class Utils
         if (!FirstTurnMeeting.InFirst) RoleHooks.ForEachRole(roleClass => roleClass.AfterMeetingTasks(), "AfterMeetingTasks");
         Balancer.AfterMeetingReset();
 
-        ChainShifterAddon.AfterMeetingTasks();
         TownOfHostL.Roles.AddOns.Common.Mistletoe.AfterMeetingTasks();
         VentEnterTask.AfterMeetingTasks();
         PortedRole.RefreshColors();

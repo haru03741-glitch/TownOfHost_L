@@ -17,13 +17,9 @@
 18800		S	0	RoleOff|RoleRate		Rr18802	ユーチューバー
 16892		S	0	RoleOff|RoleRate		Rr16894	アンチテレポート
 648500		S	0	RoleOff|RoleRate		Rr648502	アンチドーテ
-13700		S	0	RoleOff|RoleRate	AddBait	Rr13702	ベイティング
-13701	13700	I	0	1,15,1	AddBait/Maximum
+13700		S	0	RoleOff|RoleRate		R	ベイティング
 13702	13700	I	13	0,100,5
 13703	13700	S	2	RoleOn|RoleOff|Untouched
-13704	13700	B	1		AddBait/AssignByTeam/TeamImpostorMaximum
-13705	13700	B	1		AddBait/AssignByTeam/NeutralMaximum
-13706	13700	B	1		AddBait/AssignByTeam/TeamCrewmateMaximum
 13707	13700	B	1
 13713	13700	I	0	0,90,1
 13714	13700	I	0	0,90,1
@@ -309,8 +305,7 @@
 649100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	妖怪
 649900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	シェード
 649800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アビスブリンガー
-600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Ambitioner	Rti	アンビショナー
-601	600	I	0	1,15,1	Ambitioner/Maximum
+600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンビショナー
 610	600	I	60	0,180,0.5
 611	600	I	6	0.5,30,0.5
 612	600	I	20	0,30,0.5
@@ -569,9 +564,7 @@
 3923	3900	B	0
 3924	3900	B	0
 640900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	リフトメーカー
-4000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Scavenger	Rti	スカベンジャー
-4001	4000	I	0	1,15,1	Scavenger/Maximum
-4010	4000	I	70	0,180,0.5	Scavenger/KillCooldown
+4000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	スカベンジャー
 4011	4000	I	10	0,90,0.5
 3700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ソウルキャッチャー
 649025		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ステーシス
@@ -603,17 +596,13 @@
 4612	4600	I	30	0,180,1
 4615	4600	B	1		Warlock/WarlockKoutyoku
 4616	4600	I	4	0,60,1	Warlock/WarlockKoutyoku/WarlockCantMovetime
-2300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	AntiAdminer	Rti	アンチアドミナー
-2301	2300	I	0	1,15,1	AntiAdminer/Maximum
-2310	2300	B	1		AntiAdminer/AntiAdminerCanCheckCamera
+2300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	アンチアドミナー
 2311	2300	I	30	0,60,0.5
 2312	2300	B	1
 2313	2300	I	10	0,20,0.5
 643510		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	チェンジリング
 2700		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	コンシリエーレ
-1000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	CursedWolf	Rti	呪われた狼
-1001	1000	I	0	1,15,1	CursedWolf/Maximum
-1010	1000	I	0	1,15,1	CursedWolf/CursedWolfGuardSpellTimes
+1000		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	呪われた狼
 1011	1000	B	1
 706900		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ドミニオン
 500		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	EvilTracker	Rti	イビルトラッカー
@@ -906,7 +895,6 @@
 653024	653000	B	0		Sheriff/SheriffCanKillLovers
 653023	653000	B	1
 653027	653000	B	1
-653016	653000	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Egoist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCatKiller|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JSidekick|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JClient|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.AntiComplete|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.DarkHide|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.LoveCutter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlatonicLover|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Ogre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Pirate|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Gang|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.ChainShifter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spelunker|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Tuna|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovDog|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PavlovOwner|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Tama|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Onmyoji|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Shikigami|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Freeter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.AntiHero|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.StandMaster|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Stand|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Zombie|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.JackalWolf|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Eater|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Spectre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SpectreFollower|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SpectreImmoralist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.PlagueDoctor|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Muter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Dracula|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheFirstLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheSecondLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.TheThirdLittlePig|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Yandere|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Depraver|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.ShiftApprove|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.KillMe|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Gambler|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Drifter|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.StrayCat|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Null|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonParent|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.RaccoonChild|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Jackal|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Egoist|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.DarkHide|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Ogre|Sheriff/SheriffCanKillNeutrals/SheriffCanKill.SchrodingerCat.Pavlov
 653014	653016	S	0	SheriffCanKillAll|SheriffCanKillSeparately	Sheriff/SheriffCanKillNeutrals	k
 653030	653014	B	1
 653031	653014	B	1
@@ -941,7 +929,6 @@
 653060	653014	B	1
 653061	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Executioner
 653062	653014	B	1
-653063	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.Totocalcio
 653064	653014	B	1
 653065	653014	B	1
 653066	653014	B	1		Sheriff/SheriffCanKillNeutrals/SheriffCanKill.God
@@ -1143,10 +1130,7 @@
 69211601		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		RN	ディテクター
 706300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ディスガイザー
 645175		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ダブルエージェント
-9800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Totocalcio	R=tn	フォロワー
-9801	9800	I	0	1,15,1	Totocalcio/Maximum
-9810	9800	I	2	0,4,1	Totocalcio/TotocalcioBetChangeCount
-9812	9800	I	20	0,60,0.5	Totocalcio/TotocalcioInitialCoolDown
+9800		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	フォロワー
 9814	9800	I	10	0,60,1
 9816	9800	I	140	0,180,0.5
 9818	9800	B	1
@@ -1409,8 +1393,7 @@
 707501	707500	I	0	1,15,1	Driver/Maximum
 710300		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	ケモノ
 710200		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	光
-707600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Vega	R	織姫
-707601	707600	I	0	1,15,1	Vega/Maximum
+707600		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100		R	織姫
 12100		S	0	Rate0|Rate5|Rate10|Rate15|Rate20|Rate25|Rate30|Rate35|Rate40|Rate45|Rate50|Rate55|Rate60|Rate65|Rate70|Rate75|Rate80|Rate85|Rate90|Rate95|Rate100	Jackal	Rtj	ジャッカル
 12101	12100	I	0	1,15,1	Jackal/Maximum
 12102	12100	I	45	0,180,0.5	Jackal/KillCooldown

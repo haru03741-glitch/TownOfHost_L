@@ -92,7 +92,6 @@ static class VentEnterTask
             nowVTask[playerId] = SetTask(player);
 
             NotifyRoles(SpecifySeer: player);
-            MadConnecter.OnCompleteVentTask(player);
         }
 
         return UseVent[playerId];

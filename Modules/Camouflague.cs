@@ -63,8 +63,7 @@ public static partial class Camouflage
         {
             foreach (var pc in Main.AllPlayerControls)
             {
-                if (!pc.Is(Roles.Core.CustomRoles.Rainbow))
-                    RpcSetSkin(IsCamouflage, pc, CamouflageOutfit);
+                RpcSetSkin(IsCamouflage, pc, CamouflageOutfit);
 
                 if (!IsCamouflage) PetAbility.RemovePet(pc);
             }

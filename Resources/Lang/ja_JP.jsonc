@@ -60,25 +60,12 @@
   "NekoKabocha": "ネコカボチャ",
   "Penguin": "ペンギン",
   "Insider": "インサイダー",
-  "EvilNekomata": "イビル猫又",
-  "AntiAdminer": "アンチアドミナー",
-  "CursedWolf": "呪狼",
-  "Ambitioner": "アンビショナー",
-  "Scavenger": "スカベンジャー",
-  "EvilDiviner": "イビルディバイナー",
-  "Telepathisters": "テレパシスターズ",
   "ShapeKiller": "シェイプキラー",
-  "StrayWolf": "はぐれ狼",
-  "EvilIgnition": "イビルイグニッション",
-  "Escalationer": "エスカレーショナー",
-  "BestieWolf": "ベスティーウルフ",
   "EvilGuesser": "イビルゲッサー",
   "SelfBomber": "自爆魔",
-  "Charger": "チャージャー",
   "Chaser": "チェイサー",
   "CharismaStar": "カリスマスター",
   "EvilHacker": "イビルハッカー",
-  "Telekinetic": "テレキネス",
 
   "CustomImpostorInfo": "あんな能力も使えるようになりました",
   "EvilWatcherInfo": "みんなの投票に目を光らせよう",
@@ -101,26 +88,13 @@
   "NekoKabochaInfo": "死なばもろとも",
   "PenguinInfo": "ぺちぺち！",
   "InsiderInfo": "知は力なり",
-  "EvilNekomataInfo": "誰かを道連れにしよう",
-  "AntiAdminerInfo": "アドミンなんて無くなればいい",
-  "CursedWolfInfo": "私を斬るなんて愚かだ",
-  "AmbitionerInfo": "やめられないとまらない",
-  "ScavengerInfo": "クルーを食べつくそう",
-  "EvilDivinerInfo": "役職を知って騙ろう",
-  "TelepathistersInfo": "以心伝心でキルしよう",
   "ShapeKillerInfo": "プレイヤーを偽装しよう",
-  "StrayWolfInfo": "仲間、、おるかな、、",
-  "EvilIgnitionInfo": "寄り添うものならば、私が発火します",
-  "EscalationerInfo": "キルする度に焦っていく",
-  "BestieWolfInfo": "うちはサポートにまわります",
   "AfterBestieWolfInfo": "仲間おらんなった、、なんで、、",
   "EvilGuesserInfo": "推測して撃ち抜こう",
   "SelfBomberInfo": "みんな死んじゃえ",
-  "ChargerInfo": "力を一気に解放する、、今だ！",
   "ChaserInfo": "地の果てまで追いかける…",
   "CharismaStarInfo": "オレんとこ来ないか？",
   "EvilHackerInfo": "アドミンを駆使しクルーをキルせよ",
-  "TelekineticInfo": "念力で殺せ",
 
   "CustomImpostorInfoLong": "ホストによって設定された属性の能力をもつインポスター。",
   "EvilWatcherInfoLong": "全員の投票先を見ることができる。",
@@ -204,49 +178,9 @@
     "また、味方インポスターの役職と能力が見える。",
     "設定により、特定回数キルするとマッドメイトも分かる。"
   ],
-  "EvilNekomataInfoLong": "自身が吊られた際、インポスター以外のランダムな1人を道連れにする。(吊られた次の議論開始時に死体演出無しで×マークが付く)",
-  "AntiAdminerInfoLong": "アドミン・ドアログ・バイタル機器の前に人がいるか分かる。実際に機器を使用しているかは分からない。",
-  "CursedWolfInfoLong": [
-    "誰かにキルされそうになった時、その人からキルをガードして呪殺する。(設定回数まで)",
-    "呪殺した時、自身のキルの待ち時間は通常の半分にセットされる。"
-  ],
-  "AmbitionerInfoLong": "キルする毎にキルの待ち時間が設定倍率短くなる。ターン毎にキルの待ち時間はリセットされる。",
-  "ScavengerInfoLong": [
-    "スカベンジャーにキルされた死体は、通報することが出来なくなる。初期設定では、死体はその場で溶けて消える (ベイトの死体は残り、通報もできる)。",
-    "能力キルの回数制限をオンにしている時、キルボタンの1回クリックで能力キル、ダブルクリックで通常キルとなる。なお残り回数が0になった時は、1回押すだけで通常キルになる。",
-    "能力キルの回数制限を付けない時、1回クリックで全て能力キルが起こる。"
-  ],
-  "EvilDivinerInfoLong": [
-    "1回キルボタンを押すことで、1秒後に対象者の役職を占うことが出来る。その場合、キルは起こらずにキルの待ち時間がリセットされる。",
-    "キルボタンをダブルクリックした時、キルになる。なお占い回数が0になった時は、1回押すだけでキルになる。"
-  ],
-  "TelepathistersInfoLong": [
-    "複数人でしか設定できないインポスター。",
-    "テレパシスターズの相方(以下、シスターとする)の位置が矢印8方向で分かる。",
-    "設定により、シスターのキルによるキルフラッシュが見えたり、会議時にシスターの最終位置を表示できたりする。",
-    "なお、テレパシスターズのベント使用回数は全員で共有されており、設定数までしか使用できない。"
-  ],
   "ShapeKillerInfoLong": [
     "通報を偽装できるインポスター。",
     "シェイプシフトして死体通報することでシェイプシフトした相手の通報にできる。"
-  ],
-  "StrayWolfInfoLong": [
-    "仲間が表示されないインポスター。勝利条件は通常インポスターと変わらない。",
-    "[仲間斬り合い設定]",
-    "・常時：仲間インポスターもそのままキル。仲間とずっと視認できない。",
-    "・視認後：仲間を斬りそうな時or仲間から斬られそうになった時にガード、互いに視認できるようになる。その相手とはキルしあえる状態に。",
-    "・なし：視認後はキルボタンが互いだけ反応しなくなる。"
-  ],
-  "EvilIgnitionInfoLong": [
-    "キルボタンを1回クリックした時、キル対象を発火させる。そのプレイヤーの周り(目安視界x0.5範囲内)に誰かいた場合、一番近いプレイヤー1人を爆死させる。",
-    "キルボタンをダブルクリックした時、通常のキルになる。なお発火回数が0になった時は、1回押すだけで通常キルになる。"
-  ],
-  "EscalationerInfoLong": "自身がキルすると、全員のプレイヤースピードが上昇する。また、自身のみキルする度にキルの待ち時間が短くなる。",
-  "BestieWolfInfoLong": [
-    "仲間想いなため相方へのサポートをするが、単独な狼になった時には孤独が寂しくなり暴走する。",
-    "",
-    "複数インポスターが生存時、キル回数によって相方インポスターに得する属性を付ける。",
-    "自身が単独インポスターになった場合、キルする時にそのキル対象の近くに誰かいた場合、その人まで同時にキルする。追加キルは1キル1人までで、同時キルが起こった時は全視点でキルフラッシュが見える。"
   ],
   "EvilGuesserInfoLong": [
     "会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。",
@@ -257,11 +191,6 @@
     "透明化することで自身の周囲にいる人を、仲間のインポスターも含めて全員キルして自分も死にます。",
     "さあ! 私と共に死んでもらうぞ!!",
     "爆破!!!!"
-  ],
-  "ChargerInfoLong": [
-    "キルボタンを使ってキル回数をチャージ、消えるボタンで溜まったキル回数を使ってキルをする。",
-    "通常キル・透明化不可。同ターン2人目以降は短い待ち時間 (初期設定は2秒) でキルできる。",
-    "チャージは１ゲージ溜まり切るとキル可能回数が増加する。"
   ],
   "ChaserInfoLong": [
     "近くに移動したいターゲットをシェイプボタンで選択すると、そのターゲットから一番近いベントにワープすることができる。ワープ時、他視点からチェイサーはそのベントから出てきたように見える(ベント開閉あり)。",
@@ -277,19 +206,13 @@
     "※本家TOHと仕様が異なります。",
     "アドミンが見れるインポスター。消えるボタンを押すと、約2.5秒動けなくなった後にアドミン前へワープし、手動でアドミンボタンを押すことで見ることが出来る。アドミン前へワープした時、アドミン前に立っている姿は他の人から見えないが、元の位置からも姿は消える。なお、ワープから約2.5秒後に元の位置へ戻る。戻った先でもアドミンを見続けることが出来るが、見ている最中は動けない。"
   ],
-  "TelekineticInfoLong": "キルモーション無しでキルができる。設定により、テレキネスキルの死因が念殺になる。",
 
   // ==== マッドメイト系役職 ====
   "Madmate": "マッドメイト",
   "MadGuardian": "マッドガーディアン",
   "MadSnitch": "マッドスニッチ",
   "MadSheriff": "マッドシェリフ",
-  "MadDictator": "マッドディクテーター",
-  "MadNimrod": "マッドニムロッド",
-  "MadScientist": "マッド科学者",
   "MadJester": "マッドジェスター",
-  "MadGuesser": "マッドゲッサー",
-  "MadConnecter": "マッドコネクター",
   "SKMadmate": "サイドキックマッドメイト",
 
   "MadmateInfo": "インポスターの援助をしよう",
@@ -297,12 +220,7 @@
   "MadGuardianInfo": "タスクを済ませ、キルを防げ",
   "MadSnitchInfo": "タスクを済ませ、インポスターと内通せよ",
   "MadSheriffInfo": "自爆により混乱させろ",
-  "MadDictatorInfo": "独裁者となり道連れせよ",
-  "MadNimrodInfo": "誰か選んで道連れせよ",
-  "MadScientistInfo": "バイタルを見ながら援助しろ",
   "MadJesterInfo": "追放されて勝利せよ",
-  "MadGuesserInfo": "推測して撃ち抜こう",
-  "MadConnecterInfo": "インポスターと内通し合え",
   "SKMadmateInfo": "あなたはマッドに任命された",
 
   "MadmateInfoLong": [
@@ -324,32 +242,10 @@
     "クルーだがインポスターの味方をする。インポスターと互いに認識できない。タスクはない。",
     "相手がどの陣営に関わらず、誰をキルしようとしても必ず自爆する。"
   ],
-  "MadDictatorInfoLong": [
-    "クルーだがインポスターの味方をする。インポスターと互いに認識できない。タスクはない。",
-    "会議中に自投票でモードに入り、次に誰かへ投票すると、会議を強制終了させて投票先を吊る事ができる。投票したタイミングで自身も死ぬ。"
-  ],
-  "MadNimrodInfoLong": [
-    "クルーだがインポスターの味方をする。インポスターと互いに認識できない。タスクはない。",
-    "自身が追放された時、再びニムロッド投票用の会議が開かれる。ここでは追放されたらニムロッド以外は議論するべからず。1人を投票で選択して道連れ処刑することができる。"
-  ],
-  "MadScientistInfoLong": [
-    "クルーだがインポスターの味方をする。インポスターと互いに認識できない。タスクはない。",
-    "バイタルを持つ。"
-  ],
   "MadJesterInfoLong": [
     "クルーだがインポスターの味方をする。インポスターと互いに認識できない。",
     "タスクをすべて終わらせた後に自身が追放されると、その時点でインポスター陣営の勝利になる。",
     "設定でタスクの条件を外すと、タスクは無くなり、いつ追放されても勝利になる。"
-  ],
-  "MadGuesserInfoLong": [
-    "会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。",
-    "なお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。"
-  ],
-  "MadConnecterInfoLong": [
-    "クルーだがインポスターの味方をする。",
-    "はじめインポスターと互いに認識できないが、特殊タスクを完了させることでインポスターが誰か認識できる。認識後、インポスターにキルボタンを押すことでインポスター側はマッドコネクターを認識でき、お互いの位置が矢印で表示されるようになる。",
-    "タスクは専用タスクで、表示される場所のベントに入ることで完了できる。(ただし、他視点でもベント開閉は確認できる。)",
-    "設定により、タスク数に応じてインポスターの配役を確認できたり、死体への矢印が表示されるようになる。"
   ],
   "SKMadmateInfoLong": "変身した際に一番近かった人がなれる役職。タスクはない。",
 
@@ -371,26 +267,14 @@
   "TimeManager": "タイムマネージャー",
   "Bakery": "パン屋",
   "NBakery": "(第三)覚醒パン屋",
-  "Nekomata": "猫又",
   "Express": "エクスプレス",
-  "SeeingOff": "見送り人",
   "Hunter": "ハンター",
-  "Chairman": "チェアマン",
-  "TaskManager": "タスクマネージャー",
-  "Rainbow": "<color=#ffff00>★</color><color=#ff0000>に</color><color=#ffa500>じ</color><color=#ffff00>い</color><color=#00ff00>ろ</color><color=#00ffff>ス</color><color=#0000ff>タ</color><color=#800080>ー</color><color=#ffff00>★</color>",
-  "RainbowResize": "<size=8><color=#ffff00>★</color></size><color=#ff0000>に</color><color=#ffa500>じ</color><color=#ffff00>い</color><color=#00ff00>ろ</color><color=#00ffff>ス</color><color=#0000ff>タ</color><color=#800080>ー</color><size=8><color=#ffff00>★</color></size>",
-  "SillySheriff": "バカシェリフ",
-  "Sympathizer": "共鳴者",
   "Blinder": "ブラインダー",
   "FortuneTeller": "占い師",
   "Psychic": "霊媒師",
   "Nimrod": "ニムロッド",
-  "Detector": "ディテクター",
-  "LoyalDoggy": "ロイヤルドギー",
   "Rabbit": "ラビット",
-  "VentManager": "ベントマネージャー",
   "NiceGuesser": "ナイスゲッサー",
-  "Elder": "長老",
 
   "CustomCrewmateInfo": "あんな能力も使えるようになりました",
   "NiceWatcherInfo": "みんなの投票に目を光らせよう",
@@ -409,24 +293,13 @@
   "BakeryInfo": "みんなにパンを届けよう",
   "NBakeryInfo": "みんなに【毒入り】パンを届けよう",
   "HunterInfo": "怪しい人を斬ろう",
-  "TaskManagerInfo": "タスクの数を見張ろう",
-  "RainbowInfo": "<color=#ff0000>あ</color><color=#ffa500>な</color><color=#ffff00>た</color><color=#00ff00>は</color><color=#00ffff>ま</color><color=#0000ff>ぶ</color><color=#800080>し</color><color=#ff0000>い</color><color=#ffa500>存</color><color=#ffff00>在</color>",
-  "NekomataInfo": "人外まで道連れしたい",
   "ExpressInfo": "気持ちよく駆け回ろう",
-  "SeeingOffInfo": "あなたの最期を見送ってあげる",
-  "ChairmanInfo": "会議開閉を操ろう",
-  "SillySheriffInfo": "ごめん、ちょっと調子悪いみたい",
-  "SympathizerInfo": "ふたりで白をとり合おう",
   "BlinderInfo": "私をキルしてもいいんだよ?",
   "FortuneTellerInfo": "役職を占おう",
   "PsychicInfo": "貴方の能力を使いたかった",
   "NimrodInfo": "あなたと共に霊界へ向かおう",
-  "DetectorInfo": "死体は私が見つけます",
-  "LoyalDoggyInfo": "調子はどうですか？ご主人様！",
   "RabbitInfo": "耳がいいので探知できるんだ",
-  "VentManagerInfo": "ベント、ベント、ベント！",
   "NiceGuesserInfo": "推測して撃ち抜こう",
-  "ElderInfo": "まだ若者には負けんわい",
   "NormalDetectiveInfo": "情報収集。殺人事件解決。",
   "NormalJudgeInfo": "会議で裁きを下そう。",
   "NormalImpostorInfo": "サボタージュをして、クルーを全員キルしよう。",
@@ -503,25 +376,7 @@
     "「キルした時敵陣営かどうかわかる」設定がオンの時、インポスターをキルした時、自身の名前に◎が付く。第三陣営をキルした時、自身の名前に▽が付く。",
     "印は次の会議が始まると消える。"
   ],
-  "TaskManagerInfoLong": "全員の合計タスク完了数が分かる(役職名横()にて)。",
-  "RainbowInfoLong": "自分の役職名がカラフル。また、自分の体の色が1秒ごとに変わる。自分の全員から自分がにじいろスターだということが分かる。",
-  "NekomataInfoLong": [
-    "自身が吊られた際、ランダムな1人を道連れにする。",
-    "初期設定では、第三陣営は道連れにしない。"
-  ],
   "ExpressInfoLong": "ただ足が速い。",
-  "SeeingOffInfoLong": "追放した人がインポスターかそうでないかがわかる。",
-  "ChairmanInfoLong": [
-    "・ベントに入ると会議が開ける。サボタージュ中はベントに入っても会議を開けない。",
-    "通常ボタン回数と同時に消費する。(通常ボタン回数1回の時、先にベントボタンを使うと、通常ボタンは使えなくなる。)",
-    "・自投票でモードに入り、次に誰かへ投票することでその会議を即中断できる(追放は起こらずスキップ扱い)。",
-    "モードに入っていない時の投票は普通の投票になる。"
-  ],
-  "SillySheriffInfoLong": "普通のシェリフとはちょっと違うバカなシェリフ。正しく陣営を認識できない時、人外に向かって自爆したりクルーをキルする時がある",
-  "SympathizerInfoLong": [
-    "共鳴者は必ず2人でしか設定できない。",
-    "設定タスク数まで完了させると自身にしか見えない◎がつく。2人ともタスクが互いに設定数を超えた時、相手にも◎が付きもう1人の共鳴者が誰か分かる。"
-  ],
   "BlinderInfoLong": [
     "独立した視野を持つクルー。",
     "キルしてきた人の視野をブラインダー自身の視野と同じにさせる。キルした人は元設定に関わらず停電の影響を受けるようになる。"
@@ -534,25 +389,14 @@
   ],
   "PsychicInfoLong": "死亡した人をベントで選択して役職を確認することができる。",
   "NimrodInfoLong": "自身が追放された時、再びニムロッド投票用の会議が開かれる。ここでは追放されたらニムロッド以外は議論するべからず。1人を投票で選択して道連れ処刑することができる。",
-  "DetectorInfoLong": "設定タスク量を完了すると、死体が生まれた際にキルフラッシュが見えると共に死体の場所への矢印が表示されるようになる。",
-  "LoyalDoggyInfoLong": [
-    "一番初めの会議で1人好きな人に投票して、ご主人として指名する。(票は表示されない。自分かスキップに投票すると、ランダムな人がご主人になる)",
-    "その人の場所を嗅覚により探知できる。ご主人が死亡すると矢印が赤くなり、次の会議の後に消える。設定により、ご主人の死亡後はタスクが無くなる。"
-  ],
   "RabbitInfoLong": [
     "設定タスク完了すると、タスクを1つ完了させる毎にその時のランダムな1インポスターがどの方向にいるかが矢印で5秒間表示される。",
     "タスク全完了後もカウントされないタスクが発生し、完了するごとに能力を使用できる。"
   ],
-  "VentManagerInfoLong": "ベントを掃除しよう。ただそれだけ。",
   "NiceGuesserInfoLong": [
     "会議中に他のプレイヤーの役職を当てる事でそのプレイヤーを死亡(死因:射殺)させることができる。",
     "なお役職の推測をミスした場合、自身が死亡(死因:誤爆)する。",
     "推測できるのは決めた回数まで (最初は 1 回)。"
-  ],
-  "ElderInfoLong": [
-    "タスクを完了するまで一度だけキルを防ぐことができる。タスクが全て完了する前に自身が死亡すると、クルー陣営全員の役職が通常クルーメイトに変更される。",
-    "自身のタスクを全て完了してからキルされると、キルした人に反撃し道連れに出来る。",
-    "設定により、老衰により寿命で唐突に死亡する。"
   ],
 
   // ==== ニュートラル役職 ====
@@ -570,21 +414,12 @@
   "Opportunist": "オポチュニスト",
   "Egoist": "エゴイスト",
   "Jackal": "ジャッカル",
-  "JClient": "クライアント",
   "JSidekick": "サイドキック",
-  "AntiComplete": "アンチコンプリート",
   "Workaholic": "ワーカホリック",
   "DarkHide": "ダークハイド",
-  "LoveCutter": "ラブカッター",
-  "PlatonicLover": "純愛者",
   "Lawyer": "弁護士",
   "Pursuer": "追跡者",
-  "Totocalcio": "トトカルチョ",
   "God": "神",
-  "Ogre": "鬼",
-  "Pirate": "海賊",
-  "Gang": "一味",
-  "ChainShifter": "チェインシフター",
 
   "ArsonistInfo": "燃やせ",
   "JesterInfo": "追放されよう",
@@ -601,21 +436,12 @@
   "ExecutionerInfo": "ターゲットを追放させよう",
   "EgoistInfo": "インポスター勝利を独占しよう",
   "JackalInfo": "すべてを殺せ",
-  "JClientInfo": "タスクを済ませ、ジャッカルの援助をしよう",
   "JSidekickInfo": "ジャッカルの相棒",
-  "AntiCompleteInfo": "仕事出来るやつが嫌いだ",
   "WorkaholicInfo": "仕事してないと生きてられない",
   "DarkHideInfo": "キルして停電を起こそう",
-  "LoveCutterInfo": "誰か私をキルしてほしいの",
-  "PlatonicLoverInfo": "出会った恋人と共に勝ち抜くのだ",
   "LawyerInfo": "依頼人の為に私、動きます",
   "PursuerInfo": "依頼人いなくなっちゃった",
-  "TotocalcioInfo": "私の勝利は貴方に任せる",
   "GodInfo": "あなたは神だ",
-  "OgreInfo": "金棒を持たせたな？",
-  "PirateInfo": "海賊団船長とはこの私だ",
-  "GangInfo": "一味として船長を勝たせるんだ",
-  "ChainShifterInfo": "あなたは負けよっ！",
 
   "ArsonistInfoLong": [
     "キルボタンを使おうとすると、ターゲットに油を塗れる。塗り終わるまで、決めた秒数 (最初は 3 秒) は近くにいないと取り消される。",
@@ -664,15 +490,6 @@
     "・自身生存時にインポスター(設定:+斬れる第三陣営)を1人以上斬ってクルー陣営が勝利(タスク勝利除く)した時",
     "上書きして単独勝利となる。"
   ],
-  "LoveCutterInfoLong": [
-    "ラブカッターがキルされた時、キルをガードしてカウントする。設定回数誰かにキルされたら単独勝利。",
-    "ベントを使える。"
-  ],
-  "PlatonicLoverInfoLong": [
-    "誰かに向かってキルボタンを押すことで、その人とラバーズになることが出来る。(設定時、ラバーズと同時に入れることは出来ない。)",
-    "設定したターンまでに相手を決めないと死亡する。片方が死ぬと、もう片方も後を追って死ぬ。",
-    "2人とも生き残って試合が終わると (クルーのタスク勝利を除く)、ラバーズとして勝利する (設定で追加勝利にもできる)。"
-  ],
   "LawyerInfoLong": [
     "弁護士は、依頼人となるインポスターorキル可能な第3陣営を擁護する。",
     "依頼人が死亡すると弁護士は役職が変更されて「追跡者(自身が生存していれば追加勝利 + 設定回数キルを防ぐ)」 になる。弁護士、追跡者共にタスクはもたない。",
@@ -686,44 +503,10 @@
     "依頼人が死亡したので弁護士は追跡者になった。",
     "自身がゲーム終了時に生存していれば追加で勝利となる。また、設定回数分キルを防ぐことが可能。"
   ],
-  "TotocalcioInfoLong": [
-    "キルボタンを使用して、誰かに「賭ける」ことが可能。自身が生存していて、賭けた対象プレイヤーが勝利すると、自身も追加で勝利できる。",
-    "「賭ける」先は設定により途中で変更することも可能。ただし生存人数が減るごとに「賭ける」待ち時間が長くなる。"
-  ],
   "GodInfoLong": [
     "全員の役職がわかります。",
     "タスクを終わらせて最後まで生き残ると、勝利を奪い取ります (設定でタスクの条件を外せます)。",
     "神はすべてのサボタージュが直せません。"
-  ],
-  "OgreInfoLong": [
-    "ゲーム決着時に、インポスターが1人以上残った状態で自身が生存していると追加で勝利する。",
-    "キルボタンを持ちキルできるが、キル成功確率はキルに成功する毎に下がる。",
-    "インポスターからキルされそうになった時、設定確率でキルガードする。インポスター以外からのキルの場合、設定確率でキルガードし、はね返してキルする。"
-  ],
-  "PirateInfoLong": [
-    "はじめに誰かキルする (初期設定では、インポスターは一味にできずキルにならない)。そのキルされた人は死亡するが、海賊の一味となり勝利条件が「海賊の勝利」に変化する。",
-    "設定したターンまでに一味を作らないと死亡する。",
-    "一味はタスクを持ち、一味のタスク完了度により海賊の能力が拡大する。",
-    "インポスターの全滅かつ、生きている海賊の数がクルーと同数または上回ると単独で勝利する。",
-    "[一味のタスクによる海賊の能力]",
-    "25%完了：ベント使用可能",
-    "50%完了：キル可能",
-    "75%完了：バフ属性の付与",
-    "100%完了：インポスターが誰か分かる"
-  ],
-  "GangInfoLong": [
-    "海賊の勝利を目指そう。一味のタスク完了度により海賊の能力が拡大する。",
-    "[タスク]",
-    "25%完了：ベント使用可能",
-    "50%完了：キル可能",
-    "75%完了：バフ属性の付与",
-    "100%完了：インポスターが誰か分かる"
-  ],
-  "ChainShifterInfoLong": [
-    "チェインシフターでゲームを終了すると負けになる役職。",
-    "チェインシフターは他のクルーの近くにしばらくいることで相手に移すことができる (役職が変わるのは次の会議の後)。",
-    "チェインシフターを移した後に変化した役職で勝利できる。",
-    "初期設定では、自分をキルした人にも移る。"
   ],
 
   // ==== Unit-Role ====
@@ -732,37 +515,6 @@
   // ==== Name ====
 
   "Head.LimitedTimeRoleH": "期間限定役職",
-  "JackOLantern": "ジャック・オー・ランタン",
-  "Jack": "ジャック",
-  "jO": "オー(マッド)",
-  "Lantern": "ランタン",
-  "JackOLanternInfo": "ハッピー・ハロウィン！",
-  "JackInfo": "役職を奪い、復活させるな",
-  "jOInfo": "役職を検知し、ジャックに送信せよ",
-  "LanternInfo": "死者から役職を受け取れ",
-  "JackOLanternInfoLong": [
-    "ハロウィンの時期 (11月1日〜8日) だけ出る、3人に割り当てられる役職。",
-    "",
-    "ジャック[インポスター陣営]",
-    "ダブルクリックを使い分ける。シングルクリックで能力キルを起こし、キルすると同時に対象がクルー陣営なら役職を素のクルーにする(回数制限有り)。ダブルクリックでは通常キル。",
-    "オーから他人の役職情報を受け取った時、リアクターフラッシュによる通知が来る。",
-    "",
-    "オー(マッド)[インポスター陣営]",
-    "クルーだがインポスターの味方をする。オーはジャックを含めたインポスターと内通している状態で開始する。インポスターにキルされることがない。",
-    "キルボタンを使用すると、対象の役職を知ることが出来る(キル無し、無制限)。シェイプボタンで既に役職を知っている中から対象を選択すると、ジャックに対象の人の役職を知らせることが出来る(変身無し、回数制限有り)。",
-    "",
-    "ランタン[クルー陣営]",
-    "自身の停電視界が緩和される。また、オーへのランタン役職透けが起こらない。タスク全完了時、死亡しているクルー陣営からランダムな役職を受け取ることが出来る。その後ランタンの能力は失う。"
-  ],
-  "JackInfoLong": [
-    "ダブルクリックを使い分ける。シングルクリックで能力キルを起こし、キルすると同時に対象がクルー陣営なら役職を素のクルーにする(回数制限有り)。ダブルクリックでは通常キル。",
-    "オーから他人の役職情報を受け取った時、リアクターフラッシュによる通知が来る。"
-  ],
-  "jOInfoLong": [
-    "クルーだがインポスターの味方をする。オーはジャックを含めたインポスターと内通している状態で開始する。インポスターにキルされることがない。",
-    "キルボタンを使用すると、対象の役職を知ることが出来る(キル無し、無制限)。シェイプボタンで既に役職を知っている中から対象を選択すると、ジャックに対象の人の役職を知らせることが出来る(変身無し、回数制限有り)。"
-  ],
-  "LanternInfoLong": "自身の停電視界が緩和される。また、オーへのランタン役職透けが起こらない。タスク全完了時、死亡しているクルー陣営からランダムな役職を受け取ることが出来る。その後ランタンの能力は失う。",
 
   // ==== Info ====
 
@@ -804,16 +556,12 @@
   "Clumsy": "クラムシー",
   "Revenger": "リベンジャー",
   "Management": "マネジメント",
-  "Sending": "センディング",
   "InfoPoor": "インフォプアー",
   "TieBreaker": "タイブレーカー",
   "NonReport": "ノンレポート",
   "Loyalty": "ロイヤルティ",
   "PlusVote": "プラスボート",
   "Guarding": "ガーディング",
-  "AddBait": "ベイティング",
-  "Refusing": "リフュージング",
-  "Revealer": "リヴェラー",
 
   "AddWatchInfo1": "他人の投票先が分かる",
   "AddLightInfo1": "視野が広くなる (詳細設定あり)",
@@ -854,16 +602,12 @@
   "ClumsyInfo": "ごめんなさい、私不器用なの",
   "RevengerInfo": "私を追放するなんて考えられない",
   "ManagementInfo": "タスクの数を見張ろう",
-  "SendingInfo": "あなたの最期を見送ってあげる",
   "InfoPoorInfo": "私機械に弱くて、、",
   "TieBreakerInfo": "私の一票があなたの命運を分ける",
   "NonReportInfo": "メガホン壊れたから、、ごめんね",
   "LoyaltyInfo": "あの人のためなら、私は喜んで...",
   "PlusVoteInfo": "一票増えるだけでこんなに強くなるんだ",
   "GuardingInfo": "鉄壁のディフェンスとはこのこと",
-  "AddBaitInfo": "敵を罠にはめよう",
-  "RefusingInfo": "イヤだ！船にまだ残るんだ！",
-  "RevealerInfo": "これだけは伝えて私は去る",
 
   "LastImpostorInfoLong": [
     "最後のインポスターに付与される属性。",
@@ -892,24 +636,17 @@
   "ClumsyInfoLong": "停電と通信妨害を直すことが出来ない。",
   "RevengerInfoLong": "自身が追放された際、ランダムな1人を道連れにする。",
   "ManagementInfoLong": "全員の合計タスク完了数が分かる(役職名横()にて)。",
-  "SendingInfoLong": "追放した人がインポスターかそうでないかがわかる。",
   "InfoPoorInfoLong": "アドミン・カメラ・ドアログ・バイタルが使用できない",
   "TieBreakerInfoLong": "もし同数投票があった時、タイブレーカーがそのどれかに入れていた方が優先されて同数投票を壊す。",
   "NonReportInfoLong": "死体通報ができない。",
   "LoyaltyInfoLong": "同陣営の親が分かる(マッドメイト→インポスター)",
   "PlusVoteInfoLong": "会議の投票時、同じ人の所に票数を1増やして投票できる。",
   "GuardingInfoLong": "設定した回数だけキルを防ぐことが出来る。賭けや油塗りのような、キルではない能力は防げない。自分が守られた時のバリアは、自分には見えない。",
-  "AddBaitInfoLong": "キルされた時に、自身をキルした人にセルフレポートさせる。",
-  "RefusingInfoLong": "追放されそうになった時、一度追放を拒んで船に居続ける。",
-  "RevealerInfoLong": "自身が追放された時、自身の役職を公開する。",
 
   // ==== 役職ペア属性 ====
   "Archenemy": "宿敵",
   "ArchenemyInfo": "え、私に戦いを挑むのですか？",
   "ArchenemyInfoLong": "決闘者に闘いを申し込まれた。決闘者が誰か表示され、宿敵の勝利条件は「勝利判定時に自身が生存、且つ決闘者が死亡で追加勝利」となる。",
-  "ChainShifterAddon": "チェインシフター",
-  "ChainShifterAddonInfo": "ㅤ",
-  "ChainShifterAddonInfoLong": "ㅤ",
 
   // ==== GM ====
   "EnableGM": "ホストは参加せず見守る (ゲームマスター)",
@@ -1889,7 +1626,6 @@
   "GuesserMultipleInMeeting": "1 回の会議で何度も撃てる",
   "GuesserHideMisfire": "外して死んだことを、ほかの人に隠す",
   "GuesserGuessAfterVote": "投票した後でも撃てる",
-  "MadGuesserAlwaysSuicide": "いつも撃ち間違いになる (必ず自分が死ぬ)",
 
   // ==== インポスター ====
   "BountyTargetChangeTime": "ターゲット変更時間",
@@ -1942,49 +1678,13 @@
   "EvilHackerCanSeeMurderRoom": "キルの発生場所がわかる",
 
   "MafiaCanKillImpostorCount": "キル可能になるインポスター残数",
-  "AntiAdminerCanCheckCamera": "カメラの人も検知できる",
-  "CursedWolfGuardSpellTimes": "キルを防いで呪殺する回数",
-  "CursedWolfGuardSpellMotion": "呪いキルする時のモーション",
-  "MotionKill": "自身がキルする",
-  "MotionSuicide": "相手が自爆する",
   "AmbitionerKillCoolDecreaseRate": "キルの待ち時間が減る割合",
-  "ScavengerIgnoreBait": "ベイトキル時の強制レポートを無視する",
-  "ScavengerEraseBody": "死体そのものを消す",
-  "ScavengerDissolveBody": "キルの直後に死体を溶かして消す",
-  "ScavengerIsEatUpKillLimit": "能力キルの使用制限(ダブルクリックモード)",
-  "ScavengerLimitMaxCount": "能力キルの最大回数",
-  "TelepathistersCanSeeKillFlash": "シスターがキルした時、フラッシュが見える",
-  "TelepathistersCanSeeLastRoomInMeeting": "会議中、シスターの最終位置を表示する",
-  "TelepathistersOptionVentCount": "ベントの使える回数(シスターズ共有)",
-  "EvilDivinerDivinationMaxCount": "占える回数",
   "ShapeKillerCanDeadReport": "死者での偽装通報ができる",
-  "StrayWolfKillByImpostor": "仲間をキルしあえる",
   "StrayWolfKillMode.Always": "常時",
   "StrayWolfKillMode.AfterCheck": "視認後",
   "StrayWolfKillMode.None": "なし",
-  "EvilFireIgnitionMaxCount": "発火する最大回数",
-  "EvilFireFalseIgnition": "発火時に巻き込みがない時は回数が減らない",
-  "EvilFireIsCanBombTarget": "全員視点で爆死したプレイヤーが分かる",
-  "EscalationerSpeedUpRate": "キル毎の速度上昇(+)",
-  "EscalationerKillCoolDecrease": "キルのたびに減るキルの待ち時間(-)",
-  "EscalationerSpeedAndCoolReset": "会議のたびに、速さとキルの待ち時間を元に戻す",
-  "BestieWolfKillCooldownSeveral": "インポスターが 2 人以上の時のキルの待ち時間",
-  "BestieWolfKillCooldownSingle": "インポスターが 1 人の時のキルの待ち時間",
-  "BestieWolfGrantMethod": "得する属性の付け方",
-  "GrantRandom": "①～⑤ランダム",
-  "GrantOrder": "①→②...→⑤",
-  "BestieWolfBuffAddonAssignTarget1": "付ける属性①",
-  "BestieWolfBuffAddonAssignTarget2": "付ける属性②",
-  "BestieWolfBuffAddonAssignTarget3": "付ける属性③",
-  "BestieWolfBuffAddonAssignTarget4": "付ける属性④",
-  "BestieWolfBuffAddonAssignTarget5": "付ける属性⑤",
   "SelfBomberBombRadius": "自爆の爆発半径",
   "SelfBomberBombCooldown": "自爆の待ち時間",
-  "ChargerFirstKillCooldown": "1 人目をキルできるまでの時間",
-  "GrudgeChargerChargeKillCooldown": "次にチャージ (キルボタン) できるまでの時間",
-  "GrudgeChargerOneGaugeChargeCount": "一ゲージが溜まるチャージ数",
-  "GrudgeChargerOneGaugeAddKillCount": "1 ゲージで増えるキルの回数",
-  "GrudgeChargerKillCountAtStartGame": "試合の始めにキルできる回数",
   "ChaserChaseCooldown": "次にチェイスできるまでの時間",
   "ChaserChaseMaxCount": "チェイスの最大回数",
   "ChaserReturnPosition": "チェイス後、元の位置に戻る",
@@ -1995,7 +1695,6 @@
   "CharismaStarCanAllPlayerGather": "全員を一気に集合できる",
   "EvilHackerAdminCooldown": "アドミンへ飛べるまでの待ち時間",
   "EvilHackerMeetingAdmin": "会議の始めに直前のアドミン情報が届く",
-  "TelekineticChangeDeathReason": "死因が念殺になる",
 
   // ==== マッドメイト ====
   "CanMakeMadmateCount": "サイドキックマッドメイト",
@@ -2004,9 +1703,6 @@
   "MadSnitchTaskTrigger": "効果が出るタスクの数",
   "MadGuardianCanSeeWhoTriedToKill": "自身の殺害未遂者を知ることができる",
   "MadJesterTaskCompWin": "タスク全完了かつ追放で勝利する",
-  "MadConnectorKnowImpostorsTasks": "インポスターを認識できるタスク数 (0で無効)",
-  "MadConnectorKnowImpostorRoleTasks": "インポスターの役職が見えるようになるタスクの数 (0 で見えない)",
-  "MadConnectorKnowDeadBodyArrowTasks": "死体への矢印が表示されるタスク数 (0で無効)",
 
   "MadmateCanFixLightsOut": "停電を直せる",
   "MadmateCanFixComms": "通信妨害を直せる",
@@ -2057,20 +1753,13 @@
   "TimeManagerIncreaseMeetingTime": "伸びる会議時間",
   "TimeManagerLimitMeetingTime": "会議時間の伸びる限界",
   "BaitWaitTime": "ベイトキルから通報までの時間",
-  "SillySheriffProbability": "正しく認識してキルできない確率",
-  "SillySheriffKillMotion": "キルする時のモーション",
-  "MotionNone": "動かずにキルする",
   "SillySheriffSuicideMotion": "自爆する時のモーション",
   "MotionKilled": "相手がキルする",
   "HunterKnowTargetIsImpostor": "キルした時、敵陣営かどうか分かる",
   "HunterKnowTargetMadIsImpostor": "マッドメイトはインポスター判定で表示する",
   "BakeryChangeChances": "ニュートラルに変化する確率",
   "ExpressSpeed": "スピード",
-  "TaskmanagerSeeNowtask": "会議時以外でもタスク数が見える",
-  "ChairmanIgnoreSkip": "強制スキップを無効化する",
-  "RainbowDontSeeTaskTurn": "タスクターン中、ほかの人の画面から役職名が表示されない",
   "BlinderVision": "ブラインダーの視野",
-  "SympaCheckedTasks": "相方が確認できるタスク数",
   "FortuneTellerNumOfForecast": "占うことができる回数",
   "FortuneTellerCanForecastNoDeadBody": "死体が無くても占いができる",
   "FortuneTellerConfirmCamp": "役職でなく陣営確認にする",
@@ -2089,15 +1778,8 @@
     "(残り {2} 回)"
   ],
   "CmdHelp.psy": "霊媒師: 会議中に死んだ人の役職を見る",
-  "LoyalDoggyMasterSeeMasterMark": "ご主人は自身がご主人だと分かる",
-  "LoyalDoggyIgnoreTaskAfterDeadMaster": "ご主人死亡後はタスクが無くなる",
-  "LoyalDoggyIsInfoPoor": "ご主人死亡後、アドミン・カメラなどの装置が使えない",
-  "LoyalDoggyIsClumsy": "ご主人死亡後、停電・通信妨害が直せない",
   "RabbitRedistributionLongTasks": "再配布されるロングタスク数",
   "RabbitRedistributionShortTasks": "再配布されるショートタスク数",
-  "ElderDiaInLife": "寿命で死亡する",
-  "ElderLifetime": "寿命までの秒数",
-  "ElderTimeMoveMeeting": "会議中も寿命までの時間をカウントする",
 
   "Head.LimitedTimeRole": "期間限定役職 12/19～12/25",
   "poTask": "能力開花するタスク数",
@@ -2118,60 +1800,22 @@
   "ExecutionerChangeRolesAfterTargetKilled": "ターゲットがキルされた後に変化する役職",
   "ArsonistDouseTime": "塗り時間",
   "CanTerroristSuicideWin": "テロリストの自殺勝ち",
-  "AntiCompGuardCount": "キルガード回数",
-  "AntiCompKnowOption": "タスク完了でのオプション",
-  "AntiCompKnowNotask": "タスクを持たない人がわかる",
-  "AntiCompKnowCompTask": "タスクターン中、タスクを完了させた人がわかる",
-  "AntiCompAddGuardCount": "キルガード回数追加(+)",
   "WorkaholicSeen": "誰がワーカホリックか、全員に分かる",
   "WorkaholicTaskSeen": "ワーカホリックのタスクの数が、全員に見える",
   "WorkaholicCannotWinAtDeath": "死亡した時勝利できない",
   "DarkHideCanCountNeutralKiller": "キルできる第三陣営もカウントする",
-  "LoveCutterVictoryCutCount": "勝利条件のキルされる回数",
-  "LoveCutterKnowKiller": "タスク完了でキル役職がわかる",
-  "TotocalcioBetChangeCount": "「賭ける」の変更できる回数",
-  "TotocalcioInitialCoolDown": "最初に「賭ける」までの待ち時間",
-  "TotocalcioFinalCoolDown": "最後のほうの「賭ける」の待ち時間",
   "JackalCanSeeNameMushroomMixup": "キノコカオス中に名前が見える",
   "JackalCanCreateSidekick": "サイドキックを作れる",
-  "JClientCanVent": "クライアントがベントを使える",
   "JClientImpostorVision": "クライアントがインポスター視界を持つ",
-  "JClientVentCooldown": "クライアントのベントの待ち時間",
-  "JClientVentMaxTime": "クライアントのベント内での最大時間",
-  "JClientHasImpostorVision": "クライアントがインポスター視界を持つ",
-  "JClientCanAlsoBeExposedToJackal": "ジャッカルから、クライアントが仲間だと分かる",
-  "JClientAfterJackalDead": "クライアントのジャッカル死亡後モード",
   "JClientAfterJackalDeadMode.None": "なし",
   "JClientAfterJackalDeadMode.Following": "後追い",
   "JClientAfterJackalDeadMode.Survival": "生き残り(3人以下)",
   "LawyerTargetKnows": "依頼人は弁護されている事がわかる",
   "LawyerKnowTargetRole": "弁護士は依頼人の役職が分かる",
   "PursuerGuardNum": "追跡者のキルガード回数",
-  "PlatonicLoverLimitTurn": "一目惚れしないといけないターン数",
   "GodTaskCompleteToWin": "タスクを終わらせないと勝利できない",
   "GodViewVoteFor": "投票先が見える",
-  "FoxSpiritTaskCount": "ベント掃除のタスク数",
-  "OgreKillSuccessRate": "キル成功確率が減少する割合(×)",
-  "OgreKilledGuardRate": "キルされる時にガードする確率",
-  "PirateLimitTurn": "一味を作成しないといけないターン数",
-  "PirateImpostorCanBeGang": "インポスターが一味になれる",
-  "PirateMadmateCanBeGang": "マッドメイトが一味になれる",
-  "PirateNeutralCanBeGang": "ニュートラルが一味になれる",
-  "PirateBuffAddonAssignTarget": "一味がタスクを 75% 終えたら付く得する属性",
-  "ChainShifterShiftTime": "シフトする時間",
-  "ChainShifterShiftDistance": "シフトする距離",
-  "ChainShifterShiftInactiveTime": "シフト無効時間",
-  "ChainShifterShiftedRole": "シフト後に変化する役職",
-  "ChainShifterShiftWhenKilled": "キルで強制シフトする",
   "Random": "ランダム",
-  "JackKillCooldown": "%jack%のキルの待ち時間",
-  "JackRoleRemoveKillCount": "%jack%の役職削除キル回数",
-  "jORoleDetectCooldown": "%jo%の役職検知の待ち時間",
-  "jOCanDetectNeutral": "%jo%はニュートラルを検知できる",
-  "jOSendRoleCount": "%jo%のジャックへの役職送信回数",
-  "jOCanVent": "%jo%がベントを使える",
-  "LanternVisionDuringFixLight": "%lantern%の停電時の視界倍率",
-  "LanternRoleReceivedExcludeNormalCrewmate": "%lantern%の受け取る役職は通常クルーを除く",
 
   // ==== Unit ====
 
@@ -3234,10 +2878,6 @@
   "VampireBiteButtonText": "噛む",
   "ArsonistDouseButtonText": "塗る",
   "PuppeteerOperateButtonText": "操る",
-  "PlatonicLoverButtonText": "一目惚れ",
-  "TotocalcioButtonText": "賭ける",
-  "TotocalcioBetNotice": "{0} に賭けた。あと {1} 回変えられる (変えると前の賭けは取り消し)",
-  "TotocalcioBetFinalNotice": "{0} に賭けた。もう変えられない",
   "BountyHunterChangeButtonText": "変更",
   "EvilTrackerChangeButtonText": "追跡",
   "ChangeButtonText": "ターゲット設定",
@@ -3251,21 +2891,11 @@
   "PenguinKillButtonText": "拉致",
   "PenguinTimerText": "残り時間",
   "SelfBomberExplosionButtonText": "爆破",
-  "GrudgeChargerCharge": "チャージ",
-  "ChargerKill": "キル",
   "ChaserChase": "チェイス",
-  "MadConnecterConnect": "内通",
   "CharismaStarGatherButtonText": "集合",
-  "jODetect": "検知",
 
   "killer": "キラー",
-  "AntiAdminerAD": "アドミン注意！",
-  "AntiAdminerVI": "バイタル注意！",
-  "AntiAdminerDL": "ドアログ注意！",
-  "AntiAdminerCA": "カメラ注意！",
   "isImpostor": "{0}はインポスターだった",
-  "isNotImpostor": "{0}はインポスターではなかった",
-  "RainbowColor": "レインボー",
   "SelectPlayerTag": "現在選択中のプレイヤー：",
   "SelectPlayerTagMini": "選択中：",
   "SelectPlayerTagBefore": "ベントでプレイヤーを選択できます。",
@@ -3278,11 +2908,8 @@
   "nameChangeMode.Crew": "クルー",
   "nameChangeMode.Color": "色名",
   "ExtendedChat": "拡張チャット",
-  "SelectMaster": "ご主人を選べ",
   "DoCounsel": "自投票→カウンセル",
-  "AbilityVote": "自投票→能力発動",
   "DictatorVote": "自投票→独裁",
-  "ChairmanVote": "自投票→強制SKIP",
   "ForecastVote": "自投票→占う",
 
   "VoiceReaderMode": "チャットを声で読み上げる",
@@ -13125,18 +12752,9 @@
     "インポスターが残っておらず、生き残っているジャッカル陣営の人数が、残りの人数の半分以上になるとジャッカルが勝利する。",
     "サイドキックを作れる設定が ON の時は、キルボタンが光っている状態でファントムボタンを押すと、一番近くにいる人をジャッカルドールにできる。"
   ],
-  "JClientInfoLong": [
-    "クルーだがジャッカルの味方をする。",
-    "ジャッカルと互いに認識できないが、タスクを全て完了させるとジャッカルを認識できるようになる。"
-  ],
   "JSidekickInfoLong": [
     "ジャッカルの相棒として行動する。",
     "ジャッカルが死ぬと、ジャッカルに代わってキルができるようになる。"
-  ],
-  "AntiCompleteInfoLong": [
-    "会議中、全体で1回のみ自投票でモードに入り、次の投票で好きな人を選択出来る。その人がタスクを既に完了させていたら単独勝利。タスクがない人、タスクが終わってない人を選ぶと死亡し敗北。",
-    "アンチコンプが誰か選択した時、会議は強制終了する。",
-    "設定した回数 (初期設定は2回) キルを防ぐ。"
   ],
   "Resulter.Ready": "発動準備完了",
   "MarioInfoLong": [

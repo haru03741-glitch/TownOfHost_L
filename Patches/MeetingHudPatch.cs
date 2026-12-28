@@ -175,10 +175,7 @@ public static partial class MeetingHudPatch
                 TargetDeadArrow.OnStartMeeting();
                 AddonRules.Fire("meeting", null);
 
-                Sending.OnStartMeeting();
                 Modules.ExileScreenText.ClearReserved();
-
-                Revealer.OnStartMeeting();
             }
             catch (System.Exception ex) { Logger.Exception(ex, "MeetingHud.Start.Prefix"); }
         }

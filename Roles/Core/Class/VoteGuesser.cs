@@ -371,7 +371,6 @@ public abstract class VoteGuesser : RoleBase
     {
         switch (role)
         {
-            case CustomRoles.ChainShifter: return ChainShifter.AdditionalRoles;
             case CustomRoles.Jackal: return Jackal.AdditionalRoles;
             case CustomRoles.Executioner: return Executioner.AdditionalRoles;
             case CustomRoles.Lawyer: return Lawyer.AdditionalRoles;

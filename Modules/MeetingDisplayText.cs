@@ -45,7 +45,6 @@ public static class MeetingDisplayText
             text = text?.Trim('\r', '\n');
             if (!string.IsNullOrEmpty(text)) lines.Add(text);
         }
-        Add(EvilIgnition.AddMeetingDisplay().Item1);
         Add(Revenge());
         if (Hamo) Add($"<color=#999900>{GetString("MDisplay.GuessInfo")}</color>");
         return lines;
@@ -59,7 +58,6 @@ public static class MeetingDisplayText
             return $"{Mark(StringHelper.CodeColor(banner.color))}{GetString(banner.info).Color(StringHelper.CodeColor(banner.color))}";
         var dead = ReportDeadBodyPatch.ReportTarget;
         var nimrod = Nimrod.AddMeetingDisplay().Item1;
-        if (nimrod == "") nimrod = MadNimrod.AddMeetingDisplay().Item1;
         if (nimrod != "") return $"{Mark(Utils.GetRoleColor(CustomRoles.Nimrod))}{nimrod.Trim().Color(Utils.GetRoleColor(CustomRoles.Nimrod))}";
         string body;
         if (dead == null) body = GetString("MDisplay.Button");

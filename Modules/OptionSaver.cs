@@ -212,7 +212,6 @@ public static class OptionSaver
         {
             AdoptGroup("ヴァンパイアの遅くなり始める時間", ("Vampire/VampireKillDelay", 9), ("Vampire/VampireSpeedDown/VampireSpeedDownCount", 10));
             AdoptGroup("ライターの最大視界", ("Lighter/LighterMaxVision", 10));
-            AdoptGroup("バカシェリフの誤認の確率", ("SillySheriff/SillySheriffProbability", 0));
         }
         if (from < 3)
             foreach (var head in OptionItem.AllOptions)

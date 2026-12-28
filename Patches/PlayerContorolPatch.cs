@@ -1033,9 +1033,8 @@ class PlayerControlSetRolePatch
         if (isGhostConversion)
         {
             var ghostRoles = new Dictionary<PlayerControl, RoleTypes>();
-            bool becomesGang = Pirate.TargetSetGhostAndTask(target);
             foreach (var seer in Main.AllPlayerControls)
-                ghostRoles[seer] = becomesGang ? RoleTypes.CrewmateGhost : RoleView.Ghost(target, seer);
+                ghostRoles[seer] = RoleView.Ghost(target, seer);
             if (ghostRoles.All(kvp => kvp.Value == RoleTypes.CrewmateGhost))
             {
                 roleType = RoleTypes.CrewmateGhost;

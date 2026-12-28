@@ -21,7 +21,6 @@ public static class PlayerTraits
         => pc.Is(CustomRoles.SKMadmate) ||
            (role is SchrodingerCat schrodingerCat && schrodingerCat.AmMadmate);
 
-    public static bool LearnsExiledTeam(PlayerControl pc) => Has(pc, RoleFlags.LearnsExiledTeam);
     public static bool CannotReport(PlayerControl reporter, PlayerControl target)
         => Has(reporter, RoleFlags.CannotReport) && AddOnValues.NoReportMode(reporter) != AddOnValues.NoReport.Button && !Has(target, RoleFlags.ReportableByAll);
     public static bool CannotPressButton(PlayerControl pc)

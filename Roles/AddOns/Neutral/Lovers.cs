@@ -56,7 +56,7 @@ public static class Lovers
     }
     public static bool IsEnable => playersList.Count > 0;
 
-    private static bool WinsAdditionally => LoversAddWin.GetBool() || (CustomRoles.PlatonicLover.IsPresent() && PlatonicLover.AddWin);
+    private static bool WinsAdditionally => LoversAddWin.GetBool();
     private static bool CheckSoloWin(WinnerResolver.Context ctx, PlayerControl pc)
         => pc.IsAlive() && playersList.Count > 0 && playersList.TrueForAll(p => p.IsAlive())
            && ctx.Reason != GameOverReason.CrewmatesByTask && !WinsAdditionally;

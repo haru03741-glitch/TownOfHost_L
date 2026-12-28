@@ -44,22 +44,19 @@ public static class ExileScreenText
     public static void OnExiled(PlayerControl pc, bool showOnExileScreen)
     {
         if (pc == null) return;
-        bool revealer = pc.Is(CustomRoles.Revealer);
-        if (revealer) Revealer.OnExiled(pc);
         string reserved = reservedId == pc.PlayerId ? reservedText : null;
         reservedId = byte.MaxValue;
         reservedText = null;
         var mode = (Mode)Options.ExileScreenMode.GetValue();
-        if (revealer) mode = Mode.Role;
         if (!showOnExileScreen)
         {
-            Utils.SendMessage(reserved ?? Build(pc, mode == Mode.Off ? Mode.Name : mode, revealer).Replace(HideRest, ""));
+            Utils.SendMessage(reserved ?? Build(pc, mode == Mode.Off ? Mode.Name : mode).Replace(HideRest, ""));
             return;
         }
 
         if (reserved == null && mode == Mode.Off) return;
 
-        string text = reserved != null ? reserved + HideRest : Build(pc, mode, revealer);
+        string text = reserved != null ? reserved + HideRest : Build(pc, mode);
         int bytes = Encoding.UTF8.GetByteCount(text);
         if (bytes > MaxBytes)
         {
@@ -90,7 +87,7 @@ public static class ExileScreenText
         }, 8f, "ExileScreenText");
     }
 
-    private static string Build(PlayerControl pc, Mode mode, bool revealer)
+    private static string Build(PlayerControl pc, Mode mode)
     {
         var role = pc.GetCustomRole();
         string realName = pc.GetRealName(true);
@@ -105,7 +102,6 @@ public static class ExileScreenText
                 break;
             case Mode.Role:
                 string roleText = Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
-                if (revealer) roleText = Utils.ColorString(Utils.GetRoleColor(CustomRoles.Revealer), "[" + Utils.GetRoleName(CustomRoles.Revealer) + "]") + roleText;
                 sb.Append(string.Format(Translator.GetString("ExileText.Was"), name, roleText));
                 break;
             default:

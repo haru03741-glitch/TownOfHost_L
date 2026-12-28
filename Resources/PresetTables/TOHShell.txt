@@ -1252,11 +1252,11 @@
 33413	33400	B	1		NiceGuesser/CanGuessNakama
 33414	33400	B	0		NiceGuesser/CanWhiteCrew
 900001	33400	B	0		NiceGuesser/WarnNoSaru
-38000		I	0	0,100,10	Nekomata	R=	ナイス猫又
-38001	38000	I	0	1,15,1	Nekomata/Maximum
-38010	38000	B	0		Nekomata/RevengerOwnTargets/NiceNekomataImpostorsGetRevenged
-38020	38000	B	0		Nekomata/RevengerOwnTargets/NiceNekomataMadmatesGetRevenged
-38030	38000	B	0		Nekomata/RevengerOwnTargets/NiceNekomataNeutralsGetRevenged
+38000		I	0	0,100,10	NiceNekomata	R=	ナイス猫又
+38001	38000	I	0	1,15,1	NiceNekomata/Maximum
+38010	38000	B	0		NiceNekomata/NiceNekomataImpostorsGetRevenged
+38020	38000	B	0		NiceNekomata/NiceNekomataMadmatesGetRevenged
+38030	38000	B	0		NiceNekomata/NiceNekomataNeutralsGetRevenged
 160400		I	0	0,100,10	NiceLinker	R	ナイスリンカー
 160401	160400	I	0	1,15,1	NiceLinker/Maximum
 100300		I	0	0,100,10	NiceTrapper	R	ナイストラッパー
@@ -3118,7 +3118,6 @@
 -1001	4100	S	0	ColoredOn	EvilHacker/EvilHackerMeetingAdmin
 -1002	7800	I	0	0,0,1	TimeThief/TimeThiefMeetingUses
 -1003	5800	S	0	ColoredOn	NekoKabocha/RevengerOwnTargets
--1004	38000	S	0	ColoredOn	Nekomata/RevengerOwnTargets
 -1005	31600	S	0	ColoredOn	FortuneTeller/FortuneTellerCanForecastNoDeadBody
 -1006	31600	S	0	ColoredOff	FortuneTeller/FortuneTellerKillerOnly
 -1007	36000	I	0	0,0,1	TimeManager/TimeManagerMeetingUses

@@ -24,7 +24,6 @@ public static class RoleText
             view.Enabled |= seenRole.ShowsRoleTo(seer, isMeeting);
             seenRole.OverrideDisplayRoleNameAsSeen(seer, isMeeting, ref view);
         }
-        view.Enabled |= Revealer.ShowsRoleTo(seen);
         view.Enabled |= HamoAddOns.Damudo.ShowsRole(seer, seen);
         view.Enabled |= SpecialMode.KnowsRole(seer, seen);
         view.Enabled |= TownOfHostL.Roles.AddOns.Common.LoverPair.KnowsRoleOf(seer, seen);

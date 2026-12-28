@@ -10,7 +10,6 @@ using TownOfHostL.Modules;
 using TownOfHostL.Roles;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Crewmate;
-using TownOfHostL.Roles.Unit;
 using TownOfHostL.Roles.AddOns.Common;
 using TownOfHostL.Roles.AddOns.Impostor;
 using TownOfHostL.Roles.AddOns.Crewmate;
@@ -465,12 +464,6 @@ public static partial class Options
             .SetHeader(true, Translator.GetString("GM"))
             .SetGameMode(CustomGameMode.All);
         GmOptions.Setup(EnableGM);
-
-        if (Main.IsHalloween)
-        {
-            JackOLantern.SetupRoleOptions();
-            JackOLantern.RoleInfo.OptionCreator?.Invoke();
-        }
 
         sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(CreateRoleOptions);
         sortedRoleInfo.Where(role => !role.RoleName.IsDontShowOptionRole() && !role.RoleName.IsNewRole()).Do(CreateRoleOptions);
@@ -1200,7 +1193,6 @@ public static partial class Options
         {
             if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure or CustomRoles.Mistletoe or CustomRoles.Connecting or CustomRoles.Stack) continue;
             if (Addon == CustomRoles.Loyalty && PlayerRole.IsDontSelectLoyaltyRole()) continue;
-            if (Addon == CustomRoles.Revenger && PlayerRole is CustomRoles.MadNimrod) continue;
 
             SetUpAddOnRoleOption(PlayerRole, tab, Addon, false, AddOnBuffAssign[PlayerRole]);
         }

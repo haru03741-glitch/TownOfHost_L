@@ -33,11 +33,6 @@
   "NekoKabocha": "猫又",
   "Penguin": "企鹅",
   "Insider": "内幕人",
-  "EvilNekomata": "双尾妖猫",
-  "AntiAdminer": "监管者",
-  "CursedWolf": "被诅咒的狼",
-  "Ambitioner": "渴望者",
-  "Scavenger": "清道夫",
 
   "EvilWatcherInfo": "你可以看见所有人的投票，注意他们的选择",
   "BountyHunterInfo": "猎杀你的赏金目标",
@@ -59,11 +54,6 @@
   "NekoKabochaInfo": "带走杀死你的人",
   "PenguinInfo": "扑哧扑哧！",
   "InsiderInfo": "知识就是力量",
-  "EvilNekomataInfo": "让我们在路上找一些人吧",
-  "AntiAdminerInfo": "我希望管理员能离开",
-  "CursedWolfInfo": "杀我是愚蠢的",
-  "AmbitionerInfo": "无法停止，无法停止",
-  "ScavengerInfo": "要不 我把它吃了？",
 
   "EvilWatcherInfoLong": "会议时窥视者可以看到所有人的投票。",
   "BountyHunterInfoLong": [
@@ -137,18 +127,12 @@
     "还可以看到队友的位置和能力。",
     "此外，如果内幕人完成了指定的击杀数，则可以看到谁是叛徒。"
   ],
-  "EvilNekomataInfoLong": "当他被绞死时，除了内鬼，他会随机带走一个人。(当他被绞死后的下一次会议开始时，他将被标记为“X”，但没有尸体的方向。)",
-  "AntiAdminerInfoLong": "我可以告诉如果有人在管理地图，门日志，或重要设备的前面时。但它不知道这个人是否真的在使用设备。",
-  "CursedWolfInfoLong": "当一个人要被别人杀死时。保护他不被那个人杀死。",
-  "AmbitionerInfoLong": "对于每次击杀，击杀冷却都会缩短一个设置的乘数。每过一局就重置一次。",
-  "ScavengerInfoLong": "被清道夫击杀的尸体将无法被报告.(当点击报告时无响应)",
 
   // ==== マッドメイト系役職 ====
   "Madmate": "叛徒",
   "MadGuardian": "背叛的守卫",
   "MadSnitch": "背叛的告密者",
   "MadSheriff": "背叛的警长",
-  "MadDictator": "背叛的独裁者",
   "SKMadmate": "叛徒跟班",
 
   "MadmateInfo": "帮助内鬼",
@@ -156,9 +140,6 @@
   "MadGuardianInfo": "完成任务后来帮助内鬼",
   "MadSnitchInfo": "完成任务后来帮助内鬼",
   "MadSheriffInfo": "帮助内鬼",
-  "MadDictatorInfo": "帮助内鬼",
-  "MadNimrodInfo": "帮助内鬼",
-  "MadScientistInfo": "帮助内鬼",
   "MadJesterInfo": "帮助内鬼",
   "SKMadmateInfo": "你是内鬼的好帮手",
 
@@ -178,7 +159,6 @@
     "船员但站在内鬼一边。内鬼和对方都认不出来。没有任务。",
     "无论对方是哪个阵营，他们总是会自杀，无论他们试图杀死谁。"
   ],
-  "MadDictatorInfoLong": "船员但站在内鬼一边。内鬼和对方都认不出来。没有任务。如果你在会议中投了某人的票，你可以迫使会议结束并绞死你投的那个人。他自己在投票的同时也会死去。",
   "SKMadmateInfoLong": [
     "一些内鬼职业变形时，其附近的与其距离最近的玩家的职业有概率转化为该职业。",
     "叛徒跟班与内鬼不互认。"
@@ -201,16 +181,8 @@
   "TimeManager": "时间管理者",
   "Bakery": "面包师",
   "NBakery": "(中立)觉醒面包师",
-  "Nekomata": "双尾怪猫",
   "Express": "邮递员",
-  "SeeingOff": "送行者",
   "Hunter": "猎人",
-  "Chairman": "总裁",
-  "TaskManager": "任务管理员",
-  "Rainbow": "<color=#ffff00>★</color><color=#ff0000>彩<color=#0000ff></color><color=#800080>虹</color><color=#ffff00>★</color>",
-  "RainbowResize": "<size=8><color=#ffff00>★</color></size><color=#ff0000>彩<color=#0000ff></color><color=#800080>虹</color><size=8><color=#ffff00>★</color></size>",
-  "SillySheriff": "憨批警长",
-  "Sympathizer": "同情者",
   "Blinder": "盲人",
 
   "NiceWatcherInfo": "你可以看见所有人的投票，注意他们的选择",
@@ -228,14 +200,7 @@
   "TimeManagerInfo": "完成任务并延长会议持续时间",
   "BakeryInfo": "让我们给所有人面包吧",
   "HunterInfo": "让我们杀死可疑的人",
-  "TaskManagerInfo": "让我们来关注一下任务的数量",
-  "RainbowInfo": "你是彩虹",
-  "NekomataInfo": "我将和别人一起被放逐",
   "ExpressInfo": "让我们舒服的奔跑吧",
-  "SeeingOffInfo": "被驱逐者是内鬼吗？",
-  "ChairmanInfo": "操纵会议的开场和结束",
-  "SillySheriffInfo": "你能正确地判断内鬼吗?",
-  "SympathizerInfo": "我们都不是内鬼",
 
   "NiceWatcherInfoLong": "会议时窥视者可以看到所有人的投票。",
   "BaitInfoLong": "诱饵被击杀时，击杀诱饵的凶手将被迫报告。",
@@ -269,17 +234,7 @@
   "TimeManagerInfoLong": "你做的任务越多，会议时间就会越长。在你死后，会议时间会复原。",
   "BakeryInfoLong": "当面包师还活着时，关于面包师的评论会在会议开始时播放。",
   "HunterInfoLong": "可以被任何人杀死。括号()中的击杀数量是可能的。这只是一个船员，所以考虑一下时机。没有任务。",
-  "TaskManagerInfoLong": "所有成员完成的任务总数显示在(在工作名称的()中)。",
-  "RainbowInfoLong": "一个人的职位名称是丰富多彩的。而且，我身体的颜色每秒钟都在变化。你可以从你们所有人身上看出你是一道彩虹。",
-  "NekomataInfoLong": "当他被绞死的时候，他会随机带走一个人。",
   "ExpressInfoLong": "它只是很快。",
-  "SeeingOffInfoLong": "你会知道你驱逐的人是否是内鬼。",
-  "ChairmanInfoLong": "当你进入一个通风口时，你可以发起一个会议。在破坏过程中，进入通风口并不会开启会议。管道按钮与正常按钮计数同时消耗。(如果你在有一个正常按钮的情况下先使用管道按钮，你将不能使用正常按钮。)为某人投票会立即打断会议。你不能正常投票，除了跳过/自我投票，这会触发能力。",
-  "SillySheriffInfoLong": "它与普通的警长几乎一样，但有时它不能正确识别阵营。",
-  "SympathizerInfoLong": [
-    "任何时候只能设置两个同情者。",
-    "当需要完成的任务数量达到时，“◎”会被放在另一个同情者身上，只有同情者才能看到，当两个同情者都超过了为对方设定的任务数量时，另一个同情者也会被标记为“◎”。"
-  ],
   "BlinderInfoLong": "此船员具有独立的视野。让杀你的人的视野和盲人的视野一样。被杀的人会受到停电的影响，不管最初的设定是什么。",
 
   // ==== ニュートラル役職 ====
@@ -297,12 +252,8 @@
   "Opportunist": "投机者",
   "Egoist": "野心家",
   "Jackal": "豺狼",
-  "JClient": "客户",
-  "AntiComplete": "防成者",
   "Workaholic": "工作狂",
   "DarkHide": "潜藏者",
-  "LoveCutter": "切爱者",
-  "PlatonicLover": "真爱者",
   "Lawyer": "律师",
   "Pursuer": "起诉人",
 
@@ -321,11 +272,8 @@
   "ExecutionerInfo": "不惜一切代价把你的目标票出去！",
   "EgoistInfo": "夺走内鬼的胜利",
   "JackalInfo": "快去杀光所有人，一只苍蝇都不要剩下！",
-  "AntiCompleteInfo": "我讨厌可以工作的人",
   "WorkaholicInfo": "我不能离开我的工作",
   "DarkHideInfo": "可以对中立杀手的计数",
-  "LoveCutterInfo": "我需要有人来杀了我",
-  "PlatonicLoverInfo": "我会和我遇到的爱人一起胜利",
   "LawyerInfo": "我为我的客户工作",
   "PursuerInfo": "我丢失了一个客户",
 
@@ -374,8 +322,6 @@
     "可以杀死任何人。无法钻管。每杀一次人，就会发生一次停电。(如果已经停电，则保持原状)",
     "当内鬼团队在你活着的时候获胜，或者当船员团队在你活着的时候通过杀死一个或多个内鬼（设置：+中立杀手）而获胜（不包括任务获胜）。胜利会被覆盖，成为单人的胜利。"
   ],
-  "LoveCutterInfoLong": "当一个切爱者被杀死时，会保护它他并开始数数量。如果切爱者被某人杀死一定次数，它就会获胜。",
-  "PlatonicLoverInfoLong": "按下某人的击杀按钮，你就可以和那个人成为恋人。(设置时不能和恋人同时存在)",
   "LawyerInfoLong": [
     "律师为内鬼/中立杀手负责辩护",
     "如果客户死了 它就会变成起诉人(如果他活了下来并防止了一定数量的击杀，则会赢得额外的胜利).律师和追击者都没有任务",
@@ -420,7 +366,6 @@
   "ClumsyInfo": "对不起，我笨手笨脚的",
   "RevengerInfo": "我无法想象当他们驱逐我的时候的样子",
   "ManagementInfo": "让我们来关注一下任务的数量",
-  "AddBaitInfo": "诱骗敌人，让敌人落入你的陷阱",
 
   "LastImpostorInfoLong": [
     "这个效果在内鬼仅剩一人时赋予该内鬼。",
@@ -449,7 +394,6 @@
   "RevengerInfoLong": "当他被绞死的时候，他会随机带走一个人。",
   "ManagementInfoLong": "所有船员完成的任务总数显示在工作名称的括号中。",
   "PlusVoteInfoLong": "当他被投出时，再次召开会议，对猎人进行投票。在这里，只有猎人被流放后才被允许讨论这件事，他可以选择一个人在途中投票并处决。",
-  "AddBaitInfoLong": "诱饵被击杀时，击杀诱饵的凶手将被迫报告。",
 
   // ==== GM ====
   "EnableGM": "GM(管理员)",
@@ -677,8 +621,6 @@
   "TriggerDouble": "双击",
 
   "MafiaCanKillImpostorCount": "剩余的可以被击杀的内鬼的数量",
-  "AntiAdminerCanCheckCamera": "可以检查摄像头",
-  "CursedWolfGuardSpellTimes": "守护和下咒时间",
   "AmbitionerKillCoolDecreaseRate": "击杀冷却降低率",
   "ChaserChaseCooldown": "追逐冷却时间",
   "ChaserReturnPosition": "返回原位",
@@ -733,15 +675,10 @@
   "TimeManagerIncreaseMeetingTime": "延长投票的时间",
   "TimeManagerLimitMeetingTime": "增加限制",
   "BaitWaitTime": "从杀死诱饵后到报告的时间长度",
-  "SillySheriffProbability": "不能正确识别和击杀的概率",
   "HunterKnowTargetIsImpostor": "可以显示杀死的目标是不是船员",
   "BakeryChangeChances": "面包师变为中立的可能性",
   "ExpressSpeed": "速度",
-  "TaskmanagerSeeNowtask": "现在观看所有的任务计数",
-  "ChairmanIgnoreSkip": "禁用强制跳过",
-  "RainbowDontSeeTaskTurn": "在任务转换期间，其他职业不显示职业名称",
   "BlinderVision": "盲人视野",
-  "SympaCheckedTasks": "合作伙伴可以检查的任务数量",
 
   // ==== ニュートラル ====
   "CanBeforeSchrodingerCatWinTheCrewmate": "薛定谔的猫未加入其他阵营前可以跟随船员阵营获胜",
@@ -753,17 +690,10 @@
   "ExecutionerChangeRolesAfterTargetKilled": "处刑人目标死亡后将变为的职业",
   "ArsonistDouseTime": "涂油所需时间",
   "CanTerroristSuicideWin": "恐怖分子可以通过自杀获胜",
-  "AntiCompGuardCount": "自保次数",
-  "AntiCompKnowOption": "任务完成选项",
-  "AntiCompKnowNotask": "知道谁没有任务",
-  "AntiCompKnowCompTask": "知道谁完成了任务循环中的任务",
-  "AntiCompAddGuardCount": "添加自保数量(+)",
   "WorkaholicSeen": "可以从每个人身上看到谁是工作狂",
   "WorkaholicTaskSeen": "\"可以从每个人身上看工作狂的任务数\".",
   "WorkaholicCannotWinAtDeath": "死亡时失去胜利",
   "DarkHideCanCountNeutralKiller": "可以对中立杀手的计数",
-  "LoveCutterVictoryCutCount": "胜利需要被杀次数",
-  "LoveCutterKnowKiller": "任务已完成显示杀手角色",
   "LawyerTargetKnows": "律师的客户知道自己有律师",
   "LawyerKnowTargetRole": "律师知道客户职业",
   "PursuerGuardNum": "起诉人自保次数",
@@ -1256,7 +1186,6 @@
   "VampireBiteButtonText": "吸血",
   "ArsonistDouseButtonText": "涂油",
   "PuppeteerOperateButtonText": "操控",
-  "PlatonicLoverButtonText": "一见钟情",
   "BountyHunterChangeButtonText": "变更",
   "EvilTrackerChangeButtonText": "追踪",
   "DefaultShapeshiftText": "变形",
@@ -1268,13 +1197,7 @@
   "SelfBomberExplosionButtonText": "引爆",
 
   "killer": "杀手",
-  "AntiAdminerAD": "管理室地图注意",
-  "AntiAdminerVI": "生命检测仪注意",
-  "AntiAdminerDL": "日志注意",
-  "AntiAdminerCA": "摄像头注意",
   "isImpostor": "{0} 是 内鬼.",
-  "isNotImpostor": "{0} 不是 内鬼.",
-  "RainbowColor": "彩虹色",
   "nameChangeMode.Crew": "船员",
 
   // ==== 猫取合戦 ====
@@ -1545,6 +1468,5 @@
   "JackalHamoInfoLong": [
     "豺狼需要击杀所有人。",
     "存活的玩家只剩豺狼和一名其他船员时，豺狼获得胜利。"
-  ],
-  "AntiCompleteInfoLong": "在整个会议中，您只能投票给您喜欢的人一次。如果这个人已经完成了任务，它独自获胜。如果你选择了一个没有任务或者没有完成任务的人，你就会失败。当防成者选择某人时，会议将被迫结束。"
+  ]
 }

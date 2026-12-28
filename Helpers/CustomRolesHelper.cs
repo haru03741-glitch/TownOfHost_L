@@ -196,9 +196,8 @@ public enum CountTypes
     Crew,
     Impostor,
     Jackal,
-    Pirate,
     // TownOfHost-hamo から移植
-    Fox,
+    Fox = Jackal + 2,
     Pavlov,
     Eater,
     StandMaster,

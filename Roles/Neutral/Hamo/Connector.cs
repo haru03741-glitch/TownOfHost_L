@@ -65,7 +65,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
     {
         CustomRoles.GM,
         CustomRoles.Jester,
-        CustomRoles.Ogre,
         CustomRoles.King,
         CustomRoles.Limiter,
         CustomRoles.Madonna,
