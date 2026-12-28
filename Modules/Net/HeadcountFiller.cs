@@ -84,6 +84,18 @@ public static class HeadcountFiller
         foreach (var id in fills.Keys.ToArray()) Clear(id);
     }
 
+    /// 今足してある分だけを後で消す (その前に次の会議が来て足し直した分は、その会議の締めまで残す)
+    public static void ClearLater(float seconds)
+    {
+        if (fills.Count == 0) return;
+        var now = fills.ToArray();
+        _ = new LateTask(() =>
+        {
+            foreach (var (id, fill) in now)
+                if (fills.TryGetValue(id, out var cur) && cur == fill) Clear(id);
+        }, seconds, "HeadcountFiller.ClearLater");
+    }
+
     private static float cleaningUntil;
 
     public static bool FlushForMeeting()

@@ -428,7 +428,7 @@ public static partial class AntiBlackout
     public static void RevertFilledCrew(bool onlyPassed)
     {
         fillers.Clear();
-        _ = new LateTask(Modules.Net.HeadcountFiller.ClearAll, 10f, "HeadcountFiller.ClearAll");
+        Modules.Net.HeadcountFiller.ClearLater(10f);
         try { RevertFilledCrewCore(onlyPassed ? Modules.Net.SpawnGate.HasPassed : static _ => true); }
         finally
         {

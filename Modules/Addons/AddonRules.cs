@@ -18,6 +18,7 @@ public static class AddonRules
     private static readonly Dictionary<(Addons.Part, byte), int> used = new();
     private static readonly Dictionary<string, float> speedAt = new();
     private static readonly System.Random rnd = new();
+    private static readonly Dictionary<byte, float> kcdNext = new(), kcdAt = new();
     private static int game, ventNow = -1;
 
     [GameModuleInitializer]
@@ -27,6 +28,8 @@ public static class AddonRules
         firedAt.Clear();
         used.Clear();
         speedAt.Clear();
+        kcdNext.Clear();
+        kcdAt.Clear();
         rules = Addons.Active.SelectMany(a => a.Parts).Where(p => p.Kind == "rule" && p.Steps.Count > 0).ToList();
         if (rules.Count > 0) Logger.Info($"アドオンの仕掛け: {rules.Count} 個", Tag);
     }
@@ -140,7 +143,7 @@ public static class AddonRules
         if (!noTarget && targets.Count == 0) return;
         Logger.Info($"仕掛け: {r.When} → {s.Do} ({targets.Count} 人)", Tag);
         if (s.Do == "say") { Say(s, targets, self, other, s.Who.Length > 0 ? s.Who : r.Who); return; }
-        if (s.Do == "kcd") { foreach (var pc in targets) if (pc.IsAlive()) pc.SetKillCooldown(Math.Max(s.Number, 1f)); return; }
+        if (s.Do == "kcd") { foreach (var pc in targets) if (pc.IsAlive()) KillCooldown(pc.PlayerId, Math.Max(s.Number, 1f)); return; }
         if (!GameStates.IsInTask || GameStates.IsMeeting || GameStates.InMeetingWindow) return;
         switch (s.Do)
         {
@@ -176,6 +179,22 @@ public static class AddonRules
                 }, 1f, "AddonRules.Meeting");
                 break;
         }
+    }
+
+    // 仕掛けがいくつ重なっても、同じ人へは 1 秒に 1 回までにまとめる (最後の秒数を使う)
+    private static void KillCooldown(byte pid, float seconds)
+    {
+        bool waiting = kcdNext.ContainsKey(pid);
+        kcdNext[pid] = seconds;
+        if (waiting) return;
+        int id = game;
+        _ = new LateTask(() =>
+        {
+            if (id != game) return;
+            if (!kcdNext.Remove(pid, out var latest) || !GameStates.IsInGame || GameStates.IsEnded) return;
+            kcdAt[pid] = Time.time;
+            if (Utils.GetPlayerById(pid) is { } pc && pc.IsAlive()) pc.SetKillCooldown(latest);
+        }, Math.Max(0.1f, kcdAt.GetValueOrDefault(pid, -10f) + 1f - Time.time), "AddonRules.Kcd");
     }
 
     private static List<PlayerControl> Targets(string who, PlayerControl self, PlayerControl other)

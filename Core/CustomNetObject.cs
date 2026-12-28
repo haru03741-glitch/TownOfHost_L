@@ -891,6 +891,8 @@ public sealed class CustomNetObject
         int perEnvelope = local ? 1 : VisibilityTargetsPerEnvelope;
         for (int start = visibilitySent; start < targets.Count && start < visibilitySent + perEnvelope; start += perEnvelope)
         {
+            // 分けて送る間に全員抜けた組は送らない (中身の無いパケットを公式サーバーへ出さない)
+            if (!targets.Skip(start).Take(perEnvelope).Any(t => t)) continue;
             var stream = MessageWriter.Get(SendOption.Reliable);
             if (!local)
             {
