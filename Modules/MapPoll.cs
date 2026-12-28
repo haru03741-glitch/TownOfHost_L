@@ -14,8 +14,11 @@ public static class MapPoll
     private const string Prefix = "MapAutoVote";
 
     public static OptionItem Enable;
-    private static OptionItem wait, minPlayers, everyLobby;
+    public static OptionItem Wait, MinPlayers, EveryLobby;
     private static readonly OptionItem[] include = new OptionItem[MapVote.Maps.Length];
+    public static IReadOnlyList<OptionItem> Include => include;
+    public static bool Included(int i) => include[i].GetValue() != 0;
+    public static string NameAt(int i) => NameOf(MapVote.Maps[i].MapId);
 
     private static readonly List<byte> choices = new();
     private static byte? decided;
@@ -31,13 +34,13 @@ public static class MapPoll
             .SetColor(Color.cyan)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();
-        wait = FloatOptionItem.Create(Prefix + "Wait", new(0.5f, 10f, 0.5f), 1f, TabGroup.ModMainSettings, false).SetParent(Enable)
+        Wait = FloatOptionItem.Create(Prefix + "Wait", new(0.5f, 10f, 0.5f), 1f, TabGroup.ModMainSettings, false).SetParent(Enable)
             .SetValueFormat(OptionFormat.Minutes)
             .SetGameMode(CustomGameMode.All);
-        minPlayers = IntegerOptionItem.Create(Prefix + "MinPlayers", new(1, 15, 1), 4, TabGroup.ModMainSettings, false).SetParent(Enable)
+        MinPlayers = IntegerOptionItem.Create(Prefix + "MinPlayers", new(1, 15, 1), 4, TabGroup.ModMainSettings, false).SetParent(Enable)
             .SetValueFormat(OptionFormat.Players)
             .SetGameMode(CustomGameMode.All);
-        everyLobby = StringOptionItem.Create(Prefix + "EveryLobby", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(Enable)
+        EveryLobby = StringOptionItem.Create(Prefix + "EveryLobby", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(Enable)
             .SetGameMode(CustomGameMode.All);
         for (var i = 0; i < include.Length; i++)
             include[i] = StringOptionItem.Create($"{Prefix}Map{MapVote.Maps[i].MapId}", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(Enable)
@@ -47,7 +50,7 @@ public static class MapPoll
     private static string NameOf(byte id) => GetString($"MapPoll.Map{id}");
 
     private static List<byte> Picks()
-        => Enumerable.Range(0, include.Length).Where(i => !Enable.GetBool() || include[i].GetBool()).Select(i => MapVote.Maps[i].MapId).ToList();
+        => Enumerable.Range(0, include.Length).Where(Included).Select(i => MapVote.Maps[i].MapId).ToList();
 
     public static void Command(ChatCommandContext c)
     {
@@ -90,11 +93,11 @@ public static class MapPoll
         SettingsPages.RefreshAllSafe();
     }
 
-    private static bool Done => lobbyDone || !everyLobby.GetBool() && votedRoom;
+    private static bool Done => lobbyDone || !EveryLobby.GetBool() && votedRoom;
     private static bool Pending => Enable != null && Enable.GetBool() && !Done && Time.time - lastTick < 1f;
-    private static int Missing => minPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
+    private static int Missing => MinPlayers.GetInt() - PlayerControl.AllPlayerControls.Count;
     public static bool WillVote => Pending && Missing <= 0;
-    public static float Left => Mathf.Max(0f, wait.GetFloat() * 60f - (Time.realtimeSinceStartup - startedAt));
+    public static float Left => Mathf.Max(0f, Wait.GetFloat() * 60f - (Time.realtimeSinceStartup - startedAt));
 
     public static string Line()
     {
@@ -121,5 +124,6 @@ public static class MapPoll
         lobbyDone = votedRoom = true;
         Logger.Info("マップの投票を自動で始める", nameof(MapPoll));
         Start();
+        PresetPage.RefreshFromOutside();
     }
 }

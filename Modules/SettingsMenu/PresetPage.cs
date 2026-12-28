@@ -162,15 +162,15 @@ internal static class PresetPage
         return slot;
     }
 
-    private enum View { Saved, Share, Auto, Backup }
+    private enum View { Saved, Share, Auto, Vote, Backup }
     private static View _view;
     private const float TabH = 0.44f, StatusH = 0.3f, Pad = 0.12f, Inner = W - 0.2f, ListW = Inner - 0.1f;
 
     private static Widget Page()
     {
-        float tw = (Inner - 0.1f * 3) / 4f;
+        float tw = (Inner - 0.1f * 4) / 5f;
         var tabs = new Stack(true) { Gap = 0.1f };
-        foreach (var v in new[] { View.Saved, View.Share, View.Auto, View.Backup }) tabs.Add(TabButton(v, tw));
+        foreach (var v in new[] { View.Saved, View.Share, View.Auto, View.Vote, View.Backup }) tabs.Add(TabButton(v, tw));
         var page = new Stack(false, tabs) { Gap = Pad, Width = W, Align = Align.Start };
         float h = H - TabH - Pad;
         string status = _status.Length > 0 ? _status : _view == View.Saved && _names.Count == 0 ? Tr("PresetPage.NoSaved") : "";
@@ -179,7 +179,7 @@ internal static class PresetPage
             page.Add(new Label(status, 1.5f) { Color = Gold, Width = Inner, MaxLines = 2, MinFontSize = 1f });
             h -= StatusH + Pad;
         }
-        page.Add(new Layers(W, h).Add(_view switch { View.Share => ShareView(h), View.Auto => new ScrollView(new Vector2(W, h), AutoView()) { Tag = "auto" }, View.Backup => BackupView(h), _ => SavedView(h) }, 0f, 0f));
+        page.Add(new Layers(W, h).Add(_view switch { View.Share => ShareView(h), View.Auto => new ScrollView(new Vector2(W, h), AutoView()) { Tag = "auto" }, View.Vote => VoteView(h), View.Backup => BackupView(h), _ => SavedView(h) }, 0f, 0f));
         return page;
     }
 
@@ -253,28 +253,69 @@ internal static class PresetPage
     {
         _picks = null;
         _status = "";
-        _view = View.Auto;
+        _view = View.Vote;
     }
 
-    private static Widget AutoVoteView()
+    private static Widget VoteView(float h)
     {
-        var on = TownOfHostL.Modules.PresetAutoVote.Enable;
-        bool now = on.GetBool();
-        string about = !now ? Tr("PresetAutoVote.Info")
-            : string.Format(Tr("PresetAutoVote.Summary"), TownOfHostL.Modules.PresetAutoVote.Wait.GetString(), TownOfHostL.Modules.PresetAutoVote.VoteTime.GetString());
-        var head = new Stack(true,
-            BarButton(Tr(now ? "PresetAutoVote.On" : "PresetAutoVote.Off"), 1.75f, now ? Green : Dim, () => Change(on, 1)),
-            new Label(about, 1.2f) { Color = SubText, Width = Inner - 1.75f - 0.15f, MaxLines = 2, MinFontSize = 0.85f }) { Gap = 0.15f };
-        if (!now) return head;
-        float w = (Inner - 0.2f) / 3f, half = (Inner - 0.1f) / 2f;
-        var each = TownOfHostL.Modules.PresetAutoVote.EveryLobby;
+        bool running = TownOfHostL.Modules.LobbyPoll.Active;
+        const float timeW = 1.9f, endW = 1.5f;
+        var top = new Stack(true,
+            Stepper("PresetAutoVote.Time", TownOfHostL.Modules.PresetAutoVote.VoteTime, timeW, 5),
+            new Label(running ? string.Format(Tr("VotePage.Running"), TownOfHostL.Modules.LobbyPoll.Question) : Tr("VotePage.Info"), 1.25f)
+                { Color = running ? Gold : SubText, Width = Inner - timeW - 0.15f - (running ? endW + 0.15f : 0f), MaxLines = 3, MinFontSize = 0.85f }) { Gap = 0.15f };
+        if (running) top.Add(BarButton(Tr("PresetPage.VoteEnd"), endW, Gold, TownOfHostL.Modules.LobbyPoll.Finish));
+
+        var maps = TownOfHostL.Modules.MapPoll.Include;
+        float mw = (ListW - 0.08f * (maps.Count - 1)) / maps.Count;
+        var chips = new Stack(true) { Gap = 0.08f };
+        for (int i = 0; i < maps.Count; i++)
+        {
+            var opt = maps[i];
+            chips.Add(SmallAct(TownOfHostL.Modules.MapPoll.NameAt(i), mw, TownOfHostL.Modules.MapPoll.Included(i) ? Green : Dim, () => Change(opt, 1)));
+        }
+
         int n = TownOfHostL.Modules.PresetAutoVote.Picks.Count;
-        return new Stack(false, head,
-            new Stack(true, Stepper("PresetAutoVote.Wait", TownOfHostL.Modules.PresetAutoVote.Wait, w), Stepper("PresetAutoVote.Time", TownOfHostL.Modules.PresetAutoVote.VoteTime, w, 5),
-                Stepper("PresetAutoVote.Min", TownOfHostL.Modules.PresetAutoVote.MinPlayers, w)) { Gap = 0.1f },
+        const float pickW = 2.1f;
+        var presets = new Stack(true,
+            BarButton(n >= 2 ? string.Format(Tr("PresetAutoVote.PickSome"), n) : Tr("PresetAutoVote.PickEvery"), pickW, Blue, PickForAuto),
+            new Label(_names.Count < 2 ? Tr("LobbyPoll.NoPresets") : string.Join("、", n >= 2 ? TownOfHostL.Modules.PresetAutoVote.Picks : _names), 1.15f)
+                { Color = SubText, Width = ListW - pickW - 0.15f, MaxLines = 2, MinFontSize = 0.8f }) { Gap = 0.15f };
+
+        var list = new Stack(false,
+            VoteBlock("VotePage.Map", "VotePage.MapInfo", Gold, chips, () => StartNow(TownOfHostL.Modules.MapPoll.Start),
+                TownOfHostL.Modules.MapPoll.Enable, TownOfHostL.Modules.MapPoll.Wait, TownOfHostL.Modules.MapPoll.MinPlayers, TownOfHostL.Modules.MapPoll.EveryLobby),
+            new Spacer(0.01f, 0.06f),
+            VoteBlock("VotePage.Preset", "VotePage.PresetInfo", TabColor, presets, () => StartNow(TownOfHostL.Modules.PresetAutoVote.StartVote),
+                TownOfHostL.Modules.PresetAutoVote.Enable, TownOfHostL.Modules.PresetAutoVote.Wait, TownOfHostL.Modules.PresetAutoVote.MinPlayers, TownOfHostL.Modules.PresetAutoVote.EveryLobby)) { Gap = 0.1f, Width = ListW, Align = Align.Start };
+        const float topH = 0.62f;
+        return new Stack(false, top, new ScrollView(new Vector2(W, h - topH - Pad), Indent(list)) { Tag = "votes" }) { Gap = Pad, Width = W, Align = Align.Start };
+    }
+
+    private static Widget VoteBlock(string title, string info, Color c, Widget choices, Action start, OptionItem auto, OptionItem wait, OptionItem min, OptionItem every)
+    {
+        bool on = auto.GetBool();
+        const float btn = 1.55f;
+        float w = (ListW - 0.2f) / 3f;
+        var block = new Stack(false,
             new Stack(true,
-                BarButton(Tr(each.GetBool() ? "PresetAutoVote.EveryOn" : "PresetAutoVote.EveryOff"), half, each.GetBool() ? Green : Dim, () => Change(each, 1)),
-                BarButton(n >= 2 ? string.Format(Tr("PresetAutoVote.PickSome"), n) : Tr("PresetAutoVote.PickEvery"), half, Blue, PickForAuto)) { Gap = 0.1f }) { Gap = 0.08f, Width = W, Align = Align.Start };
+                new Label(Tr(title), 1.7f) { Bold = true, NoWrap = true, Color = c, Width = ListW - btn * 2 - 0.2f, MinFontSize = 1f },
+                BarButton(Tr(on ? "PresetAutoVote.On" : "PresetAutoVote.Off"), btn, on ? Green : Dim, () => Change(auto, 1)),
+                BarButton(Tr("VotePage.StartNow"), btn, TownOfHostL.Modules.LobbyPoll.Active ? Dim : Blue, start)) { Gap = 0.1f },
+            new Label(Tr(info), 1.15f) { Color = SubText, Width = ListW, MaxLines = 2, MinFontSize = 0.8f },
+            choices) { Gap = 0.08f, Width = ListW, Align = Align.Start };
+        if (on) block.Add(new Stack(true, Stepper("PresetAutoVote.Wait", wait, w), Stepper("PresetAutoVote.Min", min, w),
+            BarButton(Tr(every.GetBool() ? "PresetAutoVote.EveryOn" : "PresetAutoVote.EveryOff"), w, every.GetBool() ? Green : Dim, () => Change(every, 1))) { Gap = 0.1f });
+        return block;
+    }
+
+    private static void StartNow(Action start)
+    {
+        if (!SettingsPages.HostCanEdit()) { Say(Tr("PresetPage.OnlyHost")); return; }
+        if (TownOfHostL.Modules.LobbyPoll.Active) { Say(Tr("LobbyPoll.AlreadyRunning")); return; }
+        if (!GameStates.IsLobby) { Say(Tr("LobbyPoll.LobbyOnly")); return; }
+        start();
+        Say(Tr(TownOfHostL.Modules.LobbyPoll.Active ? "PresetPage.VoteOn" : "VotePage.NeedTwo"));
     }
 
     private static Widget Stepper(string name, OptionItem opt, float w, int step = 1) => new Stack(false,
@@ -387,7 +428,7 @@ internal static class PresetPage
             });
         }
         bool reroll = TownOfHostL.Modules.AutoPreset.RerollEachGame;
-        var col = new Stack(false, AutoVoteView(), cards,
+        var col = new Stack(false, cards,
             Line(Tr("AutoPreset.Make"), Gold, "AutoPreset.MakeInfo", () => SayLong(TownOfHostL.Modules.AutoPreset.Generate())),
             Line(Tr("AutoPreset.Rebalance"), Green, "AutoPreset.RebalanceInfo", () => SayLong(TownOfHostL.Modules.AutoPreset.Rebalance())),
             Line(Tr(reroll ? "AutoPreset.RerollOn" : "AutoPreset.RerollOff"), reroll ? Green : Dim, "AutoPreset.RerollOnInfo", () =>

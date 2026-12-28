@@ -110,10 +110,15 @@ public static class PresetAutoVote
         if (Left > 0f || LobbyPoll.Active || PlayerControl.AllPlayerControls.Count < MinPlayers.GetInt()) return;
         if (!GameStartManager.InstanceExists || GameStartManager.Instance.startState != GameStartManager.StartingStates.NotStarting) return;
         MarkDone();
-        var chosen = Picks.Where(n => PackNeeds.MissingOf(n).Length == 0).ToList();
         Logger.Info($"部屋で {Elapsed:0} 秒たったので、プリセットの投票を始める", Tag);
-        LobbyPoll.StartPresetVote(null, chosen.Count >= 2 ? chosen : null);
+        StartVote();
         PresetPage.RefreshFromOutside();
+    }
+
+    public static void StartVote()
+    {
+        var chosen = Picks.Where(n => PackNeeds.MissingOf(n).Length == 0).ToList();
+        LobbyPoll.StartPresetVote(null, chosen.Count >= 2 ? chosen : null);
     }
 
     private static void MarkDone()
