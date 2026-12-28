@@ -185,8 +185,6 @@ Catalyst: me18 b45i:music a62 | ふつうのキルボタンは使えない = btn
 Conductor: me45 b18i:spark a62 | カタリストは、自分の近くの人をキルする = ic b spark ; go me 50 | 仲間を巻き込みたくない時は、ファントムボタン = btn phantom ; ic me music | 少しの間、共鳴を止められる = ic b no | 相方が死ぬと、自分も死ぬ = die b ; die me
 Driver: me18 b45m:dagger a75 | ブレイドと組みで出るインポスター = link me b spark | ブレイドがタスクを終えると… = task b 0 4 4 | 自分に、いろいろな力が付く = ic me up ; cd kill 25 12 ; go me a fast ; kill me a
 Braid: me18 b45i:wrench+up a75 | ドライバーを助けるマッドメイト = ic me good | タスクを終えると… = task me 0 4 4 | ドライバーに力が付く = link me b spark ; ic b up ; go b a fast ; kill b a
-Vega: me18 b70i:star a45 | 彦星と組みで出る織姫 = ic me hp | 彦星と会って、キルボタンを押す = go me b ; btn kill ; link me b heart | 会うほど、彦星が強くなる = ic b up ; tag b plus+puzzle
-Altair: me18 b45i:hp a75 | 織姫と組みで出る彦星 = link me b heart | 会うと、良い属性がもらえる = go me b ; ic me gift ; tag me plus+puzzle | その力でキルする = go me a fast ; kill me a
 Abuser: me18 b45n:sad a75 | 被虐者が誰か、自分だけが分かる = ic b eye | ファントムボタンで、力を使わせる = go me 36 ; btn phantom ; ic b anger | やりすぎると、仕返しされる = ic b angry ; ic me ex
 Victim: me45 b18i:anger a75 | 加虐者に弱みをにぎられている = ic me sad | 加虐者がキルされそうになると… = go a b ; kill a b & sh b | 目が覚めて、キルできるようになる = ic me angry ; btn kill ; go me b ; kill me b
 Soulbinder: me15 a42 b72 | 最初にキルした人の魂をしばる = btn kill ; go me a ; kill me a ; ghost a ; name a ghost+chain | その人が幽霊でタスクを終えるたびに… = task a 0 3 3 | 自分のキルの待ち時間が短くなる = cd kill 25 14 ; go me b ; kill me b

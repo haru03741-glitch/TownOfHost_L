@@ -206,6 +206,6 @@ public enum CountTypes
     Dracula,
     // TownOfHost-hamo から移植 (アライグマの親・子)
     Raccoon,
-    Remotekiller, GrimReaper, MilkyWay, Victim, Monika, Daoshi, MadBetrayer,
+    Remotekiller, GrimReaper, Victim = GrimReaper + 2, Monika, Daoshi, MadBetrayer,
     Huntman, Frust, Vanity,
 }

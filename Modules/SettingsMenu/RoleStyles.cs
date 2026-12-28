@@ -139,7 +139,7 @@ internal static class RoleStyles
             CustomRoles.StandMaster, CustomRoles.Stand, CustomRoles.Gang, CustomRoles.Pirate, CustomRoles.Freeter, CustomRoles.Zombie,
             CustomRoles.Lovers, CustomRoles.Exposure, CustomRoles.Mistletoe, CustomRoles.Bipolar,
             CustomRoles.EvilMaker, CustomRoles.LonelyWolf, CustomRoles.BlackMadMate, CustomRoles.Driver, CustomRoles.Braid, CustomRoles.Fool, CustomRoles.Nue, CustomRoles.Surmount,
-            CustomRoles.Victim, CustomRoles.Vega, CustomRoles.Altair, CustomRoles.Romeo, CustomRoles.Juliet, CustomRoles.Cupid, CustomRoles.Madonna, CustomRoles.LoversBreaker,
+            CustomRoles.Victim, CustomRoles.Romeo, CustomRoles.Juliet, CustomRoles.Cupid, CustomRoles.Madonna, CustomRoles.LoversBreaker,
             CustomRoles.Connector, CustomRoles.Daoshi, CustomRoles.Santa, CustomRoles.SantaClaus, CustomRoles.Fortuner, CustomRoles.UnFortuner, CustomRoles.Apprentice, CustomRoles.MassMedia,
             CustomRoles.BestieWolf, CustomRoles.Telepathisters, CustomRoles.Sympathizer, CustomRoles.JackOLantern, CustomRoles.JClient, CustomRoles.JSidekick, CustomRoles.SpectreFollower, CustomRoles.SpectreImmoralist, CustomRoles.PlatonicLover);
 

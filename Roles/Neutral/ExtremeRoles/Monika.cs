@@ -281,7 +281,6 @@ public sealed class Monika : PortedRole, ILNKiller
             CountTypes.Jackal => true,
             CountTypes.Remotekiller => true,
             CountTypes.GrimReaper => true,
-            CountTypes.MilkyWay => true,
             CountTypes.Pavlov => true,
             CountTypes.StandMaster => true,
             _ => false,

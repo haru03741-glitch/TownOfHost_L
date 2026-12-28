@@ -141,7 +141,6 @@ public sealed class Cupid : PortedRole, IKiller, IAdditionalWinner
         if (target.PlayerId == killer.PlayerId) return;
 
         if (target.IsLovers()
-            || target.Is(CustomRoles.Vega) || target.Is(CustomRoles.Altair)
             || target.Is(CustomRoles.Madonna))
         {
             hasDesignated = true;

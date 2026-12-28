@@ -45,7 +45,6 @@ namespace TownOfHostL
                 || (target.GetRoleClass()?.ShowsRoleColorToAll(isMeeting) ?? false)
                 || HamoMadmate.SeesImpostor(seer, target)
                 || TownOfHostL.Roles.AddOns.Common.LoverPair.KnowsRoleOf(seer, target)
-                || (seer.Is(CountTypes.MilkyWay) && target.Is(CountTypes.MilkyWay))
                 || (seer.GetRoleClass()?.KnowsRoleColorOf(target, isMeeting) ?? false);
         }
         public static bool KnowsMate(PlayerControl seer, PlayerControl target)

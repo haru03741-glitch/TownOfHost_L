@@ -19,7 +19,7 @@ internal static class RoleRows
     {
         [CustomRoles.FortuneTeller] = 0, [CustomRoles.Ogre] = 0, [CustomRoles.Gang] = 0, [CustomRoles.TheFirstLittlePig] = 0,
         [CustomRoles.OneWolf] = 0, [CustomRoles.Onmyoji] = 0, [CustomRoles.EarnestWolf] = 0, [CustomRoles.VillainWolf] = 0,
-        [CustomRoles.WolfBoy] = 0, [CustomRoles.Turncoat] = 0, [CustomRoles.Fool] = 0, [CustomRoles.Vega] = 0, [CustomRoles.Amanojaku] = 0,
+        [CustomRoles.WolfBoy] = 0, [CustomRoles.Turncoat] = 0, [CustomRoles.Fool] = 0, [CustomRoles.Amanojaku] = 0,
         [CustomRoles.Signaler] = 0, [CustomRoles.HASMimic] = 0, [CustomRoles.ParentWolf] = 0, [CustomRoles.Stamper] = 0,
         [CustomRoles.MovieDirector] = 0,
         [CustomRoles.Scientist] = 1, [CustomRoles.God] = 1, [CustomRoles.Pirate] = 1, [CustomRoles.Sage] = 1, [CustomRoles.LonelyWolf] = 1,
@@ -37,7 +37,7 @@ internal static class RoleRows
         [CustomRoles.Confiner] = 3, [CustomRoles.PoisonTaster] = 3, [CustomRoles.Witness] = 3, [CustomRoles.TreasureHunter] = 3,
         [CustomRoles.Faction] = 3,
         [CustomRoles.Nue] = 4, [CustomRoles.TheSecondLittlePig] = 4, [CustomRoles.Truant] = 4, [CustomRoles.Thief] = 4,
-        [CustomRoles.FireWorks] = 5, [CustomRoles.Lawyer] = 5, [CustomRoles.SheriffHadouHo] = 5, [CustomRoles.Altair] = 5, [CustomRoles.HadouHo] = 5,
+        [CustomRoles.FireWorks] = 5, [CustomRoles.Lawyer] = 5, [CustomRoles.SheriffHadouHo] = 5, [CustomRoles.HadouHo] = 5,
         [CustomRoles.Bomber] = 5, [CustomRoles.JackalHadouHo] = 5, [CustomRoles.StepBomber] = 5, [CustomRoles.LoversBreaker] = 5,
         [CustomRoles.Victim] = 5, [CustomRoles.Twins] = 5, [CustomRoles.Stargazer] = 5, [CustomRoles.Drifter] = 5, [CustomRoles.RunningMate] = 5,
         [CustomRoles.Pacifist] = 5,

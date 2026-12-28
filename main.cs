@@ -388,7 +388,6 @@ public enum CustomWinner
     CurseMaker = CustomRoles.CurseMaker,
     Fox = CustomRoles.Fox,
     PhantomThief = CustomRoles.PhantomThief,
-    MilkyWay = CustomRoles.Vega,
     MadBetrayer = CustomRoles.MadBetrayer,
     Strawdoll = CustomRoles.Strawdoll,
     Missioneer = CustomRoles.Missioneer,

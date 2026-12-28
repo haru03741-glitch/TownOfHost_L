@@ -81,7 +81,7 @@ public sealed class LoverPair
     private static readonly CustomRoles[] NotLovers =
     {
         CustomRoles.GM, CustomRoles.Limiter, CustomRoles.Madonna, CustomRoles.Cupid, CustomRoles.King, CustomRoles.Autocrat,
-        CustomRoles.Vega, CustomRoles.Altair, CustomRoles.Romeo, CustomRoles.Juliet,
+        CustomRoles.Romeo, CustomRoles.Juliet,
     };
 
     public static void AssignColors(List<PlayerControl> players)

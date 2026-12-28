@@ -31,7 +31,6 @@ public sealed class LoversBreaker : PortedRole, ILNKiller
     static float KillCooldown => OptionKillCooldown?.GetFloat() ?? 25f;
     static int RequiredLoversKills => OptionRequiredLoversKills?.GetInt() ?? 1;
     static bool CanWinAtDeath => OptionCanWinAtDeath?.GetBool() ?? false;
-    public static bool IsTanabataEventActive => false;
 
     enum OptionName
     {
@@ -135,12 +134,8 @@ public sealed class LoversBreaker : PortedRole, ILNKiller
     static bool IsBreakableLover(PlayerControl target)
         => target != null && target.IsLovers();
 
-    static bool IsTanabataCouple(PlayerControl target)
-        => IsTanabataEventActive
-            && target?.GetCustomRole() is CustomRoles.Vega or CustomRoles.Altair;
-
     static bool IsVictoryTarget(PlayerControl target)
-        => IsBreakableLover(target) || IsTanabataCouple(target);
+        => IsBreakableLover(target);
 
     static bool CanKillTarget(PlayerControl target)
         => IsVictoryTarget(target)
@@ -162,8 +157,7 @@ public sealed class LoversBreaker : PortedRole, ILNKiller
         return !assignedRoles.Any(role =>
             role is CustomRoles.Lovers
                 or CustomRoles.Madonna
-                or CustomRoles.Cupid
-            || (IsTanabataEventActive && (role is CustomRoles.Vega or CustomRoles.Altair)));
+                or CustomRoles.Cupid);
     }
 
     enum RPCType

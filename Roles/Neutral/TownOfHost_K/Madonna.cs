@@ -124,7 +124,7 @@ public sealed class Madonna : PortedRole, ISelfVoter
             return;
         }
 
-        if (!target.IsLovers() && !target.Is(CustomRoles.Vega) && !target.Is(CustomRoles.Altair))
+        if (!target.IsLovers())
                 {
                     IsNonLover = false;
                     Logger.Info($"Player: {Player.name},Target: {target.name}", "Madonna");

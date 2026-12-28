@@ -680,8 +680,8 @@ public enum CustomRoles
     Scratcher, Mermaid, Amateras, Ruler,
     Romeo, Juliet, FakeJester, Pharaoh, DarkSheriff, Monika, LoversBreaker,
     Connector, Sleeper, Daoshi, HathorSekhmet, Mario, Obolus, Flatfish, Lupin,
-    Parity, Informant, LifeSaver, Driver, Braid, Vega,
-    Altair, Abuser, Victim, Trauma, Surmount, Catalyst, Conductor,
+    Parity, Informant, LifeSaver, Driver, Braid,
+    Abuser = Braid + 3, Victim, Trauma, Surmount, Catalyst, Conductor,
 
     // TOH-K・TOH-Pko に居て、L に無かった役職
     NoisePsychic, Shyboy, Gatekeeper, Sentry, Sweetgifter, Juggler, Predator, Siren, SmokeMaker, Soulbinder,
