@@ -1120,9 +1120,9 @@
   "DisableTaskWinInfoLong": [
     "Disables winning by completing tasks.",
     "The game must be decided by kills, ejections, special Neutral wins and so on.",
-    "When it applies only while no crewmates are alive, ghosts can no longer win with their tasks alone after every crewmate has died."
+    "When it applies only while no Crewmates are alive, ghosts can no longer win with their tasks after the whole Crewmate team has died, even if Madmates or Neutrals are still alive."
   ],
-  "DisableTaskWin.WhenCrewDead": "When no crew alive",
+  "DisableTaskWin.WhenCrewDead": "Only when all crew dead",
   "HideGameSettings": "Hide Game Settings",
   "HideGameSettingsInfoLong": [
     "Hides the game settings from the other players.",

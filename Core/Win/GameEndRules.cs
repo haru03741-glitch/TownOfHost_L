@@ -169,7 +169,7 @@ public static class GameEndRules
         switch (Options.DisableTaskWin.GetValue())
         {
             case 1: return false;
-            case 2 when Utils.AlivePlayersCount(CountTypes.Crew) == 0: return false;
+            case 2 when !Main.AllAlivePlayerControls.Any(p => p.Is(CustomRoleTypes.Crewmate)): return false;
         }
 
         (int vtComp, int vtTotal) = VentEnterTask.TaskWinCountData();
