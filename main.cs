@@ -39,7 +39,7 @@ public partial class Main : BasePlugin
     public static ConfigEntry<string> DebugKeyInput { get; private set; }
 
     public const string PluginGuid = "6bc9fc19-1629-412a-989d-acf4e12140ff";
-    public const string PluginVersion = "10.0.4";
+    public const string PluginVersion = "10.0.5";
     public static bool IsPrivateBuild => PluginVersion == "0.0.0";
     public static readonly string LowestSupportedVersion = "2026.9.29";
     public static bool IsPrerelease { get; } = false;
