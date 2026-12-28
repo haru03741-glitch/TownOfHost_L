@@ -166,6 +166,11 @@ class CheckMurderPatch
                 return false;
             }
         }
+        if (!killerMyselfInvoke && !info.IsFakeSuicide && !Modules.Net.BlackoutWatch.IntroSettled)
+        {
+            Logger.Info("イントロが終わるまではキルできないので、キャンセルしました。", "CheckMurder");
+            return false;
+        }
         TimeSinceLastKill[killer.PlayerId] = 0f;
 
         if (!info.IsFakeSuicide && !killer.CanUseKillButton())

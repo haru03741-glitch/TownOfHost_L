@@ -28,6 +28,11 @@ public static class BlackoutWatch
     private static readonly Dictionary<byte, (Vector2 at, int count)> steps = new();
     private static float nextStepAt;
     private static HashSet<byte> active = new(), before;
+    private const float KillGrace = 1.5f, VanillaKillTimer = 10f, EarlyMargin = 3f;
+    private static readonly HashSet<byte> brokenIntro = new();
+    private static float introEndAt = -1f;
+
+    public static bool IntroSettled => GameStates.IsFreePlay || introEndAt >= 0f && Time.realtimeSinceStartup >= introEndAt + KillGrace;
 
     [GameModuleInitializer]
     public static void Init()
@@ -37,12 +42,15 @@ public static class BlackoutWatch
         steps.Clear();
         before = null;
         open = false;
+        brokenIntro.Clear();
+        introEndAt = -1f;
     }
 
     public static void Begin()
     {
         waiting.Clear();
         open = true;
+        if (introEndAt < 0f) introEndAt = Time.realtimeSinceStartup;
         if (!AmongUsClient.Instance.AmHost || !(Options.BlackoutAutoRescue?.GetBool() ?? true)) return;
         float now = Time.realtimeSinceStartup;
         foreach (var pc in PlayerControl.AllPlayerControls)
@@ -52,6 +60,7 @@ public static class BlackoutWatch
             if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId)) continue;
             waiting[pc.PlayerId] = new Seat { At = now + (before == null ? FirstQuiet : Quiet), MoveFrom = now + SeatSeconds };
         }
+        foreach (var id in brokenIntro) Hurry(id);
         if (waiting.Count > 0) Logger.Info($"見張る人: {string.Join(", ", waiting.Keys)}", Tag);
     }
 
@@ -75,8 +84,32 @@ public static class BlackoutWatch
     public static bool MakeBlack;
 #endif
 
+    // イントロの途中と、本編のキルの待ち時間 (10 秒) が残っているはずの間は、普通の画面ならキルを押せない。
+    // 押せた人はイントロが途中で落ちて、黒い画面のまま操作だけできているとみる (2026-12-28 のサドンデスの記録)
+    private static bool KilledTooEarly(PlayerControl pc)
+    {
+        if (!pc || before != null || IsSafe(pc) || brokenIntro.Contains(pc.PlayerId)) return false;
+        if (introEndAt < 0f) return true;
+        float cool = Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var k) ? k : VanillaKillTimer;
+        return Time.realtimeSinceStartup - introEndAt < Mathf.Min(VanillaKillTimer, cool) - EarlyMargin;
+    }
+
+    private static void Hurry(byte id)
+    {
+        if (!AmongUsClient.Instance.AmHost || !(Options.BlackoutAutoRescue?.GetBool() ?? true)) return;
+        float now = Time.realtimeSinceStartup;
+        waiting[id] = new Seat { At = now + 0.5f, MoveFrom = now + SeatSeconds };
+    }
+
     public static void OnRpc(PlayerControl pc, byte callId)
     {
+        if ((RpcCalls)callId is RpcCalls.CheckMurder && KilledTooEarly(pc))
+        {
+            brokenIntro.Add(pc.PlayerId);
+            Logger.Warn($"{pc.PlayerId} はイントロが落ちている (押せないはずの時にキルが届いた)", Tag);
+            if (introEndAt >= 0f) Hurry(pc.PlayerId);
+            return;
+        }
         if ((RpcCalls)callId is RpcCalls.SendChat or RpcCalls.SendQuickChat or RpcCalls.CompleteTask or RpcCalls.ReportDeadBody or RpcCalls.CheckMurder
             or RpcCalls.CheckShapeshift or RpcCalls.CheckProtect or RpcCalls.CheckVanish or RpcCalls.CheckAppear or RpcCalls.CastVote)
             Note(pc, ((RpcCalls)callId).ToString());
