@@ -55,11 +55,23 @@ public static class OptionSaver
         if (data != null && data.Version is 1 or 2)
         {
             Backup();
-            Upgrade(data.Single, data.Version);
-            if (data.Presets != null) foreach (var p in data.Presets) Upgrade(p, data.Version);
+            data.Old = new();
+            Upgrade(data.Single, data.Version, data.Old);
+            if (data.Presets != null) foreach (var p in data.Presets) Upgrade(p, data.Version, data.Old);
             data.Version = Version;
             upgraded = true;
             logger.Info("前の版の設定 (目盛りが違う) を今の目盛りに読み替えました");
+        }
+
+        if (data != null && data.Version == Version)
+        {
+            if (data.Old == null)
+            {
+                data.Old = FindUnconverted(data);
+                data.OldGuessed = data.Old.Count > 0;
+                upgraded = true;
+            }
+            upgraded |= ConvertLate(data);
         }
 
         bool migrated = false;
@@ -126,11 +138,69 @@ public static class OptionSaver
         if (migrated || upgraded) WriteNow();
     }
 
-    private static void Upgrade(Dictionary<string, int> values, int version)
+    private static void Upgrade(Dictionary<string, int> values, int version, Dictionary<string, int> old)
     {
         if (values == null) return;
         foreach (var key in new List<string>(values.Keys)) values[key] = OptionItem.UpgradeLegacy(key, values[key], version);
         OptionItem.MoveOldKeys(values);
+        foreach (var key in values.Keys)
+            if (key != OldPresetKey && !OptionItem.TryGetByKey(key, out _)) old[key] = version;
+    }
+
+    private const int GuessNeeds = 5;
+
+    /// 更新の後の最初の起動では役職パックを読めないので、パックの設定は後から足した時に今の目盛りへ直す
+    private static bool ConvertLate(SaveData data)
+    {
+        var ready = new List<(string key, int version, OptionItem option)>();
+        bool moves = false;
+        foreach (var (key, version) in data.Old)
+        {
+            if (OptionItem.TryGetByKey(key, out var option)) ready.Add((key, version, option));
+            else moves |= OptionItem.IsOldKey(key);
+        }
+        if (ready.Count == 0 && !moves) return false;
+
+        var tables = new List<Dictionary<string, int>>();
+        if (data.Single != null) tables.Add(data.Single);
+        if (data.Presets != null) foreach (var p in data.Presets) if (p != null) tables.Add(p);
+
+        var changes = new List<(Dictionary<string, int> table, string key, int value)>();
+        foreach (var (key, version, option) in ready)
+            foreach (var table in tables)
+                if (table.TryGetValue(key, out int raw) && option.FromVersion(raw, version) is var value && value != raw) changes.Add((table, key, value));
+        if (!data.OldGuessed || changes.Count >= GuessNeeds)
+        {
+            if (data.OldGuessed) KeepBroken();
+            foreach (var (table, key, value) in changes) table[key] = value;
+            if (changes.Count > 0) logger.Info($"後から読んだ役職パックの設定 {changes.Count} 個を今の目盛りに読み替えました");
+        }
+        foreach (var (key, _, _) in ready) data.Old.Remove(key);
+        foreach (var table in tables) OptionItem.MoveOldKeys(table);
+        foreach (var key in new List<string>(data.Old.Keys))
+            if (!tables.Exists(t => t.ContainsKey(key))) data.Old.Remove(key);
+        return true;
+    }
+
+    /// v10.0.4 は、後から読んだ役職パックの設定を前の目盛りのまま今の形で保存していた。前のファイルと同じ値のままの物を拾う
+    private static Dictionary<string, int> FindUnconverted(SaveData data)
+    {
+        var found = new Dictionary<string, int>();
+        try
+        {
+            var path = SaveFileInfo.FullName + ".bak";
+            if (!File.Exists(path)) return found;
+            var before = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(path));
+            if (before?.Version is not (1 or 2) || before.Presets is not { Length: > 0 } || data.Presets is not { Length: > 0 }) return found;
+            if (before.Presets[0] == null || data.Presets[0] == null) return found;
+            foreach (var (key, value) in before.Presets[0])
+                if (data.Presets[0].TryGetValue(key, out int now) && now == value) found[key] = before.Version;
+        }
+        catch (Exception ex)
+        {
+            logger.Warn($"前の設定のファイルを読めませんでした: {ex.Message}");
+        }
+        return found;
     }
 
     private static void AdoptNewDefaults(int from)
@@ -178,10 +248,14 @@ public static class OptionSaver
 
     private static Dictionary<string, int> keptSingle = new(), keptPreset = new();
     private static Dictionary<string, string> keptRoles = new();
+    private static Dictionary<string, int> keptOld = new();
+    private static bool keptOldGuessed;
 
     private static void Keep(SaveData data)
     {
         keptSingle = new(); keptPreset = new(); keptRoles = new();
+        keptOld = data.Old ?? new();
+        keptOldGuessed = data.OldGuessed;
         if (data.Single != null)
             foreach (var (key, value) in data.Single)
                 if (key != OldPresetKey && !OptionItem.TryGetByKey(key, out _)) keptSingle[key] = value;
@@ -216,7 +290,7 @@ public static class OptionSaver
         foreach (var (key, value) in keptSingle) single.TryAdd(key, value);
         foreach (var (key, value) in keptPreset) presets[0].TryAdd(key, value);
         foreach (var (key, value) in keptRoles) roles[0].TryAdd(key, value);
-        return new SaveData { Version = Version, DefaultsRevision = DefaultsRevision, Single = single, Presets = presets, Roles = roles };
+        return new SaveData { Version = Version, DefaultsRevision = DefaultsRevision, Single = single, Presets = presets, Roles = roles, Old = keptOld, OldGuessed = keptOldGuessed };
     }
 
     private static void Backup()
@@ -229,6 +303,19 @@ public static class OptionSaver
         catch (Exception ex)
         {
             logger.Warn($"設定のファイルを .bak に残せませんでした: {ex.Message}");
+        }
+    }
+
+    public static void KeepBroken()
+    {
+        try
+        {
+            SaveFileInfo.Refresh();
+            if (SaveFileInfo.Exists) File.Copy(SaveFileInfo.FullName, $"{SaveFileInfo.FullName}.{DateTime.Now:yyyyMMdd_HHmmss}.bak", true);
+        }
+        catch (Exception ex)
+        {
+            logger.Warn($"読めなかった設定のファイルを残せませんでした: {ex.Message}");
         }
     }
 
@@ -296,5 +383,7 @@ public static class OptionSaver
         public Dictionary<string, int> Single { get; set; }
         public Dictionary<string, int>[] Presets { get; set; }
         public Dictionary<string, string>[] Roles { get; set; }
+        public Dictionary<string, int> Old { get; set; }
+        public bool OldGuessed { get; set; }
     }
 }

@@ -392,6 +392,7 @@ namespace TownOfHostL
         public int FromVersion(int raw, int version) => version <= 1 || version == 2 && Widened ? FromLegacy(raw) : raw;
         private static readonly Dictionary<string, List<OptionItem>> oldKeys = new();
         public static IEnumerable<string> OldKeys => oldKeys.Keys;
+        public static bool IsOldKey(string key) => oldKeys.ContainsKey(key);
         public OptionItem SetOldKey(string value) => Do(i =>
         {
             if (!oldKeys.TryGetValue(value, out var list)) oldKeys[value] = list = new();

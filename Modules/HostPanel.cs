@@ -318,7 +318,7 @@ public class HostPanel : MonoBehaviour
             return;
         }
         if (GameStates.IsLobby) LobbySection(ref y, w);
-        if (GameStates.IsInGame) GameSection(ref y, w);
+        if (GameStates.IsInGame || GameEndChecker.CanAbort) GameSection(ref y, w);
         else if (InVanillaHnsMatch) VanillaHnsGameSection(ref y, w);
         StreamSection(ref y, w);
         PlayersSection(ref y, w);
@@ -544,12 +544,11 @@ public class HostPanel : MonoBehaviour
             UnstickButtons(ref y, w);
         if (HudManager.InstanceExists && HudManager.Instance.Chat && !HudManager.Instance.Chat.IsOpenOrOpening)
             Button(ref y, w, GetString("HostPanel.OpenChat"), sAction, () => { if (HudManager.InstanceExists) HudManager.Instance.Chat.SetVisible(true); });
-        if (Main.IsSetRoleFinished)
+        if (GameEndChecker.CanAbort)
             Button(ref y, w, Armed("abort", GetString("HostPanel.Abort")), sDanger, () => Arm("abort", () =>
             {
                 Logger.Info("操作盤のボタンで廃村にする", "EndGame");
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
-                GameManager.Instance.LogicFlow.CheckEndCriteria();
+                GameEndChecker.Abort();
             }));
     }
 

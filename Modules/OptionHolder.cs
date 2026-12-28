@@ -1106,7 +1106,13 @@ public static partial class Options
 
         DebugModeManager.SetupCustomOption();
 
-        OptionSaver.Load();
+        try { OptionSaver.Load(); }
+        catch (Exception ex)
+        {
+            Logger.Error("保存した設定を最後まで読めませんでした", "Options");
+            Logger.Exception(ex, "Options");
+            OptionSaver.KeepBroken();
+        }
 
         IsLoaded = true;
     }

@@ -262,7 +262,7 @@ public static partial class GameStates
     public static bool InGame = false;
     public static bool AlreadyDied = false;
     public static bool IsModHost => TownOfHostL.Core.Players.ById(0) is { } host && host.IsModClient();
-    public static bool IsLobby => AmongUsClient.Instance.GameState == AmongUsClient.GameStates.Joined;
+    public static bool IsLobby => AmongUsClient.Instance is { } client && client.GameState == AmongUsClient.GameStates.Joined;
     public static bool IsLobbyRoom => IsLobby && !IsFreePlay;
     public static bool IsInGame => InGame;
     public static bool InMatch => InGame

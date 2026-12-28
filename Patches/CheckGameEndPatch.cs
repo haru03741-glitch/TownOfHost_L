@@ -91,6 +91,26 @@ namespace TownOfHostL
         public static bool SendingOutcome { get; private set; }
         [Attributes.GameModuleInitializer]
         public static void ResetEnding() => EndingStarted = false;
+        private const float StuckSeconds = 30f;
+        private static float startedAt = float.PositiveInfinity;
+        public static void OnGameStarting() => startedAt = UnityEngine.Time.realtimeSinceStartup;
+
+        private static bool IsStuckBeforeRoles => !Main.IsSetRoleFinished && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance && !GameStates.IsFreePlay
+            && UnityEngine.Time.realtimeSinceStartup - startedAt > StuckSeconds;
+        public static bool CanAbort => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && !EndingStarted
+            && (GameStates.IsInGame && Main.IsSetRoleFinished || IsStuckBeforeRoles);
+
+        public static void Abort()
+        {
+            if (!AmongUsClient.Instance || !AmongUsClient.Instance.IsGameStarted || EndingStarted) return;
+            CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
+            if (GameManager.Instance) GameManager.Instance.LogicFlow.CheckEndCriteria();
+            if (EndingStarted || Main.IsSetRoleFinished) return;
+            Logger.Warn("役職を配る前に止まっているので、そのまま試合を終わらせる", "GameEndChecker");
+            predicate = null;
+            StartEndGame(GameOverReason.ImpostorsByKill);
+        }
+
         public static void StartEndGame(GameOverReason reason)
         {
             if (EndingStarted)

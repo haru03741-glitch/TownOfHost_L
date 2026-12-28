@@ -126,11 +126,10 @@ namespace TownOfHostL
                     Main.AllPlayerControls.Do(pc => pc.KillFlash());
 
             }
-            if (ModHotkeys.Abandon.Down() && GameStates.IsInGame && Main.IsSetRoleFinished) 
+            if (ModHotkeys.Abandon.Down() && GameEndChecker.CanAbort)
             {
                 Logger.Info("ホストのキー操作で廃村にする", "EndGame");
-                CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
-                GameManager.Instance.LogicFlow.CheckEndCriteria();
+                GameEndChecker.Abort();
             }
             if (ModHotkeys.EndMeeting.Down() && GameStates.IsMeeting)
             {

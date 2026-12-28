@@ -95,6 +95,7 @@ class ChangeRoleSettings
             Main.introDestroyed = false;
             Main.IntroEndTime = DateTime.MinValue;
             Main.IsSetRoleFinished = false;
+            GameEndChecker.OnGameStarting();
 
             HudManagerCoShowIntroPatch.Cancel = true;
 
@@ -206,7 +207,7 @@ class SelectRolesPatch
             Logger.Exception(ex, "SelectRoles");
             RpcSetRoleReplacer.doReplace = false;
             GameEndChecker.SetPredicateToNormal();
-            CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
+            _ = new LateTask(GameEndChecker.Abort, 2f, "SelectRoles.Abort");
             return false;
         }
     }
@@ -427,7 +428,14 @@ class SelectRolesPatch
         {
             if (role.IsVanilla()) continue;
 
-            var specificList = role.GetRoleTypes() switch
+            RoleTypes basis;
+            try { basis = role.GetRoleTypes(); }
+            catch (Exception ex)
+            {
+                Logger.Warn($"{role} の設定がまだ作られていないので、役職の抽選から外す: {ex.Message}", "SelectRoles");
+                continue;
+            }
+            var specificList = basis switch
             {
                 RoleTypes.Impostor => Impostors,
                 RoleTypes.Shapeshifter => Shapeshifters,

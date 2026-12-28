@@ -528,8 +528,13 @@ public static class ChatCommandTable
 
     internal static void EndWith(CustomWinner winner, PlayerControl by = null)
     {
-        if (!GameStates.IsInGame || !Main.IsSetRoleFinished || !GameManager.Instance) return;
+        if (winner == CustomWinner.Draw ? !GameEndChecker.CanAbort : !GameStates.IsInGame || !Main.IsSetRoleFinished || !GameManager.Instance) return;
         Logger.Info($"コマンドで試合を終える: {winner} (打った人: {(by != null ? by.GetRealName() : "ホスト")})", "EndGame");
+        if (winner == CustomWinner.Draw)
+        {
+            GameEndChecker.Abort();
+            return;
+        }
         CustomWinnerHolder.ResetAndSetWinner(winner);
         GameManager.Instance.LogicFlow.CheckEndCriteria();
     }
