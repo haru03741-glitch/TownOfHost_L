@@ -73,7 +73,7 @@ public static class Revive
     /// 本編のホストは追放の演出の間の通報も通すが、この間に会議を開くと、暗転対策の予約 (死の送り・役職の戻し) が次の会議の中で走る
     public static bool InAfterMeetingWindow
         => !MeetingHud.Instance
-        && (ExileController.Instance || GameStates.ExiledAnimate || AntiBlackout.IsCached || AntiBlackout.IsRevertPending);
+        && (ExileController.Instance || GameStates.ExiledAnimate || AntiBlackout.IsCached || AntiBlackout.IsRevertPending || Net.SpawnGate.Waiting);
     public static bool HasHeldReport => hasHeldReport;
     public static float LastMeetingAt => lastMeetingAt;
 
@@ -82,14 +82,18 @@ public static class Revive
 
     public static bool HoldReport(PlayerControl reporter, NetworkedPlayerInfo target)
     {
-        if (releasing) return false;
+        if (releasing)
+        {
+            Net.HeadcountFiller.ClearAll();
+            return false;
+        }
         bool ignoreSelecting = IgnoreSpawnSelectOnce;
         IgnoreSpawnSelectOnce = false;
         bool window = InAfterMeetingWindow;
         bool selecting = !ignoreSelecting && ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
         bool rescue = Net.ScreenRescue.InCutscene;
-        // 暗転対策で客の画面に足した見えない人数は、会議の前に消す
-        if (Net.HeadcountFiller.FlushForMeeting()) BeginSettling();
+        // 暗転対策で客の画面に足した見えない人数は、会議の前に消す。客の追放の演出の締めより前に消すと暗転する
+        if (!window && Net.HeadcountFiller.FlushForMeeting()) BeginSettling();
         if (!IsSettling && !window && !selecting && !rescue) return false;
         bool force = ReportDeadBodyPatch.ForceReport;
         ReportDeadBodyPatch.ForceReport = false;
@@ -157,7 +161,7 @@ public static class Revive
         if (MeetingHud.Instance && hasHeldReport) ClearHeldReport();
         if (hasHeldReport && !IsSettling && !InAfterMeetingWindow && !Net.ScreenRescue.InCutscene && GameStates.IsInTask && !GameStates.IsMeeting
             && !(heldForce && !heldIgnoresSelecting && SpawnSelecting(now))) FlushHeldReport();
-        else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && GameStates.IsInTask && !GameStates.IsMeeting
+        else if (hasHeldReport && now - heldAt >= MaxHoldSeconds && !Net.SpawnGate.Waiting && GameStates.IsInTask && !GameStates.IsMeeting
             && !MeetingHud.Instance && !ExileController.Instance
             && (!Net.ScreenRescue.InCutscene || now - heldAt >= MaxHoldWithRescueSeconds))
         {

@@ -54,11 +54,19 @@ public static class IntroMates
                 mate.RpcSetRoleDesync(RoleTypes.Impostor, seer.GetClientId(), transient: !stays);
             }, 0.1f, "IntroMates.Send");
             if (stays) continue;
-            _ = new LateTask(() =>
-            {
-                if (Valid(seer, mate) && mate.IsAlive() && GameStates.IsInGame) RoleView.Send(mate, seer, RoleView.Living(mate, seer));
-            }, HoldSeconds, "IntroMates.End");
+            _ = new LateTask(() => End(seer, mate), HoldSeconds, "IntroMates.End");
         }
+    }
+
+    private static void End(PlayerControl seer, PlayerControl mate)
+    {
+        if (!Valid(seer, mate) || !GameStates.IsInGame) return;
+        if (IntroSelfRole.WaitsMeeting && (MeetingStates.FirstMeeting || GameStates.InMeetingWindow))
+        {
+            _ = new LateTask(() => End(seer, mate), 1f, "");
+            return;
+        }
+        if (mate.IsAlive()) RoleView.SendIfChanged(mate, seer, RoleView.Living(mate, seer));
     }
 
     private static bool Valid(PlayerControl seer, PlayerControl mate)

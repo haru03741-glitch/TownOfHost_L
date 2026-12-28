@@ -640,6 +640,7 @@ public static partial class ExtendedPlayerControl
     private static int noCheckMeetingExileWaits;
     private static float noCheckMeetingWaitUntil;
     private static int noCheckMeetingSettleWaits;
+    private static int noCheckMeetingWindowWaits;
     public static bool NoCheckMeetingWaiting => Time.realtimeSinceStartup < noCheckMeetingWaitUntil;
     [TownOfHostL.Attributes.GameModuleInitializer]
     public static void InitNoCheckStartMeeting()
@@ -647,6 +648,7 @@ public static partial class ExtendedPlayerControl
         noCheckMeetingWaitUntil = 0f;
         noCheckMeetingExileWaits = 0;
         noCheckMeetingSettleWaits = 0;
+        noCheckMeetingWindowWaits = 0;
     }
     public static bool NoCheckStartMeeting(this PlayerControl reporter, NetworkedPlayerInfo target)
     {
@@ -676,10 +678,15 @@ public static partial class ExtendedPlayerControl
             if (SeekerBody.Active) { SeekerBody.ReleaseAllForMeeting(); hold = true; }
             if (TempGhost.ReturnAllForMeeting()) hold = true;
             if (Revive.IsSettling && noCheckMeetingSettleWaits < 8) hold = true;
-            // 暗転対策で客の画面に足した見えない人数は、会議の前に消す
-            if (Modules.Net.HeadcountFiller.FlushForMeeting()) hold = true;
             // 会議明けの暗転対策の戻しが終わるまでも待つ (通報の経路は Revive が預かる。この間に開くと、戻しの予約が次の会議の中で走る)
-            if (Revive.InAfterMeetingWindow && noCheckMeetingSettleWaits < 8) hold = true;
+            if (Revive.InAfterMeetingWindow && noCheckMeetingWindowWaits++ < 90)
+            {
+                noCheckMeetingWaitUntil = Time.realtimeSinceStartup + 1f;
+                _ = new LateTask(() => NoCheckStartMeetingCore(reporter, target), 0.25f, "");
+                return true;
+            }
+            // 暗転対策で客の画面に足した見えない人数は、会議の前に消す。客の追放の演出の締めより前に消すと暗転する
+            if (Modules.Net.HeadcountFiller.FlushForMeeting()) hold = true;
             if (Modules.Net.ScreenRescue.InCutscene && noCheckMeetingSettleWaits < 8) hold = true;
             if (hold)
             {
@@ -689,6 +696,7 @@ public static partial class ExtendedPlayerControl
                 return true;
             }
             noCheckMeetingSettleWaits = 0;
+            noCheckMeetingWindowWaits = 0;
             ReportDeadBodyPatch.reporter = reporter.Data;
             ReportDeadBodyPatch.ReportTarget = target;
             ReportDeadBodyPatch.SpecialMeeting = reporter.Data?.PlayerId == target?.PlayerId;

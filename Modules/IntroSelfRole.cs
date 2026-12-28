@@ -53,7 +53,7 @@ public static class IntroSelfRole
             float mark = startedAt;
             _ = new LateTask(() =>
             {
-                if (startedAt == mark) ReleaseAll(false);
+                if (startedAt == mark && !WaitsMeeting) ReleaseAll(false);
             }, Cap, "IntroSelfRole.Cap");
         }
         pending.Add(pc.PlayerId);
@@ -62,9 +62,24 @@ public static class IntroSelfRole
         IntroRolePage.Plan(pc, keepsRole: false);
     }
 
+    // 初手会議がある時は、イントロの終わり際に役職を送ると湧けずに暗転するので、会議の後の配り直しに任せる (TownOfHost-K と同じ)
+    public static bool WaitsMeeting => Options.firstturnmeeting && !SuddenDeath.Active;
+
+    public static void DeferToMeeting()
+    {
+        if (!WaitsMeeting) return;
+        foreach (var id in new List<byte>(pending))
+        {
+            if (IntroRolePage.IsPlanned(id)) continue;
+            pending.Remove(id);
+            var pc = Utils.GetPlayerById(id);
+            if (pc != null) RoleView.RestoreLiving(pc, pc, RoleView.SelfRole(pc));
+        }
+    }
+
     public static void OnHostIntroEnd()
     {
-        if (pending.Count == 0) return;
+        if (pending.Count == 0 || WaitsMeeting) return;
         float wait = startedAt + MinHold - Time.realtimeSinceStartup;
         if (wait <= 0f)
         {

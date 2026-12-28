@@ -76,7 +76,8 @@ namespace TownOfHostL
                 // 各クライアントの追放の演出の締め (試合が終わるはずかの判定) を待ってから戻す。
                 // Ping の高い客 (報告のログで 1.5〜5 秒) は会議の終わりを遅れて受け取り、演出の締めもその分遅れる。
                 // 締めより先に戻すとその客の画面で試合が終わったとみなされて暗転するので、ホストの Ping の分も足して待つ
-                _ = new LateTask(AntiBlackout.RevertFilledCrew, RevertDelay(), "AntiBlackout.RevertFilledCrew");
+                if (GameMap.IsAirship) Modules.Net.SpawnGate.OnWrapUp();
+                else _ = new LateTask(AntiBlackout.RevertFilledCrew, RevertDelay(), "AntiBlackout.RevertFilledCrew");
                 if (exiled != null)
                 {
                     var role = exiled.GetCustomRole();

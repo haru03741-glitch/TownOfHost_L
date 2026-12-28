@@ -447,6 +447,7 @@ public static partial class MeetingHudPatch
             ChatUpdatePatch.DoBlockChat = false;
             if (AmongUsClient.Instance.AmHost)
             {
+                Modules.Net.SpawnGate.OnMeetingClosed();
                 if (!AntiBlackout.IsCached) AntiBlackout.SetIsDead();
                 _ = new LateTask(AntiBlackout.SendFillers, Modules.Net.HeadcountFiller.AfterClose - 1f, "AntiBlackout.SendFillers");
                 Utils.AfterMeetingTasks();

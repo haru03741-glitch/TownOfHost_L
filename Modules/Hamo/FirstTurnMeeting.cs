@@ -85,6 +85,7 @@ public static class FirstTurnMeeting
             _ = new LateTask(() => StartWhenSpawned(waited + Step), Step, "");
             return;
         }
+        IntroSelfRole.DeferToMeeting();
         // 会議の間は、役職を送っても暗転対策の見え方とぶつかる
         IntroSelfRole.ReleaseAll(false, withPages: true);
         var waiting = Main.AllAlivePlayerControls.Where(pc => pc != null

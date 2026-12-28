@@ -343,13 +343,14 @@ public static partial class AntiBlackout
         => (revertPending && dummy != null && dummy.PlayerId == hiddenExiledId)
         || (desyncDummies.TryGetValue(viewerClientId, out var sent) && sent.dummies.Contains(dummy));
 
-    private static void RevertDesyncDummies()
+    private static void RevertDesyncDummies(Func<int, bool> pick)
     {
         if (desyncDummies.Count == 0) return;
         if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default && GameStates.IsInGame)
         {
             foreach (var (clientId, (seer, dummies)) in desyncDummies)
             {
+                if (!pick(clientId)) continue;
                 if (seer == null || seer.Data == null || seer.Data.Disconnected) continue;
                 var sender = CustomRpcSender.Create("AntiBlackout.RevertDesyncDummies", Hazel.SendOption.Reliable);
                 sender.StartMessage(clientId);
@@ -370,7 +371,7 @@ public static partial class AntiBlackout
                 logger.Info($"身代わりを見え方へ戻した: {seer.name} の画面 ({count} 人)");
             }
         }
-        desyncDummies.Clear();
+        foreach (var id in desyncDummies.Keys.Where(pick).ToArray()) desyncDummies.Remove(id);
     }
 
     private static PlayerControl GetExiledForFill(List<PlayerControl> impostorLike)
@@ -409,11 +410,26 @@ public static partial class AntiBlackout
         else action();
     }
 
-    public static void RevertFilledCrew()
+    public static void RevertPassed() => RevertScreens(Modules.Net.SpawnGate.HasPassed);
+    public static void RevertRest() => RevertScreens(static _ => true);
+
+    private static void RevertScreens(Func<int, bool> pick)
+    {
+        try { RevertDesyncDummies(pick); }
+        catch (Exception ex)
+        {
+            logger.Exception(ex);
+            desyncDummies.Clear();
+        }
+        RevertFilledScreens(pick);
+    }
+
+    public static void RevertFilledCrew() => RevertFilledCrew(false);
+    public static void RevertFilledCrew(bool onlyPassed)
     {
         fillers.Clear();
         _ = new LateTask(Modules.Net.HeadcountFiller.ClearAll, 10f, "HeadcountFiller.ClearAll");
-        try { RevertFilledCrewCore(); }
+        try { RevertFilledCrewCore(onlyPassed ? Modules.Net.SpawnGate.HasPassed : static _ => true); }
         finally
         {
             if (afterRevert.Count > 0)
@@ -429,12 +445,12 @@ public static partial class AntiBlackout
         }
     }
 
-    private static void RevertFilledCrewCore()
+    private static void RevertFilledCrewCore(Func<int, bool> pick)
     {
         revertPending = false;
         int pendingExileId = hiddenExiledId;
         hiddenExiledId = -1;
-        try { RevertDesyncDummies(); }
+        try { RevertDesyncDummies(pick); }
         catch (Exception ex)
         {
             logger.Exception(ex);
@@ -455,14 +471,22 @@ public static partial class AntiBlackout
             SendGameData();
             if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default && GameStates.IsInGame) Utils.NotifyRoles();
         }
+        RevertFilledScreens(pick);
+    }
+
+    private static void RevertFilledScreens(Func<int, bool> pick)
+    {
         if (filledCrew.Count == 0) return;
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default || !GameStates.IsInGame)
         {
             filledCrew.Clear();
             return;
         }
+        int reverted = 0;
         foreach (var (clientId, players) in filledCrew)
         {
+            if (!pick(clientId)) continue;
+            reverted++;
             var sender = CustomRpcSender.Create("AntiBlackout.RevertFilledCrew", Hazel.SendOption.Reliable);
             sender.StartMessage(clientId);
             int count = 0;
@@ -487,8 +511,9 @@ public static partial class AntiBlackout
                 sender.Release();
             }
         }
-        logger.Info($"生きたクルーに見せた死者を幽霊に戻した ({filledCrew.Count} 人の画面)");
-        filledCrew.Clear();
+        if (reverted == 0) return;
+        logger.Info($"生きたクルーに見せた死者を幽霊に戻した ({reverted} 人の画面)");
+        foreach (var id in filledCrew.Keys.Where(pick).ToArray()) filledCrew.Remove(id);
     }
     public static void RestoreIsDead(bool doSend = true, [CallerMemberName] string callerMethodName = "")
     {
