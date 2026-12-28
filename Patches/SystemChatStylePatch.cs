@@ -16,30 +16,34 @@ static class SystemChatStylePatch
     readonly struct Original
     {
         public readonly TMP_FontAsset Font;
-        public readonly Material Material;
-        public readonly float Outline;
         public readonly Color Color;
         public readonly float LineSpacing;
         public readonly FontStyles Style;
         public Original(TextMeshPro t)
         {
             Font = t.font;
-            Material = t.fontSharedMaterial;
-            Outline = t.outlineWidth;
+            if (!nameLook && t.fontSharedMaterial) nameLook = new Material(t.fontSharedMaterial) { hideFlags = HideFlags.HideAndDontSave };
             Color = t.color;
             LineSpacing = t.lineSpacing;
             Style = t.fontStyle;
         }
         public void Restore(TextMeshPro t)
         {
+            var now = t.fontSharedMaterial;
             t.font = Font;
-            t.fontSharedMaterial = Material;
-            t.outlineWidth = Outline;
+            if (nameLook)
+            {
+                var look = new Material(nameLook) { hideFlags = HideFlags.None };
+                if (now) look.SetFloat(MaskLayer, now.GetFloat(MaskLayer));
+                t.fontSharedMaterial = look;
+            }
             t.lineSpacing = LineSpacing;
             t.fontStyle = Style;
         }
     }
 
+    static Material nameLook;
+    static readonly int MaskLayer = Shader.PropertyToID("_Stencil");
     static readonly Dictionary<int, Original> styled = new();
     static readonly Dictionary<int, string> restyledText = new();
 
@@ -68,7 +72,6 @@ static class SystemChatStylePatch
         var body = __instance.TextArea;
         name.font = body.font;
         name.fontSharedMaterial = body.fontSharedMaterial;
-        name.outlineWidth = 0f;
         name.fontStyle = FontStyles.Normal;
         name.color = Color.white;
         name.lineSpacing = 0f;
