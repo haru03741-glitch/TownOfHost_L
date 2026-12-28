@@ -31,13 +31,32 @@ public static class IntroTeamLabel
 
     public static void Begin(PlayerControl pc, RoleTypes shownRole)
     {
+        if (SuddenDeath.Active)
+        {
+            if (pc.AmOwner || pc.IsModClient()) return;
+            Hold(pc, ComposeSudden(pc));
+            byte id = pc.PlayerId;
+            int gen = generation;
+            _ = new LateTask(() =>
+            {
+                if (gen == generation && labels.ContainsKey(id) && Utils.GetPlayerById(id) is { } late && !IntroRolePage.HoldsNames(id))
+                    late.RpcSetNamePrivate(NameNow(late), true, late, force: true);
+            }, 1.2f, "IntroTeamLabel.Sudden");
+            return;
+        }
         if (Options.CurrentGameMode != CustomGameMode.Standard || pc.AmOwner || pc.IsModClient()) return;
         if (!RoleView.IsKillerRole(shownRole)) return;
         var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetScreenRole();
         if (!pc.GetScreenRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor()) return;
 
-        labels[pc.PlayerId] = Compose(pc, role);
+        Hold(pc, Compose(pc, role));
+    }
+
+    private static void Hold(PlayerControl pc, string label)
+    {
+        labels[pc.PlayerId] = label;
         pc.RpcSetNamePrivate(NameNow(pc), true, pc, force: true);
+        Logger.Info($"{pc.PlayerId} へイントロの文を送る ({label.Length} 字)", nameof(IntroTeamLabel));
         EndAt(pc.PlayerId, Time.realtimeSinceStartup + HoldSeconds, generation);
     }
 
@@ -95,6 +114,16 @@ public static class IntroTeamLabel
             + Line(Translator.GetString("IntroTeamLabel.Not"), 140, 16.3f, "#fff")
             + Line(Translator.GetString("IntroTeamLabel.Neutral"), 330, 12.4f, color)
             + Line(Utils.GetRoleName(role), 110, -1.6f, color);
+    }
+
+    private static string ComposeSudden(PlayerControl pc)
+    {
+        string color = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(SuddenDeath.ModeColor);
+        return PlainName(pc).RemoveHtmlTags()
+            + $"<line-height=0><br><font=\"{FontName}\">"
+            + Line(Translator.GetString("IntroTeamLabel.Not"), 140, 16.3f, "#fff")
+            + Line(Translator.GetString("Intro.SuddenTitle"), 330, 12.4f, color)
+            + Line(Translator.GetString("SuddenDeathIntro"), 110, -1.6f, color);
     }
 
     private static string Line(string text, int size, float raise, string color)

@@ -224,12 +224,24 @@ public static class SuddenDeath
                 NameColorManager.Add(seer.PlayerId, id, TeamColors[team]);
     }
 
+    // 始まりは本人と同じチームの分だけ送り、残りはイントロが出た後に送る (TownOfHost-K と同じ)
+    public static void SendFirstViews()
+    {
+        foreach (var target in Main.AllPlayerControls)
+            foreach (var seer in Main.AllPlayerControls)
+            {
+                if (!seer.AmOwner && target.PlayerId != seer.PlayerId && !SameTeam(target.PlayerId, seer.PlayerId)) continue;
+                try { RoleView.Send(target, seer, RoleView.Default(target, seer)); }
+                catch (System.Exception ex) { Logger.Exception(ex, "SuddenDeath"); }
+            }
+    }
+
     public static void SendAllViews()
     {
         foreach (var target in Main.AllPlayerControls)
             foreach (var seer in Main.AllPlayerControls)
             {
-                try { RoleView.Send(target, seer, RoleView.Default(target, seer)); }
+                try { RoleView.SendIfChanged(target, seer, RoleView.Default(target, seer)); }
                 catch (System.Exception ex) { Logger.Exception(ex, "SuddenDeath"); }
             }
     }
@@ -553,7 +565,7 @@ public static class SuddenDeath
     static void SetIntroText(IntroCutscene intro)
     {
         if (!Active) return;
-        intro.TeamTitle.text = GetString("SuddenDeath");
+        intro.TeamTitle.text = GetString("Intro.SuddenTitle");
         intro.TeamTitle.color = ModeColor;
         intro.ImpostorText.gameObject.SetActive(true);
         intro.ImpostorText.text = GetString("SuddenDeathIntro");

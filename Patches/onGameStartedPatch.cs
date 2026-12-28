@@ -866,12 +866,16 @@ public static class StandardIntroHelper
     private static void Intoro()
     {
 
-        if (SuddenDeath.Active) SuddenDeath.SendAllViews();
+        if (SuddenDeath.Active) SuddenDeath.SendFirstViews();
         foreach (var pc in Main.AllPlayerControls)
         {
-            if (SuddenDeath.Active) break;
             if (pc.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
             if (pc.GetClientId() == -1) continue;
+            if (SuddenDeath.Active)
+            {
+                IntroTeamLabel.Begin(pc, RoleTypes.Impostor);
+                continue;
+            }
 
             try
             {
