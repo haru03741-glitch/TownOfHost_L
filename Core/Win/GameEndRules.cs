@@ -134,12 +134,13 @@ public static class GameEndRules
         {
             var mine = c[faction.CountType];
             if (killers != mine || crew > mine) continue;
-            if (faction.CanWin != null && !faction.CanWin()) continue;
+            if (faction.CanWin != null && !SafeHook(faction.CanWin, "KillingFaction.CanWin")) continue;
             CustomWinnerHolder.ResetAndSetWinner(faction.Winner);
             if (faction.Winner != CustomWinner.Impostor) CustomWinnerHolder.WinPriority = System.Math.Max(0, TownOfHostL.WinPriority.Of(faction.Winner));
             foreach (var role in faction.WinnerRoles) CustomWinnerHolder.WinnerRoles.Add(role);
             foreach (var role in faction.AdditionalWinnerRoles) CustomWinnerHolder.AdditionalWinnerRoles.Add(role);
-            faction.AddWinners?.Invoke();
+            try { faction.AddWinners?.Invoke(); }
+            catch (Exception ex) { Logger.Exception(ex, "KillingFaction.AddWinners"); }
             return true;
         }
         if (killers > 0) sawKillers = true;

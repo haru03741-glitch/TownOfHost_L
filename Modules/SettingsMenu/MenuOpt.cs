@@ -77,15 +77,17 @@ public class MenuOpt
 
     private static readonly System.Collections.Generic.HashSet<OptionItem> RoleRoots = new();
     private static int _roleRootCount = -1;
+    private static object _roleRootsOf;
 
     private static bool IsRoleRoot(OptionItem option)
     {
         var all = Options.CustomRoleSpawnChances;
-        if (all.Count != _roleRootCount)
+        if (all.Count != _roleRootCount || !ReferenceEquals(all, _roleRootsOf))
         {
             RoleRoots.Clear();
             foreach (var o in all.Values) RoleRoots.Add(o);
             _roleRootCount = all.Count;
+            _roleRootsOf = all;
         }
         return RoleRoots.Contains(option);
     }

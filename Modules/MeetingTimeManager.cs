@@ -169,7 +169,9 @@ namespace TownOfHostL.Modules
                         continue;
                     }
 
-                    var time = meetingTimeAlterable.CalculateMeetingTimeDelta();
+                    int time;
+                    try { time = meetingTimeAlterable.CalculateMeetingTimeDelta(); }
+                    catch (Exception ex) { Logger.Exception(ex, "MeetingTimeManager"); continue; }
                     Logger.Info($"会議時間-{role.Player.GetNameWithRole()}: {time} s", "MeetingTimeManager.OnReportDeadBody");
                     BonusMeetingTime += time;
                 }

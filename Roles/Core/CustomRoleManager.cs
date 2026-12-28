@@ -328,7 +328,8 @@ public static partial class CustomRoleManager
         var sb = new StringBuilder(100);
         foreach (var marker in MarkOthers)
         {
-            sb.Append(marker(seer, seen, isForMeeting));
+            try { sb.Append(marker(seer, seen, isForMeeting)); }
+            catch (Exception ex) { Logger.Exception(ex, "MarkOthers"); }
         }
         return sb.ToString();
     }
@@ -338,7 +339,8 @@ public static partial class CustomRoleManager
         var sb = new System.Text.StringBuilder(100);
         foreach (var lower in LowerOthers)
         {
-            TownOfHostL.Core.NameParts.AppendLine(sb, lower(seer, seen, isForMeeting, isForHud));
+            try { TownOfHostL.Core.NameParts.AppendLine(sb, lower(seer, seen, isForMeeting, isForHud)); }
+            catch (Exception ex) { Logger.Exception(ex, "LowerOthers"); }
         }
         return sb.ToString();
     }
@@ -348,7 +350,8 @@ public static partial class CustomRoleManager
         var sb = new StringBuilder(100);
         foreach (var suffix in SuffixOthers)
         {
-            sb.Append(suffix(seer, seen, isForMeeting));
+            try { sb.Append(suffix(seer, seen, isForMeeting)); }
+            catch (Exception ex) { Logger.Exception(ex, "SuffixOthers"); }
         }
         return sb.ToString();
     }
@@ -479,7 +482,10 @@ public static partial class CustomRoleManager
     public static string ApplyNameColorOthers(PlayerControl seer, PlayerControl seen, string colorCode)
     {
         foreach (var overrideColor in NameColorOthers)
-            colorCode = overrideColor(seer, seen, colorCode);
+        {
+            try { colorCode = overrideColor(seer, seen, colorCode); }
+            catch (Exception ex) { Logger.Exception(ex, "NameColorOthers"); }
+        }
         return colorCode;
     }
     public static void Dispose()

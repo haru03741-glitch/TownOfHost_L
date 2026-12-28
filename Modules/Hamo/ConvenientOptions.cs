@@ -41,6 +41,7 @@ public static class HamoConvenient
     public static bool OutroCrew => (Options.OutroCrewWinreasonchenge?.GetBool() ?? false) && Options.CurrentGameMode == CustomGameMode.Standard;
 
     static Dictionary<OptionItem, CustomRoles> roleByRoot;
+    internal static void ForgetRoles() => roleByRoot = null;
 
     static CustomRoles? RoleOf(OptionItem opt)
     {

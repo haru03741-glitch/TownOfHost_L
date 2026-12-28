@@ -30,6 +30,7 @@ public static class SettingChangeNotice
     static readonly List<string> order = new();
     static float lastChangeAt = -1f;
     static Dictionary<OptionItem, CustomRoles> roleOf;
+    internal static void ForgetRoles() => roleOf = null;
 
     static Dictionary<string, string> vanillaBefore;
     static AmongUs.GameOptions.GameModes vanillaMode;

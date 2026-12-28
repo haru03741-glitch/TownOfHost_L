@@ -241,7 +241,9 @@ namespace TownOfHostL.Modules
             roleClass?.ApplyGameOptions(opt);
             var noisemaker = Main.AllPlayerControls.FirstOrDefault(pc =>
                 pc.GetCustomRole().GetRoleTypes() == RoleTypes.Noisemaker);
-            noisemaker?.GetRoleClass()?.ApplyGameOptions(opt);
+            // ほかの人の役職の不具合で、この人の設定まで送れなくならないようにする
+            try { noisemaker?.GetRoleClass()?.ApplyGameOptions(opt); }
+            catch (System.Exception ex) { Logger.Exception(ex, "NoisemakerOptions"); }
             foreach (var subRole in player.GetCustomSubRoles())
                 AddOnList.Get(subRole)?.ApplyGameOptions?.Invoke(player, opt);
             HamoMadmate.ApplyVision(player, opt);

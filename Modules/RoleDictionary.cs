@@ -190,7 +190,15 @@ public class RoleDictionary : MonoBehaviour
     static (SupportedLangs, int) builtLang;
     static int builtPacks;
     public static void Forget() => builtPacks = -1;
-    static int PackState => (int)RoleSet.On;
+    static int PackState
+    {
+        get
+        {
+            int state = (int)RoleSet.On;
+            foreach (var pack in Packs.Extras) state = state * 31 + (RoleSet.IsOn(pack.Id) ? 2 : 1);
+            return state & int.MaxValue;
+        }
+    }
     static (SupportedLangs, int) CurrentLang()
         => (TranslationController.InstanceExists && TranslationController.Instance.currentLanguage != null ? TranslationController.Instance.currentLanguage.languageID : (SupportedLangs)(-1), Translator.Revision);
 

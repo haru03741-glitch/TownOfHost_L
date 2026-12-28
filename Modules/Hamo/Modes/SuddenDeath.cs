@@ -208,6 +208,7 @@ public static class SuddenDeath
         {
             var index = Options.SuddenTeamRoles[team].GetValue();
             if (index < 0 || index >= TeamRoleList.Length) continue;
+            if (!RoleSet.Has(TeamRoleList[index])) continue; // パックが無いか OFF の役職は、選んであっても配らない
             PlayerState.GetByPlayerId(id)?.SetMainRole(TeamRoleList[index]);
         }
     }

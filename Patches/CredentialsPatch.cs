@@ -143,8 +143,11 @@ namespace TownOfHostL
                     }
                     foreach (var info in rolesWithLobbyWarning)
                     {
-                        if (!info.RoleName.IsEnable() || info.LobbyWarning() is not { } key) continue;
-                        sb.Append("\r\n").Append(Utils.ColorString(Color.red, GetString(key)));
+                        if (!info.RoleName.IsEnable()) continue;
+                        string key = null;
+                        try { key = info.LobbyWarning(); }
+                        catch (System.Exception ex) { Logger.Exception(ex, "LobbyWarning"); }
+                        if (key != null) sb.Append("\r\n").Append(Utils.ColorString(Color.red, GetString(key)));
                     }
                 }
 

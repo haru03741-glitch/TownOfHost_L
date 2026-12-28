@@ -51,6 +51,22 @@ jobs:
         shell: pwsh
         run: ./tools/check-patch-bundles.ps1 -Dll build/TownOfHost_L.dll
 
+      # 役職パックは本体と別の DLL なので、本体のビルドだけでは壊れても分からない
+      - name: Build packs
+        run: dotnet build packs/Packs.proj -c Release
+
+      - name: Check patch bundles (packs)
+        shell: pwsh
+        run: |
+          Get-ChildItem bin/packs/Release/TOHLPack.*.dll | ForEach-Object {
+            ./tools/check-patch-bundles.ps1 -Dll $_.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      # 見本は公開されている物だけで組むので、パックの作り手から見える形が壊れていないかも分かる
+      - name: Build the sample pack
+        run: dotnet build packs/Template/MyPack.csproj -c Release -p:TOHL=${{ github.workspace }}/build/TownOfHost_L.dll
+
       - name: Upload TownOfHost_L.dll
         uses: actions/upload-artifact@v4
         with:

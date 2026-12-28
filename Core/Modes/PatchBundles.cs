@@ -62,7 +62,12 @@ public static class PatchBundleSet
                 undeclared.Add(type.FullName);
                 bundle = PatchBundles.Standard;
             }
-            if (!types.TryGetValue(bundle.Value, out var list))
+            if (!types.TryGetValue(bundle.Value, out var list) && TownOfHostL.Modules.Packs.ExtraOf(type) is { } pack)
+            {
+                TownOfHostL.Modules.Packs.MarkBroken(pack, $"{type.FullName} の束 {bundle} は 1 つの束ではありません");
+                continue;
+            }
+            if (list == null)
                 throw new InvalidOperationException($"{type.FullName} の束 {bundle} は 1 つの束ではありません");
             list.Add(type);
             sorted.Add((bundle.Value, type));
@@ -75,7 +80,18 @@ public static class PatchBundleSet
     public static void Add(IEnumerable<Type> from)
     {
         foreach (var (bundle, type) in Sort(from))
-            if (Live.HasFlag(bundle)) harmonies[bundle].CreateClassProcessor(type).Patch();
+            if (Live.HasFlag(bundle)) PatchType(harmonies[bundle], type);
+    }
+
+    // 別作者のパックのパッチが当たらない時は、本体の起動を止めずにそのパックだけ使わない
+    private static void PatchType(Harmony harmony, Type type)
+    {
+        try { harmony.CreateClassProcessor(type).Patch(); }
+        catch (Exception e) when (TownOfHostL.Modules.Packs.ExtraOf(type) is { } pack)
+        {
+            Logger.Exception(e, "PatchBundles");
+            TownOfHostL.Modules.Packs.MarkBroken(pack, $"{type.FullName}: {(e.InnerException ?? e).Message}");
+        }
     }
 
     private static bool IsPatchClass(Type type)
@@ -117,7 +133,7 @@ public static class PatchBundleSet
                     foreach (var type in types[bundle])
                     {
                         if (DeferredPatches.TryDefer(harmony, type)) continue;
-                        harmony.CreateClassProcessor(type).Patch();
+                        PatchType(harmony, type);
                     }
                 }
             }
@@ -232,7 +248,11 @@ public static class DeferredPatches
     static void PatchOne((Harmony harmony, Type type, string key) item)
     {
         try { item.harmony.CreateClassProcessor(item.type).Patch(); }
-        catch (Exception e) { Logger.Error($"後回しのパッチを当てられませんでした: {item.type.FullName}\n{e}", "DeferredPatches"); }
+        catch (Exception e)
+        {
+            Logger.Error($"後回しのパッチを当てられませんでした: {item.type.FullName}\n{e}", "DeferredPatches");
+            if (TownOfHostL.Modules.Packs.ExtraOf(item.type) is { } pack) TownOfHostL.Modules.Packs.MarkBroken(pack, $"{item.type.FullName}: {(e.InnerException ?? e).Message}");
+        }
     }
 
     [PatchBundle(PatchBundles.Core)]

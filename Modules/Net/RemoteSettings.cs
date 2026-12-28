@@ -50,6 +50,7 @@ public static class RemoteSettings
         AskedPreset = null;
         changes.Clear();
         told.Clear();
+        refusedAt.Clear();
         PickedMap = null;
     }
 
@@ -247,12 +248,16 @@ public static class RemoteSettings
         } while (at < list.Length);
     }
 
+    private static readonly Dictionary<int, float> refusedAt = new();
+
     private static void ReceiveEdit(PlayerControl pc, MessageReader reader)
     {
         if (!pc || !ModClientSync.IsPeer(pc.OwnerId)) return;
         if (!May(pc) || !SettingsPages.HostCanEdit())
         {
             Logger.Warn($"{pc.Data?.PlayerName} からの設定の変更を断った", Tag);
+            if (refusedAt.TryGetValue(pc.OwnerId, out var at) && Time.realtimeSinceStartup - at < 1f) return;
+            refusedAt[pc.OwnerId] = Time.realtimeSinceStartup;
             if (!May(pc)) SendGrant(pc.OwnerId, "");
             ModClientSync.ResendOptions(pc.OwnerId);
             if (GameManager.Instance) GameManager.Instance.LogicOptions.SyncOptions();
@@ -306,6 +311,7 @@ public static class RemoteSettings
         var current = GameOptionsManager.Instance.CurrentGameOptions;
         int max = current.MaxPlayers;
         if (map == byte.MaxValue) map = (byte)GameMap.Current;
+        else if (!Streaming.MapVote.Maps.Any(m => m.MapId == map)) { Logger.Warn($"{pc.Data?.PlayerName} が選んだマップ {map} は無いので断った", Tag); ModClientSync.ResendOptions(pc.OwnerId); return; }
         var options = GameOptionsManager.Instance.gameOptionsFactory.FromBytes(bytes);
         if (options == null || options.GameMode != current.GameMode) return;
         options.SetInt(AmongUs.GameOptions.Int32OptionNames.MaxPlayers, max);

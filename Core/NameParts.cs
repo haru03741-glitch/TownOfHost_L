@@ -112,7 +112,10 @@ public static class NameParts
             || Options.GetNameChangeModes() == NameChange.Crew
             || PortedRole.AnyTemporaryName) return true;
         foreach (var needs in CustomRoleManager.EveryoneNeedsSeenNamesOthers)
-            if (needs()) return true;
+        {
+            try { if (needs()) return true; }
+            catch (System.Exception ex) { Logger.Exception(ex, "EveryoneNeedsSeenNames"); }
+        }
         return false;
     }
 
