@@ -39,6 +39,13 @@ public static class Packs
     };
     private static readonly string[] OfficialFiles = { Basic, L, Pko, HM, UI, UIHM, UIK, Anim };
 
+    /// <summary>公式のパックを本体の DLL にまとめてあるか (Android 版)。パックを後から足したり消したりはできない</summary>
+#if ALLINONE
+    public static bool Bundled => true;
+#else
+    public static bool Bundled => false;
+#endif
+
     public static Official OfficialOf(string id) => Array.Find(Officials, o => o.Id == id);
     public static bool IsOfficialFile(string id) => Array.IndexOf(OfficialFiles, id) >= 0;
     public static string[] FilesOf(string id) => OfficialOf(id)?.Files ?? new[] { id };

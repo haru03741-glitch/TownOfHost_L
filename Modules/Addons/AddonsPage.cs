@@ -147,7 +147,7 @@ internal static class AddonsPage
                 _status = !on && Packs.Mismatch(id) ? string.Format(Tr("Packs.MismatchOn"), PackShop.NameOf(id), Packs.ForOf(id), Main.PluginVersion) : string.Format(Tr(on ? "Addons.TurnedOff" : "Addons.TurnedOn"), PackShop.NameOf(id));
             }, on ? Color.Lerp(Color.black, Green, 0.3f) : null));
             if (PackShop.HasUpdate(id)) buttons.Add(Btn(Tr("Packs.Update"), btnW, Gold, () => { _status = ""; PackShop.Install(id); }));
-            else if (pack is not { Test: true }) buttons.Add(Btn(Tr(_armed == "pack." + id && Time.unscaledTime - _armedAt <= ArmSeconds ? "Packs.RemoveSure" : "Packs.Remove"), btnW, Dim, () => RemoveTwice(id)));
+            else if (!Packs.Bundled && pack is not { Test: true }) buttons.Add(Btn(Tr(_armed == "pack." + id && Time.unscaledTime - _armedAt <= ArmSeconds ? "Packs.RemoveSure" : "Packs.Remove"), btnW, Dim, () => RemoveTwice(id)));
         }
         else if (pack is not { Test: true }) buttons.Add(Btn(Tr(PackShop.Busy ? "Packs.Wait" : "Packs.Install"), btnW, PackShop.Busy ? Dim : Gold, () => { _status = ""; PackShop.Install(id); }));
         return new Box(new Stack(true, text, buttons) { Gap = 0.12f, Align = Align.Start }) { Padding = new Vector2(0.12f, 0.1f), MinSize = new Vector2(ListW, 0.6f), Color = stopped ? Red : on ? Green : Dim, Fill = PageLook.On ? PageLook.Panel : null };

@@ -94,7 +94,7 @@ public sealed class Satellite : PortedRole, ISelfVoter
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (Utils.IsActive(SystemTypes.Comms) || !AmongUsClient.Instance.AmHost || player.IsAlive() is false) return;
-        Il2CppReferenceArray<Collider2D> colliders = new(45);
+        Il2CppReferenceArray<Collider2D> colliders = new((long)45);
         foreach (var room in ShipStatus.Instance.AllRooms)
         {
             var roomId = room.RoomId;

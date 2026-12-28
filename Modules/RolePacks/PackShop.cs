@@ -149,6 +149,7 @@ public static class PackShop
                 if (item.Id.Length is 0 or > 24 || item.Sha.Length != 64 || !item.Id.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '_'))) continue;
                 if (e.TryGetProperty("slots", out var slots) && slots.ValueKind == JsonValueKind.Object)
                     foreach (var p in slots.EnumerateObject()) item.Slots[p.Name] = p.Value.GetInt32();
+                if (Packs.Bundled && !IsOfficial(item.Id)) continue; // 読めない物を勧めない
                 // 署名の無い物は一覧に無いのと同じ扱いにする (受け取らない・手元にあっても読まない)
                 if (!PackSign.Verify(item.Id, Str(e, "v"), item.Sha, item.Slots, Str(e, "sig"))) { Logger.Warn($"{item.Id}: 管理者の署名が無いか合わないので使いません", Tag); continue; }
                 next.Add(item);

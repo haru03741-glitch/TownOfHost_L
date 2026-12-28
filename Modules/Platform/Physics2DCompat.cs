@@ -154,6 +154,20 @@ public static class Physics2DCompat
         return a + ab * k;
     }
 
+#if ANDROID
+    static readonly Collider2D[] one = new Collider2D[1];
+#endif
+
+    /// <summary>円の中に当たり判定が 1 つでもあるか (トリガーも数える)。Android の本編には OverlapCircle の 1 個だけ返す物が無い</summary>
+    public static bool AnyInCircle(Vector2 point, float radius, int mask)
+    {
+#if ANDROID
+        return Physics2D.OverlapCircleNonAlloc(point, radius, one, mask) > 0;
+#else
+        return Physics2D.OverlapCircle(point, radius, mask) != null;
+#endif
+    }
+
     public static int OverlapCircleSolid(Vector2 point, float radius, Collider2D[] results, int mask)
     {
 #if ANDROID
