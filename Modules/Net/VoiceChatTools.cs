@@ -62,6 +62,7 @@ public static class VoiceChatTools
             if (client && client.AmHost && InMatch) RestoreNames();
         if (now < nextTick) return;
         nextTick = now + 1f;
+        if (Enabled && client && client.AmHost && FirstMeetingChatBlock.HidingForVanilla) FirstMeetingChatBlock.ShowRealScreens();
         if (!client || client.GameState == InnerNet.InnerNetClient.GameStates.NotJoined)
         {
             peerTools.Clear();

@@ -63,7 +63,7 @@ public static class ChatShield
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !PlayerControl.LocalPlayer || !GameData.Instance) return Phase.None;
         if (Options.ExperimentalMode?.GetBool() == true && Options.HideLobbyCommands?.GetBool() == true
             && AmongUsClient.Instance.GameState == InnerNetClient.GameStates.Joined
-            && GameStates.IsLobby && !starting && !HostLobbyExit.Pending && !GameStates.IsFreePlay) return Phase.Lobby;
+            && !VoiceChatTools.Enabled && GameStates.IsLobby && !starting && !HostLobbyExit.Pending && !GameStates.IsFreePlay) return Phase.Lobby;
         if (Options.HideMeetingCommands?.GetBool() == true
             && GameStates.IsMeeting && MeetingHud.Instance && !ExileController.Instance && !votingDone
             && !MeetingStates.FirstMeeting

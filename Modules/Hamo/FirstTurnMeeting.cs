@@ -202,10 +202,17 @@ public static class FirstMeetingChatBlock
 
     static void RestoreForVanilla()
     {
-        if (!hiding) return;
+        if (!ShowRealScreens()) return;
+        Utils.SendMessage(Translator.GetString("FirstMeetingChatUnblocked"));
+        Logger.Info("初手会議のチャット無効化: 時間が来たので元に戻した", "FirstMeetingChatBlock");
+    }
+
+    public static bool ShowRealScreens()
+    {
+        if (!hiding) return false;
         hiding = false;
-        if (!AmongUsClient.Instance.AmHost || !GameStates.IsMeeting) return;
-        if (AntiBlackout.IsCached || AntiBlackout.IsRevertPending) return;
+        if (!AmongUsClient.Instance.AmHost || !GameStates.IsMeeting) return false;
+        if (AntiBlackout.IsCached || AntiBlackout.IsRevertPending) return false;
         GameDataSerializePatch.SerializeMessageCount++;
         try
         {
@@ -217,8 +224,7 @@ public static class FirstMeetingChatBlock
         }
         finally { GameDataSerializePatch.SerializeMessageCount--; }
         ResendMeetingNames(0.3f);
-        Utils.SendMessage(Translator.GetString("FirstMeetingChatUnblocked"));
-        Logger.Info("初手会議のチャット無効化: 時間が来たので元に戻した", "FirstMeetingChatBlock");
+        return true;
     }
 
     public static void ResendMeetingNames(float delay)
