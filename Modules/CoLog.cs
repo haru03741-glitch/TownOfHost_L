@@ -15,8 +15,38 @@ public static class CoLog
     private static readonly Dictionary<byte, (string PlayerName, string Text, Color Color)> RoleEntries = new();
     private static readonly Dictionary<byte, (string PlayerName, List<CustomRoles> Roles)> AddonEntries = new();
 
+    private const int MaxExplainsPerPlayer = 3;
+    private static readonly HashSet<CustomRoles> explained = new();
+    private static readonly Dictionary<byte, int> explainCounts = new();
+    private static int explainSerial = -1;
+    private static OptionItem Explain;
+
+    public static void SetupCustomOption()
+    {
+        Explain = StringOptionItem.Create("CoExplain", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
+            .SetColor(new Color32(255, 105, 180, 255))
+            .SetGameMode(CustomGameMode.All);
+    }
+
+    private static void SendExplain(PlayerControl player, CustomRoles role)
+    {
+        if (Explain == null || !Explain.GetBool()) return;
+        if (explainSerial != MeetingStates.Serial)
+        {
+            explainSerial = MeetingStates.Serial;
+            explained.Clear();
+            explainCounts.Clear();
+        }
+        int count = explainCounts.GetValueOrDefault(player.PlayerId);
+        if (count >= MaxExplainsPerPlayer || !explained.Add(role)) return;
+        explainCounts[player.PlayerId] = count + 1;
+        Utils.ShowRoleInfoOnly(role);
+    }
+
     public static void Reset()
     {
+        explained.Clear();
+        explainCounts.Clear();
         RoleEntries.Clear();
         AddonEntries.Clear();
     }
@@ -106,6 +136,7 @@ public static class CoLog
         RoleEntries[player.PlayerId] = (NameOf(player), text, color);
         Logger.Info($"{NameOf(player)} CO {text}", "CoLog");
         Utils.SendMessage(string.Format(GetString("Co.Done"), NameOf(player), Utils.ColorString(color, text)), title: GetString("Co.Title"));
+        if (role != null) SendExplain(player, role.Value);
     }
 
     public static void Aco(ChatCommandContext c)
@@ -132,6 +163,7 @@ public static class CoLog
         if (!entry.Roles.Contains(role.Value)) entry.Roles.Add(role.Value);
         Logger.Info($"{NameOf(player)} ACO {role.Value}", "CoLog");
         Utils.SendMessage(string.Format(GetString("Co.Done"), NameOf(player), Utils.ColorString(Utils.GetRoleColor(role.Value), Utils.GetRoleName(role.Value))), title: GetString("Co.AddonTitle"));
+        SendExplain(player, role.Value);
     }
 
     public static void List(ChatCommandContext c)

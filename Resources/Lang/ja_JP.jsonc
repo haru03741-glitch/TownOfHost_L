@@ -1302,6 +1302,10 @@
   "AnnounceVotingTimeInfoLong": "ON にすると、投票の残り時間をチャットで知らせます。",
   "AnnounceMvpInfoLong": "ON にすると、試合の後に活躍した人 (MVP) をチャットで発表します。",
   "AnnounceWinStreakInfoLong": "ON にすると、同じ陣営が続けて勝った時にチャットで知らせます。",
+  "CoExplainInfoLong": [
+    "ON にすると、/cmd co や /cmd aco で CO した時に、その役職・属性の説明が CO の文のすぐ下に出ます (全員に見えます)。",
+    "同じ役職の説明は 1 回の会議に 1 度だけ、1 人につき 3 つまでです。ベント系・占い系のように役職が決まらない CO では出ません。"
+  ],
   "TaskTurnChatInfoLong": "ON にすると、会議の外 (タスクの時間) でもチャットを使えます。",
   "HostGhostIgnoreTasksInfoLong": "ON にすると、ホストが死んだ後はタスクをしなくてよくなります (部屋の管理に専念できます)。",
   "GhostIgnoreTasksInfoLong": "ON にすると、死んだ人のタスクは無かったことになり、残りの人のタスクだけで勝ちを数えます。",
@@ -10882,6 +10886,7 @@
   "SettingsUI.Sec.Display": "役職と属性の表示",
   "SettingsUI.Sec.Safety": "不正対策",
   "SettingsUI.Sec.TeamChat": "陣営チャット",
+  "CoExplain": "CO した役職・属性の説明を出す",
   "TaskTurnChat": "会議でない時もチャットを使える",
   "AssassinMerlin": "【マーリンの設定】",
   "SpawnPin.Open": "カスタムスポーンのピン",

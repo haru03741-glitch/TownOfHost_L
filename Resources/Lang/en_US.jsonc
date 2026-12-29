@@ -1306,6 +1306,10 @@
   "AnnounceVotingTimeInfoLong": "When ON, the remaining voting time is announced in chat.",
   "AnnounceMvpInfoLong": "When ON, the MVP is announced in chat after the game.",
   "AnnounceWinStreakInfoLong": "When ON, a team winning several games in a row is announced in chat.",
+  "CoExplainInfoLong": [
+    "When ON, claiming a role or add-on with /cmd co or /cmd aco also shows its description to everyone, right below the claim.",
+    "Each description appears once per meeting, up to 3 per player. Group claims such as Vent type have no description."
+  ],
   "TaskTurnChatInfoLong": "When ON, chat can be used outside meetings.",
   "HostGhostIgnoreTasksInfoLong": "When ON, the host doesn't need to do tasks after dying.",
   "GhostIgnoreTasksInfoLong": "When ON, dead players' tasks no longer count toward the task win.",
@@ -10491,6 +10495,7 @@
   "SettingsUI.Sec.Display": "Roles and add-ons",
   "SettingsUI.Sec.Safety": "Cheat protection",
   "SettingsUI.Sec.TeamChat": "Team chat",
+  "CoExplain": "Explain claimed roles and add-ons",
   "TaskTurnChat": "Allow chat during task turns",
   "AssassinMerlin": "【Merlin Settings】",
   "SpawnPin.Open": "Custom Spawn Pins",

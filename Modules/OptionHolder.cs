@@ -964,6 +964,7 @@ public static partial class Options
         ChatCommandTable.SetupGuestOption();
         Modules.TeamChat.SetupCustomOption();
         Modules.TaskTurnChat.SetupCustomOption();
+        CoLog.SetupCustomOption();
         Modules.ChatGuard.SetupCustomOption();
         ChatCommandTable.SetupCustomOption();
 
