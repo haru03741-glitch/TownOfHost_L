@@ -19,7 +19,7 @@ namespace TownOfHostL
         private static StringBuilder Mark = new(20);
         private static StringBuilder Suffix = new(120);       
         private static float OptionsSendTimer = 1f;
-        private const int NameUpdateInterval = 3;
+        private const int NameUpdateInterval = 5, MeetingNameUpdateInterval = 25;
         private static readonly System.Collections.Generic.Dictionary<IntPtr, TMPro.TextMeshPro> RoleTextCache = new();
         private static void PeriodicSendDirtyGameOptions()
         {
@@ -95,6 +95,7 @@ namespace TownOfHostL
 
                 int step = (int)Math.Round(Time.fixedTime / Time.fixedDeltaTime);
                 if ((step + __instance.PlayerId) % NameUpdateInterval != 0) return;
+                if ((step + __instance.PlayerId) % MeetingNameUpdateInterval != 0 && MeetingHud.Instance) return;
 
                 TMPro.TextMeshPro RoleText = null;
                 if (RoleTextCache.TryGetValue(nameTextObj.Pointer, out var cachedRoleText) && TownOfHostL.Core.NativeObject.IsAlive(cachedRoleText))

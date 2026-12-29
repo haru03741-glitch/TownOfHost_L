@@ -21,6 +21,10 @@ public static class ChatShield
     static readonly List<int> keepQueue = new();
     static float nextKeepStep;
     const int KeepPerStep = 2;
+    static readonly HashSet<int> notYetHidden = new();
+    static readonly HashSet<int> hidden = new();
+    static readonly List<int> restoreQueue = new();
+    static float nextRestoreStep, nextGhostCheck;
     const float KeepStepGap = 0.4f;
     static readonly HashSet<byte> leaked = new();
     static float leakAt = -1f;
@@ -72,12 +76,14 @@ public static class ChatShield
     static void Tick()
     {
         if (showQueue.Count > 0) ShowStep(Time.realtimeSinceStartup);
+        if (restoreQueue.Count > 0) RestoreStep(Time.realtimeSinceStartup);
         var want = Wanted();
         if (phase != Phase.None && want != phase) Restore("off");
         if (want == Phase.None) { reapplyAt.Clear(); keepQueue.Clear(); ClearLeaked(); return; }
         var now = Time.realtimeSinceStartup;
         if (want == Phase.Lobby) TrackSettle(now);
         if (phase == want && keepQueue.Count > 0) KeepStep(want, now);
+        if (phase == want && want == Phase.Meeting) ReleaseGhosts(now);
         if (phase == want && leakAt >= 0f && now >= leakAt)
         {
             if (TownOfHostL.Modules.Net.NetTraffic.RecentSecondBytes > BusyBytes) leakAt = now + 0.5f;
@@ -85,7 +91,7 @@ public static class ChatShield
             {
                 var resent = 0;
                 foreach (var target in Main.AllPlayerControls)
-                    if (IsClient(target) && ApplyTo(target, want, leaked)) resent++;
+                    if (IsClient(target) && !notYetHidden.Contains(target.GetClientId()) && ApplyTo(target, want, leaked)) resent++;
 #if DEBUG
                 Logger.Info($"コマンド隠し ({want}): 本物が届いた {string.Join(",", leaked)} の分を {resent} 人へ送り直した", Tag);
 #endif
@@ -102,8 +108,14 @@ public static class ChatShield
             nextKeep = now + 1f;
             return;
         }
-        nextKeep = now + (want == Phase.Lobby ? 20f : 30f);
-        if (phase != want) { keepQueue.Clear(); ClearLeaked(); Apply(want); return; }
+        nextKeep = now + (want == Phase.Lobby ? 20f : 90f);
+        if (phase != want)
+        {
+            keepQueue.Clear();
+            ClearLeaked();
+            if (want == Phase.Lobby) { Apply(want); return; }
+            BeginMeeting();
+        }
         foreach (var target in Main.AllPlayerControls)
         {
             if (!IsClient(target)) continue;
@@ -126,8 +138,49 @@ public static class ChatShield
             PlayerControl target = null;
             foreach (var pc in Main.AllPlayerControls)
                 if (pc != null && pc.GetClientId() == cid) { target = pc; break; }
-            if (target == null || !IsClient(target)) continue;
+            if (target == null || !IsClient(target)) { notYetHidden.Remove(cid); continue; }
             if (ApplyTo(target, p)) done++;
+            notYetHidden.Remove(cid);
+        }
+    }
+
+    static void BeginMeeting()
+    {
+        restoreQueue.Clear();
+        hidden.Clear();
+        notYetHidden.Clear();
+        foreach (var target in Main.AllPlayerControls)
+            if (IsClient(target)) notYetHidden.Add(target.GetClientId());
+        phase = Phase.Meeting;
+        Logger.Info($"コマンド隠し (Meeting): {notYetHidden.Count} 人の画面を順に隠す", Tag);
+    }
+
+    static void ReleaseGhosts(float now)
+    {
+        if (now < nextGhostCheck) return;
+        nextGhostCheck = now + 2f;
+        foreach (var pc in Main.AllPlayerControls)
+        {
+            if (!IsClient(pc) || !pc.Data.IsDead) continue;
+            var cid = pc.GetClientId();
+            if (!hidden.Remove(cid)) continue;
+            SendReal(pc, Phase.Meeting);
+            realSent.Add(cid);
+            return;
+        }
+    }
+
+    static void RestoreStep(float now)
+    {
+        if (!AntiBlackout.IsCached || !MeetingHud.Instance || ExileController.Instance) { restoreQueue.Clear(); return; }
+        if (now < nextRestoreStep) return;
+        nextRestoreStep = now + KeepStepGap;
+        for (var i = 0; i < KeepPerStep && restoreQueue.Count > 0; i++)
+        {
+            var cid = restoreQueue[0];
+            restoreQueue.RemoveAt(0);
+            foreach (var pc in Main.AllPlayerControls)
+                if (IsClient(pc) && pc.GetClientId() == cid) { SendReal(pc, Phase.Meeting); break; }
         }
     }
 
@@ -146,6 +199,7 @@ public static class ChatShield
     public static void ReleaseForEscape(PlayerControl pc)
     {
         if (phase != Phase.Meeting || !IsClient(pc) || pc.IsModClient() || realSent.Contains(pc.GetClientId())) return;
+        if (notYetHidden.Remove(pc.GetClientId())) { realSent.Add(pc.GetClientId()); return; }
         SendReal(pc, Phase.Meeting);
         Logger.Info($"コマンド隠し (Meeting): 会議を抜ける {pc.GetRealName()} の画面へ本物を送った", Tag);
     }
@@ -206,11 +260,11 @@ public static class ChatShield
                 writer = Begin(target);
             }
             WriteData(writer, data, dead: true);
-            WriteShownName(writer, data.Object, target);
             written++;
         }
         if (written == 0) { writer.Recycle(); return false; }
         Finish(writer);
+        hidden.Add(target.GetClientId());
         return true;
     }
 
@@ -387,9 +441,16 @@ public static class ChatShield
                 {
                     if (InfoAlias.HasHidden(target.GetClientId())) QueueShow(target.GetClientId());
                 }
-                else if (!realSent.Contains(target.GetClientId())) SendReal(target, p);
+                else if (!realSent.Contains(target.GetClientId()) && !notYetHidden.Contains(target.GetClientId()))
+                {
+                    if (AntiBlackout.IsCached && MeetingHud.Instance) restoreQueue.Add(target.GetClientId());
+                    else SendReal(target, p);
+                }
             }
+        nextRestoreStep = Time.realtimeSinceStartup + KeepStepGap;
         realSent.Clear();
+        notYetHidden.Clear();
+        hidden.Clear();
         Logger.Info($"コマンド隠し ({p}): 本物へ戻した ({why})", Tag);
     }
 
@@ -424,7 +485,7 @@ public static class ChatShield
         }
         foreach (var target in Main.AllPlayerControls)
         {
-            if (!IsTarget(target, p) || target.PlayerId == sender.PlayerId) continue;
+            if (!IsTarget(target, p) || target.PlayerId == sender.PlayerId || notYetHidden.Contains(target.GetClientId())) continue;
             var writer = Begin(target);
             if (writer == null) continue;
             try
@@ -437,7 +498,6 @@ public static class ChatShield
                 payload(writer);
                 writer.EndMessage();
                 WriteData(writer, sender.Data, dead: true);
-                if (p == Phase.Meeting) WriteShownName(writer, sender, target);
             }
             catch (Exception ex) { Logger.Exception(ex, Tag); }
             Finish(writer);
@@ -450,7 +510,7 @@ public static class ChatShield
         if (phase != Phase.Meeting) return list;
         foreach (var pc in Main.AllPlayerControls)
             if (IsClient(pc) && pc != sender && !pc.IsModClient() && pc.Data != null
-                && (pc.Data.IsDead || MeetingEscape.HasEscaped(pc.PlayerId))) list.Add(pc.PlayerId);
+                && (pc.Data.IsDead || notYetHidden.Contains(pc.GetClientId()) || MeetingEscape.HasEscaped(pc.PlayerId))) list.Add(pc.PlayerId);
         return list;
     }
 
@@ -523,7 +583,7 @@ public static class ChatShield
         writer.WritePacked(pc.NetId);
         writer.Write((byte)RpcCalls.SetName);
         writer.Write(pc.Data.NetId);
-        writer.Write(name ?? "");
+        writer.Write(NameWire.Pack(name) ?? "");
         writer.EndMessage();
     }
 
@@ -689,6 +749,9 @@ public static class ChatShield
         {
             starting = false;
             phase = Phase.None;
+            restoreQueue.Clear();
+            notYetHidden.Clear();
+            hidden.Clear();
             reapplyAt.Clear();
             keepQueue.Clear();
             ClearLeaked();

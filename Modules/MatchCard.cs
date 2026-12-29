@@ -146,11 +146,29 @@ public static class MatchCard
         }
         _ = new LateTask(() =>
         {
-            string path = null;
-            try { path = Shoot(root, h); }
+            byte[] rgb = null;
+            int pw = (int)(W * PixelsPerUnit), ph = (int)(h * PixelsPerUnit);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try { rgb = Shoot(root, h, pw, ph); }
             catch (Exception ex) { Logger.Exception(ex, nameof(MatchCard)); }
             finally { if (root) Object.Destroy(root); }
-            done(path);
+            if (rgb == null) { done(null); return; }
+            long shot = clock.ElapsedMilliseconds;
+            var save = Task.Run(() => Save(rgb, pw, ph));
+            void Finish()
+            {
+                if (!save.IsCompleted) { _ = new LateTask(Finish, 0.1f, "MatchCard.Save", true); return; }
+                if (save.Exception != null)
+                {
+                    Logger.Exception(save.Exception, nameof(MatchCard));
+                    done(null);
+                    return;
+                }
+                var (path, note) = save.Result;
+                Logger.Info($"結果の画像を作りました: {pw}x{ph}・{note}・撮影 {shot}ms", nameof(MatchCard));
+                done(path);
+            }
+            Finish();
         }, LoadSeconds, "MatchCard", true);
     }
 
@@ -182,10 +200,18 @@ public static class MatchCard
         catch (Exception ex) { Logger.Exception(ex, nameof(MatchCard)); }
     }
 
-    private static string Shoot(GameObject root, float h)
+    private static (string Path, string Note) Save(byte[] rgb, int pw, int ph)
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        int pw = (int)(W * PixelsPerUnit), ph = (int)(h * PixelsPerUnit);
+        var png = PngWriter.FromBottomUpRgb(rgb, pw, ph);
+        Directory.CreateDirectory(Folder);
+        var path = $"{Folder}/{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png";
+        File.WriteAllBytes(path, png);
+        foreach (var old in new DirectoryInfo(Folder).GetFiles("20*.png").OrderByDescending(f => f.Name).Skip(Keep)) old.Delete();
+        return (path, $"{png.Length / 1024}KB");
+    }
+
+    private static byte[] Shoot(GameObject root, float h, int pw, int ph)
+    {
         var cam = Widget.Node("Cam", root.transform, 5).AddComponent<Camera>();
         cam.enabled = false;
         cam.orthographic = true;
@@ -205,14 +231,7 @@ public static class MatchCard
             cam.Render();
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, pw, ph), 0, 0);
-            tex.Apply();
-            byte[] png = ImageConversion.EncodeToPNG(tex);
-            Directory.CreateDirectory(Folder);
-            var path = $"{Folder}/{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png";
-            File.WriteAllBytes(path, png);
-            foreach (var old in new DirectoryInfo(Folder).GetFiles("20*.png").OrderByDescending(f => f.Name).Skip(Keep)) old.Delete();
-            Logger.Info($"結果の画像を作りました: {pw}x{ph}・{png.Length / 1024}KB・{clock.ElapsedMilliseconds}ms", nameof(MatchCard));
-            return path;
+            return tex.GetRawTextureData();
         }
         finally
         {

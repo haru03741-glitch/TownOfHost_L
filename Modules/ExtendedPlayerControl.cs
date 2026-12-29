@@ -995,6 +995,7 @@ static class NameRpcBatcher
 
     public static void Enqueue(int clientId, uint netId, uint dataNetId, string name, bool dontShowOnModdedClient)
     {
+        name = Modules.Net.NameWire.Pack(name);
         var bytes = System.Text.Encoding.UTF8.GetByteCount(name);
         if (bytes > OfficialNameBytes && Modules.Net.OfficialServer.IsActive)
         {

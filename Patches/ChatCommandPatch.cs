@@ -747,15 +747,15 @@ namespace TownOfHostL
             writer.StartMessage(clientId);
             writer.StartRpc(sender.NetId, (byte)RpcCalls.SetName)
                 .Write(sender.Data.NetId)
-                .Write(title)
+                .Write(Modules.Net.NameWire.Pack(title))
                 .EndRpc();
             writer.StartRpc(sender.NetId, (byte)RpcCalls.SendChat)
-                .Write(msg)
+                .Write(Modules.Net.NameWire.Pack(msg))
                 .EndRpc();
             var restoreName = TownOfHostL.Core.ChatSenderName.RestoreFor(sender, sendTo == byte.MaxValue ? null : Utils.GetPlayerById(sendTo));
             writer.StartRpc(sender.NetId, (byte)RpcCalls.SetName)
                 .Write(sender.Data.NetId)
-                .Write(restoreName)
+                .Write(Modules.Net.NameWire.Pack(restoreName))
                 .EndRpc();
             writer.EndMessage();
             TownOfHostL.Core.ChatSenderName.CheckPacket(writer.stream, "ChatSend");
