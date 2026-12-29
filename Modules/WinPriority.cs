@@ -15,7 +15,7 @@ public static class WinPriority
         CustomRoles.Opportunist, CustomRoles.Pursuer, CustomRoles.SchrodingerCat, CustomRoles.SchrodingerCatKiller,
         CustomRoles.ShiftApprove, CustomRoles.Freeter, CustomRoles.StrayCat,
         CustomRoles.Autocrat, CustomRoles.BakeCat, CustomRoles.Banker, CustomRoles.Chameleon, CustomRoles.Connector, CustomRoles.Cupid,
-        CustomRoles.Duelist, CustomRoles.Fool, CustomRoles.LifeSaver, CustomRoles.Obolus, CustomRoles.Pharaoh,
+        CustomRoles.Duelist, CustomRoles.Fool, CustomRoles.LifeSaver, CustomRoles.Pharaoh,
     ];
 
     public static void EnsureOption(SimpleRoleInfo info)

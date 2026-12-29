@@ -367,6 +367,7 @@ public enum CustomWinner
     Zombie = CustomRoles.Zombie,
     PlagueDoctor = CustomRoles.PlagueDoctor,
     CountKiller = CustomRoles.CountKiller,
+    Obolus = CustomRoles.Obolus,
     FakeJester = CustomRoles.FakeJester,
     Daoshi = CustomRoles.Daoshi,
     Romeo = CustomRoles.Romeo,
