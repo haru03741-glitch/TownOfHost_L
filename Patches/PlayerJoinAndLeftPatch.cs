@@ -317,6 +317,13 @@ namespace TownOfHostL
                         catch { }
                     }, 3f, "DisplayLastRoles");
                 }
+                if (Main.clientIdList.Contains(client.Id))
+                {
+                    _ = new LateTask(() =>
+                    {
+                        if (!GameStates.IsInGame && client.Character != null) CoLog.ShowAnswer(client.Character.PlayerId);
+                    }, 3f, "Co.Answer");
+                }
                 if (Options.AutoDisplayKillLog.GetBool() && PlayerState.AllPlayerStates.Count != 0 && Main.clientIdList.Contains(client.Id))
                 {
                     _ = new LateTask(() =>

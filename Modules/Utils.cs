@@ -1649,7 +1649,8 @@ public static partial class Utils
             string SeerRealName = GuessCommand.NumberPrefix(seer, seer, isForMeeting) + PlayerIdTag.Prefix(seer.PlayerId) + seer.GetRealName(isForMeeting);
 
             var (enabled, text) = GetRoleNameAndProgressTextData(isForMeeting, seer);
-            string SelfRoleName = enabled ? $"<size={fontSize}>{text}</size>" : "";
+            string SelfRoleName = enabled ? $"<size={fontSize}>{text}</size>{(isForMeeting ? CoLog.RoleLineTag(seer.PlayerId) : "")}" : "";
+            if (isForMeeting && !enabled) SelfMark.Append(CoLog.NameTag(seer.PlayerId));
             string SelfDeathReason = TownOfHostL.Core.NameParts.DeathReason(seer, seer);
 
             StringBuilder SelfName = new();
@@ -1705,14 +1706,14 @@ public static partial class Utils
             seer.RpcSetNamePrivate(name, true, force: NoCache);
 
             bool fullLoop = everyoneNeedsSeenNames || TownOfHostL.Core.NameParts.NeedsSeenNames(seer);
-            if (fullLoop || !seer.AmOwner || plateTarget != null || topPlate != null)
+            if (fullLoop || !seer.AmOwner || plateTarget != null || topPlate != null || CoLog.NeedsAnyName(isForMeeting))
             {
                 foreach (var target in Main.AllPlayerControls)
                 {
                     if (TownOfHostL.Core.NativeObject.Same(target, seer)) continue;
                     bool isPlateTarget = plateTarget != null && TownOfHostL.Core.NativeObject.Same(target, plateTarget);
                     bool isTopPlate = topPlate != null && TownOfHostL.Core.NativeObject.Same(target, topPlate);
-                    if (!fullLoop && !target.AmOwner && !isPlateTarget && !isTopPlate) continue;
+                    if (!fullLoop && !target.AmOwner && !isPlateTarget && !isTopPlate && !CoLog.NeedsName(target.PlayerId, isForMeeting)) continue;
                     try
                     {
                         if (loopLog) logger.Info($"NotifyRoles-Loop2-{target.GetNameWithRole()}:START");
@@ -1721,7 +1722,8 @@ public static partial class Utils
                         TownOfHostL.Core.NameParts.AppendMark(TargetMark, seer, target, isForMeeting);
 
                         var targetRoleData = GetRoleNameAndProgressTextData(isForMeeting, seer, target);
-                        var TargetRoleText = targetRoleData.enabled ? $"<size={fontSize}>{targetRoleData.text}</size>\r\n" : "";
+                        var TargetRoleText = targetRoleData.enabled ? $"<size={fontSize}>{targetRoleData.text}</size>{(isForMeeting ? CoLog.RoleLineTag(target.PlayerId) : "")}\r\n" : "";
+                        if (isForMeeting && !targetRoleData.enabled) TargetMark.Append(CoLog.NameTag(target.PlayerId));
 
                         TargetSuffix.Clear();
                         TownOfHostL.Core.NameParts.AppendSeenSuffix(TargetSuffix, seer, target, isForMeeting);
@@ -1770,6 +1772,7 @@ public static partial class Utils
             }
             catch (Exception ex) { Logger.Exception(ex, "NotifyRoles.Seer"); }
         }
+        if (!isForMeeting && SpecifySeer == null) CoLog.NamesRestored();
     }
     public static void MarkEveryoneDirtySettings()
     {

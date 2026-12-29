@@ -308,6 +308,7 @@ public static partial class MeetingHudPatch
             {
                 TemplateManager.SendTemplate("OnMeeting", noErr: true);
             }
+            CoLog.OnMeetingStart();
 
             if (AmongUsClient.Instance.AmHost)
             {
@@ -322,10 +323,11 @@ public static partial class MeetingHudPatch
                     {
                         var seenName = seen.GetRealName(isMeeting: true);
                         var coloredName = Utils.ColorString(seen.GetRoleColor(true), seenName);
+                        var claimTag = CoLog.SentTag(seen.PlayerId);
                         foreach (var seer in Main.AllPlayerControls)
                         {
                             seen.RpcSetNamePrivate(
-                                seer == seen ? coloredName : seenName.ApplyNameColorData(seer, seen, true),
+                                (seer == seen ? coloredName : seenName.ApplyNameColorData(seer, seen, true)) + (seer.AmOwner ? "" : claimTag),
                                 true,
                                 seer);
                         }
@@ -378,6 +380,7 @@ public static partial class MeetingHudPatch
                 sb.Append(TownOfHostL.Core.NameParts.DeathReason(seer, target));
                 TownOfHostL.Core.NameParts.AppendMark(sb, seer, target, isMeeting: true);
 
+                sb.Append(CoLog.PlateTag(target.PlayerId));
                 pva.NameText.text += sb.ToString();
 
                 if (AmongUsClient.Instance.AmHost && target == TownOfHostL.Modules.DeviceTimer.MeetingPlateTarget(seer))

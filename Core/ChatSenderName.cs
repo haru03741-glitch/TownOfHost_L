@@ -45,7 +45,7 @@ public static class ChatSenderName
     {
         if (!GameStates.IsInGame) return sender.Data.PlayerName;
         if (!sender.Data.IsDead && GameDataSerializePatch.SharedNameOverride.TryGetValue(sender.PlayerId, out var shared)) return shared;
-        if (GameStates.IsMeeting) return sender.GetRealName(isMeeting: true);
+        if (GameStates.IsMeeting) return sender.GetRealName(isMeeting: true) + CoLog.SentTag(sender.PlayerId);
         var name = Main.AllPlayerNames.TryGetValue(sender.PlayerId, out var realName) ? realName : sender.Data.PlayerName;
         if (Main.CheckShapeshift.TryGetValue(sender.PlayerId, out var shifted) && shifted
             && Main.ShapeshiftTarget.TryGetValue(sender.PlayerId, out var shiftTo) && shiftTo != sender.PlayerId

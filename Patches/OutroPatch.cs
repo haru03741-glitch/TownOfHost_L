@@ -48,6 +48,7 @@ class EndGamePatch
             Record(() => { Modules.GameLog.Finish(); KillLog = Modules.GameLog.LastText; }, "GameLog.Finish");
             if (AmongUsClient.Instance.AmHost) Record(Modules.JoinGuard.OnGameEnd, "JoinGuard.OnGameEnd");
             Record(Modules.MeetingExtras.OnGameEnd, "MeetingExtras.OnGameEnd");
+            Record(CoLog.OnGameEnd, "CoLog.OnGameEnd");
             Record(Modules.PlayerStats.OnGameEnd, "PlayerStats.OnGameEnd");
             var overReason = endGameResult.GameOverReason;
             Record(() => Modules.Net.VcBotLink.OnGameEnd(overReason), "VcBotLink.OnGameEnd");

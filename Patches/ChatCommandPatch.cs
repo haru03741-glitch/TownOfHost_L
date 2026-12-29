@@ -646,7 +646,7 @@ namespace TownOfHostL
         public static void Postfix(ChatController __instance)
         {
             if (!AmongUsClient.Instance.AmHost || Main.MessagesToSend.Count < 1) return;
-            if (DoBlockChat) return;
+            if (DoBlockChat || AmongUsClient.Instance.GameState == InnerNet.InnerNetClient.GameStates.Ended || GameEndChecker.EndingStarted && GameStates.IsInGame) return;
             var player = PlayerControl.LocalPlayer;
             if (player == null) return;
             float now = UnityEngine.Time.realtimeSinceStartup;

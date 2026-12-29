@@ -951,6 +951,7 @@ public static partial class Options
         VoiceReader.SetupCustomOption();
         Modules.AutoAbort.SetupCustomOption();
         Modules.AutoProgress.SetupCustomOption();
+        Modules.GuestSummary.SetupCustomOption();
         Modules.AutoRehost.SetupCustomOption();
         Modules.RoomRebuild.SetupCustomOption();
         Modules.Streaming.Audience.SetupCustomOption();

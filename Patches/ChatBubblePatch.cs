@@ -43,9 +43,12 @@ namespace TownOfHostL.Patches
                 text = text[WhiteOpen.Length..^"</color>".Length];
                 __instance.NameText.text = text;
             }
-            if (text.IndexOfAny(new[] { '\r', '\n' }) < 0 && !text.Contains("<br>")) return;
-            var one = System.Text.RegularExpressions.Regex.Replace(text, @"\s*(\r\n|\r|\n|<br>)\s*", " ").Trim();
-            __instance.NameText.text = one;
+            if (text.IndexOfAny(new[] { '\r', '\n' }) >= 0 || text.Contains("<br>"))
+                __instance.NameText.text = text = System.Text.RegularExpressions.Regex.Replace(text, @"\s*(\r\n|\r|\n|<br>)\s*", " ").Trim();
+            if (!GameStates.IsMeeting || ChatUpdatePatch.AddingSystem || __instance.playerInfo == null) return;
+            var tag = CoLog.Tag(__instance.playerInfo.PlayerId);
+            if (tag != "" && text.RemoveHtmlTags().Trim() == Utils.GetPlayerById(__instance.playerInfo.PlayerId)?.GetRealName(isMeeting: true)?.RemoveHtmlTags().Trim())
+                __instance.NameText.text = text + tag;
         }
     }
 }

@@ -200,6 +200,18 @@ public static class ModClientSync
         }
     }
 
+    public static void SendState(Action<MessageWriter> write)
+    {
+        if (!AmHost || !HasPeers) return;
+        foreach (var id in new List<int>(peers.Keys))
+            Enqueue(id, CustomRPC.ModClientEffect, w =>
+            {
+                w.StartMessage(0);
+                write(w);
+                w.EndMessage();
+            });
+    }
+
     public static bool SendEffect(Action<MessageWriter> write, int key = 0, int onlyClientId = -1)
     {
         if (peers.Count == 0 || !AmHost) return false;
@@ -636,6 +648,7 @@ public static class ModClientSync
         if (initial)
         {
             PlayerState.Clear();
+            CoLog.Reset();
             CustomRoleManager.AllActiveRoles.Clear();
             Main.ShowChangeMainRole.Clear();
             Main.AllPlayerNames = new();

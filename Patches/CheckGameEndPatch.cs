@@ -274,6 +274,7 @@ namespace TownOfHostL
                 return $"<color={Utils.GetRoleColorCode(role)}>{Utils.GetRoleName(role)}</color>\n<color=#ffffff>{name}</color>";
             }
 
+            Modules.GuestSummary.Prepare(winnerList);
             var first = winnerList.Count == 0 ? null : Main.AllPlayerControls.FirstOrDefault(p => p.PlayerId == winnerList.Min());
             foreach (var pc in Main.AllPlayerControls)
             {
@@ -281,8 +282,7 @@ namespace TownOfHostL
                 try
                 {
                     var target = winnerList.Contains(pc.PlayerId) ? pc : first ?? pc;
-                    var text = $"<line-height=2>{headline}{NameLine(target)}{Balance}";
-                    if (text.Length > 320) text = $"<line-height=2>{headline.RemoveColorTags()}{NameLine(target).RemoveColorTags()}{Balance}";
+                    var text = Modules.GuestSummary.AddTo($"<line-height=2>{headline}{NameLine(target)}", Balance, pc);
                     target.RpcSetNamePrivate(text, true, pc, true);
                     foreach (var id in winnerList)
                     {
