@@ -33,7 +33,7 @@ public static class InitialKillCooldown
             return;
         }
         float time = Mathf.Max(own - elapsed, 0.1f);
-        (pc.GetRoleClass() as IKiller)?.OnInitialKillCooldown(time);
+        (pc.RoleAs<IKiller>())?.OnInitialKillCooldown(time);
         pc.SetKillCooldown(time, channel: channel);
         if (PlayerState.GetByPlayerId(pc.PlayerId) is { } state) state.FirstKillCooldown = time;
     }

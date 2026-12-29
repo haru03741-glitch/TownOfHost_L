@@ -73,7 +73,7 @@ public static class AddOnList
                 Exposure.Info,
                 Minimum.Info,
                 Mistletoe.Info,
-            }.Concat(LoverPair.Colors.Select(p => p.Info)).Concat(Hamo.HamoAddOns.Infos).Concat(TownOfHostL.Roles.Ghost.GhostRoles.Infos).ToArray();
+            }.Concat(LoverPair.Colors.Select(p => p.Info)).Concat(Hamo.HamoAddOns.Infos).Concat(TownOfHostL.Roles.Ghost.GhostRoles.Infos).Concat(Modules.CraftAddOns.Infos).ToArray();
             var map = new Dictionary<CustomRoles, AddOnInfo>(list.Length);
             foreach (var info in list)
                 if (!map.TryAdd(info.Role, info))

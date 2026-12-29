@@ -59,7 +59,7 @@ public static partial class MeetingHudPatch
                 Utils.SendMessage(Translator.GetString("ElectorNoSkip"), voter.PlayerId);
                 return false;
             }
-            if (voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false)
+            if (voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false || voter.Extra()?.CheckVoteAsVoter(voted) == false)
             {
                 __instance.RpcClearVote(voter.PlayerId);
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない", nameof(CastVotePatch));
@@ -71,7 +71,7 @@ public static partial class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない！ => {suspectPlayerId}", nameof(CastVotePatch));
                 return false;
             }
-            if (voter.GetRoleClass() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
+            if (voter.RoleAs<TownOfHostL.Roles.Core.Interfaces.ISelfVoter>() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
             {
                 byte pressed = suspectPlayerId;
                 var counted = MeetingVoteManager.Instance?.AllVotes.TryGetValue(voter.PlayerId, out var before) == true && before.HasVoted ? before.VotedFor : (byte?)null;

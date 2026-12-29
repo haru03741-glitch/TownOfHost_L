@@ -215,7 +215,7 @@ class BeginCrewmatePatch
                 __instance.TeamTitle.text = Utils.GetRoleName(team);
                 __instance.TeamTitle.color = Utils.GetRoleColor(team);
                 __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = GetString($"Team{team}");
+                __instance.ImpostorText.text = Modules.RoleMoves.IsTeamRole(team) ? GetString("CraftTeam.Intro") : GetString($"Team{team}");
                 __instance.BackgroundBar.material.color = Utils.GetRoleColor(team);
             }
             if (roleInfo?.IntroShowsImpostorCount == true)
@@ -233,7 +233,7 @@ class BeginCrewmatePatch
                     __instance.TeamTitle.color = Utils.GetRoleColor(role);
                     __instance.ImpostorText.gameObject.SetActive(true);
                     __instance.ImpostorText.text = role.GetRoleInfo()?.IntroTeam is CustomRoles team
-                        ? GetString($"Team{team}")
+                        ? Modules.RoleMoves.IsTeamRole(team) ? string.Format(GetString("CraftTeam.IntroOf"), Utils.GetRoleName(team)) : GetString($"Team{team}")
                         : GetString("NeutralInfo");
                     __instance.BackgroundBar.material.color = Utils.GetRoleColor(role);
                     break;

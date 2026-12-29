@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
@@ -66,7 +67,7 @@ public static class BountyGuesser
     }
 
     static bool CanHave(PlayerControl pc)
-        => pc.GetRoleClass() is IKiller { CanKill: true } && !pc.Is(CustomRoles.GM) && !pc.GetCustomRole().IsSpectator();
+        => pc.RoleAs<IKiller>() is IKiller { CanKill: true } && !pc.Is(CustomRoles.GM) && !pc.GetCustomRole().IsSpectator();
 
     public static bool Has(PlayerControl pc) => pc != null && playerIdList.Contains(pc.PlayerId);
 

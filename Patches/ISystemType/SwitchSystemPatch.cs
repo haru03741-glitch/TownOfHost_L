@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using HarmonyLib;
 using Hazel;
 using TownOfHostL.Core;
@@ -61,7 +62,7 @@ public static class SwitchSystemUpdateSystemPatch
             }
         }
 
-        if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateSwitchSystem(__instance, amount))
+        if (player.RoleAs<ISystemTypeUpdateHook>() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateSwitchSystem(__instance, amount))
         {
             return false;
         }

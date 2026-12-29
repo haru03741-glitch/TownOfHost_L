@@ -1,4 +1,5 @@
-﻿using System;
+﻿using TownOfHostL.Modules;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -62,10 +63,10 @@ public static partial class CustomRoleManager
         if (!SuddenDeath.Active && attemptKiller.GetCustomRole().IsImpostor() && attemptTarget.GetCustomRole().IsImpostor()
             && !attemptKiller.IsLoneImpostor() && !attemptTarget.IsLoneImpostor()
             && attemptKiller.GetRoleClass() is not ITeammateKiller { CanKillTeammates: true }) return false;
-        if (SuddenDeath.BlocksKill(attemptKiller, attemptTarget)) return false;
+        if (SuddenDeath.BlocksKill(attemptKiller, attemptTarget) || RoleMoves.StopsKill(attemptKiller, attemptTarget)) return false;
         if (IsKillBlocked(attemptKiller)) return false;
 
-        var killerRole = attemptKiller.GetRoleClass();
+        var killerRole = attemptKiller.GetRoleClass() is IKiller ? attemptKiller.GetRoleClass() : attemptKiller.Extra() ?? attemptKiller.GetRoleClass();
 
         if (!FirstTurnMeeting.AllowKill(info, deathReason)) return false;
 
@@ -100,6 +101,7 @@ public static partial class CustomRoleManager
             if (!doubleTriggerHandled && !killerMyselfInvoke)
             {
                 killer.OnCheckMurderAsKiller(info);
+                if (attemptKiller.Extra() is IKiller other && other != killer && info.DoKill && info.CanKill) other.OnCheckMurderAsKiller(info);
             }
             if (killer.IsKiller && ResolveGuard(info, guardianGuarded))
             {
@@ -149,7 +151,7 @@ public static partial class CustomRoleManager
             else
             {
                 var withoutBody = noBody && appearanceTarget == attemptTarget;
-                var dissolveBody = !withoutBody && attemptKiller.GetRoleClass() is IDissolvingKiller dissolver && dissolver.DissolvesBody(appearanceTarget);
+                var dissolveBody = !withoutBody && attemptKiller.RoleAs<IDissolvingKiller>() is IDissolvingKiller dissolver && dissolver.DissolvesBody(appearanceTarget);
                 Kill.Send(appearanceKiller, appearanceTarget, dissolveBody, withoutBody);
             }
             return true;
@@ -183,9 +185,13 @@ public static partial class CustomRoleManager
         Logger.Info($"Real Killer={attemptKiller.GetNameWithRole()}", "MurderPlayer");
         if (appearanceKiller != appearanceTarget) PhantomButton.OnKill(appearanceKiller);
 
-        try { (attemptKiller.GetRoleClass() as IKiller)?.OnMurderPlayerAsKiller(info); }
+        try { (attemptKiller.RoleAs<IKiller>())?.OnMurderPlayerAsKiller(info); }
         catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsKiller"); }
 
+        try { if (attemptKiller.Extra() is IKiller other && attemptKiller.GetRoleClass() is IKiller) other.OnMurderPlayerAsKiller(info); }
+        catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsKiller"); }
+        try { attemptTarget.Extra()?.OnMurderPlayerAsTarget(info); }
+        catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsTarget"); }
         try { attemptTarget.GetRoleClass()?.OnMurderPlayerAsTarget(info); }
         catch (Exception ex) { Logger.Exception(ex, "OnMurderPlayerAsTarget"); }
 
@@ -225,7 +231,12 @@ public static partial class CustomRoleManager
         if (GameStates.IsInTask)
         {
             player.GetRoleClass()?.OnFixedUpdate(player);
-            if (player.AmOwner) PortedRole.TickAll();
+            player.Extra()?.OnFixedUpdate(player);
+            if (player.AmOwner)
+            {
+                PortedRole.TickAll();
+                RoleEvolve.Tick();
+            }
             RoomTaskAssign.OnFixedUpdate(player);
             int n = OnFixedUpdateOthers.Count;
             if (n == 0) return;
@@ -243,7 +254,7 @@ public static partial class CustomRoleManager
     public static bool OnSabotage(PlayerControl player, SystemTypes systemType)
     {
         bool cancel = false;
-        foreach (var roleClass in AllActiveRoles.Values.ToArray())
+        foreach (var roleClass in RoleMerge.All)
         {
             try
             {
@@ -311,6 +322,7 @@ public static partial class CustomRoleManager
             if (roleClass is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter) selfVoter.AddSelfVoter(player);
             if (roleClass is TownOfHostL.Roles.Core.Interfaces.IRoomTasker roomTasker) roomTasker.AddRoomTaker(player.PlayerId);
         }
+        RoleMerge.Attach(player, role);
         if (player.Data.Role.Role == RoleTypes.Shapeshifter)
         {
             Main.CheckShapeshift.TryAdd(player.PlayerId, false);
@@ -410,7 +422,7 @@ public static partial class CustomRoleManager
         var killer = PlayerState.GetByPlayerId(playerId)?.RealKiller;
         Modules.AddonRules.Fire("death", player, killer is { } k && k.Item1 != DateTime.MinValue && k.Item2 != playerId ? Utils.GetPlayerById(k.Item2) : null);
         if (reason == CustomDeathReason.Vote) Modules.AddonRules.Fire("exile", player);
-        foreach (var role in AllActiveRoles.Values.ToArray())
+        foreach (var role in RoleMerge.All)
         {
             try { role.OnPlayerDead(player); }
             catch (Exception ex) { Logger.Exception(ex, "OnPlayerDead"); }
@@ -418,7 +430,7 @@ public static partial class CustomRoleManager
     }
     public static void NotifyPlayerLeft(byte playerId)
     {
-        foreach (var role in AllActiveRoles.Values.ToArray())
+        foreach (var role in RoleMerge.All)
         {
             try { role.OnPlayerLeft(playerId); }
             catch (Exception ex) { Logger.Exception(ex, "OnPlayerLeft"); }
@@ -441,6 +453,7 @@ public static partial class CustomRoleManager
         else if (attemptTarget.GetRoleClass() is RoleBase targetRole && info.DontRoleAbility is not true)
         {
             if (!targetRole.OnCheckMurderAsTarget(info)) return false;
+            if (attemptTarget.Extra() is { } second && !second.OnCheckMurderAsTarget(info)) return false;
         }
         if (info.CanKill && info.KillPower > info.GuardPower && TownOfHostL.Roles.Crewmate.Guardian.FindGuardianFor(attemptTarget.PlayerId) != null)
         {
@@ -794,6 +807,7 @@ public enum CustomRoles
     Speeding, Opener, Moon, Powerful, MagicHand, Serial, BerserkerAddon, Absorb, ToughGuy, Damudo, AntiTeleporter, Connecting, Comorbidity, Stack,
     Amnesia, Notvoter, Elector, Securer, Sealer, Slacker, Water, Transparent, Reporting, SilverBuzzer, News, Notice, Surrender, Stamina, Jumbo, Surviving,
     Medicalrecord, Border,
+    CraftAddOn1, CraftAddOn2, CraftAddOn3,
 
     MaxAddon,
 

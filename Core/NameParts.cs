@@ -18,6 +18,7 @@ public static class NameParts
     public static StringBuilder AppendMark(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
         sb.Append(seer.GetRoleClass()?.GetMark(seer, seen, isMeeting));
+        sb.Append(Modules.RoleMerge.Extra(seer)?.GetMark(seer, seen, isMeeting));
         sb.Append(CustomRoleManager.GetMarkOthers(seer, seen, isMeeting));
         sb.Append(Lovers.GetMark(seer, seen));
         sb.Append(LoverPair.GetMark(seer, seen));
@@ -38,6 +39,7 @@ public static class NameParts
     public static StringBuilder AppendSuffix(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
         sb.Append(seer.GetRoleClass()?.GetSuffix(seer, seen, isMeeting));
+        sb.Append(Modules.RoleMerge.Extra(seer)?.GetSuffix(seer, seen, isMeeting));
         sb.Append(CustomRoleManager.GetSuffixOthers(seer, seen, isMeeting));
         foreach (var subRole in seer.GetCustomSubRoles())
         {
@@ -85,6 +87,7 @@ public static class NameParts
         AppendLine(sb, VentEnterTask.GetLowerText(seer, isForMeeting: isMeeting));
         AppendLine(sb, HamoMeeting.LowerText(seer, isMeeting));
         AppendLine(sb, seer.GetRoleClass()?.GetLowerText(seer, isForMeeting: isMeeting));
+        AppendLine(sb, Modules.RoleMerge.Extra(seer)?.GetLowerText(seer, isForMeeting: isMeeting));
         AppendLine(sb, CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isMeeting));
         return sb;
     }
@@ -123,7 +126,7 @@ public static class NameParts
             || seer.GetCustomRole().IsImpostor()
             || PlayerState.GetByPlayerId(seer.PlayerId)?.TargetColorData.Count > 0
             || seer.IsCountedNeutralKiller()
-            || seer.GetRoleClass()?.NeedsSeenNames == true
+            || seer.GetRoleClass()?.NeedsSeenNames == true || Modules.RoleMerge.Extra(seer)?.NeedsSeenNames == true
             || PlayerTraits.NeedsSeenNames(seer)
             || PlayerTraits.SeesDeathReason(seer)
             || HamoMadmate.SeesImpostors(seer)

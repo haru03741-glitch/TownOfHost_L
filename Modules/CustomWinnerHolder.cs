@@ -30,7 +30,7 @@ namespace TownOfHostL
         }
         public static void ResetAndSetWinner(CustomWinner winner)
         {
-            if (GameEndChecker.EndingStarted) return;
+            if (GameEndChecker.EndingStarted || !Modules.RoleMoves.TryTranslate(ref winner)) return;
             Reset();
             WinnerTeam = winner;
             winners.Add(winner);

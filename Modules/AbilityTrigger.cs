@@ -12,7 +12,7 @@ public static class AbilityTrigger
     private static readonly Dictionary<byte, float> usedAt = new();
     private static float pressedAt;
 
-    private static bool HasPetAbility(PlayerControl pc) => pc.GetRoleClass() is IUsePetButton { UsesPet: true };
+    private static bool HasPetAbility(PlayerControl pc) => pc.PetRole() is { UsesPet: true };
 
     public static bool ShowsButton(PlayerControl pc) => Options.CurrentGameMode == CustomGameMode.Standard && HasPetAbility(pc);
 

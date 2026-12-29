@@ -45,7 +45,9 @@ public static partial class CustomWinnerHolder
     {
         if (GameEndChecker.EndingStarted) return false;
         GameStates.CalledMeeting = false;
-        var priority = System.Math.Max(0, hantrole is CustomRoles.NotAssigned ? TownOfHostL.WinPriority.Of(winner) : TownOfHostL.WinPriority.OfRole(hantrole));
+        var said = winner;
+        if (!Modules.RoleMoves.TryTranslate(ref winner)) return false;
+        var priority = System.Math.Max(0, hantrole is CustomRoles.NotAssigned ? TownOfHostL.WinPriority.Of(said) : TownOfHostL.WinPriority.OfRole(hantrole));
         if (WinPriority < priority)
         {
             if (WinnerTeam is not CustomWinner.Default and not CustomWinner.Draw)

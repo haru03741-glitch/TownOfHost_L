@@ -200,7 +200,7 @@ public static partial class Utils
         if (seer.Data.IsDead || TownOfHostL.Core.NativeObject.Same(killer, seer) || TownOfHostL.Core.NativeObject.Same(target, seer)) return false;
         if (SuddenDeath.SeesKillFlash(seer)) return true;
 
-        bool byRole = seer.GetRoleClass() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
+        bool byRole = seer.RoleAs<IKillFlashSeeable>() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
         return byRole || PlayerTraits.SeesKillFlash(seer);
     }
     public static void KillFlash(this PlayerControl player)
@@ -237,6 +237,8 @@ public static partial class Utils
     }
     public static string GetRoleName(CustomRoles role)
     {
+        if (RoleMoves.IsTeamRole(role)) return RoleMoves.TeamName(role);
+        if (CraftAddOns.Is(role)) return CraftAddOns.NameOf(role);
         if (!roleKeys.TryGetValue(role, out var key)) roleKeys[role] = key = Enum.GetName(typeof(CustomRoles), role);
         return GetRoleString(key);
     }
@@ -316,7 +318,7 @@ public static partial class Utils
                         break;
                 }
             }
-            if (role.HasRoleFlag(RoleFlags.NoTasks) || role.IsImpostor()) hasTasks = false;
+            if (role.HasRoleFlag(RoleFlags.NoTasks) || role.IsImpostor() || RoleMoves.Moved(role) || RoleMerge.LosesTasks(role)) hasTasks = false;
             foreach (var subRole in States.SubRoles)
                 if (subRole.HasRoleFlag(RoleFlags.TasksNotCountedForWin))
                     hasTasks &= !ForRecompute;
@@ -358,6 +360,7 @@ public static partial class Utils
         if (roleClass != null)
         {
             ProgressText.Append(roleClass.GetProgressText(comms));
+            ProgressText.Append(RoleMerge.Of(playerId)?.GetProgressText(comms));
         }
 
         if (GetPlayerById(playerId).CanMakeMadmate()) ProgressText.Append(ColorString(Palette.ImpostorRed.ShadeColor(0.5f), $"[{Options.CanMakeMadmateCount.GetInt() - Main.SKMadmateNowCount}]"));
@@ -1792,7 +1795,7 @@ public static partial class Utils
         PersonalDoors.RequestResend();
         if (AmongUsClient.Instance.AmHost && Balancer.Id == byte.MaxValue && Balancer.target1 != byte.MaxValue && Balancer.target2 != byte.MaxValue)
         {
-            foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values)
+            foreach (var roleClass in Modules.RoleMerge.All)
                 if (roleClass is Balancer balancer) balancer.BalancerAfterMeetingTasks();
             return;
         }

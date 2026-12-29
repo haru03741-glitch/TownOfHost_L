@@ -13,7 +13,7 @@ namespace TownOfHostL;
 
 public static class RoleHooks
 {
-    static RoleBase[] AllRoles => CustomRoleManager.AllActiveRoles.Values.ToArray();
+    static RoleBase[] AllRoles => RoleMerge.All;
 
     public static void ForEachRole(System.Action<RoleBase> action, string tag)
     {
@@ -53,8 +53,8 @@ public static class RoleHooks
             {
                 try
                 {
-                    (pc.GetRoleClass() as IUsePhantomButton)?.Init(pc);
-                    if (!GameMap.IsAirship) pc.GetRoleClass()?.OnSpawn(true);
+                    (pc.RoleAs<IUsePhantomButton>())?.Init(pc);
+                    if (!GameMap.IsAirship) { pc.GetRoleClass()?.OnSpawn(true); pc.Extra()?.OnSpawn(true); }
                 }
                 catch (System.Exception ex) { Logger.Exception(ex, "OnIntroEnd.OnSpawn"); }
             }
@@ -68,7 +68,7 @@ public static class RoleHooks
         {
             foreach (var pc in Main.AllPlayerControls)
             {
-                try { pc.GetRoleClass()?.OnSpawn(); }
+                try { pc.GetRoleClass()?.OnSpawn(); pc.Extra()?.OnSpawn(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "OnExileWrapUp.OnSpawn"); }
             }
         }
@@ -87,7 +87,7 @@ public static class RoleHooks
             try
             {
                 if (pc.GetRoleClass()?.AfterMeetingRole is not RoleTypes role) continue;
-                if ((pc.GetRoleClass() as IUsePhantomButton)?.IsPhantomRole is false && role is RoleTypes.Phantom) role = RoleTypes.Impostor;
+                if ((pc.RoleAs<IUsePhantomButton>())?.IsPhantomRole is false && role is RoleTypes.Phantom) role = RoleTypes.Impostor;
                 RoleView.SendIfChanged(pc, pc, role);
             }
             catch (System.Exception ex) { Logger.Exception(ex, "AfterMeetingRole"); }
@@ -98,6 +98,7 @@ public static class RoleHooks
     {
         if (!AmongUsClient.Instance.AmHost || player == null) return;
         player.GetRoleClass()?.OnSpawn(MeetingStates.FirstMeeting);
+        player.Extra()?.OnSpawn(MeetingStates.FirstMeeting);
         _ = new LateTask(() => Roles.AddOns.Hamo.HamoAddOns.AntiTeleporter.Return(player.PlayerId), 0.8f, "AntiTeleporter.Airship");
     }
 
@@ -127,7 +128,8 @@ public static class RoleHooks
 
     public static bool CanVentMoving(PlayerPhysics physics, int ventId)
         => !TownOfHostL.Roles.AddOns.Common.Locker.Has(physics?.myPlayer)
-           && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true);
+           && (physics?.myPlayer?.GetRoleClass()?.CanVentMoving(physics, ventId) ?? true)
+           && (physics?.myPlayer?.Extra()?.CanVentMoving(physics, ventId) ?? true);
 
     public static bool CheckAnyVote(byte srcPlayerId, byte suspectPlayerId, PlayerControl voter)
     {
@@ -298,6 +300,7 @@ static class VentilationSystemHookPatch
             r.Recycle();
         }
         RoleHooks.NowVentId[player.PlayerId] = ventId;
+        VentRewire.OnOperation(player, op, ventId);
         RoleHooks.ForEachRole(r => r.OnVentilationSystemUpdate(player, op, ventId), "OnVentilationSystemUpdate");
     }
 }

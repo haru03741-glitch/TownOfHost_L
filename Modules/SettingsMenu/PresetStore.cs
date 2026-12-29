@@ -15,7 +15,7 @@ namespace TownOfHostL.SettingsUI;
 
 internal static class PresetStore
 {
-    private const string Header = "#TOHL-preset 3";
+    internal const string Header = "#TOHL-preset 3";
     private const string HeaderV1 = "#TOHL-preset 1", HeaderV2 = "#TOHL-preset 2";
     private static bool IsHeader(string line) => line.Trim() is Header or HeaderV2 or HeaderV1;
     private static int VersionOf(string line) => line.Trim() switch { HeaderV1 => 1, HeaderV2 => 2, _ => 3 };
@@ -363,6 +363,24 @@ internal static class PresetStore
             if (!spawns.ContainsKey(id) && maps.TryGetValue(id, out var m) && m?.Points is { Count: > 0 }) spawns[id] = new List<SpawnPoint>();
         Apply(values, vanilla, spawns, true);
     }
+
+    internal static string CodeOf(string text) => Encode(text);
+    internal static string ValuesOfCode(string code, out Dictionary<string, int> values)
+    {
+        values = null;
+        try { return Decode(code) is { } text && Parse(text, out values, out _, out _) ? text : null; }
+        catch (Exception) { return null; }
+    }
+    internal static void ApplyOnly(IEnumerable<OptionItem> options, Dictionary<string, int> values) => SettingsPages.Batch(() =>
+    {
+        foreach (var o in options)
+        {
+            int target = values.TryGetValue(o.Key, out int v) ? v : o.DefaultValue;
+            int count = MenuOpt.Of(o).Count;
+            if (count > 0) target = Math.Clamp(target, 0, count - 1);
+            if (target != o.CurrentValue) o.SetValue(target);
+        }
+    });
 
     internal static string MakeCode() => Encode(MakeText());
 

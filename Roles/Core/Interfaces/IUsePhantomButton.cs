@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using Hazel;
@@ -21,7 +22,7 @@ public interface IUsePhantomButton
     public void FixedUpdate(PlayerControl player)
     {
         if (!player.IsAlive()) return;
-        if (player.GetRoleClass() is IUsePhantomButton)
+        if (player.RoleAs<IUsePhantomButton>() is IUsePhantomButton)
             if (!GameStates.Intro && GameStates.InGame && GameStates.IsInTask && !GameStates.IsMeeting)
             {
                 if (player.inVent) return;
@@ -148,7 +149,7 @@ public static class PhantomButton
         if (!AmongUsClient.Instance.AmHost) return;
         foreach (var pc in Main.AllAlivePlayerControls)
         {
-            if (pc.GetRoleClass() is not IUsePhantomButton) continue;
+            if (pc.RoleAs<IUsePhantomButton>() is not IUsePhantomButton) continue;
             Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var before);
             pc.ResetKillCooldown();
             if (Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var after) && after != before) pc.SyncSettings();
@@ -184,7 +185,7 @@ static class PhantomButtonDoClickPatch
         var player = PlayerControl.LocalPlayer;
         if (player == null || HudManager._instance.AbilityButton.isCoolingDown
             || !player.CanMove || !player.IsAlive()) return true;
-        if (player.GetRoleClass() is not IUsePhantomButton pb || !pb.UseOneclickButton) return true;
+        if (player.RoleAs<IUsePhantomButton>() is not IUsePhantomButton pb || !pb.UseOneclickButton) return true;
 
         __instance.OverrideColor(Palette.DisabledGrey);
         _ = new LateTask(() => __instance.OverrideColor(Palette.EnabledColor), 0.07f, "");

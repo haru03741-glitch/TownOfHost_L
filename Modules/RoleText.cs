@@ -159,9 +159,12 @@ public static class RoleText
         (Color color, string text) = (Utils.GetRoleColor(NowRole), Utils.GetRoleName(NowRole));
 
         roleClass?.ApplyShownMainRole(ref color, ref text);
+        text += Modules.RoleMerge.NameTail(playerId, NowRole);
+        Modules.RoleCopies.Rename(playerId, ref color, ref text);
 
         sb.Append(disableColor ? text : Utils.ColorString(color, text));
 
+        sb.Append(disableColor ? Modules.RoleMoves.Tail(NowRole).RemoveHtmlTags() : Modules.RoleMoves.Tail(NowRole));
         return sb.ToString();
     }
 

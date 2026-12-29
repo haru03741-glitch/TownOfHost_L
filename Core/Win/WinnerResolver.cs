@@ -64,6 +64,7 @@ public static class WinnerResolver
             catch (Exception ex) { Logger.Exception(ex, "CheckLateWin"); }
         }
 
+        Modules.RoleMoves.Settle();
         foreach (var pc in Main.AllPlayerControls)
         {
             if (!PlayerTraits.NeverWins(pc)) continue;
@@ -116,7 +117,7 @@ public static class WinnerResolver
             try
             {
                 if (pc.GetRoleClass() is ISoloWinner soloWinner && soloWinner.SoloWinTier == tier
-                    && soloWinner.CheckSoloWin(ctx, out var winner))
+                    && soloWinner.CheckSoloWin(ctx, out var winner) && Modules.RoleMoves.TryTranslate(ref winner))
                     AddSoloWinner(ctx, pc, winner, ref triggered);
             }
             catch (Exception ex) { Logger.Exception(ex, "CheckSoloWin"); }

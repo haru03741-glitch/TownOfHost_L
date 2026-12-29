@@ -56,7 +56,7 @@ public static class PetAbility
 
     public static void Activate(PlayerControl pc)
     {
-        if (pc.GetRoleClass() is not IUsePetButton user || !user.UsesPet || !pc.IsAlive()) return;
+        if (pc.PetRole() is not { } user || !user.UsesPet || !pc.IsAlive()) return;
         Logger.Info($"{pc.PlayerId} がペットの能力を使った", "PetAbility");
         if (TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(pc, "ペットの能力")) return;
         (user as RoleBase)?.MarkAbilityButtonUsed();

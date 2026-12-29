@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,7 +63,7 @@ public static class LAddOnAssign
 
     public static bool IsKillingTeam(PlayerControl pc)
     {
-        if (pc.GetRoleClass() is not IKiller killer || !killer.CanKill) return false;
+        if (pc.RoleAs<IKiller>() is not IKiller killer || !killer.CanKill) return false;
         return pc.Is(CustomRoleTypes.Impostor) || pc.Is(CustomRoleTypes.Neutral);
     }
 }

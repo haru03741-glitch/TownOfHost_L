@@ -53,7 +53,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
     public static OptionItem CanKillNeutrals;
     // TownOfHost-hamo のシェリフと同じ: タスクを必要とする時は、ペットを撫でてタスクモードとキルモードを切り替える
     private static OptionItem StartInTaskMode;
-    public static bool RequiresTasks => (StartInTaskMode?.GetBool() ?? false) && !ShootsWithPet;
+    public static bool RequiresTasks => (StartInTaskMode?.GetBool() ?? false) && !ShootsWithPet && !TownOfHostL.Modules.RoleMoves.Moved(CustomRoles.Sheriff) && !TownOfHostL.Modules.RoleMerge.IsSecond(CustomRoles.Sheriff);
     private static OptionItem ShootWithPet;
     public static bool ShootsWithPet => ShootWithPet?.GetBool() ?? false;
     enum OptionName
@@ -270,7 +270,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
 
         if (ShotLimit <= 0) return false;
         if (InTaskMode || (CountsCooldown && nowcool > 0f)) return false;
-        if (CanBeKilledBy(target) || MisfireKillsTarget()) return true;
+        if (CanShootDown(target) || MisfireKillsTarget()) return true;
 
         ShotLimit--;
         Logger.Info($"{killer.GetNameWithRole()} : 残り{ShotLimit}発", "Sheriff");
@@ -286,7 +286,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
 
         ShotLimit--;
         Logger.Info($"{killer.GetNameWithRole()} : 残り{ShotLimit}発", "Sheriff");
-        if (!CanBeKilledBy(target))
+        if (!CanShootDown(target))
         {
             PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Misfire;
             Kill.Suicide(killer);
@@ -296,6 +296,7 @@ public sealed class Sheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetBu
         killer.ResetKillCooldown();
         AfterShot();
     }
+    static bool CanShootDown(PlayerControl target) => CanBeKilledBy(target) || TownOfHostL.Modules.RoleMoves.Moved(CustomRoles.Sheriff);
     bool MisfireKillsTarget() => (IsAppointed ? VillageChief.SheriffMisfireKillsTarget : OptionMisfireKillsTarget).GetBool();
     public override int? UsesRemaining => ShotLimit;
     public override bool StealOneUse()

@@ -90,13 +90,14 @@ public static class RoleCatalog
 
     private static RoleDef Compose(CustomRoles role)
     {
+        if (Modules.RoleMoves.IsTeamRole(role)) return new RoleDef(role, CustomRoleTypes.Neutral, RoleFlags.None, null, Modules.RoleMoves.TeamCode(role));
         var info = role.GetRoleInfo();
         var addOn = AddOnList.Get(role);
         var hasUnclassed = unclassedMap.TryGetValue(role, out var u);
 
         var team = info?.CustomRoleType ?? (hasUnclassed ? u.team : Crew);
         var flags = (info?.Flags ?? RoleFlags.None) | (addOn?.Flags ?? RoleFlags.None) | (hasUnclassed ? u.flags : RoleFlags.None);
-        var color = addOn?.ColorCode ?? (hasUnclassed && u.color != null ? u.color : info?.RoleColorCode);
+        var color = (Modules.CraftAddOns.Is(role) && defs != null ? Modules.CraftAddOns.CodeOf(role) : addOn?.ColorCode) ?? (hasUnclassed && u.color != null ? u.color : info?.RoleColorCode);
         return new RoleDef(role, team, flags, info, color);
     }
 

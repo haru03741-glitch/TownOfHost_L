@@ -36,6 +36,12 @@ public partial class SimpleRoleInfo
     public bool IntroShowsImpostorCount { get; private set; }
     public bool IntroAsCrewmate { get; private set; }
     public Func<PlayerControl, (bool hasCommonTasks, int numLong, int numShort)?> TaskCount { get; private set; }
+    internal void SetIntro(CustomRoles? team, bool asCrewmate, bool showsCount)
+    {
+        IntroTeam = team;
+        IntroAsCrewmate = asCrewmate;
+        IntroShowsImpostorCount = showsCount;
+    }
     public bool OnlyVentCleaningTask { get; private set; }
     public KillingFaction KillingFaction { get; private set; }
     public WinTakeOver[] WinTakeOvers { get; private set; }

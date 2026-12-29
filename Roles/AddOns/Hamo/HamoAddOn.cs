@@ -132,7 +132,7 @@ public abstract class HamoAddOn
         CustomWinnerHolder.CantWinPlayerIds.Add(pc.PlayerId);
     }
 
-    protected static bool IsKiller(PlayerControl pc) => pc.Is(CustomRoleTypes.Impostor) || pc.GetRoleClass() is IKiller { CanKill: true };
+    protected static bool IsKiller(PlayerControl pc) => pc.Is(CustomRoleTypes.Impostor) || pc.RoleAs<IKiller>() is IKiller { CanKill: true };
     protected static bool IsImpostorSide(PlayerControl pc) => pc.Is(CustomRoleTypes.Impostor) || pc.Is(CustomRoleTypes.Madmate);
     protected string Colored(string text) => Utils.ColorString(Utils.GetRoleColor(Role), text);
     protected string Title => Colored(Utils.GetRoleName(Role));

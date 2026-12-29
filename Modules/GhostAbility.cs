@@ -65,7 +65,7 @@ public static class GhostAbility
     public static bool TryUse(PlayerControl angel, PlayerControl target)
     {
         if (angel == null || !users.Contains(angel.PlayerId) || angel.IsAlive()) return false;
-        if (angel.GetRoleClass() is IGhostAbilityUser user) user.UseGhostAbility(target);
+        if (angel.RoleAs<IGhostAbilityUser>() is IGhostAbilityUser user) user.UseGhostAbility(target);
         else if (angel.Is(CustomRoles.Jiangshi)) Jiangshi.UseAbility(angel, target);
         else if (angel.Is(CustomRoles.Arsene)) Arsene.UseAbility(angel, target);
         else if (target != null && target.Data != null) GhostRoles.Of(angel)?.Use(angel, target);

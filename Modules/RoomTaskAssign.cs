@@ -1,5 +1,6 @@
 
 
+using TownOfHostL.Modules;
 using System.Collections.Generic;
 
 using System.Linq;
@@ -81,7 +82,7 @@ public class RoomTaskAssign
     private void UpdateMark(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        bool show = TaskRoom.HasValue && player.IsAlive() && (player.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() == true;
+        bool show = TaskRoom.HasValue && player.IsAlive() && (player.RoleAs<IRoomTasker>())?.IsAssignRoomTask() == true;
         mark.Set(player, show ? RoomArrow : null);
     }
 
@@ -96,7 +97,7 @@ public class RoomTaskAssign
 
         if (!AmongUsClient.Instance.AmHost) return;
 
-        if ((Utils.GetPlayerById(playerid)?.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() is not true) return;
+        if ((Utils.GetPlayerById(playerid)?.RoleAs<IRoomTasker>())?.IsAssignRoomTask() is not true) return;
 
 
 
@@ -148,7 +149,7 @@ public class RoomTaskAssign
 
 
 
-                    (player?.GetRoleClass() as IRoomTasker)?.OnComplete(completeroom);
+                    (player?.RoleAs<IRoomTasker>())?.OnComplete(completeroom);
                     GameData.Instance.RecomputeTaskCounts();
 
 
@@ -189,7 +190,7 @@ public class RoomTaskAssign
 
     {
 
-        if ((Utils.GetPlayerById(playerid)?.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() is not true) return;
+        if ((Utils.GetPlayerById(playerid)?.RoleAs<IRoomTasker>())?.IsAssignRoomTask() is not true) return;
 
         List<PlainShipRoom> rooms = new();
 
@@ -231,7 +232,7 @@ public class RoomTaskAssign
 
 
 
-        (Utils.GetPlayerById(playerid)?.GetRoleClass() as IRoomTasker)?.ChangeRoom(TaskPSR);
+        (Utils.GetPlayerById(playerid)?.RoleAs<IRoomTasker>())?.ChangeRoom(TaskPSR);
 
 
 
@@ -251,7 +252,7 @@ public class RoomTaskAssign
 
     {
 
-        if (TaskRoom == null || (Utils.GetPlayerById(playerid)?.GetRoleClass() as IRoomTasker)?.IsAssignRoomTask() is not true) return "";
+        if (TaskRoom == null || (Utils.GetPlayerById(playerid)?.RoleAs<IRoomTasker>())?.IsAssignRoomTask() is not true) return "";
 
         return $"<{colorcode}>{GetArrow.GetArrows(seer, [RoomArrow])}" +
 

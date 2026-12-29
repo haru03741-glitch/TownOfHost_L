@@ -45,7 +45,8 @@ namespace TownOfHostL
                 || (target.GetRoleClass()?.ShowsRoleColorToAll(isMeeting) ?? false)
                 || HamoMadmate.SeesImpostor(seer, target)
                 || TownOfHostL.Roles.AddOns.Common.LoverPair.KnowsRoleOf(seer, target)
-                || (seer.GetRoleClass()?.KnowsRoleColorOf(target, isMeeting) ?? false);
+                || (seer.GetRoleClass()?.KnowsRoleColorOf(target, isMeeting) ?? false)
+                || (Modules.RoleMerge.Extra(seer)?.KnowsRoleColorOf(target, isMeeting) ?? false) || Modules.RoleMoves.Knows(seer, target);
         }
         public static bool KnowsMate(PlayerControl seer, PlayerControl target)
             => KnowTargetRoleColor(seer, target, false) || JackalTeamSees(seer, target, false) || (seer.GetRoleClass()?.KnowsRoleOf(target, false) ?? false);
@@ -54,6 +55,7 @@ namespace TownOfHostL
             if (!seer.Is(CountTypes.Jackal) || !target.Is(CountTypes.Jackal)) return false;
             if (seer.GetRoleClass() is JackalWolf || target.GetRoleClass() is JackalWolf)
                 return (seer.GetRoleClass()?.KnowsRoleOf(target, isMeeting) ?? false)
+                    || (Modules.RoleMerge.Extra(seer)?.KnowsRoleOf(target, isMeeting) ?? false)
                     || (target.GetRoleClass()?.ShowsRoleTo(seer, isMeeting) ?? false);
             return true;
         }

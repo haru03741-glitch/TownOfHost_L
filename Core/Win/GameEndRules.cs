@@ -73,6 +73,7 @@ public static class GameEndRules
             }
             list.Add(faction);
         }
+        list.AddRange(Modules.RoleMoves.Factions());
         list.Sort((a, b) => a.Order.CompareTo(b.Order));
         return list.ToArray();
     }

@@ -345,7 +345,7 @@ public sealed class AmanojakuAddOn : HamoAddOn
     }
     protected override void Init() => assigned = false;
     protected override bool CanHave(PlayerControl pc)
-        => !pc.IsLovers() && !IsImpostorSide(pc) && !pc.Is(CustomRoles.Murder) && !pc.Is(CustomRoles.BetrayGuesser) && !(pc.GetRoleClass() is IKiller { CanKill: true } && pc.Is(CustomRoleTypes.Neutral));
+        => !pc.IsLovers() && !IsImpostorSide(pc) && !pc.Is(CustomRoles.Murder) && !pc.Is(CustomRoles.BetrayGuesser) && !(pc.RoleAs<IKiller>() is IKiller { CanKill: true } && pc.Is(CustomRoleTypes.Neutral));
     public override void Assign(List<PlayerControl> players)
     {
         if (optionDay.GetInt() > 0) return;
@@ -453,7 +453,7 @@ public sealed class SiblingsAddOn : HamoAddOn
     {
         if (pc.Is(CustomRoles.BakeCat) || pc.Is(CustomRoleTypes.Impostor) || pc.Is(CustomRoles.Twins) || pc.Is(CustomRoles.Triplets)) return false;
         if (pc.Is(CustomRoleTypes.Madmate)) return optionMad.GetBool();
-        return !pc.Is(CustomRoleTypes.Neutral) || (optionNeutral.GetBool() && pc.GetRoleClass() is not IKiller { CanKill: true });
+        return !pc.Is(CustomRoleTypes.Neutral) || (optionNeutral.GetBool() && pc.RoleAs<IKiller>() is not IKiller { CanKill: true });
     }
     public override void Assign(List<PlayerControl> players)
     {

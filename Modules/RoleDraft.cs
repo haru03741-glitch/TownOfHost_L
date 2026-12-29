@@ -67,7 +67,7 @@ public static class RoleDraft
     private static bool Usable => Options.CurrentGameMode == CustomGameMode.Standard && ModeCatalog.Current.UsesStandardRoles && (pick.GetBool() || ban.GetBool());
     private static string PickTitle => Utils.ColorString(Palette.LightBlue, GetString("RoleDraft"));
     private static string BanTitle => Utils.ColorString(new Color32(255, 110, 110, 255), GetString("RoleBan"));
-    private static string NameOf(CustomRoles role) => Utils.ColorString(Utils.GetRoleColor(role), GetString(role.ToString()));
+    private static string NameOf(CustomRoles role) => Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)) + RoleMerge.Tail(role) + RoleMoves.Tail(role);
     private static IEnumerable<PlayerControl> Players => Main.AllPlayerControls.Where(p => p && !(Options.EnableGM.GetBool() && p.AmOwner));
 
     private static void Tell(string text, string title, byte to = byte.MaxValue) => Utils.SendMessageAutoSplit(text, true, title, to);

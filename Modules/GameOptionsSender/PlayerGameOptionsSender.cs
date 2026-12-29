@@ -238,6 +238,7 @@ namespace TownOfHostL.Modules
 
             if (OverrideKilldistance.TryGet(role, out int killDistance)) opt.SetInt(Int32OptionNames.KillDistance, killDistance);
             var roleClass = player.GetRoleClass();
+            Modules.RoleMerge.Extra(player)?.ApplyGameOptions(opt);
             roleClass?.ApplyGameOptions(opt);
             var noisemaker = Main.AllPlayerControls.FirstOrDefault(pc =>
                 pc.GetCustomRole().GetRoleTypes() == RoleTypes.Noisemaker);
@@ -248,6 +249,7 @@ namespace TownOfHostL.Modules
                 AddOnList.Get(subRole)?.ApplyGameOptions?.Invoke(player, opt);
             HamoMadmate.ApplyVision(player, opt);
             HamoModes.ApplyGameOptions(player, opt);
+            Modules.Tuning.ApplyGameOptions(player, opt);
             Blinder.ApplyGameOptionsByOther(player.PlayerId, opt);
             Roles.Crewmate.LighthouseKeeper.ApplyGameOptionsByOther(player.PlayerId, opt);
             Streaming.Audience.ApplyGameOptions(player.PlayerId, opt);

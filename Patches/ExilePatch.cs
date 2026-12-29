@@ -90,7 +90,7 @@ namespace TownOfHostL
                     if (!AntiBlackout.DeferDeathIfFilled(exiled.PlayerId)) exiled.IsDead = true;
                     PlayerState.GetByPlayerId(exiled.PlayerId).DeathReason = CustomDeathReason.Vote;
 
-                    foreach (var roleClass in CustomRoleManager.AllActiveRoles.Values.ToArray())
+                    foreach (var roleClass in Modules.RoleMerge.All)
                     {
                         try { roleClass.OnExileWrapUp(exiled, ref DecidedWinner); }
                         catch (System.Exception ex) { Logger.Exception(ex, "OnExileWrapUp"); }

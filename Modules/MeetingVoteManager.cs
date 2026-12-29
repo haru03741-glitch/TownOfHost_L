@@ -116,7 +116,7 @@ public class MeetingVoteManager
         }
 
         bool doVote = true;
-        foreach (var role in CustomRoleManager.AllActiveRoles.Values.ToArray())
+        foreach (var role in Modules.RoleMerge.All)
         {
             byte? roleVoteFor; int? roleNumVotes; bool roleDoVote;
             try { (roleVoteFor, roleNumVotes, roleDoVote) = role.ModifyVote(voter, voteFor, isIntentional); }
@@ -137,7 +137,7 @@ public class MeetingVoteManager
                 doVote = roleDoVote;
             }
         }
-        if (numVotes > 0) numVotes = PlusVote.OnVote(voter, numVotes);
+        if (numVotes > 0) numVotes = Modules.Tuning.Votes(Utils.GetPlayerById(voter), PlusVote.OnVote(voter, numVotes));
         numVotes = Mistletoe.OnVote(voter, numVotes);
         numVotes = Minimum.OnVote(voter, numVotes);
         numVotes = TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.VoteCount(voter, numVotes);

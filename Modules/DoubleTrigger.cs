@@ -1,4 +1,5 @@
-﻿using System;
+﻿using TownOfHostL.Modules;
+using System;
 using System.Collections.Generic;
 using TownOfHostL.Attributes;
 using TownOfHostL.Roles.Core;
@@ -55,7 +56,7 @@ namespace TownOfHostL
         {
             var (killer, target) = info.AttemptTuple;
             if (!killer.CanDoubleTrigger()) return false;
-            if (killer.GetRoleClass() is not IDoubleTrigger role || !role.CheckAction) return false;
+            if (killer.RoleAs<IDoubleTrigger>() is not IDoubleTrigger role || !role.CheckAction) return false;
 
             if (pending.Remove(killer.PlayerId, out var p))
             {

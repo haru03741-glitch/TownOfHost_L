@@ -77,6 +77,7 @@ namespace TownOfHostL.Roles
             PlayerCountTasks.SetupOptionItem();
             SetupComboOptions();
             Modules.RoleDraft.SetupCustomOption();
+            Modules.Craft.SetupCustomOption();
         }
         public static bool CheckRoleCount()
         {
@@ -363,7 +364,7 @@ namespace TownOfHostL.Roles
         public static RoleAssignInfo GetRoleAssignInfo(this CustomRoles role) =>
             CustomRoleManager.GetRoleInfo(role)?.AssignInfo;
         private static CustomRoleTypes GetAssignRoleType(this CustomRoles role) =>
-            role.GetRoleAssignInfo()?.AssignRoleType ?? role.GetCustomRoleTypes();
+            Modules.RoleMoves.AssignType(role) ?? role.GetRoleAssignInfo()?.AssignRoleType ?? role.GetCustomRoleTypes();
         private static bool IsAssignable(this CustomRoles role)
             => (role.GetRoleAssignInfo()?.IsInitiallyAssignable ?? true) && !(Modules.RoleDraft.Banned.Count > 0 && role.GetAssignUnitRolesArray().Append(role).Any(Modules.RoleDraft.IsBanned));
         private static int GetAssignCount(this CustomRoles role)
@@ -493,6 +494,7 @@ namespace TownOfHostL.Roles
 
         public static List<List<CustomRoles>> MakeDraft(int players, int choices, bool fill, List<CustomRoles> reserved)
         {
+            Modules.Craft.Apply();
             var kept = Main.RealOptionsData;
             Main.RealOptionsData = new OptionBackupData(GameOptionsManager.Instance.CurrentGameOptions);
             int impostors;

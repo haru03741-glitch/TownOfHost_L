@@ -25,7 +25,8 @@ public partial class ReportDeadBodyPatch
 
     static bool RoleCancelsReport(PlayerControl reporter, NetworkedPlayerInfo target)
     {
-        foreach (var role in CustomRoleManager.AllActiveRoles.Values.ToArray())
+        if (target != null && Modules.Tuning.BlocksReport(reporter)) return true;
+        foreach (var role in Modules.RoleMerge.All)
         {
             var reason = RoleBase.DontReportReason.None;
             bool cancels;

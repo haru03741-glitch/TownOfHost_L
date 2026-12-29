@@ -95,23 +95,24 @@ public static class RoleHud
         var roleClass = player.GetRoleClass();
         if (roleClass == null) return RoleHudState.None;
 
-        string killLabel = (roleClass as IKiller)?.OverrideKillButtonText(out string text) == true ? Clip(text) : null;
+        string killLabel = player.RoleAs<IKiller>()?.OverrideKillButtonText(out string text) == true ? Clip(text) : null;
         string abilityLabel = null;
         bool hideAbility = false;
-        if (roleClass.HasAbility)
+        var abilityRole = player.AbilityRole();
+        if (abilityRole.HasAbility)
         {
-            if (!remote || OverridesAbilityText(roleClass)) abilityLabel = Clip(roleClass.GetAbilityButtonText());
-            hideAbility = !roleClass.CanUseAbilityButton();
+            if (!remote || OverridesAbilityText(abilityRole)) abilityLabel = Clip(abilityRole.GetAbilityButtonText());
+            hideAbility = !abilityRole.CanUseAbilityButton();
         }
         if (player.GetCustomRole().IsCCCatRoles())
             hideAbility = !CatchCat.CatPlayer.CanUseVent(player);
 
         bool hideKill = !player.HasKillButtonOnScreen();
         bool hideVent = !player.CanUseImpostorVentButton();
-        bool hideSabotage = roleClass is IKiller killer && !killer.CanUseSabotageButton();
+        bool hideSabotage = player.RoleAs<IKiller>() is not null && !player.CanUseSabotageButton();
 
         string petLabel = null;
-        if (roleClass is IUsePetButton { UsesPet: true } petUser)
+        if (player.PetRole() is { UsesPet: true } petUser)
         {
             try { petLabel = Clip(petUser.PetButtonText); }
             catch (Exception ex) { Logger.Exception(ex, "RoleHud.Pet"); }
@@ -122,10 +123,11 @@ public static class RoleHud
         Color32 usesColor = Color.white;
         try
         {
-            if (roleClass.UsesRemaining is int n)
+            var usesRole = roleClass.UsesRemaining == null && player.Extra() is { } second ? second : roleClass;
+            if (usesRole.UsesRemaining is int n)
             {
                 uses = Math.Max(0, n);
-                usesOn = roleClass.UsesOnPetButton ? UsesButton.Pet : roleClass.UsesOnKillButton ? UsesButton.Kill : UsesButton.Ability;
+                usesOn = usesRole.UsesOnPetButton ? UsesButton.Pet : usesRole.UsesOnKillButton ? UsesButton.Kill : UsesButton.Ability;
                 usesColor = Utils.GetRoleColor(player.GetCustomRole());
             }
         }

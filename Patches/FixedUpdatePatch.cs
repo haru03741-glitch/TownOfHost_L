@@ -48,7 +48,7 @@ namespace TownOfHostL
 
                 TargetArrow.OnFixedUpdate(player);
                 GetArrow.OnFixedUpdate(player);
-                if (AmongUsClient.Instance.AmHost) (player.GetRoleClass() as TownOfHostL.Roles.Core.Interfaces.IUsePhantomButton)?.FixedUpdate(player);
+                if (AmongUsClient.Instance.AmHost) (player.RoleAs<TownOfHostL.Roles.Core.Interfaces.IUsePhantomButton>())?.FixedUpdate(player);
                 TargetDeadArrow.OnFixedUpdate(player);
                 VentSelect.OnFixedUpdate(player);
                 CustomRoleManager.OnFixedUpdate(player);

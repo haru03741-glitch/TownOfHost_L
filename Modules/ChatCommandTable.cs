@@ -227,6 +227,7 @@ public static class ChatCommandTable
         new("/pv", "/presetvote") { ForModerator = true, Usage = "CommandUsage.PresetVote", Host = Modules.LobbyPoll.PresetVoteCommand },
         new("/mv", "/mapvote", "/マップ投票") { AnyMode = true, ForModerator = true, Usage = "CommandUsage.MapVote", Host = Modules.MapPoll.Command },
         new("/draft", "/dr", "/ドラフト") { ForModerator = true, Usage = "CommandUsage.Draft", Host = Modules.RoleDraft.Command },
+        new("/craft", "/工房") { ForModerator = true, Usage = "CommandUsage.Craft", Host = Modules.Craft.Command },
         new("/bn", "/banrole", "/禁止") { Restrictable = true, Usage = "CommandUsage.BanRole", Host = Modules.RoleDraft.BanCommand, Remote = Modules.RoleDraft.BanCommand },
         new("/preset", "/pr", "/プリセット") { AnyMode = true, Usage = "CommandUsage.Preset", ForModerator = true, Host = Modules.PresetCommand.Command },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },

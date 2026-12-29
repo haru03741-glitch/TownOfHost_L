@@ -551,33 +551,38 @@ public static partial class ExtendedPlayerControl
         if (pc.GetCustomRole().IsCCLeaderRoles()) return true;
         if (HamoAddOns.NoKill(pc)) return false;
 
-        var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseKillButton();
+        var roleCanUse = (pc.RoleAs<IKiller>())?.CanUseKillButton();
 
+        if (roleCanUse != true && (pc.Extra() as IKiller)?.CanUseKillButton() == true) return true;
         return roleCanUse ?? pc.Is(CustomRoleTypes.Impostor);
     }
     public static bool HasKillButtonOnScreen(this PlayerControl pc)
         => pc.CanUseKillButton()
-           && pc.GetRoleClass() is not TownOfHostL.Roles.Core.Interfaces.IUsePetButton { UsesPet: true, PetReplacesKillButton: true };
+           && pc.PetRole() is not { UsesPet: true, PetReplacesKillButton: true };
     public static bool CanUseImpostorVentButton(this PlayerControl pc)
     {
         if (!pc.IsAlive()) return false;
         if (pc.GetCustomRole().IsCCLeaderRoles()) return !CatchCat.Option.LeaderIgnoreVent.GetBool();
 
-        var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseImpostorVentButton();
+        var roleCanUse = (pc.RoleAs<IKiller>())?.CanUseImpostorVentButton();
+        if (roleCanUse != true && ((pc.Extra() as IKiller)?.CanUseImpostorVentButton() == true || RoleMoves.ToImpostor(pc.GetCustomRole()))) roleCanUse = true;
+        roleCanUse = Tuning.Vent(pc) ?? roleCanUse;
         if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksVent(pc) || HamoAddOns.NoVent(pc))) return false;
         return roleCanUse ?? HamoAddOns.ForgetfulImpostor(pc);
     }
     public static bool CanUseSabotageButton(this PlayerControl pc)
     {
         if (TownOfHostL.Roles.Ghost.DemonicSupporter.CanSabotage(pc)) return true;
-        var roleCanUse = (pc.GetRoleClass() as IKiller)?.CanUseSabotageButton();
+        var roleCanUse = (pc.RoleAs<IKiller>())?.CanUseSabotageButton();
+        if (roleCanUse != true && ((pc.Extra() as IKiller)?.CanUseSabotageButton() == true || RoleMoves.ToImpostor(pc.GetCustomRole()))) roleCanUse = true;
+        if (RoleMoves.ToCrew(pc.GetCustomRole())) return false;
         if (roleCanUse == true && (TownOfHostL.Roles.AddOns.Common.Minimum.BlocksSabotage(pc) || HamoAddOns.NoSabotage(pc))) return false;
 
         return roleCanUse ?? HamoAddOns.ForgetfulImpostor(pc);
     }
     public static void ResetKillCooldown(this PlayerControl player)
     {
-        Main.AllPlayerKillCooldown[player.PlayerId] = (player.GetRoleClass() as IKiller)?.CalculateKillCooldown() ?? Options.DefaultKillCooldown;
+        Main.AllPlayerKillCooldown[player.PlayerId] = (player.RoleAs<IKiller>())?.CalculateKillCooldown() ?? Options.DefaultKillCooldown;
         if (ModeCatalog.IsCatchCat && player.GetCustomRole().IsCCLeaderRoles())
             Main.AllPlayerKillCooldown[player.PlayerId] = CatchCat.LeaderPlayer.CalculateKillCooldown(player);
         if (player.PlayerId == LastImpostor.currentId)
@@ -589,6 +594,7 @@ public static partial class ExtendedPlayerControl
         TownOfHostL.Roles.Madmate.MadContractor.AdjustKillCooldown(player);
         TownOfHostL.Roles.Impostor.Sacrificer.AdjustKillCooldown(player);
         HamoAddOns.AdjustKillCooldown(player);
+        Tuning.AdjustKillCooldown(player);
         TownOfHostL.Roles.AddOns.Common.Minimum.OverrideKillCooldown(player);
         SuddenDeath.OverrideKillCooldown(player);
     }
@@ -602,7 +608,7 @@ public static partial class ExtendedPlayerControl
             return false;
         }
 
-        var isSidekickableCustomRole = player.GetRoleClass() is ISidekickable sidekickable && sidekickable.CanMakeSidekick();
+        var isSidekickableCustomRole = player.RoleAs<ISidekickable>() is ISidekickable sidekickable && sidekickable.CanMakeSidekick();
 
         return isSidekickableCustomRole ||
             player.GetCustomRole().CanMakeMadmate();
@@ -750,7 +756,7 @@ public static partial class ExtendedPlayerControl
         }
 
         if (PlayerTraits.SeesDeathReason(seer) || TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.Medicalrecord.Has(seen)) return true;
-        return seer.GetRoleClass() is IDeathReasonSeeable deathReasonSeeable && deathReasonSeeable.CheckSeeDeathReason(seen);
+        return seer.RoleAs<IDeathReasonSeeable>() is IDeathReasonSeeable deathReasonSeeable && deathReasonSeeable.CheckSeeDeathReason(seen);
     }
     public static string GetRoleInfo(this PlayerControl player, bool InfoLong = false)
     {

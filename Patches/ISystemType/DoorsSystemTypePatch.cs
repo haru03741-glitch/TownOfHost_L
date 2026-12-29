@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using HarmonyLib;
 using Hazel;
 using System.Linq;
@@ -19,7 +20,7 @@ public static class DoorsSystemTypeUpdateSystemPatch
             newReader.Recycle();
         }
 
-        if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateDoorsSystem(__instance, amount))
+        if (player.RoleAs<ISystemTypeUpdateHook>() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateDoorsSystem(__instance, amount))
         {
             return false;
         }

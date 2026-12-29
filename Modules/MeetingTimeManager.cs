@@ -65,7 +65,7 @@ namespace TownOfHostL.Modules
         public static void UseRoleAbility(PlayerControl player)
         {
             if (player == null) return;
-            if (player.GetRoleClass() is IMeetingTimeActive active) active.UseMeetingTimeAbility();
+            if (player.RoleAs<IMeetingTimeActive>() is IMeetingTimeActive active) active.UseMeetingTimeAbility();
             else Utils.SendMessage(Translator.GetString("MeetingTime.NoAbility"), player.PlayerId);
         }
 
@@ -150,7 +150,7 @@ namespace TownOfHostL.Modules
             int MeetingTimeMax = 300;
             HamoMeeting.ApplyLimits(ref MeetingTimeMin, ref MeetingTimeMax);
 
-            foreach (var role in CustomRoleManager.AllActiveRoles.Values.ToArray())
+            foreach (var role in Modules.RoleMerge.All)
             {
                 if (role is IMeetingTimeAlterable meetingTimeAlterable)
                 {

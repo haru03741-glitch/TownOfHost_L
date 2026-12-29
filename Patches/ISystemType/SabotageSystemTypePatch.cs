@@ -50,7 +50,7 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (Roles.Ghost.DemonicSupporter.CanSabotage(player)) allowed = true;
         else if (roleClass is IKiller killer)
         {
-            if (!killer.CanUseSabotageButton()) return false;
+            if (!player.CanUseSabotageButton()) return false;
             allowed = roleClass.OnInvokeSabotage(nextSabotage);
         }
         else

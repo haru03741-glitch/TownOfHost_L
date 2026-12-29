@@ -470,6 +470,7 @@ class SelectRolesPatch
 
         SuddenDeath.BeforeCreateInstance();
         CustomRoleManager.CreateInstance();
+        Modules.RoleCopies.Assign();
         TownOfHostL.Roles.AddOns.Common.LAddOnAssign.AssignAll(allPlayersbySub);
         foreach (var pc in Main.AllPlayerControls)
         {

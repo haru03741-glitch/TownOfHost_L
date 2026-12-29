@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -95,7 +96,7 @@ public static class PlayerRoleExtensions
         player.ResetKillCooldown();
         player.SetKillCooldown(ForceProtect: true);
         player.RpcResetAbilityCooldown();
-        (player.GetRoleClass() as IUsePhantomButton)?.Init(player);
+        (player.RoleAs<IUsePhantomButton>())?.Init(player);
         Utils.MarkEveryoneDirtySettings();
         Utils.NotifyRoles(ForceLoop: true);
     }

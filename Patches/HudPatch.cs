@@ -152,7 +152,7 @@ class HudManagerPatch
                 if (roleClass != null)
                 {
                     SetButtonText(__instance.KillButton, hud.KillLabel ?? GetString(StringNames.KillLabel));
-                    if (roleClass.HasAbility)
+                    if (player.AbilityRole().HasAbility)
                     {
                         SetButtonText(__instance.AbilityButton, hud.AbilityLabel);
                         __instance.AbilityButton.ToggleVisible(!hud.HideAbility && GameStates.IsInTask);
@@ -183,6 +183,7 @@ class HudManagerPatch
                 if (lowerText == "") lowerText = Modules.IntroRolePage.HudWaitText;
                 if (lowerText != "") lowerText += "\n";
                 lowerText += roleClass?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
+                if (player.Extra()?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) is { Length: > 0 } secondText) lowerText += (lowerText.Length > 0 && !lowerText.EndsWith('\n') ? "\n" : "") + secondText;
                 TextWriteCache.SetText(LowerInfoText, lowerText);
                 LowerInfoText.enabled = lowerText != "";
 
@@ -315,7 +316,7 @@ class MapBehaviourShowPatch
         if (opts.Mode is MapOptions.Modes.Normal or MapOptions.Modes.Sabotage)
         {
             var player = PlayerControl.LocalPlayer;
-            if (player.GetRoleClass() is IKiller killer && killer.CanUseSabotageButton())
+            if (player.RoleAs<IKiller>() is IKiller killer && killer.CanUseSabotageButton())
                 opts.Mode = MapOptions.Modes.Sabotage;
             else
                 opts.Mode = MapOptions.Modes.Normal;

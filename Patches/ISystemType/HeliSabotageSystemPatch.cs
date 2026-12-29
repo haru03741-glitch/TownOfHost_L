@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using HarmonyLib;
 using Hazel;
 using TownOfHostL.Roles.Core;
@@ -19,7 +20,7 @@ public static class HeliSabotageSystemUpdateSystemPatch
         }
 
         if ((HeliSabotageSystem.Tags)(amount & HeliSabotageSystem.TagMask) != HeliSabotageSystem.Tags.DamageBit && !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.HeliSabotage)) return false;
-        if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateHeliSabotageSystem(__instance, amount))
+        if (player.RoleAs<ISystemTypeUpdateHook>() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateHeliSabotageSystem(__instance, amount))
         {
             return false;
         }

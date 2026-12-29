@@ -286,7 +286,7 @@ public static class PlayerControlCheckShapeshiftPatch
         var shapeshifting = shapeshifter.PlayerId != target.PlayerId;
         if (shapeshifter.CanMakeMadmate() && shapeshifting)
         {
-            var sidekickable = shapeshifter.GetRoleClass() as ISidekickable;
+            var sidekickable = shapeshifter.RoleAs<ISidekickable>();
             var targetRole = sidekickable?.SidekickTargetRole ?? CustomRoles.SKMadmate;
 
             Vector2 shapeshifterPosition = shapeshifter.transform.position;
@@ -327,7 +327,7 @@ public static class PlayerControlCheckShapeshiftPatch
             shapeshifter.RpcRejectShapeshift();
             return false;
         }
-        var role = shapeshifter.GetRoleClass();
+        var role = shapeshifter.AbilityRole();
         if (role?.OnCheckShapeshift(target, ref shouldAnimate) == false)
         {
             if (role.CanDesyncShapeshift)
@@ -404,6 +404,7 @@ class ShapeshiftPatch
         Main.ShapeshiftTarget[shapeshifter.PlayerId] = target.PlayerId;
 
         shapeshifter.GetRoleClass()?.OnShapeshift(target);
+        shapeshifter.Extra()?.OnShapeshift(target);
 
         if (!AmongUsClient.Instance.AmHost) return;
 
@@ -469,7 +470,7 @@ public static class PlayerControlCheckVanishPatch
             return false;
         }
 
-        var role = phantom.GetRoleClass();
+        var role = phantom.AbilityRole();
 
         if (TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(phantom, "ファントムのボタン"))
         {
@@ -892,7 +893,7 @@ class CoEnterVentPatch
                 && TownOfHostL.Roles.Impostor.Thief.StolenAbility.TryConsume(user, "ベントの能力"))
                 roleAllowsVent = false;
             else
-                roleAllowsVent = ventRole?.OnEnterVent(physics, id) ?? false;
+                roleAllowsVent = (ventRole?.OnEnterVent(physics, id) ?? false) & (user.Extra()?.OnEnterVent(physics, id) ?? true);
         }
         catch (System.Exception ex) { Logger.Exception(ex, "OnEnterVent"); }
         try { ventTaskAllows = VentEnterTask.OnEnterVent(physics, id); }
@@ -965,6 +966,7 @@ class PlayerControlCompleteTaskPatch
         if (roleClass != null)
         {
             ret = roleClass.OnCompleteTask();
+            if (pc.Extra() is { } second) ret &= second.OnCompleteTask();
         }
         ret &= Workhorse.OnCompleteTask(pc);
         CompreteCrew.OnCompleteTask(pc);

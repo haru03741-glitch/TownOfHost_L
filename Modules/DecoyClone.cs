@@ -640,7 +640,7 @@ public sealed partial class DecoyClone
         ReleaseClone(this);
         killed = true;
         Logger.Info($"{killer.GetNameWithRole()} が {OwnerId} の分身をキル", Tag);
-        bool isKill = (killer.GetRoleClass() as IKiller)?.IsKiller ?? true;
+        bool isKill = (killer.RoleAs<IKiller>())?.IsKiller ?? true;
         if (isKill && owner != null)
         {
             try { SendKill(killer, owner); }

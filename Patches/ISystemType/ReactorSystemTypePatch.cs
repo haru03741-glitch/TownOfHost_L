@@ -1,3 +1,4 @@
+using TownOfHostL.Modules;
 using HarmonyLib;
 using Hazel;
 using TownOfHostL.Roles.Core;
@@ -20,7 +21,7 @@ public static class ReactorSystemTypeUpdateSystemPatch
         __state = amount == ReactorSystemType.StartCountdown && !__instance.IsActive;
 
         if (amount != ReactorSystemType.StartCountdown && !TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.CanFix(player, SystemTypes.Reactor)) return false;
-        if (player.GetRoleClass() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateReactorSystem(__instance, amount))
+        if (player.RoleAs<ISystemTypeUpdateHook>() is ISystemTypeUpdateHook systemTypeUpdateHook && !systemTypeUpdateHook.UpdateReactorSystem(__instance, amount))
         {
             return false;
         }

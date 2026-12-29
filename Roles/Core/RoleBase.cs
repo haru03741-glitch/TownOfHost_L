@@ -54,6 +54,7 @@ public abstract class RoleBase : IDisposable
         // 後始末の例外で登録が残ると、同じ人の次の役職が作れなくなる (AllActiveRoles.Add が重複で落ちる)
         var playerId = Player.PlayerId;
         IsGone = true;
+        TownOfHostL.Modules.RoleMerge.Detach(playerId);
         try { OnDestroy(); }
         catch (Exception ex) { Logger.Exception(ex, $"{GetType().Name}.OnDestroy {playerId}"); }
         Holdings.Release($"{GetType().Name} {playerId}");
@@ -73,6 +74,17 @@ public abstract class RoleBase : IDisposable
         catch (Exception ex) { Logger.Exception(ex, $"{inner.GetType().Name}.OnDestroy (inner)"); }
         inner.Holdings.Release($"{inner.GetType().Name} (inner)");
     }
+    internal static RoleBase MakeExtra(SimpleRoleInfo roleInfo, PlayerControl player)
+    {
+        CustomRoleManager.AllActiveRoles.Remove(player.PlayerId, out var main);
+        try { return roleInfo.CreateInstance(player); }
+        finally
+        {
+            CustomRoleManager.AllActiveRoles.Remove(player.PlayerId);
+            if (main != null) CustomRoleManager.AllActiveRoles[player.PlayerId] = main;
+        }
+    }
+    internal static void DropExtra(RoleBase role) => DestroyInnerRole(role);
     protected LateTask After(Action action, float seconds, string name = "", LateTaskUntil until = LateTaskUntil.RoleGone,
         [System.Runtime.CompilerServices.CallerFilePath] string callerFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
         => new(action, seconds, name, this, until, callerFile, callerLine);

@@ -124,9 +124,9 @@ public static class RoleView
 
     public static RoleTypes Ghost(PlayerControl target, PlayerControl seer)
     {
-        bool targetIsKiller = target.GetRoleClass() is IKiller targetKiller
+        bool targetIsKiller = target.RoleAs<IKiller>() is IKiller targetKiller
             && (seer.PlayerId != target.PlayerId || !(targetKiller.GhostDoesTasks || CrewWithTasks(target)));
-        bool seerIsKiller = seer.GetRoleClass() is IKiller;
+        bool seerIsKiller = seer.RoleAs<IKiller>() is IKiller;
         if (seer.PlayerId == target.PlayerId ? targetIsKiller : !seerIsKiller && target.Is(CustomRoleTypes.Impostor))
             return RoleTypes.ImpostorGhost;
         return RoleTypes.CrewmateGhost;
