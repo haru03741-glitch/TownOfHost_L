@@ -173,7 +173,7 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
                     float targetDistance = Vector2.Distance(GSpos, pc.transform.position);
 
-                    if (targetDistance <= KillRange && player.CanMove && pc.CanMove)
+                    if (targetDistance <= KillRange && player.BodyCanMove() && pc.BodyCanMove())
 
                     {
 

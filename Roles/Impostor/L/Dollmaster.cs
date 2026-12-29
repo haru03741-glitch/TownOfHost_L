@@ -220,9 +220,9 @@ public sealed class Dollmaster : RoleBase, IImpostor
         if (Player.IsTeammate(chosen)) { Fail("DollmasterActFailed", "impostor"); return; }
         float killRange = GameManager.Instance.LogicOptions.GetKillDistance();
         float dist = Vector2.Distance(puppet.GetTruePosition(), chosen.GetTruePosition());
-        if (dist > killRange || chosen.inVent || !chosen.CanMove)
+        if (dist > killRange || chosen.inVent || !chosen.BodyCanMove())
         {
-            Fail("DollmasterTooFar", $"dist={dist:0.00} range={killRange:0.00} inVent={chosen.inVent} canMove={chosen.CanMove}");
+            Fail("DollmasterTooFar", $"dist={dist:0.00} range={killRange:0.00} inVent={chosen.inVent} canMove={chosen.BodyCanMove()}");
             return;
         }
         var killer = puppet;

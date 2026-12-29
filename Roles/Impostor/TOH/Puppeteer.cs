@@ -98,7 +98,7 @@ public sealed class Puppeteer : RoleBase, IImpostor
             var target = min.Key;
             if (!GameManager.Instance) return;
             var KillRange = GameManager.Instance.LogicOptions.GetKillDistance();
-            if (min.Value <= KillRange && puppet.CanMove && target.CanMove)
+            if (min.Value <= KillRange && puppet.BodyCanMove() && target.BodyCanMove())
             {
                 if (Kill.Attempt(puppet, target, realKiller: Player))
                     RPC.PlaySound(Player.PlayerId, Sounds.KillSound);

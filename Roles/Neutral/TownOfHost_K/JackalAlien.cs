@@ -539,7 +539,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
                 var min = targetDistance.OrderBy(c => c.Value).FirstOrDefault();
                 var target = min.Key;
                 var KillRange = NormalGameOptionsV12.KillDistances[Mathf.Clamp(Main.NormalOptions.KillDistance, 0, 2)];
-                if (min.Value <= KillRange && puppet.CanMove && target.CanMove)
+                if (min.Value <= KillRange && puppet.BodyCanMove() && target.BodyCanMove())
                 {
                     PuppetCooltime.Remove(puppet.PlayerId);
                     if (CustomRoleManager.OnCheckMurder(Player, target, puppet, target, true, false, 1))

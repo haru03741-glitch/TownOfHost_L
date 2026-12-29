@@ -83,7 +83,7 @@ public sealed class Ballooner : RoleBase, IImpostor, IUsePhantomButton
         if (OldPosition == new Vector2(50f, 50f) || MaxBoomDis <= NowBoomDis
         || Player.inVent || Player.MyPhysics.Animations.IsPlayingEnterVentAnimation()
         || Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation() || Player.inMovingPlat
-        || !Player.CanMove)
+        || !Player.BodyCanMove())
         {
             OldPosition = player.GetTruePosition();
             return;

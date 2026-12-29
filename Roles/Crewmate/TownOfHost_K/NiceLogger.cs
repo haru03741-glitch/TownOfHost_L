@@ -165,7 +165,7 @@ namespace TownOfHostL.Roles.Crewmate
 
                 var playerpos = player.transform.position;
                 float targetDistance = Vector2.Distance(logger.LogPos, playerpos);
-                if (targetDistance <= 0.5f && player.CanMove)
+                if (targetDistance <= 0.5f && player.BodyCanMove())
                 {
                     if (OptionCoolTime.GetFloat() <= logger.Cooltime)
                     {

@@ -61,6 +61,10 @@ public static partial class Utils
 
 public static class PlayerRoleExtensions
 {
+    public static bool BodyCanMove(this PlayerControl pc)
+        => pc && pc.moveable && !pc.inVent && !pc.walkingToVent && !pc.onLadder && !pc.inMovingPlat
+        && !GameStates.InMeetingUntilWrapUp && !(HudManager.InstanceExists && HudManager.Instance.IsIntroDisplayed);
+
     public static string ColoredName(this PlayerControl player)
     {
         if (player == null) return "";
