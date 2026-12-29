@@ -529,7 +529,7 @@ public static partial class Utils
         SendRoleInfoCard(role, PlayerId, !role.IsDontShowOptionRole() && (PlayerId == byte.MaxValue || !Options.HideGameSettings.GetBool()));
     }
 
-    public static void ShowRoleInfoOnly(CustomRoles role, byte PlayerId = byte.MaxValue) => SendRoleInfoCard(role, PlayerId, false);
+    public static void ShowClaimedRole(CustomRoles role, bool withSettings) => SendRoleInfoCard(role, byte.MaxValue, withSettings && !role.IsDontShowOptionRole());
 
     static void SendRoleInfoCard(CustomRoles role, byte PlayerId, bool withSettings)
     {

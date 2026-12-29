@@ -1304,8 +1304,12 @@
   "AnnounceWinStreakInfoLong": "ON にすると、同じ陣営が続けて勝った時にチャットで知らせます。",
   "CoExplainInfoLong": [
     "ON にすると、/cmd co や /cmd aco で CO した時に、その役職・属性の説明が CO の文のすぐ下に出ます (全員に見えます)。",
-    "同じ役職の説明は 1 回の会議に 1 度だけ、1 人につき 3 つまでです。ベント系・占い系のように役職が決まらない CO では出ません。"
+    "説明が出る回数は下で決められます。ベント系・占い系のように役職が決まらない CO では出ません。"
   ],
+  "CoExplainPerPlayerInfoLong": "1 人が 1 回の会議で出せる説明の数です。超えても CO はできます。0 にすると制限しません。",
+  "CoExplainPerMeetingInfoLong": "1 回の会議で、全員の分を合わせて出る説明の数です。0 にすると制限しません。",
+  "CoExplainSameRoleInfoLong": "同じ役職・属性を何人かが CO した時に、その説明を何回まで出すかです。0 にすると毎回出します。",
+  "CoExplainSettingsInfoLong": "ON にすると、クールタイムなど、その役職の今の設定も説明の後に出します。設定を隠している部屋では出ません。",
   "TaskTurnChatInfoLong": "ON にすると、会議の外 (タスクの時間) でもチャットを使えます。",
   "HostGhostIgnoreTasksInfoLong": "ON にすると、ホストが死んだ後はタスクをしなくてよくなります (部屋の管理に専念できます)。",
   "GhostIgnoreTasksInfoLong": "ON にすると、死んだ人のタスクは無かったことになり、残りの人のタスクだけで勝ちを数えます。",
@@ -10887,6 +10891,10 @@
   "SettingsUI.Sec.Safety": "不正対策",
   "SettingsUI.Sec.TeamChat": "陣営チャット",
   "CoExplain": "CO した役職・属性の説明を出す",
+  "CoExplainPerPlayer": "1 人が 1 回の会議で出せる説明の数 (0=無制限)",
+  "CoExplainPerMeeting": "1 回の会議で出る説明の合計 (0=無制限)",
+  "CoExplainSameRole": "同じ役職の説明を 1 回の会議で出す回数 (0=無制限)",
+  "CoExplainSettings": "説明に部屋の設定も出す",
   "TaskTurnChat": "会議でない時もチャットを使える",
   "AssassinMerlin": "【マーリンの設定】",
   "SpawnPin.Open": "カスタムスポーンのピン",

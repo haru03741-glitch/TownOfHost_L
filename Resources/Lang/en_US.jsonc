@@ -1308,8 +1308,12 @@
   "AnnounceWinStreakInfoLong": "When ON, a team winning several games in a row is announced in chat.",
   "CoExplainInfoLong": [
     "When ON, claiming a role or add-on with /cmd co or /cmd aco also shows its description to everyone, right below the claim.",
-    "Each description appears once per meeting, up to 3 per player. Group claims such as Vent type have no description."
+    "The limits below control how often it appears. Group claims such as Vent type have no description."
   ],
+  "CoExplainPerPlayerInfoLong": "How many descriptions one player can bring up per meeting. Claims still work past the limit. 0 means no limit.",
+  "CoExplainPerMeetingInfoLong": "How many descriptions can appear in one meeting, counting everyone. 0 means no limit.",
+  "CoExplainSameRoleInfoLong": "How many times the same role or add-on is explained when several players claim it. 0 explains it every time.",
+  "CoExplainSettingsInfoLong": "When ON, the role's current settings, such as cooldowns, follow the description. Not shown when the room hides its settings.",
   "TaskTurnChatInfoLong": "When ON, chat can be used outside meetings.",
   "HostGhostIgnoreTasksInfoLong": "When ON, the host doesn't need to do tasks after dying.",
   "GhostIgnoreTasksInfoLong": "When ON, dead players' tasks no longer count toward the task win.",
@@ -10496,6 +10500,10 @@
   "SettingsUI.Sec.Safety": "Cheat protection",
   "SettingsUI.Sec.TeamChat": "Team chat",
   "CoExplain": "Explain claimed roles and add-ons",
+  "CoExplainPerPlayer": "Descriptions per player each meeting (0 = no limit)",
+  "CoExplainPerMeeting": "Total descriptions per meeting (0 = no limit)",
+  "CoExplainSameRole": "Times to explain the same role per meeting (0 = no limit)",
+  "CoExplainSettings": "Include the room's role settings",
   "TaskTurnChat": "Allow chat during task turns",
   "AssassinMerlin": "【Merlin Settings】",
   "SpawnPin.Open": "Custom Spawn Pins",
