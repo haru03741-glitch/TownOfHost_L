@@ -58,7 +58,7 @@ public sealed class JackOLantern : RoleBase
     {
         TextOptionItem.Create("Head.LimitedTimeRoleH", TabGroup.UnitRoles)
             .SetColor(RoleInfo.RoleColor);
-        var spawnOption = IntegerOptionItem.Create(CustomRoles.JackOLantern.ToString(), new(0, 100, 10), 0, TabGroup.UnitRoles, false)
+        var spawnOption = IntegerOptionItem.Create(CustomRoles.JackOLantern.Key(), new(0, 100, 10), 0, TabGroup.UnitRoles, false)
             .SetColor(RoleInfo.RoleColor)
             .SetValueFormat(OptionFormat.Percent)
             .SetGameMode(CustomGameMode.Standard) as IntegerOptionItem;

@@ -82,7 +82,7 @@ public sealed class NormalJudge : RoleBase
         parent ??= RoleInfo.RoleOption;
         var roleName = Utils.GetRoleName(role);
         Dictionary<string, string> replacementDic = new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), roleName) } };
-        JudgeTargetOptions[role] = BooleanOptionItem.Create(OptionName.JudgeCanJudge + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.JudgeCanJudge}.{role}").SetEnabled(() => RoleSet.Has(role));
+        JudgeTargetOptions[role] = BooleanOptionItem.Create(OptionName.JudgeCanJudge + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.JudgeCanJudge}.{role.Key()}").SetEnabled(() => RoleSet.Has(role));
         JudgeTargetOptions[role].ReplacementDictionary = replacementDic;
     }
     public static void SetUpSchrodingerCatJudgeTargetOption(SchrodingerCat.TeamType catType, bool defaultValue = true, OptionItem parent = null)

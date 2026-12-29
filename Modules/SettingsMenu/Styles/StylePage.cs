@@ -152,7 +152,7 @@ internal static class StylePage
         Pump();
     }
 
-    private static string Tag => $"style:{(_tools ? "tools" : _tab)}:{_role}:{_query}";
+    private static string Tag => $"style:{(_tools ? "tools" : _tab)}:{_role?.Key()}:{_query}";
     public static string Tr(string key) => Translator.GetString(key);
 
     public static void Rebuild()
@@ -416,7 +416,7 @@ internal static class StylePage
     {
         var picks = new HashSet<OptionItem>();
         foreach (var n in Sets[set].roles)
-            if (Enum.TryParse<CustomRoles>(n, out var role) && Options.CustomRoleSpawnChances.TryGetValue(role, out var o)) picks.Add(o);
+            if (RoleIds.TryParse(n, out var role) && Options.CustomRoleSpawnChances.TryGetValue(role, out var o)) picks.Add(o);
         return picks.Contains;
     }
 

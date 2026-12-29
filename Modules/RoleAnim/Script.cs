@@ -18,9 +18,9 @@ internal sealed class Script
     {
         lines ??= Art.ReadText("scripts.txt").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#')
             .Select(l => (l, at: l.IndexOf(':'))).Where(x => x.at > 0).GroupBy(x => x.l[..x.at].Trim()).ToDictionary(g => g.Key, g => g.Last().l[(g.Last().at + 1)..]);
-        var own = role + "Anim";
+        var own = role.Key() + "Anim";
         if (Translator.HasString(own) && Parse(Translator.GetString(own)) is { } mine) return mine;
-        var name = role.ToString();
+        var name = role.Key();
         for (int hop = 0; hop < 4 && lines.TryGetValue(name, out var text); hop++)
         {
             if (text.TrimStart().StartsWith('=')) { name = text.Trim()[1..].Trim(); continue; }

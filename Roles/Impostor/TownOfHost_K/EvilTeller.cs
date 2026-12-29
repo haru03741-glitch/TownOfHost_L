@@ -164,7 +164,7 @@ public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelf
                         break;
                 }
             }
-            roleText = GetString($"{role}");
+            roleText = GetString($"{role.Key()}");
             roleColor = Utils.GetRoleColor(role);
         }
     }
@@ -261,7 +261,7 @@ public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelf
         var role = target.GetCustomRole();
         seentarget.TryAdd(targetId, role);
         var shown = tellrole || tellroleteam
-            ? "<b>" + GetString($"{role}").Color(Utils.GetRoleColor(role)) + "</b>"
+            ? "<b>" + GetString($"{role.Key()}").Color(Utils.GetRoleColor(role)) + "</b>"
             : GetString($"{role.GetCustomRoleTypes()}");
         Utils.SendMessage(string.Format(GetString("Skill.Teller"), target.ColoredName(), shown) + GetString("Skill.Tellerfin") + "\n\n"
             + string.Format(GetString("RemainingCount"), MeetingTellLimit - seentarget.Count), Player.PlayerId);

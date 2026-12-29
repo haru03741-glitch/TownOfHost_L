@@ -52,7 +52,7 @@ namespace TownOfHostL.Roles.AddOns.Crewmate
             {
                 if (Options.AddOnBuffAssign[CustomRoles.CompleteCrew].GetBool() || Options.AddOnDebuffAssign[CustomRoles.CompleteCrew].GetBool())
                 {
-                    foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsAddOn()))
+                    foreach (var Addon in RoleIds.All.Where(x => x.IsAddOn()))
                     {
                         if (RoleSet.Has(Addon) && Options.AddOnRoleOptions.TryGetValue((CustomRoles.CompleteCrew, Addon), out var option) && option.GetBool())
                         {

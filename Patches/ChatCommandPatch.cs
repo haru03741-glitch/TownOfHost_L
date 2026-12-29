@@ -405,7 +405,7 @@ namespace TownOfHostL
             InitRoleCommands();
             IEnumerable<string> Names(CustomRoles role)
             {
-                var key = role.ToString();
+                var key = role.Key();
                 yield return key;
                 if (!HasString(key)) yield break;
                 yield return GetString(key);

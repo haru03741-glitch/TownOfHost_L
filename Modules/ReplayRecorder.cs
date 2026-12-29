@@ -97,7 +97,7 @@ public static class ReplayRecorder
 
     static string RoleLabel(CustomRoles role)
     {
-        var name = Translator.GetString(role.ToString(), SupportedLangs.Japanese);
+        var name = Translator.GetString(role.Key(), SupportedLangs.Japanese);
         if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(role);
         return (name ?? "").RemoveHtmlTags();
     }
@@ -117,7 +117,7 @@ public static class ReplayRecorder
             var role = state.GetNowMainRole();
             if (role == CustomRoles.NotAssigned) continue;
             var subs = (state.SubRoles ?? new List<CustomRoles>()).Distinct().ToList();
-            var sig = role + "|" + string.Join(",", subs);
+            var sig = role.Key() + "|" + string.Join(",", subs);
             if (lastRole.TryGetValue(sl.Id, out var prev) && prev == sig) continue;
             bool first = prev == null;
             lastRole[sl.Id] = sig;

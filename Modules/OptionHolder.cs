@@ -1156,14 +1156,14 @@ public static partial class Options
         string roleInfo = "";
         if (role.IsNormalVanillaRole())
         {
-            roleInfo = Translator.GetString(Enum.GetName(typeof(CustomRoles), role.VanillaRoleConversion()) + "Blurb");
+            roleInfo = Translator.GetString(role.VanillaRoleConversion().Key() + "Blurb");
         }
         else
         {
-            roleInfo = Translator.GetString(role.ToString() + "Info");
+            roleInfo = Translator.GetString(role.Key() + "Info");
         }
 
-        var spawnOption = IntegerOptionItem.Create(role.ToString(), new(0, 100, 10), 0, tab, false)
+        var spawnOption = IntegerOptionItem.Create(role.Key(), new(0, 100, 10), 0, tab, false)
             .SetColor(Utils.GetRoleColor(role))
             .SetValueFormat(OptionFormat.Percent)
             .SetHeader(true, roleInfo)
@@ -1177,7 +1177,7 @@ public static partial class Options
 
         CustomRoleSpawnChances.Add(role, spawnOption);
         CustomRoleCounts.Add(role, countOption);
-        if (customGameMode == CustomGameMode.Standard && role < CustomRoles.StartAddon)
+        if (customGameMode == CustomGameMode.Standard && !role.IsAttribute())
             RoleAssignManager.SetupRoleCombo(role, spawnOption, tab);
     }
 
@@ -1196,7 +1196,7 @@ public static partial class Options
             AddOnBuffAssign[PlayerRole] = StringOptionItem.Create("AddOnBuffAssign%role%", new string[] { "ColoredOff", "ColoredOn" }, 0, tab, false).SetParent(CustomRoleSpawnChances[parentRole]);
             AddOnBuffAssign[PlayerRole].ReplacementDictionary = replacementDic;
         }
-        foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsBuffAddOn()))
+        foreach (var Addon in RoleIds.All.Where(x => x.IsBuffAddOn()))
         {
             if (Addon is CustomRoles.Bipolar or CustomRoles.Exposure or CustomRoles.Mistletoe or CustomRoles.Connecting or CustomRoles.Stack) continue;
             if (Addon == CustomRoles.Loyalty && PlayerRole.IsDontSelectLoyaltyRole()) continue;
@@ -1217,7 +1217,7 @@ public static partial class Options
             AddOnDebuffAssign[PlayerRole] = StringOptionItem.Create("AddOnDebuffAssign%role%", new string[] { "ColoredOff", "ColoredOn" }, 0, tab, false).SetParent(CustomRoleSpawnChances[parentRole]);
             AddOnDebuffAssign[PlayerRole].ReplacementDictionary = replacementDic;
         }
-        foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsDebuffAddOn()))
+        foreach (var Addon in RoleIds.All.Where(x => x.IsDebuffAddOn()))
         {
             SetUpAddOnRoleOption(PlayerRole, tab, Addon, false, AddOnDebuffAssign[PlayerRole]);
         }
@@ -1239,7 +1239,7 @@ public static partial class Options
             parent = CustomRoleSpawnChances[PlayerRole];
         }
 
-        string roleNameKey = Translator.GetString(role.ToString());
+        string roleNameKey = Translator.GetString(role.Key());
 
         string colorAddonName = Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
         string addonAbilityInfo = Utils.GetAddonAbilityInfo(role);
@@ -1253,7 +1253,7 @@ public static partial class Options
 
         if (!AddOnRoleOptions.ContainsKey(key))
         {
-            var newOption = StringOptionItem.Create(role.ToString(), new[] { "ColoredOff", "ColoredOn" }, defaultValue ? 1 : 0, tab, false);
+            var newOption = StringOptionItem.Create(role.Key(), new[] { "ColoredOff", "ColoredOn" }, defaultValue ? 1 : 0, tab, false);
             if (parent != null)
             {
                 newOption.SetParent(parent);

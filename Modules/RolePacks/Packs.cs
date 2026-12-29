@@ -226,19 +226,10 @@ public static class Packs
         var names = found.Where(t => !t.IsAbstract && t.GetField("RoleInfo", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) != null).Select(t => t.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         pack.Kind = KindIn(asm);
         if (names.Length == 0 && pack.Kind == Kind.Role) throw new InvalidDataException("役職が入っていません");
-        var given = PackShop.Find(pack.Id)?.Slots;
-        int test = (int)CustomRoles.Extra200;
         foreach (var name in names)
         {
-            CustomRoles role;
-            if (pack.Test)
-            {
-                while (extraRoles.ContainsKey((CustomRoles)test)) test--;
-                role = (CustomRoles)test;
-            }
-            else if (given != null && given.TryGetValue(name, out int n) && n is >= 1 and <= 200) role = CustomRoles.Extra001 + (n - 1);
-            else throw new InvalidDataException($"{name} の番号が一覧にありません");
-            if (!extraRoles.TryAdd(role, pack)) throw new InvalidDataException($"{name} の番号が、ほかのパックと重なっています");
+            var role = RoleIds.Add(pack.Id, name);
+            if (!extraRoles.TryAdd(role, pack)) throw new InvalidDataException($"{name} が、ほかのパックと重なっています");
             pack.Slots[name] = role;
         }
         if (TextIn(asm, "lang.json") is { } lang) pack.Texts = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(lang) ?? new();
@@ -273,10 +264,10 @@ public static class Packs
     {
         foreach (var (role, pack) in extraRoles)
             if (pack.Slots.TryGetValue(roleClass.Name, out var mine) && mine == role && (pack.Assembly ?? roleClass.Assembly) == roleClass.Assembly) return role;
-        throw new InvalidOperationException($"{roleClass.Name} の番号がありません");
+        throw new InvalidOperationException($"{roleClass.Name} が台帳にありません");
     }
 
-    public static int ConfigId(Type roleClass) => 90000000 + ((int)RoleOf(roleClass) - (int)CustomRoles.Extra001) * 100;
+    public static int ConfigId(Type roleClass) => 90000000 + (int)RoleOf(roleClass) * 100;
 
     public static string ForOf(string id)
     {
@@ -305,7 +296,7 @@ public static class Packs
         var mine = Extras.Where(p => !p.Test && IsLoaded(p.Id)).ToArray();
         if (mine.Length == 0) return "";
         foreach (var p in mine)
-            if (Mentions(text, PackShop.NameOf(p.Id)) || p.Slots.Values.Any(r => Mentions(text, Translator.GetString(r.ToString())))) return p.Id;
+            if (Mentions(text, PackShop.NameOf(p.Id)) || p.Slots.Values.Any(r => Mentions(text, Translator.GetString(r.Key())))) return p.Id;
         return GameStates.InMatch && pc && OwnerOf(pc.GetCustomRole()) is { Test: false } own && IsLoaded(own.Id) ? own.Id : "";
     }
 
@@ -436,7 +427,7 @@ public static class Packs
                 if (string.IsNullOrEmpty(value)) continue;
                 var to = key;
                 foreach (var (name, role) in pack.Slots)
-                    if (key == name || key == name + "Info" || key == name + "InfoLong") to = role + key[name.Length..];
+                    if (key == name || key == name + "Info" || key == name + "InfoLong") to = role.Key() + key[name.Length..];
                 map.TryAdd(to, value);
                 keys?.Add(to);
             }

@@ -72,7 +72,7 @@ namespace TownOfHostL.Roles.AddOns.Impostor
                     pc.RpcSetCustomRole(CustomRoles.LastImpostor);
                     if (AddOnBuffAssign[CustomRoles.LastImpostor].GetBool() || AddOnDebuffAssign[CustomRoles.LastImpostor].GetBool())
                     {
-                        foreach (var Addon in Enum.GetValues(typeof(CustomRoles)).Cast<CustomRoles>().Where(x => x.IsAddOn()))
+                        foreach (var Addon in RoleIds.All.Where(x => x.IsAddOn()))
                         {
                             if (RoleSet.Has(Addon) && AddOnRoleOptions.TryGetValue((CustomRoles.LastImpostor, Addon), out var option) && option.GetBool())
                             {

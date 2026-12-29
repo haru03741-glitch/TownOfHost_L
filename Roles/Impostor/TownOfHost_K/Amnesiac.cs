@@ -210,7 +210,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
             if (role is not CustomRoles.NotAssigned)
             {
                 pc.RpcChangeRole(role);
-                Logger.Info($"{pc.Data.PlainName()} は思い出して {role} になった", "Amnesiac");
+                Logger.Info($"{pc.Data.PlainName()} は思い出して {role.Key()} になった", "Amnesiac");
             }
             foreach (var addon in addons)
             {
@@ -241,7 +241,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
         if (Is(seer))
         {
             roleColor = IsWolf ? WolfBoy.RoleInfo.RoleColor : Sheriff.RoleInfo.RoleColor;
-            roleText = Realized ? roleText : (IsWolf ? GetString(CustomRoles.WolfBoy.ToString()) : GetString(CustomRoles.Sheriff.ToString()));
+            roleText = Realized ? roleText : (IsWolf ? GetString(CustomRoles.WolfBoy.Key()) : GetString(CustomRoles.Sheriff.Key()));
         }
         if (!seer.IsAlive() && !Realized)
         {

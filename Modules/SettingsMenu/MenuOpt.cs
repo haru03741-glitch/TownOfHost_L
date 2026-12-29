@@ -205,8 +205,8 @@ public class MenuOpt
     public virtual string Detail()
     {
         if (!HasDetail) return null;
-        if (Item != null && Enum.TryParse(typeof(CustomRoles), Item.Name, true, out var role) && role != null && Enum.IsDefined(typeof(CustomRoles), role))
-            return Utils.GetRoleInfoLongWithColor((CustomRoles)role);
+        if (Item != null && RoleIds.TryParse(Item.Name, true, out var role))
+            return Utils.GetRoleInfoLongWithColor(role);
         var sb = new System.Text.StringBuilder();
         sb.Append("<b>").Append(DetailTitle).Append("</b>\n");
         var desc = Description;

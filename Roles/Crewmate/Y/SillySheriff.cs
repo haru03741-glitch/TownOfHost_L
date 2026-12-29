@@ -130,7 +130,7 @@ public sealed class SillySheriff : RoleBase, IKiller, ISchrodingerCatOwner, IUse
         if (parent == null) parent = RoleInfo.RoleOption;
         var roleName = Utils.GetRoleName(role);
         Dictionary<string, string> replacementDic = new() { { "%role%", Utils.ColorString(Utils.GetRoleColor(role), roleName) } };
-        KillTargetOptions[role] = BooleanOptionItem.Create(OptionName.SheriffCanKill + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.SheriffCanKill}.{role}").SetEnabled(() => RoleSet.Has(role));
+        KillTargetOptions[role] = BooleanOptionItem.Create(OptionName.SheriffCanKill + "%role%", defaultValue, RoleInfo.Tab, false).SetParent(parent).SetKeyName($"{OptionName.SheriffCanKill}.{role.Key()}").SetEnabled(() => RoleSet.Has(role));
         KillTargetOptions[role].ReplacementDictionary = replacementDic;
     }
     public static void SetUpSchrodingerCatKillTargetOption(SchrodingerCat.TeamType catType, bool defaultValue = true, OptionItem parent = null)

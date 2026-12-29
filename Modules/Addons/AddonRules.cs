@@ -281,7 +281,7 @@ public static class AddonRules
 
     private static void Give(string key, List<PlayerControl> targets, bool attribute)
     {
-        if (!Addons.TryRole(key, out var role) || (role > CustomRoles.StartAddon) != attribute) return;
+        if (!Addons.TryRole(key, out var role) || (role.IsAttribute()) != attribute) return;
         if (!attribute && !(Options.CustomRoleSpawnChances?.ContainsKey(role) == true || role is CustomRoles.Crewmate or CustomRoles.Impostor)) return;
         if (GhostRoles.IsGhostRole(role)) return;
         foreach (var pc in targets.Where(p => p.IsAlive() && !p.Is(role)))

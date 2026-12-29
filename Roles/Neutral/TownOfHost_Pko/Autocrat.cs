@@ -265,7 +265,7 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
                             if (addon.IsBuffAddon())
                             {
                                 if (!remove.Contains(addon)) remove.Add(addon);
-                                Logger.Info($"{pc.name}の{addon}ぼっしゅー", "AutocratAddon");
+                                Logger.Info($"{pc.name}の{addon.Key()}ぼっしゅー", "AutocratAddon");
                             }
 
                     if (remove == null && remove?.Count != 0)

@@ -101,7 +101,7 @@ public static class FreePlayRole
             Utils.SyncAllSettings();
             Utils.NotifyRoles(ForceLoop: true);
             if (pc.AmOwner) RPC.PlaySound(pc.PlayerId, Sounds.TaskComplete);
-            Logger.Info($"フリープレイの役職: {pc.PlayerId} → {role}", "FreePlayRole");
+            Logger.Info($"フリープレイの役職: {pc.PlayerId} → {role.Key()}", "FreePlayRole");
             return true;
         }
         catch (Exception ex)

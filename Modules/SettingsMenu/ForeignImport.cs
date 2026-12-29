@@ -197,7 +197,7 @@ internal static class ForeignImport
         var sb = new StringBuilder();
         foreach (var (key, value) in result.Values.OrderBy(v => v.Key, StringComparer.Ordinal))
             if (OptionItem.TryGetByKey(key, out var o) && value != o.DefaultValue) PresetStore.AppendValue(sb, key, value);
-        var on = result.Values.Where(v => v.Value > 0 && Enum.TryParse<CustomRoles>(v.Key, out _)).Select(v => Enum.Parse<CustomRoles>(v.Key)).ToArray();
+        var on = result.Values.Where(v => v.Value > 0 && RoleIds.TryParse(v.Key, out _)).Select(v => RoleIds.Parse(v.Key)).ToArray();
         var need = on.Where(RoleSet.IsHamoOnly).ToArray();
         if (need.Length > 0 && RoleSet.PackFor(need) is { } pack) PresetStore.AppendValue(sb, RoleSet.OptionOf(pack).Key, 1);
         PresetStore.AppendVanilla(sb, string.IsNullOrEmpty(vanilla) ? VanillaPatch.Write(result.Vanilla) : vanilla);

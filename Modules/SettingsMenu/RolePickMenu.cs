@@ -201,7 +201,7 @@ internal static class RolePickMenu
         return new List<FilterOptionItem> { self };
     }
 
-    private static int TeamOf(CustomRoles role) => role > CustomRoles.StartAddon ? 4 : role.GetCustomRoleTypes() switch
+    private static int TeamOf(CustomRoles role) => role.IsAttribute() ? 4 : role.GetCustomRoleTypes() switch
     {
         CustomRoleTypes.Impostor => 0,
         CustomRoleTypes.Madmate => 1,

@@ -145,7 +145,7 @@ namespace TownOfHostL.Roles.Neutral
 
             canSidekickCount--;
 
-            Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole()}=>{CustomRoles.JSidekick})", "Jackal");
+            Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole().Key()}=>{CustomRoles.JSidekick.Key()})", "Jackal");
             sidekick.RpcSetCustomRole(CustomRoles.JSidekick);
             RoleView.ApplyBasisChange(sidekick);
 

@@ -13463,5 +13463,6 @@
   "WordsPage.At.Madmate": "Madmate team title",
   "WordsPage.At.Impostor": "Title for a lone Impostor",
   "WordsPage.At.Team": "Team text: {0}",
-  "IntroRolePage.Waiting": "Waiting for others to see their role…"
+  "IntroRolePage.Waiting": "Waiting for others to see their role…",
+  "UnknownRole": "Unknown role"
 }

@@ -200,7 +200,7 @@ public sealed class AntiHero : RoleBase, IAdditionalWinner, IKiller
 
     {
 
-        if (System.Enum.TryParse<CustomWinner>(role.ToString(), out var exact))
+        if (System.Enum.TryParse<CustomWinner>(role.Key(), out var exact))
 
             return exact;
 

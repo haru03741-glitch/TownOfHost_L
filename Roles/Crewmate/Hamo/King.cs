@@ -161,7 +161,7 @@ public sealed class King : RoleBase
             foreach (var addon in state.SubRoles.Where(a => a.IsBuffAddOn()).ToArray())
             {
                 state.RemoveSubRole(addon);
-                Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} の {addon} を外した", "King");
+                Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} の {addon.Key()} を外した", "King");
             }
         }
 

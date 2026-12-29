@@ -31,7 +31,7 @@ public static class PortedHelpers
 
     public static void RpcReplaceSubRole(this PlayerControl player, CustomRoles role, bool remove = false)
     {
-        if (!AmongUsClient.Instance.AmHost || player == null || role < CustomRoles.StartAddon) return;
+        if (!AmongUsClient.Instance.AmHost || player == null || !role.IsAttribute()) return;
         if (remove) PlayerState.GetByPlayerId(player.PlayerId)?.RemoveSubRole(role);
         else if (!player.Is(role)) player.RpcSetCustomRole(role);
     }

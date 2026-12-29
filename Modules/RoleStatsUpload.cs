@@ -35,7 +35,7 @@ public static class RoleStatsUpload
             var players = new List<Dictionary<string, object>>();
             foreach (var e in entries)
             {
-                var key = e.Role.ToString();
+                var key = e.Role.Key();
                 var name = Translator.GetString(key, SupportedLangs.Japanese);
                 if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = Utils.GetRoleName(e.Role);
                 var p = new Dictionary<string, object> { ["role"] = key, ["name"] = name.RemoveHtmlTags(), ["win"] = e.Win, ["kills"] = e.Kills, ["dead"] = e.Dead };

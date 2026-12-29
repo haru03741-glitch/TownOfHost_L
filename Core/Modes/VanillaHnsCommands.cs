@@ -60,7 +60,7 @@ public static class VanillaHnsCommands
         }
     }
 
-    private static string RoleName(CustomRoles role) => GetString(role.ToString());
+    private static string RoleName(CustomRoles role) => GetString(role.Key());
 
     private static string Help()
         => string.Format(GetString("VanillaHns.Help"), string.Join(", ", CustomRolesHelper.AllHASRoles.Select(RoleName)));
@@ -69,7 +69,7 @@ public static class VanillaHnsCommands
     {
         foreach (var role in CustomRolesHelper.AllHASRoles)
         {
-            var key = role.ToString();
+            var key = role.Key();
             if (!name.Equals(RoleName(role), StringComparison.OrdinalIgnoreCase)
                 && !name.Equals(key, StringComparison.OrdinalIgnoreCase)
                 && !name.Equals(key["HAS".Length..], StringComparison.OrdinalIgnoreCase)) continue;

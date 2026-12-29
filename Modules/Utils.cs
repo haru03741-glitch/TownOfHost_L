@@ -238,13 +238,13 @@ public static partial class Utils
     }
     public static string GetRoleName(CustomRoles role)
     {
-        if (!roleKeys.TryGetValue(role, out var key)) roleKeys[role] = key = Enum.GetName(typeof(CustomRoles), role);
+        if (!roleKeys.TryGetValue(role, out var key)) roleKeys[role] = key = role.Key();
         return GetRoleString(key);
     }
     static readonly Dictionary<CustomRoles, string> roleKeys = new();
     public static string GetAddonAbilityInfo(CustomRoles role)
     {
-        var text = role.ToString();
+        var text = role.Key();
         return GetString($"{text}Info1");
     }
     public static string GetDeathReason(CustomDeathReason status)
@@ -422,7 +422,7 @@ public static partial class Utils
             SendMessage(ColorString(teamColor, team), PlayerId, ColorString(teamColor, GetString("RoleInfoTitle")));
             return;
         }
-        var roleName = player.GetRoleClass()?.GetRoleKey(true) ?? myRole.ToString();
+        var roleName = player.GetRoleClass()?.GetRoleKey(true) ?? myRole.Key();
         var title = ColorString(GetRoleColor(myRole), GetString("RoleInfoTitle"));
         SendRoleCard(myRole, GetString(roleName), intro, roleInfoLong, PlayerId, !myRole.IsDontShowOptionRole(), title);
 
@@ -432,7 +432,7 @@ public static partial class Utils
             var standsFor = AddOnList.Get(subRole)?.StandsFor ?? CustomRoles.NotAssigned;
             if (standsFor != CustomRoles.NotAssigned && myRole == standsFor) continue;
             var shown = standsFor != CustomRoles.NotAssigned ? standsFor : subRole;
-            var key = shown.ToString();
+            var key = shown.Key();
             SendRoleCard(shown, GetString(key), Translator.HasString(key + "Info") ? GetString(key + "Info") : null,
                 GetString($"{key}InfoLong"), PlayerId, false, ColorString(GetRoleColor(shown), GetString("AddonInfoTitle")));
         }
@@ -486,13 +486,13 @@ public static partial class Utils
     {
         var r = role.VanillaRoleConversion();
         string roleInfoLong = "";
-        if (Translator.HasString($"{role}InfoLong"))
+        if (Translator.HasString($"{role.Key()}InfoLong"))
         {
-            roleInfoLong = GetString($"{role}InfoLong");
+            roleInfoLong = GetString($"{role.Key()}InfoLong");
         }
-        else if (Translator.HasString($"{r}InfoLong"))
+        else if (Translator.HasString($"{r.Key()}InfoLong"))
         {
-            roleInfoLong = GetString($"{r}InfoLong");
+            roleInfoLong = GetString($"{r.Key()}InfoLong");
         }
         else if (r.IsVanilla())
         {
@@ -501,11 +501,11 @@ public static partial class Utils
             {
                 tag = "Blurb";
             }
-            roleInfoLong = "\n" + GetString($"{r}{tag}");
+            roleInfoLong = "\n" + GetString($"{r.Key()}{tag}");
         }
         else
         {
-            roleInfoLong = GetString($"{role.ToString()}InfoLong");
+            roleInfoLong = GetString($"{role.Key()}InfoLong");
         }
 
         return roleInfoLong + FromLine(role);
@@ -522,7 +522,7 @@ public static partial class Utils
     {
         string roleInfoLong = GetRoleInfoLongText(role);
 
-        return $"{GetString(role.ToString()).Color(GetRoleColor(role).ToReadableColor())}\n{roleInfoLong}";
+        return $"{GetString(role.Key()).Color(GetRoleColor(role).ToReadableColor())}\n{roleInfoLong}";
     }
 
     public static void ShowRoleInfoLong(CustomRoles role, byte PlayerId = byte.MaxValue)
@@ -533,7 +533,7 @@ public static partial class Utils
     static void SendRoleInfoCard(CustomRoles role, byte PlayerId, bool withSettings)
     {
         var r = role.VanillaRoleConversion();
-        SendRoleCard(role, GetString(role.ToString()), Translator.HasString(role + "Info") ? GetString(role + "Info") : null,
+        SendRoleCard(role, GetString(role.Key()), Translator.HasString(role.Key() + "Info") ? GetString(role.Key() + "Info") : null,
             GetRoleInfoLongText(r), PlayerId, withSettings);
     }
 
@@ -547,7 +547,7 @@ public static partial class Utils
         bool withSettings = !role.IsDontShowOptionRole() && (host || !Options.HideGameSettings.GetBool());
         localOnly = !host;
         try { SendRoleInfoCard(role, me.PlayerId, withSettings); }
-        catch (Exception e) { Logger.Warn($"役職の説明を出せませんでした ({role}): {e.Message}", "ShowRoleInfoToMe"); }
+        catch (Exception e) { Logger.Warn($"役職の説明を出せませんでした ({role.Key()}): {e.Message}", "ShowRoleInfoToMe"); }
         finally { localOnly = false; }
     }
 
@@ -588,7 +588,7 @@ public static partial class Utils
         }
         var key = c.ToString();
         if (!Translator.HasString(key)) return key;
-        var col = Enum.TryParse<CustomRoles>(key, out var cr) ? GetRoleColor(cr).ToReadableColor() : color2;
+        var col = RoleIds.TryParse(key, out var cr) ? GetRoleColor(cr).ToReadableColor() : color2;
         return GetString(key).Color(col);
     }
     static readonly Color color2 = Color.white;
@@ -632,8 +632,8 @@ public static partial class Utils
                 if (role is CustomRoles.NormalImpostor) continue;
 
                 string infoLongText = "";
-                var roleName = Enum.GetName(typeof(CustomRoles), role);
-                var vanillaName = Enum.GetName(typeof(CustomRoles), role.VanillaRoleConversion());
+                var roleName = role.Key();
+                var vanillaName = role.VanillaRoleConversion().Key();
                 if (Translator.HasString(roleName + "InfoLong"))
                 {
                     infoLongText = GetString(roleName + "InfoLong");
@@ -670,7 +670,7 @@ public static partial class Utils
             foreach (var role in RoleOrder.Sort(CustomRolesHelper.AllAddOnRoles.Where(role => role.IsOtherAddOn())))
             {
                 if (!role.IsEnable()) continue;
-                var addonName = role.ToString();
+                var addonName = role.Key();
                 var sb = new StringBuilder();
                 formatTag = "<size=70%><line-height=1.96pic>";
 
@@ -690,7 +690,7 @@ public static partial class Utils
             foreach (var role in RoleOrder.Sort(CustomRolesHelper.AllAddOnRoles.Where(role => role.IsAddOn())))
             {
                 if (!role.IsEnable()) continue;
-                var addonName = role.ToString();
+                var addonName = role.Key();
                 var sb = new StringBuilder();
                 formatTag = "<size=70%><line-height=1.96pic>";
 

@@ -47,12 +47,12 @@ public sealed class Pirate : RoleBase, IKiller
         if (BuffAddonAssignTarget.GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget.GetValue() - 1]))
         {
             grantAddonRole = RandomAddon();
-            Logger.Info($"ランダム付与属性決定：{grantAddonRole}", "Pirate");
+            Logger.Info($"ランダム付与属性決定：{grantAddonRole.Key()}", "Pirate");
         }
         else
         {
             grantAddonRole = BuffAddonRoles[BuffAddonAssignTarget.GetValue() - 1];
-            Logger.Info($"付与属性：{grantAddonRole}", "Pirate");
+            Logger.Info($"付与属性：{grantAddonRole.Key()}", "Pirate");
         }
 
         TurnNumber = 1;
@@ -90,7 +90,7 @@ public sealed class Pirate : RoleBase, IKiller
         var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
         return pool[IRandom.Instance.Next(0, pool.Length)];
     }
-    static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.ToString()).ToArray();
+    static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.Key()).ToArray();
     static string[] randArrays = { "Random" };
     static string[] selectStringArray = randArrays.Concat(buffRoleArrays).ToArray();
     private static void SetupOptionItem()

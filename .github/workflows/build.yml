@@ -51,6 +51,10 @@ jobs:
         shell: pwsh
         run: ./tools/check-patch-bundles.ps1 -Dll build/TownOfHost_L.dll
 
+      - name: Check role ids
+        shell: pwsh
+        run: ./tools/check-role-ids.ps1 -Dll build/TownOfHost_L.dll
+
       # 役職パックは本体と別の DLL なので、本体のビルドだけでは壊れても分からない
       - name: Build packs
         run: dotnet build packs/Packs.proj -c Release
@@ -60,6 +64,8 @@ jobs:
         run: |
           Get-ChildItem bin/packs/Release/TOHLPack.*.dll | ForEach-Object {
             ./tools/check-patch-bundles.ps1 -Dll $_.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            ./tools/check-role-ids.ps1 -Dll $_.FullName
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 

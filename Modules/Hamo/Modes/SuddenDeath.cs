@@ -61,7 +61,7 @@ public static partial class Options
         SuddenTeamMaxPlayers = IntegerOptionItem.Create("SuddenTeamMax", new(1, 15, 1), 2, TabGroup.ModMainSettings, false).SetParent(SuddenTeam).SetGameMode(mode);
         SuddenTeamRole = BooleanOptionItem.Create("SuddenTeamRole", false, TabGroup.ModMainSettings, false).SetParent(SuddenTeam).SetGameMode(mode);
 
-        var names = SuddenDeath.TeamRoleList.Select(role => role.ToString()).ToArray();
+        var names = SuddenDeath.TeamRoleList.Select(role => role.Key()).ToArray();
         string[] keys = { "SuddenRedTeamRole", "SuddenBlueTeamRole", "SuddenYellowTeamRole", "SuddenGreenTeamRole", "SuddenPurpleTeamRole" };
         SuddenTeamRoles = new OptionItem[keys.Length];
         for (var i = 0; i < keys.Length; i++)
@@ -105,9 +105,9 @@ public static class SuddenDeath
 
     static CustomRoles[] teamRoleList;
     public static void ForgetRoles() => teamRoleList = null;
-    public static CustomRoles[] TeamRoleList => teamRoleList ??= EnumHelper.GetAllValues<CustomRoles>()
-        .Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles() && !InvalidRoles.Contains(role) && !role.IsVanilla() && (role < CustomRoles.Extra001 || TownOfHostL.Core.RoleCatalog.IsKnown(role)))
-        .OrderBy(role => role >= CustomRoles.Extra001 ? 2 : RoleSet.IsHamoOnly(role) ? 1 : 0).ToArray(); // 選んだ役職は番号で保存されるので、パックの有無で並びを変えない
+    public static CustomRoles[] TeamRoleList => teamRoleList ??= RoleIds.All
+        .Where(role => (role < CustomRoles.MaxMain || role.IsAdded() && role.IsStandardMain()) && !role.IsNotAssignedRoles() && !InvalidRoles.Contains(role) && !role.IsVanilla() && (!role.IsAdded() || TownOfHostL.Core.RoleCatalog.IsKnown(role)))
+        .OrderBy(role => role.IsAdded() ? 2 : RoleSet.IsHamoOnly(role) ? 1 : 0).ThenBy(role => role.IsAdded() ? role.Key() : "", System.StringComparer.Ordinal).ToArray(); // 選んだ役職は番号で保存されるので、パックの有無で並びを変えない
 
     public static bool Active => Options.CurrentGameMode == CustomGameMode.SuddenDeath;
     public static bool TeamMode => Active && Options.SuddenTeam.GetBool();

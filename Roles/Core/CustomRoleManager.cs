@@ -689,27 +689,7 @@ public enum CustomRoles
 
     GM, JackOLantern,
 
-    Extra001 = 690, Extra002, Extra003, Extra004, Extra005, Extra006, Extra007, Extra008, Extra009, Extra010,
-    Extra011, Extra012, Extra013, Extra014, Extra015, Extra016, Extra017, Extra018, Extra019, Extra020,
-    Extra021, Extra022, Extra023, Extra024, Extra025, Extra026, Extra027, Extra028, Extra029, Extra030,
-    Extra031, Extra032, Extra033, Extra034, Extra035, Extra036, Extra037, Extra038, Extra039, Extra040,
-    Extra041, Extra042, Extra043, Extra044, Extra045, Extra046, Extra047, Extra048, Extra049, Extra050,
-    Extra051, Extra052, Extra053, Extra054, Extra055, Extra056, Extra057, Extra058, Extra059, Extra060,
-    Extra061, Extra062, Extra063, Extra064, Extra065, Extra066, Extra067, Extra068, Extra069, Extra070,
-    Extra071, Extra072, Extra073, Extra074, Extra075, Extra076, Extra077, Extra078, Extra079, Extra080,
-    Extra081, Extra082, Extra083, Extra084, Extra085, Extra086, Extra087, Extra088, Extra089, Extra090,
-    Extra091, Extra092, Extra093, Extra094, Extra095, Extra096, Extra097, Extra098, Extra099, Extra100,
-    Extra101, Extra102, Extra103, Extra104, Extra105, Extra106, Extra107, Extra108, Extra109, Extra110,
-    Extra111, Extra112, Extra113, Extra114, Extra115, Extra116, Extra117, Extra118, Extra119, Extra120,
-    Extra121, Extra122, Extra123, Extra124, Extra125, Extra126, Extra127, Extra128, Extra129, Extra130,
-    Extra131, Extra132, Extra133, Extra134, Extra135, Extra136, Extra137, Extra138, Extra139, Extra140,
-    Extra141, Extra142, Extra143, Extra144, Extra145, Extra146, Extra147, Extra148, Extra149, Extra150,
-    Extra151, Extra152, Extra153, Extra154, Extra155, Extra156, Extra157, Extra158, Extra159, Extra160,
-    Extra161, Extra162, Extra163, Extra164, Extra165, Extra166, Extra167, Extra168, Extra169, Extra170,
-    Extra171, Extra172, Extra173, Extra174, Extra175, Extra176, Extra177, Extra178, Extra179, Extra180,
-    Extra181, Extra182, Extra183, Extra184, Extra185, Extra186, Extra187, Extra188, Extra189, Extra190,
-    Extra191, Extra192, Extra193, Extra194, Extra195, Extra196, Extra197, Extra198, Extra199, Extra200,
-    MaxMain,
+    MaxMain = 890,
 
     ONStart = 900,
 

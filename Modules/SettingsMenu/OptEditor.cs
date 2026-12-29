@@ -1,3 +1,4 @@
+using TownOfHostL.Roles.Core;
 // Based on https://github.com/haru03741-glitch/More-Roles-Plus src/Options/OptEditor.cs (GPL-3.0),
 // which is based on https://github.com/Dolly1016/Nebula-Public NebulaPluginNova/Configuration/ConfigurationVariations.cs (GPL-3.0)
 using System;
@@ -513,7 +514,7 @@ internal sealed class OptEditor
         var (opt, b) = _infoHover;
         if (opt == null || !Input.GetMouseButtonDown(1)) return;
         if (b == null || !b.BackRenderer || !b.BackRenderer.gameObject.activeInHierarchy) { _infoHover = default; return; }
-        if (opt.Item == null || !Enum.TryParse(opt.Item.Name, true, out TownOfHostL.Roles.Core.CustomRoles role) || !Enum.IsDefined(typeof(TownOfHostL.Roles.Core.CustomRoles), role))
+        if (opt.Item == null || !RoleIds.TryParse(opt.Item.Name, true, out TownOfHostL.Roles.Core.CustomRoles role) || !RoleIds.Exists(role))
         {
             var detail = opt.Detail();
             if (!string.IsNullOrEmpty(detail)) TownOfHostL.Modules.HostNote.PostSystem(Translator.GetString("SettingDetail.ChatTitle"), detail);

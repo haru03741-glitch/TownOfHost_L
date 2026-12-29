@@ -38,12 +38,12 @@ public sealed class BestieWolf : RoleBase, IImpostor
             if (BuffAddonAssignTarget[i].GetValue() == 0 || !RoleSet.Has(BuffAddonRoles[BuffAddonAssignTarget[i].GetValue() - 1]))
             {
                 grantAddonRole[i] = RandomAddon();
-                Logger.Info($"ランダム付与属性決定：{grantAddonRole[i]}", "BestieWolf");
+                Logger.Info($"ランダム付与属性決定：{grantAddonRole[i].Key()}", "BestieWolf");
             }
             else
             {
                 grantAddonRole[i] = BuffAddonRoles[BuffAddonAssignTarget[i].GetValue() - 1];
-                Logger.Info($"付与属性：{grantAddonRole[i]}", "BestieWolf");
+                Logger.Info($"付与属性：{grantAddonRole[i].Key()}", "BestieWolf");
             }
         }
 
@@ -89,7 +89,7 @@ public sealed class BestieWolf : RoleBase, IImpostor
         var pool = BuffAddonRoles.Where(RoleSet.Has).ToArray();
         return pool[IRandom.Instance.Next(0, pool.Length)];
     }
-    static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.ToString()).ToArray();
+    static string[] buffRoleArrays = BuffAddonRoles.Select(role => role.Key()).ToArray();
     static string[] randArrays = { "Random" };
     static string[] selectStringArray = randArrays.Concat(buffRoleArrays).ToArray();
     public static void SetupOptionItem()

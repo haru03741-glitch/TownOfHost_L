@@ -46,7 +46,7 @@ public static class LAddOnAssign
     public static void Give(PlayerControl pc, CustomRoles role, bool visible)
     {
         if (visible) PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(role);
-        Logger.Info($"属性設定:{pc?.Data?.PlayerName} = {pc.GetCustomRole()} + {role}{(visible ? "" : " (自覚なし)")}", "AssignSubRoles");
+        Logger.Info($"属性設定:{pc?.Data?.PlayerName} = {pc.GetCustomRole().Key()} + {role.Key()}{(visible ? "" : " (自覚なし)")}", "AssignSubRoles");
     }
 
     public static int TeamOf(PlayerControl pc)

@@ -103,7 +103,7 @@ public sealed class JackalDoll : PortedRole
     }
     private static void SetupOptionItem()
     {
-        var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
+        var cRolesString = ChangeRoles.Select(x => x.Key()).ToArray();
         OptionSideKickMaxmim = IntegerOptionItem.Create(RoleInfo, Option.SideKickJackaldollMacCount, new(0, 15, 1), 1, false);
         OptionJackaldieMode = StringOptionItem.Create(RoleInfo, Option.JackaldolldieMode, EnumHelper.GetAllNames<Diemode>(), 0, false);
         OptionCountAsJackalKiller = BooleanOptionItem.Create(RoleInfo, Option.JackaldollCountAsJackalKiller, false, false);
@@ -291,7 +291,7 @@ public sealed class JackalDoll : PortedRole
                     }, 3, "JackalDoolFollowSuicide", true);
                     break;
                 case Diemode.ChangeRole:
-                    Utils.AddGameLog($"JackalDool", Jd.ColoredName() + ":  " + string.Format(GetString("Executioner.ch"), Utils.ColorString(Utils.GetRoleColor(CustomRoles.Jackal), GetString("Jackal")), Translator.GetRoleString($"{ChangeRoles[OptionChangeRole.GetValue()]}").Color(Utils.GetRoleColor(ChangeRoles[OptionChangeRole.GetValue()]))));
+                    Utils.AddGameLog($"JackalDool", Jd.ColoredName() + ":  " + string.Format(GetString("Executioner.ch"), Utils.ColorString(Utils.GetRoleColor(CustomRoles.Jackal), GetString("Jackal")), Translator.GetRoleString($"{ChangeRoles[OptionChangeRole.GetValue()].Key()}").Color(Utils.GetRoleColor(ChangeRoles[OptionChangeRole.GetValue()]))));
                     SendRoleInfoNextMeeting(Player.PlayerId);
                     Jd.RpcChangeRole(ChangeRoles[OptionChangeRole.GetValue()]);
                     Utils.NotifyRoles();

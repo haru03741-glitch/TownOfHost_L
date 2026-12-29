@@ -13874,5 +13874,6 @@
   "WordsPage.At.Madmate": "マッドメイトの大きな字",
   "WordsPage.At.Impostor": "1人だけの時のインポスターの大きな字",
   "WordsPage.At.Team": "{0}の陣営の文",
-  "IntroRolePage.Waiting": "ほかの人の役職画面が終わるのを待っています…"
+  "IntroRolePage.Waiting": "ほかの人の役職画面が終わるのを待っています…",
+  "UnknownRole": "不明な役職"
 }

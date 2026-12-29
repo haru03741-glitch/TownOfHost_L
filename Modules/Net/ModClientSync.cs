@@ -378,10 +378,10 @@ public static class ModClientSync
         int skip = Math.Max(0, mains.Count - MaxMainRoles);
         w.WritePacked(mains.Count - skip);
         for (int i = skip; i < mains.Count; i++)
-            w.WritePacked((int)(i == mains.Count - 1 && shownLast is CustomRoles s ? s : mains[i]));
+            RoleIds.Write(w, i == mains.Count - 1 && shownLast is CustomRoles s ? s : mains[i]);
         int subs = Math.Min(state.SubRoles.Count, MaxSubRoles);
         w.WritePacked(subs);
-        for (int i = 0; i < subs; i++) w.WritePacked((int)state.SubRoles[i]);
+        for (int i = 0; i < subs; i++) RoleIds.Write(w, state.SubRoles[i]);
     }
 
     private static string FitBytes(string text, int maxBytes)
@@ -427,9 +427,9 @@ public static class ModClientSync
                     w.Write((byte)parts);
                     if (p == 0)
                     {
-                        w.WritePacked((int)CustomWinnerHolder.WinnerTeam);
+                        RoleIds.Write(w, (CustomRoles)CustomWinnerHolder.WinnerTeam);
                         w.WritePacked(CustomWinnerHolder.AdditionalWinnerRoles.Count);
-                        foreach (var r in CustomWinnerHolder.AdditionalWinnerRoles) w.WritePacked((int)r);
+                        foreach (var r in CustomWinnerHolder.AdditionalWinnerRoles) RoleIds.Write(w, r);
                         w.WritePacked(winners.Count);
                         foreach (var id in winners) w.Write(id);
                     }
@@ -619,10 +619,10 @@ public static class ModClientSync
         if (state == null) { PlayerState.Create(id); state = PlayerState.GetByPlayerId(id); }
         int mainCount = reader.ReadPackedInt32();
         var mains = new List<CustomRoles>(mainCount);
-        for (int i = 0; i < mainCount; i++) mains.Add((CustomRoles)reader.ReadPackedInt32());
+        for (int i = 0; i < mainCount; i++) mains.Add(RoleIds.Read(reader));
         int subCount = reader.ReadPackedInt32();
         state.SubRoles.Clear();
-        for (int i = 0; i < subCount; i++) state.SubRoles.Add((CustomRoles)reader.ReadPackedInt32());
+        for (int i = 0; i < subCount; i++) state.SubRoles.Add(RoleIds.Read(reader));
         state.MainRoleList.Clear();
         for (int i = 0; i < mains.Count - 1; i++) state.MainRoleList.Add(mains[i]);
         if (mains.Count > 0) state.SetMainRole(mains[^1]);
@@ -668,10 +668,10 @@ public static class ModClientSync
         {
             endReady = false;
             endProgress.Clear();
-            CustomWinnerHolder.WinnerTeam = (CustomWinner)reader.ReadPackedInt32();
+            CustomWinnerHolder.WinnerTeam = (CustomWinner)RoleIds.Read(reader);
             CustomWinnerHolder.AdditionalWinnerRoles = new();
             int add = reader.ReadPackedInt32();
-            for (int i = 0; i < add; i++) CustomWinnerHolder.AdditionalWinnerRoles.Add((CustomRoles)reader.ReadPackedInt32());
+            for (int i = 0; i < add; i++) CustomWinnerHolder.AdditionalWinnerRoles.Add(RoleIds.Read(reader));
             Main.winnerList = new();
             int winners = reader.ReadPackedInt32();
             for (int i = 0; i < winners; i++) Main.winnerList.Add(reader.ReadByte());

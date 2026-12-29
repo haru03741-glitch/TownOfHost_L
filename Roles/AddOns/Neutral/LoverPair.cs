@@ -90,7 +90,7 @@ public sealed class LoverPair
         {
             if (!pair.Role.IsPresent()) continue;
             try { pair.Assign(players); }
-            catch (Exception ex) { Logger.Exception(ex, pair.Role.ToString()); }
+            catch (Exception ex) { Logger.Exception(ex, pair.Role.Key()); }
         }
     }
     private void Assign(List<PlayerControl> players)
@@ -106,7 +106,7 @@ public sealed class LoverPair
         PlayerState.GetByPlayerId(first.PlayerId).SetSubRole(Role);
         if (mutual) PlayerState.GetByPlayerId(second.PlayerId).SetSubRole(Role);
         else Members.Add(second.PlayerId);
-        Logger.Info($"{first.GetNameWithRole()} と {second.GetNameWithRole()} ({(mutual ? "両思い" : "片思い")})", Role.ToString());
+        Logger.Info($"{first.GetNameWithRole()} と {second.GetNameWithRole()} ({(mutual ? "両思い" : "片思い")})", Role.Key());
     }
     private PlayerControl Choose(List<PlayerControl> free, int slot)
     {
@@ -189,7 +189,7 @@ public sealed class LoverPair
                 PlayerState.GetByPlayerId(id).DeathReason = CustomDeathReason.FollowingSuicide;
                 Kill.Suicide(lover);
             }
-            Logger.Info($"{dead.GetNameWithRole()} の後を追う: {lover.GetNameWithRole()}", Role.ToString());
+            Logger.Info($"{dead.GetNameWithRole()} の後を追う: {lover.GetNameWithRole()}", Role.Key());
         }
     }
 

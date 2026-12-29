@@ -139,7 +139,7 @@ static class Option
 
     private static void SetupLeaderRoleOptions(CustomRoles role)
     {
-        IntegerOptionItem spawnOption = IntegerOptionItem.Create(role.ToString() + "Fixed", new(100, 100, 1), 100, TabGroup.ModMainSettings, false);
+        IntegerOptionItem spawnOption = IntegerOptionItem.Create(role.Key() + "Fixed", new(100, 100, 1), 100, TabGroup.ModMainSettings, false);
         spawnOption.SetColor(Utils.GetRoleColor(role))
                    .SetValueFormat(OptionFormat.Percent)
                    .SetFixValue(true)
@@ -156,7 +156,7 @@ static class Option
 
     private static void SetupAddLeaderRoleOptions(CustomRoles role)
     {
-        IntegerOptionItem spawnOption = IntegerOptionItem.Create(role.ToString(), new(0, 100, 100), 0, TabGroup.ModMainSettings, false);
+        IntegerOptionItem spawnOption = IntegerOptionItem.Create(role.Key(), new(0, 100, 100), 0, TabGroup.ModMainSettings, false);
         spawnOption.SetColor(Utils.GetRoleColor(role))
                    .SetValueFormat(OptionFormat.Percent)
                    .SetGameMode(CustomGameMode.CatchCat);

@@ -51,7 +51,7 @@ public static class GuessSight
             var client = AmongUsClient.Instance;
             if (!client || !client.AmHost || !pc || !Net.ModClientSync.IsPeer(pc.OwnerId)) return;
             byte target = reader.ReadByte();
-            HostShoot(pc, target, (CustomRoles)reader.ReadPackedInt32());
+            HostShoot(pc, target, RoleIds.Read(reader));
         }
         catch (Exception ex) { Logger.Warn($"照準の電文を読めない: {ex.Message}", "GuessSight"); }
     }
@@ -59,8 +59,8 @@ public static class GuessSight
     private static void HostShoot(PlayerControl pc, byte targetId, CustomRoles role)
     {
         var target = Utils.GetPlayerById(targetId);
-        if (target == null || !Enum.IsDefined(typeof(CustomRoles), role) || !CanUse(pc)) return;
-        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} が照準で {target.GetNameWithRole().RemoveHtmlTags()} を {role} として撃つ", "GuessSight");
+        if (target == null || !RoleIds.Exists(role) || !CanUse(pc)) return;
+        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} が照準で {target.GetNameWithRole().RemoveHtmlTags()} を {role.Key()} として撃つ", "GuessSight");
         GuessCommand.Fire(pc, target, role, sight: true);
         nextTell = 0f;
     }
@@ -349,7 +349,7 @@ public static class GuessSight
         if (!Net.ModClientSync.IsLinked) return;
         var w = client.StartRpcImmediately(me.NetId, (byte)CustomRPC.GuessSightShot, SendOption.Reliable, client.HostId);
         w.Write(targetId);
-        w.WritePacked((int)role);
+        RoleIds.Write(w, role);
         client.FinishRpcImmediately(w);
     }
 

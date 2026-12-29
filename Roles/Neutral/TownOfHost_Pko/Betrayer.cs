@@ -42,7 +42,7 @@ public sealed class Betrayer : PortedRole, IKiller, ISchrodingerCatOwner
         var role = seen.GetCustomRole();
         enabled = true;
         addon = false;
-        roleText = GetString(role.ToString());
+        roleText = GetString(role.Key());
         roleColor = Utils.GetRoleColor(role);
     }
 }

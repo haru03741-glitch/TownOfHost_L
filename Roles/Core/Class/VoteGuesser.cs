@@ -278,7 +278,7 @@ public abstract class VoteGuesser : RoleBase
         selecting = false;
         targetForRole = null;
         targetGuess = target;
-        Logger.Info($"GuesserCommand guesser: {Player?.name}, target: {target?.name}, role: {role}", "Guesser.TryCommandGuess");
+        Logger.Info($"GuesserCommand guesser: {Player?.name}, target: {target?.name}, role: {role.Key()}", "Guesser.TryCommandGuess");
         UseGuesserAbility(role);
         targetGuess = null;
         if (Player.IsAlive()) SendMessageGuide();

@@ -16,7 +16,7 @@ public static class VanillaHnsIntroNotice
     private const float SendDelay = 0.4f;
 
     private static string Line(CustomRoles role)
-        => $" <size=50%>{string.Format(GetString("VanillaHns.YouAre"), $"<color={Utils.GetRoleColorCode(role)}>{GetString(role.ToString())}</color>")}</size>";
+        => $" <size=50%>{string.Format(GetString("VanillaHns.YouAre"), $"<color={Utils.GetRoleColorCode(role)}>{GetString(role.Key())}</color>")}</size>";
 
     public static void Reset()
     {

@@ -31,7 +31,7 @@ public static class RoleSet
     public static bool Has(CustomRoles role)
     {
         if (switches.Count == 0) return true;
-        if (role is >= CustomRoles.Extra001 and <= CustomRoles.Extra200) return Packs.OwnerOf(role) is { } pack && IsOn(pack.Id);
+        if (role.IsAdded()) return Packs.OwnerOf(role) is { } pack && IsOn(pack.Id);
         return (RoleMods.Of(role) & On) != 0 || RoleCatalog.Get(role).Has(RoleFlags.Vanilla);
     }
 

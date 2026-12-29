@@ -70,7 +70,7 @@ public sealed class Madonna : PortedRole, ISelfVoter
     private static void SetupOptionItem()
     {
         SoloWinOption.Create(RoleInfo, CustomRoles.MadonnaLovers, () => !MadonnaLoverAddwin.GetBool(), defo: 13);
-        var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
+        var cRolesString = ChangeRoles.Select(x => x.Key()).ToArray();
         Optionlimit = IntegerOptionItem.Create(RoleInfo, Option.Madonnalimit, new(1, 10, 1), 3, false).SetValueFormat(OptionFormat.day);
         OptionLoverChenge = StringOptionItem.Create(RoleInfo, Option.MadonnaFallChenge, cRolesString, 4, false);
         MaLoversKnowRole = BooleanOptionItem.Create(RoleInfo, "LoversRole", false, false);
@@ -139,8 +139,8 @@ public sealed class Madonna : PortedRole, ISelfVoter
                 {
                     IsNonLover = false;
                     Vindictive = true;
-                    Logger.Info($"Player: {Player.name},Target: {target.name}　相手がラバーズなので断わられた{LoverChenge}に役職変更。", "Madonna");
-                    Utils.SendMessage(string.Format(GetString("Skill.MadoonnaMynotcollect"), target.ColoredName(), GetString($"{LoverChenge}")) + GetString("VoteSkillFin"), Player.PlayerId);
+                    Logger.Info($"Player: {Player.name},Target: {target.name}　相手がラバーズなので断わられた{LoverChenge.Key()}に役職変更。", "Madonna");
+                    Utils.SendMessage(string.Format(GetString("Skill.MadoonnaMynotcollect"), target.ColoredName(), GetString($"{LoverChenge.Key()}")) + GetString("VoteSkillFin"), Player.PlayerId);
                     Utils.SendMessage(string.Format(GetString("Skill.MadonnaOneLoverNo"), Player.ColoredName()), target.PlayerId);
 
                     Utils.AddGameLog($"Madonna", string.Format(GetString("Log.MadoonaFa"), Player.ColoredName(), target.ColoredName()));
@@ -156,7 +156,7 @@ public sealed class Madonna : PortedRole, ISelfVoter
         else
             if (Player.IsAlive() && !Player.Is(CustomRoles.MadonnaLovers) && Breakup)
             {
-                Utils.SendMessage(string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge}")), Player.PlayerId);
+                Utils.SendMessage(string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge.Key()}")), Player.PlayerId);
                 Breakup = false;
                 SendRoleInfoNextMeeting(Player.PlayerId);
                 Player.RpcChangeRole(LoverChenge);

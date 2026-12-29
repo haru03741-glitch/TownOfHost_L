@@ -119,7 +119,7 @@ public sealed class NiceEraser : PortedRole, ISelfVoter
 
             target.RpcChangeRole(CustomRoles.Crewmate);
             Utils.AddGameLog("NiceEraser", string.Format(GetString("NiceEraserReformLog"), Player.ColoredName(), target.ColoredName()));
-            Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} reformed => {target.GetNameWithRole().RemoveHtmlTags()} ({beforeRole} -> Crewmate)", "NiceEraser");
+            Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} reformed => {target.GetNameWithRole().RemoveHtmlTags()} ({beforeRole.Key()} -> Crewmate)", "NiceEraser");
         }
 
         queuedReformTargets.Clear();

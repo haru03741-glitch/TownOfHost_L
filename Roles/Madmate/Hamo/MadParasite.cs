@@ -121,7 +121,7 @@ public sealed class MadParasite : PortedRole
         killer.RpcChangeRole(CustomRoles.MadParasite);
 
         Logger.Info($"MadParasite: {killer.name}をマッドパラサイトに変化させました " +
-            $"変化後の役職={killer.GetCustomRole()}", "MadParasite");
+            $"変化後の役職={killer.GetCustomRole().Key()}", "MadParasite");
 
         Utils.SendMessage(GetString("MadParasite.Infected"), killer.PlayerId);
 

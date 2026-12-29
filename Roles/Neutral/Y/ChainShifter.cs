@@ -70,7 +70,7 @@ public sealed class ChainShifter : RoleBase
     };
     private static void SetupOptionItem()
     {
-        var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
+        var cRolesString = ChangeRoles.Select(x => x.Key()).ToArray();
         OptionShiftTime = FloatOptionItem.Create(RoleInfo, OptionName.ChainShifterShiftTime, new(1f, 10f, 1f), 4f, false)
            .SetValueFormat(OptionFormat.Seconds);
         OptionShiftDistance = FloatOptionItem.Create(RoleInfo, OptionName.ChainShifterShiftDistance, new(0.5f, 2f, 0.1f), 1f, false)

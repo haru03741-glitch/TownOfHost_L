@@ -8,20 +8,21 @@ namespace TownOfHostL;
 
 static partial class CustomRolesHelper
 {
-    public static CustomRoles[] AllRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllRoles { get; private set; } = RoleIds.All.Where(role => !role.IsNotAssignedRoles()).ToArray();
     public static readonly CustomRoleTypes[] AllRoleTypes = EnumHelper.GetAllValues<CustomRoleTypes>();
 
-    public static CustomRoles[] AllMainRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
-    public static readonly CustomRoles[] AllAddOnRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role > CustomRoles.StartAddon && !role.IsNotAssignedRoles()).ToArray();
-    public static CustomRoles[] AllStandardRoles { get; private set; } = EnumHelper.GetAllValues<CustomRoles>().Where(role => role < CustomRoles.MaxMain && !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllMainRoles { get; private set; } = RoleIds.All.Where(role => !role.IsAttribute() && !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllAddOnRoles { get; private set; } = RoleIds.All.Where(role => role.IsAttribute() && !role.IsNotAssignedRoles()).ToArray();
+    public static CustomRoles[] AllStandardRoles { get; private set; } = RoleIds.All.Where(role => role.IsStandardMain() && !role.IsNotAssignedRoles()).ToArray();
     public static readonly CustomRoles[] AllHASRoles = { CustomRoles.HASFox, CustomRoles.HASTroll, CustomRoles.HASPortalMaker, CustomRoles.HASMimic };
-    public static readonly CustomRoles[] AllCCRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => role.IsCCRole()).ToArray();
+    public static readonly CustomRoles[] AllCCRoles = RoleIds.All.Where(role => role.IsCCRole()).ToArray();
 
     internal static void Refresh()
     {
-        AllRoles = EnumHelper.GetAllValues<CustomRoles>().Where(role => !role.IsNotAssignedRoles() && RoleCatalog.IsKnown(role)).ToArray();
-        AllMainRoles = AllRoles.Where(role => role < CustomRoles.StartAddon).ToArray();
-        AllStandardRoles = AllRoles.Where(role => role < CustomRoles.MaxMain).ToArray();
+        AllRoles = RoleIds.All.Where(role => !role.IsNotAssignedRoles() && RoleCatalog.IsKnown(role)).ToArray();
+        AllMainRoles = AllRoles.Where(role => !role.IsAttribute()).ToArray();
+        AllAddOnRoles = RoleIds.All.Where(role => role.IsAttribute() && !role.IsNotAssignedRoles()).ToArray();
+        AllStandardRoles = AllRoles.Where(role => role.IsStandardMain()).ToArray();
     }
 
     private static RoleDef Def(this CustomRoles role) => RoleCatalog.Get(role);
@@ -38,17 +39,17 @@ static partial class CustomRolesHelper
         if (standsFor != CustomRoles.NotAssigned) return standsFor;
         if (role.IsVanilla())
         {
-            if (System.Enum.TryParse<CustomRoles>("Normal" + role, out var normal)
-                && Translator.GetString(normal.ToString(), SupportedLangs.Japanese) == Translator.GetString(role.ToString(), SupportedLangs.Japanese))
+            if (RoleIds.TryParse("Normal" + role.Key(), out var normal)
+                && Translator.GetString(normal.Key(), SupportedLangs.Japanese) == Translator.GetString(role.Key(), SupportedLangs.Japanese))
                 return normal;
             return CustomRoles.NotAssigned;
         }
         if (!Options.CustomRoleSpawnChances.TryGetValue(role, out var own) || own.GameMode != CustomGameMode.HideMenu) return CustomRoles.NotAssigned;
-        var name = Translator.GetString(role.ToString(), SupportedLangs.Japanese);
+        var name = Translator.GetString(role.Key(), SupportedLangs.Japanese);
         foreach (var (other, option) in Options.CustomRoleSpawnChances)
         {
             if (other == role || option == null || option.GameMode == CustomGameMode.HideMenu) continue;
-            if (Translator.GetString(other.ToString(), SupportedLangs.Japanese) == name) return other;
+            if (Translator.GetString(other.Key(), SupportedLangs.Japanese) == name) return other;
         }
         return CustomRoles.NotAssigned;
     }

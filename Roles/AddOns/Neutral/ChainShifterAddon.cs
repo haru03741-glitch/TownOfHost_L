@@ -193,7 +193,7 @@ public static class ChainShifterAddon
         if (nowPlayer.Is(CustomRoles.ChainShifter))
         {
             nowPlayer.RpcSetCustomRole(ChainShifter.ShiftedRole);
-            Logger.Info($"roleChange {nowPlayer.name} => {ChainShifter.ShiftedRole}", "ChainShifterAdd.ChainShift");
+            Logger.Info($"roleChange {nowPlayer.name} => {ChainShifter.ShiftedRole.Key()}", "ChainShifterAdd.ChainShift");
         }
 
         prePlayerId = nowPlayer.PlayerId;

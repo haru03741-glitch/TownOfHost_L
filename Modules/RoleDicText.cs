@@ -62,10 +62,10 @@ public static class RoleDicText
     }
     static string Text(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-    static Entry Of(CustomRoles role) => map is { Count: > 0 } m && Translator.EditLang == SupportedLangs.Japanese && m.TryGetValue(role.ToString(), out var e) ? e : null;
+    static Entry Of(CustomRoles role) => map is { Count: > 0 } m && Translator.EditLang == SupportedLangs.Japanese && m.TryGetValue(role.Key(), out var e) ? e : null;
     static bool Mine(string key) => Translator.IsChanged(key, SupportedLangs.Japanese);
 
-    public static string Summary(CustomRoles role) => Of(role)?.S is { } s && !Mine(role + "Info") ? Format(s) : null;
+    public static string Summary(CustomRoles role) => Of(role)?.S is { } s && !Mine(role.Key() + "Info") ? Format(s) : null;
     public static string Detail(CustomRoles role, string key) => Of(role)?.L is { } s && !Mine(key) ? Format(s) : null;
     public static string Tips(CustomRoles role) => Of(role)?.X is { Length: > 0 } s ? Format(s) : null;
 

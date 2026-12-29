@@ -1091,7 +1091,7 @@ internal sealed class RoleBrowser
     internal static void Reword(RoleEntry e)
     {
         if (e?.Role is not CustomRoles role) return;
-        WordsPage.OpenRole(role.ToString());
+        WordsPage.OpenRole(role.Key());
         GameSettingMenuPatch.Open(ModGameOptionsMenu.WordsTab);
     }
 

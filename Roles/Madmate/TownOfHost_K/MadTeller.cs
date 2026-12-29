@@ -150,7 +150,7 @@ public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathRe
             Logger.Info($"Player: {Player.name},Target: {target.name}, count: {count}(成功)", "MadTeller");
             var role = target.GetTellResults(Player);
             var lasttext = role.IsImpostorTeam() ? "!" : "...";
-            Utils.SendMessage(string.Format(GetString("Skill.Teller"), target.ColoredName(), srole ? "<b>" + GetString($"{role}").Color(Utils.GetRoleColor(role)) + "</b>" : GetString($"{role.GetCustomRoleTypes()}")) + lasttext + $"\n\n" + (onemeetingmaximum != 0 ? string.Format(GetString("RemainingOneMeetingCount"), Math.Min(onemeetingmaximum - MeetingUsedcount, Max - count)) : string.Format(GetString("RemainingCount"), Max - count) + (Votemode == AbilityVoteMode.SelfVote ? "\n\n" + GetString("VoteSkillFin") : "")), Player.PlayerId);
+            Utils.SendMessage(string.Format(GetString("Skill.Teller"), target.ColoredName(), srole ? "<b>" + GetString($"{role.Key()}").Color(Utils.GetRoleColor(role)) + "</b>" : GetString($"{role.GetCustomRoleTypes()}")) + lasttext + $"\n\n" + (onemeetingmaximum != 0 ? string.Format(GetString("RemainingOneMeetingCount"), Math.Min(onemeetingmaximum - MeetingUsedcount, Max - count)) : string.Format(GetString("RemainingCount"), Max - count) + (Votemode == AbilityVoteMode.SelfVote ? "\n\n" + GetString("VoteSkillFin") : "")), Player.PlayerId);
         }
         else
         {

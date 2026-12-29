@@ -273,7 +273,7 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
 
         var giftrole = roles[IRandom.Instance.Next(roles.Count)];
         target.RpcChangeRole(giftrole);
-        Logger.Info($"{Player.Data.PlainName()}:gift=>{target.Data.PlainName()}({giftrole})", "SantaClaus");
+        Logger.Info($"{Player.Data.PlainName()}:gift=>{target.Data.PlainName()}({giftrole.Key()})", "SantaClaus");
         _ = new LateTask(() => Utils.SendMessage(string.Format(GetString("SantaGiftAddonMessage"), Utils.GetRoleColorAndName(giftrole)), target.PlayerId), 5f, "SantaGiftMeg", true);
     }
 

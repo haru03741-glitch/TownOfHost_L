@@ -83,7 +83,7 @@ public sealed class AddOnTeamAssign
         foreach (var pc in chosen)
         {
             PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(addon);
-            Logger.Info("属性設定:" + pc.Data?.PlayerName + " = " + pc.GetCustomRole() + " + " + addon, "AssignSubRoles");
+            Logger.Info("属性設定:" + pc.Data?.PlayerName + " = " + pc.GetCustomRole().Key() + " + " + addon.Key(), "AssignSubRoles");
         }
     }
 }

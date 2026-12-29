@@ -86,7 +86,7 @@ public sealed class Lantern : RoleBase
     // 今後移植？
     void SetNextCustomRole(PlayerControl player, CustomRoles nextRole)
     {
-        Logger.Info($"{player.GetNameWithRole()}：死亡者役職リストから{nextRole}を割り当てます", "Lantern");
+        Logger.Info($"{player.GetNameWithRole()}：死亡者役職リストから{nextRole.Key()}を割り当てます", "Lantern");
         var nextRoleBaseTypes = nextRole.GetRoleTypes();
         player.RpcSetCustomRole(nextRole);
         switch (nextRoleBaseTypes)

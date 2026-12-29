@@ -141,7 +141,7 @@ static class DevBridge
                 {
                     var sp = a[1].Trim().Split(' ');
                     var who = Utils.GetPlayerById(byte.Parse(sp[0]));
-                    var r2 = Enum.Parse<CustomRoles>(sp[1], true);
+                    var r2 = RoleIds.Parse(sp[1], true);
                     who.GetRoleClass()?.Dispose();
                     PlayerState.GetByPlayerId(who.PlayerId).SetMainRole(r2);
                     who.RpcSetRole(r2.GetRoleTypes(), true);
@@ -150,12 +150,12 @@ static class DevBridge
                     who.ResetKillCooldown();
                     Utils.SyncAllSettings();
                     Utils.NotifyRoles(ForceLoop: true);
-                    sb.AppendLine($"SETROLE {who.PlayerId} {who.GetCustomRole()} uses={who.GetRoleClass()?.UsesRemaining} kcd={(Main.AllPlayerKillCooldown.TryGetValue(who.PlayerId, out var kcd0) ? kcd0 : -1f)}");
+                    sb.AppendLine($"SETROLE {who.PlayerId} {who.GetCustomRole().Key()} uses={who.GetRoleClass()?.UsesRemaining} kcd={(Main.AllPlayerKillCooldown.TryGetValue(who.PlayerId, out var kcd0) ? kcd0 : -1f)}");
                     break;
                 }
             case "forcerole":
                 {
-                    var role = Enum.Parse<CustomRoles>(a[1].Trim(), true);
+                    var role = RoleIds.Parse(a[1].Trim(), true);
                     var pc = PlayerControl.LocalPlayer;
                     pc.GetRoleClass()?.Dispose();
                     PlayerState.GetByPlayerId(pc.PlayerId).SetMainRole(role);
@@ -165,7 +165,7 @@ static class DevBridge
                     pc.ResetKillCooldown();
                     Utils.SyncAllSettings();
                     Utils.NotifyRoles(ForceLoop: true);
-                    sb.AppendLine($"FORCEROLE {pc.GetCustomRole()} type={pc.Data.RoleType}");
+                    sb.AppendLine($"FORCEROLE {pc.GetCustomRole().Key()} type={pc.Data.RoleType}");
                     break;
                 }
             // cd 秒 : 役職のボタン (ファントムなど) の待ちを変える
@@ -736,7 +736,7 @@ static class DevBridge
                 {
                     var p = a[1].Split(' ');
                     var pc = Utils.GetPlayerById(byte.Parse(p[0]));
-                    PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole((CustomRoles)System.Enum.Parse(typeof(CustomRoles), p[1]));
+                    PlayerState.GetByPlayerId(pc.PlayerId).SetSubRole(RoleIds.Parse(p[1]));
                     Utils.NotifyRoles(ForceLoop: true);
                     sb.AppendLine($"ADDSUB {pc.Data.PlayerName} {p[1]}");
                     break;
@@ -917,12 +917,12 @@ static class DevBridge
                 break;
             // ---- フリープレイで役職を試す ----
             case "role":
-                FreePlayRole.Become(Enum.Parse<CustomRoles>(a[1], true));
-                sb.AppendLine($"ROLE {PlayerControl.LocalPlayer.GetCustomRole()}");
+                FreePlayRole.Become(RoleIds.Parse(a[1], true));
+                sb.AppendLine($"ROLE {PlayerControl.LocalPlayer.GetCustomRole().Key()}");
                 break;
             case "players":
                 foreach (var pc in Main.AllPlayerControls)
-                    sb.AppendLine($"{pc.PlayerId} {pc.Data?.PlayerName} role={pc.GetCustomRole()} alive={pc.IsAlive()} pos=({pc.transform.position.x:F2},{pc.transform.position.y:F2}) kcd={(Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var k) ? k : -1f)}");
+                    sb.AppendLine($"{pc.PlayerId} {pc.Data?.PlayerName} role={pc.GetCustomRole().Key()} alive={pc.IsAlive()} pos=({pc.transform.position.x:F2},{pc.transform.position.y:F2}) kcd={(Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var k) ? k : -1f)}");
                 break;
             case "near":
                 {
@@ -1088,7 +1088,7 @@ static class DevBridge
             case "numimp":
                 {
                     sb.AppendLine($"NUMIMP current={GameOptionsManager.Instance.CurrentGameOptions.NumImpostors} normal={Main.NormalOptions.NumImpostors} vanilla={TownOfHostL.Roles.RoleAssignManager.VanillaImpostorCount()} started={AmongUsClient.Instance.IsGameStarted}");
-                    foreach (var p in Main.AllPlayerControls) sb.AppendLine($"  {p.PlayerId} {p.GetCustomRole()} imp={p.Is(CustomRoleTypes.Impostor)}");
+                    foreach (var p in Main.AllPlayerControls) sb.AppendLine($"  {p.PlayerId} {p.GetCustomRole().Key()} imp={p.Is(CustomRoleTypes.Impostor)}");
                     break;
                 }
             case "plates":
@@ -1128,7 +1128,7 @@ static class DevBridge
                 {
                     // enable 役職 [確率] : 役職の設定を入れる (子の設定は親が切れていると切れた扱いになる)
                     var p = a[1].Split(' ');
-                    var opt = Options.CustomRoleSpawnChances[Enum.Parse<CustomRoles>(p[0], true)];
+                    var opt = Options.CustomRoleSpawnChances[RoleIds.Parse(p[0], true)];
                     opt.SetValue(p.Length > 1 ? int.Parse(p[1]) : 1, false);
                     sb.AppendLine($"ENABLE {p[0]} = {opt.GetInt()}");
                     break;
@@ -1184,7 +1184,7 @@ static class DevBridge
                         case "delete": sb.AppendLine(TownOfHostL.SettingsUI.PresetStore.Delete(p[1])); break;
                         case "state":
                             {
-                                var on = Options.CustomRoleSpawnChances.Where(kv => kv.Value.GetInt() > 0).Select(kv => $"{kv.Key}:{kv.Value.GetInt()}%/{(Options.CustomRoleCounts.TryGetValue(kv.Key, out var c) ? c.GetInt() : -1)}");
+                                var on = Options.CustomRoleSpawnChances.Where(kv => kv.Value.GetInt() > 0).Select(kv => $"{kv.Key.Key()}:{kv.Value.GetInt()}%/{(Options.CustomRoleCounts.TryGetValue(kv.Key, out var c) ? c.GetInt() : -1)}");
                                 sb.AppendLine("ON " + string.Join(" ", on));
                                 sb.AppendLine($"PCC {TownOfHostL.Roles.PlayerCountComposition.Enabled.GetBool()} host={AmongUsClient.Instance.AmHost} state={AmongUsClient.Instance.GameState} ingame={GameStates.IsInGame}");
                                 foreach (var n in new[] { 4, 7, 10, 15 })

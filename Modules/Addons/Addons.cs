@@ -250,7 +250,7 @@ public static class Addons
         colors = next;
     }
 
-    public static bool TryRole(string key, out CustomRoles role) => Enum.TryParse(key, out role) && Enum.IsDefined(role) && char.IsLetter(key[0]);
+    public static bool TryRole(string key, out CustomRoles role) => RoleIds.TryParse(key, out role) && RoleIds.Exists(role) && char.IsLetter(key[0]);
 
     public static bool TryColor(CustomRoles role, out Color color, out string code)
     {

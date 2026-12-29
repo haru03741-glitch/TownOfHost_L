@@ -180,7 +180,7 @@ internal sealed class Stage : RoleAnimView
     {
         foreach (var verb in script.Steps[step].Groups[group])
             try { Do(verb); }
-            catch (Exception e) { Logger.Warn($"{role}: {string.Join(" ", verb)}: {e.Message}", "RoleAnim"); }
+            catch (Exception e) { Logger.Warn($"{role.Key()}: {string.Join(" ", verb)}: {e.Message}", "RoleAnim"); }
         group++;
     }
 
@@ -326,7 +326,7 @@ internal sealed class Stage : RoleAnimView
             case "out!": a.Dead = true; a.Pose = "dead"; a.Blood = true; Add(new Fx { Kind = "card", A = a, Pic = "boom", Len = .5f }); Run(.5f, null); break;
             case "msg": message = v[1]; Run(1.2f, null); break;
             case "win": case "lose": resultWin = v[0] == "win"; resultAt = clock; meeting = false; Run(1.7f, null); break;
-            default: Logger.Warn($"{role}: 知らない動き {v[0]}", "RoleAnim"); break;
+            default: Logger.Warn($"{role.Key()}: 知らない動き {v[0]}", "RoleAnim"); break;
         }
     }
 
