@@ -231,6 +231,7 @@ namespace TownOfHostL
 
             public static bool PrepareStart()
             {
+                if (RoleDraft.HoldsStart()) return false;
                 TownOfHostL.Modules.SettingRewind.Take();
                 if (!TownOfHostL.Modules.Streaming.MapVote.Decided && !MapPoll.Decided) SelectRandomMap();
 

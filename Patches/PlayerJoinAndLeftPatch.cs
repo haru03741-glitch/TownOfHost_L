@@ -262,6 +262,7 @@ namespace TownOfHostL
                     Modules.ReadyCheck.OnPlayerLeft(playerId);
                     Modules.LobbyShapeshift.OnPlayerLeft(playerId);
                     if (!GameStates.IsInGame) SelectRoles.OnPlayerLeft(playerId);
+                    Modules.RoleDraft.OnPlayerLeft(playerId);
                     Logger.Info($"{data.PlayerName}(ClientID:{data.Id})が切断(理由:{reason}, ping:{AmongUsClient.Instance.Ping})", "Session");
                 }
             }

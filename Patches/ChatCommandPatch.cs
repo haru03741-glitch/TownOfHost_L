@@ -84,7 +84,7 @@ namespace TownOfHostL
                 return false;
             }
             if (AmongUsClient.Instance.AmHost && command == null) ChatPushOut.Record(PlayerControl.LocalPlayer, text);
-            if (AmongUsClient.Instance.AmHost && command == null) Modules.LobbyPoll.TryVote(PlayerControl.LocalPlayer, text);
+            if (AmongUsClient.Instance.AmHost && command == null && !Modules.RoleDraft.TryInput(PlayerControl.LocalPlayer, text)) Modules.LobbyPoll.TryVote(PlayerControl.LocalPlayer, text);
             if (AmongUsClient.Instance.AmHost && command == null && !text.TrimStart().StartsWith('/'))
             {
                 Modules.Net.VcBotLink.OnChat(PlayerControl.LocalPlayer, text);
@@ -612,7 +612,7 @@ namespace TownOfHostL
 
             bool isNimrodMeeting = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && Nimrod.IsExecutionMeeting();
             if (TryRunAsModerator(player, command, args, text)) return;
-            if (Modules.LobbyPoll.TryVote(player, text)) return;
+            if (Modules.RoleDraft.TryInput(player, text) || Modules.LobbyPoll.TryVote(player, text)) return;
             if (!isNimrodMeeting && !text.StartsWith("/")) return;
             if (!TryTakeReplySlot(player))
             {

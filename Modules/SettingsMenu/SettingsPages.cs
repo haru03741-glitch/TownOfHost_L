@@ -204,7 +204,7 @@ internal static class SettingsPages
 
     private static bool IsGeneral(OptionItem head) => head != null && GeneralHeads.Contains(head.Name);
 
-    private static bool IsAssign(OptionItem head) => head != null && head.Name == "Head.RoleAssign";
+    private static bool IsAssign(OptionItem head) => head?.Name is "Head.RoleAssign" or "Head.RoleDraft" or "Head.RoleWorkshop";
 
     internal static List<SectionPage.Group> AssignGroups()
     {

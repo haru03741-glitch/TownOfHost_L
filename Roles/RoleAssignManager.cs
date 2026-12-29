@@ -76,6 +76,7 @@ namespace TownOfHostL.Roles
             PlayerCountComposition.SetupOptionItem();
             PlayerCountTasks.SetupOptionItem();
             SetupComboOptions();
+            Modules.RoleDraft.SetupCustomOption();
         }
         public static bool CheckRoleCount()
         {
@@ -183,6 +184,7 @@ namespace TownOfHostL.Roles
             }
 
             ApplyComboRules();
+            AssignRoleList.RemoveAll(Modules.RoleDraft.IsBanned);
             if (AssignRoleList.Contains(CustomRoles.LoversBreaker) && Roles.Neutral.LoversBreaker.ShouldRemoveFromAssignment(AssignRoleList.Concat(LaterAddOnList)))
                 AssignRoleList.RemoveAll(role => role == CustomRoles.LoversBreaker);
             if (!PlayerCountComposition.IsOn && AssignMode == AssignAlgorithm.Fixed)
@@ -335,7 +337,7 @@ namespace TownOfHostL.Roles
             {
                 var chance = subRole.GetChance();
                 var count = subRole.GetAssignCount();
-                if (chance == 0 || count == 0) continue;
+                if (chance == 0 || count == 0 || Modules.RoleDraft.IsBanned(subRole)) continue;
                 var target = subRole.IsFirstWriteAddOn() ? LaterAddOnList : AssignRoleList;
                 var rnd = IRandom.Instance;
                 for (var i = 0; i < count; i++) 
@@ -363,7 +365,7 @@ namespace TownOfHostL.Roles
         private static CustomRoleTypes GetAssignRoleType(this CustomRoles role) =>
             role.GetRoleAssignInfo()?.AssignRoleType ?? role.GetCustomRoleTypes();
         private static bool IsAssignable(this CustomRoles role)
-            => role.GetRoleAssignInfo()?.IsInitiallyAssignable ?? true;
+            => (role.GetRoleAssignInfo()?.IsInitiallyAssignable ?? true) && !(Modules.RoleDraft.Banned.Count > 0 && role.GetAssignUnitRolesArray().Append(role).Any(Modules.RoleDraft.IsBanned));
         private static int GetAssignCount(this CustomRoles role)
         {
             int maximumCount = role.GetCount();
@@ -487,6 +489,66 @@ namespace TownOfHostL.Roles
                 }
             }
             return list;
+        }
+
+        public static List<List<CustomRoles>> MakeDraft(int players, int choices, bool fill, List<CustomRoles> reserved)
+        {
+            var kept = Main.RealOptionsData;
+            Main.RealOptionsData = new OptionBackupData(GameOptionsManager.Instance.CurrentGameOptions);
+            int impostors;
+            List<CustomRoles> main;
+            try
+            {
+                SelectAssignRoles();
+                main = AssignRoleList.Where(r => r < CustomRoles.StartAddon).ToList();
+                impostors = ImpostorCountOverride ?? Math.Min(PlayerCountComposition.CountedPlayers - 1, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
+            }
+            finally
+            {
+                Main.RealOptionsData = kept;
+                ImpostorCountOverride = null;
+            }
+
+            var slots = main.Select(r => (type: r.GetAssignRoleType(), role: IsSingle(r) ? r : CustomRoles.NotAssigned)).ToList();
+            foreach (var r in reserved)
+            {
+                int at = slots.FindIndex(s => s.role == r);
+                if (at < 0) at = slots.FindIndex(s => s.type == r.GetAssignRoleType());
+                if (at >= 0) slots.RemoveAt(at);
+            }
+            impostors -= reserved.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
+            for (int n = slots.Count(s => s.type == CustomRoleTypes.Impostor); n < Math.Min(impostors, players); n++) slots.Insert(0, (CustomRoleTypes.Impostor, CustomRoles.NotAssigned));
+            slots = slots.OrderBy(s => s.type == CustomRoleTypes.Impostor ? 0 : 1).Take(players).ToList();
+            int planned = slots.Count;
+            while (slots.Count < players) slots.Add((CustomRoleTypes.Crewmate, CustomRoles.NotAssigned));
+
+            var left = new Dictionary<CustomRoles, int>();
+            foreach (var r in GetCandidateRoleList(1))
+                if (IsSingle(r)) left[r] = left.GetValueOrDefault(r) + 1;
+            foreach (var r in reserved.Concat(slots.Select(s => s.role)))
+                if (left.ContainsKey(r)) left[r]--;
+
+            var notTogether = ActiveRules(OptionNotTogether, NotTogetherRules, false);
+            notTogether.AddRange(RoleRules(RoleWithout));
+            var made = slots.Select(s => s.role == CustomRoles.NotAssigned ? new List<CustomRoles>() : new List<CustomRoles> { s.role }).ToList();
+            var rand = IRandom.Instance;
+            for (int round = 0; round < choices; round++)
+                foreach (int i in Enumerable.Range(0, slots.Count).OrderBy(_ => rand.Next(int.MaxValue)))
+                {
+                    if (made[i].Count > round || i >= planned && !fill) continue;
+                    var others = made.Where((_, k) => k != i).SelectMany(x => x).Concat(reserved).ToList();
+                    var pool = left.Where(kv => kv.Value > 0 && kv.Key.GetAssignRoleType() == slots[i].type && !made[i].Contains(kv.Key) && !Conflicts(kv.Key, others, notTogether)).Select(kv => kv.Key).ToList();
+                    if (pool.Count == 0) continue;
+                    var role = pool[rand.Next(pool.Count)];
+                    left[role]--;
+                    made[i].Add(role);
+                }
+            for (int i = 0; i < made.Count; i++)
+            {
+                if (made[i].Count == 0) made[i].Add(slots[i].type == CustomRoleTypes.Impostor ? CustomRoles.Impostor : CustomRoles.Crewmate);
+                made[i] = made[i].OrderBy(_ => rand.Next(int.MaxValue)).ToList();
+            }
+            return made;
         }
 
         private static bool Conflicts(CustomRoles role, IEnumerable<CustomRoles> present, List<(CustomRoles a, CustomRoles b)> notTogether)
