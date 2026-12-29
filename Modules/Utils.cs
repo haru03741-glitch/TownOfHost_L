@@ -249,14 +249,14 @@ public static partial class Utils
     }
     public static string GetDeathReason(CustomDeathReason status)
     {
-        return GetString("DeathReason." + Enum.GetName(typeof(CustomDeathReason), status));
+        return GetString("DeathReason." + status.Key());
     }
     public static Color GetRoleColor(CustomRoles role) => Addons.TryColor(role, out var c, out _) ? c : TownOfHostL.Core.RoleCatalog.Get(role).Color;
     public static string GetRoleColorCode(CustomRoles role) => Addons.TryColor(role, out _, out var code) ? code : TownOfHostL.Core.RoleCatalog.Get(role).ColorCode;
     public static string GetVitalText(byte playerId, bool RealKillerColor = false)
     {
         var state = PlayerState.GetByPlayerId(playerId);
-        string deathReason = state.IsDead ? GetString("DeathReason." + state.DeathReason) : GetString("Alive");
+        string deathReason = state.IsDead ? GetString("DeathReason." + state.DeathReason.Key()) : GetString("Alive");
         if (RealKillerColor)
         {
             var KillerId = state.GetRealKiller();
@@ -586,7 +586,7 @@ public static partial class Utils
             case CountTypes.None:
             case CountTypes.OutOfGame: return GetString("RoleDictionary.CountNone");
         }
-        var key = c.ToString();
+        var key = c.Key();
         if (!Translator.HasString(key)) return key;
         var col = RoleIds.TryParse(key, out var cr) ? GetRoleColor(cr).ToReadableColor() : color2;
         return GetString(key).Color(col);
@@ -1862,11 +1862,11 @@ public static partial class Utils
         if (sendLog)
         {
             var sb = new StringBuilder(100);
-            foreach (var countTypes in EnumHelper.GetAllValues<CountTypes>())
+            foreach (var countTypes in Factions.All)
             {
                 var playersCount = PlayersCount(countTypes);
                 if (playersCount == 0) continue;
-                sb.Append($"{countTypes}:{AlivePlayersCount(countTypes)}/{playersCount}, ");
+                sb.Append($"{countTypes.Key()}:{AlivePlayersCount(countTypes)}/{playersCount}, ");
             }
             sb.Append($"All:{AllAlivePlayersCount}/{AllPlayersCount}");
             Logger.Info(sb.ToString(), "CountAlivePlayers");

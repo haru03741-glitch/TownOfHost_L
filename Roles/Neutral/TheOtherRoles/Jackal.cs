@@ -58,7 +58,7 @@ namespace TownOfHostL.Roles.Neutral
         {
             if (CustomRoleManager.GetByPlayerId(playerId) is not Jackal) return;
 
-            Logger.Info($"checkPromoted byDead({reason}) Jackal:{playerId}", "Jackal");
+            Logger.Info($"checkPromoted byDead({reason.Key()}) Jackal:{playerId}", "Jackal");
             new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedByDead");
         }
 

@@ -59,7 +59,7 @@ public static class MeetingExtras
     static string TeamName(CustomWinner team)
     {
         try { return Utils.GetRoleColorAndName((CustomRoles)team); }
-        catch { return team.ToString(); }
+        catch { return team.Key(); }
     }
 
     static readonly int[] marks = { 30, 10 };

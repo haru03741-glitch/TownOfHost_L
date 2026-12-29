@@ -223,7 +223,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         logger.Info($"OwnerDead owner: {owner?.name} cat: {cat?.name}");
 
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);
-        logger.Info($"ChangeCountType cat: {cat?.name} countType: => {countType}");
+        logger.Info($"ChangeCountType cat: {cat?.name} countType: => {countType.Key()}");
 
         if (team == TeamType.Crew) return;
 

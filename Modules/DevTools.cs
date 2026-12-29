@@ -231,7 +231,7 @@ public static class DevCommands
                 if (state.SubRoles.Count > 0) sb.Append($"+{string.Join("+", state.SubRoles)}");
                 if (state.IsDead)
                 {
-                    sb.Append($" 死亡:{state.DeathReason}");
+                    sb.Append($" 死亡:{state.DeathReason.Key()}");
                     byte killer = state.GetRealKiller();
                     if (killer != byte.MaxValue) sb.Append($"(by {killer})");
                 }

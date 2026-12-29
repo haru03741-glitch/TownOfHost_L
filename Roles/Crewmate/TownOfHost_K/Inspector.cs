@@ -179,7 +179,7 @@ public sealed class Inspector : PortedRole, ISelfVoter
                         }
                         break;
                     case Infom.DeathReason:
-                        sb.AppendFormat(GetString("Inspector.InfoDeathReason"), TargetPlayerId.ColoredName(), GetString($"DeathReason.{targetstate.DeathReason}"));
+                        sb.AppendFormat(GetString("Inspector.InfoDeathReason"), TargetPlayerId.ColoredName(), GetString($"DeathReason.{targetstate.DeathReason.Key()}"));
                         break;
                     case Infom.DeathTimer:
                         sb.AppendFormat(GetString("Inspector.InfoTimer"), TargetPlayerId.ColoredName(), (int)deadtimer);
@@ -209,7 +209,7 @@ public sealed class Inspector : PortedRole, ISelfVoter
                     case Infom.TargetRoom:
                         if (targetstate.KillRoom is "")
                         {
-                            sb.AppendFormat(GetString("Inspector.InfoDeathReason"), TargetPlayerId.ColoredName(), GetString($"DeathReason.{targetstate.DeathReason}"));
+                            sb.AppendFormat(GetString("Inspector.InfoDeathReason"), TargetPlayerId.ColoredName(), GetString($"DeathReason.{targetstate.DeathReason.Key()}"));
                             break;
                         }
                         sb.AppendFormat(GetString("Inspector.InfoRoom"), TargetPlayerId.ColoredName(), targetstate.KillRoom);

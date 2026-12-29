@@ -442,7 +442,7 @@ public static class ModClientSync
                         WritePlayer(w, id);
                         WriteRoles(w, state, null);
                         w.Write(state.IsDead);
-                        w.WritePacked((int)state.DeathReason);
+                        DeathReasons.Write(w, state.DeathReason);
                         w.Write(state.GetRealKiller());
                         w.Write(progress[id]);
                     }
@@ -683,7 +683,7 @@ public static class ModClientSync
             ReadPlayer(reader, id);
             var state = ReadRolesInto(reader, id);
             state.IsDead = reader.ReadBoolean();
-            state.DeathReason = (CustomDeathReason)reader.ReadPackedInt32();
+            state.DeathReason = DeathReasons.Read(reader);
             byte killer = reader.ReadByte();
             state.RealKiller = killer == byte.MaxValue ? (DateTime.MinValue, byte.MaxValue) : (DateTime.Now, killer);
             endProgress[id] = reader.ReadString();

@@ -67,7 +67,7 @@ public static partial class AntiBlackout
         if (pc == null) return false;
         var customRole = pc.GetCustomRole();
         var countType = PlayerState.GetByPlayerId(pc.PlayerId).CountType;
-        Logger.Info($"RecognizeType {pc?.name}, {countType}, {customRole.Key()}({customRole.GetRoleInfo()?.CountType})", "AntiBlackout");
+        Logger.Info($"RecognizeType {pc?.name}, {countType.Key()}, {customRole.Key()}({(customRole.GetRoleInfo()?.CountType)?.Key()})", "AntiBlackout");
         return type switch
         {
             RecognizeType.Impostor => countType == CountTypes.Impostor && !pc.IsLoneImpostor(),

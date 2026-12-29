@@ -56,7 +56,7 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
 
     private static void SetupOptionItem()
     {
-        var cRolesString = deathReasons.Select(x => x.ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => x.Key()).ToArray();
 
         ExileVoteCount = IntegerOptionItem.Create(RoleInfo, OptionName.AutocratExileVoteCount, new(1, 15, 1), 3, false)
             .SetValueFormat(OptionFormat.Votes);

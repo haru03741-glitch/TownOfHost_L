@@ -156,7 +156,7 @@ public static class ReplayRecorder
         try
         {
             if (state == null || !state.IsDead) return null;
-            var key = state.DeathReason.ToString();
+            var key = state.DeathReason.Key();
             var name = Translator.GetString("DeathReason." + key, SupportedLangs.Japanese);
             if (string.IsNullOrWhiteSpace(name) || name.StartsWith('*')) name = key;
             return name.RemoveHtmlTags();
@@ -288,7 +288,7 @@ public static class ReplayRecorder
                 ["v"] = 2,
                 ["map"] = (int)GameMap.Base,
                 ["mirrored"] = GameMap.IsMirrored,
-                ["winner"] = CustomWinnerHolder.WinnerTeam.ToString(),
+                ["winner"] = CustomWinnerHolder.WinnerTeam.Key(),
                 ["length"] = T,
                 ["players"] = players,
                 ["frameCount"] = frameCount,

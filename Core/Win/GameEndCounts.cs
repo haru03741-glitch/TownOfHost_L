@@ -4,21 +4,16 @@ namespace TownOfHostL.Core.Win;
 
 public sealed class GameEndCounts
 {
-    private static readonly int Length = (int)Max() + 1;
-    private readonly int[] alive = new int[Length];
-
-    private static CountTypes Max()
-    {
-        var max = default(CountTypes);
-        foreach (CountTypes type in Enum.GetValues(typeof(CountTypes)))
-            if (type > max) max = type;
-        return max;
-    }
+    private int[] alive = new int[Factions.Length];
 
     public int this[CountTypes type]
     {
-        get => alive[(int)type];
-        set => alive[(int)type] = value;
+        get => (int)type < alive.Length ? alive[(int)type] : 0;
+        set
+        {
+            if ((int)type >= alive.Length) Array.Resize(ref alive, Factions.Length);
+            alive[(int)type] = value;
+        }
     }
 
     public int CrewSide => this[CountTypes.Crew] + this[CountTypes.Fox];
@@ -34,8 +29,7 @@ public sealed class GameEndCounts
         }
     }
 
-    public static bool IsKillerSide(CountTypes type)
-        => type is not (CountTypes.OutOfGame or CountTypes.None or CountTypes.Crew or CountTypes.Fox or CountTypes.GrimReaper or CountTypes.Monika);
+    public static bool IsKillerSide(CountTypes type) => Factions.IsKillerSide(type);
 
     internal void Clear() => Array.Clear(alive, 0, alive.Length);
 }

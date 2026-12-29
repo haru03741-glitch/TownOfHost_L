@@ -51,7 +51,7 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
 
     static void SetupOptionItem()
     {
-        var cRolesString = deathReasons.Select(x => $"DeathReason.{x}".ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => $"DeathReason.{x.Key()}".ToString()).ToArray();
         OptionKillCoolDown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, OptionBaseCoolTime, 20f, false).SetValueFormat(OptionFormat.Seconds);
         OptionKillDeathreason = StringOptionItem.Create(RoleInfo, OptionName.MadSuicideKillDeathreason, cRolesString, 2, false);
         OptionKillSuicidetargetkiller = BooleanOptionItem.Create(RoleInfo, OptionName.MadSuicideKillSuicidetargetkiller, false, false);

@@ -896,7 +896,7 @@ public static partial class ExtendedPlayerControl
         // (本編の客がまだ追放の締めの頭数の判定をしていないことがあり、先に死が届くと暗転しうる。キルの送り口と同じ)
         if (AntiBlackout.InRevertWindow && player.Data != null && !player.Data.IsDead)
         {
-            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}: 暗転対策の戻しの前なので、死を戻しの後まで待たせます ({reason})", "RpcExileV3");
+            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}: 暗転対策の戻しの前なので、死を戻しの後まで待たせます ({reason.Key()})", "RpcExileV3");
             AntiBlackout.RunAfterRevert(() =>
             {
                 if (player == null || player.Data == null || player.Data.Disconnected || player.Data.IsDead) return;

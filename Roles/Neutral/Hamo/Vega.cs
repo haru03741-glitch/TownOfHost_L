@@ -91,7 +91,7 @@ public sealed class Vega : PortedRole, IKiller, IAdditionalWinner
     private PlayerControl Altair;
 
     public static readonly string TeamColor = "#f0e7a8";
-    public static string TeamText => $"<color={TeamColor}>{GetString(CountTypes.MilkyWay.ToString())}</color>";
+    public static string TeamText => $"<color={TeamColor}>{GetString(CountTypes.MilkyWay.Key())}</color>";
 
     enum OptionName
     {

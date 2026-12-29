@@ -146,7 +146,7 @@ public sealed class Turncoat : PortedRole, IKiller
             if ((CountTypes == TownOfHostL.CountTypes.Jackal || role is CustomRoles.Jackaldoll) && CustomWinnerHolder.WinnerTeam is CustomWinner.Jackal) return;
             if (role.IsImpostorTeam() && CustomWinnerHolder.WinnerTeam is CustomWinner.Impostor) return;
             if ((CustomWinner)role == CustomWinnerHolder.WinnerTeam &&
-            role.Key() == CustomWinnerHolder.WinnerTeam.ToString()) return;
+            role.Key() == CustomWinnerHolder.WinnerTeam.Key()) return;
 
             Win();
             return;

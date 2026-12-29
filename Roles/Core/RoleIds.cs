@@ -73,9 +73,9 @@ public static class RoleIds
     }
 
     // 設定の保存のキー (/ #) と、設定の書き出し (; = &) の区切りに使う文字を入れない
-    private static bool IsWord(string text) => !string.IsNullOrEmpty(text) && text.All(c => c < 128 && (char.IsLetterOrDigit(c) || c is '_' or '.' or '-'));
+    internal static bool IsWord(string text) => !string.IsNullOrEmpty(text) && text.All(c => c < 128 && (char.IsLetterOrDigit(c) || c is '_' or '.' or '-'));
 
-    private static uint HashOf(string text)
+    internal static uint HashOf(string text)
     {
         uint h = 2166136261;
         foreach (var c in text) h = (h ^ c) * 16777619;

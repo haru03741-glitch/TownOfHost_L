@@ -361,7 +361,7 @@ public sealed class BatGirl : PortedRole, ISelfVoter, IUsePhantomButton, IAdditi
             if (role == null) continue;
             if (!role.CanSoloWinNow()) continue;
 
-            Logger.Info($"TryTakeOverSoloWin candidate: {role.Player.GetNameWithRole().RemoveHtmlTags()} winner={CustomWinnerHolder.WinnerTeam}", "BatGirl");
+            Logger.Info($"TryTakeOverSoloWin candidate: {role.Player.GetNameWithRole().RemoveHtmlTags()} winner={CustomWinnerHolder.WinnerTeam.Key()}", "BatGirl");
 
             if (!CustomWinnerHolder.ResetAndSetAndChWinner(CustomWinner.BatGirl, role.Player.PlayerId, true, CustomRoles.BatGirl))
             {
@@ -388,7 +388,7 @@ public sealed class BatGirl : PortedRole, ISelfVoter, IUsePhantomButton, IAdditi
         bool hasSelfWinner = CustomWinnerHolder.WinnerIds.Contains(Player.PlayerId);
         bool hasBatGirlAdditional = CustomWinnerHolder.AdditionalWinnerRoles.Contains(CustomRoles.BatGirl);
         Logger.Info(
-            $"CheckWinner state: {Player.GetNameWithRole().RemoveHtmlTags()} prince={princeId} pDead={princeDiedThisTurn} bgDead={batGirlDiedThisTurn} sat={soloDeathSatisfied} winner={CustomWinnerHolder.WinnerTeam} hasSelfWinner={hasSelfWinner} hasBatGirlAdditional={hasBatGirlAdditional}",
+            $"CheckWinner state: {Player.GetNameWithRole().RemoveHtmlTags()} prince={princeId} pDead={princeDiedThisTurn} bgDead={batGirlDiedThisTurn} sat={soloDeathSatisfied} winner={CustomWinnerHolder.WinnerTeam.Key()} hasSelfWinner={hasSelfWinner} hasBatGirlAdditional={hasBatGirlAdditional}",
             "BatGirl"
         );
         if (!CanSoloWinNow()) return;

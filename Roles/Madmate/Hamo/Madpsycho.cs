@@ -53,7 +53,7 @@ public sealed class MadPsycho : PortedRole
     }
     private static void SetupOptionItems()
     {
-        var cRolesString = deathReasons.Select(x => x.ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => x.Key()).ToArray();
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, false, false);
         OptionDeathReason = StringOptionItem.Create(RoleInfo, OptionName.psychoDeathReason, cRolesString, 1, false);
         OptionTaskTrigger = IntegerOptionItem.Create(RoleInfo, GeneralOption.TaskTrigger, new(0, 99, 1), 1, false).SetValueFormat(OptionFormat.Pieces);

@@ -68,7 +68,7 @@ public static class GameEndRules
             if (info.KillingFaction is not { } faction) continue;
             if (list.Exists(f => f.CountType == faction.CountType))
             {
-                Logger.Error($"{faction.CountType} の陣営が 2 つ宣言されています ({info.RoleName.Key()})", "GameEndRules");
+                Logger.Error($"{faction.CountType.Key()} の陣営が 2 つ宣言されています ({info.RoleName.Key()})", "GameEndRules");
                 continue;
             }
             list.Add(faction);

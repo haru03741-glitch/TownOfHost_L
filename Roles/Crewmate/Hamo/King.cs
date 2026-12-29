@@ -68,7 +68,7 @@ public sealed class King : RoleBase
         OptExileCrewDies = IntegerOptionItem.Create(RoleInfo, OptionName.KingExileCrewDies, new(0, 15, 1), 5, false)
             .SetValueFormat(OptionFormat.Players);
         OptDeathReason = StringOptionItem.Create(RoleInfo, OptionName.KingDeathReason,
-            DeathReasons.Select(r => "DeathReason." + r).ToArray(), 3, false);
+            DeathReasons.Select(r => "DeathReason." + r.Key()).ToArray(), 3, false);
         OptRemoveAddonCount = IntegerOptionItem.Create(RoleInfo, OptionName.KingAddon, new(0, 15, 1), 5, false)
             .SetValueFormat(OptionFormat.Players);
         OptRemoveRoleCount = IntegerOptionItem.Create(RoleInfo, OptionName.KingRole, new(0, 15, 1), 5, false)

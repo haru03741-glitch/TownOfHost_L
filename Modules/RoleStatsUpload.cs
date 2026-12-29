@@ -51,7 +51,7 @@ public static class RoleStatsUpload
                 ["version"] = Main.PluginVersion,
                 ["players"] = players,
                 ["map"] = GameMap.Base.ToString(),
-                ["winner"] = CustomWinnerHolder.WinnerTeam.ToString(),
+                ["winner"] = CustomWinnerHolder.WinnerTeam.Key(),
             });
             string replayBody = null;
             if (replay != null)

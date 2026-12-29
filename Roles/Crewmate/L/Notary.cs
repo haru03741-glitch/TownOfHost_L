@@ -106,7 +106,7 @@ public sealed class Notary : RoleBase
 
     private static void Announce(PlayerControl who, bool direct)
     {
-        Logger.Info($"{who.GetNameWithRole()} の勝ち ({CustomWinnerHolder.WinnerTeam}) を公証で無効にした", nameof(Notary));
+        Logger.Info($"{who.GetNameWithRole()} の勝ち ({CustomWinnerHolder.WinnerTeam.Key()}) を公証で無効にした", nameof(Notary));
         if (!announced.Add(who.PlayerId)) return;
         var text = string.Format(GetString("NotaryCanceled"), who.ColoredName());
         Utils.AddGameLog("Notary", text);

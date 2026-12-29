@@ -118,7 +118,7 @@ public partial class PlayerState
         {
             var host = PlayerControl.LocalPlayer;
             if (host != null && host.PlayerId == PlayerId) CompleteHostTasksOnDeath(host);
-            if (!wasDead) Logger.Info($"{PlayerId}: {DeathReason} by {(RealKiller.Item1 != DateTime.MinValue ? RealKiller.Item2 : "-")}", "SetDead");
+            if (!wasDead) Logger.Info($"{PlayerId}: {DeathReason.Key()} by {(RealKiller.Item1 != DateTime.MinValue ? RealKiller.Item2 : "-")}", "SetDead");
             if (!wasDead) CustomRoleManager.NotifyPlayerDead(PlayerId, DeathReason);
             if (!wasDead) TownOfHostL.Modules.DeathBurst.OnDead(PlayerId);
             if (!wasDead) TownOfHostL.Modules.Net.SoloExile.OnHeadcountChanged();
