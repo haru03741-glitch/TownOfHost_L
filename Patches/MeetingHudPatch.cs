@@ -73,7 +73,10 @@ public static partial class MeetingHudPatch
             }
             if (voter.GetRoleClass() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
             {
+                byte pressed = suspectPlayerId;
+                var counted = MeetingVoteManager.Instance?.AllVotes.TryGetValue(voter.PlayerId, out var before) == true && before.HasVoted ? before.VotedFor : (byte?)null;
                 MeetingVoteManager.Instance?.SetVote(srcPlayerId, suspectPlayerId, isoverride: false);
+                if (counted == pressed || (counted == null && pressed == MeetingVoteManager.Skip)) return true;
                 __instance.RpcClearVote(voter.PlayerId);
                 Utils.SendMessage(Translator.GetString("SelfVoterCancelMessage"), voter.PlayerId);
                 return true;

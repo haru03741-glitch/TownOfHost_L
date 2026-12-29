@@ -7648,7 +7648,11 @@
     "You can't vote skip.",
     "Vote for player."
   ],
-  "SelfVoterCancelMessage": "Voting has been accepted. Only role abilities can be used.",
+  "SelfVoterCancelMessage": [
+    "Your first vote has been counted. You don't need to do anything else.",
+    "The vote mark is removed so you can still use your ability.",
+    "If you won't use it, vote for the same target again to lock your vote."
+  ],
   "StatisticsError.Null": "Statistics are obtained by playing the game online.",
   "StatisticsError.forceend": "No statistics are available due to the closed village",
   "StatisticsError.Debug": "No statistics are shown due to debug mode",
@@ -12950,6 +12954,10 @@
   "BlackoutAutoRescue": "Bring back players stuck on a black screen",
   "BlackoutAutoRescueInfoLong": "If nothing arrives from a player for a while after the intro or a meeting, their screen may be black, so the host resets it automatically (same as /bo). Someone who was just away sees the \"no one was ejected\" scene once.",
   "Incident.BlackoutWatch": "Nothing arrived from {0}, so their screen was reset (try {1})",
+  "BlackoutWatch.InMeeting": [
+    "No sign of movement yet from: {0}",
+    "Their screen may still be black. It comes back when this meeting ends, so you do not need to end the match. If it does not, it will be reset again automatically."
+  ],
   "BlackoutWatch.Still": "{0}'s screen was reset twice but nothing arrives yet (they may be away). If it is still black, /end finishes the match and always brings them back to the lobby.",
   "RemoteSettings.Granted": "You are a moderator here, so you can change this room's settings. Open them from the edit button in the room info.",
   "RoleSetting.OtherMode": "That role isn't available with the current game mode and packs.",

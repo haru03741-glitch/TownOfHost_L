@@ -11,7 +11,7 @@ namespace TownOfHostL.Modules.Net;
 public static class BlackoutWatch
 {
     private const string Tag = nameof(BlackoutWatch);
-    private const float Quiet = 20f, FirstQuiet = 45f;
+    private const float Quiet = 20f, FirstQuiet = 25f;
     private const float AfterRescue = 24f;
     private const float SeatSeconds = 6f;
     private const float StepSeconds = 0.4f;
@@ -31,6 +31,9 @@ public static class BlackoutWatch
     private const float KillGrace = 1.5f, VanillaKillTimer = 10f, EarlyMargin = 3f;
     private static readonly HashSet<byte> brokenIntro = new();
     private static float introEndAt = -1f;
+    private static readonly HashSet<byte> unsure = new();
+    private static bool noted;
+    private static readonly string[] BlackWords = { "暗転", "真っ暗", "まっくら", "真っ黒", "black screen", "blackscreen" };
 
     public static bool IntroSettled => GameStates.IsFreePlay || introEndAt >= 0f && Time.realtimeSinceStartup >= introEndAt + KillGrace;
 
@@ -44,6 +47,8 @@ public static class BlackoutWatch
         open = false;
         brokenIntro.Clear();
         introEndAt = -1f;
+        unsure.Clear();
+        noted = false;
     }
 
     public static void Begin()
@@ -57,15 +62,21 @@ public static class BlackoutWatch
         {
             if (!pc || pc.AmOwner || pc.Data == null || pc.Data.Disconnected || pc.GetClientId() < 0 || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
             // 同じ版の TOHL の人は暗転しない (DontBlackoutPatch)
-            if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId)) continue;
+            if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId) && !unsure.Contains(pc.PlayerId)) continue;
             waiting[pc.PlayerId] = new Seat { At = now + (before == null ? FirstQuiet : Quiet), MoveFrom = now + SeatSeconds };
         }
         foreach (var id in brokenIntro) Hurry(id);
+        unsure.Clear();
         if (waiting.Count > 0) Logger.Info($"見張る人: {string.Join(", ", waiting.Keys)}", Tag);
     }
 
     public static void End()
     {
+        if (open)
+        {
+            unsure.UnionWith(waiting.Keys);
+            noted = false;
+        }
         waiting.Clear();
         if (!open) return;
         open = false;
@@ -110,15 +121,43 @@ public static class BlackoutWatch
             if (introEndAt >= 0f) Hurry(pc.PlayerId);
             return;
         }
-        if ((RpcCalls)callId is RpcCalls.SendChat or RpcCalls.SendQuickChat or RpcCalls.CompleteTask or RpcCalls.ReportDeadBody or RpcCalls.CheckMurder
+        // 黒い画面のままでもチャットは打てるので、生きている人のチャットは動いている印にしない
+        if ((RpcCalls)callId is RpcCalls.SendChat or RpcCalls.SendQuickChat)
+        {
+            if (!pc) return;
+            active.Add(pc.PlayerId);
+            if (!pc.IsAlive()) Note(pc, ((RpcCalls)callId).ToString());
+            return;
+        }
+        if ((RpcCalls)callId is RpcCalls.CompleteTask or RpcCalls.ReportDeadBody or RpcCalls.CheckMurder
             or RpcCalls.CheckShapeshift or RpcCalls.CheckProtect or RpcCalls.CheckVanish or RpcCalls.CheckAppear or RpcCalls.CastVote)
             Note(pc, ((RpcCalls)callId).ToString());
+    }
+
+    public static void OnChat(PlayerControl pc, string text)
+    {
+        if (!pc || !AmongUsClient.Instance.AmHost || !(Options.BlackoutAutoRescue?.GetBool() ?? true)) return;
+        if (!BlackWords.Any(w => text.Contains(w, System.StringComparison.OrdinalIgnoreCase))) return;
+        if (waiting.TryGetValue(pc.PlayerId, out var seat))
+        {
+            if (seat.Tries > 0) return;
+            float now = Time.realtimeSinceStartup;
+            seat.At = Mathf.Min(seat.At, now + (IntroRolePage.AnyPlanned ? 6f : 0.5f));
+            Logger.Info($"{pc.PlayerId} が暗転を訴えたので、早く画面を戻す", Tag);
+            return;
+        }
+        if (noted || !GameStates.IsMeeting) return;
+        var names = unsure.Select(id => Utils.GetPlayerById(id)).Where(p => p && p.Data != null && !p.Data.Disconnected).Select(p => p.GetPlainName()).ToList();
+        if (names.Count == 0) return;
+        noted = true;
+        HostNote.Post(string.Format(Translator.GetString("BlackoutWatch.InMeeting"), string.Join("・", names)));
     }
 
     private static void Note(PlayerControl pc, string why)
     {
         if (!pc) return;
         active.Add(pc.PlayerId);
+        unsure.Remove(pc.PlayerId);
         if (waiting.Count > 0 && waiting.Remove(pc.PlayerId)) Logger.Info($"{pc.PlayerId} は動いている ({why})", Tag);
     }
 

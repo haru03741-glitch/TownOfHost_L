@@ -365,6 +365,7 @@ public static class NetTrace
     internal static void OnChat(PlayerControl player, string text)
     {
         if (GameSession.Current == null || string.IsNullOrEmpty(text) || text[0] == '/') return;
+        BlackoutWatch.OnChat(player, text);
         float now = Time.realtimeSinceStartup;
         if (now - complainedAt < 30f) return;
         foreach (var word in Complaints)
