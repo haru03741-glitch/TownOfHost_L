@@ -53,6 +53,7 @@ public sealed class EvilMaker : PortedRole, IImpostor, IUsePhantomButton
 
         var target = Player.GetKillTarget(true);
         if (target == null) return;
+        if (Player.Is(CustomRoles.JackalWolf) && Neutral.Jackal.RefusesMate(Neutral.JackalWolf.OptionNoOthersMate, target)) return;
         if ((target.GetCustomRole() is CustomRoles.SKMadmate or CustomRoles.MadProxy or CustomRoles.King or CustomRoles.Merlin or CustomRoles.AlienHijack || target.IsTeammate(Player)) && !SuddenDeath.Active) return;
 
         Used = true;

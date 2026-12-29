@@ -747,7 +747,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
             return;
         }
         var targetrole = target.GetCustomRole();
-        if (target == null || (targetrole is CustomRoles.King or CustomRoles.Jackal or CustomRoles.JackalAlien or CustomRoles.Jackaldoll or CustomRoles.JackalMafia or CustomRoles.Merlin or CustomRoles.Romeo or CustomRoles.Juliet or CustomRoles.JackalWolf or CustomRoles.AlienHijack or CustomRoles.JackalHadouHo or CustomRoles.Tama or CustomRoles.Autocrat) || ((targetrole.IsImpostor() || targetrole is CustomRoles.Egoist) && !OptionImpostorCanSidekick.GetBool()))
+        if (target == null || Jackal.RefusesMate(OptionNoOthersMate, target) || (targetrole is CustomRoles.King or CustomRoles.Jackal or CustomRoles.JackalAlien or CustomRoles.JackalMafia or CustomRoles.Merlin or CustomRoles.Romeo or CustomRoles.Juliet or CustomRoles.JackalWolf or CustomRoles.AlienHijack or CustomRoles.JackalHadouHo or CustomRoles.Autocrat) || ((targetrole.IsImpostor() || targetrole is CustomRoles.Egoist) && !OptionImpostorCanSidekick.GetBool()))
         {
             ResetCooldown = false;
             return;
@@ -1103,6 +1103,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
     public static OptionItem OptionSidekickCanSeeOldImpostorTeammates;
     public static OptionItem OptionImpostorCanSeeNameColor;
     public static OptionItem OptionCanMakeSidekick;
+    static OptionItem OptionNoOthersMate;
     public static OptionItem OptionSidekickPromotion;
     static OptionItem OptionHasImpostorVision;
     bool CanSideKick;
@@ -1139,6 +1140,7 @@ public sealed class JackalAlien : PortedRole, IMeetingTimeAlterable, ILNKiller, 
 
         ObjectOptionitem.Create(RoleInfo, "SideKickOption", true, null);
         OptionCanMakeSidekick = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanCreateSideKick, true, false);
+        OptionNoOthersMate = Jackal.CreateNoOthersMate(RoleInfo, OptionCanMakeSidekick);
         OptionImpostorCanSidekick = BooleanOptionItem.Create(RoleInfo, JackalMafia.JackalOption.JackalImpostorCanSidekick, false, false, OptionCanMakeSidekick);
         OptionSidekickCanSeeOldImpostorTeammates = BooleanOptionItem.Create(RoleInfo, JackalMafia.JackalOption.JackalbeforeImpCanSeeImp, false, false, OptionImpostorCanSidekick);
         OptionImpostorCanSeeNameColor = BooleanOptionItem.Create(RoleInfo, JackalMafia.JackalOption.Jackaldollimpgaimpnimieru, false, false, OptionImpostorCanSidekick);

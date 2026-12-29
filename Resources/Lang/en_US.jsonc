@@ -1823,6 +1823,11 @@
   "DarkHideCanCountNeutralKiller": "Can count Neutral killer",
   "JackalCanSeeNameMushroomMixup": "Can See Name in MushroomMixup",
   "JackalCanCreateSidekick": "Can Create Sidekick",
+  "JackalNoOthersMate": "Cannot Take Another Jackal's Partner",
+  "JackalNoOthersMateInfoLong": [
+    "When ON, this role cannot turn a player who is already a Sidekick, Tama or Jackaldoll into its own partner.",
+    "The attempt does not use up a recruit. When OFF, partners of other Jackals can be taken."
+  ],
   "JClientImpostorVision": "Client Impostor Vision",
   "JClientAfterJackalDeadMode.None": "None",
   "JClientAfterJackalDeadMode.Following": "Following",

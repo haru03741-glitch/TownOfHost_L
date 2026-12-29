@@ -68,11 +68,16 @@ namespace TownOfHostL.Roles.Neutral
         public static OptionItem OptionHasImpostorVision;
         public static OptionItem OptionCanSeeNameMushroomMixup;
         public static OptionItem OptionCanCreateSidekick;
+        public static OptionItem OptionNoOthersMate;
         enum OptionName
         {
             JackalCanSeeNameMushroomMixup,
             JackalCanCreateSidekick,
         }
+        public static OptionItem CreateNoOthersMate(SimpleRoleInfo info, OptionItem parent = null)
+            => BooleanOptionItem.Create(info, "JackalNoOthersMate", true, false, parent);
+        public static bool RefusesMate(OptionItem option, PlayerControl target)
+            => option?.GetBool() == true && target != null && target.GetCustomRole() is CustomRoles.JSidekick or CustomRoles.Tama or CustomRoles.Jackaldoll;
         public static float KillCooldown;
         public static bool CanVent;
         public static bool CanUseSabotage;
@@ -97,6 +102,7 @@ namespace TownOfHostL.Roles.Neutral
             OptionHasImpostorVision = BooleanOptionItem.Create(RoleInfo, GeneralOption.ImpostorVision, true, false);
             OptionCanSeeNameMushroomMixup = BooleanOptionItem.Create(RoleInfo, OptionName.JackalCanSeeNameMushroomMixup, true, false);
             OptionCanCreateSidekick = BooleanOptionItem.Create(RoleInfo, OptionName.JackalCanCreateSidekick, true, false);
+            OptionNoOthersMate = CreateNoOthersMate(RoleInfo, OptionCanCreateSidekick);
             HamoJackal.SetupOptionItem();
             Options.SetUpAddOnOptions(RoleInfo.RoleName, RoleInfo.Tab);
         }
@@ -139,6 +145,13 @@ namespace TownOfHostL.Roles.Neutral
             sidekickTarget.Remove(sidekick.PlayerId);
             if (IsGone || Player == null || !jackal.Is(CustomRoles.Jackal)) return;
             if (!jackal.IsAlive() || !sidekick.IsAlive()) return;
+            if (RefusesMate(OptionNoOthersMate, sidekick))
+            {
+                Logger.Info($"{sidekick.name} ({sidekick.GetCustomRole()}) はほかのジャッカルの仲間なので作らない", "Jackal");
+                jackal.RpcProtectedMurderPlayer(sidekick);
+                jackal.SetKillCooldown();
+                return;
+            }
             if (Roles.Crewmate.Walkure.TryRejectRoleChange(jackal, sidekick, Roles.Crewmate.Walkure.RoleChangeSource.Jackal)) return;
             jackal.RpcProtectedMurderPlayer(sidekick);
             jackal.SetKillCooldown();

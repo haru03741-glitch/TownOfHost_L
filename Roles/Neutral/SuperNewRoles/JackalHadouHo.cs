@@ -241,6 +241,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
     static bool HasImpostorVision;
 
     static OptionItem OptionCanMakeSidekick;
+    static OptionItem OptionNoOthersMate;
 
     static OptionItem OptionSidekickCooldown;
 
@@ -351,6 +352,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
         OptionHasImpostorVision = BooleanOptionItem.Create(RoleInfo, GeneralOption.ImpostorVision, true, false);
 
         OptionCanMakeSidekick = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanCreateSideKick, true, false);
+        OptionNoOthersMate = Jackal.CreateNoOthersMate(RoleInfo, OptionCanMakeSidekick);
 
         OptionSidekickCooldown = FloatOptionItem.Create(RoleInfo, OptionName.JackalHadouHoSidekickCooldown, new(0f, 180f, 0.5f), 30f, false, OptionCanMakeSidekick)
 
@@ -617,9 +619,9 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
                 var targetRole = target.GetCustomRole();
 
-                if (targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+                if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
 
-                    or CustomRoles.Jackaldoll or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
+                    or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
 
                     or CustomRoles.Merlin)
 
@@ -1463,8 +1465,8 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
     private bool DoSideKick(PlayerControl target)
     {
         var targetRole = target.GetCustomRole();
-        if (targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
-            or CustomRoles.Jackaldoll or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
+        if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+            or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
             or CustomRoles.Merlin)
         {
             Utils.SendMessage($"<color=#00b4eb>{TownOfHostL.Translator.GetString("JackalHadouHoSkRoleInvalid")}</color>", Player.PlayerId);

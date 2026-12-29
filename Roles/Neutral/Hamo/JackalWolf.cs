@@ -73,6 +73,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
     }
 
     static OptionItem OptionCanVent;
+    public static OptionItem OptionNoOthersMate;
 
     static OptionItem OptionCanUseSabotage;
 
@@ -184,6 +185,8 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
 
 
+        OptionNoOthersMate = Jackal.CreateNoOthersMate(RoleInfo);
+        OptionNoOthersMate.SetEnabled(() => HaveRoleCandidates().Contains(CustomRoles.EvilMaker));
         OptionCanVent = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanVent, true, false);
 
         OptionCanUseSabotage = BooleanOptionItem.Create(RoleInfo, GeneralOption.CanUseSabotage, false, false);

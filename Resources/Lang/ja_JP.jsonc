@@ -1818,6 +1818,11 @@
   "DarkHideCanCountNeutralKiller": "キルできる第三陣営もカウントする",
   "JackalCanSeeNameMushroomMixup": "キノコカオス中に名前が見える",
   "JackalCanCreateSidekick": "サイドキックを作れる",
+  "JackalNoOthersMate": "ほかのジャッカルの仲間を取れない",
+  "JackalNoOthersMateInfoLong": [
+    "ON にすると、もうジャッカルの仲間になっているサイドキック・弾・ジャッカルドールを、この役職が自分の仲間に作り替えられません。",
+    "仲間を作れる回数は減りません。OFF だと、ほかのジャッカルの仲間も取れます。"
+  ],
   "JClientImpostorVision": "クライアントがインポスター視界を持つ",
   "JClientAfterJackalDeadMode.None": "なし",
   "JClientAfterJackalDeadMode.Following": "後追い",
