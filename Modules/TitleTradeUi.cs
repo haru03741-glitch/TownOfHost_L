@@ -164,7 +164,7 @@ public static partial class TitleSystem
             }
         }
 
-        static void ForgetHover(Transform under)
+        internal static void ForgetHover(Transform under)
         {
             if (!PassiveButtonManager.InstanceExists) return;
             var pm = PassiveButtonManager.Instance;
@@ -427,7 +427,7 @@ public static partial class TitleSystem
             UiCancel(Say);
         }
 
-        static void Hit(Transform parent, Vector2 c, Vector2 size, Action click, float z, Action<bool> hover = null, List<int> owner = null)
+        internal static void Hit(Transform parent, Vector2 c, Vector2 size, Action click, float z, Action<bool> hover = null, List<int> owner = null)
         {
             var ctx = new SettingsUI.BuildCtx(owner ?? slots, parent.gameObject.layer);
             var h = new SettingsUI.HitArea(size, click)
@@ -438,7 +438,7 @@ public static partial class TitleSystem
             h.Build(parent, ctx, size.x, out _).transform.localPosition = new Vector3(c.x, c.y, z);
         }
 
-        static void Button(Vector2 c, Vector2 size, string label, bool primary, Action click, TextAlignmentOptions align = TextAlignmentOptions.Center, Transform parent = null, List<int> owner = null)
+        internal static void Button(Vector2 c, Vector2 size, string label, bool primary, Action click, TextAlignmentOptions align = TextAlignmentOptions.Center, Transform parent = null, List<int> owner = null)
         {
             parent ??= content;
             var go = Print.Node("Button", parent).transform;
@@ -497,19 +497,26 @@ public static partial class TitleSystem
         }
 
         static float placedAspect;
+        static bool tabAuction;
+        static long tabUnread;
         static void UpdateTab()
         {
             var hud = HudManager.Instance;
             var cam = Camera.main;
             if (!hud || !cam) { HideTab(); return; }
-            bool want = !open && !Fx.Playing && !(hud.Chat && hud.Chat.IsOpenOrOpening);
+            bool want = !open && !AuctionUi.OpenRoot && !Fx.Playing && !(hud.Chat && hud.Chat.IsOpenOrOpening);
             if (!want) { if (tab && tab.activeSelf) tab.SetActive(false); return; }
             float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
+            if (tab && (tabAuction != AuctionUi.Supported || tabUnread != AuctionUi.Unread)) HideTab();
             if (!tab)
             {
                 tab = Print.Node("TohlTitleTradeTab", hud.transform);
                 tab.AddComponent<UnityEngine.Rendering.SortingGroup>().sortingOrder = 300;
                 Button(Vector2.zero, new Vector2(2.0f, 0.42f), GetString("Title.UiTab"), false, () => Open(), TextAlignmentOptions.Center, tab.transform, tabSlots);
+                tabAuction = AuctionUi.Supported;
+                tabUnread = AuctionUi.Unread;
+                if (tabAuction)
+                    Button(new Vector2(0f, 0.5f), new Vector2(2.0f, 0.42f), GetString("Title.AuTitle") + (tabUnread > 0 ? $" ({tabUnread})" : ""), tabUnread > 0, () => AuctionUi.Open(), TextAlignmentOptions.Center, tab.transform, tabSlots);
                 placedAspect = 0f;
             }
             if (!tab.activeSelf) tab.SetActive(true);
@@ -565,7 +572,7 @@ public static partial class TitleSystem
         {
             taken.Clear();
             takenAt.Clear();
-            var ui = TradeUi.OpenRoot;
+            var ui = UiRoot;
             if (!ui) return;
             var list = __instance.Buttons;
             for (int i = list.Count - 1; i >= 0; i--)
@@ -594,7 +601,7 @@ public static partial class TitleSystem
     [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
     static class TradeUiMovePatch
     {
-        public static bool Prefix() => !TradeUi.OpenRoot;
+        public static bool Prefix() => !UiRoot;
     }
 
     [HarmonyPatch(typeof(HudManager), nameof(HudManager.Update))]
@@ -605,6 +612,8 @@ public static partial class TitleSystem
         {
             try { TradeUi.Update(); }
             catch (Exception e) { Logger.Exception(e, Tag); TradeUi.Close(); }
+            try { AuctionUi.Update(); }
+            catch (Exception e) { Logger.Exception(e, Tag); AuctionUi.Close(); }
             try { Fx.Update(); }
             catch (Exception e) { Logger.Exception(e, Tag); Fx.Stop(); }
         }

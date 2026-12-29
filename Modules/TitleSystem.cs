@@ -448,6 +448,12 @@ public static partial class TitleSystem
                 return;
             }
 
+            if (head.Length > 0 && IsAuctionWord(head[0]))
+            {
+                await AuctionCommand(head.Length > 1 ? head[1].Trim() : "", fc, hostFc, key, hostFc == null && self != null && self.AmOwner, reply).ConfigureAwait(false);
+                return;
+            }
+
             var mine = await FetchMine(fc).ConfigureAwait(false);
             if (mine == null) { reply(GetString("Title.ServerError")); return; }
             var owned = mine.Titles;
