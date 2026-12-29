@@ -331,7 +331,7 @@ public sealed class AntiTeleporterAddOn : HamoAddOn
             }
         return at;
     }
-    private static bool IsFree(Vector2 p) => Physics2D.OverlapCircle(p, 0.18f, Constants.ShipAndAllObjectsMask) == null;
+    private static bool IsFree(Vector2 p) => !Platform.Physics2DCompat.AnyInCircle(p, 0.18f, Constants.ShipAndAllObjectsMask);
 }
 
 public sealed class ConnectingAddOn : HamoAddOn

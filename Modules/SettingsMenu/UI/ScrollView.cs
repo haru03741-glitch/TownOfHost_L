@@ -239,6 +239,7 @@ internal sealed class ScrollView : Widget
     {
         var s = Scroller;
         if (!s || Inner == null || !Inner.Alive) return;
+        StopCreep(s);
         float now = Time.unscaledTime;
         bool rebuilt = UiScreen.Version != _seenVersion || _renderers == null;
         float y = s.Inner.localPosition.y;
@@ -267,6 +268,17 @@ internal sealed class ScrollView : Widget
             }
             Platform.RendererCompat.SetHidden(r, hide);
         }
+    }
+
+    /// <summary>
+    /// 指を離した後の動きを最後に止める。本編の Scroller は速さを 1 秒に 10 ずつ削るが、残りが 1 フレーム分より小さいと削らないので、
+    /// 遅い動きのまま流れ続ける (フレーム数の少ないスマホほど速く流れる)
+    /// </summary>
+    private static void StopCreep(Scroller s)
+    {
+        if (s.active) return;
+        float left = s.velocity.sqrMagnitude, step = 10f * Time.deltaTime;
+        if (left > 0f && left <= step * step) s.velocity = Vector2.zero;
     }
 
     public void ScrollTo(float y)
