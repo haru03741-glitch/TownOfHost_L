@@ -330,7 +330,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter
     private static bool IsChangeRoleCandidate(CustomRoles role, CustomRoles beforeRole)
     {
         if (role is CustomRoles.NotAssigned) return false;
-        if (role >= CustomRoles.NotAssigned) return false;
+        if (role.IsAttribute()) return false;
         if (role == beforeRole) return false;
         if (!RoleSet.Has(role)) return false;
         if (ForbiddenChangeRoles.Contains(role)) return false;

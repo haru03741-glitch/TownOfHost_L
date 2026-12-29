@@ -201,7 +201,7 @@ public sealed class Amnesiac : PortedRole, IImpostor
     {
         var pc = Player;
         var addons = OptRealizedAddons?.GetNowRoleValue()?.ToArray() ?? new CustomRoles[0];
-        var roles = OptRealizedRole?.GetNowRoleValue()?.Where(r => r is not CustomRoles.Amnesiac && r < CustomRoles.NotAssigned).ToArray() ?? new CustomRoles[0];
+        var roles = OptRealizedRole?.GetNowRoleValue()?.Where(r => r is not CustomRoles.Amnesiac && !r.IsAttribute()).ToArray() ?? new CustomRoles[0];
         if (addons.Length == 0 && roles.Length == 0) return;
         var role = roles.Length == 0 ? CustomRoles.NotAssigned : roles[IRandom.Instance.Next(roles.Length)];
         _ = new LateTask(() =>
