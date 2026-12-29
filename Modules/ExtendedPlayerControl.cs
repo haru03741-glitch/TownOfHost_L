@@ -692,8 +692,8 @@ public static partial class ExtendedPlayerControl
                 return true;
             }
             // 暗転対策で客の画面に足した見えない人数は、会議の前に消す。客の追放の演出の締めより前に消すと暗転する
-            if (Modules.Net.HeadcountFiller.FlushForMeeting()) hold = true;
             if (Modules.Net.ScreenRescue.InCutscene && noCheckMeetingSettleWaits < 8) hold = true;
+            else if (Modules.Net.HeadcountFiller.FlushForMeeting()) hold = true;
             if (hold)
             {
                 noCheckMeetingSettleWaits++;

@@ -133,7 +133,7 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
         return targets.All(t => Utils.GetPlayerById(t)?.IsAlive() != true);
     }
     bool CanPick(PlayerControl pc, int slot)
-        => pc != null && pc != Player && pc.IsAlive() && !cantRoles.Contains(pc.GetCustomRole())
+        => pc != null && pc != Player && pc.IsAlive() && !pc.GetCustomRole().IsSpectator() && !cantRoles.Contains(pc.GetCustomRole())
         && !targets.Where((t, i) => i != slot).Contains(pc.PlayerId);
 
     void ChooseTargets()

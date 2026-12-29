@@ -16,6 +16,8 @@ public static class BlackoutWatch
     private const float SeatSeconds = 6f;
     private const float StepSeconds = 0.4f;
     private const int StepsNeeded = 3;
+    private const float CrowdAfter = 11f, CrowdGap = 0.4f;
+    internal static int CrowdMin = 3;
 
     private sealed class Seat
     {
@@ -33,6 +35,8 @@ public static class BlackoutWatch
     private static float introEndAt = -1f;
     private static readonly HashSet<byte> unsure = new();
     private static bool noted;
+    private static int crowd;
+    private static float crowdAt;
     private static readonly string[] BlackWords = { "暗転", "真っ暗", "まっくら", "真っ黒", "black screen", "blackscreen" };
 
     public static bool IntroSettled => GameStates.IsFreePlay || introEndAt >= 0f && Time.realtimeSinceStartup >= introEndAt + KillGrace;
@@ -49,6 +53,7 @@ public static class BlackoutWatch
         introEndAt = -1f;
         unsure.Clear();
         noted = false;
+        crowd = 0;
     }
 
     public static void Begin()
@@ -65,6 +70,9 @@ public static class BlackoutWatch
             if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId) && !unsure.Contains(pc.PlayerId)) continue;
             waiting[pc.PlayerId] = new Seat { At = now + (before == null ? FirstQuiet : Quiet), MoveFrom = now + SeatSeconds };
         }
+        // AirShip は湧く場所を選ぶ時間が人ごとに違うので、まとめて止まっているかは見ない
+        crowd = before == null && !GameMap.IsAirship ? waiting.Count : 0;
+        crowdAt = now + CrowdAfter;
         foreach (var id in brokenIntro) Hurry(id);
         unsure.Clear();
         if (waiting.Count > 0) Logger.Info($"見張る人: {string.Join(", ", waiting.Keys)}", Tag);
@@ -183,12 +191,31 @@ public static class BlackoutWatch
         }
     }
 
+    // 普通の試合は、イントロの後 7～11 秒で全員が歩き出す。ほとんどの人が止まったままなら、1 人ずつの長い待ちを飛ばして助ける
+    private static void CheckCrowd(float now)
+    {
+        if (crowd == 0) return;
+        if (IntroRolePage.AnyPlanned)
+        {
+            crowdAt = Mathf.Max(crowdAt, now + SeatSeconds);
+            return;
+        }
+        if (now < crowdAt) return;
+        int total = crowd;
+        crowd = 0;
+        var still = waiting.Where(kv => kv.Value.Tries == 0 && Utils.GetPlayerById(kv.Key) is { } pc && pc.Data != null && !pc.Data.Disconnected && pc.IsAlive()).ToArray();
+        if (still.Length < CrowdMin || still.Length * 4 < total * 3) return;
+        Logger.Warn($"イントロの後、{total} 人のうち {still.Length} 人が止まったままなので、まとめて早く助ける", Tag);
+        for (int i = 0; i < still.Length; i++) still[i].Value.At = Mathf.Min(still[i].Value.At, now + i * CrowdGap);
+    }
+
     private static void Update()
     {
         if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !GameStates.IsInTask) return;
         CountSteps();
         if (waiting.Count == 0) return;
         float now = Time.realtimeSinceStartup;
+        CheckCrowd(now);
         if (!waiting.Values.Any(s => now >= s.At)) return;
         if (MeetingHud.Instance || ExileController.Instance || MeetingStates.MeetingCalled || AntiBlackout.IsCached || AntiBlackout.IsRevertPending) return;
         foreach (var (id, seat) in waiting.Where(kv => now >= kv.Value.At).ToArray())

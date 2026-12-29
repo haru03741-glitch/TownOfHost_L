@@ -93,7 +93,7 @@ public static class Revive
         bool selecting = !ignoreSelecting && ReportDeadBodyPatch.ForceReport && SpawnSelecting(Time.realtimeSinceStartup);
         bool rescue = Net.ScreenRescue.InCutscene;
         // 暗転対策で客の画面に足した見えない人数は、会議の前に消す。客の追放の演出の締めより前に消すと暗転する
-        if (!window && Net.HeadcountFiller.FlushForMeeting()) BeginSettling();
+        if (!window && !rescue && Net.HeadcountFiller.FlushForMeeting()) BeginSettling();
         if (!IsSettling && !window && !selecting && !rescue) return false;
         bool force = ReportDeadBodyPatch.ForceReport;
         ReportDeadBodyPatch.ForceReport = false;

@@ -318,7 +318,7 @@ namespace TownOfHostL
                         catch { }
                     }, 3f, "DisplayLastRoles");
                 }
-                if (Main.clientIdList.Contains(client.Id))
+                if (Main.clientIdList?.Contains(client.Id) == true)
                 {
                     _ = new LateTask(() =>
                     {

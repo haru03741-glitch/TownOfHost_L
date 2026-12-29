@@ -308,6 +308,7 @@ public static partial class MeetingHudPatch
             {
                 TemplateManager.SendTemplate("OnMeeting", noErr: true);
             }
+            Modules.MeetingRoleList.OnMeetingStart();
             CoLog.OnMeetingStart();
 
             if (AmongUsClient.Instance.AmHost)

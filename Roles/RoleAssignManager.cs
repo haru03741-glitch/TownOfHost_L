@@ -379,7 +379,7 @@ namespace TownOfHostL.Roles
                 };
             return maximumCount / assignUnitCount;
         }
-        private static CustomRoles[] GetAssignUnitRolesArray(this CustomRoles role)
+        internal static CustomRoles[] GetAssignUnitRolesArray(this CustomRoles role)
             => role.GetRoleAssignInfo()?.AssignUnitRolesGetter?.Invoke() ??
             role.GetRoleAssignInfo()?.AssignUnitRoles ??
             role switch

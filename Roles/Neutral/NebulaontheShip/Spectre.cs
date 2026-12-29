@@ -536,8 +536,7 @@ public static class SpectreDishes
     static readonly float[] InitialRespawnCoeff = [1.0f, 0.6f, 0.2f, 0.5f, 0.8f, 0.3f, 0.7f, 0.4f, 0.9f, 1.0f, 1.0f, 1.0f, 1.0f];
 
     static readonly string FullSprite = Plate()
-        .Bar(-0.08f, 0.03f, 0.5f, 0.22f, "#631").Bar(-0.08f, 0.04f, 0.44f, 0.16f, "#EA4")
-        .Bar(0.1f, 0.12f, 0.46f, 0.22f, "#631").Bar(0.1f, 0.13f, 0.4f, 0.16f, "#FB5").Bar(0.06f, 0.17f, 0.24f, 0.035f, "#FE9").Build();
+        .Bar(0.01f, 0.08f, 0.66f, 0.32f, "#631").Bar(-0.08f, 0.03f, 0.44f, 0.16f, "#EA4").Bar(0.1f, 0.13f, 0.4f, 0.16f, "#FB5").Build();
     static readonly string EmptySprite = Plate().Build();
     static VectorArt Plate() => new VectorArt()
         .Dot(0f, -0.1f, 0.46f, "#112", 2f).Dot(0f, -0.09f, 0.39f, "#BBC", 2.2f).Dot(0f, -0.07f, 0.36f, "#EEF", 2.2f).Dot(0f, -0.07f, 0.24f, "#CCD", 2.4f);

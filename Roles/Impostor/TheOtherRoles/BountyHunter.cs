@@ -151,7 +151,7 @@ public sealed class BountyHunter : RoleBase, IImpostor
         Logger.Info($"{Player.GetNameWithRole()}:ターゲットリセット", "BountyHunter");
         Player.RpcResetAbilityCooldown(); ;
 
-        var cTargets = new List<PlayerControl>(Main.AllAlivePlayerControls.Where(pc => !Player.IsTeammate(pc)));
+        var cTargets = new List<PlayerControl>(Main.AllAlivePlayerControls.Where(pc => !Player.IsTeammate(pc) && !pc.GetCustomRole().IsSpectator()));
 
         if (cTargets.Count >= 2)
             cTargets.RemoveAll(x => x == Target);
