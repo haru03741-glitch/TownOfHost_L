@@ -165,12 +165,15 @@ public static class GavelAbility
 
     private static string Problem(PlayerControl pc, GavelState state)
     {
-        if (!SelfVoteManager.Canuseability()) return GetString("GavelNoMeeting");
+        if (!SelfVoteManager.Canuseability() || Roles.Crewmate.Reversal.IsAnyReversalMeeting()) return GetString("GavelNoMeeting");
         if (TasksLeft(pc, state) is > 0 and var left) return string.Format(GetString("GavelNeedTasks"), left);
         if (state.Ready) return null;
         if (state.Why != null) return state.Why;
         return GetString(state.Left <= 0 ? "GavelNoUses" : state.Spent ? "GavelSpent" : "GavelNotReady");
     }
+
+    private static bool OutsideBalance(PlayerControl target)
+        => Roles.Crewmate.Balancer.Id != byte.MaxValue && target.PlayerId != Roles.Crewmate.Balancer.target1 && target.PlayerId != Roles.Crewmate.Balancer.target2;
 
     public static void Press(MeetingHud meetingHud, PlayerControl user, PlayerControl target, IGavelUser role)
     {
@@ -179,7 +182,7 @@ public static class GavelAbility
             if (!meetingHud || !user || !target || meetingHud.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return;
             meetingHud.RpcClearVote(user.PlayerId);
             if (!user.IsAlive()) return;
-            var problem = target.IsAlive() && user.PlayerId != target.PlayerId ? Problem(user, role.Gavel) : GetString("GavelBadTarget");
+            var problem = target.IsAlive() && user.PlayerId != target.PlayerId && !OutsideBalance(target) ? Problem(user, role.Gavel) : GetString("GavelBadTarget");
             Logger.Info($"{user.GetNameWithRole()} => {target.GetNameWithRole()} {problem ?? "ok"}", "Gavel");
             if (problem != null)
             {
