@@ -3,6 +3,7 @@ using UnityEngine;
 using AmongUs.GameOptions;
 
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Madmate;
 using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
@@ -101,6 +102,12 @@ public sealed class Arsonist : RoleBase, IKiller, IUsePhantomButton
     {
         var (killer, target) = info.AttemptTuple;
 
+        if (target.GetRoleClass() is MadPsycho psycho && psycho.CanPsycho())
+        {
+            info.DoKill = false;
+            psycho.Psycho(killer, 1);
+            return;
+        }
         Logger.Info("Arsonist start douse", "OnCheckMurderAsKiller");
         killer.SetKillCooldown(DouseTime);
         if (!IsDoused[target.PlayerId] && TargetInfo == null)
