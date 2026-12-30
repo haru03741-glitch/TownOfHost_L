@@ -407,7 +407,7 @@ public static class ChatCommandTable
                 var title = c.Player == null || c.Player.AmOwner
                     ? $"<color=#ff0000>{GetString("MessageFromTheHost")}</color>"
                     : $"<color=#ffaa00>{string.Format(GetString(Modules.Moderators.LevelOf(c.Player) == Modules.Moderators.Level.Mini ? "MessageFromMiniModerator" : "MessageFromModerator"), c.Player.GetPlainName())}</color>";
-                Utils.SendMessageAutoSplit(c.Args.Skip(1).Join(delimiter: " "), true, title);
+                using (Modules.Net.CensorSafe.PlayerWords()) Utils.SendMessageAutoSplit(c.Args.Skip(1).Join(delimiter: " "), true, title);
             },
         },
         new("/exile")

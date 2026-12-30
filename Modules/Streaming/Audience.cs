@@ -341,7 +341,7 @@ public static class Audience
             Logger.Info($"天の声を NG ワードで止めた ({author})", "Audience");
             return false;
         }
-        Utils.SendMessageAutoSplit(message, true, $"{Title} <size=70%>{Name(author)}</size>");
+        using (Net.CensorSafe.PlayerWords()) Utils.SendMessageAutoSplit(message, true, $"{Title} <size=70%>{Name(author)}</size>");
         return true;
     }
 

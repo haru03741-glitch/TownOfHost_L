@@ -186,6 +186,7 @@ public static class TeamChat
         var color = info.color ?? Utils.GetRoleColorCode(team == Team.Freeter ? CustomRoles.Freeter : CustomRoles.Lovers);
         var title = $"<color={color}>{string.Format(GetString(unify ? "TeamChat.UnifiedTitle" : info.title), NameOf(from))}</color>";
         Logger.Info($"陣営チャット ({team}): {from.PlayerId} → {members.Count - 1} 人", "TeamChat");
+        using var words = Net.CensorSafe.PlayerWords();
         foreach (var to in members) Tell(to, title, text);
         if (team == Team.Freeter)
             foreach (var dead in Main.AllPlayerControls.Where(p => p != null && p.Data != null && !p.Data.Disconnected && !p.IsAlive() && !members.Contains(p)))

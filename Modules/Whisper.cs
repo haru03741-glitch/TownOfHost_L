@@ -67,8 +67,11 @@ public static class Whisper
         }
         var text = ChatPushOut.Escape(string.Join(" ", c.Args.Skip(2)));
         Logger.Info($"耳打ち: {from.PlayerId} → {to.PlayerId}", "Whisper");
-        Tell(to, Title("Whisper.From", NameOf(from)), text);
-        Tell(from, Title("Whisper.To", NameOf(to)), text);
+        using (Net.CensorSafe.PlayerWords())
+        {
+            Tell(to, Title("Whisper.From", NameOf(from)), text);
+            Tell(from, Title("Whisper.To", NameOf(to)), text);
+        }
         if (Announce.GetBool())
         {
             var announced = string.Format(GetString("Whisper.Announced"), NameOf(from), NameOf(to));

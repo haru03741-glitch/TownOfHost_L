@@ -1248,7 +1248,7 @@ public static partial class Utils
     public static void SendRawChat(string text, byte sendTo = byte.MaxValue)
     {
         if (!AmongUsClient.Instance.AmHost) return;
-        EnqueueMessage((text, sendTo, MessageStyle.DefaultTitle, false));
+        EnqueueMessage((Modules.Net.CensorSafe.Pack(text), sendTo, Modules.Net.CensorSafe.Pack(MessageStyle.DefaultTitle), false));
     }
     private const int MAX_LENGTH = 320;
     private static int VisibleLength(string text) => text.RemoveHtmlTags().Length;
@@ -1296,12 +1296,13 @@ public static partial class Utils
         if (!localOnly && sendTo == byte.MaxValue) Modules.Net.VcBotLink.OnSystem(showTitle ? title : "", text);
 
         if (HamoExperimental.Monochrome) { text = text.RemoveColorTags(); title = title.RemoveColorTags(); }
-        text = KeepTallLinesApart(text);
+        text = Modules.Net.CensorSafe.Pack(KeepTallLinesApart(text));
+        title = Modules.Net.CensorSafe.Pack(title);
         using var reply = OneReply();
 
         int MAX_LINE_BYTES = TownOfHostL.Core.ChatSenderName.BodyBudget(TownOfHostL.Core.ChatSenderName.Sender());
 
-        string titleText = (title == "") ? MessageStyle.DefaultTitle : title;
+        string titleText = (title == "") ? Modules.Net.CensorSafe.Pack(MessageStyle.DefaultTitle) : title;
         if (Encoding.UTF8.GetByteCount(titleText) > MAX_LINE_BYTES / 2)
             titleText = SplitLineByBytes(titleText.RemoveHtmlTags(), MAX_LINE_BYTES / 2)[0];
 
