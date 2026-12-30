@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using AmongUs.GameOptions;
 using Hazel;
@@ -96,7 +97,7 @@ public static class PortedHelpers
             player.RawSetPet("", color);
             return;
         }
-        foreach (var call in new[] { RpcCalls.SetHatStr, RpcCalls.SetSkinStr, RpcCalls.SetVisorStr, RpcCalls.SetPetStr })
+        foreach (var call in CosmeticCalls)
         {
             var writer = AmongUsClient.Instance.StartRpcImmediately(player.NetId, (byte)call, SendOption.Reliable, seer.GetClientId());
             writer.Write("");
@@ -104,6 +105,38 @@ public static class PortedHelpers
             AmongUsClient.Instance.FinishRpcImmediately(writer);
         }
     }
+
+    private const int DressPerPacket = 5;
+
+    /// 見る人の画面でだけ、色を変えて着せ替えを外す。1 人分ずつ送ると人数の 5 倍の本数になるので、数人分ずつまとめる
+    public static void ShowPlainTo(PlayerControl seer, List<(PlayerControl player, byte color)> looks)
+    {
+        looks.RemoveAll(l => !CanDressFor(l.player, seer));
+        if (looks.Count == 0) return;
+        if (seer.AmOwner)
+        {
+            foreach (var (player, color) in looks)
+            {
+                player.ShowColorTo(seer, color);
+                player.HideCosmeticsFrom(seer);
+            }
+            return;
+        }
+        foreach (var part in looks.Chunk(DressPerPacket))
+        {
+            var sender = CustomRpcSender.Create("PortedHelpers.ShowPlainTo", SendOption.Reliable);
+            sender.StartMessage(seer.GetClientId());
+            foreach (var (player, color) in part)
+            {
+                sender.StartRpc(player.NetId, RpcCalls.SetColor).Write(player.Data.NetId).Write(color).EndRpc();
+                foreach (var call in CosmeticCalls)
+                    sender.StartRpc(player.NetId, call).Write("").Write(player.GetNextRpcSequenceId(call)).EndRpc();
+            }
+            sender.EndMessage();
+            sender.SendMessage();
+        }
+    }
+    private static readonly RpcCalls[] CosmeticCalls = { RpcCalls.SetHatStr, RpcCalls.SetSkinStr, RpcCalls.SetVisorStr, RpcCalls.SetPetStr };
 
     private static bool CanDressFor(PlayerControl player, PlayerControl seer)
         => AmongUsClient.Instance.AmHost && GameStates.IsInGame && player != null && player.Data != null && seer != null && !CustomNetObject.Is(player)

@@ -144,13 +144,14 @@ public sealed class BlackVisioner : PortedRole, IImpostor, IUsePhantomButton
     {
         if (!Player.IsAlive()) return;
 
+        var looks = new System.Collections.Generic.List<(PlayerControl, byte)>();
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc == null || pc == Player) continue;
             if (PartnerId != byte.MaxValue && !PartnerDead && pc.PlayerId == PartnerId) continue;
 
-            pc.ShowColorTo(Player, 15); 
-            pc.HideCosmeticsFrom(Player);
+            looks.Add((pc, 15));
         }
+        PortedHelpers.ShowPlainTo(Player, looks);
     }
 }
