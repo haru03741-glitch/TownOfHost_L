@@ -242,11 +242,11 @@ public sealed class Strawdoll : PortedRole, IKiller, IUsePhantomButton
         IsShapeShift = false;
     }
 
-    public override void OnLeftPlayer(PlayerControl player)
+    public override void OnPlayerLeft(byte playerId)
     {
-        if (Target == null) return;
-        if (player.PlayerId == Target.PlayerId && player?.PlayerId.GetPlayerState().IsDead == false)
+        if (Target is not null && Target.PlayerId == playerId)
         {
+            var (shifted, position, vent) = (IsShapeShift, ShapePosition, Ventid);
             Target = null;
             ShapePosition = Vector2.zero;
             Ventid = -1;
@@ -254,11 +254,11 @@ public sealed class Strawdoll : PortedRole, IKiller, IUsePhantomButton
 
             if (!AmongUsClient.Instance.AmHost) return;
 
-            Player.RpcShapeshift(Player, false);
-            Player.RpcSnapTo(ShapePosition);
-            if (IsTpToVent && Ventid > -1)
+            if (shifted && Player.IsAlive() && GameStates.IsInTask && !GameStates.IsMeeting)
             {
-                Player.MyPhysics.RpcEnterVent(Ventid);
+                Player.RpcShapeshift(Player, false);
+                Player.RpcSnapTo(position);
+                if (IsTpToVent && vent > -1) Player.MyPhysics.RpcEnterVent(vent);
             }
             Player.SetKillCooldown(1);
         }

@@ -127,6 +127,7 @@ public sealed class MadWare : PortedRole, IKillFlashSeeable, IDeathReasonSeeable
                 CheckAbilityRelese(oldpoint);
                 Player.RpcProtectedMurderPlayer();
                 Utils.AddGameLog("MadWare", string.Format(GetString("MadWareGameLog"), HavePoint - oldpoint, HavePoint));
+                Utils.NotifyRoles(SpecifySeer: Player);
             }
         }
         MyfixAmout = byte.MaxValue;

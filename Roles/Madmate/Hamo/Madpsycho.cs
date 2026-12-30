@@ -1,6 +1,7 @@
 using System.Linq;
 using AmongUs.GameOptions;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Madmate;
 
@@ -64,10 +65,20 @@ public sealed class MadPsycho : PortedRole
     {
         CustomDeathReason.Kill, CustomDeathReason.Counter
     };
-    public new void OnCheckMurderAsTarget(MurderInfo info)
+    /// サイドキックなど、キルボタンで役職を変える能力も無効化して返り討ちにする
+    public override bool OnCheckPressAsTarget(MurderInfo info)
     {
+        if (info.AttemptKiller.GetRoleClass() is not IRoleChangePress { PressChangesRole: true } || !CanPsycho()) return true;
+        info.DoKill = false;
+        Psycho(info.AttemptKiller, 1);
+        return false;
+    }
+    public override bool OnCheckMurderAsTarget(MurderInfo info)
+    {
+        if (info.KillPower >= 2 || info.AttemptKiller == Player || !CanPsycho()) return true;
         info.GuardPower = 1;
         Psycho(info.AttemptKiller, info.KillPower);
+        return true;
     }
     public void Psycho(PlayerControl killer, int power, bool meeting = false)
     {
@@ -89,7 +100,9 @@ public sealed class MadPsycho : PortedRole
                 Utils.SendMessage(send, spl.PlayerId, GetString("RMSKillTitle"));
             }
         }
-        PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = deathReasons[OptionDeathReason.GetValue()];
-        CustomRoleManager.OnCheckMurder(Player, killer, Player, killer, true, Killpower: 10);
+        // キルボタンの無い役職なので、キルボタンのキル (OnCheckMurder) では必ず取り消される
+        var reason = deathReasons[OptionDeathReason.GetValue()];
+        if (MeetingHud.Instance) GuessCommand.Kill(Player, killer, reason);
+        else Kill.Attempt(Player, killer, deathReason: reason, killPower: 10);
     }
 }

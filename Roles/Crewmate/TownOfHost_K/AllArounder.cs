@@ -107,6 +107,7 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         After(() =>
         {
             SetRole();
+            Player.MarkDirtySettings();
             Utils.NotifyRoles(SpecifySeer: Player);
         }, 3, "AllArounderSet");
     }

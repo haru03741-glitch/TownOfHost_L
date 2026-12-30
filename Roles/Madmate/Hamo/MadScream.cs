@@ -62,6 +62,7 @@ public sealed class MadScream : PortedRole, IImpostor
 
         hasMarker = true;
         markerPosition = Player.GetTruePosition();
+        Utils.NotifyRoles(SpecifySeer: Player);
 
         Utils.SendMessage(GetString("MadScream.MarkerSet"), Player.PlayerId);
 

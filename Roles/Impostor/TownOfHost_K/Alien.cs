@@ -185,7 +185,8 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
                     + RateStealth + RateRemotekiller + RateNotifier + RateTimeThief
                     + RateTairo + RateMayor + RateMole + RateProgresskiller + RateNekokabocha + RateInsider
                     + RatePenguin + RateComebaker + RateNomal;
-        int chance = IRandom.Instance.Next(1, Count);
+        // 上限の値は出ないので 1 足す。割合が全部 0% の時は、能力の無い形になる
+        int chance = IRandom.Instance.Next(1, Count + 1);
         ChengeMode(chance);
     }
     #endregion
@@ -477,7 +478,8 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
         if (!AmongUsClient.Instance.AmHost) return;
         if (mode != AlienMode.Puppeteer) return;
 
-        if (Puppets.TryGetValue(player.PlayerId, out var puppeteer))
+        // 人形の一覧は全員で共有している。ほかの人の人形まで動かすと、待ち時間が人数倍の速さで進む
+        if (Puppets.TryGetValue(player.PlayerId, out var puppeteer) && puppeteer == this)
         {
             var puppet = player;
 
@@ -491,6 +493,7 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
             if (!puppet.IsAlive())
             {
                 Puppets.Remove(puppet.PlayerId);
+                Utils.NotifyRoles(SpecifySeer: Player);
             }
             else
             {
@@ -518,6 +521,7 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
                     }
                     Utils.MarkEveryoneDirtySettings();
                     Puppets.Remove(puppet.PlayerId);
+                    Utils.NotifyRoles(SpecifySeer: Player);
                 }
             }
         }

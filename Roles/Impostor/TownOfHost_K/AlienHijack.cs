@@ -478,7 +478,8 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
         if (!AmongUsClient.Instance.AmHost) return;
         if (mode != AlienMode.Puppeteer) return;
 
-        if (Puppets.TryGetValue(player.PlayerId, out var puppeteer))
+        // 人形の一覧は全員で共有している。ほかの人の人形まで動かすと、待ち時間が人数倍の速さで進む
+        if (Puppets.TryGetValue(player.PlayerId, out var puppeteer) && puppeteer == this)
         {
             var puppet = player;
 
@@ -492,6 +493,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
             if (!puppet.IsAlive())
             {
                 Puppets.Remove(puppet.PlayerId);
+                Utils.NotifyRoles(SpecifySeer: Player);
             }
             else
             {
@@ -519,6 +521,7 @@ public sealed class AlienHijack : PortedRole, IMeetingTimeAlterable, IImpostor, 
                     }
                     Utils.MarkEveryoneDirtySettings();
                     Puppets.Remove(puppet.PlayerId);
+                    Utils.NotifyRoles(SpecifySeer: Player);
                 }
             }
         }

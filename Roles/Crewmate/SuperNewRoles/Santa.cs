@@ -71,6 +71,8 @@ public sealed class Santa : PortedRole, IKiller
     }
 
     private static readonly Dictionary<byte, int> RememberedColorByPlayerId = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame() => RememberedColorByPlayerId.Clear();
 
     private static void SetupOptionItem()
     {

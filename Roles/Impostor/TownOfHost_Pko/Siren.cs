@@ -59,6 +59,7 @@ public sealed class Siren : PortedRole, IImpostor
     {
         if (usesLeft <= 0) return false;
         usesLeft--;
+        if (usesLeft == 0 && !Calling) Player.RpcResetAbilityCooldown(sync: true);
         return true;
     }
 
