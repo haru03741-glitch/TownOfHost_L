@@ -293,7 +293,7 @@ public sealed class RaccoonParent : RaccoonBase, IUsePhantomButton
         var target = Utils.GetPlayerById(PendingChildTargetId);
         PendingChildTargetId = byte.MaxValue;
         if (!Player.IsAlive() || target == null || !target.IsAlive() || target.Data.Disconnected) return;
-        Logger.Info($"Create RaccoonChild:{target.name} ({target.GetCustomRole()}=>{CustomRoles.RaccoonChild})", "Raccoon");
+        Logger.Info($"Create RaccoonChild:{target.name} ({target.GetCustomRole().Key()}=>{CustomRoles.RaccoonChild.Key()})", "Raccoon");
         target.RpcSetCustomRole(CustomRoles.RaccoonChild);
         RoleView.ApplyBasisChange(target);
         Children.Add(target.PlayerId);

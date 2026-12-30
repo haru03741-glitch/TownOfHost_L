@@ -39,7 +39,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
     static void SetupOptionItem()
     {
         OptionTurns = IntegerOptionItem.Create(RoleInfo, OptionName.MadMagicTurns, new(1, 99, 1), 2, false).SetValueFormat(OptionFormat.Turns);
-        var names = new[] { "Random" }.Concat(Candidates.Select(r => r.ToString())).ToArray();
+        var names = new[] { "Random" }.Concat(Candidates.Select(r => r.Key())).ToArray();
         OptionChoices = new[]
         {
             StringOptionItem.Create(RoleInfo, OptionName.MadMagicChoice1, names, 0, false),

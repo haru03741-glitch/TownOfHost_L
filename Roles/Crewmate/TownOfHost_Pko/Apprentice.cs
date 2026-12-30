@@ -103,7 +103,7 @@ public sealed class Apprentice : PortedRole
             masterOriginalRole = master.GetCustomRole();
 
             Logger.Info($"[Apprentice] {Player.Data.PlainName()} の親方: " +
-                        $"{master.Data.PlainName()} ({masterOriginalRole})", "Apprentice");
+                        $"{master.Data.PlainName()} ({masterOriginalRole.Key()})", "Apprentice");
         }, 3f, "Apprentice.AssignMaster");
     }
 
@@ -155,7 +155,7 @@ public sealed class Apprentice : PortedRole
             inheritRole = CustomRoles.Crewmate;
         }
 
-        Logger.Info($"[Apprentice] {Player.Data.PlainName()} が {inheritRole} を継承！", "Apprentice");
+        Logger.Info($"[Apprentice] {Player.Data.PlainName()} が {inheritRole.Key()} を継承！", "Apprentice");
         Utils.AddGameLog("Apprentice",
             string.Format(GetString("Apprentice.LogInherit"), Player.ColoredName(), Utils.GetRoleName(inheritRole)));
 

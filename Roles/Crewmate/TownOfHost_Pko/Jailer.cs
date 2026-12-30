@@ -1,3 +1,4 @@
+using System.Linq;
 using TownOfHostL.Roles.Core.Class;
 using AmongUs.GameOptions;
 using Hazel;
@@ -293,6 +294,7 @@ public sealed class Jailer : PortedRole, IUsePhantomButton, IKiller
         Utils.NotifyRoles();
     }
 
+    readonly DragPacer dragPacer = new();
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -311,13 +313,13 @@ public sealed class Jailer : PortedRole, IUsePhantomButton, IKiller
 
             if (prisoner.inVent)
             {
-                _ = new LateTask(() =>
+                if (dragPacer.Ready()) _ = new LateTask(() =>
                 {
                     if (prisoner != null && prisoner.IsAlive())
                         prisoner.RpcSnapTo(prisonLocation);
                 }, 0.1f, "Jailer.VentEscape", true);
             }
-            else if (Vector2.Distance(prisoner.GetTruePosition(), prisonLocation) > 0.25f)
+            else if (dragPacer.ShouldPull(prisoner, prisonLocation))
                 prisoner.RpcSnapTo(prisonLocation);
         }
 
@@ -510,21 +512,7 @@ public sealed class PrisonNetObject : PortedObject
         string bottom = new('■', count);
         string bars = new('│', count);
 
-        string cRoof = $"<color=#777777>{roof}</color>";
-        string cBars = $"<color=#777777>{bars}</color>";
-        string cBottom = $"<color=#777777>{bottom}</color>";
-
-        return $"<line-height=55%>{cRoof}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBars}\n" +
-               $"{cBottom}</line-height>";
+        // 1 行ごとに色を付けると、絵の長さの上限を超えて下半分が切れる
+        return $"<line-height=55%><color=#777777>{roof}\n{string.Concat(Enumerable.Repeat(bars + "\n", 10))}{bottom}</color></line-height>";
     }
 }

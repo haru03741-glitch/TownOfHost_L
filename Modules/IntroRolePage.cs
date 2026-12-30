@@ -367,7 +367,7 @@ public static class IntroRolePage
             + Line(Translator.GetString("IntroRolePage.Title"), 357, 40.3f)
             + Line(forgets ? HamoAddOns.Amnesia.TeamName(pc).name : Utils.GetRoleName(role), 640, 70.5f);
         if (forgets) return head;
-        string info = Translator.GetString($"{role}Info").RemoveHtmlTags();
+        string info = Translator.GetString($"{role.Key()}Info").RemoveHtmlTags();
         if (string.IsNullOrWhiteSpace(info) || info.Contains("INVALID")) return head;
         string text = head + Line(info, 218, 146f);
         return Encoding.UTF8.GetByteCount(text) > MaxNameBytes ? head : text;

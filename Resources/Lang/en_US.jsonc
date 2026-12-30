@@ -13827,5 +13827,6 @@
   "CraftRole.SawTeam": "{0} is on team {1}",
   "CraftRole.UsesLeft": "{0} left",
   "Craft.role": "Custom role {0}",
-  "Craft.roleinfo": "Custom role {0} info"
+  "Craft.roleinfo": "Custom role {0} info",
+  "UnknownRole": "Unknown role"
 }

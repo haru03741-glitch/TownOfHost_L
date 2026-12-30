@@ -251,9 +251,9 @@ public static class CraftRoles
         var map = new Dictionary<string, (CraftSlot, int)>();
         foreach (var s in slots)
         {
-            map[s.Role.ToString()] = (s, 0);
-            map[s.Role + "Info"] = (s, 1);
-            map[s.Role + "InfoLong"] = (s, 2);
+            map[s.Role.Key()] = (s, 0);
+            map[s.Role.Key() + "Info"] = (s, 1);
+            map[s.Role.Key() + "InfoLong"] = (s, 2);
         }
         return map;
     }

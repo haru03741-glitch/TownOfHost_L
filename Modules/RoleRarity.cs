@@ -31,7 +31,7 @@ public static class RoleRarity
         if (BaseUrl.Length == 0) return "";
         var map = stats;
         if (map.Count == 0 && fetching) return "";
-        map.TryGetValue(role.ToString(), out var s);
+        map.TryGetValue(role.Key(), out var s);
         if (s == null || s.Grade.Length == 0 || s.Votes == 0)
             return "\n" + GetString("RoleRarity.LineNone");
         return "\n" + string.Format(GetString("RoleRarity.Line"), $"<color={GradeColor[s.Grade]}><b>{s.Grade}</b></color>",
@@ -101,7 +101,7 @@ public static class RoleRarity
                 if (roles.Count > 6) roles = roles.Take(6).ToList();
                 var h = WebLink.HashOf(key);
                 if (h == null) continue;
-                players.Add(new() { ["h"] = h, ["roles"] = roles.Select(r => r.ToString()).ToList() });
+                players.Add(new() { ["h"] = h, ["roles"] = roles.Select(r => r.Key()).ToList() });
                 list.Add(new Ask { Id = pc.PlayerId, Roles = roles });
             }
             if (players.Count == 0) return;
@@ -256,7 +256,7 @@ public static class RoleRarity
         for (int i = 0; i < game.Roles.Count; i++)
         {
             var (id, mine) = game.Roles[i];
-            var name = Enum.TryParse<CustomRoles>(id, out var role) ? RoleText(role) : id;
+            var name = RoleIds.TryParse(id, out var role) ? RoleText(role) : id;
             sb.Append(i + 1).Append(". ").Append(name);
             if (mine.Length > 0 && GradeColor.TryGetValue(mine, out var col)) sb.Append($"  <color={col}><b>{mine}</b></color>");
             sb.Append('\n');

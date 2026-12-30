@@ -87,7 +87,7 @@ public static class RoleText
             var count = subRolesList.Count;
             foreach (var subRole in subRolesList.Where(role => role.IsFirstWriteAddOn()))
             {
-                var str = AddOnList.Get(subRole)?.PrefixKey ?? subRole.ToString();
+                var str = AddOnList.Get(subRole)?.PrefixKey ?? subRole.Key();
                 roleText.Append(Utils.ColorString(Utils.GetRoleColor(subRole), Translator.GetRoleString(str)));
                 if (TownOfHostL.Roles.Ghost.GhostRoles.IsGhostRole(subRole)) roleText.Append("<color=#ffffff>＋</color>");
                 count--;

@@ -157,13 +157,13 @@ public sealed class Fortuner : PortedRole, IKiller
                 {
                     role = DefaltAddon[IRandom.Instance.Next(DefaltAddon.Count())];
                     player.RpcChangeRole(role);
-                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "Fortuner");
+                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role.Key()}", "Fortuner");
                 }
                 else if (IsGiveOne)
                 {
                     role = giveadd[IRandom.Instance.Next(giveadd.Count())];
                     player.RpcChangeRole(role);
-                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "Fortuner");
+                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role.Key()}", "Fortuner");
                 }
                 else
                 {
@@ -174,7 +174,7 @@ public sealed class Fortuner : PortedRole, IKiller
                         player.RpcChangeRole(addon);
                         role = addon;
 
-                        Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {addon}", "Fortuner");
+                        Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {addon.Key()}", "Fortuner");
                     }
                 }
             }

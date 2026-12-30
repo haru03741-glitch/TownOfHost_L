@@ -224,7 +224,7 @@ public sealed class SilverBuzzerAddOn : HamoAddOn
         {
             if (optionCount.GetBool()) text += "\n" + Silver(string.Format(GetString("SilverBuzzerInitialCount"), initial.Count));
             text += "\n" + Silver(string.Format(GetString("SilverBuzzerInitialRoles"),
-                $"<size=65%> {string.Join(", ", initialRoles.OrderBy(r => r.ToString()).Select(r => Utils.ColorString(Utils.GetRoleColor(r), Utils.GetRoleName(r))))}</size>"));
+                $"<size=65%> {string.Join(", ", initialRoles.OrderBy(r => r.Key()).Select(r => Utils.ColorString(Utils.GetRoleColor(r), Utils.GetRoleName(r))))}</size>"));
         }
         Announce(text);
     }

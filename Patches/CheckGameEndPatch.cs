@@ -68,7 +68,7 @@ namespace TownOfHostL
 
             if (CustomWinnerHolder.WinnerTeam == CustomWinner.Default) return false;
 
-            Logger.Info($"GameEnd winner: {CustomWinnerHolder.WinnerTeam}, reason: {reason}", "GameEndChecker");
+            Logger.Info($"GameEnd winner: {CustomWinnerHolder.WinnerTeam.Key()}, reason: {reason}", "GameEndChecker");
             Main.AllPlayerControls.Do(pc =>
             {
                 Camouflage.RpcSetSkin(false, pc, ForceRevert: true);

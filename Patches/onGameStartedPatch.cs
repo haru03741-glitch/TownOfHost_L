@@ -247,7 +247,7 @@ class SelectRolesPatch
         {
             if (UnassignedPlayers.Count == 0) break;
 
-            if (customRole > CustomRoles.StartAddon) continue;
+            if (customRole.IsAttribute()) continue;
 
             var roleInfo = CustomRoleManager.GetRoleInfo(customRole);
             if (roleInfo != null && roleInfo.IsDesyncImpostor) continue;
@@ -257,7 +257,7 @@ class SelectRolesPatch
             UnassignedPlayers.Remove(selectedPlayer);
 
             PlayerState.GetByPlayerId(selectedPlayer.PlayerId).SetMainRole(customRole, true);
-            Logger.Info($"役職設定(pre-assign): {selectedPlayer?.Data?.PlayerName} = {customRole}", "AssignRoles");
+            Logger.Info($"役職設定(pre-assign): {selectedPlayer?.Data?.PlayerName} = {customRole.Key()}", "AssignRoles");
         }
 
 
@@ -289,7 +289,7 @@ class SelectRolesPatch
             if (player == null) continue;
             AllPlayers.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(customRole);
-            Logger.Info($"役職設定(desync): {player?.Data?.PlayerName} = {customRole}", "AssignRoles");
+            Logger.Info($"役職設定(desync): {player?.Data?.PlayerName} = {customRole.Key()}", "AssignRoles");
 
             var othersRole = player.PlayerId == PlayerControl.LocalPlayer.PlayerId ? RoleTypes.Crewmate : RoleTypes.Scientist;
 
@@ -429,7 +429,7 @@ class SelectRolesPatch
             try { basis = role.GetRoleTypes(); }
             catch (Exception ex)
             {
-                Logger.Warn($"{role} の設定がまだ作られていないので、役職の抽選から外す: {ex.Message}", "SelectRoles");
+                Logger.Warn($"{role.Key()} の設定がまだ作られていないので、役職の抽選から外す: {ex.Message}", "SelectRoles");
                 continue;
             }
             var specificList = basis switch
@@ -542,7 +542,7 @@ class SelectRolesPatch
             var player = AllPlayers[rand.Next(0, AllPlayers.Count)];
             AllPlayers.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(role);
-            Logger.Info("役職設定(desync):" + player?.Data?.PlayerName + " = " + role.ToString(), "AssignRoles");
+            Logger.Info("役職設定(desync):" + player?.Data?.PlayerName + " = " + role.Key(), "AssignRoles");
 
             var selfRole = player.PlayerId == hostId ? (BaseRole is RoleTypes.Shapeshifter or RoleTypes.Phantom ? BaseRole : hostBaseRole) : BaseRole;
             var othersRole = player.PlayerId == hostId ? RoleTypes.Crewmate : RoleTypes.Scientist;
@@ -650,7 +650,7 @@ class SelectRolesPatch
             AssignedPlayers.Add(player);
             players.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(role, true);
-            Logger.Info("役職設定:" + player?.Data?.PlayerName + " = " + role.ToString(), "AssignRoles");
+            Logger.Info("役職設定:" + player?.Data?.PlayerName + " = " + role.Key(), "AssignRoles");
         }
         return AssignedPlayers;
     }
@@ -681,7 +681,7 @@ class SelectRolesPatch
             var player = unassigned[rand.Next(0, unassigned.Count)];
             unassigned.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetSubRole(role);
-            Logger.Info("属性設定:" + player?.Data?.PlayerName + " = " + player.GetCustomRole().ToString() + " + " + role.ToString(), "AssignSubRoles");
+            Logger.Info("属性設定:" + player?.Data?.PlayerName + " = " + player.GetCustomRole().Key() + " + " + role.Key(), "AssignSubRoles");
             assigned++;
         }
     }
@@ -701,7 +701,7 @@ class SelectRolesPatch
             AssignedPlayers.Add(player);
             allPlayersbySub.Remove(player);
             PlayerState.GetByPlayerId(player.PlayerId).SetSubRole(role);
-            Logger.Info("属性設定:" + player?.Data?.PlayerName + " = " + player.GetCustomRole().ToString() + " + " + role.ToString(), "AssignSubRoles");
+            Logger.Info("属性設定:" + player?.Data?.PlayerName + " = " + player.GetCustomRole().Key() + " + " + role.Key(), "AssignSubRoles");
         }
         return AssignedPlayers;
     }

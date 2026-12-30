@@ -43,7 +43,7 @@ public static partial class Utils
         if (title == "NonTitle") title = "";
         SendMessageAutoSplit(text, title != "", title, sendTo);
     }
-    public static string GetRoleColorAndName(CustomRoles role) => role < 0 ? "" : ColorString(GetRoleColor(role), GetString($"{role}"));
+    public static string GetRoleColorAndName(CustomRoles role) => role < 0 ? "" : ColorString(GetRoleColor(role), GetString($"{role.Key()}"));
     public static void AddGameLog(string type, string text) => Modules.GameLog.Add(type, text);
     public static float ViperDissolveTime
     {
@@ -84,11 +84,11 @@ public static class PlayerRoleExtensions
     {
         if (player == null) return;
         if (player.GetCustomRole() == role) return;
-        var isMain = role < CustomRoles.StartAddon && role > CustomRoles.NotAssigned;
+        var isMain = !role.IsAttribute() && role > CustomRoles.NotAssigned;
         var oldClass = player.GetRoleClass();
         player.RpcSetCustomRole(role);
         if (!isMain) return;
-        Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()} => {role}", "RpcChangeRole");
+        Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()} => {role.Key()}", "RpcChangeRole");
         if (!AmongUsClient.Instance.AmHost) return;
         if (oldClass != null && oldClass == player.GetRoleClass()) return;
 

@@ -55,7 +55,7 @@ public static class GhostRoles
                 dead.Remove(pc);
                 given[ghost.Role] = given.GetValueOrDefault(ghost.Role) + 1;
                 GhostAbility.Make(pc, ghost.Role);
-                Utils.AddGameLog(ghost.Role.ToString(), string.Format(Translator.GetString("GhostRole.log"), pc.ColoredName(),
+                Utils.AddGameLog(ghost.Role.Key(), string.Format(Translator.GetString("GhostRole.log"), pc.ColoredName(),
                     Utils.ColorString(Utils.GetRoleColor(ghost.Role), Utils.GetRoleName(ghost.Role))));
             }
         }

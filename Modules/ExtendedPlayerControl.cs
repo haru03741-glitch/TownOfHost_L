@@ -30,12 +30,12 @@ public static partial class ExtendedPlayerControl
 
         Main.ShowRoleInfoAtMeeting.Add(player.PlayerId);
 
-        if (role < CustomRoles.StartAddon)
+        if (!role.IsAttribute())
         {
             PlayerState.GetByPlayerId(player.PlayerId).SetMainRole(role);
             Main.ShowChangeMainRole.Add(player.PlayerId);
         }
-        else if (role > CustomRoles.StartAddon)
+        else if (role.IsAttribute())
         {
             PlayerState.GetByPlayerId(player.PlayerId).SetSubRole(role);
 
@@ -43,7 +43,7 @@ public static partial class ExtendedPlayerControl
 
         if (AmongUsClient.Instance.AmHost)
         {
-            if (role < CustomRoles.StartAddon)
+            if (!role.IsAttribute())
             {
                 HamoAddOns.Amnesia.Clear(player.PlayerId);
                 var roleClass = player.GetRoleClass();
@@ -762,7 +762,7 @@ public static partial class ExtendedPlayerControl
     {
         var believed = player.GetRoleClass()?.DisplayedRole;
         var role = (believed ?? player.GetCustomRole()).VanillaRoleConversion();
-        var text = role.ToString();
+        var text = role.Key();
 
         if (role.IsVanilla())
         {
@@ -862,7 +862,7 @@ public static partial class ExtendedPlayerControl
     public static bool IsProtected(this PlayerControl self) => self.protectedByGuardianId > -1;
 
     public static bool Is(this PlayerControl target, CustomRoles role) =>
-        role > CustomRoles.StartAddon ? target.GetCustomSubRoles().Contains(role) : target.GetCustomRole() == role;
+        role.IsAttribute() ? target.GetCustomSubRoles().Contains(role) : target.GetCustomRole() == role;
     public static bool Is(this PlayerControl target, CustomRoleTypes type) { return target.GetCustomRole().GetCustomRoleTypes() == type; }
     public static bool Is(this PlayerControl target, RoleTypes type) { return target.GetCustomRole().GetRoleTypes() == type; }
     public static bool Is(this PlayerControl target, CountTypes type) { return target.GetCountTypes() == type; }
@@ -897,7 +897,7 @@ public static partial class ExtendedPlayerControl
         // (本編の客がまだ追放の締めの頭数の判定をしていないことがあり、先に死が届くと暗転しうる。キルの送り口と同じ)
         if (AntiBlackout.InRevertWindow && player.Data != null && !player.Data.IsDead)
         {
-            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}: 暗転対策の戻しの前なので、死を戻しの後まで待たせます ({reason})", "RpcExileV3");
+            Logger.Info($"{player.GetNameWithRole().RemoveHtmlTags()}: 暗転対策の戻しの前なので、死を戻しの後まで待たせます ({reason.Key()})", "RpcExileV3");
             AntiBlackout.RunAfterRevert(() =>
             {
                 if (player == null || player.Data == null || player.Data.Disconnected || player.Data.IsDead) return;

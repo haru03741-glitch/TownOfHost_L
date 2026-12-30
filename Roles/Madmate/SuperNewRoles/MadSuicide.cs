@@ -51,7 +51,7 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
 
     static void SetupOptionItem()
     {
-        var cRolesString = deathReasons.Select(x => $"DeathReason.{x}".ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => $"DeathReason.{x.Key()}".ToString()).ToArray();
         OptionKillCoolDown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, OptionBaseCoolTime, 20f, false).SetValueFormat(OptionFormat.Seconds);
         OptionKillDeathreason = StringOptionItem.Create(RoleInfo, OptionName.MadSuicideKillDeathreason, cRolesString, 2, false);
         OptionKillSuicidetargetkiller = BooleanOptionItem.Create(RoleInfo, OptionName.MadSuicideKillSuicidetargetkiller, false, false);
@@ -80,32 +80,37 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
         MyState.DeathReason = deathReasons[OptionKillDeathreason.GetValue()];
         if (OptionKillSuicidetargetkiller.GetBool())
         {
-            foreach (var seer in Main.AllPlayerControls)
-            {
-                if (seer == null) return;
-                if (!GameStates.InGame) break;
-
-                if (seer.AmOwner)
-                {
-                    if (target == seer) killer.MurderPlayer(killer, MurderResultFlags.Succeeded);
-                    else target.MurderPlayer(killer, MurderResultFlags.Succeeded);
-                }
-                else
-                {
-                    var t = target;
-                    if (target == seer) t = killer;
-                    MessageWriter messageWriter = AmongUsClient.Instance.StartRpcImmediately(t.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, seer.GetClientId());
-                    messageWriter.WriteNetObject(killer);
-                    messageWriter.Write((int)MurderResultFlags.Succeeded);
-                    AmongUsClient.Instance.FinishRpcImmediately(messageWriter);
-                }
-            }
+            // 暗転対策の戻しの前に死を送ると、MOD なしのクライアントが暗転しうるので待つ
+            AntiBlackout.RunAfterRevert(() => DieAsKilledBy(killer, target));
             flug = true;
-            Player.SetRealKiller(Player);
             return;
         }
         Player.SetRealKiller(Player);
         Kill.Suicide(killer);
+    }
+    /// 狙った相手に倒されたように、全員の画面へ見せて自分が死ぬ (狙った相手の画面では自殺に見える)
+    private static void DieAsKilledBy(PlayerControl suicider, PlayerControl shownKiller)
+    {
+        if (!GameStates.InGame || suicider == null || shownKiller == null || !suicider.IsAlive()) return;
+        suicider.SetRealKiller(suicider);
+        foreach (var seer in Main.AllPlayerControls)
+        {
+            if (seer == null || seer.Data == null || seer.Data.Disconnected) continue;
+            var shown = seer == shownKiller ? suicider : shownKiller;
+            if (seer.AmOwner)
+            {
+                // 見せ方だけの相手を、本当のキル役として数えない
+                CustomRoleManager.CheckMurderInfos[shown.PlayerId] = new MurderInfo(suicider, suicider, shown, suicider);
+                shown.MurderPlayer(suicider, MurderResultFlags.Succeeded);
+                continue;
+            }
+            int clientId = seer.GetClientId();
+            if (clientId < 0) continue;
+            MessageWriter writer = AmongUsClient.Instance.StartRpcImmediately(shown.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, clientId);
+            writer.WriteNetObject(suicider);
+            writer.Write((int)MurderResultFlags.Succeeded);
+            AmongUsClient.Instance.FinishRpcImmediately(writer);
+        }
     }
     public void OnClick(ref bool AdjustKillCooldown, ref bool? ResetCooldown)
     {

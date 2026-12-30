@@ -77,7 +77,7 @@ public static class AddOnList
             var map = new Dictionary<CustomRoles, AddOnInfo>(list.Length);
             foreach (var info in list)
                 if (!map.TryAdd(info.Role, info))
-                    Logger.Error($"属性 {info.Role} が二重に登録されています。後の方を捨てます", "AddOnList");
+                    Logger.Error($"属性 {info.Role.Key()} が二重に登録されています。後の方を捨てます", "AddOnList");
             byRole = map;
             all = list;
         }

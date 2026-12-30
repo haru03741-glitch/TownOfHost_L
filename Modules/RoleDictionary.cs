@@ -207,7 +207,7 @@ public class RoleDictionary : MonoBehaviour
         var name = Plain(Utils.GetRoleName(role));
         if (name.Length == 0) return null;
         var color = Utils.GetRoleColor(role);
-        var summary = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : ""));
+        var summary = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role.Key() + "Info") ? GetString(role.Key() + "Info") : ""));
         if (summary.Length > 34) summary = summary[..33] + "…";
         return new Entry
         {
@@ -272,11 +272,11 @@ public class RoleDictionary : MonoBehaviour
                 if (!RoleSet.Has(role)) continue;
                 if (role.IsDontShowOptionRole() && !role.IsVanilla()) continue;
                 if (role.AliasOf() != CustomRoles.NotAssigned) continue;
-                if (!Translator.HasString(role.ToString())) continue;
+                if (!Translator.HasString(role.Key())) continue;
                 var entry = MakeEntry(role);
                 if (entry != null) all.Add(entry);
             }
-            catch (Exception ex) { Logger.Warn($"役職辞典に {role} を入れられませんでした: {ex.Message}", nameof(RoleDictionary)); }
+            catch (Exception ex) { Logger.Warn($"役職辞典に {role.Key()} を入れられませんでした: {ex.Message}", nameof(RoleDictionary)); }
         }
         Comparison<Entry> cmp = ja != null
             ? (a, b) => ja.Compare(a.Name, b.Name, CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth | CompareOptions.IgnoreCase)
@@ -322,7 +322,7 @@ public class RoleDictionary : MonoBehaviour
         foreach (var e in all)
         {
             if (onlyEnabled && !SafeEnabled(e.Role)) continue;
-            if (q.Length > 0 && e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && e.Role.ToString().IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
+            if (q.Length > 0 && e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 && e.Role.Key().IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
             {
                 if (e.Summary.Length > 0 && e.Summary.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) bySummary.Add(e);
                 continue;
@@ -809,7 +809,7 @@ public class RoleDictionary : MonoBehaviour
         bool addon = TeamOf(role) is Tab.AddOn or Tab.Ghost;
         roleName = Plain(Utils.GetRoleName(role));
         roleColor = Utils.GetRoleColor(role);
-        roleBlurb = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role + "Info") ? GetString(role + "Info") : ""));
+        roleBlurb = Plain(RoleDicText.Summary(role) ?? (Translator.HasString(role.Key() + "Info") ? GetString(role.Key() + "Info") : ""));
         roleMeta = addon
             ? string.Format(GetString("RoleDictionary.MetaAddOn"), GetString(TeamOf(role) == Tab.Ghost ? "RoleDictionary.Head.Ghost" : "RoleDictionary.AddOn"),
                 GetString(role.IsDebuffAddon() ? "RoleDictionary.Debuff" : role.IsBuffAddon() ? "RoleDictionary.Buff" : "RoleDictionary.Common"),
@@ -817,7 +817,7 @@ public class RoleDictionary : MonoBehaviour
             : string.Format(GetString("RoleDictionary.Meta"), Plain(Utils.RoleTeamText(role)), Plain(Utils.RoleCountText(role)), Plain(Utils.RoleBaseText(role)));
 
         // 本編の役職を元にした役職 (ジャッジなど) の説明は、本編の役職名で入っている
-        var infoKey = (Translator.HasString(role + "InfoLong") ? role : role.VanillaRoleConversion()) + "InfoLong";
+        var infoKey = (Translator.HasString(role.Key() + "InfoLong") ? role : role.VanillaRoleConversion()).Key() + "InfoLong";
         var sb = new StringBuilder(Rich(RoleDicText.Detail(role, infoKey) ?? (Translator.HasString(infoKey) ? GetString(infoKey) : GetString("RoleDictionary.NoText"))).Trim());
         if (RoleDicText.Tips(role) is { } tips) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.Tips")).Append("</b></color> ").Append(Rich(tips).Trim());
         try { if (PlayerStats.RoleWinLine(role) is { } win) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.WinRate")).Append("</b></color> ").Append(Rich(win)); } catch { }
@@ -843,7 +843,7 @@ public class RoleDictionary : MonoBehaviour
             setLines = half;
             setChars = lines.Count == 0 ? 0 : lines.Max(l => l.Length);
         }
-        catch (Exception e) { Logger.Warn($"{role} の設定を出せませんでした: {e.Message}", nameof(RoleDictionary)); }
+        catch (Exception e) { Logger.Warn($"{role.Key()} の設定を出せませんでした: {e.Message}", nameof(RoleDictionary)); }
         finally { if (leftSet.Length == 0) { leftSet = GetString("RoleDictionary.NoSettings"); setLines = 1; } }
     }
 

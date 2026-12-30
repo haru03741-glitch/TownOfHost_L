@@ -120,7 +120,7 @@ public static class PackNeeds
         var values = PresetStore.ValuesOf(text);
         foreach (var (key, chance) in values)
         {
-            if (chance <= 0 || OptionItem.TryGetByKey(key, out _) || !Enum.TryParse<CustomRoles>(key, out var role) || key != role.ToString()) continue;
+            if (chance <= 0 || OptionItem.TryGetByKey(key, out _) || !RoleIds.TryParse(key, out var role) || key != role.Key()) continue;
             var from = RoleMods.Of(role);
             var packs = Officials.Where(o => (o.mod & from) != 0 && values.GetValueOrDefault("UsePack" + o.id, 1) != 0).Select(o => o.id).ToArray();
             if (packs.Length > 0 && !packs.Any(p => Packs.IsLoaded(p) || list.Contains(p))) list.Add(packs[0]);

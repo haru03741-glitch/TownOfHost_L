@@ -192,7 +192,7 @@ public sealed class MurderAddOn : HamoAddOn
     private bool Reflect(MurderInfo info)
     {
         var (killer, target) = info.AttemptTuple;
-        if (!Has(target) || !optionReflect.GetBool() || !killer.GetCustomRole().ToString().Contains("Sheriff")) return false;
+        if (!Has(target) || !optionReflect.GetBool() || !killer.GetCustomRole().Key().Contains("Sheriff")) return false;
         info.CanKill = false;
         PlayerState.GetByPlayerId(killer.PlayerId).DeathReason = CustomDeathReason.Revenge;
         _ = new LateTask(() => { if (killer.IsAlive() && GameStates.IsInTask) Kill.Suicide(killer); }, 0.05f, "Murder.Reflect");
@@ -338,7 +338,7 @@ public sealed class AmanojakuAddOn : HamoAddOn
     }
     private void AddWinner(CustomWinner winner, CustomRoles role, System.Func<bool> shown)
     {
-        var o = Bool("AmanojakuCanwin", true).SetKeyName($"AmanojakuCanwin{role}");
+        var o = Bool("AmanojakuCanwin", true).SetKeyName($"AmanojakuCanwin{role.Key()}");
         o.ReplacementDictionary = new() { { "%winner%", Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)) } };
         if (shown != null) o.SetEnabled(shown);
         winners[winner] = o;
@@ -388,7 +388,7 @@ public sealed class FactionAddOn : HamoAddOn
         {
             var role = info.RoleName;
             if (info.CustomRoleType != CustomRoleTypes.Neutral || role is CustomRoles.Madonna or CustomRoles.Cupid || role.IsDontShowOptionRole()) continue;
-            var o = Bool("AssingroleType", SoloWinOption.AllData.ContainsKey(role)).SetKeyName($"Faction{role}").SetEnabled(() => role.IsEnable());
+            var o = Bool("AssingroleType", SoloWinOption.AllData.ContainsKey(role)).SetKeyName($"Faction{role.Key()}").SetEnabled(() => role.IsEnable());
             o.ReplacementDictionary = new() { { "%roletype%", Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role)) } };
             members[role] = o;
         }

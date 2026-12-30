@@ -1,3 +1,4 @@
+using TownOfHostL.Roles.Core;
 using System;
 using System.IO;
 using System.Linq;
@@ -226,11 +227,11 @@ public static class DevCommands
             sb.Append($"{pc.PlayerId,2} {Net.NetTrace.Plain(data?.PlayerName)} cid:{cd?.Id.ToString() ?? "-"} {cd?.PlatformData?.Platform.ToString() ?? "-"} 色:{data?.DefaultOutfit?.ColorId}");
             if (state != null)
             {
-                sb.Append($" 役職:{state.GetNowMainRole()}");
+                sb.Append($" 役職:{state.GetNowMainRole().Key()}");
                 if (state.SubRoles.Count > 0) sb.Append($"+{string.Join("+", state.SubRoles)}");
                 if (state.IsDead)
                 {
-                    sb.Append($" 死亡:{state.DeathReason}");
+                    sb.Append($" 死亡:{state.DeathReason.Key()}");
                     byte killer = state.GetRealKiller();
                     if (killer != byte.MaxValue) sb.Append($"(by {killer})");
                 }

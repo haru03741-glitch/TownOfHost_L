@@ -16,7 +16,7 @@ public static class RoleShare
         if (!Available(role) || Time.realtimeSinceStartup < nextAt) return false;
         nextAt = Time.realtimeSinceStartup + Gap;
         Utils.ShowRoleInfoLong(role, byte.MaxValue);
-        Logger.Info($"役職の説明をロビーに送りました: {role}", "RoleShare");
+        Logger.Info($"役職の説明をロビーに送りました: {role.Key()}", "RoleShare");
         return true;
     }
 
@@ -36,7 +36,7 @@ public static class RoleShare
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost)
         {
             Utils.ShowRoleInfoLong(role, byte.MaxValue);
-            Logger.Info($"役職の説明を全員に送りました: {role}", "RoleShare");
+            Logger.Info($"役職の説明を全員に送りました: {role.Key()}", "RoleShare");
         }
         else Utils.ShowRoleInfoToMe(role);
     }

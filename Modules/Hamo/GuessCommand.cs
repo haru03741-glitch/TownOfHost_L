@@ -128,6 +128,12 @@ public static class GuessCommand
             Error(pc, "GuessErrorSelf");
             return;
         }
+        // 役職の一覧を開いている間に、相手がほかの人に撃たれていることがある
+        if (!target.IsAlive() || target.Data == null || target.Data.Disconnected)
+        {
+            Error(pc, "GuessError2");
+            return;
+        }
 
         if (roleClass != null && (sight ? roleClass.CanSightGuess : roleClass.CanCommandGuess))
         {
@@ -212,7 +218,7 @@ public static class GuessCommand
 
         if (!suicide) Betrayer.OnGuessed(pc);
         var dead = suicide ? pc : target;
-        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} が {target.GetNameWithRole().RemoveHtmlTags()} を {role} でゲス → {dead.GetNameWithRole().RemoveHtmlTags()} が死ぬ", "Guesser");
+        Logger.Info($"{pc.GetNameWithRole().RemoveHtmlTags()} が {target.GetNameWithRole().RemoveHtmlTags()} を {role.Key()} でゲス → {dead.GetNameWithRole().RemoveHtmlTags()} が死ぬ", "Guesser");
         var roleText = Utils.ColorString(Utils.GetRoleColor(role), Utils.GetRoleName(role));
         if (suicide)
             Utils.AddGameLog("Guess", string.Format(GetString("guessfall"), pc.ColoredName(), target.ColoredName(), roleText));
@@ -302,8 +308,8 @@ public static class GuessCommand
 
     static CustomRoles VanillaBase(CustomRoles role)
     {
-        var name = role.ToString();
-        if (name.StartsWith("Normal") && Enum.TryParse<CustomRoles>(name[6..], out var vanilla) && vanilla.IsVanilla()) return vanilla;
+        var name = role.Key();
+        if (name.StartsWith("Normal") && RoleIds.TryParse(name[6..], out var vanilla) && vanilla.IsVanilla()) return vanilla;
         return role;
     }
 
@@ -311,16 +317,16 @@ public static class GuessCommand
     {
         role = CustomRoles.NotAssigned;
         var name = input.Trim();
-        foreach (CustomRoles r in Enum.GetValues(typeof(CustomRoles)))
+        foreach (CustomRoles r in RoleIds.All)
         {
             if (!r.IsVanilla()) continue;
-            var key = r.ToString();
+            var key = r.Key();
             if (name.Equals(key, StringComparison.OrdinalIgnoreCase)
                 || name == GetString(key)
                 || name == GetString(key, SupportedLangs.Japanese)
                 || name.Equals(GetString(key, SupportedLangs.English), StringComparison.OrdinalIgnoreCase))
             {
-                role = Enum.TryParse<CustomRoles>("Normal" + key, out var normal) ? normal : r;
+                role = RoleIds.TryParse("Normal" + key, out var normal) ? normal : r;
                 return true;
             }
         }
@@ -413,7 +419,7 @@ public static class GuessCommand
             error = GetString("GuessError2");
             return false;
         }
-        if (roleName.StartsWith("#") && int.TryParse(roleName[1..], out var roleNumber) && Enum.IsDefined(typeof(CustomRoles), roleNumber))
+        if (roleName.StartsWith("#") && int.TryParse(roleName[1..], out var roleNumber) && RoleIds.Exists((CustomRoles)roleNumber))
             role = (CustomRoles)roleNumber;
         else if (!TryVanillaName(roleName, out role) && !ChatCommands.TryGetRoleByName(roleName, out role))
         {

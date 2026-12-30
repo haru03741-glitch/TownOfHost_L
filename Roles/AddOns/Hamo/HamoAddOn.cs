@@ -124,7 +124,7 @@ public abstract class HamoAddOn
         if (IsWinner(pc)) return;
         CustomWinnerHolder.WinnerIds.Add(pc.PlayerId);
         CustomWinnerHolder.AdditionalWinnerRoles.Add(Role);
-        Logger.Info($"{pc.GetNameWithRole()} は {Role} で追加勝利", nameof(HamoAddOn));
+        Logger.Info($"{pc.GetNameWithRole()} は {Role.Key()} で追加勝利", nameof(HamoAddOn));
     }
     protected static void Lose(PlayerControl pc)
     {

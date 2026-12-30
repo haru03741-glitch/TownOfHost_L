@@ -51,13 +51,13 @@ public static class MeetingRoleList
         foreach (var (type, key, color) in Teams)
         {
             if (!TeamShown[type].GetBool()) continue;
-            var rows = Rows(roles.Where(kv => kv.Key < CustomRoles.StartAddon && kv.Key.GetCustomRoleTypes() == type));
+            var rows = Rows(roles.Where(kv => kv.Key.IsStandardMain() && kv.Key.GetCustomRoleTypes() == type));
             if (rows == "" && type == CustomRoleTypes.Madmate) continue;
             blocks.Add($"<{color}><b>{GetString(key)}</b></color>\n{(rows == "" ? GetString("MeetingRoleList.None") : rows)}");
         }
         if (ShowAddons.GetBool())
         {
-            var rows = Rows(roles.Where(kv => kv.Key > CustomRoles.StartAddon));
+            var rows = Rows(roles.Where(kv => kv.Key.IsAttribute()));
             if (rows != "") blocks.Add($"<b>{GetString("Addons")}</b>\n{rows}");
         }
         if (blocks.Count == 0) return;

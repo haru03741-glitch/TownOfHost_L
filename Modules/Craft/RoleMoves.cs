@@ -88,7 +88,7 @@ public static class RoleMoves
                 break;
         }
         side[role] = to;
-        Logger.Info($"{role} の陣営を {to} へ", "RoleMoves");
+        Logger.Info($"{role.Key()} の陣営を {to} へ", "RoleMoves");
     }
 
     public static CustomRoles TeamRole(int team) => (CustomRoles)(FirstTeam + team);

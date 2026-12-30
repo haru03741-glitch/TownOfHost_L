@@ -54,7 +54,7 @@ static class CatchCatRoleAssign
                 foreach (var imp in list)
                 {
                     PlayerState.GetByPlayerId(imp.PlayerId).SetMainRole(CustomRoles.CCRedLeader);
-                    Logger.Info("役職設定:" + imp?.Data?.PlayerName + " = " + CustomRoles.CCRedLeader.ToString(), "AssignRoles");
+                    Logger.Info("役職設定:" + imp?.Data?.PlayerName + " = " + CustomRoles.CCRedLeader.Key(), "AssignRoles");
                 }
             }
         }
@@ -64,7 +64,7 @@ static class CatchCatRoleAssign
                 foreach (var crew in list)
                 {
                     PlayerState.GetByPlayerId(crew.PlayerId).SetMainRole(CustomRoles.CCNoCat);
-                    Logger.Info("役職設定:" + crew?.Data?.PlayerName + " = " + CustomRoles.CCNoCat.ToString(), "AssignRoles");
+                    Logger.Info("役職設定:" + crew?.Data?.PlayerName + " = " + CustomRoles.CCNoCat.Key(), "AssignRoles");
                 }
             }
             SetColorPatch.IsAntiGlitchDisabled = false;

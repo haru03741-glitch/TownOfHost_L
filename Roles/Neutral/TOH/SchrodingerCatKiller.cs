@@ -160,7 +160,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         var countType = owner.GetCountTypes();
         planedCats[cat.PlayerId] = (cat, owner, ownerRole, team, countType);
 
-        logger.Info($"SetCatKiller owner: {owner?.name}({ownerRole}), cat:{cat?.name} =>SchrodingerCatKiller({team})");
+        logger.Info($"SetCatKiller owner: {owner?.name}({ownerRole.Key()}), cat:{cat?.name} =>SchrodingerCatKiller({team})");
 
         if (GameStates.IsMeeting ||
             team == TeamType.Crew) CheckCatKiller(cat.PlayerId);
@@ -223,7 +223,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
         logger.Info($"OwnerDead owner: {owner?.name} cat: {cat?.name}");
 
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);
-        logger.Info($"ChangeCountType cat: {cat?.name} countType: => {countType}");
+        logger.Info($"ChangeCountType cat: {cat?.name} countType: => {countType.Key()}");
 
         if (team == TeamType.Crew) return;
 
@@ -231,7 +231,7 @@ public sealed class SchrodingerCatKiller : RoleBase, IKiller, IAdditionalWinner,
     }
     private static void AssignCatKiller(PlayerControl cat, CustomRoles ownerRole, TeamType team, CountTypes countType)
     {
-        logger.Info($"AssignCatKiller cat:{cat?.name} =>SchrodingerCatKiller({team}) by {ownerRole}");
+        logger.Info($"AssignCatKiller cat:{cat?.name} =>SchrodingerCatKiller({team}) by {ownerRole.Key()}");
 
         cat.RpcSetCustomRole(CustomRoles.SchrodingerCatKiller);
         PlayerState.GetByPlayerId(cat.PlayerId).SetCountType(countType);

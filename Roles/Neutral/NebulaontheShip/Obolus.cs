@@ -99,7 +99,7 @@ public sealed class Obolus : PortedRole, ILNKiller, IAdditionalWinner
                 .Create(OptionName.ObolusCanKill + "%role%", false, RoleInfo.Tab, false)
                 .SetParent(OptionCanWinOtherKiller)
                 .SetParentRole(CustomRoles.Obolus);
-            item.SetKeyName($"{OptionName.ObolusCanKill}{role}").SetEnabled(() => RoleSet.Has(role));
+            item.SetKeyName($"{OptionName.ObolusCanKill}{role.Key()}").SetEnabled(() => RoleSet.Has(role));
             item.ReplacementDictionary = replacementDic;
 
             ExtraWinKillTargetOptions[role] = item;

@@ -69,7 +69,7 @@ public static class VanillaHideAndSeekRoles
             }
         }, MarkDelay, "VanillaHideAndSeekRoles.SeekerPet");
         if (assigned.Count == 0) return;
-        Logger.Info("割り当て: " + string.Join(", ", assigned.Select(p => $"{Players.ById(p.Key)?.Data?.PlayerName}={p.Value}")), "VanillaHideAndSeekRoles");
+        Logger.Info("割り当て: " + string.Join(", ", assigned.Select(p => $"{Players.ById(p.Key)?.Data?.PlayerName}={p.Value.Key()}")), "VanillaHideAndSeekRoles");
         VanillaHnsIntroNotice.Send(assigned);
         _ = new LateTask(Mark, MarkDelay, "VanillaHideAndSeekRoles.Mark");
     }
@@ -140,7 +140,7 @@ public static class VanillaHideAndSeekRoles
         var troll = assigned.FirstOrDefault(p => p.Value == CustomRoles.HASTroll && Players.ById(p.Key)?.Data is { IsDead: true, Disconnected: false });
         var sb = new StringBuilder();
         foreach (var (id, role) in assigned)
-            sb.Append(GetString(role.ToString())).Append(": ").Append(Players.ById(id)?.Data?.PlayerName ?? "?").Append('\n');
+            sb.Append(GetString(role.Key())).Append(": ").Append(Players.ById(id)?.Data?.PlayerName ?? "?").Append('\n');
         if (VanillaHnsGameEnd.Aborted)
         {
             sb.Append(GetString("VanillaHns.Aborted"));

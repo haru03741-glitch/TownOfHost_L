@@ -58,7 +58,7 @@ namespace TownOfHostL.Roles.Neutral
         {
             if (CustomRoleManager.GetByPlayerId(playerId) is not Jackal) return;
 
-            Logger.Info($"checkPromoted byDead({reason}) Jackal:{playerId}", "Jackal");
+            Logger.Info($"checkPromoted byDead({reason.Key()}) Jackal:{playerId}", "Jackal");
             new LateTask(() => CheckPromoted(), 0.5f, "JackalPromotedByDead");
         }
 
@@ -147,7 +147,7 @@ namespace TownOfHostL.Roles.Neutral
             if (!jackal.IsAlive() || !sidekick.IsAlive()) return;
             if (RefusesMate(OptionNoOthersMate, sidekick))
             {
-                Logger.Info($"{sidekick.name} ({sidekick.GetCustomRole()}) はほかのジャッカルの仲間なので作らない", "Jackal");
+                Logger.Info($"{sidekick.name} ({sidekick.GetCustomRole().Key()}) はほかのジャッカルの仲間なので作らない", "Jackal");
                 jackal.RpcProtectedMurderPlayer(sidekick);
                 jackal.SetKillCooldown();
                 return;
@@ -158,7 +158,7 @@ namespace TownOfHostL.Roles.Neutral
 
             canSidekickCount--;
 
-            Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole()}=>{CustomRoles.JSidekick})", "Jackal");
+            Logger.Info($"Create JSidekick:{sidekick.name} ({sidekick.GetCustomRole().Key()}=>{CustomRoles.JSidekick.Key()})", "Jackal");
             sidekick.RpcSetCustomRole(CustomRoles.JSidekick);
             RoleView.ApplyBasisChange(sidekick);
 

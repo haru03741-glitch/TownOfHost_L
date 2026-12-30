@@ -158,7 +158,7 @@ public static class RoleDraft
         if (mine.Count >= banEach.GetInt()) { Reply(who, string.Format(GetString("RoleBan.Full"), string.Join("、", mine.Select(NameOf))), BanTitle); return; }
         mine.Add(role);
         banned.Add(role);
-        Logger.Info($"{who.Data?.PlayerName} が {role} を禁止にした", nameof(RoleDraft));
+        Logger.Info($"{who.Data?.PlayerName} が {role.Key()} を禁止にした", nameof(RoleDraft));
         if (banShowName.GetBool()) Tell(string.Format(GetString("RoleBan.Said"), who.GetPlainName(), NameOf(role)), BanTitle);
         else Reply(who, string.Format(GetString("RoleBan.Done"), NameOf(role)), BanTitle);
     }
@@ -192,7 +192,7 @@ public static class RoleDraft
                 continue;
             }
             var sb = new StringBuilder(GetString("RoleDraft.Offer"));
-            for (int i = 0; i < roles.Count; i++) sb.Append($"\n{i + 1}: {NameOf(roles[i])}　{GetString($"{roles[i]}Info").RemoveHtmlTags()}");
+            for (int i = 0; i < roles.Count; i++) sb.Append($"\n{i + 1}: {NameOf(roles[i])}　{GetString($"{roles[i].Key()}Info").RemoveHtmlTags()}");
             Tell(sb.ToString(), PickTitle, id);
         }
     }
@@ -209,7 +209,7 @@ public static class RoleDraft
             return true;
         }
         if (!banners.Contains(player.PlayerId) || t.Length == 0 || t[0] == '/') return false;
-        if (!ChatCommands.TryGetRoleByName(t, out var role) || GetString(role.ToString()).RemoveHtmlTags() != t) return false;
+        if (!ChatCommands.TryGetRoleByName(t, out var role) || GetString(role.Key()).RemoveHtmlTags() != t) return false;
         Ban(player, role);
         return true;
     }
@@ -233,7 +233,7 @@ public static class RoleDraft
             }
             SelectRoles.Set(id, role);
         }
-        Logger.Info($"ドラフトの結果: {string.Join(", ", SelectRoles.Reserved.Select(r => $"{r.Key}={r.Value}"))}", nameof(RoleDraft));
+        Logger.Info($"ドラフトの結果: {string.Join(", ", SelectRoles.Reserved.Select(r => $"{r.Key}={r.Value.Key()}"))}", nameof(RoleDraft));
         Tell(GetString("RoleDraft.End"), PickTitle);
         Finish();
     }

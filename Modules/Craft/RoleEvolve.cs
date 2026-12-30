@@ -48,7 +48,7 @@ public static class RoleEvolve
             {
                 if (pc.GetCustomRole() != a || used.Contains((pc.PlayerId, i)) || !Met(pc, when.GetValue(), count.GetInt())) continue;
                 used.Add((pc.PlayerId, i));
-                Logger.Info($"{pc.PlayerId}: {a} → {b} (条件 {when.GetValue()})", "RoleEvolve");
+                Logger.Info($"{pc.PlayerId}: {a.Key()} → {b.Key()} (条件 {when.GetValue()})", "RoleEvolve");
                 pc.RpcChangeRole(b);
                 return;
             }

@@ -147,7 +147,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
             if (CustomRoleManager.AllRolesInfo.TryGetValue(haverole, out var roleinfo))
             {
                 AddRole = CreateInnerRole(roleinfo);
-                Logger.Info($"Assasin + {haverole}", "Assasin");
+                Logger.Info($"Assasin + {haverole.Key()}", "Assasin");
             }
         }
         else
@@ -455,7 +455,7 @@ public sealed class Assassin : RoleBase, IImpostor, IUsePhantomButton, IDoubleTr
     {
         if (AddRole is null) return;
 
-        roleText += GetString($"{haverole}");
+        roleText += GetString($"{haverole.Key()}");
     }
 
     public override bool OnEnterVent(PlayerPhysics physics, int ventId) => AddRole?.OnEnterVent(physics, ventId) ?? true;

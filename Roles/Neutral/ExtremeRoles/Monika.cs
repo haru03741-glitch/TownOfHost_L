@@ -98,17 +98,25 @@ public sealed class Monika : PortedRole, ILNKiller
 
     public override void Add()
     {
-        MonikaTrashLayer.Clear();
-        SelectMeetingMonikaId = byte.MaxValue;
-        PendingSelectMeeting = false;
         Holdings.SubscribeShared(CustomRoleManager.MarkOthers, GetTrashMarkOthers);
     }
 
-    public override void OnDestroy()
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame()
     {
         MonikaTrashLayer.Clear();
         SelectMeetingMonikaId = byte.MaxValue;
         PendingSelectMeeting = false;
+    }
+
+    public override void OnDestroy()
+    {
+        if (!CustomRoleManager.AllActiveRoles.Values.Any(role => role is Monika && role != this)) ResetGame();
+        else if (SelectMeetingMonikaId == Player.PlayerId)
+        {
+            SelectMeetingMonikaId = byte.MaxValue;
+            PendingSelectMeeting = false;
+        }
     }
 
     public static string GetTrashMarkOthers(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)

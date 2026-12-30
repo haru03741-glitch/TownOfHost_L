@@ -59,7 +59,7 @@ public sealed class Rocket : PortedRole, IImpostor, IUsePhantomButton
 
     bool launchPending;
     float killCDOverride;
-    int snapFrame = 0;
+    readonly DragPacer dragPacer = new();
 
     static readonly Dictionary<byte, (string msg, float expireTime)> LaunchNotifications = new();
 
@@ -295,8 +295,6 @@ public sealed class Rocket : PortedRole, IImpostor, IUsePhantomButton
         }
         if (removed) { }
 
-        snapFrame++;
-        if (snapFrame % 3 != 0) return;
         foreach (var grabbed in GrabbedPlayers.ToArray())
         {
             if (grabbed == null || !grabbed.IsAlive()) continue;
@@ -310,7 +308,7 @@ public sealed class Rocket : PortedRole, IImpostor, IUsePhantomButton
             {
                 pos.x = pos.x - 1.25f;
             }
-            grabbed.RpcSnapTo(pos);
+            if (dragPacer.ShouldPull(grabbed, pos, GrabbedPlayers.Count)) grabbed.RpcSnapTo(pos);
         }
     }
 

@@ -194,7 +194,7 @@ namespace TownOfHostL
                             var player = Utils.GetPlayerById(playerId);
                             var requireResetCam = player?.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor == true;
                             var state = PlayerState.GetByPlayerId(playerId);
-                            Logger.Info($"{player.GetNameWithRole()}を{reason}で死亡させました", "AfterMeetingDeath");
+                            Logger.Info($"{player.GetNameWithRole()}を{reason.Key()}で死亡させました", "AfterMeetingDeath");
                             if (reason == CustomDeathReason.Suicide)
                                 player?.SetRealKiller(player, true);
                             player?.RpcExileV3(reason);

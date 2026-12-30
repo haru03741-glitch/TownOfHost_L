@@ -182,7 +182,7 @@ public static class WebExport
     private static string RoleOf(OptionItem o)
     {
         foreach (var (role, opt) in TownOfHostL.Options.CustomRoleSpawnChances)
-            if (opt == o) return role.ToString();
+            if (opt == o) return role.Key();
         return null;
     }
 
@@ -190,16 +190,16 @@ public static class WebExport
     {
         var list = new List<Dictionary<string, object>>();
         var chances = TownOfHostL.Options.IsLoaded ? TownOfHostL.Options.CustomRoleSpawnChances : null;
-        IEnumerable<CustomRoles> all = chances != null ? chances.Keys : Enum.GetValues<CustomRoles>();
+        IEnumerable<CustomRoles> all = chances != null ? chances.Keys : RoleIds.All;
         foreach (var role in all)
         {
             try
             {
-                if (role is CustomRoles.NotAssigned || role >= CustomRoles.MaxAddon) continue;
+                if (role is CustomRoles.NotAssigned || role >= CustomRoles.MaxAddon && !role.IsAdded()) continue;
                 if (role.IsDontShowOptionRole() && !role.IsVanilla()) continue;
                 if (IsAlias(role, chances != null)) continue;
                 // 他のモード (かくれんぼ・キャッチキャット・タスクバトル) だけの役職
-                var id = role.ToString();
+                var id = role.Key();
                 if (chances == null && (id.StartsWith("HAS") || id.StartsWith("CC") || id.StartsWith("TaskPlayer"))) continue;
                 if (!Translator.HasString(id)) continue;
                 string name;
@@ -238,7 +238,7 @@ public static class WebExport
                 if (Translator.HasString(id + "InfoLong")) d["l"] = Plain(Translator.GetString(id + "InfoLong"));
                 list.Add(Gate(d, id, id));
             }
-            catch (Exception ex) { Logger.Warn($"{role} を書き出せませんでした: {ex}", nameof(WebExport)); }
+            catch (Exception ex) { Logger.Warn($"{role.Key()} を書き出せませんでした: {ex}", nameof(WebExport)); }
         }
         return list;
     }
@@ -248,8 +248,8 @@ public static class WebExport
     {
         if (hasOptions) return role.AliasOf() != CustomRoles.NotAssigned;
         if ((TownOfHostL.Roles.AddOns.AddOnList.Get(role)?.StandsFor ?? CustomRoles.NotAssigned) != CustomRoles.NotAssigned) return true;
-        return role.IsVanilla() && Enum.TryParse<CustomRoles>("Normal" + role, out var normal)
-            && Translator.GetString(normal.ToString()) == Translator.GetString(role.ToString());
+        return role.IsVanilla() && RoleIds.TryParse("Normal" + role.Key(), out var normal)
+            && Translator.GetString(normal.Key()) == Translator.GetString(role.Key());
     }
 
     // ---------- 未公開の役職 ----------

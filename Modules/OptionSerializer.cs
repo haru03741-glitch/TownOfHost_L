@@ -105,9 +105,15 @@ public static class OptionSerializer
         try
         {
             var entries = source.Split('&');
+            if (entries.Length < 2) throw new FormatException("本編の設定がありません");
+            // 途中まで差し替えて失敗にならないように、両方読めることを先に確かめる
+            var vanilla = ReadVanillaOptions(entries[1]) ?? throw new FormatException("本編の設定が読めません");
+            PresetBackup.Auto("load");
+            SettingRewind.KeepBefore();
             int version = entries[0].StartsWith(V3, StringComparison.Ordinal) ? 3 : entries[0].StartsWith(V2, StringComparison.Ordinal) ? 2 : 1;
             LoadModOptionsString(version == 1 ? entries[0] : entries[0][V2.Length..], version);
-            LoadVanillaOptionsString(entries[1]);
+            if (RoomOptions.Entered) Logger.Warn("試合の間は本編の設定を読み込みません", "OptionSerializer");
+            else LoadVanillaOptions(vanilla);
             Logger.SendInGame(Utils.ColorString(Color.green, Translator.GetString("Message.LoadedOptions")));
         }
         catch (Exception ex)
@@ -151,12 +157,8 @@ public static class OptionSerializer
             }
         });
     }
-    public static void LoadVanillaOptionsString(string source)
-    {
-        if (RoomOptions.Entered) { Logger.Warn("試合の間は本編の設定を読み込みません", "OptionSerializer"); return; }
-        var bytes = Convert.FromBase64String(source);
-        LoadVanillaOptions(GameOptionsManager.Instance.gameOptionsFactory.FromBytes(bytes));
-    }
+    private static IGameOptions ReadVanillaOptions(string source)
+        => GameOptionsManager.Instance.gameOptionsFactory.FromBytes(Convert.FromBase64String(source));
 
     public static void LoadVanillaOptions(AmongUs.GameOptions.IGameOptions options)
     {

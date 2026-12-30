@@ -94,11 +94,11 @@ public sealed class Chameleon : PortedRole, IAdditionalWinner
 
         NowTeam = TeamList.OrderBy(x => Guid.NewGuid()).ToArray()[IRandom.Instance.Next(TeamList.Count)];
 
-        Logger.Info($"Now : {NowTeam}", "Chameleon");
+        Logger.Info($"Now : {NowTeam.Key()}", "Chameleon");
 
         if (oldteam != NowTeam) Utils.NotifyRoles(SpecifySeer: Player);
     }
-    public override void OverrideShowMainRoleText(ref UnityEngine.Color roleColor, ref string roleText) => roleText = Translator.GetString($"{NowTeam}").Color(Utils.GetRoleColor(NowTeam)) + Translator.GetString("Chameleon");
+    public override void OverrideShowMainRoleText(ref UnityEngine.Color roleColor, ref string roleText) => roleText = Translator.GetString($"{NowTeam.Key()}").Color(Utils.GetRoleColor(NowTeam)) + Translator.GetString("Chameleon");
     public override void AfterMeetingTasks() => _ = new LateTask(() => { if (!GameStates.CalledMeeting) ChengeTeam(); }, 5f, "", true);
     public bool CheckWin(ref CustomRoles winnerRole) => ((CustomRoles)CustomWinnerHolder.WinnerTeam == NowTeam) || CustomWinnerHolder.AdditionalWinnerRoles.Contains(NowTeam);
 }

@@ -73,6 +73,7 @@ public static class RoleCatalog
             table[i] = Compose((CustomRoles)(i - Offset));
         defs = table;
         outside.Clear();
+        foreach (var role in RoleIds.All) if (role.IsAdded()) outside[role] = Compose(role);
         CustomRolesHelper.Refresh();
     }
 

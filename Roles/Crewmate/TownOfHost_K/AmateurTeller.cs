@@ -90,7 +90,7 @@ public sealed class AmateurTeller : PortedRole, IKiller, ISelfVoter, IGavelUser
     public override void OnDestroy()
     {
         taskTurn.OnDestroy();
-        tellers.Clear();
+        tellers.Remove(this);
     }
     private static void SetupOptionItem()
     {

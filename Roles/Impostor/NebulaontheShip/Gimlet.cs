@@ -148,7 +148,6 @@ public sealed class Gimlet : PortedRole, IImpostor, IUsePhantomButton
         lastStepAt = Time.time;
         var from = dashPos;
         var moved = Advance(step);
-        dashPos.x += DashSpeed;
         HitPlayers(from, dashPos);
         Player.RpcSnapTo(dashPos + bodyOffset);
         ShowDrill();

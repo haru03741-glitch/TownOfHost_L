@@ -35,7 +35,7 @@ public static class GhostAbility
         if (!AmongUsClient.Instance.AmHost || pc == null || pc.IsAlive()) return;
         users.Add(pc.PlayerId);
         pc.RpcSetCustomRole(role);
-        Logger.Info($"{pc.GetNameWithRole()} = {role}", "GhostAbility");
+        Logger.Info($"{pc.GetNameWithRole()} = {role.Key()}", "GhostAbility");
         _ = new LateTask(() =>
         {
             if (!users.Contains(pc.PlayerId) || !GameStates.IsInTask || pc == null || pc.IsAlive()) return;

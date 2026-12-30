@@ -94,13 +94,23 @@ public partial class FilterOptionItem : StringOptionItem
         NotAssin = notassing;
         roles = (imp, mad, crew, neu, addon);
     }
-    static readonly List<CustomRoles> SharedRoles = BuildRoles();
-    static readonly string[] SharedNames = SharedRoles.Select(r => r.ToString()).ToArray();
+    static List<CustomRoles> sharedRoles;
+    static string[] sharedNames;
+    static int sharedVersion = -1;
+    static List<CustomRoles> SharedRoles { get { Share(); return sharedRoles; } }
+    static string[] SharedNames { get { Share(); return sharedNames; } }
+    static void Share()
+    {
+        if (sharedVersion == RoleIds.Version) return;
+        sharedVersion = RoleIds.Version;
+        sharedRoles = BuildRoles();
+        sharedNames = sharedRoles.Select(r => r.Key()).ToArray();
+    }
     static List<CustomRoles> BuildRoles()
     {
         var list = new List<CustomRoles> { CustomRoles.NotAssigned };
-        list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.NotAssigned && r < CustomRoles.MaxMain && r is not CustomRoles.GM));
-        list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.StartAddon && r < CustomRoles.MaxAddon));
+        list.AddRange(RoleIds.All.Where(r => r.IsStandardMain() && r is not CustomRoles.GM));
+        list.AddRange(RoleIds.All.Where(r => r.IsAttribute()));
         return list;
     }
     public static FilterOptionItem Create(SimpleRoleInfo roleInfo, Enum name, int defaultIndex, bool isSingleValue, OptionItem parent = null, bool imp = false, bool mad = false, bool crew = false, bool neu = false, bool addon = false, Func<CustomRoles[]> notassing = null)
@@ -118,8 +128,8 @@ public partial class FilterOptionItem : StringOptionItem
         if (!RoleSet.Has(role)) return false;
         if ((NotAssin?.Invoke() ?? Array.Empty<CustomRoles>()).Contains(role)) return false;
         if (role.AliasOf() != CustomRoles.NotAssigned) return false;
-        if (role.IsVanilla() && Enum.TryParse<CustomRoles>("Normal" + role, out var normal) && CustomRoleManager.AllRolesInfo.ContainsKey(normal)) return false;
-        if (role > CustomRoles.StartAddon) return roles.addon;
+        if (role.IsVanilla() && RoleIds.TryParse("Normal" + role.Key(), out var normal) && CustomRoleManager.AllRolesInfo.ContainsKey(normal)) return false;
+        if (role.IsAttribute()) return roles.addon;
         if (!CustomRoleManager.AllRolesInfo.ContainsKey(role)) return false;
         return role.GetCustomRoleTypes() switch
         {
@@ -185,7 +195,7 @@ public class SoloWinOption
         var rolename = roleName == CustomRoles.NotAssigned ? role : roleName;
         OptionWin = IntegerOptionItem.Create("SoloWinOption", new(0, 50, 1), defo, tab, false)
             .SetParent(parent ?? CustomRoleSpawnChances[role]);
-        if (rolename != role) OptionWin.SetKeyName($"SoloWin{rolename}");
+        if (rolename != role) OptionWin.SetKeyName($"SoloWin{rolename.Key()}");
         OptionWin.ReplacementDictionary = RoleNameReplacement.Of(rolename);
         AllData.TryAdd(rolename, this);
     }
@@ -319,7 +329,7 @@ public class RoleAddAddons
                 Roles.AddOns.AddOnValues.NoteGranted(pc.PlayerId, addon, had);
                 if (had) continue;
                 state.SetSubRole(addon);
-                Logger.Info($"{pc.GetNameWithRole()} に {addon} を付与 (役職の属性設定)", "RoleAddAddons");
+                Logger.Info($"{pc.GetNameWithRole()} に {addon.Key()} を付与 (役職の属性設定)", "RoleAddAddons");
             }
         }
     }

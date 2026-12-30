@@ -56,7 +56,7 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
 
     private static void SetupOptionItem()
     {
-        var cRolesString = deathReasons.Select(x => x.ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => x.Key()).ToArray();
 
         ExileVoteCount = IntegerOptionItem.Create(RoleInfo, OptionName.AutocratExileVoteCount, new(1, 15, 1), 3, false)
             .SetValueFormat(OptionFormat.Votes);
@@ -265,7 +265,7 @@ public sealed class Autocrat : PortedRole, IAdditionalWinner, ILateWinner
                             if (addon.IsBuffAddon())
                             {
                                 if (!remove.Contains(addon)) remove.Add(addon);
-                                Logger.Info($"{pc.name}の{addon}ぼっしゅー", "AutocratAddon");
+                                Logger.Info($"{pc.name}の{addon.Key()}ぼっしゅー", "AutocratAddon");
                             }
 
                     if (remove == null && remove?.Count != 0)

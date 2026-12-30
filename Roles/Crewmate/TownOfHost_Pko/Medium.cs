@@ -150,7 +150,7 @@ public sealed class Medium : PortedRole
         if (!divinationResults.TryGetValue(seen.PlayerId, out var result)) return "";
 
         var infoText = OptionRole.GetBool()
-            ? $"<color={Utils.GetRoleColorCode(result.Role)}>{GetString(result.Role.ToString())}</color>"
+            ? $"<color={Utils.GetRoleColorCode(result.Role)}>{GetString(result.Role.Key())}</color>"
             : GetTeamText(result.Role.GetCustomRoleTypes());
 
         if (OptionShowDeathReason.GetBool())
@@ -225,7 +225,7 @@ public sealed class Medium : PortedRole
 
         string roleText;
         if (OptionRole.GetBool())
-            roleText = $"<b>{Utils.ColorString(Utils.GetRoleColor(role), GetString(role.ToString()))}</b>";
+            roleText = $"<b>{Utils.ColorString(Utils.GetRoleColor(role), GetString(role.Key()))}</b>";
         else
             roleText = GetTeamText(role.GetCustomRoleTypes());
 

@@ -29,7 +29,7 @@ public static class LangGuard
     public static string SlotsOf(string original)
         => Slots(original) is { Count: > 0 } s ? string.Join(" ", s.Select(x => x.all).Distinct()) : "";
 
-    public static bool IsRoleName(string key) => Enum.TryParse<CustomRoles>(key, out _) && !char.IsDigit(key[0]);
+    public static bool IsRoleName(string key) => RoleIds.TryParse(key, out _) && !char.IsDigit(key[0]);
 
     public static int MaxBytes(string key, string original)
     {

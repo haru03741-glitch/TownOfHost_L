@@ -62,7 +62,7 @@ public sealed class Executioner : RoleBase, IAdditionalWinner
 
     private static void SetupOptionItem()
     {
-        var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
+        var cRolesString = ChangeRoles.Select(x => x.Key()).ToArray();
         OptionCanTargetImpostor = BooleanOptionItem.Create(RoleInfo, OptionName.ExecutionerCanTargetImpostor, false, false);
         OptionCanTargetNeutralKiller = BooleanOptionItem.Create(RoleInfo, OptionName.ExecutionerCanTargetNeutralKiller, false, false);
         OptionChangeRolesAfterTargetKilled = StringOptionItem.Create(RoleInfo, OptionName.ExecutionerChangeRolesAfterTargetKilled, cRolesString, 1, false);

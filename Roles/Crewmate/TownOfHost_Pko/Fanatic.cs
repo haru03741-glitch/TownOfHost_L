@@ -92,8 +92,8 @@ public sealed class Fanatic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
     static int SelectionIndex(CustomRoles role)
     {
         var list = new List<CustomRoles> { CustomRoles.NotAssigned };
-        list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.NotAssigned && r < CustomRoles.MaxMain && r is not CustomRoles.GM));
-        list.AddRange(EnumHelper.GetAllValues<CustomRoles>().Where(r => r > CustomRoles.StartAddon && r < CustomRoles.MaxAddon));
+        list.AddRange(RoleIds.All.Where(r => r.IsStandardMain() && r is not CustomRoles.GM));
+        list.AddRange(RoleIds.All.Where(r => r.IsAttribute()));
         var i = list.IndexOf(role);
         return i < 0 ? 0 : i;
     }

@@ -146,7 +146,7 @@ public sealed class Turncoat : PortedRole, IKiller
             if ((CountTypes == TownOfHostL.CountTypes.Jackal || role is CustomRoles.Jackaldoll) && CustomWinnerHolder.WinnerTeam is CustomWinner.Jackal) return;
             if (role.IsImpostorTeam() && CustomWinnerHolder.WinnerTeam is CustomWinner.Impostor) return;
             if ((CustomWinner)role == CustomWinnerHolder.WinnerTeam &&
-            role.ToString() == CustomWinnerHolder.WinnerTeam.ToString()) return;
+            role.Key() == CustomWinnerHolder.WinnerTeam.Key()) return;
 
             Win();
             return;
@@ -197,7 +197,7 @@ public sealed class Turncoat : PortedRole, IKiller
         if (IsTargetDied)
         {
             var role = targetstate.GetNowMainRole();
-            targetname += $"{Utils.ColorString(Utils.GetRoleColor(role), $"({GetString($"{role}")})")}";
+            targetname += $"{Utils.ColorString(Utils.GetRoleColor(role), $"({GetString($"{role.Key()}")})")}";
         }
         return $"{string.Format(GetString("TurncoatLowerText"), targetname)}";
     }

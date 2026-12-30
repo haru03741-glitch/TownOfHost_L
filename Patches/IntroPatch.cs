@@ -54,7 +54,7 @@ class SetUpRoleTextPatch
             foreach (var subRole in PlayerState.GetByPlayerId(PlayerControl.LocalPlayer.PlayerId).SubRoles)
             {
                 if ((AddOnList.Get(subRole)?.StandsFor ?? CustomRoles.NotAssigned) != CustomRoles.NotAssigned) continue;
-                __instance.RoleBlurbText.text += "\n" + Utils.ColorString(Utils.GetRoleColor(subRole), GetString($"{subRole}Info"));
+                __instance.RoleBlurbText.text += "\n" + Utils.ColorString(Utils.GetRoleColor(subRole), GetString($"{subRole.Key()}Info"));
             }
             __instance.RoleText.text = RoleText.GetRoleNameText(PlayerControl.LocalPlayer.PlayerId, showSubRole: false);
 
@@ -215,7 +215,7 @@ class BeginCrewmatePatch
                 __instance.TeamTitle.text = Utils.GetRoleName(team);
                 __instance.TeamTitle.color = Utils.GetRoleColor(team);
                 __instance.ImpostorText.gameObject.SetActive(true);
-                __instance.ImpostorText.text = Modules.RoleMoves.IsTeamRole(team) ? GetString("CraftTeam.Intro") : GetString($"Team{team}");
+                __instance.ImpostorText.text = Modules.RoleMoves.IsTeamRole(team) ? GetString("CraftTeam.Intro") : GetString($"Team{team.Key()}");
                 __instance.BackgroundBar.material.color = Utils.GetRoleColor(team);
             }
             if (roleInfo?.IntroShowsImpostorCount == true)
@@ -233,7 +233,7 @@ class BeginCrewmatePatch
                     __instance.TeamTitle.color = Utils.GetRoleColor(role);
                     __instance.ImpostorText.gameObject.SetActive(true);
                     __instance.ImpostorText.text = role.GetRoleInfo()?.IntroTeam is CustomRoles team
-                        ? Modules.RoleMoves.IsTeamRole(team) ? string.Format(GetString("CraftTeam.IntroOf"), Utils.GetRoleName(team)) : GetString($"Team{team}")
+                        ? Modules.RoleMoves.IsTeamRole(team) ? string.Format(GetString("CraftTeam.IntroOf"), Utils.GetRoleName(team)) : GetString($"Team{team.Key()}")
                         : GetString("NeutralInfo");
                     __instance.BackgroundBar.material.color = Utils.GetRoleColor(role);
                     break;

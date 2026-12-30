@@ -271,7 +271,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUs
         var willChange = TryChangeRole(target, beforeActualRole, out var afterRole);
         SendTellMessage(target, toldRole, willChange);
 
-        Logger.Info($"Player: {Player.name}, Target: {target.name}, result: {toldRole}, change: {(willChange ? $"{beforeActualRole}->{afterRole}" : "none")}, count: {usedCount}", "SuspiciousTeller");
+        Logger.Info($"Player: {Player.name}, Target: {target.name}, result: {toldRole.Key()}, change: {(willChange ? $"{beforeActualRole.Key()}->{afterRole.Key()}" : "none")}, count: {usedCount}", "SuspiciousTeller");
     }
 
     private bool TryChangeRole(PlayerControl target, CustomRoles beforeRole, out CustomRoles afterRole)
@@ -312,7 +312,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUs
         GameData.Instance?.RecomputeTaskCounts();
         Utils.NotifyRoles(ForceLoop: true);
 
-        Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} changed by SuspiciousTeller ({beforeRole} -> {afterRole})", "SuspiciousTeller");
+        Logger.Info($"{target.GetNameWithRole().RemoveHtmlTags()} changed by SuspiciousTeller ({beforeRole.Key()} -> {afterRole.Key()})", "SuspiciousTeller");
         return true;
     }
 
@@ -331,7 +331,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUs
     private static bool IsChangeRoleCandidate(CustomRoles role, CustomRoles beforeRole)
     {
         if (role is CustomRoles.NotAssigned) return false;
-        if (role >= CustomRoles.NotAssigned) return false;
+        if (role.IsAttribute()) return false;
         if (role == beforeRole) return false;
         if (!RoleSet.Has(role)) return false;
         if (ForbiddenChangeRoles.Contains(role)) return false;
@@ -341,7 +341,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUs
     private void SendTellMessage(PlayerControl target, CustomRoles toldRole, bool willChange)
     {
         var roleText = tellRole
-            ? "<b>" + GetString($"{toldRole}").Color(Utils.GetRoleColor(toldRole)) + "</b>"
+            ? "<b>" + GetString($"{toldRole.Key()}").Color(Utils.GetRoleColor(toldRole)) + "</b>"
             : GetString($"{toldRole.GetCustomRoleTypes()}");
         var lastText = GetString("Skill.Tellerfin") + (toldRole.IsCrewmate() ? "!" : "...");
         var remainingText = oneMeetingMaximum != 0
@@ -382,7 +382,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUs
         if (!showRoleName) return "";
         if (!divinations.TryGetValue(seen.PlayerId, out var role)) return "";
         return tellRole
-            ? $"<color={Utils.GetRoleColorCode(role)}>" + GetString(role.ToString())
+            ? $"<color={Utils.GetRoleColorCode(role)}>" + GetString(role.Key())
             : GetString(role.GetCustomRoleTypes().ToString());
     }
 

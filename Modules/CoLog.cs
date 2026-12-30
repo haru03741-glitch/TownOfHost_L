@@ -235,10 +235,10 @@ public static class CoLog
         if (input == "") return null;
         CustomRoles? prefix = null;
         int prefixCount = 0;
-        foreach (CustomRoles role in Enum.GetValues(typeof(CustomRoles)))
+        foreach (CustomRoles role in RoleIds.All)
         {
             if (role <= CustomRoles.NotAssigned || role.IsNotAssignedRoles() || !allowed(role)) continue;
-            if (string.Equals(role.ToString(), input, StringComparison.OrdinalIgnoreCase)) return role;
+            if (string.Equals(role.Key(), input, StringComparison.OrdinalIgnoreCase)) return role;
             var name = Utils.GetRoleName(role).RemoveHtmlTags();
             if (string.Equals(name, input, StringComparison.OrdinalIgnoreCase)) return role;
             if (name.StartsWith(input, StringComparison.OrdinalIgnoreCase))
@@ -348,7 +348,7 @@ public static class CoLog
             AddonEntries[player.PlayerId] = entry;
         }
         if (!entry.Roles.Contains(role.Value)) entry.Roles.Add(role.Value);
-        Logger.Info($"{NameOf(player)} ACO {role.Value}", "CoLog");
+        Logger.Info($"{NameOf(player)} ACO {role.Value.Key()}", "CoLog");
         Utils.SendMessage(string.Format(GetString("Co.Done"), NameOf(player), Utils.ColorString(Utils.GetRoleColor(role.Value), Utils.GetRoleName(role.Value))), title: GetString("Co.AddonTitle"));
         ClaimChanged(player);
         SendExplain(player, role.Value);

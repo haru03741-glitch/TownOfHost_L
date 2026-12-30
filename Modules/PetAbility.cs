@@ -19,6 +19,15 @@ public static class PetAbility
     [Attributes.GameModuleInitializer]
     public static void Init() => lastPressAt.Clear();
 
+    /// 連打よけ。ペットと能力ボタンで同じ能力が 2 回動かないように、どちらもここを通す
+    internal static bool TakePress(PlayerControl pc, float interval)
+    {
+        float now = Time.realtimeSinceStartup;
+        if (lastPressAt.TryGetValue(pc.PlayerId, out var last) && now - last < interval) return false;
+        lastPressAt[pc.PlayerId] = now;
+        return true;
+    }
+
     public static void Pressed(PlayerControl pc)
     {
         if (!AmongUsClient.Instance.AmHost || pc == null) return;
@@ -30,9 +39,7 @@ public static class PetAbility
         var anim = pc.MyPhysics?.Animations;
         if (anim != null && (anim.IsPlayingEnterVentAnimation() || anim.IsPlayingAnyLadderAnimation())) return;
 
-        float now = Time.realtimeSinceStartup;
-        if (lastPressAt.TryGetValue(pc.PlayerId, out var last) && now - last < PressInterval) return;
-        lastPressAt[pc.PlayerId] = now;
+        if (!TakePress(pc, PressInterval)) return;
 
         if (GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek)
         {

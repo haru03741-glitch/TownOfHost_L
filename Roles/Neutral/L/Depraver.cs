@@ -58,7 +58,7 @@ public sealed class Depraver : RoleBase, IKiller, IGavelUser
         OptionKillCooldown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 1f), 35f, false)
             .SetValueFormat(OptionFormat.Seconds);
         OptionPartnerDies = BooleanOptionItem.Create(RoleInfo, OptionName.DepraverPartnerDies, true, false);
-        OptionFailRole = StringOptionItem.Create(RoleInfo, OptionName.DepraverFailRole, FailRoles.Select(r => r.ToString()).ToArray(), 0, false);
+        OptionFailRole = StringOptionItem.Create(RoleInfo, OptionName.DepraverFailRole, FailRoles.Select(r => r.Key()).ToArray(), 0, false);
     }
 
     public override CustomRoles TellResults(PlayerControl player) => CustomRoles.Crewmate;
@@ -87,7 +87,7 @@ public sealed class Depraver : RoleBase, IKiller, IGavelUser
         if (!target.Is(CustomRoles.Lovers))
         {
             var role = FailRoles[Mathf.Clamp(OptionFailRole.GetValue(), 0, FailRoles.Length - 1)];
-            Logger.Info($"{Player.GetNameWithRole()} の強奪は失敗 ({target.GetNameWithRole()} はラバーズでない) → {role}", nameof(Depraver));
+            Logger.Info($"{Player.GetNameWithRole()} の強奪は失敗 ({target.GetNameWithRole()} はラバーズでない) → {role.Key()}", nameof(Depraver));
             Utils.SendMessage(string.Format(GetString("DepraverFailed"), target.GetRealName(), Utils.GetRoleName(role)), Player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("Depraver")));
             _ = After(() => Player.RpcChangeRole(role), 0.5f, "Depraver Fail");
             return;

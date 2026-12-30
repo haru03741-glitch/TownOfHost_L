@@ -64,7 +64,7 @@ public static class RoleMerge
                 gainedKill.Add(a);
             }
             else if (ka == kb && ba is RoleTypes.Impostor or RoleTypes.Crewmate && ba != bb) ia.BaseRoleType = baseB;
-            Logger.Info($"{a} ＋ {b}", "RoleMerge");
+            Logger.Info($"{a.Key()} ＋ {b.Key()}", "RoleMerge");
         }
     }
 
@@ -85,7 +85,7 @@ public static class RoleMerge
             if (made is ISelfVoter selfVoter) selfVoter.AddSelfVoter(player);
             if (made is IRoomTasker roomTasker) roomTasker.AddRoomTaker(player.PlayerId);
         }
-        catch (Exception e) { Logger.Exception(e, $"RoleMerge.Attach {role}"); }
+        catch (Exception e) { Logger.Exception(e, $"RoleMerge.Attach {role.Key()}"); }
     }
 
     public static void Detach(byte id)

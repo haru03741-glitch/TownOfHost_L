@@ -121,13 +121,13 @@ public sealed class UnFortuner : PortedRole, IImpostor, IUsePhantomButton
                 {
                     role = Fortuner.DefaltAddon[IRandom.Instance.Next(Fortuner.DefaltAddon.Count())];
                     player.RpcChangeRole(role);
-                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "UnFortuner");
+                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role.Key()}", "UnFortuner");
                 }
                 else if (IsGiveOne)
                 {
                     role = giveadd[IRandom.Instance.Next(giveadd.Count())];
                     player.RpcChangeRole(role);
-                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role}", "UnFortuner");
+                    Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {role.Key()}", "UnFortuner");
                 }
                 else
                 {
@@ -138,7 +138,7 @@ public sealed class UnFortuner : PortedRole, IImpostor, IUsePhantomButton
                         player.RpcChangeRole(addon);
                         role = addon;
 
-                        Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {addon}", "UnFortuner");
+                        Logger.Info($"Give({Player.PlayerId}): {player.PlayerId} + {addon.Key()}", "UnFortuner");
                     }
                 }
             }

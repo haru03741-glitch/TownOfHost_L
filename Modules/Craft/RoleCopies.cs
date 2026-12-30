@@ -42,7 +42,7 @@ public static class RoleCopies
                 pool.Remove(pc);
                 owners[pc.PlayerId] = (i, role);
                 copies[i].tuning.Start(pc.PlayerId, "RoleCopy");
-                Logger.Info($"{pc.PlayerId}: {role} をコピー {i + 1} に", "RoleCopies");
+                Logger.Info($"{pc.PlayerId}: {role.Key()} をコピー {i + 1} に", "RoleCopies");
             }
         }
     }

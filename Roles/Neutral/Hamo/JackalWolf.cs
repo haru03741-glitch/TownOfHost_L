@@ -121,7 +121,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
                 if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
                 var list = HaveRoleCandidates();
                 pickedRole = list.Count > 0 ? list[IRandom.Instance.Next(list.Count)] : CustomRoles.Impostor;
-                if (list.Count > 1) Logger.Info($"付与役職を {string.Join(" / ", list)} から {pickedRole} に決定", "JackalWolf");
+                if (list.Count > 1) Logger.Info($"付与役職を {string.Join(" / ", list)} から {pickedRole.Key()} に決定", "JackalWolf");
             }
             catch (Exception e) { Logger.Warn($"付与役職の抽選に失敗: {e.Message}", "JackalWolf"); }
         }
@@ -215,7 +215,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
             AddRole = CreateInnerRole(roleinfo);
 
-            Logger.Info($"JackalWolf + {haverole}", "JackalWolf");
+            Logger.Info($"JackalWolf + {haverole.Key()}", "JackalWolf");
 
         }
 
@@ -265,7 +265,7 @@ public sealed class JackalWolf : RoleBase, ILNKiller, IUsePhantomButton, IDouble
 
 
 
-        roleText += $"<size=50%>{GetString($"{haverole}")}</size>";
+        roleText += $"<size=50%>{GetString($"{haverole.Key()}")}</size>";
 
     }
 

@@ -57,7 +57,7 @@ namespace TownOfHostL.Roles.Crewmate
 
             NiceLoggers.Add(this);
         }
-        public override void OnDestroy() => NiceLoggers.Clear();
+        public override void OnDestroy() => NiceLoggers.Remove(this);
         private static void SetupOptionItem()
         {
             OptionCoolTime = FloatOptionItem.Create(RoleInfo, Option.NiceLoggerCoolTime, new(0.5f, 60f, 0.5f), 3f, false).SetValueFormat(OptionFormat.Seconds);

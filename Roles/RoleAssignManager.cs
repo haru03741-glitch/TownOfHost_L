@@ -190,7 +190,7 @@ namespace TownOfHostL.Roles
                 AssignRoleList.RemoveAll(role => role == CustomRoles.LoversBreaker);
             if (!PlayerCountComposition.IsOn && AssignMode == AssignAlgorithm.Fixed)
                 foreach (var roleType in CustomRolesHelper.AllRoleTypes)
-                    AssignCount[roleType] = AssignRoleList.Count(role => role < CustomRoles.StartAddon && role.GetAssignRoleType() == roleType);
+                    AssignCount[roleType] = AssignRoleList.Count(role => !role.IsAttribute() && role.GetAssignRoleType() == roleType);
             SuddenDeath.AdjustAssignList(AssignRoleList);
             AssignRoleList.Sort();
             Logger.Info($"{string.Join(", ", AssignCount)}", "AssignCount");
@@ -318,7 +318,7 @@ namespace TownOfHostL.Roles
             while (assignCount.Any(kvp => kvp.Value > 0) && randomRoleTicketPool.Count > 0)
             {
                 var selectedTicket = randomRoleTicketPool[rand.Next(randomRoleTicketPool.Count)];
-                Logger.Info($"{selectedTicket.Item1}", "SetRandomAssignRoleList");
+                Logger.Info($"{selectedTicket.Item1.Key()}", "SetRandomAssignRoleList");
                 var targetRoles = selectedTicket.Item1.GetAssignUnitRolesArray();
                 Logger.Info($"{targetRoles}", "SetRandomAssignRoleList");
                 if (CustomRolesHelper.AllRoleTypes.Where(type => type != CustomRoleTypes.Unit).All(type => targetRoles.Count(role => role.GetAssignRoleType() == type) <= assignCount[type]))
@@ -502,7 +502,7 @@ namespace TownOfHostL.Roles
             try
             {
                 SelectAssignRoles();
-                main = AssignRoleList.Where(r => r < CustomRoles.StartAddon).ToList();
+                main = AssignRoleList.Where(r => r.IsStandardMain()).ToList();
                 impostors = ImpostorCountOverride ?? Math.Min(PlayerCountComposition.CountedPlayers - 1, Main.RealOptionsData.GetInt(Int32OptionNames.NumImpostors));
             }
             finally
@@ -556,7 +556,7 @@ namespace TownOfHostL.Roles
         private static bool Conflicts(CustomRoles role, IEnumerable<CustomRoles> present, List<(CustomRoles a, CustomRoles b)> notTogether)
             => notTogether.Any(r => (r.a == role && present.Contains(r.b)) || (r.b == role && present.Contains(r.a)));
 
-        private static bool IsSingle(CustomRoles role) => role < CustomRoles.StartAddon && role.GetAssignUnitRolesArray().Length == 1;
+        private static bool IsSingle(CustomRoles role) => !role.IsAttribute() && role.GetAssignUnitRolesArray().Length == 1;
 
         private static CustomRoles PickReplacement(CustomRoleTypes type, List<(CustomRoles a, CustomRoles b)> notTogether, HashSet<CustomRoles> banned)
         {
@@ -586,14 +586,14 @@ namespace TownOfHostL.Roles
                 var drop = keepA && !keepB ? b : keepB && !keepA ? a : rand.Next(2) == 0 ? a : b;
                 int slots = AssignRoleList.RemoveAll(r => r == drop);
                 removed.Add(drop);
-                Logger.Info($"同時に出ない組 {a} / {b}: {drop} を抜く", "RoleCombo");
+                Logger.Info($"同時に出ない組 {a.Key()} / {b.Key()}: {drop.Key()} を抜く", "RoleCombo");
                 if (!IsSingle(drop)) continue;
                 for (int i = 0; i < slots; i++)
                 {
                     var rep = PickReplacement(drop.GetAssignRoleType(), notTogether, removed);
                     if (rep == CustomRoles.NotAssigned) break;
                     AssignRoleList.Add(rep);
-                    Logger.Info($"代わりに {rep}", "RoleCombo");
+                    Logger.Info($"代わりに {rep.Key()}", "RoleCombo");
                 }
             }
 
@@ -605,15 +605,15 @@ namespace TownOfHostL.Roles
                 foreach (var (a, b) in together)
                 {
                     if (!AssignRoleList.Contains(a) || AssignRoleList.Contains(b)) continue;
-                    if (b < CustomRoles.StartAddon && !IsSingle(b) && !Conflicts(b, AssignRoleList, notTogether))
+                    if (!b.IsAttribute() && !IsSingle(b) && !Conflicts(b, AssignRoleList, notTogether))
                     {
                         var units = b.GetAssignUnitRolesArray();
-                        var now = AssignRoleList.Where(r => r < CustomRoles.StartAddon).ToList();
+                        var now = AssignRoleList.Where(r => !r.IsAttribute()).ToList();
                         int nowImps = now.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
                         int addImps = units.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
                         if (units.Length > 0 && nowImps + addImps <= impCap && now.Count - nowImps + units.Length - addImps <= players - impCap)
                         {
-                            Logger.Info($"一緒に出る組 {a} → {b}: 空いた枠に組ごと足す", "RoleCombo");
+                            Logger.Info($"一緒に出る組 {a.Key()} → {b.Key()}: 空いた枠に組ごと足す", "RoleCombo");
                             AssignRoleList.AddRange(units);
                             foreach (var u in units)
                                 if (AssignCount.ContainsKey(u.GetAssignRoleType())) AssignCount[u.GetAssignRoleType()]++;
@@ -622,35 +622,35 @@ namespace TownOfHostL.Roles
                     }
                     if (!IsSingle(b) || Conflicts(b, AssignRoleList, notTogether))
                     {
-                        Logger.Info($"一緒に出る組 {a} → {b}: {b} を入れられないので {a} を抜く", "RoleCombo");
+                        Logger.Info($"一緒に出る組 {a.Key()} → {b.Key()}: {b.Key()} を入れられないので {a.Key()} を抜く", "RoleCombo");
                         AssignRoleList.RemoveAll(r => r == a);
                         continue;
                     }
                     var type = b.GetAssignRoleType();
                     var keep = new HashSet<CustomRoles>(together.Where(t => AssignRoleList.Contains(t.a)).SelectMany(t => new[] { t.a, t.b }));
                     var swap = Enumerable.Range(0, AssignRoleList.Count)
-                        .Where(i => AssignRoleList[i] < CustomRoles.StartAddon && IsSingle(AssignRoleList[i])
+                        .Where(i => !AssignRoleList[i].IsAttribute() && IsSingle(AssignRoleList[i])
                             && AssignRoleList[i].GetAssignRoleType() == type && !keep.Contains(AssignRoleList[i]))
                         .ToList();
                     if (swap.Count > 0)
                     {
                         int i = swap[rand.Next(swap.Count)];
-                        Logger.Info($"一緒に出る組 {a} → {b}: {AssignRoleList[i]} を {b} に替える", "RoleCombo");
+                        Logger.Info($"一緒に出る組 {a.Key()} → {b.Key()}: {AssignRoleList[i].Key()} を {b.Key()} に替える", "RoleCombo");
                         AssignRoleList[i] = b;
                         continue;
                     }
-                    var mains = AssignRoleList.Where(r => r < CustomRoles.StartAddon).ToList();
+                    var mains = AssignRoleList.Where(r => !r.IsAttribute()).ToList();
                     int imps = mains.Count(r => r.GetAssignRoleType() == CustomRoleTypes.Impostor);
                     bool free = type == CustomRoleTypes.Impostor ? imps < impCap : mains.Count - imps < players - impCap;
                     if (free)
                     {
-                        Logger.Info($"一緒に出る組 {a} → {b}: 空いた枠に {b} を足す", "RoleCombo");
+                        Logger.Info($"一緒に出る組 {a.Key()} → {b.Key()}: 空いた枠に {b.Key()} を足す", "RoleCombo");
                         AssignRoleList.Add(b);
                         if (AssignCount.ContainsKey(type)) AssignCount[type]++;
                     }
                     else
                     {
-                        Logger.Info($"一緒に出る組 {a} → {b}: 枠が無いので {a} を抜く", "RoleCombo");
+                        Logger.Info($"一緒に出る組 {a.Key()} → {b.Key()}: 枠が無いので {a.Key()} を抜く", "RoleCombo");
                         AssignRoleList.RemoveAll(r => r == a);
                     }
                 }

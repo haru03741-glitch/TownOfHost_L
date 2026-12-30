@@ -2,6 +2,7 @@ using System.Linq;
 using AmongUs.GameOptions;
 using Hazel;
 using UnityEngine;
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 
@@ -92,6 +93,7 @@ public sealed class Abductor : PortedRole, IImpostor
         if (vent == null) return;
         target.MyPhysics.RpcBootFromVent(vent.Id);
     }
+    readonly DragPacer dragPacer = new();
     void Release()
     {
         if (victim != null)
@@ -111,12 +113,14 @@ public sealed class Abductor : PortedRole, IImpostor
         if (Player.GetPlainShipRoom()?.RoomId == targetRoom)
         {
             stayTime += Time.fixedDeltaTime;
-            if (stayTime >= OptionStayTime.GetFloat()) { VanishKill(); return; }
+            if (stayTime >= OptionStayTime.GetFloat() && !AntiBlackout.InRevertWindow) { VanishKill(); return; }
         }
         else stayTime = 0f;
         if (victim.inVent && snapCounter % 15 == 0) BootFromVent(victim);
-        if (++snapCounter % 3 == 0 && !victim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
-            victim.RpcSnapTo(Player.transform.position);
+        snapCounter++;
+        Vector2 position = Player.transform.position;
+        if (!victim.MyPhysics.Animations.IsPlayingAnyLadderAnimation() && dragPacer.ShouldPull(victim, position))
+            victim.RpcSnapTo(position);
     }
 
     void VanishKill()

@@ -59,10 +59,18 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
     }
     public override void OnDestroy()
     {
-        PuppetCooltime.Clear();
-        Aliens.Clear();
-        Puppets.Clear();
+        Aliens.Remove(this);
+        foreach (var id in Puppets.Where(p => p.Value == this).Select(p => p.Key).ToArray())
+        {
+            Puppets.Remove(id);
+            PuppetCooltime.Remove(id);
+        }
         AbductVictim = null;
+    }
+    public override void OnPlayerLeft(byte playerId)
+    {
+        base.OnPlayerLeft(playerId);
+        if (AmongUsClient.Instance.AmHost && AbductVictim != null && AbductVictim.PlayerId == playerId) RemoveVictim();
     }
     enum RPC_type
     {
@@ -89,7 +97,10 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
         BittenPlayers.Clear();
         stopCount = true;
         if (AbductVictim != null && AbductTimer <= 0f)
+        {
             Kill.Force(Player, AbductVictim);
+            RemoveVictim();
+        }
         if (MeetingKill)
         {
             if (AbductVictim != null)
@@ -304,6 +315,8 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
             PlayerState.GetByPlayerId(target.PlayerId).CanUseMovingPlatform = MyState.CanUseMovingPlatform = false;
             CheckMurderPatch.TimeSinceLastKill[killer.PlayerId] = 0f;
             AbductVictim = target;
+            Holdings.Freeze(target.PlayerId, "AlienVictim");
+            target.MarkDirtySettings();
             AbductTimer = AbductTimerLimit;
             Player.SyncSettings();
             Player.RpcResetAbilityCooldown();
@@ -362,7 +375,7 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
     }
     #endregion
     #region FixUpdata
-    static int state = 0;
+    readonly DragPacer dragPacer = new();
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost) return;
@@ -425,46 +438,15 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
                     RemoveVictim();
                     return;
                 }
-                if (AbductTimer <= 0f && !Player.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
+                if (AbductTimer <= 0f)
                 {
-                    AbductVictim.Data.IsDead = true;
-                    GameData.Instance.DirtyAllData();
-                    if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
-                    {
-                        var abductVictim = AbductVictim;
-                        After(() =>
-                        {
-                            var sId = abductVictim.NetTransform.lastSequenceId + 5;
-                            abductVictim.NetTransform.SnapTo(Player.transform.position, (ushort)sId);
-                            Player.MurderPlayer(abductVictim);
-
-                            var sender = CustomRpcSender.Create("PenguinMurder");
-                            {
-                                sender.AutoStartRpc(abductVictim.NetTransform.NetId, (byte)RpcCalls.SnapTo);
-                                {
-                                    NetHelpers.WriteVector2(Player.transform.position, sender.stream);
-                                    sender.Write(abductVictim.NetTransform.lastSequenceId);
-                                }
-                                sender.EndRpc();
-                                sender.AutoStartRpc(Player.NetId, (byte)RpcCalls.MurderPlayer);
-                                {
-                                    sender.WriteNetObject(abductVictim);
-                                    sender.Write((int)ExtendedPlayerControl.SucceededFlags);
-                                }
-                                sender.EndRpc();
-                            }
-                            sender.SendMessage();
-                        }, 0.3f, "PenguinMurder");
-                        RemoveVictim();
-                    }
+                    if (DragVictim.TryKill(Player, AbductVictim)) RemoveVictim();
                 }
                 else if (!AbductVictim.MyPhysics.Animations.IsPlayingAnyLadderAnimation())
                 {
-                    int div = 3;
-                    state++;
-                    if (state % div == 0)
+                    Vector2 position = Player.transform.position;
+                    if (dragPacer.ShouldPull(AbductVictim, position))
                     {
-                        var position = Player.transform.position;
                         if (Player.PlayerId != 0)
                         {
                             AbductVictim.RpcSnapTo(position);
@@ -755,6 +737,8 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
         if (AbductVictim != null)
         {
             PlayerState.GetByPlayerId(AbductVictim.PlayerId).CanUseMovingPlatform = true;
+            Holdings.RemoveSpeed(AbductVictim.PlayerId, "AlienVictim");
+            AbductVictim.MarkDirtySettings();
             AbductVictim = null;
         }
         MyState.CanUseMovingPlatform = true;
@@ -768,7 +752,6 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
         if (AbductVictim != null)
         {
             stopCount = false;
-            state = 0;
         }
     }
     public string Mode()

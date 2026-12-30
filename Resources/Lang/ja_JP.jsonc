@@ -14214,5 +14214,6 @@
   "CraftRole.SawTeam": "{0} は {1} です",
   "CraftRole.UsesLeft": "あと{0}回",
   "Craft.role": "自作役職{0}",
-  "Craft.roleinfo": "自作役職{0}の説明"
+  "Craft.roleinfo": "自作役職{0}の説明",
+  "UnknownRole": "不明な役職"
 }

@@ -1,3 +1,4 @@
+using TownOfHostL.Roles.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -155,7 +156,7 @@ public static class BugReport
             if (!GameStates.InMatch) return "Lobby";
             var map = ((MapNames)Main.NormalOptions.MapId).ToString();
             if (pc == null) return map;
-            return $"{map} {pc.GetCustomRole()}{(pc.IsAlive() ? "" : " dead")}{(MeetingHud.Instance ? " meeting" : "")}";
+            return $"{map} {pc.GetCustomRole().Key()}{(pc.IsAlive() ? "" : " dead")}{(MeetingHud.Instance ? " meeting" : "")}";
         }
         catch { return "?"; }
     }

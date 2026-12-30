@@ -77,7 +77,7 @@ public sealed class Cupid : PortedRole, IKiller, IAdditionalWinner
             new(0f, 60f, 0.5f), 20f, false)
             .SetValueFormat(OptionFormat.Seconds);
         SoloWinOption.Create(RoleInfo, CustomRoles.CupidLovers, () => !CupidLoverAddwin.GetBool(), defo: 13);
-        var cRolesString = ChangeRoles.Select(x => x.ToString()).ToArray();
+        var cRolesString = ChangeRoles.Select(x => x.Key()).ToArray();
         OptionLoverChenge = StringOptionItem.Create(RoleInfo, Option.CupidFallChenge, cRolesString, 4, false);
         CuLoversKnowRole = BooleanOptionItem.Create(RoleInfo, "LoversRole", false, false);
         CupidLoverAddwin = BooleanOptionItem.Create(RoleInfo, Option.LoversRoleAddwin, false, false);
@@ -147,7 +147,7 @@ public sealed class Cupid : PortedRole, IKiller, IAdditionalWinner
             Utils.SendMessage(
                 string.Format(GetString("Skill.CupidMynotcollect"),
                     target.ColoredName(),
-                    GetString($"{LoverChenge}")) + GetString("VoteSkillFin"),
+                    GetString($"{LoverChenge.Key()}")) + GetString("VoteSkillFin"),
                 killer.PlayerId);
             Utils.AddGameLog("Cupid",
                 string.Format(GetString("Log.CupidFa"),
@@ -226,7 +226,7 @@ public sealed class Cupid : PortedRole, IKiller, IAdditionalWinner
         else if (Player.IsAlive() && !Player.Is(CustomRoles.CupidLovers) && Breakup)
         {
             Utils.SendMessage(
-                string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge}")),
+                string.Format(GetString("Skill.MadoonnaHAMETU"), GetString($"{LoverChenge.Key()}")),
                 Player.PlayerId);
             Breakup = false;
             SendRoleInfoNextMeeting(Player.PlayerId);

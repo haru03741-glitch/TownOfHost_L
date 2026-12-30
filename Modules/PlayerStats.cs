@@ -95,7 +95,7 @@ public static class PlayerStats
             r.Kills += state.GetKillCount(true);
             if (state.IsDead) r.Deaths++;
             r.LastPlayed = now;
-            if (!r.Roles.TryGetValue(role.ToString(), out var rs) || rs is not { Length: 2 }) r.Roles[role.ToString()] = rs = new int[2];
+            if (!r.Roles.TryGetValue(role.Key(), out var rs) || rs is not { Length: 2 }) r.Roles[role.Key()] = rs = new int[2];
             rs[0]++;
             if (win) rs[1]++;
             changed = true;
@@ -131,9 +131,9 @@ public static class PlayerStats
         if (detail)
         {
             var top = r.Roles
-                .Where(kv => kv.Value is { Length: 2 } && Enum.TryParse<CustomRoles>(kv.Key, out _))
+                .Where(kv => kv.Value is { Length: 2 } && RoleIds.TryParse(kv.Key, out _))
                 .OrderByDescending(kv => kv.Value[0]).ThenByDescending(kv => kv.Value[1]).Take(3)
-                .Select(kv => $"{Utils.GetRoleName(Enum.Parse<CustomRoles>(kv.Key))} {kv.Value[1]}/{kv.Value[0]}");
+                .Select(kv => $"{Utils.GetRoleName(RoleIds.Parse(kv.Key))} {kv.Value[1]}/{kv.Value[0]}");
             var roles = string.Join(" / ", top);
             if (roles.Length > 0) sb.Append('\n').Append(GetString("PlayerStats.Roles")).Append(roles);
         }
@@ -160,7 +160,7 @@ public static class PlayerStats
             if (r?.Roles == null) continue;
             foreach (var (key, v) in r.Roles)
             {
-                if (v is not { Length: 2 } || !Enum.TryParse<CustomRoles>(key, out var role)) continue;
+                if (v is not { Length: 2 } || !RoleIds.TryParse(key, out var role)) continue;
                 var alias = role.AliasOf();
                 if (alias != CustomRoles.NotAssigned) role = alias;
                 if (!totals.TryGetValue(role, out var t)) totals[role] = t = new int[2];
@@ -183,8 +183,8 @@ public static class PlayerStats
         string text;
         if (query.Length > 0)
         {
-            var role = EnumHelper.GetAllValues<CustomRoles>().FirstOrDefault(r => r.AliasOf() == CustomRoles.NotAssigned && (
-                r.ToString().Equals(query, StringComparison.OrdinalIgnoreCase) || Utils.GetRoleName(r).RemoveHtmlTags() == query));
+            var role = RoleIds.All.FirstOrDefault(r => r.AliasOf() == CustomRoles.NotAssigned && (
+                r.Key().Equals(query, StringComparison.OrdinalIgnoreCase) || Utils.GetRoleName(r).RemoveHtmlTags() == query));
             text = role != default ? RoleWinLine(role) : null;
             text ??= string.Format(GetString("RoleWinStats.NoRecord"), query);
         }

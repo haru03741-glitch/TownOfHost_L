@@ -86,31 +86,17 @@ public sealed class Monochromer : PortedRole
     public override void ChangeColor()
     {
         if (!Player.IsAlive()) return;
+        var looks = new System.Collections.Generic.List<(PlayerControl, byte)>();
         foreach (var pc in Main.AllAlivePlayerControls)
         {
             if (pc == Player) continue;
             if (pc == null) continue;
             if (pc.Is(CustomRoles.UltraStar)) continue;
             var id = Camouflage.PlayerSkins[pc.PlayerId].ColorId;
-            if (Kurosiro.GetBool())
-            {
-                if (id is 0 or 1 or 2 or 6 or 8 or 9 or 12 or 15 or 16)
-                {
-                    pc.ShowColorTo(Player, 6);
-                    pc.HideCosmeticsFrom(Player);
-                }
-                else
-                {
-                    pc.ShowColorTo(Player, 7);
-                    pc.HideCosmeticsFrom(Player);
-                }
-            }
-            else
-            {
-                pc.ShowColorTo(Player, 6);
-                pc.HideCosmeticsFrom(Player);
-            }
+            bool dark = !Kurosiro.GetBool() || id is 0 or 1 or 2 or 6 or 8 or 9 or 12 or 15 or 16;
+            looks.Add((pc, (byte)(dark ? 6 : 7)));
         }
+        PortedHelpers.ShowPlainTo(Player, looks);
         Utils.NotifyRoles(SpecifySeer: Player);
     }
     public static bool CheckWin(GameOverReason reason)

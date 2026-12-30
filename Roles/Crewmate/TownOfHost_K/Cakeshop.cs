@@ -75,7 +75,7 @@ public sealed class Cakeshop : PortedRole, INekomata
         if (!Player.IsAlive()) return "";
         if (seen != seer) return "";
         if (isForMeeting) return "";
-        return Addedaddons.TryGetValue(seen.PlayerId, out var role) ? $"<size=50%>{Utils.ColorString(Utils.GetRoleColor(role), GetString($"{role}Info"))}</size>" : "";
+        return Addedaddons.TryGetValue(seen.PlayerId, out var role) ? $"<size=50%>{Utils.ColorString(Utils.GetRoleColor(role), GetString($"{role.Key()}Info"))}</size>" : "";
     }
 
     public bool DoRevenge(CustomDeathReason deathReason)

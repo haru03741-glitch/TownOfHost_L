@@ -74,7 +74,7 @@ public sealed class Egoist : RoleBase, ISidekickable, IKiller, ISchrodingerCatOw
     }
     public override void OnDestroy()
     {
-        egoist = null;
+        if (egoist == Player) egoist = null;
     }
     public float CalculateKillCooldown() => KillCooldown;
     public bool CanUseSabotageButton() => true;

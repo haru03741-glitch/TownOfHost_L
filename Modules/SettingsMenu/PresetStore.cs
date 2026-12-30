@@ -239,7 +239,7 @@ internal static class PresetStore
             free = $"{name}_{n}";
         }
         Directory.CreateDirectory(Dir);
-        File.WriteAllText(PathOf(free), text);
+        WriteFile(PathOf(free), text);
         return free;
 
         static string Settings(string s) => string.Join('\n', s.Replace("\r", "").Split('\n').Where(l => l.Length > 0 && l[0] != '#'));
@@ -261,7 +261,7 @@ internal static class PresetStore
                 if (line.Length == 0 || line.TrimStart().StartsWith(DescKey, StringComparison.Ordinal)) continue;
                 sb.Append(line).Append('\n');
             }
-            File.WriteAllText(PathOf(name), sb.ToString());
+            WriteFile(PathOf(name), sb.ToString());
             TownOfHostL.Modules.Net.RemoteSettings.ForgetNames();
             return true;
         }
@@ -480,7 +480,7 @@ internal static class PresetStore
             }
             if (lines == 0) return null;
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(PathOf(name), sb.ToString());
+            WriteFile(PathOf(name), sb.ToString());
             return name;
         }
         catch (Exception e)
@@ -488,6 +488,14 @@ internal static class PresetStore
             Logger.Warn($"枠の設定をプリセットに書き出せません: {e.Message}", "PresetStore");
             return null;
         }
+    }
+
+    /// 書き込みの途中で落ちても、元のファイルが欠けないように、別の名前で書いてから置き換える
+    internal static void WriteFile(string path, string text)
+    {
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, text);
+        File.Move(temp, path, true);
     }
 
     public static string Save(string name, string description = null)
@@ -498,10 +506,17 @@ internal static class PresetStore
             if (string.IsNullOrWhiteSpace(description)) description = Description(name);
             if (File.Exists(PathOf(name))) TownOfHostL.Modules.PresetBackup.Auto("save");
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(PathOf(name), MakeText(description));
+            WriteFile(PathOf(name), MakeText(description));
             return string.Format(Tr("PresetStore.Saved"), name);
         }
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
+    }
+
+    /// 設定を丸ごと差し替える前に、バックアップと「元に戻す」の分を残す
+    private static void KeepCurrent()
+    {
+        TownOfHostL.Modules.PresetBackup.Auto("load");
+        TownOfHostL.Modules.SettingRewind.KeepBefore();
     }
 
     public static string Load(string name)
@@ -513,6 +528,7 @@ internal static class PresetStore
         catch (Exception) { text = null; }
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return string.Format(Tr("PresetStore.CouldntRead"), name);
         if (TownOfHostL.Modules.PackNeeds.Refusal(text) is { } refused) return refused;
+        KeepCurrent();
         int changed = Apply(values, vanilla, spawns);
         TownOfHostL.Modules.Net.PackNotice.PresetChanged();
         TownOfHostL.Modules.PresetDescription.OnLoaded(name);
@@ -627,7 +643,7 @@ internal static class PresetStore
         try
         {
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(PathOf(name), sb.ToString());
+            WriteFile(PathOf(name), sb.ToString());
             return string.Format(Tr("SettingCode.Saved"), name) + (foreign != null ? " " + foreign : "");
         }
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
@@ -699,6 +715,7 @@ internal static class PresetStore
         if (!CanLoad) return Tr("PresetPage.OnlyHost");
         string text = Pasted(code, out var foreign, out _);
         if (!Parse(text, out var values, out var vanilla, out var spawns)) return Tr("SettingCode.NotACode");
+        KeepCurrent();
         int changed = Apply(values, vanilla, spawns);
         return string.Format(Tr("SettingCode.Loaded"), changed) + (foreign != null ? " " + foreign : "");
     }

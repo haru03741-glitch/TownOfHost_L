@@ -355,7 +355,7 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         if (!IsTransformed) return;
         var displayRole = GetDisplayRoleForCandidate(transformedRole);
         roleColor = Utils.GetRoleColor(displayRole);
-        roleText = $"{GetString($"{displayRole}")}<size=45%>{Utils.ColorString(RoleInfo.RoleColor, $"({GetString($"{CustomRoles.MagicalGirl}")})")}</size>";
+        roleText = $"{GetString($"{displayRole.Key()}")}<size=45%>{Utils.ColorString(RoleInfo.RoleColor, $"({GetString($"{CustomRoles.MagicalGirl.Key()}")})")}</size>";
     }
 
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false)
@@ -552,7 +552,7 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         SyncCurrentRoleType();
 
         Player.SyncSettings();
-        Logger.Info($"{Player?.Data?.PlainName() ?? "???"}は{GetString($"{role}")}に変身した", "MagicalGirl");
+        Logger.Info($"{Player?.Data?.PlainName() ?? "???"}は{GetString($"{role.Key()}")}に変身した", "MagicalGirl");
         SendRoleInfoNextMeeting(Player.PlayerId);
         Utils.SendMessage(
             string.Format(GetString("MagicalGirlTransformSuccess"), Utils.GetRoleColorAndName(GetDisplayRoleForCandidate(role)), remainingTurns),
@@ -583,7 +583,7 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         if (AmongUsClient.Instance.AmHost)
             Player.SyncSettings();
         if (logReturn && wasTransformed)
-            Logger.Info($"{Player?.Data?.PlainName() ?? "???"}は{GetString($"{CustomRoles.MagicalGirl}")}に戻った", "MagicalGirl");
+            Logger.Info($"{Player?.Data?.PlainName() ?? "???"}は{GetString($"{CustomRoles.MagicalGirl.Key()}")}に戻った", "MagicalGirl");
     }
 
     private void CleanupTransformSubRoles()

@@ -401,7 +401,7 @@ public sealed class BlackSanta : PortedRole, IKiller, IKillFlashSeeable, IDeathR
             if (target != null && target.IsAlive())
                 target.RpcResetAbilityCooldown();
         }, 0.3f, "BlackSanta_PostGiftFix");
-        Logger.Info($"{Player.Data?.PlainName()} が {target.Data?.PlainName()} に {role} をプレゼント", "BlackSanta");
+        Logger.Info($"{Player.Data?.PlainName()} が {target.Data?.PlainName()} に {role.Key()} をプレゼント", "BlackSanta");
         _ = new LateTask(() => Utils.NotifyRoles(ForceLoop: true), 0.2f, "BlackSanta Gift");
     }
 

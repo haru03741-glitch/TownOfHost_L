@@ -247,7 +247,7 @@ internal static class SettingsPages
 
     private static string SectionTitle(OptionItem option)
     {
-        if (option.IsHeaderName == "" || Enum.IsDefined(typeof(CustomRoles), option.Name))
+        if (option.IsHeaderName == "" || RoleIds.TryParse(option.Name, out _))
             return option.GetName(disableColor: true).RemoveHtmlTags();
         return option.IsHeaderName.RemoveHtmlTags();
     }

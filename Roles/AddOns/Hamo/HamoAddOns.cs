@@ -86,7 +86,7 @@ public static class HamoAddOns
         foreach (var addOn in All)
         {
             try { action(addOn); }
-            catch (Exception ex) { Logger.Exception(ex, $"{tag}.{addOn.Role}"); }
+            catch (Exception ex) { Logger.Exception(ex, $"{tag}.{addOn.Role.Key()}"); }
         }
     }
 

@@ -56,7 +56,7 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter, IGavelInMe
     }
     private static void SetupOptionItem()
     {
-        var cRolesString = deathReasons.Select(x => x.ToString()).ToArray();
+        var cRolesString = deathReasons.Select(x => x.Key()).ToArray();
 
         OptionKillCoolDown = FloatOptionItem.Create(RoleInfo, GeneralOption.KillCooldown, new(0f, 180f, 0.5f), 30f, false).SetValueFormat(OptionFormat.Seconds);
         OptionTageKillCoolDown = FloatOptionItem.Create(RoleInfo, OptionName.ConnectSaverTageKillCooldown, new(0f, 180f, 0.5f), 40f, false).SetValueFormat(OptionFormat.Seconds);

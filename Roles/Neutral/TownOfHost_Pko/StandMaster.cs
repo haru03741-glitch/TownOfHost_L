@@ -927,7 +927,7 @@ public sealed class Stand : RoleBase, ILNKiller
 
         Player.RpcChangeRole(addon);
 
-        Logger.Info($"[Stand] {Player.GetNameWithRole()} にアドオン {addon} 付与", "Stand");
+        Logger.Info($"[Stand] {Player.GetNameWithRole()} にアドオン {addon.Key()} 付与", "Stand");
 
 
 
@@ -945,7 +945,7 @@ public sealed class Stand : RoleBase, ILNKiller
 
                 sm.Player.RpcChangeRole(masterAddon);
 
-                Logger.Info($"[Stand] マスター {sm.Player.GetNameWithRole()} にもアドオン {masterAddon} 付与", "Stand");
+                Logger.Info($"[Stand] マスター {sm.Player.GetNameWithRole()} にもアドオン {masterAddon.Key()} 付与", "Stand");
 
             }
 

@@ -141,7 +141,7 @@ public static class AutoPreset
                 list.Add(new Cand { Role = role, Chance = opt, Count = count, AddOn = true, Buff = role.IsBuffAddOn() });
                 continue;
             }
-            if (role >= CustomRoles.StartAddon || role.IsNormalVanillaRole() || role.IsFixedCountRole()) continue;
+            if (role.IsAttribute() || role.IsNormalVanillaRole() || role.IsFixedCountRole()) continue;
             var team = MainTeams.FirstOrDefault(t => TabOf(t) == opt.Tab, CustomRoleTypes.Unit);
             if (team == CustomRoleTypes.Unit) continue;
             list.Add(new Cand { Role = role, Chance = opt, Count = count, Team = team });
@@ -156,12 +156,12 @@ public static class AutoPreset
         foreach (var team in MainTeams)
         {
             var inTeam = list.Where(c => !c.AddOn && c.Team == team).ToList();
-            var known = inTeam.Where(c => st != null && st.TryGetValue(c.Role.ToString(), out var v) && v.g >= 8).ToList();
-            double avg = known.Count >= 3 ? known.Average(c => Rate(st[c.Role.ToString()])) : 0;
+            var known = inTeam.Where(c => st != null && st.TryGetValue(c.Role.Key(), out var v) && v.g >= 8).ToList();
+            double avg = known.Count >= 3 ? known.Average(c => Rate(st[c.Role.Key()])) : 0;
             foreach (var c in inTeam)
             {
                 double w = 0.7;
-                if (known.Count >= 3 && st.TryGetValue(c.Role.ToString(), out var v) && v.g >= 8)
+                if (known.Count >= 3 && st.TryGetValue(c.Role.Key(), out var v) && v.g >= 8)
                 {
                     double d = (Rate(v) - avg) / 0.15;
                     w = Math.Max(0.12, Math.Exp(-d * d));
@@ -253,7 +253,7 @@ public static class AutoPreset
         if (c.Count != null && !c.Role.IsFixedCountRole()) v[c.Count.Key] = 0;
     }
 
-    static string Names(IEnumerable<Cand> cs) => string.Join("・", cs.Select(c => Translator.GetString(c.Role.ToString()).RemoveHtmlTags()));
+    static string Names(IEnumerable<Cand> cs) => string.Join("・", cs.Select(c => Translator.GetString(c.Role.Key()).RemoveHtmlTags()));
 
     public static string Generate(bool rolesOnly = false)
     {
@@ -307,7 +307,7 @@ public static class AutoPreset
             var inTeam = cands.Where(c => !c.AddOn && c.Team == team).ToList();
             var on = inTeam.Where(c => Get(c.Chance) > 0).ToList();
             int need = PoolSize(team, s);
-            foreach (var c in on.Where(c => c.Weight < 0.2 && st != null && st.TryGetValue(c.Role.ToString(), out var x) && x.g >= 20).OrderBy(c => c.Weight).ToList())
+            foreach (var c in on.Where(c => c.Weight < 0.2 && st != null && st.TryGetValue(c.Role.Key(), out var x) && x.g >= 20).OrderBy(c => c.Weight).ToList())
             {
                 if (on.Count <= need) break;
                 v[c.Chance.Key] = 0;
