@@ -149,7 +149,7 @@ public sealed class Bloodlust : PortedRole, IImpostor
         if (IsNameExposed) return;
         IsNameExposed = true;
         _lastElapsedHalfSecondSent = Mathf.FloorToInt(_elapsedSinceReset * 2f);
-        Player?.MarkDirtySettings();
+        Player?.RpcResetAbilityCooldown(sync: true);
         Utils.NotifyRoles();
     }
     public static string OtherMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
