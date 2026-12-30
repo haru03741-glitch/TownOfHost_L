@@ -620,7 +620,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
                 var targetRole = target.GetCustomRole();
 
-                if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+                if (Jackal.RefusesMate(OptionNoOthersMate, target, Player) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
 
                     or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
 
@@ -1466,7 +1466,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
     private bool DoSideKick(PlayerControl target)
     {
         var targetRole = target.GetCustomRole();
-        if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+        if (Jackal.RefusesMate(OptionNoOthersMate, target, Player) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
             or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
             or CustomRoles.Merlin)
         {

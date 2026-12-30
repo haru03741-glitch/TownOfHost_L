@@ -171,12 +171,12 @@ public static class Craft
                 return;
             case "code" or "コード":
                 var code = MakeCode();
-                SettingShare.Clipboard = code;
+                if (c.Player.AmOwner) SettingShare.Clipboard = code;
                 Reply(c, string.Format(GetString("Craft.Code"), code));
                 return;
             case "load" or "読み込み":
                 if (!GameStates.IsLobby) { Reply(c, GetString("Craft.LobbyOnly")); return; }
-                var from = string.IsNullOrWhiteSpace(c.Arg(2)) ? SettingShare.Clipboard : c.Arg(2) + rest;
+                var from = string.IsNullOrWhiteSpace(c.Arg(2)) ? (c.Player.AmOwner ? SettingShare.Clipboard : "") : c.Arg(2) + rest;
                 Reply(c, GetString(LoadCode((from ?? "").Trim()) ? "Craft.Loaded" : "Craft.BadCode"));
                 return;
             default:

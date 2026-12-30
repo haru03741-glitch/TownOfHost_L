@@ -92,6 +92,7 @@ public static class PlayerRoleExtensions
         if (!AmongUsClient.Instance.AmHost) return;
         if (oldClass != null && oldClass == player.GetRoleClass()) return;
 
+        PlayerSpeed.Remove(player.PlayerId, RoleCopies.SpeedKey);
         NameColorManager.RemoveAll(player.PlayerId);
         if (setRole)
         {

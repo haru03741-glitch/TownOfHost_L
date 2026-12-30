@@ -76,8 +76,9 @@ namespace TownOfHostL.Roles.Neutral
         }
         public static OptionItem CreateNoOthersMate(SimpleRoleInfo info, OptionItem parent = null)
             => BooleanOptionItem.Create(info, "JackalNoOthersMate", true, false, parent);
-        public static bool RefusesMate(OptionItem option, PlayerControl target)
-            => option?.GetBool() == true && target != null && target.GetCustomRole() is CustomRoles.JSidekick or CustomRoles.Tama or CustomRoles.Jackaldoll;
+        public static bool RefusesMate(OptionItem option, PlayerControl target, PlayerControl owner = null)
+            => target != null && ((option?.GetBool() == true && target.GetCustomRole() is CustomRoles.JSidekick or CustomRoles.Tama or CustomRoles.Jackaldoll)
+                || (owner != null && target.GetCustomRole() is CustomRoles.Jackaldoll && JackalDoll.BossAndSidekicks.TryGetValue(target.PlayerId, out var mate) && mate.Owner == owner.PlayerId));
         public static float KillCooldown;
         public static bool CanVent;
         public static bool CanUseSabotage;
