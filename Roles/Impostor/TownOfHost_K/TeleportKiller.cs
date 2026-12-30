@@ -42,8 +42,12 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         DeathReason = OptionDeathReason.GetBool();
         usecount = 0;
         TeleportandKill = new();
-        LadderPatch.Ladder.Clear();
         isAnimation = false;
+    }
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame()
+    {
+        LadderPatch.Ladder.Clear();
         CheckVentD.Clear();
     }
     enum OptionName
@@ -83,6 +87,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
     static bool TeleportKillerKillCooldownReset;
     static bool DeathReason;
     List<byte> TeleportandKill;
+    readonly DragPacer fallPacer = new();
     bool isAnimation;
     (Vector2, Vector2, float) AnimationData;
     static Dictionary<byte, int> CheckVentD = new();
@@ -224,9 +229,14 @@ public sealed class TeleportKiller : PortedRole, IImpostor
         if (!AmongUsClient.Instance.AmHost) return;
         if (TeleportandKill.Count != 0)
         {
-            foreach (var targetid in TeleportandKill)
+            foreach (var targetid in TeleportandKill.ToArray())
             {
                 var target = Utils.GetPlayerById(targetid);
+                if (target == null || target.Data == null || target.Data.Disconnected)
+                {
+                    TeleportandKill.Remove(targetid);
+                    continue;
+                }
                 if (TPCheck(target))
                 {
                     TeleportKill(Player, target);
@@ -239,7 +249,7 @@ public sealed class TeleportKiller : PortedRole, IImpostor
             var (start, goal, t) = AnimationData;
             t += Time.deltaTime / 2.0f;
             AnimationData.Item3 = (t > 1.0f) ? 1.0f : t;
-            Player.RpcSnapTo(Vector2.Lerp(start, goal, t));
+            if (fallPacer.Ready() || t >= 1) Player.RpcSnapTo(Vector2.Lerp(start, goal, t));
             if (t >= 1)
             {
                 isAnimation = false;

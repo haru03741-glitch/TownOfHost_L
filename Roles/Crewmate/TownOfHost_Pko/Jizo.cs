@@ -85,10 +85,11 @@ public sealed class Jizo : PortedRole
     public override bool CanClickUseVentButton => false;
     public override bool OnEnterVent(PlayerPhysics physics, int ventId) => false;
 
+    readonly DragPacer dragPacer = new();
     public override void OnFixedUpdate(PlayerControl player)
     {
         if (!AmongUsClient.Instance.AmHost || !GameStates.IsInTask || !Player.IsAlive()) return;
-        if (watching != null && Vector2.Distance(Player.transform.position, pos) > 0.1f) Player.RpcSnapTo(pos);
+        if (watching != null && Vector2.Distance(Player.transform.position, pos) > 0.1f && dragPacer.Ready()) Player.RpcSnapTo(pos);
         if (cooldownLeft > 0f) cooldownLeft = Mathf.Max(0f, cooldownLeft - Time.fixedDeltaTime);
     }
     void StartWatching()
