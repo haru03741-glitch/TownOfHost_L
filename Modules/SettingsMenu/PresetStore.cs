@@ -536,12 +536,12 @@ internal static class PresetStore
         return string.Format(Tr("PresetStore.Loaded"), name, changed) + (note.Length > 0 ? " " + note : "") + TownOfHostL.Modules.PackNeeds.MissingNote(text);
     }
 
-    public static string LoadAsking(string name, Action<string> later)
+    public static string LoadAsking(string name, Action<string> later, bool ask = false)
     {
         string text = null;
         try { if (Exists(name)) text = File.ReadAllText(PathOf(name)); }
         catch (Exception) { }
-        return text == null ? Load(name) : TownOfHostL.Modules.PackNeeds.Run(text, () => Load(name), later, true);
+        return text == null ? Load(name) : TownOfHostL.Modules.PackNeeds.Run(text, () => Load(name), later, true, ask);
     }
 
     public static string Delete(string name)
