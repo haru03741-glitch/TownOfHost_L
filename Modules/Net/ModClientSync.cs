@@ -200,11 +200,11 @@ public static class ModClientSync
         }
     }
 
-    public static void SendState(Action<MessageWriter> write)
+    public static void SendState(Action<MessageWriter> write, int onlyClientId = -1)
     {
         if (!AmHost || !HasPeers) return;
         foreach (var id in new List<int>(peers.Keys))
-            Enqueue(id, CustomRPC.ModClientEffect, w =>
+            if (onlyClientId < 0 || id == onlyClientId) Enqueue(id, CustomRPC.ModClientEffect, w =>
             {
                 w.StartMessage(0);
                 write(w);
@@ -300,6 +300,7 @@ public static class ModClientSync
             if (v != o.DefaultValue) pairs.Add((o.Id, v));
         }
         EnqueueOptionPairs(clientId, pairs, reset: true);
+        Craft.Share(clientId);
     }
 
     private static void EnqueueOptionPairs(int clientId, List<(long id, int value)> pairs, bool reset)
@@ -555,6 +556,7 @@ public static class ModClientSync
         RemoteSettings.Reset();
         PackNotice.Reset();
         OptionItem.EndRemoteValues();
+        Craft.ForgetShared();
         CustomRoleManager.AllActiveRoles.Clear();
         Main.ShowChangeMainRole.Clear();
         if (had)
@@ -605,13 +607,16 @@ public static class ModClientSync
             if (reader.ReadPackedInt32() != OptionItem.Signature) Logger.Info("ホストと入れているパックが違うので、両方にある設定だけ合わせます", "ModClientSync");
             OptionItem.BeginRemoteValues();
         }
+        bool made = false;
         int count = reader.ReadPackedInt32();
         for (int i = 0; i < count; i++)
         {
             long id = OptionItem.ReadId(reader);
             int value = reader.ReadPackedInt32();
             if (OptionItem.OfId(id) is { } item && !RemoteSettings.IsPending(id)) OptionItem.SetRemoteValue(item.Index, value);
+            made |= OptionItem.OfId(id)?.Key.StartsWith("CraftRole", StringComparison.Ordinal) == true;
         }
+        if (made) CraftRoles.OnRenamed();
         SettingsUI.SettingsPages.RefreshAllSafe();
     }
 

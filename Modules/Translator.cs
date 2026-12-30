@@ -276,7 +276,7 @@ namespace TownOfHostL
         public static bool HasString(string str) => tables is { } t && (t.Keys.Contains(str) || literals.ContainsKey(str));
 
         public static string GetString(string str, SupportedLangs langId)
-            => RoleSet.NameMark(str) is { } mark ? Look(str, langId) + mark : Look(str, langId);
+            => CraftRoles.TryText(str, out var made) ? made : RoleSet.NameMark(str) is { } mark ? Look(str, langId) + mark : Look(str, langId);
 
         private static string Look(string str, SupportedLangs langId)
         {

@@ -14,6 +14,8 @@ public static partial class Options
     public static OptionItem OptionAllImpostorKillCool;
     public static OptionItem OptionAllNeutralKillCool;
 
+    public static readonly Dictionary<CustomRoleTypes, (OptionItem On, OptionItem Seconds)> BatchAbilityCool = new();
+
     static void SetupHamoConvenientOptions()
     {
         CommnTaskResetAssing = BooleanOptionItem.Create("CommnTaskResetAssing", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.Standard);
@@ -23,7 +25,12 @@ public static partial class Options
         OptionBatchSetting = BooleanOptionItem.Create("OptionBatchSetting", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
             .SetColorcode("#6c831a")
-            .RegisterUpdateValueEvent((_, _) => { HamoConvenient.ApplyBatch(true); HamoConvenient.ApplyBatch(false); });
+            .RegisterUpdateValueEvent((_, _) =>
+            {
+                HamoConvenient.ApplyBatch(true);
+                HamoConvenient.ApplyBatch(false);
+                foreach (var team in BatchAbilityCool.Keys) HamoConvenient.ApplyAbilityBatch(team);
+            });
         OptionAllImpostorKillCool = FloatOptionItem.Create("OptionAllImpostorKillCool", new(0f, 180f, 0.5f), 29.5f, TabGroup.ModMainSettings, false)
             .SetValueFormat(OptionFormat.Seconds)
             .SetParent(OptionBatchSetting)
@@ -32,6 +39,18 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetParent(OptionBatchSetting)
             .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyBatch(false));
+        BatchAbilityCool.Clear();
+        foreach (var team in new[] { CustomRoleTypes.Crewmate, CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Neutral })
+        {
+            var on = BooleanOptionItem.Create($"BatchAbility{team}", false, TabGroup.ModMainSettings, false)
+                .SetParent(OptionBatchSetting)
+                .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyAbilityBatch(team));
+            var seconds = FloatOptionItem.Create($"BatchAbility{team}Cool", new(0f, 180f, 0.5f), 30f, TabGroup.ModMainSettings, false)
+                .SetValueFormat(OptionFormat.Seconds)
+                .SetParent(on)
+                .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyAbilityBatch(team));
+            BatchAbilityCool[team] = (on, seconds);
+        }
     }
 }
 
@@ -55,13 +74,39 @@ public static class HamoConvenient
     {
         if (!Options.IsLoaded || Options.OptionBatchSetting == null || !Options.OptionBatchSetting.GetBool()) return;
         var value = (impostor ? Options.OptionAllImpostorKillCool : Options.OptionAllNeutralKillCool).GetFloat();
+        WriteAll(value, (opt, role) => opt.Name is "KillCooldown" or "CraftKillCooldown" && (impostor ? role.IsImpostor() : role.IsNeutral()));
+    }
+
+    public static void ApplyAbilityBatch(CustomRoleTypes team)
+    {
+        if (!Options.IsLoaded || Options.OptionBatchSetting == null || !Options.OptionBatchSetting.GetBool()) return;
+        if (!Options.BatchAbilityCool.TryGetValue(team, out var set) || !set.On.GetBool()) return;
+        WriteAll(set.Seconds.GetFloat(), (opt, role) => role.GetCustomRoleTypes() == team && IsAbilityCooldown(opt));
+    }
+
+    static readonly HashSet<string> NotAbility = new()
+    {
+        "BatGirlSuicideCooldown", "SleeperCoolTime", "BeginnerImpostorCooldownReduction", "ChefTurnStartCooldown", "MadBananaMinCooldown", "ThiefMinCooldown",
+        "MadWareRemoveSabotageCooldown", "PredatorGensyoCool", "PredatorZoukaCool", "PuppeteerPuppetCool", "SpectreFriesReplenishmentCooldown", "SpectreImmoralistRespawnCooldown",
+        "ShiftApproveMaxCooldown", "ShiftApproveStartCooldown", "ShiftApproveTurnStartCooldown",
+    };
+
+    public static bool IsAbilityCooldown(OptionItem opt)
+        => opt is FloatOptionItem or IntegerOptionItem && opt.ValueFormat == OptionFormat.Seconds
+           && opt.Name.Contains("Cool", System.StringComparison.OrdinalIgnoreCase)
+           && !opt.Name.Contains("Kill", System.StringComparison.OrdinalIgnoreCase)
+           && !NotAbility.Contains(opt.Name);
+
+    static void WriteAll(float value, System.Func<OptionItem, CustomRoles, bool> wanted)
+        => SettingsUI.SettingsPages.Batch(() => Write(value, wanted));
+
+    static void Write(float value, System.Func<OptionItem, CustomRoles, bool> wanted)
+    {
         foreach (var opt in OptionItem.AllOptions)
         {
-            if (opt is not FloatOptionItem f || f.Name != "KillCooldown") continue;
-            if (RoleOf(f) is not { } role) continue;
-            if (impostor ? !role.IsImpostor() : !role.IsNeutral()) continue;
-            var index = f.Rule.GetNearestIndex(value);
-            if (f.CurrentValue != index) f.SetValue(index);
+            if (opt is not (FloatOptionItem or IntegerOptionItem) || RoleOf(opt) is not { } role || !wanted(opt, role)) continue;
+            var index = opt is FloatOptionItem f ? f.Rule.GetNearestIndex(value) : ((IntegerOptionItem)opt).Rule.GetNearestIndex((int)System.Math.Round(value));
+            if (opt.CurrentValue != index) opt.SetValue(index);
         }
     }
 }

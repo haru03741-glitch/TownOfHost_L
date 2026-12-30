@@ -30,7 +30,7 @@ public static class RoleSet
 
     public static bool Has(CustomRoles role)
     {
-        if (switches.Count == 0 || Modules.CraftAddOns.Is(role)) return true;
+        if (switches.Count == 0 || Modules.CraftAddOns.Is(role) || Modules.CraftRoles.Is(role)) return true;
         if (role is >= CustomRoles.Extra001 and <= CustomRoles.Extra200) return Packs.OwnerOf(role) is { } pack && IsOn(pack.Id);
         return (RoleMods.Of(role) & On) != 0 || RoleCatalog.Get(role).Has(RoleFlags.Vanilla);
     }
@@ -53,6 +53,7 @@ public static class RoleSet
 
     public static IEnumerable<(string name, string color)> PackTags(CustomRoles role)
     {
+        if (Modules.CraftRoles.Is(role)) return Enumerable.Empty<(string, string)>();
         if (Packs.OwnerOf(role) is { } extra) return new[] { (PackShop.NameOf(extra.Id), "#ffd166") };
         if (RoleCatalog.Get(role).Has(RoleFlags.Vanilla)) return Enumerable.Empty<(string, string)>();
         var mine = RoleMods.Of(role);
@@ -62,6 +63,7 @@ public static class RoleSet
     /// <summary>その役職が入っている役職パックの名前を全部 (「TOH-L・TOH-Pko」など)。本編の役職は空</summary>
     public static string PackNames(CustomRoles role)
     {
+        if (Modules.CraftRoles.Is(role)) return "";
         if (Packs.OwnerOf(role) is { } extra) return $"<color=#ffd166>{PackShop.NameOf(extra.Id)}</color>";
         if (RoleCatalog.Get(role).Has(RoleFlags.Vanilla)) return "";
         var mine = RoleMods.Of(role);

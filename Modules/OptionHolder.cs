@@ -63,6 +63,7 @@ public static partial class Options
         RoleAddAddons.AllData.Clear();
         InitialKillCooldown.Forget();
         GavelAbility.Forget();
+        Craft.Options.Clear();
         SettingsUI.PresetStore.ForgetKeys();
         IsLoaded = false;
         Load();
@@ -1100,6 +1101,7 @@ public static partial class Options
         }
 
         IsLoaded = true;
+        CraftRoles.OnOptionsLoaded();
     }
 
     public static bool NotShowOption(string optionName)

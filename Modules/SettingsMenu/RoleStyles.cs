@@ -8,6 +8,7 @@ namespace TownOfHostL.SettingsUI;
 
 internal enum RoleStyle
 {
+    Made,
     Basic,
     Kill,
     Blast,
@@ -43,6 +44,7 @@ internal static class RoleStyles
 
     static RoleStyles()
     {
+        for (int i = 0; i < TownOfHostL.Modules.CraftRoles.Count; i++) Put(RoleStyle.Made, CustomRoles.CraftRole1 + i);
         Put(RoleStyle.Basic,
             CustomRoles.NormalImpostor, CustomRoles.NormalShapeshifter, CustomRoles.NormalPhantom, CustomRoles.NormalViper, CustomRoles.CustomImpostor, CustomRoles.EvilAddoer,
             CustomRoles.NormalDetective, CustomRoles.NormalEngineer, CustomRoles.NormalJudge, CustomRoles.NormalNoisemaker, CustomRoles.NormalScientist, CustomRoles.NormalTracker,
@@ -213,6 +215,7 @@ internal static class RoleStyles
         RoleStyle.Win => VanillaArt.Star,
         RoleStyle.Quirk => VanillaArt.Turn,
         RoleStyle.Drawback => VanillaArt.Block,
+        RoleStyle.Made => VanillaArt.Cog,
         _ => VanillaArt.Turn,
     };
 
@@ -227,6 +230,7 @@ internal static class RoleStyles
 
     public static string Short(CustomRoles role)
     {
+        if (TownOfHostL.Modules.CraftRoles.Of(role) is { Ready: true } made) return made.Short;
         var lang = (TranslationController.InstanceExists ? TranslationController.Instance.currentLanguage.languageID : SupportedLangs.English, Main.ForceJapanese.Value);
         if (_common == null || lang != _lang)
         {

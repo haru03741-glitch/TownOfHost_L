@@ -718,9 +718,10 @@ public enum CustomRoles
     Extra171, Extra172, Extra173, Extra174, Extra175, Extra176, Extra177, Extra178, Extra179, Extra180,
     Extra181, Extra182, Extra183, Extra184, Extra185, Extra186, Extra187, Extra188, Extra189, Extra190,
     Extra191, Extra192, Extra193, Extra194, Extra195, Extra196, Extra197, Extra198, Extra199, Extra200,
+    CraftRole1, CraftRole2, CraftRole3, CraftRole4, CraftRole5, CraftRole6, CraftRole7, CraftRole8, CraftRole9, CraftRole10, CraftRole11, CraftRole12,
     MaxMain,
 
-    ONStart = 900,
+    ONStart = 905,
 
     MaxON,
 

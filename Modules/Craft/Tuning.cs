@@ -13,25 +13,29 @@ public sealed class Tuning
     private static readonly string[] RateNames = { "Craft.Keep", "CraftRate.025", "CraftRate.05", "CraftRate.075", "CraftRate.125", "CraftRate.15", "CraftRate.2", "CraftRate.3" };
     private readonly OptionItem speed, vision, kill, killSeconds, ability, votes, vent, noReport;
 
-    public Tuning(OptionItem parent, string key, TabGroup tab)
+    public Tuning(OptionItem parent, string key, TabGroup tab, bool brief = false)
     {
         OptionItem Rate(string name) => Craft.Choice(name, RateNames, 0, parent, key + name, tab);
         speed = Rate("CraftSpeed");
         vision = Rate("CraftVision");
+        if (!brief)
+        {
         kill = Rate("CraftKillRate");
         killSeconds = Craft.Number("CraftKillSeconds", 0, 120, 0, parent, key + "CraftKillSeconds", tab).SetValueFormat(OptionFormat.Seconds);
         ability = Rate("CraftAbilityRate");
+        }
         votes = Craft.Number("CraftVotes", 0, 10, 0, parent, key + "CraftVotes", tab).SetValueFormat(OptionFormat.Votes);
-        vent = Craft.Choice("CraftVent", new[] { "Craft.Keep", "Craft.CanVent", "Craft.CannotVent" }, 0, parent, key + "CraftVent", tab);
+        if (!brief) vent = Craft.Choice("CraftVent", new[] { "Craft.Keep", "Craft.CanVent", "Craft.CannotVent" }, 0, parent, key + "CraftVent", tab);
         noReport = Craft.Toggle("CraftNoReport", false, parent, key + "CraftNoReport", tab);
     }
 
-    private static float Of(OptionItem o) => Rates[Math.Clamp(o.GetValue(), 0, Rates.Length - 1)];
+    private static float Of(OptionItem o) => o == null ? 1f : Rates[Math.Clamp(o.GetValue(), 0, Rates.Length - 1)];
 
     private static IEnumerable<Tuning> For(PlayerControl pc)
     {
         if (!pc) yield break;
         if (RoleCopies.TuningOf(pc) is { } copy) yield return copy;
+        if (CraftRoles.TuningOf(pc) is { } own) yield return own;
         if (CraftAddOns.Anyone)
             foreach (var t in CraftAddOns.On(pc)) yield return t;
     }
@@ -46,7 +50,7 @@ public sealed class Tuning
         foreach (var t in For(pc))
         {
             if (!Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out float now)) return;
-            Main.AllPlayerKillCooldown[pc.PlayerId] = (t.killSeconds.GetInt() is > 0 and var s ? s : now) * Of(t.kill);
+            Main.AllPlayerKillCooldown[pc.PlayerId] = (t.killSeconds?.GetInt() is > 0 and var s ? s : now) * Of(t.kill);
         }
     }
 
@@ -80,7 +84,7 @@ public sealed class Tuning
     {
         bool? can = null;
         foreach (var t in For(pc))
-            if (t.vent.GetValue() is > 0 and var v) can = v == 1 && can != false;
+            if (t.vent?.GetValue() is > 0 and var v) can = v == 1 && can != false;
         return can;
     }
 
