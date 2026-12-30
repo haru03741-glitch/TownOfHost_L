@@ -42,8 +42,14 @@ public sealed class Satellite : PortedRole, ISelfVoter
     bool IsAwaken;
     int UsedSkillCount;
     int MeetingUsedSkillCount;
-    private static Dictionary<byte, LocationData> AllPlayerLocationData;
-    private static Dictionary<byte, SystemTypes?> SentPlayers;
+    private static Dictionary<byte, LocationData> AllPlayerLocationData = new();
+    private static Dictionary<byte, SystemTypes?> SentPlayers = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame()
+    {
+        AllPlayerLocationData = new();
+        SentPlayers = new();
+    }
     enum OptionName
     {
         SatelliteCount
@@ -57,9 +63,6 @@ public sealed class Satellite : PortedRole, ISelfVoter
 
         UsedSkillCount = 0;
         MeetingUsedSkillCount = 0;
-
-        SentPlayers = new();
-        AllPlayerLocationData = new(GameData.Instance.PlayerCount);
 
         foreach (var pc in Main.AllPlayerControls)
         {

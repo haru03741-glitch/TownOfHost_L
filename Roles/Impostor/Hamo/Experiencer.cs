@@ -31,7 +31,6 @@ public sealed class Experiencer : PortedRole, IImpostor
         KillPoint = OptionKillPoint.GetInt();
         TaskPoint = OptionTaskPoint.GetInt();
         DelayTime = OptDelayTime.GetFloat();
-        CantReportPlayers.Clear();
     }
     public override void Add()
     {
@@ -46,6 +45,8 @@ public sealed class Experiencer : PortedRole, IImpostor
         Tansyuku = false;
     }
     static HashSet<byte> CantReportPlayers = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame() => CantReportPlayers.Clear();
 
     #region オプション
     enum OptionName

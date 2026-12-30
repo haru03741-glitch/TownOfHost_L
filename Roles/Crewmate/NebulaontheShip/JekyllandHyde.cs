@@ -29,7 +29,6 @@ public sealed class JekyllandHydeRole : PortedRole
     public JekyllandHydeRole(PlayerControl player)
         : base(RoleInfo, player, () => HasTask.ForRecompute)
     {
-        UsedKusuriId.Clear();
     }
     public override void Add()
     {
@@ -54,6 +53,8 @@ public sealed class JekyllandHydeRole : PortedRole
     public static OptionItem OptionCanVentMove;
 
     public static List<byte> UsedKusuriId = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame() => UsedKusuriId.Clear();
     static void SetupOptionItem()
     {
         ObjectOptionitem.Create(RoleInfo, "JekyllSetting", true, null).SetColor(Jekyll.RoleInfo.RoleColor);

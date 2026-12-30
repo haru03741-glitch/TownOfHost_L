@@ -43,7 +43,6 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
         EntotuVentId = null;
         EntotuVentPos = null;
         meetinggift = 0;
-        GiftedPlayers.Clear();
         Memo = "";
         RoomName = "";
     }
@@ -69,6 +68,8 @@ public sealed class SantaClaus : PortedRole, IAdditionalWinner
     string Memo;
     string RoomName;
     static List<byte> GiftedPlayers = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame() => GiftedPlayers.Clear();
     private static void SetupOptionItem()
     {
         OptWinGivePresentCount = IntegerOptionItem.Create(RoleInfo, OptionName.SantaClausWinGivePresentCount, new(1, 30, 1), 4, false);

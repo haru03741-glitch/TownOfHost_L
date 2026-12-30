@@ -39,7 +39,6 @@ public sealed class CurseMaker : PortedRole, IKiller, IUsePhantomButton
         KillCooldown = OptionKillCoolDown.GetFloat();
         shapcool = OptionShepeCooldown.GetFloat();
 
-        CursedPlayers.Clear();
         CanWin = false;
         fall = false;
 
@@ -52,6 +51,8 @@ public sealed class CurseMaker : PortedRole, IKiller, IUsePhantomButton
     static OptionItem OptionShepeCooldown; static float shapcool;
 
     static Dictionary<byte, int> CursedPlayers = new();
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame() => CursedPlayers.Clear();
     public class TimerInfo
     {
         public byte TargetId;
@@ -92,7 +93,7 @@ public sealed class CurseMaker : PortedRole, IKiller, IUsePhantomButton
     }
     public override void OnDestroy()
     {
-        curseMakers.Clear();
+        curseMakers.Remove(this);
     }
     public void OnCheckMurderAsKiller(MurderInfo info)
     {

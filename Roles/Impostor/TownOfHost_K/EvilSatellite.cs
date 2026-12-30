@@ -31,15 +31,15 @@ public sealed class EvilSatellite : PortedRole, IImpostor
     )
     {
         Holdings.SubscribeShared(CustomRoleManager.OnFixedUpdateOthers, OnFixedUpdateOthers);
+        foreach (var pc in Main.AllPlayerControls) AllAlivePlayerRoute.TryAdd(pc.PlayerId, new());
+        usecount = OptionMax.GetInt();
+    }
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void ResetGame()
+    {
         AllAlivePlayerRoute.Clear();
         SentPlayerId.Clear();
         AllAlivePlayerLastRoom.Clear();
-        foreach (var pc in Main.AllPlayerControls)
-        {
-            List<SystemTypes> Route = new();
-            if (!AllAlivePlayerRoute.TryAdd(pc.PlayerId, Route)) AllAlivePlayerRoute[pc.PlayerId] = Route;
-        }
-        usecount = OptionMax.GetInt();
     }
     static OptionItem OptionKillCoolDown;
     static OptionItem OptionRandom;
