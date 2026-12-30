@@ -82,7 +82,7 @@ internal static class RoleStyles
             CustomRoles.Teleporter, CustomRoles.NiceTeleporter, CustomRoles.EvilMoving, CustomRoles.Moving, CustomRoles.NiceLinker, CustomRoles.Mole, CustomRoles.TeleportKiller, CustomRoles.EvilStandMaster,
             CustomRoles.VentOpener, CustomRoles.VentMaster, CustomRoles.Walker, CustomRoles.Astel);
 
-        Put(RoleStyle.Control, CustomRoles.Siren,
+        Put(RoleStyle.Control, CustomRoles.Siren, CustomRoles.SmokeScreener,
             CustomRoles.GhostReseter, CustomRoles.GhostNoiseSender, CustomRoles.GhostSaboteur, CustomRoles.DemonicCrusher, CustomRoles.DemonicSupporter,
             CustomRoles.Thief, CustomRoles.Magician, CustomRoles.Confiner, CustomRoles.Kamikakushi, CustomRoles.Puppeteer, CustomRoles.Warlock,
             CustomRoles.AntiReporter, CustomRoles.EvilBlender, CustomRoles.Stealth, CustomRoles.TimeSleeper, CustomRoles.CharismaStar, CustomRoles.MadCharisma, CustomRoles.MadCorrode, CustomRoles.MadChanger, CustomRoles.NiceHypnotist, CustomRoles.MadHypnotist,

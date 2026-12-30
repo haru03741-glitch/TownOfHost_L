@@ -402,7 +402,7 @@ public static class ClientEffects
         CustomDeathReason.Bombed => DeathFx.Explosion,
         CustomDeathReason.Sniped => DeathFx.Sniped,
         CustomDeathReason.Torched => DeathFx.Flame,
-        CustomDeathReason.Evaporation => DeathFx.Evaporate,
+        CustomDeathReason.Evaporation or CustomDeathReason.Smoke => DeathFx.Evaporate,
         CustomDeathReason.Spell or CustomDeathReason.Magic or CustomDeathReason.MagicC or CustomDeathReason.Grim or CustomDeathReason.Execution => DeathFx.Magic,
         CustomDeathReason.Fall => DeathFx.Fall,
         CustomDeathReason.Launch => DeathFx.Launch,

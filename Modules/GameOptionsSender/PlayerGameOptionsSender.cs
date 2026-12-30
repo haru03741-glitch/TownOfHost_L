@@ -278,6 +278,7 @@ namespace TownOfHostL.Modules
             }
             Roles.Ghost.GhostFloodlight.ApplyVision(player, opt);
             Roles.Neutral.Ruler.ApplyVisionRule(player, opt);
+            Roles.Impostor.SmokeScreener.ApplyVisionByOther(player.PlayerId, opt);
             // 暗転 (キルの閃光・通報・ステルス) は、視界を書き換える役職や属性 (ライター・ブラインダー・サングラスなど) より後に書く
             if (state?.IsBlackOut == true)
             {

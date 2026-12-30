@@ -696,6 +696,8 @@ public enum CustomRoles
     NoisePsychic, Shyboy, Gatekeeper, Sentry, Sweetgifter, Juggler, Predator, Siren, SmokeMaker, Soulbinder,
     SoulSlave, PokerFace, Betrayer, Dancer, Decolor, Frust, Huntman, DollBetrayer, Moira, Vanity, MadPukupuku,
 
+    SmokeScreener,
+
     GM,
 
     MaxMain = 890,

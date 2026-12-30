@@ -322,6 +322,7 @@ public enum CustomDeathReason
     Starved,
     NgWord,
     Drowning,
+    Smoke,
 
     Win,
     etc = -1

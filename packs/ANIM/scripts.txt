@@ -177,6 +177,7 @@ SoulSlave: me25 b60i:chain | ソウルバインダーにキルされた人がな
 Predator: me12 a40 b68n | キルした相手の陣営で、次の待ち時間が変わる = go me a ; kill me a ; tag a wrench | 短くなることも… = cd kill 25 10 | 長くなることもある = go me b ; kill me b ; cd kill 25 45 | 獲物をよく見きわめよう = ic me eye
 Siren: me20 a78 b50 | 変身の画面で、相手を選ぶ = btn shift ; ic me music | 今いる部屋へ誘う = zone 20 14 blue ; arrow a me | 時間内に来なければ… = bar a 100 0 clock | おぼれて死ぬ = ic a wave ; die a
 Juggler: me15 a38 b58 c78 | ファントムボタンを押すと… = btn phantom ; ic me card | 全員の姿と名前が入れ替わる = as a b & as b c & as c me | 誰が誰だか分からない = say a @b+q ; go me b ; kill me b | 会議が始まると、元に戻る = ic me cycle
+SmokeScreener: me15 a45 b78 | ペットをなでて、発煙筒を置く = btn pet ; prop box 45 6 | 好きな時に、ファントムボタンで煙を出す = btn phantom ; prop- box ; prop fog 40 6 2 ; prop fog 50 6 2 | 煙の中の人は、ほとんど見えなくなる = go me a ; say b no+eye | たまに毒の煙になり、長くいると煙死する = kill a b
 SmokeMaker: me15 a45 b78 | ペットをなでて、スモークを置く = btn pet ; prop box 45 6 | ファントムボタンで、煙を出す = btn phantom ; prop- box ; prop fog 40 6 2 ; prop fog 50 6 2 | 煙の中なら、キルしても見えない = go me a ; kill me a ; say b no+eye
 LastImpostor: me15 a45 b70 | 最後の 1 人になったインポスターに付く属性 = ic me ex | キルの待ち時間が短くなる = cd kill 25 12 | 一気に追い上げよう = go me a fast ; kill me a ; go me b fast ; kill me b
 OneWolf: me18 b45i a75 | 仲間のインポスターが分からなくなる属性 = ic me q | 仲間からも、自分が仲間だと分からない = say b person+q | 1 人でがんばろう = go me a ; kill me a
