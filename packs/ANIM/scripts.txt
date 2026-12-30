@@ -562,3 +562,6 @@ Stamina: me12 a80 | 走り続けると… = go me 70 fast ; bar me 100 10 dash |
 Jumbo: me40 a78 | 時間がたつと、名前がどんどん大きくなる属性 = big me 1.25 ; w .3 ; big me 1.5 | 遠くからでも、見つかってしまう = say a eye+ex ; ic a eye | 会議が始まると、元に戻る = meet ; meet- ; big me 1
 Surviving: me45 a18i b75 | 決めた日数まで生きていないと、負けになる属性 = tag me heart+#1/3 ; ic me heart | 会議をのりこえる = meet ; meet- ; tag me heart+#2/3 ; meet ; meet- ; tag me heart+ok | その後は、死んでも陣営が勝てば勝ち = kill a me ; win
 Medicalrecord: me50 a20i b78 | 死ぬと… = kill a me | 死因が、全員に見える属性 = go b me ; tag me bat+skull ; ic b book
+MadSelfBomber: me15 a45 b55 c85 | 人が集まっている所へ行く = go me 50 | ペットをなでると、自爆する = btn pet ; ic me bomb | 近くの人を、巻き込む = boom me me a b | 遠くの人には、当たらない = say c ex+q
+Thanatophobia: me15 a50 b80 | 最初は、自分をクルーメイトだと思っている = btn use ; task me 0 2 3 | だれかの近くに長くいると… = go me 42 slow ; bar me 0 100 | その場から動かずに、勝手にキルしてしまう = kill a a ; ic me sweat | 何回かキルすると、自分がインポスターだと気づく = ic me ex | その後は、ふつうのキルができる = go me 72 ; btn kill ; kill me b
+Zeus: me15 a50i b82 | 会議で、いる役職が分かる。その中から 1 つ決める = meet ; say me book ; meet- | ペットをなでて、天罰モードにする = btn pet ; ic me spark | 決めた役職の人なら、稲妻で倒せる = go me 42 ; btn kill ; ic a bolt ; kill me a | 違う役職の人だと、自分が死ぬ = go me 74 ; btn kill ; die me ; ic b x

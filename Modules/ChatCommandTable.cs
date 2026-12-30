@@ -445,6 +445,12 @@ public static class ChatCommandTable
             Host = c => Modules.MeetingTimeManager.UseRoleAbility(c.Player),
             Remote = c => Modules.MeetingTimeManager.UseRoleAbility(c.Player),
         },
+        new("/zeus", "/zs")
+        {
+            Hidden = true,
+            Host = RoleCommand,
+            Remote = RoleCommand,
+        },
         new("/psy", "/psychic")
         {
             Hidden = true,
@@ -890,7 +896,7 @@ public static class ChatCommandTable
     internal static int CategoryOf(string name) => name.ToLowerInvariant() switch
     {
         "/h" or "/n" or "/more" or "/r" or "/m" or "/l" or "/kl" or "/win" or "/id" or "/v" or "/rule" or "/timer" or "/colist" or "/acl" or "/inc" or "/wp" or "/tutorial" => 0,
-        "/bt" or "/psy" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
+        "/bt" or "/psy" or "/zeus" or "/time" or "/mc" or "/mm" or "/co" or "/aco" or "/killflash" => 1,
         "/c" or "/tc" or "/lc" or "/jc" or "/pc" or "/sc" or "/ws" or "/t" or "/say" or "/vo" or "/mw" or "/nc" or "/ns" or "/hn" or "/cstop" => 2,
         "/me" or "/rw" or "/title" or "/tih" or "/link" or "/survey" or "/rolepoll" or "/rr" => 3,
         "/bug" or "/rp" or "/brackout" or "/agree" or "/ready" or "/welcome" or "/addon" => 4,
@@ -903,6 +909,13 @@ public static class ChatCommandTable
         "/dump" or "/log" or "/dev" or "/devtag" => 11,
         _ => 10,
     };
+
+    private static void RoleCommand(ChatCommandContext c)
+    {
+        var player = c.Player ?? PlayerControl.LocalPlayer;
+        if (player.GetRoleClass() is Roles.Core.Interfaces.IRoleCommand role && Find(c.Args[0]) == Find(role.RoleCommand)) role.OnRoleCommand(c);
+        else Utils.SendMessage(GetString("RoleCommand.NotYours"), player.PlayerId);
+    }
 
     private static void ForceWin(ChatCommandContext c)
     {

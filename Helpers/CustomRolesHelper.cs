@@ -209,4 +209,5 @@ public enum CountTypes
     Remotekiller, GrimReaper, Victim = GrimReaper + 2, Monika, Daoshi, MadBetrayer,
     Huntman, Frust, Vanity,
     CraftTeam1, CraftTeam2, CraftTeam3,
+    Zeus,
 }

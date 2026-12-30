@@ -30,6 +30,7 @@ class SetUpRoleTextPatch
     {
         if (!GameStates.IsModHost && !Modules.Net.ModClientSync.ViewReady) return;
         Modules.IntroFx.OnShowRole(__instance);
+        if (!Modules.IntroFx.UseMrp) PlayerControl.LocalPlayer.GetRoleClass()?.OnShowRole(__instance);
         _ = new LateTask(() =>
         {
             CustomRoles role = PlayerControl.LocalPlayer.GetRoleClass()?.DisplayedRole ?? PlayerControl.LocalPlayer.GetScreenRole();
@@ -143,7 +144,7 @@ class BeginCrewmatePatch
 {
     public static void Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
     {
-        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.IsLoneImpostor()
+        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || (PlayerControl.LocalPlayer.IsLoneImpostor() && !PlayerControl.LocalPlayer.IsUnaware())
             || PlayerControl.LocalPlayer.GetScreenRole().IsCCLeaderRoles()
             || PlayerControl.LocalPlayer.GetScreenRole() == CustomRoles.GM)
         {

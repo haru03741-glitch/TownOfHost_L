@@ -16,6 +16,8 @@ public sealed class PackAlonePlugin : BasePlugin
     private const string Id = "Pko";
 #elif PACK_HM
     private const string Id = "HM";
+#elif PACK_Zero
+    private const string Id = "Zero";
 #elif PACK_UI
     private const string Id = "UI";
 #elif PACK_UIHM

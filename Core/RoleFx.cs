@@ -65,6 +65,14 @@ public static class RoleFx
         new[] { "L..L..L", ".......", "...W...", "L.WWW.L", "...W...", ".......", "L..L..L" });
     public static bool Ice(Vector2 at) => Play(at + Vector2.up * 0.3f, IceSize, IceFrames, BodyBlue, 0.35f, 1.0f, 0.05f);
 
+    private const float ThunderSize = 3f;
+    private static string[] thunder;
+    private static string[] ThunderFrames => thunder ??= Frames(ThunderSize, c => c switch { 'W' => "#FFF", 'O' => "#E80", _ => "#FD3" },
+        new[] { "...YYY", "..YYY.", ".YYY..", "YYYYY.", "..YYY.", ".YYY..", ".YY...", "YY....", "Y....." },
+        new[] { "...WWW", "..WWW.", ".WWW..", "WWWWW.", "..WWW.", ".WWW..", ".WW...", "WW....", "WO...." },
+        new[] { "......", "......", "......", "......", "......", "......", "O...O.", ".Y.Y..", "O.Y..O" });
+    public static bool Thunder(Vector2 at) => Play(at + Vector2.up * 1.2f, ThunderSize, ThunderFrames, BodyYellow, 0.25f, 0.9f, 0.05f);
+
     private const float ShieldSize = 2.2f;
     private static string[] shield;
     private static string[] ShieldFrames => shield ??= Frames(ShieldSize, c => c switch { 'W' => "#FFF", 'C' => "#6DF", _ => "#ACF" },

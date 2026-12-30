@@ -9,7 +9,7 @@ namespace TownOfHostL;
 public static class RoleSet
 {
     private static readonly Dictionary<string, OptionItem> switches = new();
-    private static readonly (string id, RoleMods.Mods mod)[] Sources = { (Packs.L, RoleMods.Mods.L), (Packs.Pko, RoleMods.Mods.Pko), (Packs.HM, RoleMods.Mods.HM) };
+    private static readonly (string id, RoleMods.Mods mod)[] Sources = { (Packs.L, RoleMods.Mods.L), (Packs.Pko, RoleMods.Mods.Pko), (Packs.HM, RoleMods.Mods.HM), (Packs.Zero, RoleMods.Mods.Zero) };
 
     public static RoleMods.Mods On
     {
@@ -26,7 +26,7 @@ public static class RoleSet
     public static bool LOn => IsOn(Packs.L);
 
     /// <summary>TOH-Pko・hamo の役職だけで遊んでいるか (L にもあって能力の違うジャッカルは、L が ON なら L の物)</summary>
-    public static bool IsHamo => On is var on && on != RoleMods.Mods.None && (on & RoleMods.Mods.L) == 0;
+    public static bool IsHamo => On is var on && (on & (RoleMods.Mods.Pko | RoleMods.Mods.HM)) != 0 && (on & RoleMods.Mods.L) == 0;
 
     public static bool Has(CustomRoles role)
     {
@@ -38,7 +38,7 @@ public static class RoleSet
     public static string PackFor(CustomRoles[] roles) => Sources.Where(s => Packs.IsLoaded(s.id)).Select(s => (s.id, n: roles.Count(r => (RoleMods.Of(r) & s.mod) != 0))).Where(s => s.n > 0).OrderByDescending(s => s.n).Select(s => s.id).FirstOrDefault();
     public static int CountOf(string pack) => Sources.Where(s => s.id == pack).Select(s => RoleMods.CountOf(s.mod)).FirstOrDefault();
 
-    public static bool IsHamoOnly(CustomRoles role) => (RoleMods.Of(role) & RoleMods.Mods.L) == 0;
+    public static bool IsHamoOnly(CustomRoles role) => (RoleMods.Of(role) & (RoleMods.Mods.L | RoleMods.Mods.Zero)) == 0;
 
     public static string NameMark(string key)
     {
@@ -88,10 +88,11 @@ public static class RoleSet
     {
         Packs.L => $"<color={ColorOf(id)}>L</color>",
         Packs.Pko => $"<color={ColorOf(id)}>{(small ? "P" : "Pko")}</color>",
+        Packs.Zero => $"<color={ColorOf(id)}>{(small ? "Z" : "Zero")}</color>",
         _ => $"<color={ColorOf(id)}>{(small ? "hm" : "hamo")}</color>",
     };
 
-    private static string ColorOf(string id) => id switch { Packs.L => "#7fb4ff", Packs.Pko => "#ffb066", _ => "#fb85ff" };
+    private static string ColorOf(string id) => id switch { Packs.L => "#7fb4ff", Packs.Pko => "#ffb066", Packs.Zero => "#3b82f6", _ => "#fb85ff" };
 
     public static string TextKey(string key) => key == "JackalInfoLong" && IsHamo ? "JackalHamoInfoLong" : key;
 

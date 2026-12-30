@@ -31,6 +31,8 @@ public enum From
     TownOfHost_Temp,
     EndlessHostRoles,
     TownOfHost_Shell,
+    TownOfHost_Zero,
+    TownOfHost_L_Zero,
 }
 
 public static class RoleFrom
@@ -39,6 +41,9 @@ public static class RoleFrom
     /// hamo に無い役職は TownOfHost_Y (L のフォーク元) の分け方 (TOH / Y / Default) から決めた。
     static readonly Dictionary<CustomRoles, From> Table = new()
     {
+        [CustomRoles.Zeus] = From.TownOfHost_Zero,
+        [CustomRoles.MadSelfBomber] = From.TownOfHost_Zero,
+        [CustomRoles.Thanatophobia] = From.TownOfHost_L_Zero,
         [CustomRoles.Blinder] = From.TownOfHost_Y,
         [CustomRoles.Busker] = From.EndlessHostRoles,
         [CustomRoles.Dollmaster] = From.SuperNewRoles,
@@ -547,6 +552,8 @@ public static class RoleFrom
             From.TownOfHost_Temp => "<#b4b4b4>TownOfHost_Temp</color>",
             From.EndlessHostRoles => "<#ff8c8c>EndlessHostRoles</color>",
             From.TownOfHost_Shell => "<#aa00ff>TownOfHost_Shell</color>",
+            From.TownOfHost_Zero => "<#3b82f6>TownOfHost_Zero</color>",
+            From.TownOfHost_L_Zero => "<#00bfff>TownOfHost</color>-<#ffff00>L</color> × <#3b82f6>Zero</color>",
             _ => "",
         };
         if (name.Length == 0) return "";

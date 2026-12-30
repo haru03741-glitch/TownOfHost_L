@@ -233,6 +233,7 @@ public abstract class RoleBase : IDisposable
 
     public virtual void OnAddedMidGame() { }
     public virtual void OnIntroEnd() { }
+    public virtual void OnShowRole(IntroCutscene intro) { }
     public virtual void OnSpawn(bool initialState = false) { }
     public virtual void OnPlayerDead(PlayerControl player) { }
     public virtual void OnAfterMeetingDeath(CustomDeathReason reason) { }

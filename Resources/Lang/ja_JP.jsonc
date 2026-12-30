@@ -14106,5 +14106,77 @@
   "SmokeScreenerLeft": "残り {0}",
   "SmokeScreenerPlace": "置く",
   "SmokeScreenerStart": "煙を出す",
-  "DeathReason.Smoke": "煙死"
+  "DeathReason.Smoke": "煙死",
+  "Packs.NameZero": "TOH-Zeroコラボパック",
+  "Packs.DescZero": "TownOfHost_Zero の役職と、TOH-L × Zero の役職が使えるようになります。",
+  "UsePackZero": "TOH-Zeroコラボパックを使う",
+  "UsePackZeroInfo": "OFF にすると、TOH-Zeroコラボパックの役職を出さない (割合などの設定は残る)",
+  "Zeus": "ゼウス",
+  "ZeusInfo": "我は全てを知っている...",
+  "ZeusInfoLong": [
+    "最初の会議で、この試合にいる役職が全部分かるニュートラル (誰がその役職かは分からない)。",
+    "タスクを決めた数だけ終えるたびに、生きている役職をいくつか知れる。",
+    "ペットをなでると、タスクモードと天罰モードが切り替わる。",
+    "会議中に「/zeus 役職名」と打つと、天罰を下す役職を決められる。「/zeus 一覧」で、最初に分かった役職を見直せる。",
+    "天罰モードでキルした相手がその役職なら、稲妻が落ちて倒せる。違う役職なら、自分が死んでしまう。",
+    "決めた数だけキルして、ほかにキルできる人が全員いなくなると勝ち。",
+    "死んだ人の陣営も分かる。"
+  ],
+  "ZeusRevealTasks": "全知全能が発動するタスク数",
+  "ZeusRevealTimes": "発動する回数",
+  "ZeusRevealCount": "知れる役職数",
+  "ZeusRevealIncludeDead": "死亡したプレイヤーも含める",
+  "ZeusRequiredKills": "勝利に必要なキル数",
+  "ZeusCanFixSabotage": "サボタージュを直せる",
+  "ZeusTitle": "【ゼウス】",
+  "ZeusButtonText": "天罰",
+  "ZeusKillModeMark": "[天罰]",
+  "ZeusGuide": [
+    "△天罰: 「/zeus 役職名」で、天罰を下す役職を決められます (今: {0})。",
+    "違う役職の人に天罰を下すと、自分が死にます。"
+  ],
+  "ZeusNoTarget": "まだ決めていません",
+  "ZeusNoTargetShort": "未指定",
+  "ZeusListNotYet": "この試合にいる役職は、最初の会議で分かります。",
+  "ZeusOnlyMeeting": "天罰の役職は、生きている間の会議中だけ決められます。",
+  "ZeusUsage": "使い方: /zeus 役職名",
+  "ZeusDesignated": "天罰の役職を {0} にしました。",
+  "ZeusAllRoles": "★全知全能: この試合にいる役職",
+  "ZeusRevealed": [
+    "★全知全能: 役職 {0}",
+    "(残り {1} 回)"
+  ],
+  "ZeusRevealedAlive": [
+    "★全知全能: 生きている役職 {0}",
+    "(残り {1} 回)"
+  ],
+  "ZeusLower": "天罰: {0}",
+  "ZeusLowerRevealed": "全知全能: {0}",
+  "RoleCommand.NotYours": "このコマンドは、その役職の人だけが使えます。",
+  "CmdHelp.zeus": "ゼウスが、天罰を下す役職を決める",
+  "MadSelfBomber": "マッド自爆魔",
+  "MadSelfBomberInfo": "いっけーーっ！！",
+  "MadSelfBomberInfoLong": [
+    "ペットをなでると自爆して、近くの人を巻き込むマッドメイト。",
+    "設定によっては、インポスターやマッドメイトも巻き込んでしまう。まわりを確かめてから使おう。"
+  ],
+  "MadSelfBomberCooldown": "自爆クールダウン",
+  "MadSelfBomberRadius": "自爆範囲",
+  "MadSelfBomberHitImpostor": "インポスターを巻き込める",
+  "MadSelfBomberHitMadmate": "マッドメイトを巻き込める",
+  "Thanatophobia": "タナトフォビア",
+  "ThanatophobiaInfo": "自分を守るためだったんだ！",
+  "ThanatophobiaInfoLong": [
+    "最初は、自分をただのクルーメイトだと思っているインポスター。",
+    "ほかのプレイヤーの近くにいた時間が合わせて決めた秒数になると、近くの人をその場から動かずに勝手にキルしてしまう (死因: キル)。",
+    "勝手にキルした回数が決めた数になると、自分がタナトフォビアだと気づく。",
+    "気づいた後は、ふつうのキルができるようになる。"
+  ],
+  "ThanatophobiaNearTime": "何秒近くにいるとキルしてしまうか",
+  "ThanatophobiaRange": "キルしてしまう範囲",
+  "ThanatophobiaKillsToRealize": "自覚するキル数",
+  "ThanatophobiaKillCooldown": "自覚後のキルクール",
+  "ThanatophobiaCanVent": "自覚後、ベントが使用可能になる",
+  "ThanatophobiaCanSabotage": "自覚後、サボタージュが使用可能になる",
+  "ThanatophobiaKeepAutoKill": "自覚後も、近くの人を自動でキルする"
 }

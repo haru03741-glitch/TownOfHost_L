@@ -12,6 +12,7 @@ using TownOfHostL.Roles.Core;
 [assembly: InternalsVisibleTo("TOHLPack.L")]
 [assembly: InternalsVisibleTo("TOHLPack.Pko")]
 [assembly: InternalsVisibleTo("TOHLPack.HM")]
+[assembly: InternalsVisibleTo("TOHLPack.Zero")]
 [assembly: InternalsVisibleTo("TOHLPack.UI")]
 [assembly: InternalsVisibleTo("TOHLPack.UIHM")]
 [assembly: InternalsVisibleTo("TOHLPack.UIK")]
@@ -21,7 +22,7 @@ namespace TownOfHostL.Modules;
 
 public static class Packs
 {
-    public const string Basic = "Basic", L = "L", Pko = "Pko", HM = "HM", UI = "UI", UIHM = "UIHM", UIK = "UIK", Anim = "ANIM";
+    public const string Basic = "Basic", L = "L", Pko = "Pko", HM = "HM", Zero = "Zero", UI = "UI", UIHM = "UIHM", UIK = "UIK", Anim = "ANIM";
     private const string Tag = "Packs", TestPrefix = "test.";
 
     public enum Kind { Role, UI, Other }
@@ -33,11 +34,12 @@ public static class Packs
         new(L, Kind.Role, Basic, L),
         new(Pko, Kind.Role, Basic, Pko),
         new(HM, Kind.Role, Basic, Pko, HM),
+        new(Zero, Kind.Role, Zero),
         new(UIHM, Kind.UI, UI, UIHM),
         new(UIK, Kind.UI, UI, UIK),
         new(Anim, Kind.Other, Anim),
     };
-    private static readonly string[] OfficialFiles = { Basic, L, Pko, HM, UI, UIHM, UIK, Anim };
+    private static readonly string[] OfficialFiles = { Basic, L, Pko, HM, Zero, UI, UIHM, UIK, Anim };
 
     /// <summary>公式のパックを本体の DLL にまとめてあるか (Android 版)。パックを後から足したり消したりはできない</summary>
 #if ALLINONE

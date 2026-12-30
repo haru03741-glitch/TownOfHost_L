@@ -428,6 +428,7 @@ public enum CustomWinner
     Huntman = CustomRoles.Huntman,
     Moira = CustomRoles.Moira,
     Vanity = CustomRoles.Vanity,
+    Zeus = CustomRoles.Zeus,
 }
 public enum SuffixModes
 {

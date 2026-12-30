@@ -10,7 +10,7 @@ namespace TownOfHostL;
 public static class RoleMods
 {
     [Flags]
-    public enum Mods { None = 0, L = 1, Pko = 2, HM = 4, All = L | Pko | HM }
+    public enum Mods { None = 0, L = 1, Pko = 2, HM = 4, Zero = 8, All = L | Pko | HM }
 
     private static Dictionary<CustomRoles, Mods> table;
 
@@ -27,6 +27,7 @@ public static class RoleMods
         Add(HamoOnly, Mods.HM);
         Add(Shared, Mods.All);
         foreach (var r in NotInL) map[r] &= ~Mods.L;
+        foreach (var r in ZeroOnly) map[r] = Mods.Zero;
         return map;
     }
 
@@ -118,6 +119,8 @@ public static class RoleMods
         CustomRoles.BerserkerAddon, CustomRoles.ToughGuy, CustomRoles.AntiTeleporter, CustomRoles.Comorbidity, CustomRoles.Reporting, CustomRoles.Notice,
         CustomRoles.Surrender, CustomRoles.Surviving,
     };
+
+    private static readonly CustomRoles[] ZeroOnly = { CustomRoles.Zeus, CustomRoles.MadSelfBomber, CustomRoles.Thanatophobia };
 
     private static readonly CustomRoles[] NotInL =
     {

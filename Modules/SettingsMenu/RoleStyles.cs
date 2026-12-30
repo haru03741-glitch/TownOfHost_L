@@ -50,7 +50,7 @@ internal static class RoleStyles
             CustomRoles.BeginnerImpostor,
             CustomRoles.HomeSecurityGuard);
 
-        Put(RoleStyle.Kill, CustomRoles.Predator, CustomRoles.Betrayer, CustomRoles.Frust, CustomRoles.Huntman, CustomRoles.Vanity, CustomRoles.Soulbinder,
+        Put(RoleStyle.Kill, CustomRoles.Predator, CustomRoles.Betrayer, CustomRoles.Frust, CustomRoles.Huntman, CustomRoles.Vanity, CustomRoles.Soulbinder, CustomRoles.Zeus, CustomRoles.MadSelfBomber, CustomRoles.Thanatophobia,
             CustomRoles.Serial, CustomRoles.MagicHand, CustomRoles.Powerful, CustomRoles.BerserkerAddon, CustomRoles.Murder,
             CustomRoles.Evolver, CustomRoles.Maestro, CustomRoles.Berserker, CustomRoles.EvilChainer, CustomRoles.Ghoul, CustomRoles.Destroyer, CustomRoles.Reloader, CustomRoles.Evilgambler,
             CustomRoles.Penguin, CustomRoles.Pusher, CustomRoles.Mare, CustomRoles.SerialKiller, CustomRoles.BountyHunter, CustomRoles.Mafia, CustomRoles.Vampire,

@@ -1,7 +1,7 @@
 <Project>
 	<!-- 役職パックに入れるファイル。ここに書いた物は本体の DLL に入らず、packs\<名前>\ の DLL に入る -->
 	<!-- 本体から直接呼んでいる役職は入れられない (本体に残し、パックが無い間は Modules/RolePacks/Packs.cs が出さない) -->
-	<!-- Basic = TOH-L とほかの MOD の両方に居る役職 / L = TOH-L だけ / Pko = TOH-Pko に居る役職 (元の TOH-K の物も) / HM = TOH-hamo だけ -->
+	<!-- Basic = TOH-L とほかの MOD の両方に居る役職 / L = TOH-L だけ / Pko = TOH-Pko に居る役職 (元の TOH-K の物も) / HM = TOH-hamo だけ / Zero = TOH-Zero とのコラボ -->
 	<!-- パックに入る DLL: TOH-L = Basic+L、TOH-Pko = Basic+Pko、TOH-hamo = Basic+Pko+HM。どの役職を出すかは Roles/Core/RoleMods.cs -->
 	<ItemGroup>
 		<PackBasic Include="$(MSBuildThisFileDirectory)..\Roles\Crewmate\Default\NormalDetective.cs" />
@@ -327,6 +327,7 @@
 		<PackUI Include="$(MSBuildThisFileDirectory)..\Modules\SettingsMenu\Styles\SharedStyle.cs" />
 		<PackUI Include="$(MSBuildThisFileDirectory)..\Modules\SettingsMenu\Styles\StylePage.cs" />
 		<PackUI Include="$(MSBuildThisFileDirectory)..\Modules\SettingsMenu\Styles\SharedMessages.cs" />
+		<PackZero Include="$(MSBuildThisFileDirectory)..\Roles\*\TownOfHost_Zero\*.cs" />
 		<PackUIHM Include="$(MSBuildThisFileDirectory)..\Modules\SettingsMenu\Styles\HamoStyle.cs" />
 		<PackUIK Include="$(MSBuildThisFileDirectory)..\Modules\SettingsMenu\Styles\KStyle.cs" />
 		<!-- 役職アニメーションパック (その他のアドオン)。役職辞典で、役職の使い方を動く絵で見せる -->

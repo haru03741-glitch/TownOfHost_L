@@ -13719,5 +13719,77 @@
   "SmokeScreenerLeft": "{0} left",
   "SmokeScreenerPlace": "Place",
   "SmokeScreenerStart": "Smoke",
-  "DeathReason.Smoke": "Smoke"
+  "DeathReason.Smoke": "Smoke",
+  "Packs.NameZero": "TOH-Zero Collab Pack",
+  "Packs.DescZero": "Adds roles from TownOfHost_Zero and roles made together by TOH-L and Zero.",
+  "UsePackZero": "Use TOH-Zero Collab Pack",
+  "UsePackZeroInfo": "When off, roles in the TOH-Zero Collab Pack do not appear (their settings are kept)",
+  "Zeus": "Zeus",
+  "ZeusInfo": "I know everything...",
+  "ZeusInfoLong": [
+    "A neutral who learns every role in the match at the first meeting (but not who has it).",
+    "Each time you finish enough tasks, you learn a few roles that are still alive.",
+    "Pet your pet to switch between task mode and judgment mode.",
+    "Type \"/zeus <role>\" in a meeting to choose the role you will judge. \"/zeus list\" shows the first list again.",
+    "If the player you kill in judgment mode has that role, lightning strikes them down. If not, you die.",
+    "You win when you have enough kills and nobody else who can kill is left.",
+    "You also see the team of dead players."
+  ],
+  "ZeusRevealTasks": "Tasks Needed to Learn Roles",
+  "ZeusRevealTimes": "Number of Times",
+  "ZeusRevealCount": "Roles Learned Each Time",
+  "ZeusRevealIncludeDead": "Include Dead Players",
+  "ZeusRequiredKills": "Kills Needed to Win",
+  "ZeusCanFixSabotage": "Can Fix Sabotages",
+  "ZeusTitle": "[Zeus]",
+  "ZeusButtonText": "Judge",
+  "ZeusKillModeMark": "[Judge]",
+  "ZeusGuide": [
+    "Judgment: type \"/zeus <role>\" to choose the role you will judge (now: {0}).",
+    "If you judge a player with another role, you die."
+  ],
+  "ZeusNoTarget": "not chosen yet",
+  "ZeusNoTargetShort": "none",
+  "ZeusListNotYet": "You learn the roles in this match at the first meeting.",
+  "ZeusOnlyMeeting": "You can only choose the role in a meeting while you are alive.",
+  "ZeusUsage": "Usage: /zeus <role>",
+  "ZeusDesignated": "You will judge {0}.",
+  "ZeusAllRoles": "Omniscience: roles in this match",
+  "ZeusRevealed": [
+    "Omniscience: {0}",
+    "({1} left)"
+  ],
+  "ZeusRevealedAlive": [
+    "Omniscience: alive roles {0}",
+    "({1} left)"
+  ],
+  "ZeusLower": "Judge: {0}",
+  "ZeusLowerRevealed": "Omniscience: {0}",
+  "RoleCommand.NotYours": "Only a player with that role can use this command.",
+  "CmdHelp.zeus": "Zeus chooses the role to judge",
+  "MadSelfBomber": "Mad Self Bomber",
+  "MadSelfBomberInfo": "Here I goooo!!",
+  "MadSelfBomberInfoLong": [
+    "A madmate who blows up when petting their pet and takes everyone nearby with them.",
+    "Depending on the settings, impostors and madmates are hit too. Look around first."
+  ],
+  "MadSelfBomberCooldown": "Self Bomb Cooldown",
+  "MadSelfBomberRadius": "Self Bomb Radius",
+  "MadSelfBomberHitImpostor": "Hits Impostors",
+  "MadSelfBomberHitMadmate": "Hits Madmates",
+  "Thanatophobia": "Thanatophobia",
+  "ThanatophobiaInfo": "I was only protecting myself!",
+  "ThanatophobiaInfoLong": [
+    "An impostor who believes they are an ordinary crewmate at first.",
+    "Once the total time spent near other players reaches the set number of seconds, they kill the nearest one without moving (cause of death: killed).",
+    "After enough of these kills, they realize they are Thanatophobia.",
+    "From then on they can kill normally."
+  ],
+  "ThanatophobiaNearTime": "Total Time Near Others Before Killing",
+  "ThanatophobiaRange": "Range",
+  "ThanatophobiaKillsToRealize": "Kills Needed to Realize",
+  "ThanatophobiaKillCooldown": "Kill Cooldown After Realizing",
+  "ThanatophobiaCanVent": "Can Vent After Realizing",
+  "ThanatophobiaCanSabotage": "Can Sabotage After Realizing",
+  "ThanatophobiaKeepAutoKill": "Still Kills Automatically After Realizing"
 }

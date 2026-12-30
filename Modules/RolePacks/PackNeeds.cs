@@ -11,7 +11,7 @@ public static class PackNeeds
 {
     private const string Key = "#packs=", AddonMark = "a:", Tag = "Packs";
     private const int Max = 40;
-    private static readonly (string id, RoleMods.Mods mod)[] Officials = { (Packs.L, RoleMods.Mods.L), (Packs.Pko, RoleMods.Mods.Pko), (Packs.HM, RoleMods.Mods.HM) };
+    private static readonly (string id, RoleMods.Mods mod)[] Officials = { (Packs.L, RoleMods.Mods.L), (Packs.Pko, RoleMods.Mods.Pko), (Packs.HM, RoleMods.Mods.HM), (Packs.Zero, RoleMods.Mods.Zero) };
 
     public static string Line()
     {

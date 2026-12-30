@@ -698,6 +698,8 @@ public enum CustomRoles
 
     SmokeScreener,
 
+    Zeus, MadSelfBomber, Thanatophobia,
+
     GM,
 
     MaxMain = 890,

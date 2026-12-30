@@ -192,7 +192,7 @@ save("tables", string.Join("\n", new[] { string.Join(",", files.Select(p => Path
 		<TohlGzipText Include="packs\ANIM\*.txt" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(AllInOne)' != 'true'">
-		<Compile Remove="@(PackBasic);@(PackL);@(PackPko);@(PackHM);@(PackUI);@(PackUIHM);@(PackUIK);@(PackANIM)" />
+		<Compile Remove="@(PackBasic);@(PackL);@(PackPko);@(PackHM);@(PackZero);@(PackUI);@(PackUIHM);@(PackUIK);@(PackANIM)" />
 	</ItemGroup>
 
 	<Import Project="tools\Deploy.targets" />

@@ -93,6 +93,8 @@ public static class RoleSearch
         [CustomRoles.ChildWolf] = new[] { "こおおかみ" },
         [CustomRoles.Confiner] = new[] { "とじこめや", "閉じ込め" },
         [CustomRoles.Kamikakushi] = new[] { "かみかくし" },
+        [CustomRoles.MadSelfBomber] = new[] { "まっどじばくま", "マッドボマー" },
+        [CustomRoles.Thanatophobia] = new[] { "たなとふぉびあ", "タナト" },
         [CustomRoles.SmokeScreener] = new[] { "えんまくし", "けむり", "煙", "スモーク" },
         [CustomRoles.GrimReaper] = new[] { "しにがみ" },
         [CustomRoles.DoppelGanger] = new[] { "ドッペル" },
