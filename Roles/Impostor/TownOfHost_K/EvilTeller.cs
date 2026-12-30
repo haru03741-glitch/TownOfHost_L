@@ -10,7 +10,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Impostor;
 
-public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelfVoter
+public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelfVoter, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -232,6 +232,7 @@ public sealed class EvilTeller : PortedRole, IImpostor, IUsePhantomButton, ISelf
         if (info.IsSuicide || !Is(info.AttemptKiller)) return;
         kills++;
     }
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: maxtellcount - seentarget.Count);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Canuseability() || !CanMeetingTell()) return true;

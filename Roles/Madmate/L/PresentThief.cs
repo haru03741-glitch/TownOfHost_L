@@ -11,7 +11,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeeable
+public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeeable, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -86,6 +86,7 @@ public sealed class PresentThief : RoleBase, IKillFlashSeeable, IDeathReasonSeea
         return true;
     }
 
+    GavelState IGavelUser.Gavel => new(CanSteal, Left: usesLeft, Spent: target != byte.MaxValue);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;

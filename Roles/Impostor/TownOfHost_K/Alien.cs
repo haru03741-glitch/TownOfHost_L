@@ -15,7 +15,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 namespace TownOfHostL.Roles.Impostor;
 
 
-public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekomata, ISelfVoter
+public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekomata, ISelfVoter, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
             SimpleRoleInfo.Create(
@@ -685,6 +685,7 @@ public sealed class Alien : PortedRole, IMeetingTimeAlterable, IImpostor, INekom
 
     #region 植え付け
     bool ISelfVoter.CanUseVoted() => Canuseability() && OptUetukeCount.GetInt() > Uetukecount && !UetukeUsed && mode != AlienMode.None && mode != AlienMode.Normal;
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: OptUetukeCount.GetInt() - Uetukecount, Spent: UetukeUsed);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

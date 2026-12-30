@@ -353,8 +353,7 @@
   ],
   "DictatorInfoLong": [
     "会議中に自投票でモードに入り、次に誰かへ投票すると、会議を強制終了させて投票先を吊る事ができる。",
-    "能力を使ったタイミングでディクテーターは死ぬ。",
-    "「木槌のボタンで能力を使う」がONなら、相手の名前を押して✓と✗の隣の木槌を押すだけで能力を使える。"
+    "能力を使ったタイミングでディクテーターは死ぬ。"
   ],
   "SeerInfoLong": "プレイヤーが死亡するごとに、シーアはキルフラッシュを見ることができる。",
   "TimeManagerInfoLong": [
@@ -4266,8 +4265,7 @@
     "正義執行モードの状態で自身以外の誰かに投票すると、投票先のプレイヤーに正義執行を行うことができる。",
     "正義執行の対象がインポスター陣営の時、キルすることができる。",
     "初期設定ではニュートラル・マッドメイト・ラバーズもキルできる (設定で外せる)。",
-    "キルできないクルーメイトを正義執行すると自殺する。",
-    "「木槌のボタンで能力を使う」がONなら、相手の名前を押して✓と✗の隣の木槌を押すだけで正義執行できる。会議はそのまま続く。"
+    "キルできないクルーメイトを正義執行すると自殺する。"
   ],
   "GuardMasterInfoLong": "タスクを全て完了させると設定回数キルをガードできる。また、いつキルをガードしたかが分かる。",
   "BalancerInfoLong": [
@@ -8166,7 +8164,7 @@
   "MagicalGirlSlotMode.Random": "ランダム",
   "MagicalGirlCandidateTitle": "☆ 変身できる役職はこれだ！ ☆",
   "MagicalGirlVoteModeOff": "自投票で変身先を選択",
-  "MagicalGirlVoteModeOn": "自投票済み：候補のプレイヤーに投票して変身",
+  "MagicalGirlVoteModeOn": "変身できます：候補のプレイヤーを選んで変身",
   "MagicalGirlVoteModeSelect": "候補のプレイヤーに投票して変身",
   "MagicalGirlNoCandidates": "変身できる役職がありません。",
   "MagicalGirlCannotTransformRole": "その役職には変身できません。",
@@ -8556,8 +8554,7 @@
   "PresidentInfo": "異議あり!!",
   "PresidentInfoLong": [
     "会議中に自投票し、対象を決めておくと、一度だけ投票結果が何であろうとその対象を吊ることができる。",
-    "会議終了時に「大統領〇〇によって△△が追放された。」という文字が出る。",
-    "「木槌のボタンで能力を使う」がONなら、相手の名前を押して✓と✗の隣の木槌を押すだけで、その場で会議を終えて追放できる。"
+    "会議終了時に「大統領〇〇によって△△が追放された。」という文字が出る。"
   ],
   "ArcanaInfo": "この秘密は、私だけのもの",
   "ArcanaInfoLong": [
@@ -8922,7 +8919,7 @@
   "CorexisCanShareSamePlayerTwice": "同じプレイヤーをシェア対象にできるか",
   "CorexisHasWill": "遺言",
   "Corexis.SelectFirstTarget": "シェアする1人目に投票してください。",
-  "Corexis.SelectSecondTarget": "シェアする2人目に投票してください。",
+  "Corexis.SelectSecondTarget": "シェアする2人目を選んでください。",
   "Corexis.Cancelled": "シェアをキャンセルしました。",
   "Corexis.InvalidTarget": "その対象は選べません。",
   "Corexis.SameTargetError": "同じプレイヤーを2回選ぶことはできません。",
@@ -9245,7 +9242,7 @@
     "{0}",
     "({1}ターンの間)"
   ],
-  "MadMagicNotChoosing": "先に会議で自投票して変身モードにしてください。",
+  "MadMagicNotChoosing": "先に会議で自投票か木槌を使って、変身モードにしてください。",
   "MadMagicUsage": "使い方: /cmd mm 番号",
   "MadMagicTransformed": "{0} に{1}ターンの間変身した！",
   "MadMagicReverted": "変身が解けた。",
@@ -10213,7 +10210,7 @@
   "StargazerSuffix": "自投票→星読み",
   "StargazerFirst": [
     "1人目: {0}",
-    "もう1人に投票してください。"
+    "もう1人を選んでください。"
   ],
   "StargazerSame": "{0} と {1} は <#7d8be0>同じ星</color> の下にいます。",
   "StargazerDifferent": "{0} と {1} は <#ff8080>違う星</color> の下にいます。",
@@ -10267,7 +10264,7 @@
   "GoPlayerMode": "<#c8c8b4>碁打ち</color>モード",
   "GoPlayerVote": "2人に続けて投票→石を置く",
   "GoPlayerSuffix": "自投票→石を置く",
-  "GoPlayerFirst": "1 つ目の石: {0}。もう 1 人に投票してください",
+  "GoPlayerFirst": "1 つ目の石: {0}。もう 1 人を選んでください",
   "GoPlayerPlaced": "{0} と {1} に石を置きました。次の会議で 2 人とも生きていれば、あなたの票が 2 票になります (どちらかが死んでいたら 0 票)。",
   "GoPlayerAlive": "石の {0} と {1} は 2 人とも生きています。この会議では、あなたの票は 2 票です。",
   "GoPlayerDead": "石の {0} と {1} のどちらかが死にました。この会議では、あなたの票は数えられません。",
@@ -13197,7 +13194,7 @@
   "MoiraSokuji": "使い切ったらすぐ勝つ",
   "MoiraFirst": [
     "1 人目に {0} を選びました。",
-    "次に 2 人目に投票してください。"
+    "次に 2 人目を選んでください。"
   ],
   "MoiraDecided": "会議の後で {0} と {1} の役職を入れ替えます。",
   "MoiraLog": "{0} が {1} と {2} の役職を入れ替えた",
@@ -14011,7 +14008,29 @@
   "Hotkey.RecordMic": "録画のマイクを ON / OFF",
   "Recorder.MicOn": "録画にマイクの音を入れます",
   "Recorder.MicOff": "録画にマイクの音を入れません",
-  "UseGavelButton": "木槌のボタンで能力を使う",
+  "BaseRoleJudge": "置き換え役職をジャッジにする",
+  "GavelWord": "木槌",
   "GavelHint": "名前を押して木槌→能力発動",
-  "GavelNotReady": "今は能力を使えません。残りの回数や、必要なタスクの数を確かめてください。"
+  "GavelInfoLine": "<#ffd98c>会議では、自投票の代わりに、相手の名前を押すと出る木槌を押して能力を使う。</color>",
+  "GavelNotReady": "今は能力を使えません。",
+  "GavelNeedTasks": "能力を使うには、あと {0} 個タスクを終わらせてください。",
+  "GavelNoUses": "能力はもう使い切りました。",
+  "GavelSpent": "この会議では、もう能力を使えません。",
+  "GavelNoMeeting": "この会議では能力を使えません。",
+  "GavelBadTarget": "そのプレイヤーには使えません。",
+  "GavelNeedReport": "死体の通報で始まった会議でだけ使えます。",
+  "ObserverPicked": "{0} を見張ります。死んだら知らせが届きます。",
+  "GavelSwap": [
+    "会議自投票→|木槌→",
+    "自投票 → 宿敵選択モードへ|木槌 → 宿敵を選ぶ",
+    "自投票→相手に投票で|相手に木槌で",
+    "自投票→|木槌→",
+    "自分に投票→|木槌→",
+    "自投票で|木槌で",
+    "誰かに投票することで|木槌で",
+    "自分に投票すると|木槌で",
+    "2 人目に投票する|2 人目を木槌で選ぶ"
+  ],
+  "GavelNeedDead": "誰かが死んでいる時だけ使えます。",
+  "GavelInMeetingBase": "（会議中はジャッジ）"
 }

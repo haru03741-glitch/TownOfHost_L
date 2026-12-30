@@ -10,7 +10,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 namespace TownOfHostL.Roles.Impostor;
 
 
-public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
+public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -88,6 +88,7 @@ public sealed class ConnectSaver : PortedRole, IImpostor, ISelfVoter
         return "";
     }
     bool ISelfVoter.CanUseVoted() => Canuseability() && !(Utils.AllAlivePlayersCount < OptionMinimumPlayerCount.GetInt()) && Max > usedcount && (target1 == byte.MaxValue || target2 == byte.MaxValue);
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: (int)Max - usedcount);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

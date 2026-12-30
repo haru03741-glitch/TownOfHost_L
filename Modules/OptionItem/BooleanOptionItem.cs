@@ -75,7 +75,7 @@ namespace TownOfHostL
 
         public override string GetString()
         {
-            return Translator.GetString(GetBool() ? TEXT_true : TEXT_false);
+            return Translator.GetString(IsOn ? TEXT_true : TEXT_false);
         }
 
         public override void SetValue(int value, bool doSync = true)

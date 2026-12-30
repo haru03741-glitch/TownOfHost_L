@@ -2,10 +2,11 @@ using AmongUs.GameOptions;
 using TownOfHostL.Modules;
 using TownOfHostL.Modules.Net;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Truant : RoleBase
+public sealed class Truant : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -42,6 +43,12 @@ public sealed class Truant : RoleBase
 
     private bool CanUse => Player.IsAlive() && usesLeft > 0 && !Player.AmOwner && SelfVoteManager.Canuseability();
 
+    GavelState IGavelUser.Gavel => new(CanUse, Left: usesLeft, Why: Player.AmOwner ? Translator.GetString("TruantHostCannot") : null);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        CheckVoteAsVoter(Player);
+        return false;
+    }
     public override bool CheckVoteAsVoter(PlayerControl votedFor)
     {
         if (!AmongUsClient.Instance.AmHost || votedFor == null || !Is(votedFor)) return true;

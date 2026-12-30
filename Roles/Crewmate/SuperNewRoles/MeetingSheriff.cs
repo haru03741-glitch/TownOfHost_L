@@ -38,7 +38,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
             typeof(MeetingSheriff),
             player => new MeetingSheriff(player),
             CustomRoles.MeetingSheriff,
-            () => GavelOn ? RoleTypes.Judge : RoleTypes.Crewmate,
+            () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 32700,
             SetupOptionItem,
@@ -92,8 +92,6 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
 
     private static OptionItem Option1MeetingMaximum;
 
-    private static OptionItem OptionGavel;
-
     static float Max;
 
     static float cantaskcount;
@@ -126,9 +124,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
 
         MeetingSheriffCanKillNeutrals,
 
-        SheriffCanKillLovers,
-
-        UseGavelButton
+        SheriffCanKillLovers
 
     }
 
@@ -154,8 +150,6 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
 
             .SetValueFormat(OptionFormat.Times).SetZeroNotation(OptionZeroNotation.Infinity);
 
-        OptionGavel = BooleanOptionItem.Create(RoleInfo, Option.UseGavelButton, true, false);
-
     }
 
     public override void OnStartMeeting()
@@ -180,7 +174,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
 
         {
 
-            var mes = GavelOn ? IGavelUser.Hint(RoleInfo.RoleColorCode) : $"<color={RoleInfo.RoleColorCode}>{GetString("SelfVoteRoleInfoMeg")}</color>";
+            var mes = $"<color={RoleInfo.RoleColorCode}>{GetString("SelfVoteRoleInfoMeg")}</color>";
 
             return isForHud ? mes : $"<size=40%>{mes}</size>";
 
@@ -190,21 +184,7 @@ public sealed class MeetingSheriff : RoleBase, ISelfVoter, IGavelUser
 
     }
 
-    private static bool GavelOn => OptionGavel?.GetBool() ?? false;
-
-    bool IGavelUser.UsesGavel => GavelOn;
-
-    bool IGavelUser.GavelReady => ((ISelfVoter)this).CanUseVoted();
-
-    void IGavelUser.OnGavel(PlayerControl target) => Sheriff(target.PlayerId);
-
-    public override void ApplyGameOptions(IGameOptions opt)
-
-    {
-
-        if (GavelOn) AURoleOptions.JudgeTaskRequirementPercentage = 0f;
-
-    }
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), (int)cantaskcount, (int)Max - Usedcount, OneMeetingMaximum != 0 && MeetingUsedcount >= OneMeetingMaximum);
 
     bool ISelfVoter.CanUseVoted() => Canuseability() && Max > Usedcount && MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && (MeetingUsedcount < OneMeetingMaximum || OneMeetingMaximum == 0);
 

@@ -31,6 +31,7 @@ public static partial class AntiBlackout
 
     public static void SetIsDead(bool doSend = true, [CallerMemberName] string callerMethodName = "")
     {
+        GavelAbility.RestoreAll();
         SetRoleChange(fillCrew: true);
 
         logger.Info($"SetIsDead is called from {callerMethodName}");
@@ -142,6 +143,7 @@ public static partial class AntiBlackout
     {
         if (killerIds == null && killer != null) killerIds = new[] { killer.PlayerId };
         if (CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
+        if (fillCrew) GavelAbility.RestoreAll();
         if (fillCrew) revertPending = true;
 
         RecognizeType remaining = RecognizeType.Impostor;

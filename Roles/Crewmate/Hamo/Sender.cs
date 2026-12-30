@@ -7,7 +7,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Sender : PortedRole, ISelfVoter
+public sealed class Sender : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -34,6 +34,7 @@ public sealed class Sender : PortedRole, ISelfVoter
 
     readonly SenderState state;
 
+    GavelState IGavelUser.Gavel => new(state.Left(OptionUses.GetInt()) > 0, Left: state.Left(OptionUses.GetInt()));
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
         => state.CheckVote(Player, votedForId, voter, OptionUses.GetInt());
 

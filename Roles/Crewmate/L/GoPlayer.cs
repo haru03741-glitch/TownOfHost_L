@@ -1,11 +1,12 @@
 using AmongUs.GameOptions;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class GoPlayer : RoleBase
+public sealed class GoPlayer : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -60,6 +61,7 @@ public sealed class GoPlayer : RoleBase
             Utils.ColorString(RoleInfo.RoleColor, GetString("GoPlayer"))), 3f, "GoPlayer Result");
     }
 
+    GavelState IGavelUser.Gavel => new(CanUse, Left: usesLeft, Spent: placedDay == MeetingStates.Day);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUse) return true;

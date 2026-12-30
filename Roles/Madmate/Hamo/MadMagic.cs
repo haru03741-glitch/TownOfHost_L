@@ -9,7 +9,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter
+public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter, IGavelUser
 {
     public override bool NeedsSeenNames => canSeeDeathReason;
     // 役職の元: TownOfHost-hamo
@@ -81,6 +81,7 @@ public sealed class MadMagic : RoleBase, IKillFlashSeeable, IDeathReasonSeeable,
 
     public override void OnStartMeeting() => choosing = false;
     bool ISelfVoter.CanUseVoted() => Canuseability() && Player.IsAlive();
+    bool IGavelUser.OnGavel(PlayerControl target) => GavelAbility.VoteSelf(this);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability() || voter.PlayerId != Player.PlayerId || !Player.IsAlive()) return true;

@@ -1,11 +1,12 @@
 using AmongUs.GameOptions;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Stargazer : RoleBase
+public sealed class Stargazer : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -46,6 +47,7 @@ public sealed class Stargazer : RoleBase
 
     public override void OnStartMeeting() => first = byte.MaxValue;
 
+    GavelState IGavelUser.Gavel => new(CanUse, Left: usesLeft, Spent: usedDay == MeetingStates.Day);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUse) return true;

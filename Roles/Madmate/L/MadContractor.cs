@@ -3,11 +3,12 @@ using AmongUs.GameOptions;
 using UnityEngine;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class MadContractor : RoleBase
+public sealed class MadContractor : RoleBase, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -125,6 +126,7 @@ public sealed class MadContractor : RoleBase
         if (playerId == target) target = Nobody;
     }
 
+    GavelState IGavelUser.Gavel => new(CanUse, OptionTasks.GetInt(), usesLeft, usedDay == MeetingStates.Day);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUse) return true;

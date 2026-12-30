@@ -11,7 +11,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Madonna : PortedRole, ISelfVoter
+public sealed class Madonna : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(

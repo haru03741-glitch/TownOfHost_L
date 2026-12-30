@@ -14,7 +14,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomButton,
+public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomButton, IGavelUser,
     ISystemTypeUpdateHook, IKillFlashSeeable, IDeathReasonSeeable, IMeetingTimeAlterable
 {
     public static readonly SimpleRoleInfo RoleInfo =
@@ -200,6 +200,17 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
         return CanUseTransformAbility();
     }
 
+    GavelState IGavelUser.Gavel => IsTransformed
+        ? addRole is IGavelUser other ? other.Gavel : new(((ISelfVoter)this).CanUseVoted())
+        : new(CanUseTransformAbility(), requiredTasks);
+    private bool gavelListed;
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        if (IsTransformed) return addRole is IGavelUser other ? other.OnGavel(target) : GavelAbility.VoteFor(this, target.PlayerId);
+        if (gavelListed) return GavelAbility.VoteFor(this, target.PlayerId);
+        gavelListed = true;
+        return GavelAbility.VoteSelf(this);
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (IsTransformed)
@@ -249,6 +260,7 @@ public sealed class MagicalGirl : PortedRole, ISelfVoter, IKiller, IUsePhantomBu
 
     public override void OnStartMeeting()
     {
+        gavelListed = false;
         if (IsTransformed)
         {
             addRole?.OnStartMeeting();

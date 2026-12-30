@@ -102,7 +102,7 @@ public static class RoleView
 
     public static RoleTypes SelfRole(PlayerControl pc)
     {
-        if (pc.GetRoleClass()?.CurrentSelfRole is RoleTypes current) return current;
+        if (pc.GetRoleClass()?.CurrentSelfRole is RoleTypes current) return GavelAbility.View(pc, current);
         var role = pc.GetScreenRole();
         return role.GetRoleInfo()?.BaseRoleType?.Invoke() ?? role.GetRoleTypes();
     }
@@ -255,6 +255,7 @@ public static class RoleView
     public static bool SendIfChanged(PlayerControl target, PlayerControl seer, RoleTypes role)
     {
         if (target == null || seer == null) return false;
+        if (target.PlayerId == seer.PlayerId) role = GavelAbility.View(target, role);
         if (TryGetOnScreen(seer, target, out var current) && current == role)
         {
             RestoreLiving(seer, target, role);

@@ -3,11 +3,12 @@ using System.Linq;
 using AmongUs.GameOptions;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Stamper : RoleBase
+public sealed class Stamper : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -72,6 +73,7 @@ public sealed class Stamper : RoleBase
         _ = After(() => Utils.SendMessage(text, Player.PlayerId, Utils.ColorString(RoleInfo.RoleColor, GetString("Stamper"))), 3f, "Stamper Result");
     }
 
+    GavelState IGavelUser.Gavel => new(CanUse, Left: usesLeft, Spent: usedDay == MeetingStates.Day);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUse) return true;
@@ -82,6 +84,7 @@ public sealed class Stamper : RoleBase
         if (target == null || !target.IsAlive() || target.PlayerId == Player.PlayerId || Mine.ContainsKey(target.PlayerId))
         {
             SelfVoteManager.SetMode(Player, true);
+            Utils.SendMessage(GetString("GavelBadTarget"), Player.PlayerId);
             return false;
         }
         usesLeft--;

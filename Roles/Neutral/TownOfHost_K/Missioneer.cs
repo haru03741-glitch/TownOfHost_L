@@ -12,7 +12,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWinner
+public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWinner, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -242,6 +242,7 @@ public sealed class Missioneer : PortedRole, IKiller, ISelfVoter, IAdditionalWin
     }
 
     bool ISelfVoter.CanUseVoted() => Seted is false;
+    GavelState IGavelUser.Gavel => new(!Seted, Spent: Seted);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (Madmate.MadAvenger.Skill) return true;

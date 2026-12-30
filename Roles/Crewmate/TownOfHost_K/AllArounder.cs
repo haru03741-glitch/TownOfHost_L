@@ -14,7 +14,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashSeeable, IMeetingTimeAlterable, IAdditionalWinner, ISelfVoter
+public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashSeeable, IMeetingTimeAlterable, IAdditionalWinner, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -120,15 +120,19 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
         {
             return baseVote;
         }
-        if (NowRole is NowMode.Dictator)
+        if (NowRole is NowMode.Dictator && !GavelAbility.Active(Player))
         {
-            MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Suicide, Player.PlayerId);
-            Utils.GetPlayerById(sourceVotedForId).SetRealKiller(Player);
-            MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, sourceVotedForId);
-            Utils.AddGameLog($"Dictator", string.Format(GetString("Dictator.log"), Player.ColoredName()));
+            Dictate(sourceVotedForId);
             return (votedForId, numVotes, false);
         }
         return baseVote;
+    }
+    private void Dictate(byte id)
+    {
+        MeetingHudPatch.TryAddAfterMeetingDeathPlayers(CustomDeathReason.Suicide, Player.PlayerId);
+        Utils.GetPlayerById(id).SetRealKiller(Player);
+        MeetingVoteManager.Instance.ClearAndExile(Player.PlayerId, id);
+        Utils.AddGameLog($"Dictator", string.Format(GetString("Dictator.log"), Player.ColoredName()));
     }
     #endregion
 
@@ -218,6 +222,13 @@ public sealed class AllArounder : PortedRole, ISystemTypeUpdateHook, IKillFlashS
     bool ISelfVoter.CanUseVoted() => OptionSheriffShotLimit.GetInt() > NowCount && CanUseAbility() && NowRole is NowMode.MeetingSheriff && (MeetingCount < Option1MeetingMaximum.GetInt() || Option1MeetingMaximum.GetInt() == 0)
     && Canuseability() && CanUseAbility();
 
+    GavelState IGavelUser.Gavel => new(CanUseAbility() && (NowRole is NowMode.Dictator || ((ISelfVoter)this).CanUseVoted()), AbilitycanuseTaskCount.GetInt(), NowRole is NowMode.MeetingSheriff ? OptionSheriffShotLimit.GetInt() - NowCount : int.MaxValue);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        if (NowRole is not NowMode.Dictator) return GavelAbility.VoteFor(this, target.PlayerId);
+        Dictate(target.PlayerId);
+        return false;
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

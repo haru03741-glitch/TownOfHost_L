@@ -13,7 +13,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Ruler : PortedRole, ISelfVoter, IAdditionalWinner
+public sealed class Ruler : PortedRole, ISelfVoter, IAdditionalWinner, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -160,6 +160,7 @@ public sealed class Ruler : PortedRole, ISelfVoter, IAdditionalWinner
 
     bool ISelfVoter.CanUseVoted() => CanStartRuleSelection() || isSelectingTarget;
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), MyTaskState.AllTasksCount, GetRuleAddLimit() - usedRuleCount);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive()) return true;

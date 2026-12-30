@@ -59,7 +59,13 @@ public static partial class MeetingHudPatch
                 Utils.SendMessage(Translator.GetString("ElectorNoSkip"), voter.PlayerId);
                 return false;
             }
-            if (voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false || voter.Extra()?.CheckVoteAsVoter(voted) == false)
+            if (GavelAbility.IsCasting(voter.PlayerId))
+            {
+                MeetingVoteManager.Instance?.SetVote(srcPlayerId, suspectPlayerId);
+                return true;
+            }
+            bool usesGavel = AmongUsClient.Instance.AmHost && GavelAbility.Active(voter);
+            if ((!(usesGavel && voter.GetRoleClass() is Roles.Core.Interfaces.IGavelUser) && voter.GetRoleClass()?.CheckVoteAsVoter(voted) == false) || voter.Extra()?.CheckVoteAsVoter(voted) == false)
             {
                 __instance.RpcClearVote(voter.PlayerId);
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない", nameof(CastVotePatch));
@@ -71,7 +77,7 @@ public static partial class MeetingHudPatch
                 Logger.Info($"{voter.GetNameWithRole()} は投票しない！ => {suspectPlayerId}", nameof(CastVotePatch));
                 return false;
             }
-            if (voter.RoleAs<TownOfHostL.Roles.Core.Interfaces.ISelfVoter>() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && selfVoter.CanUseVoted())
+            if (voter.RoleAs<TownOfHostL.Roles.Core.Interfaces.ISelfVoter>() is TownOfHostL.Roles.Core.Interfaces.ISelfVoter selfVoter && !usesGavel && selfVoter.CanUseVoted())
             {
                 byte pressed = suspectPlayerId;
                 var counted = MeetingVoteManager.Instance?.AllVotes.TryGetValue(voter.PlayerId, out var before) == true && before.HasVoted ? before.VotedFor : (byte?)null;
@@ -136,19 +142,18 @@ public static partial class MeetingHudPatch
             }
 
             if (__instance.state is MeetingHud.MeetingStates.Results or MeetingHud.MeetingStates.Proceeding) return false;
+            if (GavelAbility.IsOn(voter))
+            {
+                if (Monika.IsTrashed(voter)) __instance.RpcClearVote(voter.PlayerId);
+                else GavelAbility.Press(__instance, voter, votefor, voter.RoleAs<Roles.Core.Interfaces.IGavelUser>());
+                return false;
+            }
             byte balanced1 = Roles.Crewmate.Balancer.target1, balanced2 = Roles.Crewmate.Balancer.target2;
             if (!SelfVoteManager.Canuseability()
                 || (Roles.Crewmate.Balancer.Id != byte.MaxValue && votefor.PlayerId != balanced1 && votefor.PlayerId != balanced2))
             {
                 __instance.RpcClearVote(voter.PlayerId);
                 Logger.Info($"{voter.GetNameWithRole()} の裁決は、裁決を使えない会議なので無効にしました", nameof(SetJudgeOverrulePatch));
-                return false;
-            }
-
-            if (voter.GetRoleClass() is Roles.Core.Interfaces.IGavelUser { UsesGavel: true } gavelUser)
-            {
-                if (Monika.IsTrashed(voter)) __instance.RpcClearVote(voter.PlayerId);
-                else Roles.Core.Interfaces.IGavelUser.Press(__instance, voter, votefor, gavelUser);
                 return false;
             }
 
@@ -260,6 +265,7 @@ public static partial class MeetingHudPatch
             try { PhantomButton.OnStartMeeting(); }
             catch (System.Exception ex) { Logger.Exception(ex, "PhantomButton.OnStartMeeting"); }
             RoleHooks.ForEachRole(role => role.OnStartMeeting(), "OnStartMeeting");
+            GavelAbility.OnMeetingStart();
             PortedRole.SendRoleInfoNotices();
             InfectedTracker.OnMeetingStart();
             RoomTaskAssign.OnStartMeetingAll();

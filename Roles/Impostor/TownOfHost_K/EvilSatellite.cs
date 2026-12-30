@@ -11,7 +11,7 @@ using static UnityEngine.GraphicsBuffer;
 
 namespace TownOfHostL.Roles.Impostor;
 
-public sealed class EvilSatellite : PortedRole, IImpostor
+public sealed class EvilSatellite : PortedRole, IImpostor, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -96,6 +96,7 @@ public sealed class EvilSatellite : PortedRole, IImpostor
         }
     }
     public float CalculateKillCooldown() => OptionKillCoolDown.GetFloat();
+    GavelState IGavelUser.Gavel => new(usecount > 0 || SentPlayerId.Count > 0);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

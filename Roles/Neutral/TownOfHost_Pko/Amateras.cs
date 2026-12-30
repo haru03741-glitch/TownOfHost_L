@@ -14,7 +14,7 @@ using static TownOfHostL.Utils;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Amateras : PortedRole, ISelfVoter, IAdditionalWinner
+public sealed class Amateras : PortedRole, ISelfVoter, IAdditionalWinner, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -134,6 +134,7 @@ public sealed class Amateras : PortedRole, ISelfVoter, IAdditionalWinner
 
     bool ISelfVoter.CanUseVoted() => Player.IsAlive() && Canuseability() && wishTargetId == byte.MaxValue;
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Spent: wishTargetId != byte.MaxValue);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive()) return true;

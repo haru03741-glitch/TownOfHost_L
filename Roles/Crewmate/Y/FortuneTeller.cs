@@ -10,7 +10,7 @@ using static TownOfHostL.Utils;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
-public sealed class FortuneTeller : RoleBase
+public sealed class FortuneTeller : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
          SimpleRoleInfo.Create(
@@ -82,6 +82,7 @@ public sealed class FortuneTeller : RoleBase
     public override bool NeedsSeenNames => HasForecastResult();
 
     bool abilityArmed;
+    GavelState IGavelUser.Gavel => new(CanAbilityVote(), ForecastTaskTrigger, NumOfForecast - ForecastResult.Count, Why: TaskFinished() && ForecastResult.Count < NumOfForecast ? GetString("GavelNeedDead") : null);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;

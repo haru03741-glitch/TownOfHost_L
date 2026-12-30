@@ -11,7 +11,7 @@ using TownOfHostL.Roles.Madmate;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Inspector : PortedRole, ISelfVoter
+public sealed class Inspector : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -229,6 +229,7 @@ public sealed class Inspector : PortedRole, ISelfVoter
         TargetPlayerId = byte.MaxValue;
     }
     bool ISelfVoter.CanUseVoted() => Canuseability() && Max > count && TargetPlayerId is byte.MaxValue && Awakened && !IsAbilityUseVote;
+    GavelState IGavelUser.Gavel => new(Max > count && TargetPlayerId is byte.MaxValue && Awakened, Left: Max - count, Spent: TargetPlayerId is not byte.MaxValue);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

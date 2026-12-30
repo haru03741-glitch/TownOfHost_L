@@ -34,7 +34,7 @@ namespace TownOfHostL.Roles.Neutral;
 
 
 
-public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress
+public sealed class Onmyoji : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress, IGavelInMeeting
 
 {
     public bool PressChangesRole => nominateMode && ShikigamiIds.Count < 1;

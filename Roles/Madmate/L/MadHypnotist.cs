@@ -7,7 +7,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable
+public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathReasonSeeable, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -71,6 +71,7 @@ public sealed class MadHypnotist : RoleBase, IKiller, IKillFlashSeeable, IDeathR
     }
 
     private bool CanCastInMeeting => settings.InMeeting && CanCast && SelfVoteManager.Canuseability();
+    GavelState IGavelUser.Gavel => new(CanCastInMeeting, Left: usesLeft, Spent: Hypnosis.CastCount(Player.PlayerId) >= settings.PerTurn);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanCastInMeeting) return true;

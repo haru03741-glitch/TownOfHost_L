@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Moira : PortedRole, ISelfVoter
+public sealed class Moira : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -51,6 +51,7 @@ public sealed class Moira : PortedRole, ISelfVoter
     bool ISelfVoter.CanUseVoted() => CanSwap;
     bool ISelfVoter.IsCantUse() => !CanSwap;
 
+    GavelState IGavelUser.Gavel => new(CanSwap, Left: swapsLeft, Spent: Decided);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanSwap || !SelfVoteManager.Canuseability()) return true;

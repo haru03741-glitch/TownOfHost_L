@@ -12,7 +12,7 @@ public sealed class Dictator : RoleBase, IGavelUser
             typeof(Dictator),
             player => new Dictator(player),
             CustomRoles.Dictator,
-            () => GavelOn ? RoleTypes.Judge : RoleTypes.Crewmate,
+            () => RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.CrewTOH + 900,
             SetupOptionItem,
@@ -27,22 +27,17 @@ public sealed class Dictator : RoleBase, IGavelUser
     { }
 
     private static OptionItem OptionSelfVote;
-    private static OptionItem OptionGavel;
-    enum OptionName { DictatorSelfVote, UseGavelButton }
+    enum OptionName { DictatorSelfVote }
     private static void SetupOptionItem()
     {
         OptionSelfVote = BooleanOptionItem.Create(RoleInfo, OptionName.DictatorSelfVote, true, false);
         SaruWarningOption.AddTo(RoleInfo);
-        OptionGavel = BooleanOptionItem.Create(RoleInfo, OptionName.UseGavelButton, true, false);
     }
-    private static bool GavelOn => OptionGavel?.GetBool() ?? false;
-    bool IGavelUser.UsesGavel => GavelOn;
-    public override void ApplyGameOptions(IGameOptions opt)
+    bool IGavelUser.OnGavel(PlayerControl target)
     {
-        if (GavelOn) AURoleOptions.JudgeTaskRequirementPercentage = 0f;
+        Exile(target);
+        return false;
     }
-    bool IGavelUser.GavelReady => true;
-    void IGavelUser.OnGavel(PlayerControl target) => Exile(target);
     bool abilityArmed;
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -50,7 +45,7 @@ public sealed class Dictator : RoleBase, IGavelUser
         abilityArmed = false;
         if (!OptionSelfVote.GetBool())
         {
-            abilityArmed = !GavelOn && Player.IsAlive() && SelfVoteManager.Canuseability();
+            abilityArmed = Player.IsAlive() && SelfVoteManager.Canuseability();
             return true;
         }
         if (!(Player.IsAlive()) || !SelfVoteManager.Canuseability()) return true;
@@ -90,6 +85,6 @@ public sealed class Dictator : RoleBase, IGavelUser
         seen ??= seer;
         if (!Is(seer) || !Is(seen)) return "";
 
-        return Translator.GetString(GavelOn ? "GavelHint" : OptionSelfVote.GetBool() ? "DictatorVote" : "NomalVoteRoleInfoMeg").Color(RoleInfo.RoleColor);
+        return Translator.GetString(OptionSelfVote.GetBool() ? "DictatorVote" : "NomalVoteRoleInfoMeg").Color(RoleInfo.RoleColor);
     }
 }

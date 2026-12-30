@@ -9,7 +9,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Duelist : PortedRole, IAdditionalWinner
+public sealed class Duelist : PortedRole, IAdditionalWinner, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -72,6 +72,13 @@ public sealed class Duelist : PortedRole, IAdditionalWinner
         inSelectionMode = false;
     }
 
+    GavelState IGavelUser.Gavel => new(!hasChosenArchenemy, Left: hasChosenArchenemy ? 0 : 1);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        inSelectionMode = true;
+        CheckAnyVote(target.PlayerId, Player);
+        return false;
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive()) return true;

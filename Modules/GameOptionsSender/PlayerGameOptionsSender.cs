@@ -240,6 +240,7 @@ namespace TownOfHostL.Modules
             var roleClass = player.GetRoleClass();
             Modules.RoleMerge.Extra(player)?.ApplyGameOptions(opt);
             roleClass?.ApplyGameOptions(opt);
+            GavelAbility.ApplyGameOptions(player);
             var noisemaker = Main.AllPlayerControls.FirstOrDefault(pc =>
                 pc.GetCustomRole().GetRoleTypes() == RoleTypes.Noisemaker);
             // ほかの人の役職の不具合で、この人の設定まで送れなくならないようにする

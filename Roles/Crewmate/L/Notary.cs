@@ -4,11 +4,12 @@ using AmongUs.GameOptions;
 using UnityEngine;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Notary : RoleBase
+public sealed class Notary : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -60,6 +61,7 @@ public sealed class Notary : RoleBase
     private bool Awake => OptionTasks.GetInt() == 0 ? IsTaskFinished : MyTaskState.CompletedTasksCount >= OptionTasks.GetInt();
     private bool CanUse => Player.IsAlive() && Awake && usesLeft > 0 && usedDay != MeetingStates.Day && SelfVoteManager.Canuseability();
 
+    GavelState IGavelUser.Gavel => new(CanUse, OptionTasks.GetInt() == 0 ? MyTaskState.AllTasksCount : OptionTasks.GetInt(), usesLeft, usedDay == MeetingStates.Day);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUse) return true;
@@ -70,6 +72,7 @@ public sealed class Notary : RoleBase
         if (target == null || !target.IsAlive() || target.PlayerId == Player.PlayerId || notarized.Contains(target.PlayerId))
         {
             SelfVoteManager.SetMode(Player, true);
+            Utils.SendMessage(GetString("GavelBadTarget"), Player.PlayerId);
             return false;
         }
         usesLeft--;

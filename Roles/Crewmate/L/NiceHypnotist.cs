@@ -7,7 +7,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
+public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -122,6 +122,7 @@ public sealed class NiceHypnotist : RoleBase, IKiller, IUsePetButton
     }
 
     private bool CanCastInMeeting => settings.InMeeting && CanCast && SelfVoteManager.Canuseability();
+    GavelState IGavelUser.Gavel => new(CanCastInMeeting, OptionTasks.GetInt(), usesLeft, Hypnosis.CastCount(Player.PlayerId) >= settings.PerTurn);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanCastInMeeting) return true;

@@ -86,7 +86,11 @@ public static class RoleHooks
             if (!pc.IsAlive()) continue;
             try
             {
-                if (pc.GetRoleClass()?.AfterMeetingRole is not RoleTypes role) continue;
+                if (pc.GetRoleClass()?.AfterMeetingRole is not RoleTypes role)
+                {
+                    GavelAbility.AfterMeeting(pc);
+                    continue;
+                }
                 if ((pc.RoleAs<IUsePhantomButton>())?.IsPhantomRole is false && role is RoleTypes.Phantom) role = RoleTypes.Impostor;
                 RoleView.SendIfChanged(pc, pc, role);
             }
@@ -141,6 +145,7 @@ public static class RoleHooks
                 && !(suspectPlayerId == srcPlayerId || suspectPlayerId == Roles.Crewmate.Balancer.target1 || suspectPlayerId == Roles.Crewmate.Balancer.target2)
                 && !pc.Is(CustomRoles.Balancer)
                 && Roles.Crewmate.Balancer.OptionCanMeetingAbility.GetBool()) continue;
+            if (GavelAbility.ReplacesVote(role, voter)) continue;
             try { if (!role.CheckAnyVote(suspectPlayerId, voter)) return false; }
             catch (System.Exception ex) { Logger.Exception(ex, "CheckAnyVote"); }
         }

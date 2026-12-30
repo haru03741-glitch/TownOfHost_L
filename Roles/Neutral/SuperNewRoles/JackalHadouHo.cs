@@ -27,7 +27,7 @@ namespace TownOfHostL.Roles.Neutral;
 
 
 
-public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISelfVoter, IUsePetButton, IRoleChangePress
+public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISelfVoter, IUsePetButton, IRoleChangePress, IGavelInMeeting
 
 {
 
@@ -551,6 +551,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted());
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
 
     {

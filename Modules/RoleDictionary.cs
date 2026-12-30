@@ -821,6 +821,7 @@ public class RoleDictionary : MonoBehaviour
         var sb = new StringBuilder(Rich(RoleDicText.Detail(role, infoKey) ?? (Translator.HasString(infoKey) ? GetString(infoKey) : GetString("RoleDictionary.NoText"))).Trim());
         if (RoleDicText.Tips(role) is { } tips) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.Tips")).Append("</b></color> ").Append(Rich(tips).Trim());
         try { if (PlayerStats.RoleWinLine(role) is { } win) sb.Append("\n<color=#0d5f93><b>").Append(GetString("RoleDictionary.WinRate")).Append("</b></color> ").Append(Rich(win)); } catch { }
+        sb.Append(GavelAbility.InfoLine(role));
         var from = RoleFrom.GetText(role);
         if (from.Length > 0) sb.Append('\n').Append(Rich(from));
         if (RoleSet.PackLine(role) is { Length: > 0 } packs) sb.Append('\n').Append(Rich(packs));

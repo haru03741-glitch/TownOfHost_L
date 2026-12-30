@@ -62,6 +62,7 @@ public static partial class Options
         OverrideKilldistance.AllData.Clear();
         RoleAddAddons.AllData.Clear();
         InitialKillCooldown.Forget();
+        GavelAbility.Forget();
         SettingsUI.PresetStore.ForgetKeys();
         IsLoaded = false;
         Load();
@@ -1135,6 +1136,7 @@ public static partial class Options
             info.OptionCreator?.Invoke();
             WinPriority.EnsureOption(info);
             InitialKillCooldown.CreateOption(info);
+            GavelAbility.CreateOption(info);
         }
         catch (System.Exception e) when (Packs.OwnerOf(info.RoleName) is { } pack)
         {

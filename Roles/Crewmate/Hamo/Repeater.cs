@@ -1,6 +1,7 @@
 ﻿using AmongUs.GameOptions;
 
 using TownOfHostL.Patches;
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Modules.SelfVoteManager;
@@ -8,7 +9,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Repeater : RoleBase, ISelfVoter
+public sealed class Repeater : RoleBase, ISelfVoter, IGavelUser
 {
     // 役職の元: TownOfHost-hamo
     public static readonly SimpleRoleInfo RoleInfo =
@@ -74,6 +75,8 @@ public sealed class Repeater : RoleBase, ISelfVoter
         => Player.IsAlive() && remainingUses > 0
         && MyTaskState.HasCompletedEnoughCountOfTasks(taskCountToUnlock);
 
+    GavelState IGavelUser.Gavel => new(CanUseAbility() && !isArmedThisMeeting, taskCountToUnlock, isArmedThisMeeting ? 1 : remainingUses, isArmedThisMeeting);
+    bool IGavelUser.OnGavel(PlayerControl target) => GavelAbility.VoteSelf(this);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Canuseability() || !CanUseAbility()) return true;

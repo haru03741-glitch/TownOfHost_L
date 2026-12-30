@@ -1,12 +1,13 @@
 using AmongUs.GameOptions;
 
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Resulter : PortedRole, ISelfVoter
+public sealed class Resulter : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -77,6 +78,8 @@ public sealed class Resulter : PortedRole, ISelfVoter
         return true;
     }
 
+    GavelState IGavelUser.Gavel => new(CanUseAbility() && !isArmedThisMeeting, System.Math.Max(taskCountToSelfAware, taskCountToUnlock), remainingUses, isArmedThisMeeting);
+    bool IGavelUser.OnGavel(PlayerControl target) => GavelAbility.VoteSelf(this);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Canuseability() || !CanUseAbility()) return true;

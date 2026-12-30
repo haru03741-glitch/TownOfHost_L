@@ -184,6 +184,7 @@ class HudManagerPatch
                 if (lowerText != "") lowerText += "\n";
                 lowerText += roleClass?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) ?? "";
                 if (player.Extra()?.GetLowerText(player, isForMeeting: GameStates.IsMeeting, isForHud: true) is { Length: > 0 } secondText) lowerText += (lowerText.Length > 0 && !lowerText.EndsWith('\n') ? "\n" : "") + secondText;
+                lowerText = Modules.GavelAbility.Swap(player, lowerText, GameStates.IsMeeting);
                 TextWriteCache.SetText(LowerInfoText, lowerText);
                 LowerInfoText.enabled = lowerText != "";
 

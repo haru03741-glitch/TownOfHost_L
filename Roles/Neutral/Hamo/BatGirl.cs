@@ -12,7 +12,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class BatGirl : PortedRole, ISelfVoter, IUsePhantomButton, IAdditionalWinner
+public sealed class BatGirl : PortedRole, ISelfVoter, IUsePhantomButton, IAdditionalWinner, IGavelInMeeting
 {
     static readonly HashSet<BatGirl> Instances = new();
 
@@ -114,6 +114,12 @@ public sealed class BatGirl : PortedRole, ISelfVoter, IUsePhantomButton, IAdditi
 
     bool ISelfVoter.CanUseVoted() => Canuseability() && Player.IsAlive() && princeId == byte.MaxValue;
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted());
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        inLoveMode = true;
+        return GavelAbility.VoteFor(this, target.PlayerId);
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;

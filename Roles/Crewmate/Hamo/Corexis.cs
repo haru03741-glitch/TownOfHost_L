@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using AmongUs.GameOptions;
 using Hazel;
 
+using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Corexis : PortedRole, ISelfVoter
+public sealed class Corexis : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -99,6 +100,16 @@ public sealed class Corexis : PortedRole, ISelfVoter
 
     bool ISelfVoter.CanUseVoted() => Player.IsAlive() && remainingUses > 0 && turnsSinceLastShare >= shareTurns;
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: remainingUses);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        if (selectionState == SelectionState.None)
+        {
+            selectionState = SelectionState.WaitingFirstTarget;
+            firstTarget = byte.MaxValue;
+        }
+        return GavelAbility.VoteFor(this, target.PlayerId);
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Canuseability()) return true;

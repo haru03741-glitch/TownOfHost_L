@@ -10,7 +10,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Guardian : RoleBase, ISelfVoter
+public sealed class Guardian : RoleBase, ISelfVoter, IGavelUser
 {
     // 役職の元: TownOfHost-hamo
     public static readonly SimpleRoleInfo RoleInfo =

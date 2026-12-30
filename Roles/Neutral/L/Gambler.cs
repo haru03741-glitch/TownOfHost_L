@@ -7,7 +7,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Gambler : RoleBase, IAdditionalWinner
+public sealed class Gambler : RoleBase, IAdditionalWinner, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -106,6 +106,8 @@ public sealed class Gambler : RoleBase, IAdditionalWinner
         resolved = false;
     }
 
+    GavelState IGavelUser.Gavel => new(!betPlaced, Spent: betPlaced);
+    bool IGavelUser.KeepsSelfVote => OptionCanBetSkip.GetBool();
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive() || betPlaced || !SelfVoteManager.Canuseability()) return true;

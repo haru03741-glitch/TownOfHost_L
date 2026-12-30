@@ -2,10 +2,11 @@ using System;
 using AmongUs.GameOptions;
 using Hazel;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Observer : PortedRole
+public sealed class Observer : PortedRole, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -53,6 +54,13 @@ public sealed class Observer : PortedRole
         maxMonitoringCount,
     }
 
+    GavelState IGavelUser.Gavel => new(RemainingMonitoring >= 1 && Awakened, Left: RemainingMonitoring);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        ObserverTarget = target.PlayerId;
+        Utils.SendMessage(string.Format(GetString("ObserverPicked"), target.ColoredName()), Player.PlayerId);
+        return false;
+    }
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (Is(voter) && RemainingMonitoring >= 1 && Awakened)

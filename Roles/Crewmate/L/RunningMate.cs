@@ -4,11 +4,12 @@ using UnityEngine;
 using TownOfHostL.Attributes;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class RunningMate : RoleBase
+public sealed class RunningMate : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -56,6 +57,7 @@ public sealed class RunningMate : RoleBase
 
     public override void OnStartMeeting() => partner = byte.MaxValue;
 
+    GavelState IGavelUser.Gavel => new(CanPick, Left: guardsLeft);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanPick) return true;
@@ -66,6 +68,7 @@ public sealed class RunningMate : RoleBase
         if (target == null || !target.IsAlive() || target.PlayerId == Player.PlayerId)
         {
             SelfVoteManager.SetMode(Player, true);
+            Utils.SendMessage(GetString("GavelBadTarget"), Player.PlayerId);
             return false;
         }
         partner = target.PlayerId;

@@ -9,7 +9,7 @@ using TownOfHostL.Roles.Madmate;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class ShrineMaiden : PortedRole, ISelfVoter
+public sealed class ShrineMaiden : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -111,6 +111,7 @@ public sealed class ShrineMaiden : PortedRole, ISelfVoter
         return "";
     }
     bool ISelfVoter.CanUseVoted() => Canuseability() && IsReport && MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0) && !IsAbilityUseVote;
+    GavelState IGavelUser.Gavel => new(IsReport && Awakened && Max > count && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0), (int)cantaskcount, (int)Max - count, onemeetingmaximum != 0 && MeetingUsedcount >= onemeetingmaximum, IsReport ? null : GetString("GavelNeedReport"));
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability()) return true;

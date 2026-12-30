@@ -28,7 +28,7 @@ namespace TownOfHostL.Roles.Crewmate;
 
 
 
-public sealed class Balancer : RoleBase, ISelfVoter
+public sealed class Balancer : RoleBase, ISelfVoter, IGavelUser
 
 {
 
@@ -177,6 +177,7 @@ public sealed class Balancer : RoleBase, ISelfVoter
 
     bool ISelfVoter.CanUseVoted() => Canuseability() && !used && Id is 255 && (!CanUseAllAlive || GameStates.AlreadyDied);
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: used ? 0 : 1, Why: !used && CanUseAllAlive && !GameStates.AlreadyDied ? GetString("GavelNeedDead") : null);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
 
     {

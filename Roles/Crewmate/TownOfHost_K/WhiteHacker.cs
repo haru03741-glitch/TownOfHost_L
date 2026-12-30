@@ -3,11 +3,12 @@ using AmongUs.GameOptions;
 using Hazel;
 
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using TownOfHostL.Modules;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class WhiteHacker : PortedRole
+public sealed class WhiteHacker : PortedRole, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -91,7 +92,7 @@ public sealed class WhiteHacker : PortedRole
     }
     public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
     {
-        if (MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && Maximum > count && voterId == Player.PlayerId)
+        if (MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && Maximum > count && voterId == Player.PlayerId && !GavelAbility.Active(Player))
         {
             if (Player.PlayerId == sourceVotedForId || sourceVotedForId == 253)
             {
@@ -99,10 +100,7 @@ public sealed class WhiteHacker : PortedRole
             }
             else
             {
-                count++;
-                targetId = sourceVotedForId;
-                Useing = true;
-                Utils.SendMessage(string.Format(GetString("Skill.WhiteHacker"), Utils.GetPlayerById(sourceVotedForId).ColoredName(), Maximum - count), Player.PlayerId);
+                Track(sourceVotedForId);
             }
         }
         return (null, null, true);
@@ -112,6 +110,14 @@ public sealed class WhiteHacker : PortedRole
         if (Useing) return;
         targetId = 255;
     }
+    private void Track(byte id)
+    {
+        count++;
+        targetId = id;
+        Useing = true;
+        Utils.SendMessage(string.Format(GetString("Skill.WhiteHacker"), Utils.GetPlayerById(id).ColoredName(), Maximum - count), Player.PlayerId);
+    }
+
     public override void OnReportDeadBody(PlayerControl _, NetworkedPlayerInfo __) => Useing = false;
     public override string GetSuffix(PlayerControl seer, PlayerControl seen, bool isForMeeting = false)
     {
@@ -123,6 +129,12 @@ public sealed class WhiteHacker : PortedRole
             return roomName.Length == 0 ? "" : $"<size=1.5>{roomName}</size>";
         }
         return "";
+    }
+    GavelState IGavelUser.Gavel => new(Maximum > count, (int)cantaskcount, (int)Maximum - count);
+    bool IGavelUser.OnGavel(PlayerControl target)
+    {
+        Track(target.PlayerId);
+        return false;
     }
     public override string GetProgressText(bool comms = false) => Utils.ColorString(!MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) ? Color.gray : Maximum <= count ? Color.gray : Color.cyan, $"({Maximum - count})");
 

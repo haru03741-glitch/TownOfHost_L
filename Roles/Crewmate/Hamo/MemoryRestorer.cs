@@ -8,7 +8,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class MemoryRestorer : PortedRole, ISelfVoter
+public sealed class MemoryRestorer : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -65,6 +65,7 @@ public sealed class MemoryRestorer : PortedRole, ISelfVoter
         return Utils.ColorString(RoleInfo.RoleColor, "◎");
     }
 
+    GavelState IGavelUser.Gavel => new(CanUse, OptionNeedTasks.GetBool() ? OptionTaskCount.GetInt() : 0, OptionUses.GetInt() - used, usedThisMeeting >= OptionPerMeeting.GetInt());
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability() || voter.PlayerId != Player.PlayerId || !Player.IsAlive() || !CanUse) return true;

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Nue : PortedRole, ISelfVoter, IKiller
+public sealed class Nue : PortedRole, ISelfVoter, IKiller, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -76,6 +76,7 @@ public sealed class Nue : PortedRole, ISelfVoter, IKiller
         FoolId = Main.AllPlayerControls.Where(pc => pc.GetCustomRole() is CustomRoles.Fool).FirstOrDefault()?.PlayerId ?? byte.MaxValue;
     }
 
+    GavelState IGavelUser.Gavel => new(!GuessedFool && !Guessed, canusevotecount, Guessed || GuessedFool ? 0 : 1);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!SelfVoteManager.Canuseability()) return true;

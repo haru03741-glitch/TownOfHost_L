@@ -10,7 +10,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class NiceEraser : PortedRole, ISelfVoter
+public sealed class NiceEraser : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -151,6 +151,7 @@ public sealed class NiceEraser : PortedRole, ISelfVoter
 
     bool ISelfVoter.CanUseVoted() => CanUseAbilityNow();
 
+    GavelState IGavelUser.Gavel => new(CanUseAbilityNow(), taskCount, maxUseCount - usedCount, meetingUsedCount >= oneMeetingMaximum);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter)) return true;

@@ -351,8 +351,7 @@
     "When you vote for yourself and then for someone, the meeting will end on the spot and the player you voted will be ejected.",
     "The moment you vote someone out, you will also die.",
     "When they vote for themselves and then for someone in a meeting, they forcibly break that meeting and exile the player they vote for.",
-    "After exercising the force, the Dictators die just after meeting.",
-    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to use the ability."
+    "After exercising the force, the Dictators die just after meeting."
   ],
   "SeerInfoLong": "Whenever someone dies, you will see a \"kill flash\".",
   "TimeManagerInfoLong": [
@@ -4191,8 +4190,7 @@
     "While in Justice Enforcement Mode, voting for anyone other than yourself allows you to execute justice on that player. ",
     "If the target is an Imposter, you can kill them. ",
     "By default you can also kill Neutrals, Madmates and Lovers (can be turned off). ",
-    "Executing justice on a Crewmate you cannot kill will cause them to commit suicide.",
-    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to execute justice. The meeting goes on."
+    "Executing justice on a Crewmate you cannot kill will cause them to commit suicide."
   ],
   "GuardMasterInfoLong": "If Taskcompleted , you have Guard.",
   "BalancerInfoLong": [
@@ -7839,7 +7837,7 @@
   "MagicalGirlSlotMode.Random": "Random",
   "MagicalGirlCandidateTitle": "☆ Transformable Roles ☆",
   "MagicalGirlVoteModeOff": "Self-vote to choose a transformation.",
-  "MagicalGirlVoteModeOn": "Self vote done. Vote a listed player to transform.",
+  "MagicalGirlVoteModeOn": "Ready. Choose a listed player to transform.",
   "MagicalGirlVoteModeSelect": "Vote a listed player to transform.",
   "MagicalGirlNoCandidates": "No roles are available to transform into.",
   "MagicalGirlCannotTransformRole": "You can't transform into that role.",
@@ -8213,8 +8211,7 @@
   "PresidentInfo": "No objection!!",
   "PresidentInfoLong": [
     "During a meeting, vote for yourself and then decide on a target. Once used, you can force-exile that target regardless of the vote outcome, one time only.",
-    "When the meeting ends, a message appears: \"President OO exiled XX.\"",
-    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to end the meeting and exile them on the spot."
+    "When the meeting ends, a message appears: \"President OO exiled XX.\""
   ],
   "ArcanaInfo": "This secret belongs to me alone",
   "ArcanaInfoLong": [
@@ -8541,7 +8538,7 @@
   "CorexisCanShareSamePlayerTwice": "Can Share Same Pair Twice",
   "CorexisHasWill": "Has Last Will",
   "Corexis.SelectFirstTarget": "Vote for the 1st player to share.",
-  "Corexis.SelectSecondTarget": "Vote for the 2nd player to share.",
+  "Corexis.SelectSecondTarget": "Choose the 2nd player to share.",
   "Corexis.Cancelled": "Sharing cancelled.",
   "Corexis.InvalidTarget": "You cannot select that target.",
   "Corexis.SameTargetError": "You cannot select the same player twice.",
@@ -9831,7 +9828,7 @@
   "StargazerSuffix": "Self-vote → Stargaze",
   "StargazerFirst": [
     "First: {0}",
-    "Vote for one more person."
+    "Choose one more person."
   ],
   "StargazerSame": "{0} and {1} are under <#7d8be0>the same star</color>.",
   "StargazerDifferent": "{0} and {1} are under <#ff8080>different stars</color>.",
@@ -9885,7 +9882,7 @@
   "GoPlayerMode": "<#c8c8b4>Go Player</color> mode",
   "GoPlayerVote": "Vote two people in a row → place stones",
   "GoPlayerSuffix": "Self-vote → Place stones",
-  "GoPlayerFirst": "First stone: {0}. Vote for one more person.",
+  "GoPlayerFirst": "First stone: {0}. Choose one more person.",
   "GoPlayerPlaced": "You placed stones on {0} and {1}. If both are alive at the next meeting, your vote counts twice (zero if either has died).",
   "GoPlayerAlive": "Your stones {0} and {1} are both alive. Your vote counts twice in this meeting.",
   "GoPlayerDead": "One of your stones, {0} or {1}, has died. Your vote does not count in this meeting.",
@@ -12808,7 +12805,7 @@
   "MoiraSokuji": "Win as soon as all swaps are used",
   "MoiraFirst": [
     "{0} is your first choice.",
-    "Now vote for the second player."
+    "Now choose the second player."
   ],
   "MoiraDecided": "{0} and {1} will swap roles after the meeting.",
   "MoiraLog": "{0} swapped the roles of {1} and {2}",
@@ -13622,7 +13619,31 @@
   "Hotkey.RecordMic": "Recording microphone ON / OFF",
   "Recorder.MicOn": "The microphone is now recorded",
   "Recorder.MicOff": "The microphone is no longer recorded",
-  "UseGavelButton": "Use the ability with the gavel button",
+  "BaseRoleJudge": "Use Judge as the base role",
+  "GavelWord": "avel",
   "GavelHint": "Tap a player, then the gavel → Ability",
-  "GavelNotReady": "You can't use the ability now. Check the uses left and the tasks required."
+  "GavelInfoLine": "<#ffd98c>In a meeting, instead of voting for yourself, tap a player and press the gavel that appears to use the ability.</color>",
+  "GavelNotReady": "You can't use the ability now.",
+  "GavelNeedTasks": "Finish {0} more task(s) to use the ability.",
+  "GavelNoUses": "You have no uses left.",
+  "GavelSpent": "You can't use the ability again in this meeting.",
+  "GavelNoMeeting": "Abilities can't be used in this meeting.",
+  "GavelBadTarget": "You can't use it on that player.",
+  "GavelNeedReport": "You can only use it in a meeting started by a body report.",
+  "ObserverPicked": "You are watching {0}. You will be told when they die.",
+  "GavelSwap": [
+    "Self-vote in meeting -> |Gavel -> ",
+    "Self-voting => |Gavel => ",
+    "Voting => |Gavel => ",
+    "Self-vote → |Gavel → ",
+    "Vote self → |Gavel → ",
+    "Vote yourself → |Gavel → ",
+    "Vote for yourself, then someone, to |Use the gavel on someone to ",
+    "Vote for yourself in a meeting to |Use the gavel to ",
+    "Vote for yourself to |Use the gavel to ",
+    "Vote for the second player|Pick the second player with the gavel",
+    "Self-vote to |Use the gavel to "
+  ],
+  "GavelNeedDead": "You can only use it once someone has died.",
+  "GavelInMeetingBase": " (Judge in meetings)"
 }

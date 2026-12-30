@@ -11,7 +11,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Depraver : RoleBase, IKiller
+public sealed class Depraver : RoleBase, IKiller, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -69,6 +69,7 @@ public sealed class Depraver : RoleBase, IKiller
     public float CalculateKillCooldown() => killCooldown;
     public override RoleTypes? AfterMeetingRole => CanKill ? RoleTypes.Impostor : RoleTypes.Crewmate;
 
+    GavelState IGavelUser.Gavel => new(!obsessed, Left: obsessed ? 0 : 1);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive() || obsessed || !SelfVoteManager.Canuseability()) return true;

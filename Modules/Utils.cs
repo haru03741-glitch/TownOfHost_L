@@ -445,6 +445,7 @@ public static partial class Utils
         infoLong ??= "";
         foreach (var tail in new[] { FromLine(role), FromLine(role.VanillaRoleConversion()) })
             if (tail.Length > 0 && infoLong.EndsWith(tail)) infoLong = infoLong[..^tail.Length];
+        infoLong += GavelAbility.InfoLine(role);
         if (MessageStyle.Now != null)
         {
             var settings = new StringBuilder();
@@ -575,7 +576,7 @@ public static partial class Utils
         var key = rt.ToString();
         var name = Translator.HasString(key) ? GetString(key) : key;
         var col = rt is RoleTypes.Impostor or RoleTypes.Shapeshifter or RoleTypes.Phantom or RoleTypes.ImpostorGhost ? "ff5a5a" : "8cd9ff";
-        return $"<#{col}>{name}</color>";
+        return $"<#{col}>{name}</color>{GavelAbility.BaseText(role)}";
     }
 
     internal static string RoleCountText(CustomRoles role)

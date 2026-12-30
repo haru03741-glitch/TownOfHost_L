@@ -11,7 +11,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter
+public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -104,6 +104,7 @@ public sealed class MadTeller : PortedRole, IKiller, IKillFlashSeeable, IDeathRe
     }
     bool ISelfVoter.CanUseVoted() => (Canuseability() && Max > count && Check() && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0)) && !taskTurn.BlocksMeeting && !IsAbilityUseVote;
 
+    GavelState IGavelUser.Gavel => new(Max > count && (MeetingUsedcount < onemeetingmaximum || onemeetingmaximum == 0) && !taskTurn.BlocksMeeting, OptionTaskTrigger.GetInt(), (int)Max - count, onemeetingmaximum != 0 && MeetingUsedcount >= onemeetingmaximum);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (taskTurn.BlocksMeeting) return true;

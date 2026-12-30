@@ -11,7 +11,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter
+public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -218,6 +218,7 @@ public sealed class SuspiciousTeller : PortedRole, IKiller, ISelfVoter
 
     bool ISelfVoter.CanUseVoted() => (CanUseTellAbility()) && !taskTurn.BlocksMeeting;
 
+    GavelState IGavelUser.Gavel => new(CanUseTellAbility() && !taskTurn.BlocksMeeting, taskCount, maxUseCount - usedCount, oneMeetingMaximum != 0 && meetingUsedCount >= oneMeetingMaximum);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (taskTurn.BlocksMeeting) return true;

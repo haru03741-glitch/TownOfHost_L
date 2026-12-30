@@ -6,7 +6,7 @@ using TownOfHostL.Roles.Crewmate;
 
 namespace TownOfHostL.Roles.Madmate;
 
-public sealed class MadSender : PortedRole, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter
+public sealed class MadSender : PortedRole, IKillFlashSeeable, IDeathReasonSeeable, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -45,6 +45,7 @@ public sealed class MadSender : PortedRole, IKillFlashSeeable, IDeathReasonSeeab
 
     readonly SenderState state;
 
+    GavelState IGavelUser.Gavel => new(state.Left(OptionUses.GetInt()) > 0, Left: state.Left(OptionUses.GetInt()));
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
         => state.CheckVote(Player, votedForId, voter, OptionUses.GetInt());
 

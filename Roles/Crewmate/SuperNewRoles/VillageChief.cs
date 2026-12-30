@@ -26,7 +26,7 @@ namespace TownOfHostL.Roles.Crewmate;
 
 
 
-public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress
+public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton, IRoleChangePress, IGavelInMeeting
 
 {
 
@@ -212,6 +212,7 @@ public sealed class VillageChief : RoleBase, IKiller, ISelfVoter, IUsePetButton,
 
 
 
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), Left: hasAppointed ? 0 : 1);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
 
     {

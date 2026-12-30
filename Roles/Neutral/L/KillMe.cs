@@ -1,11 +1,12 @@
 using AmongUs.GameOptions;
 using TownOfHostL.Modules;
 using TownOfHostL.Roles.Core;
+using TownOfHostL.Roles.Core.Interfaces;
 using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class KillMe : RoleBase
+public sealed class KillMe : RoleBase, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -37,6 +38,7 @@ public sealed class KillMe : RoleBase
 
     public override void OnStartMeeting() => pickedThisMeeting = false;
 
+    GavelState IGavelUser.Gavel => new(!pickedThisMeeting, Spent: pickedThisMeeting);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !Player.IsAlive() || pickedThisMeeting || !SelfVoteManager.Canuseability()) return true;

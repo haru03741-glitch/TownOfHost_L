@@ -9,7 +9,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Impostor;
 
-public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
+public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -79,6 +79,9 @@ public sealed class Sacrificer : RoleBase, IImpostor, ISelfVoter
 
     private bool CanUseAbility() => !used && Player.IsAlive() && SelfVoteManager.Canuseability();
     bool ISelfVoter.CanUseVoted() => CanUseAbility();
+
+    GavelState IGavelUser.Gavel => new(CanUseAbility(), Left: used ? 0 : MaxUses);
+    bool IGavelUser.OnGavel(PlayerControl target) => GavelAbility.VoteSelf(this);
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {

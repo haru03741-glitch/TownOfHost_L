@@ -8,7 +8,7 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class AmateurTeller : PortedRole, IKiller, ISelfVoter
+public sealed class AmateurTeller : PortedRole, IKiller, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -127,6 +127,7 @@ public sealed class AmateurTeller : PortedRole, IKiller, ISelfVoter
         return false;
     }
     bool ISelfVoter.CanUseVoted() => (Canuseability() && maximum > count && MyTaskState.HasCompletedEnoughCountOfTasks((int)cantaskcount) && (!Use)) && !taskTurn.BlocksMeeting && !IsAbilityUseVote;
+    GavelState IGavelUser.Gavel => new(maximum > count && !Use && !taskTurn.BlocksMeeting, cantaskcount, maximum - count, Use);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (taskTurn.BlocksMeeting) return true;

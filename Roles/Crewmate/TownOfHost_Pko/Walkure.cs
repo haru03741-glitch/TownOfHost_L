@@ -12,7 +12,7 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Walkure : RoleBase, ISelfVoter, IKiller
+public sealed class Walkure : RoleBase, ISelfVoter, IKiller, IGavelUser
 {
     static bool AnyRevealed() => CustomRoleManager.AllActiveRoles.Values.Any(r => r is Walkure w && w.RevealCount > 0);
     // 役職の元: TownOfHost_Pko (TownOfHost-hamo 経由)
@@ -177,6 +177,7 @@ public sealed class Walkure : RoleBase, ISelfVoter, IKiller
         return limit == 0 || meetingRevealCount < limit;
     }
 
+    GavelState IGavelUser.Gavel => new(CanUseRevealAbility(), Spent: !CanUseRevealAbility());
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Is(voter) || !CanUseRevealAbility()) return true;

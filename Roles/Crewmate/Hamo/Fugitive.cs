@@ -7,7 +7,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Fugitive : PortedRole, ISelfVoter
+public sealed class Fugitive : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -45,6 +45,7 @@ public sealed class Fugitive : PortedRole, ISelfVoter
     static bool CanFleeTo(PlayerControl target)
         => target != null && target.IsAlive() && target.GetCustomRole() is not (CustomRoles.King or CustomRoles.Walkure or CustomRoles.Autocrat);
 
+    GavelState IGavelUser.Gavel => new(Player.IsAlive());
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability() || voter.PlayerId != Player.PlayerId || !Player.IsAlive()) return true;

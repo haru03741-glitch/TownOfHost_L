@@ -10,7 +10,7 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Neutral;
 
-public sealed class Lupin : PortedRole, IKiller, ISelfVoter
+public sealed class Lupin : PortedRole, IKiller, ISelfVoter, IGavelInMeeting
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -70,6 +70,7 @@ public sealed class Lupin : PortedRole, IKiller, ISelfVoter
 
     static bool CanBecomeArsene(CustomRoles role) => role is not (CustomRoles.Jester or CustomRoles.Terrorist or CustomRoles.Lupin);
 
+    GavelState IGavelUser.Gavel => new(arseneId == byte.MaxValue);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
         if (!Canuseability() || voter.PlayerId != Player.PlayerId || !Player.IsAlive() || arseneId != byte.MaxValue) return true;

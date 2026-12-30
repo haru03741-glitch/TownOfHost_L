@@ -799,6 +799,7 @@ public partial class ReportDeadBodyPatch
         Step(AbilityCooldownClock.ClearAll, "AbilityCooldownClock.ClearAll");
         Step(SeerFlash.ClearAll, "SeerFlash.ClearAll");
         Step(RandomSpawn.Plan, "ReportDeadBody.PlanSpawn");
+        Step(GavelAbility.BeforeMeeting, "GavelAbility.BeforeMeeting");
         Step(() => Utils.NotifyRoles(isForMeeting: true, NoCache: true), "ReportDeadBody.NotifyRoles");
         Step(Utils.SyncAllSettings, "ReportDeadBody.SyncAllSettings");
     }
@@ -968,6 +969,7 @@ class PlayerControlCompleteTaskPatch
             ret = roleClass.OnCompleteTask();
             if (pc.Extra() is { } second) ret &= second.OnCompleteTask();
         }
+        GavelAbility.Refresh(pc);
         ret &= Workhorse.OnCompleteTask(pc);
         CompreteCrew.OnCompleteTask(pc);
         TownOfHostL.Roles.AddOns.Hamo.HamoAddOns.OnTask(pc);

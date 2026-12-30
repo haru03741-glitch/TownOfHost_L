@@ -13,7 +13,7 @@ using TownOfHostL.Roles.Madmate;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class Satellite : PortedRole, ISelfVoter
+public sealed class Satellite : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
@@ -89,7 +89,7 @@ public sealed class Satellite : PortedRole, ISelfVoter
         }
     }
 
-    private bool CanUseAbility => !GameStates.Intro && UsedSkillCount <= maximum && MyTaskState.HasCompletedEnoughCountOfTasks(skillusetaskcount);
+    private bool CanUseAbility => !GameStates.Intro && UsedSkillCount < maximum && MyTaskState.HasCompletedEnoughCountOfTasks(skillusetaskcount);
 
     public override void OnFixedUpdate(PlayerControl player)
     {
@@ -123,10 +123,11 @@ public sealed class Satellite : PortedRole, ISelfVoter
             }
         }
     }
-    bool ISelfVoter.CanUseVoted() => Canuseability() && !IsAwaken && CanUseAbility && (MeetingUsedSkillCount <= meetingmaximum || meetingmaximum == 0);
+    bool ISelfVoter.CanUseVoted() => Canuseability() && !IsAwaken && CanUseAbility && (MeetingUsedSkillCount < meetingmaximum || meetingmaximum == 0);
+    GavelState IGavelUser.Gavel => new(((ISelfVoter)this).CanUseVoted(), skillusetaskcount, maximum - UsedSkillCount, meetingmaximum != 0 && MeetingUsedSkillCount >= meetingmaximum);
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
-        if (Is(voter) && !IsAwaken && CanUseAbility && (MeetingUsedSkillCount <= meetingmaximum || meetingmaximum == 0))
+        if (Is(voter) && !IsAwaken && CanUseAbility && (MeetingUsedSkillCount < meetingmaximum || meetingmaximum == 0))
         {
             if (CheckSelfVoteMode(Player, votedForId, out var status))
             {

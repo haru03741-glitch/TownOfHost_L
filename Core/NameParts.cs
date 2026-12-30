@@ -38,8 +38,8 @@ public static class NameParts
 
     public static StringBuilder AppendSuffix(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
-        sb.Append(seer.GetRoleClass()?.GetSuffix(seer, seen, isMeeting));
-        sb.Append(Modules.RoleMerge.Extra(seer)?.GetSuffix(seer, seen, isMeeting));
+        sb.Append(Modules.GavelAbility.Swap(seer, seer.GetRoleClass()?.GetSuffix(seer, seen, isMeeting), isMeeting));
+        sb.Append(Modules.GavelAbility.Swap(seer, Modules.RoleMerge.Extra(seer)?.GetSuffix(seer, seen, isMeeting), isMeeting));
         sb.Append(CustomRoleManager.GetSuffixOthers(seer, seen, isMeeting));
         foreach (var subRole in seer.GetCustomSubRoles())
         {
@@ -86,8 +86,9 @@ public static class NameParts
     {
         AppendLine(sb, VentEnterTask.GetLowerText(seer, isForMeeting: isMeeting));
         AppendLine(sb, HamoMeeting.LowerText(seer, isMeeting));
-        AppendLine(sb, seer.GetRoleClass()?.GetLowerText(seer, isForMeeting: isMeeting));
-        AppendLine(sb, Modules.RoleMerge.Extra(seer)?.GetLowerText(seer, isForMeeting: isMeeting));
+        AppendLine(sb, Modules.GavelAbility.Swap(seer, seer.GetRoleClass()?.GetLowerText(seer, isForMeeting: isMeeting), isMeeting));
+        AppendLine(sb, Modules.GavelAbility.Swap(seer, Modules.RoleMerge.Extra(seer)?.GetLowerText(seer, isForMeeting: isMeeting), isMeeting));
+        if (Modules.GavelAbility.Hint(seer, isMeeting, sb.ToString()) is { Length: > 0 } gavel) AppendLine(sb, $"<size=60%>{gavel}</size>");
         AppendLine(sb, CustomRoleManager.GetLowerTextOthers(seer, isForMeeting: isMeeting));
         return sb;
     }
