@@ -320,7 +320,7 @@ public sealed class Zeus : RoleBase, IKiller, IUsePetButton, ISystemTypeUpdateHo
     {
         var need = OptionRequiredKills.GetInt();
         var text = Utils.ColorString(kills >= need ? Color.green : Color.white, $"[{kills}/{need}]");
-        if (!Player.IsAlive() || GameStates.IsMeeting) return text;
+        if (!Player.IsAlive() || !GameStates.IsInTask) return text;
         text += " " + Utils.ColorString(killMode ? Palette.ImpostorRed : Palette.CrewmateBlue, GetString(killMode ? "ZeusKillModeMark" : "SheriffTaskModeMark"));
         return killMode && !cooldown.Ready ? text + cooldown.CooldownText : text;
     }

@@ -411,7 +411,7 @@ public static partial class Utils
         return (completed + vtComp, all + vtTotal);
     }
 
-    public static void ShowMyRoleInfo(PlayerControl player, byte PlayerId = byte.MaxValue)
+    public static void ShowMyRoleInfo(PlayerControl player, byte PlayerId = byte.MaxValue, bool addOns = true)
     {
         if (!GameStates.IsInGame) return;
         var displayedRole = player.GetRoleClass()?.DisplayedRole;
@@ -428,6 +428,7 @@ public static partial class Utils
         var title = ColorString(GetRoleColor(myRole), GetString("RoleInfoTitle"));
         SendRoleCard(myRole, GetString(roleName), intro, roleInfoLong, PlayerId, !myRole.IsDontShowOptionRole(), title);
 
+        if (!addOns) return;
         foreach (var subRole in player.GetCustomSubRoles())
         {
             if (subRole == CustomRoles.NotAssigned) continue;

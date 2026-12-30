@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HarmonyLib;
 using UnityEngine;
@@ -349,8 +350,15 @@ class TaskPanelBehaviourPatch
         {
             var RoleWithInfo = $"{RoleText.GetRoleNameText(player.PlayerId, showSubRole: false)}:\r\n";
             RoleWithInfo += player.GetRoleInfo();
-            __instance.taskText.text = Utils.ColorString(player.GetRoleColor(true), RoleWithInfo) + "\n" + __instance.taskText.text;
+            __instance.taskText.text = Utils.ColorString(player.GetRoleColor(true), RoleWithInfo) + "\n" + WithoutFakeHeader(player, __instance.taskText.text);
         }
+    }
+
+    private static string WithoutFakeHeader(PlayerControl player, string text)
+    {
+        if (player.GetCustomRole().GetRoleInfo()?.IsDesyncImpostor != true || !Utils.HasTasks(player.Data, false)) return text;
+        string kill = GetString(StringNames.ImpostorTask), fake = GetString(StringNames.FakeTasks);
+        return string.Join("\n", text.Split('\n').Where(line => !line.Contains(kill) && !line.Contains(fake)));
     }
 }
 [HarmonyPatch(typeof(HudManager), nameof(HudManager.CoShowIntro))]

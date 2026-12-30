@@ -144,7 +144,7 @@ class BeginCrewmatePatch
 {
     public static void Prefix(IntroCutscene __instance, ref Il2CppSystem.Collections.Generic.List<PlayerControl> teamToDisplay)
     {
-        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || (PlayerControl.LocalPlayer.IsLoneImpostor() && !PlayerControl.LocalPlayer.IsUnaware())
+        if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Neutral) || PlayerControl.LocalPlayer.GetScreenRole().IsMadmate() || (PlayerControl.LocalPlayer.IsLoneImpostor() && !PlayerControl.LocalPlayer.IsUnaware())
             || PlayerControl.LocalPlayer.GetScreenRole().IsCCLeaderRoles()
             || PlayerControl.LocalPlayer.GetScreenRole() == CustomRoles.GM)
         {
@@ -195,6 +195,10 @@ class BeginCrewmatePatch
                     break;
 
                 case CustomRoleTypes.Madmate:
+                    __instance.TeamTitle.text = GetString("Madmate");
+                    __instance.TeamTitle.color = Utils.GetRoleColor(CustomRoles.Madmate);
+                    __instance.ImpostorText.gameObject.SetActive(true);
+                    __instance.ImpostorText.text = GetString("MadmateInfo");
                     StartFadeIntro(__instance, Palette.CrewmateBlue, Palette.ImpostorRed);
                     RoleBehaviour impostorRoleMad = null;
                     foreach (var r in RoleManager.Instance.AllRoles)
@@ -242,6 +246,7 @@ class BeginCrewmatePatch
                 case CustomRoleTypes.Madmate:
                     __instance.TeamTitle.text = GetString("Madmate");
                     __instance.TeamTitle.color = Utils.GetRoleColor(CustomRoles.Madmate);
+                    __instance.ImpostorText.gameObject.SetActive(true);
                     __instance.ImpostorText.text = GetString("TeamImpostor");
                     StartFadeIntro(__instance, Palette.CrewmateBlue, Palette.ImpostorRed);
                     break;

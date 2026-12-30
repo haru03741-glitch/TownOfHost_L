@@ -347,11 +347,12 @@ public static partial class MeetingHudPatch
                         }
                     }
 
+                    bool addOns = !MeetingStates.FirstMeeting || Options.ShowAddOnInfoAtFirstMeeting.GetBool();
                     foreach (var pc in Main.AllPlayerControls)
                     {
                         if (!Main.ShowRoleInfoAtMeeting.Contains(pc.PlayerId)) continue;
 
-                        Utils.ShowMyRoleInfo(pc, pc.PlayerId);
+                        Utils.ShowMyRoleInfo(pc, pc.PlayerId, addOns);
                         Main.ShowRoleInfoAtMeeting.Remove(pc.PlayerId);
                     }
                     ChatUpdatePatch.DoBlockChat = false;

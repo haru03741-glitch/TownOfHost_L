@@ -11,7 +11,12 @@ public static class IntroMates
     public static bool Shows(PlayerControl seer, PlayerControl seen)
     {
         if (SuddenDeath.Active || seer == null || seen == null || seer.PlayerId == seen.PlayerId) return false;
-        if (!seer.GetScreenRole().IsNeutral() || !seen.GetScreenRole().IsNeutral() || !SameTeam(seer, seen)) return false;
+        var seenRole = seen.GetScreenRole();
+        if (seer.GetScreenRole().IsMadmate())
+        {
+            if (!seenRole.IsMadmate() && (!seenRole.IsImpostor() || Roles.AddOns.Hamo.HamoAddOns.OneWolf.Has(seen))) return false;
+        }
+        else if (!seer.GetScreenRole().IsNeutral() || !seenRole.IsNeutral() || !SameTeam(seer, seen)) return false;
         return NameColorManager.KnowsMate(seer, seen);
     }
 
@@ -33,7 +38,7 @@ public static class IntroMates
     public static void AddTo(Il2CppSystem.Collections.Generic.List<PlayerControl> team)
     {
         var me = PlayerControl.LocalPlayer;
-        if (!me.GetScreenRole().IsNeutral()) return;
+        if (!me.GetScreenRole().IsNeutral() && !me.GetScreenRole().IsMadmate()) return;
         foreach (var pc in Main.AllPlayerControls)
         {
             if (pc.AmOwner) continue;

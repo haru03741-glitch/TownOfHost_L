@@ -379,6 +379,7 @@ public static partial class Options
     public static OptionItem ExileScreenShowKillers;
     public static OptionItem ShowRevengeTarget;
     public static OptionItem ShowRoleInfoAtFirstMeeting;
+    public static OptionItem ShowAddOnInfoAtFirstMeeting;
     public static OptionItem RevengeNeutral;
     public static OptionItem RevengeMadByImpostor;
     public static OptionItem RevengeImpostorByImpostor;
@@ -840,6 +841,9 @@ public static partial class Options
         ShowRoleInfoAtFirstMeeting = StringOptionItem.Create("ShowRoleInfoAtFirstMeeting", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.cyan);
 
+        ShowAddOnInfoAtFirstMeeting = StringOptionItem.Create("ShowAddOnInfoAtFirstMeeting", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
+            .SetColor(Color.cyan);
+
         SyncButtonMode = StringOptionItem.Create("SyncButtonMode", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan);
         SyncedButtonCount = IntegerOptionItem.Create("SyncedButtonCount", new(0, 100, 1), 10, TabGroup.ModMainSettings, false).SetParent(SyncButtonMode)
@@ -1115,6 +1119,7 @@ public static partial class Options
                         or "RoleAssigningAlgorithm"
                         or "ShowReportReason"
                         or "ShowRoleInfoAtFirstMeeting"
+                        or "ShowAddOnInfoAtFirstMeeting"
                         or "HostGhostIgnoreTasks"
                         or "RevengeNeutral"
                         or "ChangeNameToRoleInfo"

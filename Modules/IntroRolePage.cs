@@ -373,7 +373,7 @@ public static class IntroRolePage
         return Encoding.UTF8.GetByteCount(text) > MaxNameBytes ? head : text;
     }
 
-    private static string Readable(Color color)
+    internal static string Readable(Color color)
     {
         const float min = 0.5f;
         float light = color.r * 0.3f + color.g * 0.59f + color.b * 0.11f;

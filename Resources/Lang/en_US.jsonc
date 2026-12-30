@@ -13730,7 +13730,7 @@
     "A neutral who learns every role in the match at the first meeting (but not who has it).",
     "Each time you finish enough tasks, you learn a few roles that are still alive.",
     "Pet your pet to switch between task mode and judgment mode.",
-    "Type \"/zeus <role>\" in a meeting to choose the role you will judge. \"/zeus list\" shows the first list again.",
+    "Type \"/cmd zeus <role>\" in a meeting to choose the role you will judge. \"/cmd zeus list\" shows the first list again.",
     "If the player you kill in judgment mode has that role, lightning strikes them down. If not, you die.",
     "You win when you have enough kills and nobody else who can kill is left.",
     "You also see the team of dead players."
@@ -13745,14 +13745,14 @@
   "ZeusButtonText": "Judge",
   "ZeusKillModeMark": "[Judge]",
   "ZeusGuide": [
-    "Judgment: type \"/zeus <role>\" to choose the role you will judge (now: {0}).",
+    "Judgment: type \"/cmd zeus <role>\" to choose the role you will judge (now: {0}).",
     "If you judge a player with another role, you die."
   ],
   "ZeusNoTarget": "not chosen yet",
   "ZeusNoTargetShort": "none",
   "ZeusListNotYet": "You learn the roles in this match at the first meeting.",
   "ZeusOnlyMeeting": "You can only choose the role in a meeting while you are alive.",
-  "ZeusUsage": "Usage: /zeus <role>",
+  "ZeusUsage": "Usage: /cmd zeus <role>",
   "ZeusDesignated": "You will judge {0}.",
   "ZeusAllRoles": "Omniscience: roles in this match",
   "ZeusRevealed": [
@@ -13791,5 +13791,7 @@
   "ThanatophobiaKillCooldown": "Kill Cooldown After Realizing",
   "ThanatophobiaCanVent": "Can Vent After Realizing",
   "ThanatophobiaCanSabotage": "Can Sabotage After Realizing",
-  "ThanatophobiaKeepAutoKill": "Still Kills Automatically After Realizing"
+  "ThanatophobiaKeepAutoKill": "Still Kills Automatically After Realizing",
+  "ShowAddOnInfoAtFirstMeeting": "Include add-ons in the first meeting's role description",
+  "ShowAddOnInfoAtFirstMeetingInfoLong": "When on, the description shown at the first meeting also covers your add-ons. When off, only your role is described."
 }

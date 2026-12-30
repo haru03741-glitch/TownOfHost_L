@@ -29,7 +29,7 @@ public static class IntroSelfRole
     public static bool AppliesTo(PlayerControl pc)
     {
         var role = pc.GetScreenRole();
-        return role.GetRoleInfo()?.IsDesyncImpostor == true && (role.IsCrewmate() || role.IsMadmate())
+        return role.GetRoleInfo()?.IsDesyncImpostor == true && role.IsCrewmate()
             && RoleView.IsKillerRole(RoleView.SelfRole(pc));
     }
 

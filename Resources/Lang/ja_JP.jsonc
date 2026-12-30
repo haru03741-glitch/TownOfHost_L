@@ -14117,7 +14117,7 @@
     "最初の会議で、この試合にいる役職が全部分かるニュートラル (誰がその役職かは分からない)。",
     "タスクを決めた数だけ終えるたびに、生きている役職をいくつか知れる。",
     "ペットをなでると、タスクモードと天罰モードが切り替わる。",
-    "会議中に「/zeus 役職名」と打つと、天罰を下す役職を決められる。「/zeus 一覧」で、最初に分かった役職を見直せる。",
+    "会議中に「/cmd zeus 役職名」と打つと、天罰を下す役職を決められる。「/cmd zeus 一覧」で、最初に分かった役職を見直せる。",
     "天罰モードでキルした相手がその役職なら、稲妻が落ちて倒せる。違う役職なら、自分が死んでしまう。",
     "決めた数だけキルして、ほかにキルできる人が全員いなくなると勝ち。",
     "死んだ人の陣営も分かる。"
@@ -14132,14 +14132,14 @@
   "ZeusButtonText": "天罰",
   "ZeusKillModeMark": "[天罰]",
   "ZeusGuide": [
-    "△天罰: 「/zeus 役職名」で、天罰を下す役職を決められます (今: {0})。",
+    "△天罰: 「/cmd zeus 役職名」で、天罰を下す役職を決められます (今: {0})。",
     "違う役職の人に天罰を下すと、自分が死にます。"
   ],
   "ZeusNoTarget": "まだ決めていません",
   "ZeusNoTargetShort": "未指定",
   "ZeusListNotYet": "この試合にいる役職は、最初の会議で分かります。",
   "ZeusOnlyMeeting": "天罰の役職は、生きている間の会議中だけ決められます。",
-  "ZeusUsage": "使い方: /zeus 役職名",
+  "ZeusUsage": "使い方: /cmd zeus 役職名",
   "ZeusDesignated": "天罰の役職を {0} にしました。",
   "ZeusAllRoles": "★全知全能: この試合にいる役職",
   "ZeusRevealed": [
@@ -14178,5 +14178,7 @@
   "ThanatophobiaKillCooldown": "自覚後のキルクール",
   "ThanatophobiaCanVent": "自覚後、ベントが使用可能になる",
   "ThanatophobiaCanSabotage": "自覚後、サボタージュが使用可能になる",
-  "ThanatophobiaKeepAutoKill": "自覚後も、近くの人を自動でキルする"
+  "ThanatophobiaKeepAutoKill": "自覚後も、近くの人を自動でキルする",
+  "ShowAddOnInfoAtFirstMeeting": "初めての会議の説明に属性の説明も表示する",
+  "ShowAddOnInfoAtFirstMeetingInfoLong": "オンにすると、最初の会議で出る役職の説明に、付いている属性の説明も続けて出ます。オフにすると、役職の説明だけになります。"
 }
