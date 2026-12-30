@@ -170,7 +170,7 @@ internal static unsafe class SinkWriter
         return hr;
     }
 
-    public static int SetInputMediaType(IntPtr w, int stream, IntPtr type) => ((delegate* unmanaged<IntPtr, uint, IntPtr, IntPtr, int>)Com.V(w)[4])(w, (uint)stream, type, IntPtr.Zero);
+    public static int SetInputMediaType(IntPtr w, int stream, IntPtr type, IntPtr options = default) => ((delegate* unmanaged<IntPtr, uint, IntPtr, IntPtr, int>)Com.V(w)[4])(w, (uint)stream, type, options);
     public static int BeginWriting(IntPtr w) => ((delegate* unmanaged<IntPtr, int>)Com.V(w)[5])(w);
     public static int WriteSample(IntPtr w, int stream, IntPtr s) => ((delegate* unmanaged<IntPtr, uint, IntPtr, int>)Com.V(w)[6])(w, (uint)stream, s);
     public static int Finalize(IntPtr w) => ((delegate* unmanaged<IntPtr, int>)Com.V(w)[11])(w);
@@ -226,6 +226,15 @@ internal static class Guids
     public static readonly Guid Rgb32 = new(22, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Aac = new(0x1610, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
     public static readonly Guid Pcm = new(1, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71);
+    public static readonly Guid YuvMatrix = new("3e23d450-2c75-4d25-a00e-b91670d12327");
+    public static readonly Guid VideoPrimaries = new("dbfbe4d7-0740-4ee0-8192-850ab0e21935");
+    public static readonly Guid TransferFunction = new("5fb0fce9-be5c-4935-a811-ec838f8eed93");
+    public static readonly Guid NominalRange = new("c21b8ee5-b956-4071-8daf-325edf5cab11");
+    public static readonly Guid RateControl = new("1c0608e9-370c-4710-8a58-cb6181c42423");
+    public static readonly Guid MeanBitRate = new("f7222374-2144-4815-b550-a37f8e12ee52");
+    public static readonly Guid MaxBitRate = new("9651eae4-39b9-4ebf-85ef-d7f444ec7465");
+    public static readonly Guid GopSize = new("95f31b26-95a4-41aa-9303-246a7fc6eef1");
+    public static readonly Guid QualityVsSpeed = new("98332df8-03cd-476b-89fa-3f9e442dec9f");
     public static readonly Guid ReadWriteEnableHardwareTransforms = new(0xa634a91c, 0x822b, 0x41b9, 0xa4, 0x94, 0x4d, 0xe4, 0x64, 0x36, 0x12, 0xb0);
     public static readonly Guid SinkWriterDisableThrottling = new(0x08b845d8, 0x2b74, 0x4afe, 0x9d, 0x53, 0xbe, 0x16, 0xd2, 0xd5, 0xae, 0x4f);
 }

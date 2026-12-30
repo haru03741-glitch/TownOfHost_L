@@ -60,11 +60,12 @@ public static class ModHotkeys
     public static readonly Hotkey OpenFolder = new("OpenFolder", "F10", false);
     public static readonly Hotkey Record = new("Record", "F9", false);
     public static readonly Hotkey SaveReplay = new("SaveReplay", "F8", false);
+    public static readonly Hotkey RecordMic = new("RecordMic", "None", false);
 
     public static readonly Hotkey[] All =
     {
         Abandon, EndMeeting, ReportSelf, ExileSelf, ShowChat, KillFlash, ShowSettings, ShowSettingsHelp, ResetOptions,
-        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay,
+        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay, RecordMic,
     };
 
     public static void Init(ConfigFile config)

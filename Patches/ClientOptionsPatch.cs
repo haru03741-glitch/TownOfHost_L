@@ -23,6 +23,7 @@ namespace TownOfHostL
         private static ClientActionItem Record;
         private static ClientActionItem InstantReplay;
         private static ClientActionItem OpenRecordFolder;
+        private static ClientActionItem RecordSettings;
         private static ClientOptionItem UseAddons;
         private static ClientActionItem SaveCpuInBackground;
         private static ClientActionItem TrimMemory;
@@ -108,6 +109,10 @@ namespace TownOfHostL
                 if (OpenRecordFolder == null || OpenRecordFolder.ToggleButton == null)
                 {
                     OpenRecordFolder = ClientActionItem.Create("OpenRecordFolder", Modules.Recording.ScreenRecorder.OpenFolder, __instance);
+                }
+                if (RecordSettings == null || RecordSettings.ToggleButton == null)
+                {
+                    RecordSettings = ClientActionItem.Create("RecordSettings", SettingsUI.RecorderPage.Open, __instance);
                 }
             }
 

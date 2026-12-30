@@ -48,6 +48,7 @@ namespace TownOfHostL
             {
                 if (ModHotkeys.Record.Down()) Modules.Recording.ScreenRecorder.Toggle();
                 if (ModHotkeys.SaveReplay.Down()) Modules.Recording.ScreenRecorder.SaveReplay();
+                if (ModHotkeys.RecordMic.Down() && Modules.Recording.ScreenRecorder.IsSupported) Modules.Recording.ScreenRecorder.ToggleMic();
             }
         }
     }

@@ -14,14 +14,89 @@ public static unsafe class ScreenRecorder
 {
     public static ConfigEntry<bool> ReplayOn { get; private set; }
     static ConfigEntry<int> replayMaxMinutes;
-    static ConfigEntry<int> quality;
+    static ConfigEntry<int> heightCfg, fpsCfg, levelCfg;
+    static readonly ConfigEntry<bool>[] soundOn = new ConfigEntry<bool>[3];
+    static readonly ConfigEntry<int>[] soundVolume = new ConfigEntry<int>[3];
+    static ConfigEntry<string> micDevice;
+    static readonly SoundChoice[] sounds = { new() { On = true }, new(), new() };
 
-    static readonly (int H, int Fps, int Bitrate)[] Qualities =
+    public static readonly int[] Heights = { 0, 720, 1080, 1440, 2160 };
+    public static readonly int[] Rates = { 30, 60, 120 };
+    static readonly double[] BitsPerPixel = { 0.10, 0.18, 0.30, 0.50 };
+
+    public static int HeightNow => Array.IndexOf(Heights, heightCfg?.Value ?? 1080) >= 0 ? heightCfg?.Value ?? 1080 : 1080;
+    public static int FpsNow => Array.IndexOf(Rates, fpsCfg?.Value ?? 60) >= 0 ? fpsCfg?.Value ?? 60 : 60;
+    public static int LevelNow => Math.Clamp(levelCfg?.Value ?? 1, 0, BitsPerPixel.Length - 1);
+
+    public static (int W, int H, int Bits) Plan()
     {
-        (720, 30, 6_000_000),
-        (1080, 30, 10_000_000),
-        (1080, 60, 16_000_000),
-    };
+        int sw = Math.Max(Screen.width, 16), sh = Math.Max(Screen.height, 16);
+        int h = (HeightNow == 0 ? sh : Math.Min(HeightNow, sh)) & ~1;
+        int w = (int)Math.Round((double)sw * h / sh) & ~1;
+        double bits = (double)w * h * 30 * Math.Pow(FpsNow / 30.0, 0.75) * BitsPerPixel[LevelNow];
+        return (w, h, (int)Math.Clamp(bits, 3_000_000, 160_000_000));
+    }
+
+    public static void SetPicture(int? height = null, int? fps = null, int? level = null)
+    {
+        if (height is { } h) heightCfg.Value = h;
+        if (fps is { } f) fpsCfg.Value = f;
+        if (level is { } l) levelCfg.Value = l;
+        if (Buffering) remake = true;
+    }
+
+    static bool remake;
+    public static bool WaitsForMatch => Buffering && remake && GameStates.IsInGame;
+
+    internal static SoundChoice Sound(SoundKind k) => sounds[(int)k];
+
+    internal static void SetSound(SoundKind k, bool on)
+    {
+        sounds[(int)k].On = on;
+        SaveSound();
+    }
+
+    internal static void SetMic(string id)
+    {
+        sounds[(int)SoundKind.Mic].Device = id ?? "";
+        SaveSound();
+    }
+
+    internal static void SaveSound()
+    {
+        for (int i = 0; i < sounds.Length; i++)
+        {
+            soundOn[i].Value = sounds[i].On;
+            soundVolume[i].Value = (int)Math.Round(sounds[i].Volume * 100f);
+        }
+        micDevice.Value = sounds[(int)SoundKind.Mic].Device;
+    }
+
+    public static void ToggleMic()
+    {
+        SetSound(SoundKind.Mic, !Sound(SoundKind.Mic).On);
+        Notify(GetString(Sound(SoundKind.Mic).On ? "Recorder.MicOn" : "Recorder.MicOff"));
+    }
+
+    static AudioMix mix, preview;
+
+    internal static void Preview(bool on)
+    {
+        if (on && mix == null && preview == null && IsSupported) preview = new AudioMix(null, 48000, Sound);
+        if (on) return;
+        preview?.Stop();
+        preview = null;
+    }
+
+    static AudioMix AnyMix => mix ?? preview;
+    internal static float Level(SoundKind k) => AnyMix?.TakePeak(k) ?? 0f;
+    internal static bool SoundOpen(SoundKind k) => AnyMix?.IsOpen(k) ?? false;
+    internal static bool GameInPc => AnyMix?.GameInPc ?? false;
+    internal static List<AudioDevice> Mics()
+    {
+        try { return IsSupported ? Wasapi.Devices(true) : new(); }
+        catch (Exception e) { Logger.Warn($"mics: {e.Message}", "Recorder"); return new(); }
+    }
 
     public static bool IsSupported => OperatingSystem.IsWindows();
 
@@ -30,7 +105,19 @@ public static unsafe class ScreenRecorder
         ReplayOn = cfg.Bind("Client Options", "Instant Replay", false,
             "Keep recording the game in the background, and save the last moments as an MP4 with the Save Replay key (Windows only).");
         replayMaxMinutes = cfg.Bind("Recording", "Instant Replay Max Minutes", 60, "Instant replay saves the match from its intro. If a match is longer than this, only the last minutes are kept (10 - 180).");
-        quality = cfg.Bind("Recording", "Quality", 1, "0 = 720p 30fps / 1 = 1080p 30fps / 2 = 1080p 60fps");
+        heightCfg = cfg.Bind("Recording", "Height", 1080, "0 = same as the game window / 720 / 1080 / 1440 / 2160");
+        fpsCfg = cfg.Bind("Recording", "FPS", 60, "30 / 60 / 120");
+        levelCfg = cfg.Bind("Recording", "Picture Level", 1, "0 = normal / 1 = high / 2 = very high / 3 = best");
+        var names = new[] { "Game Sound", "Microphone", "Other PC Sound" };
+        for (int i = 0; i < sounds.Length; i++)
+        {
+            soundOn[i] = cfg.Bind("Recording", names[i], i == 0, "");
+            soundVolume[i] = cfg.Bind("Recording", names[i] + " Volume", 100, "0 - 200");
+            sounds[i].On = soundOn[i].Value;
+            sounds[i].Volume = Math.Clamp(soundVolume[i].Value, 0, 200) / 100f;
+        }
+        micDevice = cfg.Bind("Recording", "Microphone Device", "", "Empty = Windows default");
+        sounds[(int)SoundKind.Mic].Device = micDevice.Value ?? "";
     }
 
     static MediaWriter writer;
@@ -44,8 +131,7 @@ public static unsafe class ScreenRecorder
     static bool bootDone, bufferAnnounce, bufferDirCleaned;
     static string clipPathPending;
     static readonly List<(MediaWriter W, string File, bool Clip, bool Discard)> finishing = new();
-    static readonly object AudioLock = new();
-    static short[] pcm = new short[8192];
+    static int tapRate;
 
     public static bool Recording => writer != null && !buffer;
     public static bool Buffering => writer != null && buffer;
@@ -128,11 +214,12 @@ public static unsafe class ScreenRecorder
         if (api != GraphicsDeviceType.Direct3D11)
             return announce ? Fail(GetString("Recorder.NotSupported").Replace("{api}", api.ToString())) : "ERR api " + api;
         int rate = AudioSettings.outputSampleRate;
-        if (rate != 44100 && rate != 48000) return announce ? Fail($"{rate}Hz") : $"ERR {rate}Hz";
-        var q = Qualities[Math.Clamp(quality?.Value ?? 1, 0, Qualities.Length - 1)];
-        int sw = Math.Max(Screen.width, 16), sh = Math.Max(Screen.height, 16);
-        int h = Math.Min(q.H, sh) & ~1;
-        int w = (int)Math.Round((double)sw * h / sh) & ~1;
+        tapRate = rate;
+        if (rate != 44100 && rate != 48000) rate = 48000;
+        var (w, h, bits) = Plan();
+        int fps = FpsNow;
+        bool best = LevelNow == BitsPerPixel.Length - 1;
+        remake = false;
         try
         {
             if (asBuffer) path = PrepareBufferDir();
@@ -144,8 +231,8 @@ public static unsafe class ScreenRecorder
             rt = new RenderTexture(w, h, 0, RenderTextureFormat.BGRA32) { name = "TohlRecord", hideFlags = HideFlags.HideAndDontSave };
             rt.Create();
             writer = asBuffer
-                ? MediaWriter.StartBuffer(path, 8, ReplayKeepSeconds(), w, h, q.Fps, q.Bitrate, rate, 2)
-                : MediaWriter.Start(path, w, h, q.Fps, q.Bitrate, rate, 2);
+                ? MediaWriter.StartBuffer(path, 8, ReplayKeepSeconds(), w, h, fps, bits, best, rate, 2)
+                : MediaWriter.Start(path, w, h, fps, bits, best, rate, 2);
             if (writer == null) throw new Exception("start failed");
             buffer = asBuffer;
             writer.SetTexture(rt.GetNativeTexturePtr(), false);
@@ -155,6 +242,10 @@ public static unsafe class ScreenRecorder
             since = Time.realtimeSinceStartup;
             nextCheck = 0f;
             Attach();
+            bool watched = preview != null;
+            Preview(false);
+            mix = new AudioMix(writer, rate, Sound);
+            previewBack = watched;
         }
         catch (Exception e)
         {
@@ -163,7 +254,8 @@ public static unsafe class ScreenRecorder
             {
                 var started = writer;
                 Detach();
-                lock (AudioLock) writer = null;
+                StopMix();
+                writer = null;
                 started.Stop(true);
                 if (!asBuffer) try { File.Delete(path); } catch { }
             }
@@ -171,7 +263,7 @@ public static unsafe class ScreenRecorder
             Cleanup();
             return announce ? Fail(e.Message) : "ERR " + e.Message;
         }
-        Logger.Info($"start {(asBuffer ? "replay buffer " : "")}{w}x{h} {q.Fps}fps {rate}Hz {path}", "Recorder");
+        Logger.Info($"start {(asBuffer ? "replay buffer " : "")}{w}x{h} {fps}fps {bits / 1000000}Mbps {rate}Hz {path}", "Recorder");
         if (asBuffer)
         {
             if (announce) Notify(GetString("Recorder.ReplayStarted").Replace("{key}", ModHotkeys.SaveReplay.Label()));
@@ -192,6 +284,16 @@ public static unsafe class ScreenRecorder
         m_DepthSlice = 0,
     };
 
+    static bool previewBack;
+
+    static void StopMix()
+    {
+        mix?.Stop();
+        mix = null;
+        if (previewBack && SettingsUI.RecorderPage.IsOpen) Preview(true);
+        previewBack = false;
+    }
+
     static string Fail(string why)
     {
         string msg = GetString("Recorder.Failed").Replace("{why}", why);
@@ -206,7 +308,8 @@ public static unsafe class ScreenRecorder
         string p = path;
         var w = writer;
         Detach();
-        lock (AudioLock) writer = null;
+        StopMix();
+        writer = null;
         int res = w.Stop(wait);
         Cleanup();
         Logger.Info($"stop {p} res={res}", "Recorder");
@@ -240,7 +343,8 @@ public static unsafe class ScreenRecorder
         if (!Buffering) return "not buffering";
         var w = writer;
         Detach();
-        lock (AudioLock) writer = null;
+        StopMix();
+        writer = null;
         buffer = false;
         int res = w.Stop(wait);
         Cleanup();
@@ -302,6 +406,7 @@ public static unsafe class ScreenRecorder
         {
             if (finishing.Count > 0) TickFinishing();
             TickReplay();
+            SettingsUI.RecorderPage.Tick();
             if (writer == null || Time.realtimeSinceStartup < nextCheck) return;
             nextCheck = Time.realtimeSinceStartup + 0.5f;
             Attach();
@@ -341,6 +446,11 @@ public static unsafe class ScreenRecorder
                 Fail($"0x{s:X8}");
                 clipPathPending = null;
             }
+        }
+        if (remake && Buffering && clipPathPending == null && !GameStates.IsInGame)
+        {
+            StopBuffer(false);
+            bufferRetry = Time.realtimeSinceStartup + 1f;
         }
         if (writer != null || ReplayOn == null || !ReplayOn.Value || Time.realtimeSinceStartup < bufferRetry) return;
         // 起動の途中 (最初の場面の切り替え) で録り始めるとゲームが落ちることがあるので、メニューの起動処理が済むまで待つ
@@ -392,22 +502,10 @@ public static unsafe class ScreenRecorder
 
     internal static void OnAudio(Il2CppStructArray<float> data, int channels)
     {
-        if (writer == null || data == null || channels <= 0) return;
-        lock (AudioLock)
-        {
-            var w = writer;
-            if (w == null) return;
-            int frames = data.Length / channels;
-            if (pcm.Length < frames * 2) pcm = new short[frames * 2];
-            for (int i = 0; i < frames; i++)
-            {
-                float l = data[i * channels];
-                float r = channels > 1 ? data[i * channels + 1] : l;
-                pcm[i * 2] = (short)(Math.Clamp(l, -1f, 1f) * 32767f);
-                pcm[i * 2 + 1] = (short)(Math.Clamp(r, -1f, 1f) * 32767f);
-            }
-            fixed (short* p = pcm) w.Audio(p, frames);
-        }
+        var to = mix;
+        if (to == null || !to.UsesTap || to.Rate != tapRate || data == null || channels <= 0) return;
+        float[] copy = data;
+        fixed (float* p = copy) to.Tap(p, copy.Length / channels, channels);
     }
 
     internal static void OnQuit()
@@ -431,8 +529,9 @@ public static unsafe class ScreenRecorder
             else if (sub == "mark") MarkMatchStart();
             return $"OK replay on={ReplayOn.Value} buffering={Buffering} keep={ReplayKeepSeconds()}s saving={clipPathPending ?? "-"} boot={bootDone}";
         }
+        if (head == "page") { SettingsUI.RecorderPage.Open(); return "OK page " + SettingsUI.RecorderPage.IsOpen; }
         if (writer == null) return $"OK idle replay={ReplayOn.Value}";
-        return $"OK {(buffer ? "buffer" : "rec")} state={writer.State} frames={writer.Frames} dropped={writer.Dropped} queuedMB={writer.QueuedBytes >> 20} hr=0x{writer.Error:X8} cam={(cam ? cam.name : "-")} size={(rt ? $"{rt.width}x{rt.height}" : "-")} time={(int)(Time.realtimeSinceStartup - since)}s path={path}";
+        return $"OK {(buffer ? "buffer" : "rec")} state={writer.State} frames={writer.Frames} dropped={writer.Dropped} queuedMB={writer.QueuedBytes >> 20} hr=0x{writer.Error:X8} cam={(cam ? cam.name : "-")} size={(rt ? $"{rt.width}x{rt.height}" : "-")} tap={mix?.UsesTap} open={SoundOpen(SoundKind.Game)}/{SoundOpen(SoundKind.Mic)}/{SoundOpen(SoundKind.Pc)} time={(int)(Time.realtimeSinceStartup - since)}s path={path}";
     }
 }
 

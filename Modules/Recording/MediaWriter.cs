@@ -27,8 +27,17 @@ internal sealed unsafe class MediaWriter
         public int Use;
     }
 
+    sealed class Pcm
+    {
+        public string Path;
+        public long Start, End;
+        public int Use;
+        public FileStream File;
+    }
+
     readonly string path, dir;
     readonly int w, h, fps, videoBitrate, rate, channels;
+    readonly bool best;
     readonly long segLen, keep;
     readonly object m = new();
     readonly Queue<Item> q = new();
@@ -39,7 +48,6 @@ internal sealed unsafe class MediaWriter
     public int Error;
     readonly Thread th;
     readonly long t0 = Stopwatch.GetTimestamp();
-    long audioBase = -1, audioFrames;
 
     IntPtr src;
     readonly IntPtr[] stage = new IntPtr[Ring];
@@ -52,6 +60,8 @@ internal sealed unsafe class MediaWriter
 
     readonly object segM = new();
     readonly List<Seg> segs = new();
+    readonly List<Pcm> pcms = new();
+    Pcm pcmOpen;
     static int writerCount;
     readonly int writerNo = Interlocked.Increment(ref writerCount);
     int segNo;
@@ -68,8 +78,9 @@ internal sealed unsafe class MediaWriter
     public int CloseResult { get; private set; } = unchecked((int)0x80004005);
     public long QueuedBytes { get { lock (m) return bytes; } }
 
-    MediaWriter(string path, string dir, int segSec, int keepSec, int w, int h, int fps, int videoBitrate, int rate, int channels)
+    MediaWriter(string path, string dir, int segSec, int keepSec, int w, int h, int fps, int videoBitrate, bool best, int rate, int channels)
     {
+        this.best = best;
         this.path = path;
         this.dir = dir;
         this.w = w;
@@ -88,16 +99,16 @@ internal sealed unsafe class MediaWriter
         th.Start();
     }
 
-    public static MediaWriter Start(string path, int w, int h, int fps, int bitrate, int rate, int channels)
-        => Valid(w, h, fps, rate, channels) ? new MediaWriter(path, null, 0, 0, w, h, fps, bitrate, rate, channels) : null;
+    public static MediaWriter Start(string path, int w, int h, int fps, int bitrate, bool best, int rate, int channels)
+        => Valid(w, h, fps, rate, channels) ? new MediaWriter(path, null, 0, 0, w, h, fps, bitrate, best, rate, channels) : null;
 
-    public static MediaWriter StartBuffer(string dir, int segSec, int keepSec, int w, int h, int fps, int bitrate, int rate, int channels)
-        => Valid(w, h, fps, rate, channels) ? new MediaWriter(null, dir, segSec, keepSec, w, h, fps, bitrate, rate, channels) : null;
+    public static MediaWriter StartBuffer(string dir, int segSec, int keepSec, int w, int h, int fps, int bitrate, bool best, int rate, int channels)
+        => Valid(w, h, fps, rate, channels) ? new MediaWriter(null, dir, segSec, keepSec, w, h, fps, bitrate, best, rate, channels) : null;
 
     static bool Valid(int w, int h, int fps, int rate, int channels)
         => w > 0 && h > 0 && fps > 0 && (rate == 44100 || rate == 48000) && channels is 1 or 2;
 
-    long Now100ns() => (long)((Stopwatch.GetTimestamp() - t0) * 1e7 / Stopwatch.Frequency);
+    public long Now100ns() => (long)((Stopwatch.GetTimestamp() - t0) * 1e7 / Stopwatch.Frequency);
 
     void Push(Item it, bool video)
     {
@@ -250,16 +261,13 @@ internal sealed unsafe class MediaWriter
         }
     }
 
-    public void Audio(short* pcm, int frames)
+    public void Audio(short* pcm, int frames, long from)
     {
         if (frames <= 0 || state < 0) return;
-        if (audioBase < 0) audioBase = Now100ns();
-        long done = audioFrames;
-        audioFrames += frames;
         int len = frames * channels * 2;
         var data = System.Buffers.ArrayPool<byte>.Shared.Rent(len);
         Marshal.Copy((IntPtr)pcm, data, 0, len);
-        Push(new Item { Kind = 1, Data = data, Length = len, Time = audioBase + done * 10000000L / rate, Dur = (long)frames * 10000000L / rate }, false);
+        Push(new Item { Kind = 1, Data = data, Length = len, Time = from * 10000000L / rate, Dur = (long)frames * 10000000L / rate }, false);
     }
 
     public void MarkStart()
@@ -380,6 +388,11 @@ internal sealed unsafe class MediaWriter
                 try
                 {
                     if (state < 0) continue;
+                    if (seg && it.Kind == 1)
+                    {
+                        KeepPcm(it);
+                        continue;
+                    }
                     if (seg && it.Kind == 0 && (cut || newMark || writer == IntPtr.Zero || it.Time - segStart >= segLen))
                     {
                         Close(it.Time);
@@ -423,8 +436,11 @@ internal sealed unsafe class MediaWriter
             clipTh?.Join();
             if (seg)
             {
+                ClosePcm();
                 lock (segM)
                 {
+                    foreach (var p in pcms) TryDelete(p.Path);
+                    pcms.Clear();
                     foreach (var s in segs) TryDelete(s.Path);
                     segs.Clear();
                 }
@@ -442,9 +458,31 @@ internal sealed unsafe class MediaWriter
         }
     }
 
+    void KeepPcm(Item it)
+    {
+        if (pcmOpen != null && it.Time - pcmOpen.Start >= segLen) ClosePcm();
+        pcmOpen ??= new Pcm { Path = Path.Combine(dir, $"seg_{writerNo}_{pcmNo++}.pcm"), Start = it.Time };
+        pcmOpen.File ??= new FileStream(pcmOpen.Path, FileMode.Create, FileAccess.Write, FileShare.Read, 65536);
+        pcmOpen.File.Write(it.Data, 0, it.Length);
+        pcmOpen.End = it.Time + it.Dur;
+    }
+
+    int pcmNo;
+
+    void ClosePcm()
+    {
+        if (pcmOpen == null) return;
+        pcmOpen.File?.Dispose();
+        pcmOpen.File = null;
+        lock (segM) pcms.Add(pcmOpen);
+        pcmOpen = null;
+    }
+
     void StartClip(long now, long len, string outPath)
     {
+        ClosePcm();
         var list = new List<(string, long)>();
+        var sound = new List<Pcm>();
         long from = len > 0 ? now - len : mark >= 0 ? mark : long.MinValue;
         lock (segM)
         {
@@ -454,6 +492,12 @@ internal sealed unsafe class MediaWriter
                     s.Use++;
                     list.Add((s.Path, s.Start));
                 }
+            foreach (var p in pcms)
+                if (list.Count > 0 && p.End > list[0].Item2)
+                {
+                    p.Use++;
+                    sound.Add(p);
+                }
         }
         clipTh?.Join();
         if (list.Count == 0)
@@ -461,16 +505,16 @@ internal sealed unsafe class MediaWriter
             clipState = unchecked((int)0x80004005);
             return;
         }
-        clipTh = new Thread(() => ClipWorker(list, outPath)) { IsBackground = true, Name = "TOHL Replay" };
+        clipTh = new Thread(() => ClipWorker(list, sound, outPath)) { IsBackground = true, Name = "TOHL Replay" };
         clipTh.Start();
     }
 
-    void ClipWorker(List<(string Path, long Start)> list, string outPath)
+    void ClipWorker(List<(string Path, long Start)> list, List<Pcm> sound, string outPath)
     {
         bool com = Mf.CoInitializeEx(IntPtr.Zero, 0) >= 0;
         bool mf = Mf.MFStartup(0x20070, 0) >= 0;
         int hr;
-        try { hr = mf ? Remux(list, outPath) : -1; }
+        try { hr = mf ? Remux(list, sound, outPath) : -1; }
         catch (Exception ex) { Logger.Error($"remux: {ex}", "Recorder"); hr = -1; }
         if (hr < 0) TryDelete(outPath);
         if (mf) Mf.MFShutdown();
@@ -480,6 +524,7 @@ internal sealed unsafe class MediaWriter
             foreach (var s in segs)
                 foreach (var p in list)
                     if (s.Path == p.Path && s.Use > 0) s.Use--;
+            foreach (var p in sound) if (p.Use > 0) p.Use--;
         }
         clipState = hr >= 0 ? 2 : (hr < 0 ? hr : -1);
     }
@@ -497,6 +542,12 @@ internal sealed unsafe class MediaWriter
             {
                 TryDelete(segs[0].Path);
                 segs.RemoveAt(0);
+            }
+            long first = segs.Count > 0 ? segs[0].Start : mark;
+            while (pcms.Count > 0 && pcms[0].End <= first && pcms[0].Use == 0)
+            {
+                TryDelete(pcms[0].Path);
+                pcms.RemoveAt(0);
             }
         }
     }
@@ -529,6 +580,10 @@ internal sealed unsafe class MediaWriter
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameSize, ((ulong)(uint)w << 32) | (uint)h);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameRate, ((ulong)(uint)fps << 32) | 1);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.PixelAspectRatio, (1UL << 32) | 1);
+            Attr.SetUInt32(t, Guids.YuvMatrix, 1);
+            Attr.SetUInt32(t, Guids.VideoPrimaries, 2);
+            Attr.SetUInt32(t, Guids.TransferFunction, 5);
+            Attr.SetUInt32(t, Guids.NominalRange, 2);
             if (hr >= 0) hr = SinkWriter.AddStream(wr, t, out vs);
             Com.Release(t);
             t = IntPtr.Zero;
@@ -540,11 +595,48 @@ internal sealed unsafe class MediaWriter
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameSize, ((ulong)(uint)w << 32) | (uint)h);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.FrameRate, ((ulong)(uint)fps << 32) | 1);
             if (hr >= 0) hr = Attr.SetUInt64(t, Guids.PixelAspectRatio, (1UL << 32) | 1);
-            if (hr >= 0) hr = SinkWriter.SetInputMediaType(wr, vs, t);
+            if (hr >= 0) hr = SetVideoInput(wr, vs, t);
             Com.Release(t);
             t = IntPtr.Zero;
 
-            if (hr >= 0) hr = Mf.MFCreateMediaType(out t);
+            if (hr >= 0 && !Segmented) hr = AddSound(wr, out aus);
+
+            if (hr >= 0) hr = SinkWriter.BeginWriting(wr);
+        }
+        finally { Com.Release(t); }
+        if (hr < 0)
+        {
+            Com.Release(wr);
+            return hr;
+        }
+        writer = wr;
+        return 0;
+    }
+
+    int SetVideoInput(IntPtr wr, int vs, IntPtr t)
+    {
+        if (Mf.MFCreateAttributes(out var a, 5) >= 0)
+        {
+            Attr.SetUInt32(a, Guids.RateControl, 1);
+            Attr.SetUInt32(a, Guids.MeanBitRate, (uint)videoBitrate);
+            Attr.SetUInt32(a, Guids.MaxBitRate, (uint)Math.Min(videoBitrate * 3L / 2, 240_000_000L));
+            Attr.SetUInt32(a, Guids.GopSize, (uint)(fps * 2));
+            if (best) Attr.SetUInt32(a, Guids.QualityVsSpeed, 100);
+            int hr = SinkWriter.SetInputMediaType(wr, vs, t, a);
+            Com.Release(a);
+            if (hr >= 0) return hr;
+            Logger.Warn($"encoder options 0x{hr:X8}", "Recorder");
+        }
+        return SinkWriter.SetInputMediaType(wr, vs, t);
+    }
+
+    int AddSound(IntPtr wr, out int aus)
+    {
+        aus = 0;
+        IntPtr t = IntPtr.Zero;
+        try
+        {
+            int hr = Mf.MFCreateMediaType(out t);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.MajorType, Guids.Audio);
             if (hr >= 0) hr = Attr.SetGuid(t, Guids.SubType, Guids.Aac);
             if (hr >= 0) hr = Attr.SetUInt32(t, Guids.AudioBitsPerSample, 16);
@@ -563,19 +655,9 @@ internal sealed unsafe class MediaWriter
             if (hr >= 0) hr = Attr.SetUInt32(t, Guids.AudioBlockAlignment, (uint)(channels * 2));
             if (hr >= 0) hr = Attr.SetUInt32(t, Guids.AudioAvgBytesPerSecond, (uint)(rate * channels * 2));
             if (hr >= 0) hr = SinkWriter.SetInputMediaType(wr, aus, t);
-            Com.Release(t);
-            t = IntPtr.Zero;
-
-            if (hr >= 0) hr = SinkWriter.BeginWriting(wr);
-        }
-        finally { Com.Release(t); }
-        if (hr < 0)
-        {
-            Com.Release(wr);
             return hr;
         }
-        writer = wr;
-        return 0;
+        finally { Com.Release(t); }
     }
 
     static int Write(IntPtr writer, int stream, byte[] data, int len, long time, long dur)
@@ -604,7 +686,7 @@ internal sealed unsafe class MediaWriter
         }
     }
 
-    static int Remux(List<(string Path, long Start)> list, string outPath)
+    int Remux(List<(string Path, long Start)> list, List<Pcm> sound, string outPath)
     {
         int hr = Mf.MFCreateAttributes(out var attr, 1);
         if (hr < 0) return hr;
@@ -614,7 +696,19 @@ internal sealed unsafe class MediaWriter
         if (hr < 0) return hr;
         int outV = -1, outA = -1, written = 0;
         bool begun = false;
+        long last = 0;
         long baseTime = list[0].Start;
+        var voice = new PcmReader(sound, baseTime, rate, channels);
+        var chunk = new byte[rate / 10 * channels * 2];
+        void Sound(long until)
+        {
+            while (outA >= 0 && voice.At < until)
+            {
+                int n = voice.Read(chunk, until, out long at);
+                if (n <= 0) break;
+                Write(w, outA, chunk, n, at, n * 10000000L / (rate * channels * 2));
+            }
+        }
         try
         {
             foreach (var (file, start) in list)
@@ -632,17 +726,14 @@ internal sealed unsafe class MediaWriter
                         Guid major = Guid.Empty;
                         MediaType.GetMajorType(t, out major);
                         Reader.SetStreamSelection(rd, i, true);
-                        bool video = major == Guids.Video, audio = major == Guids.Audio;
-                        if (!begun && (video && outV < 0 || audio && outA < 0) && SinkWriter.AddStream(w, t, out int o) >= 0)
-                        {
-                            if (video) outV = o;
-                            else outA = o;
-                        }
-                        map[i] = video ? outV : audio ? outA : -1;
+                        bool video = major == Guids.Video;
+                        if (!begun && video && outV < 0 && SinkWriter.AddStream(w, t, out int o) >= 0) outV = o;
+                        map[i] = video ? outV : -1;
                         Com.Release(t);
                     }
                     if (!begun)
                     {
+                        if (sound.Count > 0 && AddSound(w, out int oa) >= 0) outA = oa;
                         hr = SinkWriter.BeginWriting(w);
                         if (hr < 0) break;
                         begun = true;
@@ -659,24 +750,31 @@ internal sealed unsafe class MediaWriter
                                 if (si >= 0 && si < 8 && map[si] >= 0 && Rewrap(smp, ts + off, off, out var n) >= 0)
                                 {
                                     if (SinkWriter.WriteSample(w, map[si], n) >= 0) written++;
+                                    last = Math.Max(last, ts + off);
                                     Com.Release(n);
                                 }
                             }
                             finally { Com.Release(smp); }
                         }
+                        Sound(last + 2000000L);
                         if ((flags & 2) != 0) ended++;
                         if ((flags & 1) != 0) break;
                     }
                 }
                 finally { Com.Release(rd); }
             }
+            Sound(last + frameDur);
             if (begun)
             {
                 int fhr = SinkWriter.Finalize(w);
                 if (hr >= 0) hr = fhr;
             }
         }
-        finally { Com.Release(w); }
+        finally
+        {
+            voice.Dispose();
+            Com.Release(w);
+        }
         if (hr >= 0 && written == 0) hr = unchecked((int)0x80004005);
         return hr;
     }
@@ -704,5 +802,59 @@ internal sealed unsafe class MediaWriter
         }
         n = s;
         return 0;
+    }
+
+    sealed class PcmReader : IDisposable
+    {
+        readonly List<Pcm> parts;
+        readonly long zero;
+        readonly int bytesPerSec, block;
+        FileStream file;
+        int index;
+        public long At { get; private set; }
+
+        public PcmReader(List<Pcm> parts, long zero, int rate, int channels)
+        {
+            this.parts = parts;
+            this.zero = zero;
+            block = channels * 2;
+            bytesPerSec = rate * block;
+        }
+
+        public int Read(byte[] to, long until, out long at)
+        {
+            at = 0;
+            while (index < parts.Count)
+            {
+                var p = parts[index];
+                if (file == null)
+                {
+                    try { file = new FileStream(p.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); }
+                    catch { index++; continue; }
+                    long skip = zero - p.Start;
+                    if (skip > 0) file.Position = Math.Min(file.Length, skip * bytesPerSec / 10000000L / block * block);
+                }
+                long now = p.Start - zero + file.Position * 10000000L / bytesPerSec;
+                if (now >= until)
+                {
+                    At = now;
+                    return 0;
+                }
+                int n = file.Read(to, 0, to.Length) / block * block;
+                if (n > 0)
+                {
+                    at = Math.Max(0, now);
+                    At = at + n * 10000000L / bytesPerSec;
+                    return n;
+                }
+                file.Dispose();
+                file = null;
+                index++;
+            }
+            At = long.MaxValue;
+            return 0;
+        }
+
+        public void Dispose() => file?.Dispose();
     }
 }
