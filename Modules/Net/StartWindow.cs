@@ -113,7 +113,6 @@ public static class StartWindow
 
     static void RestoreRest()
     {
-        bool any = false;
         using (var chunks = new Chunks())
         {
             int i = 0;
@@ -124,10 +123,9 @@ public static class StartWindow
                 if (i <= FirstRestoreCount) continue;
                 data.Disconnected = HasLeft(data);
                 chunks.Write(data, restore: true);
-                any = true;
             }
         }
-        if (any) IntroTeamLabel.OnLateDataSent();
+        IntroTeamLabel.OnLateDataSent();
     }
 
     static bool HasLeft(NetworkedPlayerInfo data)

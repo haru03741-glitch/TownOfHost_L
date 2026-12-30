@@ -14106,5 +14106,7 @@
   "SmokeScreenerLeft": "残り {0}",
   "SmokeScreenerPlace": "置く",
   "SmokeScreenerStart": "煙を出す",
-  "DeathReason.Smoke": "煙死"
+  "DeathReason.Smoke": "煙死",
+  "ShowAddOnInfoAtFirstMeeting": "最初の会議で属性の説明も表示する",
+  "ShowAddOnInfoAtFirstMeetingInfoLong": "オンにすると、最初の会議で出る役職の説明に、付いている属性の説明も続けて出ます。オフにすると、役職の説明だけになります。"
 }

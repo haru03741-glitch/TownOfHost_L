@@ -47,7 +47,8 @@ public static class IntroTeamLabel
         if (Options.CurrentGameMode != CustomGameMode.Standard || pc.AmOwner || pc.IsModClient()) return;
         if (!RoleView.IsKillerRole(shownRole)) return;
         var role = pc.GetRoleClass()?.DisplayedRole ?? pc.GetScreenRole();
-        if (!pc.GetScreenRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor()) return;
+        bool mad = pc.GetScreenRole().IsMadmate() && role.IsMadmate();
+        if (!mad && (!pc.GetScreenRole().IsNeutral() || !role.IsNeutral() || role.IsImpostor())) return;
 
         Hold(pc, Compose(pc, role));
     }
@@ -108,12 +109,12 @@ public static class IntroTeamLabel
 
     private static string Compose(PlayerControl pc, CustomRoles role)
     {
-        string color = "#" + TownOfHostL.Platform.HtmlColor.ToRgb(Utils.GetRoleColor(role));
+        string color = IntroRolePage.Readable(Utils.GetRoleColor(role));
         return PlainName(pc).RemoveHtmlTags()
             + $"<line-height=0><br><font=\"{FontName}\">"
             + Line(Translator.GetString("IntroTeamLabel.Not"), 140, 16.3f, "#fff")
-            + Line(Translator.GetString("IntroTeamLabel.Neutral"), 330, 12.4f, color)
-            + Line(Utils.GetRoleName(role), 110, -1.6f, color);
+            + Line(Translator.GetString(role.IsMadmate() ? "Madmate" : "IntroTeamLabel.Neutral"), 330, 12.4f, color)
+            + (role == CustomRoles.Madmate ? "" : Line(Utils.GetRoleName(role), 110, -1.6f, color));
     }
 
     private static string ComposeSudden(PlayerControl pc)

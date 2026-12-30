@@ -902,8 +902,7 @@ public static class StandardIntroHelper
                     || (role.IsNeutral() && !role.IsImpostor()))
                 {
                     if (role.IsCrewmate()) roleType = RoleTypes.Crewmate;
-                    else if (role.IsMadmate()) roleType = RoleTypes.Crewmate;
-                    else if (role.IsNeutral()) roleType = RoleTypes.Impostor;
+                    else if (role.IsMadmate() || role.IsNeutral()) roleType = RoleTypes.Impostor;
                 }
 
                 if (IntroSelfRole.AppliesTo(pc)) IntroSelfRole.Begin(pc);
@@ -1030,7 +1029,7 @@ public static class StandardIntroHelper
     {
         if (viewer.PlayerId == PlayerControl.LocalPlayer.PlayerId) return false;
         var role = viewer.GetScreenRole();
-        return RoleView.IsDesync(viewer) || (role.IsNeutral() && !role.IsImpostor());
+        return RoleView.IsDesync(viewer) || role.IsMadmate() || (role.IsNeutral() && !role.IsImpostor());
     }
 
     private static RoleTypes PhantomViewAtIntro(PlayerControl phantom, PlayerControl viewer)
