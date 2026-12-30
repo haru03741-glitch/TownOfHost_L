@@ -1101,7 +1101,6 @@ public static partial class Options
         }
 
         IsLoaded = true;
-        CraftRoles.OnOptionsLoaded();
     }
 
     public static bool NotShowOption(string optionName)

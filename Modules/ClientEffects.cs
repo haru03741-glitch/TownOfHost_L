@@ -8,7 +8,7 @@ namespace TownOfHostL.Modules;
 
 public static class ClientEffects
 {
-    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash, GuessSight, Claim, CraftTexts }
+    public enum Kind : byte { HideDummy, NovaGuide, Beam, NovaClear, Sound, SluggerHit, MeetingCutIn, Death, Shake, Charge, ChargeStop, MeetingKill, SeerSoul, Jumbo, Teleport, Bind, BloodStain, Flash, GuessSight, Claim }
     public enum SoundKind : byte { BeamFire = 2, SluggerHit, Heartbeat, MeetingSting, Boom, Gunshot, Flame, Sparkle, Chime, Swing, Push, Rocket, Footstep, Soul, ChargeLoop, SniperEquip, SniperShot, Clank, HadouHoFire }
     public enum DeathFx : byte { None, Explosion, Sniped, Flame, Evaporate, Magic, Blood, Fall, Launch, Jaws, Poison, Bubble, Vortex, Squash, Slash, Backfire, Heartbreak, Warp }
     static bool On => Options.ClientEffects?.GetBool() == true;
@@ -58,7 +58,6 @@ public static class ClientEffects
         Net.ModClientSync.SendEffect(w => { w.Write((byte)kind); write(w); }, key, onlyClientId);
     }
 
-    internal static void SendCraftTexts(Action<MessageWriter> write, int onlyClientId) => Net.ModClientSync.SendState(w => { w.Write((byte)Kind.CraftTexts); write(w); }, onlyClientId);
     internal static void TellClaim(byte id, string tag) => Net.ModClientSync.SendState(w => { w.Write((byte)Kind.Claim); w.Write(id); w.Write(tag); });
     internal static void TellGuessSight(PlayerControl pc, bool on) => Send(Kind.GuessSight, w => w.Write(on), KeyOf(Kind.GuessSight, 0), pc);
 
@@ -563,7 +562,6 @@ public static class ClientEffects
                         break;
                     }
                 case Kind.Claim: CoLog.ReceiveTag(reader.ReadByte(), reader.ReadString()); break;
-                case Kind.CraftTexts: Craft.ReadShared(reader); break;
                 case Kind.GuessSight: Modules.GuessSight.Set(reader.ReadBoolean()); break;
                 case Kind.Flash:
                     {

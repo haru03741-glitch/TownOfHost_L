@@ -55,20 +55,6 @@ internal static class RoleCatalog
     private static readonly Dictionary<TabGroup, List<RoleEntry>> Cache = new();
 
     public static void Clear() => Cache.Clear();
-    public static int Version { get; private set; }
-
-    public static void Touch(CustomRoles role)
-    {
-        foreach (var list in Cache.Values)
-            foreach (var e in list)
-                if (e.Role == role)
-                {
-                    e.Title = e.Root.GetName(disableColor: true).RemoveHtmlTags();
-                    e.Blurb = Translator.GetString(role.Key() + "Info").RemoveHtmlTags();
-                    e.Color = e.Root.NameColor;
-                }
-        Version++;
-    }
 
     public static List<RoleEntry> Of(TabGroup tab)
     {
@@ -1023,8 +1009,7 @@ internal sealed class RoleBrowser
         bool blurb = about.Length > 0;
         bool words = edit && CanReword(e);
         const float wordsW = 0.95f;
-        if (edit && MadeFields(e, SideW) is { } fields) col.Add(fields);
-        else if (blurb)
+        if (blurb)
         {
             var text = new Label(about, 1.2f) { Color = SubText, Width = SideW - (words ? wordsW + 0.06f : 0f), MaxLines = 2, MinFontSize = 0.8f, Align = Align.Start };
             if (words) col.Add(new Stack(true, text, WordsButton(e, wordsW, blurbH, 1.1f)) { Gap = 0.06f, Align = Align.Start });
@@ -1097,7 +1082,7 @@ internal sealed class RoleBrowser
 
     private static readonly Color ShareColor = new(0.25f, 0.5f, 0.85f, 1f);
 
-    internal static bool CanReword(RoleEntry e) => e?.Role is CustomRoles role && !TownOfHostL.Modules.CraftRoles.Is(role) && GameSettingMenuPatch.Available(ModGameOptionsMenu.WordsTab);
+    internal static bool CanReword(RoleEntry e) => e?.Role is CustomRoles && GameSettingMenuPatch.Available(ModGameOptionsMenu.WordsTab);
 
     private static Button WordsButton(RoleEntry e, float w, float h, float size)
         => new(new Label(Tr("SettingsUI.Reword"), size) { TextAlign = TextAlignmentOptions.Center, Width = w - 0.12f, MinFontSize = 0.75f, NoWrap = true }, () => Reword(e))
@@ -1108,25 +1093,6 @@ internal sealed class RoleBrowser
         if (e?.Role is not CustomRoles role) return;
         WordsPage.OpenRole(role.Key());
         GameSettingMenuPatch.Open(ModGameOptionsMenu.WordsTab);
-    }
-
-    private static Widget MadeFields(RoleEntry e, float w)
-    {
-        if (e.Role is not CustomRoles role || TownOfHostL.Modules.CraftRoles.Of(role) is not { } slot) return null;
-        TextField Field(string kind, int max, string hint, float h)
-        {
-            var key = kind + slot.N;
-            return new TextField(new Vector2(w, h), TownOfHostL.Modules.Craft.TextOf(key), hint)
-            {
-                MaxLength = max, FontSize = 1.25f, Align = Align.Start,
-                OnChange = s => TownOfHostL.Modules.CraftRoles.Rename(slot, kind, s),
-                OnSubmit = TextField.Blur,
-                OnCancel = TextField.Blur,
-            };
-        }
-        return new Stack(false,
-            Field("role", TownOfHostL.Modules.Craft.MaxName, Tr("CraftRole.NameHint"), 0.32f),
-            Field("roleinfo", TownOfHostL.Modules.CraftRoles.MaxInfo, Tr("CraftRole.InfoHint"), 0.32f)) { Gap = 0.05f, Align = Align.Start };
     }
 
     private static bool CanShare(RoleEntry e) => e?.Role is CustomRoles role && TownOfHostL.Modules.RoleShare.Available(role);
@@ -1149,7 +1115,6 @@ internal sealed class RoleBrowser
 
         var rows = new Stack(false) { Gap = 0.1f, Width = W - 0.3f };
         string detail = e.IsRole ? e.Chance.Detail() : null;
-        if (edit && MadeFields(e, W - 0.4f) is { } fields) rows.Add(fields);
         if (!string.IsNullOrEmpty(detail)) rows.Add(new Label(detail, 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
         else if (e.Blurb.Length > 0) rows.Add(new Label(e.Blurb, 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
         if (edit)
@@ -1304,16 +1269,9 @@ internal sealed class RoleBrowser
         return _list;
     }
 
-    private int _madeSeen = RoleCatalog.Version;
-
     public void Tick()
     {
         Pump();
-        if (_madeSeen != RoleCatalog.Version && !TextField.Typing)
-        {
-            _madeSeen = RoleCatalog.Version;
-            Rebuild();
-        }
         if (_sideDirty)
         {
             _sideDirty = false;

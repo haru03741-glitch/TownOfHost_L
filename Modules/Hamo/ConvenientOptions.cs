@@ -74,7 +74,7 @@ public static class HamoConvenient
     {
         if (!Options.IsLoaded || Options.OptionBatchSetting == null || !Options.OptionBatchSetting.GetBool()) return;
         var value = (impostor ? Options.OptionAllImpostorKillCool : Options.OptionAllNeutralKillCool).GetFloat();
-        WriteAll(value, (opt, role) => opt.Name is "KillCooldown" or "CraftKillCooldown" && (impostor ? role.IsImpostor() : role.IsNeutral()));
+        WriteAll(value, (opt, role) => opt.Name == "KillCooldown" && (impostor ? role.IsImpostor() : role.IsNeutral()));
     }
 
     public static void ApplyAbilityBatch(CustomRoleTypes team)
@@ -86,7 +86,7 @@ public static class HamoConvenient
 
     static readonly HashSet<string> NotAbility = new()
     {
-        "BatGirlSuicideCooldown", "SleeperCoolTime", "BeginnerImpostorCooldownReduction", "ChefTurnStartCooldown", "MadBananaMinCooldown", "ThiefMinCooldown",
+        "EngineerInVentCooldown", "BatGirlSuicideCooldown", "SleeperCoolTime", "BeginnerImpostorCooldownReduction", "ChefTurnStartCooldown", "MadBananaMinCooldown", "ThiefMinCooldown",
         "MadWareRemoveSabotageCooldown", "PredatorGensyoCool", "PredatorZoukaCool", "PuppeteerPuppetCool", "SpectreFriesReplenishmentCooldown", "SpectreImmoralistRespawnCooldown",
         "ShiftApproveMaxCooldown", "ShiftApproveStartCooldown", "ShiftApproveTurnStartCooldown",
     };

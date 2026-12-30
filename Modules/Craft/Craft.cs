@@ -17,9 +17,6 @@ public static class Craft
     private static readonly string[] OnOff = { "ColoredOff", "ColoredOn" };
     internal static readonly List<OptionItem> Options = new();
     private static readonly Dictionary<string, string> texts = new();
-    private static Dictionary<string, string> shared;
-    private static Dictionary<string, string> Shown => shared ?? texts;
-    private static bool sharePending;
     private static readonly (string name, string code)[] Colors =
     {
         ("CraftColor.Red", "#ff5a5a"), ("CraftColor.Orange", "#ff9b3d"), ("CraftColor.Yellow", "#ffe14d"), ("CraftColor.Lime", "#a6f04a"),
@@ -73,72 +70,30 @@ public static class Craft
     }
 
     internal static string Label(string key, int n, string nameKey = null)
-        => string.Format(GetString(key), n) + (nameKey != null && Shown.TryGetValue(nameKey, out var t) ? $"「{t}」" : "");
+        => string.Format(GetString(key), n) + (nameKey != null && texts.TryGetValue(nameKey, out var t) ? $"「{t}」" : "");
     internal static string NameOf(string kind, int n)
-        => Shown.TryGetValue($"{kind}{n}", out var t) ? t : string.Format(GetString($"Craft.{kind}"), n);
-    internal static bool HasName(string kind, int n) => Shown.ContainsKey($"{kind}{n}");
-    internal static string TextOf(string key) => Shown.GetValueOrDefault(key, "");
+        => texts.TryGetValue($"{kind}{n}", out var t) ? t : string.Format(GetString($"Craft.{kind}"), n);
+    internal static bool HasName(string kind, int n) => texts.ContainsKey($"{kind}{n}");
+    internal static string TextOf(string key) => texts.GetValueOrDefault(key, "");
 
     internal static void SetText(string key, string value)
     {
         if (string.IsNullOrWhiteSpace(value)) texts.Remove(key);
         else texts[key] = value;
         Save();
-        if (sharePending) return;
-        sharePending = true;
-        _ = new LateTask(() => { sharePending = false; Share(); }, 1f, "Craft.Share", true);
     }
 
-    private const int SharePerMessage = 3;
-    internal static void Share(int clientId = -1)
-    {
-        if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return;
-        var all = texts.Where(t => !t.Key.StartsWith("vent", StringComparison.Ordinal)).ToArray();
-        for (int from = 0; from == 0 || from < all.Length; from += SharePerMessage)
-        {
-            bool first = from == 0;
-            var part = all.Skip(from).Take(SharePerMessage).ToArray();
-            ClientEffects.SendCraftTexts(w =>
-            {
-                w.Write(first);
-                w.Write((byte)part.Length);
-                foreach (var (key, value) in part) { w.Write(key); w.Write(value); }
-            }, clientId);
-        }
-    }
-
-    internal static void ReadShared(Hazel.MessageReader reader)
-    {
-        if (reader.ReadBoolean() || shared == null) shared = new();
-        for (int n = reader.ReadByte(); n > 0; n--)
-        {
-            var key = reader.ReadString();
-            var value = Clean(reader.ReadString(), MaxOf(key));
-            if (Known(key) && value.Length > 0) shared[key] = value;
-        }
-        CraftRoles.OnRenamed();
-    }
-
-    internal static void ForgetShared()
-    {
-        if (shared == null) return;
-        shared = null;
-        CraftRoles.OnRenamed();
-    }
-
-    internal static string Clean(string name, int max = MaxName)
+    internal static string Clean(string name)
     {
         name = new string((name ?? "").Where(c => c is not ('<' or '>' or '=' or '\n' or '\r' or '\t') && !char.IsControl(c)).ToArray()).Trim();
-        return name.Length > max ? name[..max] : name;
+        return name.Length > MaxName ? name[..MaxName] : name;
     }
 
-    private static readonly string[] Kinds = { "team", "addon", "copy", "roleinfo", "role" };
+    private static readonly string[] Kinds = { "team", "addon", "copy" };
     private static bool Known(string key)
         => key.StartsWith("vent", StringComparison.Ordinal) && int.TryParse(key[4..], out int map) && map is >= 0 and <= 5
            || Kinds.Any(k => key.StartsWith(k, StringComparison.Ordinal) && int.TryParse(key[k.Length..], out int n) && n >= 1 && n <= Count(k));
-    private static int Count(string kind) => kind switch { "team" => Teams, "addon" => AddOns, "role" or "roleinfo" => CraftRoles.Count, _ => Copies };
-
-    private static int MaxOf(string key) => key.StartsWith("roleinfo", StringComparison.Ordinal) ? CraftRoles.MaxInfo : MaxName;
+    private static int Count(string kind) => kind switch { "team" => Teams, "addon" => AddOns, _ => Copies };
 
     private static void Load()
     {
@@ -158,7 +113,7 @@ public static class Craft
             string value;
             try { value = Uri.UnescapeDataString(line[(eq + 1)..].Trim()); }
             catch (Exception) { continue; }
-            value = key.StartsWith("vent", StringComparison.Ordinal) ? VentRewire.Clean(value) : Clean(value, MaxOf(key));
+            value = key.StartsWith("vent", StringComparison.Ordinal) ? VentRewire.Clean(value) : Clean(value);
             if (value.Length > 0) texts[key] = value;
         }
     }
@@ -193,8 +148,6 @@ public static class Craft
         texts.Clear();
         Read(mine);
         Save();
-        Share();
-        CraftRoles.OnRenamed();
         return true;
     }
 
@@ -207,11 +160,10 @@ public static class Craft
         switch (c.Arg(1).ToLowerInvariant())
         {
             case "name" or "名前":
-                var key = c.Arg(2).ToLowerInvariant().Replace("陣営", "team").Replace("属性", "addon").Replace("コピー", "copy").Replace("役職説明", "roleinfo").Replace("役職", "role");
+                var key = c.Arg(2).ToLowerInvariant().Replace("陣営", "team").Replace("属性", "addon").Replace("コピー", "copy");
                 if (key.StartsWith("vent", StringComparison.Ordinal) || !Known(key)) { Reply(c, GetString("Craft.NameUsage")); return; }
-                var name = Clean(rest, MaxOf(key));
+                var name = Clean(rest);
                 SetText(key, name);
-                CraftRoles.OnRenamed();
                 Reply(c, name.Length == 0 ? GetString("Craft.NameCleared") : string.Format(GetString("Craft.Named"), key, name));
                 return;
             case "vent" or "ベント":
@@ -238,7 +190,6 @@ public static class Craft
     {
         Restore();
         if (!AmongUsClient.Instance.AmHost || !Active) return;
-        CraftRoles.Prepare();
         try { RoleMerge.Apply(); }
         catch (Exception e) { Logger.Exception(e, "RoleMerge.Apply"); }
         try { RoleMoves.Apply(); }

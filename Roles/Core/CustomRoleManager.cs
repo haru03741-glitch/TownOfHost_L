@@ -698,7 +698,6 @@ public enum CustomRoles
 
     GM,
 
-    CraftRole1 = 690, CraftRole2, CraftRole3, CraftRole4, CraftRole5, CraftRole6, CraftRole7, CraftRole8, CraftRole9, CraftRole10, CraftRole11, CraftRole12,
     MaxMain = 890,
 
     ONStart = 900,
