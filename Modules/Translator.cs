@@ -273,13 +273,22 @@ namespace TownOfHostL
             return str;
         }
 
-        public static bool HasString(string str) => tables is { } t && (t.Keys.Contains(str) || literals.ContainsKey(str));
+        public static bool HasString(string str) => tables is { } t && (t.Keys.Contains(str) || literals.ContainsKey(str) || Guest(str) != null);
+
+        // 横に読み込んだ他の MOD の役職 (「MOD の ID:名前」) は、その MOD の訳で答える
+        private static string Guest(string str)
+#if ANDROID
+            => null;
+#else
+            => Modules.GuestMods.GuestHub.Mods.Count > 0 && str != null && str.Contains(':') ? Modules.GuestMods.GuestHub.Text(str) : null;
+#endif
 
         public static string GetString(string str, SupportedLangs langId)
             => RoleSet.NameMark(str) is { } mark ? Look(str, langId) + mark : Look(str, langId);
 
         private static string Look(string str, SupportedLangs langId)
         {
+            if (Guest(str) is { } guest) return guest;
             string res = null;
             str = RoleSet.TextKey(str);
             var t = tables;

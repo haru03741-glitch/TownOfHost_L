@@ -13721,5 +13721,7 @@
   "SmokeScreenerStart": "Smoke",
   "DeathReason.Smoke": "Smoke",
   "ShowAddOnInfoAtFirstMeeting": "Also show add-on descriptions at the first meeting",
-  "ShowAddOnInfoAtFirstMeetingInfoLong": "When on, the description shown at the first meeting also covers your add-ons. When off, only your role is described."
+  "ShowAddOnInfoAtFirstMeetingInfoLong": "When on, the description shown at the first meeting also covers your add-ons. When off, only your role is described.",
+  "GuestMods.Mark": "Roles from other mods (experimental): {0}",
+  "GuestMods.FileHead": "# Experimental: roles from other mods. Remove the leading # from a line to use that role, save, and restart the game."
 }

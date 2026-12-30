@@ -14108,5 +14108,7 @@
   "SmokeScreenerStart": "煙を出す",
   "DeathReason.Smoke": "煙死",
   "ShowAddOnInfoAtFirstMeeting": "最初の会議で属性の説明も表示する",
-  "ShowAddOnInfoAtFirstMeetingInfoLong": "オンにすると、最初の会議で出る役職の説明に、付いている属性の説明も続けて出ます。オフにすると、役職の説明だけになります。"
+  "ShowAddOnInfoAtFirstMeetingInfoLong": "オンにすると、最初の会議で出る役職の説明に、付いている属性の説明も続けて出ます。オフにすると、役職の説明だけになります。",
+  "GuestMods.Mark": "他の MOD の役職 (試験機能): {0} 個",
+  "GuestMods.FileHead": "# 他の MOD の役職を使う試験機能です。使いたい役職の行の先頭の # を消して保存し、ゲームを再起動してください。"
 }

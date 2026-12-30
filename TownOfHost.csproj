@@ -191,6 +191,10 @@ save("tables", string.Join("\n", new[] { string.Join(",", files.Select(p => Path
 		<EmbeddedResource Include="packs\ANIM\*.png" LogicalName="%(Filename)%(Extension)" />
 		<TohlGzipText Include="packs\ANIM\*.txt" />
 	</ItemGroup>
+	<!-- 他の MOD の DLL を読み込む試験機能は PC 版だけ -->
+	<ItemGroup Condition="'$(Configuration)' == 'Android'">
+		<Compile Remove="Modules\GuestMods\**" />
+	</ItemGroup>
 	<ItemGroup Condition="'$(AllInOne)' != 'true'">
 		<Compile Remove="@(PackBasic);@(PackL);@(PackPko);@(PackHM);@(PackUI);@(PackUIHM);@(PackUIK);@(PackANIM)" />
 	</ItemGroup>
