@@ -119,6 +119,8 @@ public static class AutoProgress
     static int lastPlayerCount;
     static int lastGameId;
     static float countChangedAt;
+    const float JoinWaitSeconds = 20f;
+    static float joiningSince = -1f;
     static bool toldTeam;
     static float lastLimit = -1f;
 
@@ -161,6 +163,7 @@ public static class AutoProgress
         enteredAt = countChangedAt = Now;
         lastPlayerCount = 0;
         toldTeam = false;
+        joiningSince = -1f;
     }
 
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Update))]
@@ -205,6 +208,7 @@ public static class AutoProgress
             if (!GameStartManager.InstanceExists) return;
             var gsm = GameStartManager.Instance;
             if (!hns && !GameStartManagerPatch.GameStartManagerBeginGamePatch.PrepareStart()) return;
+            RoomRules.WarnNotAgreed();
             gsm.countDownTimer = 0f;
             gsm.startState = GameStartManager.StartingStates.Countdown;
         }
@@ -217,6 +221,16 @@ public static class AutoProgress
         if (!GameStartManager.InstanceExists) return false;
         var gsm = GameStartManager.Instance;
         if (gsm == null || gsm.startState != GameStartManager.StartingStates.NotStarting) return false;
+        // 入ってきたばかりで、まだ姿が無い人を置いて始めない。いつまでも姿が出ない人は待たない
+        bool joining = false;
+        foreach (var client in AmongUsClient.Instance.allClients)
+            if (client != null && client.Character == null) joining = true;
+        if (!joining) joiningSince = -1f;
+        else
+        {
+            if (joiningSince < 0f) joiningSince = Now;
+            if (Now - joiningSince < JoinWaitSeconds) return false;
+        }
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
             if (pc == null || pc.Data == null || pc.Data.Disconnected) return false;

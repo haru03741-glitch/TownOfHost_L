@@ -76,19 +76,21 @@ public static class RoomRules
             .Where(pc => pc != null && !pc.AmOwner && pc.Data != null && !pc.Data.Disconnected && !agreed.Contains(KeyOf(pc)))
             .Select(pc => pc.GetPlainName() ?? "?").ToList();
 
+    internal static void WarnNotAgreed()
+    {
+        try
+        {
+            if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !NeedAgree) return;
+            var list = NotAgreed();
+            if (list.Count > 0) HostNote.Post(string.Format(GetString("RoomRules.NotAgreed"), string.Join(", ", list)));
+        }
+        catch (Exception e) { Logger.Exception(e, Tag); }
+    }
+
     [PatchBundle(PatchBundles.Core)]
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.ReallyBegin))]
     static class BeginGamePatch
     {
-        public static void Postfix()
-        {
-            try
-            {
-                if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || !NeedAgree) return;
-                var list = NotAgreed();
-                if (list.Count > 0) HostNote.Post(string.Format(GetString("RoomRules.NotAgreed"), string.Join(", ", list)));
-            }
-            catch (Exception e) { Logger.Exception(e, Tag); }
-        }
+        public static void Postfix() => WarnNotAgreed();
     }
 }
