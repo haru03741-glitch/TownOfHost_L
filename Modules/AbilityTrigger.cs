@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Hazel;
 using TownOfHostL.Roles.Core;
 using TownOfHostL.Roles.Core.Interfaces;
@@ -9,7 +8,6 @@ namespace TownOfHostL.Modules;
 public static class AbilityTrigger
 {
     private const float Gap = 0.5f;
-    private static readonly Dictionary<byte, float> usedAt = new();
     private static float pressedAt;
 
     private static bool HasPetAbility(PlayerControl pc) => pc.GetRoleClass() is IUsePetButton { UsesPet: true };
@@ -30,9 +28,7 @@ public static class AbilityTrigger
     private static void Use(PlayerControl pc)
     {
         if (!CanActNow(pc) || !ShowsButton(pc)) return;
-        float now = Time.realtimeSinceStartup;
-        if (usedAt.TryGetValue(pc.PlayerId, out var at) && now - at < Gap * 0.8f) return;
-        usedAt[pc.PlayerId] = now;
+        if (!PetAbility.TakePress(pc, Gap * 0.8f)) return;
         PetAbility.Activate(pc);
     }
 

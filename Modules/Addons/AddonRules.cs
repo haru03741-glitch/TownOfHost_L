@@ -63,6 +63,21 @@ public static class AddonRules
             if (r.When == when) Try(r, self, other);
     }
 
+    private const int WaitPerMeeting = 2000;
+
+    /// 追放と会議中の死亡は、必ず動けない時に起きる。人や部屋を動かす操作は、会議が明けてから動かす
+    private static void WaitField(int id, int left, Action action) => _ = new LateTask(() =>
+    {
+        if (id != game || !GameStates.IsInGame || GameStates.IsEnded || left <= 0) return;
+        if (GameStates.IsMeeting || GameStates.InMeetingWindow || !GameStates.IsInTask) { WaitField(id, left - 1, action); return; }
+        _ = new LateTask(() =>
+        {
+            if (id != game || !GameStates.IsInGame || GameStates.IsEnded) return;
+            try { action(); }
+            catch (Exception e) { Logger.Exception(e, Tag); }
+        }, SettleSeconds, "AddonRules.Field");
+    }, 0.3f, "");
+
     private static void WaitRound(int id, int left) => _ = new LateTask(() =>
     {
         if (id != game || !GameStates.IsInGame || GameStates.IsEnded || GameStates.IsMeeting) return;
@@ -134,7 +149,7 @@ public static class AddonRules
         }
     }
 
-    private static void Do(Addons.Part r, int index, Addons.Step s, PlayerControl self, PlayerControl other)
+    private static void Do(Addons.Part r, int index, Addons.Step s, PlayerControl self, PlayerControl other, bool waited = false)
     {
         var targets = Targets(s.Who.Length > 0 ? s.Who : r.Who, self, other);
         if (s.OnlyRole.Length > 0) targets = targets.Where(p => HasRole(p, s.OnlyRole)).ToList();
@@ -144,7 +159,11 @@ public static class AddonRules
         Logger.Info($"仕掛け: {r.When} → {s.Do} ({targets.Count} 人)", Tag);
         if (s.Do == "say") { Say(s, targets, self, other, s.Who.Length > 0 ? s.Who : r.Who); return; }
         if (s.Do == "kcd") { foreach (var pc in targets) if (pc.IsAlive()) KillCooldown(pc.PlayerId, Math.Max(s.Number, 1f)); return; }
-        if (!GameStates.IsInTask || GameStates.IsMeeting || GameStates.InMeetingWindow) return;
+        if (!GameStates.IsInTask || GameStates.IsMeeting || GameStates.InMeetingWindow)
+        {
+            if (!waited && (r.When == "exile" || r.When == "death" && r.Delay <= 0f)) WaitField(game, WaitPerMeeting, () => Do(r, index, s, self, other, true));
+            return;
+        }
         switch (s.Do)
         {
             case "speed": Speed(r, index, s, targets, false); break;

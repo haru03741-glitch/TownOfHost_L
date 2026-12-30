@@ -128,6 +128,12 @@ public static class GuessCommand
             Error(pc, "GuessErrorSelf");
             return;
         }
+        // 役職の一覧を開いている間に、相手がほかの人に撃たれていることがある
+        if (!target.IsAlive() || target.Data == null || target.Data.Disconnected)
+        {
+            Error(pc, "GuessError2");
+            return;
+        }
 
         if (roleClass != null && (sight ? roleClass.CanSightGuess : roleClass.CanCommandGuess))
         {
