@@ -17,6 +17,8 @@ public static class Moderators
     const string MiniHead = "mini:";
 
     static Dictionary<string, (string name, Level level)> list;
+    static readonly List<string> comments = new();
+    static bool unreadable;
 
     static Dictionary<string, (string name, Level level)> List
     {
@@ -24,13 +26,16 @@ public static class Moderators
         {
             if (list != null) return list;
             list = new(StringComparer.OrdinalIgnoreCase);
+            comments.Clear();
+            unreadable = false;
             try
             {
                 if (File.Exists(ListPath))
                     foreach (var raw in File.ReadAllLines(ListPath))
                     {
                         var line = raw.Trim();
-                        if (line.Length == 0 || line.StartsWith('#')) continue;
+                        if (line.Length == 0) continue;
+                        if (line.StartsWith('#')) { comments.Add(raw); continue; }
                         var level = line.StartsWith(MiniHead, StringComparison.OrdinalIgnoreCase) ? Level.Mini : Level.Full;
                         if (level == Level.Mini) line = line[MiniHead.Length..];
                         var comma = line.IndexOf(',');
@@ -38,7 +43,7 @@ public static class Moderators
                         if (key.Length > 0) list[key] = (comma < 0 ? "" : line[(comma + 1)..].Trim(), level);
                     }
             }
-            catch (Exception ex) { Logger.Exception(ex, nameof(Moderators)); }
+            catch (Exception ex) { unreadable = true; Logger.Exception(ex, nameof(Moderators)); }
             return list;
         }
     }
@@ -47,8 +52,11 @@ public static class Moderators
     {
         try
         {
+            var lines = List.Select(kv => $"{(kv.Value.level == Level.Mini ? MiniHead : "")}{kv.Key},{kv.Value.name}").ToList();
+            // 読めなかった時に上書きすると、元の一覧が消える
+            if (unreadable) { Logger.Warn("モデレーターの一覧を読めていないので、保存しません", nameof(Moderators)); return; }
             Directory.CreateDirectory("TOHL_DATA");
-            File.WriteAllLines(ListPath, List.Select(kv => $"{(kv.Value.level == Level.Mini ? MiniHead : "")}{kv.Key},{kv.Value.name}"));
+            File.WriteAllLines(ListPath, comments.Concat(lines));
         }
         catch (Exception ex) { Logger.Exception(ex, nameof(Moderators)); }
     }

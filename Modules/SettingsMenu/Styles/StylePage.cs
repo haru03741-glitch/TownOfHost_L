@@ -363,7 +363,6 @@ internal static class StylePage
                 Rebuild();
                 return;
             }
-            PresetBackup.Auto("load");
             MenuHints.Say(PresetStore.LoadAsking(names[next], text => { MenuHints.Say(text.Split('\n')[0].RemoveHtmlTags()); Rebuild(); }).Split('\n')[0].RemoveHtmlTags());
             Rebuild();
         }

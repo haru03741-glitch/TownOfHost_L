@@ -274,7 +274,9 @@ public static class Addons
         }
     }
 
-    public static string LobbyText() => string.Join("\n", Active.SelectMany(a => a.Parts).Where(p => p.Kind == "say").Select(p => Clean(p.Value, 400)).Where(s => s.Length > 0));
+    public static string LobbyText() => Clean(string.Join("\n", Active.SelectMany(a => a.Parts).Where(p => p.Kind == "say").Select(p => Clean(p.Value, 400)).Where(s => s.Length > 0)), LobbyTextMax);
+    /// 入室のたびに送るので、部品が多くてもチャットの分割が増えすぎない長さで切る
+    private const int LobbyTextMax = 1000;
 
     public static string ApplySettings(Addon a)
     {
@@ -282,6 +284,7 @@ public static class Addons
         foreach (var p in a.Parts.Where(p => p.Kind == "preset"))
             if (PackNeeds.Refusal(PresetStore.TextOfCode(p.Value)) is { } refused) return refused;
         PresetBackup.Auto("auto");
+        SettingRewind.KeepBefore();
         int changed = 0, missing = 0;
         foreach (var p in a.Parts.Where(p => p.Kind == "preset"))
         {

@@ -52,6 +52,12 @@ public static class PresetCommand
 
     public static void Use(string name, PlayerControl by)
     {
+        // 開始の秒読みの間は部屋の設定を差し替えない。秒読みが止まったら読み込む
+        if (GameStates.IsLobby && GameStates.IsCountDown)
+        {
+            _ = new LateTask(() => { if (GameStates.IsLobby) Use(name, by); }, 1f, "PresetCommand.Use", true);
+            return;
+        }
         if (!SettingsPages.HostCanEdit()) { Reply(by, GetString("PresetPage.OnlyHost")); return; }
         bool other = by != null && !by.AmOwner;
         if (other) HostNote.Post(string.Format(GetString("Preset.ByModerator"), by.GetPlainName(), name));
@@ -61,7 +67,6 @@ public static class PresetCommand
             Reply(by, other ? string.Format(GetString("Preset.AskedHost"), name, packs) : asked);
             return;
         }
-        PresetBackup.Auto("load");
         Reply(by, PresetStore.Load(name));
         SettingsPages.RefreshAllSafe();
     }

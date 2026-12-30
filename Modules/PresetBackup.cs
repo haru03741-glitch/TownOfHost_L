@@ -108,10 +108,19 @@ public static class PresetBackup
 
     static void Trim(string protect)
     {
-        foreach (var old in List().Where(f => !IsStarred(f)).Skip(Keep))
+        // プリセットを何度も切り替えると切り替え前の分だけで一杯になるので、消す前・上書きする前・自分で作った分とは別に数える
+        var files = List().Where(f => !IsStarred(f)).ToLookup(IsPrecious);
+        foreach (var old in files[true].Skip(Keep).Concat(files[false].Skip(Keep)))
             if (old != protect)
                 try { File.Delete(old); } catch (Exception) { }
     }
+
+    static string ReasonOf(string file)
+    {
+        var name = Path.GetFileNameWithoutExtension(file);
+        return name.Length > 20 ? name[20..].Split('_')[0] : "";
+    }
+    static bool IsPrecious(string file) => ReasonOf(file) is "delete" or "save" or "manual" or "daily";
 
     public static bool IsStarred(string file) => Path.GetFileNameWithoutExtension(file).EndsWith(StarMark, StringComparison.Ordinal);
 
@@ -136,7 +145,7 @@ public static class PresetBackup
     public static string About(string file)
     {
         var name = Path.GetFileNameWithoutExtension(file);
-        var reason = name.Length > 20 ? name[20..].Split('_')[0] : "";
+        var reason = ReasonOf(file);
         var key = "PresetBackup.Reason." + reason;
         var id = name.Length >= 19 ? name[..19] : name;
         if (!counts.TryGetValue(id, out int n))
@@ -195,7 +204,7 @@ public static class PresetBackup
                 if (!PresetStore.IsPresetText(text)) continue;
                 var name = e.Name == CurrentEntry ? RestoredCurrentName : Path.GetFileNameWithoutExtension(e.Name);
                 if (!PresetStore.ValidName(name)) continue;
-                File.WriteAllText(Path.Combine(PresetStore.Dir, name + ".txt"), text);
+                PresetStore.WriteFile(Path.Combine(PresetStore.Dir, name + ".txt"), text);
                 if (e.Name != CurrentEntry) n++;
             }
             Logger.Info($"プリセットのバックアップを書き戻しました ({n} 件): {Path.GetFileName(file)}", Tag);

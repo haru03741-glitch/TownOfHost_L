@@ -82,7 +82,7 @@ public static class SettingRewind
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, last);
+                PresetStore.WriteFile(FilePath, last);
             }
             catch (Exception e) { Logger.Warn($"前の試合の設定を書けません: {e.Message}", Tag); }
         }
