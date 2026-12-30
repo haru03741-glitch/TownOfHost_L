@@ -145,6 +145,13 @@ public static partial class MeetingHudPatch
                 return false;
             }
 
+            if (voter.GetRoleClass() is Roles.Core.Interfaces.IGavelUser { UsesGavel: true } gavelUser)
+            {
+                if (Monika.IsTrashed(voter)) __instance.RpcClearVote(voter.PlayerId);
+                else Roles.Core.Interfaces.IGavelUser.Press(__instance, voter, votefor, gavelUser);
+                return false;
+            }
+
             byte exilePlayerId = byte.MaxValue;
             if (voter.GetRoleClass()?.CallJudgeVote(voter, votefor, ref exilePlayerId) != true
                 || exilePlayerId == byte.MaxValue)

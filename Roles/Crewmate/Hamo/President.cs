@@ -7,14 +7,14 @@ using static TownOfHostL.Modules.SelfVoteManager;
 
 namespace TownOfHostL.Roles.Crewmate;
 
-public sealed class President : PortedRole, ISelfVoter
+public sealed class President : PortedRole, ISelfVoter, IGavelUser
 {
     public static readonly SimpleRoleInfo RoleInfo =
         SimpleRoleInfo.Create(
             typeof(President),
             player => new President(player),
             CustomRoles.President,
-            () => RoleTypes.Crewmate,
+            () => GavelOn ? RoleTypes.Judge : RoleTypes.Crewmate,
             CustomRoleTypes.Crewmate,
             (int)Options.offsetId.Hamo + 39250,
             SetupOptionItem,
@@ -32,11 +32,13 @@ public sealed class President : PortedRole, ISelfVoter
 
     static OptionItem OptionShowUsedLabel;
     static OptionItem OptionShowBeforeUse;
+    static OptionItem OptionGavel;
 
     enum OptionName
     {
         PresidentShowUsedLabel,
-        PresidentShowBeforeUse
+        PresidentShowBeforeUse,
+        UseGavelButton
     }
 
     static void SetupOptionItem()
@@ -44,6 +46,7 @@ public sealed class President : PortedRole, ISelfVoter
         OptionShowUsedLabel = BooleanOptionItem.Create(RoleInfo, OptionName.PresidentShowUsedLabel, true, false);
         OptionShowBeforeUse = BooleanOptionItem.Create(RoleInfo, OptionName.PresidentShowBeforeUse, false, false)
             .SetParent(OptionShowUsedLabel);
+        OptionGavel = BooleanOptionItem.Create(RoleInfo, OptionName.UseGavelButton, true, false);
     }
 
     private bool usedAbility;
@@ -51,6 +54,15 @@ public sealed class President : PortedRole, ISelfVoter
     private string pendingExileAnnounce;
 
     bool ISelfVoter.CanUseVoted() => false;
+
+    private static bool GavelOn => OptionGavel?.GetBool() ?? false;
+    bool IGavelUser.UsesGavel => GavelOn;
+    public override void ApplyGameOptions(IGameOptions opt)
+    {
+        if (GavelOn) AURoleOptions.JudgeTaskRequirementPercentage = 0f;
+    }
+    bool IGavelUser.GavelReady => !usedAbility;
+    void IGavelUser.OnGavel(PlayerControl target) => ExecuteForceExile(target.PlayerId);
 
     public override bool CheckAnyVote(byte votedForId, PlayerControl voter)
     {
@@ -74,23 +86,6 @@ public sealed class President : PortedRole, ISelfVoter
         }
 
         return true;
-    }
-
-    public override (byte? votedForId, int? numVotes, bool doVote) ModifyVote(byte voterId, byte sourceVotedForId, bool isIntentional)
-    {
-        var (votedForId, numVotes, doVote) = base.ModifyVote(voterId, sourceVotedForId, isIntentional);
-                var baseVote = (votedForId, numVotes, doVote);
-        var target = sourceVotedForId < 253 ? Utils.GetPlayerById(sourceVotedForId) : null;
-        if (usedAbility || !isIntentional || !doVote || !Canuseability() || voterId != Player.PlayerId
-            || sourceVotedForId == Player.PlayerId || sourceVotedForId >= 253 || !Player.IsAlive()
-            || target == null || !target.IsAlive())
-
-        {
-            return baseVote;
-        }
-
-        ExecuteForceExile(sourceVotedForId);
-        return (votedForId, numVotes, false);
     }
 
     private void ExecuteForceExile(byte targetId)
@@ -136,7 +131,7 @@ public sealed class President : PortedRole, ISelfVoter
 
         if (isForMeeting && Player.IsAlive() && !usedAbility && seer.PlayerId == seen.PlayerId && Canuseability())
         {
-            var mes = $"<color={RoleInfo.RoleColorCode}>{GetString("SelfVoteRoleInfoMeg")}</color>";
+            var mes = GavelOn ? IGavelUser.Hint(RoleInfo.RoleColorCode) : $"<color={RoleInfo.RoleColorCode}>{GetString("SelfVoteRoleInfoMeg")}</color>";
             return isForHud ? mes : $"<size=40%>{mes}</size>";
         }
 

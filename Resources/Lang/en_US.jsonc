@@ -351,7 +351,8 @@
     "When you vote for yourself and then for someone, the meeting will end on the spot and the player you voted will be ejected.",
     "The moment you vote someone out, you will also die.",
     "When they vote for themselves and then for someone in a meeting, they forcibly break that meeting and exile the player they vote for.",
-    "After exercising the force, the Dictators die just after meeting."
+    "After exercising the force, the Dictators die just after meeting.",
+    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to use the ability."
   ],
   "SeerInfoLong": "Whenever someone dies, you will see a \"kill flash\".",
   "TimeManagerInfoLong": [
@@ -4190,7 +4191,8 @@
     "While in Justice Enforcement Mode, voting for anyone other than yourself allows you to execute justice on that player. ",
     "If the target is an Imposter, you can kill them. ",
     "By default you can also kill Neutrals, Madmates and Lovers (can be turned off). ",
-    "Executing justice on a Crewmate you cannot kill will cause them to commit suicide."
+    "Executing justice on a Crewmate you cannot kill will cause them to commit suicide.",
+    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to execute justice. The meeting goes on."
   ],
   "GuardMasterInfoLong": "If Taskcompleted , you have Guard.",
   "BalancerInfoLong": [
@@ -8211,7 +8213,8 @@
   "PresidentInfo": "No objection!!",
   "PresidentInfoLong": [
     "During a meeting, vote for yourself and then decide on a target. Once used, you can force-exile that target regardless of the vote outcome, one time only.",
-    "When the meeting ends, a message appears: \"President OO exiled XX.\""
+    "When the meeting ends, a message appears: \"President OO exiled XX.\"",
+    "If \"Use the ability with the gavel button\" is on, tap a player and press the gavel next to the check and cross to end the meeting and exile them on the spot."
   ],
   "ArcanaInfo": "This secret belongs to me alone",
   "ArcanaInfoLong": [
@@ -13618,5 +13621,8 @@
   "RecSet.ReplayOff": "Instant replay: OFF",
   "Hotkey.RecordMic": "Recording microphone ON / OFF",
   "Recorder.MicOn": "The microphone is now recorded",
-  "Recorder.MicOff": "The microphone is no longer recorded"
+  "Recorder.MicOff": "The microphone is no longer recorded",
+  "UseGavelButton": "Use the ability with the gavel button",
+  "GavelHint": "Tap a player, then the gavel → Ability",
+  "GavelNotReady": "You can't use the ability now. Check the uses left and the tasks required."
 }
