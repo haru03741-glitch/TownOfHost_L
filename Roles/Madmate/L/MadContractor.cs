@@ -173,13 +173,13 @@ public sealed class MadContractor : RoleBase
     public override string GetMark(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false)
     {
         seen ??= seer;
-        return Is(seer) && target != Nobody && seen.PlayerId == target ? Coin : "";
+        return Is(seer) && target != Nobody && seen.PlayerId == target && seen.IsAlive() ? Coin : "";
     }
 
     private string GetMarkOthers(PlayerControl seer, PlayerControl seen, bool isForMeeting)
     {
         seen ??= seer;
-        if (target == Nobody || seen.PlayerId != target || seer.PlayerId == target || Is(seer)) return "";
+        if (target == Nobody || seen.PlayerId != target || !seen.IsAlive() || seer.PlayerId == target || Is(seer)) return "";
         return OptionTellImpostor.GetBool() && seer.Is(CustomRoleTypes.Impostor) ? Coin : "";
     }
 

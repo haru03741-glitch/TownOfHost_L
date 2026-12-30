@@ -234,7 +234,8 @@ public sealed class Victim : PortedRole, IKiller, IAdditionalWinner
     private bool CanWinNow()
     {
         BindAbuser();
-        if (abuserId == byte.MaxValue || Utils.GetPlayerById(abuserId)?.IsAlive() != false) return false;
+        // 抜けた人は PlayerControl が無くなるので、生死は記録で見る
+        if (abuserId == byte.MaxValue || PlayerState.GetByPlayerId(abuserId)?.IsDead != true) return false;
         if (Main.AllAlivePlayerControls.Count() != 2) return false;
         if (Main.AllAlivePlayerControls.Any(pc => pc.PlayerId != Player.PlayerId && pc.Is(CustomRoleTypes.Impostor))) return false;
         if (Main.AllPlayerControls.Any(pc => pc.PlayerId != abuserId && pc.IsAlive() && pc.Is(CustomRoleTypes.Impostor))) return false;
