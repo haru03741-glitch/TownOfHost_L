@@ -107,7 +107,7 @@ public static class SuddenDeath
     public static void ForgetRoles() => teamRoleList = null;
     public static CustomRoles[] TeamRoleList => teamRoleList ??= RoleIds.All
         .Where(role => (role < CustomRoles.MaxMain || role.IsAdded() && role.IsStandardMain()) && !role.IsNotAssignedRoles() && !InvalidRoles.Contains(role) && !role.IsVanilla() && (!role.IsAdded() || TownOfHostL.Core.RoleCatalog.IsKnown(role)))
-        .OrderBy(role => role.IsAdded() ? 2 : RoleSet.IsHamoOnly(role) ? 1 : 0).ThenBy(role => role.IsAdded() ? role.Key() : "", System.StringComparer.Ordinal).ToArray(); // 選んだ役職は番号で保存されるので、パックの有無で並びを変えない
+        .OrderBy(role => role.IsAdded() ? 2 : RoleSet.IsHamoOnly(role) ? 1 : 0).ThenBy(role => role.IsAdded() ? role.Key() : "", System.StringComparer.Ordinal).ToArray();
 
     public static bool Active => Options.CurrentGameMode == CustomGameMode.SuddenDeath;
     public static bool TeamMode => Active && Options.SuddenTeam.GetBool();
@@ -208,7 +208,7 @@ public static class SuddenDeath
         {
             var index = Options.SuddenTeamRoles[team].GetValue();
             if (index < 0 || index >= TeamRoleList.Length) continue;
-            if (!RoleSet.Has(TeamRoleList[index])) continue; // パックが無いか OFF の役職は、選んであっても配らない
+            if (!RoleSet.Has(TeamRoleList[index])) continue;
             PlayerState.GetByPlayerId(id)?.SetMainRole(TeamRoleList[index]);
         }
     }

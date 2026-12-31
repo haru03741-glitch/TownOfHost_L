@@ -29,7 +29,6 @@ if (il2cpp.Methods.Any(m => m.Name == "WbStore"))
 }
 var setField = il2cpp.Methods.Single(m => m.Name == "il2cpp_gc_wbarrier_set_field");
 
-// 1)
 var stub = il2cpp.Methods.Single(m => m.Name == "FieldWriteWbarrierStub");
 stub.Body.Instructions.Clear();
 stub.Body.Variables.Clear();
@@ -41,7 +40,6 @@ il.Emit(OpCodes.Ldarg_2);
 il.Emit(OpCodes.Call, setField);
 il.Emit(OpCodes.Ret);
 
-// WbStore(IntPtr targetAddress, IntPtr value)
 var wbStore = new MethodDefinition("WbStore", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.HideBySig, mod.TypeSystem.Void);
 wbStore.Parameters.Add(new ParameterDefinition("targetAddress", ParameterAttributes.None, mod.TypeSystem.IntPtr));
 wbStore.Parameters.Add(new ParameterDefinition("value", ParameterAttributes.None, mod.TypeSystem.IntPtr));
@@ -66,7 +64,6 @@ int ReplaceStores(string typeName, string methodName)
     return stores.Count;
 }
 
-// 2) 3)
 int refArray = ReplaceStores("Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray`1", "StoreValue");
 int stringArray = ReplaceStores("Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStringArray", "set_Item");
 

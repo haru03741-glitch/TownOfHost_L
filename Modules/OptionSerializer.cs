@@ -106,7 +106,6 @@ public static class OptionSerializer
         {
             var entries = source.Split('&');
             if (entries.Length < 2) throw new FormatException("本編の設定がありません");
-            // 途中まで差し替えて失敗にならないように、両方読めることを先に確かめる
             var vanilla = ReadVanillaOptions(entries[1]) ?? throw new FormatException("本編の設定が読めません");
             PresetBackup.Auto("load");
             SettingRewind.KeepBefore();

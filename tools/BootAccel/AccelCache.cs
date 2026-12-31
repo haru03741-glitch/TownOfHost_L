@@ -8,8 +8,8 @@ namespace TownOfHostL.BootAccel
 {
     internal sealed class SigEntry
     {
-        internal bool Found;   // did the original scan return non-zero?
-        internal long Rva;     // result - module.BaseAddress (only meaningful when Found)
+        internal bool Found;
+        internal long Rva;
     }
 
     internal sealed class HashEntry
@@ -19,11 +19,6 @@ namespace TownOfHostL.BootAccel
         internal string Hash;
     }
 
-    // One in-memory model with a single writer, so the plugin-hash write cannot clobber the
-    // Class::Init data written earlier in the same boot. Mutations only mark the model dirty;
-    // the file is rewritten at a few checkpoints (see Save), never once per entry. A boot that
-    // dies before the next checkpoint simply leaves the missing entries uncached and the next
-    // boot re-derives them, which costs speed only.
     internal static class AccelCache
     {
         internal const int Version = 1;
@@ -42,7 +37,6 @@ namespace TownOfHostL.BootAccel
         private static bool _loaded;
         private static bool _dirty;
 
-        // Every mutation of the fields above is announced here; until then Save writes nothing.
         internal static void MarkDirty()
         {
             _dirty = true;
@@ -57,7 +51,7 @@ namespace TownOfHostL.BootAccel
                 if (!File.Exists(path)) return;
                 var root = Json.Obj(Json.Parse(File.ReadAllText(path, Encoding.UTF8)));
                 if (root == null) return;
-                if (Json.GetLong(root, "v", -1) != Version) return; // format change == total miss
+                if (Json.GetLong(root, "v", -1) != Version) return;
 
                 var ga = Json.Obj(root["gameAssembly"]);
                 GameAssemblySize = Json.GetLong(ga, "gameAssemblySize", 0);
@@ -93,7 +87,6 @@ namespace TownOfHostL.BootAccel
             }
             catch (Exception ex)
             {
-                // A corrupt/unreadable cache is a total miss, never a boot failure.
                 Sigs.Clear();
                 Hashes.Clear();
                 GameAssemblySize = 0;
@@ -104,8 +97,6 @@ namespace TownOfHostL.BootAccel
             }
         }
 
-        // Called once the real GameAssembly.dll identity is known. Drops signature results
-        // (and the recorded Class::Init resolution) when the native image changed.
         internal static void EnsureGameAssembly(long size, long mtimeTicks)
         {
             if (GameAssemblySize == size && GameAssemblyMtimeTicks == mtimeTicks) return;
@@ -172,8 +163,6 @@ namespace TownOfHostL.BootAccel
                     string tmp = Path + ".tmp";
                     File.WriteAllText(tmp, sb.ToString(), new UTF8Encoding(false));
                     File.Move(tmp, Path, true);
-                    // Cleared only after the file is actually in place: a failed write stays
-                    // dirty so the next checkpoint retries it.
                     _dirty = false;
                 }
             }

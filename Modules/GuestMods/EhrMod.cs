@@ -35,7 +35,7 @@ public sealed class EhrMod : GuestMod
     {
         var role = Role(name);
         var kind = Of("GetCustomRoleTypes", role).ToString();
-        var team = Enum.TryParse<CustomRoleTypes>(kind, out var same) ? same : CustomRoleTypes.Neutral; // Coven は L に無いので第三陣営
+        var team = Enum.TryParse<CustomRoleTypes>(kind, out var same) ? same : CustomRoleTypes.Neutral;
         var own = (RoleTypes)Of("GetDYRole", role);
         bool desync = own != RoleTypes.GuardianAngel && team != CustomRoleTypes.Impostor;
         var based = desync ? own : (RoleTypes)Of("GetRoleTypes", role);
@@ -46,7 +46,6 @@ public sealed class EhrMod : GuestMod
             p => new Instance(this, p, Of("GetRoleClass", role)));
     }
 
-    // 試合のたびに作り直す表 (その MOD では試合開始のパッチがしている)
     private static readonly string[] perMatch =
     {
         "PlayerStates", "AbilityUseLimit", "AllPlayerKillCooldown", "AllPlayerSpeed", "KillTimers", "SleuthMsgs", "SuperStarDead", "KilledDiseased", "KilledAntidote", "BaitAlive",
@@ -85,7 +84,6 @@ public sealed class EhrMod : GuestMod
         RoleMap.Clear();
     }
 
-    // 「誰の画面で、誰が何の役職に見えるか」の表 (その MOD では役職を配る時に作る)
     private IDictionary RoleMap => (IDictionary)T("StartGameHostPatch").GetNestedType("RpcSetRoleReplacer", Any).GetField("RoleMap", Any).GetValue(null);
     private void MapRole(byte id, object role, CustomRoles hub)
     {
@@ -110,7 +108,7 @@ public sealed class EhrMod : GuestMod
         var name = StandIn(role);
         var subs = (IList)Take(state, "SubRoles");
         subs.Clear();
-        if (name == "Madmate") { subs.Add(Role("Madmate")); name = "Crewmate"; } // この系統の Madmate は属性
+        if (name == "Madmate") { subs.Add(Role("Madmate")); name = "Crewmate"; }
         Put(state, "MainRole", Role(name));
         Put(state, "countTypes", Of("GetCountTypes", Role(name)));
         MapRole(id, Role(name), role);
@@ -120,7 +118,6 @@ public sealed class EhrMod : GuestMod
         IndexPlayers();
         Call(Static("Main", "ForceRebuildCachesPlayerControls"), null);
     }
-    // 新しい EHR は、番号からプレイヤーを引く表を別に持つ
     private void IndexPlayers() => T("Utils").GetMethod("UpdatePlayerIdCache", Any)?.Invoke(null, null);
 
     public override void Tick(float seconds)
@@ -176,7 +173,6 @@ public sealed class EhrMod : GuestMod
         public override bool Vote(PlayerControl target) => !(bool)Hook("OnVote", me, target);
         public override string Progress(bool comms)
         {
-            // 新しい EHR は、渡された StringBuilder へ書き足す形
             if (mod.Hook("GetProgressText").ReturnType != typeof(void)) return (string)Hook("GetProgressText", me.PlayerId, comms);
             var text = new System.Text.StringBuilder();
             Hook("GetProgressText", me.PlayerId, comms, text);

@@ -45,13 +45,10 @@ namespace TownOfHostL.BootAccel
         private static FieldInfo _configUnityLoggingField;
         private static MethodInfo _preloadInteropMethod;
 
-        private static int _state; // 0 = waiting for scene change, 1 = armed (waiting for frame 2), 2 = done
+        private static int _state;
         private static int _mainThreadId;
         private static Stopwatch _sinceScene;
 
-        // UnityEngine.Time.frameCount through its il2cpp internal call: no interop assembly is
-        // needed at patcher level, and one native call per runtime_invoke is cheap enough for the
-        // one or two frames this stays armed.
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate int FrameCountFn();
         private static FrameCountFn _frameCount;
@@ -88,18 +85,12 @@ namespace TownOfHostL.BootAccel
             }
         }
 
-        // Harmony prefix on IL2CPPChainloader.OnInvokeMethod. Returning true lets the stock
-        // callback run (its own name check finds nothing to do once the scene change has been
-        // consumed here, so it just forwards to the original il2cpp_runtime_invoke).
         public static bool OnInvokeMethod_Prefix(IntPtr method, IntPtr obj, IntPtr parameters, IntPtr exc, ref IntPtr __result)
         {
             if (_state == 2) return true;
 
             try
             {
-                // Thousands of invokes pass here during engine init and the armed frames; only the
-                // name Internal_ActiveSceneChanged matters, so the string is materialised only when
-                // the first byte can match.
                 IntPtr namePtr = Il2CppInterop.Runtime.IL2CPP.il2cpp_method_get_name(method);
                 bool mayBeSceneChange = namePtr != IntPtr.Zero && Marshal.ReadByte(namePtr) == (byte)'I';
                 string name = mayBeSceneChange ? Marshal.PtrToStringAnsi(namePtr) : null;
@@ -118,11 +109,8 @@ namespace TownOfHostL.BootAccel
                     return false;
                 }
 
-                // armed: wait for the second frame on the thread that raised the scene change
                 if (Environment.CurrentManagedThreadId != _mainThreadId) return true;
 
-                // Unity raises Internal_ActiveSceneChanged more than once before the first frame;
-                // the stock callback would run Execute on any of them, so forward those here.
                 if (name == "Internal_ActiveSceneChanged" && (_frameCount == null || _frameCount() < _frameAtScene + 2))
                 {
                     __result = CallOriginal(method, obj, parameters, exc);
@@ -131,8 +119,6 @@ namespace TownOfHostL.BootAccel
 
                 bool trigger = false;
 
-                // Two frames past the scene change: the frame the scene was activated in has been
-                // presented, which is the whole condition worth waiting for.
                 if (_frameCount != null && _frameCount() >= _frameAtScene + 2) trigger = true;
 
                 if (!trigger && _sinceScene.ElapsedMilliseconds > LateLoadFallbackMs) trigger = true;
@@ -147,7 +133,6 @@ namespace TownOfHostL.BootAccel
             }
             catch (Exception ex)
             {
-                // Never leave the boot without plugins: run the stock path from here on.
                 BootAccelPatcher.Warn("lateload: prefix failed, falling back to stock behaviour: " + ex.GetType().Name + ": " + ex.Message);
                 if (_state == 1)
                 {

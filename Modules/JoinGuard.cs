@@ -27,7 +27,6 @@ public static class JoinGuard
     enum PreviousMode { Off, Notify, Kick }
     static readonly string[] previousModes = { "ColoredOff", "JoinGuard.Notify", "JoinGuard.Kick" };
 
-    /// <summary>キックされた後に入り直してきた回数がこれに達したら BAN</summary>
     const int RepeatBanCount = 5;
 
     public static void SetupCustomOption()

@@ -512,7 +512,6 @@ public sealed class PrisonNetObject : PortedObject
         string bottom = new('■', count);
         string bars = new('│', count);
 
-        // 1 行ごとに色を付けると、絵の長さの上限を超えて下半分が切れる
         return $"<line-height=55%><color=#777777>{roof}\n{string.Concat(Enumerable.Repeat(bars + "\n", 10))}{bottom}</color></line-height>";
     }
 }

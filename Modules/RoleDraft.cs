@@ -259,7 +259,6 @@ public static class RoleDraft
         chosen.Remove(playerId);
     }
 
-    // 試合に使った予約は済んだ物なので、試合中に入れた次の予約まで Reset で消さない
     [Attributes.GameModuleInitializer]
     public static void ForgetOffers() => offers.Clear();
 

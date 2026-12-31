@@ -60,7 +60,6 @@ public static class SabotageSystemTypeUpdateSystemPatch
         if (allowed && TownOfHostL.Roles.AddOns.Common.MechanicalDeafness.TryReroll(player, nextSabotage, IsDisabledType)) return false;
         if (allowed)
         {
-            // ここはまだサボタージュが始まる前なので、始まってから仕掛けを動かす
             _ = new LateTask(() => { if (GameStates.IsInTask) Modules.AddonRules.Fire("sabotage", player); }, 0.1f, "AddonRules.Sabotage");
         }
         return allowed;

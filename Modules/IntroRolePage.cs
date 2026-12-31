@@ -132,7 +132,6 @@ public static class IntroRolePage
     {
         if (Enabled == null || Enabled.GetValue() == 0 || pc.AmOwner || pc.IsModClient()) return false;
         if (Flashlight.Has(pc)) return false;
-        // AirShip の初手会議は、湧く場所を選ぶ画面を閉じるためにすぐ始めるので、役職は会議のチャットで知らせる
         if (GameMap.IsAirship && Options.firstturnmeeting)
         {
             if (!Main.ShowRoleInfoAtMeeting.Contains(pc.PlayerId)) Main.ShowRoleInfoAtMeeting.Add(pc.PlayerId);
@@ -173,7 +172,6 @@ public static class IntroRolePage
         IntroSelfRole.ReleaseOne(id);
     }
 
-    // MOD を入れた人は役職画面が出ないので、出ている人が動けるようになるまで一緒に待つ
     private static void HoldMods()
     {
         foreach (var pc in Main.AllPlayerControls)
@@ -202,7 +200,6 @@ public static class IntroRolePage
         if (waitingMods.Count == 0) CustomRoleManager.LowerOthers.Remove(WaitText);
     }
 
-    // AirShip は選ぶ時間が人ごとに違うので、全員を待たずに、自分が選んでから役職画面と同じだけ止まる
     private static bool SpawnedLongAgo(PlayerControl pc, float now)
         => GameMap.IsAirship && !StillPicking(pc.PlayerId, now);
 

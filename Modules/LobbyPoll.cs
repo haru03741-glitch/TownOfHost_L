@@ -197,7 +197,6 @@ public static class LobbyPoll
                 announcedTen = true;
                 Utils.SendMessageAutoSplit(string.Format(GetString("LobbyPoll.TimeLeft"), 10), true, GetString("LobbyPoll.Title"));
             }
-            // 開始の秒読みの間は部屋の設定を差し替えない (始まれば投票は取り消し、止めれば締め切る)
             if (left <= 0f && !GameStates.IsCountDown) Finish();
         }
     }

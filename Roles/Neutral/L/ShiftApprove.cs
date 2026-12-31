@@ -9,9 +9,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Roles.Neutral;
 
-// シフトアプロウ: 有利な陣営に寝返ろう。視界に人がいるとベントのクールが上がり、いないと下がる。
-// ベントのクールの値で陣営が変わる (名前の横に C / N / M)。ターンの始めにベントのクールを決めた値に戻す。会議の時の陣営で固まる。
-// 勝利: クルーの時はクルーに、インポスターの時はインポスターに追加で勝つ。第三陣営の時は勝てない。第三陣営の時だけキルできる (設定)。
 public sealed class ShiftApprove : RoleBase, IAdditionalWinner, IKiller
 {
     public static readonly SimpleRoleInfo RoleInfo =

@@ -9,7 +9,6 @@ using RemoteSettings = TownOfHostL.Modules.Net.RemoteSettings;
 
 namespace TownOfHostL.SettingsUI;
 
-/// <summary>部屋の情報の「見る」で、設定画面をそのままの見た目 (L・hamo・K) で開く。変える事はできない</summary>
 internal static class SettingsViewer
 {
     private static GameSettingMenu menu;

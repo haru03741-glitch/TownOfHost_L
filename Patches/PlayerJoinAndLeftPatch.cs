@@ -137,7 +137,6 @@ namespace TownOfHostL
                 Logger.Exception(ex, "OnPlayerJoinedPatch");
             }
         }
-        /// <summary>入ってきた人をホストの決まり (フレンドコード無し・ブロック・BAN・禁止名・入室の守り) で確かめる</summary>
         public static void CheckJoiner(ClientData client)
         {
             if (AmongUsClient.Instance.AmHost && client.FriendCode == "" && Options.KickPlayerFriendCodeNotExist.GetBool())

@@ -85,10 +85,6 @@ public sealed class Tomorrow : PortedRole
         lastUseTime = now;
         revealPending = true;
 
-        // 要望通り「自身の残りボタン数に影響を及ぼさない」ようにするため、
-        // 会議を開く直前の残りボタン数を記録しておき、直後の処理で
-        // ExReportDeadBody内部が(target=nullの通常の緊急会議として)勝手に
-        // 1消費してしまった分を元に戻す。
         var state = PlayerState.GetByPlayerId(Player.PlayerId);
         var buttonsBefore = state?.NumberOfRemainingButtons ?? -1;
 

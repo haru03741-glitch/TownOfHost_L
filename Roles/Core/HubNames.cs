@@ -6,9 +6,6 @@ using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL;
 
-/// <summary>
-/// 本体の enum に、外から「MOD の ID:名前」で項目を足す表。身元は名前で、値は起動している間だけの札 (役職の RoleIds と同じ考え)。
-/// </summary>
 public sealed class HubNames<T> where T : struct, Enum
 {
     private readonly T[] builtIn = Enum.GetValues<T>().Distinct().ToArray();
@@ -30,7 +27,6 @@ public sealed class HubNames<T> where T : struct, Enum
 
     public T[] All { get; private set; }
 
-    /// <summary>値を添字にする配列の長さ</summary>
     public int Length => first + added.Count;
 
     public T Add(string mod, string name)
@@ -67,7 +63,6 @@ public sealed class HubNames<T> where T : struct, Enum
     }
 }
 
-/// <summary>人数で勝敗を決める時の陣営</summary>
 public static class Factions
 {
     private static readonly HubNames<CountTypes> names = new(64, i => (CountTypes)i, t => (int)t);
@@ -77,7 +72,6 @@ public static class Factions
     public static int Length => names.Length;
     public static string Key(this CountTypes type) => names.Key(type);
 
-    /// <summary>外の陣営を足す。killerSide は、生きている間はクルーが勝てない陣営か</summary>
     public static CountTypes Add(string mod, string name, bool killerSide)
     {
         var type = names.Add(mod, name);
@@ -94,7 +88,6 @@ public static class DeathReasons
 
     public static CustomDeathReason[] All => names.All;
 
-    /// <summary>外の死因を足す。画面に出る名前は、翻訳の「DeathReason.MOD の ID:名前」</summary>
     public static CustomDeathReason Add(string mod, string name) => names.Add(mod, name);
     public static string Key(this CustomDeathReason reason) => names.Key(reason);
     public static void Write(MessageWriter writer, CustomDeathReason reason) => names.Write(writer, reason);
@@ -103,6 +96,5 @@ public static class DeathReasons
 
 public static class WinnerIds
 {
-    /// <summary>勝った陣営の名前。CustomWinner に無い役職の勝ちは、役職の名前</summary>
     public static string Key(this CustomWinner winner) => Enum.GetName(winner) ?? ((CustomRoles)winner).Key();
 }

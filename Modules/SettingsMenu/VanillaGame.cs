@@ -225,7 +225,7 @@ internal sealed class VanillaMenuOpt : MenuOpt
         return _setting.GetValueString(ValueOf(index));
     }
 
-#pragma warning disable CS0618 // TryGet〜 は out 引数が il2cpp を跨ぐので、値を返す方を使う
+#pragma warning disable CS0618
     private float Read()
     {
         var o = Options;

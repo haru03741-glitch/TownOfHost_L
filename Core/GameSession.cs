@@ -19,7 +19,6 @@ public sealed class GameSession
     public bool IsFinished { get; private set; }
     public bool IsClosed { get; private set; }
 
-    /// <summary>試合が閉じた時に呼ばれる。試合をまたいで残してはいけない状態を捨てる所。</summary>
     public static event Action<GameSession> Closed;
 
     private GameSession(int id)

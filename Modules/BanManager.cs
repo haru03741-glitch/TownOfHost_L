@@ -18,7 +18,6 @@ namespace TownOfHostL
             if (!File.Exists(DENY_NAME_LIST_PATH)) File.Create(DENY_NAME_LIST_PATH).Close();
             if (!File.Exists(BAN_LIST_PATH)) File.Create(BAN_LIST_PATH).Close();
         }
-        /// <summary>ホストが BAN した人を手元の BAN リスト (TOHL_DATA/BanList.txt) に書く</summary>
         public static void AddBanPlayer(InnerNet.ClientData player, bool cheat = false)
         {
             if (!AmongUsClient.Instance.AmHost || player == null) return;
@@ -77,7 +76,6 @@ namespace TownOfHostL
                 Logger.Exception(ex, "CheckDenyNamePlayer");
             }
         }
-        /// <summary>入ってきた人が、ブラックリスト (運営が決める・Modules/Blacklist) か手元の BAN リスト (設定で止められる) に入っていれば BAN する</summary>
         public static void CheckBanPlayer(InnerNet.ClientData player)
         {
             if (!AmongUsClient.Instance.AmHost || player == null) return;
@@ -88,7 +86,6 @@ namespace TownOfHostL
             Logger.Info($"{player.PlayerName}は過去にBAN済みのためBANされました。", "BAN");
         }
         public static bool CheckBanList(InnerNet.ClientData player) => Modules.Blacklist.Contains(player) || CheckLocalBanList(player);
-        /// <summary>手元の BAN リストに入っているか (フレンドコードか PUID)</summary>
         public static bool CheckLocalBanList(InnerNet.ClientData player)
         {
             if (player == null) return false;

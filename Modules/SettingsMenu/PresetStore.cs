@@ -22,7 +22,6 @@ internal static class PresetStore
     private const string VanillaKey = "vanilla.options";
     private const string SpawnKey = "spawn.";
     private const string DescKey = "#desc=";
-    // 他の MOD から取り込んだ時の結果: 「#import=<URL の形で包んだ文>」。# の行なので古い版は読み飛ばす (ForeignImport)
     private const string ImportKey = "#import=";
     private const int MaxPins = 40;
     private const string CodePrefix = "TOHL1.";
@@ -211,14 +210,12 @@ internal static class PresetStore
         catch (Exception) { return ""; }
     }
 
-    /// <summary>他の MOD から取り込んだプリセットの、取り込んだ時の結果 (ほかのプリセットは "")</summary>
     public static string ImportNote(string name)
     {
         try { return Exists(name) ? NoteOf(File.ReadAllText(PathOf(name)), ImportKey) : ""; }
         catch (Exception) { return ""; }
     }
 
-    // ---- 他の MOD から取り込む物 (ForeignImport) ----
 
     internal static string ForeignText(string body, string note) => $"{Header}\n{ImportKey}{Uri.EscapeDataString(note)}\n{body}";
 
@@ -490,7 +487,6 @@ internal static class PresetStore
         }
     }
 
-    /// 書き込みの途中で落ちても、元のファイルが欠けないように、別の名前で書いてから置き換える
     internal static void WriteFile(string path, string text)
     {
         var temp = path + ".tmp";
@@ -512,7 +508,6 @@ internal static class PresetStore
         catch (Exception e) { return string.Format(Tr("PresetStore.CouldntSave"), e.Message); }
     }
 
-    /// 設定を丸ごと差し替える前に、バックアップと「元に戻す」の分を残す
     private static void KeepCurrent()
     {
         TownOfHostL.Modules.PresetBackup.Auto("load");

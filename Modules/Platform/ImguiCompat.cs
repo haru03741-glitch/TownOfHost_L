@@ -124,7 +124,6 @@ public static class ImguiCompat
     }
 }
 
-/// <summary>GUIStyle を組む時に、Android で削られた setter を <see cref="ImguiCompat"/> 経由で書くための続け書き</summary>
 public static class GuiStyleBuild
 {
     public static GUIStyle Rich(this GUIStyle s, bool on = true) { ImguiCompat.SetRichText(s, on); return s; }

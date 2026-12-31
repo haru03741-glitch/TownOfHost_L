@@ -38,7 +38,7 @@ public sealed class YMod : GuestMod
             kind == CustomRoleTypes.Neutral && killer && count is not ("Crew" or "None" or "OutOfGame"),
             p =>
             {
-                Map("CustomRoleManager.AllActiveRoles").Remove(p.PlayerId); // 前の役職の生成が途中で落ちていると、登録だけ残っている
+                Map("CustomRoleManager.AllActiveRoles").Remove(p.PlayerId);
                 return new Instance(this, p, ((Delegate)Take(info, "CreateInstance")).DynamicInvoke(p));
             });
     }

@@ -116,8 +116,6 @@ public sealed class Sleeper : PortedRole, IAdditionalWinner, IKiller
         SleepinessGauge += gaugePerSecond * UnityEngine.Time.fixedDeltaTime;
         if (SleepinessGauge > 100f) SleepinessGauge = 100f;
 
-        // ネイティブのクールダウンゲージ表示(ApplyGameOptions経由)と、永眠判定に使う
-        // 内部値とのズレを防ぐため、毎フレームDirty化してApplyGameOptionsを反映させる。
         Player.MarkDirtySettings();
 
         gaugeUpdateTimer += UnityEngine.Time.fixedDeltaTime;
@@ -143,7 +141,6 @@ public sealed class Sleeper : PortedRole, IAdditionalWinner, IKiller
         Player.RpcResetAbilityCooldown(sync: true);
         Logger.Info($"{Player.GetNameWithRole().RemoveHtmlTags()} が眠った (睡魔ゲージ: {SleepinessGauge:F0}%)", "Sleeper");
 
-        // falseを返すとベントから追い出されアニメーションも見せない = 「アニメーションを再生しない」設定に対応
         return PlayVentAnimation;
     }
 

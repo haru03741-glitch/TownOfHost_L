@@ -5,7 +5,6 @@ using TownOfHostL.Roles.Core.Interfaces;
 
 namespace TownOfHostL.Modules.GuestMods;
 
-/// MOD の役職 1 人分。L が配る合図を、その MOD の形で渡して答えを返す
 public abstract class GuestInstance
 {
     public virtual void Add() { }
@@ -16,7 +15,6 @@ public abstract class GuestInstance
     public virtual bool CanVent => false;
     public virtual bool CanSabotage => false;
     public virtual float KillCooldown => Options.DefaultKillCooldown;
-    /// true = 殺してよい。false = 殺さない (自分で殺した時も false)
     public virtual bool CheckKill(MurderInfo info) => true;
     public virtual void Killed(MurderInfo info) { }
     public virtual bool Attacked(MurderInfo info) => true;
@@ -102,7 +100,6 @@ public class GuestRole : RoleBase, IUsePetButton
     public override string GetLowerText(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false, bool isForHud = false) => Ask(() => Inner.Lower(seer, seen ?? seer, isForMeeting, isForHud), "", "Lower");
     public override string GetSuffix(PlayerControl seer, PlayerControl seen = null, bool isForMeeting = false) => Ask(() => Inner.Suffix(seer, seen ?? seer, isForMeeting), "", "Suffix");
 
-    // キルを持つ役職の答え。IKiller を名乗るかは役職の種類で決まるので、下の 2 つの型が使う
     protected bool AskCanKill() => Ask(() => Inner.CanUseKillButton, false, "CanKill");
     protected float AskCooldown() => Ask(() => Inner.KillCooldown, Options.DefaultKillCooldown, "KillCooldown");
     protected bool AskVent() => Ask(() => Inner.CanVent, false, "CanVent");
@@ -111,7 +108,6 @@ public class GuestRole : RoleBase, IUsePetButton
     {
         var target = info.AttemptTarget;
         bool ok = Ask(() => Inner.CheckKill(info), true, "CheckKill");
-        // MOD が自分で殺した後に L がもう 1 度殺さない
         if (!ok || !target.IsAlive()) info.DoKill = false;
         GuestHub.Said($"{name}: キルの確認 {info.AttemptKiller.PlayerId} -> {target.PlayerId} = {info.DoKill && info.CanKill}");
     }

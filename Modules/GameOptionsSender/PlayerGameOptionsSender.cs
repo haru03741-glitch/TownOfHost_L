@@ -243,7 +243,6 @@ namespace TownOfHostL.Modules
             GavelAbility.ApplyGameOptions(player);
             var noisemaker = Main.AllPlayerControls.FirstOrDefault(pc =>
                 pc.GetCustomRole().GetRoleTypes() == RoleTypes.Noisemaker);
-            // ほかの人の役職の不具合で、この人の設定まで送れなくならないようにする
             try { noisemaker?.GetRoleClass()?.ApplyGameOptions(opt); }
             catch (System.Exception ex) { Logger.Exception(ex, "NoisemakerOptions"); }
             foreach (var subRole in player.GetCustomSubRoles())

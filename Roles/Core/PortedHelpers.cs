@@ -108,7 +108,6 @@ public static class PortedHelpers
 
     private const int DressPerPacket = 5;
 
-    /// 見る人の画面でだけ、色を変えて着せ替えを外す。1 人分ずつ送ると人数の 5 倍の本数になるので、数人分ずつまとめる
     public static void ShowPlainTo(PlayerControl seer, List<(PlayerControl player, byte color)> looks)
     {
         looks.RemoveAll(l => !CanDressFor(l.player, seer));

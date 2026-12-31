@@ -65,7 +65,6 @@ public sealed class MadPsycho : PortedRole
     {
         CustomDeathReason.Kill, CustomDeathReason.Counter
     };
-    /// サイドキックなど、キルボタンで役職を変える能力も無効化して返り討ちにする
     public override bool OnCheckPressAsTarget(MurderInfo info)
     {
         if (info.AttemptKiller.GetRoleClass() is not IRoleChangePress { PressChangesRole: true } || !CanPsycho()) return true;
@@ -100,7 +99,6 @@ public sealed class MadPsycho : PortedRole
                 Utils.SendMessage(send, spl.PlayerId, GetString("RMSKillTitle"));
             }
         }
-        // キルボタンの無い役職なので、キルボタンのキル (OnCheckMurder) では必ず取り消される
         var reason = deathReasons[OptionDeathReason.GetValue()];
         if (MeetingHud.Instance) GuessCommand.Kill(Player, killer, reason);
         else Kill.Attempt(Player, killer, deathReason: reason, killPower: 10);

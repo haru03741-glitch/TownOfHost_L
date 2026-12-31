@@ -78,7 +78,6 @@ namespace TownOfHostL
             if (!AmongUsClient.Instance.AmHost) return true;
             var client = __instance.GetClient();
             if (client == null) return false;
-            // 自動 BAN はこの部屋の BAN と、次の部屋でも効く手元の BAN リストの両方
             bool autoBan = Options.CheaterAutoBan.GetBool();
             if (autoBan) BanManager.AddBanPlayer(client, true);
             AmongUsClient.Instance.KickPlayer(client.Id, autoBan);

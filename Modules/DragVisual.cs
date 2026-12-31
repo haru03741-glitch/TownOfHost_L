@@ -71,7 +71,6 @@ public static class DragVisual
             cos.transform.localRotation = Quaternion.Euler(0f, 0f, (p.side >= 0f ? 70f : -70f) + wobble);
         }
 
-        // つかまるのが終わった人を元に戻す
         ended.Clear();
         foreach (var id in pulls.Keys) if (!nowDragged.ContainsKey(id)) ended.Add(id);
         foreach (var id in ended)

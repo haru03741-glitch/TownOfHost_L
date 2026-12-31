@@ -65,7 +65,6 @@ public static class AddonRules
 
     private const int WaitPerMeeting = 2000;
 
-    /// 追放と会議中の死亡は、必ず動けない時に起きる。人や部屋を動かす操作は、会議が明けてから動かす
     private static void WaitField(int id, int left, Action action) => _ = new LateTask(() =>
     {
         if (id != game || !GameStates.IsInGame || GameStates.IsEnded || left <= 0) return;
@@ -200,7 +199,6 @@ public static class AddonRules
         }
     }
 
-    // 仕掛けがいくつ重なっても、同じ人へは 1 秒に 1 回までにまとめる (最後の秒数を使う)
     private static void KillCooldown(byte pid, float seconds)
     {
         bool waiting = kcdNext.ContainsKey(pid);

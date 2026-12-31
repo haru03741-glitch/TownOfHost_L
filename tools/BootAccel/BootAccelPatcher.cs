@@ -87,15 +87,12 @@ namespace TownOfHostL.BootAccel
                 if (cacheDir != null)
                 {
                     AccelCache.Load(Path.Combine(cacheDir, CacheFileName));
-                    // One line per boot so a miss can be told apart from an unreadable cache.
                     AccelLog.LogInfo("cache: sigs=" + AccelCache.Sigs.Count + " hashes=" + AccelCache.Hashes.Count
                         + " gameAssembly=" + AccelCache.GameAssemblySize + "/" + AccelCache.GameAssemblyMtimeTicks);
                 }
 
                 if (!InstallAll(new Harmony(PatcherGuid)))
                 {
-                    // Nothing got patched, so no accelerated call will ever arrive to hook the
-                    // chainloader. Report here so the boot still produces exactly one summary.
                     EmitSummary();
                 }
             }
@@ -114,7 +111,6 @@ namespace TownOfHostL.BootAccel
             catch { }
         }
 
-        // Returns true when at least one target was patched.
         private static bool _lateLoadDisabled;
 
         private static bool InstallAll(Harmony harmony)
@@ -143,8 +139,6 @@ namespace TownOfHostL.BootAccel
         {
             try
             {
-                // Another mod's loader patcher may already sit on this method. Two late loaders on
-                // OnInvokeMethod run Execute inside each other, so the one installed first keeps it.
                 Patches existing = Harmony.GetPatchInfo(target);
                 if (existing != null && existing.Owners.Count > 0)
                 {
@@ -159,18 +153,12 @@ namespace TownOfHostL.BootAccel
             }
             catch (Exception ex)
             {
-                // A failed patch means that operation stays at full cost; it must never stop the boot.
                 Warn("patch failed for " + (target != null ? target.Name : "<null>") + ": " + ex.GetType().Name + ": " + ex.Message);
                 return false;
             }
         }
 
-        // ---- summary ----
 
-        // The one line per boot is emitted from the chainloader's Finished event: the plugin
-        // hashes run long after the signature scan, so any earlier point would report half the
-        // boot. Instance does not exist yet when this patcher initialises, hence the lazy
-        // subscribe from the first accelerated call.
         internal static void EnsureSummaryScheduled()
         {
             if (Interlocked.CompareExchange(ref _subscribed, 1, 0) != 0) return;
@@ -179,7 +167,6 @@ namespace TownOfHostL.BootAccel
                 IL2CPPChainloader chainloader = IL2CPPChainloader.Instance;
                 if (chainloader == null)
                 {
-                    // Too early; a later call retries.
                     Interlocked.Exchange(ref _subscribed, 0);
                     return;
                 }
@@ -188,7 +175,6 @@ namespace TownOfHostL.BootAccel
             }
             catch (Exception ex)
             {
-                // Left marked as subscribed so a permanently broken hook warns once, not per call.
                 Warn("summary hook failed: " + ex.GetType().Name + ": " + ex.Message);
             }
         }
@@ -198,8 +184,6 @@ namespace TownOfHostL.BootAccel
             if (Interlocked.Exchange(ref _summaryEmitted, 1) != 0) return;
             try
             {
-                // took = wall time spent inside the accelerated methods, cached and uncached
-                // alike, so a miss boot and a hit boot are directly comparable.
                 double ms = Interlocked.Read(ref _accelTicks) * 1000.0 / Stopwatch.Frequency;
                 AccelLog.LogInfo(string.Format(CultureInfo.InvariantCulture,
                     "classinit={0} hash={1}/{2} took={3}ms",

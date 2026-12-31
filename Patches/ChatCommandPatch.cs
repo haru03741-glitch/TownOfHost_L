@@ -364,7 +364,6 @@ namespace TownOfHostL
 
         private static string RealName(PlayerControl pc) => pc?.GetPlainName();
 
-        /// /kick 相手・/ban 相手: 相手は ID の数字か名前 (/ban は名前の完全一致だけ)。BAN は本編の BAN と同じく BanList に残る (ClientPatch の KickPlayer の前置き)。
         internal static void KickCommand(string[] args, bool ban, PlayerControl by = null)
         {
             void Reply(string text)
@@ -444,7 +443,7 @@ namespace TownOfHostL
         {
             if (roleCommands == null)
             {
-#pragma warning disable IDE0028  // Dictionary初期化の簡素化をしない
+#pragma warning disable IDE0028
                 roleCommands = new Dictionary<CustomRoles, string>();
 
                 roleCommands.Add(CustomRoles.GM, "ゲームマスター");

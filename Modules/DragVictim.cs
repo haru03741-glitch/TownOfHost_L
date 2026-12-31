@@ -6,8 +6,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// 人を連れ回す役職の共通の部品。ワープの間隔を空ける物と、連れている人を足元に倒すキル
-/// ワープの送信には部屋全体の上限がある (<see cref="Net.SnapToBudget"/>)。毎フレーム近く送ると数秒で使い切り、ほかの役職のワープまで止まる
 public sealed class DragPacer
 {
     public const float Interval = 0.25f;
@@ -25,7 +23,6 @@ public sealed class DragPacer
     private const float BlockedInterval = 1f;
     private readonly Dictionary<byte, (Vector2 to, Vector2 from, float at)> sent = new();
 
-    /// 離れた人を position へ送る時か。壁に当たるなどで送っても動かない人へは、間隔を大きく空ける
     public bool ShouldPull(PlayerControl victim, Vector2 position, int shared = 1)
     {
         Vector2 now = victim.transform.position;
@@ -43,7 +40,6 @@ public sealed class DragPacer
 
 public static class DragVictim
 {
-    /// 連れている人を、連れている側の足元で倒す。今は送れない時は false (次のフレームでもう一度呼ぶ)
     public static bool TryKill(PlayerControl carrier, PlayerControl victim)
     {
         // ホストの追放の演出の終わりから暗転対策の戻しまでは死を送らない (先に届くと、MOD なしのクライアントが暗転しうる)
@@ -54,7 +50,6 @@ public static class DragVictim
             victim.Data.IsDead = true;
             victim.Data.MarkDirty();
         }
-        // 先に死を伝えてあるので、待つ間に連れている側の役職が変わっても最後まで倒す
         _ = new LateTask(() => Finish(carrier, victim), 0.3f, "DragVictim.Kill");
         return true;
     }

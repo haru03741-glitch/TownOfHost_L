@@ -275,7 +275,6 @@ public static class Addons
     }
 
     public static string LobbyText() => Clean(string.Join("\n", Active.SelectMany(a => a.Parts).Where(p => p.Kind == "say").Select(p => Clean(p.Value, 400)).Where(s => s.Length > 0)), LobbyTextMax);
-    /// 入室のたびに送るので、部品が多くてもチャットの分割が増えすぎない長さで切る
     private const int LobbyTextMax = 1000;
 
     public static string ApplySettings(Addon a)

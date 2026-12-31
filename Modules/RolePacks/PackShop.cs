@@ -96,7 +96,6 @@ public static class PackShop
                 catch (Exception e) { Logger.Warn($"役職パックの一覧を読めません: {e.Message}", Tag); }
         }
         if (AmongUsClient.Instance && AmongUsClient.Instance.AmHost && GameStates.IsLobby) Refresh();
-        // 受け取っている間に試合が始まったら、試合が終わってから足す
         if (install is { IsCompleted: true } && !GameStates.IsInGame) FinishInstall();
         PackNeeds.Tick();
         if (UnityEngine.Time.realtimeSinceStartup >= nextCatchUp && Options.IsLoaded && !Busy && !GameStates.IsInGame)
@@ -149,8 +148,7 @@ public static class PackShop
                 if (item.Id.Length is 0 or > 24 || item.Sha.Length != 64 || !item.Id.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '_'))) continue;
                 if (e.TryGetProperty("slots", out var slots) && slots.ValueKind == JsonValueKind.Object)
                     foreach (var p in slots.EnumerateObject()) item.Slots[p.Name] = p.Value.GetInt32();
-                if (Packs.Bundled && !IsOfficial(item.Id)) continue; // 読めない物を勧めない
-                // 署名の無い物は一覧に無いのと同じ扱いにする (受け取らない・手元にあっても読まない)
+                if (Packs.Bundled && !IsOfficial(item.Id)) continue;
                 if (!PackSign.Verify(item.Id, Str(e, "v"), item.Sha, item.Slots, Str(e, "sig"))) { Logger.Warn($"{item.Id}: 管理者の署名が無いか合わないので使いません", Tag); continue; }
                 next.Add(item);
             }

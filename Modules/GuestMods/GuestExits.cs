@@ -8,7 +8,6 @@ using InnerNet;
 
 namespace TownOfHostL.Modules.GuestMods;
 
-/// 差し替えた命令の行き先。数えるだけで、ゲームへは何も出さない。
 public static class GuestExits
 {
     public static readonly SortedDictionary<string, int> Calls = new();
@@ -24,13 +23,11 @@ public static class GuestExits
     public static List<MethodInfo> PatchClass(PatchClassProcessor self) { Hit("PatchClass"); return new(); }
     public static void RegisterType<T>() where T : class
     {
-        // 名前の空間が MOD ごとに違うので、本物を登録しても重ならない。設定の部品が使う
         Hit("RegisterType (本物) " + typeof(T).Name);
         Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<T>();
     }
     public static T AddComponent<T>(BasePlugin self) where T : Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase 
     {
-        // 画面や毎フレームの処理を持つ部品は足さない。コルーチンを回すだけの部品は、中の処理が待ちに使うので本物を足す
         bool real = typeof(T).Name == "Coroutines";
         Hit((real ? "AddComponent (本物) " : "AddComponent ") + typeof(T).Name);
         return real ? self.AddComponent<T>() : null;

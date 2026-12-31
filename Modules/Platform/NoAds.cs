@@ -42,8 +42,6 @@ internal static class NoAds
         }
     }
 
-    // 「読み込んだが表示できない」(日次上限など) の時、本編は rewardedAd を null にした直後にもう一度参照して例外になり、
-    // 広告の画面が応答待ちのまま固まる。表示できる時だけ本編に任せ、それ以外は失敗として知らせて本編を飛ばす。
     [HarmonyPatch(typeof(AdsManager), nameof(AdsManager.RewardedOnAdLoadedEvent))]
     private static class LoadedPatch
     {

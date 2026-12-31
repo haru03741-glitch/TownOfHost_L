@@ -275,7 +275,6 @@ namespace TownOfHostL
 
         public static bool HasString(string str) => tables is { } t && (t.Keys.Contains(str) || literals.ContainsKey(str) || Guest(str) != null);
 
-        // 横に読み込んだ他の MOD の役職 (「MOD の ID:名前」) は、その MOD の訳で答える
         private static string Guest(string str)
 #if ANDROID
             => null;

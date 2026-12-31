@@ -158,7 +158,6 @@ public static class Physics2DCompat
     static readonly Collider2D[] one = new Collider2D[1];
 #endif
 
-    /// <summary>円の中に当たり判定が 1 つでもあるか (トリガーも数える)。Android の本編には OverlapCircle の 1 個だけ返す物が無い</summary>
     public static bool AnyInCircle(Vector2 point, float radius, int mask)
     {
 #if ANDROID

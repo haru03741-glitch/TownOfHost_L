@@ -9,8 +9,6 @@ namespace TownOfHostL.Modules;
 
 public static class GameManagerWindow
 {
-    // Despawn から Spawn までの間 (客の手元で同じフレームに重ならないように)。
-    // 客が一瞬固まる (役職の作り直し・原子炉の点滅) と 0.5 秒では重なり、通常の GameManager が戻らないことがあった
     private const float SpawnGap = 0.8f;
     private const float SendDelay = 0.2f;
     private const float Hold = 0.8f;

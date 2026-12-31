@@ -270,10 +270,6 @@ internal sealed class ScrollView : Widget
         }
     }
 
-    /// <summary>
-    /// 指を離した後の動きを最後に止める。本編の Scroller は速さを 1 秒に 10 ずつ削るが、残りが 1 フレーム分より小さいと削らないので、
-    /// 遅い動きのまま流れ続ける (フレーム数の少ないスマホほど速く流れる)
-    /// </summary>
     private static void StopCreep(Scroller s)
     {
         if (s.active) return;

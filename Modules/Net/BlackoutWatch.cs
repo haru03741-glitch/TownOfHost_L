@@ -70,7 +70,6 @@ public static class BlackoutWatch
             if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId) && !unsure.Contains(pc.PlayerId)) continue;
             waiting[pc.PlayerId] = new Seat { At = now + (before == null ? FirstQuiet : Quiet), MoveFrom = now + SeatSeconds };
         }
-        // AirShip は湧く場所を選ぶ時間が人ごとに違うので、まとめて止まっているかは見ない
         crowd = before == null && !GameMap.IsAirship ? waiting.Count : 0;
         crowdAt = now + CrowdAfter;
         foreach (var id in brokenIntro) Hurry(id);
@@ -103,8 +102,6 @@ public static class BlackoutWatch
     public static bool MakeBlack;
 #endif
 
-    // イントロの途中と、本編のキルの待ち時間 (10 秒) が残っているはずの間は、普通の画面ならキルを押せない。
-    // 押せた人はイントロが途中で落ちて、黒い画面のまま操作だけできているとみる (2026-12-28 のサドンデスの記録)
     private static bool KilledTooEarly(PlayerControl pc)
     {
         if (!pc || before != null || IsSafe(pc) || brokenIntro.Contains(pc.PlayerId)) return false;
@@ -129,7 +126,6 @@ public static class BlackoutWatch
             if (introEndAt >= 0f) Hurry(pc.PlayerId);
             return;
         }
-        // 黒い画面のままでもチャットは打てるので、生きている人のチャットは動いている印にしない
         if ((RpcCalls)callId is RpcCalls.SendChat or RpcCalls.SendQuickChat)
         {
             if (!pc) return;
@@ -191,7 +187,6 @@ public static class BlackoutWatch
         }
     }
 
-    // 普通の試合は、イントロの後 7～11 秒で全員が歩き出す。ほとんどの人が止まったままなら、1 人ずつの長い待ちを飛ばして助ける
     private static void CheckCrowd(float now)
     {
         if (crowd == 0) return;

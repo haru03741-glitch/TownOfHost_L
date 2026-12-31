@@ -109,7 +109,6 @@ public sealed class Connector : PortedRole, IAdditionalWinner
         }
     }
 
-    // 相方が(通殺/RPC経由で)死亡したときの後追い死。コネクター本人が殺された場合も相方を道連れにする。
     private static void OnMurderPlayerOthers(MurderInfo info)
     {
         if (!AmongUsClient.Instance.AmHost) return;

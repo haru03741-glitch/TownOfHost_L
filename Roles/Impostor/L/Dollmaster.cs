@@ -331,7 +331,6 @@ public sealed class Dollmaster : RoleBase, IImpostor
             TempGhost.End(Player);
         }
         else if (!send && !MeetingHud.Instance && !MeetingStates.MeetingCalled) TempGhost.Forget(Player);
-        // 押し直しのための短い待ち時間を元に戻し、ここから待ち時間を数える
         if (send && CanAct && Player != null && Player.IsAlive())
             Player.RpcResetAbilityCooldown(sync: true);
         Logger.Info($"{(Player != null ? Player.GetNameWithRole() : "?")} → {(target != null ? target.GetNameWithRole() : puppetId.ToString())}: 操るのをやめた", nameof(Dollmaster));

@@ -270,8 +270,6 @@ public static class PlayerControlCheckShapeshiftPatch
             && (__instance.CurrentOutfitType == PlayerOutfitType.Shapeshifted || (Main.CheckShapeshift.TryGetValue(__instance.PlayerId, out var shifted) && shifted)))
             AbilityCooldownClock.OnRevertShapeshift(__instance);
 
-        // 無効な変身を弾く．これより前に役職等の処理をしてはいけない
-        // CNO (客の手元の一覧に残る偽のプレイヤー) は Data がホストの物なので、ここで先に弾く
         if (Core.CustomNetObject.Is(target) || !CheckInvalidShapeshifting(__instance, target, shouldAnimate))
         {
             __instance.RpcRejectShapeshift();

@@ -41,7 +41,6 @@ internal static class Tooltip
         _go.transform.localPosition = new Vector3(x, y, p.z - 1f);
     }
 
-    // 先に控えを空にしてから片付ける (札の Clear が HideUnder 経由でここへ戻っても何もしないように)
     public static void Hide()
     {
         var screen = _screen;

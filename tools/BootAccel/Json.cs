@@ -6,12 +6,8 @@ using System.Text;
 
 namespace TownOfHostL.BootAccel
 {
-    // Minimal hand-rolled JSON. Deliberately not System.Text.Json: first use of STJ costs
-    // tens of ms of JIT at boot, which is the very thing this patcher exists to avoid.
-    // Numbers are kept as raw token strings so 18-digit tick values survive (double would not).
     internal static class Json
     {
-        // ---- writing ----
 
         internal static void Str(StringBuilder sb, string s)
         {
@@ -53,8 +49,6 @@ namespace TownOfHostL.BootAccel
             Str(sb, name); sb.Append(':').Append(value ? "true" : "false");
         }
 
-        // ---- reading ----
-        // Returns Dictionary<string,object> | List<object> | string | NumberToken | bool | null.
 
         internal sealed class NumberToken
         {
@@ -95,7 +89,7 @@ namespace TownOfHostL.BootAccel
         private static Dictionary<string, object> ParseObject(string s, ref int i)
         {
             var d = new Dictionary<string, object>(StringComparer.Ordinal);
-            i++; // {
+            i++;
             Ws(s, ref i);
             if (i < s.Length && s[i] == '}') { i++; return d; }
             while (true)
@@ -117,7 +111,7 @@ namespace TownOfHostL.BootAccel
         private static List<object> ParseArray(string s, ref int i)
         {
             var l = new List<object>();
-            i++; // [
+            i++;
             Ws(s, ref i);
             if (i < s.Length && s[i] == ']') { i++; return l; }
             while (true)
@@ -164,7 +158,6 @@ namespace TownOfHostL.BootAccel
             throw new FormatException("eof in string");
         }
 
-        // ---- typed helpers ----
 
         internal static Dictionary<string, object> Obj(object o) { return o as Dictionary<string, object>; }
         internal static List<object> Arr(object o) { return o as List<object>; }

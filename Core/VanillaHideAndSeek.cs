@@ -25,8 +25,6 @@ public static class VanillaHideAndSeek
     private static float normalSince = -1f;
     private const float ResumeSettle = 1f;
 
-    // 古い GameManager の破棄が客の側で済んでから新しい物を出す
-    // (客が一瞬固まると 0.5 秒では Despawn と Spawn が同じフレームに届き、新しい GameManager が Awake で自分を消す)
     private const float SpawnDelay = 0.8f;
 
     public static bool IsSuspended => state == State.Suspended;
@@ -278,7 +276,6 @@ public static class VanillaHideAndSeek
         }
         catch (Exception ex) { Logger.Warn($"版の記録を確かめられませんでした: {ex.Message}", "VanillaHideAndSeek"); }
         clientIdsAtSuspend.Clear();
-        // 休んでいる間に入ってきた人は、参加の時の確認 (BAN・名前) を通っていない
         foreach (var client in AmongUsClient.Instance.allClients)
         {
             if (client == null || client.Id == AmongUsClient.Instance.ClientId) continue;

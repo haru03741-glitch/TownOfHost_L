@@ -105,7 +105,6 @@ namespace TownOfHostL.Roles.Impostor
             ResetCooldown = true;
             if (TargetId == byte.MaxValue || Limit <= 0) return;
 
-            // サボタージュの間は会議が開かないので、回数を減らさない
             if (ReportDeadBodyPatch.SabotageBlocksMeeting)
             {
                 ResetCooldown = false;

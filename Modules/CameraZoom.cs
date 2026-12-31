@@ -101,7 +101,6 @@ public static class CameraZoom
         return true;
     }
 
-    // 引いた時に影の板も広げる。広げないと、板の外の暗い所にいる人が見えてしまう
     private static void FitShadow(float scale)
     {
         var quad = HudManager.Instance.ShadowQuad;

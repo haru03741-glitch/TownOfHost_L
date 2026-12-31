@@ -19,7 +19,6 @@ public static class PetAbility
     [Attributes.GameModuleInitializer]
     public static void Init() => lastPressAt.Clear();
 
-    /// 連打よけ。ペットと能力ボタンで同じ能力が 2 回動かないように、どちらもここを通す
     internal static bool TakePress(PlayerControl pc, float interval)
     {
         float now = Time.realtimeSinceStartup;

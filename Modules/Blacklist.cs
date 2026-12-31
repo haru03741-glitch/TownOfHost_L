@@ -13,7 +13,6 @@ using static TownOfHostL.Translator;
 
 namespace TownOfHostL.Modules;
 
-/// ・ホスト: 一覧に入っている人が部屋に入ったら、その場で BAN する (設定で止められない)
 public static class Blacklist
 {
     private const string Tag = "Blacklist";
@@ -142,7 +141,6 @@ public static class Blacklist
         }
     }
 
-    /// <summary>部屋にいる人のうち、一覧に入っている人を BAN する (一覧が新しくなった時)</summary>
     static void KickListedPlayers()
     {
         foreach (var client in AmongUsClient.Instance.allClients)

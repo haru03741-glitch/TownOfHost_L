@@ -22,7 +22,6 @@ public static class LobbyShapeshift
     private const int TargetNearest = 0, TargetRandom = 1;
 
     private static readonly Dictionary<byte, (byte target, float at)> shifted = new();
-    // 演出だけを流している途中の人。値は元の姿を送る時刻 (演出をまだ送っていない間は無限大)
     private static readonly Dictionary<byte, float> restoreAt = new();
     private static readonly Dictionary<byte, float> lastPressAt = new();
     private static readonly List<(byte pc, byte target, bool animate, bool shift)> queue = new();
@@ -167,8 +166,6 @@ public static class LobbyShapeshift
         }
     }
 
-    // 自分の姿への Shapeshift を演出つきで送ると、本人の画面では本編が能力のボタンを作り直そうとして例外になり
-    // (ロビーの役職には能力が無い)、縮めた体の大きさが戻らない。演出は今の変身先のまま流し、元の姿は演出なしで送る
     private static void Revert(PlayerControl pc, bool animate)
     {
         if (pc == null) return;
@@ -245,7 +242,6 @@ public static class LobbyShapeshift
             var target = Utils.GetPlayerById(q.target);
             if (pc == null || target == null || pc.Data == null || pc.Data.Disconnected || pc.GetClientId() < 0 || target.GetClientId() < 0)
             {
-                // 演出を流せなくても、元の姿へは戻す
                 if (q.shift && q.animate && restoreAt.ContainsKey(q.pc)) restoreAt[q.pc] = now;
                 continue;
             }

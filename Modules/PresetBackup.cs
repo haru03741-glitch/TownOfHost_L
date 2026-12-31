@@ -108,7 +108,6 @@ public static class PresetBackup
 
     static void Trim(string protect)
     {
-        // プリセットを何度も切り替えると切り替え前の分だけで一杯になるので、消す前・上書きする前・自分で作った分とは別に数える
         var files = List().Where(f => !IsStarred(f)).ToLookup(IsPrecious);
         foreach (var old in files[true].Skip(Keep).Concat(files[false].Skip(Keep)))
             if (old != protect)

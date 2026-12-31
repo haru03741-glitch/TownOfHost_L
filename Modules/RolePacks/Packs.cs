@@ -41,7 +41,6 @@ public static class Packs
     };
     private static readonly string[] OfficialFiles = { Basic, L, Pko, HM, Zero, UI, UIHM, UIK, Anim };
 
-    /// <summary>公式のパックを本体の DLL にまとめてあるか (Android 版)。パックを後から足したり消したりはできない</summary>
 #if ALLINONE
     public static bool Bundled => true;
 #else
@@ -348,7 +347,6 @@ public static class Packs
             try { type.GetField("RoleInfo", BindingFlags.Public | BindingFlags.Static)?.GetValue(null); }
             catch (Exception e)
             {
-                // 静的な初期化で出た例外は、リフレクション越しだと二重に包まれて届く
                 var why = e;
                 while (why is TargetInvocationException or TypeInitializationException && why.InnerException != null) why = why.InnerException;
                 Logger.Error($"{type.Name} を登録できません: {why.Message}", Tag);

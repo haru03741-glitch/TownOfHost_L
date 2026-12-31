@@ -68,8 +68,6 @@ namespace TownOfHostL.BootAccel
             return null;
         }
 
-        // 32bit プロセスでは IntPtr.ToInt64() が符号拡張するため、2GB 超のアドレスが負値になる。
-        // RVA は差分計算なので、引く前に必ず符号なしの線形アドレスへ正規化する。
         private static long Linear(IntPtr p)
         {
             return IntPtr.Size == 4 ? (long)(uint)unchecked((int)p.ToInt64()) : p.ToInt64();
@@ -90,8 +88,6 @@ namespace TownOfHostL.BootAccel
             return true;
         }
 
-        // Stable, ASCII-safe key for a SignatureDefinition. pattern/mask carry embedded NULs and
-        // non-ASCII, so both are hex-encoded; fields are read reflectively to survive field churn.
         private static string SigKey(object sigDef)
         {
             if (sigDef == null) return null;
@@ -218,9 +214,6 @@ namespace TownOfHostL.BootAccel
                     }
                 }
 
-                // The resolution is identical on every boot of the same image, so recording it
-                // counts as a change only when it actually differs; an accelerated boot must not
-                // rewrite the file just to restate what it read from it.
                 if (AccelCache.ResolvedKind != kind || AccelCache.ClassInitRva != rva)
                 {
                     AccelCache.ResolvedKind = kind;
@@ -228,9 +221,6 @@ namespace TownOfHostL.BootAccel
                     AccelCache.MarkDirty();
                 }
 
-                // Both signature scans are behind us here, and they are the most expensive thing
-                // this patcher elides, so whatever they produced is committed to disk at this
-                // point rather than riding on the rest of the boot.
                 AccelCache.Save();
             }
             catch (Exception ex)

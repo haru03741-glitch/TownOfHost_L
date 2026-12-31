@@ -44,7 +44,6 @@ static class DevBridge
     private static PassiveButton[] Buttons()
         => UnityEngine.Object.FindObjectsOfType<PassiveButton>().Where(b => b && b.isActiveAndEnabled).ToArray();
 
-    /// <summary>ダミーを、走る絵にしてから目的地まで動かす (動画の撮影用。ホストの画面だけ)</summary>
     private static System.Collections.IEnumerator Walk(PlayerControl pc, Vector2 to, float secs)
     {
         if (!pc) yield break;
@@ -68,7 +67,6 @@ static class DevBridge
         return s;
     }
 
-    // unpeer の間、TOHL の客を本編の客として扱い続ける (客は版を送り直すので、毎フレーム外す)
     private static bool stickyUnpeer;
     private static void Unpeer()
     {
@@ -124,19 +122,15 @@ static class DevBridge
                 if (GameStartManager.InstanceExists) GameStartManager.Instance.BeginGame();
                 sb.AppendLine("START");
                 break;
-            // cnoready : フリープレイ (イントロが無い) でも CNO を出せるよう、イントロが 60 秒前に明けたことにする
             case "cnoready":
                 typeof(TownOfHostL.Core.CustomNetObject).GetField("introEndedAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
                     .SetValue(null, (float?)(Time.realtimeSinceStartup - 60f));
                 sb.AppendLine("CNO READY");
                 break;
-            // forcerole 役職 : 試合中 (フリープレイでなくても) 自分の役職を替える。試し用
-            // aftermeet : 自分の役職の会議明けの処理だけを呼ぶ (試し用)
             case "aftermeet":
                 PlayerControl.LocalPlayer.GetRoleClass()?.AfterMeetingTasks();
                 sb.AppendLine("AFTERMEET");
                 break;
-            // setrole ID 役職 : 指定した人 (ダミーも) の役職を変える (試し用)
             case "setrole":
                 {
                     var sp = a[1].Trim().Split(' ');
@@ -168,14 +162,12 @@ static class DevBridge
                     sb.AppendLine($"FORCEROLE {pc.GetCustomRole().Key()} type={pc.Data.RoleType}");
                     break;
                 }
-            // cd 秒 : 役職のボタン (ファントムなど) の待ちを変える
             case "cd":
                 PlayerControl.LocalPlayer.RpcResetAbilityCooldown();
                 PlayerControl.LocalPlayer.Data.Role.SetCooldown();
                 HudManager.Instance.AbilityButton.SetCoolDown(0f, 1f);
                 sb.AppendLine("CD");
                 break;
-            // cnoart [番号] [dx dy] : TOHL_DATA/art番号.txt の絵を、本物の CNO で自分から (dx, dy) の所に出す (2 回目からは絵を替えて動かす)。cnoart off で消す
             case "cnoart":
                 {
                     var p = (a.Length > 1 ? a[1] : "0").Split(' ');
@@ -190,7 +182,6 @@ static class DevBridge
                     sb.AppendLine($"CNOART {slot} bytes={System.Text.Encoding.UTF8.GetByteCount(text)}");
                     break;
                 }
-            // cnomany N : 小さな絵の CNO を N 体、自分の周りに並べて作る (一度に作る)。cnomany move dx dy : 全部を一度に動かす。cnomany off : 全部を一度に消す
             case "cnomany":
                 {
                     var p = (a.Length > 1 ? a[1] : "10").Split(' ');
@@ -225,17 +216,14 @@ static class DevBridge
                     sb.AppendLine($"CNOMANY made={made} total={cnoMany.Count}");
                     break;
                 }
-            // cnoseat : 会議の後と同じ、全部の CNO の位置の送り直しを今起こす
             case "cnoseat":
                 typeof(TownOfHostL.Core.CustomNetObject).GetField("seatFixAt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
                     .SetValue(null, 0f);
                 sb.AppendLine("CNOSEAT");
                 break;
-            // cnostat : ホストの CNO の数と、出し終えた数
             case "cnostat":
                 sb.AppendLine($"CNOSTAT many={cnoMany.Count} live={cnoMany.Count(o => o != null && o.IsLive)} waiting={cnoMany.Count(o => o != null && o.IsWaiting)} bodies={TownOfHostL.Core.CustomNetObject.Bodies.Count()}");
                 break;
-            // cnocount : 客の手元の CNO の数・絵が入った数・つながっているか
             case "cnocount":
                 {
                     int total = 0, sprited = 0;
@@ -250,8 +238,6 @@ static class DevBridge
                     sb.AppendLine($"CNOCOUNT total={total} sprited={sprited} state={(cl ? cl.GameState.ToString() : "-")} connected={(cl && cl.AmConnected)} players={PlayerControl.AllPlayerControls.Count}");
                     break;
                 }
-            // novabar 角度 番号 : ノヴァの棒 1 本の絵を TOHL_DATA/art番号.txt に書く (cnoart で出して見る)
-            // findmember 名前 : Assembly-CSharp の中で、名前を含む型の中身 (欄・関数) を探す
             case "findmember":
                 {
                     var key = a.Length > 1 ? a[1] : "";
@@ -266,7 +252,6 @@ static class DevBridge
                     }
                     break;
                 }
-            // usedby 型 関数 : その関数を呼んでいる本編の関数 (XrefScanner)
             case "usedby":
                 {
                     var p = (a.Length > 1 ? a[1] : "PlayerControl set_FlashlightAngle").Split(' ');
@@ -291,7 +276,6 @@ static class DevBridge
                     }
                     break;
                 }
-            // glyphs フォント名 : そのフォントの文字のうち、横長の物 (幅/高さ) を上から 15 個
             case "glyphs":
                 {
                     var fname = a.Length > 1 ? a[1].Trim() : "Barlow-Black SDF";
@@ -323,7 +307,6 @@ static class DevBridge
                     foreach (var g in list.OrderByDescending(x => x.Item4).Take(15)) sb.AppendLine($"{g.Item1} w={g.Item2} h={g.Item3} r={g.Item4:F2}");
                     break;
                 }
-            // flash : 自分の懐中電灯の向き
             case "flash":
                 sb.AppendLine($"FLASH angle={PlayerControl.LocalPlayer.FlashlightAngle}");
                 break;
@@ -335,7 +318,6 @@ static class DevBridge
                     sb.AppendLine($"NOVABAR bytes={System.Text.Encoding.UTF8.GetByteCount(text)} len={TownOfHostL.Roles.Impostor.NovaBeamTile.BarLength}");
                     break;
                 }
-            // artmax : ための絵の、いちばん長い時のバイト数 (CNO の上限は 600)
             case "artmax":
                 foreach (var st in new[] { TownOfHostL.Core.ChargeAura.Style.Cannon, TownOfHostL.Core.ChargeAura.Style.Star })
                 {
@@ -347,7 +329,6 @@ static class DevBridge
                     sb.AppendLine($"ARTMAX {st} {max}");
                 }
                 break;
-            // art 種類 [コマ] [ため具合] : CNO と同じ名前の文字で絵を自分の右に出す (種類: aura gate gatefire guide lock burst0..5 off)
             case "art":
                 {
                     var p = (a.Length > 1 ? a[1] : "aura").Split(' ');
@@ -379,7 +360,6 @@ static class DevBridge
                     sb.AppendLine($"ART {p[0]} {f} {pr} bytes={System.Text.Encoding.UTF8.GetByteCount(text)}");
                     break;
                 }
-            // aura 秒 [#色] : ための光 (CNO) を自分に出す / aurastop で消す
             case "aura":
                 {
                     var p = (a.Length > 1 ? a[1] : "4").Split(' ');
@@ -409,7 +389,6 @@ static class DevBridge
                     sb.AppendLine($"BLAST r={r} at {bp}");
                     break;
                 }
-            // rolefx 種類 [dx dy] : 役職の小さな演出 (RoleFx) を自分から (dx, dy) の所に出す。種類: bomb light alert splash push ice shield
             case "rolefx":
                 {
                     var rp = a[1].Trim().Split(' ');
@@ -429,14 +408,12 @@ static class DevBridge
                     sb.AppendLine($"ROLEFX {rp[0]} {ok} at {at}");
                     break;
                 }
-            // cnoinfo : 出ている CNO の絵の位置・体の位置・状態
             case "cnoinfo":
                 {
                     foreach (var o in TownOfHostL.Core.CustomNetObject.Bodies)
                         sb.AppendLine($"CNO net={o.NetId} pos={o.Position} body={o.BodyPosition} live={o.IsLive} bodyLocal={(o.Body ? (Vector2)o.Body.transform.position : Vector2.zero)}");
                     break;
                 }
-            // unpeer : (ホスト) TOHL の客を本編の客として扱う (客の画面の確かめ用。覆いなど本編の客にだけ出す物を見る)
             case "unpeer":
                 {
                     stickyUnpeer = !(a.Length > 1 && a[1].Trim() == "off");
@@ -444,12 +421,10 @@ static class DevBridge
                     sb.AppendLine($"UNPEER peers={TownOfHostL.Modules.Net.ModClientSync.HasPeers}");
                     break;
                 }
-            // erasebody id : その人の死体を消す (DeadBodyEraser.Erase。覆いと死体の合わせ直しが動く)
             case "erasebody":
                 TownOfHostL.Modules.DeadBodyEraser.Erase(byte.Parse(a[1].Trim()));
                 sb.AppendLine("ERASEBODY " + a[1]);
                 break;
-            // decoy [dx dy] : 自分の分身 (DecoyClone) を出す
             case "decoy":
                 {
                     var dp = (a.Length > 1 ? a[1] : "2 0").Trim().Split(' ');
@@ -459,7 +434,6 @@ static class DevBridge
                     sb.AppendLine($"DECOY {(dc != null)} at {at}");
                     break;
                 }
-            // zoom 大きさ : カメラを引く (幽霊のズームと同じ。3 で元に戻る)
             case "zoom":
                 {
                     float z = float.Parse(a[1].Trim(), System.Globalization.CultureInfo.InvariantCulture);
@@ -468,7 +442,6 @@ static class DevBridge
                     sb.AppendLine("ZOOM " + z);
                     break;
                 }
-            // cnoview : 客の手元の CNO (PlayerId 100 以上) の体の位置・見え方・名前の文字の出る範囲
             case "cnoview":
                 {
                     var me = PlayerControl.LocalPlayer ? (Vector2)PlayerControl.LocalPlayer.transform.position : Vector2.zero;
@@ -520,7 +493,6 @@ static class DevBridge
                     sb.AppendLine($"{r.RoomId} c=({b.center.x:F2},{b.center.y:F2}) min=({b.min.x:F2},{b.min.y:F2}) max=({b.max.x:F2},{b.max.y:F2})");
                 }
                 break;
-            // メニューから LAN の部屋を立てる (ロビーの物を試す)
             case "hostlocal":
                 {
                     var btn = UnityEngine.Object.FindObjectOfType<HostLocalGameButton>(true);
@@ -531,7 +503,6 @@ static class DevBridge
                     sb.AppendLine("HOSTLOCAL");
                     break;
                 }
-            // hostport 番号 : 22023 以外の番号でローカルの部屋を立てる (同じ PC で別のゲームが 22023 を使っている時の試験台用)
             case "hostport":
                 {
                     ushort port = ushort.Parse(a[1].Trim());
@@ -547,7 +518,6 @@ static class DevBridge
                     sb.AppendLine("HOSTPORT " + port);
                     break;
                 }
-            // joinlocal [アドレス] [番号] : 同じ PC (か LAN) のローカルの部屋に客として入る (客の画面を確かめる試験台用)
             case "joinlocal":
                 {
                     var jp = a.Length > 1 ? a[1].Trim().Split(' ') : Array.Empty<string>();
@@ -573,7 +543,6 @@ static class DevBridge
                     sb.AppendLine("HOSTONLINE " + ServerManager.Instance?.CurrentRegion?.Name);
                     break;
                 }
-            // 部屋を公開・非公開にする: public 1 / public 0
             case "public":
                 {
                     var on = string.Join(" ", a.Skip(1)).Trim() != "0";
@@ -581,23 +550,19 @@ static class DevBridge
                     sb.AppendLine($"PUBLIC {on} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState}");
                     break;
                 }
-            // 直近 1 秒に送った量 (Modules/Net/NetTraffic)
             case "traffic":
                 sb.AppendLine($"TRAFFIC {TownOfHostL.Modules.Net.NetTraffic.LastSecondBytes}B {TownOfHostL.Modules.Net.NetTraffic.LastSecondPackets}pk ping={AmongUsClient.Instance.Ping}");
                 break;
             case "net":
                 sb.AppendLine($"NET mode={AmongUsClient.Instance.NetworkMode} state={AmongUsClient.Instance.GameState} connected={AmongUsClient.Instance.AmConnected} host={AmongUsClient.Instance.AmHost} public={AmongUsClient.Instance.IsGamePublic} code={InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId)} disc={AmongUsClient.Instance.LastDisconnectReason}");
                 break;
-            // TOHL が使う RPC を 1 つ送る (Modules/DevRpcTest)
             case "rpc":
                 DevRpcTest.Run(string.Join(" ", a.Skip(1)), sb);
                 break;
-            // 更新があることにして、メニューの更新のボタンを出す: showupdate v9.9.9
             case "showupdate":
                 ModUpdater.DebugShowUpdate(a.Length > 1 ? a[1] : "v9.9.9");
                 sb.AppendLine("UPDATE SHOWN");
                 break;
-            // 運営からのお知らせの小窓を出す: notice 本文 / noticeclose で「閉じる」を押す / popup で出ているか
             case "notice":
                 ModUpdater.ShowNotice(string.Join(" ", a.Skip(1)));
                 sb.AppendLine("NOTICE SHOWN");
@@ -615,12 +580,10 @@ static class DevBridge
                     sb.AppendLine($"POPUP active={(ModUpdater.InfoPopup ? ModUpdater.InfoPopup.gameObject.activeSelf : false)} button={(b != null && b.gameObject.activeSelf)} label={(b != null ? b.GetComponentInChildren<TMPro.TMP_Text>()?.text : "")}");
                     break;
                 }
-            // コードで部屋に入る (メニューの「コードを入力」と同じ道): joincode ABCDEF
             case "joincode":
                 AmongUsClient.Instance.StartCoroutine(AmongUsClient.Instance.CoJoinOnlineGameFromCode(InnerNet.GameCode.GameNameToInt(a.Length > 1 ? a[1] : "AAAAAA")));
                 sb.AppendLine("JOINCODE started");
                 break;
-            // チャットを閉じている時に上に出る知らせを、自分の発言として出す: chatnotify 本文 / 枠の掛かり方も返す
             case "chatnotify":
                 {
                     var n = HudManager.Instance.Chat.chatNotification;
@@ -634,29 +597,24 @@ static class DevBridge
                         sb.AppendLine($"  {PathOf(r.transform)} mask={r.maskInteraction} layer={r.sortingLayerName}/{r.sortingOrder} on={r.enabled && r.gameObject.activeInHierarchy} spr={(r.sprite ? r.sprite.name : "-")}");
                     break;
                 }
-            // 鳴っている音の一覧 (分身で音楽が止まる件を調べる): audio
             case "audio":
                 foreach (var src in UnityEngine.Object.FindObjectsOfType<AudioSource>())
                     if (src.isPlaying)
                         sb.AppendLine($"  {PathOf(src.transform)} clip={(src.clip ? src.clip.name : "-")} vol={src.volume:0.00} mute={src.mute} group={(src.outputAudioMixerGroup ? src.outputAudioMixerGroup.name : "-")}");
                 sb.AppendLine("AUDIO");
                 break;
-            // 自分の名前の上に仮の二つ名を出す (見た目を試す): titletest 文字 / titletest (消す)
             case "titletest":
                 TitleSystem.DebugTitle = a.Length > 1 ? string.Join(" ", a.Skip(1)) : null;
                 sb.AppendLine($"TITLETEST {TitleSystem.DebugTitle}");
                 break;
-            // 地域の一覧と接続先: regions
             case "regions":
                 foreach (var r in ServerManager.Instance.AvailableRegions)
                     sb.AppendLine($"REGION {r.Name} ping={r.PingServer} servers={string.Join(",", r.Servers.Select(x => x.Ip + ":" + x.Port))}{(r.Name == ServerManager.Instance.CurrentRegion?.Name ? " *" : "")}");
                 break;
-            // 版の番号に mod の印 (+25) を付けない: rawversion 1 / 0
             case "rawversion":
                 Patches.ConstantsPatch.DebugRawVersion = string.Join(" ", a.Skip(1)).Trim() != "0";
                 sb.AppendLine($"RAWVERSION {Patches.ConstantsPatch.DebugRawVersion} last={Patches.ConstantsPatch.LastBroadcastVersion} now={Constants.GetBroadcastVersion()}");
                 break;
-            // 地域を名前の一部で選ぶ: region North
             case "region":
                 {
                     var want = string.Join(" ", a.Skip(1)).Trim();
@@ -666,7 +624,6 @@ static class DevBridge
                     sb.AppendLine("REGION " + r.Name);
                     break;
                 }
-            // フリープレイの中にロビーの部屋を出す (ロビーの物の位置を試す)
             case "spawnlobby":
                 {
                     var prefab = Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<LobbyBehaviour>()).Select(o => o.TryCast<LobbyBehaviour>()).FirstOrDefault(o => o != null);
@@ -677,7 +634,6 @@ static class DevBridge
                     sb.AppendLine($"SPAWNLOBBY at {lb.transform.position}");
                     break;
                 }
-            // dummy 人数 [名前,名前,...] : ローカルの部屋に、本編の練習用と同じダミーを出す (動画の撮影用)
             case "dummy":
                 {
                     var p = a[1].Split(' ', 2);
@@ -690,7 +646,6 @@ static class DevBridge
                         pc.PlayerId = (byte)GameData.Instance.GetAvailableId();
                         pc.isDummy = true;
                         var info = GameData.Instance.AddDummy(pc);
-                        // データも部屋に流す (流さないと「不完全」のままで、試合の始めに本編が待ち続けて切れる)
                         if (info) { info.FriendCode = $"dummy{pc.PlayerId}#0000"; info.Puid = $"dummy{pc.PlayerId}"; }
                         if (info && info.NetId == 0) AmongUsClient.Instance.Spawn(info, -2, InnerNet.SpawnFlags.None);
                         AmongUsClient.Instance.Spawn(pc, -2, InnerNet.SpawnFlags.None);
@@ -701,14 +656,12 @@ static class DevBridge
                         var name = i < names.Length ? names[i] : $"Player{pc.PlayerId}";
                         try { pc.RpcSetName(name); } catch (Exception ex) { sb.AppendLine("NAMEERR " + ex.Message); pc.SetName(name); }
                         try { pc.RpcSetColor((byte)((pc.PlayerId + 1) % 18)); } catch (Exception ex) { sb.AppendLine("COLORERR " + ex.Message); }
-                        // 服が「未設定」のままだと、試合の始めに本編がそのデータを待ち続けて部屋が切れる
                         try { pc.RpcSetHat("hat_NoHat"); pc.RpcSetSkin("skin_None"); pc.RpcSetVisor("visor_EmptyVisor"); pc.RpcSetNamePlate("nameplate_NoPlate"); pc.RpcSetPet("pet_EmptyPet"); pc.RpcSetLevel((uint)(20 + i * 7)); }
                         catch (Exception ex) { sb.AppendLine("COSERR " + ex.Message); }
                         sb.AppendLine($"DUMMY {pc.PlayerId} {name}");
                     }
                     break;
                 }
-            // mistlepair a b : ヤドリギの組を a と b に付け替える (撮影用)
             case "mistlepair":
                 {
                     var p = a[1].Split(' ');
@@ -726,7 +679,6 @@ static class DevBridge
                     sb.AppendLine($"MISTLE {x.Data.PlayerName} & {y.Data.PlayerName}");
                     break;
                 }
-            // abortnow : 自動の廃村と同じ終わらせ方 (イントロの途中でも終わる)
             case "abortnow":
                 CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
                 GameManager.Instance.LogicFlow.CheckEndCriteria();
@@ -743,7 +695,6 @@ static class DevBridge
                 }
             case "setfc":
                 {
-                    // setfc <id> <code>: 試験でフレンドコードを入れる (ローカル部屋は空になるため)
                     var p = a[1].Trim().Split(' ', 2);
                     var d = GameData.Instance.GetPlayerById(byte.Parse(p[0]));
                     d.FriendCode = p[1].Trim(); d.MarkDirty();
@@ -752,7 +703,6 @@ static class DevBridge
                 }
             case "fxdraw":
                 {
-                    // fxdraw <割合> <個数> <色> <名前>: 二つ名を引いた演出だけを出す (撮影用)
                     var p = a[1].Trim().Split(' ', 4);
                     var t = new TitleSystem.Title { Id = "dev", Name = p[3], Color = p[2], Count = int.Parse(p[1]), Chance = double.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture) };
                     TitleSystem.Fx.PlayDraw(t);
@@ -761,7 +711,6 @@ static class DevBridge
                 }
             case "fxtrade":
                 {
-                    // fxtrade <相手>: 交換が決まった演出だけを出す (撮影用)
                     var gave = new TitleSystem.Title { Id = "a", Name = "夜更かしの番人", Color = "#7fb0ff", Count = 2 };
                     var got = new TitleSystem.Title { Id = "b", Name = "金の羊", Color = "#ffd700", Count = 1 };
                     TitleSystem.Fx.PlayTrade(gave, got, a.Length > 1 ? a[1].Trim() : "たろう");
@@ -777,7 +726,6 @@ static class DevBridge
                     sb.AppendLine($"PDATA {d.PlayerId} '{d.PlayerName}' inc={d.IsIncomplete} client={d.ClientId} color={o?.ColorId} hat={o?.HatId} skin={o?.SkinId} visor={o?.VisorId} plate={o?.NamePlateId} pet={o?.PetId} obj={(d.Object ? d.Object.NetId : 0)} net={d.NetId} friend='{d.FriendCode}' puid='{d.Puid}'");
                 }
                 break;
-            // dpos id x y : ダミーを置く。dwalk id x y 秒 : ダミーを歩かせる
             case "dpos":
                 {
                     var p = a[1].Split(' ');
@@ -796,7 +744,6 @@ static class DevBridge
                     sb.AppendLine("DWALK");
                     break;
                 }
-            // dkill 誰が 誰を : ダミーにキルさせる (役職の判定を通す)
             case "dkill":
                 {
                     var p = a[1].Split(' ');
@@ -806,7 +753,6 @@ static class DevBridge
                     sb.AppendLine($"DKILL {k.Data.PlayerName} -> {t.Data.PlayerName} alive={t.IsAlive()}");
                     break;
                 }
-            // dchat id 文 : ダミーにチャットを書かせる
             case "dchat":
                 {
                     var p = a[1].Split(' ', 2);
@@ -815,7 +761,6 @@ static class DevBridge
                     sb.AppendLine("DCHAT");
                     break;
                 }
-            // dreport id 死体のid : ダミーに通報させる。dmeeting id : ダミーに会議を開かせる
             case "dreport":
                 {
                     var p = a[1].Split(' ');
@@ -828,7 +773,6 @@ static class DevBridge
             case "ready":
                 sb.AppendLine($"AREA {ReadyCheck.AreaRect()} READY {string.Join(",", Main.AllPlayerControls.Where(p => ReadyCheck.IsReady(p.PlayerId)).Select(p => p.PlayerId))}");
                 break;
-            // ventuse : いちばん近いベントへ飛んで、ふつうに使う (入れるかの試し用)
             case "ventuse":
                 {
                     var me = PlayerControl.LocalPlayer;
@@ -846,7 +790,6 @@ static class DevBridge
                     sb.AppendLine("TP");
                     break;
                 }
-            // flip left|right : 自分の向きを変える
             case "flip":
                 PlayerControl.LocalPlayer.MyPhysics.FlipX = a.Length > 1 && a[1] == "left";
                 sb.AppendLine("FLIP");
@@ -880,7 +823,6 @@ static class DevBridge
                 }
             case "chat":
                 {
-                    // チャット欄へ字を入れて送る (入力欄の字の判定も通す)
                     var chat = HudManager.Instance.Chat;
                     var area = chat.freeChatField.textArea;
                     ChatInput.SetText(area, a.Length > 1 ? a[1] : "", a.Length > 1 ? a[1].Length : 0);
@@ -915,7 +857,6 @@ static class DevBridge
                 foreach (var t in UnityEngine.Object.FindObjectsOfType<Transform>().Where(t => t.name.Contains(a[1])))
                     sb.AppendLine($"{PathOf(t)} active={t.gameObject.activeInHierarchy} pos={t.position}");
                 break;
-            // ---- フリープレイで役職を試す ----
             case "role":
                 FreePlayRole.Become(RoleIds.Parse(a[1], true));
                 sb.AppendLine($"ROLE {PlayerControl.LocalPlayer.GetCustomRole().Key()}");
@@ -938,7 +879,6 @@ static class DevBridge
                     sb.AppendLine($"KILL {t.Data.PlayerName} alive={t.IsAlive()}");
                     break;
                 }
-            // donetask 個数 : 自分のタスクを前から終わらせる。tasks : 自分のタスクの様子
             case "donetask":
                 {
                     int k = int.Parse(a[1].Trim());
@@ -956,7 +896,6 @@ static class DevBridge
                     sb.AppendLine($"TASKS state={st.CompletedTasksCount}/{st.AllTasksCount} list=" + string.Join(",", PlayerControl.LocalPlayer.Data.Tasks.ToArray().Select(t => $"{t.TypeId}{(t.Complete ? "*" : "")}")));
                     break;
                 }
-            // ptsteal 個数 [take] : 自分がプレゼント泥棒に盗まれた時と同じことを起こす
             case "ptsteal":
                 {
                     var p = a[1].Split(' ');
@@ -967,13 +906,10 @@ static class DevBridge
                 PlayerControl.LocalPlayer.CmdReportDeadBody(null);
                 sb.AppendLine("MEETING");
                 break;
-            // 画面の投票欄を押したのと同じ道で選ぶ: uivote 0
-            // /cmd を付けずにそのまま送る (Mod 無しの人が打ったのと同じ形): rawchat /h
             case "rawchat":
                 PlayerControl.LocalPlayer.RpcSendChat(a[1]);
                 sb.AppendLine("RAWCHAT " + a[1]);
                 break;
-            // 手元のチャット欄へ、id の人の書き込みとして出す: fakechat 2 /h
             case "fakechat":
                 {
                     var v = a[1].Trim().Split(' ', 2);
@@ -997,13 +933,11 @@ static class DevBridge
                 }
             case "vote":
                 {
-                    // vote 投票する人 投票先 (253 = スキップ)
                     var p = a[1].Split(' ');
                     MeetingHud.Instance.CmdCastVote(byte.Parse(p[0]), byte.Parse(p[1]));
                     sb.AppendLine($"VOTE {p[0]} -> {p[1]}");
                     break;
                 }
-            // cos 種類 : 本編の着せ替えの ID を TOHL_DATA/cos_種類.txt へ書く (hats/skins/visors/plates/pets)
             case "cos":
                 {
                     var kind = a[1].Trim();
@@ -1022,7 +956,6 @@ static class DevBridge
                     sb.AppendLine($"COS {kind} {list.Count}");
                     break;
                 }
-            // wear 色 帽子 スキン バイザー ペット プレート : 自分の外見を変える (- は変えない)
             case "wear":
                 {
                     var p = a[1].Trim().Split(' ');
@@ -1037,7 +970,6 @@ static class DevBridge
                     sb.AppendLine("WEAR " + me.Data.DefaultOutfit.GetString());
                     break;
                 }
-            // silshot 保存先 [大きさ] : 自分の姿 (着せ替えとペットも) だけを背景の透明な PNG に撮る。名前は消して撮る
             case "silshot":
                 {
                     var p = a[1].Trim().Split(' ');
@@ -1053,7 +985,6 @@ static class DevBridge
                     cam.orthographic = true;
                     cam.orthographicSize = size;
                     cam.transform.position = me.transform.position + new Vector3(offX, offY, -50f);
-                    // 床の影は撮らない
                     var shadows = new System.Collections.Generic.List<SpriteRenderer>();
                     foreach (var sr in me.GetComponentsInChildren<SpriteRenderer>(true))
                     {
@@ -1084,7 +1015,6 @@ static class DevBridge
                     sb.AppendLine($"SILSHOT {p[0]} layer={me.gameObject.layer}");
                     break;
                 }
-            // plates : 会議の欄のプレートの絵と、その人の今のプレート
             case "numimp":
                 {
                     sb.AppendLine($"NUMIMP current={GameOptionsManager.Instance.CurrentGameOptions.NumImpostors} normal={Main.NormalOptions.NumImpostors} vanilla={TownOfHostL.Roles.RoleAssignManager.VanillaImpostorCount()} started={AmongUsClient.Instance.IsGameStarted}");
@@ -1096,17 +1026,14 @@ static class DevBridge
                     foreach (var pva in MeetingHud.Instance.playerStates)
                         sb.AppendLine($"PLATE {pva.PlayerId} bg={(pva.Background && pva.Background.sprite ? pva.Background.sprite.name : "-")} data={Utils.GetPlayerById(pva.PlayerId)?.Data?.DefaultOutfit?.NamePlateId}");
                 break;
-            // petas ID : その人がペットを撫でたのと同じ入口を通す (試し用)
             case "petas":
                 PetAbility.Pressed(Utils.GetPlayerById(byte.Parse(a[1].Trim())));
                 sb.AppendLine("PETAS " + a[1].Trim());
                 break;
-            // optname 前 : 名前が「前」で始まる設定の値と鍵
             case "optname":
                 foreach (var o in OptionItem.AllOptions.Where(o => o.Name.StartsWith(a[1].Trim())))
                     sb.AppendLine($"{o.Key} = {o.CurrentValue} (default {o.DefaultValue})");
                 break;
-            // stolen ID : その人に盗人の「次の能力が不発」の印を付ける (試し用)
             case "stolen":
                 TownOfHostL.Roles.Impostor.Thief.StolenAbility.Add(Utils.GetPlayerById(byte.Parse(a[1].Trim())), true);
                 sb.AppendLine("STOLEN " + a[1].Trim());
@@ -1116,7 +1043,6 @@ static class DevBridge
                 PlayerControl.LocalPlayer.ResetKillCooldown();
                 sb.AppendLine($"KCD after reset={Main.AllPlayerKillCooldown[PlayerControl.LocalPlayer.PlayerId]}");
                 break;
-            // speed ID : その人の今の速さ (PlayerSpeed)
             case "speed":
                 sb.AppendLine("SPEED " + PlayerSpeed.Get(byte.Parse(a[1].Trim())));
                 break;
@@ -1126,14 +1052,12 @@ static class DevBridge
                 break;
             case "enable":
                 {
-                    // enable 役職 [確率] : 役職の設定を入れる (子の設定は親が切れていると切れた扱いになる)
                     var p = a[1].Split(' ');
                     var opt = Options.CustomRoleSpawnChances[RoleIds.Parse(p[0], true)];
                     opt.SetValue(p.Length > 1 ? int.Parse(p[1]) : 1, false);
                     sb.AppendLine($"ENABLE {p[0]} = {opt.GetInt()}");
                     break;
                 }
-            // die id : その人をその場で死なせる (霊界のチャットを試す)
             case "die":
                 {
                     var t = Utils.GetPlayerById(byte.Parse(a[1]));
@@ -1143,17 +1067,14 @@ static class DevBridge
                     sb.AppendLine($"DIE {t.Data.PlayerName} dead={t.Data.IsDead}");
                     break;
                 }
-            // updatenotice 1.0.9 : 新しい版が出たことにして、チャットの知らせを出す
             case "updatenotice":
                 UpdateNotice.DebugPretend(a[1].Trim());
                 sb.AppendLine($"UPDATENOTICE has={ModUpdater.hasUpdate} latest={ModUpdater.latestVersion}");
                 break;
-            // optinfo 設定の名前 : 親と値と、画面に出ているか
             case "optinfo":
                 foreach (var o in OptionItem.AllOptions.Where(o => o.Name == a[1].Trim()))
                     sb.AppendLine($"OPTINFO {o.Name} parent={o.Parent?.Name} value={o.GetBool()} parentOn={o.Parent?.GetBool()} tab={o.Tab}");
                 break;
-            // opt 設定の名前 値 : 同じ名前の設定を全部その値にする (例: opt GuesserGuessMethod 1)
             case "opt":
                 {
                     var p = a[1].Split(' ');
@@ -1162,11 +1083,9 @@ static class DevBridge
                     sb.AppendLine($"OPT {p[0]} = {p[1]} ({n})");
                     break;
                 }
-            // autopreset make|rebalance|undo|style N|backup|restore|state : おまかせ・バックアップを試す (手元だけ)
             case "autopreset":
                 {
                     var p = a[1].Trim().Split(' ');
-                    // 手元の部屋はロビーでも Started なので、試す間だけ Joined にする
                     var keepState = AmongUsClient.Instance.GameState;
                     if (!GameStates.IsInGame) AmongUsClient.Instance.GameState = AmongUsClient.GameStates.Joined;
                     try {
@@ -1197,7 +1116,6 @@ static class DevBridge
                     break;
                 }
             case "pet":
-                // フリープレイは本編の状態がロビー (Joined) のままで入口が通らないので、役職へ直接渡す
                 if (GameStates.IsFreePlay) (PlayerControl.LocalPlayer.GetRoleClass() as TownOfHostL.Roles.Core.Interfaces.IUsePetButton)?.OnPet();
                 else PetAbility.Pressed(PlayerControl.LocalPlayer);
                 sb.AppendLine($"PET self={PlayerControl.LocalPlayer.Data?.Role?.Role} kill={HudManager.Instance.KillButton.isActiveAndEnabled} prog={PlayerControl.LocalPlayer.GetRoleClass()?.GetProgressText()}");
@@ -1218,7 +1136,6 @@ static class DevBridge
             case "shieldtest":
                 sb.AppendLine(TownOfHostL.Modules.Net.ChatShield.DebugSelfTest(a.Length > 1 && a[1].Contains("hold"), a.Length > 1 && a[1].Contains("norole")));
                 break;
-            // 体の見え方: vis 0
             case "vis":
                 {
                     var va = a[1].Trim().Split(' ');
@@ -1227,8 +1144,6 @@ static class DevBridge
                     sb.AppendLine($"VIS layer={LayerMask.LayerToName(t.gameObject.layer)} visible={t.Visible} dead={t.Data?.IsDead} active={t.gameObject.activeSelf}");
                     break;
                 }
-            // 手元のチャット欄の書き込み (名前: 本文)
-            // othertext 見る人 見られる人 : 役職によらない名前の下・印 (LowerOthers・MarkOthers) を、その組で作って見せる
             case "othertext":
                 {
                     var p = a[1].Split(' ');
@@ -1241,7 +1156,6 @@ static class DevBridge
                 }
             case "nametext":
                 {
-                    // nametext <文> = 自分の名前の欄にそのまま入れる (\n は改行)。名前の位置も返す
                     var nt = PlayerControl.LocalPlayer.cosmetics.nameText;
                     nt.text = (a.Length > 1 ? a[1] : "").Replace("\\n", "\n");
                     nt.ForceMeshUpdate();
@@ -1254,14 +1168,12 @@ static class DevBridge
                 TownOfHostL.Roles.AddOns.Common.Mistletoe.Preview(a.Length > 1 ? a[1].Trim() : "off");
                 sb.AppendLine("MISTLE");
                 break;
-            // replayintro : 本物のイントロ (本編の IntroCutscene) を今の役職でもう一度流す
             case "replayintro":
                 HudManager.Instance.StartCoroutine(HudManager.Instance.CoShowIntro());
                 sb.AppendLine("REPLAYINTRO");
                 break;
             case "introfx":
                 {
-                    // introfx = 最初から流す / introfx 0.4 = その時間で止める / introfx off
                     var v = a.Length > 1 ? a[1].Trim() : "";
                     if (v == "off") TownOfHostL.Modules.IntroFx.Stop();
                     else TownOfHostL.Modules.IntroFx.Preview(v == "" ? -1f : float.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
@@ -1270,7 +1182,6 @@ static class DevBridge
                 }
             case "samframe":
                 {
-                    // samframe 1 left = 1 コマ目を止めて出す / samframe off
                     var f = typeof(TownOfHostL.Roles.Impostor.Samurai).GetField("slashing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
                     var dict = (System.Collections.Generic.Dictionary<byte, (int frame, bool left)>)f.GetValue(null);
                     var v = (a.Length > 1 ? a[1] : "off").Trim().Split(' ');
@@ -1288,7 +1199,6 @@ static class DevBridge
                     sb.AppendLine("SAMFX");
                     break;
                 }
-            // newyear 秒 : 年越しの何秒前にするか (newyear off で戻す)
             case "newyear":
                 {
                     var v = a.Length > 1 ? a[1].Trim() : "off";
@@ -1321,7 +1231,6 @@ static class DevBridge
                 }
             case "readyauto":
                 {
-                    // readyauto 1 4 = 4 人全員が準備OK のふり / readyauto 0 4 = 外れたふり / readyauto off = やめる
                     var v = string.Join(" ", a.Skip(1)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
                     if (v[0] == "off") ReadyCheck.DebugEveryone = null;
                     else { ReadyCheck.DebugEveryone = v[0] == "1"; ReadyCheck.DebugCount = int.Parse(v[1]); }
@@ -1332,14 +1241,12 @@ static class DevBridge
                 sb.AppendLine("WEBEXPORT " + TownOfHostL.Modules.WebExport.Run(a[1].Trim()));
                 break;
             case "vset":
-                // 本編の設定 (FloatOptionNames) を変える: vset KillCooldown 25
                 {
                     var v = string.Join(" ", a.Skip(1)).Split(' ', StringSplitOptions.RemoveEmptyEntries);
                     GameOptionsManager.Instance.CurrentGameOptions.SetFloat(Enum.Parse<AmongUs.GameOptions.FloatOptionNames>(v[0], true), float.Parse(v[1]));
                     sb.AppendLine("VSET " + v[0] + " " + v[1]);
                     break;
                 }
-            // 毎フレームの重さ: perf start で測り始め、perf stop で結果を出す (Modules/PerfProbe)
             case "perf":
                 if (a.Length > 1 && a[1].Trim() == "stop") sb.Append(PerfProbe.Stop());
                 else { PerfProbe.Start(); sb.AppendLine("PERF START"); }

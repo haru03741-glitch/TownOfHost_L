@@ -24,7 +24,6 @@ var handle = objBase.Fields.Single(f => f.Name == "myGcHandle");
 var cached = new FieldDefinition("cachedPointer", FieldAttributes.Private, mod.TypeSystem.IntPtr);
 objBase.Fields.Add(cached);
 
-// 2)
 var create = objBase.Methods.Single(m => m.Name == "CreateGCHandle");
 var stores = create.Body.Instructions.Where(i => i.OpCode == OpCodes.Stfld && i.Operand is FieldReference f && f.Name == handle.Name).ToList();
 if (stores.Count != 1) { Console.Error.WriteLine($"CreateGCHandle: expected 1 store to myGcHandle, found {stores.Count}"); return 4; }
@@ -33,7 +32,6 @@ var after = stores[0];
 var i1 = cp.Create(OpCodes.Ldarg_0); var i2 = cp.Create(OpCodes.Ldarg_1); var i3 = cp.Create(OpCodes.Stfld, cached);
 cp.InsertAfter(after, i1); cp.InsertAfter(i1, i2); cp.InsertAfter(i2, i3);
 
-// 3)
 var getter = objBase.Properties.Single(p => p.Name == "Pointer").GetMethod;
 var gp = getter.Body.GetILProcessor();
 var first = getter.Body.Instructions[0];

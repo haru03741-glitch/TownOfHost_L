@@ -31,7 +31,6 @@ public sealed class Mario : PortedRole, IKiller, IUsePhantomButton
     static OptionItem OptionWinVentCount;
 
     float? VentCooldownTimer;
-    // 今の待ち時間を本人の画面へ送ったか (本人の画面が自分で数えるので 1 回でよい)
     bool cooldownShown;
     int Count;
     enum OptionName
@@ -79,7 +78,6 @@ public sealed class Mario : PortedRole, IKiller, IUsePhantomButton
     }
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
     {
-        // 2 秒以上の待ち時間は、エンジニアの待ち時間として本人の画面が数える (OnFixedUpdate では減らない)
         if (VentCooldownTimer == null || OptionVentCooldown.GetFloat() < 2f && VentCooldownTimer > 0.1f) return false;
 
         --Count;

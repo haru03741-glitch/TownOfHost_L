@@ -7,16 +7,6 @@ using System.Reflection;
 
 namespace TownOfHostL.BootAccel
 {
-    // Seam: BepInEx.Utility.HashStream(Stream) -> string
-    //
-    // TypeLoader.FindPluginTypes does File.ReadAllBytes(dll) -> MemoryStream -> HashStream(ms),
-    // and uses the returned MD5 purely as the validity key of its plugin type cache. Only the
-    // MD5 is elided here; the ReadAllBytes already happened before the call.
-    //
-    // HashStream is public, so an unrelated caller may hand over a stream that cannot be
-    // attributed to a file. Every unresolved case runs the original: serving a hash for the
-    // wrong file would make BepInEx accept stale cached type metadata, which is far worse than
-    // being slow.
     internal static class HashAccel
     {
         internal static MethodInfo Target;
@@ -88,7 +78,6 @@ namespace TownOfHostL.BootAccel
             _files = new List<Candidate>();
             try
             {
-                // Same enumeration TypeLoader.FindPluginTypes performs, so ordering lines up.
                 string dir = Path.GetFullPath(BepInEx.Paths.PluginPath);
                 if (!Directory.Exists(dir)) return;
 
@@ -108,15 +97,6 @@ namespace TownOfHostL.BootAccel
             }
         }
 
-        // Invariant: a cached hash is written only when the file is identified unambiguously by
-        // size. A stream is attributed to a candidate only when exactly one not-yet-attributed
-        // file has that length; two files of equal size make both permanently unattributable and
-        // the original runs for them. Enumeration order carries no weight, because a stream
-        // arriving out of order would otherwise store its MD5 under a same-sized neighbour's
-        // path and the next boot would serve that hash for the wrong file.
-        //
-        // A candidate stays marked once attributed even if the hash is then discarded, so no file
-        // is ever attributed twice; the error always falls on the side of not caching.
         private static Candidate Attribute(Stream stream)
         {
             EnsureFiles();
@@ -127,14 +107,11 @@ namespace TownOfHostL.BootAccel
             for (int i = 0; i < _files.Count; i++)
             {
                 if (_files[i].Attributed || _files[i].Size != length) continue;
-                if (found >= 0) return null; // ambiguous
+                if (found >= 0) return null;
                 found = i;
             }
 
             if (found < 0) return null;
-            // HashStream is public, so a same-sized stream from an unrelated caller could arrive
-            // first. Size alone cannot tell them apart; the leading bytes can. A mismatch leaves
-            // the candidate unattributed so the real file can still claim it later.
             if (!HeadMatches(stream, _files[found].Path)) return null;
             _files[found].Attributed = true;
             return _files[found];
@@ -153,7 +130,7 @@ namespace TownOfHostL.BootAccel
             }
             finally
             {
-                stream.Position = 0; // the original hashes from the current position
+                stream.Position = 0;
             }
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
@@ -186,8 +163,6 @@ namespace TownOfHostL.BootAccel
 
             try
             {
-                // Outside the plugin scan the stream cannot be one of these files, whatever its size
-                // and leading bytes say; let the original run and cache nothing.
                 if (!InPluginScan()) return true;
 
                 // Position 0 matters: the original hashes from the current position forward, while
@@ -230,8 +205,6 @@ namespace TownOfHostL.BootAccel
                 if (c == null || string.IsNullOrEmpty(__result)) return;
 
                 AccelCache.Hashes[c.Path] = new HashEntry { Size = c.Size, MtimeTicks = c.MtimeTicks, Hash = __result };
-                // Plugin DLLs are hashed one after another; the file is written once, after the
-                // last of them, from the chainloader checkpoint.
                 AccelCache.MarkDirty();
             }
             catch (Exception ex)

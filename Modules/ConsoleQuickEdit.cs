@@ -3,9 +3,6 @@ using System.Runtime.InteropServices;
 
 namespace TownOfHostL.Modules;
 
-// BepInEx のコンソールへのログはゲームのメインスレッドが同期で書く。Windows のコンソールは QuickEdit が既定で有効で、
-// ウィンドウを左クリックしただけで選択の状態に入り、解除されるまで書き込みが止まる。次にログを 1 行出した所でゲームごと固まる。
-// 起動時に QuickEdit を切っておく (TOHL はコンソールを作り直さないので 1 回で足りる)。
 public static class ConsoleQuickEdit
 {
     const uint GenericRead = 0x80000000;

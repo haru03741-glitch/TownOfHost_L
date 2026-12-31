@@ -88,7 +88,6 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
         Player.SetRealKiller(Player);
         Kill.Suicide(killer);
     }
-    /// 狙った相手に倒されたように、全員の画面へ見せて自分が死ぬ (狙った相手の画面では自殺に見える)
     private static void DieAsKilledBy(PlayerControl suicider, PlayerControl shownKiller)
     {
         if (!GameStates.InGame || suicider == null || shownKiller == null || !suicider.IsAlive()) return;
@@ -99,7 +98,6 @@ public sealed class MadSuicide : PortedRole, IKiller, IUsePhantomButton, IKillFl
             var shown = seer == shownKiller ? suicider : shownKiller;
             if (seer.AmOwner)
             {
-                // 見せ方だけの相手を、本当のキル役として数えない
                 CustomRoleManager.CheckMurderInfos[shown.PlayerId] = new MurderInfo(suicider, suicider, shown, suicider);
                 shown.MurderPlayer(suicider, MurderResultFlags.Succeeded);
                 continue;

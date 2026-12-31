@@ -10,16 +10,11 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules;
 
-/// <summary>
-/// Web サイト (web/) の役職一覧とプリセット作りに使うデータを、今の版の設定と役職から書き出す (開発用)。
-/// 値は「何番目の選択肢か」の番号で持つ。ゲームの書き出し (OptionSerializer) と同じキー・同じ番号なので、Web で作った文字列をそのまま読み込める
-/// </summary>
 public static class WebExport
 {
     public static string Run(string dir)
     {
         if (OptionItem.HasRemoteValues) return "他のホストの部屋にいる間は書き出せません";
-        // メニューへ進む前 (本編の言語の準備の前) でも、設定を作ってから書き出す
         Translator.ForcedLang = SupportedLangs.Japanese;
         try { return Export(dir); }
         finally { Translator.ForcedLang = null; }
@@ -38,15 +33,12 @@ public static class WebExport
             ["version"] = Main.PluginVersion,
             ["exported"] = DateTime.Now.ToString("yyyy-MM-dd"),
         };
-        // 役職が初めて入った版 (git のタグから)。未公開の役職は Web が GitHub の最新リリースを見て出す
         Versions = RoleVersions.Load(out var verNote);
         if (Versions != null) meta["released"] = Versions.Released;
 
-        // 役職は起動してすぐ (設定より前) にそろう
         var roles = Roles();
         Write("roles.js", "TOHL_ROLES", new Dictionary<string, object> { ["meta"] = meta, ["roles"] = roles });
 
-        // コマンドの一覧 (ゲームの /h と役職辞典のコマンドの欄と同じ分け方)
         var commands = ChatCommandTable.ForDictionary(forWeb: true).Select(c => new Dictionary<string, object>
         {
             ["n"] = c.Name,
@@ -61,15 +53,12 @@ public static class WebExport
         }).ToList();
         Write("commands.js", "TOHL_COMMANDS", new Dictionary<string, object> { ["meta"] = meta, ["commands"] = commands });
 
-        // 設定は本編の言語の準備ができた後 (メニューに着いた時) に作られる。メニューへ進めない写しでは、ここで作る
         if (!TownOfHostL.Options.IsLoaded)
         {
             try { TownOfHostL.Options.Load(); }
             catch (Exception ex) { Logger.Warn($"設定を作れませんでした: {ex}", nameof(WebExport)); }
         }
         if (!TownOfHostL.Options.IsLoaded) return $"roles={roles.Count} (設定を作れなかったので書き出しません) -> {dir} {verNote}";
-        // TOHL_WEB_LEGACY=1: リリース済みの版に合わせて書き出す (0〜560・∞ の目盛りの前の目盛り・属性の選ぶ画面の前の並び・
-        // 一緒に出る/出ない役職の設定なし)。Web のプリセットの番号を、遊んでいる版と合わせるため
         Legacy = Environment.GetEnvironmentVariable("TOHL_WEB_LEGACY") == "1";
         var undo = Legacy ? ToLegacyScale() : null;
         List<Dictionary<string, object>> opts;
@@ -106,10 +95,7 @@ public static class WebExport
                 var menu = TownOfHostL.SettingsUI.MenuOpt.Of(o);
                 if (menu.IsToggle) d["b"] = 1;
                 if (o is TextOptionItem || values == null) d["x"] = 1;
-                // 枠をまたいで 1 つの値を持つ設定 (プリセットのコードに入らない)
                 if (o.IsSingleValue) d["s"] = 1;
-                // 今のモード (標準) の設定画面に出ない
-                // (前の版では、属性の選ぶ画面で隠している「属性を付与する」の下の設定も、一覧に並んでいた)
                 if (!o.IsShown() && !(Legacy && o.Parent?.PickToggles != null)) d["hid"] = 1;
                 if (o.IsHeader) d["h"] = 1;
                 if (o.IsFixValue) d["fix"] = 1;
@@ -118,7 +104,6 @@ public static class WebExport
                 var role = RoleOf(o);
                 if (role != null) d["r"] = role;
                 if (Translator.HasString(o.Name + "InfoLong")) d["i"] = Plain(Translator.GetString(o.Name + "InfoLong", o.ReplacementDictionary));
-                // 役職の設定 (役職の出る確率の設定とその下の設定) は、その役職の版で出し分ける
                 string owner = null;
                 for (var p = o; p != null && owner == null; p = p.Parent) owner = RoleOf(p);
                 list.Add(owner != null ? Gate(d, owner, o.Key) : d);
@@ -128,10 +113,8 @@ public static class WebExport
         return list;
     }
 
-    // 番号ごとの表示。値を持たない設定は null
     private static bool Legacy;
 
-    /// <summary>数の設定の目盛りを、0〜560・∞ にする前の目盛りへ一時的に戻す。戻す関数を返す</summary>
     private static Action ToLegacyScale()
     {
         var setDefault = typeof(OptionItem).GetProperty(nameof(OptionItem.DefaultValue)).GetSetMethod(true);
@@ -198,7 +181,6 @@ public static class WebExport
                 if (role is CustomRoles.NotAssigned || role >= CustomRoles.MaxAddon && !role.IsAdded()) continue;
                 if (role.IsDontShowOptionRole() && !role.IsVanilla()) continue;
                 if (IsAlias(role, chances != null)) continue;
-                // 他のモード (かくれんぼ・キャッチキャット・タスクバトル) だけの役職
                 var id = role.Key();
                 if (chances == null && (id.StartsWith("HAS") || id.StartsWith("CC") || id.StartsWith("TaskPlayer"))) continue;
                 if (!Translator.HasString(id)) continue;
@@ -206,7 +188,6 @@ public static class WebExport
                 try { name = Plain(Utils.GetRoleName(role)); }
                 catch { name = Plain(Translator.GetString(id)); }
                 if (name.Length == 0) continue;
-                // 3 匹で 1 組の役職は、1 匹目の名前ではなく組の名前で載せる
                 if (id == "TheFirstLittlePig") name = "三匹の仔豚";
                 var team = role.IsAddOn() || role.IsOtherAddOn() || role == CustomRoles.Lovers ? "AddOn"
                     : role.GetCustomRoleTypes() switch
@@ -225,7 +206,6 @@ public static class WebExport
                     ["c"] = "#" + ColorUtility.ToHtmlStringRGB(Utils.GetRoleColor(role)),
                 };
                 if (role.IsVanilla()) d["vanilla"] = 1;
-                // 属性の種類 (Web で「バフ属性」「デバフ属性」に分ける)
                 if (team == "AddOn") d["g"] = role.IsBuffAddOn() ? "Buff" : role.IsDebuffAddOn() ? "Debuff" : "Other";
                 var from = RoleFrom.Get(role);
                 if (from != From.None) d["f"] = Plain(RoleFrom.GetText(from)).Replace("From:", "");
@@ -252,10 +232,6 @@ public static class WebExport
             && Translator.GetString(normal.Key()) == Translator.GetString(role.Key());
     }
 
-    // ---------- 未公開の役職 ----------
-    // Web (release.js) は GitHub の最新リリースの版を見て、それより新しい版の役職を出さない。
-    // 書き出した時の最新のタグより新しい役職 (= まだどのタグにも無い役職) は、名前や説明がファイルに素のまま載らないよう
-    // {z: 版, h: id のハッシュ, d: 中身を base64} にして、リリースされた時に Web が中身を開く
     private static RoleVersions Versions;
 
     private static Dictionary<string, object> Gate(Dictionary<string, object> d, string roleId, string hashKey)
@@ -264,8 +240,6 @@ public static class WebExport
         var v = Versions.Of(roleId);
         if (RoleVersions.Compare(v, Versions.Released) <= 0)
         {
-            // 最新のタグの役職は、タグだけ先に打ってリリースがまだの時に隠せるよう版を付ける
-            // 設定は "v" が選択肢の一覧なので、版は "ver" に書く (前は "v" に書いて選択肢を消していた)
             if (RoleVersions.Compare(v, Versions.Released) == 0 || d.ContainsKey("id")) d[d.ContainsKey("id") ? "v" : "ver"] = v;
             return d;
         }
@@ -278,7 +252,6 @@ public static class WebExport
         };
     }
 
-    // FNV-1a (32 bit) を UTF-16 の 1 文字ずつ。release.js の hash() と同じ
     private static string Hash(string s)
     {
         uint h = 2166136261;
@@ -288,8 +261,8 @@ public static class WebExport
 
     private sealed class RoleVersions
     {
-        public string Released;   // 書き出した時の最新のタグ (例 1.0.7)
-        public string Next;       // まだどのタグにも無い役職の版 (最新のタグの次: 1.0.8)
+        public string Released;
+        public string Next;
         public Dictionary<string, string> First = new();
 
         public string Of(string id) => First.TryGetValue(id, out var v) ? v : Next;
@@ -306,7 +279,6 @@ public static class WebExport
             return new[] { 0, 1, 2 }.Select(i => i < m.Count && int.TryParse(m[i].Value, out var n) ? n : 0).ToArray();
         }
 
-        // このファイルの置き場所 (ビルドした時のソースの場所) から、リポジトリを見つける
         private static string Repo([System.Runtime.CompilerServices.CallerFilePath] string self = "")
             => string.IsNullOrEmpty(self) ? null : Path.GetDirectoryName(Path.GetDirectoryName(self));
 
@@ -345,10 +317,8 @@ public static class WebExport
             try
             {
                 var repo = Repo();
-                // ビルドの PathMap で元の場所が分からない時は、環境変数 TOHL_REPO でリポジトリの場所を渡せる
                 if (repo == null || !Directory.Exists(Path.Combine(repo, ".git"))) repo = Environment.GetEnvironmentVariable("TOHL_REPO");
                 if (repo == null || !Directory.Exists(Path.Combine(repo, ".git"))) { note = "(git のリポジトリが見つからないので、役職の版を付けません)"; return null; }
-                // GitHub でリリースを作った時にできたタグも取ってくる (つながらなければ手元のタグだけ)
                 Git(repo, "fetch --tags --quiet", 20000);
                 var tags = (Git(repo, "tag --list v*") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Where(t => System.Text.RegularExpressions.Regex.IsMatch(t, @"^v\d+\.\d+\.\d+$"))
@@ -372,7 +342,6 @@ public static class WebExport
         }
     }
 
-    // 色・大きさなどのタグを外し、改行だけ残す
     private static string Plain(string s)
         => string.IsNullOrEmpty(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", "").Replace("\r", "").Trim();
 }

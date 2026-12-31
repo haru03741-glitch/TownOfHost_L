@@ -189,7 +189,6 @@ public sealed class Framer : RoleBase, IImpostor, IUsePhantomButton, IDoubleTrig
         seen ??= seer;
         var mark = "";
 
-        // 選んでいる姿の元は自分にだけ見える
         if (seer == Player && seen.PlayerId == sourceId) mark += Utils.ColorString(RoleInfo.RoleColor, "◎");
 
         return mark;

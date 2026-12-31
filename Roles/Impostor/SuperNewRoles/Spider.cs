@@ -269,7 +269,6 @@ public sealed class Spider : PortedRole, IImpostor, IUsePhantomButton
         return isForHud ? "" : $"<size=60%>{string.Format(GetString("Spider.HowTo"), cd)}</size>";
     }
 
-    // クモの巣に捕まっている本人視点のロワーテキスト。役職に関係なく全プレイヤーに効く(CustomRoleManager.LowerOthers経由)。
     static string GetCaughtLowerText(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {
         seen ??= seer;

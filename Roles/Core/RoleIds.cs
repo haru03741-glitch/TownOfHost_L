@@ -5,16 +5,11 @@ using Hazel;
 
 namespace TownOfHostL.Roles.Core;
 
-/// <summary>
-/// 役職の身元の台帳。身元は名前 (本体の役職は「Sheriff」、外から足した役職は「MOD の ID:役職の名前」) で、
-/// CustomRoles の値は、起動している間だけ使う札。外から足した役職の値は起動のたびに変わるので、保存や通信に使わない。
-/// </summary>
 public static class RoleIds
 {
     public const string Own = "tohl";
     public const char Separator = ':';
 
-    /// <summary>手元に無い MOD の役職を、ほかの人から受け取った時の札</summary>
     public const CustomRoles Unknown = (CustomRoles)19999;
     private const string UnknownKey = "UnknownRole";
     private const int FirstAdded = 20000;
@@ -29,10 +24,8 @@ public static class RoleIds
     private static readonly List<Added> added = new();
     private static CustomRoles[] all = builtIn;
 
-    /// <summary>本体の役職と、外から足した役職の全部 (区切りの StartAddon なども含む)</summary>
     public static CustomRoles[] All => all;
 
-    /// <summary>役職が足されるたびに増える。役職の一覧を覚えておく側が、作り直すかを見る</summary>
     public static int Version { get; private set; }
 
     private static Dictionary<CustomRoles, string> BuildKeys()
@@ -50,7 +43,6 @@ public static class RoleIds
         return map;
     }
 
-    /// <summary>外の役職を台帳に足して、今の起動で使う札を返す。同じ名前なら、前に渡した札を返す</summary>
     public static CustomRoles Add(string mod, string name, bool attribute = false)
     {
         if (!IsWord(mod) || mod == Own || !IsWord(name)) throw new ArgumentException($"役職の名前に使えない文字が入っています: {mod}{Separator}{name}");
@@ -72,7 +64,6 @@ public static class RoleIds
         return role;
     }
 
-    // 設定の保存のキー (/ #) と、設定の書き出し (; = &) の区切りに使う文字を入れない
     internal static bool IsWord(string text) => !string.IsNullOrEmpty(text) && text.All(c => c < 128 && (char.IsLetterOrDigit(c) || c is '_' or '.' or '-'));
 
     internal static uint HashOf(string text)
@@ -86,11 +77,9 @@ public static class RoleIds
 
     public static bool IsAdded(this CustomRoles role) => (int)role >= FirstAdded;
 
-    /// <summary>役職の身元。保存・翻訳のキー・外へ送る名前に使う</summary>
     public static string Key(this CustomRoles role)
         => builtInKeys.TryGetValue(role, out var key) ? key : Of(role)?.Key ?? (role == Unknown ? UnknownKey : ((int)role).ToString());
 
-    /// <summary>どの MOD の役職か。本体の役職は tohl</summary>
     public static string Mod(this CustomRoles role) => Of(role)?.Mod ?? Own;
 
     public static bool Exists(CustomRoles role) => builtInKeys.ContainsKey(role) || Of(role) != null;
@@ -98,7 +87,6 @@ public static class RoleIds
     public static bool IsAttribute(this CustomRoles role)
         => role.IsAdded() ? Of(role)?.Attribute == true : role > CustomRoles.StartAddon && role < CustomRoles.MaxAddon;
 
-    /// <summary>ふつうのモードで配る、属性でない役職</summary>
     public static bool IsStandardMain(this CustomRoles role)
         => role.IsAdded() ? Of(role)?.Attribute == false : role > CustomRoles.NotAssigned && role < CustomRoles.MaxMain;
 
@@ -117,7 +105,6 @@ public static class RoleIds
     public static CustomRoles Parse(string key, bool ignoreCase = false)
         => TryParse(key, ignoreCase, out var role) ? role : throw new ArgumentException($"役職 {key} がありません");
 
-    // 本体の役職は、バージョンの確認が済んだ相手にだけ送るので値のまま。外の役職は値が端末ごとに違うので名前のハッシュで送る
     public static void Write(MessageWriter writer, CustomRoles role)
     {
         if (Of(role) is { } own)

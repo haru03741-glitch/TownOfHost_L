@@ -23,7 +23,6 @@ namespace TownOfHostL.Roles.Core;
 public static partial class CustomRoleManager
 {
     public static Type[] AllRolesClassType;
-    // CustomRolesHelper の static 初期化は RoleCatalog 経由でここを引くので、この初期化から CustomRolesHelper を読まない
     public static Dictionary<CustomRoles, SimpleRoleInfo> AllRolesInfo = new();
     public static Dictionary<byte, RoleBase> AllActiveRoles = new(15);
 
@@ -176,7 +175,6 @@ public static partial class CustomRoleManager
         }
         if (info == null)
         {
-            //CheckMurderを経由していない場合はappearanceで処理
             info = new MurderInfo(appearanceKiller, appearanceTarget, appearanceKiller, appearanceTarget);
         }
 

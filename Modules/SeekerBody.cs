@@ -49,7 +49,6 @@ public static class SeekerBody
         Logger.Info($"鬼の体を付ける: {pc.GetNameWithRole()}", nameof(SeekerBody));
     }
 
-    /// <summary>pc の鬼の体を外す (見え方を元に戻す)。窓の最中なら窓の後で外す</summary>
     public static void Release(PlayerControl pc)
     {
         if (pc == null || !masked.ContainsKey(pc.PlayerId)) return;

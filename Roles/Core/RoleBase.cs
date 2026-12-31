@@ -129,7 +129,6 @@ public abstract class RoleBase : IDisposable
 
     public virtual void OnRevived() { }
 
-    /// <returns>falseを返すとベントから追い出されます</returns>
     public virtual bool OnEnterVent(PlayerPhysics physics, int ventId) => true;
 
     public virtual void OnStartMeeting()

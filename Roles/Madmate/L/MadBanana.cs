@@ -466,7 +466,6 @@ public sealed class MadBanana : RoleBase, IUsePetButton, IKillFlashSeeable, IDea
 
     public override void AfterMeetingTasks()
     {
-        // 会議が明けたら、色とプレートを元に戻す
         if (exposedUntil > 0f || plateShown) EndExpose();
         float now = Time.time;
         foreach (var peel in All.Where(b => b.IsPeel && b.PeelEndsAt != float.MaxValue))

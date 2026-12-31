@@ -12,7 +12,6 @@ using UnityEngine;
 
 namespace TownOfHostL.Modules.GuestMods;
 
-/// 読み込んだ MOD と L の間。試合の外では、MOD の処理を 1 つも走らせない。
 public static class GuestHub
 {
     public static readonly List<GuestMod> Mods = new();
@@ -70,7 +69,6 @@ public static class GuestHub
         return CustomRoleManager.CheckGuards(info, out var guardian) && !CustomRoleManager.ResolveGuard(info, guardian) && info.CanKill;
     }
 
-    /// 選んだ役職を L に足す。L の「ゲームの中でパックを足す」時と同じ順で登録する
     public static void Register(IEnumerable<string> keys)
     {
         int count = 0;
@@ -87,7 +85,6 @@ public static class GuestHub
         Said($"役職を {count} 個足しました: " + string.Join(", ", Mods.SelectMany(m => m.Mine.Keys).Select(r => $"{r.Key()}={Utils.GetRoleName(r)}")));
     }
 
-    /// L の訳の中に無い「MOD の ID:名前」を、その MOD の訳で答える
     public static string Text(string key)
     {
         foreach (var mod in Mods)
@@ -105,7 +102,6 @@ public static class GuestReset
     public static void Reset() => GuestHub.EndMatch();
 }
 
-/// 試合の片付け。役職を捨てる時に、MOD の後で走る処理も捨てる
 [HarmonyPatch(typeof(CustomRoleManager), nameof(CustomRoleManager.Dispose))]
 [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Core)]
 internal static class GuestEndPatch
@@ -113,7 +109,6 @@ internal static class GuestEndPatch
     public static void Postfix() { if (GuestHub.Mods.Count > 0) GuestHub.EndMatch(); }
 }
 
-/// 読み込んだ MOD 1 つ。系統ごとの違い (Y 系・EHR 系) は下の型が持つ
 public abstract class GuestMod
 {
     protected const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
@@ -133,7 +128,6 @@ public abstract class GuestMod
     public static GuestMod Create(string id, int index, Type[] types)
         => types.Any(t => t.Name == "SimpleRoleInfo") ? new YMod(id, index, types) : new EhrMod(id, index, types);
 
-    // ---- 値の出し入れ (名前で引いて覚える) ----
     private readonly Dictionary<string, MemberInfo> members = new();
     protected Type T(string name) => Types.First(t => t.Name == name && t.DeclaringType == null);
     private MemberInfo Member(string path)
@@ -148,7 +142,6 @@ public abstract class GuestMod
     protected void Set(string path, object value) { if (Member(path) is FieldInfo f) f.SetValue(null, value); else ((PropertyInfo)Member(path)).SetValue(null, value); }
     protected void Fresh(string path)
     {
-        // 作り直せない表 (readonly) は、中身を空にする
         if (Member(path) is FieldInfo { IsInitOnly: true } fixedField) { var on = fixedField.GetValue(null); on.GetType().GetMethod("Clear", Type.EmptyTypes).Invoke(on, null); return; } var t = Member(path) is FieldInfo f ? f.FieldType : ((PropertyInfo)Member(path)).PropertyType; Set(path, Activator.CreateInstance(t)); }
     protected IDictionary Map(string path) => (IDictionary)Get(path);
     protected static void Put(object on, string name, object value)
@@ -171,10 +164,8 @@ public abstract class GuestMod
     public CustomDeathReason ReasonOf(int reason) => Enum.TryParse<CustomDeathReason>(Enum.GetName(ReasonEnum, Enum.ToObject(ReasonEnum, reason)), out var own) ? own : CustomDeathReason.Kill;
     private object ToGuest(CustomDeathReason reason) => Enum.TryParse(ReasonEnum, reason.Key(), out var own) ? own : Enum.Parse(ReasonEnum, "Kill");
 
-    // ---- 登録 ----
     protected sealed record Shape(RoleTypes Base, CustomRoleTypes Team, string Color, bool Desync, bool Killer, bool NeutralKiller, Func<PlayerControl, GuestInstance> Create);
     protected abstract Shape ShapeOf(string name);
-    /// 登録できる役職の名前の全部
     public abstract IEnumerable<string> AllNames { get; }
     public abstract string Text(string key);
 
@@ -193,7 +184,6 @@ public abstract class GuestMod
         Mine[role] = name;
     }
 
-    // ---- 試合 ----
     public void Start()
     {
         if (Started) return;
@@ -208,7 +198,6 @@ public abstract class GuestMod
     public abstract void EndMatch();
 
     private readonly Dictionary<byte, (CustomRoles, bool, CustomDeathReason)> mirrored = new();
-    /// L の役職と生死を、MOD 側の PlayerState へ写す
     public void Mirror()
     {
         MirrorFlags();
@@ -233,10 +222,8 @@ public abstract class GuestMod
     protected abstract void MirrorFlags();
     protected abstract void SetRole(object guestState, byte id, CustomRoles role);
     protected virtual void PlayersChanged() { }
-    /// キルボタンが押せるまでの残り。負の秒数は「今のクールの頭から」
     public virtual void KillTimerSet(byte id, float seconds) { }
 
-    /// よその役職を、この MOD では何に見せるか
     protected string StandIn(CustomRoles role) => Mine.TryGetValue(role, out var mine) ? mine
         : TownOfHostL.Core.RoleCatalog.Get(role).Team switch
         {
@@ -246,7 +233,6 @@ public abstract class GuestMod
             _ => "Crewmate",
         };
 
-    // ---- MOD → L ----
     private float baseSpeed;
     protected void FillSettings()
     {
@@ -288,9 +274,7 @@ public abstract class GuestMod
 
     protected MethodInfo Static(string type, string name, params Type[] first)
         => T(type).GetMethods(Any).First(m => m.IsStatic && m.Name == name && m.GetParameters() is { } p && p.Length >= first.Length && !first.Where((t, i) => p[i].ParameterType != t).Any());
-    /// その MOD で選べる役職か (出る確率の設定がある)。設定を組んでいない役職は、その MOD でも使えない
     protected bool Selectable(string name) => Map("Options.CustomRoleSpawnChances").Contains(Role(name));
-    /// 引数の数は MOD の版で違うので、足りない分は初期値で埋め、余る分は渡さない
     protected static object Call(MethodInfo m, object on, params object[] args)
     {
         var p = m.GetParameters();

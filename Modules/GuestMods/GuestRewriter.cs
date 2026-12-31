@@ -7,7 +7,6 @@ using Mono.Cecil.Cil;
 
 namespace TownOfHostL.Modules.GuestMods;
 
-/// 読み込む前の DLL で、ゲームへ手を出す命令 (パッチ・送信・部品の追加) の行き先を GuestExits へ差し替える。
 public static class GuestRewriter
 {
     public sealed class Report
@@ -18,7 +17,6 @@ public static class GuestRewriter
         public readonly SortedDictionary<string, int> Unused = new();
     }
 
-    /// MOD の中の「型.関数」の中身を、Wire の同じ意味の関数を呼ぶだけに変える
     private static void ApplyWires(ModuleDefinition module, int mod, Report report)
     {
         var wires = typeof(Wire).GetMethods().SelectMany(m => m.GetCustomAttributes(typeof(WireAttribute), false).Cast<WireAttribute>().Select(a => (a.Target, Stub: m))).ToLookup(w => w.Target, w => w.Stub);
@@ -91,14 +89,12 @@ public static class GuestRewriter
                     if (key == null || !stubs.ContainsKey(key))
                     {
                         if (key == null && !IsReach(owner, callee)) continue;
-                        // 専用の行き先が無い物は、同じ形の「数えて何もしない」関数を DLL の中に作って差し替える
                         if (IsFile(owner)) Count(report.Left, owner.Name + "." + callee.Name);
                         else if (ins.OpCode != OpCodes.Call && ins.OpCode != OpCodes.Callvirt || callee is GenericInstanceMethod) Count(report.Left, "!! " + ins.OpCode + " " + owner.Name + "." + callee.Name);
                         else { ins.OpCode = OpCodes.Call; ins.Operand = Denied(module, denied, callee); Count(report.Cut, owner.Name + "." + callee.Name); }
                         continue;
                     }
                     var stub = stubs[key];
-                    // デリゲートに取られた物 (ldftn) は形が合わないので数えるだけにする
                     if (ins.OpCode != OpCodes.Call && ins.OpCode != OpCodes.Callvirt) { Count(report.Left, "ldftn " + owner.Name + "." + callee.Name); continue; }
                     var to = module.ImportReference(stub);
                     if (stub.IsGenericMethodDefinition)
@@ -163,7 +159,6 @@ public static class GuestRewriter
         _ => null,
     };
 
-    /// まだ切っていないが、ゲームか外へ効果が出る命令。次の段で行き先を決める物の一覧になる。
     private static bool IsReach(TypeReference owner, MethodReference callee)
     {
         var n = callee.Name;

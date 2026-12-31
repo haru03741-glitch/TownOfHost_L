@@ -29,7 +29,6 @@ public static class RoleStatsUpload
             if (entries != null) return;
 #endif
 #if !ANDROID
-            // 他の MOD の役職を足した試合は、TOHL の役職の集計に混ぜない
             if (GuestMods.GuestHub.Mods.Exists(m => m.Mine.Count > 0)) return;
 #endif
             if (entries == null || entries.Count == 0 || !BugReport.SendsToDeveloper) return;

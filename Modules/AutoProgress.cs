@@ -221,7 +221,6 @@ public static class AutoProgress
         if (!GameStartManager.InstanceExists) return false;
         var gsm = GameStartManager.Instance;
         if (gsm == null || gsm.startState != GameStartManager.StartingStates.NotStarting) return false;
-        // 入ってきたばかりで、まだ姿が無い人を置いて始めない。いつまでも姿が出ない人は待たない
         bool joining = false;
         foreach (var client in AmongUsClient.Instance.allClients)
             if (client != null && client.Character == null) joining = true;

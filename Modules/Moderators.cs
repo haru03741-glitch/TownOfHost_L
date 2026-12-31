@@ -53,7 +53,6 @@ public static class Moderators
         try
         {
             var lines = List.Select(kv => $"{(kv.Value.level == Level.Mini ? MiniHead : "")}{kv.Key},{kv.Value.name}").ToList();
-            // 読めなかった時に上書きすると、元の一覧が消える
             if (unreadable) { Logger.Warn("モデレーターの一覧を読めていないので、保存しません", nameof(Moderators)); return; }
             Directory.CreateDirectory("TOHL_DATA");
             File.WriteAllLines(ListPath, comments.Concat(lines));

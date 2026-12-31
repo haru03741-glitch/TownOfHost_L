@@ -149,7 +149,6 @@ public static class OptionSaver
 
     private const int GuessNeeds = 5;
 
-    /// 更新の後の最初の起動では役職パックを読めないので、パックの設定は後から足した時に今の目盛りへ直す
     private static bool ConvertLate(SaveData data)
     {
         var ready = new List<(string key, int version, OptionItem option)>();
@@ -182,7 +181,6 @@ public static class OptionSaver
         return true;
     }
 
-    /// v10.0.4 は、後から読んだ役職パックの設定を前の目盛りのまま今の形で保存していた。前のファイルと同じ値のままの物を拾う
     private static Dictionary<string, int> FindUnconverted(SaveData data)
     {
         var found = new Dictionary<string, int>();

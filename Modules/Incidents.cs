@@ -48,7 +48,6 @@ public static class Incidents
             entries.Add(e);
             if (entries.Count > Keep) entries.RemoveAt(0);
             LogStore.MarkIncident();
-            // 直前に何を送って何が届いていたかと、今の全員の状態をログへ。ロビーのキックと BAN は入室の検査で普通に起きるので書かない
             if (GameSession.Current != null || kind is not (Kind.Kick or Kind.Ban)) NetTrace.Dump($"{LabelOf(kind)}: {e.Text}");
             try
             {
@@ -136,7 +135,6 @@ public static class Incidents
         }
     }
 
-    /// <summary>客が抜けた時 (ホストのみ)。いつもの抜け方 (自分で抜けた) とキック・BAN (上で残す) 以外を残す</summary>
     public static void OnPlayerLeft(ClientData data, DisconnectReasons reason)
     {
         if (data == null) return;

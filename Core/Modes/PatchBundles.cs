@@ -15,7 +15,6 @@ public enum PatchBundles
     Core = 1 << 1,
     VanillaHideAndSeek = 1 << 2,
     Settings = 1 << 3,
-    /// モードに関係ない、自分が部屋のホストの間の運営 (入退室の検査・BAN・チャットのコマンドと送信待ち・ロビーの自動化・名前の整え)。
     Host = 1 << 4,
 
     All = Standard | Core | VanillaHideAndSeek | Settings | Host,
