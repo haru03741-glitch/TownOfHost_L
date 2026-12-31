@@ -347,13 +347,11 @@ public static class NetTrace
         {
             if (cd == null || !Hosting) return;
             float now = Time.realtimeSinceStartup;
-            if (GameSession.Current != null)
-            {
-                Logger.Info($"抜けた人の最後の様子 (理由: {reason}): {PeerLine(cd.Id, now)}", Tag);
-                leaves.RemoveAll(t => now - t > 8f);
-                leaves.Add(now);
-                if (leaves.Count >= 2) Dump($"試合中に {leaves.Count} 人が続けて抜けた");
-            }
+            bool inGame = GameSession.Current != null;
+            if (inGame) Logger.Info($"抜けた人の最後の様子 (理由: {reason}): {PeerLine(cd.Id, now)}", Tag);
+            leaves.RemoveAll(t => now - t > 8f);
+            leaves.Add(now);
+            if (leaves.Count >= (inGame ? 2 : 3)) Dump($"{(inGame ? "試合中" : "ロビー")}に {leaves.Count} 人が続けて抜けた");
             peers.Remove(cd.Id);
         }
         catch (Exception ex) { Logger.Exception(ex, Tag); }
