@@ -32,7 +32,7 @@ public class ClientActionItem
                 CustomBackground.gameObject.SetActive(false);
 
                 var closeButton = Object.Instantiate(mouseMoveToggle, CustomBackground.transform);
-                closeButton.transform.localPosition = new(1.3f, -2.3f, -6f);
+                closeButton.transform.localPosition = new(1.3f, -2.45f, -6f);
                 closeButton.name = "Close";
                 closeButton.Text.text = Translator.GetString("Close");
                 closeButton.Background.color = Palette.DisabledGrey;
@@ -93,7 +93,7 @@ public class ClientActionItem
             ToggleButton = Object.Instantiate(mouseMoveToggle, CustomBackground.transform);
             ToggleButton.transform.localPosition = new Vector3(
                 numItems % 2 == 0 ? -1.3f : 1.3f,
-                2.2f - (0.5f * (numItems / 2)),
+                2.3f - (0.43f * (numItems / 2)),
                 -6f);
             ToggleButton.name = name;
             ToggleButton.Text.text = Translator.GetString(name);

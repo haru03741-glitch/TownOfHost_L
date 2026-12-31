@@ -1421,7 +1421,7 @@
   "AfkKickInLobbyInfoLong": "When ON, AFK players are kicked from the lobby.",
   "AfkConsequenceInfoLong": "What happens to AFK players during a game (notify, kick, suicide).",
   "AutoAbortDisconnectCountInfoLong": "If this many players disconnect during a game, it ends automatically.",
-  "AutoReturnToLobbyInfoLong": "When ON, everyone returns to the lobby automatically after the results screen.",
+  "AutoReturnToLobbyInfoLong": "When ON, the host returns to the lobby automatically after the results screen. Guests with the mod can choose it for themselves with \"Auto Return as a Guest\" in their own options.",
   "AutoReturnToLobbyDelayInfoLong": "Seconds to show the results screen.",
   "AutoStartGameInfoLong": "When ON, the game starts automatically once enough players are in the lobby.",
   "AutoStartWaitInfoLong": "How many seconds after entering the lobby the game starts by itself. When the time is up it starts right away, with no countdown. If there are not enough players yet, it waits until there are.",
@@ -14012,5 +14012,10 @@
   "SettingDemo.Visual.Off": "Others cannot see task animations",
   "SettingDemo.Chance.Zero": "0%, so it never happens",
   "SettingDemo.RoleChance": "Appears in {0} of matches (about {1} in 10)",
-  "SettingDemo.RoleChance.Zero": "0%, so this role does not appear"
+  "SettingDemo.RoleChance.Zero": "0%, so this role does not appear",
+  "GuestAutoReturn": "Auto Return as a Guest",
+  "OptionBatchCrewKill": "Set all Crewmate kill cooldowns",
+  "OptionBatchCrewKillInfoLong": "When ON, the kill cooldown of every Crewmate role that can kill (Sheriff and so on) is overwritten with the seconds below. Turning it OFF does not restore the old values.",
+  "OptionAllCrewKillCool": "All Crewmate kill cooldowns",
+  "OptionAllCrewKillCoolInfoLong": "Kill cooldown for every Crewmate role that can kill. Roles with a narrower range use the nearest value."
 }

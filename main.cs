@@ -66,6 +66,7 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
     public static ConfigEntry<bool> SettingDemos { get; private set; }
+    public static ConfigEntry<bool> GuestAutoReturn { get; private set; }
     public static ConfigEntry<string> SettingsStyle { get; private set; }
     public static ConfigEntry<string> UiLook { get; private set; }
     public static ConfigEntry<string> MessageLook { get; private set; }
@@ -159,6 +160,8 @@ public partial class Main : BasePlugin
             "Role cards in the settings menu show up to 3 crew figures and write larger counts as a number, instead of lining up to 15 small figures.");
         SettingDemos = Config.Bind("Client Options", "Setting Demos", true,
             "Pointing at a setting shows a small moving example of what its value does.");
+        GuestAutoReturn = Config.Bind("Client Options", "Guest Auto Return", false,
+            "After a match in someone else's room, go back to the lobby automatically.");
         UseAddons = Config.Bind("Client Options", "Use Addons", true,
             "Use the add-ons made by the TOHL developers (each one can also be turned off in the settings screen).");
         SettingsStyle = Config.Bind("Client Options", "Settings Screen Style", "",

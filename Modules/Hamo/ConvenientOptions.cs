@@ -13,6 +13,8 @@ public static partial class Options
     public static OptionItem OptionBatchSetting;
     public static OptionItem OptionAllImpostorKillCool;
     public static OptionItem OptionAllNeutralKillCool;
+    public static OptionItem OptionBatchCrewKill;
+    public static OptionItem OptionAllCrewKillCool;
 
     public static readonly Dictionary<CustomRoleTypes, (OptionItem On, OptionItem Seconds)> BatchAbilityCool = new();
 
@@ -29,6 +31,7 @@ public static partial class Options
             {
                 HamoConvenient.ApplyBatch(true);
                 HamoConvenient.ApplyBatch(false);
+                HamoConvenient.ApplyCrewKillBatch();
                 foreach (var team in BatchAbilityCool.Keys) HamoConvenient.ApplyAbilityBatch(team);
             });
         OptionAllImpostorKillCool = FloatOptionItem.Create("OptionAllImpostorKillCool", new(0f, 180f, 0.5f), 29.5f, TabGroup.ModMainSettings, false)
@@ -39,6 +42,13 @@ public static partial class Options
             .SetValueFormat(OptionFormat.Seconds)
             .SetParent(OptionBatchSetting)
             .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyBatch(false));
+        OptionBatchCrewKill = BooleanOptionItem.Create("OptionBatchCrewKill", false, TabGroup.ModMainSettings, false)
+            .SetParent(OptionBatchSetting)
+            .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyCrewKillBatch());
+        OptionAllCrewKillCool = FloatOptionItem.Create("OptionAllCrewKillCool", new(0f, 180f, 0.5f), 30f, TabGroup.ModMainSettings, false)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetParent(OptionBatchCrewKill)
+            .RegisterUpdateValueEvent((_, _) => HamoConvenient.ApplyCrewKillBatch());
         BatchAbilityCool.Clear();
         foreach (var team in new[] { CustomRoleTypes.Crewmate, CustomRoleTypes.Impostor, CustomRoleTypes.Madmate, CustomRoleTypes.Neutral })
         {
@@ -75,6 +85,12 @@ public static class HamoConvenient
         if (!Options.IsLoaded || Options.OptionBatchSetting == null || !Options.OptionBatchSetting.GetBool()) return;
         var value = (impostor ? Options.OptionAllImpostorKillCool : Options.OptionAllNeutralKillCool).GetFloat();
         WriteAll(value, (opt, role) => opt.Name == "KillCooldown" && (impostor ? role.IsImpostor() : role.IsNeutral()));
+    }
+
+    public static void ApplyCrewKillBatch()
+    {
+        if (!Options.IsLoaded || Options.OptionBatchSetting == null || !Options.OptionBatchSetting.GetBool() || !Options.OptionBatchCrewKill.GetBool()) return;
+        WriteAll(Options.OptionAllCrewKillCool.GetFloat(), (opt, role) => role.IsCrewmate() && opt.Name is "KillCooldown" or "AntithesisKillCooldown");
     }
 
     public static void ApplyAbilityBatch(CustomRoleTypes team)

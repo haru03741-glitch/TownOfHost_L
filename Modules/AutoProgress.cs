@@ -57,15 +57,17 @@ public static class AutoProgress
     {
         public static void Postfix(EndGameManager __instance)
         {
-            if (!AmongUsClient.Instance.AmHost || !ReturnToLobby.GetBool()) return;
+            if (AmongUsClient.Instance.AmHost ? !ReturnToLobby.GetBool() : !Main.GuestAutoReturn.Value) return;
             var generation = ++returnGeneration;
             Countdown(__instance, generation, ReturnToLobbyDelay.GetInt());
         }
     }
 
+    static bool AlreadyLeaving => !AmongUsClient.Instance.AmHost && AmongUsClient.Instance.GameState != InnerNet.InnerNetClient.GameStates.Ended;
+
     static void Countdown(EndGameManager manager, int generation, int seconds)
     {
-        if (generation != returnGeneration || manager == null || GameStates.IsLobby) { ClearText(); return; }
+        if (generation != returnGeneration || manager == null || GameStates.IsLobby || AlreadyLeaving) { ClearText(); return; }
         if (countdownText == null)
         {
             var go = new GameObject("AutoReturnCountdown");
@@ -83,13 +85,13 @@ public static class AutoProgress
             return;
         }
         ClearText();
-        if (AutoRehost.DueAfterGame() && AutoRehost.RehostNow($"{AutoRehost.EveryGames.GetInt()} 試合ごとの作り直し")) return;
+        if (AmongUsClient.Instance.AmHost && AutoRehost.DueAfterGame() && AutoRehost.RehostNow($"{AutoRehost.EveryGames.GetInt()} 試合ごとの作り直し")) return;
         TryNextGame(manager, generation, 1);
     }
 
     static void TryNextGame(EndGameManager manager, int generation, int attempt)
     {
-        if (generation != returnGeneration || !AmongUsClient.Instance.AmHost || GameStates.IsLobby || manager == null) return;
+        if (generation != returnGeneration || AlreadyLeaving || GameStates.IsLobby || manager == null) return;
         var nav = manager.Navigation;
         if (nav == null) return;
         try

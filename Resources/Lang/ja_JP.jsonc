@@ -1417,7 +1417,7 @@
   "AfkKickInLobbyInfoLong": "ON にすると、ロビーで放置している人をキックします。",
   "AfkConsequenceInfoLong": "試合中に放置が見つかった時の扱いです (知らせるだけ・キック・自殺)。",
   "AutoAbortDisconnectCountInfoLong": "試合中にこの人数が切断したら、試合を自動で終わらせます。",
-  "AutoReturnToLobbyInfoLong": "ON にすると、試合の結果の画面から自動でロビーへ戻ります。",
+  "AutoReturnToLobbyInfoLong": "ON にすると、試合の結果の画面から、ホストが自動でロビーへ戻ります。MOD を入れている参加者は、自分のオプションの「参加中も自動でロビーへ」で選べます。",
   "AutoReturnToLobbyDelayInfoLong": "結果の画面を出しておく秒数です。",
   "AutoStartGameInfoLong": "ON にすると、ロビーで人がそろったら自動で試合を始めます。",
   "AutoStartWaitInfoLong": "ロビーに入ってから、自動で始めるまでの秒数です。時間になると、秒読みなしですぐに始まります。この時に最少人数に足りなければ、そろうまで待ちます。",
@@ -14399,5 +14399,10 @@
   "SettingDemo.Visual.Off": "タスクの動きは、周りから見えません",
   "SettingDemo.Chance.Zero": "0% なので、起こりません",
   "SettingDemo.RoleChance": "{0} で試合に出ます (10 試合なら {1} 試合くらい)",
-  "SettingDemo.RoleChance.Zero": "0% なので、この役職は出ません"
+  "SettingDemo.RoleChance.Zero": "0% なので、この役職は出ません",
+  "GuestAutoReturn": "参加中も自動でロビーへ",
+  "OptionBatchCrewKill": "クルーのキルクールダウンをまとめる",
+  "OptionBatchCrewKillInfoLong": "ON にすると、シェリフや狼少年など、キルできるクルー役職のキルクールダウンを全部、下の秒数に書き換えます。OFF にしても元の値には戻りません。",
+  "OptionAllCrewKillCool": "クルー全員のキルクールダウン",
+  "OptionAllCrewKillCoolInfoLong": "シェリフや狼少年など、キルできるクルー役職のキルクールダウンです。設定できる範囲が狭い役職は、一番近い値になります。"
 }

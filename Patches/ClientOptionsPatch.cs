@@ -20,6 +20,7 @@ namespace TownOfHostL
         private static ClientActionItem GuestReportHostLog;
         private static ClientActionItem CompactCrewMeter;
         private static ClientActionItem SettingDemos;
+        private static ClientActionItem GuestAutoReturn;
         private static ClientActionItem HideSnow;
         private static ClientActionItem Record;
         private static ClientActionItem InstantReplay;
@@ -75,6 +76,10 @@ namespace TownOfHostL
             if (SettingDemos == null || SettingDemos.ToggleButton == null)
             {
                 SettingDemos = ClientOptionItem.Create("SettingDemos", Main.SettingDemos, __instance);
+            }
+            if (GuestAutoReturn == null || GuestAutoReturn.ToggleButton == null)
+            {
+                GuestAutoReturn = ClientOptionItem.Create("GuestAutoReturn", Main.GuestAutoReturn, __instance);
             }
             if (UseAddons == null || UseAddons.ToggleButton == null)
             {
