@@ -844,17 +844,18 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
+    const float SuperChargeFlashInterval = 1f;
     void StartSuperChargeFlashLoop()
 
     {
 
-        int count = (int)(Mathf.Min(SuperChargeTime, 60f) / 0.1f);
+        int count = (int)(Mathf.Min(SuperChargeTime, 60f) / SuperChargeFlashInterval);
 
         for (int i = 1; i <= count; i++)
 
         {
 
-            float t = i * 0.1f;
+            float t = i * SuperChargeFlashInterval;
 
             _ = After(() =>
 
