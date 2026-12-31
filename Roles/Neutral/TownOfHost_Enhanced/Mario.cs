@@ -31,6 +31,8 @@ public sealed class Mario : PortedRole, IKiller, IUsePhantomButton
     static OptionItem OptionWinVentCount;
 
     float? VentCooldownTimer;
+    // 今の待ち時間を本人の画面へ送ったか (本人の画面が自分で数えるので 1 回でよい)
+    bool cooldownShown;
     int Count;
     enum OptionName
     {
@@ -67,9 +69,12 @@ public sealed class Mario : PortedRole, IKiller, IUsePhantomButton
 
         if (VentCooldownTimer != null && VentCooldownTimer > 0f)
         {
+            if (!cooldownShown)
+            {
+                cooldownShown = true;
+                Player.RpcResetAbilityCooldown(sync: true);
+            }
             VentCooldownTimer -= Time.fixedDeltaTime;
-            AURoleOptions.PhantomCooldown = (float)VentCooldownTimer;
-            Player.RpcResetAbilityCooldown();
         }
     }
     public override bool OnEnterVent(PlayerPhysics physics, int ventId)
@@ -88,6 +93,7 @@ public sealed class Mario : PortedRole, IKiller, IUsePhantomButton
             if (Player != null && Player.inVent) Player.MyPhysics.RpcBootFromVent(ventId);
         }, 0.5f, "Mario.Boot");
         VentCooldownTimer = null;
+        cooldownShown = false;
         _ = new LateTask(() => VentCooldownTimer = OptionVentCooldown.GetFloat(), 1.2f, "", true);
         return true;
     }
