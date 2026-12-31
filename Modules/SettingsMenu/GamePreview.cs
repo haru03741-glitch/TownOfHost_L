@@ -314,12 +314,10 @@ internal sealed class GamePreview : Widget
     }
 
     private static Sprite _ring;
-    private static Sprite Ring => _ring ? _ring : _ring = BakeRing();
+    private static Sprite Ring => _ring ? _ring : _ring = BakeRing(256, 2.5f);
 
-    private static Sprite BakeRing()
+    internal static Sprite BakeRing(int n, float w)
     {
-        const int n = 256;
-        const float w = 2.5f;
         var px = new byte[n * n * 4];
         for (int y = 0; y < n; y++)
         for (int x = 0; x < n; x++)

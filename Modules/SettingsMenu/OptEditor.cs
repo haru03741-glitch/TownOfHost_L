@@ -109,6 +109,7 @@ internal sealed class OptEditor
         bool twoLines = need * ShrinkLimit > nameW;
         if (twoLines) nameW = width - indent - infoW;
         var name = new Label(NameText(opt), NarrowFont) { Width = nameW, NoWrap = !twoLines, Bold = true, Color = nameColor ?? Color.white, MinFontSize = twoLines ? 0f : NarrowFont * ShrinkLimit };
+        SettingDemo.Register(opt, name, width - indent, twoLines ? NarrowRowH + 0.03f : 0f);
         var head = new Stack(true) { Gap = gap, Align = Align.Start };
         if (indent > 0f) head.Add(new Spacer(indent - gap, 0.1f));
         head.Add(name);
@@ -174,6 +175,7 @@ internal sealed class OptEditor
         if (width > 0f) nameW -= RowW - width + (indent > 0f ? 0.08f : 0f);
         var name = new Label(NameText(opt, label), FontSize) { Width = nameW, Bold = true, Color = nameColor ?? Color.white };
         if (label != null) _labels[name] = label;
+        SettingDemo.Register(opt, name, (width > 0f ? width : RowW) - indent);
         var colon = new Label(":", FontSize) { Width = 0.2f, TextAlign = TextAlignmentOptions.Center };
         var row = new Stack(true) { Gap = 0.08f, Align = Align.Start };
         if (indent > 0f) row.Add(new Spacer(indent, 0.1f));
@@ -252,6 +254,7 @@ internal sealed class OptEditor
             Color = ink, Plain = ink.r * 0.3f + ink.g * 0.59f + ink.b * 0.11f < 0.5f, TextAlign = look.Slab ? TextAlignmentOptions.Right : TextAlignmentOptions.Left,
         };
         _labels[name] = plain;
+        SettingDemo.Register(opt, name, RowLook.W - 0.3f);
         Widget text = sub == null ? name : new Stack(false, name, sub) { Gap = 0f, Width = name.Width };
         if (sub != null) { name.Align = Align.Start; sub.Align = Align.Start; }
         var face = new Stack(true, text) { Gap = gap, Align = Align.Start };
@@ -488,6 +491,7 @@ internal sealed class OptEditor
             var t = b.BackRenderer ? b.BackRenderer.transform : null;
             if (Tooltip.ShownFor(t)) Tooltip.Hide();
             else Tooltip.Show(t, opt.Detail());
+            SettingDemo.Tapped(opt);
         }, 1.2f)
         {
             Size = new Vector2(InfoW, InfoW),
@@ -557,6 +561,7 @@ internal sealed class OptEditor
     private void Edited(MenuOpt opt)
     {
         _onChanged?.Invoke(opt);
+        SettingDemo.Edited(opt);
         if (ShownChanged() && _onShownChanged != null)
         {
             HoldPress.Later(_onShownChanged);

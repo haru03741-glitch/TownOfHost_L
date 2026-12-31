@@ -48,6 +48,7 @@ internal static class SettingsPages
         LookPage.Forget();
         Footage.ReleaseAll();
         Tooltip.Hide();
+        SettingDemo.Forget();
         OptHistory.Clear();
         SettingsCover.Reset();
         JumpMenu.Forget();
@@ -430,6 +431,7 @@ internal static class SettingsPagesTick
         RolePickMenu.Tick();
         AskBox.Tick();
         OptEditor.Tick();
+        SettingDemo.Tick();
         RoleCard.Tick();
         SettingsTour.Tick();
     }

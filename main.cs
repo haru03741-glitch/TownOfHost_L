@@ -65,6 +65,7 @@ public partial class Main : BasePlugin
     public static ConfigEntry<bool> SleepAccountMenu { get; private set; }
     public static ConfigEntry<bool> OnlyTohlLobbies { get; private set; }
     public static ConfigEntry<bool> CompactCrewMeter { get; private set; }
+    public static ConfigEntry<bool> SettingDemos { get; private set; }
     public static ConfigEntry<string> SettingsStyle { get; private set; }
     public static ConfigEntry<string> UiLook { get; private set; }
     public static ConfigEntry<string> MessageLook { get; private set; }
@@ -156,6 +157,8 @@ public partial class Main : BasePlugin
             "Find Game lists only lobbies hosted with TOHL (official servers only). When off, TOHL lobbies are not listed.");
         CompactCrewMeter = Config.Bind("Client Options", "Compact Crew Meter", false,
             "Role cards in the settings menu show up to 3 crew figures and write larger counts as a number, instead of lining up to 15 small figures.");
+        SettingDemos = Config.Bind("Client Options", "Setting Demos", true,
+            "Pointing at a setting shows a small moving example of what its value does.");
         UseAddons = Config.Bind("Client Options", "Use Addons", true,
             "Use the add-ons made by the TOHL developers (each one can also be turned off in the settings screen).");
         SettingsStyle = Config.Bind("Client Options", "Settings Screen Style", "",

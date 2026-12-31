@@ -225,7 +225,7 @@ internal sealed class SectionPage
             }
             else r = _editor.NarrowRow(opt, edit, rowW - RowPad * 2f, opt.Depth * 0.2f);
             var plated = OptEditor.Plated(r, rowW, k++);
-            if (HasPreview && GamePreview.Has(opt) && plated is Plate plate) _hits.Add((opt, plate));
+            if (HasPreview && GamePreview.Has(opt) && plated is Plate plate) { _hits.Add((opt, plate)); SettingDemo.Skip(opt); }
             target.Add(plated);
             var map = SpawnMapView.After(opt, rowW, edit);
             if (map != null) target.Add(map);

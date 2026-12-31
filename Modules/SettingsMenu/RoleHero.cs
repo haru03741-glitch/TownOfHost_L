@@ -98,7 +98,7 @@ internal sealed class RoleHero : Widget
         return layer != null && layer.BodySprite ? layer.BodySprite : null;
     }
 
-    private static Sprite CrewBody()
+    internal static Sprite CrewBody()
     {
         if (_body) return _body;
         var src = Source();
@@ -108,16 +108,25 @@ internal sealed class RoleHero : Widget
 
     private static Material Paint(Color c)
     {
-        if (!_paint)
-        {
-            var src = Source();
-            if (!src || !src.sharedMaterial) return null;
-            _paint = new Material(src.sharedMaterial) { name = "TohlMenuCrewPaint" };
-            _paint.hideFlags |= HideFlags.DontUnloadUnusedAsset;
-        }
-        _paint.SetColor(BodyId, c);
-        _paint.SetColor(BackId, Color.Lerp(c, new Color(0.05f, 0.02f, 0.18f), 0.5f));
-        _paint.SetColor(VisorId, new Color(0.584f, 0.792f, 0.863f, 1f));
+        if (!_paint) return _paint = NewPaint(c);
+        SetPaint(_paint, c);
         return _paint;
+    }
+
+    internal static Material NewPaint(Color c)
+    {
+        var src = Source();
+        if (!src || !src.sharedMaterial) return null;
+        var m = new Material(src.sharedMaterial) { name = "TohlMenuCrewPaint" };
+        m.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+        SetPaint(m, c);
+        return m;
+    }
+
+    private static void SetPaint(Material m, Color c)
+    {
+        m.SetColor(BodyId, c);
+        m.SetColor(BackId, Color.Lerp(c, new Color(0.05f, 0.02f, 0.18f), 0.5f));
+        m.SetColor(VisorId, new Color(0.584f, 0.792f, 0.863f, 1f));
     }
 }

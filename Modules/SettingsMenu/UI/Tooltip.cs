@@ -58,7 +58,7 @@ internal static class Tooltip
         if (!_anchor || !root || _anchor.IsChildOf(root)) Hide();
     }
 
-    private static Transform Root(Transform t)
+    internal static Transform Root(Transform t)
     {
         Transform found = null;
         for (var p = t; p; p = p.parent)
