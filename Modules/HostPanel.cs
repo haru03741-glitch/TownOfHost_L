@@ -356,7 +356,7 @@ public class HostPanel : MonoBehaviour
             {
                 bool wrap = c.style.wordWrap;
                 c.style.wordWrap = false;
-                float size = c.style.CalcSize(new GUIContent(c.text)).x;
+                float size = Platform.ImguiCompat.CalcSize(c.style, new GUIContent(c.text)).x;
                 c.style.wordWrap = wrap;
                 return size > w / 2f - 4f;
             }

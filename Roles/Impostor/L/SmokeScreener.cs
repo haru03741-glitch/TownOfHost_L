@@ -354,10 +354,15 @@ public sealed class SmokeScreener : PortedRole, IImpostor, IUsePhantomButton
         foreach (var id in warned) DeathCountdown.Remove(id);
         warned.Clear();
     }
-    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => Clear(OptionKeepCanisters.GetBool());
-    public override void OnStartMeeting() => Clear(OptionKeepCanisters.GetBool());
+    public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target) => Clear(KeepsCanisters);
+    public override void OnStartMeeting() => Clear(KeepsCanisters);
     public override void OnDestroy() => Clear(false);
-    public override void AfterMeetingTasks() => petCooldown = PetCooldown;
+    public override void AfterMeetingTasks()
+    {
+        petCooldown = PetCooldown;
+        if (!KeepsCanisters) Clear(false);
+    }
+    bool KeepsCanisters => OptionKeepCanisters.GetBool() && Player.IsAlive();
 
     static string GetVictimText(PlayerControl seer, PlayerControl seen, bool isForMeeting, bool isForHud)
     {

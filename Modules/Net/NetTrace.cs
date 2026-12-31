@@ -347,13 +347,11 @@ public static class NetTrace
         {
             if (cd == null || !Hosting) return;
             float now = Time.realtimeSinceStartup;
-            if (GameSession.Current != null)
-            {
-                Logger.Info($"抜けた人の最後の様子 (理由: {reason}): {PeerLine(cd.Id, now)}", Tag);
-                leaves.RemoveAll(t => now - t > 8f);
-                leaves.Add(now);
-                if (leaves.Count >= 2) Dump($"試合中に {leaves.Count} 人が続けて抜けた");
-            }
+            bool inGame = GameSession.Current != null;
+            if (inGame) Logger.Info($"抜けた人の最後の様子 (理由: {reason}): {PeerLine(cd.Id, now)}", Tag);
+            leaves.RemoveAll(t => now - t > 8f);
+            leaves.Add(now);
+            if (leaves.Count >= (inGame ? 2 : 3)) Dump($"{(inGame ? "試合中" : "ロビー")}に {leaves.Count} 人が続けて抜けた");
             peers.Remove(cd.Id);
         }
         catch (Exception ex) { Logger.Exception(ex, Tag); }
@@ -461,6 +459,7 @@ public static class NetTrace
             sb.Append($" {g.Key}:{g.Count()}/{g.Sum(r => r.Bytes)}");
         sb.Append('\n');
         sb.Append("1 秒に届く Reliable の一番多い所 (全員宛てを含む):").Append(Busiest(recent, now)).Append('\n');
+        AppendKinds(sb, recent, now);
 
         var lines = new List<string>();
         string lastText = null;
@@ -494,6 +493,29 @@ public static class NetTrace
         sb.Append($"並び (→ 送った / ← 届いた・位置は除く){(lines.Count > DumpLines ? $" 古い {lines.Count - DumpLines} 行は省略" : "")}:\n");
         foreach (var line in lines.Skip(Math.Max(0, lines.Count - DumpLines))) sb.Append(line).Append('\n');
         return sb.ToString().TrimEnd('\n');
+    }
+
+    const int KindSeconds = 6;
+
+    // 並びは多い時に古い方が省かれるので、種類ごとの本数だけは切断の前の数秒ぶんを残す
+    static void AppendKinds(StringBuilder sb, List<Record> recent, float now)
+    {
+        var found = new Dictionary<int, Dictionary<string, Dictionary<int, int>>>();
+        int peer = Server;
+        foreach (var r in recent)
+        {
+            if (r.In) continue;
+            if (r.Kind == What.Packet) { peer = r.Peer; continue; }
+            int ago = (int)(now - r.At);
+            if (ago >= KindSeconds) continue;
+            string kind = r.Kind == What.Rpc ? NetTraffic.NameOfRpc(r.Code) : r.Kind.ToString();
+            if (!found.TryGetValue(ago, out var kinds)) found[ago] = kinds = new();
+            if (!kinds.TryGetValue(kind, out var by)) kinds[kind] = by = new();
+            by[peer] = by.GetValueOrDefault(peer) + 1;
+        }
+        sb.Append("種類ごとの送信 (何秒前: 種類=合計/1 つの宛先の最大):\n");
+        foreach (var (ago, kinds) in found.OrderByDescending(x => x.Key))
+            sb.Append($"  {ago}: ").Append(string.Join(", ", kinds.OrderByDescending(k => k.Value.Values.Sum()).Take(8).Select(k => $"{k.Key}={k.Value.Values.Sum()}/{k.Value.Values.Max()}"))).Append('\n');
     }
 
     static string Busiest(List<Record> recent, float now)

@@ -14129,5 +14129,7 @@
   "ZoomInLobbyInfoLong": "ロビーでズームを使えるようにします。",
   "ZoomWhenAliveInfoLong": "生きている間もズームを使えるようにします。TOHL を入れている人だけ視野を広げられるので、ふつうの試合では OFF がおすすめです。",
   "ZoomWhenDeadInfoLong": "死んだ後にズームを使えるようにします。OFF にすると、死んだ後にホイールで引く事もできなくなります。",
-  "ZoomAsGMInfoLong": "GM がズームを使えるようにします。"
+  "ZoomAsGMInfoLong": "GM がズームを使えるようにします。",
+  "GuestMods.Mark": "他の MOD の役職 (試験機能): {0} 個",
+  "GuestMods.FileHead": "# 他の MOD の役職を使う試験機能です。使いたい役職の行の先頭の # を消して保存し、ゲームを再起動してください。"
 }

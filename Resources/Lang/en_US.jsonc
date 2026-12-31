@@ -13742,5 +13742,7 @@
   "ZoomInLobbyInfoLong": "Allows zoom in the lobby.",
   "ZoomWhenAliveInfoLong": "Allows zoom while alive. Only players with TOHL can widen their view, so OFF is best for normal matches.",
   "ZoomWhenDeadInfoLong": "Allows zoom after death. When OFF, widening the view with the wheel after death is off too.",
-  "ZoomAsGMInfoLong": "Allows zoom for the GM."
+  "ZoomAsGMInfoLong": "Allows zoom for the GM.",
+  "GuestMods.Mark": "Roles from other mods (experimental): {0}",
+  "GuestMods.FileHead": "# Experimental: roles from other mods. Remove the leading # from a line to use that role, save, and restart the game."
 }

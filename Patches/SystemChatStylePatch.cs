@@ -35,9 +35,7 @@ static class SystemChatStylePatch
             t.font = Font;
             if (nameLook)
             {
-                var look = new Material(nameLook) { hideFlags = HideFlags.None };
-                if (now) look.SetFloat(MaskLayer, now.GetFloat(MaskLayer));
-                t.fontSharedMaterial = look;
+                t.fontSharedMaterial = NameLook(now ? now.GetFloat(MaskLayer) : nameLook.GetFloat(MaskLayer));
             }
             t.lineSpacing = LineSpacing;
             t.fontStyle = Style;
@@ -46,6 +44,14 @@ static class SystemChatStylePatch
     }
 
     static Material nameLook;
+    static readonly Dictionary<float, Material> nameLooks = new();
+    static Material NameLook(float mask)
+    {
+        if (nameLooks.TryGetValue(mask, out var look) && look) return look;
+        look = new Material(nameLook) { hideFlags = HideFlags.HideAndDontSave };
+        look.SetFloat(MaskLayer, mask);
+        return nameLooks[mask] = look;
+    }
     static readonly int MaskLayer = Shader.PropertyToID("_Stencil");
     static readonly Dictionary<int, Original> styled = new();
     static readonly Dictionary<int, string> restyledText = new();
