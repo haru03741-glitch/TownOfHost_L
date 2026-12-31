@@ -203,8 +203,14 @@ public static partial class Utils
         bool byRole = seer.RoleAs<IKillFlashSeeable>() is IKillFlashSeeable killFlashSeeable && killFlashSeeable.CheckKillFlash(info);
         return byRole || PlayerTraits.SeesKillFlash(seer);
     }
+    static readonly Dictionary<byte, float> flashUntil = new();
+
+    /// <summary>まだ光っている人には重ねて送らない。全員へ連発するとパケットの合計が膨らみ、公式サーバーがホストを切断する。</summary>
     public static void KillFlash(this PlayerControl player)
     {
+        float now = Time.realtimeSinceStartup;
+        if (flashUntil.TryGetValue(player.PlayerId, out var until) && now < until) return;
+        flashUntil[player.PlayerId] = now + Options.KillFlashDuration.GetFloat();
         bool ReactorCheck = IsActive(GetCriticalSabotageSystemType());
 
         if (!ReactorCheck)
