@@ -16,7 +16,7 @@ namespace TownOfHostL.Roles.Crewmate;
 
 
 
-public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePetButton
+public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner
 
 {
 
@@ -73,10 +73,6 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePet
 
     static OptionItem OptionCanseeAllplayer;
 
-    static OptionItem OptionKillWithPet;
-
-    static bool KillsWithPet => Optioncankill.GetBool() && OptionKillWithPet.GetBool();
-
     enum OptionName
 
     {
@@ -89,9 +85,7 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePet
 
         UltraStarVentCanseekillcool,
 
-        UltraStarCanseeallplayer,
-
-        UltraStarKillWithPet
+        UltraStarCanseeallplayer
 
     }
 
@@ -131,8 +125,6 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePet
 
         OptionCanseeKillcooltime = BooleanOptionItem.Create(RoleInfo, OptionName.UltraStarVentCanseekillcool, false, false, Optioncankill);
 
-        OptionKillWithPet = BooleanOptionItem.Create(RoleInfo, OptionName.UltraStarKillWithPet, false, false, Optioncankill);
-
     }
 
 
@@ -160,15 +152,6 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePet
         {
 
             KillCool -= Time.fixedDeltaTime;
-
-            if (KillsWithPet)
-            {
-                int now = Seconds;
-                if (now == shownSeconds) return;
-                shownSeconds = now;
-                if (!player.AmOwner) Utils.NotifyRoles(SpecifySeer: player);
-                return;
-            }
 
             Vector2 GSpos = player.transform.position;
 
@@ -208,37 +191,20 @@ public sealed class UltraStar : RoleBase, IKiller, ISchrodingerCatOwner, IUsePet
 
             {
 
-                KillTarget(target);
+                KillCool = Mathf.Max(Optionkillcool.GetFloat(), 0.5f);
+                autoKilling = true;
+                try { CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2); }
+                finally { autoKilling = false; }
+
+                Utils.MarkEveryoneDirtySettings();
+
+                Player.RpcResetAbilityCooldown(sync: true);
 
             }
 
         }
 
     }
-
-    void KillTarget(PlayerControl target)
-    {
-        KillCool = Mathf.Max(Optionkillcool.GetFloat(), 0.5f);
-        autoKilling = true;
-        try { CustomRoleManager.OnCheckMurder(Player, target, Player, target, force: false, Killpower: OptionCheckKill.GetBool() ? 1 : 2); }
-        finally { autoKilling = false; }
-
-        Utils.MarkEveryoneDirtySettings();
-
-        Player.RpcResetAbilityCooldown(sync: true);
-    }
-
-    int shownSeconds = -1;
-    int Seconds => Mathf.CeilToInt(Mathf.Max(KillCool, 0f));
-    bool IUsePetButton.UsesPet => KillsWithPet;
-    string IUsePetButton.PetButtonText => GetString("KillButtonText");
-    void IUsePetButton.OnPet()
-    {
-        if (!KillsWithPet || !Player.IsAlive() || KillCool > 0f) return;
-        if (PetKill.FindTarget(Player) is { } target) KillTarget(target);
-    }
-    public override string GetProgressText(bool comms = false)
-        => KillsWithPet && Player.IsAlive() && !GameStates.IsMeeting ? $"<color=#ffffff>({Seconds})</color>" : "";
 
     public override void OnMurderPlayerAsTarget(MurderInfo info)
 

@@ -4183,8 +4183,7 @@
   "UltraStarInfoLong": [
     "You are fast, and your color keeps changing.",
     "By setting, everyone can see that you are the Ultra Star.",
-    "By setting, you can also kill: after a set time, you are forced to kill the first player you pass.",
-    "With \"Kill With The Pet Button\" on, you kill a nearby player by pressing the pet button instead."
+    "By setting, you can also kill: after a set time, you are forced to kill the first player you pass."
   ],
   "MeetingSheriffInfoLong": [
     "After completing the required number of tasks, voting for yourself during a meeting will switch you to Justice Enforcement Mode. ",
@@ -5847,7 +5846,6 @@
   "UltraStarcheckkill": "Target Guard",
   "UltraStarVentCanseekillcool": "VentCool is Killcool",
   "UltraStarCanseeallplayer": "Everyone Can See Who The Ultra Star Is",
-  "UltraStarKillWithPet": "Kill With The Pet Button (Not By Passing)",
   "MeetingSheriffCanKillMadMate": "CankillMadmates",
   "MeetingSheriffCanKillNeutrals": "CankillNeutrals",
   "WhiteHackerTrackTimes": "Track times",
