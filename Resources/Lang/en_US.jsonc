@@ -13722,5 +13722,10 @@
   "DeathReason.Smoke": "Smoke",
   "ShowAddOnInfoAtFirstMeeting": "Also show add-on descriptions at the first meeting",
   "ShowAddOnInfoAtFirstMeetingInfoLong": "When on, the description shown at the first meeting also covers your add-ons. When off, only your role is described.",
-  "Packs.NeedAuto": "Downloading missing packs: {0}. The settings will load when it's done"
+  "Packs.NeedAuto": "Downloading missing packs: {0}. The settings will load when it's done",
+  "Title.GachaPayHint": "Gachas with a price use up L on every draw (no waiting time). You get L by playing games (only if your account is linked on the website).",
+  "Title.GachaPayAsk": "Draw once from {0}. This uses up your L.",
+  "Title.GachaPaid": "You used {0} L ({1} L left)",
+  "Title.GachaNoMoney": "Not enough L. You need {0} L (you have {1} L).",
+  "Title.GachaPriceChanged": "The price has changed. Check it with /ti d ? and try again."
 }
