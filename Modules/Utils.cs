@@ -243,6 +243,7 @@ public static partial class Utils
     }
     public static string GetRoleName(CustomRoles role)
     {
+        if (SnowMountain.TryGetRoleName(role, out var snowName)) return snowName;
         if (RoleMoves.IsTeamRole(role)) return RoleMoves.TeamName(role);
         if (CraftAddOns.Is(role)) return CraftAddOns.NameOf(role);
         if (!roleKeys.TryGetValue(role, out var key)) roleKeys[role] = key = role.Key();

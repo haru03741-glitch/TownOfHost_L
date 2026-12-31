@@ -25,6 +25,7 @@ public enum CustomGameMode
     VanillaHideAndSeek,
     TaskBattle,
     SuddenDeath,
+    SnowMountain,
     All = int.MaxValue
 }
 [HarmonyPatch]
@@ -83,12 +84,12 @@ public static partial class Options
     public static CustomGameMode CurrentGameMode => GameMode == null ? CustomGameMode.Standard : gameModeIds[System.Math.Clamp(GameMode.GetValue(), 0, gameModeIds.Length - 1)];
     static readonly CustomGameMode[] gameModeIds =
     {
-        CustomGameMode.Standard, CustomGameMode.TaskBattle, CustomGameMode.SuddenDeath,
+        CustomGameMode.Standard, CustomGameMode.TaskBattle, CustomGameMode.SuddenDeath, CustomGameMode.SnowMountain,
     };
 
     public static readonly string[] gameModes =
     {
-         "Standard", "TaskBattle", "SuddenDeath",
+         "Standard", "TaskBattle", "SuddenDeath", "SnowMountain",
     };
 
     public static bool IsActiveSkeld => AddedTheSkeld?.GetValue() == 1 || AddedDleks?.GetValue() == 1 || Main.NormalOptions == null || GameMap.IsSkeld;

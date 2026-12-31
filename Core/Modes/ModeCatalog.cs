@@ -11,6 +11,7 @@ public static class ModeCatalog
     public static readonly VanillaHideAndSeekMode Vanilla = new();
     public static readonly TaskBattleMode TaskBattle = new();
     public static readonly SuddenDeathMode SuddenDeath = new();
+    public static readonly SnowMountainMode SnowMountain = new();
 
     public static GameMode Current
     {
@@ -22,6 +23,7 @@ public static class ModeCatalog
                 CustomGameMode.CatchCat => CatchCat,
                 CustomGameMode.TaskBattle => TaskBattle,
                 CustomGameMode.SuddenDeath => SuddenDeath,
+                CustomGameMode.SnowMountain => SnowMountain,
                 _ => Standard,
             };
         }

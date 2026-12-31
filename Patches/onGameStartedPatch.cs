@@ -234,6 +234,7 @@ class SelectRolesPatch
         foreach (var pc in Main.AllPlayerControls)
             if (pc.GetClientId() < 0) RpcSetRoleReplacer.OverriddenSenderList.Add(senders[pc.PlayerId]);
 
+        if (SnowMountain.Active) SelectRoles.Clear();
         RoleAssignManager.SelectAssignRoles();
 
         var assignRoleList = RoleAssignManager.GetAssignRoleList();
@@ -323,6 +324,7 @@ class SelectRolesPatch
                 });
                 adjustedNumImpostors = Math.Max(0, adjustedNumImpostors - alreadyAssignedImpostors);
                 adjustedNumImpostors = SuddenDeath.AdjustImpostorCount(adjustedNumImpostors, playerInfos.Count);
+                adjustedNumImpostors = SnowMountain.AdjustImpostorCount(adjustedNumImpostors, playerInfos.Count);
 
                 Logger.Info($"NomalAssign playerInfos: {playerInfos.Count}, impostor: {adjustedNumImpostors}", "AssignRoles");
 
@@ -466,12 +468,12 @@ class SelectRolesPatch
             if (info.AssignAtRandom) AssignCustomSubRolesDuplicatable(info.Role, allPlayersbySub);
         }
 
-        RoleAddAddons.GrantAll();
+        if (!SnowMountain.Active) RoleAddAddons.GrantAll();
 
         SuddenDeath.BeforeCreateInstance();
         CustomRoleManager.CreateInstance();
         Modules.RoleCopies.Assign();
-        TownOfHostL.Roles.AddOns.Common.LAddOnAssign.AssignAll(allPlayersbySub);
+        if (!SnowMountain.Active) TownOfHostL.Roles.AddOns.Common.LAddOnAssign.AssignAll(allPlayersbySub);
         foreach (var pc in Main.AllPlayerControls)
         {
             HudManager.Instance.SetHudActive(true);

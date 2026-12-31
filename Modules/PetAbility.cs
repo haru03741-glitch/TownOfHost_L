@@ -56,6 +56,7 @@ public static class PetAbility
 
         if (FirstTurnMeeting.BeforeFirstMeeting) return;
 
+        SnowMountain.OnPet(pc);
         AddonRules.Fire("pet", pc);
         Activate(pc);
     }

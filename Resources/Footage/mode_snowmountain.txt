@@ -1,0 +1,7 @@
+w=188
+h=105
+cols=4
+count=13
+fps=2.5
+values=1,2
+starts=0,3

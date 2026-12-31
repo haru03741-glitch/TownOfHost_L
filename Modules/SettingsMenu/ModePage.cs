@@ -12,7 +12,8 @@ internal static class ModePage
     public static readonly Color TabColor = new(0.5f, 0.85f, 0.75f, 1f);
 
     private const float W = 6.3f, H = 4.15f, SideW = 2.1f, ListW = W - SideW - 0.15f;
-    private const float Gap = 0.09f, CardH = 1.4f, PicH = 1.03f;
+    private const float Gap = 0.09f, CardH = 1.02f, PicH = 0.65f;
+    private const int Columns = 3;
     private static readonly Color SubText = new(0.78f, 0.81f, 0.87f, 1f), Line = new(0.3f, 0.32f, 0.37f, 1f);
 
     private sealed class Mode
@@ -93,7 +94,7 @@ internal static class ModePage
             {
                 Key = key,
                 Film = "mode_" + key.ToLowerInvariant(),
-                Color = key switch { "TaskBattle" => new Color(0.45f, 0.85f, 1f), "SuddenDeath" => new Color(1f, 0.42f, 0.38f), _ => new Color(0.55f, 0.9f, 0.6f) },
+                Color = key switch { "TaskBattle" => new Color(0.45f, 0.85f, 1f), "SuddenDeath" => new Color(1f, 0.42f, 0.38f), "SnowMountain" => new Color(0.62f, 0.8f, 1f), _ => new Color(0.55f, 0.9f, 0.6f) },
                 On = () => !SettingsPages.InVanillaHns && Options.GameMode.GetValue() == index,
                 Pick = () => SettingsPages.SelectMode(index),
             });
@@ -108,12 +109,11 @@ internal static class ModePage
         });
 
         var left = new Stack(false) { Gap = Gap, Width = ListW };
-        float w = (ListW - Gap) / 2f;
-        for (int i = 0; i < Modes.Count; i += 2)
+        float w = (ListW - Gap * (Columns - 1)) / Columns;
+        for (int i = 0; i < Modes.Count; i += Columns)
         {
             var line = new Stack(true) { Gap = Gap, Align = Align.Start };
-            line.Add(Card(Modes[i], w));
-            if (i + 1 < Modes.Count) line.Add(Card(Modes[i + 1], w));
+            for (int k = i; k < Math.Min(i + Columns, Modes.Count); k++) line.Add(Card(Modes[k], w));
             left.Add(line);
         }
         left.Add(new Spacer(ListW, 0.02f));
@@ -143,9 +143,8 @@ internal static class ModePage
         };
         card.Add(frame, 0f, 0f);
         card.Add(new Film(new Vector2(w - 0.12f, PicH), m, Shade(m)), 0.06f, 0.06f);
-        var name = new Label(Tr(m.Key).RemoveHtmlTags(), 1.6f) { Bold = true, NoWrap = true, MinFontSize = 0.9f, Width = w - 0.2f - (on ? 0.62f : 0f), Color = on ? Color.Lerp(m.Color, Color.white, 0.25f) : Color.white };
+        var name = new Label(Tr(m.Key).RemoveHtmlTags(), 1.6f) { Bold = true, NoWrap = true, MinFontSize = 0.9f, Width = w - 0.2f, Color = on ? Color.Lerp(m.Color, Color.white, 0.25f) : Color.white };
         card.Add(name, 0.1f, 0.06f, false, true);
-        if (on) card.Add(new Label(Tr("ModePage.Now"), 1.05f) { Bold = true, NoWrap = true, MinFontSize = 0.7f, Width = 0.58f, TextAlign = TextAlignmentOptions.Right, Color = m.Color }, 0.1f, 0.09f, true, true);
         return card;
     }
 

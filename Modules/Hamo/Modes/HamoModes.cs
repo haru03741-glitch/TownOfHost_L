@@ -14,6 +14,7 @@ public static partial class Options
     {
         SetupTaskBattleOptions();
         SetupSuddenDeathOptions();
+        SetupSnowMountainOptions();
     }
 
     public static void MoveRoleOptionsToMode(CustomRoles role, CustomGameMode mode)
@@ -35,7 +36,7 @@ public static class HamoModes
     [Attributes.GameModuleInitializer]
     public static void Init() => IntroDone = false;
 
-    public static bool IsHamoMode => Options.CurrentGameMode is CustomGameMode.TaskBattle or CustomGameMode.SuddenDeath;
+    public static bool IsHamoMode => Options.CurrentGameMode is CustomGameMode.TaskBattle or CustomGameMode.SuddenDeath or CustomGameMode.SnowMountain;
 
     public static void FinishAssign(GameEndRuleSet rules)
     {
@@ -62,6 +63,7 @@ public static class HamoModes
         switch (Options.CurrentGameMode)
         {
             case CustomGameMode.SuddenDeath: SuddenDeath.AfterAssign(); break;
+            case CustomGameMode.SnowMountain: SnowMountain.AfterAssign(); break;
         }
     }
 
@@ -111,6 +113,7 @@ public static class HamoModes
             TaskBattle.OnFixedUpdate(__instance);
             if (!AmongUsClient.Instance.AmHost || __instance.PlayerId != PlayerControl.LocalPlayer.PlayerId) return;
             SuddenDeath.OnFixedUpdate();
+            SnowMountain.OnFixedUpdate();
         }
     }
 
@@ -121,6 +124,7 @@ public static class HamoModes
         [HarmonyPriority(Priority.Last)]
         static void Postfix()
         {
+            SnowMountain.UpdateHud();
             if (!GameStates.IsInGame || !IsHamoMode || HudManagerPatch.LowerInfoText == null) return;
             var text = TaskBattle.HudText();
             if (text == null) return;

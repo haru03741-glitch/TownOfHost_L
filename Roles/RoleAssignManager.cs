@@ -192,6 +192,11 @@ namespace TownOfHostL.Roles
                 foreach (var roleType in CustomRolesHelper.AllRoleTypes)
                     AssignCount[roleType] = AssignRoleList.Count(role => !role.IsAttribute() && role.GetAssignRoleType() == roleType);
             SuddenDeath.AdjustAssignList(AssignRoleList);
+            if (SnowMountain.Active)
+            {
+                AssignRoleList.Clear();
+                LaterAddOnList.Clear();
+            }
             AssignRoleList.Sort();
             Logger.Info($"{string.Join(", ", AssignCount)}", "AssignCount");
             Logger.Info($"{string.Join(", ", AssignRoleList)}", "AssignRoleList");
