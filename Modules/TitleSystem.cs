@@ -120,6 +120,7 @@ public static partial class TitleSystem
         public bool Revival;
         public long Until;
         public double Rate;
+        public long Price;
     }
     static List<Gacha> ReadGachas(JsonElement root)
     {
@@ -135,6 +136,7 @@ public static partial class TitleSystem
                 Revival = e.TryGetProperty("revival", out var rv) && rv.ValueKind == JsonValueKind.True,
                 Until = e.TryGetProperty("until", out var u) && u.ValueKind == JsonValueKind.Number ? (long)u.GetDouble() : 0,
                 Rate = e.TryGetProperty("rate", out var r) && r.ValueKind == JsonValueKind.Number ? r.GetDouble() : 0,
+                Price = e.TryGetProperty("price", out var pr) && pr.ValueKind == JsonValueKind.Number ? (long)pr.GetDouble() : 0,
             });
         return list;
     }
@@ -148,7 +150,7 @@ public static partial class TitleSystem
     {
         if (!g.Event) return GetString("Title.GachaNormal");
         var until = g.Until > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(g.Until).ToLocalTime().ToString("M/d H:mm") : "";
-        return $"<color=#ffb84d>{g.Name}</color>" + (until.Length > 0 ? $" <size=80%><color=#aaaaaa>{string.Format(GetString("Title.GachaUntil"), until)}</color></size>" : "");
+        return $"<color=#ffb84d>{g.Name}</color>" + (g.Price > 0 ? $" <b>{g.Price:#,0} L</b>" : "") + (until.Length > 0 ? $" <size=80%><color=#aaaaaa>{string.Format(GetString("Title.GachaUntil"), until)}</color></size>" : "");
     }
     static string GachaMark(Title t) => t.Gacha.Length > 0 ? $" <size=80%><color=#ffb84d>[{t.Gacha}]</color></size>" : "";
 
@@ -237,19 +239,20 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error);
     }
 
-    static async Task<(int code, string error, Title title, long next)> PostDraw(string fc, string hostFc, string key, string gacha = "")
+    static async Task<(int code, string error, Title title, long next, long balance)> PostDraw(string fc, string hostFc, string key, string gacha = "", long pay = 0)
     {
-        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["gacha"] = gacha ?? "" });
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["gacha"] = gacha ?? "", ["pay"] = pay > 0 ? pay.ToString() : "" });
         using var content = new StringContent(body, Encoding.UTF8, "application/json");
         using var res = await http.PostAsync($"{BaseUrl}/titles/draw", content).ConfigureAwait(false);
         string error = "";
         Title title = null;
-        long next = 0;
+        long next = 0, balance = 0;
         try
         {
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
             var r = doc.RootElement;
             if (r.TryGetProperty("error", out var e)) error = e.GetString() ?? "";
+            if (r.TryGetProperty("balance", out var bl) && bl.ValueKind == JsonValueKind.Number) balance = (long)bl.GetDouble();
             if (r.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.Object) title = ReadTitle(t);
             if (title != null && r.TryGetProperty("count", out var cnt) && cnt.ValueKind == JsonValueKind.Number && cnt.TryGetInt32(out var ci)) title.Count = Math.Max(1, ci);
             if (title != null && r.TryGetProperty("chance", out var chv) && chv.ValueKind == JsonValueKind.Number) title.Chance = chv.GetDouble();
@@ -258,7 +261,7 @@ public static partial class TitleSystem
                 next = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + leftMs;
         }
         catch { }
-        return ((int)res.StatusCode, error, title, next);
+        return ((int)res.StatusCode, error, title, next, balance);
     }
 
     static async Task<(int code, string error, List<Title> got, int max)> PostRedeem(string fc, string hostFc, string key, string code, string name)
@@ -510,6 +513,9 @@ public static partial class TitleSystem
             if (drawWords.Length > 0 && drawWords[0].ToLowerInvariant() is "draw" or "d" or "gacha" or "引く" or "ガチャ")
             {
                 var pickArg = drawWords.Length > 1 ? drawWords[1].Trim() : "";
+                var pickWords = pickArg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var payOk = pickWords.Length > 1 && IsOk(pickWords[^1]);
+                if (payOk) pickArg = string.Join(" ", pickWords[..^1]);
                 var (_, _, gachas) = await FetchCatalog().ConfigureAwait(false);
                 gachas ??= new List<Gacha>();
                 var open = gachas.Where(g => g.Open).ToList();
@@ -520,13 +526,15 @@ public static partial class TitleSystem
                     for (int i = 0; i < gachas.Count; i++)
                     {
                         if (!gachas[i].Open) continue;
-                        lb.Append(i + 1).Append(". ").Append(GachaLabel(gachas[i])).Append(gachas[i].Event ? $" <size=80%><color=#aaaaaa>{string.Format(GetString("Title.GachaRate"), gachas[i].Rate.ToString("0.##"))}</color></size>" : "").Append('\n');
+                        lb.Append(i + 1).Append(". ").Append(GachaLabel(gachas[i])).Append(gachas[i].Event && gachas[i].Price == 0 ? $" <size=80%><color=#aaaaaa>{string.Format(GetString("Title.GachaRate"), gachas[i].Rate.ToString("0.##"))}</color></size>" : "").Append('\n');
                     }
                     lb.Append(GetString("Title.GachaPickHint"));
+                    if (open.Any(g => g.Price > 0)) lb.Append('\n').Append(GetString("Title.GachaPayHint"));
                     reply(lb.ToString());
                     return;
                 }
                 var gachaId = "";
+                long price = 0;
                 if (pickArg.Length > 0)
                 {
                     var num = GachaNumber(pickArg);
@@ -540,10 +548,16 @@ public static partial class TitleSystem
                     else chosenGacha = open.FirstOrDefault(g => string.Equals(g.Id, pickArg, StringComparison.OrdinalIgnoreCase) || g.Name == pickArg);
                     if (chosenGacha == null) { reply(GetString("Title.GachaUnknown")); return; }
                     gachaId = chosenGacha.Id == "normal" ? "" : chosenGacha.Id;
+                    price = chosenGacha.Price;
+                    if (price > 0 && !payOk)
+                    {
+                        reply(string.Format(GetString("Title.GachaPayAsk"), GachaLabel(chosenGacha)) + "\n" + string.Format(GetString("Title.EcoConfirm"), $"/ti d {pickArg} ok"));
+                        return;
+                    }
                 }
                 var wait = AntiSpam.Check(fc, "draw", 3, 6);
                 if (wait > 0) { reply(string.Format(GetString("AntiSpam.Wait"), wait)); return; }
-                var (dc, derr, got, next) = await PostDraw(fc, hostFc, key, gachaId).ConfigureAwait(false);
+                var (dc, derr, got, next, balance) = await PostDraw(fc, hostFc, key, gachaId, price).ConfigureAwait(false);
                 if (dc == 200 && got != null)
                 {
                     RefreshSoon();
@@ -552,8 +566,9 @@ public static partial class TitleSystem
                     else line = string.Format(GetString("Title.Drew"), Colored(got), owned.Count + 1);
                     var picked = gachas.FirstOrDefault(g => g.Id == (gachaId.Length > 0 ? gachaId : "normal"));
                     if (picked != null && picked.Event) line = $"[{picked.Name}] " + line;
+                    if (price > 0) line += "\n" + string.Format(GetString("Title.GachaPaid"), price.ToString("#,0"), balance.ToString("#,0"));
                     if (next > 0) line += "\n" + string.Format(GetString("Title.DrawNext"), Remaining(next));
-                    var evs = open.Where(g => g.Event).ToList();
+                    var evs = open.Where(g => g.Event && g.Price == 0).ToList();
                     if (gachaId.Length == 0 && evs.Count > 0)
                         line += "\n" + string.Format(GetString("Title.GachaEventHint"), string.Join("・", evs.Select(g => $"<color=#ffb84d>{g.Name}</color>")));
                     reply(line);
@@ -563,6 +578,8 @@ public static partial class TitleSystem
                 {
                     "no_gacha" => GetString("Title.NoGacha"),
                     "gacha_closed" => GetString("Title.GachaClosed"),
+                    "need_pay" => GetString("Title.GachaPriceChanged"),
+                    "no_money" => string.Format(GetString("Title.GachaNoMoney"), price.ToString("#,0"), balance.ToString("#,0")),
                     "all_owned" => GetString("Title.AllOwned"),
                     "wait" => string.Format(GetString("Title.DrawWait"), Remaining(next)),
                     "key_required" => GetString("Title.KeyRequired"),

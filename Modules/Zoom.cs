@@ -15,6 +15,7 @@ namespace TownOfHostL
         private static bool ResetButtons = false;
         public static void Postfix()
         {
+            if (TownOfHostL.Modules.CameraZoom.Tick()) return;
             if (GameStates.IsShip && !MeetingHud.Instance && GameStates.IsCanMove)
             {
                 if (PlayerControl.LocalPlayer.Is(CustomRoleTypes.Impostor) && Options.ImpostorOperateVisibility.GetBool()) return;
@@ -33,7 +34,7 @@ namespace TownOfHostL
                             SetZoomSize(times: false);
                         }
                     }
-                    else if (GameStates.IsDead || GameStates.IsFreePlay)
+                    else if ((GameStates.IsDead || GameStates.IsFreePlay) && TownOfHostL.Modules.CameraZoom.Allowed)
                     {
                         if (size < 18.0f)
                         {

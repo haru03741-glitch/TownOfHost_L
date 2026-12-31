@@ -1067,6 +1067,7 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
         ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
+        Modules.CameraZoom.SetupCustomOption();
 
         // 入室の確認 (BAN・禁止名・フレンドコード) とロビーキルの検出は本編のかくれんぼの間も動くので、かくれんぼの画面にも出す
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);

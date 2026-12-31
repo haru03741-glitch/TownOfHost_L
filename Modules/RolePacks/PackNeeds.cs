@@ -136,13 +136,14 @@ public static class PackNeeds
     private static Action<string> say;
     private static readonly Queue<string> queue = new();
     private static readonly List<string> wanted = new(), failed = new();
+    private static readonly HashSet<string> retried = new();
     private static string getting;
     private static bool must;
     private static string body;
 
     public static bool Waiting => apply != null && queue.Count == 0 && getting == null;
 
-    public static string Run(string text, Func<string> applyNow, Action<string> sayLater, bool popup)
+    public static string Run(string text, Func<string> applyNow, Action<string> sayLater, bool popup, bool ask = false)
     {
         if (!SettingsPages.HostCanEdit()) return Tr("PresetPage.OnlyHost");
         if (getting != null || queue.Count > 0) return Tr("Packs.NeedBusy");
@@ -155,13 +156,18 @@ public static class PackNeeds
         (apply, say, must, body) = (applyNow, sayLater, roles.Count > 0, text);
         wanted.AddRange(can);
         failed.AddRange(missing.Except(can));
+        if (!ask && can.All(id => !IsAddon(id) && PackShop.IsOfficial(id)))
+        {
+            foreach (var id in wanted) queue.Enqueue(id);
+            return string.Format(Tr("Packs.NeedAuto"), Names(wanted));
+        }
         long size = can.Where(id => !IsAddon(id)).Sum(id => (long)PackShop.SizeOf(id));
         var lines = string.Join("\n", can.Select(id => "・" + NameOf(id))) + (size >= 100_000 ? "\n" + string.Format(Tr("Packs.NeedSize"), $"{size / 1048576f:0.#}") : "");
         var get = (Tr("Packs.NeedGet"), new UnityEngine.Color(0.13f, 0.42f, 0.24f), (Action)(() => say(Accept())));
         var skip = (Tr("Packs.NeedSkip"), new UnityEngine.Color(0.2f, 0.27f, 0.4f), (Action)(() => say(Skip())));
         var quit = (Tr("Packs.NeedCancel"), new UnityEngine.Color(0.24f, 0.24f, 0.27f), (Action)Quit);
-        var ask = string.Format(Tr(must ? "Packs.NeedBodyMust" : "Packs.NeedBody"), lines);
-        if (popup && (must ? AskBox.Open(Tr("Packs.NeedTitle"), ask, Quit, get, quit) : AskBox.Open(Tr("Packs.NeedTitle"), ask, Quit, get, skip, quit))) return Tr("Packs.NeedAsk");
+        var question = string.Format(Tr(must ? "Packs.NeedBodyMust" : "Packs.NeedBody"), lines);
+        if (popup && (must ? AskBox.Open(Tr("Packs.NeedTitle"), question, Quit, get, quit) : AskBox.Open(Tr("Packs.NeedTitle"), question, Quit, get, skip, quit))) return Tr("Packs.NeedAsk");
         return string.Format(Tr(must ? "Packs.NeedChatMust" : "Packs.NeedChat"), Names(can));
     }
 
@@ -181,6 +187,7 @@ public static class PackNeeds
         queue.Clear();
         wanted.Clear();
         failed.Clear();
+        retried.Clear();
         getting = null;
     }
 
@@ -205,7 +212,11 @@ public static class PackNeeds
         if (apply == null || PackShop.Busy || getting == null && queue.Count == 0) return;
         if (getting != null)
         {
-            if (!Ready(getting)) failed.Add(getting);
+            if (!Ready(getting))
+            {
+                if (IsAddon(getting) || !retried.Add(getting)) failed.Add(getting);
+                else queue.Enqueue(getting);
+            }
             getting = null;
         }
         if (!SettingsPages.HostCanEdit()) { Cancel(); return; }

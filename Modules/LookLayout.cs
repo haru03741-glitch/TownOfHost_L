@@ -490,15 +490,17 @@ internal static class LookLayout
         GUI.Box(bar, GUIContent.none, sBack);
         var what = picked is Part q ? GetString("Look.Place." + q.Key) : picked is int k ? LookSticker.Read(design.Text(StickerKey + k))?.Image ?? "" : null;
         GUI.Label(new Rect(bar.x, bar.y + 8f * K, bar.width, 34f * K), what == null ? GetString("Look.PlaceHint") : $"{what}  {SpotOf(picked).Size}%", sText);
-        GUI.Label(new Rect(bar.x, bar.y + 42f * K, bar.width, 30f * K), GetString("Look.PlaceKeys"), sText);
-        float w = (bar.width - 70f * K) / 6f, y = bar.y + 86f * K, x = bar.x + 10f * K;
+        bool touch = Platform.PlatformInfo.Touch;
+        if (!touch) GUI.Label(new Rect(bar.x, bar.y + 42f * K, bar.width, 30f * K), GetString("Look.PlaceKeys"), sText);
+        int buttons = touch ? 5 : 6;
+        float w = (bar.width - 10f * K * (buttons + 1)) / buttons, y = bar.y + 86f * K, x = bar.x + 10f * K;
         bool Btn(string text)
         {
             var hit = GUI.Button(new Rect(x, y, w, 58f * K), text, sButton);
             x += w + 10f * K;
             return hit;
         }
-        if (Btn(GetString("Look.PlaceImage"))) { files = LookImages.Files(); listing = !listing; page = 0; }
+        if (!touch && Btn(GetString("Look.PlaceImage"))) { files = LookImages.Files(); listing = !listing; page = 0; }
         if (Btn("－")) Resize(-5);
         if (Btn("＋")) Resize(5);
         if (Btn(GetString(picked is int ? "Look.PlaceRemove" : "Look.PlaceReset")) && picked != null) Reset(picked);

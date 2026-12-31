@@ -77,7 +77,7 @@ public static class DevTag
         if (VoiceChatTools.Enabled) return name;
         if (name != null && GameStates.IsLobby && Moderators.LevelOf(pc) is var level and not Moderators.Level.None) name = (level == Moderators.Level.Full ? ModeratorMark : MiniMark) + name;
         if (name != null && GameStates.IsLobby && PlayerIdTag.On) name = PlayerIdTag.Tag(pc.PlayerId) + name;
-        name = ReadyCheck.Decorate(pc, name);
+        name = AfkDetector.Decorate(pc, ReadyCheck.Decorate(pc, name));
         bool dev = IsDeveloper(pc) && !hidden.Contains(PuidOf(pc));
         if (dev) name = (pc.AmOwner ? HostTag : GuestTag) + name;
         var title = name != null && GameStates.IsLobby ? TitleSystem.NameTagOf(pc) : null;

@@ -356,7 +356,7 @@ public class HostPanel : MonoBehaviour
             {
                 bool wrap = c.style.wordWrap;
                 c.style.wordWrap = false;
-                float size = c.style.CalcSize(new GUIContent(c.text)).x;
+                float size = Platform.ImguiCompat.CalcSize(c.style, new GUIContent(c.text)).x;
                 c.style.wordWrap = wrap;
                 return size > w / 2f - 4f;
             }
@@ -668,7 +668,7 @@ public class HostPanel : MonoBehaviour
     {
         if (PlayerControl.AllPlayerControls.Count == 0) return;
         Section(ref y, w, GetString("HostPanel.Players"));
-        var afkOn = AfkDetector.Enabled.GetBool();
+        var afkOn = AfkDetector.Enabled.GetBool() || AfkDetector.Tag.GetBool();
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
             if (pc == null || pc.Data == null || pc.Data.Disconnected) continue;

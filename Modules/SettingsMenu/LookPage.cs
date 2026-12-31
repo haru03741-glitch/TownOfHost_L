@@ -202,6 +202,7 @@ internal static class LookPage
         foreach (var part in Looks.PartsOf(_work.Kind))
         {
             var p = part;
+            if (PlatformInfo.Touch && (p.Type == LookField.Image || p.Key == "imgalpha")) continue;
             string name = Tr($"Look.{(_work.Kind == LookKind.Ui ? "Ui" : "Msg")}Part.{p.Key}");
             if (p.Key == "title") list.Add(new Label(Tr("Look.SharedHead"), 1.2f) { Color = Gold, Width = ListW, NoWrap = true, MinFontSize = 0.7f });
             if (p.Key == "ink" && _work.Kind == LookKind.Message) list.Add(new Label(Tr("Look.OwnHead"), 1.2f) { Color = Gold, Width = ListW, NoWrap = true, MinFontSize = 0.7f });

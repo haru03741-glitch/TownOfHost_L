@@ -254,6 +254,9 @@ public partial class Main : BasePlugin
         AddComponent<TownOfHostL.Modules.Recording.ScreenRecorderHost>();
 
         TownOfHostL.Core.VanillaHideAndSeek.Init(this);
+#if !ANDROID
+        if (TownOfHostL.Modules.GuestMods.GuestLoader.Wanted) AddComponent<TownOfHostL.Modules.GuestMods.GuestLoader>();
+#endif
         AddComponent<TownOfHostL.Modules.HostPanel>();
         AddComponent<TownOfHostL.Modules.HostPanelButton>();
         AddComponent<TownOfHostL.Modules.LookLayoutHost>();

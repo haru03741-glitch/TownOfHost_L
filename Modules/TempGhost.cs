@@ -162,7 +162,8 @@ public static class TempGhost
         }
         if (forMeeting) return;
 
-        BringInside(pc);
+        if (!SafeGround.BringBack(pc)) BringInside(pc);
+        foreach (var delay in GroundCheckDelays) CheckGroundLater(pc, generation, delay);
         AfterReturn(pc, entry, generation, AfterReturnPolls);
     }
 
@@ -234,6 +235,17 @@ public static class TempGhost
             PetAbility.EnsurePet(pc);
             Utils.NotifyRoles(SpecifySeer: pc);
         }, AfterReturnPoll, "TempGhost_AfterReturn");
+    }
+
+    private static readonly float[] GroundCheckDelays = { 0.7f, 1.6f };
+
+    private static void CheckGroundLater(PlayerControl pc, int gen, float delay)
+    {
+        _ = new LateTask(() =>
+        {
+            if (gen != generation || pc == null || !pc.IsAlive() || IsGhost(pc) || !GameStates.IsInTask || GameStates.InMeetingUntilRevert) return;
+            SafeGround.BringBack(pc);
+        }, delay, "TempGhost_CheckGround");
     }
 
     private static void BringInside(PlayerControl pc)

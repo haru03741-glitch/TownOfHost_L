@@ -955,6 +955,7 @@ public static class StandardIntroHelper
                     int viewerClientId = viewer.GetClientId();
                     if (viewerClientId == -1) continue;
                     if (viewer.PlayerId == pc.PlayerId && IntroSelfRole.ShowsCrew(pc)) continue;
+                    if (!viewer.AmOwner && IntroMates.Shows(viewer, pc)) continue;
                     pc.RpcSetRoleDesync(PhantomViewAtIntro(pc, viewer), viewerClientId);
                 }
             }

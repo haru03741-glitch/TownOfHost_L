@@ -130,7 +130,7 @@ public sealed class WhiteHacker : PortedRole, IGavelInMeeting
         }
         return "";
     }
-    GavelState IGavelUser.Gavel => new(Maximum > count, (int)cantaskcount, (int)Maximum - count);
+    GavelState IGavelUser.Gavel => new(Maximum > count && !Useing, (int)cantaskcount, (int)Maximum - count, Useing);
     bool IGavelUser.OnGavel(PlayerControl target)
     {
         Track(target.PlayerId);

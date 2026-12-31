@@ -620,7 +620,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
                 var targetRole = target.GetCustomRole();
 
-                if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+                if (Jackal.RefusesMate(OptionNoOthersMate, target, Player) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
 
                     or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
 
@@ -844,17 +844,20 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
 
 
 
+    // 光らせるたびに 1 人へ 2〜3 本の Reliable の RPC が出る。0.1 秒ごとだと 10 人の部屋で秒 300 本になり、公式サーバーがホストを切断した
+    const float SuperChargeFlashGap = 0.5f;
+
     void StartSuperChargeFlashLoop()
 
     {
 
-        int count = (int)(Mathf.Min(SuperChargeTime, 60f) / 0.1f);
+        int count = (int)(Mathf.Min(SuperChargeTime, 60f) / SuperChargeFlashGap);
 
         for (int i = 1; i <= count; i++)
 
         {
 
-            float t = i * 0.1f;
+            float t = i * SuperChargeFlashGap;
 
             _ = After(() =>
 
@@ -1466,7 +1469,7 @@ public sealed class JackalHadouHo : RoleBase, ILNKiller, IUsePhantomButton, ISel
     private bool DoSideKick(PlayerControl target)
     {
         var targetRole = target.GetCustomRole();
-        if (Jackal.RefusesMate(OptionNoOthersMate, target) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
+        if (Jackal.RefusesMate(OptionNoOthersMate, target, Player) || targetRole is CustomRoles.King or CustomRoles.Autocrat or CustomRoles.Jackal or CustomRoles.JackalAlien
             or CustomRoles.JackalMafia or CustomRoles.JackalHadouHo
             or CustomRoles.Merlin)
         {

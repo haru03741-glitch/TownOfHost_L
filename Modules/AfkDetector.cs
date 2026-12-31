@@ -16,11 +16,15 @@ public static class AfkDetector
     public static OptionItem Seconds;
     public static OptionItem KickInLobby;
     public static OptionItem Consequence;
+    public static OptionItem Tag;
+    public static OptionItem TagSeconds;
 
     enum Result { Notify, Kick, Suicide }
     static readonly string[] results = { "AfkResult.Notify", "AfkResult.Kick", "AfkResult.Suicide" };
 
     const float WarningSeconds = 15f;
+    const string TagText = "<size=75%><color=#ffcc55>[AFK]</color></size>";
+    const string LobbyTag = "\r\n" + TagText;
 
     public static void SetupCustomOption()
     {
@@ -35,6 +39,13 @@ public static class AfkDetector
             .SetGameMode(CustomGameMode.All);
         Consequence = StringOptionItem.Create("AfkConsequence", results, 0, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetGameMode(CustomGameMode.All);
+        Tag = StringOptionItem.Create("AfkTag", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false)
+            .SetColor(new Color32(255, 204, 85, 255))
+            .SetGameMode(CustomGameMode.All)
+            .SetAnyMode();
+        TagSeconds = IntegerOptionItem.Create("AfkTagSeconds", new(10, 300, 5), 60, TabGroup.ModMainSettings, false).SetParent(Tag)
+            .SetValueFormat(OptionFormat.Seconds)
+            .SetGameMode(CustomGameMode.All);
     }
 
     sealed class Track
@@ -43,6 +54,7 @@ public static class AfkDetector
         public float StillSince;
         public float WarnedAt = -1f;
         public bool Done;
+        public bool Tagged;
     }
     static readonly Dictionary<byte, Track> tracks = new();
     static float checkTimer;
@@ -54,9 +66,13 @@ public static class AfkDetector
     {
         public static void Postfix()
         {
-            if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || Enabled == null || !Enabled.GetBool())
+            if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost || Enabled == null || !(Enabled.GetBool() || Tag.GetBool()))
             {
-                if (tracks.Count > 0) tracks.Clear();
+                if (tracks.Count > 0)
+                {
+                    tracks.Clear();
+                    if (GameStates.IsInTask) Utils.NotifyRoles(ForceLoop: true);
+                }
                 return;
             }
             var counting = GameStates.IsLobby
@@ -78,12 +94,15 @@ public static class AfkDetector
         var now = Time.time;
         var lobby = GameStates.IsLobby;
         var applied = false;
+        var detect = Enabled.GetBool();
+        var tagAfter = Tag.GetBool() ? Mathf.Max(5, TagSeconds.GetInt()) : float.MaxValue;
+        var changed = false;
         foreach (var pc in PlayerControl.AllPlayerControls)
         {
-            if (pc == null || pc.Data == null || pc.AmOwner || pc.Data.Disconnected) continue;
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
             if (!lobby && (!pc.IsAlive() || PlayerSpeed.Get(pc.PlayerId) <= 0.0001f))
             {
-                tracks.Remove(pc.PlayerId);
+                if (tracks.Remove(pc.PlayerId, out var gone)) changed |= gone.Tagged;
                 continue;
             }
             var pos = pc.GetTruePosition();
@@ -99,9 +118,19 @@ public static class AfkDetector
                 t.StillSince = now;
                 t.WarnedAt = -1f;
                 t.Done = false;
+                if (t.Tagged) Logger.Info($"{pc.PlayerId} の [AFK]: False", nameof(AfkDetector));
+                changed |= t.Tagged;
+                t.Tagged = false;
                 continue;
             }
-            if (t.Done || now - t.StillSince < limit) continue;
+            var tag = now - t.StillSince >= tagAfter;
+            if (tag != t.Tagged)
+            {
+                changed = true;
+                t.Tagged = tag;
+                Logger.Info($"{pc.PlayerId} の [AFK]: {tag}", nameof(AfkDetector));
+            }
+            if (!detect || pc.AmOwner || t.Done || now - t.StillSince < limit) continue;
 
             if (lobby)
             {
@@ -130,7 +159,18 @@ public static class AfkDetector
             t.Done = true;
             Apply(pc, result, limit);
         }
+        if (changed && !lobby) Utils.NotifyRoles(ForceLoop: true);
     }
+
+    static bool IsTagged(byte playerId) => wasCounting && tracks.TryGetValue(playerId, out var t) && t.Tagged;
+
+    public static string NameText(PlayerControl seer, PlayerControl seen, bool isForMeeting)
+        => !isForMeeting && seen != null && seer != seen && GameStates.IsInTask && IsTagged(seen.PlayerId) ? TagText : "";
+
+    public static string Decorate(PlayerControl pc, string name)
+        => pc != null && name != null && !pc.AmOwner && GameStates.IsLobby && IsTagged(pc.PlayerId) ? name + LobbyTag : name;
+
+    public static string Strip(string name) => name?.Replace(LobbyTag, "");
 
     public static float StillSeconds(byte playerId)
         => tracks.TryGetValue(playerId, out var t) ? Time.time - t.StillSince : 0f;

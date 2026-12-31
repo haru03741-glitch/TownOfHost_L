@@ -7,6 +7,7 @@ namespace TownOfHostL.Modules;
 
 public static class RoleCopies
 {
+    internal const string SpeedKey = "RoleCopy";
     private static OptionItem on;
     private static readonly List<(FilterOptionItem of, OptionItem count, OptionItem color, Tuning tuning)> copies = new();
     private static readonly Dictionary<byte, (int slot, CustomRoles role)> owners = new();
@@ -41,7 +42,7 @@ public static class RoleCopies
                 var pc = pool[IRandom.Instance.Next(pool.Count)];
                 pool.Remove(pc);
                 owners[pc.PlayerId] = (i, role);
-                copies[i].tuning.Start(pc.PlayerId, "RoleCopy");
+                copies[i].tuning.Start(pc.PlayerId, SpeedKey);
                 Logger.Info($"{pc.PlayerId}: {role.Key()} をコピー {i + 1} に", "RoleCopies");
             }
         }
@@ -62,6 +63,6 @@ public static class RoleCopies
         if (!TryGet(id, out int s)) return;
         var plain = Utils.GetRoleName(copies[s].of.GetRole());
         text = Craft.HasName("copy", s + 1) ? text.Replace(plain, Craft.NameOf("copy", s + 1)) : text + "'";
-        if (ColorUtility.TryParseHtmlString(Craft.Code(copies[s].color), out var c)) color = c;
+        if (Platform.HtmlColor.TryParse(Craft.Code(copies[s].color), out var c)) color = c;
     }
 }

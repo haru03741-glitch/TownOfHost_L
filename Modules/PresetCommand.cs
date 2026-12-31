@@ -63,7 +63,7 @@ public static class PresetCommand
         if (other) HostNote.Post(string.Format(GetString("Preset.ByModerator"), by.GetPlainName(), name));
         if (PackNeeds.MissingOf(name) is { Length: > 0 } packs)
         {
-            var asked = PresetStore.LoadAsking(name, text => Reply(by, text));
+            var asked = PresetStore.LoadAsking(name, text => Reply(by, text), other);
             Reply(by, other ? string.Format(GetString("Preset.AskedHost"), name, packs) : asked);
             return;
         }
