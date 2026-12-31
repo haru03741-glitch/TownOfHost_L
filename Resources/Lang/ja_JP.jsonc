@@ -4257,6 +4257,7 @@
     "設定により、全員からウルトラスターが誰か分かる。",
     "キルができるか設定で変更が可能。",
     "キルが可能な場合、一定時間が経過して最初にすれ違った人を強制的にキルする。(初期設定では、一部の強いガードを除いてガードも貫通)",
+    "「ペットのボタンでキルする」をオンにすると、近くの人をペットのボタンで狙ってキルする。",
     "",
     "敵を見つけたら体当たりして殺害だぁ!!"
   ],
@@ -6033,6 +6034,7 @@
   "UltraStarcheckkill": "役職などのガードを適応する",
   "UltraStarVentCanseekillcool": "キルの待ち時間を、ベントのボタンに出す",
   "UltraStarCanseeallplayer": "全員からウルトラスターが分かる",
+  "UltraStarKillWithPet": "ペットのボタンでキルする (すれ違ってもキルしない)",
   "MeetingSheriffCanKillMadMate": "<#ff7f50>マッド系役職</color>をキルできる",
   "MeetingSheriffCanKillNeutrals": "<#808080>ニュートラル系役職</color>をキルできる",
   "WhiteHackerTrackTimes": "追跡可能回数",
