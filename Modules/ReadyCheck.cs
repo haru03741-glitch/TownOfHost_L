@@ -63,7 +63,7 @@ public static class ReadyCheck
         => pc != null && name != null && ready.Contains(pc.PlayerId) && GameStates.IsLobby ? MarkWithSpace + name : name;
 
     public static string Strip(string name)
-        => name != null && name.Contains(Mark, StringComparison.Ordinal) ? name.Replace(MarkWithSpace, "").Replace(Mark, "") : name;
+        => AfkDetector.Strip(name != null && name.Contains(Mark, StringComparison.Ordinal) ? name.Replace(MarkWithSpace, "").Replace(Mark, "") : name);
 
     private static Rect? roomRect;
     private static IntPtr roomOf;

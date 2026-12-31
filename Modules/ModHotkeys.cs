@@ -36,6 +36,12 @@ public static class ModHotkeys
             return false;
         }
 
+        public bool IsHeld()
+        {
+            foreach (var c in Combos) if (c.Length > 0 && c.All(k => Held(k, false))) return true;
+            return false;
+        }
+
         internal void Set(KeyCode[][] combos)
         {
             Combos = combos.Where(c => c != null && c.Length > 0).Take(2).ToArray();
@@ -61,11 +67,12 @@ public static class ModHotkeys
     public static readonly Hotkey Record = new("Record", "F9", false);
     public static readonly Hotkey SaveReplay = new("SaveReplay", "F8", false);
     public static readonly Hotkey RecordMic = new("RecordMic", "None", false);
+    public static readonly Hotkey Zoom = new("Zoom", "Z", false);
 
     public static readonly Hotkey[] All =
     {
         Abandon, EndMeeting, ReportSelf, ExileSelf, ShowChat, KillFlash, ShowSettings, ShowSettingsHelp, ResetOptions,
-        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay, RecordMic,
+        CopySettings, SaveOptionsClipboard, SaveOptionsFile, LoadOptionsClipboard, DumpLog, OpenFolder, Record, SaveReplay, RecordMic, Zoom,
     };
 
     public static void Init(ConfigFile config)

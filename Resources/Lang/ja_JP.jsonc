@@ -14114,5 +14114,20 @@
   "Title.GachaPayAsk": "{0} を 1 回引きます。L が減ります。",
   "Title.GachaPaid": "{0} L 使いました (残り {1} L)",
   "Title.GachaNoMoney": "L が足りません。{0} L いります (今 {1} L)。",
-  "Title.GachaPriceChanged": "値段が変わりました。/ti d ? で今の値段を見てから、もう一度どうぞ。"
+  "Title.GachaPriceChanged": "値段が変わりました。/ti d ? で今の値段を見てから、もう一度どうぞ。",
+  "Hotkey.Zoom": "ズーム (押している間。短く押すと入れたまま・ホイールで拡大と広げる)",
+  "AfkTag": "動かない人の名前の下に [AFK] と出す",
+  "AfkTagSeconds": "何秒動かなかったら [AFK] と出すか",
+  "AfkTagInfoLong": "ON にすると、しばらく動かない人の名前の下に [AFK] と出ます。MOD を入れていない人にも見えます。動くとすぐ消え、会議中は出ません。ロビーではホストには付きません。",
+  "AfkTagSecondsInfoLong": "この秒数動かないと [AFK] と出します。タスクやカメラを見ているだけの人にも付くことがあるので、短くしすぎないのがおすすめです。",
+  "ZoomAllow": "画面のズームを使えるようにする",
+  "ZoomInLobby": "ロビー",
+  "ZoomWhenAlive": "生存時",
+  "ZoomWhenDead": "死亡時",
+  "ZoomAsGM": "GM の時",
+  "ZoomAllowInfoLong": "ON にすると、TOHL を入れている人が画面を拡大したり、視野を広げたりできます。Z を押している間だけ使えて、短く押すと入れたままになります。倍率はホイールで変えます。キーは「TOHL のキー」で変えられます。",
+  "ZoomInLobbyInfoLong": "ロビーでズームを使えるようにします。",
+  "ZoomWhenAliveInfoLong": "生きている間もズームを使えるようにします。TOHL を入れている人だけ視野を広げられるので、ふつうの試合では OFF がおすすめです。",
+  "ZoomWhenDeadInfoLong": "死んだ後にズームを使えるようにします。OFF にすると、死んだ後にホイールで引く事もできなくなります。",
+  "ZoomAsGMInfoLong": "GM がズームを使えるようにします。"
 }

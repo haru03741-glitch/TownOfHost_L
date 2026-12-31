@@ -13727,5 +13727,20 @@
   "Title.GachaPayAsk": "Draw once from {0}. This uses up your L.",
   "Title.GachaPaid": "You used {0} L ({1} L left)",
   "Title.GachaNoMoney": "Not enough L. You need {0} L (you have {1} L).",
-  "Title.GachaPriceChanged": "The price has changed. Check it with /ti d ? and try again."
+  "Title.GachaPriceChanged": "The price has changed. Check it with /ti d ? and try again.",
+  "Hotkey.Zoom": "Zoom (hold; tap to keep it on, wheel to zoom in or widen the view)",
+  "AfkTag": "Show [AFK] under the name of players who are not moving",
+  "AfkTagSeconds": "Seconds without moving before [AFK] shows",
+  "AfkTagInfoLong": "When ON, [AFK] shows under the name of players who have not moved for a while. Players without the mod can see it too. It goes away as soon as they move and is hidden during meetings. The host never gets it in the lobby.",
+  "AfkTagSecondsInfoLong": "[AFK] shows after this many seconds without moving. Players doing a task or watching the cameras can get it too, so avoid setting it too short.",
+  "ZoomAllow": "Allow the camera zoom",
+  "ZoomInLobby": "In the lobby",
+  "ZoomWhenAlive": "While alive",
+  "ZoomWhenDead": "While dead",
+  "ZoomAsGM": "As the GM",
+  "ZoomAllowInfoLong": "When ON, players with TOHL can zoom the camera in or widen the view. Hold Z, or tap it to keep it on. The wheel changes the strength. The key can be changed in the TOHL keys screen.",
+  "ZoomInLobbyInfoLong": "Allows zoom in the lobby.",
+  "ZoomWhenAliveInfoLong": "Allows zoom while alive. Only players with TOHL can widen their view, so OFF is best for normal matches.",
+  "ZoomWhenDeadInfoLong": "Allows zoom after death. When OFF, widening the view with the wheel after death is off too.",
+  "ZoomAsGMInfoLong": "Allows zoom for the GM."
 }

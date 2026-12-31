@@ -76,6 +76,7 @@ public static class NameParts
     }
     public static StringBuilder AppendSeenSuffix(StringBuilder sb, PlayerControl seer, PlayerControl seen, bool isMeeting)
     {
+        AppendLine(sb, Modules.AfkDetector.NameText(seer, seen, isMeeting));
         AppendLine(sb, CustomRoleManager.GetLowerTextOthers(seer, seen, isMeeting));
         int lower = sb.Length;
         AppendSuffix(sb, seer, seen, isMeeting);
