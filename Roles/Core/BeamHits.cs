@@ -6,7 +6,8 @@ namespace TownOfHostL.Roles.Core;
 
 public sealed class BeamHits
 {
-    const float Interval = 0.6f;
+    // 1 人倒すごとに全員へ 60 本ほどのパケットが出る。0.6 秒ごとに 4 人続いた時にホストが公式サーバーから切断されたので、間を広げている
+    public const float Interval = 1f;
     readonly HashSet<byte> judged = new();
     readonly Queue<byte> waiting = new();
     float nextAt;
