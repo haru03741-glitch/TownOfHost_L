@@ -696,7 +696,7 @@ public enum CustomRoles
 
     SmokeScreener,
 
-    Zeus, MadSelfBomber, Thanatophobia,
+    Zeus, MadSelfBomber, Thanatophobia, Insurer,
 
     GM,
 

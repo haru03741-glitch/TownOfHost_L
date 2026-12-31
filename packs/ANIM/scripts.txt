@@ -565,3 +565,4 @@ Medicalrecord: me50 a20i b78 | 死ぬと… = kill a me | 死因が、全員に�
 MadSelfBomber: me15 a45 b55 c85 | 人が集まっている所へ行く = go me 50 | ペットをなでると、自爆する = btn pet ; ic me bomb | 近くの人を、巻き込む = boom me me a b | 遠くの人には、当たらない = say c ex+q
 Thanatophobia: me15 a50 b80 | 最初は、自分をクルーメイトだと思っている = btn use ; task me 0 2 3 | だれかの近くに長くいると… = go me 42 slow ; bar me 0 100 | その場から動かずに、勝手にキルしてしまう = kill a a ; ic me sweat | 何回かキルすると、自分がインポスターだと気づく = ic me ex | その後は、ふつうのキルができる = go me 72 ; btn kill ; kill me b
 Zeus: me15 a50i b82 | 会議で、いる役職が分かる。その中から 1 つ決める = meet ; say me book ; meet- | ペットをなでて、天罰モードにする = btn pet ; ic me spark | 決めた役職の人なら、稲妻で倒せる = go me 42 ; btn kill ; ic a bolt ; kill me a | 違う役職の人だと、自分が死ぬ = go me 74 ; btn kill ; die me ; ic b x
+Insurer: me a50 b72i | 会議で自分に投票してから、1 人に保険をかける = meet ; v me me ; v me a ; ic a scroll | その人が次のターンにキルされると… = meet- ; go b a ; kill b a | 保険金が出て、みんなに知らされる = meet ; ic me money ; say me coin+plus | 自分の票が、試合の終わりまで増える = v me b ; v me b ; exile b

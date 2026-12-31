@@ -44,6 +44,7 @@ public static class RoleFrom
         [CustomRoles.Zeus] = From.TownOfHost_Zero,
         [CustomRoles.MadSelfBomber] = From.TownOfHost_Zero,
         [CustomRoles.Thanatophobia] = From.TownOfHost_L_Zero,
+        [CustomRoles.Insurer] = From.TownOfHost_L_Zero,
         [CustomRoles.Blinder] = From.TownOfHost_Y,
         [CustomRoles.Busker] = From.EndlessHostRoles,
         [CustomRoles.Dollmaster] = From.SuperNewRoles,

@@ -120,7 +120,7 @@ public static class RoleMods
         CustomRoles.Surrender, CustomRoles.Surviving,
     };
 
-    private static readonly CustomRoles[] ZeroOnly = { CustomRoles.Zeus, CustomRoles.MadSelfBomber, CustomRoles.Thanatophobia };
+    private static readonly CustomRoles[] ZeroOnly = { CustomRoles.Zeus, CustomRoles.MadSelfBomber, CustomRoles.Thanatophobia, CustomRoles.Insurer };
 
     private static readonly CustomRoles[] NotInL =
     {

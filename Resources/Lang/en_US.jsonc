@@ -14017,5 +14017,33 @@
   "OptionBatchCrewKill": "Set all Crewmate kill cooldowns",
   "OptionBatchCrewKillInfoLong": "When ON, the kill cooldown of every Crewmate role that can kill (Sheriff and so on) is overwritten with the seconds below. Turning it OFF does not restore the old values.",
   "OptionAllCrewKillCool": "All Crewmate kill cooldowns",
-  "OptionAllCrewKillCoolInfoLong": "Kill cooldown for every Crewmate role that can kill. Roles with a narrower range use the nearest value."
+  "OptionAllCrewKillCoolInfoLong": "Kill cooldown for every Crewmate role that can kill. Roles with a narrower range use the nearest value.",
+  "Insurer": "Insurer",
+  "InsurerInfo": [
+    "Be prepared, just in case",
+    "Insure someone important"
+  ],
+  "InsurerInfoLong": [
+    "In a meeting, vote for yourself, then vote for a living player to insure them. After that you can still vote normally.",
+    "If the insured player is killed during the next turn, the insurance pays out at the start of the next meeting and your vote counts for more until the end of the game. Each payout adds more votes.",
+    "Everyone is told that an insurance paid out (but not whose it was).",
+    "The insurance is lost if they are not killed during that turn, or if the Insurer dies. Ejections, suicides, revenge deaths and disconnects do not pay out."
+  ],
+  "InsurerUses": "Number of Insurances",
+  "InsurerVotesPerPay": "Votes Gained per Payout",
+  "InsurerMaxVotes": "Max Votes Gained",
+  "InsurerAllowRepeat": "Can Insure the Same Player in a Row",
+  "InsurerNotifyTarget": "Notify the Insured Player",
+  "InsurerNotifyAll": "Notify Everyone of Payouts",
+  "InsurerNeedTasks": "Must Finish Tasks to Use Ability",
+  "InsurerTaskCount": "Tasks Needed to Use Ability",
+  "InsurerMode": "<#4FB3A5>Insurance</color> mode",
+  "InsurerVote": "Vote for someone → insure them",
+  "InsurerSuffix": "Vote self → insure",
+  "InsurerRepeat": "You cannot insure the same player twice in a row. Pick someone else.",
+  "InsurerInsured": "You insured {0} ({1} left). Now vote as usual.",
+  "InsurerNotice": "Someone has insured you.",
+  "InsurerPaidAll": "An insurance has paid out.",
+  "InsurerPaid": "Your insurance paid out. Your vote now counts as {0} until the end of the game.",
+  "InsurerExtra": "+{0} votes"
 }

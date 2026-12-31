@@ -95,6 +95,7 @@ public static class RoleSearch
         [CustomRoles.Kamikakushi] = new[] { "かみかくし" },
         [CustomRoles.MadSelfBomber] = new[] { "まっどじばくま", "マッドボマー" },
         [CustomRoles.Thanatophobia] = new[] { "たなとふぉびあ", "タナト" },
+        [CustomRoles.Insurer] = new[] { "ほけんや", "ほけん", "ホケン" },
         [CustomRoles.SmokeScreener] = new[] { "えんまくし", "けむり", "煙", "スモーク" },
         [CustomRoles.GrimReaper] = new[] { "しにがみ" },
         [CustomRoles.DoppelGanger] = new[] { "ドッペル" },
