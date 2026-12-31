@@ -120,23 +120,50 @@ public static partial class AntiBlackout
     private static int hiddenExiledId = -1;
 
     private static readonly HashSet<byte> murderKillers = new();
+    private const float MurderRoleChangeDelay = 0.5f;
+    // ビームで続けて倒している間に待つ上限。会議が呼ばれた時は、これを待たずに送る
+    private const float MurderRoleChangeMaxHold = 6f;
+    private const float MurderRoleChangeCheck = 0.1f;
     private static float murderRoleChangeAt = -1f;
+    private static float murderFirstAt;
+    private static bool murderHeld;
 
+    // 客ごとに 1 本ずつ出るので、大人数の部屋で 1 人倒すたびに送ると公式サーバーの送りすぎに寄る。
+    // ビームが続けて倒す間は最後の 1 人の後へまとめる (中身は送る時の生死から作るので、途中の分は最後の 1 回に含まれる)
     public static void SetRoleChangeAfterMurder(PlayerControl killer)
     {
         var now = UnityEngine.Time.realtimeSinceStartup;
-        bool queued = murderRoleChangeAt >= 0f && now < murderRoleChangeAt + 0.5f;
-        if (!queued) murderKillers.Clear();
-        if (killer != null) murderKillers.Add(killer.PlayerId);
-        if (queued) return;
-        murderRoleChangeAt = now + 0.5f;
-        _ = new LateTask(() =>
+        bool queued = murderRoleChangeAt >= 0f && now < murderRoleChangeAt + MurderRoleChangeDelay;
+        if (!queued)
         {
-            murderRoleChangeAt = -1f;
-            var killers = new HashSet<byte>(murderKillers);
             murderKillers.Clear();
-            SetRoleChange(killerIds: killers);
-        }, 0.5f, "PostMurderSetRoleChange");
+            murderFirstAt = now;
+            murderHeld = false;
+        }
+        if (killer != null) murderKillers.Add(killer.PlayerId);
+        if (BeamHits.MoreToCome) murderHeld = true;
+        float due = now + (BeamHits.MoreToCome ? BeamHits.Interval : 0f) + MurderRoleChangeDelay;
+        if (queued)
+        {
+            if (murderHeld) murderRoleChangeAt = Math.Max(murderRoleChangeAt, Math.Min(due, murderFirstAt + MurderRoleChangeMaxHold));
+            return;
+        }
+        murderRoleChangeAt = due;
+        _ = new LateTask(SendMurderRoleChange, MurderRoleChangeDelay, "PostMurderSetRoleChange");
+    }
+
+    private static void SendMurderRoleChange()
+    {
+        if (murderHeld && !GameStates.CalledMeeting && UnityEngine.Time.realtimeSinceStartup < murderRoleChangeAt)
+        {
+            _ = new LateTask(SendMurderRoleChange, MurderRoleChangeCheck, "");
+            return;
+        }
+        murderRoleChangeAt = -1f;
+        murderHeld = false;
+        var killers = new HashSet<byte>(murderKillers);
+        murderKillers.Clear();
+        SetRoleChange(killerIds: killers);
     }
 
     public static void SetRoleChange(PlayerControl killer = null, bool fillCrew = false, ICollection<byte> killerIds = null)
@@ -589,5 +616,8 @@ public static partial class AntiBlackout
         afterRevert.Clear();
         revertPending = false;
         hiddenExiledId = -1;
+        murderKillers.Clear();
+        murderRoleChangeAt = -1f;
+        murderHeld = false;
     }
 }

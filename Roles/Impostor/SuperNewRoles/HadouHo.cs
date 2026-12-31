@@ -329,16 +329,22 @@ public sealed class HadouHo : RoleBase, IImpostor, IUsePhantomButton
                 continue;
             }
             nextHitKillAt = Time.time + HitKillInterval;
-            if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
-            {
-                PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Evaporation;
-                target.SetRealKiller(Player);
-                Kill.Suicide(target);
-            }
-            else CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
+            BeamHits.KillInChain(hitQueue, () => KillHit(target));
             return;
         }
     }
+
+    void KillHit(PlayerControl target)
+    {
+        if (!SuddenDeath.Active && target.GetCustomRole().IsImpostor() && !target.IsLoneImpostor())
+        {
+            PlayerState.GetByPlayerId(target.PlayerId).DeathReason = CustomDeathReason.Evaporation;
+            target.SetRealKiller(Player);
+            Kill.Suicide(target);
+        }
+        else CustomRoleManager.OnCheckMurder(Player, target, target, target, true, deathReason: CustomDeathReason.Evaporation);
+    }
+
     public override void OnReportDeadBody(PlayerControl reporter, NetworkedPlayerInfo target)
     {
         ResetState();
