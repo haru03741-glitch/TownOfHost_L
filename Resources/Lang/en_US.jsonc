@@ -11144,7 +11144,7 @@
   "Title.MarkFront": "F",
   "Title.MarkBack": "B",
   "Title.NotOwned": "You don't have that title. Type /title to see yours.",
-  "Title.KeyRequired": "Titles for this friend code cannot be changed from this PC. If you switched PCs, please contact the developers.",
+  "Title.KeyRequired": "The key that protects your titles does not match this PC (this happens after switching PCs or deleting game data).\nGet a code from \"PC を替えた\" on your account page on the website, then type /ti pc <code> in your own game. If your account is not linked, please ask the developers.",
   "Title.TooFast": "Too fast. Wait a moment and try again.",
   "Title.ServerError": "Could not reach the title server. Try again later.",
   "Title.NoServer": "Titles are not available in this build.",
@@ -13816,5 +13816,9 @@
   "ZoomWhenDeadInfoLong": "Allows zoom after death. When OFF, widening the view with the wheel after death is off too.",
   "ZoomAsGMInfoLong": "Allows zoom for the GM.",
   "GuestMods.Mark": "Roles from other mods (experimental): {0}",
-  "GuestMods.FileHead": "# Experimental: roles from other mods. Remove the leading # from a line to use that role, save, and restart the game."
+  "GuestMods.FileHead": "# Experimental: roles from other mods. Remove the leading # from a line to use that role, save, and restart the game.",
+  "Title.PcUsage": "Type /ti pc <code> to move your titles to this PC. Get the code from your account page on the website or from the developers (10 minutes, one use).",
+  "Title.PcOwnOnly": "/ti pc only works in your own game with TOHL installed. Do not show the code to anyone.",
+  "Title.PcDone": "You can now change your titles from this PC. Your previous PC can no longer change them.",
+  "Title.PcBadCode": "The code is wrong or has expired. Please get a new one."
 }

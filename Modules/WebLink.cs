@@ -27,7 +27,7 @@ public static class WebLink
         if (words.Length == 0) return false;
         var head = words[0].ToLowerInvariant();
         if (head == "/link") return true;
-        return head is "/title" or "/ti" or "/二つ名" && words.Length > 1 && TitleSystem.IsCodeWord(words[1]);
+        return head is "/title" or "/ti" or "/二つ名" && words.Length > 1 && (TitleSystem.IsCodeWord(words[1]) || TitleSystem.IsPcWord(words[1]));
     }
 
     public static string ForLog(string text) => IsSecret(text) ? "(非公開のコマンド)" : text;

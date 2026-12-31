@@ -60,6 +60,8 @@ public static partial class TitleSystem
 
     public static bool IsCodeWord(string word) => word?.ToLowerInvariant() is "code" or "c" or "redeem" or "コード";
 
+    public static bool IsPcWord(string word) => word?.ToLowerInvariant() is "pc" or "ｐｃ" or "rekey" or "鍵";
+
     public static string NormalizeFriendCode(string raw) => string.IsNullOrWhiteSpace(raw) ? "" : raw.Trim().ToLowerInvariant();
     internal static string FriendCodeOf(PlayerControl pc) => NormalizeFriendCode(BugReport.FriendCodeOf(pc));
 
@@ -264,6 +266,21 @@ public static partial class TitleSystem
         return ((int)res.StatusCode, error, title, next, balance);
     }
 
+    static async Task<(int code, string error)> PostRekey(string fc, string key, string code)
+    {
+        var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["key"] = key, ["code"] = code });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var res = await http.PostAsync($"{BaseUrl}/titles/rekey", content).ConfigureAwait(false);
+        string error = "";
+        try
+        {
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync().ConfigureAwait(false));
+            error = ReadString(doc.RootElement, "error");
+        }
+        catch { }
+        return ((int)res.StatusCode, error);
+    }
+
     static async Task<(int code, string error, List<Title> got, int max)> PostRedeem(string fc, string hostFc, string key, string code, string name)
     {
         var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["fc"] = fc, ["hostFc"] = hostFc ?? "", ["key"] = key, ["code"] = code, ["name"] = name ?? "" });
@@ -445,6 +462,15 @@ public static partial class TitleSystem
             if (maint != null) { reply(maint); return; }
 
             var head = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (head.Length > 0 && IsPcWord(head[0]))
+            {
+                if (hostFc != null || self == null || !self.AmOwner) { reply(GetString("Title.PcOwnOnly")); return; }
+                if (head.Length < 2) { reply(GetString("Title.PcUsage")); return; }
+                var (pc, perr) = await PostRekey(fc, key, head[1].Trim()).ConfigureAwait(false);
+                if (pc == 200) { RefreshSoon(); reply(GetString("Title.PcDone")); return; }
+                reply(GetString(perr == "bad_code" ? "Title.PcBadCode" : pc == 429 ? "Title.TooFast" : perr == "own_only" ? "Title.PcOwnOnly" : "Title.ServerError"));
+                return;
+            }
             if (head.Length > 0 && IsTradeWord(head[0]))
             {
                 RunOnMain(() => TradeCommand(head.Length > 1 ? head[1].Trim() : "", fc, hostFc, key, self, reply));
