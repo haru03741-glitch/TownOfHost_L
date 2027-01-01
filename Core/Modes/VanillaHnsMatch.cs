@@ -66,6 +66,15 @@ public static class VanillaHnsMatch
         _ => RoleTypes.Engineer,
     };
 
+    /// ホストのかくれんぼの試合か (結果を TOHL を入れた参加者へ送る時に見る)
+    internal static bool Ending => Tracking && PatchBundleSet.Live.HasFlag(PatchBundles.VanillaHideAndSeek);
+
+    /// 勝敗は本編が試合を終えた後に決めるが、参加者へは終わる前に送るので、先に決めておく
+    internal static void OnEnding(GameOverReason reason)
+    {
+        if (Ending) SetWinners(reason);
+    }
+
     internal static void SetWinners(GameOverReason reason)
     {
         if (VanillaHnsGameEnd.Aborted)

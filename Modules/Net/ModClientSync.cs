@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Hazel;
 using UnityEngine;
+using TownOfHostL.Core.Modes;
 using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Modules.Net;
@@ -407,7 +408,7 @@ public static class ModClientSync
 
     public static void SendEnd()
     {
-        if (!AmHost || !rolesSent) return;
+        if (!AmHost || !(rolesSent || VanillaHnsMatch.Ending)) return;
         rolesSent = false;
         if (!HasPeers) return;
         var winners = EndGamePatch.ResolveWinners().ConvertAll(pc => pc.PlayerId);
@@ -444,6 +445,7 @@ public static class ModClientSync
                         foreach (var r in CustomWinnerHolder.AdditionalWinnerRoles) RoleIds.Write(w, r);
                         w.WritePacked(winners.Count);
                         foreach (var id in winners) w.Write(id);
+                        w.Write(VanillaHnsMatch.Ending ? VanillaHideAndSeekRoles.Headline : "");
                     }
                     w.WritePacked(count);
                     for (int i = from; i < from + count; i++)
@@ -499,6 +501,8 @@ public static class ModClientSync
     public static bool ViewReady => rolesReady && IsLinked;
     public static RoleHudState RemoteHud { get; private set; } = RoleHudState.None;
     public static bool EndReady => endReady && IsLinked;
+    /// ホストがかくれんぼの結果に出した見出し (通常モードでは空)
+    public static string EndHeadline { get; private set; } = "";
 
     public static void OnHostVersion(PlayerVersion version)
     {
@@ -641,18 +645,23 @@ public static class ModClientSync
         return state;
     }
 
+    private static void ForgetMatch()
+    {
+        PlayerState.Clear();
+        CoLog.Reset();
+        CustomRoleManager.AllActiveRoles.Clear();
+        Main.ShowChangeMainRole.Clear();
+        Main.AllPlayerNames = new();
+        Main.PlayerColors = new();
+    }
+
     private static void ReadRoles(MessageReader reader)
     {
         bool initial = reader.ReadBoolean();
         if (!initial && !rolesReady) return;
         if (initial)
         {
-            PlayerState.Clear();
-            CoLog.Reset();
-            CustomRoleManager.AllActiveRoles.Clear();
-            Main.ShowChangeMainRole.Clear();
-            Main.AllPlayerNames = new();
-            Main.PlayerColors = new();
+            ForgetMatch();
             RemoteHud = RoleHudState.None;
             endReady = false;
             endProgress.Clear();
@@ -679,6 +688,8 @@ public static class ModClientSync
         int parts = reader.ReadByte();
         if (part == 0)
         {
+            // かくれんぼでは試合中に役職を送らない (鬼が分かってしまう) ので、前の試合の分をここで消す
+            if (!rolesReady) ForgetMatch();
             endReady = false;
             endProgress.Clear();
             CustomWinnerHolder.WinnerTeam = (CustomWinner)RoleIds.Read(reader);
@@ -688,6 +699,7 @@ public static class ModClientSync
             Main.winnerList = new();
             int winners = reader.ReadPackedInt32();
             for (int i = 0; i < winners; i++) Main.winnerList.Add(reader.ReadByte());
+            EndHeadline = reader.ReadString();
         }
         int count = reader.ReadPackedInt32();
         for (int i = 0; i < count; i++)

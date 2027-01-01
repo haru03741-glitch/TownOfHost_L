@@ -154,7 +154,7 @@ public static class BugReport
             if (!GameStates.InMatch && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance)
                 return "HideAndSeek";
             if (!GameStates.InMatch) return "Lobby";
-            var map = (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? "" : "HideAndSeek ") + GameMap.Current;
+            var map = (GameOptionsManager.Instance.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek || TownOfHostL.Core.Modes.VanillaHnsMeeting.Active ? "HideAndSeek " : "") + GameMap.Current;
             if (pc == null) return map;
             return $"{map} {pc.GetCustomRole().Key()}{(pc.IsAlive() ? "" : " dead")}{(MeetingHud.Instance ? " meeting" : "")}";
         }

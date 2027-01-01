@@ -116,9 +116,13 @@ public static class ModClientView
     }
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.RpcEndGame)), HarmonyPrefix]
-    public static void RpcEndGamePrefix()
+    public static void RpcEndGamePrefix([HarmonyArgument(0)] GameOverReason endReason)
     {
-        try { ModClientSync.SendEnd(); }
+        try
+        {
+            VanillaHnsMatch.OnEnding(endReason);
+            ModClientSync.SendEnd();
+        }
         catch (System.Exception ex) { Logger.Exception(ex, "ModClientSync.SendEnd"); }
     }
 

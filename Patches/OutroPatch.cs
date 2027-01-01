@@ -187,14 +187,15 @@ class SetEverythingUpPatch
             }
             if (CustomWinnerHolder.WinnerTeam is not CustomWinner.Draw and not CustomWinner.None)
             {
+                string headline = !AmongUsClient.Instance.AmHost ? Modules.Net.ModClientSync.EndHeadline : PatchBundleSet.StandardLive ? "" : VanillaHideAndSeekRoles.Headline;
                 if (ModeCatalog.IsCatchCat)
                 {
                     if (CustomWinnerHolder.WinnerTeam == CustomWinner.RedL)     WinnerText.text = $"<color={CustomWinnerColor}>{GetString("CCRedWin")}</color>";
                     if (CustomWinnerHolder.WinnerTeam == CustomWinner.BlueL)    WinnerText.text = $"<color={CustomWinnerColor}>{GetString("CCBlueWin")}</color>";
                     if (CustomWinnerHolder.WinnerTeam == CustomWinner.YellowL)  WinnerText.text = $"<color={CustomWinnerColor}>{GetString("CCYellowWin")}</color>";
                 }
-                else if (!PatchBundleSet.StandardLive)
-                    WinnerText.text = $"<color={CustomWinnerColor}>{VanillaHideAndSeekRoles.Headline}</color>";
+                else if (headline != "")
+                    WinnerText.text = $"<color={CustomWinnerColor}>{headline}</color>";
                 else if (SuddenDeath.TryGetTeamWinText(out var teamWinText))
                     WinnerText.text = teamWinText;
                 else
