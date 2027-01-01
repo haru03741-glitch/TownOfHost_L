@@ -158,8 +158,7 @@ public static class GameManagerWindow
         switch (phase)
         {
             case Phase.Cover:
-                client.Despawn(GameManager.Instance);
-                GameManager.Instance = null;
+                Discard(client);
                 phase = repairing ? Phase.SpawnNormal : Phase.SpawnTemp;
                 nextAt = now + SpawnGap;
                 break;
@@ -174,8 +173,7 @@ public static class GameManagerWindow
                 nextAt = now + Hold;
                 break;
             case Phase.DespawnTemp:
-                client.Despawn(GameManager.Instance);
-                GameManager.Instance = null;
+                Discard(client);
                 phase = Phase.SpawnNormal;
                 nextAt = now + SpawnGap;
                 break;
@@ -186,11 +184,24 @@ public static class GameManagerWindow
         }
     }
 
+    /// 今の GameManager を客と手元の両方から消す。
+    /// 本編の Despawn は客に消させるだけでホストの手元の物は壊さない。残すと前の試合の時計が動き続け、ロビーで時間切れになって試合が終わる。
+    internal static void Discard(InnerNetClient client)
+    {
+        var old = GameManager.Instance;
+        GameManager.Instance = null;
+        if (!old) return;
+        client.Despawn(old);
+        UnityEngine.Object.Destroy(old.gameObject);
+    }
+
     private static void SpawnNormal(InnerNetClient client)
     {
         var gm = GameManagerCreator.CreateGameManager(GameModes.Normal);
         client.Spawn(gm, -2, SpawnFlags.None);
         gm.LogicOptions?.SyncOptions();
+        // 開始済みにしないと、本編が試合の終わりの判定を呼ばない (通常の部品の開始の処理は空)
+        gm.StartGame();
     }
 
     private static void FinishWindow()
@@ -223,13 +234,13 @@ public static class GameManagerWindow
         {
             if (GameManager.Instance && GameManager.Instance.TryCast<NormalGameManager>() != null)
             {
+                if (!GameManager.Instance.GameHasStarted) GameManager.Instance.StartGame();
                 FinishWindow();
                 return;
             }
             if (recoverTries++ < 2)
             {
-                if (GameManager.Instance) client.Despawn(GameManager.Instance);
-                GameManager.Instance = null;
+                Discard(client);
                 phase = Phase.SpawnNormal;
                 nextAt = Time.realtimeSinceStartup + SpawnGap;
                 return;

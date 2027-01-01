@@ -186,12 +186,7 @@ public static class VanillaHideAndSeek
     private static void RespawnGameManager(GameModes mode)
     {
         SwitchOptions(mode);
-        var old = GameManager.Instance;
-        if (old)
-        {
-            AmongUsClient.Instance.Despawn(old);
-            GameManager.Instance = null;
-        }
+        Modules.GameManagerWindow.Discard(AmongUsClient.Instance);
         spawnMode = mode;
         spawnAt = Time.realtimeSinceStartup + SpawnDelay;
         Logger.Info($"GameManager を消しました。{SpawnDelay} 秒後に {mode} の物を出します", "VanillaHideAndSeek");
