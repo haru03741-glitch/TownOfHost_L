@@ -27,7 +27,7 @@ public static class VanillaHnsNames
     internal static void Tick()
     {
         float now = Time.realtimeSinceStartup;
-        if (ended || now < nextAt || !GameStates.IsInTask || Main.IntroEndTime == DateTime.MinValue) return;
+        if (ended || now < nextAt || VanillaHnsMeeting.Active || !GameStates.IsInTask || Main.IntroEndTime == DateTime.MinValue) return;
         nextAt = now + Interval;
         if ((DateTime.Now - Main.IntroEndTime).TotalSeconds < StartDelay) return;
         Update();

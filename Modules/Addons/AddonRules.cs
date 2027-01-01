@@ -38,7 +38,7 @@ public static class AddonRules
 
     // 役職・会議・サボタージュの仕掛けは、それが無いかくれんぼでは起こさない
     private static bool Possible(string step)
-        => TownOfHostL.Core.Modes.PatchBundleSet.StandardLive || step is not ("lights" or "sabotage" or "fix" or "attr" or "role" or "meeting" or "kcd");
+        => TownOfHostL.Core.Modes.PatchBundleSet.StandardLive || step is not ("lights" or "sabotage" or "fix" or "attr" or "role" or "kcd");
 
     public static void OnGameStart()
     {
@@ -193,6 +193,7 @@ public static class AddonRules
             case "meeting":
                 var caller = targets.FirstOrDefault(p => p.IsAlive());
                 if (!caller) break;
+                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) { caller.NoCheckStartMeeting(null); break; }
                 if (!ReportDeadBodyPatch.SabotageBlocksMeeting) { ReportDeadBodyPatch.ExReportDeadBody(caller, null, false); break; }
                 GhostSabotageFix();
                 int id = game;

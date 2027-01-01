@@ -658,6 +658,12 @@ public static partial class ExtendedPlayerControl
     }
     public static bool NoCheckStartMeeting(this PlayerControl reporter, NetworkedPlayerInfo target)
     {
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (TownOfHostL.Core.Modes.VanillaHnsMeeting.Request(reporter) is not { } why) return true;
+            Modules.HostNote.Post(why);
+            return false;
+        }
         if (AmongUsClient.Instance.AmHost && Time.realtimeSinceStartup < noCheckMeetingWaitUntil) return false;
         return NoCheckStartMeetingCore(reporter, target);
     }

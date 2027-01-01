@@ -76,6 +76,36 @@ namespace TownOfHostL.Modules
             catch (System.Exception ex) { Logger.Exception(ex, "RoomOptions.RepairVision"); }
         }
 
+        static IGameOptions hnsKept, normalKept;
+
+        /// かくれんぼの会議の間だけ、今の設定を通常の物 (写し) にする。会議の長さは通常モードの設定、マップ・視界・速さ・言語は部屋の物。
+        public static void EnterHnsMeeting()
+        {
+            var gm = GameOptionsManager.Instance;
+            if (hnsKept != null) return;
+            var hns = gm.CurrentGameOptions;
+            var normal = gm.currentNormalGameOptions.Cast<IGameOptions>();
+            var work = gm.gameOptionsFactory.FromBytes(gm.gameOptionsFactory.ToBytes(normal, false));
+            SettingsUI.VanillaGame.KeepRoomLanguage(work, hns);
+            work.SetByte(ByteOptionNames.MapId, hns.MapId);
+            work.SetInt(Int32OptionNames.MaxPlayers, hns.MaxPlayers);
+            foreach (var name in new[] { FloatOptionNames.CrewLightMod, FloatOptionNames.ImpostorLightMod, FloatOptionNames.PlayerSpeedMod })
+                if (hns.TryGetFloat(name, out var value)) work.SetFloat(name, value);
+            hnsKept = hns;
+            normalKept = normal;
+            gm.CurrentGameOptions = work;
+        }
+
+        public static void LeaveHnsMeeting()
+        {
+            if (hnsKept == null) return;
+            var gm = GameOptionsManager.Instance;
+            // 通常モードの設定の器も写しに替わっているので、元の器を戻してからかくれんぼへ戻す
+            gm.CurrentGameOptions = normalKept;
+            gm.CurrentGameOptions = hnsKept;
+            hnsKept = normalKept = null;
+        }
+
         static void Point(GameOptionsManager gm, IGameOptions opt)
         {
             gm.CurrentGameOptions = opt;

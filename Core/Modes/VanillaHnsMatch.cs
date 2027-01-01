@@ -117,7 +117,7 @@ public static class VanillaHnsMatch
         {
             // キルの死は、殺した人と死因を添えて MurderPatch が書く
             if (__instance.PlayerId == murdered) return;
-            if (Tracking && PlayerState.GetByPlayerId(__instance.PlayerId) is { IsDead: false } state) state.SetDead(CustomDeathReason.etc);
+            if (Tracking && PlayerState.GetByPlayerId(__instance.PlayerId) is { IsDead: false } state) state.SetDead(VanillaHnsMeeting.Active ? CustomDeathReason.Vote : CustomDeathReason.etc);
         }
     }
 
@@ -195,7 +195,12 @@ public static class VanillaHnsMatch
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.ReportDeadBody))]
     private static class ReportPatch
     {
-        public static bool Prefix() => !AmongUsClient.Instance.AmHost;
+        public static bool Prefix(PlayerControl __instance)
+        {
+            if (!AmongUsClient.Instance.AmHost) return true;
+            if (GameStates.IsInTask && Main.IsSetRoleFinished) Logger.Info($"かくれんぼの通報を止めた: {__instance.GetPlainName()}", nameof(VanillaHnsMatch));
+            return false;
+        }
     }
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.BeginGame))]

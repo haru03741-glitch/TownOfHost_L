@@ -285,7 +285,7 @@ public static class VanillaHideAndSeek
 
     private static void FollowMode()
     {
-        if (spawnAt >= 0f || resumeAfterSpawn || requested != null) return;
+        if (spawnAt >= 0f || resumeAfterSpawn || requested != null || Modes.VanillaHnsMeeting.Active) return;
         var client = AmongUsClient.Instance;
         bool inRoom = client != null && (client.GameState != InnerNetClient.GameStates.NotJoined || client.connection != null);
         var mode = CurrentMode;

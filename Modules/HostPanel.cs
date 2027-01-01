@@ -617,7 +617,7 @@ public class HostPanel : MonoBehaviour
         Section(ref y, w, GetString("HostPanel.InGame"));
         if (GameStates.IsMeeting)
             Button(ref y, w, GetString("HostPanel.EndMeeting"), sHost, () => { if (MeetingHud.Instance != null) MeetingHud.Instance.RpcClose(); });
-        else if (GameStates.IsInTask && Main.IsSetRoleFinished && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        else if (GameStates.IsInTask && Main.IsSetRoleFinished && !TownOfHostL.Core.Modes.VanillaHnsMeeting.Active)
         {
             Button(ref y, w, GetString("HostPanel.CallMeeting"), sHost, () => PlayerControl.LocalPlayer.NoCheckStartMeeting(null));
         }

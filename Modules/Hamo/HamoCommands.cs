@@ -245,9 +245,14 @@ public static class HamoCommands
 
     static void ForceMeeting(ChatCommandContext c)
     {
-        if (!GameStates.IsInGame || GameStates.IsMeeting || !Main.IsSetRoleFinished || !Core.Modes.PatchBundleSet.StandardLive)
+        if (!GameStates.IsInGame || GameStates.IsMeeting || !Main.IsSetRoleFinished)
         {
             Utils.SendMessage(GetString("Hamo.CannotNow"), c.Player.PlayerId);
+            return;
+        }
+        if (!Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (Core.Modes.VanillaHnsMeeting.Request(c.Player) is { } why) ReplyTo(c, why);
             return;
         }
         var reporter = c.Player != null && c.Player.IsAlive() ? c.Player : Main.AllAlivePlayerControls.FirstOrDefault();
@@ -275,7 +280,8 @@ public static class HamoCommands
         if (target == null || target.IsAlive()) return;
         if (!Core.Modes.PatchBundleSet.StandardLive)
         {
-            if (Core.Modes.VanillaHnsRoleSwap.Active) Core.Modes.VanillaHnsRoleSwap.Rise(target, Core.Modes.VanillaHnsMatch.RoleBeforeDeath(target), target.transform.position);
+            if (Core.Modes.VanillaHnsMeeting.Active) ReplyTo(c, GetString("Hamo.CannotNow"));
+            else if (Core.Modes.VanillaHnsRoleSwap.Active) Core.Modes.VanillaHnsRoleSwap.Rise(target, Core.Modes.VanillaHnsMatch.RoleBeforeDeath(target), target.transform.position);
             else ReplyTo(c, string.Format(GetString("VanillaHns.ReviveOff"), Options.VanillaHnsAllowRevive.GetName(disableColor: true)));
             return;
         }

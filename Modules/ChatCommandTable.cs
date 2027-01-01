@@ -982,6 +982,11 @@ public static class ChatCommandTable
     private static void ForceDisconnectEnd(ChatCommandContext c)
     {
         if (!GameStates.IsInGame) return;
+        if (!Core.Modes.PatchBundleSet.StandardLive && c.Arg(1) is "crewmate" or "impostor")
+        {
+            Core.Modes.VanillaHnsGameEnd.End(c.Arg(1) == "crewmate" ? GameOverReason.CrewmateDisconnect : GameOverReason.ImpostorDisconnect);
+            return;
+        }
         switch (c.Arg(1))
         {
             case "crewmate":

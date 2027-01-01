@@ -74,6 +74,30 @@ public static class VanillaHnsRoleSwap
         }, RestoreDelay, "VanillaHnsRoleSwap.Restore", outlivesSession: true);
     }
 
+    /// 全員の Data を切断扱いにした瞬間に生きている人の役職が届くと、本編のクライアントはイントロを始める。
+    internal static void ReplayIntro()
+    {
+        var all = PlayerControl.AllPlayerControls.ToArray().Where(pc => pc && pc.Data != null).ToList();
+        bool perViewer = VanillaHnsHiddenSeeker.Enabled || VanillaHnsRules.SeekerHasAbility;
+        foreach (var viewer in perViewer ? all.Where(pc => Here(pc) && !pc.AmOwner) : new PlayerControl[] { null })
+        {
+            var target = all.Where(pc => Here(pc) && !pc.Data.IsDead).OrderBy(pc => pc == viewer).ThenBy(pc => !pc.Data.Role.IsImpostor).First();
+            var msg = Open(viewer);
+            void Send(NetworkedPlayerInfo data, bool disconnected)
+            {
+                if (msg.Length > ChunkBytes) { Close(msg); msg = Open(viewer); }
+                WriteData(msg, data, disconnected);
+            }
+            foreach (var pc in all) Send(pc.Data, true);
+            var role = viewer ? Desired(viewer, target) : target.Data.RoleType;
+            WriteRole(msg, target, role);
+            foreach (var v in viewer ? new() { viewer } : Players.All.Where(v => Here(v) && !v.AmOwner).ToList()) Remember(v, target, role);
+            foreach (var pc in all) Send(pc.Data, false);
+            Close(msg);
+        }
+        foreach (var pc in all) VanillaHnsNames.Forget(pc);
+    }
+
     private static void Resume(List<PlayerControl> targets)
     {
         foreach (var (data, tasks) in heldTasks)
@@ -293,7 +317,7 @@ public static class VanillaHnsRoleSwap
         public static bool Prefix(PlayerControl __instance, [HarmonyArgument(0)] RoleTypes roleType, bool __runOriginal)
         {
             if (!__runOriginal || !Active || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost) return true;
-            if (GameOptionsManager.Instance == null || GameOptionsManager.Instance.currentGameMode != GameModes.HideNSeek) return true;
+            if (!VanillaHnsMeeting.Active && (GameOptionsManager.Instance == null || GameOptionsManager.Instance.currentGameMode != GameModes.HideNSeek)) return true;
             if (VanillaHnsRules.Assigning)
             {
                 __instance.StartCoroutine(__instance.CoSetRole(roleType, false));

@@ -79,7 +79,7 @@ public static class VanillaHnsPortalMaker
     {
         public static void Postfix(PlayerControl __instance)
         {
-            if (__instance != PlayerControl.LocalPlayer || !AmongUsClient.Instance.AmHost || GameSession.Current == null) return;
+            if (__instance != PlayerControl.LocalPlayer || !AmongUsClient.Instance.AmHost || GameSession.Current == null || VanillaHnsMeeting.Active) return;
             try { Check(); }
             catch (Exception ex) { Logger.Exception(ex, "VanillaHnsPortalMaker"); }
         }

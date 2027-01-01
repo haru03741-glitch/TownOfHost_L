@@ -89,7 +89,7 @@ public static class VanillaHnsRules
         public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] ref RoleTypes roleType, bool __runOriginal)
         {
             if (!__runOriginal) return;
-            if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !IsHns) return;
+            if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !(IsHns || VanillaHnsMeeting.Active)) return;
             var from = roleType;
             if (assigning && roleType == RoleTypes.Impostor) roleType = SeekerRole;
             else if (!assigning && roleType == RoleTypes.CrewmateGhost && Options.VanillaHnsGhostGuard.GetBool() && !VanillaHnsMatch.IsGM(__instance)) roleType = RoleTypes.GuardianAngel;

@@ -70,6 +70,7 @@ class CoBeginPatch
     static string lastSettingsDump;
     public static void Prefix()
     {
+        if (VanillaHnsMeeting.Replaying) return;
         if (AmongUsClient.Instance.AmHost is false)
         {
             foreach (var pc in Main.AllPlayerControls)
@@ -451,7 +452,7 @@ class IntroCutsceneDestroyPatch
     static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
     public static void Postfix()
     {
-        if (!GameStates.IsInGame) return;
+        if (!GameStates.IsInGame || VanillaHnsMeeting.Replaying) return;
 
         Main.introDestroyed = true;
         Main.IntroEndTime = DateTime.Now;

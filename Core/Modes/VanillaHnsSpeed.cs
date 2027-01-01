@@ -57,6 +57,9 @@ public static class VanillaHnsSpeed
         return f <= 0f ? Stopped : f;
     }
 
+    /// GameManager を出し直すと全員に同じ設定が届くので、人ごとの速さと視界を送り直す。
+    internal static void Resend() => sent.Clear();
+
     internal static void Tick()
     {
         foreach (var id in factors.Keys)
