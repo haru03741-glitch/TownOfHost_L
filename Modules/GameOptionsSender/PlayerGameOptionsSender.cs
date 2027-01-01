@@ -153,6 +153,60 @@ namespace TownOfHostL.Modules
             return Serialize(opt);
         }
 
+        readonly System.Collections.Generic.List<(SystemTypes System, byte Amount)> carried = new();
+
+        /// <summary>
+        /// 本人宛ての UpdateSystem を、次に送る設定と同じパケットに載せる。
+        /// 全員へのキルフラッシュは人数分のパケットが一度に出て、公式サーバーの送りすぎに寄るので、1 人あたりの本数を減らす。
+        /// 設定が変わらない・止めている間など、載せる相手が出なければ単独で送る。
+        /// </summary>
+        public void Carry(SystemTypes system, params byte[] amounts)
+        {
+            foreach (var amount in amounts) carried.Add((system, amount));
+            _ = new LateTask(FlushCarried, 0f, "");
+        }
+
+        void FlushCarried()
+        {
+            if (carried.Count == 0) return;
+            if (!AmValid() || !ShipStatus.Instance) { carried.Clear(); return; }
+            if (IsDirty && GameManager.Instance && !GameManagerWindow.InWindow && !Flashlight.IsHolding(player.PlayerId))
+            {
+                try { SendGameOptions(); }
+                catch (System.Exception ex) { Logger.Error($"SendGameOptions ({Describe()}): {ex}", nameof(PlayerGameOptionsSender)); }
+                finally { IsDirty = false; }
+                if (carried.Count == 0) return;
+            }
+            if (player.LacksClient("UpdateSystem")) { carried.Clear(); return; }
+            SendWithCarried(null);
+        }
+
+        void SendWithCarried(Il2CppStructArray<byte> optionArray)
+        {
+            var writer = MessageWriter.Get(SendOption.Reliable);
+            writer.StartMessage(Tags.GameDataTo);
+            writer.Write(AmongUsClient.Instance.GameId);
+            writer.WritePacked(player.GetClientId());
+            if (ShipStatus.Instance)
+            {
+                foreach (var (system, amount) in carried)
+                {
+                    writer.StartMessage(2);
+                    writer.WritePacked(ShipStatus.Instance.NetId);
+                    writer.Write((byte)RpcCalls.UpdateSystem);
+                    writer.Write((byte)system);
+                    writer.WriteNetObject(player);
+                    writer.Write(amount);
+                    writer.EndMessage();
+                }
+            }
+            carried.Clear();
+            if (optionArray != null) WriteOptions(writer, optionArray);
+            writer.EndMessage();
+            AmongUsClient.Instance.SendOrDisconnect(writer);
+            writer.Recycle();
+        }
+
         public static int WriteOptions(MessageWriter writer, Il2CppStructArray<byte> optionArray)
         {
             int n = 0;
@@ -176,6 +230,7 @@ namespace TownOfHostL.Modules
         {
             skippedLastSend = player.LacksClient("GameOptions");
             if (skippedLastSend) return;
+            if (carried.Count > 0) { SendWithCarried(optionArray); return; }
             for (byte i = 0; i < GameManager.Instance.LogicComponents.Count; i++)
             {
                 if (GameManager.Instance.LogicComponents[i].TryCast<LogicOptions>(out _))

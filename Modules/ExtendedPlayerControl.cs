@@ -508,15 +508,20 @@ public static partial class ExtendedPlayerControl
         var systemtypes = Utils.GetCriticalSabotageSystemType();
         float FlashDuration = Options.KillFlashDuration.GetFloat();
 
-        pc.RpcDesyncUpdateSystem(systemtypes, 128);
+        SendWithOptions(pc, systemtypes, 128);
 
         _ = new LateTask(() =>
         {
-            pc.RpcDesyncUpdateSystem(systemtypes, 16);
-
-            if (GameMap.IsAirship)
-                pc.RpcDesyncUpdateSystem(systemtypes, 17);
+            if (GameMap.IsAirship) SendWithOptions(pc, systemtypes, 16, 17);
+            else SendWithOptions(pc, systemtypes, 16);
         }, FlashDuration + delay, "Fix Desync Reactor");
+    }
+    private static void SendWithOptions(PlayerControl pc, SystemTypes system, params byte[] amounts)
+    {
+        if (pc == null) return;
+        var sender = PlayerGameOptionsSender.Of(pc.PlayerId);
+        if (sender != null) { sender.Carry(system, amounts); return; }
+        foreach (var amount in amounts) pc.RpcDesyncUpdateSystem(system, amount);
     }
 
     public static string GetPlainName(this PlayerControl player)
