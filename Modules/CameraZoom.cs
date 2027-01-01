@@ -96,9 +96,21 @@ public static class CameraZoom
             return true;
         }
         float half = cam.orthographicSize / shown, wide = half * cam.aspect;
-        cam.projectionMatrix = Matrix4x4.Ortho(-wide, wide, -half, half, cam.nearClipPlane, cam.farClipPlane);
+        cam.projectionMatrix = Ortho(wide, half, cam.nearClipPlane, cam.farClipPlane);
         FitShadow(Mathf.Max(1f, 1f / shown));
         return true;
+    }
+
+    // Matrix4x4.Ortho は Android の本編に無い
+    private static Matrix4x4 Ortho(float wide, float half, float near, float far)
+    {
+        Matrix4x4 m = default;
+        m.m00 = 1f / wide;
+        m.m11 = 1f / half;
+        m.m22 = -2f / (far - near);
+        m.m23 = -(far + near) / (far - near);
+        m.m33 = 1f;
+        return m;
     }
 
     private static void FitShadow(float scale)
