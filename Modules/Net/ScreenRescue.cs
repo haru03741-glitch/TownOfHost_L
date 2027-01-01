@@ -162,12 +162,13 @@ public static class ScreenRescue
 
         if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
         {
-            Logger.Info($"{pc.GetPlainName()} の画面を直す (生死の送り直し)", Tag);
+            Logger.Info($"{pc.GetPlainName()} の画面を直す (かくれんぼ)", Tag);
             if (pc.AmOwner) ResetLocal();
             else
             {
                 SendRealPlayers(pc);
                 foreach (var seen in Main.AllPlayerControls) if (seen && seen.Data != null) Main.LastNotifyNames[(seen.PlayerId, pc.PlayerId)] = seen.Data.PlayerName;
+                TownOfHostL.Core.Modes.VanillaHnsMeeting.ReplayFor(pc);
             }
             return true;
         }

@@ -23,6 +23,7 @@ public static class VanillaHnsRoleSwap
     private static bool starting;
     private static bool writing;
     private static bool revealed;
+    private static bool exposed;
 
     public static bool Active { get; private set; }
 
@@ -32,7 +33,7 @@ public static class VanillaHnsRoleSwap
     {
         shown.Clear();
         disguised.Clear();
-        starting = revealed = false;
+        starting = revealed = exposed = false;
         heldTasks.Clear();
         Active = VanillaHnsCatch.Enabled || VanillaHnsRise.Enabled || Options.VanillaHnsAllowRevive.GetBool() || CustomRoles.HASMimic.IsEnable();
     }
@@ -46,9 +47,12 @@ public static class VanillaHnsRoleSwap
     {
         var role = target.Data.RoleType;
         if (viewer == target || revealed) return role;
-        bool hidden = VanillaHnsHiddenSeeker.Enabled && !viewer.Data.Role.IsImpostor;
-        if (hidden && target.Data.Role.IsImpostor) role = RoleTypes.Engineer;
-        else if (!hidden && disguised.Contains(target.PlayerId)) return RoleTypes.Impostor;
+        if (!exposed)
+        {
+            bool hidden = VanillaHnsHiddenSeeker.Enabled && !viewer.Data.Role.IsImpostor;
+            if (hidden && target.Data.Role.IsImpostor) role = RoleTypes.Engineer;
+            else if (!hidden && disguised.Contains(target.PlayerId)) return RoleTypes.Impostor;
+        }
         if (role == RoleTypes.Engineer && VanillaHnsSeekerButton.HasAbility(viewer.Data.RoleType)) return RoleTypes.Crewmate;
         return role;
     }
@@ -74,12 +78,22 @@ public static class VanillaHnsRoleSwap
         }, RestoreDelay, "VanillaHnsRoleSwap.Restore", outlivesSession: true);
     }
 
+    /// 会議の間だけ、伏せた鬼と鬼に化けた人を、全員の画面で本当の役職にする。
+    /// 本編のクライアントは追放の画面の終わりに手元の鬼と隠れる側を数え、どちらかが 0 人だと決着と見て、カメラと操作を戻さない。
+    internal static void Expose(bool on)
+    {
+        if (exposed == on) return;
+        exposed = on;
+        Sync(Players.All.Where(pc => Here(pc) && !pc.Data.IsDead).ToArray());
+    }
+
     /// 全員の Data を切断扱いにした瞬間に生きている人の役職が届くと、本編のクライアントはイントロを始める。
-    internal static void ReplayIntro()
+    /// only を渡すと、その人の画面だけでやり直す。
+    internal static void ReplayIntro(PlayerControl only = null)
     {
         var all = PlayerControl.AllPlayerControls.ToArray().Where(pc => pc && pc.Data != null).ToList();
         bool perViewer = VanillaHnsHiddenSeeker.Enabled || VanillaHnsRules.SeekerHasAbility;
-        foreach (var viewer in perViewer ? all.Where(pc => Here(pc) && !pc.AmOwner) : new PlayerControl[] { null })
+        foreach (var viewer in only ? new[] { only } : perViewer ? all.Where(pc => Here(pc) && !pc.AmOwner) : new PlayerControl[] { null })
         {
             var target = all.Where(pc => Here(pc) && !pc.Data.IsDead).OrderBy(pc => pc == viewer).ThenBy(pc => !pc.Data.Role.IsImpostor).First();
             var msg = Open(viewer);

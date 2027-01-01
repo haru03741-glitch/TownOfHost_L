@@ -144,7 +144,12 @@ class IntroEndStatePatch
     public static void Postfix()
     {
         GameStates.Intro = false;
-        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (TownOfHostL.Core.Modes.PatchBundleSet.Live.HasFlag(TownOfHostL.Core.Modes.PatchBundles.VanillaHideAndSeek) && !TownOfHostL.Core.Modes.VanillaHnsMeeting.Active)
+                Modules.Net.BlackoutWatch.Begin();
+            return;
+        }
         SpawnState.SetAll(true);
         RoleHooks.OnIntroEnd();
     }

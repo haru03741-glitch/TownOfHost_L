@@ -68,7 +68,10 @@ public static class BlackoutWatch
             if (!pc || pc.AmOwner || pc.Data == null || pc.Data.Disconnected || pc.GetClientId() < 0 || TownOfHostL.Core.CustomNetObject.Is(pc)) continue;
             // 同じ版の TOHL の人は暗転しない (DontBlackoutPatch)
             if (IsSafe(pc) || before != null && !before.Contains(pc.PlayerId) && !active.Contains(pc.PlayerId) && !unsure.Contains(pc.PlayerId)) continue;
-            waiting[pc.PlayerId] = new Seat { At = now + (before == null ? FirstQuiet : Quiet), MoveFrom = now + SeatSeconds };
+            // かくれんぼでは、すぐ隠れて動かなくなる人と、しばらく動けない鬼がいる
+            bool hns = !PatchBundleSet.StandardLive;
+            if (hns && !pc.IsAlive()) continue;
+            waiting[pc.PlayerId] = new Seat { At = now + (hns || before == null ? FirstQuiet : Quiet), MoveFrom = now + (hns ? 0f : SeatSeconds) };
         }
         crowd = before == null && !GameMap.IsAirship ? waiting.Count : 0;
         crowdAt = now + CrowdAfter;
@@ -104,7 +107,8 @@ public static class BlackoutWatch
 
     private static bool KilledTooEarly(PlayerControl pc)
     {
-        if (!pc || before != null || IsSafe(pc) || brokenIntro.Contains(pc.PlayerId)) return false;
+        // かくれんぼはキルの待ち時間の決まりが違うので、キルの早さでは見分けない
+        if (!PatchBundleSet.StandardLive || !pc || before != null || IsSafe(pc) || brokenIntro.Contains(pc.PlayerId)) return false;
         if (introEndAt < 0f) return true;
         float cool = Main.AllPlayerKillCooldown.TryGetValue(pc.PlayerId, out var k) ? k : VanillaKillTimer;
         return Time.realtimeSinceStartup - introEndAt < Mathf.Min(VanillaKillTimer, cool) - EarlyMargin;
@@ -216,7 +220,7 @@ public static class BlackoutWatch
         foreach (var (id, seat) in waiting.Where(kv => now >= kv.Value.At).ToArray())
         {
             var pc = Utils.GetPlayerById(id);
-            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator())
+            if (pc == null || pc.Data == null || pc.Data.Disconnected || pc.GetCustomRole().IsSpectator() || !PatchBundleSet.StandardLive && !pc.IsAlive())
             {
                 waiting.Remove(id);
                 continue;
@@ -227,7 +231,7 @@ public static class BlackoutWatch
                 HostNote.Post(string.Format(Translator.GetString("BlackoutWatch.Still"), pc.GetPlainName()));
                 continue;
             }
-            if (PlayerSpeed.Get(id) <= Main.MinSpeed) { seat.At = now + 5f; continue; }
+            if (PlayerSpeed.Get(id) <= Main.MinSpeed || VanillaHnsFreeze.IsFrozen(id)) { seat.At = now + 5f; continue; }
             seat.Tries++;
             seat.At = now + AfterRescue;
             seat.MoveFrom = now + 18f;
@@ -237,7 +241,7 @@ public static class BlackoutWatch
         }
     }
 
-    [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate)), PatchBundle(PatchBundles.Standard)]
+    [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate)), PatchBundle(PatchBundles.EveryMode)]
     private static class DrivePatch
     {
         public static void Postfix() => Update();

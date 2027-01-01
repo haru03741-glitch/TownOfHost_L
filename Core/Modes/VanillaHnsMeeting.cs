@@ -16,11 +16,12 @@ namespace TownOfHostL.Core.Modes;
 [PatchBundle(PatchBundles.VanillaHideAndSeek)]
 public static class VanillaHnsMeeting
 {
-    private enum Phase { Idle, SpawnNormal, Open, WaitOpen, WaitEnd, DespawnNormal, SpawnHns, Intro, WaitStart, EndSpawn, End }
+    private enum Phase { Idle, SpawnNormal, Open, WaitOpen, WaitEnd, DespawnNormal, SpawnHns, WaitExile, Renew, SpawnRenewed, Intro, WaitStart, EndSpawn, End }
 
     private const float SpawnGap = 0.8f;
     private const float Settle = 1f;
-    private const float AfterMeeting = 2.5f;
+    private const float ExileBegun = 0.6f;
+    private const float AfterExile = 0.7f;
     private const float OpenLimit = 10f;
     private const float IntroLimit = 25f;
 
@@ -49,6 +50,7 @@ public static class VanillaHnsMeeting
         hideTime = flow.currentHideTime;
         finalTime = flow.currentFinalHideTime;
         Logger.Info($"会議を開く: {caller.GetPlainName()} (残り {hideTime:0} 秒)", nameof(VanillaHnsMeeting));
+        Modules.Net.BlackoutWatch.End();
         Go(Phase.SpawnNormal, SpawnGap);
         Despawn();
         return null;
@@ -85,6 +87,7 @@ public static class VanillaHnsMeeting
             case Phase.Open:
                 var caller = Utils.GetPlayerById(callerId) is { } pc && pc.IsAlive() ? pc : Main.AllAlivePlayerControls.FirstOrDefault();
                 if (caller == null) { Go(Phase.DespawnNormal, 0f); break; }
+                VanillaHnsRoleSwap.Expose(true);
                 MeetingRoomManager.Instance.AssignSelf(caller, null);
                 HudManager.Instance.OpenMeetingRoom(caller);
                 caller.RpcStartMeeting(null);
@@ -95,7 +98,8 @@ public static class VanillaHnsMeeting
                 else if (late) Go(Phase.DespawnNormal, 0f);
                 break;
             case Phase.WaitEnd:
-                if (!MeetingHud.Instance && !ExileController.Instance) Go(Phase.DespawnNormal, AfterMeeting);
+                // 追放の画面が終わる前に戻す。通常の物のままだと、鬼と隠れる側が同数になった時に決着と見られて暗転する
+                if (!MeetingHud.Instance) Go(Phase.DespawnNormal, ExileBegun);
                 break;
             case Phase.DespawnNormal:
                 Despawn();
@@ -103,6 +107,18 @@ public static class VanillaHnsMeeting
                 break;
             case Phase.SpawnHns:
                 RoomOptions.LeaveHnsMeeting();
+                Spawn(GameModes.HideNSeek);
+                Go(Phase.WaitExile, Settle);
+                break;
+            case Phase.WaitExile:
+                if (!ExileController.Instance) Go(Phase.Renew, AfterExile);
+                break;
+            case Phase.Renew:
+                // 追放の画面の終わりに残り時間のバーが作られ、イントロの終わりにもう 1 本重なるので、出し直して消す
+                Despawn();
+                Go(Phase.SpawnRenewed, SpawnGap);
+                break;
+            case Phase.SpawnRenewed:
                 Spawn(GameModes.HideNSeek);
                 Go(Phase.Intro, Settle);
                 break;
@@ -113,6 +129,7 @@ public static class VanillaHnsMeeting
                     Go(Phase.End, 0f);
                     break;
                 }
+                VanillaHnsRoleSwap.Expose(false);
                 VanillaHnsRoleSwap.ReplayIntro();
                 HudManager.Instance.StartCoroutine(HudManager.Instance.CoShowIntro());
                 Go(Phase.WaitStart, 0f);
@@ -132,6 +149,7 @@ public static class VanillaHnsMeeting
                 }
                 phase = Phase.Idle;
                 VanillaHnsSpeed.Resend();
+                Modules.Net.BlackoutWatch.Begin();
                 Logger.Info($"会議を終えて試合に戻った (残り {hideTime:0} 秒)", nameof(VanillaHnsMeeting));
                 break;
             case Phase.EndSpawn:
@@ -147,6 +165,18 @@ public static class VanillaHnsMeeting
                 break;
         }
     }
+
+    /// 暗転したまま戻れない 1 人の画面だけで、イントロをもう一度流す。終わりに画面と操作が戻る。
+    internal static void ReplayFor(PlayerControl pc)
+    {
+        if (Active || !GameStates.IsInTask || Flow is not { IsFinalCountdown: false }) return;
+        Logger.Info($"{pc.GetPlainName()} の画面でイントロを流し直す", nameof(VanillaHnsMeeting));
+        VanillaHnsRoleSwap.ReplayIntro(pc);
+        // イントロの終わりに、その人の手元の残り時間が最初の値へ戻る
+        foreach (float wait in TimeResends)
+            _ = new LateTask(() => { if (!Active && GameStates.IsInTask) Flow?.SetDirty(); }, wait, "VanillaHnsMeeting.ReplayFor");
+    }
+    private static readonly float[] TimeResends = { 10f, 14f };
 
     // 追放で鬼か隠れる側がいなくなった時は、イントロを流さずに終える
     private static GameOverReason? OverReason()

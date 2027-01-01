@@ -102,7 +102,7 @@ public static class VanillaHnsRules
     {
         public static void Postfix(HideAndSeekManager __instance, [HarmonyArgument(0)] PlayerControl player)
         {
-            if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor || VanillaHnsMatch.IsGM(player)) return;
+            if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor || VanillaHnsMatch.IsGM(player) || VanillaHnsMeeting.Active) return;
             try { VanillaHnsRise.OnDeath(player); }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
             ApplyTimeOnKill(player);
