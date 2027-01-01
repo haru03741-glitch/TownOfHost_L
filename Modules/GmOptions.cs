@@ -28,16 +28,16 @@ public static class GmOptions
 
     public static void Setup(OptionItem gm)
     {
-        AutoChat = Make("GMAutoChat", false, gm);
+        AutoChat = Make("GMAutoChat", false, gm).SetTopic(OptionTopic.Meeting);
         AutoPossess = Make("GMAutoPossess", false, gm);
         AutoPossessAliveOnly = Make("GMAutoPossessAliveOnly", true, AutoPossess, "#ff3300");
         AutoPossessPreferImpostor = Make("GMAutoPossessPreferImpostor", false, AutoPossessAliveOnly, "#ff3300");
         CanSeeRoles = Make("GMCanSeeRoles", true, gm);
         CanSeeTaskProgress = Make("GMCanSeeTaskProgress", true, gm);
-        CanSeeVotes = Make("GMCanSeeVotes", true, gm);
+        CanSeeVotes = Make("GMCanSeeVotes", true, gm).SetTopic(OptionTopic.Meeting);
         CanSeeDeathReason = Make("GMCanSeeDeathReason", true, gm);
         CanSeeOverallTaskProgress = Make("GMCanSeeOverallTaskProgress", true, gm);
-        CanSeeEmergencyCount = Make("GMCanSeeEmergencyCount", true, gm);
+        CanSeeEmergencyCount = Make("GMCanSeeEmergencyCount", true, gm).SetTopic(OptionTopic.Meeting);
         CanSeeKillFlash = Make("GMCanSeeKillFlash", true, gm);
     }
 
@@ -49,7 +49,7 @@ public static class GmOptions
     {
         if (!IsGM(seer) || seen == null) return "";
         var sb = new System.Text.StringBuilder();
-        if (Get(CanSeeEmergencyCount) && !TownOfHostL.Core.NativeObject.Same(seer, seen))
+        if (Get(CanSeeEmergencyCount) && TownOfHostL.Core.Modes.ModeCatalog.Current.HasMeetings && !TownOfHostL.Core.NativeObject.Same(seer, seen))
         {
             var st = PlayerState.GetByPlayerId(seen.PlayerId);
             if (st != null) sb.Append(Utils.ColorString(new Color32(255, 140, 60, 255), $"[{(int)st.NumberOfRemainingButtons}]"));

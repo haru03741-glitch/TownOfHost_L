@@ -4,6 +4,7 @@ using System.Linq;
 using AmongUs.GameOptions;
 using HarmonyLib;
 using InnerNet;
+using TownOfHostL.Roles.Core;
 
 namespace TownOfHostL.Core.Modes;
 
@@ -83,12 +84,25 @@ public static class VanillaHnsSeekerPick
         redirecting = false;
         ClearVanillaPick();
         foreach (var client in Participants())
-            if (IsPicked(client)) pending.Add(client.Character);
+            if (IsPicked(client) && !VanillaHnsMatch.IsGM(client.Character)) pending.Add(client.Character);
         var rand = IRandom.Instance;
         for (int i = pending.Count - 1; i > 0; i--)
         {
             int j = rand.Next(i + 1);
             (pending[i], pending[j]) = (pending[j], pending[i]);
+        }
+        if (Options.EnableGM.GetBool())
+        {
+            // GM に鬼が当たらないよう、足りない分の鬼を先に決めておく
+            var rest = Participants().Select(c => c.Character).Where(pc => !VanillaHnsMatch.IsGM(pc) && pending.All(p => p.PlayerId != pc.PlayerId)).ToList();
+            while (pending.Count < Options.VanillaHnsSeekers.GetInt() && rest.Count > 1)
+            {
+                var pc = rest[rand.Next(rest.Count)];
+                rest.Remove(pc);
+                pending.Add(pc);
+            }
+            if (pending.Count == 0) pending.AddRange(rest);
+            PlayerState.GetByPlayerId(PlayerControl.LocalPlayer.PlayerId)?.SetMainRole(CustomRoles.GM, resetList: true);
         }
         if (pending.Count > 0)
             Logger.Info("指名: " + string.Join(", ", pending.Select(pc => pc.Data.PlayerName)), nameof(VanillaHnsSeekerPick));

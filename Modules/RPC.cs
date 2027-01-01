@@ -183,13 +183,14 @@ namespace TownOfHostL
             }
             return true;
         }
+    }
+    [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.HandleRpc))]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
+    class VersionReceivePatch
+    {
         static float lastRetryVersionCheck = float.NegativeInfinity;
         public static void Postfix(PlayerControl __instance, [HarmonyArgument(0)] byte callId, [HarmonyArgument(1)] MessageReader reader)
         {
-            switch ((RpcCalls)callId)
-            {
-            }
-
             if (callId < (byte)CustomRPC.VersionCheck) return;
 
             var rpcType = (CustomRPC)callId;

@@ -30,10 +30,10 @@ public static partial class Options
 
     static void SetupHamoGhostOptions()
     {
-        GhostCanSeeKillerColor = BooleanOptionItem.Create("GhostCanSeeKillerColor", false, TabGroup.ModMainSettings, true).SetParent(GhostCanSeeDeathReason);
+        GhostCanSeeKillerColor = BooleanOptionItem.Create("GhostCanSeeKillerColor", false, TabGroup.ModMainSettings, true).SetParent(GhostCanSeeDeathReason).SetGameMode(CustomGameMode.All);
         GhostCanSeeAllTasks = BooleanOptionItem.Create("GhostCanSeeAllTasks", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GhostCanSeeNumberOfButtonsOnOthers = BooleanOptionItem.Create("GhostCanSeeNumberOfButtonsOnOthers", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
-        GhostCanSeeKillflash = BooleanOptionItem.Create("GhostCanSeeKillflash", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetNeedsRoles();
+        GhostCanSeeKillflash = BooleanOptionItem.Create("GhostCanSeeKillflash", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
     }
 
     static void SetupHamoGhostIgnoreTasksOptions()

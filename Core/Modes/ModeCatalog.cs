@@ -17,7 +17,7 @@ public static class ModeCatalog
     {
         get
         {
-            if (VanillaHideAndSeek.IsSuspended) return Vanilla;
+            if (VanillaHideAndSeek.IsSuspended || VanillaHideAndSeek.IsClientMode && GameOptionsManager.Instance?.currentGameMode == AmongUs.GameOptions.GameModes.HideNSeek) return Vanilla;
             return Options.CurrentGameMode switch
             {
                 CustomGameMode.CatchCat => CatchCat,

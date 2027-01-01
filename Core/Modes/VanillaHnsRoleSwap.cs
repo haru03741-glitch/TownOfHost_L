@@ -281,6 +281,7 @@ public static class VanillaHnsRoleSwap
         var msg = Open(null);
         WriteData(msg, pc.Data, false);
         Close(msg);
+        VanillaHnsNames.Forget(pc);
         ExtendedPlayerControl.SendSnapTo(pc.NetTransform, position);
         Modules.Net.SnapToBudget.Record();
     }

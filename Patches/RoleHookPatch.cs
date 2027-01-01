@@ -289,7 +289,7 @@ static class SabotageCompleteHookPatch
 }
 
 [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.UpdateSystem))]
-[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+[TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
 static class VentilationSystemHookPatch
 {
     public static void Prefix([HarmonyArgument(0)] PlayerControl player, [HarmonyArgument(1)] MessageReader msgReader)

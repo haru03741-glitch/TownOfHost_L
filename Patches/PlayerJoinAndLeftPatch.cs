@@ -32,7 +32,7 @@ namespace TownOfHostL
                 Modules.WelcomeMessage.OnGameJoined(newRoom);
                 if (newRoom) Modules.RoomRules.OnGameJoined();
                 OnPlayerLeftPatch.ResetHandled();
-                if (__instance.AmHost && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) { try { RPC.RpcVersionCheck(); } catch { } }
+                if (__instance.AmHost) { try { RPC.RpcVersionCheck(); } catch { } }
                 try { if (SoundManager.Instance != null) SoundManager.Instance.ChangeAmbienceVolume(DataManager.Settings.Audio.AmbienceVolume); } catch { }
 
                 ChatUpdatePatch.DoBlockChat = false;
@@ -126,7 +126,6 @@ namespace TownOfHostL
                 Modules.Net.NetTrace.OnJoined(client);
                 CheckJoiner(client);
                 Modules.LobbyShapeshift.OnPlayerJoined();
-                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 try { RPC.RpcVersionCheck(); } catch { }
                 if (AmongUsClient.Instance.AmHost)
                     _ = new LateTask(() => { try { if (GameStates.IsLobby) RPC.RpcVersionCheck(); } catch { } }, 2f, "VersionCheckAfterJoin");

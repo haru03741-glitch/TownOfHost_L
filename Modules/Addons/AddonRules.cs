@@ -34,7 +34,11 @@ public static class AddonRules
         if (rules.Count > 0) Logger.Info($"アドオンの仕掛け: {rules.Count} 個", Tag);
     }
 
-    private static bool Ready => rules.Count > 0 && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && Options.CurrentGameMode == CustomGameMode.Standard && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
+    private static bool Ready => rules.Count > 0 && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && TownOfHostL.Core.Modes.ModeCatalog.IsPlain;
+
+    // 役職・会議・サボタージュの仕掛けは、それが無いかくれんぼでは起こさない
+    private static bool Possible(string step)
+        => TownOfHostL.Core.Modes.PatchBundleSet.StandardLive || step is not ("lights" or "sabotage" or "fix" or "attr" or "role" or "meeting" or "kcd");
 
     public static void OnGameStart()
     {
@@ -150,6 +154,7 @@ public static class AddonRules
 
     private static void Do(Addons.Part r, int index, Addons.Step s, PlayerControl self, PlayerControl other, bool waited = false)
     {
+        if (!Possible(s.Do)) return;
         var targets = Targets(s.Who.Length > 0 ? s.Who : r.Who, self, other);
         if (s.OnlyRole.Length > 0) targets = targets.Where(p => HasRole(p, s.OnlyRole)).ToList();
         if (s.OnlyTeam.Length > 0) targets = targets.Where(p => InTeam(p, s.OnlyTeam)).ToList();
@@ -264,6 +269,16 @@ public static class AddonRules
         foreach (var pc in targets.Where(p => p.IsAlive()))
         {
             byte pid = pc.PlayerId;
+            if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+            {
+                TownOfHostL.Core.Modes.VanillaHnsSpeed.Set(pid, key, stop ? 0f : rate);
+                speedAt[key + pid] = now;
+                _ = new LateTask(() =>
+                {
+                    if (id == game && speedAt.TryGetValue(key + pid, out var last) && last == now) TownOfHostL.Core.Modes.VanillaHnsSpeed.Clear(pid, key);
+                }, sec, "AddonRules.SpeedEnd");
+                continue;
+            }
             if (stop) PlayerSpeed.Freeze(pid, key);
             else PlayerSpeed.Multiply(pid, key, rate);
             pc.MarkDirtySettings();

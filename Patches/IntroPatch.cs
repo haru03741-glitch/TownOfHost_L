@@ -458,6 +458,8 @@ class IntroCutsceneDestroyPatch
         if (!PatchBundleSet.StandardLive)
         {
             if (!AmongUsClient.Instance.AmHost) return;
+            VanillaHnsMatch.StartGM();
+            Modules.AddonRules.OnGameStart();
             var hiders = Main.AllPlayerControls.Where(pc => pc.Data?.Role != null && !pc.Data.Role.IsImpostor).ToArray();
             SpawnRandomly(hiders, firstFixed: false);
             if (GameMap.IsAirship && Options.RandomSpawn_Airship.GetBool()) hiders.Do(new RandomSpawn.AirshipSpawnMap().RandomTeleport);

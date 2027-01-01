@@ -15,10 +15,10 @@ public static class TaskTurnChat
     {
         Enabled = StringOptionItem.Create("TaskTurnChat", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new UnityEngine.Color32(0, 193, 255, 255))
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetAnyMode();
     }
 
-    public static bool IsOn => Enabled != null && Enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
+    public static bool IsOn => Enabled != null && Enabled.GetBool() && TownOfHostL.Core.Modes.ModeCatalog.IsPlain;
 
     // 画面の切り替えの暗転が終わる頃に開く (hamo と同じ 0.5 秒)
     private const float Delay = 0.5f;
@@ -154,7 +154,7 @@ public static class TaskTurnChat
     }
 
     [HarmonyPatch]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class IntroEndPatch
     {
         static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;

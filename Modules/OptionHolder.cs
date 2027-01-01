@@ -467,7 +467,7 @@ public static partial class Options
         EnableGM = StringOptionItem.Create("EnableGM", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new Color32(255, 91, 112, 255))
             .SetHeader(true, Translator.GetString("GM"))
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
         GmOptions.Setup(EnableGM);
 
         sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(CreateRoleOptions);
@@ -909,19 +909,19 @@ public static partial class Options
         TextOptionItem.Create("Head.Ghost", TabGroup.ModMainSettings).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
         GhostCantSeeOtherRoles = StringOptionItem.Create("GhostCantSeeOtherRoles", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
         GhostCantSeeOtherTasks = StringOptionItem.Create("GhostCantSeeOtherTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
         GhostCantSeeOtherVotes = StringOptionItem.Create("GhostCantSeeOtherVotes", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         GhostCanSeeOtherTeams = StringOptionItem.Create("GhostCanSeeOtherTeams", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
         GhostCanSeeDeathReason = StringOptionItem.Create("GhostCanSeeDeathReason", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
 
         SetupHamoGhostOptions();
 

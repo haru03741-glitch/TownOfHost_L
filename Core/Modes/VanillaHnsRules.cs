@@ -30,7 +30,9 @@ public static class VanillaHnsRules
             int seekers = Options.VanillaHnsSeekers.GetInt();
             if (assigning) seekers = Math.Max(seekers, VanillaHnsSeekerPick.PendingCount);
             if (VanillaHnsHiddenSeeker.Enabled) seekers = Math.Min(seekers, VanillaHnsSeekerPick.MaxHiddenSeekers);
-            __result = Math.Clamp(seekers, 1, playerCount - 1);
+            // GM は隠れる側に数えない (鬼だけの試合にしない)
+            int others = Options.EnableGM.GetBool() ? Math.Max(playerCount - 2, 1) : playerCount - 1;
+            __result = Math.Clamp(seekers, 1, others);
         }
     }
 
@@ -90,7 +92,7 @@ public static class VanillaHnsRules
             if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !IsHns) return;
             var from = roleType;
             if (assigning && roleType == RoleTypes.Impostor) roleType = SeekerRole;
-            else if (!assigning && roleType == RoleTypes.CrewmateGhost && Options.VanillaHnsGhostGuard.GetBool()) roleType = RoleTypes.GuardianAngel;
+            else if (!assigning && roleType == RoleTypes.CrewmateGhost && Options.VanillaHnsGhostGuard.GetBool() && !VanillaHnsMatch.IsGM(__instance)) roleType = RoleTypes.GuardianAngel;
             if (roleType != from) Logger.Info($"{__instance.Data?.PlayerName}: {from} → {roleType}", nameof(VanillaHnsRules));
         }
     }
@@ -100,7 +102,7 @@ public static class VanillaHnsRules
     {
         public static void Postfix(HideAndSeekManager __instance, [HarmonyArgument(0)] PlayerControl player)
         {
-            if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor) return;
+            if (!AmongUsClient.Instance.AmHost || !player || player.Data?.Role == null || player.Data.Role.IsImpostor || VanillaHnsMatch.IsGM(player)) return;
             try { VanillaHnsRise.OnDeath(player); }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsRules)); }
             ApplyTimeOnKill(player);

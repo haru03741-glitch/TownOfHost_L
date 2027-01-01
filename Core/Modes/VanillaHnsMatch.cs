@@ -27,8 +27,25 @@ public static class VanillaHnsMatch
         if (state.GetNowMainRole() != role) state.SetMainRole(role, resetList: true);
     }
 
+    /// ホストが観戦 (GM) で試合に入るか。配役では隠れる側として扱い、イントロの後に幽霊にする。
+    internal static bool IsGM(PlayerControl pc) => pc && pc.AmOwner && Options.EnableGM.GetBool();
+
+    internal static void StartGM()
+    {
+        var gm = PlayerControl.LocalPlayer;
+        if (!IsGM(gm)) return;
+        _ = new LateTask(() =>
+        {
+            if (!Tracking || !gm || gm.Data == null || gm.Data.IsDead) return;
+            gm.RpcExileV2();
+        }, GmDelay, "VanillaHnsMatch.GM");
+    }
+    // 本編の客のイントロはホストより遅れて終わることがある
+    private const float GmDelay = 3f;
+
     private static CustomRoles RoleNow(PlayerControl pc)
     {
+        if (IsGM(pc)) return CustomRoles.GM;
         if (pc.Data.Role.IsImpostor)
             return pc.Data.RoleType switch
             {
@@ -86,8 +103,10 @@ public static class VanillaHnsMatch
             state.RealKiller = (DateTime.Now, __instance.PlayerId);
             state.SetDead(__instance.PlayerId == target.PlayerId ? CustomDeathReason.Suicide : CustomDeathReason.Kill);
             GameLog.OnDeath(target);
+            if (__instance.PlayerId != target.PlayerId) AddonRules.Fire("kill", __instance, target);
             foreach (var seer in Main.AllPlayerControls)
-                if (seer != target && Utils.CheckKillFlashAfterDead(seer)) Utils.ShowKillFlash(seer);
+                if (seer != target && (GmOptions.IsGM(seer) ? GmOptions.Get(GmOptions.CanSeeKillFlash) : Utils.CheckKillFlashAfterDead(seer) || HamoGhost.SeesKillFlash(seer, target)))
+                    Utils.ShowKillFlash(seer);
         }
     }
 
@@ -117,7 +136,11 @@ public static class VanillaHnsMatch
         public static void Postfix(PlayerControl __instance)
         {
             if (!Tracking || !__instance || CustomNetObject.Is(__instance) || __instance.Data == null) return;
-            if (__instance.AmOwner) DisableDevice.FixedUpdate();
+            if (__instance.AmOwner)
+            {
+                DisableDevice.FixedUpdate();
+                VanillaHnsNames.Tick();
+            }
             if (Options.LadderDeath.GetBool() && !__instance.Data.IsDead) FallFromLadder.FixedUpdate(__instance);
         }
     }
@@ -144,7 +167,7 @@ public static class VanillaHnsMatch
         {
             if (!Tracking || !__instance.myPlayer) return;
             RoleHooks.NowVentId[__instance.myPlayer.PlayerId] = (byte)id;
-            VentLimit.OnEnterVent(__instance, id);
+            if (!VentLimit.OnEnterVent(__instance, id)) AddonRules.Fire("vent", __instance.myPlayer, vent: id);
         }
     }
 
@@ -197,7 +220,10 @@ public static class VanillaHnsMatch
         public static void Prefix(PlayerControl __instance, [HarmonyArgument(0)] uint idx)
         {
             if (!Tracking || __instance.Data?.FindTaskById(idx) is not { Complete: false }) return;
-            PlayerState.GetByPlayerId(__instance.PlayerId)?.taskState.Update(__instance);
+            if (PlayerState.GetByPlayerId(__instance.PlayerId)?.taskState is not { } tasks) return;
+            tasks.Update(__instance);
+            AddonRules.Fire("task", __instance);
+            if (tasks.IsTaskFinished) AddonRules.Fire("alltask", __instance);
         }
     }
 }

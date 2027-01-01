@@ -18,7 +18,7 @@ public static class VentRewire
 
     public static void SetupCustomOption()
     {
-        on = Craft.Toggle("VentRewire", false);
+        on = Craft.Toggle("VentRewire", false).SetAnyMode();
         mode = Craft.Choice("VentRewireMode", new[] { "VentRewire.Random", "VentRewire.OneWay", "VentRewire.Own" }, 0, on);
     }
 
@@ -136,7 +136,7 @@ public static class VentRewire
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
-    [PatchBundle(PatchBundles.Standard)]
+    [PatchBundle(PatchBundles.EveryMode)]
     private static class StartPatch
     {
         public static void Postfix()

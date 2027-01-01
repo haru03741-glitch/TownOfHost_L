@@ -15,7 +15,7 @@ public static partial class Options
     {
         ShowPlayerIds = BooleanOptionItem.Create("ShowPlayerIds", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
-            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
+            .SetGameMode(CustomGameMode.All);
         ExCommandPushOut = BooleanOptionItem.Create("ExCommandPushOut", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();

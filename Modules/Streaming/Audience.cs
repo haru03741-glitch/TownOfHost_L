@@ -56,6 +56,8 @@ public static class Audience
             var p = IntegerOptionItem.Create($"Audience{kind}Price", new(0, 10000, 10), price, TabGroup.ModMainSettings, false).SetParent(on)
                 .SetGameMode(CustomGameMode.All);
             if (kind == Kind.Voice) on.SetAnyMode();
+            if (kind is Kind.Blackout or Kind.Reactor or Kind.Comms) on.SetTopic(OptionTopic.Sabotage);
+            if (kind == Kind.Doors) on.SetTopic(OptionTopic.DoorSabotage);
             kindOptions[kind] = (on, p);
         }
     }
