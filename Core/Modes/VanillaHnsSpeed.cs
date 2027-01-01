@@ -14,7 +14,8 @@ public static class VanillaHnsSpeed
     private const float Stopped = 0.0001f;
 
     private static readonly Dictionary<byte, Dictionary<string, float>> factors = new();
-    private static readonly Dictionary<byte, float> sent = new();
+    private static readonly Dictionary<byte, (float Speed, float? Vision)> sent = new();
+    private static readonly Dictionary<byte, float?> visions = new();
     private static readonly OptionSender sender = new();
 
     private static bool closed;
@@ -23,6 +24,7 @@ public static class VanillaHnsSpeed
     {
         closed = false;
         factors.Clear();
+        visions.Clear();
         sent.Clear();
     }
 
@@ -31,6 +33,13 @@ public static class VanillaHnsSpeed
         if (closed) return;
         if (!factors.TryGetValue(id, out var map)) factors[id] = map = new();
         map[why] = factor;
+    }
+
+    public static void SetVision(byte id, float? vision)
+    {
+        if (closed) return;
+        factors.TryAdd(id, new());
+        visions[id] = vision;
     }
 
     public static void Clear(byte id, string why)
@@ -50,12 +59,12 @@ public static class VanillaHnsSpeed
     {
         foreach (var id in factors.Keys)
         {
-            float now = Of(id);
-            if (sent.GetValueOrDefault(id, 1f) == now) continue;
+            var now = (Speed: Of(id), Vision: visions.GetValueOrDefault(id));
+            if (sent.GetValueOrDefault(id, (1f, null)) == now) continue;
             sent[id] = now;
             if (Players.ById(id) is not { } pc || pc.AmOwner || pc.Data == null || pc.Data.Disconnected) continue;
-            sender.Send(pc, w => sender.WriteOptions(w, now));
-            Logger.Info($"{pc.Data.PlayerName} の速さ ×{now:0.##}", nameof(VanillaHnsSpeed));
+            sender.Send(pc, w => sender.WriteOptions(w, now.Speed, now.Vision));
+            Logger.Info($"{pc.Data.PlayerName} の速さ ×{now.Speed:0.##}・視界 {now.Vision?.ToString("0.##") ?? "そのまま"}", nameof(VanillaHnsSpeed));
         }
     }
 
@@ -80,13 +89,14 @@ public static class VanillaHnsSpeed
 
         public HideNSeekGameOptionsV12 Options => GameOptionsManager.Instance.currentHideNSeekGameOptions;
 
-        public void WriteOptions(MessageWriter w, float factor)
+        public void WriteOptions(MessageWriter w, float factor, float? vision)
         {
             var o = Options;
-            float speed = o.PlayerSpeedMod;
+            float speed = o.PlayerSpeedMod, crew = o.CrewLightMod, seeker = o.ImpostorLightMod;
             try
             {
                 o.PlayerSpeedMod = speed * factor;
+                if (vision is { } light) o.CrewLightMod = o.ImpostorLightMod = light;
                 var bytes = Serialize(o.Cast<IGameOptions>());
                 if (bytes == null) return;
                 for (byte i = 0; i < GameManager.Instance.LogicComponents.Count; i++)
@@ -95,6 +105,8 @@ public static class VanillaHnsSpeed
             finally
             {
                 o.PlayerSpeedMod = speed;
+                o.CrewLightMod = crew;
+                o.ImpostorLightMod = seeker;
             }
         }
 
@@ -135,6 +147,7 @@ public static class VanillaHnsSpeed
             try
             {
                 foreach (var map in factors.Values) map.Clear();
+                visions.Clear();
                 Tick();
             }
             catch (Exception ex) { Logger.Exception(ex, nameof(VanillaHnsSpeed)); }

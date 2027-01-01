@@ -21,8 +21,8 @@ public static class HamoCommands
 
     public static ChatCommand[] Build() => new ChatCommand[]
     {
-        new("/bt", "/guess") { Hidden = true, Usage = "CommandUsage.Guess", Host = GuessCommand.Run, Remote = GuessCommand.Run },
-        new("/bg") { Hidden = true, Usage = "CommandUsage.BountyGuess", Host = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run, Remote = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run },
+        new("/bt", "/guess") { NeedsRoles = true, Hidden = true, Usage = "CommandUsage.Guess", Host = GuessCommand.Run, Remote = GuessCommand.Run },
+        new("/bg") { NeedsRoles = true, Hidden = true, Usage = "CommandUsage.BountyGuess", Host = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run, Remote = TownOfHostL.Roles.AddOns.Common.BountyGuesser.Run },
         new("/rule", "/rl") { Host = c => ShowRule(byte.MaxValue), Remote = c => ShowRule(c.Player.PlayerId), Restrictable = true },
         new("/s", "/set") { ForModerator = true, Usage = "CommandUsage.SetRule", Host = SetRule },
         new("/d", "/delete") { ForModerator = true, Host = DeleteRule },
@@ -196,6 +196,12 @@ public static class HamoCommands
             if (sec <= 0) sec = 0.00000000000000001f;
             Main.NormalOptions.SetFloat(FloatOptionNames.KillCooldown, sec);
         }
+        if (!Core.Modes.PatchBundleSet.StandardLive)
+        {
+            // 部屋の設定は今のモードの物。通常モードの設定を送るとモードが食い違うので、戻した時の値だけ変える
+            Modules.HostNote.Post(string.Format(GetString("Hamo.KillCooldownForNormal"), Main.NormalOptions.KillCooldown));
+            return;
+        }
         var opt = Main.NormalOptions.Cast<IGameOptions>();
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }
@@ -239,7 +245,7 @@ public static class HamoCommands
 
     static void ForceMeeting(ChatCommandContext c)
     {
-        if (!GameStates.IsInGame || GameStates.IsMeeting || !Main.IsSetRoleFinished)
+        if (!GameStates.IsInGame || GameStates.IsMeeting || !Main.IsSetRoleFinished || !Core.Modes.PatchBundleSet.StandardLive)
         {
             Utils.SendMessage(GetString("Hamo.CannotNow"), c.Player.PlayerId);
             return;
@@ -267,6 +273,12 @@ public static class HamoCommands
             return;
         }
         if (target == null || target.IsAlive()) return;
+        if (!Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (Core.Modes.VanillaHnsRoleSwap.Active) Core.Modes.VanillaHnsRoleSwap.Rise(target, Core.Modes.VanillaHnsMatch.RoleBeforeDeath(target), target.transform.position);
+            else ReplyTo(c, string.Format(GetString("VanillaHns.ReviveOff"), Options.VanillaHnsAllowRevive.GetName(disableColor: true)));
+            return;
+        }
         Modules.Revive.Request(target.PlayerId);
     }
 }

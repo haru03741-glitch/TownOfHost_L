@@ -17,6 +17,9 @@ public enum PatchBundles
     Settings = 1 << 3,
     Host = 1 << 4,
 
+    /// 通常モードの束とかくれんぼの束の両方 (同時には当たらない)。役職に関係ない試合中の機能はこれを名乗り、モードで分けない。
+    EveryMode = Standard | VanillaHideAndSeek,
+
     All = Standard | Core | VanillaHideAndSeek | Settings | Host,
 }
 
@@ -60,6 +63,14 @@ public static class PatchBundleSet
             {
                 undeclared.Add(type.FullName);
                 bundle = PatchBundles.Standard;
+            }
+            if (bundle == PatchBundles.EveryMode)
+            {
+                types[PatchBundles.Standard].Add(type);
+                types[PatchBundles.VanillaHideAndSeek].Add(type);
+                sorted.Add((PatchBundles.Standard, type));
+                sorted.Add((PatchBundles.VanillaHideAndSeek, type));
+                continue;
             }
             if (!types.TryGetValue(bundle.Value, out var list) && TownOfHostL.Modules.Packs.ExtraOf(type) is { } pack)
             {

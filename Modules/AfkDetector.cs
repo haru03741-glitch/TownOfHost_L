@@ -76,7 +76,8 @@ public static class AfkDetector
                 return;
             }
             var counting = GameStates.IsLobby
-                || (GameStates.IsInTask && !GameStates.Intro && !GameStates.IsMeeting && ExileController.Instance == null);
+                // かくれんぼは動かずに隠れるのが遊びなので、試合中は数えない
+                || (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && GameStates.IsInTask && !GameStates.Intro && !GameStates.IsMeeting && ExileController.Instance == null);
             if (!counting) { wasCounting = false; return; }
             if (!wasCounting) { tracks.Clear(); wasCounting = true; }
 

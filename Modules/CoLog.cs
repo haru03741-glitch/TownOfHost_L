@@ -26,7 +26,7 @@ public static class CoLog
     {
         Explain = StringOptionItem.Create("CoExplain", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new Color32(255, 105, 180, 255))
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         ExplainPerPlayer = IntegerOptionItem.Create("CoExplainPerPlayer", new(0, 30, 1), 3, TabGroup.ModMainSettings, false).SetParent(Explain)
             .SetValueFormat(OptionFormat.Times)
             .SetGameMode(CustomGameMode.All);

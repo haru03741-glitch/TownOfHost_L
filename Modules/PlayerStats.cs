@@ -70,6 +70,7 @@ public static class PlayerStats
         var winners = CustomWinnerHolder.WinnerIds;
         var now = DateTime.Now;
         var changed = false;
+        bool standard = Core.Modes.PatchBundleSet.StandardLive;
         var upload = new List<RoleStatsUpload.Entry>();
         foreach (var pc in Main.AllPlayerControls)
         {
@@ -78,7 +79,7 @@ public static class PlayerStats
             var role = state?.GetNowMainRole() ?? CustomRoles.NotAssigned;
             if (role is CustomRoles.NotAssigned or CustomRoles.GM) continue;
             keysAtStart.TryGetValue(pc.PlayerId, out var linkKey);
-            upload.Add(new()
+            if (standard) upload.Add(new()
             {
                 Role = role,
                 Win = winners.Contains(pc.PlayerId),
@@ -95,15 +96,16 @@ public static class PlayerStats
             r.Kills += state.GetKillCount(true);
             if (state.IsDead) r.Deaths++;
             r.LastPlayed = now;
+            changed = true;
+            if (!standard) continue;
             if (!r.Roles.TryGetValue(role.Key(), out var rs) || rs is not { Length: 2 }) r.Roles[role.Key()] = rs = new int[2];
             rs[0]++;
             if (win) rs[1]++;
-            changed = true;
         }
         if (changed) Save();
-        RoleRarity.OnGameEnd(keysAtStart);
+        if (standard) RoleRarity.OnGameEnd(keysAtStart);
         keysAtStart.Clear();
-        RoleStatsUpload.Send(upload, ReplayRecorder.Build(upload));
+        if (standard) RoleStatsUpload.Send(upload, ReplayRecorder.Build(upload));
     }
 
     static readonly Dictionary<byte, string> keysAtStart = new();

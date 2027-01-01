@@ -29,6 +29,9 @@ public static class ModeCatalog
         }
     }
 
+    /// 通常の試合か本編のかくれんぼ (TOHL の特別なモードではない)。
+    public static bool IsPlain => Current is StandardMode or VanillaHideAndSeekMode;
+
     public static bool IsCatchCat => Current is CatchCatMode;
 
     public static bool IsShown(this OptionItem option)
@@ -65,7 +68,11 @@ public sealed class VanillaHideAndSeekMode : GameMode
     public override CustomGameMode Id => CustomGameMode.VanillaHideAndSeek;
     public override PatchBundles LiveBundles => PatchBundles.Core | PatchBundles.Settings | PatchBundles.Host | PatchBundles.VanillaHideAndSeek;
     public override bool UsesStandardRoles => false;
-    public override bool ShowsOption(OptionItem option) => option.GameMode == Id || option.WorksInAnyMode;
+    public override bool HasMeetings => false;
+    public override bool AllowsSabotage => false;
+    public override bool AllowsDoorSabotage => false;
+    public override bool ShowsOption(OptionItem option)
+        => option.GameMode == Id || !option.NeedsRoles && (option.WorksInAnyMode || option.GameMode == CustomGameMode.All);
     public override bool TryRunCommand(PlayerControl player, string[] args) => VanillaHnsCommands.TryRun(player, args);
     public override (string Key, Color Color)? Label => ("VanillaHideAndSeekLabel", Color.cyan);
 }

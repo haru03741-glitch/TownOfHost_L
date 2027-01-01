@@ -153,6 +153,7 @@ public static partial class Options
     public static OptionItem VanillaHnsLastSpeed;
     public static OptionItem VanillaHnsRise;
     public static OptionItem VanillaHnsRiseCount;
+    public static OptionItem VanillaHnsAllowRevive;
     public static OptionItem VanillaHnsFury;
     public static OptionItem VanillaHnsFuryDuration;
     public static OptionItem VanillaHnsFuryCost;
@@ -450,12 +451,12 @@ public static partial class Options
             .SetKeyName("GameMode2")
             .SetColor(new Color32(204, 204, 0, 255))
             .SetHeader(true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         RoleSet.Setup();
 
         OptionItem.CreatingFeatures = true;
         HideGameSettings = StringOptionItem.Create("HideGameSettings", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetColor(Color.gray);
+            .SetColor(Color.gray).SetAnyMode();
         OptionItem.CreatingFeatures = false;
 
         #region 役職・詳細設定
@@ -466,7 +467,7 @@ public static partial class Options
         EnableGM = StringOptionItem.Create("EnableGM", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(new Color32(255, 91, 112, 255))
             .SetHeader(true, Translator.GetString("GM"))
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GmOptions.Setup(EnableGM);
 
         sortedRoleInfo.Where(role => role.RoleName.IsNewRole()).Do(CreateRoleOptions);
@@ -475,7 +476,7 @@ public static partial class Options
         TextOptionItem.Create("Head.CommonImpostor", TabGroup.ImpostorRoles);
         DefaultShapeshiftCooldown = FloatOptionItem.Create("DefaultShapeshiftCooldown", new(5f, 999f, 5f), 15f, TabGroup.ImpostorRoles, false)
             .SetValueFormat(OptionFormat.Seconds);
-        ImpostorOperateVisibility = StringOptionItem.Create("ImpostorOperateVisibility", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ImpostorRoles, false);
+        ImpostorOperateVisibility = StringOptionItem.Create("ImpostorOperateVisibility", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ImpostorRoles, false).SetAnyMode();
 
         CanMakeMadmateCount = IntegerOptionItem.Create("CanMakeMadmateCount", new(0, 15, 1), 0, TabGroup.MadmateRoles, false)
             .SetColor(Palette.ImpostorRed)
@@ -577,6 +578,8 @@ public static partial class Options
         VanillaHnsRiseCount = IntegerOptionItem.Create("VanillaHnsRiseCount", new(1, 15, 1), 2, TabGroup.ModMainSettings, false).SetParent(VanillaHnsRise)
             .SetValueFormat(OptionFormat.Players)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
+        VanillaHnsAllowRevive = BooleanOptionItem.Create("VanillaHnsAllowRevive", false, TabGroup.ModMainSettings, false)
+            .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         VanillaHnsFury = BooleanOptionItem.Create("VanillaHnsFury", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.VanillaHideAndSeek);
         VanillaHnsFuryDuration = IntegerOptionItem.Create("VanillaHnsFuryDuration", new(5, 60, 5), 15, TabGroup.ModMainSettings, false).SetParent(VanillaHnsFury)
@@ -625,7 +628,7 @@ public static partial class Options
 
 
         TextOptionItem.Create("Head.Map", TabGroup.ModMainSettings).SetColor(Palette.Orange).SetGameMode(CustomGameMode.All);
-        ShowNextSpawn = BooleanOptionItem.Create("ShowNextSpawn", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.All);
+        ShowNextSpawn = BooleanOptionItem.Create("ShowNextSpawn", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.All).SetNeedsRoles();
         MapOption_Skeld = StringOptionItem.Create("MapOption_Skeld", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Palette.Orange)
             .SetGameMode(CustomGameMode.All);
@@ -640,7 +643,7 @@ public static partial class Options
         CustomSpawnOnly_Skeld = StringOptionItem.Create("CustomSpawnOnly", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(CustomSpawn_Skeld)
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Skeld = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Skeld)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DisableDevices_Skeld = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Skeld)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_Skeld = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Skeld).SetGameMode(CustomGameMode.All);
@@ -666,7 +669,7 @@ public static partial class Options
         CustomSpawnOnly_MiraHQ = StringOptionItem.Create("CustomSpawnOnly", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(CustomSpawn_MiraHQ)
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_MiraHQ = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_MiraHQ)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DisableDevices_MiraHQ = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_MiraHQ)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_MiraHQ = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_MiraHQ).SetGameMode(CustomGameMode.All);
@@ -692,7 +695,7 @@ public static partial class Options
         CustomSpawnOnly_Polus = StringOptionItem.Create("CustomSpawnOnly", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(CustomSpawn_Polus)
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Polus = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Polus)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DisableDevices_Polus = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Polus)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableAdmin_Polus = StringOptionItem.Create("DisableAdmin", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Polus).SetGameMode(CustomGameMode.All);
@@ -758,7 +761,7 @@ public static partial class Options
         CustomSpawnOnly_Fungle = StringOptionItem.Create("CustomSpawnOnly", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(CustomSpawn_Fungle)
             .SetGameMode(CustomGameMode.All);
         FirstFixedSpawn_Fungle = StringOptionItem.Create("FirstFixedSpawn", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(RandomSpawn_Fungle)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         DisableDevices_Fungle = StringOptionItem.Create("DisableDevices", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(MapOption_Fungle)
             .SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableVital_Fungle = StringOptionItem.Create("DisableVital", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevices_Fungle).SetGameMode(CustomGameMode.All);
@@ -783,10 +786,10 @@ public static partial class Options
 
         TextOptionItem.Create("Head.MapCommon", TabGroup.ModMainSettings).SetColor(Color.yellow).SetGameMode(CustomGameMode.All);
         DisableDevicesIgnoreConditions = StringOptionItem.Create("IgnoreConditions", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetColor(Color.yellow);
+            .SetColor(Color.yellow).SetAnyMode();
         DisableDevicesIgnoreImpostors = StringOptionItem.Create("IgnoreImpostors", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
-        DisableDevicesIgnoreMadmates = StringOptionItem.Create("IgnoreMadmates", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
-        DisableDevicesIgnoreNeutrals = StringOptionItem.Create("IgnoreNeutrals", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
+        DisableDevicesIgnoreMadmates = StringOptionItem.Create("IgnoreMadmates", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions).SetNeedsRoles();
+        DisableDevicesIgnoreNeutrals = StringOptionItem.Create("IgnoreNeutrals", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions).SetNeedsRoles();
         DisableDevicesIgnoreCrewmates = StringOptionItem.Create("IgnoreCrewmates", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
         DisableDevicesIgnoreAfterAnyoneDied = StringOptionItem.Create("IgnoreAfterAnyoneDied", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false).SetParent(DisableDevicesIgnoreConditions);
         SetupHamoDeviceOptions();
@@ -886,7 +889,7 @@ public static partial class Options
         RevengeMadByImpostor = StringOptionItem.Create("RevengeMadByImpostor", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.ImpostorRed);
         RevengeNeutral = StringOptionItem.Create("RevengeNeutral", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetColor(Palette.Orange);
+            .SetColor(Palette.Orange).SetNeedsRoles();
 
         TextOptionItem.Create("Head.Task", TabGroup.ModMainSettings).SetColor(Color.green).SetGameMode(CustomGameMode.All);
         DisableTasks = StringOptionItem.Create("DisableTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
@@ -899,26 +902,26 @@ public static partial class Options
         HostGhostIgnoreTasks = StringOptionItem.Create("HostGhostIgnoreTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Color.green);
         GhostIgnoreTasks = StringOptionItem.Create("GhostIgnoreTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetColor(Color.green);
+            .SetColor(Color.green).SetNeedsRoles();
 
         SetupHamoGhostIgnoreTasksOptions();
 
         TextOptionItem.Create("Head.Ghost", TabGroup.ModMainSettings).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
         GhostCantSeeOtherRoles = StringOptionItem.Create("GhostCantSeeOtherRoles", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GhostCantSeeOtherTasks = StringOptionItem.Create("GhostCantSeeOtherTasks", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GhostCantSeeOtherVotes = StringOptionItem.Create("GhostCantSeeOtherVotes", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
             .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
         GhostCanSeeOtherTeams = StringOptionItem.Create("GhostCanSeeOtherTeams", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GhostCanSeeDeathReason = StringOptionItem.Create("GhostCanSeeDeathReason", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Palette.LightBlue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
 
         SetupHamoGhostOptions();
 
@@ -993,7 +996,7 @@ public static partial class Options
             .SetGameMode(CustomGameMode.Standard);
         FlashlightImpostorSize = FloatOptionItem.Create("FlashlightImpostorSize", new(0.1f, 1.5f, 0.05f), 0.5f, TabGroup.ModMainSettings, false).SetParent(FlashlightMode)
             .SetValueFormat(OptionFormat.Multiplier)
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetNeedsRoles();
 
 
         TextOptionItem.Create("Head.System", TabGroup.ModMainSettings).SetColor(Color.blue).SetGameMode(CustomGameMode.All);
@@ -1001,13 +1004,13 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode(withChildren: false);
         NoGameEndByCount = StringOptionItem.Create("NoGameEnd.ByCount", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(NoGameEnd)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         NoGameEndByTask = StringOptionItem.Create("NoGameEnd.ByTask", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(NoGameEnd)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         NoGameEndBySabotage = StringOptionItem.Create("NoGameEnd.BySabotage", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(NoGameEnd)
-            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage);
+            .SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Sabotage).SetNeedsRoles();
         NoGameEndByRole = StringOptionItem.Create("NoGameEnd.ByRole", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false).SetParent(NoGameEnd)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         AutoDisplayLastResult = StringOptionItem.Create("AutoDisplayLastResult", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         AutoDisplayKillLog = StringOptionItem.Create("AutoDisplayKillLog", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
@@ -1061,13 +1064,13 @@ public static partial class Options
             .SetGameMode(CustomGameMode.All);
         // 暗転したまま動けない人をホストが自動で戻す (Modules/Net/BlackoutWatch)
         BlackoutAutoRescue = StringOptionItem.Create("BlackoutAutoRescue", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         NameChangeMode = StringOptionItem.Create("NameChangeMode", nameChangeModes, 0, TabGroup.ModMainSettings, true)
             .SetGameMode(CustomGameMode.All);
         ChangeNameToRoleInfo = StringOptionItem.Create("ChangeNameToRoleInfo", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         AddonShow = StringOptionItem.Create("AddonShowMode", addonShowModes, 0, TabGroup.ModMainSettings, true);
-        ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true);
+        ChangeIntro = StringOptionItem.Create("ChangeIntro", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, true).SetNeedsRoles();
         Modules.CameraZoom.SetupCustomOption();
 
         TextOptionItem.Create("Head.Participation", TabGroup.ModMainSettings).SetColor(Palette.Purple).SetGameMode(CustomGameMode.All);

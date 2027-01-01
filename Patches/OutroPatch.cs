@@ -17,7 +17,7 @@ using TownOfHostL.Core.Modes;
 namespace TownOfHostL;
 
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.OnGameEnd))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 class EndGamePatch
 {
     public static Dictionary<byte, string> SummaryText = new();
@@ -29,7 +29,9 @@ class EndGamePatch
             GameStates.InGame = false;
 
             Logger.Info("-----------ゲーム終了-----------", "Phase");
-            if (!GameStates.IsModHost) return;
+            if (!AmongUsClient.Instance.AmHost && !GameStates.IsModHost) return;
+            bool standard = PatchBundleSet.StandardLive;
+            if (!standard) VanillaHnsMatch.SetWinners(endGameResult.GameOverReason);
             SummaryText = new();
             foreach (var id in PlayerState.AllPlayerStates.Keys)
             {
@@ -53,11 +55,11 @@ class EndGamePatch
             var overReason = endGameResult.GameOverReason;
             Record(() => Modules.Net.VcBotLink.OnGameEnd(overReason), "VcBotLink.OnGameEnd");
 
-            EndGameResult.CachedWinners = new Il2CppSystem.Collections.Generic.List<CachedPlayerData>();
+            if (standard) EndGameResult.CachedWinners = new Il2CppSystem.Collections.Generic.List<CachedPlayerData>();
             Main.winnerList = new();
             foreach (var pc in ResolveWinners())
             {
-                EndGameResult.CachedWinners.Add(new CachedPlayerData(pc.Data));
+                if (standard) EndGameResult.CachedWinners.Add(new CachedPlayerData(pc.Data));
                 Main.winnerList.Add(pc.PlayerId);
             }
 
@@ -112,7 +114,7 @@ class EndGamePatch
 }
 
 [HarmonyPatch(typeof(EndGameManager), nameof(EndGameManager.SetEverythingUp))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 class SetEverythingUpPatch
 {
     public static string LastWinsText = "";
@@ -122,7 +124,7 @@ class SetEverythingUpPatch
         try
         {
             if (__instance == null) return;
-            if (!Main.playerVersion.ContainsKey(0) && !Modules.Net.ModClientSync.EndReady) return;
+            if (!AmongUsClient.Instance.AmHost && !Main.playerVersion.ContainsKey(0) && !Modules.Net.ModClientSync.EndReady) return;
 
             var WinnerTextObject = UnityEngine.Object.Instantiate(__instance.WinText.gameObject);
             WinnerTextObject.transform.position = new(__instance.WinText.transform.position.x, __instance.WinText.transform.position.y - 0.5f, __instance.WinText.transform.position.z);
@@ -191,6 +193,8 @@ class SetEverythingUpPatch
                     if (CustomWinnerHolder.WinnerTeam == CustomWinner.BlueL)    WinnerText.text = $"<color={CustomWinnerColor}>{GetString("CCBlueWin")}</color>";
                     if (CustomWinnerHolder.WinnerTeam == CustomWinner.YellowL)  WinnerText.text = $"<color={CustomWinnerColor}>{GetString("CCYellowWin")}</color>";
                 }
+                else if (!PatchBundleSet.StandardLive)
+                    WinnerText.text = $"<color={CustomWinnerColor}>{VanillaHideAndSeekRoles.Headline}</color>";
                 else if (SuddenDeath.TryGetTeamWinText(out var teamWinText))
                     WinnerText.text = teamWinText;
                 else

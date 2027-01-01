@@ -160,6 +160,14 @@ public static class ScreenRescue
         if (lastAt.TryGetValue(pc.PlayerId, out var last) && now - last < Cooldown) return false;
         lastAt[pc.PlayerId] = now;
 
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            Logger.Info($"{pc.GetPlainName()} の画面を直す (生死の送り直し)", Tag);
+            if (pc.AmOwner) ResetLocal();
+            else SendRealPlayers(pc);
+            return true;
+        }
+
         bool calm = GameStates.IsInTask && !ExileController.Instance && !MeetingHud.Instance && !MeetingStates.MeetingCalled
                     && !AntiBlackout.IsCached && !AntiBlackout.IsRevertPending
                     && !GameManagerWindow.InWindow && !GameDataSerializePatch.DontTouch

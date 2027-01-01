@@ -35,7 +35,9 @@ public sealed class ChatCommand
     public string Usage;
     public bool ForModerator;
     public bool NotesToUser;
-    public bool AnyMode;
+    /// 役職の仕組みが要る (役職の能力・配役)。無いモードでは理由を返す。付けない物は全部のモードで使える。
+    public bool NeedsRoles;
+    public bool Usable => !NeedsRoles || TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
     public bool Restrictable;
     public bool DeveloperOnly;
     public OptionItem RestrictOption;
@@ -82,12 +84,6 @@ public static class ChatCommandTable
     private static readonly ChatCommand[] All = Build().Concat(HamoCommands.Build()).ToArray();
     private static readonly Dictionary<string, ChatCommand> byName = BuildMap();
 
-    public static ChatCommand FindLive(string name)
-    {
-        var command = Find(name);
-        return command == null || command.AnyMode || TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? command : null;
-    }
-
     public static bool SpeaksAsGhost(PlayerControl speaker)
         => speaker != null && GameStates.IsInGame && !GameStates.IsLobby && !GameStates.IsEnded && !speaker.IsAlive();
 
@@ -117,7 +113,7 @@ public static class ChatCommandTable
             .SetHidden(true)
             .SetOptionName(() => cmd.HelpText is { Length: > 0 } help ? $"{help} <size=70%>{cmd.Names[0]}</size>" : label)
             .SetGameMode(CustomGameMode.All);
-        if (cmd.AnyMode) option.SetAnyMode(withChildren: false);
+        if (!cmd.NeedsRoles) option.SetAnyMode(withChildren: false);
         parent.Commands ??= new();
         parent.Commands.Items.Add((cmd, option));
         return option;
@@ -187,49 +183,48 @@ public static class ChatCommandTable
 
     private static ChatCommand[] Build() => new ChatCommand[]
     {
-        new("/dump") { AnyMode = true, Local = Modules.DevCommands.Dump },
-        new("/log") { AnyMode = true, Local = Modules.DevCommands.LogCommand },
-        new("/dev") { AnyMode = true, Local = Modules.DevCommands.DevCommand },
-        new("/v", "/version") { AnyMode = true, Local = _ => ShowVersions() },
-        new("/tutorial", "/tut", "/チュートリアル") { AnyMode = true, Local = SettingsUI.SettingsTour.Command },
-        new("/addon", "/addons", "/アドオン") { AnyMode = true, Usage = "CommandUsage.Addon", ForModerator = true, Host = Modules.Addons.Command },
-        new("/sr", "/setrole") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args, c.Player) },
+        new("/dump") { Local = Modules.DevCommands.Dump },
+        new("/log") { Local = Modules.DevCommands.LogCommand },
+        new("/dev") { Local = Modules.DevCommands.DevCommand },
+        new("/v", "/version") { Local = _ => ShowVersions() },
+        new("/tutorial", "/tut", "/チュートリアル") { Local = SettingsUI.SettingsTour.Command },
+        new("/addon", "/addons", "/アドオン") { Usage = "CommandUsage.Addon", ForModerator = true, Host = Modules.Addons.Command },
+        new("/sr", "/setrole") { NeedsRoles = true, ForModerator = true, NotesToUser = true, Usage = "CommandUsage.SelectRoles", Host = c => ChatCommands.SelectRolesCommand(c.Args, c.Player) },
         new("/id", "/ids")
         {
-            AnyMode = true,
             Restrictable = true,
             Host = _ => Modules.HostNote.Post(PlayerIdList()),
             Remote = c => Utils.SendMessageAutoSplit(PlayerIdList(), true, sendTo: c.Player.PlayerId),
         },
-        new("/start") { AnyMode = true, Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
-        new("/rehost", "/remake", "/立て直し") { AnyMode = true, Usage = "CommandUsage.Start", ForModerator = true, Host = Modules.RoomRebuild.Command },
+        new("/start") { Usage = "CommandUsage.Start", ForModerator = true, Host = StartCommand },
+        new("/rehost", "/remake", "/立て直し") { Usage = "CommandUsage.Start", ForModerator = true, Host = Modules.RoomRebuild.Command },
         new("/end", "/abort", "/fe", "/forceend") { ForModerator = true, Host = c => EndAsDraw(c.Player) },
         new("/mt", "/endmeeting", "/mf", "/ms") { ForModerator = true, Host = _ => { if (GameStates.IsMeeting) MeetingHud.Instance.RpcClose(); } },
-        new("/kick") { AnyMode = true, Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
-        new("/mute") { AnyMode = true, Usage = "CommandUsage.Mute", ForModerator = true, Host = Modules.ChatMute.MuteCommand },
-        new("/unmute") { AnyMode = true, Usage = "CommandUsage.Kick", ForModerator = true, Host = Modules.ChatMute.UnmuteCommand },
-        new("/ban") { AnyMode = true, Usage = "CommandUsage.Ban", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: true, c.Player) },
-        new("/kp", "/kickprevious", "/kickprev") { AnyMode = true, ForModerator = true, Host = _ => Modules.JoinGuard.KickDetected() },
-        new("/aj", "/allowjoin") { AnyMode = true, ForModerator = true, Host = _ => Modules.JoinGuard.AllowThisLobby() },
-        new("/webhook") { AnyMode = true, Usage = "CommandUsage.Webhook", Local = Modules.DiscordWebhook.Command },
-        new("/vc") { AnyMode = true, Usage = "CommandUsage.Vc", Local = Modules.Net.VcBotLink.Command },
-        new("/yt", "/youtube") { AnyMode = true, Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
-        new("/audience") { AnyMode = true, Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
-        new("/mod", "/moderator") { AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
-        new("/minimod", "/mmod", "/minimoderator") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.MiniCommand },
-        new("/cs", "/changesetting") { AnyMode = true, Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
+        new("/kick") { Usage = "CommandUsage.Kick", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: false, c.Player) },
+        new("/mute") { Usage = "CommandUsage.Mute", ForModerator = true, Host = Modules.ChatMute.MuteCommand },
+        new("/unmute") { Usage = "CommandUsage.Kick", ForModerator = true, Host = Modules.ChatMute.UnmuteCommand },
+        new("/ban") { Usage = "CommandUsage.Ban", ForModerator = true, Host = c => ChatCommands.KickCommand(c.Args, ban: true, c.Player) },
+        new("/kp", "/kickprevious", "/kickprev") { ForModerator = true, Host = _ => Modules.JoinGuard.KickDetected() },
+        new("/aj", "/allowjoin") { ForModerator = true, Host = _ => Modules.JoinGuard.AllowThisLobby() },
+        new("/webhook") { Usage = "CommandUsage.Webhook", Local = Modules.DiscordWebhook.Command },
+        new("/vc") { Usage = "CommandUsage.Vc", Local = Modules.Net.VcBotLink.Command },
+        new("/yt", "/youtube") { Usage = "CommandUsage.YouTube", Local = Modules.Streaming.Audience.YouTubeCommand },
+        new("/audience") { Usage = "CommandUsage.Audience", Local = Modules.Streaming.Audience.AudienceCommand },
+        new("/mod", "/moderator") { Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.Command },
+        new("/minimod", "/mmod", "/minimoderator") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.PlayerId", Host = Modules.Moderators.MiniCommand },
+        new("/cs", "/changesetting") { Usage = "CommandUsage.ChangeSetting", ForModerator = true, Host = Modules.SettingCommand.Command },
         new("/rs", "/roleset", "/役職設定") { Usage = "CommandUsage.RoleSetting", ForModerator = true, Host = Modules.RoleSettingCommand.Command },
         new("/poll") { Usage = "CommandUsage.Poll", ForModerator = true, Host = Modules.LobbyPoll.PollCommand },
-        new("/getpacks", "/getpack") { AnyMode = true, Local = Modules.Net.PackNotice.Command },
-        new("/share") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
-        new("/again", "/lastsettings") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
-        new("/pdesc", "/presetdesc") { ForModerator = true, NotesToUser = true, AnyMode = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
+        new("/getpacks", "/getpack") { Local = Modules.Net.PackNotice.Command },
+        new("/share") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.Share", Host = Modules.SettingShare.Command },
+        new("/again", "/lastsettings") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.Again", Host = Modules.SettingRewind.Command },
+        new("/pdesc", "/presetdesc") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.PresetDesc", Host = Modules.PresetDescription.Command },
         new("/pv", "/presetvote") { ForModerator = true, Usage = "CommandUsage.PresetVote", Host = Modules.LobbyPoll.PresetVoteCommand },
-        new("/mv", "/mapvote", "/マップ投票") { AnyMode = true, ForModerator = true, Usage = "CommandUsage.MapVote", Host = Modules.MapPoll.Command },
+        new("/mv", "/mapvote", "/マップ投票") { ForModerator = true, Usage = "CommandUsage.MapVote", Host = Modules.MapPoll.Command },
         new("/draft", "/dr", "/ドラフト") { ForModerator = true, Usage = "CommandUsage.Draft", Host = Modules.RoleDraft.Command },
         new("/craft", "/工房") { ForModerator = true, Usage = "CommandUsage.Craft", Host = Modules.Craft.Command },
-        new("/bn", "/banrole", "/禁止") { Restrictable = true, Usage = "CommandUsage.BanRole", Host = Modules.RoleDraft.BanCommand, Remote = Modules.RoleDraft.BanCommand },
-        new("/preset", "/pr", "/プリセット") { AnyMode = true, Usage = "CommandUsage.Preset", ForModerator = true, Host = Modules.PresetCommand.Command },
+        new("/bn", "/banrole", "/禁止") { NeedsRoles = true, Restrictable = true, Usage = "CommandUsage.BanRole", Host = Modules.RoleDraft.BanCommand, Remote = Modules.RoleDraft.BanCommand },
+        new("/preset", "/pr", "/プリセット") { Usage = "CommandUsage.Preset", ForModerator = true, Host = Modules.PresetCommand.Command },
         new("/pe", "/pollend") { ForModerator = true, Host = _ => Modules.LobbyPoll.Finish() },
         new("/offhat") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, true, false, false, false) },
         new("/offskin") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.OffSkin", Host = c => SkinControle.ClearCommand(c, false, true, false, false) },
@@ -254,32 +249,32 @@ public static class ChatCommandTable
             Local = Modules.WebLink.LocalCommand,
             Remote = Modules.WebLink.RemoteCommand,
         },
-        new("/title", "/ti", "/二つ名") { AnyMode = true, Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
-        new("/tih", "/二つ名の使い方") { AnyMode = true, Local = Modules.TitleSystem.HelpLocal, Remote = Modules.TitleSystem.HelpRemote },
+        new("/title", "/ti", "/二つ名") { Usage = "CommandUsage.Title", Local = Modules.TitleSystem.LocalCommand, Remote = Modules.TitleSystem.RemoteCommand },
+        new("/tih", "/二つ名の使い方") { Local = Modules.TitleSystem.HelpLocal, Remote = Modules.TitleSystem.HelpRemote },
         new("/survey", "/enq", "/アンケート") { Usage = "CommandUsage.Survey", Local = Modules.Survey.LocalCommand, Remote = Modules.Survey.RemoteCommand },
-        new("/rr", "/rarity", "/レアリティ") { AnyMode = true, Usage = "CommandUsage.RoleRarity", Local = Modules.RoleRarity.LocalCommand, Remote = Modules.RoleRarity.RemoteCommand },
+        new("/rr", "/rarity", "/レアリティ") { Usage = "CommandUsage.RoleRarity", Local = Modules.RoleRarity.LocalCommand, Remote = Modules.RoleRarity.RemoteCommand },
         new("/rolepoll", "/rpoll", "/役職アンケート") { Usage = "CommandUsage.RolePoll", Local = Modules.RolePoll.LocalCommand, Remote = Modules.RolePoll.RemoteCommand },
-        new("/welcome", "/wm") { AnyMode = true, Host = Modules.WelcomeMessage.Command },
-        new("/layout", "/配置") { AnyMode = true, Local = Modules.LookLayout.Command },
-        new("/obs") { AnyMode = true, Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
-        new("/ss", "/変身") { AnyMode = true, Usage = "CommandUsage.LobbyShapeshift", Host = Modules.LobbyShapeshift.Command, Remote = Modules.LobbyShapeshift.Command },
-        new("/ready", "/rd", "/準備") { AnyMode = true, Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
-        new("/bug", "/report", "/req") { AnyMode = true, Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
-        new("/agree", "/同意") { AnyMode = true, Host = Modules.RoomRules.Agree, Remote = Modules.RoomRules.Agree },
-        new("/rp", "/troll", "/通報") { AnyMode = true, Usage = "CommandUsage.Troll", Host = Modules.TrollReport.Host, Remote = Modules.TrollReport.Remote },
+        new("/welcome", "/wm") { Host = Modules.WelcomeMessage.Command },
+        new("/layout", "/配置") { Local = Modules.LookLayout.Command },
+        new("/obs") { Usage = "CommandUsage.Obs", Local = Modules.ObsOutput.Command },
+        new("/ss", "/変身") { Usage = "CommandUsage.LobbyShapeshift", Host = Modules.LobbyShapeshift.Command, Remote = Modules.LobbyShapeshift.Command },
+        new("/ready", "/rd", "/準備") { Usage = "CommandUsage.Ready", Host = Modules.ReadyCheck.Command, Remote = Modules.ReadyCheck.Command },
+        new("/bug", "/report", "/req") { Usage = "CommandUsage.Report", Host = Modules.BugReport.Host, Remote = Modules.BugReport.Remote },
+        new("/agree", "/同意") { Host = Modules.RoomRules.Agree, Remote = Modules.RoomRules.Agree },
+        new("/rp", "/troll", "/通報") { Usage = "CommandUsage.Troll", Host = Modules.TrollReport.Host, Remote = Modules.TrollReport.Remote },
         new("/co") { Restrictable = true, Usage = "CommandUsage.Co", Host = CoLog.Co, Remote = CoLog.Co },
         new("/colist", "/cl") { Restrictable = true, Host = CoLog.List, Remote = CoLog.List },
         new("/aco") { Restrictable = true, Usage = "CommandUsage.Aco", Host = CoLog.Aco, Remote = CoLog.Aco },
         new("/acl") { Restrictable = true, Host = CoLog.AddonList, Remote = CoLog.AddonList },
         // 試合や部屋で起きた出来事 (暗転・アンチチート・キック・BAN・変な切断) の控え (Modules/Incidents)
-        new("/inc", "/incident", "/出来事") { AnyMode = true, Host = Modules.Incidents.Command },
+        new("/inc", "/incident", "/出来事") { Host = Modules.Incidents.Command },
         new("/kl", "/killlog")
         {
             Restrictable = true,
             Host = c => Utils.ShowKillLog(killsOnly: c.Arg(1).ToLowerInvariant() is "k" or "kill"),
             Remote = c => Utils.ShowKillLog(c.Player.PlayerId, c.Arg(1).ToLowerInvariant() is "k" or "kill"),
         },
-        new("/rn", "/rename", "/name") { AnyMode = true, Usage = "CommandUsage.Rename", Host = c => Main.nickName = Modules.GuestRename.HostName(c), Remote = Modules.GuestRename.Remote },
+        new("/rn", "/rename", "/name") { Usage = "CommandUsage.Rename", Host = c => Main.nickName = Modules.GuestRename.HostName(c), Remote = Modules.GuestRename.Remote },
         new("/r", "/hr")
         {
             Restrictable = true,
@@ -310,13 +305,14 @@ public static class ChatCommandTable
         new("/mode") { ForModerator = true, NotesToUser = true, Usage = "CommandUsage.Mode", Host = c => Core.VanillaHideAndSeek.Command(c.Args) },
         new("/sp")
         {
+            NeedsRoles = true,
             Hidden = true,
             Usage = "CommandUsage.Spirit",
             Host = c => Roles.Crewmate.Medium.Command(c.Player, c.Arg(1)),
             Remote = c => Roles.Crewmate.Medium.Command(c.Player, c.Arg(1)),
         },
-        new("/sh") { Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, false), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, false) },
-        new("/sha") { Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, true), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, true) },
+        new("/sh") { NeedsRoles = true, Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, false), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, false) },
+        new("/sha") { NeedsRoles = true, Hidden = true, Host = c => Roles.Neutral.Scratcher.Command(c.Player, true), Remote = c => Roles.Neutral.Scratcher.Command(c.Player, true) },
         new("/w") { Usage = "CommandUsage.ForceWin", Host = ForceWin },
         new("/dis") { Host = ForceDisconnectEnd },
         new("/h", "/help")
@@ -337,37 +333,40 @@ public static class ChatCommandTable
             Host = c => WinPriority.Command(c, byte.MaxValue),
             Remote = c => WinPriority.Command(c, c.Player.PlayerId),
         },
-        new("/cstop") { AnyMode = true, ForModerator = true, Host = StopReplies },
+        new("/cstop") { ForModerator = true, Host = StopReplies },
         new("/mc")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = c => Roles.Neutral.Muter.HandleRemainingChatCommand(PlayerControl.LocalPlayer),
             Remote = c => Roles.Neutral.Muter.HandleRemainingChatCommand(c.Player),
         },
-        new("/ruler") { Hidden = true, Host = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args) },
-        new("/wi", "/wish") { Hidden = true, Host = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args) },
+        new("/ruler") { NeedsRoles = true, Hidden = true, Host = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Ruler.HandleRuleCommand(c.Player, c.Args) },
+        new("/wi", "/wish") { NeedsRoles = true, Hidden = true, Host = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args), Remote = c => Roles.Neutral.Amateras.HandleWishCommand(c.Player, c.Args) },
         new("/en")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = c => { if (int.TryParse(c.Arg(1), out var id)) Roles.Impostor.Experiencer.Tryentrant(id, c.Player); },
             Remote = c => { if (int.TryParse(c.Arg(1), out var id)) Roles.Impostor.Experiencer.Tryentrant(id, c.Player); },
         },
-        new("/rj", "/rjchat") { Hidden = true, Host = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args), Remote = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args) },
+        new("/rj", "/rjchat") { NeedsRoles = true, Hidden = true, Host = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args), Remote = c => Roles.Neutral.RomeoJuliet.TrySendChat(c.Player, c.Args) },
         new("/mes")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = c => (c.Player.GetRoleClass() as Roles.Crewmate.Messenger)?.HandleCommand(c.Args),
             Remote = c => (c.Player.GetRoleClass() as Roles.Crewmate.Messenger)?.HandleCommand(c.Args),
         },
         new("/mm")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = c => (PlayerControl.LocalPlayer.GetRoleClass() as Roles.Madmate.MadMagic)?.HandleCommand(c.Args),
             Remote = c => (c.Player.GetRoleClass() as Roles.Madmate.MadMagic)?.HandleCommand(c.Args),
         },
         new("/t", "/template")
         {
-            AnyMode = true,
             Restrictable = true,
             Usage = "CommandUsage.Template",
             Host = c =>
@@ -383,7 +382,6 @@ public static class ChatCommandTable
         },
         new("/mw", "/messagewait")
         {
-            AnyMode = true,
             Usage = "CommandUsage.MessageWait",
             Host = c =>
             {
@@ -398,7 +396,6 @@ public static class ChatCommandTable
         },
         new("/say")
         {
-            AnyMode = true,
             Usage = "CommandUsage.Say",
             ForModerator = true,
             Host = c =>
@@ -415,14 +412,14 @@ public static class ChatCommandTable
             ForModerator = true,
             NotesToUser = true,
             Usage = "CommandUsage.PlayerId",
-            Host = c => { if (c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) Utils.GetPlayerById(id)?.RpcExileV3(CustomDeathReason.etc, keepExisting: true); },
+            Host = c => { if (GameStates.IsInGame && c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) Utils.GetPlayerById(id)?.RpcExileV3(CustomDeathReason.etc, keepExisting: true); },
         },
         new("/kill")
         {
             ForModerator = true,
             NotesToUser = true,
             Usage = "CommandUsage.PlayerId",
-            Host = c => { if (c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) TownOfHostL.Roles.Core.Kill.Suicide(Utils.GetPlayerById(id)); },
+            Host = c => { if (GameStates.IsInGame && c.Args.Length > 1 && int.TryParse(c.Args[1], out int id)) TownOfHostL.Roles.Core.Kill.Suicide(Utils.GetPlayerById(id)); },
         },
         new("/vo", "/voice") { Restrictable = true, Host = HostVoice, Remote = RemoteVoice },
         new("/killFlash", "/kf")
@@ -441,18 +438,21 @@ public static class ChatCommandTable
         },
         new("/time")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = c => Modules.MeetingTimeManager.UseRoleAbility(c.Player),
             Remote = c => Modules.MeetingTimeManager.UseRoleAbility(c.Player),
         },
         new("/zeus", "/zs")
         {
+            NeedsRoles = true,
             Hidden = true,
             Host = RoleCommand,
             Remote = RoleCommand,
         },
         new("/psy", "/psychic")
         {
+            NeedsRoles = true,
             Hidden = true,
             Usage = "CommandUsage.PlayerId",
             Host = Roles.Crewmate.Psychic.MeetingCommand,
@@ -460,6 +460,7 @@ public static class ChatCommandTable
         },
         new("/c")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.CommonCommand,
@@ -467,6 +468,7 @@ public static class ChatCommandTable
         },
         new("/tc", "/teamchat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.ImpostorCommand,
@@ -474,6 +476,7 @@ public static class ChatCommandTable
         },
         new("/lc", "/loverschat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.LoversCommand,
@@ -481,6 +484,7 @@ public static class ChatCommandTable
         },
         new("/jc", "/jackalchat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.JackalCommand,
@@ -488,6 +492,7 @@ public static class ChatCommandTable
         },
         new("/pc", "/pavlovchat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.PavlovCommand,
@@ -495,6 +500,7 @@ public static class ChatCommandTable
         },
         new("/fc", "/freeterchat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.FreeterCommand,
@@ -502,6 +508,7 @@ public static class ChatCommandTable
         },
         new("/sc", "/standchat")
         {
+            NeedsRoles = true,
             Usage = "CommandUsage.TeamChat",
             Hidden = true,
             Host = Modules.TeamChat.StandCommand,
@@ -555,6 +562,12 @@ public static class ChatCommandTable
         if (winner == CustomWinner.Draw)
         {
             GameEndChecker.Abort();
+            return;
+        }
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (winner == CustomWinner.None) GameEndChecker.Abort();
+            else TownOfHostL.Core.Modes.VanillaHnsGameEnd.End(winner == CustomWinner.Crewmate ? GameOverReason.HideAndSeek_CrewmatesByTimer : GameOverReason.HideAndSeek_ImpostorsByKills);
             return;
         }
         CustomWinnerHolder.ResetAndSetWinner(winner);
@@ -672,6 +685,7 @@ public static class ChatCommandTable
         {
             if (cmd.Names[0] is "/dev" or "/log" && !DebugModeManager.AmDebugger) continue;
             if (cmd.DeveloperOnly && !Modules.DevTag.IsDeveloper(to)) continue;
+            if (!cmd.Usable) continue;
             if (Modules.TeamChat.HidesInHelp(cmd.Names[0])) continue;
             int who;
             if (asHost)
@@ -920,6 +934,17 @@ public static class ChatCommandTable
     private static void ForceWin(ChatCommandContext c)
     {
         if (!GameStates.IsInGame) return;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (c.Arg(1) is not ("crewmate" or "impostor" or "none"))
+            {
+                Modules.HostNote.Post("crewmate | impostor | none");
+                c.CancelText = "/w";
+                return;
+            }
+            EndWith(c.Arg(1) switch { "crewmate" => CustomWinner.Crewmate, "impostor" => CustomWinner.Impostor, _ => CustomWinner.None }, c.Player);
+            return;
+        }
         switch (c.Arg(1))
         {
             case "crewmate":

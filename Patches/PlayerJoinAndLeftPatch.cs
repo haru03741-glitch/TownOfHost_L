@@ -92,7 +92,7 @@ namespace TownOfHostL
 
                 try
                 {
-                    if (AmongUsClient.Instance.AmHost && GameStates.InGame && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+                    if (AmongUsClient.Instance.AmHost && GameStates.InGame)
                         GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
                 }
                 catch (Exception ex)
@@ -223,8 +223,11 @@ namespace TownOfHostL
                 }
                 else
                 {
-                    if (TownOfHostL.Core.Modes.PatchBundleSet.StandardLive
-                        && (GameStates.IsInGame || AmongUsClient.Instance.IsGameStarted)
+                    if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+                    {
+                        if (GameStates.IsInGame && PlayerState.GetByPlayerId(playerId) is { } left) TownOfHostL.Core.Modes.VanillaHnsMatch.OnLeft(playerId, left);
+                    }
+                    else if ((GameStates.IsInGame || AmongUsClient.Instance.IsGameStarted)
                         && PlayerState.GetByPlayerId(playerId) is PlayerState state)
                     {
                         var wasAlive = !state.IsDead;
@@ -291,7 +294,6 @@ namespace TownOfHostL
                 if (client == null) return;
                 Modules.WelcomeMessage.OnPlayerJoined(client);
                 Modules.RoomRules.OnPlayerJoined(client);
-                if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive) return;
                 _ = new LateTask(() =>
                 {
                     try

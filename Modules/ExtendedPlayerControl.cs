@@ -668,7 +668,7 @@ public static partial class ExtendedPlayerControl
         {
             // 会議中・会議を開くと決めた後・試合の外や終わり際は開かない
             // (通すと会議中の旗と全員の暗転を立てたまま、会議が来ずに残る)
-            if (reporter == null || GameStates.IsMeeting || MeetingStates.MeetingCalled || !GameStates.IsInGame
+            if (reporter == null || !TownOfHostL.Core.Modes.PatchBundleSet.StandardLive || GameStates.IsMeeting || MeetingStates.MeetingCalled || !GameStates.IsInGame
                 || AmongUsClient.Instance.IsGameOver || GameEndChecker.EndingStarted)
                 return false;
             // 追放の画面の途中に会議を始めると暗転のまま進めなくなるので、終わるまで待つ
@@ -903,6 +903,12 @@ public static partial class ExtendedPlayerControl
                 if (player == null || player.Data == null || player.Data.Disconnected || player.Data.IsDead) return;
                 player.RpcExileV3(reason, keepExisting);
             });
+            return;
+        }
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            PlayerState.GetByPlayerId(player.PlayerId)?.SetDead(reason, keepExisting);
+            player.RpcExileV2();
             return;
         }
         PlayerControlSetRolePatch.SendGhostRoleNow = true;

@@ -18,7 +18,7 @@ public static class TaskTurnChat
             .SetGameMode(CustomGameMode.Standard);
     }
 
-    public static bool IsOn => Enabled != null && Enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard;
+    public static bool IsOn => Enabled != null && Enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
 
     // 画面の切り替えの暗転が終わる頃に開く (hamo と同じ 0.5 秒)
     private const float Delay = 0.5f;

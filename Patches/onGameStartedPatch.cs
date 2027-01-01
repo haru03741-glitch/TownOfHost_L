@@ -19,9 +19,28 @@ namespace TownOfHostL;
 
 
 [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoStartGame))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 class ChangeRoleSettings
 {
+    private static void SetUpNormalOptions()
+    {
+        RoomOptions.Enter();
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Shapeshifter, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Phantom, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Engineer, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Scientist, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Tracker, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Noisemaker, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.GuardianAngel, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Viper, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Detective, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Judge, 0, 0);
+        Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.SpiritGuide, 0, 0);
+
+        if (ModeCatalog.IsCatchCat) Main.NormalOptions.NumImpostors = 1;
+        TownOfHostL.Roles.PlayerCountTasks.Apply();
+    }
+
     public static void Postfix(AmongUsClient __instance)
     {
         try
@@ -44,22 +63,8 @@ class ChangeRoleSettings
 
             Logger.Info($"GameOptions 初期化確認: OK", "ChangeRoleSettings");
             Logger.Info($"NormalOptions: {GameOptionsManager.Instance.currentNormalGameOptions != null}", "ChangeRoleSettings");
-            RoomOptions.Enter();
-
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Shapeshifter, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Phantom, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Engineer, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Scientist, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Tracker, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Noisemaker, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.GuardianAngel, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Viper, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Detective, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.Judge, 0, 0);
-            Main.NormalOptions.roleOptions.SetRoleRate(RoleTypes.SpiritGuide, 0, 0);
-
-            if (ModeCatalog.IsCatchCat) Main.NormalOptions.NumImpostors = 1;
-            TownOfHostL.Roles.PlayerCountTasks.Apply();
+            bool standard = PatchBundleSet.StandardLive;
+            if (standard) SetUpNormalOptions();
 
             Main.AllPlayerKillCooldown = new Dictionary<byte, float>();
 
@@ -79,7 +84,8 @@ class ChangeRoleSettings
             MeetingHudPatch.RevengeTargetPlayer = new();
             Options.UsedButtonCount = 0;
 
-            RoomOptions.Capture();
+            if (standard) RoomOptions.Capture();
+            else Main.RealOptionsData = new OptionBackupData(GameOptionsManager.Instance.CurrentGameOptions);
 
             if (Main.RealOptionsData == null)
             {
@@ -97,7 +103,7 @@ class ChangeRoleSettings
             Main.IsSetRoleFinished = false;
             GameEndChecker.OnGameStarting();
 
-            HudManagerCoShowIntroPatch.Cancel = true;
+            if (standard) HudManagerCoShowIntroPatch.Cancel = true;
 
 
             SelectRolesPatch.roleAssigned = false;

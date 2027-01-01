@@ -28,7 +28,7 @@ public static class DeviceTimer
     {
         Enabled = StringOptionItem.Create("DeviceTimeLimit", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.yellow)
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetAnyMode();
         resetMode = StringOptionItem.Create("DeviceTimeLimitReset", new string[] { "DeviceTimeLimit.PerGame", "DeviceTimeLimit.PerMeeting" }, 0, TabGroup.ModMainSettings, false).SetParent(Enabled)
             .SetGameMode(CustomGameMode.Standard);
         adminLimit = FloatOptionItem.Create("DeviceTimeLimitAdmin", new(0f, 300f, 5f), 60f, TabGroup.ModMainSettings, false).SetParent(Enabled)
@@ -68,7 +68,7 @@ public static class DeviceTimer
         canSeeNeu = Flag("CanseeNeuTimeLimit", true, canSee);
     }
 
-    public static bool IsActive => Enabled != null && Enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard;
+    public static bool IsActive => Enabled != null && Enabled.GetBool() && TownOfHostL.Core.Modes.ModeCatalog.IsPlain;
 
     static readonly float[] used = new float[3];
     static readonly Dictionary<byte, (Vector2 pos, float at)> lastSeen = new();

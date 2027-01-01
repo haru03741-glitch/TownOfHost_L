@@ -41,7 +41,7 @@ public static class SettingCommand
 
         if (found.Vanilla is { } v)
         {
-            if (Main.NormalOptions == null || !v.Set(SettingsSearch.Normalize(value)))
+            if (!v.Set(SettingsSearch.Normalize(value)))
             {
                 Reply(string.Format(GetString("ChangeSetting.BadValue"), v.Ja, v.Choices));
                 return;
@@ -242,7 +242,20 @@ public static class SettingCommand
             Set = raw => { if (OnOff(raw) is not bool b) return false; set(b); return true; },
         };
 
-    static readonly VanillaSetting[] Vanilla =
+    static VanillaSetting[] Vanilla => TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? NormalSettings : HnsSettings;
+
+    static AmongUs.GameOptions.HideNSeekGameOptionsV12 Hns => GameOptionsManager.Instance.currentHideNSeekGameOptions;
+    static readonly VanillaSetting[] HnsSettings =
+    {
+        IntSetting("通常タスク", "Common Tasks", 0, 4, () => Hns.NumCommonTasks, v => Hns.NumCommonTasks = v),
+        IntSetting("ロングタスク", "Long Tasks", 0, 15, () => Hns.NumLongTasks, v => Hns.NumLongTasks = v),
+        IntSetting("ショートタスク", "Short Tasks", 0, 23, () => Hns.NumShortTasks, v => Hns.NumShortTasks = v),
+        FloatSetting("プレイヤー速度", "Player Speed", 0.5f, 3f, 0.25f, () => Hns.PlayerSpeedMod, v => Hns.PlayerSpeedMod = v, "x"),
+        FloatSetting("クルービジョン", "Crewmate Vision", 0.25f, 5f, 0.25f, () => Hns.CrewLightMod, v => Hns.CrewLightMod = v, "x"),
+        FloatSetting("インポスタービジョン", "Impostor Vision", 0.25f, 5f, 0.25f, () => Hns.ImpostorLightMod, v => Hns.ImpostorLightMod = v, "x"),
+    };
+
+    static readonly VanillaSetting[] NormalSettings =
     {
         FloatSetting("キルのクールダウン時間", "Kill Cooldown", 2.5f, 60f, 2.5f, () => Main.NormalOptions.KillCooldown, v => Main.NormalOptions.KillCooldown = v, "秒"),
         IntSetting("インポスター数", "Impostors", 1, 5, () => Main.NormalOptions.NumImpostors, v => Main.NormalOptions.NumImpostors = v, "人"),
@@ -265,6 +278,11 @@ public static class SettingCommand
     static void SyncVanilla()
     {
         if (PlayerControl.LocalPlayer == null || GameOptionsManager.Instance == null || Main.NormalOptions == null) return;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (GameManager.Instance) GameManager.Instance.LogicOptions?.SyncOptions();
+            return;
+        }
         var opt = Main.NormalOptions.Cast<AmongUs.GameOptions.IGameOptions>();
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }

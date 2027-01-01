@@ -59,7 +59,7 @@ namespace TownOfHostL
                 __instance.freeChatField.textArea.Clear();
                 return false;
             }
-            var command = ChatCommandTable.FindLive(args[0]);
+            var command = ChatCommandTable.Find(args[0]);
             if (!AmongUsClient.Instance.AmHost && command?.Local == null)
             {
                 Main.isChatCommand = false;
@@ -497,6 +497,12 @@ namespace TownOfHostL
 
         internal static bool RunTyped(ChatController chat, ChatCommand command, string[] args)
         {
+            if (command?.Usable == false)
+            {
+                HostNote.Post(GetString("Message.CommandNeedsRoles"));
+                chat.freeChatField.textArea.Clear();
+                return true;
+            }
             var ctx = new ChatCommandContext(args, PlayerControl.LocalPlayer, chat);
             var local = command?.Local;
             try { local?.Invoke(ctx); }
@@ -529,6 +535,11 @@ namespace TownOfHostL
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
                 return true;
             }
+            if (!command.Usable)
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.CommandNeedsRoles"), true, sendTo: player.PlayerId);
+                return true;
+            }
             Logger.Info($"モデレーター {player.Data?.PlayerName}: {Modules.WebLink.ForLog(text)}", "Moderator");
             void Run() { using (Utils.OneReply()) command.Host(new ChatCommandContext(args, player, null)); }
             try
@@ -546,12 +557,17 @@ namespace TownOfHostL
             if (text.Length is 0 or > 80 || text[0] != '/' || Modules.ChatMute.IsMuted(player) || !Modules.Moderators.Is(player)) return;
             var args = SplitArgs(text);
             if (TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
-            TryRunAsModerator(player, ChatCommandTable.FindLive(args[0]), args, text);
+            TryRunAsModerator(player, ChatCommandTable.Find(args[0]), args, text);
         }
 
         internal static void RunRemote(PlayerControl player, ChatCommand command, string[] args, bool hintCmd = false)
         {
             if (command?.Remote == null) return;
+            if (!command.Usable)
+            {
+                Utils.SendMessageAutoSplit(GetString("Message.CommandNeedsRoles"), true, sendTo: player.PlayerId);
+                return;
+            }
             if (command.IsRestricted)
             {
                 Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
@@ -586,7 +602,7 @@ namespace TownOfHostL
             string[] args = SplitArgs(text);
             bool viaCmd = StripCmd(ref args);
             if (text.TrimStart().StartsWith('/') && TownOfHostL.Core.Modes.ModeCatalog.Current.TryRunCommand(player, args)) return;
-            var command = ChatCommandTable.FindLive(args[0]);
+            var command = ChatCommandTable.Find(args[0]);
             if (command == null && !viaCmd && !text.TrimStart().StartsWith('/') && TrySendPrivately(player, text))
             {
                 ChatPushOut.PushOutForHiddenCommand(player);

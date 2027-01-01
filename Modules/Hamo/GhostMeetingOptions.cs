@@ -31,9 +31,9 @@ public static partial class Options
     static void SetupHamoGhostOptions()
     {
         GhostCanSeeKillerColor = BooleanOptionItem.Create("GhostCanSeeKillerColor", false, TabGroup.ModMainSettings, true).SetParent(GhostCanSeeDeathReason);
-        GhostCanSeeAllTasks = BooleanOptionItem.Create("GhostCanSeeAllTasks", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
+        GhostCanSeeAllTasks = BooleanOptionItem.Create("GhostCanSeeAllTasks", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetNeedsRoles();
         GhostCanSeeNumberOfButtonsOnOthers = BooleanOptionItem.Create("GhostCanSeeNumberOfButtonsOnOthers", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetTopic(OptionTopic.Meeting);
-        GhostCanSeeKillflash = BooleanOptionItem.Create("GhostCanSeeKillflash", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All);
+        GhostCanSeeKillflash = BooleanOptionItem.Create("GhostCanSeeKillflash", false, TabGroup.ModMainSettings, true).SetColor(Palette.LightBlue).SetGameMode(CustomGameMode.All).SetNeedsRoles();
     }
 
     static void SetupHamoGhostIgnoreTasksOptions()
@@ -44,8 +44,8 @@ public static partial class Options
 
     static void SetupHamoLadderOptions()
     {
-        LadderDeathNuuun = BooleanOptionItem.Create("LadderDeathNuuun", false, TabGroup.ModMainSettings, false).SetParent(LadderDeath);
-        LadderDeathZipline = BooleanOptionItem.Create("LadderDeathZipline", false, TabGroup.ModMainSettings, false).SetParent(LadderDeath);
+        LadderDeathNuuun = BooleanOptionItem.Create("LadderDeathNuuun", false, TabGroup.ModMainSettings, false).SetParent(LadderDeath).SetAnyMode();
+        LadderDeathZipline = BooleanOptionItem.Create("LadderDeathZipline", false, TabGroup.ModMainSettings, false).SetParent(LadderDeath).SetAnyMode();
     }
 
     static void SetupHamoMeetingOptions()
@@ -123,7 +123,7 @@ public static class HamoFall
     static bool LadderOn(OptionItem opt) => Options.LadderDeath.GetBool() && opt != null && opt.GetBool();
 
     [HarmonyPatch(typeof(MovingPlatformBehaviour), nameof(MovingPlatformBehaviour.Use), typeof(PlayerControl))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class PlatformPatch
     {
         [HarmonyPriority(Priority.Low)]
@@ -138,7 +138,7 @@ public static class HamoFall
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckUseZipline))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class ZiplinePatch
     {
         static void Postfix(PlayerControl target, bool fromTop, bool __runOriginal)

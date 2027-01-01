@@ -293,6 +293,14 @@ public static class Audience
     {
         var pc = Utils.GetPlayerById(id);
         if (pc == null || !pc.IsAlive()) return false;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            // ホスト自身の視界は変えられないので、断ってポイントを返す
+            if (pc.AmOwner) return false;
+            TownOfHostL.Core.Modes.VanillaHnsSpeed.SetVision(id, CursedVision);
+            _ = new LateTask(() => TownOfHostL.Core.Modes.VanillaHnsSpeed.SetVision(id, null), CurseDuration.GetInt(), "Audience.Expire");
+            return true;
+        }
         cursed.Add(id);
         pc.MarkDirtySettings();
         Expire(id, CurseDuration.GetInt(), () => cursed.Remove(id));
@@ -303,6 +311,18 @@ public static class Audience
     {
         var pc = Utils.GetPlayerById(id);
         if (pc == null || !pc.IsAlive()) return false;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+        {
+            if (pc.AmOwner) return false;
+            TownOfHostL.Core.Modes.VanillaHnsSpeed.Set(id, SpeedKey, 1f + BlessedSpeed);
+            TownOfHostL.Core.Modes.VanillaHnsSpeed.SetVision(id, BlessedVision);
+            _ = new LateTask(() =>
+            {
+                TownOfHostL.Core.Modes.VanillaHnsSpeed.Clear(id, SpeedKey);
+                TownOfHostL.Core.Modes.VanillaHnsSpeed.SetVision(id, null);
+            }, BlessDuration.GetInt(), "Audience.Expire");
+            return true;
+        }
         blessed.Add(id);
         PlayerSpeed.Add(id, SpeedKey, BlessedSpeed);
         pc.MarkDirtySettings();

@@ -7332,6 +7332,7 @@
   "DevTag.Shown": "Your developer tag is now shown.",
   "MessageFromModerator": "[Message from moderator {0}]",
   "Message.CommandRestricted": "The host has disabled this command.",
+  "Message.CommandNeedsRoles": "This command needs roles, so it can't be used in Hide and Seek.",
   "RestrictGuestCommands": "Choose commands players can use",
   "CommandUsage.ChangeSetting": "<setting name> <value>",
   "CommandUsage.Poll": "<question> <choice> <choice> …",
@@ -9328,6 +9329,7 @@
     "Roles: {0}"
   ],
   "VanillaHns.NoRoles": "No extra roles are enabled.",
+  "VanillaHns.ReviveOff": "Reviving is not available in this match. Turn on [{0}] in the settings and start the next match.",
   "VanillaHns.YouAre": "You are the {0}",
   "VanillaHideAndSeekLabel": "Vanilla Hide and Seek",
   "VanillaHnsSeekers": "Number of Seekers",
@@ -9371,6 +9373,7 @@
   "VanillaHnsRise": "Night Parade",
   "VanillaHnsRiseInfoLong": "When the final phase starts, killed players rise as seekers where they died. Trolls do not rise.",
   "VanillaHnsRiseCount": "Players Who Rise",
+  "VanillaHnsAllowRevive": "Allow reviving during the match",
   "VanillaHnsRiseCountInfoLong": "The most players who can rise. If more players are dead, they are picked at random.",
   "VanillaHnsFury": "Seeker Fury",
   "VanillaHnsFuryInfoLong": "Once per game, a seeker can pet their pet to unleash their fury. For a while, only that seeker sees hider pings and the map and moves at final phase speed, but the remaining time shrinks. Their screen stays red afterwards. It cannot be used in the final phase. A host seeker only gets the map. Shapeshifters and Phantoms do not see pings.",
@@ -10587,6 +10590,7 @@
   "Hamo.DiceResult": "{0} ({1}) rolled {2}-{3} → {4}",
   "Hamo.InGameOnly": "Only usable during a game.",
   "Hamo.CannotNow": "Cannot be used right now.",
+  "Hamo.KillCooldownForNormal": "Hide and Seek has no kill cooldown setting. The kill cooldown for the normal mode is now {0}s.",
   "CommandUsage.SetRule": "r <rule text> / <setting name> <value>",
   "Hamo.SetUsage": [
     "/s r <rule text> … write the room rule (delete with /d r)",

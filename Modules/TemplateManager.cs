@@ -14,6 +14,9 @@ namespace TownOfHostL
     public static class TemplateManager
     {
         private static readonly string TEMPLATE_FILE_PATH = "./TOHL_DATA/template.txt";
+        // 今のモードに無い設定 (かくれんぼの会議など) は - にする
+        private static string Room(AmongUs.GameOptions.Int32OptionNames name) => GameOptionsManager.Instance.CurrentGameOptions.TryGetInt(name, out var v) ? v.ToString() : "-";
+        private static string Room(AmongUs.GameOptions.FloatOptionNames name) => GameOptionsManager.Instance.CurrentGameOptions.TryGetFloat(name, out var v) ? v.ToString() : "-";
         private static Dictionary<string, Func<string>> _replaceDictionary = new()
         {
             ["RoomCode"] = () => InnerNet.GameCode.IntToGameName(AmongUsClient.Instance.GameId),
@@ -21,17 +24,17 @@ namespace TownOfHostL
             ["AmongUsVersion"] = () => UnityEngine.Application.version,
             ["ModVersion"] = () => Main.PluginVersion,
             ["Map"] = () => (int)GameMap.Current < Constants.MapNames.Length ? Constants.MapNames[(int)GameMap.Current] : "",
-            ["NumEmergencyMeetings"] = () => Main.NormalOptions.NumEmergencyMeetings.ToString(),
-            ["EmergencyCooldown"] = () => Main.NormalOptions.EmergencyCooldown.ToString(),
-            ["DiscussionTime"] = () => Main.NormalOptions.DiscussionTime.ToString(),
-            ["VotingTime"] = () => Main.NormalOptions.VotingTime.ToString(),
-            ["PlayerSpeedMod"] = () => Main.NormalOptions.PlayerSpeedMod.ToString(),
-            ["CrewLightMod"] = () => Main.NormalOptions.CrewLightMod.ToString(),
-            ["ImpostorLightMod"] = () => Main.NormalOptions.ImpostorLightMod.ToString(),
-            ["KillCooldown"] = () => Main.NormalOptions.KillCooldown.ToString(),
-            ["NumCommonTasks"] = () => Main.NormalOptions.NumCommonTasks.ToString(),
-            ["NumLongTasks"] = () => Main.NormalOptions.NumLongTasks.ToString(),
-            ["NumShortTasks"] = () => Main.NormalOptions.NumShortTasks.ToString(),
+            ["NumEmergencyMeetings"] = () => Room(AmongUs.GameOptions.Int32OptionNames.NumEmergencyMeetings),
+            ["EmergencyCooldown"] = () => Room(AmongUs.GameOptions.Int32OptionNames.EmergencyCooldown),
+            ["DiscussionTime"] = () => Room(AmongUs.GameOptions.Int32OptionNames.DiscussionTime),
+            ["VotingTime"] = () => Room(AmongUs.GameOptions.Int32OptionNames.VotingTime),
+            ["PlayerSpeedMod"] = () => Room(AmongUs.GameOptions.FloatOptionNames.PlayerSpeedMod),
+            ["CrewLightMod"] = () => Room(AmongUs.GameOptions.FloatOptionNames.CrewLightMod),
+            ["ImpostorLightMod"] = () => Room(AmongUs.GameOptions.FloatOptionNames.ImpostorLightMod),
+            ["KillCooldown"] = () => Room(AmongUs.GameOptions.FloatOptionNames.KillCooldown),
+            ["NumCommonTasks"] = () => Room(AmongUs.GameOptions.Int32OptionNames.NumCommonTasks),
+            ["NumLongTasks"] = () => Room(AmongUs.GameOptions.Int32OptionNames.NumLongTasks),
+            ["NumShortTasks"] = () => Room(AmongUs.GameOptions.Int32OptionNames.NumShortTasks),
             ["Date"] = () => DateTime.Now.ToShortDateString(),
             ["Time"] = () => DateTime.Now.ToShortTimeString(),
         };

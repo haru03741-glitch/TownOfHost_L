@@ -25,7 +25,7 @@ public static class GuestSummary
     {
         Enabled = StringOptionItem.Create("GuestSummary", new string[] { "ColoredOff", "ColoredOn" }, 1, TabGroup.ModMainSettings, false)
             .SetColor(Color.cyan)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
     }
 
     private static List<Line> lines;

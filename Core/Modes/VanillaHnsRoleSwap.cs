@@ -34,7 +34,7 @@ public static class VanillaHnsRoleSwap
         disguised.Clear();
         starting = revealed = false;
         heldTasks.Clear();
-        Active = VanillaHnsCatch.Enabled || VanillaHnsRise.Enabled || CustomRoles.HASMimic.IsEnable();
+        Active = VanillaHnsCatch.Enabled || VanillaHnsRise.Enabled || Options.VanillaHnsAllowRevive.GetBool() || CustomRoles.HASMimic.IsEnable();
     }
 
     private static bool Here(PlayerControl pc) => pc && pc.Data != null && !pc.Data.Disconnected && pc.Data.Role != null;
@@ -211,6 +211,7 @@ public static class VanillaHnsRoleSwap
         if (!Active || !Here(pc)) return;
         disguised.Remove(pc.PlayerId);
         SetLocal(pc, role);
+        VanillaHnsMatch.ReadRole(pc);
         Sync(Players.All.Where(other => other == pc || (Here(other) && !other.Data.IsDead)).ToArray());
         VanillaHnsHiddenSeeker.OnTurned(pc);
         Logger.Info($"{pc.Data.PlayerName} → {role}", nameof(VanillaHnsRoleSwap));

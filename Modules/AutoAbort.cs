@@ -29,7 +29,6 @@ public static class AutoAbort
         disconnectedAlive++;
         if (disconnectedAlive < Count.GetInt() || CustomWinnerHolder.WinnerTeam != CustomWinner.Default) return;
         Logger.Info($"生きていた {disconnectedAlive} 人が切断したので廃村にする", "AutoAbort");
-        CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
-        GameManager.Instance.LogicFlow.CheckEndCriteria();
+        GameEndChecker.Abort();
     }
 }

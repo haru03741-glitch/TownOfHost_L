@@ -31,7 +31,7 @@ public static class SeerFlash
     {
         Mode = StringOptionItem.Create("SeerFlashColor", new string[] { "SeerFlashColor.Blue", "SeerFlashColor.Red" }, 0, TabGroup.ModMainSettings, true)
             .SetColor(Blue)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
     }
 
     [GameModuleInitializer]

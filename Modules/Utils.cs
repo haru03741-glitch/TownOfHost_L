@@ -1620,6 +1620,8 @@ public static partial class Utils
         if (GameStates.IsMeeting) return;
 
         if (GameEndChecker.EndingStarted) return;
+        // 名前の下の役職などは役職の仕組みが組む。無いモードで送ると、そのモードが出した名前を上書きする
+        if (!PatchBundleSet.StandardLive) return;
 
         if (MushroomMixupUpdateSystemPatch.InSabotage) return;
         if (GameStates.IsLobbyRoom) return;

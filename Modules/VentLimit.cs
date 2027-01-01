@@ -18,7 +18,7 @@ public static class VentLimit
     {
         enabled = StringOptionItem.Create("VentLimit", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.yellow)
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetAnyMode();
         banAtAlive = IntegerOptionItem.Create("VentBanAtAlive", new(0, 15, 1), 0, TabGroup.ModMainSettings, false).SetParent(enabled)
             .SetValueFormat(OptionFormat.Players).SetZeroNotation(OptionZeroNotation.Off)
             .SetGameMode(CustomGameMode.Standard);
@@ -27,7 +27,7 @@ public static class VentLimit
             .SetGameMode(CustomGameMode.Standard);
     }
 
-    static bool IsActive => enabled != null && enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard;
+    static bool IsActive => enabled != null && enabled.GetBool() && TownOfHostL.Core.Modes.ModeCatalog.IsPlain;
 
     static readonly Dictionary<byte, float> enteredAt = new();
     static bool banAnnounced;
@@ -67,7 +67,7 @@ public static class VentLimit
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class FixedUpdatePatch
     {
         static float nextCheck;

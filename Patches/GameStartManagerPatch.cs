@@ -275,7 +275,7 @@ namespace TownOfHostL
 
                 return true;
             }
-            private static void SelectRandomMap()
+            internal static void SelectRandomMap()
             {
                 try
                 {
@@ -292,7 +292,7 @@ namespace TownOfHostL
 
                     if (randomMaps.Count <= 0) return;
                     var mapsId = randomMaps[rand.Next(randomMaps.Count)];
-                    if (Main.NormalOptions != null) DleksMap.SetLobbyMap(Main.NormalOptions.Cast<IGameOptions>(), mapsId);
+                    if (GameOptionsManager.Instance?.CurrentGameOptions is { } room) DleksMap.SetLobbyMap(room, mapsId);
                 }
                 catch (Exception ex)
                 {

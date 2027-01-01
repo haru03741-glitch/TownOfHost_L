@@ -8,30 +8,12 @@ namespace TownOfHostL.Core.Modes;
 
 public static class VanillaHnsCommands
 {
-    private static bool IsEnd(string name) => name.ToLowerInvariant() is "/end" or "/abort" or "/fe" or "/forceend";
-
     public static bool TryRun(PlayerControl player, string[] args)
     {
         args = args.Where(a => a != "").ToArray();
         if (args.Length == 0 || player == null) return false;
         bool host = player.AmOwner;
-        if (IsEnd(args[0]))
-        {
-            if (host)
-            {
-                VanillaHnsGameEnd.Abort("/end");
-                return true;
-            }
-            if (!TownOfHostL.Modules.Moderators.Is(player)) return false;
-            if (ChatCommandTable.Find("/end")?.StoppedFor(player) == true)
-            {
-                Utils.SendMessageAutoSplit(GetString("Message.CommandRestricted"), true, sendTo: player.PlayerId);
-                return true;
-            }
-            Logger.Info($"モデレーター {player.Data?.PlayerName}: {string.Join(" ", args)}", "Moderator");
-            VanillaHnsGameEnd.Abort($"モデレーター {player.Data?.PlayerName}");
-            return true;
-        }
+        if (!host && ChatCommandTable.Find(args[0])?.IsRestricted == true) return false;
         var answer = Answer(args);
         if (answer == null) return false;
         if (host) TownOfHostL.Modules.HostNote.Post(answer);
@@ -45,16 +27,15 @@ public static class VanillaHnsCommands
         {
             case "/h":
             case "/help":
-                var rest = args.Skip(1).ToList();
-                if (rest.Count > 0 && rest[0].ToLowerInvariant() is "r" or "roles") rest.RemoveAt(0);
-                return rest.Count == 0 ? Help() : Describe(string.Join(" ", rest));
+                if (args.Length < 2 || args[1].ToLowerInvariant() is not ("r" or "roles")) return null;
+                return args.Length == 2 ? Help() : Describe(string.Join(" ", args.Skip(2)));
             case "/r":
             case "/hr":
                 return args.Length < 2 ? Help() : Describe(string.Join(" ", args.Skip(1)));
             case "/n":
             case "/now":
                 if (args.Length > 2 && args[1].ToLowerInvariant() is "r" or "roles") return Describe(string.Join(" ", args.Skip(2)));
-                return Settings();
+                return args.Length < 2 || args[1].ToLowerInvariant() is "r" or "roles" ? Settings() : null;
             default:
                 return null;
         }
@@ -75,7 +56,7 @@ public static class VanillaHnsCommands
                 && !name.Equals(key["HAS".Length..], StringComparison.OrdinalIgnoreCase)) continue;
             return $"{RoleName(role)}\n{GetString(key + "InfoLong")}";
         }
-        return Help();
+        return null;
     }
 
     private static string Settings()

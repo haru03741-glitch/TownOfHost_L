@@ -128,16 +128,40 @@ public static class VanillaHideAndSeekRoles
 
     public static CustomRoles RoleOf(byte playerId) => assigned.TryGetValue(playerId, out var role) ? role : CustomRoles.NotAssigned;
 
+    public static string Headline { get; private set; } = "";
+
+    internal static bool SeekersWon(GameOverReason reason)
+        => GameManager.Instance
+            ? GameManager.Instance.DidImpostorsWin(reason)
+            : reason is GameOverReason.HideAndSeek_ImpostorsByKills or GameOverReason.CrewmateDisconnect;
+
+    private static byte? CaughtTroll()
+    {
+        foreach (var (id, role) in assigned)
+            if (role == CustomRoles.HASTroll && Players.ById(id)?.Data is { IsDead: true, Disconnected: false }) return id;
+        return null;
+    }
+
+    internal static bool Won(PlayerControl pc, bool seekersWon)
+    {
+        if (!pc || pc.Data == null || pc.Data.Disconnected || pc.Data.Role == null) return false;
+        if (CaughtTroll() is { } troll)
+        {
+            Headline = string.Format(GetString("VanillaHns.TrollWin"), Players.ById(troll)?.Data?.PlayerName);
+            return pc.PlayerId == troll;
+        }
+        Headline = GetString(seekersWon ? "VanillaHns.SeekersWin" : "VanillaHns.HidersWin");
+        if (pc.Data.Role.IsImpostor == seekersWon) return true;
+        return RoleOf(pc.PlayerId) == CustomRoles.HASFox && VanillaHnsFreeze.IsFreeHider(pc);
+    }
+
     private static void Judge(GameOverReason reason)
     {
         var hiddenSeekers = VanillaHnsHiddenSeeker.SeekerNames.ToList();
         var lastSeekers = VanillaHnsRoleSwap.Active && VanillaHnsCatch.Tag
             ? Players.All.Where(VanillaHnsRoleSwap.IsSeeker).Select(pc => pc.Data.PlayerName).ToList() : new List<string>();
         if (assigned.Count == 0 && hiddenSeekers.Count == 0 && lastSeekers.Count == 0) return;
-        bool seekersWon = GameManager.Instance
-            ? GameManager.Instance.DidImpostorsWin(reason)
-            : reason is GameOverReason.HideAndSeek_ImpostorsByKills or GameOverReason.CrewmateDisconnect;
-        var troll = assigned.FirstOrDefault(p => p.Value == CustomRoles.HASTroll && Players.ById(p.Key)?.Data is { IsDead: true, Disconnected: false });
+        bool seekersWon = SeekersWon(reason);
         var sb = new StringBuilder();
         foreach (var (id, role) in assigned)
             sb.Append(GetString(role.Key())).Append(": ").Append(Players.ById(id)?.Data?.PlayerName ?? "?").Append('\n');
@@ -145,9 +169,9 @@ public static class VanillaHideAndSeekRoles
         {
             sb.Append(GetString("VanillaHns.Aborted"));
         }
-        else if (troll.Value == CustomRoles.HASTroll)
+        else if (CaughtTroll() is { } troll)
         {
-            sb.Append(string.Format(GetString("VanillaHns.TrollWin"), Players.ById(troll.Key)?.Data?.PlayerName));
+            sb.Append(string.Format(GetString("VanillaHns.TrollWin"), Players.ById(troll)?.Data?.PlayerName));
         }
         else
         {

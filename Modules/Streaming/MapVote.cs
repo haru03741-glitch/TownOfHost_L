@@ -26,8 +26,7 @@ public static class MapVote
     public static int Total => votes.Count;
     public static int CountAt(int index) => counts[index];
 
-    public static bool Active => StreamHub.MapVoteOn.Value && GameStates.IsLobby && normalMode;
-    static bool normalMode = true;
+    public static bool Active => StreamHub.MapVoteOn.Value && GameStates.IsLobby;
 
     public static void Tick()
     {
@@ -35,15 +34,6 @@ public static class MapVote
         {
             if (votes.Count > 0) Clear();
             return;
-        }
-        if (StreamHub.MapVoteOn.Value && GameStates.IsLobby)
-        {
-            try
-            {
-                var gm = GameOptionsManager.Instance;
-                normalMode = gm == null || gm.CurrentGameOptions == null || gm.CurrentGameOptions.GameMode != GameModes.HideNSeek;
-            }
-            catch { normalMode = true; }
         }
         if (!Active && votes.Count > 0 && !Decided) Clear();
     }
@@ -83,7 +73,7 @@ public static class MapVote
 
     public static bool ApplyAtGameStart()
     {
-        if (!StreamHub.MapVoteOn.Value || votes.Count == 0 || Main.NormalOptions == null) return false;
+        if (!StreamHub.MapVoteOn.Value || votes.Count == 0 || GameOptionsManager.Instance?.CurrentGameOptions is not { } room) return false;
         Decided = true;
         var max = 0;
         foreach (var c in counts) max = Math.Max(max, c);
@@ -94,7 +84,7 @@ public static class MapVote
         Logger.Info($"配信のマップ投票で {pick.Name} に決めた ({max}/{votes.Count} 票)", nameof(MapVote));
         Clear();
         if ((byte)GameMap.Current == pick.MapId) return false;
-        DleksMap.SetLobbyMap(Main.NormalOptions.Cast<IGameOptions>(), pick.MapId);
+        DleksMap.SetLobbyMap(room, pick.MapId);
         return true;
     }
 
@@ -107,8 +97,7 @@ public static class MapVote
 
     public static void SyncSettings()
     {
-        if (PlayerControl.LocalPlayer == null || GameOptionsManager.Instance == null || Main.NormalOptions == null) return;
-        var opt = Main.NormalOptions.Cast<IGameOptions>();
+        if (PlayerControl.LocalPlayer == null || GameOptionsManager.Instance?.CurrentGameOptions is not { } opt) return;
         PlayerControl.LocalPlayer.RpcSyncSettings(GameOptionsManager.Instance.gameOptionsFactory.ToBytes(opt, AprilFoolsMode.IsAprilFoolsModeToggledOn));
     }
 }

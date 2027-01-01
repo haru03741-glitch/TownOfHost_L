@@ -64,7 +64,7 @@ class SetUpRoleTextPatch
 }
 
 [HarmonyPatch(typeof(IntroCutscene), nameof(IntroCutscene.CoBegin))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 class CoBeginPatch
 {
     static string lastSettingsDump;
@@ -81,6 +81,8 @@ class CoBeginPatch
                 pc.cosmetics.nameText.text = pc.name;
             }
         }
+
+        if (!PatchBundleSet.StandardLive) VanillaHnsMatch.ReadRoles();
 
         var logger = Logger.Handler("Info");
         logger.Info("------------名前表示------------");
@@ -420,9 +422,32 @@ class BeginImpostorPatch
 }
 
 [HarmonyPatch]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 class IntroCutsceneDestroyPatch
 {
+    private static void SpawnRandomly(System.Collections.Generic.IEnumerable<PlayerControl> players, bool firstFixed)
+    {
+        switch (GameMap.Base)
+        {
+            case MapNames.Skeld:
+                if (Options.RandomSpawn_Skeld.GetBool() && !(firstFixed && Options.FirstFixedSpawn_Skeld.GetBool()))
+                    players.Do(new RandomSpawn.SkeldSpawnMap().RandomTeleport);
+                break;
+            case MapNames.MiraHQ:
+                if (Options.RandomSpawn_MiraHQ.GetBool() && !(firstFixed && Options.FirstFixedSpawn_MiraHQ.GetBool()))
+                    players.Do(new RandomSpawn.MiraHQSpawnMap().RandomTeleport);
+                break;
+            case MapNames.Polus:
+                if (Options.RandomSpawn_Polus.GetBool() && !(firstFixed && Options.FirstFixedSpawn_Polus.GetBool()))
+                    players.Do(new RandomSpawn.PolusSpawnMap().RandomTeleport);
+                break;
+            case MapNames.Fungle:
+                if (Options.RandomSpawn_Fungle.GetBool() && !(firstFixed && Options.FirstFixedSpawn_Fungle.GetBool()))
+                    players.Do(new RandomSpawn.FungleSpawnMap().RandomTeleport);
+                break;
+        }
+    }
+
     static System.Reflection.MethodBase TargetMethod() => TownOfHostL.Platform.IntroEndTarget.Method;
     public static void Postfix()
     {
@@ -430,6 +455,14 @@ class IntroCutsceneDestroyPatch
 
         Main.introDestroyed = true;
         Main.IntroEndTime = DateTime.Now;
+        if (!PatchBundleSet.StandardLive)
+        {
+            if (!AmongUsClient.Instance.AmHost) return;
+            var hiders = Main.AllPlayerControls.Where(pc => pc.Data?.Role != null && !pc.Data.Role.IsImpostor).ToArray();
+            SpawnRandomly(hiders, firstFixed: false);
+            if (GameMap.IsAirship && Options.RandomSpawn_Airship.GetBool()) hiders.Do(new RandomSpawn.AirshipSpawnMap().RandomTeleport);
+            return;
+        }
         if (AmongUsClient.Instance.AmHost) Modules.Net.OutfitSync.FlushPending();
         if (AmongUsClient.Instance.AmHost) Modules.IntroSelfRole.OnHostIntroEnd();
         if (AmongUsClient.Instance.AmHost)
@@ -462,25 +495,7 @@ class IntroCutsceneDestroyPatch
                 }, 1f, "SpectatorGhostRole");
             }
 
-            switch (GameMap.Base)
-            {
-                case MapNames.Skeld:
-                    if (Options.RandomSpawn_Skeld.GetBool() && !Options.FirstFixedSpawn_Skeld.GetBool())
-                        Main.AllPlayerControls.Do(new RandomSpawn.SkeldSpawnMap().RandomTeleport);
-                    break;
-                case MapNames.MiraHQ:
-                    if (Options.RandomSpawn_MiraHQ.GetBool() && !Options.FirstFixedSpawn_MiraHQ.GetBool())
-                        Main.AllPlayerControls.Do(new RandomSpawn.MiraHQSpawnMap().RandomTeleport);
-                    break;
-                case MapNames.Polus:
-                    if (Options.RandomSpawn_Polus.GetBool() && !Options.FirstFixedSpawn_Polus.GetBool())
-                        Main.AllPlayerControls.Do(new RandomSpawn.PolusSpawnMap().RandomTeleport);
-                    break;
-                case MapNames.Fungle:
-                    if (Options.RandomSpawn_Fungle.GetBool() && !Options.FirstFixedSpawn_Fungle.GetBool())
-                        Main.AllPlayerControls.Do(new RandomSpawn.FungleSpawnMap().RandomTeleport);
-                    break;
-            }
+            SpawnRandomly(Main.AllPlayerControls, firstFixed: true);
 
             var roleInfo = PlayerControl.LocalPlayer.GetScreenRole().GetRoleInfo();
             var amDesyncImpostor = roleInfo?.IsDesyncImpostor == true;

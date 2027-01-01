@@ -20,7 +20,7 @@ public static partial class Options
 
     static void SetupHamoConvenientOptions()
     {
-        CommnTaskResetAssing = BooleanOptionItem.Create("CommnTaskResetAssing", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.Standard);
+        CommnTaskResetAssing = BooleanOptionItem.Create("CommnTaskResetAssing", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.Standard).SetAnyMode();
         CanseeVoteresult = BooleanOptionItem.Create("CanseeVoteresult", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.Standard).SetTopic(OptionTopic.Meeting);
         OutroCrewWinreasonchenge = BooleanOptionItem.Create("OutroCrewWinreasonchenge", false, TabGroup.ModMainSettings, false).SetGameMode(CustomGameMode.Standard);
 
@@ -66,7 +66,7 @@ public static partial class Options
 
 public static class HamoConvenient
 {
-    public static bool CommonReset => (Options.CommnTaskResetAssing?.GetBool() ?? false) && Options.CurrentGameMode == CustomGameMode.Standard;
+    public static bool CommonReset => (Options.CommnTaskResetAssing?.GetBool() ?? false) && TownOfHostL.Core.Modes.ModeCatalog.IsPlain;
     public static bool OutroCrew => (Options.OutroCrewWinreasonchenge?.GetBool() ?? false) && Options.CurrentGameMode == CustomGameMode.Standard;
 
     static Dictionary<OptionItem, CustomRoles> roleByRoot;

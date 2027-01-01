@@ -15,27 +15,32 @@ public static class VanillaHnsGameEnd
         public static bool Prefix() => !(AmongUsClient.Instance.AmHost && Options.NoGameEnd.GetBool());
     }
 
-    [HarmonyPatch(typeof(ControllerManager), nameof(ControllerManager.Update))]
-    private static class AbortKeyPatch
+    private static bool ending;
+
+    public static bool CanEnd
     {
-        public static void Postfix()
+        get
         {
-            if (!AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted || !ShipStatus.Instance) return;
-            if (HudManager.InstanceExists && HudManager.Instance.Chat && HudManager.Instance.Chat.IsOpenOrOpening) return;
-            if (!TownOfHostL.Modules.ModHotkeys.Abandon.Down()) return;
-            Abort("ホストのキー操作");
+            var client = AmongUsClient.Instance;
+            return client && client.AmHost && client.IsGameStarted && ShipStatus.Instance && GameManager.Instance && !ending;
         }
     }
 
-    public static bool Abort(string by)
+    public static void Abort()
     {
-        var client = AmongUsClient.Instance;
-        if (!client || !client.AmHost || !client.IsGameStarted || !ShipStatus.Instance || !GameManager.Instance || Aborted) return false;
+        if (!CanEnd) return;
         Aborted = true;
-        Logger.Info($"廃村にした ({by})", "VanillaHnsGameEnd");
-        GameManager.Instance.RpcEndGame(GameOverReason.ImpostorDisconnect, false);
-        return true;
+        End(GameOverReason.ImpostorDisconnect);
     }
 
-    public static void Reset() => Aborted = false;
+    public static void End(GameOverReason reason)
+    {
+        if (!CanEnd) return;
+        ending = true;
+        Logger.Info($"ホストの操作で試合を終える: {reason}", "VanillaHnsGameEnd");
+        GameManager.Instance.RpcEndGame(reason, false);
+    }
+
+    [TownOfHostL.Attributes.GameModuleInitializer]
+    public static void Reset() => Aborted = ending = false;
 }

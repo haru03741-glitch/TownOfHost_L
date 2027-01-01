@@ -95,6 +95,18 @@ namespace TownOfHostL
         public bool IsText { get; protected set; }
         public OptionTopic Topic { get; protected set; }
         public AnyModeScope AnyMode { get; protected set; }
+        private bool needsRoles;
+        /// 役職の仕組みが要る設定 (子も含む)。付けない CustomGameMode.All の設定は全部のモードに出るので、どのモードでも効くように作る。
+        public bool NeedsRoles
+        {
+            get
+            {
+                for (var o = this; o != null; o = o.Parent)
+                    if (o.needsRoles) return true;
+                return false;
+            }
+        }
+        public OptionItem SetNeedsRoles() => Do(i => i.needsRoles = true);
 
         public Dictionary<string, string> ReplacementDictionary
         {

@@ -15,7 +15,7 @@ public static partial class Options
     {
         ShowPlayerIds = BooleanOptionItem.Create("ShowPlayerIds", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
-            .SetGameMode(CustomGameMode.All);
+            .SetGameMode(CustomGameMode.All).SetNeedsRoles();
         ExCommandPushOut = BooleanOptionItem.Create("ExCommandPushOut", false, TabGroup.ModMainSettings, false)
             .SetGameMode(CustomGameMode.All)
             .SetAnyMode();
@@ -54,7 +54,7 @@ public static class HamoExperimental
     public static bool Monochrome => monoDepth > 0 && On(Options.ExChatMonochrome);
 
     [HarmonyPatch(typeof(Utils))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class MonochromePatch
     {
         [HarmonyTargetMethods]

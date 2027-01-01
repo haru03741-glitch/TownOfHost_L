@@ -13,7 +13,7 @@ using TownOfHostL.Roles.Neutral;
 namespace TownOfHostL
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.AddTasksFromList))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     class AddTasksFromListPatch
     {
         public static void Prefix(ShipStatus __instance,
@@ -39,7 +39,7 @@ namespace TownOfHostL
     }
 
     [HarmonyPatch(typeof(NetworkedPlayerInfo), nameof(NetworkedPlayerInfo.RpcSetTasks))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     class RpcSetTasksPatch
     {
        
@@ -71,8 +71,10 @@ namespace TownOfHostL
 
             bool hasCommonTasks = true;
             int numCommonTasks = -1; 
-            int NumLongTasks = Main.NormalOptions.NumLongTasks;
-            int NumShortTasks = Main.NormalOptions.NumShortTasks;
+            var room = GameOptionsManager.Instance.CurrentGameOptions;
+            int roomLong = room.GetInt(Int32OptionNames.NumLongTasks), roomShort = room.GetInt(Int32OptionNames.NumShortTasks);
+            int NumLongTasks = roomLong;
+            int NumShortTasks = roomShort;
 
             if (Options.OverrideTasksData.AllData.TryGetValue(role, out var data) && data.doOverride.GetBool())
             {
@@ -101,8 +103,8 @@ namespace TownOfHostL
 
             if (!onlyVentCleaning && !duplicated
                 && hasCommonTasks && numCommonTasks < 0
-                && NumLongTasks == Main.NormalOptions.NumLongTasks
-                && NumShortTasks == Main.NormalOptions.NumShortTasks
+                && NumLongTasks == roomLong
+                && NumShortTasks == roomShort
                 && !HamoMapTask.UploadDataIsLong
                 && !TaskBattle.ForcesReassign
                 && !HamoConvenient.CommonReset)

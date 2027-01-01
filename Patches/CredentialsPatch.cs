@@ -318,6 +318,8 @@ namespace TownOfHostL
                 if (PatchBundleSet.StandardLive) return;
                 try { NameRpcBatcher.Flush(); }
                 catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
+                try { Modules.Net.OutfitSync.Tick(); }
+                catch (System.Exception ex) { Logger.Exception(ex, "ModManagerLateUpdate"); }
             }
         }
         [HarmonyPatch(typeof(ModManager), nameof(ModManager.LateUpdate))]

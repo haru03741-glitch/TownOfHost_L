@@ -331,7 +331,6 @@ public class HostPanel : MonoBehaviour
         }
         if (GameStates.IsLobby) LobbySection(ref y, w);
         if (GameStates.IsInGame || GameEndChecker.CanAbort) GameSection(ref y, w);
-        else if (InVanillaHnsMatch) VanillaHnsGameSection(ref y, w);
         StreamSection(ref y, w);
         PlayersSection(ref y, w);
         ReportSection(ref y, w);
@@ -618,7 +617,7 @@ public class HostPanel : MonoBehaviour
         Section(ref y, w, GetString("HostPanel.InGame"));
         if (GameStates.IsMeeting)
             Button(ref y, w, GetString("HostPanel.EndMeeting"), sHost, () => { if (MeetingHud.Instance != null) MeetingHud.Instance.RpcClose(); });
-        else if (GameStates.IsInTask && Main.IsSetRoleFinished)
+        else if (GameStates.IsInTask && Main.IsSetRoleFinished && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
         {
             Button(ref y, w, GetString("HostPanel.CallMeeting"), sHost, () => PlayerControl.LocalPlayer.NoCheckStartMeeting(null));
         }
@@ -632,17 +631,6 @@ public class HostPanel : MonoBehaviour
                 Logger.Info("操作盤のボタンで廃村にする", "EndGame");
                 GameEndChecker.Abort();
             }));
-    }
-
-    static bool InVanillaHnsMatch => TownOfHostL.Core.VanillaHideAndSeek.IsSuspended
-        && AmongUsClient.Instance && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance;
-
-    void VanillaHnsGameSection(ref float y, float w)
-    {
-        Section(ref y, w, GetString("HostPanel.InGame"));
-        if (TownOfHostL.Core.Modes.VanillaHnsGameEnd.Aborted) return;
-        Button(ref y, w, Armed("abort", GetString("HostPanel.Abort")), sDanger, () => Arm("abort", () =>
-            TownOfHostL.Core.Modes.VanillaHnsGameEnd.Abort("操作盤のボタン")));
     }
 
     void UnstickButtons(ref float y, float w)

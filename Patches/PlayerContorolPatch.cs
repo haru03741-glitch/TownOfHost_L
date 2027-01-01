@@ -1112,7 +1112,7 @@ public static class PlayerControlDiePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckUseZipline))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 public static class PlayerControlCheckUseZiplinePatch
 {
     public static bool Prefix(PlayerControl target, ZiplineBehaviour ziplineBehaviour, bool fromTop)
@@ -1133,7 +1133,7 @@ public static class PlayerControlCheckUseZiplinePatch
     }
 }
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.CheckSporeTrigger))]
-[PatchBundle(PatchBundles.Standard)]
+[PatchBundle(PatchBundles.EveryMode)]
 public static class PlayerControlCheckSporeTriggerPatch
 {
     public static bool Prefix()

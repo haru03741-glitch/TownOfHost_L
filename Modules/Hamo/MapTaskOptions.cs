@@ -13,8 +13,8 @@ public static partial class Options
     {
         MapModification = BooleanOptionItem.Create("MapModification", false, TabGroup.ModMainSettings, false)
             .SetHeader(true)
-            .SetColorcode("#ccff66");
-        AirShipPlatform = StringOptionItem.Create("AirShipPlatform", new[] { "ColoredOff", "AssignAlgorithm.Random", "PlatfromLeft", "PlatfromRight" }, 0, TabGroup.ModMainSettings, false).SetParent(MapModification);
+            .SetColorcode("#ccff66").SetAnyMode();
+        AirShipPlatform = StringOptionItem.Create("AirShipPlatform", new[] { "ColoredOff", "AssignAlgorithm.Random", "PlatfromLeft", "PlatfromRight" }, 0, TabGroup.ModMainSettings, false).SetParent(MapModification).SetTopic(OptionTopic.Meeting);
         UploadDataIsLongTask = BooleanOptionItem.Create("UploadDataIsLongTask", false, TabGroup.ModMainSettings, false).SetParent(MapModification);
     }
 }

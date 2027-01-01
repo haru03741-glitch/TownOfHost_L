@@ -71,6 +71,19 @@ class HudManagerPatch
         var player = PlayerControl.LocalPlayer;
         if (player == null) return;
         var TaskTextPrefix = "";
+        LobbyTick(player);
+        if (!AmongUsClient.Instance.IsGameStarted)
+        {
+            RoleHud.ApplyPetLabel(__instance, null);
+            TriggerButton.Hide();
+            return;
+        }
+        Modules.Net.ModClientSync.TickHud();
+        UpdateInGame(__instance, player, TaskTextPrefix);
+    }
+
+    internal static void LobbyTick(PlayerControl player)
+    {
         if (Input.GetKeyDown(KeyCode.LeftControl))
         {
             if ((!AmongUsClient.Instance.IsGameStarted || !GameStates.IsOnlineGame)
@@ -87,14 +100,6 @@ class HudManagerPatch
             }
         }
         UpdateOptionShower();
-        if (!AmongUsClient.Instance.IsGameStarted)
-        {
-            RoleHud.ApplyPetLabel(__instance, null);
-            TriggerButton.Hide();
-            return;
-        }
-        Modules.Net.ModClientSync.TickHud();
-        UpdateInGame(__instance, player, TaskTextPrefix);
     }
 
     public static void UpdateOptionShower()
@@ -105,10 +110,10 @@ class HudManagerPatch
             optionShowerText.gameObject.SetActive(true);
 
             string optionText = OptionShower.GetText();
-            if (AmongUsClient.Instance.AmHost && Main.NormalOptions != null)
+            if (AmongUsClient.Instance.AmHost && GameOptionsManager.Instance?.CurrentGameOptions is { } room)
             {
-                bool crewZero = Main.NormalOptions.CrewLightMod <= 0f;
-                bool impZero = Main.NormalOptions.ImpostorLightMod <= 0f;
+                bool crewZero = room.TryGetFloat(AmongUs.GameOptions.FloatOptionNames.CrewLightMod, out var crewVision) && crewVision <= 0f;
+                bool impZero = room.TryGetFloat(AmongUs.GameOptions.FloatOptionNames.ImpostorLightMod, out var impVision) && impVision <= 0f;
                 if (crewZero || impZero)
                 {
                     var warnParts = new System.Collections.Generic.List<string>();

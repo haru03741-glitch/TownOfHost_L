@@ -14,7 +14,7 @@ public static class VentLock
     {
         enabled = StringOptionItem.Create("MiraVentLock", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
             .SetColor(Color.yellow)
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetAnyMode();
     }
 
     static readonly (int, int)[] BlockedPairs =
@@ -41,7 +41,7 @@ public static class VentLock
     public static bool IsActive() => HasPairs() || LastSent.Count > 0 || AnyImmobileInVent();
 
     static bool IsImmobile(PlayerControl pc, int ventId)
-        => Options.CurrentGameMode == CustomGameMode.Standard && !RoleHooks.CanVentMoving(pc.MyPhysics, ventId);
+        => Options.CurrentGameMode == CustomGameMode.Standard && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive && !RoleHooks.CanVentMoving(pc.MyPhysics, ventId);
 
     static bool AnyImmobileInVent()
     {
@@ -53,7 +53,7 @@ public static class VentLock
     }
 
     static bool HasPairs() =>
-        enabled != null && enabled.GetBool() && Options.CurrentGameMode == CustomGameMode.Standard
+        enabled != null && enabled.GetBool() && TownOfHostL.Core.Modes.ModeCatalog.IsPlain
         && GameOptionsManager.Instance != null && GameOptionsManager.Instance.CurrentGameOptions.MapId == 1;
 
     public static bool IsBlocked(int a, int b)
@@ -192,21 +192,21 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Start))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class ResetPatch
     {
         public static void Postfix() => Reset();
     }
 
     [HarmonyPatch(typeof(VentilationSystem), nameof(VentilationSystem.Serialize))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class SerializePatch
     {
         public static void Postfix() => ResendAll = true;
     }
 
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Serialize))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class ShipSerializePatch
     {
         public static void Prefix([HarmonyArgument(1)] bool initialState)
@@ -223,7 +223,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(InnerNet.InnerNetClient), nameof(InnerNet.InnerNetClient.SendAllStreamedObjects))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class AfterStreamPatch
     {
         public static void Postfix()
@@ -235,7 +235,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.FixedUpdate))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class UpdatePatch
     {
         public static void Postfix(PlayerControl __instance)
@@ -247,7 +247,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(Vent), nameof(Vent.UpdateArrows))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class ArrowPatch
     {
         public static void Postfix(Vent __instance)
@@ -263,7 +263,7 @@ public static class VentLock
     }
 
     [HarmonyPatch(typeof(Vent), nameof(Vent.TryMoveToVent))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     static class MovePatch
     {
         public static bool Prefix(Vent __instance, Vent otherVent, ref bool __result)

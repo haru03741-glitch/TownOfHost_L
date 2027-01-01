@@ -34,7 +34,7 @@ public static class AddonRules
         if (rules.Count > 0) Logger.Info($"アドオンの仕掛け: {rules.Count} 個", Tag);
     }
 
-    private static bool Ready => rules.Count > 0 && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && Options.CurrentGameMode == CustomGameMode.Standard;
+    private static bool Ready => rules.Count > 0 && AmongUsClient.Instance && AmongUsClient.Instance.AmHost && Options.CurrentGameMode == CustomGameMode.Standard && TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
 
     public static void OnGameStart()
     {

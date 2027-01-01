@@ -53,7 +53,7 @@ try {
     }
 
     # PatchBundles の値と名前 (Core/Modes/PatchBundles.cs と揃える)
-    $names = @{ 1 = 'Standard'; 2 = 'Core'; 4 = 'VanillaHideAndSeek'; 8 = 'Settings'; 16 = 'Host' }
+    $names = @{ 1 = 'Standard'; 2 = 'Core'; 4 = 'VanillaHideAndSeek'; 8 = 'Settings'; 16 = 'Host'; 5 = 'EveryMode' }
     $rows = foreach ($th in $md.TypeDefinitions) {
         $td = $md.GetTypeDefinition($th)
         if (-not (Test-Patch $td)) { continue }

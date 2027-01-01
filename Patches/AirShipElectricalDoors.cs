@@ -27,7 +27,7 @@ namespace TownOfHostL
         }
     }
     [HarmonyPatch(typeof(ElectricalDoors), nameof(ElectricalDoors.Initialize))]
-    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.Standard)]
+    [TownOfHostL.Core.Modes.PatchBundle(TownOfHostL.Core.Modes.PatchBundles.EveryMode)]
     class ElectricalDoorsInitializePatch
     {
         public static void Postfix(ElectricalDoors __instance)

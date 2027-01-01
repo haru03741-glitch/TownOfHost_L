@@ -86,8 +86,7 @@ namespace TownOfHostL
         {
             if (!Input.anyKeyDown) return;
             if (SettingsSearchBox.IsTyping || SettingsUI.TextField.Typing || RoleDictionary.Typing || ReportWindow.Typing || ModHotkeys.Recording != null) return;
-            bool standard = TownOfHostL.Core.Modes.PatchBundleSet.StandardLive;
-            if (standard) OptionViewKeys();
+            OptionViewKeys();
             if (GameStates.IsLobby && !ChatInput.IsTyping)
             {
                 if (ModHotkeys.SaveOptionsClipboard.Down())
@@ -119,7 +118,6 @@ namespace TownOfHostL
                 Logger.Info("Reset CountDownTimer", "KeyCommand");
                 GameStartManager.Instance.ResetStartState();
             }
-            if (!standard) return;
             //全員にキルフラッシュ表示する（暗転時修復用）
             if (ModHotkeys.KillFlash.Down())
             {

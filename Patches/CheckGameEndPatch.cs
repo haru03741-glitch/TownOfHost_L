@@ -97,12 +97,17 @@ namespace TownOfHostL
 
         private static bool IsStuckBeforeRoles => !Main.IsSetRoleFinished && AmongUsClient.Instance.IsGameStarted && ShipStatus.Instance && !GameStates.IsFreePlay
             && UnityEngine.Time.realtimeSinceStartup - startedAt > StuckSeconds;
-        public static bool CanAbort => AmongUsClient.Instance && AmongUsClient.Instance.AmHost && !EndingStarted
+        public static bool CanAbort => !TownOfHostL.Core.Modes.PatchBundleSet.StandardLive ? TownOfHostL.Core.Modes.VanillaHnsGameEnd.CanEnd : AmongUsClient.Instance && AmongUsClient.Instance.AmHost && !EndingStarted
             && (GameStates.IsInGame && Main.IsSetRoleFinished || IsStuckBeforeRoles);
 
         public static void Abort()
         {
             if (!AmongUsClient.Instance || !AmongUsClient.Instance.IsGameStarted || EndingStarted) return;
+            if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive)
+            {
+                TownOfHostL.Core.Modes.VanillaHnsGameEnd.Abort();
+                return;
+            }
             CustomWinnerHolder.ResetAndSetWinner(CustomWinner.Draw);
             if (GameManager.Instance) GameManager.Instance.LogicFlow.CheckEndCriteria();
             if (EndingStarted || Main.IsSetRoleFinished) return;

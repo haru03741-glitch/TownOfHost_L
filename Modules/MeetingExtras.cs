@@ -23,7 +23,7 @@ public static class MeetingExtras
             .SetGameMode(CustomGameMode.Standard).SetTopic(OptionTopic.Meeting);
         SettingChangeNotice.SetupCustomOption();
         AnnounceWinStreak = StringOptionItem.Create("AnnounceWinStreak", new string[] { "ColoredOff", "ColoredOn" }, 0, TabGroup.ModMainSettings, false)
-            .SetGameMode(CustomGameMode.Standard);
+            .SetGameMode(CustomGameMode.Standard).SetAnyMode();
     }
 
 

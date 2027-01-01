@@ -133,7 +133,7 @@ public partial class PlayerState
     }
     private static void CompleteHostTasksOnDeath(PlayerControl host)
     {
-        if (!Options.HostGhostIgnoreTasks.GetBool()) return;
+        if (!TownOfHostL.Core.Modes.PatchBundleSet.StandardLive || !Options.HostGhostIgnoreTasks.GetBool()) return;
         if (TownOfHostL.Core.PlayerTraits.KeepsTasksWhenDead(host) || !Utils.HasTasks(host.Data)) return;
 
         var taskState = host.GetPlayerTaskState();
