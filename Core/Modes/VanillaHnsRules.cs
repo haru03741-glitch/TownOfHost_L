@@ -112,7 +112,7 @@ public static class VanillaHnsRules
     {
         public static void Postfix(PlayerControl __instance)
         {
-            if (__instance != PlayerControl.LocalPlayer || !(VanillaHnsRoleSwap.Active || VanillaHnsFury.Enabled || VanillaHnsFreeze.Enabled || VanillaHnsDash.NeedsTick) || !IsHns || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted) return;
+            if (__instance != PlayerControl.LocalPlayer || !(VanillaHnsRoleSwap.Active || VanillaHnsFury.Enabled || VanillaHnsFreeze.Enabled || VanillaHnsDash.NeedsTick || VanillaHnsSpeed.NeedsTick) || !IsHns || !AmongUsClient.Instance || !AmongUsClient.Instance.AmHost || !AmongUsClient.Instance.IsGameStarted) return;
             if (!GameManager.Instance || !GameManager.Instance.GameHasStarted || GameManager.Instance.LogicFlow?.TryCast<LogicGameFlowHnS>() is not { } flow) return;
             try
             {

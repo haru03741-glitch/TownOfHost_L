@@ -20,6 +20,8 @@ public static class VanillaHnsSpeed
 
     private static bool closed;
 
+    internal static bool NeedsTick => factors.Count > 0;
+
     internal static void Reset()
     {
         closed = false;
