@@ -133,7 +133,7 @@ internal sealed class ScrollView : Widget
         _bottom = float.NaN;
         Content = content;
         var go = Inner.Set(content);
-        float h = Inner.LastSize.y;
+        float h = _height = Inner.LastSize.y;
         if (go)
         {
             go.transform.localPosition = new Vector3(0f, Size.y / 2f - h / 2f, 0f);
@@ -154,6 +154,10 @@ internal sealed class ScrollView : Widget
     public static float RememberedY(string tag) => tag != null && Positions.TryGetValue(tag, out var p) ? p : 0f;
 
     private float _bottom = float.NaN;
+    private float _height;
+
+    // 今見えている所より下に、もう作ってある中身の高さ
+    public float Below => Scroller ? _height - Size.y - Scroller.Inner.localPosition.y : 0f;
 
     public void Append(Widget w, float gap)
     {
@@ -164,8 +168,9 @@ internal sealed class ScrollView : Widget
         float center = _bottom - gap - size.y / 2f;
         go.transform.localPosition = new Vector3(0f, center, 0f);
         _bottom = center - size.y / 2f;
-        float h = Inner.LastSize.y / 2f - _bottom;
-        BuildCells(_content);
+        float h = _height = Inner.LastSize.y / 2f - _bottom;
+        if (_cells.Count > 0) Collect(_content, go.transform);
+        else BuildCells(_content);
         var s = Scroller;
         if (!s) { ApplyCells(); return; }
         s.SetBounds(new FloatRange(0f, MaxY(h)), null);

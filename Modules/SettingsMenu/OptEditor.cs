@@ -583,10 +583,15 @@ internal sealed class OptEditor
         return changed;
     }
 
-    public void Refresh()
+    public int RowCount => _rows.Count;
+
+    public void Refresh() => Refresh(0);
+
+    public void Refresh(int from)
     {
-        foreach (var (opt, name, value, check, minus, plus, reset) in _rows)
+        for (int i = from; i < _rows.Count; i++)
         {
+            var (opt, name, value, check, minus, plus, reset) = _rows[i];
             opt.Sync();
             bool changed = opt.Changed;
             reset?.SetColor(changed ? ChangedColor : Dim);

@@ -659,7 +659,8 @@ public class GameSettingMenuPatch
     {
         if (OpenMenu == null) return;
         var q = query?.Trim() ?? "";
-        if (q.Length == 1 && q[0] < 0x80) q = "";
+        // 日本語入力の変換中は、半角の 1 文字が全角 (「ｓ」など) で来る
+        if (q.Length == 1 && q[0] is < (char)0x80 or >= '！' and <= '～') q = "";
         bool onSearch = ModGameOptionsMenu.TabIndex == ModGameOptionsMenu.SearchTab;
         if (SettingsSearch.Tokens(q).Length == 0)
         {

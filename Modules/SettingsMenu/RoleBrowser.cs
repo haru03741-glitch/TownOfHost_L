@@ -379,11 +379,16 @@ internal sealed class RoleBrowser
 
     private void Pump()
     {
-        if (_nextPart >= _parts.Count || _list == null || Searching || _screen == null || !_screen.Alive || !_screen.Root.gameObject.activeInHierarchy) return;
+        if (_nextPart >= _parts.Count || _list == null || _screen == null || !_screen.Alive || !_screen.Root.gameObject.activeInHierarchy) return;
+        // 検索の結果は設定の行が何千にもなるので、スクロールで近づいた分だけ作る
+        if (Searching && _list.Below > H) return;
+        float gap = Searching ? HitGap : CardGap;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        var chunk = new Stack(false) { Gap = CardGap, Width = CardW };
+        var chunk = new Stack(false) { Gap = gap, Width = Searching ? HitW : CardW };
+        int row = _editor.RowCount;
         for (int k = 0; k < _pumpRows && _nextPart < _parts.Count; k++) chunk.Add(_parts[_nextPart++]());
-        _list.Append(chunk, CardGap);
+        if (Searching) _editor.Refresh(row);
+        _list.Append(chunk, gap);
         double ms = sw.Elapsed.TotalMilliseconds;
         if (ms > PumpMs) _pumpRows = Math.Max(1, _pumpRows - 1);
         else if (ms < PumpMs / 2f) _pumpRows = Math.Min(6, _pumpRows + 1);
@@ -1187,37 +1192,37 @@ internal sealed class RoleBrowser
         return marked == null ? null : Utils.ColorString(MenuOpt.Readable(opt.NameColor), marked);
     }
 
+    private const float HitGap = 0.08f;
+    private const int FirstHits = 12;
+    private float HitW => W - 0.3f;
+
     private Widget SearchPage()
     {
         HitCount = 0;
         bool edit = Editable;
-        float colW = W - 0.3f;
-        var col = new Stack(false) { Gap = 0.08f, Width = colW };
+        float colW = HitW;
+        var col = new Stack(false) { Gap = HitGap, Width = colW };
         var watch = new List<MenuOpt>();
-        var named = new List<(int rank, List<Widget> rows)>();
-        var others = new List<Widget>();
+        var named = new List<(int rank, List<Func<Widget>> rows)>();
+        var plain = new List<Func<Widget>>();
+        var others = new List<Func<Widget>>();
         string asked = SettingsSearch.Normalize(_query);
 
         foreach (var (title, color, opts) in PlainGroups())
         {
             string context = SettingsSearch.Haystack(title);
-            Stack rows = null;
+            int n = 0;
             foreach (var opt in opts)
             {
                 if (opt.IsText || !opt.Shown) continue;
                 string hay = SettingsSearch.Haystack(opt);
                 if (!SettingsSearch.AllIn(_tokens, hay + "\n" + context)) continue;
-                if (rows == null)
-                {
-                    rows = new Stack(false) { Gap = 0.06f, Width = colW, Align = Align.Start };
-                    rows.Add(new Label(title, 1.7f) { Color = MenuOpt.Readable(color), Bold = true, Width = colW - 0.1f, Align = Align.Start });
-                }
+                if (n == 0) plain.Add(() => new Label(title, 1.7f) { Color = MenuOpt.Readable(color), Bold = true, Width = colW - 0.1f, Align = Align.Start });
                 watch.Add(opt);
-                var r = _editor.Row(opt, edit, 0.25f + opt.Depth * 0.2f, null, colW - OptEditor.PlatePad * 2f, MarkedLabel(opt));
-                rows.Add(OptEditor.Plated(r, colW, rows.Children.Count - 1));
+                int k = n++;
+                plain.Add(() => OptEditor.Plated(_editor.Row(opt, edit, 0.25f + opt.Depth * 0.2f, null, colW - OptEditor.PlatePad * 2f, MarkedLabel(opt)), colW, k));
                 HitCount++;
             }
-            if (rows != null) col.Add(rows);
         }
 
         foreach (var tab in RoleCatalog.Tabs)
@@ -1235,37 +1240,49 @@ internal sealed class RoleBrowser
                 if (nameHit)
                 {
                     string title = SettingsSearch.Normalize(e.Title);
-                    named.Add((title == asked ? 0 : title.StartsWith(asked, StringComparison.Ordinal) ? 1 : 2, to = new List<Widget>()));
+                    named.Add((title == asked ? 0 : title.StartsWith(asked, StringComparison.Ordinal) ? 1 : 2, to = new List<Func<Widget>>()));
                 }
-                var card = HitCard(e, colW);
-                card.Align = Align.Start;
-                to.Add(card);
+                to.Add(() =>
+                {
+                    var card = HitCard(e, colW);
+                    card.Align = Align.Start;
+                    return card;
+                });
                 watch.AddRange(e.Opts);
                 const float under = 0.2f;
                 float subW = colW - under;
-                int k = 0;
+                int n = 0;
                 foreach (var opt in e.Opts)
                 {
                     if (opt.IsText || !opt.Shown) continue;
                     bool hit = SettingsSearch.AnyIn(_tokens, SettingsSearch.Haystack(opt));
                     if (!nameHit && !hit) continue;
-                    var r = _editor.Row(opt, edit, 0.2f + Math.Max(0, opt.Depth - 1) * 0.2f, null, subW - OptEditor.PlatePad * 2f, hit ? MarkedLabel(opt) : null);
-                    to.Add(new Stack(true, new Spacer(under, 0.1f), OptEditor.Plated(r, subW, k++)) { Gap = 0f, Align = Align.Start });
+                    int k = n++;
+                    to.Add(() =>
+                    {
+                        var r = _editor.Row(opt, edit, 0.2f + Math.Max(0, opt.Depth - 1) * 0.2f, null, subW - OptEditor.PlatePad * 2f, hit ? MarkedLabel(opt) : null);
+                        return new Stack(true, new Spacer(under, 0.1f), OptEditor.Plated(r, subW, k)) { Gap = 0f, Align = Align.Start };
+                    });
                 }
             }
         }
 
-        for (int rank = 2; rank >= 0; rank--)
-            for (int i = named.Count - 1; i >= 0; i--)
-                if (named[i].rank == rank) col.Children.InsertRange(0, named[i].rows);
-        col.Children.AddRange(others);
+        for (int rank = 0; rank <= 2; rank++)
+            foreach (var hit in named)
+                if (hit.rank == rank) _parts.AddRange(hit.rows);
+        _parts.AddRange(plain);
+        _parts.AddRange(others);
         if (HitCount == 0)
             col.Add(new Label(string.Format(Tr("MenuSearch.NoHit"), _query), 1.6f) { Color = SubText, Width = W - 0.4f, TextAlign = TextAlignmentOptions.Center });
         else
-            col.Children.Insert(0, new Label(string.Format(Tr("MenuSearch.Result"), _query, HitCount), 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
+            col.Add(new Label(string.Format(Tr("MenuSearch.Result"), _query, HitCount), 1.3f) { Color = SubText, Width = W - 0.4f, Align = Align.Start });
+        string tag = $"{_tag}:search:{_query}";
+        float seen = ScrollView.RememberedY(tag);
+        int first = seen > 0.01f ? (int)((seen + H) / 0.4f) + 4 : FirstHits;
+        while (_nextPart < _parts.Count && _nextPart < first) col.Add(_parts[_nextPart++]());
         _editor.Watch(watch);
         _editor.Refresh();
-        _list = new ScrollView(new Vector2(W, H), col) { Tag = $"{_tag}:search:{_query}" };
+        _list = new ScrollView(new Vector2(W, H), col) { Tag = tag };
         return _list;
     }
 
